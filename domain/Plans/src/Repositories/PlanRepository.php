@@ -155,7 +155,7 @@ final readonly class PlanRepository implements PlanResolverContract
      */
     private function selection(PlanListSelection $filters, Option $focused): PlanSelection
     {
-        if ($filters->selectedPlanId === null && $filters->selectedPlanNumber === null) {
+        if ($this->hasNoSelectedPlan($filters)) {
             return PlanSelection::none();
         }
 
@@ -273,5 +273,10 @@ final readonly class PlanRepository implements PlanResolverContract
         $plans = $held->many()->resolve();
 
         return new AssignedPlanList($this->cardsOf($plans, $focused), $filters->page, $total);
+    }
+
+    private function hasNoSelectedPlan(PlanListSelection $filters): bool
+    {
+        return $filters->selectedPlanId === null && $filters->selectedPlanNumber === null;
     }
 }

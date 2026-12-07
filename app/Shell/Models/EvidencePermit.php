@@ -143,19 +143,19 @@ final class EvidencePermit extends JournalModel implements ProjectOwned
      */
     public function assertUsable(ActorReference $runner, string $requestId, string $classificationDigest): void
     {
-        if ($this->runner_type !== $runner->type || $this->runner_id !== $runner->id) {
+        if ($this->hasDifferentRunner($runner)) {
             throw EvidencePermitRefused::otherActor();
         }
 
-        if ($this->consumed_at !== null && $this->request_id !== $requestId) {
+        if ($this->wasConsumedForAnotherRequest($requestId)) {
             throw EvidencePermitRefused::consumed();
         }
 
-        if ($this->consumed_at === null && $this->expires_at->isPast()) {
+        if ($this->hasExpiredUnused()) {
             throw EvidencePermitRefused::expired();
         }
 
-        if ($this->classification_digest !== $classificationDigest) {
+        if ($this->hasChangedClassification($classificationDigest)) {
             throw EvidencePermitRefused::changed();
         }
     }
@@ -240,5 +240,27 @@ final class EvidencePermit extends JournalModel implements ProjectOwned
     public function shellRequest(): BelongsTo
     {
         return $this->belongsTo(ShellRequest::class, 'shell_request_id');
+    }
+
+    private function hasChangedClassification(string $digest): bool
+    {
+        return $this->classification_digest !== $digest;
+    }
+
+    private function hasDifferentRunner(ActorReference $runner): bool
+    {
+        return $this->runner_type !== $runner->type || $this->runner_id !== $runner->id;
+    }
+
+    /** @phpstan-assert-if-true !=null $this->consumed_at */
+    private function wasConsumedForAnotherRequest(string $requestId): bool
+    {
+        return $this->consumed_at !== null && $this->request_id !== $requestId;
+    }
+
+    /** @phpstan-assert-if-true =null $this->consumed_at */
+    private function hasExpiredUnused(): bool
+    {
+        return $this->consumed_at === null && $this->expires_at->isPast();
     }
 }

@@ -6,6 +6,7 @@ namespace Domain\Chat\Http\Pages\Chat\Resolvers;
 
 use App\Http\Contracts\ScrollPageResolver;
 use App\Http\Pages\PageDataResolver;
+use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Data\ChatItemsPageData;
 use Domain\Chat\Enums\ScrollReadStatus;
 use Domain\Chat\Http\Support\ChatHistoryPosition;
@@ -29,7 +30,7 @@ final class ChatHistoryResolver extends PageDataResolver implements ScrollPageRe
         private readonly string $pageName,
         private readonly string $scope,
         private readonly int $requestId,
-        private readonly string|null $anchor,
+        private readonly string|null $anchor = null,
     ) {}
 
     public static function forInbox(
@@ -96,7 +97,7 @@ final class ChatHistoryResolver extends PageDataResolver implements ScrollPageRe
     {
         $first = $page->entries[0] ?? null;
 
-        if (! $page->hasOlder || $first === null) {
+        if ($this->hasNoOlderPage($page, $first)) {
             return null;
         }
 
@@ -113,5 +114,13 @@ final class ChatHistoryResolver extends PageDataResolver implements ScrollPageRe
         }
 
         return ChatHistoryPosition::later($latest);
+    }
+
+    /** @phpstan-assert-if-false !=null $first */
+    private function hasNoOlderPage(
+        ChatItemsPageData $page,
+        ChatEntryData|null $first = null,
+    ): bool {
+        return ! $page->hasOlder || $first === null;
     }
 }

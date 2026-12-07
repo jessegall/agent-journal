@@ -52,6 +52,7 @@ final readonly class EnsureInstallationOwnerHandler extends AccessCommandHandler
     public function handle(EnsureInstallationOwnerCommand $command): Generator
     {
         $password = $command->password;
+
         $created = User::createForInstallation($command->name, $command->email, $password);
         $owner = $created->getOrCall(fn (): User => $this->user->resolve());
         $wasCreated = $created->isDefined();

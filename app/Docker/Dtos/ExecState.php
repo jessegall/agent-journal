@@ -17,7 +17,7 @@ final class ExecState extends Dto
     public function __construct(
         #[MapInputName('Running')]
         public readonly bool $isRunning,
-        public readonly int|null $exitCode,
+        public readonly int|null $exitCode = null,
     ) {}
 
     /**

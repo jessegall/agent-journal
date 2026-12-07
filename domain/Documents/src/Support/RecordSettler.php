@@ -16,7 +16,7 @@ use Domain\Documents\Resolvers\RecordSettlementResolver;
  */
 final readonly class RecordSettler
 {
-    public function settle(Document|Report $record, Actor $actor, string $reason, int|null $revisionNumber): bool
+    public function settle(Document|Report $record, Actor $actor, string $reason, int|null $revisionNumber = null): bool
     {
         $trimmed = trim($reason);
 

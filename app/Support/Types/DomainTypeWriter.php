@@ -59,7 +59,7 @@ final readonly class DomainTypeWriter implements Writer
             $name = (string) $type->getName();
             $reference = $type->getReference();
 
-            if (isset($names[$name]) && $reference instanceof ClassStringReference) {
+            if ($this->hasExistingClassName($names, $name, $reference)) {
                 throw TypeOwnerRepeated::forSymbol($name, $this->owners->ownerOf($reference->classString));
             }
 
@@ -109,7 +109,7 @@ final readonly class DomainTypeWriter implements Writer
         foreach ($transformed as $type) {
             $reference = $type->getReference();
 
-            if (! $reference instanceof ClassStringReference) {
+            if (! $this->isClassReference($reference)) {
                 continue;
             }
 
@@ -147,11 +147,11 @@ final readonly class DomainTypeWriter implements Writer
 
     private function owner(Reference $reference): string
     {
-        if ($reference instanceof OwnedTypeReference) {
+        if ($this->isOwnedTypeReference($reference)) {
             return $this->owners->ownerOf($reference->source);
         }
 
-        if (! $reference instanceof ClassStringReference) {
+        if (! $this->isClassStringReference($reference)) {
             return 'shared';
         }
 
@@ -184,5 +184,36 @@ final readonly class DomainTypeWriter implements Writer
         }
 
         return $files;
+    }
+
+    /** @phpstan-assert-if-true OwnedTypeReference $reference */
+    private function isOwnedTypeReference(Reference $reference): bool
+    {
+        return $reference instanceof OwnedTypeReference;
+    }
+
+    /** @phpstan-assert-if-true ClassStringReference $reference */
+    private function isClassStringReference(Reference $reference): bool
+    {
+        return $reference instanceof ClassStringReference;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $names
+     *
+     * @phpstan-assert-if-true =\Spatie\TypeScriptTransformer\References\ClassStringReference $reference
+     */
+    private function hasExistingClassName(
+        array $names,
+        string $name,
+        Reference $reference,
+    ): bool {
+        return isset($names[$name]) && $reference instanceof ClassStringReference;
+    }
+
+    /** @phpstan-assert-if-true ClassStringReference $reference */
+    private function isClassReference(Reference $reference): bool
+    {
+        return $reference instanceof ClassStringReference;
     }
 }

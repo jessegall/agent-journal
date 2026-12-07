@@ -23,6 +23,7 @@ use App\Skills\Models\SkillGeneration;
 use App\Skills\SkillRegistry;
 use App\Skills\SkillTablesExistenceCheck;
 use Illuminate\Database\DatabaseManager;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Fixtures\Skills\Guide\BrokenGuideSkill;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -174,5 +175,10 @@ final class RefreshSkillsTest extends TestCase
     private static function attributesOf(AgentSession $session): array
     {
         return $session->getAttributes();
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

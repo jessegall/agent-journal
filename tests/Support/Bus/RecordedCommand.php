@@ -20,8 +20,8 @@ final readonly class RecordedCommand
     public function __construct(
         public Command $command,
         public array $passedMiddleware,
-        public string|null $actor,
-        public string|null $requestKey,
+        public string|null $actor = null,
+        public string|null $requestKey = null,
     ) {}
 
     /**

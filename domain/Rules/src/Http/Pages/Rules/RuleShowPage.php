@@ -39,7 +39,9 @@ final class RuleShowPage extends RulesPageLayout
 
     protected function startNotice(): PageNoticeData
     {
-        if (! $this->rule->resolve() instanceof RuleView) {
+        $rule = $this->rule->resolve();
+
+        if (! $this->isRuleView($rule)) {
             return new PageNoticeData(Icon::Rules, 'This rule does not exist.', 'It may have been removed. Choose another rule.');
         }
 
@@ -50,10 +52,16 @@ final class RuleShowPage extends RulesPageLayout
     {
         $rule = $this->rule->resolve();
 
-        if (! $rule instanceof RuleView) {
+        if (! $this->isRuleView($rule)) {
             return null;
         }
 
         return $rule->id;
+    }
+
+    /** @phpstan-assert-if-true RuleView $rule */
+    private function isRuleView(mixed $rule): bool
+    {
+        return $rule instanceof RuleView;
     }
 }

@@ -14,7 +14,7 @@ final class ContainerReference extends Data implements RoutineData
         #[ExternalId('Docker')]
         public readonly string $id,
         public readonly StoredContainerStart $start,
-        public readonly string|null $createdBy,
+        public readonly string|null $createdBy = null,
     ) {}
 
     public static function adopted(string $id, StoredContainerStart $start): self

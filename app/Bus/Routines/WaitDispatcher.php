@@ -38,18 +38,18 @@ final readonly class WaitDispatcher
         $ready = $this->isReady($wait, $expired);
         $provedInTime = $hasEvidence && $ready;
 
-        if ($expired && $wait->await !== null && ! $provedInTime) {
+        if ($this->hasExpiredWithoutProof($expired, $wait, $provedInTime)) {
             $this->history->expire($run, $entry);
 
             return RoutineOutcome::failed('timeout');
         }
 
-        if (! $ready || ($entry->wasRecentlyCreated && ! $provedInTime)) {
+        if ($this->shouldKeepWaiting($ready, $entry, $provedInTime)) {
             return RoutineOutcome::pending();
         }
 
         $result = $this->payload->freeze(['bool'], 1, true);
-        $this->history->complete($run, $entry, $result, null, null);
+        $this->history->complete($run, $entry, $result);
 
         return RoutineOutcome::returned(true);
     }
@@ -61,5 +61,21 @@ final readonly class WaitDispatcher
         }
 
         return ($wait->await->ready)();
+    }
+
+    private function hasExpiredWithoutProof(
+        bool $hasExpired,
+        WaitDefinition $wait,
+        bool $wasProvedInTime,
+    ): bool {
+        return $hasExpired && $wait->await !== null && ! $wasProvedInTime;
+    }
+
+    private function shouldKeepWaiting(
+        bool $isReady,
+        RoutineEntry $entry,
+        bool $wasProvedInTime,
+    ): bool {
+        return ! $isReady || ($entry->wasRecentlyCreated && ! $wasProvedInTime);
     }
 }

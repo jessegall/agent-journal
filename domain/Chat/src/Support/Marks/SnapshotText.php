@@ -21,12 +21,17 @@ final readonly class SnapshotText
         $spaced = preg_replace('/[\p{Cc}\p{Z}]+/u', ' ', $valid) ?? $valid;
         $clean = trim($spaced);
 
-        if (strlen($clean) <= $bytes) {
+        if (self::fitsByteLimit($clean, $bytes)) {
             return $clean;
         }
 
         $capacity = $bytes - strlen(self::ELLIPSIS);
 
         return mb_strcut($clean, 0, $capacity, 'UTF-8').self::ELLIPSIS;
+    }
+
+    private static function fitsByteLimit(string $clean, int $bytes): bool
+    {
+        return strlen($clean) <= $bytes;
     }
 }

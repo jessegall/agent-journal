@@ -43,14 +43,14 @@ final readonly class DeclaredSearch
     {
         $continuation = $arguments->optionalString('continuation');
 
-        if ($continuation !== null && self::isSignedCursor($continuation)) {
+        if ($this->hasSignedContinuation($continuation)) {
             return $this->signedCursor($continuation);
         }
 
         $request = $this->requestFrom($arguments, $continuation);
 
         if ($request->isDiscovery()) {
-            return $this->discover($request->discoveryPrefix(), $request->limit, null);
+            return $this->discover($request->discoveryPrefix(), $request->limit);
         }
 
         return $this->reply($this->main->search($this->owner(), $this->reader(), $request));
@@ -70,7 +70,7 @@ final readonly class DeclaredSearch
         );
     }
 
-    private function discover(string $prefix, int $limit, string|null $after): ToolResult
+    private function discover(string $prefix, int $limit, string|null $after = null): ToolResult
     {
         $page = $this->eligibility->discover($this->reader(), $prefix, $limit, $after);
         $next = [];
@@ -111,15 +111,15 @@ final readonly class DeclaredSearch
             $fields['reason'] = $reply->reason;
         }
 
-        if ($reply->failedSources !== []) {
+        if ($this->hasFailedSources($reply)) {
             $fields['failed_sources'] = $reply->failedSources;
         }
 
-        if ($reply->sourceChoices !== []) {
+        if ($this->hasSourceChoices($reply)) {
             $fields['source_choices'] = $reply->sourceChoices;
         }
 
-        if ($reply->scope instanceof ScopeResolution) {
+        if ($this->hasResolvedScope($reply)) {
             $fields['alternatives'] = array_map(
                 fn (DeclaredSearchable $source) => self::sourceOf($source),
                 $reply->scope->sources,
@@ -176,7 +176,7 @@ final readonly class DeclaredSearch
         return substr_count($continuation, '.') === 1;
     }
 
-    private function requestFrom(ToolArgumentSet $arguments, string|null $continuation): SearchRequest
+    private function requestFrom(ToolArgumentSet $arguments, string|null $continuation = null): SearchRequest
     {
         $query = $arguments->optionalString('query');
         $within = $arguments->optionalString('within');
@@ -192,5 +192,26 @@ final readonly class DeclaredSearch
             shouldDiscover: $shouldDiscover,
             prefix: $prefix,
         );
+    }
+
+    private function hasFailedSources(SearchOutput $reply): bool
+    {
+        return $reply->failedSources !== [];
+    }
+
+    private function hasSourceChoices(SearchOutput $reply): bool
+    {
+        return $reply->sourceChoices !== [];
+    }
+
+    /** @phpstan-assert-if-true !=null $continuation */
+    private function hasSignedContinuation(string|null $continuation = null): bool
+    {
+        return $continuation !== null && self::isSignedCursor($continuation);
+    }
+
+    private function hasResolvedScope(SearchOutput $reply): bool
+    {
+        return $reply->scope instanceof ScopeResolution;
     }
 }

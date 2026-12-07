@@ -29,7 +29,7 @@ final readonly class ExecOutput
      */
     public function read(int $byteLimit): string
     {
-        if ($this->received->getSize() === 0 && ! $this->isClosed()) {
+        if ($this->needsBytes()) {
             $this->transfer->tick();
         }
 
@@ -64,12 +64,23 @@ final readonly class ExecOutput
         }
 
         // A failed request resolves to its exception rather than rejecting.
-        if ($reply instanceof Throwable) {
+        if (self::isTransferFailure($reply)) {
             throw ExecStreamFailed::lost($this->execId, $reply);
         }
 
         if (! $reply->successful()) {
             throw ExecStreamFailed::refused($this->execId, (string) $reply->status());
         }
+    }
+
+    private function needsBytes(): bool
+    {
+        return $this->received->getSize() === 0 && ! $this->isClosed();
+    }
+
+    /** @phpstan-assert-if-true Throwable $reply */
+    private static function isTransferFailure(mixed $reply): bool
+    {
+        return $reply instanceof Throwable;
     }
 }

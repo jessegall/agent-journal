@@ -22,7 +22,7 @@ final class ProcessEventResource extends Resource
         public readonly string $processRunId,
         public readonly int $sequence,
         public readonly string $type,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        public readonly CarbonImmutable|null $createdAt = null,
+        public readonly CarbonImmutable|null $updatedAt = null,
     ) {}
 }

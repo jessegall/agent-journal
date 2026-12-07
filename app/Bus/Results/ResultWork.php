@@ -122,7 +122,7 @@ final class ResultWork
     {
         $this->effects->assertHealthy();
 
-        if ($this->pieces > self::PIECES_PER_ATTEMPT_LIMIT || $unit->hasFailed()) {
+        if ($this->hasNoCapacityForPiece($unit)) {
             throw EventUnitRefused::failedBeforeCommit('the attempt');
         }
     }
@@ -143,11 +143,11 @@ final class ResultWork
      */
     public function enqueueEvent(ResultOrigin $origin, Event $event): void
     {
-        if ($this->isKeptByOrigin) {
+        if ($this->isKeptByOrigin()) {
             return;
         }
 
-        if ($this->unit === null && $this->outsideDelivery !== null) {
+        if ($this->hasOutsideDelivery()) {
             $origin->during(fn () => $this->outsideDelivery->deliver($event, null));
 
             return;
@@ -156,7 +156,7 @@ final class ResultWork
         $unit = $this->unitFor($origin);
 
         // A fact its listeners answer at once is delivered now, so the yield that gave it resumes with the answer.
-        if ($event instanceof RepliedAtOnce) {
+        if ($this->isRepliedAtOnce($event)) {
             $origin->during(fn () => $unit->deliverAtOnce($event));
 
             return;
@@ -167,7 +167,7 @@ final class ResultWork
 
     public function enqueuePush(ResultOrigin $origin, AgentState $state): void
     {
-        if ($this->isKeptByOrigin) {
+        if ($this->isKeptByOrigin()) {
             return;
         }
 
@@ -254,5 +254,30 @@ final class ResultWork
         }
 
         return $this->unit;
+    }
+
+    /** @phpstan-assert-if-true RepliedAtOnce $event */
+    private function isRepliedAtOnce(Event $event): bool
+    {
+        return $event instanceof RepliedAtOnce;
+    }
+
+    private function hasNoCapacityForPiece(EventUnit $unit): bool
+    {
+        return $this->pieces > self::PIECES_PER_ATTEMPT_LIMIT || $unit->hasFailed();
+    }
+
+    private function isKeptByOrigin(): bool
+    {
+        return (bool) ($this->isKeptByOrigin);
+    }
+
+    /**
+     * @phpstan-assert-if-true =null $this->unit
+     * @phpstan-assert-if-true !=null $this->outsideDelivery
+     */
+    private function hasOutsideDelivery(): bool
+    {
+        return $this->unit === null && $this->outsideDelivery !== null;
     }
 }

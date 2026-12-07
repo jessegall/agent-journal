@@ -34,10 +34,19 @@ final class PublicationCard extends Data
      */
     public function summaryLine(): string
     {
-        if (is_string($this->excerpt) && is_string($this->foundIn)) {
+        if ($this->hasSearchExcerpt()) {
             return "{$this->foundIn}: {$this->excerpt}";
         }
 
         return $this->abstract;
+    }
+
+    /**
+     * @phpstan-assert-if-true =string $this->excerpt
+     * @phpstan-assert-if-true =string $this->foundIn
+     */
+    private function hasSearchExcerpt(): bool
+    {
+        return is_string($this->excerpt) && is_string($this->foundIn);
     }
 }

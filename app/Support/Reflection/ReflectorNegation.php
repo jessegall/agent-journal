@@ -31,10 +31,16 @@ final readonly class ReflectorNegation
     {
         $isTrue = $this->type->{$method}(...$arguments);
 
-        if (! is_bool($isTrue)) {
+        if (! $this->isIsTrueBoolean($isTrue)) {
             throw QuestionNotNegatable::for($method);
         }
 
         return ! $isTrue;
+    }
+
+    /** @phpstan-assert-if-true bool $isTrue */
+    private function isIsTrueBoolean(mixed $isTrue): bool
+    {
+        return is_bool($isTrue);
     }
 }

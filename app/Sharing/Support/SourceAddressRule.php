@@ -12,11 +12,11 @@ use Illuminate\Http\Request;
  */
 final readonly class SourceAddressRule
 {
-    private function __construct(private string|null $header) {}
+    private function __construct(private string|null $header = null) {}
 
     public static function none(): self
     {
-        return new self(null);
+        return new self();
     }
 
     public static function forHeader(string $header): self
@@ -35,10 +35,15 @@ final readonly class SourceAddressRule
 
         $address = trim((string) $request->headers->get($this->header));
 
-        if (filter_var($address, FILTER_VALIDATE_IP) === false) {
+        if ($this->hasInvalidAddress($address)) {
             return null;
         }
 
         return $address;
+    }
+
+    private function hasInvalidAddress(string $address): bool
+    {
+        return filter_var($address, FILTER_VALIDATE_IP) === false;
     }
 }

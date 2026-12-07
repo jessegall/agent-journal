@@ -93,10 +93,15 @@ final class PlanCardData extends Data
 
     private static function start(PlanCard $card): StartPlanData|null
     {
-        if (! $card->canStart) {
+        if (! self::canStartPlan($card)) {
             return null;
         }
 
         return StartPlanData::from(['planId' => (string) $card->id, 'planNumber' => (string) $card->number]);
+    }
+
+    private static function canStartPlan(PlanCard $card): bool
+    {
+        return (bool) ($card->canStart);
     }
 }

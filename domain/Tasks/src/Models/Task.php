@@ -339,7 +339,7 @@ final class Task extends JournalModel implements
      *
      * @param  Option<AssignmentHolder>  $holder
      */
-    public function card(Option $holder, TaskExecution|null $execution): TaskCard
+    public function card(Option $holder, TaskExecution|null $execution = null): TaskCard
     {
         return new TaskCard(
             new WorkCard($this->id, $this->number, $this->title, $this->projectOwner(), $holder),
@@ -353,7 +353,7 @@ final class Task extends JournalModel implements
      *
      * @param  Option<AssignmentHolder>  $holder
      */
-    public function details(Option $holder, TaskExecution|null $execution): TaskDetail
+    public function details(Option $holder, TaskExecution|null $execution = null): TaskDetail
     {
         return TaskDetailsFactory::details($this, $holder, $execution);
     }
@@ -363,7 +363,7 @@ final class Task extends JournalModel implements
      *
      * @param  Option<AssignmentHolder>  $holder
      */
-    public function detailsWithText(Option $holder, TaskExecution|null $execution): TaskDetail
+    public function detailsWithText(Option $holder, TaskExecution|null $execution = null): TaskDetail
     {
         return $this->details($holder, $execution)->withText(TaskDetailsFactory::text($this));
     }
@@ -416,7 +416,7 @@ final class Task extends JournalModel implements
     protected function currentRun(): Attribute
     {
         return Accessor::get(function () {
-            if ($this->run_number === 0) {
+            if ($this->hasNeverStarted()) {
                 return None::create();
             }
 
@@ -785,5 +785,10 @@ final class Task extends JournalModel implements
     public function numberGroup(): BelongsTo
     {
         return $this->belongsTo(NumberGroup::class, 'number_group_id');
+    }
+
+    private function hasNeverStarted(): bool
+    {
+        return $this->run_number === 0;
     }
 }

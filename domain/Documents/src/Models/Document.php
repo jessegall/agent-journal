@@ -64,6 +64,7 @@ use PhpOption\Option;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read mixed $card
+ * @property-read DocumentRevision|null $currentPublishedRevision
  * @property-read DocumentRevision|null $currentRevision
  * @property-read mixed $dock_card
  * @property-read DocumentDraft|null $draft
@@ -317,18 +318,16 @@ final class Document extends JournalModel implements
         return $this->belongsTo(DocumentRevision::class, 'current_revision_id');
     }
 
-    /** @return Option<DocumentRevision> */
-    public function publishedRevisionAt(int|null $version): Option
+    /** @return BelongsTo<DocumentRevision, $this> */
+    public function currentPublishedRevision(): BelongsTo
     {
-        $revisions = $this->revisions()->closed();
+        return $this->currentRevision()->closed();
+    }
 
-        if ($version === null) {
-            $revision = $revisions->whereKey($this->current_revision_id)->first();
-
-            return Option::fromValue($revision);
-        }
-
-        $revision = $revisions->numbered($version)->first();
+    /** @return Option<DocumentRevision> */
+    public function publishedRevisionAt(int $version): Option
+    {
+        $revision = $this->revisions()->closed()->numbered($version)->first();
 
         return Option::fromValue($revision);
     }
@@ -466,7 +465,7 @@ final class Document extends JournalModel implements
 
     private function matchingRevision(string $relation): DocumentRevision|null
     {
-        if ($relation !== 'revisions') {
+        if ($this->isNotRevisionRelation($relation)) {
             return $this->currentRevision;
         }
 
@@ -501,5 +500,10 @@ final class Document extends JournalModel implements
     public function retainedDrafts(): HasMany
     {
         return $this->hasMany(RetainedDraft::class, 'document_id');
+    }
+
+    private function isNotRevisionRelation(string $relation): bool
+    {
+        return $relation !== 'revisions';
     }
 }

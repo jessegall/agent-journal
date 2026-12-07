@@ -21,7 +21,7 @@ final readonly class TaskDetailsFactory
      *
      * @param  Option<AssignmentHolder>  $holder
      */
-    public static function details(Task $task, Option $holder, TaskExecution|null $execution): TaskDetail
+    public static function details(Task $task, Option $holder, TaskExecution|null $execution = null): TaskDetail
     {
         $taskResource = $task->asResource();
 

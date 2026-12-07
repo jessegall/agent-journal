@@ -16,6 +16,6 @@ final class NotificationLink extends Dto
         public readonly string $title,
         public readonly string $url,
         #[Ulid]
-        public readonly string|null $projectId,
+        public readonly string|null $projectId = null,
     ) {}
 }

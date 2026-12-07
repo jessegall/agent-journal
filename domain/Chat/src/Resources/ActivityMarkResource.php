@@ -26,9 +26,9 @@ final class ActivityMarkResource extends Resource
         public readonly string $id,
         #[Hidden]
         public readonly ActorReference $actor,
-        public readonly ActivityMarkType|null $type,
-        public readonly string|null $subject,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        public readonly ActivityMarkType|null $type = null,
+        public readonly string|null $subject = null,
+        public readonly CarbonImmutable|null $createdAt = null,
+        public readonly CarbonImmutable|null $updatedAt = null,
     ) {}
 }

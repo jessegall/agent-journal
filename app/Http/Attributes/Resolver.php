@@ -184,7 +184,7 @@ final class Resolver extends ResolverBase implements InjectsPropertyValue
     {
         $value = $this->read();
 
-        if ($value instanceof Optional) {
+        if ($this->isOptional($value)) {
             return null;
         }
 
@@ -206,13 +206,13 @@ final class Resolver extends ResolverBase implements InjectsPropertyValue
             return $this->scrolled();
         }
 
-        if ($events === [] && $valueType === LiveProp::class && $this->followsSubject()) {
+        if ($this->needsSubjectEvents($events, $valueType)) {
             return $this->read();
         }
 
         $inertiaValue = new $valueType($this->read(...));
 
-        if ($events === [] || ! $inertiaValue instanceof SupportsLiveUpdates) {
+        if ($this->hasNoLiveUpdates($events, $inertiaValue)) {
             return $inertiaValue;
         }
 
@@ -228,7 +228,7 @@ final class Resolver extends ResolverBase implements InjectsPropertyValue
     {
         $resolver = $this->builtResolver();
 
-        if (! $resolver instanceof ScrollPageResolver) {
+        if (! $this->isScrollPageResolver($resolver)) {
             throw ResolverRefused::notScrolled($this->resolver);
         }
 
@@ -249,7 +249,7 @@ final class Resolver extends ResolverBase implements InjectsPropertyValue
 
         $resolver = $this->builtResolver();
 
-        if (! $resolver instanceof LiveSubject) {
+        if (! $this->isLiveSubject($resolver)) {
             return $this->invalidatedBy;
         }
 
@@ -268,7 +268,7 @@ final class Resolver extends ResolverBase implements InjectsPropertyValue
      */
     private function eventOfSubject(string|PageData $event, string $subject): string
     {
-        if ($event instanceof PageData) {
+        if ($this->isPageData($event)) {
             return $event->eventNameFor($subject);
         }
 
@@ -292,10 +292,68 @@ final class Resolver extends ResolverBase implements InjectsPropertyValue
             return $this->read();
         }
 
-        if ($valueType === ScrollProp::class && $this->declares($dataProperty, DeferProp::class)) {
+        if ($this->isDeferredScroll($valueType, $dataProperty)) {
             return $this->scrolled()->defer();
         }
 
         return $this->inertiaValueOf($valueType);
+    }
+
+    /** @phpstan-assert-if-true Optional $value */
+    private function isOptional(mixed $value): bool
+    {
+        return $value instanceof Optional;
+    }
+
+    /**
+     * @param  ResolverContract<mixed>  $resolver
+     *
+     * @phpstan-assert-if-true ScrollPageResolver<mixed> $resolver
+     */
+    private function isScrollPageResolver(ResolverContract $resolver): bool
+    {
+        return $resolver instanceof ScrollPageResolver;
+    }
+
+    /**
+     * @param  ResolverContract<mixed>  $resolver
+     *
+     * @phpstan-assert-if-true LiveSubject $resolver
+     */
+    private function isLiveSubject(ResolverContract $resolver): bool
+    {
+        return $resolver instanceof LiveSubject;
+    }
+
+    /** @phpstan-assert-if-true PageData $event */
+    private function isPageData(string|PageData $event): bool
+    {
+        return $event instanceof PageData;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $events
+     *
+     * @phpstan-assert-if-true =array{} $events
+     */
+    private function needsSubjectEvents(array $events, string $valueType): bool
+    {
+        return $events === [] && $valueType === LiveProp::class && $this->followsSubject();
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $events
+     *
+     * @phpstan-assert-if-false !=array{} $events
+     * @phpstan-assert-if-false =\Inertia\SupportsLiveUpdates $inertiaValue
+     */
+    private function hasNoLiveUpdates(array $events, object $inertiaValue): bool
+    {
+        return $events === [] || ! $inertiaValue instanceof SupportsLiveUpdates;
+    }
+
+    private function isDeferredScroll(string $valueType, DataProperty $dataProperty): bool
+    {
+        return $valueType === ScrollProp::class && $this->declares($dataProperty, DeferProp::class);
     }
 }

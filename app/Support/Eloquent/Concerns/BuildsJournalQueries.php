@@ -86,11 +86,17 @@ trait BuildsJournalQueries
         $related = parent::newRelatedInstance($class);
 
         foreach ($this->readLocks as $lock) {
-            if ($related instanceof LockingModel) {
+            if ($this->isLockingModel($related)) {
                 $related->rememberReadLock($lock->ofRelated());
             }
         }
 
         return $related;
+    }
+
+    /** @phpstan-assert-if-true LockingModel $related */
+    private function isLockingModel(mixed $related): bool
+    {
+        return $related instanceof LockingModel;
     }
 }

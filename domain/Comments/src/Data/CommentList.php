@@ -30,8 +30,8 @@ final class CommentList extends Data
         #[MapName('items')]
         #[WithCast(CommentViewsCast::class)]
         public readonly array $comments,
-        public readonly string|null $after,
-        public readonly string|null $nextAfter,
+        public readonly string|null $after = null,
+        public readonly string|null $nextAfter = null,
     ) {}
 
     /**

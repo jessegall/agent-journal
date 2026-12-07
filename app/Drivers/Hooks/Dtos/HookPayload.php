@@ -73,7 +73,7 @@ final class HookPayload extends Dto
      */
     public function closingWords(): string
     {
-        if (is_string($this->lastAssistantMessage)) {
+        if ($this->isLastAssistantMessageText()) {
             return trim($this->lastAssistantMessage);
         }
 
@@ -98,7 +98,7 @@ final class HookPayload extends Dto
      */
     public function measured(HookIdentity $hook, int $driverWindowTokens): HookIdentity
     {
-        if (! is_int($this->journalContextTokens)) {
+        if (! $this->isJournalContextTokensInteger()) {
             return $hook;
         }
 
@@ -154,7 +154,7 @@ final class HookPayload extends Dto
      */
     public function workFolder(): string
     {
-        if (is_string($this->workingFolder)) {
+        if ($this->isWorkingFolderText()) {
             return $this->workingFolder;
         }
 
@@ -188,7 +188,7 @@ final class HookPayload extends Dto
 
     public function errorText(): string
     {
-        if (is_string($this->error)) {
+        if ($this->isErrorText()) {
             return $this->error;
         }
 
@@ -240,7 +240,7 @@ final class HookPayload extends Dto
      */
     public function toolArguments(): DriverToolInput
     {
-        if ($this->toolInput instanceof Optional) {
+        if ($this->isOptional()) {
             throw UnreadablePayload::missing('tool_input');
         }
 
@@ -257,10 +257,46 @@ final class HookPayload extends Dto
 
     private function required(string|Optional $hookField, string $field): string
     {
-        if ($hookField instanceof Optional) {
+        if ($this->isOptionalField($hookField)) {
             throw UnreadablePayload::missing($field);
         }
 
         return $hookField;
+    }
+
+    /** @phpstan-assert-if-true string $this->lastAssistantMessage */
+    private function isLastAssistantMessageText(): bool
+    {
+        return is_string($this->lastAssistantMessage);
+    }
+
+    /** @phpstan-assert-if-true int $this->journalContextTokens */
+    private function isJournalContextTokensInteger(): bool
+    {
+        return is_int($this->journalContextTokens);
+    }
+
+    /** @phpstan-assert-if-true string $this->workingFolder */
+    private function isWorkingFolderText(): bool
+    {
+        return is_string($this->workingFolder);
+    }
+
+    /** @phpstan-assert-if-true string $this->error */
+    private function isErrorText(): bool
+    {
+        return is_string($this->error);
+    }
+
+    /** @phpstan-assert-if-true Optional $this->toolInput */
+    private function isOptional(): bool
+    {
+        return $this->toolInput instanceof Optional;
+    }
+
+    /** @phpstan-assert-if-true Optional $field */
+    private function isOptionalField(Optional|string $field): bool
+    {
+        return $field instanceof Optional;
     }
 }

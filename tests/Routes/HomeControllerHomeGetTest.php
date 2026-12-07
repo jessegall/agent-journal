@@ -8,6 +8,7 @@ use App\Http\Pages\Home\HomePage;
 use App\Setups\Commands\EnterSetups\EnterSetupsCommand;
 use App\Setups\Data\SetupEntryData;
 use Inertia\Testing\AssertableInertia;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -83,5 +84,10 @@ final class HomeControllerHomeGetTest extends GuardedRouteEntryTestCase
         return RouteCall::as(Caller::User)
             ->expects(EnterSetupsCommand::class)
             ->reply(EnterSetupsCommand::class, new SetupEntryData([]));
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

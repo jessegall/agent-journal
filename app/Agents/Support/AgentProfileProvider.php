@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Agents\Support;
 
+use App\Access\Data\SessionAuthorization;
 use App\Agents\Models\Agent;
-use App\Profiles\Data\ProfileAuthorization;
-use App\Sessions\Contracts\ProfileRepository;
+use App\Sessions\Contracts\AgentProfileReader;
 use PhpOption\Option;
 
 /**
@@ -17,11 +17,11 @@ final readonly class AgentProfileProvider
 {
     public function __construct(
 
-        private ProfileRepository $profiles,
+        private AgentProfileReader $profiles,
 
     ) {}
 
-    public function profileAuthorizationOf(Agent $agent): ProfileAuthorization
+    public function profileAuthorizationOf(Agent $agent): SessionAuthorization
     {
         $found = Option::fromValue($agent->liveSession);
 

@@ -46,7 +46,7 @@ final readonly class PaletteSearch
     {
         $term = trim($input->query);
 
-        if ($input->continuation === null && mb_strlen($term) < SearchText::CHARACTER_MINIMUM) {
+        if ($this->hasShortInitialSearch($input, $term)) {
             return $this->tooShort($input->query);
         }
 
@@ -172,5 +172,10 @@ final readonly class PaletteSearch
         }
 
         return $route.$path;
+    }
+
+    private function hasShortInitialSearch(SearchInput $input, string $term): bool
+    {
+        return $input->continuation === null && mb_strlen($term) < SearchText::CHARACTER_MINIMUM;
     }
 }

@@ -51,10 +51,10 @@ final readonly class HandleStartProbeContainer
             return $this->observeStart($request, $failure);
         }
 
-        return $this->observeStart($request, null);
+        return $this->observeStart($request);
     }
 
-    private function observeStart(ProbeStart $request, Throwable|null $failure): string
+    private function observeStart(ProbeStart $request, Throwable|null $failure = null): string
     {
         $found = $this->inspection->inspect($request->container);
 

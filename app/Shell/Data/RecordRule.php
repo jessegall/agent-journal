@@ -89,7 +89,9 @@ final class RecordRule extends Data
      */
     private static function placeholder(string $placeholder): string
     {
-        if (preg_match('/^\{([a-z_]{1,32}):(int|word|rest|text)\}$/', $placeholder, $match) !== 1) {
+        $hasPlaceholder = preg_match('/^\{([a-z_]{1,32}):(int|word|rest|text)\}$/', $placeholder, $match) === 1;
+
+        if (! $hasPlaceholder) {
             throw ReaderDefinitionInvalid::placeholder($placeholder);
         }
 
@@ -98,10 +100,15 @@ final class RecordRule extends Data
 
     private static function patternSegment(int $index, string $segment): string
     {
-        if ($index % 2 === 0) {
+        if (self::isLiteralSegment($index)) {
             return preg_quote($segment, '/');
         }
 
         return self::placeholder($segment);
+    }
+
+    private static function isLiteralSegment(int $index): bool
+    {
+        return $index % 2 === 0;
     }
 }

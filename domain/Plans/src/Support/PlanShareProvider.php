@@ -83,13 +83,12 @@ final readonly class PlanShareProvider implements ShareRecordProvider
         return new ShareRecordPage(
             $cards,
             $ineligible,
-            null,
         );
     }
 
     public function readRelated(ShareRelationRequest $read, ShareBudget $budget): ShareRecordPage
     {
-        return new ShareRecordPage([], [], null);
+        return new ShareRecordPage([], []);
     }
 
     /**
@@ -109,7 +108,7 @@ final readonly class PlanShareProvider implements ShareRecordProvider
      */
     private function summaryOf(RecordIdentity $record, ShareBudget $budget): Plan
     {
-        if ($record->type !== Plan::linkType()) {
+        if ($this->hasWrongPlanType($record)) {
             throw RecordUnavailable::forActor($record);
         }
 
@@ -129,5 +128,10 @@ final readonly class PlanShareProvider implements ShareRecordProvider
         $plans = $this->plan->amongWithColumns($ids, self::SUMMARY_COLUMNS)->many()->resolve();
 
         return [...$plans->map(fn (Plan $plan) => $plan->share_card)];
+    }
+
+    private function hasWrongPlanType(RecordIdentity $record): bool
+    {
+        return $record->type !== Plan::linkType();
     }
 }

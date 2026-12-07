@@ -34,7 +34,7 @@ final class GatewayChildren
 
     public function stop(string $reference): void
     {
-        if (! array_key_exists($reference, $this->children)) {
+        if (! $this->hasRegisteredChild($reference)) {
             return;
         }
 
@@ -63,5 +63,10 @@ final class GatewayChildren
         if ($child->running()) {
             $child->signal(self::KILL);
         }
+    }
+
+    private function hasRegisteredChild(string $reference): bool
+    {
+        return array_key_exists($reference, $this->children);
     }
 }

@@ -9,6 +9,7 @@ use Domain\Chat\Data\ChatItemsPageData;
 use Domain\Chat\Exceptions\SubagentViewRefused;
 use Domain\Chat\Http\Loaders\SubagentChatLoader;
 use Domain\Chat\Tests\TestCase;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 
@@ -54,5 +55,10 @@ final class SubagentChatLoaderTest extends TestCase
         $agentId = $this->journal->agentCalled($agent)->id;
 
         return $this->app->make(SubagentChatLoader::class)(AgentInput::validateAndCreate(['agentId' => $agentId]));
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

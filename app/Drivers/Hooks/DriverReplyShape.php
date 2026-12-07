@@ -189,7 +189,7 @@ final class DriverReplyShape
             throw InvalidObservationReply::forReply($type->value);
         }
 
-        if ($reply->shownContext($texts) === [] || ! $event->hasReaderAfterIt()) {
+        if (self::hasNoReadableContext($reply, $texts, $event)) {
             return DriverReply::emptyObject();
         }
 
@@ -199,5 +199,13 @@ final class DriverReplyShape
         ]]);
 
         return DriverReply::json($contextBody);
+    }
+
+    private static function hasNoReadableContext(
+        HookReply $reply,
+        AgentTextRenderer $texts,
+        HookEvent $event,
+    ): bool {
+        return $reply->shownContext($texts) === [] || ! $event->hasReaderAfterIt();
     }
 }

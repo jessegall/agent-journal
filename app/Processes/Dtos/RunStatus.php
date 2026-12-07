@@ -14,7 +14,7 @@ final class RunStatus extends Dto
     public function __construct(
         public readonly LifecycleStatus $lifecycle,
         public readonly CaptureStatus $captureState,
-        public readonly CarbonImmutable|null $startedAt,
-        public readonly CarbonImmutable|null $endedAt,
+        public readonly CarbonImmutable|null $startedAt = null,
+        public readonly CarbonImmutable|null $endedAt = null,
     ) {}
 }

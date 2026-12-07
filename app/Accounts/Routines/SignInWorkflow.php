@@ -48,7 +48,7 @@ final readonly class SignInWorkflow
         $run = $this->runOf($attempt);
         $id = $attempt->container_id;
 
-        if ($run === null || $id === null || ! $run->status->isRunnable()) {
+        if ($this->hasNoRunnableAttempt($run, $id)) {
             return;
         }
 
@@ -56,7 +56,7 @@ final readonly class SignInWorkflow
 
         $digest = $observed->digest ?? 'container-unavailable';
 
-        if ($digest !== $attempt->observation_digest) {
+        if ($this->hasChangedObservation($digest, $attempt)) {
             $this->wake($run, $attempt, $digest);
         }
     }
@@ -65,7 +65,7 @@ final readonly class SignInWorkflow
     {
         $run = $this->runOf($attempt);
 
-        if ($run === null || ! $run->status->isRunnable()) {
+        if ($this->hasNoRunnableSignIn($run)) {
             return false;
         }
 
@@ -95,5 +95,27 @@ final readonly class SignInWorkflow
         $type = SignInContainerRoutine::type();
 
         return ReadRoutineRun::forSubject($attempt->container_run_id, $type, $attempt->id);
+    }
+
+    private function hasChangedObservation(string $digest, SignInAttempt $attempt): bool
+    {
+        return $digest !== $attempt->observation_digest;
+    }
+
+    /**
+     * @phpstan-assert-if-false !=null $run
+     * @phpstan-assert-if-false !=null $id
+     */
+    private function hasNoRunnableAttempt(
+        RoutineRun|null $run = null,
+        string|null $id = null,
+    ): bool {
+        return $run === null || $id === null || ! $run->status->isRunnable();
+    }
+
+    /** @phpstan-assert-if-false !=null $run */
+    private function hasNoRunnableSignIn(RoutineRun|null $run = null): bool
+    {
+        return $run === null || ! $run->status->isRunnable();
     }
 }

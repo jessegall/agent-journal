@@ -62,11 +62,11 @@ final class Classification extends Dto
     {
         $holds = $this->foregroundHolds();
 
-        if ($this->segments === []) {
+        if (! $this->hasSegments()) {
             return WaitDecision::heldBy(0, 'segment:none');
         }
 
-        if ($holds === []) {
+        if (! $this->hasBlockedSegments($holds)) {
             return WaitDecision::timed();
         }
 
@@ -87,7 +87,7 @@ final class Classification extends Dto
         $operations = [];
 
         foreach ($this->segments as $segment) {
-            if ($segment->contracts !== []) {
+            if ($this->hasContracts($segment)) {
                 $operations[$segment->node] = $segment->contracts[0]->operation;
             }
         }
@@ -228,5 +228,26 @@ final class Classification extends Dto
         }
 
         return $holds;
+    }
+
+    /** @phpstan-assert-if-true !array{} $this->segments */
+    private function hasSegments(): bool
+    {
+        return $this->segments !== [];
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $holds
+     *
+     * @phpstan-assert-if-true !array{} $holds
+     */
+    private function hasBlockedSegments(array $holds): bool
+    {
+        return $holds !== [];
+    }
+
+    private function hasContracts(SegmentClassification $segment): bool
+    {
+        return $segment->contracts !== [];
     }
 }

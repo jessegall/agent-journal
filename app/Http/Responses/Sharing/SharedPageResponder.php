@@ -26,7 +26,7 @@ final readonly class SharedPageResponder
 
     public function page(SharedPage $page): Response
     {
-        if (! $page->isAllowed) {
+        if (! $this->isAllowed($page)) {
             return $this->unavailable();
         }
 
@@ -70,5 +70,10 @@ final readonly class SharedPageResponder
         $html = $this->views->make($view, $data)->render();
 
         return new Response($html, $status);
+    }
+
+    private function isAllowed(SharedPage $page): bool
+    {
+        return (bool) ($page->isAllowed);
     }
 }

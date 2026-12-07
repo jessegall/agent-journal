@@ -111,7 +111,7 @@ final readonly class DriverService
     public function terminalOfHostCommand(string $command): TerminalDriver
     {
         foreach ($this->terminalDrivers() as $driver) {
-            if ($driver->hostCommand() === $command) {
+            if ($this->usesHostCommand($driver, $command)) {
                 return $driver;
             }
         }
@@ -130,11 +130,23 @@ final readonly class DriverService
         $driver = $this->containerDriver($key);
 
         foreach ($driver->signInProtocols() as $protocol) {
-            if ($protocol->method() === $method) {
+            if ($this->usesSignInMethod($protocol, $method)) {
                 return $protocol;
             }
         }
 
         throw SignInRefused::methodUnavailable($driver->label(), $method);
+    }
+
+    private function usesHostCommand(TerminalDriver $driver, string $command): bool
+    {
+        return $driver->hostCommand() === $command;
+    }
+
+    private function usesSignInMethod(
+        SignInProtocol $protocol,
+        SignInMethod $method,
+    ): bool {
+        return $protocol->method() === $method;
     }
 }

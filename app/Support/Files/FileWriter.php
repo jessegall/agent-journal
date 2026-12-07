@@ -31,13 +31,11 @@ final readonly class FileWriter
         try {
             $this->writeNew($temporary, $bytes, $mode, $label);
 
-            if (! @rename($temporary, $real)) {
-                throw FileUnwritable::at($label);
-            }
+            $this->move($temporary, $real, $label);
 
             $this->syncFolderOf($real, $label);
         } finally {
-            if (file_exists($temporary)) {
+            if ($this->hasTemporaryFile($temporary)) {
                 @unlink($temporary);
             }
         }
@@ -49,7 +47,7 @@ final readonly class FileWriter
      */
     public function create(#[SensitiveParameter] string $real, string $bytes, int $mode, string $label): void
     {
-        if (file_exists($real) || is_link($real)) {
+        if ($this->hasFileOrLink($real)) {
             throw ExistingFileRefusal::at($label);
         }
 
@@ -60,7 +58,7 @@ final readonly class FileWriter
 
             $this->publishFile($temporary, $real, $label);
         } finally {
-            if (file_exists($temporary)) {
+            if ($this->hasTemporaryFile($temporary)) {
                 @unlink($temporary);
             }
         }
@@ -75,7 +73,9 @@ final readonly class FileWriter
         $handle = $this->opened($real, 'ab', $mode, $label);
 
         try {
-            if (! flock($handle, LOCK_EX)) {
+            $isLocked = flock($handle, LOCK_EX);
+
+            if (! $isLocked) {
                 throw FileUnwritable::at($label);
             }
 
@@ -101,19 +101,30 @@ final readonly class FileWriter
     ) {
         $openMode = 'cb';
 
-        if ($operation === LOCK_SH && file_exists($real)) {
+        if ($this->canOpenExistingFile($operation, $real)) {
             $openMode = 'rb';
         }
 
         $handle = $this->opened($real, $openMode, $mode, $label);
+        $this->lockOrClose($handle, $operation, $label);
 
-        if (! flock($handle, $operation)) {
+        return $handle;
+    }
+
+    /**
+     * @param  resource  $handle
+     * @param  LOCK_SH|LOCK_EX  $operation
+     */
+    private function lockOrClose(mixed $handle, int $operation, string $label): void
+    {
+        $isLocked = flock($handle, $operation);
+
+        if (! $isLocked) {
             fclose($handle);
 
             throw FileUnwritable::at($label);
         }
 
-        return $handle;
     }
 
     /**
@@ -130,7 +141,9 @@ final readonly class FileWriter
         $this->makeFolderAbove($real, $parentMode, $label);
         $this->makeFolder($real, $mode, $label);
 
-        if (! @chmod($real, $mode)) {
+        $changed = @chmod($real, $mode);
+
+        if (! $changed) {
             throw FileUnwritable::at($label);
         }
     }
@@ -140,7 +153,9 @@ final readonly class FileWriter
      */
     public function changeOwner(#[SensitiveParameter] string $real, int $userId, string $label): void
     {
-        if (! @chown($real, $userId)) {
+        $changed = @chown($real, $userId);
+
+        if (! $changed) {
             throw FileUnwritable::at($label);
         }
     }
@@ -158,11 +173,17 @@ final readonly class FileWriter
      */
     public function makeFolder(#[SensitiveParameter] string $real, int $mode, string $label): void
     {
-        if (is_dir($real)) {
+        if ($this->isFolder($real)) {
             return;
         }
 
-        if (! @mkdir($real, $mode, true) && ! is_dir($real)) {
+        $created = @mkdir($real, $mode, true);
+
+        if ($created) {
+            return;
+        }
+
+        if (! $this->isFolder($real)) {
             throw FileUnwritable::at($label);
         }
     }
@@ -172,11 +193,13 @@ final readonly class FileWriter
      */
     public function remove(#[SensitiveParameter] string $path, string $label): void
     {
-        if (! is_file($path) && ! is_link($path)) {
+        if ($this->hasNoFileOrLink($path)) {
             return;
         }
 
-        if (! @unlink($path)) {
+        $removed = @unlink($path);
+
+        if (! $removed) {
             throw FileUnwritable::at($label);
         }
     }
@@ -187,7 +210,7 @@ final readonly class FileWriter
      */
     public function removeFolder(#[SensitiveParameter] string $path, int $levels, string $label): void
     {
-        if (! is_dir($path) || is_link($path)) {
+        if ($this->hasNoRealFolder($path)) {
             return;
         }
 
@@ -195,7 +218,9 @@ final readonly class FileWriter
 
         $this->removeEntries($found, $label);
 
-        if (! @rmdir($path)) {
+        $removed = @rmdir($path);
+
+        if (! $removed) {
             throw FileUnwritable::at($label);
         }
     }
@@ -205,7 +230,9 @@ final readonly class FileWriter
      */
     public function link(#[SensitiveParameter] string $path, #[SensitiveParameter] string $target, string $label): void
     {
-        if (! @symlink($target, $path)) {
+        $linked = @symlink($target, $path);
+
+        if (! $linked) {
             throw FileUnwritable::at($label);
         }
     }
@@ -215,7 +242,9 @@ final readonly class FileWriter
      */
     public function move(#[SensitiveParameter] string $from, #[SensitiveParameter] string $to, string $label): void
     {
-        if (! @rename($from, $to)) {
+        $moved = @rename($from, $to);
+
+        if (! $moved) {
             throw FileUnwritable::at($label);
         }
     }
@@ -231,9 +260,7 @@ final readonly class FileWriter
         try {
             $this->writeFlushed($handle, $bytes, $label);
 
-            if (! fsync($handle)) {
-                throw FileUnwritable::at($label);
-            }
+            $this->sync($handle, $label);
         } finally {
             fclose($handle);
         }
@@ -246,7 +273,11 @@ final readonly class FileWriter
      */
     private function writeFlushed($handle, string $bytes, string $label): void
     {
-        if (fwrite($handle, $bytes) !== strlen($bytes) || ! fflush($handle)) {
+        $written = fwrite($handle, $bytes);
+        $expected = strlen($bytes);
+        $flushed = $written === $expected && fflush($handle);
+
+        if (! $flushed) {
             throw FileUnwritable::at($label);
         }
     }
@@ -264,9 +295,7 @@ final readonly class FileWriter
         }
 
         try {
-            if (! fsync($handle)) {
-                throw FileUnwritable::at($label);
-            }
+            $this->sync($handle, $label);
         } finally {
             fclose($handle);
         }
@@ -302,7 +331,7 @@ final readonly class FileWriter
 
     private function isRemoved(SplFileInfo $entry): bool
     {
-        if ($entry->isDir() && ! $entry->isLink()) {
+        if ($this->isRealFolder($entry)) {
             return @rmdir($entry->getPathname());
         }
 
@@ -311,7 +340,7 @@ final readonly class FileWriter
 
     private function writeRefusal(string $real, string $label): FileUnwritable|ExistingFileRefusal
     {
-        if (file_exists($real)) {
+        if ($this->hasExistingFile($real)) {
             return ExistingFileRefusal::at($label);
         }
 
@@ -323,7 +352,7 @@ final readonly class FileWriter
      */
     private function openRefusal(string $mode, string $real, string $label): FileUnwritable|ExistingFileRefusal
     {
-        if ($mode === 'xb' && file_exists($real)) {
+        if ($this->hasExclusivelyOpenFile($mode, $real)) {
             return ExistingFileRefusal::at($label);
         }
 
@@ -340,11 +369,23 @@ final readonly class FileWriter
         #[SensitiveParameter] string $real,
         string $label,
     ): void {
-        if (! @link($temporary, $real)) {
+        $linked = @link($temporary, $real);
+
+        if (! $linked) {
             throw $this->writeRefusal($real, $label);
         }
 
         $this->syncFolderOf($real, $label);
+    }
+
+    /** @param resource $handle */
+    private function sync($handle, string $label): void
+    {
+        $synced = fsync($handle);
+
+        if (! $synced) {
+            throw FileUnwritable::at($label);
+        }
     }
 
     /** @return list<SplFileInfo> */
@@ -358,7 +399,7 @@ final readonly class FileWriter
         $found = [];
 
         foreach ($entries as $entry) {
-            if ($entries->getDepth() + 1 > $levels) {
+            if ($this->exceedsWalkDepth($entries, $levels)) {
                 throw FolderTooDeep::at($label, $levels);
             }
 
@@ -378,5 +419,57 @@ final readonly class FileWriter
                 throw FileUnwritable::at($label);
             }
         }
+    }
+
+    private function hasTemporaryFile(string $temporary): bool
+    {
+        return file_exists($temporary);
+    }
+
+    private function hasFileOrLink(string $real): bool
+    {
+        return file_exists($real) || is_link($real);
+    }
+
+    private function canOpenExistingFile(int $operation, string $real): bool
+    {
+        return $operation === LOCK_SH && file_exists($real);
+    }
+
+    /** @phpstan-impure */
+    private function isFolder(string $real): bool
+    {
+        return is_dir($real);
+    }
+
+    private function hasNoFileOrLink(string $path): bool
+    {
+        return ! is_file($path) && ! is_link($path);
+    }
+
+    private function hasNoRealFolder(string $path): bool
+    {
+        return ! is_dir($path) || is_link($path);
+    }
+
+    private function isRealFolder(SplFileInfo $entry): bool
+    {
+        return $entry->isDir() && ! $entry->isLink();
+    }
+
+    private function hasExistingFile(string $real): bool
+    {
+        return file_exists($real);
+    }
+
+    private function hasExclusivelyOpenFile(string $mode, string $real): bool
+    {
+        return $mode === 'xb' && file_exists($real);
+    }
+
+    /** @param  RecursiveIteratorIterator<*>  $entries */
+    private function exceedsWalkDepth(RecursiveIteratorIterator $entries, int $levels): bool
+    {
+        return $entries->getDepth() + 1 > $levels;
     }
 }

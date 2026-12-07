@@ -38,10 +38,10 @@ final class JsonIntoDataTest extends TestCase
         'App\\Records\\Support\\Casts\\SettingsDocumentCast::get',
         'App\\Processes\\DeclarativeReader::lineOf',
         'App\\Console\\Concerns\\RunsApiPipelines::jsonOption',
-        'App\\Console\\Commands\\ImportProfileDraftCommand::readCommands',
+        'Domain\\Profiles\\Console\\Commands\\ImportProfileDraftCommand::readCommands',
         'App\\Skills\\ConditionTree::fromJson',
         'App\\Http\\Requests\\Log\\Dtos\\RecordedRequest::responseBodyOf',
-        'App\\Scripts\\ConditionParser::literal',
+        'Domain\\Scripts\\Support\\ConditionParser::literal',
     ];
 
     public function test_every_decoded_json_goes_straight_into_a_data_class(): void

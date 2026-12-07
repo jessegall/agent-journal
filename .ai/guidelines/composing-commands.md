@@ -61,10 +61,10 @@ final readonly class EndAgentSessionHandler implements CommandHandler
 
         $this->stopWaitingWork($session);
 
-        $id = $session->id;
+        $sessionId = $session->id;
 
-        yield new ReleaseSessionProjectsCommand($id);
-        yield new CloseSessionStackCommand($id);
+        yield new ReleaseSessionProjectsCommand($sessionId);
+        yield new CloseSessionStackCommand($sessionId);
 
         $this->end($session);
 
@@ -281,7 +281,10 @@ final readonly class ReleaseSessionProjectsHandler implements CommandHandler
 - A yield has a blank line above and below it. Yields that follow each other stand together, with no blank line
   between them.
 - A yielded command with more than three arguments has each argument on a line of its own.
-- `composer lint` writes both, so there is nothing to lay out by hand.
+- In `handle()`, keep consecutive statements of the same type together. Put one blank line between command reads,
+  resolver reads, expressions whose result is discarded, and other assignments when the statement type changes.
+  Control structures, returns, and yields keep their usual spacing.
+- `composer lint` writes this layout.
 
 ## What a command holds and gives back
 

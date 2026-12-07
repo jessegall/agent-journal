@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Commands\DefineSequence;
 
-use App\Resolvers\Scripts\ScriptTemplateResolver;
-use App\Scripts\Models\ScriptTemplate;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\AuthenticatedActor;
+use Domain\Scripts\Models\ScriptTemplate;
+use Domain\Scripts\Resolvers\ScriptTemplateResolver;
 use Domain\Sequences\Commands\Support\SequenceCommandHandler;
 use Domain\Sequences\Models\Sequence;
 use Domain\Sequences\Support\SequenceScriptSnapshot;

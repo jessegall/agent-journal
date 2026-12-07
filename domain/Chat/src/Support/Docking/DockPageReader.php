@@ -71,7 +71,7 @@ final readonly class DockPageReader
 
         $start = $this->start($token, $first, $viewer, $inboxKey);
 
-        if ($inbox === null || $start->hasEnded) {
+        if ($this->hasNoDockPage($inbox, $start)) {
             return new DockPageData([], $end->token($this->encrypter), false);
         }
 
@@ -110,7 +110,7 @@ final readonly class DockPageReader
         $shown = [];
 
         foreach ($page->cards as $card) {
-            if ($card instanceof EncodedCard) {
+            if ($this->isEncodedCard($card)) {
                 $shown[$card->entryId] = $card;
             }
         }
@@ -180,7 +180,7 @@ final readonly class DockPageReader
         return $cards;
     }
 
-    private static function listed(DockEntry $entry, EncodedCard|null $card): DockedSourceData
+    private static function listed(DockEntry $entry, EncodedCard|null $card = null): DockedSourceData
     {
         $entryResource = $entry->asResource();
 
@@ -233,8 +233,7 @@ final readonly class DockPageReader
 
                 $encoded = $this->encoder->encode($card->get(), $entry->id, $entry->source);
 
-                if (strlen(json_encode($encoded, JSON_THROW_ON_ERROR)) + $bytes > self::BYTE_LIMIT
-                    && $cards === []) {
+                if ($this->exceedsFirstCardBudget($encoded, $bytes, $cards)) {
                     $encoded = OversizedDockCardData::from(['entryId' => $entry->id]);
                 }
 
@@ -248,7 +247,7 @@ final readonly class DockPageReader
                 $bytes += $size;
                 $location = $next;
 
-                if (count($cards) === $wanted) {
+                if ($this->fillsPage($cards, $wanted)) {
                     return new DockPageData($cards, $location->token($this->encrypter), true);
                 }
             }
@@ -259,5 +258,37 @@ final readonly class DockPageReader
         }
 
         return new DockPageData($cards, $location->token($this->encrypter), true);
+    }
+
+    /** @param  array<array-key, mixed>  $cards */
+    private function fillsPage(array $cards, mixed $wanted): bool
+    {
+        return count($cards) === $wanted;
+    }
+
+    /** @phpstan-assert-if-false !=null $inbox */
+    private function hasNoDockPage(
+        Inbox|null $inbox,
+        DockCursor $start,
+    ): bool {
+        return $inbox === null || $start->hasEnded;
+    }
+
+    /** @phpstan-assert-if-true EncodedCard $card */
+    private function isEncodedCard(
+        OversizedDockCardData|EncodedCard $card,
+    ): bool {
+        return $card instanceof EncodedCard;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $cards
+     *
+     * @phpstan-assert-if-true =array{} $cards
+     */
+    private function exceedsFirstCardBudget(EncodedCard $encoded, int $bytes, array $cards): bool
+    {
+        return strlen(json_encode($encoded, JSON_THROW_ON_ERROR)) + $bytes > self::BYTE_LIMIT
+            && $cards === [];
     }
 }

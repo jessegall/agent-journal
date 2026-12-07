@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Domains\Domain;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\FunctionLike;
@@ -132,6 +133,19 @@ final class NameScan
         }
 
         return NameType::StaticAccess;
+    }
+
+    public static function declaresOptionalRequirement(Expr\ClassConstFetch $constantAccess): bool
+    {
+        $item = $constantAccess->getAttribute('parent');
+        $list = $item instanceof Node\ArrayItem ? $item->getAttribute('parent') : null;
+        $return = $list instanceof Expr\Array_ ? $list->getAttribute('parent') : null;
+        $method = $return instanceof Stmt\Return_ ? $return->getAttribute('parent') : null;
+        $class = $method instanceof Stmt\ClassMethod ? $method->getAttribute('parent') : null;
+
+        return $class instanceof Stmt\Class_
+            && $class->extends?->toString() === Domain::class
+            && $method->name->toString() === 'optionalRequires';
     }
 
     /**

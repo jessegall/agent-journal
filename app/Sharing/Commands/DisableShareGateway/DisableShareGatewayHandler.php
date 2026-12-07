@@ -45,11 +45,12 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
     public function handle(DisableShareGatewayCommand $command): GatewayConfiguration
     {
         $owner = $command->actor();
+
         ShareInstallation::create();
+
         $configuration = $this->configuration->resolve();
 
         $this->closeAffected($configuration, $owner);
-
         $configuration->disable();
         ShareAudit::createForSetup(ShareAuditType::GatewayChanged, $owner, 'disabled');
 

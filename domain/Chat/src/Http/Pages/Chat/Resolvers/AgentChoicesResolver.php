@@ -85,7 +85,7 @@ final class AgentChoicesResolver extends PageDataResolver implements ScrollPageR
 
     private function nextToken(AgentPageData $page): string|null
     {
-        if (! $page->next instanceof AgentPageCursorData) {
+        if (! $this->hasNextAgentPage($page)) {
             return null;
         }
 
@@ -99,5 +99,11 @@ final class AgentChoicesResolver extends PageDataResolver implements ScrollPageR
             $this->requestId,
             $next,
         ));
+    }
+
+    /** @phpstan-assert-if-true AgentPageCursorData $page->next */
+    private function hasNextAgentPage(AgentPageData $page): bool
+    {
+        return $page->next instanceof AgentPageCursorData;
     }
 }

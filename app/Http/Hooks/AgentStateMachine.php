@@ -75,9 +75,15 @@ final readonly class AgentStateMachine
 
     private function assertSupportedHook(HookInput $input, DriverCapability $capabilities): void
     {
-        if (! $input instanceof NativeHookObservation) {
+        if (! $this->isNativeHookObservation($input)) {
             $method = $input->methodName();
             $capabilities->assertSupports($method);
         }
+    }
+
+    /** @phpstan-assert-if-true NativeHookObservation $input */
+    private function isNativeHookObservation(HookInput $input): bool
+    {
+        return $input instanceof NativeHookObservation;
     }
 }

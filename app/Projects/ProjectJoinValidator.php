@@ -19,8 +19,17 @@ final readonly class ProjectJoinValidator implements ProjectJoinValidatorContrac
      */
     public function assertJoinable(object $joined, object $other): void
     {
-        if ($joined instanceof ProjectOwned && $other instanceof ProjectOwned) {
+        if ($this->areProjectOwned($joined, $other)) {
             $joined->assertSameProjectAs($other);
         }
+    }
+
+    /**
+     * @phpstan-assert-if-true =\App\Projects\Contracts\ProjectOwned $joined
+     * @phpstan-assert-if-true =\App\Projects\Contracts\ProjectOwned $other
+     */
+    private function areProjectOwned(object $joined, object $other): bool
+    {
+        return $joined instanceof ProjectOwned && $other instanceof ProjectOwned;
     }
 }

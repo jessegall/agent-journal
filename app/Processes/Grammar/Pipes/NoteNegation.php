@@ -19,7 +19,7 @@ final readonly class NoteNegation implements Pipe
         $cursor = $toParse->cursor();
 
         if (! $cursor->is(TokenType::Bang)) {
-            return new UnparsedPipedCommandList($toParse, null);
+            return new UnparsedPipedCommandList($toParse);
         }
 
         $start = $cursor->position();

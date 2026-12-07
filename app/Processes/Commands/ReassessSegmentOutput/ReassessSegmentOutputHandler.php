@@ -48,11 +48,12 @@ final readonly class ReassessSegmentOutputHandler implements CommandHandler
     public function handle(ReassessSegmentOutputCommand $command): Option
     {
         $segment = $this->run->resolve();
+
         $this->assertReplayable($segment);
 
         $pairs = $this->assessments->pairOf($segment);
 
-        if ($pairs === []) {
+        if (! $this->hasPairs($pairs)) {
             throw ReplayRefused::noPair($segment->operation);
         }
 
@@ -74,9 +75,10 @@ final readonly class ReassessSegmentOutputHandler implements CommandHandler
 
         $previous = $found->get();
 
-        $assessedUnder = $previous->ruleRevision()->firstOrFail()->payload->contracts;
+        $previous->assertHasRuleRevision();
+        $assessedUnder = $previous->ruleRevision->payload->contracts;
 
-        if ($assessedUnder === [] || $assessedUnder[0]->digest() !== $pair->contract->digest()) {
+        if ($this->hasDifferentAssessmentContract($assessedUnder, $pair)) {
             throw ReplayRefused::contractChanged($segment->id);
         }
     }
@@ -92,5 +94,25 @@ final readonly class ReassessSegmentOutputHandler implements CommandHandler
         if ($segment->lifecycle !== LifecycleStatus::Ended) {
             throw ReplayRefused::notEnded($segmentId);
         }
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $pairs
+     *
+     * @phpstan-assert-if-true !array{} $pairs
+     */
+    private function hasPairs(array $pairs): bool
+    {
+        return $pairs !== [];
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $assessedUnder
+     *
+     * @phpstan-assert-if-false !=array{} $assessedUnder
+     */
+    private function hasDifferentAssessmentContract(array $assessedUnder, ApprovedPair $pair): bool
+    {
+        return $assessedUnder === [] || $assessedUnder[0]->digest() !== $pair->contract->digest();
     }
 }

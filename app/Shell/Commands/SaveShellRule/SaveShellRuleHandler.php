@@ -72,7 +72,7 @@ final readonly class SaveShellRuleHandler implements CommandHandler
         $this->checks->assertCanBeProposed($rule, false);
         $project = $this->projects->find();
 
-        return $this->proposals->open($project, $owner, $command->requestId, $proposed, null);
+        return $this->proposals->open($project, $owner, $command->requestId, $proposed);
     }
 
     private function approvedReceipt(RuleProposal $proposal): ApprovalReceipt

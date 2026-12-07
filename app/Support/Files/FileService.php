@@ -208,7 +208,7 @@ final class FileService implements FilesContract
 
     public function link(FilePath $link, FilePath $target): void
     {
-        if ($target->rootFolder !== $link->rootFolder) {
+        if ($this->crossesRootFolder($target, $link)) {
             throw LinkLeavesRootFolder::from($link->label());
         }
 
@@ -314,7 +314,7 @@ final class FileService implements FilesContract
      */
     private function readOutsideRootFolders(string $path, int $limit): string
     {
-        if (! is_file($path)) {
+        if (! $this->hasFile($path)) {
             throw FileMissing::at($path);
         }
 
@@ -364,7 +364,7 @@ final class FileService implements FilesContract
     /**
      * The file's bytes, all of them or at most a limit, from a handle checked to be the file fingerprinted.
      */
-    private function loaded(FilePath $file, FileStat $stat, int|null $limit): string
+    private function loaded(FilePath $file, FileStat $stat, int|null $limit = null): string
     {
         $handle = $this->confinement->opened($file, $stat->realPath, 'rb');
 
@@ -406,7 +406,7 @@ final class FileService implements FilesContract
             throw FileJsonInvalid::at($file->label(), $error->getMessage(), $error);
         }
 
-        if (! is_array($decoded)) {
+        if (! $this->isDecodedArray($decoded)) {
             throw FileJsonInvalid::at($file->label(), 'it holds a single '.get_debug_type($decoded));
         }
 
@@ -433,7 +433,7 @@ final class FileService implements FilesContract
         $stat = $this->stat($file);
 
         if ($file->rootFolder->isPrivate()) {
-            $bytes = $this->contents->fresh($stat, fn () => $this->loaded($file, $stat, null));
+            $bytes = $this->contents->fresh($stat, fn () => $this->loaded($file, $stat));
 
             return $this->decoded($file, $bytes);
         }
@@ -441,7 +441,7 @@ final class FileService implements FilesContract
         return $this->contents->decoded(
             $stat,
             fn (string $bytes) => $this->decoded($file, $bytes),
-            fn () => $this->loaded($file, $stat, null),
+            fn () => $this->loaded($file, $stat),
         );
     }
 
@@ -461,10 +461,10 @@ final class FileService implements FilesContract
         $stat = $this->stat($file);
 
         if ($file->rootFolder->isPrivate()) {
-            return $this->contents->fresh($stat, fn () => $this->loaded($file, $stat, null));
+            return $this->contents->fresh($stat, fn () => $this->loaded($file, $stat));
         }
 
-        return $this->contents->kept($stat, fn () => $this->loaded($file, $stat, null));
+        return $this->contents->kept($stat, fn () => $this->loaded($file, $stat));
     }
 
     private function readAtMostFresh(FilePath $file, int $bytes): string
@@ -472,5 +472,23 @@ final class FileService implements FilesContract
         $stat = $this->stat($file);
 
         return $this->contents->fresh($stat, fn () => $this->loaded($file, $stat, $bytes));
+    }
+
+    private function crossesRootFolder(
+        FilePath $target,
+        FilePath $link,
+    ): bool {
+        return $target->rootFolder !== $link->rootFolder;
+    }
+
+    private function hasFile(string $path): bool
+    {
+        return is_file($path);
+    }
+
+    /** @phpstan-assert-if-true array<array-key, mixed> $decoded */
+    private function isDecodedArray(mixed $decoded): bool
+    {
+        return is_array($decoded);
     }
 }

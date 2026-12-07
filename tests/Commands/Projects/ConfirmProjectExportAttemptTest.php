@@ -9,15 +9,13 @@ use App\Http\Handover\OneTimeCode;
 use App\Projects\Commands\ConfirmProjectExportAttempt\ConfirmProjectExportAttemptCommand;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
 use App\Projects\Commands\RecordProjectExportPath\RecordProjectExportPathCommand;
-use App\Projects\Data\ExportKey;
+use App\Projects\Data\ConfirmedProjectExport;
 use App\Projects\Dtos\ProjectExport;
 use App\Projects\Enums\ProjectExportAttemptStatus;
 use App\Projects\Exceptions\ProjectFolderRefused;
-use App\Projects\Models\HostMachineFolder;
-use App\Projects\Models\Project;
-use App\Projects\Models\ProjectExportAttempt;
 use App\Projects\Project\ProjectExportCatalogue;
-use App\Support\Data\RecordIdentity;
+use App\Resolvers\Projects\ProjectExportAttemptResolver;
+use App\Resolvers\Projects\ProjectResolver;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -45,9 +43,7 @@ final class ConfirmProjectExportAttemptTest extends TestCase
         $attemptId = $this->reported($folder);
 
         $export = $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attemptId))->get();
-        $this->assertInstanceOf(ExportKey::class, $export);
-
-        $this->assertSame('my-shop-2', $export->key);
+        $this->assertEquals(ConfirmedProjectExport::requested('my-shop-2'), $export);
         $waiting = array_map(
             fn (ProjectExport $export) => [$export->id, $export->hostPath],
             $this->app->make(ProjectExportCatalogue::class)->waiting(),
@@ -55,7 +51,7 @@ final class ConfirmProjectExportAttemptTest extends TestCase
         $this->assertContains(['my-shop-2', $folder], $waiting);
         $this->assertSame(
             ProjectExportAttemptStatus::Confirmed,
-            ProjectExportAttempt::query()->acrossActors()->findOrFail($attemptId)->status,
+            ProjectExportAttemptResolver::one($attemptId)->resolve()->status,
         );
     }
 
@@ -63,20 +59,20 @@ final class ConfirmProjectExportAttemptTest extends TestCase
     {
         $attemptId = $this->reported('/Users/lee/tunler', 'lees-mac');
 
-        $project = $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attemptId))->get();
-        $this->assertInstanceOf(RecordIdentity::class, $project);
-
-        $folder = HostMachineFolder::query()->acrossActors()->sole();
-        $this->assertSame($folder->project_id, $project->id);
+        $confirmation = $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attemptId))->get();
+        $this->assertNotNull($confirmation->projectId);
+        $project = ProjectResolver::one($confirmation->projectId)->resolve();
+        $folder = $project->linkedFolder()->sole();
+        $this->assertEquals(ConfirmedProjectExport::linked($folder->project_id), $confirmation);
         $this->assertSame(['lees-mac', '/Users/lee/tunler'], [$folder->host_machine_name, $folder->path]);
-        $this->assertSame('tunler', Project::query()->findOrFail($folder->project_id)->label);
+        $this->assertSame('tunler', $project->label);
         $waiting = $this->app->make(ProjectExportCatalogue::class)->waiting();
         $this->assertNotContains('/Users/lee/tunler', array_column($waiting, 'hostPath'));
     }
 
     public function test_a_request_that_reported_nothing_is_refused(): void
     {
-        $attemptId = $this->journal->asOwner(new IssueProjectExportAttemptCommand('digest-1', null))->get()->id;
+        $attemptId = $this->journal->asOwner(new IssueProjectExportAttemptCommand('digest-1'))->get()->id;
 
         $this->expectExceptionObject(ProjectFolderRefused::attemptEnded());
 
@@ -109,7 +105,7 @@ final class ConfirmProjectExportAttemptTest extends TestCase
         string|null $hostMachineName = null,
         string|null $folderKeyDigest = null,
     ): string {
-        $attemptId = $this->journal->asOwner(new IssueProjectExportAttemptCommand('digest-1', null))->get()->id;
+        $attemptId = $this->journal->asOwner(new IssueProjectExportAttemptCommand('digest-1'))->get()->id;
         $report = new RecordProjectExportPathCommand('digest-1', $path, $hostMachineName, $folderKeyDigest);
         $this->journal->runAsJournal(CommandEntry::FolderReport, 'folder report', $report);
 

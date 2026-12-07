@@ -16,10 +16,16 @@ final readonly class MaxBytesRule implements ValidationRule
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        if (! is_string($value) || strlen($value) <= $this->byteLimit) {
+        if ($this->needsNoSizeValidation($value)) {
             return;
         }
 
         $fail("The :attribute may hold at most {$this->byteLimit} bytes.");
+    }
+
+    /** @phpstan-assert-if-false =string $value */
+    private function needsNoSizeValidation(mixed $value): bool
+    {
+        return ! is_string($value) || strlen($value) <= $this->byteLimit;
     }
 }

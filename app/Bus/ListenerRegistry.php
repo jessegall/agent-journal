@@ -76,10 +76,16 @@ final readonly class ListenerRegistry
      */
     private static function nameOf(mixed $registered): mixed
     {
-        if ($registered instanceof AvailableListener) {
+        if (self::isAvailableListener($registered)) {
             return $registered->listener;
         }
 
         return $registered;
+    }
+
+    /** @phpstan-assert-if-true AvailableListener $registered */
+    private static function isAvailableListener(mixed $registered): bool
+    {
+        return $registered instanceof AvailableListener;
     }
 }

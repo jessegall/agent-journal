@@ -17,6 +17,7 @@ use Domain\Chat\Http\Support\AttachedChatResolver;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Illuminate\Container\Container;
+use Illuminate\Support\Collection;
 
 /**
  * What a dock or an undock checks before it touches the dock: the chat the actor is a member of, named by its inbox,
@@ -56,7 +57,7 @@ final readonly class DockRequestCheck
      * The chat a journal caller means: the one whose inbox it names, which it must be attached to, or else the only
      * one it has. With several and none named it refuses, and docks nothing.
      */
-    public function selectedInbox(string|null $chat): Inbox
+    public function selectedInbox(string|null $chat = null): Inbox
     {
         if ($chat !== null) {
             return $this->attachedChat($chat);
@@ -68,7 +69,7 @@ final readonly class DockRequestCheck
             throw ChatUnavailable::none();
         }
 
-        if ($joined->count() > 1) {
+        if ($this->hasAmbiguousDockSource($joined)) {
             throw ChatUnavailable::unnamed();
         }
 
@@ -101,7 +102,7 @@ final readonly class DockRequestCheck
             throw DockSourceUnavailable::unsupported($source->type, $presentation, $unknown);
         }
 
-        if (! in_array($presentation, $definition->presentations, true)) {
+        if (! $this->offersPresentation($presentation, $definition)) {
             throw DockSourceUnavailable::unsupported($source->type, $presentation);
         }
 
@@ -116,5 +117,16 @@ final readonly class DockRequestCheck
         $provider = $this->container->make($definition->provider);
 
         return $provider;
+    }
+
+    /** @param  \Illuminate\Support\Collection<*, *>  $joined */
+    private function hasAmbiguousDockSource(Collection $joined): bool
+    {
+        return $joined->count() > 1;
+    }
+
+    private function offersPresentation(string $presentation, DockDefinition $definition): bool
+    {
+        return in_array($presentation, $definition->presentations, true);
     }
 }

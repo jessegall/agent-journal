@@ -28,11 +28,11 @@ final class ExitBranch extends Data
      */
     public static function of(int $status, Outcome $outcome, string $requires): self
     {
-        if ($status < 0 || $status > 255) {
+        if (self::hasInvalidExitStatus($status)) {
             throw VerificationContractInvalid::field("exits.{$status}", 'an exit status is a number from 0 to 255');
         }
 
-        if (trim($requires) === '') {
+        if (self::hasBlankRequirement($requires)) {
             throw VerificationContractInvalid::field(
                 "exits.{$status}.requires",
                 'each exit names the output evidence it requires',
@@ -40,5 +40,15 @@ final class ExitBranch extends Data
         }
 
         return new self($status, $outcome, $requires);
+    }
+
+    private static function hasInvalidExitStatus(int $status): bool
+    {
+        return $status < 0 || $status > 255;
+    }
+
+    private static function hasBlankRequirement(string $requires): bool
+    {
+        return trim($requires) === '';
     }
 }

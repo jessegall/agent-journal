@@ -19,6 +19,7 @@ use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
+use Carbon\CarbonImmutable;
 use Domain\Chat\Enums\RunPresentation;
 use Domain\Chat\Models\ProcessCard;
 use Domain\Chat\Resolvers\ProcessCardResolver;
@@ -122,8 +123,14 @@ final readonly class PresentProcessCard implements Listener
         $run = $this->run->resolve();
         $visibleAt = $run->started_at?->addSeconds(self::QUICK_RUN_SECONDS_LIMIT);
 
-        if ($visibleAt !== null && $visibleAt->isPast()) {
+        if ($this->isVisibleNow($visibleAt)) {
             $card->present($run, RunPresentation::Running);
         }
+    }
+
+    /** @phpstan-assert-if-true !=null $visibleAt */
+    private function isVisibleNow(CarbonImmutable|null $visibleAt = null): bool
+    {
+        return $visibleAt !== null && $visibleAt->isPast();
     }
 }

@@ -58,7 +58,7 @@ final readonly class ChildPageVisit
     {
         $shownRoute = $this->addresses->routeAt($address);
 
-        if ($shownRoute->isEmpty() || ! $this->showsSameRecord($request, $shownRoute->get())) {
+        if ($this->hasDifferentShownRecord($shownRoute, $request)) {
             return None::create();
         }
 
@@ -119,7 +119,7 @@ final readonly class ChildPageVisit
     {
         $destination = $request->route();
 
-        if (! $destination instanceof Route) {
+        if (! $this->isRoute($destination)) {
             return false;
         }
 
@@ -140,5 +140,17 @@ final readonly class ChildPageVisit
         }
 
         $requested->fillPlaceholderWith($properties->get());
+    }
+
+    /** @phpstan-assert-if-true Route $destination */
+    private function isRoute(mixed $destination): bool
+    {
+        return $destination instanceof Route;
+    }
+
+    /** @param  \PhpOption\Option<*>  $route */
+    private function hasDifferentShownRecord(Option $route, Request $request): bool
+    {
+        return $route->isEmpty() || ! $this->showsSameRecord($request, $route->get());
     }
 }

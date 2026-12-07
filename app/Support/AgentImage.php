@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Profiles\Data\ProfileStartPolicy;
+use App\Sessions\Data\ProfileStartPolicy;
 
 /**
  * The image a session's container runs: the agent image AGENT_IMAGE names by its digest on a server, the local agent

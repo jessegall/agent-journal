@@ -78,7 +78,7 @@ final class ReadsServiceProvider extends ServiceProvider
     {
         $this->countedConnections ??= new WeakMap();
 
-        if (isset($this->countedConnections[$connection])) {
+        if ($this->isCountingConnection($connection)) {
             return;
         }
 
@@ -165,5 +165,10 @@ final class ReadsServiceProvider extends ServiceProvider
             JobFailed::class,
             static fn (JobFailed $failed) => self::endEntry("job {$failed->job->resolveName()}"),
         );
+    }
+
+    private function isCountingConnection(Connection $connection): bool
+    {
+        return isset($this->countedConnections[$connection]);
     }
 }

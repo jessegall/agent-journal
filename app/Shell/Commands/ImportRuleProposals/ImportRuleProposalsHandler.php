@@ -37,6 +37,7 @@ final readonly class ImportRuleProposalsHandler implements CommandHandler
     public function handle(ImportRuleProposalsCommand $command): ImportedProposalReceipt
     {
         $actor = $command->actor();
+
         $project = $this->projects->find();
         $declared = $this->declarations->read($command->declarations);
 
@@ -54,7 +55,7 @@ final readonly class ImportRuleProposalsHandler implements CommandHandler
 
     private function receiptOf(Project $project, ActorReference $actor, DeclaredProposal $declaration): ProposalReceipt
     {
-        $proposal = $this->proposals->open($project, $actor, $declaration->requestId, $declaration->proposed, null);
+        $proposal = $this->proposals->open($project, $actor, $declaration->requestId, $declaration->proposed);
 
         return ProposalReceipt::of($proposal, $declaration->proposed);
     }

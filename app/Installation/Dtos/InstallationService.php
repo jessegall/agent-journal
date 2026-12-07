@@ -19,7 +19,7 @@ final class InstallationService extends Dto
     public function __construct(
         public readonly ServiceStatus $status,
         public readonly InstallationServiceType $type,
-        public readonly InstallationFailure|null $failure,
+        public readonly InstallationFailure|null $failure = null,
     ) {}
 
     /**

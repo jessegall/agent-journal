@@ -54,7 +54,10 @@ final readonly class InspectProjectProgress
 
         $output = $this->docker->recentLogs($running->container->id, 5);
 
-        if (preg_match_all('/^PROGRESS ([0-9]{1,3}) ([0-9.]+ [KMG]?i?B)$/m', $output, $matches) === 0) {
+        $progressCount = preg_match_all('/^PROGRESS ([0-9]{1,3}) ([0-9.]+ [KMG]?i?B)$/m', $output, $matches);
+        $hasNoProgress = $progressCount === 0;
+
+        if ($hasNoProgress) {
             return null;
         }
 

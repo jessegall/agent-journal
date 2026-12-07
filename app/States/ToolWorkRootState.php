@@ -52,8 +52,7 @@ final class ToolWorkRootState extends SessionRootState
      */
     public function onSkillReadRequested(SkillReadRequested $event): Generator
     {
-        if ($event->sessionId !== $this->target->sessionId
-            || in_array($event->requestId, $this->skillReadRequestIds, true)) {
+        if (! $this->isNewSkillRead($event->sessionId, $event->requestId)) {
             return;
         }
 
@@ -66,6 +65,11 @@ final class ToolWorkRootState extends SessionRootState
         $reading->onSkillReadRequested($event);
 
         yield $reading;
+    }
+
+    private function isNewSkillRead(string $sessionId, string $requestId): bool
+    {
+        return $sessionId === $this->target->sessionId && ! in_array($requestId, $this->skillReadRequestIds, true);
     }
 
     /**

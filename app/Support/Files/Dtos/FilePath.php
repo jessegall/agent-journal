@@ -17,13 +17,13 @@ final class FilePath extends Dto
 
     public static function in(RootFolder $rootFolder, string $relative): self
     {
-        if (str_contains($relative, "\0")) {
+        if (self::containsNullByte($relative)) {
             throw FilePathInvalid::nulByte();
         }
 
         $segments = explode('/', $relative);
 
-        if (str_starts_with($relative, '/') || in_array('..', $segments, true)) {
+        if (self::isOutsideFolder($relative, $segments)) {
             throw FilePathInvalid::escapesItsRoot($relative);
         }
 
@@ -34,7 +34,7 @@ final class FilePath extends Dto
 
     public function child(string $name): self
     {
-        if (str_starts_with($name, '/')) {
+        if ($this->isAbsolutePath($name)) {
             throw FilePathInvalid::escapesItsRoot($name);
         }
 
@@ -46,7 +46,7 @@ final class FilePath extends Dto
      */
     public function parent(): self
     {
-        if ($this->relative === '') {
+        if (! $this->hasRelativePath()) {
             throw FilePathInvalid::escapesItsRoot('..');
         }
 
@@ -69,5 +69,27 @@ final class FilePath extends Dto
     public function label(): string
     {
         return "{$this->relative} in the root folder {$this->rootFolder->value}";
+    }
+
+    private static function containsNullByte(string $relative): bool
+    {
+        return str_contains($relative, "\0");
+    }
+
+    private function isAbsolutePath(string $name): bool
+    {
+        return str_starts_with($name, '/');
+    }
+
+    /** @phpstan-assert-if-true !'' $this->relative */
+    private function hasRelativePath(): bool
+    {
+        return $this->relative !== '';
+    }
+
+    /** @param  array<array-key, mixed>  $segments */
+    private static function isOutsideFolder(string $relative, array $segments): bool
+    {
+        return str_starts_with($relative, '/') || in_array('..', $segments, true);
     }
 }

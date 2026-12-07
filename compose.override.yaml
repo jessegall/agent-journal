@@ -24,6 +24,7 @@ services:
             ]
         environment:
             RELOAD_COMMAND: php artisan octane:reload
+            WATCH_RELATION_API: 1
             # Server-side rendering in development goes to the Vite container, not to localhost inside this one.
             INERTIA_SSR_HOT_URL: http://vite:${VITE_PORT:-54701}
         volumes:

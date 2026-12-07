@@ -14,6 +14,7 @@ use App\Http\Requests\Agents\AgentsRequest;
 use App\Http\View\Agents\AgentListItemData;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\States\AgentState;
 use App\States\Contracts\Work\CurrentState;
 use App\States\Data\StackTarget;
 use App\States\StopHoldState;
@@ -63,7 +64,7 @@ final class AgentRunFactListResolver extends PageDataResolver
         ]);
     }
 
-    private function stopHoldId(AgentSessionResource|null $session): string|Optional
+    private function stopHoldId(AgentSessionResource|null $session = null): string|Optional
     {
         if ($session === null) {
             return Optional::create();
@@ -72,14 +73,14 @@ final class AgentRunFactListResolver extends PageDataResolver
         $target = new StackTarget($session->agentId, $session->id);
         $hold = $this->states->of($target, StopHoldState::TYPE)->getOrElse(null)?->state;
 
-        if ($hold instanceof StopHoldState && $hold->holdId() !== '') {
+        if ($this->hasStopHoldId($hold)) {
             return $hold->holdId();
         }
 
         return Optional::create();
     }
 
-    private function driverLabelOf(DriverKey|null $driverKey): string|null
+    private function driverLabelOf(DriverKey|null $driverKey = null): string|null
     {
         if ($driverKey === null) {
             return null;
@@ -103,5 +104,11 @@ final class AgentRunFactListResolver extends PageDataResolver
         $agent->loadMissing(['latestSession', 'project']);
 
         return $agent;
+    }
+
+    /** @phpstan-assert-if-true =\App\States\StopHoldState $hold */
+    private function hasStopHoldId(AgentState|null $hold = null): bool
+    {
+        return $hold instanceof StopHoldState && $hold->holdId() !== '';
     }
 }

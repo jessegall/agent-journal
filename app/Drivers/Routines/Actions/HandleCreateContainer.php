@@ -87,7 +87,7 @@ final readonly class HandleCreateContainer
         $attempt = $this->signIn->live($input);
         $start = $this->signIn->describe($attempt);
 
-        if ($start->digest() !== $stored->digest()) {
+        if ($this->hasChangedStart($start, $stored)) {
             throw RoutineActionFailed::withCode('sign_in_container_changed');
         }
 
@@ -163,10 +163,24 @@ final readonly class HandleCreateContainer
 
     private function recover(ContainerInspection $found, ContainerStart $marked): string
     {
-        if (! $this->ownership->wasCreatedBy($found, $marked) || ! $found->isAsStarted()) {
+        if ($this->hasUnadoptableContainer($found, $marked)) {
             throw RoutineActionFailed::withCode('container_ownership_changed');
         }
 
         return $found->id;
+    }
+
+    private function hasChangedStart(
+        ContainerStart $start,
+        StoredContainerStart $stored,
+    ): bool {
+        return $start->digest() !== $stored->digest();
+    }
+
+    private function hasUnadoptableContainer(
+        ContainerInspection $found,
+        ContainerStart $marked,
+    ): bool {
+        return ! $this->ownership->wasCreatedBy($found, $marked) || ! $found->isAsStarted();
     }
 }

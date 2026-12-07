@@ -6,7 +6,7 @@ namespace App\Agents\Dtos;
 
 use App\Agents\Concerns\IncludesAgentStartConfiguration;
 use App\Bus\Support\Validation\ValidationOnRead;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -30,7 +30,7 @@ final class AgentDispatch extends Dto
         #[Hidden]
         public readonly AgentStartConfiguration $configuration,
         #[Required, Max(100)]
-        public readonly ProfileKey $profileKey,
+        public readonly StartProfileKey $profileKey,
         #[Required]
         public readonly string $brief,
     ) {}

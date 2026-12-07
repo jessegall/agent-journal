@@ -34,10 +34,9 @@ final readonly class CreateReportHandler extends DocumentCommandHandler
     public function handle(CreateReportCommand $command): Generator
     {
         $actor = $command->actor();
+
         $body = $this->uploads->bodyOf($command->body, $command->uploadId, UploadType::ReportBody);
-
         $publication = MarkdownCheck::publication($body);
-
         $report = Report::create(
             $command->title,
             $command->abstract,
@@ -47,6 +46,7 @@ final readonly class CreateReportHandler extends DocumentCommandHandler
         );
 
         $this->provenance->record($report);
+
         $source = RecordIdentity::of($report);
 
         foreach (RecordIdentity::distinctInOrder($command->relatedRecords) as $target) {

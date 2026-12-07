@@ -88,7 +88,7 @@ final readonly class RetainedPageStore
         $offsets = [];
 
         foreach ($references as $index => $reference) {
-            if (! array_key_exists($reference, $found)) {
+            if (! $this->hasRetainedReference($reference, $found)) {
                 continue;
             }
 
@@ -97,5 +97,11 @@ final readonly class RetainedPageStore
         }
 
         return new RetainedEntryReader($visibleRecords, $offsets, count($references) - count($visibleRecords));
+    }
+
+    /** @param  array<array-key, mixed>  $found */
+    private function hasRetainedReference(string $reference, array $found): bool
+    {
+        return array_key_exists($reference, $found);
     }
 }

@@ -6,9 +6,9 @@ namespace App\Drivers\Claude\Enums;
 
 use App\Access\Data\ResourceRequest;
 use App\Access\Dtos\AccessOperationDeclaration;
+use App\Access\Enums\ResourceType;
 use App\Agents\Enums\AccessType;
 use App\Drivers\Exceptions\UnsupportedHook;
-use App\Profiles\Enums\ResourceType;
 use App\Support\Files\Enums\FileOperation;
 use App\Support\Inputs\Data\DriverToolInput;
 

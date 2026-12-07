@@ -40,7 +40,7 @@ final class ConditionResult extends Dto
     public static function firstWith(ConditionOutcome $outcome, array $evaluations): self|null
     {
         foreach ($evaluations as $evaluation) {
-            if ($evaluation->outcome === $outcome) {
+            if (self::hasOutcome($evaluation, $outcome)) {
                 return $evaluation;
             }
         }
@@ -51,5 +51,12 @@ final class ConditionResult extends Dto
     public function isMatch(): bool
     {
         return $this->outcome === ConditionOutcome::Match;
+    }
+
+    private static function hasOutcome(
+        ConditionResult $evaluation,
+        ConditionOutcome $outcome,
+    ): bool {
+        return $evaluation->outcome === $outcome;
     }
 }

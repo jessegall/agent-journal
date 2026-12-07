@@ -52,7 +52,6 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
         }
 
         $baseRevision = DocumentRevisionReader::current($document);
-
         $editor = $this->editors->editor();
 
         return $this->openForEditor($document, $baseRevision, $editor);

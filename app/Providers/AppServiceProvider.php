@@ -189,7 +189,7 @@ class AppServiceProvider extends ServiceProvider
      */
     private function passwordRule(): Password|null
     {
-        if (! app()->isProduction()) {
+        if (! $this->app->isProduction()) {
             return null;
         }
 
@@ -233,7 +233,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         $this->app->resolving(function (mixed $resolved): void {
-            if (is_object($resolved)) {
+            if ($this->isResolvedObject($resolved)) {
                 $this->app->make(TraitRequirementCheck::class)->assertMetBy($resolved::class);
             }
         });
@@ -252,6 +252,16 @@ class AppServiceProvider extends ServiceProvider
     {
         $actors = $app->make(CurrentActor::class);
 
-        return $actors->hasActor() ? $actors->actor() : null;
+        if ($actors->hasActor()) {
+            return $actors->actor();
+        }
+
+        return null;
+    }
+
+    /** @phpstan-assert-if-true object $resolved */
+    private function isResolvedObject(mixed $resolved): bool
+    {
+        return is_object($resolved);
     }
 }

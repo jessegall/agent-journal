@@ -433,7 +433,7 @@ final class Message extends JournalModel implements AuthoredModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function unreadInboxPage(Builder $query, string|null $after): void
+    protected function unreadInboxPage(Builder $query, string|null $after = null): void
     {
         $query->reorder('messages.inbox_id')->groupBy('messages.inbox_id');
 
@@ -446,7 +446,7 @@ final class Message extends JournalModel implements AuthoredModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function replyPage(Builder $query, ReplyRecoveryCursor|null $after): void
+    protected function replyPage(Builder $query, ReplyRecoveryCursor|null $after = null): void
     {
         $columns = [
             'messages.inbox_id',
@@ -526,14 +526,11 @@ final class Message extends JournalModel implements AuthoredModel
         $query->whereIn('messages.inbox_id', $inboxes);
     }
 
-    /**
-     * @param  Builder<self>  $query
-     * @param Builder<*> $inboxes
-     */
+    /** @param Builder<self> $query */
     #[Scope]
-    protected function withoutInboxQuery(Builder $query, Builder $inboxes): void
+    protected function withoutPrivateEditorInbox(Builder $query): void
     {
-        $query->whereNotIn('messages.inbox_id', $inboxes);
+        $query->whereDoesntHave('inbox.scriptEditor');
     }
 
     /**

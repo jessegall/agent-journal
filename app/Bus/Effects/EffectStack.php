@@ -33,14 +33,14 @@ final class EffectStack
     {
         $this->assertHealthy();
 
-        if ($this->isSealed) {
+        if ($this->isSealed()) {
             throw EffectRefused::for($step, 'the owner has closed acquisition');
         }
 
         try {
             $generator = $open();
 
-            if (isset($this->seen[$generator])) {
+            if ($this->hasSeenGenerator($generator)) {
                 throw EffectRefused::for($step, 'the generator was already used');
             }
 
@@ -92,5 +92,15 @@ final class EffectStack
         $this->pending = [];
         $this->seen = new WeakMap();
         $this->failure = null;
+    }
+
+    private function isSealed(): bool
+    {
+        return (bool) ($this->isSealed);
+    }
+
+    private function hasSeenGenerator(Generator $generator): bool
+    {
+        return isset($this->seen[$generator]);
     }
 }

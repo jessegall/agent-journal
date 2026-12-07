@@ -58,7 +58,7 @@ trait AgentSessionSkillReadEntriesApi
     /**
      * Makes a skill read entry of the record through SkillReadEntry::create.
      */
-    public function createSkillReadEntry(string $skillKey, \App\Skills\Enums\ReadEvidence $evidence, \App\States\Data\FactAddress|null $address): SkillReadEntry
+    public function createSkillReadEntry(string $skillKey, \App\Skills\Enums\ReadEvidence $evidence, \App\States\Data\FactAddress|null $address = null): SkillReadEntry
     {
         return SkillReadEntry::create($this, $skillKey, $evidence, $address);
     }

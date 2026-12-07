@@ -79,12 +79,22 @@ final class ReaderCheckpoint extends Data
     {
         $records = $this->recordsOf(RecordRole::Progress);
 
-        if ($records === []) {
+        if (! $this->hasCheckpointRecords($records)) {
             return ReadProgress::none();
         }
 
         $last = $records[array_key_last($records)];
 
         return new ReadProgress($last->count('completed') ?? count($records), $last->count('total'));
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $records
+     *
+     * @phpstan-assert-if-true !array{} $records
+     */
+    private function hasCheckpointRecords(array $records): bool
+    {
+        return $records !== [];
     }
 }

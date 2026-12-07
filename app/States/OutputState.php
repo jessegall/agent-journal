@@ -86,7 +86,7 @@ final class OutputState extends AgentState implements DurableState, FinishingSta
      */
     public function onRunOutcomeRecorded(RunOutcomeRecorded $event): void
     {
-        if ($event->runId === $this->runId && $event->version > $this->revision) {
+        if ($this->isNewRunVersion($event->runId, $event->version)) {
             $this->revision = $event->version;
             $this->result = $event->result->value;
         }
@@ -98,8 +98,20 @@ final class OutputState extends AgentState implements DurableState, FinishingSta
      */
     public function onOutputReadAcknowledged(OutputReadAcknowledged $event): void
     {
-        if ($event->runId === $this->runId) {
+        if ($this->isCurrentRun($event->runId)) {
             $this->readRevision = max($this->readRevision, $event->readVersion);
         }
+    }
+
+    // ----------[ Internals ]----------
+
+    private function isCurrentRun(string $runId): bool
+    {
+        return $runId === $this->runId;
+    }
+
+    private function isNewRunVersion(string $runId, int $version): bool
+    {
+        return $this->isCurrentRun($runId) && $version > $this->revision;
     }
 }

@@ -23,7 +23,6 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use PhpOption\Option;
 use Spatie\LaravelData\DataCollection;
@@ -143,9 +142,7 @@ final class OutputAssessment extends JournalModel implements ProjectOwned
     /** @phpstan-assert !null $this->ruleRevision */
     public function assertHasRuleRevision(): void
     {
-        if ($this->ruleRevision === null) {
-            throw new ModelNotFoundException()->setModel(RuleRevision::class);
-        }
+        $this->assertRelatedRecord('ruleRevision', RuleRevision::class);
     }
 
     /**
@@ -165,15 +162,21 @@ final class OutputAssessment extends JournalModel implements ProjectOwned
      */
     private static function interpretationOf(array $problems): InterpretationStatus
     {
-        if ($problems === []) {
+        if (! self::hasProblems($problems)) {
             return InterpretationStatus::Valid;
         }
 
-        if (array_any($problems, fn (OutputProblem $problem) => $problem->code === ProblemCode::ReaderFailed)) {
+        if (self::hasReaderFailure($problems)) {
             return InterpretationStatus::ReaderFailed;
         }
 
         return InterpretationStatus::Invalid;
+    }
+
+    /** @param list<OutputProblem> $problems */
+    private static function hasReaderFailure(array $problems): bool
+    {
+        return array_any($problems, fn (OutputProblem $problem) => $problem->code === ProblemCode::ReaderFailed);
     }
 
     /**
@@ -257,5 +260,15 @@ final class OutputAssessment extends JournalModel implements ProjectOwned
     public function segmentRun(): BelongsTo
     {
         return $this->belongsTo(SegmentRun::class, 'segment_run_id');
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $problems
+     *
+     * @phpstan-assert-if-true !array{} $problems
+     */
+    private static function hasProblems(array $problems): bool
+    {
+        return $problems !== [];
     }
 }

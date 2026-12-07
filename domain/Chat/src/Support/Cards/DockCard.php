@@ -54,7 +54,7 @@ final readonly class DockCard
     /**
      * The same card, opening the place it shows when it is clicked.
      */
-    public function opening(DockDestination|null $open): self
+    public function opening(DockDestination|null $open = null): self
     {
         return clone ($this, ['open' => $open]);
     }
@@ -68,7 +68,7 @@ final readonly class DockCard
         $count = 1;
 
         foreach ($element->children() as $child) {
-            if (isset($keys[$child->key()])) {
+            if (self::hasDuplicateElementKey($keys, $child)) {
                 throw DockCardInvalid::repeatedKey($child->key());
             }
 
@@ -77,5 +77,11 @@ final readonly class DockCard
         }
 
         return $count;
+    }
+
+    /** @param  array<array-key, mixed>  $keys */
+    private static function hasDuplicateElementKey(array $keys, DockElement $child): bool
+    {
+        return isset($keys[$child->key()]);
     }
 }

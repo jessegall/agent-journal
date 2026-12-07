@@ -22,7 +22,7 @@ final readonly class WorkProgress implements WorkProgressContract
                 foreach ($stacks as $stack) {
                     $entry = $stack->frames->entryFor($work);
 
-                    if ($entry !== null && ($earliestEntry === null || $entry->lessThan($earliestEntry))) {
+                    if ($this->isBeforeFirstEntry($entry, $earliestEntry)) {
                         $earliestEntry = $entry;
                     }
                 }
@@ -30,5 +30,13 @@ final readonly class WorkProgress implements WorkProgressContract
         );
 
         return $earliestEntry;
+    }
+
+    /** @phpstan-assert-if-true !=null $entry */
+    private function isBeforeFirstEntry(
+        CarbonImmutable|null $entry = null,
+        CarbonImmutable|null $earliestEntry = null,
+    ): bool {
+        return $entry !== null && ($earliestEntry === null || $entry->lessThan($earliestEntry));
     }
 }

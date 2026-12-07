@@ -122,7 +122,7 @@ final readonly class DockerClient implements DockerApi
 
         $id = $response->json('Id');
 
-        if (! is_string($id) || trim($id) === '') {
+        if (! self::hasContainerId($id)) {
             throw ContainerIdMissing::forContainer($start->name);
         }
 
@@ -176,7 +176,7 @@ final readonly class DockerClient implements DockerApi
     {
         $response = $this->containers()->post("{$containerId}/kill");
 
-        if ($response->notFound() || $response->conflict()) {
+        if (self::hasNothingToKill($response)) {
             return;
         }
 
@@ -276,7 +276,7 @@ final readonly class DockerClient implements DockerApi
         $response = $this->endpoint()->get('info')->throw();
         $id = $response->json('ID');
 
-        if (is_string($id)) {
+        if ($this->isIdText($id)) {
             return $id;
         }
 
@@ -365,5 +365,22 @@ final readonly class DockerClient implements DockerApi
             ->baseUrl("http://docker/{$path}")
             ->timeout($this->deadline->limit(30))
             ->withOptions(['curl' => [CURLOPT_UNIX_SOCKET_PATH => $this->socket]]);
+    }
+
+    /** @phpstan-assert-if-true string $id */
+    private function isIdText(mixed $id): bool
+    {
+        return is_string($id);
+    }
+
+    /** @phpstan-assert-if-true =string $id */
+    private static function hasContainerId(mixed $id): bool
+    {
+        return is_string($id) && trim($id) !== '';
+    }
+
+    private static function hasNothingToKill(Response $response): bool
+    {
+        return $response->notFound() || $response->conflict();
     }
 }

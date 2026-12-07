@@ -6,6 +6,7 @@ namespace Tests\Routes\Sharing;
 
 use App\Http\Pages\Shares\SharesPage;
 use Inertia\Testing\AssertableInertia;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -65,5 +66,10 @@ final class SharingPagesControllerSharesGetTest extends GuardedRouteEntryTestCas
         $journal->owner()->installProfiles();
 
         return RouteCall::as(Caller::User);
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

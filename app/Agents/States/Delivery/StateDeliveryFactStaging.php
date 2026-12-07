@@ -24,24 +24,39 @@ final readonly class StateDeliveryFactStaging implements FactStaging
     {
         $dispatcher = $this->dispatcher();
 
-        if ($dispatcher instanceof StateEventDispatcher && $dispatcher->deliversToStates($event::class)) {
+        if ($this->deliversToStates($dispatcher, $event::class)) {
             return $this->scope->capture($event);
         }
 
         return null;
     }
 
-    public function deliver(Event $event, object|null $staged): void
+    public function deliver(Event $event, object|null $staged = null): void
     {
         $dispatcher = $this->dispatcher();
 
-        if ($dispatcher instanceof StateEventDispatcher && $staged instanceof StateEventDispatch) {
+        if ($this->canDeliverStaged($dispatcher, $staged)) {
             $dispatcher->dispatchStaged($staged);
 
             return;
         }
 
         $dispatcher->dispatch($event);
+    }
+
+    /** @param class-string<Event> $event */
+    private function deliversToStates(Dispatcher $dispatcher, string $event): bool
+    {
+        return $dispatcher instanceof StateEventDispatcher && $dispatcher->deliversToStates($event);
+    }
+
+    /**
+     * @phpstan-assert-if-true =StateEventDispatcher $dispatcher
+     * @phpstan-assert-if-true =StateEventDispatch $staged
+     */
+    private function canDeliverStaged(Dispatcher $dispatcher, object|null $staged = null): bool
+    {
+        return $dispatcher instanceof StateEventDispatcher && $staged instanceof StateEventDispatch;
     }
 
     /**

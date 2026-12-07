@@ -19,6 +19,7 @@ use App\Drivers\Routines\Data\TurnInput;
 use App\Drivers\Routines\TurnContainerPreparation;
 use App\Drivers\Routines\TurnStartCommandBus;
 use App\Projects\Exceptions\ProjectFolderRefused;
+use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionDriverLock;
 
 final readonly class HandleReserveAgentStart
@@ -70,12 +71,20 @@ final readonly class HandleReserveAgentStart
         $reserve = new ReserveContainerStartCommand($turn->session_id, $turn->id, $digest);
         $canCreate = $this->commands->decide($reserve, $identity);
 
-        if (! $canCreate && $turn->container_start_digest !== $digest) {
+        if ($this->hasChangedReservedStart($canCreate, $turn, $digest)) {
             throw RoutineActionFailed::withCode('turn_reservation_unavailable');
         }
 
         $stored = $this->preparation->store($start, $turn);
 
         return AgentStartPlan::from(['turn' => $input, 'start' => $stored, 'canCreate' => $canCreate]);
+    }
+
+    private function hasChangedReservedStart(
+        bool $canCreate,
+        SessionTurn $turn,
+        string $digest,
+    ): bool {
+        return ! $canCreate && $turn->container_start_digest !== $digest;
     }
 }

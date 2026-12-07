@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills\Conditions;
 
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use App\Skills\Contracts\SkillCondition;
 use App\Skills\Data\SkillRecipient;
 use App\Skills\Dtos\ConditionResult;
@@ -19,7 +19,7 @@ final readonly class SkillProfileCondition implements SkillCondition
     public const int VERSION = 1;
 
     /**
-     * @param  list<ProfileKey>  $keys
+     * @param  list<StartProfileKey>  $keys
      */
     public function __construct(
         public array $keys,
@@ -52,6 +52,6 @@ final readonly class SkillProfileCondition implements SkillCondition
      */
     private function keyTexts(): array
     {
-        return array_map(fn (ProfileKey $key) => $key->key, $this->keys);
+        return array_map(fn (StartProfileKey $key) => $key->key, $this->keys);
     }
 }

@@ -32,7 +32,7 @@ final class ExitPolicy extends Data
 
         $unique = array_unique($statuses);
 
-        if (count($statuses) !== count($unique)) {
+        if (self::hasDuplicateStatuses($statuses, $unique)) {
             throw VerificationContractInvalid::field('exits', 'each exit status is listed once');
         }
 
@@ -53,7 +53,7 @@ final class ExitPolicy extends Data
 
         $branch = array_values($branches);
 
-        if ($branch === []) {
+        if (! $this->hasBranch($branch)) {
             return Outcome::ExecutionError;
         }
 
@@ -71,5 +71,20 @@ final class ExitPolicy extends Data
         $branches = collect($this->branches)->reject(fn (ExitBranch $branch) => in_array($branch->status, $statuses, true))->all();
 
         return array_values($branches);
+    }
+
+    /** @phpstan-assert-if-true !array{} $branch */
+    private function hasBranch(mixed $branch): bool
+    {
+        return $branch !== [];
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $statuses
+     * @param  array<array-key, mixed>  $unique
+     */
+    private static function hasDuplicateStatuses(array $statuses, array $unique): bool
+    {
+        return count($statuses) !== count($unique);
     }
 }

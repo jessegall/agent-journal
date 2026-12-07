@@ -103,7 +103,7 @@ final class Problem extends JournalModel implements RootModel
      */
     public function recordObservation(ProblemObservation $observation): void
     {
-        if ($this->fingerprint === $observation->digest()) {
+        if ($this->matchesObservation($observation)) {
             return;
         }
 
@@ -161,7 +161,7 @@ final class Problem extends JournalModel implements RootModel
      */
     public function recipient(): ActorReference|null
     {
-        if ($this->recipient_type === null || $this->recipient_id === null) {
+        if (! $this->hasRecipient()) {
             return null;
         }
 
@@ -212,7 +212,7 @@ final class Problem extends JournalModel implements RootModel
      */
     public function assertCurrent(int $version): void
     {
-        if ($this->active_key === null || $this->version !== $version) {
+        if (! $this->acceptsVersion($version)) {
             throw ProblemRefused::changed();
         }
     }
@@ -448,5 +448,25 @@ final class Problem extends JournalModel implements RootModel
     protected function latestClosedFirst(Builder $query): void
     {
         $query->orderByDesc('closed_at')->orderByDesc('id');
+    }
+
+    private function matchesObservation(ProblemObservation $observation): bool
+    {
+        return $this->fingerprint === $observation->digest();
+    }
+
+    /**
+     * @phpstan-assert-if-true !=null $this->recipient_type
+     * @phpstan-assert-if-true !=null $this->recipient_id
+     */
+    private function hasRecipient(): bool
+    {
+        return $this->recipient_type !== null && $this->recipient_id !== null;
+    }
+
+    /** @phpstan-assert-if-true !=null $this->active_key */
+    private function acceptsVersion(int $version): bool
+    {
+        return $this->active_key !== null && $this->version === $version;
     }
 }

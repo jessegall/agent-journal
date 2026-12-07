@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Listeners;
 
+use App\Actors\ActorReference;
 use App\Actors\AttentionOrigin;
 use App\Actors\Contracts\ActorAttention;
 use App\Actors\Enums\ActorAbility;
@@ -61,8 +62,13 @@ final readonly class RequestTurnForEndedOutput implements Listener
         $run = $this->run->resolve();
         $actor = $run->owningActor();
 
-        if (ActorAbility::WorksInSessions->isHeldBy($actor) && $this->outputs->exists()) {
+        if ($this->hasExistingSessionOutput($actor)) {
             $this->attention->request($actor, AttentionOrigin::output($event->runId, $event->attemptId));
         }
+    }
+
+    private function hasExistingSessionOutput(ActorReference $actor): bool
+    {
+        return ActorAbility::WorksInSessions->isHeldBy($actor) && $this->outputs->exists();
     }
 }

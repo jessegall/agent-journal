@@ -28,7 +28,7 @@ final class ProblemIgnoreResource extends Resource
         #[Hidden]
         public readonly ActorReference $actor,
         public readonly string $fingerprint,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        public readonly CarbonImmutable|null $createdAt = null,
+        public readonly CarbonImmutable|null $updatedAt = null,
     ) {}
 }

@@ -15,6 +15,7 @@ use Domain\Reporting\Exceptions\ReporterUnavailable;
 use Domain\Reporting\Models\ReporterRun;
 use Domain\Reporting\Tests\Fixtures\ReporterFixtureBuilder;
 use Domain\Reporting\Tests\TestCase;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
@@ -76,5 +77,10 @@ final class StartUpdateReportTest extends TestCase
         $runId = $this->journal->asOwner(new StartUpdateReportCommand())->get()->id;
 
         return ReporterRun::query()->whereKey($runId)->sole();
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

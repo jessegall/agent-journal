@@ -84,7 +84,7 @@ final class RoutineUpdate extends Model implements Identifiable, LockingModel, R
      *
      * @param  array<string, mixed>|null  $reply
      */
-    public function settle(OutcomeTag $tag, array|null $reply, string|null $code): void
+    public function settle(OutcomeTag $tag, array|null $reply = null, string|null $code = null): void
     {
         $this->status = UpdateStatus::Settled;
         $this->outcome_tag = $tag;

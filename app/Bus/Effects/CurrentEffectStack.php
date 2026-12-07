@@ -50,7 +50,7 @@ final class CurrentEffectStack
     {
         $this->assertOutsideSettlement();
 
-        if ($this->owner === null || $this->admit === null) {
+        if ($this->hasNoEffectOwner()) {
             throw EffectRefused::for($step, 'there is no effect owner');
         }
 
@@ -91,8 +91,22 @@ final class CurrentEffectStack
 
     public function assertOutsideSettlement(): void
     {
-        if ($this->isSettling) {
+        if ($this->isSettling()) {
             throw EffectRefused::for('settlement', 'only effect release is allowed');
         }
+    }
+
+    /**
+     * @phpstan-assert-if-false !=null $this->owner
+     * @phpstan-assert-if-false !=null $this->admit
+     */
+    private function hasNoEffectOwner(): bool
+    {
+        return $this->owner === null || $this->admit === null;
+    }
+
+    private function isSettling(): bool
+    {
+        return (bool) ($this->isSettling);
     }
 }

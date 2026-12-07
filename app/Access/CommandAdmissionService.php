@@ -6,6 +6,7 @@ namespace App\Access;
 
 use App\Access\Dtos\AccessDecision;
 use App\Access\Dtos\StartProfileAuthority;
+use App\Access\Enums\AccessRuleType;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Dtos\AgentText;
@@ -15,7 +16,6 @@ use App\Bus\Contracts\CommandAdmission;
 use App\Bus\CreationAccessCheck;
 use App\Bus\Dtos\CommandDecision;
 use App\Bus\Dtos\EffectiveCommand;
-use App\Profiles\Enums\AccessRuleType;
 use App\Sessions\Contracts\CurrentSession;
 use App\States\Engine\Enums\RefusalCode;
 use App\Support\CommandRegistry;
@@ -41,10 +41,10 @@ final readonly class CommandAdmissionService implements CommandAdmission
     {
         $authorize = $command->authorize;
 
-        if ($this->session->hasSession() && $authorize !== null) {
+        if ($this->hasSessionAuthorization($authorize)) {
             $decision = $this->admitsDeclared($command->command::class, $authorize);
 
-            if (! $decision->isAllowed) {
+            if (! $this->isAllowed($decision)) {
                 return CommandDecision::refuse(RefusalCode::Forbidden, $this->texts->render($decision->reason));
             }
         }
@@ -84,5 +84,16 @@ final readonly class CommandAdmissionService implements CommandAdmission
             AccessRuleType::ScopeGrant,
             AgentText::of('core.access.no_profile_limits_actor'),
         ));
+    }
+
+    /** @phpstan-assert-if-true !=null $authorize */
+    private function hasSessionAuthorization(Authorize|null $authorize = null): bool
+    {
+        return $this->session->hasSession() && $authorize !== null;
+    }
+
+    private function isAllowed(AccessDecision $decision): bool
+    {
+        return (bool) ($decision->isAllowed);
     }
 }

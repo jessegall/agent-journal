@@ -108,7 +108,7 @@ abstract class SkillsPageLayout extends ListPageLayout
      */
     private function standingOf(SkillItem $item): string
     {
-        if (! $item->isOn) {
+        if (! $this->isSkillOn($item)) {
             return 'Off';
         }
 
@@ -117,5 +117,10 @@ abstract class SkillsPageLayout extends ListPageLayout
             1 => '1 profile',
             default => "{$item->profileCount} profiles",
         };
+    }
+
+    private function isSkillOn(SkillItem $item): bool
+    {
+        return (bool) ($item->isOn);
     }
 }

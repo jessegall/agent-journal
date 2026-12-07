@@ -21,11 +21,18 @@ final readonly class TerminalPosition
     public function offsetOf(OutputStream $stream): int
     {
         foreach ($this->offsets as $offset) {
-            if ($offset->stream === $stream) {
+            if ($this->belongsToStream($offset, $stream)) {
                 return $offset->byte;
             }
         }
 
         return 0;
+    }
+
+    private function belongsToStream(
+        StreamPositionData $offset,
+        OutputStream $stream,
+    ): bool {
+        return $offset->stream === $stream;
     }
 }

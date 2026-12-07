@@ -12,8 +12,7 @@ use App\Support\Data\RecordIdentity;
 
 /**
  * A user, or the actor who ran it, replays a finished normal segment's retained output with the now active approved
- * reader: a new assessment linked to the old one, and a receipt when it is valid. The answer is the receipt id, or
- * empty.
+ * reader: a new assessment linked to the old one, and a receipt when it is valid. The answer is the published receipt when there is one.
  *
  * @extends ProcessCommand<RecordIdentity>
  */

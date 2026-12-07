@@ -97,8 +97,14 @@ final readonly class TaskVisibility implements TaskVisibilityContract
     {
         $unavailableTaskIds = array_values(array_diff($requestedTaskIds, $visibleTaskIds));
 
-        if ($unavailableTaskIds !== []) {
+        if ($this->hasUnavailableTaskIds($unavailableTaskIds)) {
             throw TaskMissing::forId($unavailableTaskIds[0]);
         }
+    }
+
+    /** @phpstan-assert-if-true !array{} $ids */
+    private function hasUnavailableTaskIds(mixed $ids): bool
+    {
+        return $ids !== [];
     }
 }

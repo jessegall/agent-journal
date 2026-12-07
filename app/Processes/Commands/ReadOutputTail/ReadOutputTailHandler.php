@@ -46,12 +46,11 @@ final readonly class ReadOutputTailHandler implements CommandHandler
     {
         $run = $this->run->resolve();
         $attempt = $this->segment->resolve();
+
         $stream = $command->stream;
 
         $tail = $this->output->tail($attempt, $stream, $command->lines);
-
         $source = EvidenceSource::of($stream);
-
         $range = EvidenceRange::bytes(
             $attempt->id,
             $source,

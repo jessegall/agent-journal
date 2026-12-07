@@ -73,7 +73,7 @@ final readonly class ShareEnding
 
         $configurationId = $share->share_gateway_configuration_id;
 
-        if ($wasLive && $configurationId !== null && ! $this->share->hasAnyLiveOn($configurationId)->resolve()) {
+        if ($this->hasLastLiveShareEnded($wasLive, $configurationId)) {
             $configuration = ShareGatewayConfigurationResolver::one($share->share_gateway_configuration_id)->resolve();
             ShareGatewayOperation::create($configuration, GatewayOperationType::Close);
         }
@@ -87,8 +87,14 @@ final readonly class ShareEnding
             return false;
         }
 
-        $share->createShareAudit($type, $actor, null);
+        $share->createShareAudit($type, $actor);
 
         return true;
+    }
+
+    /** @phpstan-assert-if-true !=null $configurationId */
+    private function hasLastLiveShareEnded(bool $wasLive, string|null $configurationId = null): bool
+    {
+        return $wasLive && $configurationId !== null && ! $this->share->hasAnyLiveOn($configurationId)->resolve();
     }
 }

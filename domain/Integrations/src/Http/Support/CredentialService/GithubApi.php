@@ -185,7 +185,7 @@ final readonly class GithubApi
             throw $use->unchecked($unreached);
         }
 
-        if ($response->status() === 401) {
+        if ($this->hasExpiredCredentials($response)) {
             throw $use->refused();
         }
 
@@ -194,5 +194,10 @@ final readonly class GithubApi
         }
 
         return $response;
+    }
+
+    private function hasExpiredCredentials(Response $response): bool
+    {
+        return $response->status() === 401;
     }
 }

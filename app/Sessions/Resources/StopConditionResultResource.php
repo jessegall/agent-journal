@@ -32,7 +32,7 @@ final class StopConditionResultResource extends Resource
         public readonly string|null $output,
         #[MapInputName('truncated')]
         public readonly bool $isTruncated,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        public readonly CarbonImmutable|null $createdAt = null,
+        public readonly CarbonImmutable|null $updatedAt = null,
     ) {}
 }

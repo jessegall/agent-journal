@@ -99,7 +99,7 @@ final readonly class SeparateTransactionListener implements Pipe
      *
      * @throws InvalidListener
      */
-    private function assertDurableOnly(string $event, string $listener, Reflector|null $class): void
+    private function assertDurableOnly(string $event, string $listener, Reflector|null $class = null): void
     {
         if ($class !== null) {
             throw InvalidListener::durableInTransaction($listener, $event);
@@ -139,7 +139,7 @@ final readonly class SeparateTransactionListener implements Pipe
             }
         }
 
-        if (in_array($listener, $takenListeners, true)) {
+        if ($this->hasTakenListener($listener, $takenListeners)) {
             throw InvalidListener::twiceInTransaction($listener, $event);
         }
 
@@ -180,5 +180,11 @@ final readonly class SeparateTransactionListener implements Pipe
         sort($listeners);
 
         return $listeners;
+    }
+
+    /** @param  array<array-key, mixed>  $listeners */
+    private function hasTakenListener(string $listener, array $listeners): bool
+    {
+        return in_array($listener, $listeners, true);
     }
 }

@@ -53,6 +53,7 @@ final readonly class SettleSampleHandler implements CommandHandler
 
         $this->assertRunEnded($run);
         $this->settleEvidence($request, $run);
+
         $unsampled = $this->unsampledStatuses($request, $permit);
 
         return new SampleOutcome($request->status, $run->id, $unsampled);

@@ -17,7 +17,7 @@ final readonly class ReceiptRetention
 {
     private const int STANDARD_DAYS = 30;
 
-    private function __construct(public int $retentionDays, public int|null $refusalDays) {}
+    private function __construct(public int $retentionDays, public int|null $refusalDays = null) {}
 
     public static function standard(): self
     {
@@ -29,7 +29,7 @@ final readonly class ReceiptRetention
      */
     public static function declaredBy(string $command, RequiresRequestKey $declaration): self
     {
-        if ($declaration->retentionDays < 1 || $declaration->refusalDays < $declaration->retentionDays) {
+        if (self::hasInvalidRetention($declaration)) {
             throw CommandDeclarationInvalid::for($command, 'RequiresRequestKey keeps a receipt at least a day and its tombstone no shorter than the receipt');
         }
 
@@ -43,11 +43,11 @@ final readonly class ReceiptRetention
      */
     public static function retainedForActor(string $command, RetainedActorRequestKey $declaration): self
     {
-        if ($declaration->resultDays < 1) {
+        if (self::hasInvalidResultDays($declaration)) {
             throw CommandDeclarationInvalid::for($command, 'RetainedActorRequestKey answers for at least a day');
         }
 
-        return new self($declaration->resultDays, null);
+        return new self($declaration->resultDays);
     }
 
     public function repliesUntil(CarbonImmutable $taken): CarbonImmutable
@@ -65,5 +65,15 @@ final readonly class ReceiptRetention
         }
 
         return $taken->addDays($this->refusalDays);
+    }
+
+    private static function hasInvalidRetention(RequiresRequestKey $declaration): bool
+    {
+        return $declaration->retentionDays < 1 || $declaration->refusalDays < $declaration->retentionDays;
+    }
+
+    private static function hasInvalidResultDays(RetainedActorRequestKey $declaration): bool
+    {
+        return $declaration->resultDays < 1;
     }
 }

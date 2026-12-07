@@ -50,13 +50,13 @@ final readonly class RedirectFact
         foreach ($node->redirects as $redirect) {
             $endpoint = $this->endpoint($redirect);
 
-            if ($endpoint === null && $this->touchesFiles($redirect)) {
+            if ($this->hasUnknownFileTarget($endpoint, $redirect)) {
                 $unresolved[] = new UnresolvedFact(
                     UnresolvedType::DynamicWord,
                     $node->id,
                     AgentText::of('core.shell.redirect_target_dynamic'),
                 );
-            } elseif ($endpoint !== null && $this->isUnknownDevice($endpoint)) {
+            } elseif ($this->hasUnknownDevice($endpoint)) {
                 $agentText = AgentText::of('core.shell.special_file', ['endpoint' => $endpoint]);
 
                 $unresolved[] = new UnresolvedFact(
@@ -77,14 +77,11 @@ final readonly class RedirectFact
     {
         $endpoint = $this->endpoint($redirect);
 
-        if ($endpoint === null
-            || ! $this->touchesFiles($redirect)
-            || $this->isHarmless($endpoint)
-            || $this->isUnknownDevice($endpoint)) {
+        if ($this->needsNoFileFact($endpoint, $redirect)) {
             return [];
         }
 
-        if (str_starts_with($endpoint, '/dev/tcp/') || str_starts_with($endpoint, '/dev/udp/')) {
+        if ($this->isNetworkDevice($endpoint)) {
             return [
                 new ClassFact(
                     ShellClass::Network,
@@ -138,7 +135,7 @@ final readonly class RedirectFact
 
     private function endpoint(Redirect $redirect): string|null
     {
-        if ($redirect->target instanceof HereDocument) {
+        if ($this->hasHereDocument($redirect)) {
             return '';
         }
 
@@ -156,5 +153,37 @@ final readonly class RedirectFact
             $endpoint,
             '/dev/tcp/',
         ) && ! str_starts_with($endpoint, '/dev/udp/');
+    }
+
+    /** @phpstan-assert-if-true =null $endpoint */
+    private function hasUnknownFileTarget(string|null $endpoint, Redirect $redirect): bool
+    {
+        return $endpoint === null && $this->touchesFiles($redirect);
+    }
+
+    /** @phpstan-assert-if-true !=null $endpoint */
+    private function hasUnknownDevice(string|null $endpoint = null): bool
+    {
+        return $endpoint !== null && $this->isUnknownDevice($endpoint);
+    }
+
+    /** @phpstan-assert-if-false !=null $endpoint */
+    private function needsNoFileFact(string|null $endpoint, Redirect $redirect): bool
+    {
+        return $endpoint === null
+            || ! $this->touchesFiles($redirect)
+            || $this->isHarmless($endpoint)
+            || $this->isUnknownDevice($endpoint);
+    }
+
+    private function isNetworkDevice(string $endpoint): bool
+    {
+        return str_starts_with($endpoint, '/dev/tcp/') || str_starts_with($endpoint, '/dev/udp/');
+    }
+
+    /** @phpstan-assert-if-true HereDocument $redirect->target */
+    private function hasHereDocument(Redirect $redirect): bool
+    {
+        return $redirect->target instanceof HereDocument;
     }
 }

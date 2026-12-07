@@ -35,7 +35,7 @@ final readonly class SearchSource
         public Icon $icon,
         public string $accessClass,
         public string|Closure $provider,
-        public string|null $recognizerClass,
+        public string|null $recognizerClass = null,
     ) {}
 
     /**
@@ -54,11 +54,11 @@ final readonly class SearchSource
         string|Closure $provider,
         string|null $recognizerClass = null,
     ): self {
-        if (strlen($localKey) > self::KEY_BYTE_LIMIT || preg_match(self::KEY_PATTERN, $localKey) !== 1) {
+        if (self::hasInvalidLocalKey($localKey)) {
             throw SearchableInvalid::forKey($localKey);
         }
 
-        if (trim($label) === '') {
+        if (self::hasBlankLabel($label)) {
             throw SearchableInvalid::forLabel($localKey);
         }
 
@@ -75,7 +75,7 @@ final readonly class SearchSource
      */
     public function providerFrom(Container $container): SearchProvider
     {
-        if ($this->provider instanceof Closure) {
+        if ($this->isClosure()) {
             return new ClosureSearchProvider($this->provider);
         }
 
@@ -92,5 +92,25 @@ final readonly class SearchSource
         }
 
         return $container->make($this->recognizerClass);
+    }
+
+    /**
+     * @phpstan-assert-if-true Closure $this->provider
+     *
+     * @phpstan-assert-if-false !\Closure $this->provider
+     */
+    private function isClosure(): bool
+    {
+        return $this->provider instanceof Closure;
+    }
+
+    private static function hasInvalidLocalKey(string $localKey): bool
+    {
+        return strlen($localKey) > self::KEY_BYTE_LIMIT || preg_match(self::KEY_PATTERN, $localKey) !== 1;
+    }
+
+    private static function hasBlankLabel(string $label): bool
+    {
+        return trim($label) === '';
     }
 }

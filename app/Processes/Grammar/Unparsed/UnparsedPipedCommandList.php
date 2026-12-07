@@ -9,7 +9,7 @@ namespace App\Processes\Grammar\Unparsed;
  */
 final readonly class UnparsedPipedCommandList
 {
-    public function __construct(public UnparsedNode $toParse, public int|null $negationStart) {}
+    public function __construct(public UnparsedNode $toParse, public int|null $negationStart = null) {}
 
     public function withFirst(int $command): PipedCommandList
     {

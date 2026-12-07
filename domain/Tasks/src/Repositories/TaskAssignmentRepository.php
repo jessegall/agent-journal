@@ -88,11 +88,17 @@ final readonly class TaskAssignmentRepository implements TaskAssignmentResolverC
         $states = $this->task->statusesById($requestedTaskIds)->resolve();
 
         foreach ($requestedTaskIds as $taskId) {
-            if (! array_key_exists($taskId, $states)) {
+            if (! $this->hasTaskState($taskId, $states)) {
                 throw TaskMissing::forId($taskId);
             }
         }
 
         return $states;
+    }
+
+    /** @param  array<array-key, mixed>  $states */
+    private function hasTaskState(string $taskId, array $states): bool
+    {
+        return array_key_exists($taskId, $states);
     }
 }

@@ -22,11 +22,16 @@ final class FactoryResetPendingResolver extends PageDataResolver
 
     protected function resolveValue(): bool|null
     {
-        if ($this->request->section() !== 'system') {
+        if ($this->isOutsideSystemSection()) {
             return null;
         }
 
         return $this->files->exists($this->paths->request)
             || $this->files->exists($this->paths->restoration);
+    }
+
+    private function isOutsideSystemSection(): bool
+    {
+        return $this->request->section() !== 'system';
     }
 }

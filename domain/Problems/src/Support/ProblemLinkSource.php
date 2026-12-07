@@ -62,7 +62,7 @@ final readonly class ProblemLinkSource implements RecordProvider
 
     protected function cardOf(Model $record): RecordCard
     {
-        return $this->numberedCard($record, 'problem', $record->observation->title, null);
+        return $this->numberedCard($record, 'problem', $record->observation->title);
     }
 
     /**

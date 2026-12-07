@@ -21,7 +21,7 @@ final class RouteValueReader
     {
         $value = $request->route($parameter);
 
-        if (is_string($value)) {
+        if (self::isValueText($value)) {
             return $value;
         }
 
@@ -35,10 +35,22 @@ final class RouteValueReader
     {
         $route = $request->route();
 
-        if (! $route instanceof Route) {
+        if (! self::isRoute($route)) {
             return '';
         }
 
         return (string) $route->getName();
+    }
+
+    /** @phpstan-assert-if-true string $value */
+    private static function isValueText(mixed $value): bool
+    {
+        return is_string($value);
+    }
+
+    /** @phpstan-assert-if-true Route $route */
+    private static function isRoute(mixed $route): bool
+    {
+        return $route instanceof Route;
     }
 }

@@ -55,6 +55,6 @@ final class RuleDetail extends Dto
     public function __construct(
         #[Hidden]
         public readonly RuleResource $rule,
-        public readonly int|null $replacesRuleNumber,
+        public readonly int|null $replacesRuleNumber = null,
     ) {}
 }

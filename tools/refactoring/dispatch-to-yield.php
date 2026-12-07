@@ -33,7 +33,12 @@ require __DIR__.'/../../vendor/autoload.php';
 
 final class DispatchYieldFixer extends RefactoringTool
 {
-    private const array DISPATCHER_PROPERTIES = ['events', 'dispatcher', 'bus', 'commands'];
+    private const array DISPATCHER_PROPERTIES = [
+        'events',
+        'dispatcher',
+        'bus',
+        'commands',
+    ];
 
     protected function editsOf(ParsedFile $file): array
     {
@@ -140,15 +145,24 @@ final class DispatchYieldFixer extends RefactoringTool
                 $edits[] = $this->yieldEdit($file, $statement);
             }
 
-            $edits = [...$edits, ...$this->returnTypeEdits($file, $method)];
+            $edits = [
+                ...$edits,
+                ...$this->returnTypeEdits($file, $method),
+            ];
 
             if ($method !== $handle) {
-                $edits = [...$edits, ...$this->yieldFromEdits($file, $handle, $method)];
+                $edits = [
+                    ...$edits,
+                    ...$this->yieldFromEdits($file, $handle, $method),
+                ];
             }
         }
 
         if ($yieldingMethods !== [] && ! in_array($handle, $yieldingMethods, true)) {
-            $edits = [...$edits, ...$this->returnTypeEdits($file, $handle)];
+            $edits = [
+                ...$edits,
+                ...$this->returnTypeEdits($file, $handle),
+            ];
         }
 
         return $edits;
@@ -283,7 +297,10 @@ final class DispatchYieldFixer extends RefactoringTool
 
         foreach ($unused as $parameter) {
             $type = $parameter->type instanceof Name ? $parameter->type->toString() : '';
-            $edits = [...$edits, ...$this->unusedImportEdits($file, $type, $isEmptied ? [$constructor] : $unused)];
+            $edits = [
+                ...$edits,
+                ...$this->unusedImportEdits($file, $type, $isEmptied ? [$constructor] : $unused),
+            ];
         }
 
         return $edits;

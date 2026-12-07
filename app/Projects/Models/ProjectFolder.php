@@ -97,14 +97,14 @@ final class ProjectFolder extends JournalModel implements RootModel
         string $operation,
         int $generation,
         string $identity,
-        string|null $writeDiagnostic,
-        string|null $worktreeDiagnostic,
+        string|null $writeDiagnostic = null,
+        string|null $worktreeDiagnostic = null,
     ): void {
         if (! $this->awaits($operation, $generation)) {
             return;
         }
 
-        if ($this->source_identity !== null && $this->source_identity !== $identity) {
+        if ($this->hasDifferentSourceIdentity($identity)) {
             $this->fail($operation, $generation, 'source_identity_changed');
 
             return;
@@ -163,7 +163,7 @@ final class ProjectFolder extends JournalModel implements RootModel
      */
     private function prepareAgainFrom(ProjectFolderStatus $status): void
     {
-        if ($this->status !== $status) {
+        if ($this->hasDifferentStatus($status)) {
             return;
         }
 
@@ -260,7 +260,7 @@ final class ProjectFolder extends JournalModel implements RootModel
             throw ProjectFolderRefused::notReady($this->project_id);
         }
 
-        if ($mode === WorkspaceMode::Worktree && ! $this->allows_worktrees) {
+        if ($this->refusesWorktreeMode($mode)) {
             throw ProjectFolderRefused::worktreesNotOffered((string) $this->worktree_diagnostic);
         }
     }
@@ -276,7 +276,7 @@ final class ProjectFolder extends JournalModel implements RootModel
         $this->status = ProjectFolderStatus::Preparing;
     }
 
-    private function markVerified(string $identity, string|null $writeDiagnostic, string|null $worktreeDiagnostic): void
+    private function markVerified(string $identity, string|null $writeDiagnostic = null, string|null $worktreeDiagnostic = null): void
     {
         $this->source_identity = $identity;
         $this->diagnostic = null;
@@ -369,5 +369,21 @@ final class ProjectFolder extends JournalModel implements RootModel
     protected function ofExport(Builder $query, string $export): void
     {
         $query->where('export_id', $export);
+    }
+
+    private function hasDifferentStatus(ProjectFolderStatus $status): bool
+    {
+        return $this->status !== $status;
+    }
+
+    /** @phpstan-assert-if-true !=null $this->source_identity */
+    private function hasDifferentSourceIdentity(string $identity): bool
+    {
+        return $this->source_identity !== null && $this->source_identity !== $identity;
+    }
+
+    private function refusesWorktreeMode(WorkspaceMode $mode): bool
+    {
+        return $mode === WorkspaceMode::Worktree && ! $this->allows_worktrees;
     }
 }

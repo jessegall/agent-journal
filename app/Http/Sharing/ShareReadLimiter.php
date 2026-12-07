@@ -48,7 +48,7 @@ final readonly class ShareReadLimiter
      *
      * @throws ShareReadLimited
      */
-    public function countInvalid(string|null $source): void
+    public function countInvalid(string|null $source = null): void
     {
         $sourceAdmitted = $source === null
             || $this->admits('share-invalid:'.hash('sha256', $source), self::INVALID_FROM_ONE_SOURCE);

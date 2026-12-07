@@ -47,7 +47,9 @@ final readonly class RecordPhaseCheckHandler extends PlanCommandHandler
     public function handle(RecordPhaseCheckCommand $command): PhaseCheck
     {
         $phase = $this->phase->resolve();
+
         $receipt = $this->availableReceipt($command->receiptId);
+
         $this->assertCurrentFor($phase, $receipt);
 
         $check = $phase->checkFromReceipt($receipt->receiptId);
@@ -81,8 +83,18 @@ final readonly class RecordPhaseCheckHandler extends PlanCommandHandler
     {
         $changes = array_map(fn (TaskSummary $task) => $task->changedAt, $this->tasks->summaries($phase->taskIds()));
 
-        if ($changes !== [] && $receipt->publishedAt->lessThan(max($changes))) {
+        if ($this->predatesLatestChange($changes, $receipt)) {
             throw PhaseCheckRefused::stale($receipt->receiptId, $receipt->runId);
         }
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $changes
+     *
+     * @phpstan-assert-if-true !=array{} $changes
+     */
+    private function predatesLatestChange(array $changes, PublishedResult $receipt): bool
+    {
+        return $changes !== [] && $receipt->publishedAt->lessThan(max($changes));
     }
 }

@@ -69,7 +69,7 @@ final readonly class NavigationIndexBuilder
         $occurrences[$navigation->key][] = $contribution;
 
         // A listed item repeating an ancestor's key would list itself again without end: it is dropped, unread.
-        if (in_array($navigation->key, $above, true)) {
+        if ($this->isNavigationAncestor($navigation, $above)) {
             return [new NavigationCandidate($navigation, $path, [], $contribution)];
         }
 
@@ -107,9 +107,15 @@ final readonly class NavigationIndexBuilder
         $dropped = [];
 
         foreach ($occurrences as $key => $contributions) {
-            $listed = array_filter($contributions, fn (int|null $contribution) => $contribution !== null);
+            $listed = array_filter($contributions, fn (int|null $contribution = null) => $contribution !== null);
 
-            if ($listed === [] || (count($contributions) === 1 && ! array_key_exists($key, $declaredKeys))) {
+            $hasListedItems = $listed !== [];
+
+            if (! $hasListedItems) {
+                continue;
+            }
+
+            if ($this->hasUncontestedKey($key, $contributions, $declaredKeys)) {
                 continue;
             }
 
@@ -125,6 +131,15 @@ final readonly class NavigationIndexBuilder
         }
 
         return $dropped;
+    }
+
+    /**
+     * @param  list<int|null>  $contributions
+     * @param  array<string, true>  $declaredKeys
+     */
+    private function hasUncontestedKey(string $key, array $contributions, array $declaredKeys): bool
+    {
+        return count($contributions) === 1 && ! array_key_exists($key, $declaredKeys);
     }
 
     /**
@@ -170,7 +185,7 @@ final readonly class NavigationIndexBuilder
 
         $resolver = $this->container->make($navigation->navigationItem->childrenResolver);
 
-        if (! $resolver instanceof NavigationChildren) {
+        if (! $this->isNavigationChildren($resolver)) {
             return [];
         }
 
@@ -220,5 +235,19 @@ final readonly class NavigationIndexBuilder
         }
 
         return $this->rootsInOrder($roots);
+    }
+
+    /** @phpstan-assert-if-true NavigationChildren $resolver */
+    private function isNavigationChildren(mixed $resolver): bool
+    {
+        return $resolver instanceof NavigationChildren;
+    }
+
+    /** @param  array<array-key, mixed>  $above */
+    private function isNavigationAncestor(
+        RegisteredNavigation $navigation,
+        array $above,
+    ): bool {
+        return in_array($navigation->key, $above, true);
     }
 }

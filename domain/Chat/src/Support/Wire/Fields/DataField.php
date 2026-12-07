@@ -35,11 +35,11 @@ final readonly class DataField implements ElementField
     {
         $value = $element->{$this->name};
 
-        if ($value instanceof Data) {
+        if ($this->isData($value)) {
             return $value->toArray();
         }
 
-        if (is_array($value)) {
+        if ($this->isValueArray($value)) {
             $encoded = array_map(self::encoded(...), $value);
 
             return array_values($encoded);
@@ -54,5 +54,17 @@ final readonly class DataField implements ElementField
     private static function encoded(Data $item): array
     {
         return $item->toArray();
+    }
+
+    /** @phpstan-assert-if-true Data $value */
+    private function isData(mixed $value): bool
+    {
+        return $value instanceof Data;
+    }
+
+    /** @phpstan-assert-if-true array<array-key, mixed> $value */
+    private function isValueArray(mixed $value): bool
+    {
+        return is_array($value);
     }
 }

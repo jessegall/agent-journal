@@ -13,20 +13,35 @@ class PublicHostCheck
     {
         $addresses = gethostbynamel($host);
 
-        if ($addresses === false || $addresses === []) {
+        if ($this->hasNoAddresses($addresses)) {
             return false;
         }
 
         foreach ($addresses as $address) {
-            if (filter_var(
-                $address,
-                FILTER_VALIDATE_IP,
-                FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE,
-            ) === false) {
+            if ($this->isPrivateOrReservedAddress($address)) {
                 return false;
             }
         }
 
         return true;
+    }
+
+    /**
+     * @param  list<string>|false  $addresses
+     *
+     * @phpstan-assert-if-false !=false $addresses
+     */
+    private function hasNoAddresses(array|false $addresses): bool
+    {
+        return $addresses === false || $addresses === [];
+    }
+
+    private function isPrivateOrReservedAddress(string $address): bool
+    {
+        return filter_var(
+            $address,
+            FILTER_VALIDATE_IP,
+            FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE,
+        ) === false;
     }
 }

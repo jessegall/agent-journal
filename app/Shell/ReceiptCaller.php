@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 final readonly class ReceiptCaller
 {
-    private function __construct(public ActorReference $actor, public string|null $sessionId) {}
+    private function __construct(public ActorReference $actor, public string|null $sessionId = null) {}
 
     public static function inSession(ActorReference $actor, string $sessionId): self
     {
@@ -23,7 +23,7 @@ final readonly class ReceiptCaller
 
     public static function withoutSession(ActorReference $actor): self
     {
-        return new self($actor, null);
+        return new self($actor);
     }
 
     /**

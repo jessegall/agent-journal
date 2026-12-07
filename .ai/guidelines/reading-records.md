@@ -152,7 +152,7 @@ A scope applies a named condition that the model itself declares (a `#[Scope]` m
 
 Write a new scope only for a meaning none of these can say. A scope for one domain's own relation stands beside that
 domain's resolvers, such as `Domain\Questions\Resolvers\Scopes\QuestionScope` and
-`App\Resolvers\Profiles\Scopes\ProfileDraftScope`.
+`Domain\Profiles\Resolvers\Scopes\ProfileDraftScope`.
 
 ## A record that may be missing
 
@@ -161,7 +161,7 @@ domain's resolvers, such as `Domain\Questions\Resolvers\Scopes\QuestionScope` an
 - `#[Optional]`: the record may be missing, and the handler deals with that.
 - A scope may name the refusal for a missing record when the model's own refusal says too little: it implements
   `App\Support\Resolver\Contracts\RefusingSourcedScope` and gives `missing($context)`, such as
-  `App\Resolvers\Profiles\Scopes\ProfileScope`, which keeps the profile of the command's key and refuses an unknown
+  `Domain\Profiles\Resolvers\Scopes\ProfileScope`, which keeps the profile of the command's key and refuses an unknown
   key as `ProfileMissing`: `#[Scoped(Profile::class, new ProfileScope())]`.
 - A handler for which a missing record is no fault implements `App\Bus\Contracts\ContinuesGracefully`, a marker with no
   methods. Before its `handle` runs, each record it must find is looked for. When one is missing, `handle` is not

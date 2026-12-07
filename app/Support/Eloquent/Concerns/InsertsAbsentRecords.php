@@ -37,12 +37,17 @@ trait InsertsAbsentRecords
         $this->wasRecentlyCreated = true;
         $this->syncOriginal();
 
-        if ($this instanceof EventSource) {
+        if ($this->isEventSource()) {
             $capture = Container::getInstance()->make(RecordCapture::class);
             $capture->inserted($this);
             $capture->persisted($this);
         }
 
         return true;
+    }
+
+    private function isEventSource(): bool
+    {
+        return $this instanceof EventSource;
     }
 }

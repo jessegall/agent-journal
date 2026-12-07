@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace App\Mcp\Data;
 
+use App\Agents\Resources\ProfileResource;
 use App\Drivers\DriverKey;
-use App\Profiles\Models\Profile;
-use App\Profiles\Resources\ProfileResource;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Profiles\ProfileResolver;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapOutputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -37,18 +35,13 @@ final class DispatchOptionsData extends Data
 
     /**
      * The options of the agent running this session.
+     *
+     * @param  list<ProfileResource>  $profiles
      */
-    public static function ofSession(string $sessionId): self
+    public static function ofSession(string $sessionId, array $profiles): self
     {
         $session = AgentSessionResolver::one($sessionId)->resolve();
-        $current = ProfileResolver::current()->many()->resolve();
 
-        return self::from([
-            'profiles' => $current->values(),
-            'driver' => $session->driver_key,
-            'accountId' => $session->account_id,
-            'model' => $session->model,
-            'effort' => $session->effort,
-        ]);
+        return new self($profiles, $session->driver_key, $session->account_id, $session->model, $session->effort);
     }
 }

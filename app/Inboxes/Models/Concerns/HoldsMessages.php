@@ -73,7 +73,7 @@ trait HoldsMessages
      *
      * @return Collection<int, Message>
      */
-    public function messageHistoryOf(MessageParticipant $reader, int $limit, int|null $beforeNumber): Collection
+    public function messageHistoryOf(MessageParticipant $reader, int $limit, int|null $beforeNumber = null): Collection
     {
         $history = $this->messages()->historyOf($reader, $this->id)->limit($limit);
 
@@ -94,7 +94,7 @@ trait HoldsMessages
     {
         $read = $this->messages()->whereKey($ids)->readBy($reader)->pluck('messages.id');
 
-        return array_values(array_map(strval(...), $read->all()));
+        return iterator_to_array($read->map(strval(...)), false);
     }
 
     /**
@@ -107,7 +107,7 @@ trait HoldsMessages
     {
         $read = $this->messages()->whereKey($ids)->readByOthersThan($reader)->pluck('messages.id');
 
-        return array_values(array_map(strval(...), $read->all()));
+        return iterator_to_array($read->map(strval(...)), false);
     }
 
     /**
@@ -120,6 +120,6 @@ trait HoldsMessages
     {
         $replied = $this->messages()->replying($ids)->whereNotSender($reader)->pluck('target_message_id');
 
-        return array_values(array_unique(array_map(strval(...), $replied->all())));
+        return iterator_to_array($replied->map(strval(...))->uniqueStrict(), false);
     }
 }

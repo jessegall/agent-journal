@@ -16,10 +16,8 @@ use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\ResultReceipt;
 use App\Processes\Models\SegmentRun;
-use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Processes\ReaderRevisionResolver;
 use App\Shell\ActiveRuleSet;
-use App\Support\Resolver\Attributes\Resolver;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -32,11 +30,6 @@ use PhpOption\Some;
 final readonly class SegmentAssessor
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ProcessRunResolver $run,
 
         // ----------[ Dependencies ]----------
 
@@ -58,9 +51,7 @@ final readonly class SegmentAssessor
     {
         $approved = $this->rules->approvedFor($segment->operation);
 
-        if ($approved === []
-            || $approved[0]->payload->contracts === []
-            || $approved[0]->reader_approvals->items() === []) {
+        if ($this->hasNoReaderApproval($approved)) {
             return [];
         }
 
@@ -80,7 +71,7 @@ final readonly class SegmentAssessor
         $replayed = $this->replays->replay($pair->reader, $pair->contract, $segment);
         $this->rewindReader($segment, $pair, $replayed->consumed);
         $validation = $this->validator->validate($segment, $replayed->result, $replayed->consumed, $pair->contract);
-        $run = $this->run->forAnyoneWithId($segment->process_run_id)->one()->resolve();
+        $run = $segment->run;
         $result = $this->newAssessment($run, $segment, $pair, $replayed, $validation);
 
         return $this->publishAssessment($run, $segment, $result, $validation);
@@ -122,9 +113,7 @@ final readonly class SegmentAssessor
         $this->replies->afterCommit($invalid);
     }
 
-    /**
-     * @return Option<ResultReceipt>
-     */
+    /** @return Option<ResultReceipt> */
     private function publishAssessment(
         ProcessRun $run,
         SegmentRun $segment,
@@ -142,6 +131,18 @@ final readonly class SegmentAssessor
         $verified = $this->validator->verify($result);
         $published = $this->publisher->publish($verified);
 
-        return new Some($published);
+        return Some::create($published);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $approved
+     *
+     * @phpstan-assert-if-false !=array{} $approved
+     */
+    private function hasNoReaderApproval(array $approved): bool
+    {
+        return $approved === []
+            || $approved[0]->payload->contracts === []
+            || $approved[0]->reader_approvals->items() === [];
     }
 }

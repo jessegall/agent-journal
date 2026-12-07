@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Home\Resolvers;
 
 use App\Http\Home\HomeSourceList;
+use App\Http\Pages\Home\Contracts\HomeSource;
 use App\Http\Pages\Home\Contracts\HomeUnreadSource;
 use App\Http\Pages\Home\Data\HomeUnreadData;
 use App\Http\Pages\PageDataResolver;
@@ -24,11 +25,17 @@ final class HomeUnreadResolver extends PageDataResolver
     protected function resolveValue(): HomeUnreadData|Optional
     {
         foreach ($this->sources->all() as $source) {
-            if ($source instanceof HomeUnreadSource) {
+            if ($this->isUnreadSource($source)) {
                 return $source->unread();
             }
         }
 
         return Optional::create();
+    }
+
+    /** @phpstan-assert-if-true HomeUnreadSource $source */
+    private function isUnreadSource(HomeSource $source): bool
+    {
+        return $source instanceof HomeUnreadSource;
     }
 }

@@ -25,7 +25,7 @@ final class UnchangedFailureRun extends Data
      */
     public function failAttempt(string $attemptId, string $failure): void
     {
-        if ($attemptId === $this->attemptId) {
+        if ($this->repeatsAttempt($attemptId)) {
             return;
         }
 
@@ -39,5 +39,10 @@ final class UnchangedFailureRun extends Data
         $this->count = 0;
         $this->failure = null;
         $this->attemptId = null;
+    }
+
+    private function repeatsAttempt(string $attemptId): bool
+    {
+        return $attemptId === $this->attemptId;
     }
 }

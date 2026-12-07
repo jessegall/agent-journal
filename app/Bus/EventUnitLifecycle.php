@@ -23,6 +23,7 @@ use App\Support\ActiveEventUnitRegistry;
 use Closure;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\ConnectionInterface;
+use PhpOption\Option;
 use Throwable;
 
 /**
@@ -76,7 +77,7 @@ final readonly class EventUnitLifecycle implements CommandFactCollector, UnitOfW
      */
     public function runInOpen(ConnectionInterface $connection, string $owner, Closure $work): mixed
     {
-        return $this->runUnit($connection, $owner, $work, null, null);
+        return $this->runUnit($connection, $owner, $work);
     }
 
     /**
@@ -102,7 +103,7 @@ final readonly class EventUnitLifecycle implements CommandFactCollector, UnitOfW
         $unit = $this->units->activeFor($connection);
         $work = $this->units->workFor($connection);
 
-        if ($unit->isDefined() && $work->isDefined()) {
+        if ($this->hasUnitAndWork($unit, $work)) {
             $this->finish($unit->get(), $work->get());
         }
     }
@@ -186,8 +187,8 @@ final readonly class EventUnitLifecycle implements CommandFactCollector, UnitOfW
         ConnectionInterface $connection,
         string $owner,
         Closure $work,
-        PhysicalAttempt|null $attempt,
-        TransactionSetup|null $options,
+        PhysicalAttempt|null $attempt = null,
+        TransactionSetup|null $options = null,
     ): mixed {
         $stack = new EffectStack();
         $logical = $attempt === null ? $this->outerOwner->effectOutcome() : null;
@@ -235,15 +236,15 @@ final readonly class EventUnitLifecycle implements CommandFactCollector, UnitOfW
         $root = $attempt?->rootFailure($failure) ?? $failure;
         $safe = $this->settlement->run($stack, $outcome);
 
-        if ($root !== $failure) {
+        if ($this->hasDifferentRootFailure($root, $failure)) {
             $this->settlement->notify($failure);
         }
 
-        if ($safe && $outcome === EffectOutcome::RolledBack && PhysicalAttempt::isConflict($root)) {
+        if ($this->canRetryConflict($safe, $outcome, $root)) {
             throw new RolledBackConflict($root);
         }
 
-        if ($attempt !== null && $attempt->isOuter && $outcome !== EffectOutcome::RolledBack) {
+        if ($this->hasUncertainOuterOutcome($attempt, $outcome)) {
             throw new TransactionOutcomeFailed($outcome, $root);
         }
 
@@ -261,19 +262,19 @@ final readonly class EventUnitLifecycle implements CommandFactCollector, UnitOfW
         ResultWork $results,
         Closure $work,
         string $owner,
-        PhysicalAttempt|null $attempt,
-        TransactionSetup|null $options,
-        EffectOutcome|null $logical,
+        PhysicalAttempt|null $attempt = null,
+        TransactionSetup|null $options = null,
+        EffectOutcome|null $logical = null,
     ): array {
         try {
-            if ($options === null || $attempt === null) {
+            if ($this->hasNoAttemptOptions($options, $attempt)) {
                 $result = $this->runWork($unit, $results, $work, $owner, null, $logical);
             } else {
                 $connection = $attempt->connection;
 
                 $result = $this->transaction->runOn(
                     $connection,
-                    fn () => $this->runWork($unit, $results, $work, $owner, $attempt, null),
+                    fn () => $this->runWork($unit, $results, $work, $owner, $attempt),
                     $options,
                 );
             }
@@ -302,8 +303,8 @@ final readonly class EventUnitLifecycle implements CommandFactCollector, UnitOfW
         ResultWork $results,
         Closure $work,
         string $owner,
-        PhysicalAttempt|null $attempt,
-        EffectOutcome|null $logical,
+        PhysicalAttempt|null $attempt = null,
+        EffectOutcome|null $logical = null,
     ): mixed {
         try {
             $attempt?->open();
@@ -349,10 +350,10 @@ final readonly class EventUnitLifecycle implements CommandFactCollector, UnitOfW
     private function admitEffect(
         string $step,
         ResultWork $results,
-        PhysicalAttempt|null $attempt,
-        EffectOutcome|null $logical,
+        PhysicalAttempt|null $attempt = null,
+        EffectOutcome|null $logical = null,
     ): void {
-        if ($attempt === null && $logical === null) {
+        if ($this->hasNoOpenAttempt($attempt, $logical)) {
             throw EffectRefused::for($step, 'the open transaction has no effect owner');
         }
 
@@ -382,7 +383,11 @@ final readonly class EventUnitLifecycle implements CommandFactCollector, UnitOfW
                 continue;
             }
 
-            if ($work->prepareNextPush($this->pushes()) || $work->persistNextPreparedPush($this->pushes())) {
+            if ($work->prepareNextPush($this->pushes())) {
+                continue;
+            }
+
+            if ($work->persistNextPreparedPush($this->pushes())) {
                 continue;
             }
 
@@ -402,5 +407,54 @@ final readonly class EventUnitLifecycle implements CommandFactCollector, UnitOfW
         $this->listenerRunner->runTransactionListeners($unit);
 
         return $result;
+    }
+
+    private function hasDifferentRootFailure(Throwable $root, Throwable $failure): bool
+    {
+        return $root !== $failure;
+    }
+
+    /**
+     * @param  \PhpOption\Option<*>  $unit
+     * @param  \PhpOption\Option<*>  $work
+     */
+    private function hasUnitAndWork(Option $unit, Option $work): bool
+    {
+        return $unit->isDefined() && $work->isDefined();
+    }
+
+    private function canRetryConflict(bool $isSafe, EffectOutcome $outcome, Throwable $root): bool
+    {
+        return $isSafe && $outcome === EffectOutcome::RolledBack && PhysicalAttempt::isConflict($root);
+    }
+
+    /** @phpstan-assert-if-true !=null $attempt */
+    private function hasUncertainOuterOutcome(
+        PhysicalAttempt|null $attempt,
+        EffectOutcome $outcome,
+    ): bool {
+        return $attempt !== null && $attempt->isOuter && $outcome !== EffectOutcome::RolledBack;
+    }
+
+    /**
+     * @phpstan-assert-if-false !=null $options
+     * @phpstan-assert-if-false !=null $attempt
+     */
+    private function hasNoAttemptOptions(
+        TransactionSetup|null $options = null,
+        PhysicalAttempt|null $attempt = null,
+    ): bool {
+        return $options === null || $attempt === null;
+    }
+
+    /**
+     * @phpstan-assert-if-true =null $attempt
+     * @phpstan-assert-if-true =null $logical
+     */
+    private function hasNoOpenAttempt(
+        PhysicalAttempt|null $attempt = null,
+        EffectOutcome|null $logical = null,
+    ): bool {
+        return $attempt === null && $logical === null;
     }
 }

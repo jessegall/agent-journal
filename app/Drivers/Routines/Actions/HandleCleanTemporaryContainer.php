@@ -10,6 +10,7 @@ use App\Bus\Routines\Enums\ActionDirection;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Drivers\Routines\Actions\Data\CleanTemporaryContainer;
 use App\Drivers\Routines\Actions\Data\RemoveOwnedContainer;
+use App\Drivers\Routines\Data\ContainerReference;
 
 final readonly class HandleCleanTemporaryContainer
 {
@@ -20,7 +21,7 @@ final readonly class HandleCleanTemporaryContainer
         $container = $action->container;
         $entryId = $container->createdBy;
 
-        if ($entryId === null || $container->start->isBoundToSession()) {
+        if ($this->hasNoTemporaryEntry($entryId, $container)) {
             throw RoutineActionFailed::withCode('temporary_container_ownership_changed');
         }
 
@@ -29,5 +30,13 @@ final readonly class HandleCleanTemporaryContainer
         $creator = new ActionIdentity($entryId, ActionDirection::Forward);
 
         return ActionResult::discharging(null, $creator);
+    }
+
+    /** @phpstan-assert-if-false !=null $entryId */
+    private function hasNoTemporaryEntry(
+        string|null $entryId,
+        ContainerReference $container,
+    ): bool {
+        return $entryId === null || $container->start->isBoundToSession();
     }
 }

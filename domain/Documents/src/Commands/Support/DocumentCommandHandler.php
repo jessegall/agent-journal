@@ -23,8 +23,13 @@ abstract readonly class DocumentCommandHandler implements CommandHandler
     {
         $current = DocumentRevisionReader::current($document)->number;
 
-        if ($current !== $expectedRevision) {
+        if ($this->hasChangedRevision($current, $expectedRevision)) {
             throw StaleRead::revision($expectedRevision, $current);
         }
+    }
+
+    private function hasChangedRevision(int $current, int $expectedRevision): bool
+    {
+        return $current !== $expectedRevision;
     }
 }

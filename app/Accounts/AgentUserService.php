@@ -27,7 +27,7 @@ final readonly class AgentUserService
     public function __construct(
         private FileService $files,
         #[Config('journal.accounts.agent_user')]
-        private int|string|null $configured,
+        private int|string|null $configured = null,
     ) {}
 
     /**
@@ -35,7 +35,7 @@ final readonly class AgentUserService
      */
     public function cachedOwner(): Option
     {
-        if (is_numeric($this->configured)) {
+        if ($this->hasConfiguredUserId()) {
             return Some::create((int) $this->configured);
         }
 
@@ -48,5 +48,10 @@ final readonly class AgentUserService
     {
         $record = FilePath::in(RootFolder::Accounts, self::RECORD);
         $this->files->write($record, (string) $ownerId, Permission::Shared);
+    }
+
+    private function hasConfiguredUserId(): bool
+    {
+        return is_numeric($this->configured);
     }
 }

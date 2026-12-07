@@ -178,7 +178,6 @@ final class ProblemConsoleReadTest extends TestCase
             'It stopped.',
             "Read its log on the journal's machine for the cause.",
             "docker compose logs {$service} --tail 50",
-            null,
         ));
     }
 }

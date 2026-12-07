@@ -47,10 +47,16 @@ final readonly class AssignmentDestination implements AssignmentDestinationContr
      */
     private static function defaultInboxOf(Actor $actor): LabelledInbox
     {
-        if (! $actor instanceof DefaultInboxHolder) {
+        if (! self::isDefaultInboxHolder($actor)) {
             throw InboxUnavailable::forActor($actor->actorId());
         }
 
         return InboxResolver::one($actor->defaultInboxId())->resolve();
+    }
+
+    /** @phpstan-assert-if-true DefaultInboxHolder $actor */
+    private static function isDefaultInboxHolder(Actor $actor): bool
+    {
+        return $actor instanceof DefaultInboxHolder;
     }
 }

@@ -58,7 +58,7 @@ final readonly class HandlerResultOrigin implements ResultOrigin
      */
     public function assertEffectAllowed(Event|AgentState $effect): void
     {
-        if ($effect instanceof AgentState) {
+        if ($this->isAgentState($effect)) {
             throw HandlerResultRefused::at($this->method, $effect, 'only a hook or a moment pushes a state');
         }
     }
@@ -86,5 +86,11 @@ final readonly class HandlerResultOrigin implements ResultOrigin
     public function during(Closure $work): mixed
     {
         return $work();
+    }
+
+    /** @phpstan-assert-if-true AgentState $effect */
+    private function isAgentState(Event|AgentState $effect): bool
+    {
+        return $effect instanceof AgentState;
     }
 }

@@ -29,7 +29,12 @@ class JournalBuilder extends Builder
     /**
      * The methods of Eloquent's model that write the one row of a model being saved or deleted.
      */
-    private const array MODEL_WRITES = ['performInsert', 'insertAndSetId', 'performUpdate', 'performDeleteOnModel'];
+    private const array MODEL_WRITES = [
+        'performInsert',
+        'insertAndSetId',
+        'performUpdate',
+        'performDeleteOnModel',
+    ];
 
     /**
      * The lock this query reads its records under, none while it locks nothing.
@@ -274,11 +279,21 @@ class JournalBuilder extends Builder
      */
     private function assertWrittenByParent(ChildChange $change): void
     {
-        if (! $this->model instanceof JournalModel || self::isModelSaveOrDelete()) {
+        if (! $this->hasJournalModel()) {
+            return;
+        }
+
+        if (self::isModelSaveOrDelete()) {
             return;
         }
 
         app(ChildChangeGuard::class)->assertQueryWrittenByParent($this->model, $change);
+    }
+
+    /** @phpstan-assert-if-true JournalModel $this->model */
+    private function hasJournalModel(): bool
+    {
+        return $this->model instanceof JournalModel;
     }
 
     /**
@@ -294,7 +309,7 @@ class JournalBuilder extends Builder
 
     private static function rememberLock(Model $model, ReadLock $lock): void
     {
-        if ($model instanceof LockingModel) {
+        if (self::isLockingModel($model)) {
             $model->rememberReadLock($lock);
         }
     }
@@ -308,5 +323,11 @@ class JournalBuilder extends Builder
         $base->lock = null;
 
         return $base;
+    }
+
+    /** @phpstan-assert-if-true LockingModel $model */
+    private static function isLockingModel(Model $model): bool
+    {
+        return $model instanceof LockingModel;
     }
 }

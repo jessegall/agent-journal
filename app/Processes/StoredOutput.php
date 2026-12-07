@@ -153,7 +153,7 @@ final readonly class StoredOutput
     {
         $escaped = (string) preg_replace_callback('/[\x00-\x08\x0B-\x1F\x7F]/', self::escapedByte(...), $bytes);
 
-        if (! mb_check_encoding($escaped, 'UTF-8')) {
+        if (! $this->hasUtf8Output($escaped)) {
             return (string) preg_replace_callback('/[\x80-\xFF]/', self::escapedByte(...), $escaped);
         }
 
@@ -200,7 +200,7 @@ final readonly class StoredOutput
     {
         $firstNewline = strpos($window, "\n");
 
-        if ($windowStart === 0 || $firstNewline === false) {
+        if ($this->hasNoInitialPartialLine($windowStart, $firstNewline)) {
             return 0;
         }
 
@@ -234,5 +234,16 @@ final readonly class StoredOutput
         }
 
         return $bytes;
+    }
+
+    private function hasUtf8Output(string $escaped): bool
+    {
+        return (bool) (mb_check_encoding($escaped, 'UTF-8'));
+    }
+
+    /** @phpstan-assert-if-false !=false $firstNewline */
+    private function hasNoInitialPartialLine(int $windowStart, int|false $firstNewline): bool
+    {
+        return $windowStart === 0 || $firstNewline === false;
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Listeners\Marks;
 
 use App\Skills\Events\SkillRead;
+use App\States\Data\FactAddress;
 use Domain\Chat\Contracts\Marks\ChatMark;
 use Domain\Chat\Dtos\MarkChange;
 use Domain\Chat\Enums\ActivityMarkType;
@@ -22,12 +23,18 @@ final readonly class SkillReadMark implements ChatMark
         $origin = $this->event->origin;
         $address = $origin->address;
 
-        if ($address === null || ! $this->event->isReadBy($address->recipient)) {
+        if ($this->hasNoReadingRecipient($address)) {
             return;
         }
 
         $snapshot = ActivityMarkType::SkillRead->snapshotOf($this->event->skillKey);
 
         yield MarkChange::occurrence($origin, $address, $snapshot);
+    }
+
+    /** @phpstan-assert-if-false !=null $address */
+    private function hasNoReadingRecipient(FactAddress|null $address = null): bool
+    {
+        return $address === null || ! $this->event->isReadBy($address->recipient);
     }
 }

@@ -17,6 +17,6 @@ final class TaskHistoryPage extends Dto
      */
     public function __construct(
         public readonly array $entries,
-        public readonly int|null $nextBefore,
+        public readonly int|null $nextBefore = null,
     ) {}
 }

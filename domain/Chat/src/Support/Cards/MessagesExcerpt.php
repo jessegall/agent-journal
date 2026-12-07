@@ -29,7 +29,7 @@ final readonly class MessagesExcerpt implements DockElement
     {
         ElementKey::assertGiven($key, ElementType::MessagesExcerpt);
 
-        if (count($messages) > self::MESSAGE_LIMIT) {
+        if ($this->exceedsMessageLimit($messages)) {
             throw DockCardInvalid::tooMuchText($key, self::MESSAGE_LIMIT);
         }
 
@@ -50,5 +50,11 @@ final readonly class MessagesExcerpt implements DockElement
     public function children(): array
     {
         return [];
+    }
+
+    /** @param  array<array-key, mixed>  $messages */
+    private function exceedsMessageLimit(array $messages): bool
+    {
+        return count($messages) > self::MESSAGE_LIMIT;
     }
 }

@@ -138,7 +138,7 @@ final class ShellReceipt extends JournalModel implements RootModel
      * The key this write took in a transaction it joined is marked refused, unless it already holds a completed
      * result: a refusal now, such as revoked rights on a replay, never replaces that.
      */
-    public function refuse(RefusalCode $code, string $message, RecoveryCall|null $recovery): void
+    public function refuse(RefusalCode $code, string $message, RecoveryCall|null $recovery = null): void
     {
         if ($this->status === ReceiptStatus::Completed) {
             return;

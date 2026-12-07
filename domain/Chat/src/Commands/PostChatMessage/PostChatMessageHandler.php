@@ -4,28 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\PostChatMessage;
 
+use App\Agents\Contracts\EditorInboxReader;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Bus\Results\AfterCommit;
 use App\Messages\Commands\AttachUploads\AttachUploadsCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Commands\StoreUpload\StoreUploadCommand;
-use App\Profiles\Jobs\StopIdleScriptEditor;
-use App\Profiles\Models\ScriptEditorBinding;
-use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\InboxScope;
-use App\Support\Time\Contracts\ServerClock;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Generator;
-use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(ScriptEditorBinding::class, new InboxScope())]
 
 // ----------[ Attributes ]----------
 
@@ -36,33 +24,14 @@ use PhpOption\Option;
  */
 final readonly class PostChatMessageHandler extends ChatCommandHandler
 {
-    /**
-     * @param  ScriptEditorBindingResolver<Option<ScriptEditorBinding>>  $binding
-     */
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Optional, Lock]
-        private ScriptEditorBindingResolver $binding,
-
-        // ----------[ Dependencies ]----------
-
-        private ServerClock $clock,
-
-    ) {}
+    public function __construct(private EditorInboxReader $editors) {}
 
     /**
      * @return Generator<int, StoreUploadCommand|SendMessageCommand|AttachUploadsCommand|AfterCommit, mixed, RecordIdentity>
      */
     public function handle(PostChatMessageCommand $command): Generator
     {
-        $editor = $this->binding->resolve();
-
-        if ($editor->isDefined()) {
-            $editor->get()->assertBoundTo($command->actor());
-        }
-
+        $admit = $this->editors->admitPost($command->inboxId, $command->actor(), $command->editorSaveVersion);
         $uploadIds = [];
 
         foreach ($command->files as $file) {
@@ -73,38 +42,24 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
 
         $message = yield from Child::result(new SendMessageCommand($command->inboxId, $command->body, $command->targetMessageNumber));
 
-        if ($uploadIds !== []) {
+        if ($this->hasUploadIds($uploadIds)) {
             yield new AttachUploadsCommand($message->id, $uploadIds);
         }
 
-        if ($editor->isDefined()) {
-            $this->admit($editor->get(), $command, $message->id);
-
-            yield AfterCommit::job($this->idleStopOf($editor->get()));
+        if ($admit !== null) {
+            yield $admit($message->id);
         }
 
         return $message;
     }
 
     /**
-     * Counts the message for the script editor it was posted in, and lets it save the version the message names.
+     * @param  array<array-key, mixed>  $ids
+     *
+     * @phpstan-assert-if-true !array{} $ids
      */
-    private function admit(ScriptEditorBinding $editor, PostChatMessageCommand $command, string $messageId): void
+    private function hasUploadIds(array $ids): bool
     {
-        $editor->admitMessage($this->clock->now());
-
-        $editorSaveVersion = $command->editorSaveVersion;
-
-        if ($editorSaveVersion !== null) {
-            $editor->allowSave($editorSaveVersion, $messageId);
-        }
-    }
-
-    /**
-     * The job that stops the editor once it has been idle until its due time.
-     */
-    private function idleStopOf(ScriptEditorBinding $editor): StopIdleScriptEditor
-    {
-        return new StopIdleScriptEditor($editor->id, $editor->generation)->delay($editor->due_at);
+        return $ids !== [];
     }
 }

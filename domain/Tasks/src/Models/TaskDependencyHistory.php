@@ -53,8 +53,8 @@ final class TaskDependencyHistory extends JournalModel
         TaskDependency $wait,
         TaskDependencyChange $change,
         ActorReference $actor,
-        string|null $reason,
-        string|null $batchId,
+        string|null $reason = null,
+        string|null $batchId = null,
     ): self {
         $taskDependencyHistory = new self();
         $taskDependencyHistory->setChange($wait, $change, $actor, $reason, $batchId);
@@ -79,8 +79,8 @@ final class TaskDependencyHistory extends JournalModel
         TaskDependency $wait,
         TaskDependencyChange $change,
         ActorReference $actor,
-        string|null $reason,
-        string|null $batchId,
+        string|null $reason = null,
+        string|null $batchId = null,
     ): void {
         $this->task_dependency_id = $wait->id;
         $this->dependent_task_id = $wait->dependent_task_id;

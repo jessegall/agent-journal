@@ -97,7 +97,7 @@ abstract class DataFormRequest extends FormRequest
         foreach ($properties as $property) {
             $header = $property->attributes->first(FromEncodedHeader::class);
 
-            if ($header instanceof FromEncodedHeader) {
+            if ($this->isEncodedHeader($header)) {
                 $encoded = (string) $this->header($header->header);
                 $fields[$this->inputNameOf($property)] = rawurldecode($encoded);
             }
@@ -154,5 +154,11 @@ abstract class DataFormRequest extends FormRequest
     private function dataConfig(): DataConfig
     {
         return $this->container->make(DataConfig::class);
+    }
+
+    /** @phpstan-assert-if-true FromEncodedHeader $header */
+    private function isEncodedHeader(FromEncodedHeader|null $header = null): bool
+    {
+        return $header instanceof FromEncodedHeader;
     }
 }

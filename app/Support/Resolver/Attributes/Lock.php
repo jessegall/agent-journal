@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Resolver\Attributes;
 
+use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\Exceptions\ResolverInjectionRefused;
@@ -35,7 +36,7 @@ final readonly class Lock implements ContextualAttribute
         $refusal = ResolverInjectionRefused::untypedParameter($reflected->name());
         $type = $reflected->type()->getOrThrow($refusal);
 
-        if (! $type->namesClass() || ! ResolverFactory::isTargetResolver($type->name())) {
+        if (self::hasNoTargetResolver($type)) {
             throw $refusal;
         }
 
@@ -46,5 +47,10 @@ final readonly class Lock implements ContextualAttribute
         $options = ModelResolverConfiguration::lockedAs($attribute->mode);
 
         return $target::injected($options);
+    }
+
+    private static function hasNoTargetResolver(DeclaredType $type): bool
+    {
+        return ! $type->namesClass() || ! ResolverFactory::isTargetResolver($type->name());
     }
 }

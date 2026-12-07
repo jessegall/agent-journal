@@ -38,13 +38,13 @@ final readonly class ShareReadPath
     {
         $segments = self::segments($text);
 
-        if (count($segments) % 3 !== 0) {
+        if (self::hasIncompleteHops($segments)) {
             throw ShareReadRefused::malformedPath();
         }
 
         $steps = array_chunk($segments, 3);
 
-        if (count($steps) > self::MOST_HOPS) {
+        if (self::exceedsHopLimit($steps)) {
             throw ShareReadRefused::tooDeep(self::MOST_HOPS);
         }
 
@@ -58,7 +58,7 @@ final readonly class ShareReadPath
      */
     public function target(RecordIdentity $root): RecordIdentity
     {
-        if ($this->hops === []) {
+        if (! $this->hasScopeChanges()) {
             return $root;
         }
 
@@ -82,7 +82,7 @@ final readonly class ShareReadPath
      */
     private static function segments(string $text): array
     {
-        if ($text === '') {
+        if (! self::hasText($text)) {
             return [];
         }
 
@@ -115,5 +115,29 @@ final readonly class ShareReadPath
         }
 
         return $hops;
+    }
+
+    /** @phpstan-assert-if-true !array{} $this->hops */
+    private function hasScopeChanges(): bool
+    {
+        return $this->hops !== [];
+    }
+
+    /** @phpstan-assert-if-true !'' $text */
+    private static function hasText(string $text): bool
+    {
+        return $text !== '';
+    }
+
+    /** @param  array<array-key, mixed>  $segments */
+    private static function hasIncompleteHops(array $segments): bool
+    {
+        return count($segments) % 3 !== 0;
+    }
+
+    /** @param  array<array-key, mixed>  $steps */
+    private static function exceedsHopLimit(array $steps): bool
+    {
+        return count($steps) > self::MOST_HOPS;
     }
 }

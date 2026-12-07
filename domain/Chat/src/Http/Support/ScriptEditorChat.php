@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Support;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Profiles\Models\ScriptEditorBinding;
-use App\Profiles\ProfileKey;
+use App\Agents\Contracts\EditorInboxReader;
+use App\Agents\Support\EditorInbox;
 use App\Resolvers\Inboxes\InboxResolver;
-use App\Resolvers\Profiles\ScriptEditorBindingResolver;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Data\ChatData;
 use Domain\Chat\Data\ScriptEditorChatData;
@@ -22,13 +20,7 @@ final readonly class ScriptEditorChat
 {
     public function __construct(
 
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ScriptEditorBindingResolver $binding,
-
-        // ----------[ Dependencies ]----------
-
+        private EditorInboxReader $editors,
         private CurrentActor $actors,
         private UrlGenerator $urls,
         private ChatAgentReader $agents,
@@ -36,28 +28,26 @@ final readonly class ScriptEditorChat
 
     ) {}
 
-    public function currentBinding(ProfileKey $profile): ScriptEditorBinding|null
+    public function currentBinding(string $profile): EditorInbox|null
     {
         $owner = $this->actors->actor();
-        $found = $this->binding->currentFor($profile, $owner->id)->optional()->resolve();
+        $binding = $this->editors->currentForSubject($profile, $owner);
 
-        if ($found->isEmpty()) {
+        if ($binding === null) {
             return null;
         }
 
-        $binding = $found->get();
-
-        if (! InboxResolver::one($binding->chat_id)->resolve()->hasActiveMember($owner)) {
+        if (! InboxResolver::one($binding->inboxId)->resolve()->hasActiveMember($owner)) {
             return null;
         }
 
         return $binding;
     }
 
-    public function forProfile(ProfileKey $profile): ScriptEditorChatData
+    public function forProfile(string $profile): ScriptEditorChatData
     {
         $binding = $this->currentBinding($profile);
-        $start = $this->urls->route('chat.script-editor.start', ['profile' => $profile->key], false);
+        $start = $this->urls->route('chat.script-editor.start', ['profile' => $profile], false);
 
         if ($binding === null) {
             return new ScriptEditorChatData($start, null, null, false, Optional::create());
@@ -67,19 +57,17 @@ final readonly class ScriptEditorChat
     }
 
     private function attachedConversation(
-        ProfileKey $profile,
-        ScriptEditorBinding $binding,
+        string $profile,
+        EditorInbox $binding,
         string $start,
     ): ScriptEditorChatData {
-        $resource = $binding->asResource();
-
         $position = [
-            'profile' => $profile->key,
-            'placement' => $resource->id,
+            'profile' => $profile,
+            'placement' => $binding->bindingId,
         ];
 
-        $agent = $this->agents->visibleAgent($resource->agentId);
-        $inbox = InboxResolver::one($resource->inboxId)->resolve();
+        $agent = $this->agents->visibleAgent($binding->agentId);
+        $inbox = InboxResolver::one($binding->inboxId)->resolve();
         $activity = new AgentChatSummary($inbox->id, 0, null, false);
         $option = AgentOptionData::fromAgentOption($agent, $activity, '', false, false, []);
         $conversation = $this->pages->pageFor($agent, $inbox);
@@ -98,9 +86,9 @@ final readonly class ScriptEditorChat
             $start,
             $replace,
             $remove,
-            $resource->stoppedAt !== null,
+            $binding->isStopped,
             $chat,
-            $resource->id,
+            $binding->bindingId,
         );
     }
 }

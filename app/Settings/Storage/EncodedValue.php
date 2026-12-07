@@ -46,7 +46,7 @@ final readonly class EncodedValue implements JsonSerializable
     {
         $decoded = $this->jsonSerialize();
 
-        if (is_string($decoded)) {
+        if ($this->isDecodedText($decoded)) {
             return Option::fromValue($decoded);
         }
 
@@ -62,7 +62,7 @@ final readonly class EncodedValue implements JsonSerializable
     {
         $decoded = $this->jsonSerialize();
 
-        if (is_bool($decoded)) {
+        if ($this->isDecodedBoolean($decoded)) {
             return Option::fromValue($decoded);
         }
 
@@ -78,7 +78,7 @@ final readonly class EncodedValue implements JsonSerializable
     {
         $decoded = $this->jsonSerialize();
 
-        if (is_int($decoded)) {
+        if ($this->isDecodedInteger($decoded)) {
             return Option::fromValue($decoded);
         }
 
@@ -92,5 +92,23 @@ final readonly class EncodedValue implements JsonSerializable
     public function jsonSerialize(): mixed
     {
         return json_decode($this->json, false, 512, JSON_THROW_ON_ERROR);
+    }
+
+    /** @phpstan-assert-if-true string $decoded */
+    private function isDecodedText(mixed $decoded): bool
+    {
+        return is_string($decoded);
+    }
+
+    /** @phpstan-assert-if-true bool $decoded */
+    private function isDecodedBoolean(mixed $decoded): bool
+    {
+        return is_bool($decoded);
+    }
+
+    /** @phpstan-assert-if-true int $decoded */
+    private function isDecodedInteger(mixed $decoded): bool
+    {
+        return is_int($decoded);
     }
 }

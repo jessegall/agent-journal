@@ -55,10 +55,10 @@ final class EditMemoryTest extends TestCase
     public function test_an_edit_at_a_stale_revision_is_a_conflict_and_keeps_the_newer_text(): void
     {
         $text = 'Newer words.';
-        $this->journal->run(new EditMemoryCommand($this->memory->id, 1, $text, null));
+        $this->journal->run(new EditMemoryCommand($this->memory->id, 1, $text));
 
         $this->assertThrows(
-            fn () => $this->journal->run(new EditMemoryCommand($this->memory->id, 1, 'Stale words.', null)),
+            fn () => $this->journal->run(new EditMemoryCommand($this->memory->id, 1, 'Stale words.')),
             MemoryRevisionChanged::class,
         );
 
@@ -68,13 +68,13 @@ final class EditMemoryTest extends TestCase
     public function test_a_blank_text_or_nothing_to_change_is_refused_and_keeps_the_revision(): void
     {
         $this->assertThrows(
-            fn () => $this->journal->run(new EditMemoryCommand($this->memory->id, 1, '   ', null)),
+            fn () => $this->journal->run(new EditMemoryCommand($this->memory->id, 1, '   ')),
             CommandInputInvalid::class,
             'text:',
         );
 
         $this->assertThrows(
-            fn () => $this->journal->run(new EditMemoryCommand($this->memory->id, 1, null, null)),
+            fn () => $this->journal->run(new EditMemoryCommand($this->memory->id, 1)),
             CommandInputInvalid::class,
             'text:',
         );
@@ -87,7 +87,7 @@ final class EditMemoryTest extends TestCase
         $this->journal->actAs('Other');
 
         $this->assertThrows(
-            fn () => $this->journal->run(new EditMemoryCommand($this->memory->id, 1, 'Taken.', null)),
+            fn () => $this->journal->run(new EditMemoryCommand($this->memory->id, 1, 'Taken.')),
             RecordUnavailable::class,
         );
 

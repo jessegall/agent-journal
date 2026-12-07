@@ -25,10 +25,6 @@ final class BooleanValueData extends Data implements CatalogueValue
 
     public function formText(): string
     {
-        if ($this->isEnabled) {
-            return '1';
-        }
-
-        return '0';
+        return $this->isEnabled ? '1' : '0';
     }
 }

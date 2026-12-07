@@ -5,9 +5,10 @@ declare(strict_types=1);
 /**
  * Writes the relation API of every model: one trait per relation, and per root reached through a child, with the reads
  * and changes a caller needs, and one <Model>RelationApi trait the model uses that uses them all.
- * Usage: php tools/refactoring/relation-traits.php [--write]
+ * Usage: php tools/refactoring/relation-traits.php [--write | --check]
  */
 
+use App\Support\Eloquent\Attributes\ReadOnlyRelation;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\Contracts\RootModel;
 use Illuminate\Contracts\Console\Kernel;
@@ -22,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Str;
+use Tests\Support\ScanCache\DomainFileReader;
 
 require __DIR__.'/../../vendor/autoload.php';
 
@@ -74,36 +76,95 @@ final class ChildConstructorList
     }
 }
 
-main(in_array('--write', $_SERVER['argv'] ?? [], true));
+$arguments = $_SERVER['argv'] ?? [];
+exit(main(in_array('--write', $arguments, true), in_array('--check', $arguments, true)));
 
-function main(bool $isWriting): void
+function main(bool $isWriting, bool $isChecking): int
 {
-    $written = 0;
+    $expected = expectedFiles();
+    $changed = 0;
 
-    $paths = [];
+    foreach ($expected as $path => $file) {
+        $current = is_file($path) ? file_get_contents($path) : false;
 
-    foreach (modelFiles() as $path => $class) {
-        $traits = array_values(array_filter(traitsOf($class), static fn (array $trait) => ! isset($paths[$trait['path']])));
-        $paths += array_fill_keys(array_column($traits, 'path'), true);
-        GeneratedMethodList::$byClass[$class] = array_merge(...array_map(array_keys(...), array_column($traits, 'methods')));
-
-        if ($traits === []) {
+        if ($current === $file['code']) {
             continue;
         }
 
-        $written += count($traits);
-        $api = apiTraitFor($class, $traits);
-        echo $api['path']."\n";
+        $changed++;
 
-        if ($isWriting) {
-            array_map(writeTrait(...), [...$traits, $api]);
-            useTrait($path, $api);
+        if (! $isWriting) {
+            printChange($path, 'needs writing');
+
+            continue;
+        }
+
+        if (isset($file['original']) && $file['original'] !== $current) {
+            printChange($path, 'changed during generation');
+
+            return 1;
+        }
+
+        printChange($path, 'write');
+        writeSource($path, $file['code']);
+    }
+
+    $folders = [base_path('app'), ...DomainFileReader::domainCode()];
+
+    foreach (DomainFileReader::generatedIn($folders) as $path) {
+        if (isset($expected[$path]) || ! str_contains((string) file_get_contents($path), GENERATED_MARK)) {
+            continue;
+        }
+
+        $changed++;
+        printChange($path, $isWriting ? 'remove' : 'needs removing');
+
+        if ($isWriting && ! unlink($path)) {
+            throw new RuntimeException("Cannot remove {$path}.");
         }
     }
 
-    echo "{$written} relation traits".($isWriting ? ' written' : ' to write; add --write')."\n";
-
     failOnUnboundConstructors();
+
+    if ($isChecking && $changed > 0) {
+        fwrite(STDERR, "Run composer lint to refresh the relation API.\n");
+
+        return 1;
+    }
+
+    return 0;
+}
+
+/** @return array<string, array{code: string, original?: string}> */
+function expectedFiles(): array
+{
+    $expected = [];
+
+    foreach (modelFiles() as $path => $class) {
+        $traits = array_values(array_filter(traitsOf($class), static fn (array $trait) => ! isset($expected[$trait['path']])));
+        GeneratedMethodList::$byClass[$class] = array_merge(...array_map(array_keys(...), array_column($traits, 'methods')));
+        $api = $traits === [] ? null : apiTraitFor($class, $traits);
+
+        if ($api !== null) {
+            foreach ([...$traits, $api] as $trait) {
+                $expected[$trait['path']] = ['code' => traitSource($trait)];
+            }
+        }
+
+        $source = (string) file_get_contents($path);
+        $expected[$path] = [
+            'code' => modelWithRelationApi($source, $class, $api),
+            'original' => $source,
+        ];
+    }
+
+    return $expected;
+}
+
+function printChange(string $path, string $action): void
+{
+    $relative = str_replace(base_path().'/', '', $path);
+    echo "{$action}: {$relative}\n";
 }
 
 /**
@@ -138,7 +199,7 @@ function traitsOf(string $class): array
     foreach (relationsOf($class) as $method => $relation) {
         $direct[] = traitFor($class, $method, $relation);
 
-        if (is_subclass_of($class, RootModel::class)) {
+        if (is_subclass_of($class, RootModel::class) && ! isReadOnlyRelation($class, $method)) {
             array_push($through, ...throughTraitsFor($class, $method, $relation));
         }
     }
@@ -514,7 +575,10 @@ function traitFor(string $class, string $method, Relation $relation): array|null
         $relation instanceof HasOne, $relation instanceof MorphOne => oneMethods($class, $method, $related),
         default => [],
     };
-    $methods += changeMethods($class, $method, $relation);
+
+    if (! isReadOnlyRelation($class, $method)) {
+        $methods += changeMethods($class, $method, $relation);
+    }
 
     if ($methods === []) {
         return null;
@@ -537,6 +601,14 @@ function traitFor(string $class, string $method, Relation $relation): array|null
         'imports' => $imports,
         'methods' => $methods,
     ];
+}
+
+/** @param class-string<Model> $class */
+function isReadOnlyRelation(string $class, string $method): bool
+{
+    $declaration = new ReflectionMethod($class, $method);
+
+    return $declaration->getAttributes(ReadOnlyRelation::class) !== [];
 }
 
 /**
@@ -1152,20 +1224,21 @@ function actorImports(string $related): array
 /**
  * @param  array{path: string, namespace: string, name: string, imports: list<string>, methods: list<string>}  $trait
  */
-function writeTrait(array $trait): void
+function traitSource(array $trait): string
 {
     $imports = implode("\n", array_map(static fn (string $import) => "use {$import};", $trait['imports']));
+    $namespace = $trait['namespace'];
+    $imports = $imports === '' ? '' : "\n{$imports}\n";
     $methods = implode("\n\n", $trait['methods']);
     $mark = GENERATED_MARK;
-    $code = <<<PHP
+
+    return <<<PHP
         <?php
 
         declare(strict_types=1);
 
-        namespace {$trait['namespace']};
-
+        namespace {$namespace};
         {$imports}
-
         /**
          * {$mark}
          */
@@ -1175,30 +1248,64 @@ function writeTrait(array $trait): void
         }
 
         PHP;
+}
 
-    if (! is_dir(dirname($trait['path']))) {
-        mkdir(dirname($trait['path']), 0755, true);
+function writeSource(string $path, string $code): void
+{
+    $folder = dirname($path);
+
+    if (! is_dir($folder) && ! mkdir($folder, 0755, true)) {
+        throw new RuntimeException("Cannot create {$folder}.");
     }
 
-    file_put_contents($trait['path'], $code);
+    $temporary = tempnam($folder, 'relation-api-');
+
+    if ($temporary === false) {
+        throw new RuntimeException("Cannot write {$path}.");
+    }
+
+    try {
+        $permissions = is_file($path) ? fileperms($path) & 0777 : 0644;
+
+        if (file_put_contents($temporary, $code) === false
+            || ! chmod($temporary, $permissions)
+            || ! rename($temporary, $path)) {
+            throw new RuntimeException("Cannot write {$path}.");
+        }
+    } finally {
+        if (is_file($temporary)) {
+            unlink($temporary);
+        }
+    }
 }
 
 /**
- * Adds the trait to the model's imports and trait uses, once.
+ * Keeps the aggregate import and trait use in step with the relations the model still declares.
  *
- * @param  array{path: string, namespace: string, name: string, imports: list<string>, methods: list<string>}  $trait
+ * @param  class-string<Model>  $class
+ * @param  array{path: string, namespace: string, name: string, imports: list<string>, methods: list<string>}|null  $trait
  */
-function useTrait(string $modelPath, array $trait): void
+function modelWithRelationApi(string $code, string $class, array|null $trait): string
 {
-    $code = (string) file_get_contents($modelPath);
-    $import = "use {$trait['namespace']}\\{$trait['name']};";
+    $name = class_basename($class).'RelationApi';
+    $line = "    use {$name};";
 
-    if (str_contains($code, $import)) {
-        return;
+    if ($trait === null) {
+        $namespace = substr($class, 0, (int) strrpos($class, '\\'));
+        $import = "use {$namespace}\\Concerns\\Api\\{$name};";
+
+        return str_replace([$import."\n", $line."\n"], '', $code);
     }
 
-    $code = preg_replace('/^(namespace [^;]+;\n\n)/m', "$1{$import}\n", $code, 1);
-    $code = preg_replace('/^((?:final |abstract )*class \w+[^{]*\{\n)/m', "$1    use {$trait['name']};\n", (string) $code, 1);
+    $import = "use {$trait['namespace']}\\{$trait['name']};";
 
-    file_put_contents($modelPath, $code);
+    if (! str_contains($code, $import)) {
+        $code = (string) preg_replace('/^(namespace [^;]+;\n\n)/m', "$1{$import}\n", $code, 1);
+    }
+
+    if (! str_contains($code, $line)) {
+        $code = (string) preg_replace('/^((?:final |abstract )*class \w+[^{]*\{\n)/m', "$1{$line}\n", $code, 1);
+    }
+
+    return $code;
 }

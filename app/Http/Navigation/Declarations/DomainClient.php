@@ -114,7 +114,7 @@ final readonly class DomainClient
      */
     public function fullKey(string $type, string $key): string
     {
-        if (preg_match('/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/', $key) !== 1) {
+        if ($this->hasValidDomainKey($key)) {
             throw ClientKeyInvalid::notLocal($this->name, $type, $key);
         }
 
@@ -140,5 +140,10 @@ final readonly class DomainClient
     public function owns(string $className): bool
     {
         return str_starts_with($className, $this->namespace.'\\');
+    }
+
+    private function hasValidDomainKey(string $key): bool
+    {
+        return preg_match('/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/', $key) !== 1;
     }
 }

@@ -67,6 +67,61 @@ tabComponent: PageComponentData,
 layout: ListPageLayoutData,
 title?: string | null,
 };
+export type TaskDependenciesData = {
+readonly waitsFor: TaskDependencyItemData[],
+readonly holdsUp: TaskDependencyItemData[],
+};
+export type TaskDependenciesPage = {
+waitActions: TaskDependencyActionsData,
+target: TaskPageTargetData,
+tab: string,
+tabComponent: PageComponentData,
+layout: ListPageLayoutData,
+title?: string | null,
+};
+export type TaskDependencyActionsData = {
+readonly canEdit: boolean,
+readonly canSkip: boolean,
+readonly choices: TaskDependencyChoiceData[],
+readonly reason?: string,
+};
+export type TaskDependencyChange = 'added' | 'removed' | 'skipped';
+export type TaskDependencyChoiceData = {
+readonly number: string,
+readonly title: string,
+readonly status: TaskStatus,
+};
+export type TaskDependencyHistoryResource = {
+readonly id: string,
+readonly taskDependencyId: string,
+readonly change: TaskDependencyChange,
+readonly actorType: string,
+readonly actorId: string,
+readonly reason: string | null,
+readonly createdAt: string,
+};
+export type TaskDependencyItemData = {
+readonly type: TaskDependencyTargetType,
+readonly isSatisfied: boolean,
+readonly number?: string,
+readonly title?: string,
+readonly status?: TaskStatus,
+readonly skippedAt?: string,
+readonly skippedBy?: string,
+readonly skipReason?: string,
+};
+export type TaskDependencyResource = {
+readonly id: string,
+readonly createdByType: string,
+readonly createdById: string,
+readonly skippedAt: string | null,
+readonly skippedByType: string | null,
+readonly skippedById: string | null,
+readonly skipReason: string | null,
+readonly createdAt: string | null,
+readonly updatedAt: string | null,
+};
+export type TaskDependencyTargetType = 'task' | 'removed' | 'hidden';
 export type TaskFiltersData = {
 readonly q: string | null,
 readonly page: number,
@@ -269,61 +324,6 @@ readonly entries: TaskStreamEntryData[],
 readonly olderBefore?: string,
 };
 export type TaskTextLimit = 240 | 8000;
-export type TaskDependencyActionsData = {
-readonly canEdit: boolean,
-readonly canSkip: boolean,
-readonly choices: TaskDependencyChoiceData[],
-readonly reason?: string,
-};
-export type TaskDependencyChange = 'added' | 'removed' | 'skipped';
-export type TaskDependencyChoiceData = {
-readonly number: string,
-readonly title: string,
-readonly status: TaskStatus,
-};
-export type TaskDependencyHistoryResource = {
-readonly id: string,
-readonly taskDependencyId: string,
-readonly change: TaskDependencyChange,
-readonly actorType: string,
-readonly actorId: string,
-readonly reason: string | null,
-readonly createdAt: string,
-};
-export type TaskDependencyItemData = {
-readonly type: TaskDependencyTargetType,
-readonly isSatisfied: boolean,
-readonly number?: string,
-readonly title?: string,
-readonly status?: TaskStatus,
-readonly skippedAt?: string,
-readonly skippedBy?: string,
-readonly skipReason?: string,
-};
-export type TaskDependencyResource = {
-readonly id: string,
-readonly createdByType: string,
-readonly createdById: string,
-readonly skippedAt: string | null,
-readonly skippedByType: string | null,
-readonly skippedById: string | null,
-readonly skipReason: string | null,
-readonly createdAt: string | null,
-readonly updatedAt: string | null,
-};
-export type TaskDependencyTargetType = 'task' | 'removed' | 'hidden';
-export type TaskDependenciesData = {
-readonly waitsFor: TaskDependencyItemData[],
-readonly holdsUp: TaskDependencyItemData[],
-};
-export type TaskDependenciesPage = {
-waitActions: TaskDependencyActionsData,
-target: TaskPageTargetData,
-tab: string,
-tabComponent: PageComponentData,
-layout: ListPageLayoutData,
-title?: string | null,
-};
 export type TasksIndexPage = {
 layout: ListPageLayoutData,
 title?: string | null,

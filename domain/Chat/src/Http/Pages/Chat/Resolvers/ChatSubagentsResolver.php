@@ -40,7 +40,7 @@ final class ChatSubagentsResolver extends PageDataResolver
         $chat = AttachedChatResolver::of($selection)->resolve();
         $agents = $chat->activeActorsOfType(Agent::class);
 
-        if (count($agents) !== 1) {
+        if ($this->hasNoSingleAgent($agents)) {
             return $this->noSubagents();
         }
 
@@ -50,5 +50,11 @@ final class ChatSubagentsResolver extends PageDataResolver
     private function noSubagents(): SubagentsData
     {
         return SubagentsData::from(['children' => []]);
+    }
+
+    /** @param  array<array-key, mixed>  $agents */
+    private function hasNoSingleAgent(array $agents): bool
+    {
+        return count($agents) !== 1;
     }
 }

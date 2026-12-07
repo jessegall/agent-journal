@@ -9,7 +9,9 @@ use App\Bus\Contracts\Pipe;
 use App\Processes\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\NodeRead;
 use App\Processes\Grammar\SimpleCommandDraft;
+use App\Processes\Grammar\SimpleCommandProgress;
 use App\Processes\Grammar\Syntax\UnsupportedConstructRefusal;
+use App\Processes\Grammar\Unparsed\GrammarContext;
 
 /**
  * Finishes a simple command's node with its range, arguments and redirects; a command turned into an array assignment
@@ -27,11 +29,11 @@ final readonly class CloseSimpleCommandNode implements Pipe
         $context = $command->toParse->context;
         $segments = $command->segments;
 
-        if ($command->isArrayAssignment) {
+        if ($this->isArrayAssignment($command)) {
             return $this->skipArrayAssignment($command);
         }
 
-        if ($segments->isEmpty() && ! $context->draft->hasChildren($segments->node)) {
+        if ($this->hasNoCommandContent($segments, $context)) {
             throw ShellGrammarStopped::invalid(AgentText::of('core.shell.command_missing'), $segments->start);
         }
 
@@ -48,8 +50,20 @@ final readonly class CloseSimpleCommandNode implements Pipe
         $context->draft->remove($segments->node);
 
         $reason = AgentText::of('core.shell.array_assignment_unsupported');
-        $node = $this->unsupported->skip($context, $reason, null);
+        $node = $this->unsupported->skip($context, $reason);
 
         return new NodeRead($node);
+    }
+
+    private function isArrayAssignment(SimpleCommandDraft $command): bool
+    {
+        return (bool) ($command->isArrayAssignment);
+    }
+
+    private function hasNoCommandContent(
+        SimpleCommandProgress $segments,
+        GrammarContext $context,
+    ): bool {
+        return $segments->isEmpty() && ! $context->draft->hasChildren($segments->node);
     }
 }

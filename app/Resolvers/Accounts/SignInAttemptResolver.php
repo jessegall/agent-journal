@@ -86,7 +86,7 @@ class SignInAttemptResolver extends ModelResolver
     public static function liveFor(
         DriverKey $driver,
         SignInMethod $method,
-        string|null $accountId,
+        string|null $accountId = null,
     ): ScopedRecordSelection {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->live()

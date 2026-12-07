@@ -43,7 +43,7 @@ final class SelectedFromRule implements DataAwareRule, ValidationRule
     {
         $items = data_get($this->data, $this->list);
 
-        if (! is_array($items)) {
+        if (! $this->isItemsArray($items)) {
             return false;
         }
 
@@ -55,5 +55,11 @@ final class SelectedFromRule implements DataAwareRule, ValidationRule
     private function choiceOf(mixed $item): mixed
     {
         return data_get($item, $this->field);
+    }
+
+    /** @phpstan-assert-if-true array<array-key, mixed> $items */
+    private function isItemsArray(mixed $items): bool
+    {
+        return is_array($items);
     }
 }

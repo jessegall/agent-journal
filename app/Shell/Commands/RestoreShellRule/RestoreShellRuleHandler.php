@@ -45,12 +45,14 @@ final readonly class RestoreShellRuleHandler implements CommandHandler
     public function handle(RestoreShellRuleCommand $command): ProposalReceipt
     {
         $rule = $this->rule->resolve();
+
         self::assertCurrent($rule, $command);
 
         $proposed = $this->proposalForRevision($rule, $command->fromRevision);
+
         $owner = $command->actor();
 
-        $proposal = $this->proposals->open($rule->project, $owner, $command->requestId, $proposed, null);
+        $proposal = $this->proposals->open($rule->project, $owner, $command->requestId, $proposed);
 
         return ProposalReceipt::of(
             $proposal,
@@ -78,8 +80,13 @@ final readonly class RestoreShellRuleHandler implements CommandHandler
         $activeRevision = $rule->active_revision;
         $expectedRevision = $command->expectedRevision;
 
-        if ($activeRevision !== $expectedRevision) {
+        if (self::hasChangedRevision($activeRevision, $expectedRevision)) {
             throw ClassificationRuleRefused::stale($rule->rule_id, $expectedRevision, $activeRevision);
         }
+    }
+
+    private static function hasChangedRevision(int $activeRevision, int $expectedRevision): bool
+    {
+        return $activeRevision !== $expectedRevision;
     }
 }

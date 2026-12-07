@@ -13,6 +13,6 @@ final class DeviceLoginCheck extends Data
     public function __construct(
         public readonly bool $isConnected,
         public readonly int $waitSeconds,
-        public readonly string|null $error,
+        public readonly string|null $error = null,
     ) {}
 }

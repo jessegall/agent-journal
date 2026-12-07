@@ -10,6 +10,7 @@ use App\Resolvers\Agents\AgentStackRecordResolver;
 use App\States\Data\StackTarget;
 use App\States\Exceptions\StackTargetRefused;
 use App\States\Mutations\StatePush;
+use PhpOption\Option;
 
 /**
  * Pushes a state onto the running stack of an actor work is addressed to, inside the caller's stack transaction; a
@@ -45,8 +46,14 @@ final readonly class AddressedStackPush
     {
         $session = AgentSessionResolver::forAgentWithId($target->agentId, $target->sessionId)->optional()->resolve();
 
-        if ($session->isEmpty() || ! $session->get()->isActive()) {
+        if ($this->hasNoActiveSession($session)) {
             throw StackTargetRefused::forTarget($target->description());
         }
+    }
+
+    /** @param  \PhpOption\Option<*>  $session */
+    private function hasNoActiveSession(Option $session): bool
+    {
+        return $session->isEmpty() || ! $session->get()->isActive();
     }
 }

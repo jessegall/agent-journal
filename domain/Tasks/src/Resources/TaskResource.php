@@ -35,8 +35,8 @@ final class TaskResource extends Resource
         public readonly ActorReference $creator,
         public readonly TaskStatus $status,
         public readonly int $runNumber,
-        public readonly string|null $resultNote,
-        public readonly string|null $blockReason,
-        public readonly string|null $cancelReason,
+        public readonly string|null $resultNote = null,
+        public readonly string|null $blockReason = null,
+        public readonly string|null $cancelReason = null,
     ) {}
 }

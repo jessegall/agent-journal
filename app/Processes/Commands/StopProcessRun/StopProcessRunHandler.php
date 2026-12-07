@@ -47,24 +47,35 @@ final readonly class StopProcessRunHandler implements CommandHandler
      */
     public function handle(StopProcessRunCommand $command): ProcessRun
     {
+        $reason = $command->reason;
+
         $run = $this->run->resolve();
 
         if ($run->lifecycle->isFinal()) {
             throw StopRefused::ended($run->id);
         }
 
-        // An unclaimed run never started, so it stops now; a claimed one stops when its supervisor reports its end.
-        if ($run->isUnclaimed()) {
-            $reason = $command->reason;
-            $run->markStale("stopped: {$reason}");
-            $run->markStopped($reason);
-            $this->outcomes->record($run, RunLogicalResult::Stopped, RunResultSource::Journal);
+        $this->stopOrRequestStop($run, $reason);
 
-            return $run;
+        return $run;
+    }
+
+    /** Stops an unclaimed run immediately and asks the supervisor to stop a claimed run. */
+    private function stopOrRequestStop(ProcessRun $run, string $reason): void
+    {
+        if ($run->isUnclaimed()) {
+            $this->stopUnclaimed($run, $reason);
+
+            return;
         }
 
         $run->requestStop($reason);
+    }
 
-        return $run;
+    private function stopUnclaimed(ProcessRun $run, string $reason): void
+    {
+        $run->markStale("stopped: {$reason}");
+        $run->markStopped($reason);
+        $this->outcomes->record($run, RunLogicalResult::Stopped, RunResultSource::Journal);
     }
 }

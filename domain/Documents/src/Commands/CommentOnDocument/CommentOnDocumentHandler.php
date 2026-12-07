@@ -33,7 +33,6 @@ final readonly class CommentOnDocumentHandler extends DocumentCommandHandler
     {
         $reference = RecordReference::idOrNumber($command->documentId);
         $id = $this->id($reference);
-
         $comment = $this->comments->commentOn(
             new RecordIdentity(Document::linkType(), $id),
             $command->body,
@@ -47,10 +46,16 @@ final readonly class CommentOnDocumentHandler extends DocumentCommandHandler
 
     private function id(int|string $reference): string
     {
-        if (! is_int($reference)) {
+        if (! $this->isReferenceInteger($reference)) {
             return $reference;
         }
 
         return $this->document->published($reference)->resolve()->id;
+    }
+
+    /** @phpstan-assert-if-true int $reference */
+    private function isReferenceInteger(int|string $reference): bool
+    {
+        return is_int($reference);
     }
 }

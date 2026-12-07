@@ -114,7 +114,7 @@ final readonly class OutputDockableProvider implements DockableProvider
     {
         $pieces = explode(':', $id);
 
-        if (count($pieces) !== 3 || ! ctype_digit($pieces[1])) {
+        if (self::hasInvalidOutputReference($pieces)) {
             return None::create();
         }
 
@@ -125,5 +125,11 @@ final readonly class OutputDockableProvider implements DockableProvider
         }
 
         return Some::create([$pieces[0], (int) $pieces[1], $stream]);
+    }
+
+    /** @param  array<array-key, mixed>  $pieces */
+    private static function hasInvalidOutputReference(array $pieces): bool
+    {
+        return count($pieces) !== 3 || ! ctype_digit($pieces[1]);
     }
 }

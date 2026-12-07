@@ -111,7 +111,7 @@ final class InstallationProblemSnapshot extends Dto
     public function service(string $name): InstallationService|null
     {
         foreach ($this->services as $service) {
-            if ($service->name === $name) {
+            if ($this->hasServiceName($service, $name)) {
                 return $service;
             }
         }
@@ -140,7 +140,7 @@ final class InstallationProblemSnapshot extends Dto
      */
     private static function servicesOf(mixed $records): array
     {
-        if (! is_array($records) || ! array_is_list($records)) {
+        if (self::hasInvalidServiceList($records)) {
             throw InvalidInstallationSnapshot::because('its services are not a list');
         }
 
@@ -149,7 +149,7 @@ final class InstallationProblemSnapshot extends Dto
         foreach ($records as $record) {
             $service = self::serviceOf($record);
 
-            if (isset($services[$service->name])) {
+            if (self::hasDuplicateService($services, $service)) {
                 throw InvalidInstallationSnapshot::because("it names {$service->name} twice");
             }
 
@@ -161,14 +161,14 @@ final class InstallationProblemSnapshot extends Dto
 
     private static function serviceOf(mixed $record): InstallationService
     {
-        if (! is_array($record)) {
+        if (! self::isRecordArray($record)) {
             throw InvalidInstallationSnapshot::because('a service row is not an object');
         }
 
         $name = $record['name'] ?? null;
         $type = InstallationServiceType::tryFrom(is_string($record['type'] ?? null) ? $record['type'] : '');
 
-        if (! is_string($name) || preg_match(self::SAFE_NAME, $name) !== 1 || $type === null) {
+        if (self::hasInvalidServiceIdentity($name, $type)) {
             throw InvalidInstallationSnapshot::because('a service row has no safe name or type');
         }
 
@@ -201,11 +201,11 @@ final class InstallationProblemSnapshot extends Dto
         $detail = Option::fromArraysValue($record, 'detail')->getOrElse([]);
         $exitStatus = is_array($detail) ? ($detail['exitStatus'] ?? null) : false;
 
-        if ($code === null || ! is_int($attempts) || $attempts < 0 || ! is_bool($isExhausted)) {
+        if (self::hasInvalidFaultDetails($code, $attempts, $isExhausted)) {
             throw InvalidInstallationSnapshot::because("{$name} has a malformed failure");
         }
 
-        if ($exitStatus !== null && ! is_int($exitStatus)) {
+        if (self::hasInvalidExitStatus($exitStatus)) {
             throw InvalidInstallationSnapshot::because("{$name} has a malformed detail");
         }
 
@@ -216,7 +216,7 @@ final class InstallationProblemSnapshot extends Dto
 
     private static function utcTime(mixed $text, string $field): CarbonImmutable
     {
-        if (! is_string($text) || preg_match(self::UTC_TIME, $text) !== 1) {
+        if (self::hasInvalidUtcTime($text)) {
             throw InvalidInstallationSnapshot::because("{$field} is not a UTC time");
         }
 
@@ -224,7 +224,7 @@ final class InstallationProblemSnapshot extends Dto
         $time = CarbonImmutable::createFromFormat('Y-m-d\TH:i:s', $clock, 'UTC');
 
         // A date such as the 31st of February would roll over; it is refused instead.
-        if (! $time instanceof CarbonImmutable || $time->format('Y-m-d\TH:i:s') !== $clock) {
+        if (self::hasUnrepresentableUtcTime($time, $clock)) {
             throw InvalidInstallationSnapshot::because("{$field} is not a valid time");
         }
 
@@ -244,8 +244,80 @@ final class InstallationProblemSnapshot extends Dto
 
     private static function assertSizeWithinLimit(string $bytes): void
     {
-        if (strlen($bytes) > self::BYTE_LIMIT) {
+        if (self::exceedsSnapshotSizeLimit($bytes)) {
             throw InvalidInstallationSnapshot::because('it is larger than 128 KiB');
         }
+    }
+
+    /** @phpstan-assert-if-true array<array-key, mixed> $record */
+    private static function isRecordArray(mixed $record): bool
+    {
+        return is_array($record);
+    }
+
+    private function hasServiceName(InstallationService $service, string $name): bool
+    {
+        return $service->name === $name;
+    }
+
+    /** @phpstan-assert-if-false =array<array-key, mixed> $records */
+    private static function hasInvalidServiceList(mixed $records): bool
+    {
+        return ! is_array($records) || ! array_is_list($records);
+    }
+
+    /** @param  array<array-key, mixed>  $services */
+    private static function hasDuplicateService(
+        array $services,
+        InstallationService $service,
+    ): bool {
+        return isset($services[$service->name]);
+    }
+
+    /**
+     * @phpstan-assert-if-false =string $name
+     * @phpstan-assert-if-false !=null $type
+     */
+    private static function hasInvalidServiceIdentity(
+        mixed $name,
+        InstallationServiceType|null $type = null,
+    ): bool {
+        return ! is_string($name) || preg_match(self::SAFE_NAME, $name) !== 1 || $type === null;
+    }
+
+    /**
+     * @phpstan-assert-if-false !=null $code
+     * @phpstan-assert-if-false =int $attempts
+     * @phpstan-assert-if-false =bool $isExhausted
+     */
+    private static function hasInvalidFaultDetails(
+        InstallationFaultCode|null $code,
+        mixed $attempts,
+        mixed $isExhausted,
+    ): bool {
+        return $code === null || ! is_int($attempts) || $attempts < 0 || ! is_bool($isExhausted);
+    }
+
+    /** @phpstan-assert-if-true !=null $status */
+    private static function hasInvalidExitStatus(mixed $status): bool
+    {
+        return $status !== null && ! is_int($status);
+    }
+
+    /** @phpstan-assert-if-false =string $text */
+    private static function hasInvalidUtcTime(mixed $text): bool
+    {
+        return ! is_string($text) || preg_match(self::UTC_TIME, $text) !== 1;
+    }
+
+    /** @phpstan-assert-if-false =\Carbon\CarbonImmutable $time */
+    private static function hasUnrepresentableUtcTime(CarbonImmutable|null $time, string $clock): bool
+    {
+        return ! $time instanceof CarbonImmutable || $time->format('Y-m-d\TH:i:s') !== $clock;
+    }
+
+    private static function exceedsSnapshotSizeLimit(string $bytes): bool
+    {
+        return strlen($bytes) > self::BYTE_LIMIT;
     }
 }

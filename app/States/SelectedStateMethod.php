@@ -9,8 +9,8 @@ use App\Agents\Contracts\HookInput;
 use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\Drivers\Hooks\NativeHookObservation;
-use App\Scripts\Contracts\ScriptedMomentRunner;
 use App\States\Contracts\Events\Event;
+use App\States\Contracts\ScriptedMomentRunner;
 use App\States\Decisions\StateReplyDecision;
 use App\States\Declarations\StateMethod;
 use App\States\Exceptions\StateReplyRefused;
@@ -31,11 +31,11 @@ final readonly class SelectedStateMethod
         public int $slot,
     ) {}
 
-    public function replyHook(HookInput $input, NativeHookObservation|null $observation): mixed
+    public function replyHook(HookInput $input, NativeHookObservation|null $observation = null): mixed
     {
         $state = $this->receiver;
 
-        if ($this->method->name === 'handleHook' && $state instanceof ScriptedMomentRunner) {
+        if ($this->hasScriptHook($state)) {
             return $state->handleHook($input, $observation);
         }
 
@@ -106,7 +106,7 @@ final readonly class SelectedStateMethod
         $effects = [];
 
         foreach ($kept->effects() as $effect) {
-            if ($effect instanceof AgentState) {
+            if ($this->isStateEffect($effect)) {
                 throw StateReplyRefused::notAnEffect($kept->method(), $effect);
             }
 
@@ -114,5 +114,22 @@ final readonly class SelectedStateMethod
         }
 
         return $effects;
+    }
+
+    /** @phpstan-assert-if-true =\App\States\Contracts\ScriptedMomentRunner $state */
+    private function hasScriptHook(StateParticipant $state): bool
+    {
+        return $this->method->name === 'handleHook' && $state instanceof ScriptedMomentRunner;
+    }
+
+    /**
+     * @param  \App\Bus\Contracts\Command<*>|\App\States\AgentState|\App\States\Contracts\Events\Event  $effect
+     *
+     * @phpstan-assert-if-true AgentState $effect
+     */
+    private function isStateEffect(
+        Command|AgentState|Event $effect,
+    ): bool {
+        return $effect instanceof AgentState;
     }
 }

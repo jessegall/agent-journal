@@ -8,6 +8,8 @@ use App\Bus\Routines\ActionResult;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Docker\Contracts\DockerApi;
 use App\Docker\Dtos\Container;
+use App\Docker\Dtos\ContainerInspection;
+use App\Docker\Dtos\ContainerStart;
 use App\Docker\Exceptions\MountsRefused;
 use App\Drivers\Routines\Actions\Data\CheckMount;
 use App\Drivers\Routines\Data\ContainerReference;
@@ -28,7 +30,7 @@ final readonly class HandleCheckMount
         $start = $container->start->transport();
         $reported = $this->docker->findContainer($container->id);
 
-        if ($reported === null || $reported->id !== $container->id || ! $reported->matchesStart($start->digest())) {
+        if ($this->hasNoMatchingContainer($reported, $container, $start)) {
             throw RoutineActionFailed::withCode('container_mounts_changed');
         }
 
@@ -37,5 +39,14 @@ final readonly class HandleCheckMount
         } catch (MountsRefused $failure) {
             throw RoutineActionFailed::withCode('container_mounts_changed', $failure);
         }
+    }
+
+    /** @phpstan-assert-if-false !=null $reported */
+    private function hasNoMatchingContainer(
+        ContainerInspection|null $reported,
+        ContainerReference $container,
+        ContainerStart $start,
+    ): bool {
+        return $reported === null || $reported->id !== $container->id || ! $reported->matchesStart($start->digest());
     }
 }

@@ -7,12 +7,15 @@ namespace Domain\Tasks\Providers;
 use App\Access\Contracts\GrantRegistry;
 use App\Access\Contracts\ReadEntitlementRegistry;
 use App\Access\Dtos\ReadEntitlement;
+use App\Domains\ScriptClassRegistry;
 use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Home\HomeSourceRegistry;
 use App\Http\Layouts\Agents\AgentShowPageLayout;
 use App\Http\Sharing\ShellPropsRegistry;
 use App\Records\Contracts\ChangeFeed;
 use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Commands\LogTaskRun\LogTaskRunCommand;
 use Domain\Tasks\Contracts\TaskActivityRepository as TaskActivityResolverContract;
 use Domain\Tasks\Contracts\TaskAssignmentRepository as TaskAssignmentResolverContract;
 use Domain\Tasks\Contracts\TaskDependencyRepository as TaskDependencyResolverContract;
@@ -20,6 +23,10 @@ use Domain\Tasks\Contracts\TaskGraphQuery as TaskGraphResolverContract;
 use Domain\Tasks\Contracts\TaskProgressCounter as TaskProgressCounterContract;
 use Domain\Tasks\Contracts\TaskRepository as TaskResolverContract;
 use Domain\Tasks\Contracts\TaskVisibility as TaskVisibilityContract;
+use Domain\Tasks\Events\TaskBlocked;
+use Domain\Tasks\Events\TaskCancelled;
+use Domain\Tasks\Events\TaskFinished;
+use Domain\Tasks\Events\TaskStarted;
 use Domain\Tasks\Http\Layouts\Tasks\TaskShowPageLayout;
 use Domain\Tasks\Http\Pages\Agents\AgentTasksPage;
 use Domain\Tasks\Http\Pages\Tasks\TaskBriefPage;
@@ -61,6 +68,7 @@ final class TasksServiceProvider extends ServiceProvider
     }
 
     public function boot(
+        ScriptClassRegistry $scriptClasses,
         ShellPropsRegistry $shellProps,
         ChildPageRegistry $children,
         ReadEntitlementRegistry $reads,
@@ -69,6 +77,15 @@ final class TasksServiceProvider extends ServiceProvider
         HomeSourceRegistry $homeSources,
         ChangeFeed $changes,
     ): void {
+        $scriptClasses->register(
+            CreateTaskCommand::class,
+            LogTaskRunCommand::class,
+            TaskBlocked::class,
+            TaskCancelled::class,
+            TaskFinished::class,
+            TaskStarted::class,
+        );
+
         $shellProps->add(TaskPanelReader::class);
         $changes->register(TaskChangeReader::class);
 

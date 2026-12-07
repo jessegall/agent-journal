@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Access\Dtos;
 
 use App\Access\Contracts\Policy;
+use App\Access\Enums\ReadEntitlementType;
 use App\Agents\Enums\AccessType;
-use App\Profiles\Enums\ReadEntitlementType;
 use Closure;
 use Spatie\LaravelData\Dto;
 
@@ -20,8 +20,8 @@ final class ReadEntitlement extends Dto
      */
     private function __construct(
         public readonly ReadEntitlementType $type,
-        public readonly string|null $policy,
-        public readonly AccessType|null $access,
+        public readonly string|null $policy = null,
+        public readonly AccessType|null $access = null,
     ) {}
 
     /**
@@ -39,7 +39,7 @@ final class ReadEntitlement extends Dto
      */
     public static function named(): self
     {
-        return new self(ReadEntitlementType::Named, null, null);
+        return new self(ReadEntitlementType::Named);
     }
 
     /**
@@ -47,7 +47,7 @@ final class ReadEntitlement extends Dto
      */
     public static function resolver(): self
     {
-        return new self(ReadEntitlementType::Resolver, null, null);
+        return new self(ReadEntitlementType::Resolver);
     }
 
     /**

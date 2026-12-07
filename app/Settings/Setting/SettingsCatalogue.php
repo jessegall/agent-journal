@@ -58,7 +58,7 @@ final readonly class SettingsCatalogue implements SettingsCatalogueContract
     {
         $this->gate->authorize(AccessType::Edit->ability(), SettingsRecord::class);
 
-        if (! array_key_exists($owner, $this->registry->definitions())) {
+        if (! $this->hasOwnerDefinition($owner)) {
             throw SettingsOwnerUnknown::for($owner);
         }
 
@@ -183,7 +183,7 @@ final readonly class SettingsCatalogue implements SettingsCatalogueContract
 
     private function state(GroupDeclaration $group, string $owner, SettingsDocument $document): GroupAvailability
     {
-        if (! $group instanceof ToggleGroup) {
+        if (! $this->isToggleGroup($group)) {
             return GroupAvailability::Always;
         }
 
@@ -198,7 +198,7 @@ final readonly class SettingsCatalogue implements SettingsCatalogueContract
         GroupDeclaration $group,
         GroupAvailability $state,
     ): PlainGroupAvailabilityData|ToggleGroupAvailabilityData {
-        if ($group instanceof ToggleGroup) {
+        if ($this->isToggleGroup($group)) {
             return ToggleGroupAvailabilityData::from([
                 'state' => $state,
                 'isDefaultEnabled' => $group->isDefaultEnabled,
@@ -206,5 +206,16 @@ final readonly class SettingsCatalogue implements SettingsCatalogueContract
         }
 
         return PlainGroupAvailabilityData::from([]);
+    }
+
+    /** @phpstan-assert-if-true ToggleGroup $group */
+    private function isToggleGroup(GroupDeclaration $group): bool
+    {
+        return $group instanceof ToggleGroup;
+    }
+
+    private function hasOwnerDefinition(string $owner): bool
+    {
+        return array_key_exists($owner, $this->registry->definitions());
     }
 }

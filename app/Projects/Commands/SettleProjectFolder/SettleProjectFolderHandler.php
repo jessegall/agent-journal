@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Projects\Commands\SettleProjectFolder;
 
 use App\Bus\Contracts\CommandHandler;
+use App\Projects\Data\ProjectFolderReceiptData;
 use App\Projects\Models\ProjectFolder;
 use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Support\Resolver\Attributes\Bind;
@@ -27,9 +28,10 @@ final readonly class SettleProjectFolderHandler implements CommandHandler
     public function handle(SettleProjectFolderCommand $command): void
     {
         $receipt = $command->receipt;
+
         $folder = $this->folder->resolve();
 
-        if ($receipt->identity === null || ! $receipt->capabilities->allowsDirectRead) {
+        if ($this->hasNoReadableFolder($receipt)) {
             $folder->fail($receipt->operationId, $receipt->generation, $receipt->diagnostic ?? 'direct_read_refused');
 
             return;
@@ -38,7 +40,6 @@ final readonly class SettleProjectFolderHandler implements CommandHandler
         $writeDiagnostic = $receipt->capabilities->allowsDirectWrite
             ? null
             : $receipt->writeDiagnostic ?? 'direct_write_refused';
-
         $worktreeDiagnostic = $receipt->capabilities->allowsLinkedRead
             ? null
             : $receipt->worktreeDiagnostic ?? 'worktrees_refused';
@@ -50,5 +51,10 @@ final readonly class SettleProjectFolderHandler implements CommandHandler
             $writeDiagnostic,
             $worktreeDiagnostic,
         );
+    }
+
+    private function hasNoReadableFolder(ProjectFolderReceiptData $receipt): bool
+    {
+        return $receipt->identity === null || ! $receipt->capabilities->allowsDirectRead;
     }
 }

@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Support;
+
+use App\Access\Data\AccessPolicy;
+use App\Access\Data\SessionAuthorization;
+use App\Actors\ActorReference;
+use Domain\Scripts\Data\CompiledScript;
+use Domain\Scripts\Data\ScriptScenario;
+use Domain\Scripts\Data\ScriptSource;
+
+/** A checked script and the inputs its rehearsal uses. */
+final readonly class ScriptTestStart
+{
+    public function __construct(
+        public string $sourceKey,
+        public int $sourceRevision,
+        public int $workingVersion,
+        public ScriptSource $source,
+        public CompiledScript $compiled,
+        public ScriptScenario $scenario,
+        public ActorReference $author,
+        public SessionAuthorization $authorization,
+        public AccessPolicy $access,
+    ) {}
+}

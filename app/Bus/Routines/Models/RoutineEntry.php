@@ -85,7 +85,7 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel, Ro
      *
      * @param  array<string, mixed>  $response
      */
-    public function complete(array $response, int $sequence, RequestDescription|null $inverse): void
+    public function complete(array $response, int $sequence, RequestDescription|null $inverse = null): void
     {
         $this->result = $response;
         $this->status = EntryStatus::Completed;
@@ -159,7 +159,7 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel, Ro
 
     public function inverse(): RequestDescription|null
     {
-        if ($this->inverse_type === null || $this->inverse_version === null || $this->inverse_input === null) {
+        if ($this->hasIncompleteInverse()) {
             return null;
         }
 
@@ -187,7 +187,7 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel, Ro
     private function fillRequest(
         HistoryPosition $position,
         RequestDescription $request,
-        DateTimeImmutable|null $deadline,
+        DateTimeImmutable|null $deadline = null,
     ): void {
         $this->workflow_id = $position->workflowId;
         $this->stream = $position->stream;
@@ -215,7 +215,7 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel, Ro
     public static function intend(
         HistoryPosition $position,
         RequestDescription $request,
-        DateTimeImmutable|null $deadline,
+        DateTimeImmutable|null $deadline = null,
     ): self {
         $entry = new self();
         $entry->fillRequest($position, $request, $deadline);
@@ -323,5 +323,15 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel, Ro
     public function routineUpdates(): HasMany
     {
         return $this->hasMany(RoutineUpdate::class, 'suspended_entry_id');
+    }
+
+    /**
+     * @phpstan-assert-if-false !=null $this->inverse_type
+     * @phpstan-assert-if-false !=null $this->inverse_version
+     * @phpstan-assert-if-false !=null $this->inverse_input
+     */
+    private function hasIncompleteInverse(): bool
+    {
+        return $this->inverse_type === null || $this->inverse_version === null || $this->inverse_input === null;
     }
 }

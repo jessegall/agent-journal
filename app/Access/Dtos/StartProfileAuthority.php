@@ -6,11 +6,11 @@ namespace App\Access\Dtos;
 
 use App\Access\Contracts\AuthoritySource;
 use App\Access\Contracts\GrantRegistry;
+use App\Access\Enums\AuthorizationType;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\Command;
-use App\Profiles\Data\ProfileSnapshot;
-use App\Profiles\Enums\AuthorizationType;
+use App\Sessions\Data\ProfileSnapshot;
 use Spatie\LaravelData\Dto;
 
 /**

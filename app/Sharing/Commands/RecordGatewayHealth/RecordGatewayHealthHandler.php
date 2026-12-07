@@ -36,16 +36,18 @@ final readonly class RecordGatewayHealthHandler extends SharingCommandHandler
     public function handle(RecordGatewayHealthCommand $command): void
     {
         $runId = $command->runId;
+
         $this->pauseInstallation($runId);
 
         $configuration = $this->configuration->resolve();
+
         $version = $command->endpointVersion;
 
         $endpoint = $configuration->endpointOf($version, $runId)->firstOr(
             static fn () => throw GatewayLeaseRefused::forEndpoint($configuration->id, $version),
         );
 
-        if ($command->isHealthy) {
+        if ($this->isHealthy($command)) {
             $endpoint->recordHealthy();
         }
     }
@@ -55,5 +57,10 @@ final readonly class RecordGatewayHealthHandler extends SharingCommandHandler
         $installation = ShareInstallation::create();
         $this->assertCurrentGatewayRun($installation, $runId);
         $installation->pauseFor($runId);
+    }
+
+    private function isHealthy(RecordGatewayHealthCommand $command): bool
+    {
+        return (bool) ($command->isHealthy);
     }
 }

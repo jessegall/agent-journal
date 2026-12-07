@@ -27,6 +27,7 @@ use Tests\Fixtures\Modules\DispatchFixture\DispatchFixtureDomain;
 use Tests\Fixtures\Modules\Notes\Models\Note;
 use Tests\Fixtures\Modules\Notes\Models\NotePage;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -70,10 +71,10 @@ final class PostCommentTest extends TestCase
      */
     protected static function bootedDomains(): array
     {
-        return [
+        return ProfileFixtureBoot::alongside(
             ...DomainBoot::withRequirements(CommentsDomain::class, DispatchFixtureDomain::class),
             ...DomainBoot::requiredBy(NotesDomain::class),
-        ];
+        );
     }
 
     protected function setUp(): void

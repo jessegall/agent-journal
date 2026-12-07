@@ -161,7 +161,7 @@ final class Comment extends JournalModel implements RootModel, Shareable
      */
     public function assertSameSubmission(CommentSubmission $submission): void
     {
-        if ($this->submission_hash !== $submission->digest()) {
+        if (! $this->matchesSubmission($submission)) {
             throw SubmissionKeyConflict::for($this->submission_key);
         }
     }
@@ -267,5 +267,10 @@ final class Comment extends JournalModel implements RootModel, Shareable
         $query
             ->where('created_at', '>', $writtenAt)
             ->orWhere(fn (Builder $same) => $same->where('created_at', $writtenAt)->where('id', '>', $id));
+    }
+
+    private function matchesSubmission(CommentSubmission $submission): bool
+    {
+        return $this->submission_hash === $submission->digest();
     }
 }

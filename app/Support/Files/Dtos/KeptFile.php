@@ -18,7 +18,7 @@ final class KeptFile extends Dto
     public function __construct(
         public readonly FileStat $stat,
         public readonly string $bytes,
-        public readonly array|null $decoded,
+        public readonly array|null $decoded = null,
     ) {}
 
     public function size(): int

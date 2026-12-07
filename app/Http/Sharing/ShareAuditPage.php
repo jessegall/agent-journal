@@ -23,7 +23,7 @@ final readonly class ShareAuditPage
         public int $prunedAllowedReads,
         public int $prunedRefusedReads,
         public int $prunedLifecycleRecords,
-        public CarbonImmutable|null $lastPrunedAt,
+        public CarbonImmutable|null $lastPrunedAt = null,
     ) {}
 
     /**
@@ -31,7 +31,7 @@ final readonly class ShareAuditPage
      *
      * @param  list<ShareAuditEntry>  $entries
      */
-    public static function of(Share $share, array $entries, string|null $nextAfter): self
+    public static function of(Share $share, array $entries, string|null $nextAfter = null): self
     {
         return new self(
             $entries,

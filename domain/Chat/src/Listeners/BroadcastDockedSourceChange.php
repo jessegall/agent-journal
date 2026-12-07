@@ -41,12 +41,18 @@ final readonly class BroadcastDockedSourceChange implements Listener
 
     public function handle(RecordChanged $fact): Generator
     {
-        if ($fact instanceof ClientUpdate) {
+        if ($this->isClientUpdate($fact)) {
             return;
         }
 
         foreach ($this->chats->resolve() as $chat) {
             yield new DockedSourceChanged($chat->id);
         }
+    }
+
+    /** @phpstan-assert-if-true ClientUpdate $fact */
+    private function isClientUpdate(RecordChanged $fact): bool
+    {
+        return $fact instanceof ClientUpdate;
     }
 }

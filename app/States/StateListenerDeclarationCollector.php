@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Bus\ListenerOwnership;
+use App\Domains\DomainEntry;
 use App\States\Contracts\Events\Event;
 use App\States\Declarations\BehaviourTypeRegistry;
 use App\States\Declarations\StateEventDeclaration;
@@ -31,7 +32,7 @@ final readonly class StateListenerDeclarationCollector
         $declarations = [];
 
         foreach ($types->types() as $type) {
-            $this->addDeclarations($type, $methods, $declarations);
+            $declarations = array_replace($declarations, $this->declarationsOf($type, $methods));
         }
 
         return new StateEventRegistry(array_values($declarations));
@@ -43,14 +44,14 @@ final readonly class StateListenerDeclarationCollector
         $listenerDomain = $this->ownership->stateDomain($method->stateClass, $listener, $event);
         $declaring = $this->ownership->stateDomain($method->declaringClass, $listener, $event);
 
-        if ($declaring !== $listenerDomain) {
+        if ($this->isDeclaredOutsideListenerDomain($declaring, $listenerDomain)) {
             $this->ownership->assertOwnership($event, $listener, $method->name, $declaring);
         }
 
         $file = $this->reflectors->make($method->stateClass)->method($method->name)->fileName();
         $source = $this->ownership->stateSource($file, $listener, $event);
 
-        if ($source !== $listenerDomain && $source !== $declaring) {
+        if ($this->hasDifferentListenerDomain($source, $listenerDomain, $declaring)) {
             $this->ownership->assertOwnership($event, $listener, $method->name, $source);
         }
 
@@ -58,7 +59,7 @@ final readonly class StateListenerDeclarationCollector
 
         $stateDomain = $this->ownership->stateDomain($type->stateClass, $listener, $event);
 
-        if ($stateDomain !== $listenerDomain) {
+        if ($this->listensAcrossDomains($stateDomain, $listenerDomain)) {
             $this->ownership->assertOwnership($event, $listener, $method->name, $stateDomain);
         }
 
@@ -78,9 +79,11 @@ final readonly class StateListenerDeclarationCollector
         return $this->ownership->eventsOf($received);
     }
 
-    /** @param array<string, StateEventDeclaration> $declarations */
-    private function addDeclarations(RegisteredStateType $type, StateMethodRegistry $methods, array &$declarations): void
+    /** @return array<string, StateEventDeclaration> */
+    private function declarationsOf(RegisteredStateType $type, StateMethodRegistry $methods): array
     {
+        $declarations = [];
+
         $receivers = [
             $type->stateClass,
             ...$this->behaviours->of($type->stateClass),
@@ -95,5 +98,29 @@ final readonly class StateListenerDeclarationCollector
                 }
             }
         }
+
+        return $declarations;
+    }
+
+    private function isDeclaredOutsideListenerDomain(
+        DomainEntry|null $declaring = null,
+        DomainEntry|null $domain = null,
+    ): bool {
+        return $declaring !== $domain;
+    }
+
+    private function listensAcrossDomains(
+        DomainEntry|null $stateDomain = null,
+        DomainEntry|null $listenerDomain = null,
+    ): bool {
+        return $stateDomain !== $listenerDomain;
+    }
+
+    private function hasDifferentListenerDomain(
+        DomainEntry|null $source = null,
+        DomainEntry|null $domain = null,
+        DomainEntry|null $declaring = null,
+    ): bool {
+        return $source !== $domain && $source !== $declaring;
     }
 }

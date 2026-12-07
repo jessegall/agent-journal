@@ -13,6 +13,7 @@ use App\Resolvers\Actors\ActorNameResolver;
 use App\Support\ActorNameRegistry;
 use App\Support\Data\RecordIdentity;
 use App\Support\Data\TextSelection;
+use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\IdListPage;
 use App\Support\MarkdownText;
 use App\Support\Resolver\Attributes\Resolver;
@@ -134,7 +135,7 @@ final readonly class CommentRepository implements CommentResolverContract
     {
         $record = $this->records->requireReadable($target);
 
-        if ($record instanceof Commentable) {
+        if ($this->isCommentable($record)) {
             return $record;
         }
 
@@ -171,12 +172,25 @@ final readonly class CommentRepository implements CommentResolverContract
 
     private function text(mixed $record, TextAnchor $anchor, RecordIdentity $target): TextVersion
     {
-        if ($record instanceof TextContent) {
+        if ($this->isTextContent($record)) {
             return $record->textVersion(
                 $anchor->versionId,
             );
         }
 
         throw TargetHasNoText::for($target->type);
+    }
+
+    /** @phpstan-assert-if-true Commentable $record */
+    private function isCommentable(
+        Model&LockingModel $record,
+    ): bool {
+        return $record instanceof Commentable;
+    }
+
+    /** @phpstan-assert-if-true TextContent $record */
+    private function isTextContent(mixed $record): bool
+    {
+        return $record instanceof TextContent;
     }
 }

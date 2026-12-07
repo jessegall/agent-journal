@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Access\Data\SessionAuthorization;
 use App\Agents\Dtos\AgentSessionDisplay;
 use App\Agents\Enums\AgentPresence;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Agents\Models\AgentStartChoice;
 use App\Drivers\DriverService;
-use App\Profiles\Data\ProfileAuthorization;
-use App\Profiles\Data\ProfileSnapshot;
-use App\Profiles\ProfileKey;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Contracts\AgentCatalogue;
-use App\Sessions\Contracts\ProfileRepository;
+use App\Sessions\Contracts\AgentProfileReader;
+use App\Sessions\Data\ProfileSnapshot;
 use App\Sessions\Enums\SessionActivityStatus;
+use App\Sessions\Support\StartProfileKey;
 use App\States\Exceptions\StackTargetRefused;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Dtos\Support\ChatAgent;
@@ -47,7 +47,7 @@ final readonly class ChatAgentReader
 
         private AgentCatalogue $catalogue,
         private DriverService $drivers,
-        private ProfileRepository $profiles,
+        private AgentProfileReader $profiles,
 
     ) {}
 
@@ -86,7 +86,7 @@ final readonly class ChatAgentReader
     {
         $found = $this->visibleAmong([$agentId]);
 
-        if ($found === []) {
+        if (! $this->hasMatchingAgents($found)) {
             throw StackTargetRefused::forTarget("agent {$agentId}");
         }
 
@@ -160,7 +160,7 @@ final readonly class ChatAgentReader
         Agent $agent,
         AgentSession|null $session,
         array|null $nextStart,
-        ProfileAuthorization $profile,
+        SessionAuthorization $profile,
     ): ChatAgent {
         $isLive = $session !== null;
         $presence = AgentPresence::of($agent->isRetired(), $isLive);
@@ -218,9 +218,9 @@ final readonly class ChatAgentReader
      * The profile the agent's rights are weighed against: its live session's pin, or the profile it would start on;
      * each pin is read once for the whole list.
      *
-     * @param  array<string, ProfileAuthorization>  $read
+     * @param  array<string, SessionAuthorization>  $read
      */
-    private function profileOf(Agent $agent, AgentSession|null $session, array &$read): ProfileAuthorization
+    private function profileOf(Agent $agent, AgentSession|null $session, array &$read): SessionAuthorization
     {
         $key = $session->profile_key ?? $agent->profile_key;
         $revision = $session?->profile_revision;
@@ -231,7 +231,7 @@ final readonly class ChatAgentReader
         return $read[$readKey];
     }
 
-    private function snapshotOf(ProfileKey $key, int|null $revision): ProfileSnapshot
+    private function snapshotOf(StartProfileKey $key, int|null $revision = null): ProfileSnapshot
     {
         if ($revision === null) {
             return $this->profiles->snapshotFor($key);
@@ -240,7 +240,7 @@ final readonly class ChatAgentReader
         return $this->profiles->admittedPin($key, $revision);
     }
 
-    private function sessionDriverLabel(AgentSession|null $session): string|null
+    private function sessionDriverLabel(AgentSession|null $session = null): string|null
     {
         if ($session === null) {
             return null;
@@ -266,5 +266,15 @@ final readonly class ChatAgentReader
         }
 
         return $choices;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $found
+     *
+     * @phpstan-assert-if-true !array{} $found
+     */
+    private function hasMatchingAgents(array $found): bool
+    {
+        return $found !== [];
     }
 }

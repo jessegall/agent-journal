@@ -22,7 +22,7 @@ use Domain\Chat\Support\Cards\Subtitle;
  */
 final readonly class LinkCardDockable implements Dockable
 {
-    public function __construct(private RecordCard $record, private DockDestination|null $page) {}
+    public function __construct(private RecordCard $record, private DockDestination|null $page = null) {}
 
     public function identifyFor(DockDefinition $definition): DockIdentity
     {

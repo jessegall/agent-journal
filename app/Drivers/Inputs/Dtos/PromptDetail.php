@@ -14,6 +14,6 @@ final class PromptDetail extends Dto
         public readonly string $promptId,
         public readonly string $text,
         #[ExternalId('the driver')]
-        public readonly string|null $nativePromptId,
+        public readonly string|null $nativePromptId = null,
     ) {}
 }

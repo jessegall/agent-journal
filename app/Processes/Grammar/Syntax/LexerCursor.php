@@ -138,7 +138,7 @@ final class LexerCursor
 
     public function at(int $index): string
     {
-        if (! isset($this->source[$index])) {
+        if (! $this->hasCharacterAt($index)) {
             return '';
         }
 
@@ -150,7 +150,13 @@ final class LexerCursor
      */
     public function assertWithinBudget(): void
     {
-        if ($this->steps++ % 256 === 0 && $this->budget->isSpent()) {
+        $isBudgetCheckpoint = $this->steps++ % 256 === 0;
+
+        if (! $isBudgetCheckpoint) {
+            return;
+        }
+
+        if ($this->budget->isSpent()) {
             throw ShellLineUnreadable::pastLimit(AnalysisLimit::Milliseconds, $this->position);
         }
     }
@@ -168,7 +174,7 @@ final class LexerCursor
             return $this->readRedirect($start, $digits);
         }
 
-        if ($digits > 0) {
+        if ($this->hasDescriptorDigits($digits)) {
             return false;
         }
 
@@ -182,11 +188,11 @@ final class LexerCursor
         foreach ($this->operators($first, $isExtended) as $text => $type) {
             $length = strlen($text);
 
-            if (substr_compare($this->source, $text, $start, $length) !== 0) {
+            if (! $this->hasOperatorAt($text, $start, $length)) {
                 continue;
             }
 
-            if ($type === TokenType::Bang && ! $this->isNegation()) {
+            if ($this->hasNonOperatorBang($type)) {
                 return false;
             }
 
@@ -246,13 +252,19 @@ final class LexerCursor
         ];
 
         foreach ($forms as $text => $type) {
-            if ($type === null || substr_compare($this->source, $text, $this->position, strlen($text)) !== 0) {
+            if ($type === null) {
                 continue;
             }
 
-            $this->position += strlen($text);
+            $length = strlen($text);
 
-            if ($type->isDuplicate() && $this->at($this->position) === '-') {
+            if (! $this->hasOperatorAt($text, $this->position, $length)) {
+                continue;
+            }
+
+            $this->position += $length;
+
+            if ($this->closesDescriptor($type)) {
                 $this->position++;
                 $type = RedirectType::Close;
             }
@@ -284,9 +296,17 @@ final class LexerCursor
             $this->assertWithinBudget();
             $character = $this->source[$index];
 
-            if ($character === '(') {
+            $opensGroup = $character === '(';
+
+            if ($opensGroup) {
                 $depth++;
-            } elseif ($character === ')' && --$depth === 0) {
+
+                continue;
+            }
+
+            $closesArithmetic = $character === ')' && --$depth === 0;
+
+            if ($closesArithmetic) {
                 $this->emitLiteralWord($start, $index + 1);
 
                 return;
@@ -294,6 +314,16 @@ final class LexerCursor
         }
 
         throw ShellLineUnreadable::unfinished('an arithmetic command', $start);
+    }
+
+    private function hasOperatorAt(string $text, int $start, int $length): bool
+    {
+        return substr_compare($this->source, $text, $start, $length) === 0;
+    }
+
+    private function closesDescriptor(RedirectType $type): bool
+    {
+        return $type->isDuplicate() && $this->at($this->position) === '-';
     }
 
     private function emitRedirect(RedirectType $type, int $descriptor, int $start): void
@@ -308,7 +338,7 @@ final class LexerCursor
 
     private function descriptor(int $digits, int $start): int|null
     {
-        if ($digits <= 0) {
+        if ($this->hasNoDescriptorDigits($digits)) {
             return null;
         }
 
@@ -325,12 +355,37 @@ final class LexerCursor
 
     private function readBareOperator(int $start, bool $isExtended): bool
     {
-        if ($this->source[$start] === '(' && $this->at($start + 1) === '(' && $this->isAtCommandStart()) {
+        if ($this->startsArithmeticCommand($start)) {
             $this->readArithmeticCommand($start);
 
             return true;
         }
 
         return $this->readNamedOperator($start, $isExtended);
+    }
+
+    private function hasCharacterAt(int $index): bool
+    {
+        return isset($this->source[$index]);
+    }
+
+    private function hasDescriptorDigits(int $digits): bool
+    {
+        return $digits > 0;
+    }
+
+    private function hasNonOperatorBang(mixed $type): bool
+    {
+        return $type === TokenType::Bang && ! $this->isNegation();
+    }
+
+    private function hasNoDescriptorDigits(int $digits): bool
+    {
+        return $digits <= 0;
+    }
+
+    private function startsArithmeticCommand(int $start): bool
+    {
+        return $this->source[$start] === '(' && $this->at($start + 1) === '(' && $this->isAtCommandStart();
     }
 }

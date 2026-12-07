@@ -1,0 +1,64 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Profiles\Tests\Commands;
+
+use App\Agents\Enums\ModelTier;
+use App\Sessions\Data\ProfileDriverDefaultSet;
+use App\Sessions\Data\ProfileDriverPreference;
+use App\Sessions\Support\StartProfileKey;
+use Domain\Profiles\Commands\ApplyProfileSettings\ApplyProfileSettingsCommand;
+use Domain\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
+use Domain\Profiles\Commands\SaveProfileSettingsDraft\SaveProfileSettingsDraftCommand;
+use Domain\Profiles\Data\ProfileSettingsData;
+use Domain\Profiles\Dtos\DraftReplacement;
+use Domain\Profiles\Resolvers\ProfileDraftResolver;
+use Domain\Profiles\Resolvers\ProfileResolver;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\RefreshHookDatabase;
+use Tests\TestCase;
+
+#[TestsCommand(ApplyProfileSettingsCommand::class)]
+final class ApplyProfileSettingsTest extends TestCase
+{
+    use RefreshHookDatabase;
+
+    public function test_settings_publish_without_changing_the_active_or_working_script(): void
+    {
+        $this->journal->owner()->installProfiles();
+        $key = StartProfileKey::fromString('agent');
+        $current = ProfileResolver::byKey($key)->one()->resolve()->currentRevision;
+        $working = 'CHECK-NOT-A-VALID-SCRIPT';
+        $this->journal->asOwner(new EditScriptDraftCommand($key, new DraftReplacement(0, 0, '', $working)));
+        $settings = ProfileSettingsData::from([
+            'label' => 'Writer',
+            'description' => '',
+            'defaults' => new ProfileDriverDefaultSet(),
+            'grants' => $current->authorization->grants,
+            'skills' => [],
+            'preferredTier' => ModelTier::Exceptional,
+            'preferredDriver' => ProfileDriverPreference::from(['driver' => null]),
+        ]);
+        $version = $this->journal->asOwner(
+            new SaveProfileSettingsDraftCommand($key, settingsVersion: 0, activeRevision: $current->revision, settings: $settings),
+        )->get();
+
+        $this->journal->asOwner(new ApplyProfileSettingsCommand($key, $version, $current->revision));
+
+        $profile = ProfileResolver::byKey($key)->one()->resolve();
+        $this->assertSame('Writer', $profile->label);
+        $active = $profile->currentRevision;
+        $this->assertEquals($current->script_source, $active->script_source);
+        $snapshot = $active->snapshot($key);
+        $this->assertSame(ModelTier::Exceptional, $snapshot->preferredTier);
+        $this->assertNull($snapshot->start->preferredDriver);
+        $this->assertSame($working, ProfileDraftResolver::forProfileOrNew($key)->resolve()->workingSource()->text);
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
+    }
+}

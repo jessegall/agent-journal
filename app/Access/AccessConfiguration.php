@@ -12,7 +12,7 @@ use App\Bus\Exceptions\ConsoleOwnerMissing;
  */
 final readonly class AccessConfiguration
 {
-    public function __construct(public string|null $ownerId) {}
+    public function __construct(public string|null $ownerId = null) {}
 
     /**
      * The configured owner, for work no user signed in to.

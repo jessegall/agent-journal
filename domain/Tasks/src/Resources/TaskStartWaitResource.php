@@ -22,7 +22,7 @@ final class TaskStartWaitResource extends Resource
         #[Ulid]
         public readonly string $taskId,
         public readonly int $version,
-        public readonly TaskStartWaitEnd|null $endReason,
-        public readonly CarbonImmutable|null $endedAt,
+        public readonly TaskStartWaitEnd|null $endReason = null,
+        public readonly CarbonImmutable|null $endedAt = null,
     ) {}
 }

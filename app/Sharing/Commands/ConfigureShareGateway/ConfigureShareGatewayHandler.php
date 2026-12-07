@@ -65,7 +65,7 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
 
         $configuration = $this->newConfiguration($command);
 
-        if ($command->makesDefault) {
+        if ($this->shouldSetDefault($command)) {
             $this->moveDefault($configuration, $this->previousDefaults->resolve());
         }
 
@@ -107,5 +107,11 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
                 throw GatewaySecretRefused::missing($reference);
             }
         }
+    }
+
+    private function shouldSetDefault(
+        ConfigureShareGatewayCommand $command,
+    ): bool {
+        return (bool) ($command->makesDefault);
     }
 }

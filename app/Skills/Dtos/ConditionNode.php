@@ -33,11 +33,11 @@ final class ConditionNode extends Dto
         $type = $wire['type'] ?? null;
         $version = $wire['version'] ?? null;
 
-        if (! is_string($type)) {
+        if (! self::isTypeText($type)) {
             throw SkillConditionInvalid::field("{$path}.type", 'is missing or not text');
         }
 
-        if (! is_int($version)) {
+        if (! self::isVersionInteger($version)) {
             throw SkillConditionInvalid::field("{$path}.version", 'is missing or not a whole number');
         }
 
@@ -53,14 +53,14 @@ final class ConditionNode extends Dto
      */
     public function assertShape(int $version, array $fields): void
     {
-        if ($this->version !== $version) {
+        if ($this->hasDifferentVersion($version)) {
             $problem = "is {$this->version}, which this type does not support";
 
             throw SkillConditionInvalid::field($this->at('version'), $problem);
         }
 
         foreach (array_keys($this->fields) as $field) {
-            if (! in_array($field, ['type', 'version', ...$fields], true)) {
+            if (! $this->isAllowedField($field, $fields)) {
                 throw SkillConditionInvalid::field($this->at((string) $field), 'is not a field of this type');
             }
         }
@@ -99,8 +99,37 @@ final class ConditionNode extends Dto
     /** @phpstan-assert array<array-key, mixed> $wire */
     private static function assertObject(mixed $wire, string $path): void
     {
-        if (! is_array($wire) || array_is_list($wire) && $wire !== []) {
+        if (self::hasInvalidConditionObject($wire)) {
             throw SkillConditionInvalid::field($path, 'is not an object');
         }
+    }
+
+    /** @phpstan-assert-if-true string $type */
+    private static function isTypeText(mixed $type): bool
+    {
+        return is_string($type);
+    }
+
+    /** @phpstan-assert-if-true int $version */
+    private static function isVersionInteger(mixed $version): bool
+    {
+        return is_int($version);
+    }
+
+    private function hasDifferentVersion(int $version): bool
+    {
+        return $this->version !== $version;
+    }
+
+    /** @param  array<array-key, mixed>  $fields */
+    private function isAllowedField(mixed $field, array $fields): bool
+    {
+        return in_array($field, ['type', 'version', ...$fields], true);
+    }
+
+    /** @phpstan-assert-if-false =array<array-key, mixed> $wire */
+    private static function hasInvalidConditionObject(mixed $wire): bool
+    {
+        return ! is_array($wire) || array_is_list($wire) && $wire !== [];
     }
 }

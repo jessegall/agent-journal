@@ -19,8 +19,10 @@ use App\Accounts\Routines\SignInObservation;
 use App\Accounts\Routines\SignInWorkflow;
 use App\Bus\AdvisoryLock;
 use App\Drivers\Contracts\PastedSignIn;
+use App\Drivers\Contracts\SignInProtocol;
 use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
+use App\Drivers\Dtos\SignInChallenge;
 use App\Resolvers\Accounts\AccountResolver;
 use App\Resolvers\Accounts\SignInAttemptResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
@@ -75,7 +77,7 @@ final readonly class AccountSignInService
      *
      * @throws SignInRefused
      */
-    public function start(DriverKey $driverKey, SignInMethod $method, Account|null $account): SignInAttempt
+    public function start(DriverKey $driverKey, SignInMethod $method, Account|null $account = null): SignInAttempt
     {
         $this->drivers->signInProtocolOf($driverKey, $method);
         $accountId = $account?->id;
@@ -84,14 +86,14 @@ final readonly class AccountSignInService
         return $this->lock->lock($lockName, fn () => $this->openAttempt($driverKey, $method, $accountId));
     }
 
-    private function openAttempt(DriverKey $driver, SignInMethod $method, string|null $accountId): SignInAttempt
+    private function openAttempt(DriverKey $driver, SignInMethod $method, string|null $accountId = null): SignInAttempt
     {
         $live = $this->liveAttempt($driver, $method, $accountId);
 
         if ($live->isDefined()) {
             $running = $live->get();
 
-            if ($running->method !== $method) {
+            if ($this->usesDifferentSignInMethod($running, $method)) {
                 throw SignInRefused::anotherMethod($running->id);
             }
 
@@ -116,7 +118,7 @@ final readonly class AccountSignInService
 
     private function beginContainerRoutine(SignInAttempt $attempt): void
     {
-        if (! $attempt->method->isSecret() && $attempt->volume_uid !== null && $attempt->container_run_id === null) {
+        if ($this->needsContainerRoutine($attempt)) {
             $this->workflow->begin($attempt);
         }
     }
@@ -124,7 +126,7 @@ final readonly class AccountSignInService
     /**
      * @return Option<SignInAttempt>
      */
-    private function liveAttempt(DriverKey $driver, SignInMethod $method, string|null $accountId): Option
+    private function liveAttempt(DriverKey $driver, SignInMethod $method, string|null $accountId = null): Option
     {
         if ($accountId === null) {
             return $this->attempt->liveFor($driver, $method, null)->optional()->resolve();
@@ -148,7 +150,7 @@ final readonly class AccountSignInService
     {
         $attempt = SignInAttemptResolver::one($attemptId)->resolve();
 
-        if (! $attempt->isLive() || $attempt->hasExpired(CarbonImmutable::now())) {
+        if ($this->hasClosedAttempt($attempt)) {
             return;
         }
 
@@ -185,16 +187,21 @@ final readonly class AccountSignInService
             return;
         }
 
-        if ($attempt->cleaned_at === null && ! $this->finishCleanup($attempt)) {
+        if (! $this->ensureCleanup($attempt)) {
             return;
         }
 
-        if ($attempt->credentials_pruned_at !== null || $this->holdsCredentials($attempt)) {
+        if ($this->shouldKeepCredentials($attempt)) {
             return;
         }
 
         $this->logins->discardGeneration($attempt->id);
         $attempt->recordCredentialsPruned();
+    }
+
+    private function ensureCleanup(SignInAttempt $attempt): bool
+    {
+        return $attempt->cleaned_at !== null || $this->finishCleanup($attempt);
     }
 
     private function finishCleanup(SignInAttempt $attempt): bool
@@ -231,7 +238,7 @@ final readonly class AccountSignInService
 
         $this->assertCanSubmit($attempt);
 
-        if ($protocol instanceof PastedSignIn) {
+        if ($this->isPastedSignIn($protocol)) {
             $this->stageSecret($attempt, $protocol, $reply);
             $this->publish($attempt);
 
@@ -244,7 +251,7 @@ final readonly class AccountSignInService
 
     private function assertCanSubmit(SignInAttempt $attempt): void
     {
-        if (! $attempt->isLive() || $attempt->hasExpired(CarbonImmutable::now())) {
+        if ($this->hasClosedAttempt($attempt)) {
             throw SignInRefused::notWaiting($attempt->id);
         }
 
@@ -282,8 +289,8 @@ final readonly class AccountSignInService
      */
     public function watch(
         SignInAttempt $attempt,
-        string|null $startedContainer,
-        SignInObservation|null $observation,
+        string|null $startedContainer = null,
+        SignInObservation|null $observation = null,
     ): bool {
         if (! $attempt->isLive()) {
             return false;
@@ -300,8 +307,8 @@ final readonly class AccountSignInService
 
     private function watchRoutine(
         SignInAttempt $attempt,
-        string|null $startedContainer,
-        SignInObservation|null $observation,
+        string|null $startedContainer = null,
+        SignInObservation|null $observation = null,
     ): bool {
         if ($attempt->isPreparingVolume()) {
             return $this->finishPreparation($attempt);
@@ -324,7 +331,7 @@ final readonly class AccountSignInService
             return false;
         }
 
-        if ($startedContainer !== null && $attempt->container_id === null) {
+        if ($this->needsContainerBinding($startedContainer, $attempt)) {
             $attempt->runIn($startedContainer);
         }
 
@@ -333,13 +340,13 @@ final readonly class AccountSignInService
 
     private function recordObservation(SignInAttempt $attempt, SignInObservation $observation): bool
     {
-        if ($attempt->container_id !== $observation->containerId) {
+        if ($this->comesFromDifferentContainer($attempt, $observation)) {
             return false;
         }
 
         $challenge = $observation->challenge;
 
-        if ($attempt->status === SignInStatus::Starting && $challenge !== null) {
+        if ($this->hasInitialChallenge($attempt, $challenge)) {
             $attempt->showChallenge($challenge->address, $challenge->code);
         }
 
@@ -384,7 +391,7 @@ final readonly class AccountSignInService
 
         $owner = $attempt->volume_uid;
 
-        if (! $isClean || $owner === null || ! $this->files->exists($login)) {
+        if ($this->isLoginPruningBlocked($isClean, $owner, $login)) {
             $this->end($attempt, SignInStatus::Failed, 'The provider sign-in did not finish.');
 
             return;
@@ -459,5 +466,62 @@ final readonly class AccountSignInService
             ...$ready,
             ...$orphaned,
         ];
+    }
+
+    /** @phpstan-assert-if-true PastedSignIn $protocol */
+    private function isPastedSignIn(SignInProtocol $protocol): bool
+    {
+        return $protocol instanceof PastedSignIn;
+    }
+
+    private function usesDifferentSignInMethod(
+        SignInAttempt $running,
+        SignInMethod $method,
+    ): bool {
+        return $running->method !== $method;
+    }
+
+    private function comesFromDifferentContainer(
+        SignInAttempt $attempt,
+        SignInObservation $observation,
+    ): bool {
+        return $attempt->container_id !== $observation->containerId;
+    }
+
+    private function needsContainerRoutine(SignInAttempt $attempt): bool
+    {
+        return ! $attempt->method->isSecret() && $attempt->volume_uid !== null && $attempt->container_run_id === null;
+    }
+
+    private function hasClosedAttempt(SignInAttempt $attempt): bool
+    {
+        return ! $attempt->isLive() || $attempt->hasExpired(CarbonImmutable::now());
+    }
+
+    private function shouldKeepCredentials(SignInAttempt $attempt): bool
+    {
+        return $attempt->credentials_pruned_at !== null || $this->holdsCredentials($attempt);
+    }
+
+    /** @phpstan-assert-if-true !=null $startedContainer */
+    private function needsContainerBinding(
+        string|null $startedContainer,
+        SignInAttempt $attempt,
+    ): bool {
+        return $startedContainer !== null && $attempt->container_id === null;
+    }
+
+    /** @phpstan-assert-if-true !=null $challenge */
+    private function hasInitialChallenge(
+        SignInAttempt $attempt,
+        SignInChallenge|null $challenge = null,
+    ): bool {
+        return $attempt->status === SignInStatus::Starting && $challenge !== null;
+    }
+
+    /** @phpstan-assert-if-false !=null $owner */
+    private function isLoginPruningBlocked(bool $isClean, int|null $owner, FilePath $login): bool
+    {
+        return ! $isClean || $owner === null || ! $this->files->exists($login);
     }
 }

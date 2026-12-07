@@ -24,8 +24,13 @@ final readonly class ReadConfiguration
      */
     public function assertValid(): void
     {
-        if ($this->defaultLimit < 1 || $this->defaultLimit > $this->pageMax) {
+        if ($this->hasInvalidDefaultLimit()) {
             throw ReadLimitInvalid::configured($this->defaultLimit, $this->pageMax);
         }
+    }
+
+    private function hasInvalidDefaultLimit(): bool
+    {
+        return $this->defaultLimit < 1 || $this->defaultLimit > $this->pageMax;
     }
 }

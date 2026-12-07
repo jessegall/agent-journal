@@ -7,6 +7,7 @@ namespace App\Bus;
 use App\Bus\Dtos\TransactionSetup;
 use App\Bus\Enums\TransactionIsolation;
 use Closure;
+use Illuminate\Database\Connection;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\DatabaseManager;
 
@@ -50,7 +51,7 @@ final readonly class Transaction
     public function rollBackLeftOpen(): void
     {
         foreach ($this->databases->getConnections() as $connection) {
-            if ($connection->transactionLevel() > 0) {
+            if ($this->hasOpenTransaction($connection)) {
                 $connection->rollBack(0);
             }
         }
@@ -103,5 +104,10 @@ final readonly class Transaction
         $this->apply($connection, $options);
 
         return $work();
+    }
+
+    private function hasOpenTransaction(Connection $connection): bool
+    {
+        return $connection->transactionLevel() > 0;
     }
 }

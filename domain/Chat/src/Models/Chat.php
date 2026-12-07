@@ -10,7 +10,6 @@ use App\Agents\Models\Agent;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Policies\InboxPolicy;
 use App\Messages\Models\Message;
-use App\Profiles\Models\ScriptEditorBinding;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Concerns\IsReadOnly;
 use App\Support\Eloquent\Contracts\RootModel;
@@ -33,7 +32,6 @@ use PhpOption\Option;
  *
  * @property-read Collection<int, ActivityMark> $marks
  * @property-read Collection<int, DockEntry> $dockEntries
- * @property-read ScriptEditorBinding|null $scriptEditor
  * @property-read Inbox $inbox
  */
 #[UsePolicy(InboxPolicy::class)]
@@ -162,16 +160,6 @@ final class Chat extends Inbox implements RootModel
     }
 
     /**
-     * The script editor this inbox belongs to, when it is one's inbox.
-     *
-     * @return HasOne<ScriptEditorBinding, $this>
-     */
-    public function scriptEditor(): HasOne
-    {
-        return $this->hasOne(ScriptEditorBinding::class, 'chat_id');
-    }
-
-    /**
      * The agents that keep this inbox as their own mail inbox.
      *
      * @return HasMany<Agent, $this>
@@ -204,7 +192,13 @@ final class Chat extends Inbox implements RootModel
      */
     public function isAttachedTo(ActorReference $actor): bool
     {
-        return ! $this->is_removing && $this->scriptEditor === null && $this->hasActiveMember($actor);
+        return ! $this->is_removing && ! $this->hasScriptEditor() && $this->hasActiveMember($actor);
+    }
+
+    private function hasScriptEditor(): bool
+    {
+        return $this->relationResolver(self::class, 'scriptEditor') !== null
+            && $this->scriptEditor()->exists();
     }
 
     // ----------[ Asserts ]----------
@@ -271,7 +265,7 @@ final class Chat extends Inbox implements RootModel
     {
         $query->active()
             ->unnamed()
-            ->whereDoesntHave('scriptEditor')
+            ->withoutScriptEditor()
             ->whereDoesntHave('defaultingAgents')
             ->whereDoesntHave('defaultingUsers');
     }
@@ -284,7 +278,9 @@ final class Chat extends Inbox implements RootModel
     #[Scope]
     protected function withoutScriptEditor(Builder $query): void
     {
-        $query->whereDoesntHave('scriptEditor');
+        if ($this->relationResolver(self::class, 'scriptEditor') !== null) {
+            $query->whereDoesntHave('scriptEditor');
+        }
     }
 
     /**

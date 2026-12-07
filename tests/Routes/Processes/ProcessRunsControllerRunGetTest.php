@@ -6,6 +6,7 @@ namespace Tests\Routes\Processes;
 
 use App\Http\Pages\Run\RunPage;
 use Inertia\Testing\AssertableInertia;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -43,5 +44,10 @@ final class ProcessRunsControllerRunGetTest extends GuardedRouteEntryTestCase
             ->parameters([
                 'run' => $runId,
             ]);
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

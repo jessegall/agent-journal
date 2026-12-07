@@ -38,12 +38,17 @@ final class ReaderPageResolver extends PageDataResolver
      */
     private function currentTextActions(RevisionView $revision): array
     {
-        if (! $revision->isHistorical) {
+        if (! $this->isHistoricalRevision($revision)) {
             return [];
         }
 
         $url = route('documents.document', $revision->documentNumber, false);
 
         return [PageActionData::visit('Current text', $url)];
+    }
+
+    private function isHistoricalRevision(RevisionView $revision): bool
+    {
+        return (bool) ($revision->isHistorical);
     }
 }

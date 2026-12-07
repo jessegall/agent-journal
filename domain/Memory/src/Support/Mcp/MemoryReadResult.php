@@ -22,7 +22,7 @@ final readonly class MemoryReadResult
         private TextFieldPagerContract $fields,
     ) {}
 
-    public function read(string $id, string|null $cursor): ToolResult
+    public function read(string $id, string|null $cursor = null): ToolResult
     {
         $selection = new MemoryCardSelection($this->actors->actor(), $id);
         $memory = MemoryCardResolver::of($selection)->resolve();
@@ -48,7 +48,7 @@ final readonly class MemoryReadResult
             return $this->fields->page($summary, $text, $position, 'memory_id');
         }
 
-        if (strlen(json_encode($text, JSON_THROW_ON_ERROR)) <= 3000) {
+        if (self::fitsSingleReply($text)) {
             return ToolResult::succeeded([...$summary, ...$text]);
         }
 
@@ -61,5 +61,11 @@ final readonly class MemoryReadResult
         ), $text);
 
         return $this->fields->page($summary, $text, $position, 'memory_id');
+    }
+
+    /** @param array{text: string} $text */
+    private static function fitsSingleReply(array $text): bool
+    {
+        return strlen(json_encode($text, JSON_THROW_ON_ERROR)) <= 3000;
     }
 }

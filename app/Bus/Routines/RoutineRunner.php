@@ -135,11 +135,11 @@ final readonly class RoutineRunner
         HistoryPosition $position,
         mixed $request,
     ): YieldResult {
-        if ($request instanceof Action) {
+        if ($this->isAction($request)) {
             return $this->advanceAction($run, $position, $request);
         }
 
-        if (! $request instanceof WaitRequest) {
+        if (! $this->isWaitRequest($request)) {
             throw RoutinePayloadInvalid::forType('routine yield');
         }
 
@@ -147,8 +147,10 @@ final readonly class RoutineRunner
         $wait = $request->plan($context);
         $entry = $this->history->matchWait($position, $wait);
 
-        if ($request instanceof Timeout && $request->request instanceof Action) {
-            $outcome = $this->async->advance($run, $entry, $request->request);
+        $action = $this->timedAction($request);
+
+        if ($action !== null) {
+            $outcome = $this->async->advance($run, $entry, $action);
 
             return new YieldResult($entry->id, $outcome);
         }
@@ -198,7 +200,7 @@ final readonly class RoutineRunner
         }
 
         if ($outcome->tag === OutcomeTag::Thrown) {
-            $this->history->finishUpdate($update, $result->position, OutcomeTag::Thrown, null);
+            $this->history->finishUpdate($update, $result->position, OutcomeTag::Thrown);
 
             return;
         }
@@ -209,10 +211,33 @@ final readonly class RoutineRunner
 
     private function advanceUpdate(RoutineRun $run, HistoryPosition $position, mixed $request): YieldResult
     {
-        if (! $request instanceof Action) {
+        if (! $this->isActionRequest($request)) {
             throw RoutinePayloadInvalid::forType('routine update yield');
         }
 
         return $this->advanceAction($run, $position, $request);
+    }
+
+    /** @phpstan-assert-if-true Action $request */
+    private function isAction(mixed $request): bool
+    {
+        return $request instanceof Action;
+    }
+
+    /** @phpstan-assert-if-true WaitRequest $request */
+    private function isWaitRequest(mixed $request): bool
+    {
+        return $request instanceof WaitRequest;
+    }
+
+    private function timedAction(WaitRequest $request): Action|null
+    {
+        return $request instanceof Timeout && $request->request instanceof Action ? $request->request : null;
+    }
+
+    /** @phpstan-assert-if-true Action $request */
+    private function isActionRequest(mixed $request): bool
+    {
+        return $request instanceof Action;
     }
 }

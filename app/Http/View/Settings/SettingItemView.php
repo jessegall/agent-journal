@@ -78,11 +78,11 @@ final class SettingItemView extends Data
      */
     private static function choiceOptions(CatalogueConstraint|Optional $constraints): array
     {
-        if ($constraints instanceof IntegerChoiceConstraintsData) {
+        if (self::isIntegerChoiceConstraintsData($constraints)) {
             return array_map(self::textOption(...), $constraints->options);
         }
 
-        if ($constraints instanceof StringChoiceConstraintsData) {
+        if (self::isStringChoiceConstraintsData($constraints)) {
             return $constraints->options;
         }
 
@@ -92,5 +92,19 @@ final class SettingItemView extends Data
     private static function textOption(IntegerChoiceOptionData $option): StringChoiceOptionData
     {
         return StringChoiceOptionData::from(['value' => (string) $option->optionKey, 'label' => $option->label]);
+    }
+
+    /** @phpstan-assert-if-true IntegerChoiceConstraintsData $constraints */
+    private static function isIntegerChoiceConstraintsData(
+        CatalogueConstraint|Optional $constraints,
+    ): bool {
+        return $constraints instanceof IntegerChoiceConstraintsData;
+    }
+
+    /** @phpstan-assert-if-true StringChoiceConstraintsData $constraints */
+    private static function isStringChoiceConstraintsData(
+        CatalogueConstraint|Optional $constraints,
+    ): bool {
+        return $constraints instanceof StringChoiceConstraintsData;
     }
 }

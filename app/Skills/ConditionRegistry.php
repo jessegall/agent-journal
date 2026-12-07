@@ -53,7 +53,7 @@ final readonly class ConditionRegistry
 
         foreach ($byOwner as $owner => $declaredRegistrations) {
             foreach ($declaredRegistrations as $definition) {
-                if (array_key_exists($definition->key, $definitions)) {
+                if (self::hasDuplicateConditionKey($definition, $definitions)) {
                     throw SkillConditionConflict::between($definition->key, $owners[$definition->key], $owner);
                 }
 
@@ -63,5 +63,13 @@ final readonly class ConditionRegistry
         }
 
         return $definitions;
+    }
+
+    /** @param  array<array-key, mixed>  $definitions */
+    private static function hasDuplicateConditionKey(
+        SkillConditionDefinition $definition,
+        array $definitions,
+    ): bool {
+        return array_key_exists($definition->key, $definitions);
     }
 }

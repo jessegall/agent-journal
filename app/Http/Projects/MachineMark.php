@@ -8,6 +8,7 @@ use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Container\Attributes\Config;
+use PhpOption\Option;
 
 /**
  * The mark the updater leaves on the journal's machine: a random id in the installation folder, and that folder's
@@ -40,7 +41,7 @@ final readonly class MachineMark
         $id = $this->files->readWhenPresent($idFile)->filter($this->isMachineId(...));
         $root = $this->files->readWhenPresent($rootFile)->filter($this->isPlainPath(...));
 
-        if ($id->isEmpty() || $root->isEmpty()) {
+        if ($this->hasIncompleteMark($id, $root)) {
             return ':;';
         }
 
@@ -60,5 +61,14 @@ final readonly class MachineMark
     private function isPlainPath(string $text): bool
     {
         return preg_match(self::PLAIN_PATH, $text) === 1;
+    }
+
+    /**
+     * @param  \PhpOption\Option<*>  $id
+     * @param  \PhpOption\Option<*>  $root
+     */
+    private function hasIncompleteMark(Option $id, Option $root): bool
+    {
+        return $id->isEmpty() || $root->isEmpty();
     }
 }

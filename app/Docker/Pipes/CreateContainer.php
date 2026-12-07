@@ -10,6 +10,7 @@ use App\Bus\Effects\Exceptions\RolledBack;
 use App\Docker\ContainerOwnership;
 use App\Docker\Contracts\DockerApi;
 use App\Docker\Dtos\Container;
+use App\Docker\Dtos\ContainerInspection;
 use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\CreatedContainer;
 use App\Docker\Exceptions\ContainerOwnershipUncertain;
@@ -45,10 +46,15 @@ final readonly class CreateContainer implements GeneratorPipe
             return;
         }
 
-        if ($found->id !== $container->id || $found->isRunning() || ! $this->ownership->wasCreatedBy($found, $start)) {
+        if (! $this->isRollbackTarget($found, $container, $start)) {
             throw ContainerOwnershipUncertain::found($container->id);
         }
 
         $this->docker->removeStopped($container->id);
+    }
+
+    private function isRollbackTarget(ContainerInspection $found, Container $container, ContainerStart $start): bool
+    {
+        return $found->id === $container->id && ! $found->isRunning() && $this->ownership->wasCreatedBy($found, $start);
     }
 }

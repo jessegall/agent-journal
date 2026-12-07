@@ -95,7 +95,7 @@ class DocumentResolver extends ModelResolver
     {
         $documents = $query->sharedPublished()->withCurrentRevision();
 
-        if (is_int($reference)) {
+        if (self::isReferenceInteger($reference)) {
             return $documents->where('number', $reference)->firstOr(DocumentMissing::throwing()->numbered($reference));
         }
 
@@ -145,7 +145,7 @@ class DocumentResolver extends ModelResolver
     {
         $query = $query->with('currentRevision');
 
-        if (is_int($number)) {
+        if (self::isNumberInteger($number)) {
             return $query->numberedInJournal($number)->firstOr(DocumentMissing::throwing()->numbered($number));
         }
 
@@ -230,5 +230,17 @@ class DocumentResolver extends ModelResolver
             ->sharedPublished()
             ->withDraft()
             ->withNumber($number));
+    }
+
+    /** @phpstan-assert-if-true int $reference */
+    private static function isReferenceInteger(int|string $reference): bool
+    {
+        return is_int($reference);
+    }
+
+    /** @phpstan-assert-if-true int $number */
+    private static function isNumberInteger(int|string $number): bool
+    {
+        return is_int($number);
     }
 }

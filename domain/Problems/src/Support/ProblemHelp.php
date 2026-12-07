@@ -152,7 +152,7 @@ final readonly class ProblemHelp
      */
     private function next(array $matching, ProblemPicker $picker, ActorReference $owner): string|null
     {
-        if (count($matching) <= $picker->page->offset + ProblemPage::SIZE) {
+        if (! $this->hasAnotherPage($matching, $picker)) {
             return null;
         }
 
@@ -161,7 +161,7 @@ final readonly class ProblemHelp
 
     private function noteLine(string $note): string
     {
-        if (trim($note) === '') {
+        if (! $this->hasNoteText($note)) {
             return '';
         }
 
@@ -175,5 +175,16 @@ final readonly class ProblemHelp
         $visible = array_filter($agents, fn (Agent $agent) => $this->isOffered($agent, $picker->query));
 
         return array_values($visible);
+    }
+
+    /** @param  array<array-key, mixed>  $matching */
+    private function hasAnotherPage(array $matching, ProblemPicker $picker): bool
+    {
+        return count($matching) <= $picker->page->offset + ProblemPage::SIZE === false;
+    }
+
+    private function hasNoteText(string $note): bool
+    {
+        return trim($note) !== '';
     }
 }

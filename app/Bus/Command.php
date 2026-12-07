@@ -30,7 +30,7 @@ abstract readonly class Command implements CommandContract
      */
     final public function actor(): ActorReference
     {
-        if (! isset($this->dispatchingActor)) {
+        if (! $this->hasDispatcher()) {
             throw CommandDispatcherMissing::forCommand(static::class);
         }
 
@@ -43,5 +43,10 @@ abstract readonly class Command implements CommandContract
     final public function withDispatcher(ActorReference $dispatcher): static
     {
         return clone ($this, ['dispatchingActor' => $dispatcher]);
+    }
+
+    private function hasDispatcher(): bool
+    {
+        return isset($this->dispatchingActor);
     }
 }

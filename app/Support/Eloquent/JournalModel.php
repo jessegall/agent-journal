@@ -15,6 +15,7 @@ use App\Support\Eloquent\Contracts\RootModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Override;
 use Spatie\LaravelData\Resource;
 
@@ -41,7 +42,7 @@ abstract class JournalModel extends Model implements EventSource, Identifiable, 
     #[Override]
     public function save(array $options = []): bool
     {
-        if (! $this->exists) {
+        if (! $this->isSaved()) {
             $this->childChanges()->assertCreatedByParent($this);
         }
 
@@ -57,6 +58,12 @@ abstract class JournalModel extends Model implements EventSource, Identifiable, 
         $this->childChanges()->assertDeletedByParent($this);
 
         return parent::delete();
+    }
+
+    /** Saves a child through a relationship an installed domain registered on this parent. */
+    protected function createRegisteredChild(string $name, JournalModel $child): void
+    {
+        $this->childChanges()->createThroughRegisteredRelation($this, $name, $child);
     }
 
     // ----------[ Predicates ]----------
@@ -88,6 +95,16 @@ abstract class JournalModel extends Model implements EventSource, Identifiable, 
         ));
     }
 
+    // ----------[ Asserts ]----------
+
+    /** @param class-string<Model> $model */
+    protected function assertRelatedRecord(string $relation, string $model): void
+    {
+        if ($this->getRelationValue($relation) === null) {
+            throw new ModelNotFoundException()->setModel($model);
+        }
+    }
+
     // ----------[ Internals ]----------
 
     private function childChanges(): ChildChangeGuard
@@ -95,7 +112,7 @@ abstract class JournalModel extends Model implements EventSource, Identifiable, 
         return app(ChildChangeGuard::class);
     }
 
-    private function timeAt(string|null $column): CarbonImmutable|null
+    private function timeAt(string|null $column = null): CarbonImmutable|null
     {
         if ($column === null) {
             return null;
@@ -108,5 +125,10 @@ abstract class JournalModel extends Model implements EventSource, Identifiable, 
         }
 
         return $this->asDateTime($time)->toImmutable();
+    }
+
+    private function isSaved(): bool
+    {
+        return (bool) ($this->exists);
     }
 }

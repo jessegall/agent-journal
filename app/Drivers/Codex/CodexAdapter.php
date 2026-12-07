@@ -41,6 +41,7 @@ use App\States\HookReply;
 use App\Support\Files\Enums\FileAccess;
 use App\Support\Inputs\Data\DriverToolInput;
 use App\Support\Inputs\Data\HookIdentity;
+use Spatie\LaravelData\Optional;
 
 /**
  * Reads Codex's hook payloads into the journal's inputs and renders its answers as Codex replies. Codex takes a
@@ -238,7 +239,7 @@ final readonly class CodexAdapter implements DriverAdapter
         $tool = CodexTool::tryFrom($hookInput->toolNameText());
         $printed = $hookInput->toolResponse;
 
-        if ($tool?->isShell() !== true || ! is_string($printed) || $outcome === ToolOutcome::Failed) {
+        if ($this->hasNoSuccessfulShellOutput($tool, $printed, $outcome)) {
             return null;
         }
 
@@ -251,11 +252,19 @@ final readonly class CodexAdapter implements DriverAdapter
     {
         $response = $hookInput->toolResponse;
 
-        if (! is_string($response) || preg_match('/\AExit code: (-?[0-9]+)(?:\r?\n|\z)/', $response, $exit) !== 1) {
+        $isPrintedResponse = is_string($response);
+
+        if (! $isPrintedResponse) {
             return ToolOutcome::Unknown;
         }
 
-        if ((int) $exit[1] === 0) {
+        $hasExitCode = preg_match('/\AExit code: (-?[0-9]+)(?:\r?\n|\z)/', $response, $exit) === 1;
+
+        if (! $hasExitCode) {
+            return ToolOutcome::Unknown;
+        }
+
+        if ($this->hasSuccessExitCode($exit)) {
             return ToolOutcome::Succeeded;
         }
 
@@ -273,7 +282,7 @@ final readonly class CodexAdapter implements DriverAdapter
     {
         $journalCall = JournalToolCall::starting(ToolAllowance::NoDecision);
 
-        if ($this->journalTools->names($hookInput->toolNameText()) || $this->isBoostSearch($hookInput)) {
+        if ($this->isJournalToolCall($hookInput)) {
             return $journalCall;
         }
 
@@ -317,4 +326,28 @@ final readonly class CodexAdapter implements DriverAdapter
     /**
      * The tool call the journal guards, its reply drawn back as the driver's own shell or edit answer.
      */
+
+    /**
+     * @param  array<array-key, mixed>|Optional|string|null  $printed
+     *
+     * @phpstan-assert-if-false =string $printed
+     */
+    private function hasNoSuccessfulShellOutput(
+        CodexTool|null $tool,
+        array|Optional|string|null $printed,
+        ToolOutcome $outcome,
+    ): bool {
+        return $tool?->isShell() !== true || ! is_string($printed) || $outcome === ToolOutcome::Failed;
+    }
+
+    /** @param  array<array-key, mixed>  $exit */
+    private function hasSuccessExitCode(array $exit): bool
+    {
+        return (int) $exit[1] === 0;
+    }
+
+    private function isJournalToolCall(HookPayload $hookInput): bool
+    {
+        return $this->journalTools->names($hookInput->toolNameText()) || $this->isBoostSearch($hookInput);
+    }
 }

@@ -48,7 +48,7 @@ final readonly class AgentFocusStore implements AgentFocusStoreContract
 
     public function focusingAgentsOf(array $records): array
     {
-        if ($records === []) {
+        if (! $this->hasRecords($records)) {
             return [];
         }
 
@@ -64,5 +64,15 @@ final readonly class AgentFocusStore implements AgentFocusStoreContract
     private function lockedAgentOf(ActorReference $agent): Agent
     {
         return AgentResolver::one($agent->id)->locked()->resolve();
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $records
+     *
+     * @phpstan-assert-if-true !array{} $records
+     */
+    private function hasRecords(array $records): bool
+    {
+        return $records !== [];
     }
 }

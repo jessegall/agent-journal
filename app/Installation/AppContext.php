@@ -46,7 +46,7 @@ final readonly class AppContext implements AppContextContract
     {
         $host = parse_url($this->address, PHP_URL_HOST);
 
-        if (! is_string($host) || $host === '') {
+        if ($this->hasNoHost($host)) {
             throw InstallationAddressInvalid::withoutHost($this->address);
         }
 
@@ -61,5 +61,11 @@ final readonly class AppContext implements AppContextContract
     public function isDevelopment(): bool
     {
         return $this->environment === self::DEVELOPMENT_ENVIRONMENT;
+    }
+
+    /** @phpstan-assert-if-false =string $host */
+    private function hasNoHost(string|false|null $host = null): bool
+    {
+        return ! is_string($host) || $host === '';
     }
 }

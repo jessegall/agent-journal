@@ -50,10 +50,15 @@ final class PreventsToolUse extends Behaviour
 
     private function judge(FileEditRequested|ShellCommandRequested|ToolRequested $input): StateReplyDecision
     {
-        if (($this->passes)($input) || ($this->remaining)() > 0) {
+        if ($this->canPassTool($input)) {
             return StateReplyDecision::delegate();
         }
 
         return StateReplyDecision::deny(($this->refusal)());
+    }
+
+    private function canPassTool(FileEditRequested|ShellCommandRequested|ToolRequested $input): bool
+    {
+        return ($this->passes)($input) || ($this->remaining)() > 0;
     }
 }

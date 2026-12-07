@@ -37,7 +37,7 @@ final class EmptyRunPolicy extends Data
      */
     public static function allowedSuccess(string $summary): self
     {
-        if (trim($summary) === '') {
+        if (self::hasBlankSummary($summary)) {
             throw VerificationContractInvalid::field(
                 'output.empty',
                 'an allowed empty success needs the summary text it shows',
@@ -45,5 +45,10 @@ final class EmptyRunPolicy extends Data
         }
 
         return new self(EmptyPolicy::AllowedSuccess, $summary);
+    }
+
+    private static function hasBlankSummary(string $summary): bool
+    {
+        return trim($summary) === '';
     }
 }

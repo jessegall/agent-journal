@@ -44,14 +44,14 @@ final readonly class HandleInspectAgentContainer
         $found = $this->docker->findContainer($recordedId ?? $plan->start->name);
 
         if ($found === null) {
-            if ($recordedId !== null || ! $plan->canCreate) {
+            if ($this->hasNoCreatableContainer($recordedId, $plan)) {
                 throw RoutineActionFailed::withCode('bound_container_unavailable');
             }
 
             return AgentContainerObservation::from(['container' => null, 'needsStart' => true]);
         }
 
-        if ($recordedId !== null && $found->id !== $recordedId) {
+        if ($this->hasDifferentRecordedContainer($recordedId, $found)) {
             throw RoutineActionFailed::withCode('bound_container_changed');
         }
 
@@ -76,5 +76,21 @@ final readonly class HandleInspectAgentContainer
         return $creator && $found->hasLabel(AgentContainerLabel::TURN_LABEL, $input->turnId)
             && $found->hasLabel(AgentContainerLabel::SESSION_LABEL, $input->sessionId)
             && $found->matchesStart($start->digest());
+    }
+
+    /** @phpstan-assert-if-false =null $recordedId */
+    private function hasNoCreatableContainer(
+        string|null $recordedId,
+        AgentStartPlan $plan,
+    ): bool {
+        return $recordedId !== null || ! $plan->canCreate;
+    }
+
+    /** @phpstan-assert-if-true !=null $recordedId */
+    private function hasDifferentRecordedContainer(
+        string|null $recordedId,
+        ContainerInspection $found,
+    ): bool {
+        return $recordedId !== null && $found->id !== $recordedId;
     }
 }

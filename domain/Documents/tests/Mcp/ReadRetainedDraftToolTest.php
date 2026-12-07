@@ -13,7 +13,7 @@ use Domain\Documents\Dtos\DraftTarget;
 use Domain\Documents\Dtos\SectionEdit;
 use Domain\Documents\Mcp\Tools\ReadRetainedDraftTool;
 use Domain\Documents\Models\RetainedDraft;
-use Tests\Support\DomainBoot;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
 use Tests\Support\Entries\ToolCall;
@@ -28,7 +28,7 @@ final class ReadRetainedDraftToolTest extends McpToolEntryTestCase
 {
     protected static function bootedDomains(): array
     {
-        return DomainBoot::withRequirements(DocumentsDomain::class);
+        return ProfileFixtureBoot::alongside(DocumentsDomain::class);
     }
 
     protected function arrange(TestJournal $journal): ToolCall
@@ -53,7 +53,7 @@ final class ReadRetainedDraftToolTest extends McpToolEntryTestCase
         $journal->run(
             new EditDocumentCommand(
                 new DraftTarget($document->id, $opened->token, $opened->version),
-                new SectionEdit('1', "| Missing | Dashes |\n| A | B |", null),
+                new SectionEdit('1', "| Missing | Dashes |\n| A | B |"),
             ),
         );
 

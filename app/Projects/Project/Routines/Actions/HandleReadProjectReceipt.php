@@ -40,13 +40,15 @@ final readonly class HandleReadProjectReceipt
         ProjectCommandInput $command,
         string $output,
     ): ProjectCloneReceiptData|GitObservationReceiptData {
-        if (preg_match('/^RECEIPT (\{.*\})$/m', $output, $line) !== 1) {
+        $hasReceipt = preg_match('/^RECEIPT (\{.*\})$/m', $output, $line) === 1;
+
+        if (! $hasReceipt) {
             throw ProjectFolderReceiptMissing::forOperation($command->operationId);
         }
 
         $receipt = self::receiptOf($command, $line[1]);
 
-        if ($receipt->operationId !== $command->operationId) {
+        if ($this->namesDifferentOperation($receipt, $command)) {
             throw ProjectFolderReceiptMissing::forOperation($command->operationId);
         }
 
@@ -63,5 +65,12 @@ final readonly class HandleReadProjectReceipt
         }
 
         return GitObservationReceiptData::validateAndCreate(json_decode($json, true, flags: JSON_THROW_ON_ERROR));
+    }
+
+    private function namesDifferentOperation(
+        GitObservationReceiptData|ProjectCloneReceiptData $receipt,
+        ProjectCommandInput $command,
+    ): bool {
+        return $receipt->operationId !== $command->operationId;
     }
 }

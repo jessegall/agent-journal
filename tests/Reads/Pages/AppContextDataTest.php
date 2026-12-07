@@ -6,6 +6,7 @@ namespace Tests\Reads\Pages;
 
 use App\Http\Pages\AppContext\AppContextData;
 use Inertia\Testing\AssertableInertia;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsRead;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -58,5 +59,10 @@ final class AppContextDataTest extends TestCase
                     ->missingAll(['groups', 'projects', 'drivers', 'navigation'])
                     ->etc()),
         );
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

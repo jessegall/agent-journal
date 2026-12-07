@@ -10,15 +10,17 @@ use App\Agents\Models\AgentSession;
 use App\Bus\AdvisoryLock;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
-use App\Profiles\StartProfilePin;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Profiles\ProfileResolver;
 use App\Sessions\Commands\OpenSessionStack\OpenSessionStackCommand;
+use App\Sessions\Contracts\AgentProfileReader;
+use App\Sessions\Data\ProfileSnapshot;
 use App\Sessions\Dtos\SessionOptions;
 use App\Sessions\Dtos\StartPolicy;
 use App\Sessions\Exceptions\AgentNotAvailable;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Sessions\Exceptions\ProfileRetired;
+use App\Sessions\Support\StartProfileKey;
+use App\Sessions\Support\StartProfilePin;
 use Closure;
 use Generator;
 
@@ -31,13 +33,7 @@ final readonly class OpenSessionHandler implements CommandHandler
 {
     public function __construct(
 
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ProfileResolver $profile,
-
-        // ----------[ Dependencies ]----------
-
+        private AgentProfileReader $profiles,
         private AdvisoryLock $lock,
 
     ) {}
@@ -53,6 +49,7 @@ final readonly class OpenSessionHandler implements CommandHandler
     public function handle(OpenSessionCommand $command): Generator
     {
         $agent = AgentResolver::one($command->agentId)->resolve();
+
         $reserved = $this->reserve($agent, $command->options);
 
         yield new OpenSessionStackCommand($reserved->id);
@@ -65,21 +62,27 @@ final readonly class OpenSessionHandler implements CommandHandler
      */
     private function reserve(Agent $agent, SessionOptions $options): AgentSession
     {
-        $profile = $this->profile->byKey($agent->profile_key)->one()->resolve();
-        $profile->assertHasRevision();
-        $revision = $profile->currentRevision;
+        $key = $agent->profile_key;
+        $profile = $this->profileForStart($key);
+        $revision = $profile->revision;
 
-        $key = $profile->key;
-        $revisionRevision = $revision->revision;
-
-        if ($profile->isRevisionRetired($revisionRevision)) {
-            throw StartRefused::retiredProfileRevision($key, $revisionRevision);
+        if ($this->profiles->isRevisionRetired($key, $revision)) {
+            throw StartRefused::retiredProfileRevision($key, $revision);
         }
 
-        $pin = new StartProfilePin($key, $revisionRevision);
-        $policy = $revision->start_policy->startPolicyOf($key, $revisionRevision);
+        $pin = new StartProfilePin($key, $revision);
+        $policy = $profile->start->startPolicyOf($key, $revision);
 
         return $this->lockForStart($agent, fn (): AgentSession => $this->opened($agent, $options, $pin, $policy));
+    }
+
+    private function profileForStart(StartProfileKey $key): ProfileSnapshot
+    {
+        try {
+            return $this->profiles->snapshotFor($key);
+        } catch (ProfileRetired $retired) {
+            throw StartRefused::forRetiredProfile($retired);
+        }
     }
 
     /**

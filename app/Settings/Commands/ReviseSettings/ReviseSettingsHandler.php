@@ -6,6 +6,7 @@ namespace App\Settings\Commands\ReviseSettings;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
+use App\Http\Navigation\Contracts\GroupDeclaration;
 use App\Records\Models\SettingsRecord;
 use App\Resolvers\Records\SettingsRecordResolver;
 use App\Settings\Data\SettingsChange;
@@ -100,7 +101,7 @@ final readonly class ReviseSettingsHandler implements CommandHandler
     {
         $expected = $command->expectedRevision;
 
-        if ($record->revision !== $expected) {
+        if ($this->hasStaleRevision($record, $expected)) {
             throw SettingsConflict::for($command->owner, $command->key, $expected, $record->revision);
         }
     }
@@ -117,7 +118,7 @@ final readonly class ReviseSettingsHandler implements CommandHandler
         $setting = $this->registry->settingAt($command->owner, $command->key);
         $group = $this->registry->groupOf($setting);
 
-        if (! $group instanceof ToggleGroup) {
+        if (! $this->isToggleGroup($group)) {
             return;
         }
 
@@ -129,9 +130,25 @@ final readonly class ReviseSettingsHandler implements CommandHandler
             $this->registry,
         );
 
-        if ($stored->group($group) instanceof DisabledSettingsGroup) {
+        if ($this->isGroupDisabled($stored, $group)) {
             throw SettingDisabled::for($record->owner, $command->key, $group->key);
         }
+    }
+
+    private function hasStaleRevision(SettingsRecord $record, int $expected): bool
+    {
+        return $record->revision !== $expected;
+    }
+
+    /** @phpstan-assert-if-true ToggleGroup $group */
+    private function isToggleGroup(GroupDeclaration $group): bool
+    {
+        return $group instanceof ToggleGroup;
+    }
+
+    private function isGroupDisabled(StoredSettingSet $stored, ToggleGroup $group): bool
+    {
+        return $stored->group($group) instanceof DisabledSettingsGroup;
     }
 
     /**

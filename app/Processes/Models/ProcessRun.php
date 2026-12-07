@@ -191,7 +191,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
             $run->raise(new ProcessRunAdmitted($run->id, $admission->inboxAddress));
         }
 
-        if ($admission->unclassifiedPrograms !== []) {
+        if (self::hasUnclassifiedPrograms($admission)) {
             $run->raise(new UnknownShellCommandAdmitted($run->id, $actor, $admission->unclassifiedPrograms));
         }
 
@@ -233,7 +233,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
         $eventKey = hash_hmac('sha256', $this->id.$requestKey, $appKey);
 
         if ($this->consumed_at !== null) {
-            return $this->canReuseEventKey($keyDigest) ? $eventKey : null;
+            return $this->reusedEventKey($keyDigest, $eventKey);
         }
 
         $this->beginConsumption($keyDigest, $eventKey);
@@ -452,7 +452,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     public function hasOutcomeFor(ActorReference $actor): bool
     {
         foreach ($this->outcomeAudience() as $member) {
-            if ($member->type === $actor->type && $member->id === $actor->id) {
+            if ($this->isAudienceActor($member, $actor)) {
                 return true;
             }
         }
@@ -731,11 +731,11 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     {
         $audience = [];
 
-        if ($this->responsible_type !== null && $this->responsible_id !== null) {
+        if ($this->hasResponsibleActor()) {
             $audience[] = ActorReference::fromStored($this->responsible_type, $this->responsible_id);
         }
 
-        if ($audience !== [] && $this->outcome_user_id !== null) {
+        if ($this->hasOutcomeRecipient($audience)) {
             $audience[] = ActorReference::ofClass(User::class, $this->outcome_user_id);
         }
 
@@ -774,6 +774,11 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
         $this->outcome_user_id = $admission->outcomeUserId;
         $this->attempt_id = $this->newUniqueId();
         $this->belongTo($actor);
+    }
+
+    private function reusedEventKey(string $digest, string $eventKey): string|null
+    {
+        return $this->canReuseEventKey($digest) ? $eventKey : null;
     }
 
     private function beginConsumption(string $keyDigest, string $eventKey): void
@@ -1003,5 +1008,35 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     public function runResultConflicts(): HasMany
     {
         return $this->hasMany(RunResultConflict::class, 'run_id');
+    }
+
+    private static function hasUnclassifiedPrograms(RunAdmission $admission): bool
+    {
+        return $admission->unclassifiedPrograms !== [];
+    }
+
+    private function isAudienceActor(ActorReference $member, ActorReference $actor): bool
+    {
+        return $member->type === $actor->type && $member->id === $actor->id;
+    }
+
+    /**
+     * @phpstan-assert-if-true !=null $this->responsible_type
+     * @phpstan-assert-if-true !=null $this->responsible_id
+     */
+    private function hasResponsibleActor(): bool
+    {
+        return $this->responsible_type !== null && $this->responsible_id !== null;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $audience
+     *
+     * @phpstan-assert-if-true !=array{} $audience
+     * @phpstan-assert-if-true !=null $this->outcome_user_id
+     */
+    private function hasOutcomeRecipient(array $audience): bool
+    {
+        return $audience !== [] && $this->outcome_user_id !== null;
     }
 }

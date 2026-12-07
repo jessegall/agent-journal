@@ -47,7 +47,7 @@ trait SharesPublishedRecords
         $unavailable = collect($read->targets)->reject(fn (RecordIdentity $target) => $this->isAmong($target, $eligible))->all();
         $ineligible = array_values($unavailable);
 
-        return new ShareRecordPage($cards, $ineligible, null);
+        return new ShareRecordPage($cards, $ineligible);
     }
 
     /**
@@ -57,7 +57,7 @@ trait SharesPublishedRecords
     public function readRelated(ShareRelationRequest $read, ShareBudget $budget): ShareRecordPage
     {
         if ($read->relation !== Document::SHARED_COMMENTS) {
-            return new ShareRecordPage([], [], null);
+            return new ShareRecordPage([], []);
         }
 
         $selection = new PublicCommentSelection($read->parent, $read->limit, $read->continuation);
@@ -92,13 +92,13 @@ trait SharesPublishedRecords
     /**
      * The quote while its exact text is in the body, the fixed label once it is not, none for a whole-record comment.
      */
-    private static function quoteIn(string $body, string|null $quote): string|null
+    private static function quoteIn(string $body, string|null $quote = null): string|null
     {
         if ($quote === null) {
             return null;
         }
 
-        if (str_contains($body, $quote)) {
+        if (self::containsQuote($body, $quote)) {
             return $quote;
         }
 
@@ -128,7 +128,7 @@ trait SharesPublishedRecords
      */
     private function quotedBody(array $quoted, ShareRelationRequest $read, ShareBudget $budget): string
     {
-        if ($quoted === []) {
+        if (! $this->hasQuoted($quoted)) {
             return '';
         }
 
@@ -141,7 +141,7 @@ trait SharesPublishedRecords
      */
     private function cardsAmong(array $ids): array
     {
-        if ($ids === []) {
+        if (! $this->hasRecordIds($ids)) {
             return [];
         }
 
@@ -177,5 +177,30 @@ trait SharesPublishedRecords
         }
 
         return $cards;
+    }
+
+    private static function containsQuote(string $body, string $quote): bool
+    {
+        return str_contains($body, $quote);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $quoted
+     *
+     * @phpstan-assert-if-true !array{} $quoted
+     */
+    private function hasQuoted(array $quoted): bool
+    {
+        return $quoted !== [];
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $ids
+     *
+     * @phpstan-assert-if-true !array{} $ids
+     */
+    private function hasRecordIds(array $ids): bool
+    {
+        return $ids !== [];
     }
 }

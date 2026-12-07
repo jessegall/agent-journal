@@ -32,14 +32,14 @@ final readonly class TerminalScrollReader
     ) {}
 
     /** @return list<TerminalScrollScopeData> */
-    public function scopes(ChatScrollSubject|null $subject): array
+    public function scopes(ChatScrollSubject|null $subject = null): array
     {
         $slots = array_filter($this->request->slots(), fn (array $slot) => isset($slot['runId']));
         $visible = $this->visibleRunIdsOf($slots);
         $scopes = [];
 
         foreach ($slots as $slot) {
-            if (in_array($slot['runId'], $visible, true)) {
+            if ($this->isVisibleSlot($slot, $visible)) {
                 $scopes[] = $this->scopeOf($slot, $subject);
             }
         }
@@ -55,7 +55,7 @@ final readonly class TerminalScrollReader
      */
     private function visibleRunIdsOf(array $slots): array
     {
-        if ($slots === []) {
+        if (! $this->hasSlots($slots)) {
             return [];
         }
 
@@ -71,13 +71,13 @@ final readonly class TerminalScrollReader
      *
      * @param  array<string, mixed>  $slot
      */
-    private function scopeOf(array $slot, ChatScrollSubject|null $subject): TerminalScrollScopeData
+    private function scopeOf(array $slot, ChatScrollSubject|null $subject = null): TerminalScrollScopeData
     {
         $current = $this->occurrenceOf($slot, $subject);
         $token = $slot['token'] ?? null;
         $previous = $this->previousOccurrence($token);
 
-        if ($token !== null && $previous !== null && $previous->matches($current)) {
+        if ($this->hasMatchingPreviousPosition($token, $previous, $current)) {
             return $previous->descriptor($token);
         }
 
@@ -87,12 +87,12 @@ final readonly class TerminalScrollReader
     /** @return ScrollProp<TerminalLinesPageData>|TerminalStatusData|ScrollReadFailureData */
     public function read(
         string $property,
-        ChatScrollSubject|null $subject,
+        ChatScrollSubject|null $subject = null,
     ): ScrollProp|TerminalStatusData|ScrollReadFailureData {
         $token = $this->request->occurrence();
         $occurrence = $this->occurrence($token);
 
-        if ($occurrence === null || ! $this->isCurrent($occurrence, $subject)) {
+        if ($this->hasNoCurrentOccurrence($occurrence, $subject)) {
             return $this->failure(ScrollReadStatus::Refused);
         }
 
@@ -109,7 +109,7 @@ final readonly class TerminalScrollReader
         TerminalOccurrence $occurrence,
         TerminalScrollScopeData $scope,
     ): ScrollProp|TerminalStatusData|ScrollReadFailureData {
-        if ($property !== $scope->output && $property !== $scope->status) {
+        if ($this->hasUnknownTerminalProperty($property, $scope)) {
             return $this->failure(ScrollReadStatus::Refused);
         }
 
@@ -121,11 +121,11 @@ final readonly class TerminalScrollReader
 
         $segment = $occurrence->segmentOf($run);
 
-        if ($occurrence->segmentId !== null && $segment === null) {
+        if ($this->hasMissingSegment($occurrence, $segment)) {
             return $this->failure(ScrollReadStatus::Refused);
         }
 
-        if ($property === $scope->status) {
+        if ($this->namesSectionStatus($property, $scope)) {
             return $this->status($occurrence, $segment);
         }
 
@@ -138,12 +138,12 @@ final readonly class TerminalScrollReader
     private function output(
         TerminalOccurrence $occurrence,
         TerminalScrollScopeData $scope,
-        SegmentRun|null $segment,
+        SegmentRun|null $segment = null,
     ): ScrollProp|ScrollReadFailureData {
         $cursor = $this->request->cursor($scope->position);
         $position = $this->position($cursor, $occurrence, $segment);
 
-        if ($cursor !== null && $position === null) {
+        if ($this->hasUnreadablePosition($cursor, $position)) {
             return $this->failure(ScrollReadStatus::Expired);
         }
 
@@ -177,7 +177,7 @@ final readonly class TerminalScrollReader
     /**
      * @param  array<string, mixed>  $slot
      */
-    private function occurrenceOf(array $slot, ChatScrollSubject|null $subject): TerminalOccurrence
+    private function occurrenceOf(array $slot, ChatScrollSubject|null $subject = null): TerminalOccurrence
     {
         $piece = $this->pieceOf($slot);
         $stream = $this->streamOf($slot);
@@ -201,7 +201,7 @@ final readonly class TerminalScrollReader
      */
     private function pieceOf(array $slot): int|null
     {
-        if (! isset($slot['piece'])) {
+        if (! $this->hasPiece($slot)) {
             return null;
         }
 
@@ -213,14 +213,14 @@ final readonly class TerminalScrollReader
      */
     private function streamOf(array $slot): OutputStream|null
     {
-        if (! isset($slot['stream'])) {
+        if (! $this->hasStream($slot)) {
             return null;
         }
 
         return OutputStream::from($slot['stream']);
     }
 
-    private function previousOccurrence(string|null $token): TerminalOccurrence|null
+    private function previousOccurrence(string|null $token = null): TerminalOccurrence|null
     {
         if ($token === null) {
             return null;
@@ -238,7 +238,7 @@ final readonly class TerminalScrollReader
         return $segment->committedLengthOf($stream);
     }
 
-    private function status(TerminalOccurrence $occurrence, SegmentRun|null $segment): TerminalStatusData
+    private function status(TerminalOccurrence $occurrence, SegmentRun|null $segment = null): TerminalStatusData
     {
         $ends = array_map(
             fn (OutputStream $stream) => new StreamPositionData($stream, $this->committedLength($segment, $stream)),
@@ -257,7 +257,7 @@ final readonly class TerminalScrollReader
         ]);
     }
 
-    private function isCurrent(TerminalOccurrence $occurrence, ChatScrollSubject|null $subject): bool
+    private function isCurrent(TerminalOccurrence $occurrence, ChatScrollSubject|null $subject = null): bool
     {
         return $occurrence->viewer === $this->actors->actor()->text()
             && $occurrence->host === $this->request->host()
@@ -268,7 +268,7 @@ final readonly class TerminalScrollReader
     {
         $occurrence = $this->decrypt($token);
 
-        if ($occurrence instanceof TerminalOccurrence) {
+        if ($this->isTerminalOccurrence($occurrence)) {
             return $occurrence;
         }
 
@@ -278,17 +278,15 @@ final readonly class TerminalScrollReader
     private function position(
         string|null $token,
         TerminalOccurrence $occurrence,
-        SegmentRun|null $segment,
+        SegmentRun|null $segment = null,
     ): TerminalPosition|null {
-        if ($token === null || $segment === null) {
+        if ($this->hasNoSegmentToken($token, $segment)) {
             return null;
         }
 
         $position = $this->decrypt($token);
 
-        if ($position instanceof TerminalPosition
-            && $position->occurrence === $occurrence->key
-            && $position->segment === $segment->id) {
+        if ($this->hasMatchingTerminalPosition($position, $occurrence, $segment)) {
             return $position;
         }
 
@@ -297,7 +295,7 @@ final readonly class TerminalScrollReader
 
     private function decrypt(string $token): mixed
     {
-        if ($token === '') {
+        if (! $this->hasToken($token)) {
             return null;
         }
 
@@ -307,5 +305,121 @@ final readonly class TerminalScrollReader
     private function failure(ScrollReadStatus $status): ScrollReadFailureData
     {
         return ScrollReadFailureData::from(['status' => $status, 'requestId' => $this->request->requestId()]);
+    }
+
+    /** @phpstan-assert-if-true TerminalOccurrence $occurrence */
+    private function isTerminalOccurrence(mixed $occurrence): bool
+    {
+        return $occurrence instanceof TerminalOccurrence;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $slots
+     *
+     * @phpstan-assert-if-true !array{} $slots
+     */
+    private function hasSlots(array $slots): bool
+    {
+        return $slots !== [];
+    }
+
+    /** @phpstan-assert-if-true !'' $token */
+    private function hasToken(string $token): bool
+    {
+        return $token !== '';
+    }
+
+    /** @param  array<array-key, mixed>  $slot */
+    private function hasPiece(array $slot): bool
+    {
+        return isset($slot['piece']);
+    }
+
+    /** @param  array<array-key, mixed>  $slot */
+    private function hasStream(array $slot): bool
+    {
+        return isset($slot['stream']);
+    }
+
+    private function namesSectionStatus(string $property, TerminalScrollScopeData $scope): bool
+    {
+        return $property === $scope->status;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $slot
+     * @param  array<array-key, mixed>  $visible
+     */
+    private function isVisibleSlot(array $slot, array $visible): bool
+    {
+        return in_array($slot['runId'], $visible, true);
+    }
+
+    /**
+     * @phpstan-assert-if-true !=null $token
+     * @phpstan-assert-if-true !=null $previous
+     */
+    private function hasMatchingPreviousPosition(
+        mixed $token,
+        TerminalOccurrence|null $previous,
+        TerminalOccurrence $current,
+    ): bool {
+        return $token !== null && $previous !== null && $previous->matches($current);
+    }
+
+    /** @phpstan-assert-if-false !=null $occurrence */
+    private function hasNoCurrentOccurrence(
+        TerminalOccurrence|null $occurrence = null,
+        ChatScrollSubject|null $subject = null,
+    ): bool {
+        return $occurrence === null || ! $this->isCurrent($occurrence, $subject);
+    }
+
+    private function hasUnknownTerminalProperty(
+        string $property,
+        TerminalScrollScopeData $scope,
+    ): bool {
+        return $property !== $scope->output && $property !== $scope->status;
+    }
+
+    /** @phpstan-assert-if-true =null $segment */
+    private function hasMissingSegment(
+        TerminalOccurrence $occurrence,
+        SegmentRun|null $segment = null,
+    ): bool {
+        return $occurrence->segmentId !== null && $segment === null;
+    }
+
+    /**
+     * @phpstan-assert-if-true !=null $cursor
+     * @phpstan-assert-if-true =null $position
+     */
+    private function hasUnreadablePosition(
+        string|null $cursor = null,
+        TerminalPosition|null $position = null,
+    ): bool {
+        return $cursor !== null && $position === null;
+    }
+
+    /**
+     * @phpstan-assert-if-false !=null $token
+     * @phpstan-assert-if-false !=null $segment
+     */
+    private function hasNoSegmentToken(
+        string|null $token = null,
+        SegmentRun|null $segment = null,
+    ): bool {
+        return $token === null || $segment === null;
+    }
+
+    /** @phpstan-assert-if-true =\Domain\Chat\Http\Support\TerminalPosition $position */
+    private function hasMatchingTerminalPosition(
+        mixed $position,
+        TerminalOccurrence $occurrence,
+        SegmentRun|null $segment = null,
+    ): bool {
+        return $position instanceof TerminalPosition
+            && $position->occurrence === $occurrence->key
+            && $position->segment === $segment->id;
     }
 }

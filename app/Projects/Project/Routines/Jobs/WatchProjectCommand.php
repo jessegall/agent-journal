@@ -19,8 +19,15 @@ final class WatchProjectCommand implements ShouldQueueAfterCommit
 
     public function handle(ProjectCommandService $commands, Dispatcher $jobs): void
     {
-        if ($commands->isEnabled() && $commands->poll($this->runId)) {
-            $jobs->dispatch(new self($this->runId)->delay(self::POLL_SECONDS));
+        if (! $commands->isEnabled()) {
+            return;
         }
+
+        if (! $commands->poll($this->runId)) {
+            return;
+        }
+
+        $nextPoll = new self($this->runId)->delay(self::POLL_SECONDS);
+        $jobs->dispatch($nextPoll);
     }
 }

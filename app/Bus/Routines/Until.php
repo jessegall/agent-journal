@@ -15,6 +15,6 @@ final readonly class Until implements WaitRequest
     {
         $utc = $context->utc($this->at);
 
-        return $context->describe('until', ['at' => $utc], $this->at, null);
+        return $context->describe('until', ['at' => $utc], $this->at);
     }
 }

@@ -47,7 +47,7 @@ final readonly class RestoreState implements Pipe
         StateArgumentList $arguments,
         ReflectedProperty $property,
     ): void {
-        if (! array_key_exists($property->name(), $arguments->propertyValues)) {
+        if (! $this->hasStoredProperty($property, $arguments)) {
             // A value saved before the state kept it starts empty, as a new state's constructor starts it; one
             // with neither a saved value, a default nor an empty form is refused.
             StatePropertyAccess::startEmpty($state, $property);
@@ -68,5 +68,12 @@ final readonly class RestoreState implements Pipe
 
             throw StateValuesRefused::mistyped($type->key, $type->schemaVersion, $property->name(), $reason);
         }
+    }
+
+    private function hasStoredProperty(
+        ReflectedProperty $property,
+        StateArgumentList $arguments,
+    ): bool {
+        return array_key_exists($property->name(), $arguments->propertyValues);
     }
 }

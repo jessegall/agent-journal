@@ -66,10 +66,16 @@ final class ProcessStartTool extends JournalWriteTool
     {
         $commandReply = $replied->get();
 
-        if ($commandReply instanceof ProcessRefusalData) {
+        if ($this->isProcessRefusalData($commandReply)) {
             throw StartProcessRefused::refused($commandReply->code, $commandReply->message);
         }
 
         return ToolResult::succeeded($commandReply);
+    }
+
+    /** @phpstan-assert-if-true ProcessRefusalData $commandReply */
+    private function isProcessRefusalData(mixed $commandReply): bool
+    {
+        return $commandReply instanceof ProcessRefusalData;
     }
 }

@@ -59,7 +59,7 @@ final class Registry
      */
     public function put(string $key, mixed $registration): void
     {
-        if ($this->has($key) && $this->repeated->isDefined()) {
+        if ($this->refusesDuplicateKey($key)) {
             throw ($this->repeated->get())($key);
         }
 
@@ -123,5 +123,10 @@ final class Registry
     public function clear(): void
     {
         $this->registrations = [];
+    }
+
+    private function refusesDuplicateKey(string $key): bool
+    {
+        return $this->has($key) && $this->repeated->isDefined();
     }
 }

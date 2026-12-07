@@ -30,7 +30,7 @@ final readonly class HandlePlanProjectCommand
         $failure = RoutineActionFailed::withCode('project_export_unavailable');
         $export = $this->exports->find($command->exportId)->getOrThrow($failure);
         $start = $this->describe($command, $export);
-        $stored = StoredContainerStart::fromTransport($start, null);
+        $stored = StoredContainerStart::fromTransport($start);
         $plan = ProjectCommandPlan::from(['command' => $command, 'start' => $stored]);
 
         return ActionResult::returned($plan);

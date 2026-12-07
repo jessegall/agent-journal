@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Http\Pages\Share\ShareAuditPage;
 use App\Sharing\Enums\ShareAuditType;
 use Inertia\Testing\AssertableInertia;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -71,5 +72,10 @@ final class SharingPagesControllerShareAuditGetTest extends GuardedRouteEntryTes
             ->shareCalled('Binder');
 
         return RouteCall::as(Caller::User)->parameters(['share' => $share->id]);
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

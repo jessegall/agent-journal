@@ -197,7 +197,7 @@ final class ShellRequest extends JournalModel implements ProjectOwned, RootModel
             $this->revise();
         }
 
-        if ($this->status === RequestStatus::CollectingDeclaration && $proposal->status === ProposalStatus::Pending) {
+        if ($this->hasPendingDeclaration($proposal)) {
             $this->propose();
         }
     }
@@ -492,5 +492,10 @@ final class ShellRequest extends JournalModel implements ProjectOwned, RootModel
     public function proposalRevisions(): HasManyThrough
     {
         return $this->hasManyThrough(RuleProposalRevision::class, RuleProposal::class, 'shell_request_id', 'rule_proposal_id');
+    }
+
+    private function hasPendingDeclaration(RuleProposal $proposal): bool
+    {
+        return $this->status === RequestStatus::CollectingDeclaration && $proposal->status === ProposalStatus::Pending;
     }
 }

@@ -178,7 +178,7 @@ final class Reflector implements ReflectorContract
     {
         $captured = new ReflectionFunction($closure)->getStaticVariables();
 
-        if (array_key_exists($name, $captured)) {
+        if (self::hasCapturedVariable($name, $captured)) {
             return new Some($captured[$name]);
         }
 
@@ -312,7 +312,7 @@ final class Reflector implements ReflectorContract
      */
     public function fileName(): Option
     {
-        if (isset($this->fileName)) {
+        if ($this->hasReadFileName()) {
             return $this->fileName;
         }
 
@@ -398,7 +398,7 @@ final class Reflector implements ReflectorContract
      */
     public static function containerParameter(object $parameter): ReflectedParameter
     {
-        if (! $parameter instanceof ReflectionParameter) {
+        if (! self::isReflectionParameter($parameter)) {
             throw ParameterNotNative::of($parameter);
         }
 
@@ -484,13 +484,13 @@ final class Reflector implements ReflectorContract
      */
     public function backingType(): Option
     {
-        if (isset($this->backingType)) {
+        if ($this->hasReadBackingType()) {
             return $this->backingType;
         }
 
         $name = $this->name();
 
-        if (! enum_exists($name)) {
+        if (! self::hasEnumType($name)) {
             return $this->backingType = None::create();
         }
 
@@ -516,7 +516,7 @@ final class Reflector implements ReflectorContract
      */
     private static function casesOfType(string $name): array
     {
-        if (! enum_exists($name)) {
+        if (! self::hasEnumType($name)) {
             return [];
         }
 
@@ -616,7 +616,7 @@ final class Reflector implements ReflectorContract
         $ghost = $this->type->newLazyGhost($initializer);
 
         foreach ($this->properties() as $property) {
-            if ($property->isPromoted() || $property->isStatic()) {
+            if ($this->usesDeclaredPropertyType($property)) {
                 continue;
             }
 
@@ -734,7 +734,7 @@ final class Reflector implements ReflectorContract
         $class = $this->name();
 
         foreach ($this->type->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
-            if ($method->isStatic() || $method->isConstructor() || $method->getDeclaringClass()->getName() !== $class) {
+            if (! $this->isDeclaredInstanceMethod($method, $class)) {
                 continue;
             }
 
@@ -749,7 +749,7 @@ final class Reflector implements ReflectorContract
      */
     public function parent(): Option
     {
-        if (isset($this->parent)) {
+        if ($this->hasReadParent()) {
             return $this->parent;
         }
 
@@ -855,7 +855,7 @@ final class Reflector implements ReflectorContract
      */
     public function constructor(): Option
     {
-        if (isset($this->constructor)) {
+        if ($this->hasReadConstructor()) {
             return $this->constructor;
         }
 
@@ -879,15 +879,15 @@ final class Reflector implements ReflectorContract
      */
     private static function valuesMatch(mixed $first, mixed $second, array $leftOut): bool
     {
-        if (is_array($first) && is_array($second)) {
+        if (self::areArrays($first, $second)) {
             return self::listsMatch($first, $second, $leftOut);
         }
 
-        if (! is_object($first) || ! is_object($second) || $first instanceof UnitEnum) {
+        if (self::shouldCompareDirectly($first, $second)) {
             return $first === $second;
         }
 
-        if ($first instanceof Traversable && $second instanceof Traversable) {
+        if (self::areTraversable($first, $second)) {
             return $first::class === $second::class
                 && self::listsMatch(iterator_to_array($first), iterator_to_array($second), $leftOut);
         }
@@ -904,7 +904,7 @@ final class Reflector implements ReflectorContract
      */
     private static function listsMatch(array $first, array $second, array $leftOut): bool
     {
-        if (array_keys($first) !== array_keys($second)) {
+        if (self::haveDifferentKeys($first, $second)) {
             return false;
         }
 
@@ -948,7 +948,7 @@ final class Reflector implements ReflectorContract
     /**
      * @return None|Some<ReflectedMethod>
      */
-    private function constructorMethod(ReflectionMethod|null $constructor): None|Some
+    private function constructorMethod(ReflectionMethod|null $constructor = null): None|Some
     {
         if ($constructor === null) {
             return None::create();
@@ -972,7 +972,7 @@ final class Reflector implements ReflectorContract
     /**
      * @return None|Some<string>
      */
-    private function backingTypeName(ReflectionNamedType|null $backing): None|Some
+    private function backingTypeName(ReflectionNamedType|null $backing = null): None|Some
     {
         if ($backing === null) {
             return None::create();
@@ -1036,5 +1036,93 @@ final class Reflector implements ReflectorContract
         $leftOutBelow = self::leftOutBelow($leftOut, $name);
 
         return self::valuesMatch($firstValue, $secondValue, $leftOutBelow);
+    }
+
+    /**
+     * @phpstan-assert-if-true ReflectionParameter $parameter
+     *
+     * @phpstan-assert-if-false !\ReflectionParameter $parameter
+     */
+    private static function isReflectionParameter(object $parameter): bool
+    {
+        return $parameter instanceof ReflectionParameter;
+    }
+
+    private function hasReadFileName(): bool
+    {
+        return isset($this->fileName);
+    }
+
+    private function hasReadBackingType(): bool
+    {
+        return isset($this->backingType);
+    }
+
+    private function hasReadParent(): bool
+    {
+        return isset($this->parent);
+    }
+
+    private function hasReadConstructor(): bool
+    {
+        return isset($this->constructor);
+    }
+
+    /** @param  array<array-key, mixed>  $captured */
+    private static function hasCapturedVariable(string $name, array $captured): bool
+    {
+        return array_key_exists($name, $captured);
+    }
+
+    /** @phpstan-assert-if-true class-string<UnitEnum> $name */
+    private static function hasEnumType(string $name): bool
+    {
+        return enum_exists($name);
+    }
+
+    private function usesDeclaredPropertyType(ReflectedProperty $property): bool
+    {
+        return $property->isPromoted() || $property->isStatic();
+    }
+
+    private function isDeclaredInstanceMethod(ReflectionMethod $method, string $class): bool
+    {
+        return ! $method->isStatic() && ! $method->isConstructor() && $method->getDeclaringClass()->getName() === $class;
+    }
+
+    /**
+     * @phpstan-assert-if-true =array<array-key, mixed> $first
+     * @phpstan-assert-if-true =array<array-key, mixed> $second
+     */
+    private static function areArrays(mixed $first, mixed $second): bool
+    {
+        return is_array($first) && is_array($second);
+    }
+
+    /**
+     * @phpstan-assert-if-false =object $first
+     * @phpstan-assert-if-false =object $second
+     */
+    private static function shouldCompareDirectly(mixed $first, mixed $second): bool
+    {
+        return ! is_object($first) || ! is_object($second) || $first instanceof UnitEnum;
+    }
+
+    /**
+     * @phpstan-assert-if-true =\Traversable<array-key, mixed> $first
+     * @phpstan-assert-if-true =\Traversable<array-key, mixed> $second
+     */
+    private static function areTraversable(mixed $first, mixed $second): bool
+    {
+        return $first instanceof Traversable && $second instanceof Traversable;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $first
+     * @param  array<array-key, mixed>  $second
+     */
+    private static function haveDifferentKeys(array $first, array $second): bool
+    {
+        return array_keys($first) !== array_keys($second);
     }
 }

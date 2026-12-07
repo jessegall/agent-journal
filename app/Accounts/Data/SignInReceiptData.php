@@ -23,13 +23,13 @@ final class SignInReceiptData extends Data
     public function __construct(
         public readonly SignInReceiptStatus $status,
         #[Ulid]
-        public readonly string|null $attemptId,
-        public readonly SignInType|null $type,
+        public readonly string|null $attemptId = null,
+        public readonly SignInType|null $type = null,
         #[Ulid]
-        public readonly string|null $resultAccountId,
-        public readonly SignInMethod|null $method,
-        public readonly SignInStatus|null $signInStatus,
-        public readonly string|null $refusal,
+        public readonly string|null $resultAccountId = null,
+        public readonly SignInMethod|null $method = null,
+        public readonly SignInStatus|null $signInStatus = null,
+        public readonly string|null $refusal = null,
     ) {}
 
     public static function without(SignInReceiptStatus $status, string|null $refusal = null): self

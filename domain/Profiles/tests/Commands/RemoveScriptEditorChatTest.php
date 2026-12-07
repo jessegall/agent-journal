@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Profiles\Tests\Commands;
+
+use App\Resolvers\Inboxes\InboxResolver;
+use App\Sessions\Support\StartProfileKey;
+use Domain\Profiles\Commands\RemoveScriptEditorChat\RemoveScriptEditorChatCommand;
+use Domain\Profiles\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
+use Tests\Support\CommitsHookRecords;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\TestCase;
+
+#[TestsCommand(RemoveScriptEditorChatCommand::class)]
+final class RemoveScriptEditorChatTest extends TestCase
+{
+    use CommitsHookRecords;
+
+    private const array TABLES = [];
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::withChat();
+    }
+
+    public function test_removing_a_dock_entry_detaches_the_editor(): void
+    {
+        $this->journal->owner()->installProfiles()->account('Editor account')->signInAccount('Editor account');
+        $profile = StartProfileKey::fromString('agent');
+        $first = $this->journal->asOwner(new StartScriptEditorChatCommand($profile))->get()->id;
+        $firstEditor = $this->journal->scriptEditorOf($profile);
+
+        $this->journal->asOwner(new RemoveScriptEditorChatCommand($profile, $first));
+
+        $binding = $this->journal->scriptEditorBinding($firstEditor, $first);
+        $this->assertNotNull($binding->removed_at);
+        $this->assertFalse(InboxResolver::one($binding->chat_id)->resolve()->hasActiveMember($binding->owningActor()));
+    }
+}

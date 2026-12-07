@@ -55,7 +55,7 @@ final class ProblemHistoryView extends Dto
     {
         $section = ProblemSection::tryFrom($request->string('historySection')->toString());
 
-        if ($section === null || $section === ProblemSection::Open) {
+        if (self::showsOpenProblems($section)) {
             return ProblemSection::Cleared;
         }
 
@@ -68,5 +68,11 @@ final class ProblemHistoryView extends Dto
         $isKnownZone = in_array($zoneName, DateTimeZone::listIdentifiers(), true);
 
         return new DateTimeZone($isKnownZone ? $zoneName : 'UTC');
+    }
+
+    /** @phpstan-assert-if-false !=null $section */
+    private static function showsOpenProblems(ProblemSection|null $section = null): bool
+    {
+        return $section === null || $section === ProblemSection::Open;
     }
 }

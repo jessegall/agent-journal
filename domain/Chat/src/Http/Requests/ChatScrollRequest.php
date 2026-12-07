@@ -144,6 +144,17 @@ final class ChatScrollRequest extends FormRequest
         return $this->array('slots');
     }
 
+    public function editorKey(): string|null
+    {
+        $profile = $this->route('profile');
+
+        if ($this->isProfileText($profile)) {
+            return $profile;
+        }
+
+        return null;
+    }
+
     public function registration(): int
     {
         return $this->integer('registration');
@@ -226,5 +237,11 @@ final class ChatScrollRequest extends FormRequest
     private static function isScrolledList(string $property): bool
     {
         return preg_match('/\A(?:chatHistory|chatReview|dockCards|terminalOutput|terminalStatus)_[a-f0-9]{32}\z/', $property) === 1;
+    }
+
+    /** @phpstan-assert-if-true string $profile */
+    private function isProfileText(mixed $profile): bool
+    {
+        return is_string($profile);
     }
 }

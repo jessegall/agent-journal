@@ -58,7 +58,7 @@ final readonly class TaskDependencyGuard
             throw TaskMissing::forId($prerequisiteId);
         }
 
-        if ($dependent->id === $prerequisite->id) {
+        if ($this->concernsSameTask($dependent, $prerequisite)) {
             throw TaskDependencyRefused::onItself($dependent->number);
         }
 
@@ -136,7 +136,7 @@ final readonly class TaskDependencyGuard
     /** @param list<string> $next */
     private function assertNotCycling(Task $dependent, Task $prerequisite, array $next): void
     {
-        if (in_array($dependent->id, $next, true)) {
+        if ($this->listsDependent($dependent, $next)) {
             throw TaskDependencyRefused::wouldCycle($dependent->number, $prerequisite->number);
         }
     }
@@ -144,8 +144,27 @@ final readonly class TaskDependencyGuard
     /** @param array<string, true> $seen */
     private function assertNotTooDeep(Task $dependent, array $seen): void
     {
-        if (count($seen) > self::MOST_TASKS_WALKED) {
+        if ($this->exceedsTaskWalkLimit($seen)) {
             throw TaskDependencyRefused::tooDeep($dependent->number);
         }
+    }
+
+    /** @param  array<array-key, mixed>  $next */
+    private function listsDependent(Task $dependent, array $next): bool
+    {
+        return in_array($dependent->id, $next, true);
+    }
+
+    private function concernsSameTask(
+        Task $dependent,
+        Task $prerequisite,
+    ): bool {
+        return $dependent->id === $prerequisite->id;
+    }
+
+    /** @param  array<array-key, mixed>  $seen */
+    private function exceedsTaskWalkLimit(array $seen): bool
+    {
+        return count($seen) > self::MOST_TASKS_WALKED;
     }
 }

@@ -62,7 +62,7 @@ final readonly class TaskLogSearchProvider implements SearchProvider
             return SearchBatch::nothing();
         }
 
-        if ($query instanceof RefreshCandidateQuery) {
+        if ($this->isRefreshCandidateQuery($query)) {
             return $this->refresh($query, $constraints);
         }
 
@@ -99,7 +99,7 @@ final readonly class TaskLogSearchProvider implements SearchProvider
         $hits = [];
 
         foreach ($block as $entry) {
-            if (count($hits) === $query->pageAllowance) {
+            if ($this->fillsPage($hits, $query)) {
                 break;
             }
 
@@ -108,7 +108,9 @@ final readonly class TaskLogSearchProvider implements SearchProvider
                 $entry->id,
             ];
 
-            if ($query->words->titleTier($entry->text) === $tier) {
+            $matchesTier = $query->words->titleTier($entry->text) === $tier;
+
+            if ($matchesTier) {
                 $hits[] = self::hitOf($entry, $tier);
             }
         }
@@ -117,13 +119,15 @@ final readonly class TaskLogSearchProvider implements SearchProvider
         $tierFinished = $examinedWholeBlock && $block->count() < $blockSize;
         $nextTier = $tier->nextTitleTier();
 
-        if ($tierFinished && $nextTier === null) {
+        $allTiersFinished = $tierFinished && $nextTier === null;
+
+        if ($allTiersFinished) {
             return SearchBatch::exhausted($highLimit, $hits);
         }
 
         $next = $this->next($tierFinished, $nextTier, $highLimit, $tier, $afterTask, $afterLine);
 
-        if ($hits === []) {
+        if (! $this->hasHits($hits)) {
             return SearchBatch::scanning($highLimit, $next);
         }
 
@@ -150,7 +154,7 @@ final readonly class TaskLogSearchProvider implements SearchProvider
         foreach ($lines as $entry) {
             $tier = $query->words()->titleTier($entry->text);
 
-            if ($tier !== null && $this->access->admitsOpen($query->reader, $entry->task_id)) {
+            if ($this->hasVisibleMatch($query, $entry, $tier)) {
                 $matches[] = self::hitOf($entry, $tier);
             }
         }
@@ -158,6 +162,15 @@ final readonly class TaskLogSearchProvider implements SearchProvider
         usort($matches, fn (SearchResult $first, SearchResult $second) => $first->compare($second));
 
         return SearchBatch::refreshed('', $query, $matches);
+    }
+
+    /** @phpstan-assert-if-true !=null $tier */
+    private function hasVisibleMatch(
+        RefreshCandidateQuery $query,
+        TaskLogEntry $entry,
+        ScoreTier|null $tier = null,
+    ): bool {
+        return $tier !== null && $this->access->admitsOpen($query->reader, $entry->task_id);
     }
 
     /**
@@ -219,10 +232,39 @@ final readonly class TaskLogSearchProvider implements SearchProvider
     {
         $highLimit = $this->lines($constraints)->max('id');
 
-        if (! is_string($highLimit)) {
+        if (! $this->isHighLimitText($highLimit)) {
             return SearchBatch::nothing();
         }
 
         return $this->scan($query, self::position(ScoreTier::ExactTitle, '', '', $highLimit), $constraints);
+    }
+
+    /** @phpstan-assert-if-true RefreshCandidateQuery $query */
+    private function isRefreshCandidateQuery(
+        SearchQuery|RefreshCandidateQuery $query,
+    ): bool {
+        return $query instanceof RefreshCandidateQuery;
+    }
+
+    /** @phpstan-assert-if-true string $limit */
+    private function isHighLimitText(mixed $limit): bool
+    {
+        return is_string($limit);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $hits
+     *
+     * @phpstan-assert-if-true !array{} $hits
+     */
+    private function hasHits(array $hits): bool
+    {
+        return $hits !== [];
+    }
+
+    /** @param  array<array-key, mixed>  $hits */
+    private function fillsPage(array $hits, SearchQuery $query): bool
+    {
+        return count($hits) === $query->pageAllowance;
     }
 }

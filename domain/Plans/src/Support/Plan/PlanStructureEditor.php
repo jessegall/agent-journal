@@ -78,7 +78,7 @@ final readonly class PlanStructureEditor
         $placedIds = $holders->flatMap(static fn (Phase $phase) => $phase->taskIds())->intersect($ids);
         $alreadyPlacedTaskId = Option::fromValue($placedIds->first());
 
-        if ($duplicateTaskIds !== []) {
+        if ($this->hasDuplicateTasks($duplicateTaskIds)) {
             throw TaskAlreadyInAPhase::forTask((string) $duplicateTaskIds[0]);
         }
 
@@ -97,5 +97,11 @@ final readonly class PlanStructureEditor
         $phase->advanceRevision();
         $planProgress = $phase->plan->progress->plus($added);
         $phase->plan->recordProgress($planProgress);
+    }
+
+    /** @phpstan-assert-if-true !array{} $ids */
+    private function hasDuplicateTasks(mixed $ids): bool
+    {
+        return $ids !== [];
     }
 }

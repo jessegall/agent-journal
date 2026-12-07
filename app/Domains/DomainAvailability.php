@@ -72,11 +72,16 @@ final readonly class DomainAvailability implements DomainAvailabilityContract
         foreach ($domain->requires as $requiredClass) {
             $required = $this->statusIn($snapshot, $this->domains->get(DomainEntry::nameOf($requiredClass)));
 
-            if (! $required->isAvailable) {
+            if (! $this->isRequirementAvailable($required)) {
                 $unavailable[] = $required->owner;
             }
         }
 
         return new DomainStatus($domain->name, $switchedOn, $switchedOn && $unavailable === [], $unavailable);
+    }
+
+    private function isRequirementAvailable(DomainStatus $required): bool
+    {
+        return (bool) ($required->isAvailable);
     }
 }

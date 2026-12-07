@@ -11,14 +11,15 @@ use App\Bus\Exceptions\InvalidListener;
 use App\Bus\ListenerOwnership;
 use App\Bus\ListenerRegistry;
 use App\Domains\DomainRegistry;
-use App\Scripts\ScriptEventCatalogue;
-use App\Scripts\States\ProfileScriptState;
+use App\Domains\ScriptClassRegistry;
 use App\States\Declarations\BehaviourTypeRegistry;
 use App\States\Declarations\StateEventDeclaration;
 use App\States\Declarations\StateEventRegistry;
 use App\States\Declarations\StateMethod;
 use App\States\Declarations\StateMethodRegistry;
 use App\States\Engine\Enums\ListenerLane;
+use App\States\ScriptEventCatalogue;
+use App\States\ScriptState;
 use App\States\StateListenerDeclarationCollector;
 use App\States\StateTypeCatalogue;
 use App\Support\Bootstrap\CoreListenerFolderList;
@@ -62,8 +63,9 @@ final class DomainEventServiceProvider extends EventServiceProvider
     private function scriptEvents(): ScriptEventCatalogue
     {
         $ownership = $this->listenerOwnership();
+        $classes = $this->app->make(ScriptClassRegistry::class);
 
-        return new ScriptEventCatalogue($ownership);
+        return new ScriptEventCatalogue($ownership, $classes);
     }
 
     public function boot(): void
@@ -94,7 +96,7 @@ final class DomainEventServiceProvider extends EventServiceProvider
 
         $stateEventEntries = $this->stateEvents()->cacheEntries();
 
-        if ($stateEventEntries === []) {
+        if (! $this->hasStateEventEntries($stateEventEntries)) {
             return $events;
         }
 
@@ -135,7 +137,7 @@ final class DomainEventServiceProvider extends EventServiceProvider
         if ($this->app->eventsAreCached()) {
             $events = $this->cachedEvents();
 
-            if ((Option::fromArraysValue($events, self::STATE_EVENTS)->getOrElse([])) !== $states->cacheEntries()) {
+            if ($this->hasStaleStateEvents($events, $states)) {
                 throw InvalidListener::stateCacheChanged();
             }
         }
@@ -164,11 +166,11 @@ final class DomainEventServiceProvider extends EventServiceProvider
         $snapshot = $this->app->make(StateTypeCatalogue::class)->registrationSnapshot();
 
         $native = $declarations->declarations($snapshot, $this->app->make(StateMethodRegistry::class));
-        $scripted = StateMethod::scripted(ProfileScriptState::class, 'handleFact');
+        $scripted = StateMethod::scripted(ScriptState::class, 'handleFact');
         $events = $this->app->make(ScriptEventCatalogue::class)->events;
 
         $classes = array_values($events);
-        $scriptType = StateTypeCatalogue::keyOf(ProfileScriptState::class);
+        $scriptType = StateTypeCatalogue::keyOf(ScriptState::class);
 
         $scriptDeclarations = array_map(
             fn (string $event) => new StateEventDeclaration($event, $scripted, ListenerOwnership::CORE, $scriptType),
@@ -195,13 +197,17 @@ final class DomainEventServiceProvider extends EventServiceProvider
     {
         $cache = require $this->app->getCachedEventsPath();
 
-        if (! is_array($cache) || ! isset($cache[self::class])) {
+        if ($this->hasNoProviderCache($cache)) {
             throw InvalidListener::cacheMissing(self::class);
         }
 
-        if ((Option::fromArraysValue($cache, self::class)->flatMap(
+        $version = Option::fromArraysValue($cache, self::class)->flatMap(
             fn (array $provider) => Option::fromArraysValue($provider, self::LANES),
-        )->getOrElse([])) !== [self::LANES_VERSION]) {
+        )->getOrElse([]);
+
+        $hasCurrentVersion = $version === [self::LANES_VERSION];
+
+        if (! $hasCurrentVersion) {
             throw InvalidListener::cacheBeforeLanes();
         }
 
@@ -257,5 +263,23 @@ final class DomainEventServiceProvider extends EventServiceProvider
             ...CoreListenerFolderList::all(),
             ...iterator_to_array($added, false),
         ];
+    }
+
+    /** @phpstan-assert-if-true !array{} $entries */
+    private function hasStateEventEntries(mixed $entries): bool
+    {
+        return $entries !== [];
+    }
+
+    /** @param  array<array-key, mixed>  $events */
+    private function hasStaleStateEvents(array $events, StateEventRegistry $states): bool
+    {
+        return Option::fromArraysValue($events, self::STATE_EVENTS)->getOrElse([]) !== $states->cacheEntries();
+    }
+
+    /** @phpstan-assert-if-false =array<array-key, mixed> $cache */
+    private function hasNoProviderCache(mixed $cache): bool
+    {
+        return ! is_array($cache) || ! isset($cache[self::class]);
     }
 }

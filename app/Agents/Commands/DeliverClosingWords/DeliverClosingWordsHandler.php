@@ -4,22 +4,19 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\DeliverClosingWords;
 
+use App\Agents\Contracts\EditorInboxReader;
 use App\Agents\Dtos\TaggedReply;
 use App\Agents\Models\Agent;
+use App\Agents\Support\ClosingWordsAdmission;
+use App\Agents\Support\ClosingWordsReply;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
-use App\Messages\Models\Message;
-use App\Profiles\Jobs\StopIdleScriptEditor;
-use App\Profiles\Models\ScriptEditorBinding;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxResolver;
-use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
-use App\Support\Time\Contracts\ServerClock;
 use Generator;
 
 #[Atomic]
@@ -27,7 +24,6 @@ final readonly class DeliverClosingWordsHandler implements CommandHandler
 {
     /**
      * @param  AgentResolver<Agent>  $agent
-     * @param  ScriptEditorBindingResolver<ScriptEditorBinding>  $binding
      */
     public function __construct(
 
@@ -36,77 +32,75 @@ final readonly class DeliverClosingWordsHandler implements CommandHandler
         #[Bind('stack.agentId')]
         private AgentResolver $agent,
 
-        #[Lock]
-        private ScriptEditorBindingResolver $binding,
-
         #[Resolver]
         private InboxResolver $inbox,
 
         // ----------[ Dependencies ]----------
 
-        private ServerClock $clock,
+        private EditorInboxReader $editors,
 
     ) {}
 
-    /**
-     * @return Generator<int, SendMessageCommand|AfterCommit>
-     */
+    /** @return Generator<int, SendMessageCommand|AfterCommit> */
     public function handle(DeliverClosingWordsCommand $command): Generator
     {
         $agent = $this->agent->resolve();
 
-        $closingWords = $command->closingWords;
+        $reply = $this->closingReply($agent, $command->closingWords);
 
-        if (TaggedReply::isWrittenIn($closingWords)) {
-            $reply = TaggedReply::readFrom($closingWords);
-
-            yield from $this->replyWith($reply, $agent);
-
+        if ($reply === null) {
             return;
+        }
+
+        yield $reply->message;
+
+        $followUp = $reply->afterSending();
+
+        if ($followUp !== null) {
+            yield $followUp;
+        }
+    }
+
+    private function closingReply(Agent $agent, string $words): ClosingWordsReply|null
+    {
+        if (TaggedReply::isWrittenIn($words)) {
+            $reply = TaggedReply::readFrom($words);
+
+            return $this->replyInInbox($agent, $reply);
         }
 
         $inbox = $this->inbox->sharedWithParentFor($agent)->resolve();
 
-        if ($inbox->isDefined()) {
-            yield new SendMessageCommand($inbox->get()->id, $closingWords);
+        if ($inbox->isEmpty()) {
+            return null;
         }
+
+        $message = new SendMessageCommand($inbox->get()->id, $words);
+
+        return new ClosingWordsReply($message);
     }
 
-    /**
-     * A tagged reply is sent once: a message the agent already replied to through the tool gets no second reply.
-     *
-     * @return Generator<int, SendMessageCommand|AfterCommit>
-     */
-    private function replyWith(TaggedReply $reply, Agent $agent): Generator
+    private function replyInInbox(Agent $agent, TaggedReply $reply): ClosingWordsReply|null
     {
-        $binding = $this->binding->forInbox($reply->inboxId)->locked()->optional()->resolve();
+        $admission = $this->editors->admitClosingWords($reply->inboxId, $agent);
 
-        if ($binding->filterNot(fn (ScriptEditorBinding $held) => $this->isBoundTo($held, $agent))->isDefined()) {
-            return;
+        if (! $this->isAllowed($admission)) {
+            return null;
         }
 
         $inbox = InboxResolver::one($reply->inboxId)->resolve();
 
         if ($inbox->isMessageRepliedBy($reply->messageNumber, $agent)) {
-            return;
+            return null;
         }
 
-        yield new SendMessageCommand($reply->inboxId, $reply->body, $reply->messageNumber);
+        $message = new SendMessageCommand($reply->inboxId, $reply->body, $reply->messageNumber);
 
-        if ($binding->isDefined()) {
-            yield $this->admitClosingWords($binding->get());
-        }
+        return new ClosingWordsReply($message, $admission);
     }
 
-    private function isBoundTo(ScriptEditorBinding $binding, Agent $agent): bool
+    private function isAllowed(ClosingWordsAdmission $admission): bool
     {
-        return $binding->agent_id === $agent->id && $binding->removed_at === null;
-    }
-
-    private function admitClosingWords(ScriptEditorBinding $binding): AfterCommit
-    {
-        $binding->admitMessage($this->clock->now());
-
-        return AfterCommit::job(new StopIdleScriptEditor($binding->id, $binding->generation)->delay($binding->due_at));
+        return (bool) ($admission->isAllowed);
     }
 }

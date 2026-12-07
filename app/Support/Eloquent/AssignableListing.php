@@ -40,7 +40,7 @@ trait AssignableListing
      * @param  Builder<static>  $query
      */
     #[Scope]
-    protected function matching(Builder $query, string|null $search): void
+    protected function matching(Builder $query, string|null $search = null): void
     {
         TextSearch::filter($query, 'title', $search);
     }
@@ -54,10 +54,20 @@ trait AssignableListing
     #[Scope]
     protected function inStates(Builder $query, array $states): void
     {
-        if ($states === []) {
+        if (! $this->hasStates($states)) {
             return;
         }
 
         $query->whereIn('status', array_map(fn (BackedEnum $state) => $state->value, $states));
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $states
+     *
+     * @phpstan-assert-if-true !array{} $states
+     */
+    private function hasStates(array $states): bool
+    {
+        return $states !== [];
     }
 }

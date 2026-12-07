@@ -26,6 +26,7 @@ final readonly class RecordEvidenceReadsHandler implements CommandHandler
     public function handle(RecordEvidenceReadsCommand $command): int
     {
         $reader = $command->actor();
+
         $run = $this->run->resolve();
 
         $ranges = $command->ranges;

@@ -40,7 +40,7 @@ final class RecordIdentity extends Data implements Identifiable
 
     public static function of(Identifiable $record): self
     {
-        if ($record instanceof self) {
+        if (self::isRecordIdentity($record)) {
             return $record;
         }
 
@@ -117,8 +117,19 @@ final class RecordIdentity extends Data implements Identifiable
 
     public static function assertKnownType(string $type): void
     {
-        if (preg_match(self::ALIAS_PATTERN, $type) !== 1) {
+        if (self::isRecordAlias($type)) {
             throw InvalidRecordIdentity::forType($type);
         }
+    }
+
+    private static function isRecordAlias(string $type): bool
+    {
+        return preg_match(self::ALIAS_PATTERN, $type) !== 1;
+    }
+
+    /** @phpstan-assert-if-true self $record */
+    private static function isRecordIdentity(Identifiable $record): bool
+    {
+        return $record instanceof self;
     }
 }

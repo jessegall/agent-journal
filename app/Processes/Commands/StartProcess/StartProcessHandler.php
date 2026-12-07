@@ -24,8 +24,6 @@ use App\Resolvers\Processes\ProcessRunResolver;
 use App\Sessions\Contracts\CurrentSession;
 use App\Shell\Commands\ClassifyShellCommand\ClassifyShellCommandCommand;
 use App\Shell\Commands\WriteShellCommandReader\WriteShellCommandReaderCommand;
-use App\Shell\Data\ReaderDefinition;
-use App\Shell\Enums\ShellCommandGroup;
 use App\Support\Syntax\TreeParser;
 use Carbon\CarbonImmutable;
 use Generator;
@@ -57,19 +55,19 @@ final readonly class StartProcessHandler implements CommandHandler
     public function handle(StartProcessCommand $command): Generator
     {
         $session = $this->sessionWithContainer();
-
         $requestKey = $this->requestKey->requireFor(StartProcessCommand::class);
         $watched = $this->watchedLine($command->line);
         $parsed = $this->parser->parse($watched->line, ShellDialect::Bash);
 
-        $group = $command->group;
-
         foreach ($parsed->unknownPrograms() as $program) {
-            yield new ClassifyShellCommandCommand(program: $program, group: $group);
+            yield new ClassifyShellCommandCommand(program: $program, group: $command->group);
         }
 
-        foreach ($this->readerCommands($parsed, $command->reader, $group) as $readerCommand) {
-            yield $readerCommand;
+        $program = $this->firstProgram($parsed);
+
+        if ($this->hasRequestedProgramReader($program, $command)) {
+            yield new ClassifyShellCommandCommand(program: $program, group: $command->group);
+            yield new WriteShellCommandReaderCommand(program: $program, reader: $command->reader);
         }
 
         $result = yield from Child::result(new RecordProcessRunCommand(
@@ -87,26 +85,16 @@ final readonly class StartProcessHandler implements CommandHandler
      */
     private function noticeOf(WatchedLine $watched): string|null
     {
-        if (! $watched->hasDroppedPipe) {
+        if (! $this->hasDroppedPipe($watched)) {
             return null;
         }
 
         return $this->texts->render('core.processes.pipe_dropped');
     }
 
-    /** @return list<ClassifyShellCommandCommand|WriteShellCommandReaderCommand> */
-    private function readerCommands(ShellCommand $parsed, ReaderDefinition|null $reader, ShellCommandGroup $group): array
+    private function firstProgram(ShellCommand $parsed): string|null
     {
-        if ($reader === null || $parsed->segments === []) {
-            return [];
-        }
-
-        $program = $parsed->segments[0]->program;
-
-        return [
-            new ClassifyShellCommandCommand(program: $program, group: $group),
-            new WriteShellCommandReaderCommand(program: $program, reader: $reader),
-        ];
+        return $parsed->segments[0]->program ?? null;
     }
 
     private function sessionWithContainer(): AgentSession
@@ -135,7 +123,7 @@ final readonly class StartProcessHandler implements CommandHandler
     ): StartedProcess|ProcessRefusalData {
         $outcome = $result->outcome;
 
-        if ($outcome instanceof ProcessRefusalData) {
+        if ($this->isProcessRefusalData($outcome)) {
             return $outcome;
         }
 
@@ -145,5 +133,24 @@ final readonly class StartProcessHandler implements CommandHandler
         $output->moveOn(0);
 
         return new StartedProcess($output->number, $this->noticeOf($watched));
+    }
+
+    /** @phpstan-assert-if-true ProcessRefusalData $outcome */
+    private function isProcessRefusalData(mixed $outcome): bool
+    {
+        return $outcome instanceof ProcessRefusalData;
+    }
+
+    /** @phpstan-assert-if-true !=null $program */
+    private function hasRequestedProgramReader(
+        string|null $program,
+        StartProcessCommand $command,
+    ): bool {
+        return $program !== null && $command->reader !== null;
+    }
+
+    private function hasDroppedPipe(WatchedLine $watched): bool
+    {
+        return (bool) ($watched->hasDroppedPipe);
     }
 }

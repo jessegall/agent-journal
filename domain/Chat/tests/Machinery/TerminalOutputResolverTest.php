@@ -24,7 +24,7 @@ final class TerminalOutputResolverTest extends TestCase
     public function test_a_partially_written_block_grows_under_the_same_identity(): void
     {
         $run = $this->runWithOutput();
-        $seed = $this->read($run, null);
+        $seed = $this->read($run);
         $this->print($run, OutputStream::Stdout, 2, "\xAC\n");
         $next = $this->read($run, $seed->later);
 
@@ -39,7 +39,7 @@ final class TerminalOutputResolverTest extends TestCase
     {
         $run = $this->runWithOutput();
         $this->print($run, OutputStream::Stdout, 2, str_repeat('a', 8192));
-        $tail = $this->read($run, null);
+        $tail = $this->read($run);
         $before = $this->read($run, $tail->older);
 
         $this->assertSame(8192, $tail->fragments[0]->startByte);
@@ -77,7 +77,7 @@ final class TerminalOutputResolverTest extends TestCase
         );
     }
 
-    private function read(ProcessRun $run, string|null $token): TerminalLinesPageData
+    private function read(ProcessRun $run, string|null $token = null): TerminalLinesPageData
     {
         $encryption = $this->app->make(Encrypter::class);
         $occurrence = new TerminalOccurrence('viewer', '/host', 'console', $run->id, null, null, 'scope');

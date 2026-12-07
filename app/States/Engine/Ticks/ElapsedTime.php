@@ -27,7 +27,7 @@ final readonly class ElapsedTime
      */
     public static function between(int $startNanoseconds, int $endNanoseconds): self
     {
-        if ($endNanoseconds < $startNanoseconds) {
+        if (self::endsBeforeStart($endNanoseconds, $startNanoseconds)) {
             throw MonotonicClockWentBack::between($startNanoseconds, $endNanoseconds);
         }
 
@@ -65,5 +65,10 @@ final readonly class ElapsedTime
     public function plus(self $other): self
     {
         return new self($this->nanoseconds + $other->nanoseconds, $this->isApproximate || $other->isApproximate);
+    }
+
+    private static function endsBeforeStart(int $endNanoseconds, int $startNanoseconds): bool
+    {
+        return $endNanoseconds < $startNanoseconds;
     }
 }

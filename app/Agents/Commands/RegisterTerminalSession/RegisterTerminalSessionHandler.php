@@ -19,7 +19,6 @@ use App\Drivers\Contracts\TerminalDriver;
 use App\Drivers\DriverService;
 use App\Drivers\Exceptions\DriverUnknown;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
-use App\Profiles\Data\ProfileBase;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\Project;
@@ -27,6 +26,7 @@ use App\Resolvers\Accounts\AccountResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Projects\ProjectResolver;
 use App\Sessions\Commands\OpenSession\OpenSessionCommand;
+use App\Sessions\Data\ProfileBase;
 use App\Sessions\Dtos\SessionOptions;
 use App\Skills\SessionSkillService;
 use App\Support\Resolver\Attributes\Bind;
@@ -76,8 +76,8 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
     public function handle(RegisterTerminalSessionCommand $command): Generator
     {
         $project = $this->project->resolve();
-        $folder = $this->linkedFolderOf($project);
 
+        $folder = $this->linkedFolderOf($project);
         $agent = $this->newAgent($command, $project);
         $agentActor = ActorReference::of($agent);
 
@@ -98,17 +98,8 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
      */
     private function assertOffered(TerminalDriver $driver, RegisterTerminalSessionCommand $command): void
     {
-        $model = $command->model;
-
-        if (! in_array($model, $driver->models(), true)) {
-            throw SessionSettingRefused::notOffered('model', $model, $driver->label());
-        }
-
-        $effort = $command->effort;
-
-        if (! in_array($effort, $driver->efforts(), true)) {
-            throw SessionSettingRefused::notOffered('effort', $effort, $driver->label());
-        }
+        $driver->assertOffersModel($command->model);
+        $driver->assertOffersEffort($command->effort);
     }
 
     /**

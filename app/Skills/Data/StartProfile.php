@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Skills\Data;
 
-use App\Profiles\Data\ProfileBase;
-use App\Profiles\Data\ProfileSnapshot;
+use App\Sessions\Data\ProfileBase;
+use App\Sessions\Data\ProfileSnapshot;
 use App\Skills\Dtos\AccessRequirement;
 use Spatie\LaravelData\Data;
 

@@ -45,7 +45,7 @@ final class CloseDocumentToolTest extends McpToolEntryTestCase
             ->reply(CloseDocumentCommand::class, new CloseResult(2, true))
             ->expects(
                 CloseDocumentCommand::class,
-                ['draft' => new DraftTarget((string) $document->number, $opened->token, null)],
+                ['draft' => new DraftTarget((string) $document->number, $opened->token)],
             );
     }
 }

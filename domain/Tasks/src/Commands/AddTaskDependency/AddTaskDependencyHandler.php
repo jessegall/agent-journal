@@ -52,10 +52,11 @@ final readonly class AddTaskDependencyHandler extends TaskCommandHandler
         $prerequisiteTaskId = $command->prerequisiteTaskId;
 
         $this->assertDistinctTasks($dependentTaskId, $prerequisiteTaskId);
-
         $this->tasks->requireVisible($prerequisiteTaskId);
+
         [$dependent, $locked] = $this->lock->lock($dependentTaskId, $prerequisiteTaskId);
         $prerequisite = $this->prerequisiteFor($dependent, $locked, $prerequisiteTaskId);
+
         $actor = $command->actor();
 
         return $this->recordWait($dependent, $prerequisite, $actor);
@@ -63,7 +64,7 @@ final readonly class AddTaskDependencyHandler extends TaskCommandHandler
 
     private function assertDistinctTasks(string $dependentTaskId, string $prerequisiteTaskId): void
     {
-        if ($dependentTaskId === $prerequisiteTaskId) {
+        if ($this->namesSameTask($dependentTaskId, $prerequisiteTaskId)) {
             throw TaskDependencyRefused::onItself($this->task->resolve()->number);
         }
     }
@@ -89,5 +90,10 @@ final readonly class AddTaskDependencyHandler extends TaskCommandHandler
         $wait->createTaskDependencyHistory(TaskDependencyChange::Added, $actor, null, null);
 
         return $wait;
+    }
+
+    private function namesSameTask(string $dependentTaskId, string $prerequisiteTaskId): bool
+    {
+        return $dependentTaskId === $prerequisiteTaskId;
     }
 }

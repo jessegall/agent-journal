@@ -49,6 +49,6 @@ final readonly class HandlePlanWorkContainer
 
         $start = $this->preparation->describe($session);
 
-        return StoredContainerStart::fromTransport($start, null);
+        return StoredContainerStart::fromTransport($start);
     }
 }

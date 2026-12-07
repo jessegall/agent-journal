@@ -10,7 +10,7 @@ final readonly class RecordMetadata
 {
     public function __construct(
         public string $id,
-        public CarbonImmutable|null $createdAt,
-        public CarbonImmutable|null $updatedAt,
+        public CarbonImmutable|null $createdAt = null,
+        public CarbonImmutable|null $updatedAt = null,
     ) {}
 }

@@ -59,11 +59,18 @@ final readonly class ShareCandidateReader
     public function sourceOf(ShareSelectedTarget $target): RecordIdentity
     {
         foreach ($this->linked as $candidate) {
-            if ($candidate->linkId === $target->linkId) {
+            if ($this->isRequestedLink($candidate, $target)) {
                 return $candidate->source;
             }
         }
 
         throw SharePreviewRefused::targetGone($target->linkId);
+    }
+
+    private function isRequestedLink(
+        ShareLinkedCandidate $candidate,
+        ShareSelectedTarget $target,
+    ): bool {
+        return $candidate->linkId === $target->linkId;
     }
 }

@@ -102,7 +102,7 @@ final class SessionWorkContainerRoutine extends Routine
             'observed' => $found,
         ];
 
-        if ($found->isRunning) {
+        if ($this->isRunningContainer($found)) {
             $host = yield self::execute(AdoptWorkContainer::from($request));
         } else {
             yield self::execute(RemoveStoppedWorkContainer::from($request));
@@ -131,5 +131,10 @@ final class SessionWorkContainerRoutine extends Routine
             'generation' => $generation,
             'createdBy' => $container->createdBy,
         ]);
+    }
+
+    private function isRunningContainer(mixed $found): bool
+    {
+        return (bool) ($found->isRunning);
     }
 }

@@ -40,6 +40,7 @@ final readonly class SaveSettingsHandler implements CommandHandler
     public function handle(SaveSettingsCommand $command): Generator
     {
         $revision = $command->expectedRevision;
+
         $sent = $this->textsByKey($command->settings);
 
         foreach ($this->changedSettings($command->owner, $sent) as $setting) {

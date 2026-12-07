@@ -40,7 +40,7 @@ final readonly class NotifyRunOutcome implements Listener
         $processRun = $this->run->forAnyoneWithId($fact->runId)->one()->resolve();
         $recipients = $processRun->outcomeRecipients($fact->result);
 
-        if ($recipients === []) {
+        if (! $this->hasRecipients($recipients)) {
             return;
         }
 
@@ -50,5 +50,11 @@ final readonly class NotifyRunOutcome implements Listener
             new NotificationTarget(RunNotificationTargetQuery::KEY, $fact->runId),
             $recipients,
         );
+    }
+
+    /** @phpstan-assert-if-true !array{} $recipients */
+    private function hasRecipients(mixed $recipients): bool
+    {
+        return $recipients !== [];
     }
 }

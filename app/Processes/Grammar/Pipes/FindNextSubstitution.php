@@ -7,6 +7,7 @@ namespace App\Processes\Grammar\Pipes;
 use App\Agents\Dtos\AgentText;
 use App\Bus\Contracts\Pipe;
 use App\Processes\Exceptions\ShellGrammarStopped;
+use App\Processes\Grammar\Dtos\WordSegment;
 use App\Processes\Grammar\Lines\ShellSource;
 use App\Processes\Grammar\PendingSegment;
 use App\Processes\Grammar\SubstitutionQueue;
@@ -56,11 +57,11 @@ final readonly class FindNextSubstitution implements Pipe
 
         $line = $next->toParse->draft()->line;
 
-        if (substr($line, $start, 2) === '${') {
+        if ($this->startsParameterExpansion($line, $start)) {
             return $this->wordsInside($next, substr($segment->text, 2, -1), $start + 2);
         }
 
-        if (substr($line, $start, 3) === '$((') {
+        if ($this->startsArithmeticExpansion($line, $start)) {
             return $this->wordsInside($next, strtr($segment->text, '<>', '  '), $start + 2);
         }
 
@@ -124,7 +125,7 @@ final readonly class FindNextSubstitution implements Pipe
             return null;
         }
 
-        if ($isBacktick && str_contains($segment->text, '\\`')) {
+        if ($this->hasEscapedBacktick($isBacktick, $segment)) {
             $reason = AgentText::of('core.shell.nested_backtick');
             $draft->markUnsupported($reason, $segment->range->start);
         }
@@ -159,5 +160,20 @@ final readonly class FindNextSubstitution implements Pipe
         }
 
         return $queue->empty();
+    }
+
+    private function startsParameterExpansion(string $line, int $start): bool
+    {
+        return substr($line, $start, 2) === '${';
+    }
+
+    private function startsArithmeticExpansion(string $line, int $start): bool
+    {
+        return substr($line, $start, 3) === '$((';
+    }
+
+    private function hasEscapedBacktick(bool $isBacktick, WordSegment $segment): bool
+    {
+        return $isBacktick && str_contains($segment->text, '\\`');
     }
 }

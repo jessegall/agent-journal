@@ -37,20 +37,41 @@ final readonly class EditDocumentHandler extends DocumentCommandHandler
         DraftText $draft,
         SectionEdit|BodyReplacement|TextReplacement|DetailsChange $change,
     ): DraftText {
-        if ($change instanceof SectionEdit) {
+        if ($this->isSectionEdit($change)) {
             $body = $this->uploads->bodyOf($change->body, $change->uploadId, UploadType::EditReplacement);
 
             return $draft->withSectionReplaced($change->section, $body);
         }
 
-        if ($change instanceof BodyReplacement) {
+        if ($this->isBodyReplacement($change)) {
             return $draft->withBody(MarkdownText::workingBody($change->body));
         }
 
-        if ($change instanceof TextReplacement) {
+        if ($this->isTextReplacement($change)) {
             return $draft->withBody($draft->body->withTextReplaced($change->oldText, $change->newText));
         }
 
         return $draft->withDetails($change->title, $change->abstract);
+    }
+
+    /** @phpstan-assert-if-true SectionEdit $change */
+    private function isSectionEdit(
+        SectionEdit|BodyReplacement|TextReplacement|DetailsChange $change,
+    ): bool {
+        return $change instanceof SectionEdit;
+    }
+
+    /** @phpstan-assert-if-true BodyReplacement $change */
+    private function isBodyReplacement(
+        SectionEdit|BodyReplacement|TextReplacement|DetailsChange $change,
+    ): bool {
+        return $change instanceof BodyReplacement;
+    }
+
+    /** @phpstan-assert-if-true TextReplacement $change */
+    private function isTextReplacement(
+        SectionEdit|BodyReplacement|TextReplacement|DetailsChange $change,
+    ): bool {
+        return $change instanceof TextReplacement;
     }
 }

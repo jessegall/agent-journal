@@ -27,9 +27,9 @@ final class TextAnchor extends Data
         public readonly int|null $sectionNumber,
         public readonly int $firstLine,
         public readonly int $lastLine,
-        public readonly string|null $quote,
-        public readonly int|null $startOffset,
-        public readonly int|null $endOffset,
+        public readonly string|null $quote = null,
+        public readonly int|null $startOffset = null,
+        public readonly int|null $endOffset = null,
     ) {}
 
     /**
@@ -42,9 +42,9 @@ final class TextAnchor extends Data
         int|null $sectionNumber,
         int $firstLine,
         int $lastLine,
-        string|null $quote,
-        int|null $startOffset,
-        int|null $endOffset,
+        string|null $quote = null,
+        int|null $startOffset = null,
+        int|null $endOffset = null,
     ): self {
         return new self(
             $versionId,
@@ -68,15 +68,12 @@ final class TextAnchor extends Data
             $section->number,
             $section->firstLine,
             $section->lastLine,
-            null,
-            null,
-            null,
         );
     }
 
     public static function lines(TextVersion $version, int $firstLine, int $lastLine): self
     {
-        return new self($version->version, $version->label, TextAnchorType::Lines, null, $firstLine, $lastLine, null, null, null);
+        return new self($version->version, $version->label, TextAnchorType::Lines, null, $firstLine, $lastLine);
     }
 
     public static function quote(
@@ -107,10 +104,15 @@ final class TextAnchor extends Data
     {
         $location = "on version {$this->versionLabel}, lines {$this->firstLine}-{$this->lastLine}";
 
-        if ($this->quote === '') {
+        if (! $this->hasQuote()) {
             return $location;
         }
 
         return "{$location}: \"{$this->quote}\"";
+    }
+
+    private function hasQuote(): bool
+    {
+        return $this->quote !== '';
     }
 }

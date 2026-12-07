@@ -18,6 +18,7 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependency;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Illuminate\Support\Str;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 
@@ -70,5 +71,10 @@ final class UndoPlanGraphTest extends TestCase
     private function asOwnerKeyed(object $command): mixed
     {
         return $this->journal->asOwnerReading(fn () => $this->journal->run($command, strtolower((string) Str::ulid())));
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

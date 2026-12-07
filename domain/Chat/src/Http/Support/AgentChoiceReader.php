@@ -44,7 +44,7 @@ final readonly class AgentChoiceReader
         $requestId = $this->request->requestId();
         $after = $this->cursor($scope, $token, $requestId);
 
-        if ($token !== null && $after === null) {
+        if ($this->hasUnreadableCursor($token, $after)) {
             return ScrollReadFailureData::from(['status' => ScrollReadStatus::Expired, 'requestId' => $requestId]);
         }
 
@@ -61,10 +61,30 @@ final readonly class AgentChoiceReader
 
         $cursor = $this->tokens->read($token);
 
-        if (! $cursor instanceof AgentChoiceCursor || ! $cursor->matches($scope, $requestId)) {
+        if ($this->hasUnmatchedCursor($cursor, $scope, $requestId)) {
             return null;
         }
 
         return $cursor->position;
+    }
+
+    /**
+     * @phpstan-assert-if-true !=null $token
+     * @phpstan-assert-if-true =null $after
+     */
+    private function hasUnreadableCursor(
+        string|null $token = null,
+        AgentPageCursorData|null $after = null,
+    ): bool {
+        return $token !== null && $after === null;
+    }
+
+    /** @phpstan-assert-if-false =\Domain\Chat\Http\Support\AgentChoiceCursor $cursor */
+    private function hasUnmatchedCursor(
+        mixed $cursor,
+        AgentChoiceScopeData $scope,
+        int $requestId,
+    ): bool {
+        return ! $cursor instanceof AgentChoiceCursor || ! $cursor->matches($scope, $requestId);
     }
 }

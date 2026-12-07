@@ -25,6 +25,7 @@ use League\CommonMark\MarkdownConverter;
 use League\CommonMark\Node\Block\AbstractBlock;
 use League\CommonMark\Node\Block\Document;
 use League\CommonMark\Node\Block\Paragraph;
+use League\CommonMark\Node\Node;
 
 /**
  * The Markdown body of a document or report: checked when it is made, read by sections, and rendered to safe HTML.
@@ -87,17 +88,17 @@ final readonly class MarkdownText
      */
     private static function checkedText(string $text, string $field, int $byteLimit): string
     {
-        if (! mb_check_encoding($text, 'UTF-8')) {
+        if (! self::hasUtf8Encoding($text)) {
             throw MarkdownInvalid::encoding();
         }
 
         $normalised = str_replace(["\r\n", "\r"], "\n", $text);
 
-        if (trim($normalised) === '') {
+        if (self::isBlankMarkdown($normalised)) {
             throw ContentMissing::field($field);
         }
 
-        if (strlen($normalised) > $byteLimit) {
+        if (self::exceedsByteLimit($normalised, $byteLimit)) {
             throw ContentTooLarge::field($field, $byteLimit.' bytes');
         }
 
@@ -216,7 +217,9 @@ final readonly class MarkdownText
             $full = ! $isWholeText
                 && (count($taken) >= TextExcerpt::LINES || $bytes + strlen($line) + 1 > TextExcerpt::BYTES);
 
-            if ($full && $taken === []) {
+            $cannotFitFirstLine = $full && $taken === [];
+
+            if ($cannotFitFirstLine) {
                 throw TextLineTooLong::at($number, TextExcerpt::BYTES);
             }
 
@@ -228,7 +231,7 @@ final readonly class MarkdownText
             $bytes += strlen($line) + 1;
         }
 
-        return new TextExcerpt(implode("\n", $taken), $first, $last, null);
+        return new TextExcerpt(implode("\n", $taken), $first, $last);
     }
 
     /**
@@ -238,7 +241,7 @@ final readonly class MarkdownText
      */
     public function sectionBy(string $numberOrHeading): Section
     {
-        if (ctype_digit($numberOrHeading)) {
+        if ($this->isSectionNumber($numberOrHeading)) {
             return $this->section(
                 (int) $numberOrHeading,
             );
@@ -284,7 +287,7 @@ final readonly class MarkdownText
     {
         $count = substr_count($this->text, $old);
 
-        if ($old === '' || $count !== 1) {
+        if ($this->hasNoUniqueMatch($old, $count)) {
             throw TextMatchInvalid::count($count);
         }
 
@@ -325,7 +328,7 @@ final readonly class MarkdownText
      */
     public static function safeHtmlOf(string $text): string
     {
-        return self::rendered($text, null);
+        return self::rendered($text);
     }
 
     /**
@@ -356,7 +359,7 @@ final readonly class MarkdownText
      */
     public static function publicHtmlOf(string $text): string
     {
-        $rendered = self::rendered($text, null);
+        $rendered = self::rendered($text);
 
         return (string) preg_replace_callback(
             '/<a rel="noopener noreferrer" href="([^"]*)">(.*?)<\/a>/s',
@@ -369,7 +372,7 @@ final readonly class MarkdownText
      * Renders safely; with a first line, each block is marked with its source lines after that offset. Raw HTML is
      * escaped, so an author can never write these marks.
      */
-    private static function rendered(string $text, int|null $firstLine): string
+    private static function rendered(string $text, int|null $firstLine = null): string
     {
         $environment = self::coreEnvironment([]);
 
@@ -434,16 +437,24 @@ final readonly class MarkdownText
     private static function markSourceLines(Document $document, int $firstLine): void
     {
         foreach ($document->iterator() as $node) {
-            if (! in_array($node::class, self::MARKED_BLOCKS, true)
-                || ! $node instanceof AbstractBlock
-                || $node->getStartLine() === null
-                || $node->getEndLine() === null) {
+            if (! self::hasSourceRange($node)) {
                 continue;
             }
 
             $node->data->set('attributes/data-source-first', (string) ($node->getStartLine() + $firstLine - 1));
             $node->data->set('attributes/data-source-last', (string) ($node->getEndLine() + $firstLine - 1));
         }
+    }
+
+    /**
+     * @phpstan-assert-if-true =AbstractBlock $node
+     */
+    private static function hasSourceRange(Node $node): bool
+    {
+        return in_array($node::class, self::MARKED_BLOCKS, true)
+            && $node instanceof AbstractBlock
+            && $node->getStartLine() !== null
+            && $node->getEndLine() !== null;
     }
 
     /**
@@ -477,11 +488,13 @@ final readonly class MarkdownText
         $markerLine = 0;
 
         foreach ($lines as $index => $line) {
-            if (preg_match('/^ {0,3}(`{3,}|~{3,})(.*)$/', $line, $marker) === 1) {
+            $hasCodeBlockMarker = preg_match('/^ {0,3}(`{3,}|~{3,})(.*)$/', $line, $marker) === 1;
+
+            if ($hasCodeBlockMarker) {
                 if ($codeBlockMarker === null) {
                     $codeBlockMarker = $marker[1];
                     $markerLine = $index + 1;
-                } elseif (str_starts_with($marker[1], $codeBlockMarker) && trim($marker[2]) === '') {
+                } elseif (self::closesCodeBlock($marker[1], $marker[2], $codeBlockMarker)) {
                     $codeBlockMarker = null;
                 }
 
@@ -494,7 +507,9 @@ final readonly class MarkdownText
 
             $level = self::headingLevel($line);
 
-            if ($level > 0) {
+            $hasHeading = $level > 0;
+
+            if ($hasHeading) {
                 $headings[] = [
                     $index + 1,
                     $level,
@@ -519,7 +534,7 @@ final readonly class MarkdownText
             }
         }
 
-        if ($isClosedCodeBlock && $codeBlockMarker !== null) {
+        if (self::hasOpenCodeBlock($isClosedCodeBlock, $codeBlockMarker)) {
             throw MarkdownInvalid::unclosedCodeBlock($markerLine);
         }
 
@@ -535,7 +550,9 @@ final readonly class MarkdownText
         $sections = [];
         $firstHeadingLine = $headings[0][0] ?? $lineCount + 1;
 
-        if ($firstHeadingLine > 1) {
+        $hasPreamble = $firstHeadingLine > 1;
+
+        if ($hasPreamble) {
             $sections[] = Section::preamble($firstHeadingLine - 1);
         }
 
@@ -556,7 +573,9 @@ final readonly class MarkdownText
 
     private static function headingLevel(string $line): int
     {
-        if (preg_match('/^ {0,3}(#{1,6})(\s|$)/', $line, $hashes) === 1) {
+        $hasHeading = preg_match('/^ {0,3}(#{1,6})(\s|$)/', $line, $hashes) === 1;
+
+        if ($hasHeading) {
             return strlen($hashes[1]);
         }
 
@@ -584,15 +603,15 @@ final readonly class MarkdownText
 
         $newLevel = self::headingLevel($replacement[0]);
 
-        if ($section->level > 0) {
-            if ($newLevel === 0) {
+        if (self::hasHeading($section)) {
+            if (self::hasNoNewHeading($newLevel)) {
                 $replacement = [
                     $lines[$section->firstLine - 1],
                     ...$replacement,
                 ];
             }
 
-            if ($newLevel > 0 && $newLevel !== $section->level) {
+            if (self::hasChangedHeadingLevel($newLevel, $section)) {
                 throw SectionMissing::levelChanged($number);
             }
         }
@@ -655,7 +674,7 @@ final readonly class MarkdownText
         $open = [];
 
         foreach ($this->sections as $section) {
-            if ($section->level === 0) {
+            if (! self::hasHeading($section)) {
                 continue;
             }
 
@@ -665,11 +684,72 @@ final readonly class MarkdownText
 
             $open[] = $section;
 
-            if (array_map(fn (Section $heading) => $heading->heading, $open) === $path) {
+            if (self::matchesSectionPath($open, $path)) {
                 $found[] = $section;
             }
         }
 
         return $found;
+    }
+
+    private static function exceedsByteLimit(string $normalised, int $limit): bool
+    {
+        return strlen($normalised) > $limit;
+    }
+
+    private static function closesCodeBlock(string $marker, string $remainder, string $opening): bool
+    {
+        return str_starts_with($marker, $opening) && trim($remainder) === '';
+    }
+
+    /**
+     * @param  list<Section>  $open
+     * @param  list<string>  $path
+     */
+    private static function matchesSectionPath(array $open, array $path): bool
+    {
+        return array_map(fn (Section $heading) => $heading->heading, $open) === $path;
+    }
+
+    private static function hasUtf8Encoding(string $text): bool
+    {
+        return (bool) (mb_check_encoding($text, 'UTF-8'));
+    }
+
+    private static function isBlankMarkdown(string $normalised): bool
+    {
+        return trim($normalised) === '';
+    }
+
+    private function isSectionNumber(string $orHeading): bool
+    {
+        return ctype_digit($orHeading);
+    }
+
+    /** @phpstan-assert-if-false !='' $old */
+    private function hasNoUniqueMatch(string $old, int $count): bool
+    {
+        return $old === '' || $count !== 1;
+    }
+
+    /** @phpstan-assert-if-true !=null $marker */
+    private static function hasOpenCodeBlock(bool $isClosedCodeBlock, mixed $marker): bool
+    {
+        return $isClosedCodeBlock && $marker !== null;
+    }
+
+    private static function hasHeading(Section $section): bool
+    {
+        return $section->level > 0;
+    }
+
+    private static function hasNoNewHeading(int $level): bool
+    {
+        return $level === 0;
+    }
+
+    private static function hasChangedHeadingLevel(int $newLevel, Section $section): bool
+    {
+        return $newLevel > 0 && $newLevel !== $section->level;
     }
 }

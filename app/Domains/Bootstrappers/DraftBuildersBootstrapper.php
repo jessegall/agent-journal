@@ -18,12 +18,20 @@ final readonly class DraftBuildersBootstrapper implements DomainBootstrapper
 
     public function __invoke(DomainEntry $domain): void
     {
-        if (! $domain->domain instanceof DraftBuilderProvider) {
+        $provider = $domain->domain;
+
+        if (! $this->providesDraftBuilders($provider)) {
             return;
         }
 
-        foreach ($domain->domain->draftBuilders() as $noun => $class) {
+        foreach ($provider->draftBuilders() as $noun => $class) {
             $this->builders->register($noun, $class);
         }
+    }
+
+    /** @phpstan-assert-if-true DraftBuilderProvider $provider */
+    private function providesDraftBuilders(object $provider): bool
+    {
+        return $provider instanceof DraftBuilderProvider;
     }
 }

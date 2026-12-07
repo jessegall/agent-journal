@@ -10,6 +10,7 @@ use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Contracts\ScrollPageResolver;
 use App\Http\Layouts\Agents\AgentRecordsPageLayout;
 use App\Http\Layouts\Agents\AgentShowPageLayout;
+use App\Http\Pages\ChildPages\Contracts\ChildPage;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Agents\AgentsRequest;
 use App\Support\Reflection\Contracts\ReflectorFactory;
@@ -71,15 +72,24 @@ final class AgentRecordsResolver extends PageDataResolver implements ScrollPageR
     private function shownList(): AgentRecordList
     {
         foreach ($this->children->childrenOf(AgentShowPageLayout::class) as $tab) {
-            $reflector = $this->reflectors->make($tab);
-
-            if ($reflector->isSubclassOf(AgentRecordsPageLayout::class) && $this->request->routeIs($tab::route())) {
-                $layout = $reflector->name();
+            if ($this->matchesRecordsPage($tab)) {
+                $layout = $this->reflectors->make($tab)->name();
 
                 return $this->children->recordListOf($layout);
             }
         }
 
         throw new ItemNotFoundException();
+    }
+
+    /**
+     * @param  class-string<ChildPage>  $tab
+     *
+     * @phpstan-assert-if-true =class-string<AgentRecordsPageLayout&ChildPage> $tab
+     */
+    private function matchesRecordsPage(string $tab): bool
+    {
+        return $this->reflectors->isSubclassOf($tab, AgentRecordsPageLayout::class)
+            && $this->request->routeIs($tab::route());
     }
 }

@@ -53,20 +53,20 @@ final readonly class OutputPolicy
             foreach ($node->redirects as $redirect) {
                 $lost = $this->lostBy($redirect, $segment);
 
-                if ($lost !== []) {
+                if ($this->losesOutput($lost)) {
                     $streams = implode(' and ', $lost);
                     $redirectText = $tree->textOf($redirect->range);
                     $hidden[] = new HiddenOutput($segment->node, $streams, $redirectText, $correction);
                 }
             }
 
-            if ($node->isRoot) {
+            if ($this->isRootNode($node)) {
                 return $hidden;
             }
 
             $parent = $tree->node($node->parent);
 
-            if ($parent->type === NodeType::Pipeline && $this->isBeforeTheLastCommand($tree, $parent, $node)) {
+            if ($this->isUpstreamPipelineCommand($parent, $tree, $node)) {
                 $hidden[] = new HiddenOutput($segment->node, 'output and exit status', 'the pipe', $correction);
             }
 
@@ -79,7 +79,7 @@ final readonly class OutputPolicy
      */
     private function lostBy(Redirect $redirect, SegmentClassification $segment): array
     {
-        if (! in_array($redirect->descriptor, [1, 2], true)) {
+        if (! $this->isOutputDescriptor($redirect)) {
             return [];
         }
 
@@ -96,7 +96,9 @@ final readonly class OutputPolicy
             fn ($contract) => $contract->output->streams === StreamUse::Separate,
         );
 
-        if ($merged && $requiresSeparateStreams) {
+        $mergesRequiredStreams = $merged && $requiresSeparateStreams;
+
+        if ($mergesRequiredStreams) {
             return ["{$stream} kept apart"];
         }
 
@@ -115,5 +117,33 @@ final readonly class OutputPolicy
         $commands = array_values($children);
 
         return $commands !== [] && $commands[array_key_last($commands)]->id !== $command->id;
+    }
+
+    private function isOutputDescriptor(Redirect $redirect): bool
+    {
+        return in_array($redirect->descriptor, [1, 2], true);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $lost
+     *
+     * @phpstan-assert-if-true !array{} $lost
+     */
+    private function losesOutput(array $lost): bool
+    {
+        return $lost !== [];
+    }
+
+    private function isRootNode(ShellNode $node): bool
+    {
+        return (bool) ($node->isRoot);
+    }
+
+    private function isUpstreamPipelineCommand(
+        ShellNode $parent,
+        ShellTree $tree,
+        ShellNode $node,
+    ): bool {
+        return $parent->type === NodeType::Pipeline && $this->isBeforeTheLastCommand($tree, $parent, $node);
     }
 }

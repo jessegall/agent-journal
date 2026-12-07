@@ -9,8 +9,8 @@ use App\Access\Dtos\PolicyDefinition;
 use App\Access\StoredPolicyGrant;
 use App\Agents\Enums\AccessType;
 use App\Drivers\DriverKey;
-use App\Profiles\Data\ProfileBase;
-use App\Profiles\ProfileKey;
+use App\Sessions\Data\ProfileBase;
+use App\Sessions\Support\StartProfileKey;
 use App\Shell\Attributes\DecodesAnyJson;
 use App\Skills\Conditions\AllSkillCondition;
 use App\Skills\Conditions\AnySkillCondition;
@@ -28,6 +28,7 @@ use App\Skills\Contracts\SkillCondition;
 use App\Skills\Data\ProviderKey;
 use App\Skills\Dtos\AccessRequirement;
 use App\Skills\Dtos\ConditionNode;
+use App\Skills\Dtos\SkillConditionDefinition;
 use App\Skills\Exceptions\SkillConditionInvalid;
 use App\Support\Reads\ReadOnlyRange;
 use App\Support\Text\StableKey;
@@ -129,7 +130,7 @@ final readonly class ConditionTree
                 throw SkillConditionInvalid::tooManyNodes(self::MOST_NODES);
             }
 
-            if (is_array($node) && array_key_exists('parameters', $node)) {
+            if ($this->hasParameterField($node)) {
                 $parameterBytes += strlen((string) json_encode($node['parameters']));
             }
 
@@ -215,7 +216,7 @@ final readonly class ConditionTree
                 && $definition->supports($accessType),
         );
 
-        if ($definition === null || $accessType === null) {
+        if ($this->hasUnknownAccessCondition($definition, $accessType)) {
             throw SkillConditionInvalid::field($node->at('keys'), "names no grant an available policy accepts: {$key}");
         }
 
@@ -232,17 +233,17 @@ final readonly class ConditionTree
         $node->assertShape($version, ['keys']);
         $keys = $node->field('keys', 'needs at least one key');
 
-        if (! is_array($keys) || ! array_is_list($keys) || $keys === []) {
+        if ($this->hasInvalidKeyList($keys)) {
             throw SkillConditionInvalid::field($node->at('keys'), 'needs at least one key');
         }
 
         foreach ($keys as $index => $key) {
-            if (! is_string($key)) {
+            if (! $this->isKeyText($key)) {
                 throw SkillConditionInvalid::field($node->at("keys[{$index}]"), 'is not text');
             }
         }
 
-        if (count(array_unique($keys)) !== count($keys)) {
+        if ($this->hasDuplicateKeys($keys)) {
             throw SkillConditionInvalid::field($node->at('keys'), 'names a key twice');
         }
 
@@ -267,17 +268,17 @@ final readonly class ConditionTree
         $key = $node->field('key', 'is not an owner-prefixed key such as plans.active-plan');
         $parameters = $this->parameters($node);
 
-        if (! is_string($key) || preg_match(self::NAMED_KEY, $key) !== 1) {
+        if ($this->hasInvalidParameterName($key)) {
             $problem = 'is not an owner-prefixed key such as plans.active-plan';
 
             throw SkillConditionInvalid::field($node->at('key'), $problem);
         }
 
-        if ($node->version < 1) {
+        if ($this->hasInvalidVersion($node)) {
             throw SkillConditionInvalid::field($node->at('version'), 'is below 1');
         }
 
-        if (! is_array($parameters) || array_is_list($parameters) && $parameters !== []) {
+        if ($this->hasInvalidParameterObject($parameters)) {
             throw SkillConditionInvalid::field($node->at('parameters'), 'is not an object');
         }
 
@@ -287,7 +288,7 @@ final readonly class ConditionTree
 
         $definition = $this->registry->definition($key);
 
-        if ($node->version !== $definition->version) {
+        if ($this->hasDifferentDefinitionVersion($node, $definition)) {
             $problem = "is {$node->version}, but {$key} is at version {$definition->version}";
 
             throw SkillConditionInvalid::field($node->at('version'), $problem);
@@ -324,7 +325,7 @@ final readonly class ConditionTree
         $node->assertShape($version, ['children']);
         $children = $node->field('children', $emptyProblem);
 
-        if (! is_array($children) || ! array_is_list($children) || $children === []) {
+        if ($this->hasInvalidChildList($children)) {
             throw SkillConditionInvalid::field($node->at('children'), $emptyProblem);
         }
 
@@ -344,7 +345,7 @@ final readonly class ConditionTree
     {
         $children = $this->children($node, NegatedSkillCondition::VERSION, 'needs exactly one condition');
 
-        if (count($children) !== 1) {
+        if ($this->hasUnexpectedChildCount($children)) {
             throw SkillConditionInvalid::field($node->at('children'), 'needs exactly one condition');
         }
 
@@ -380,7 +381,7 @@ final readonly class ConditionTree
      */
     private function keyPieces(string $key): array
     {
-        if (! str_contains($key, ':')) {
+        if (! $this->hasNamespaceSeparator($key)) {
             return [
                 $key,
                 '',
@@ -402,7 +403,7 @@ final readonly class ConditionTree
 
     private function baseOf(string $key): ProfileBase
     {
-        $profileKey = ProfileKey::fromString($key);
+        $profileKey = StartProfileKey::fromString($key);
 
         return ProfileBase::of($profileKey);
     }
@@ -417,7 +418,7 @@ final readonly class ConditionTree
      */
     private function profilesOf(array $keys): SkillProfileCondition
     {
-        return new SkillProfileCondition(array_map(ProfileKey::fromString(...), $keys));
+        return new SkillProfileCondition(array_map(StartProfileKey::fromString(...), $keys));
     }
 
     /**
@@ -452,5 +453,81 @@ final readonly class ConditionTree
     private function conditionsUnder(ConditionNode $node, int $version): array
     {
         return $this->children($node, $version, 'needs at least one condition');
+    }
+
+    private function hasNamespaceSeparator(string $key): bool
+    {
+        return str_contains($key, ':');
+    }
+
+    /** @param  array<array-key, mixed>  $children */
+    private function hasUnexpectedChildCount(array $children): bool
+    {
+        return count($children) !== 1;
+    }
+
+    private function hasDifferentDefinitionVersion(
+        ConditionNode $node,
+        SkillConditionDefinition $definition,
+    ): bool {
+        return $node->version !== $definition->version;
+    }
+
+    /** @phpstan-assert-if-true =array<array-key, mixed> $node */
+    private function hasParameterField(mixed $node): bool
+    {
+        return is_array($node) && array_key_exists('parameters', $node);
+    }
+
+    /**
+     * @phpstan-assert-if-false !=null $definition
+     * @phpstan-assert-if-false !=null $accessType
+     */
+    private function hasUnknownAccessCondition(
+        PolicyDefinition|null $definition = null,
+        AccessType|null $accessType = null,
+    ): bool {
+        return $definition === null || $accessType === null;
+    }
+
+    /** @phpstan-assert-if-false non-empty-list<mixed> $keys */
+    private function hasInvalidKeyList(mixed $keys): bool
+    {
+        return ! is_array($keys) || ! array_is_list($keys) || $keys === [];
+    }
+
+    /** @phpstan-assert-if-true string $key */
+    private function isKeyText(mixed $key): bool
+    {
+        return is_string($key);
+    }
+
+    /** @param  array<array-key, mixed>  $keys */
+    private function hasDuplicateKeys(array $keys): bool
+    {
+        return count(array_unique($keys)) !== count($keys);
+    }
+
+    /** @phpstan-assert-if-false =string $key */
+    private function hasInvalidParameterName(mixed $key): bool
+    {
+        return ! is_string($key) || preg_match(self::NAMED_KEY, $key) !== 1;
+    }
+
+    private function hasInvalidVersion(ConditionNode $node): bool
+    {
+        return $node->version < 1;
+    }
+
+    /** @phpstan-assert-if-false =array<array-key, mixed> $parameters */
+    private function hasInvalidParameterObject(mixed $parameters): bool
+    {
+        return ! is_array($parameters) || array_is_list($parameters) && $parameters !== [];
+    }
+
+    /** @phpstan-assert-if-false =array<array-key, mixed> $children */
+    private function hasInvalidChildList(mixed $children): bool
+    {
+        return ! is_array($children) || ! array_is_list($children) || $children === [];
     }
 }

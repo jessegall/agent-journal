@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Profiles\Support\Skills;
+
+use App\Skills\Conditions\SkillConditionFactory;
+use App\Skills\Contracts\Skill;
+use App\Skills\Contracts\SkillCondition;
+use App\Skills\Dtos\SkillSectionList;
+
+final class ProfilesSkill implements Skill
+{
+    public function key(): string
+    {
+        return 'journal-profiles';
+    }
+
+    public function name(): string
+    {
+        return 'Profiles';
+    }
+
+    public function description(): string
+    {
+        return 'Read before choosing or changing an agent profile.';
+    }
+
+    public function condition(): SkillCondition
+    {
+        return SkillConditionFactory::dispatchesWork();
+    }
+
+    public function sections(): SkillSectionList
+    {
+        return SkillSectionList::fromFile('profiles.md');
+    }
+}

@@ -41,6 +41,7 @@ final readonly class ProposeReaderHandler implements CommandHandler
     public function handle(ProposeReaderCommand $command): ReaderRevision
     {
         $actor = $command->actor();
+
         $request = $this->request->resolve();
 
         $this->assertOpen($request);
@@ -50,7 +51,7 @@ final readonly class ProposeReaderHandler implements CommandHandler
 
         $definition = $command->definition;
 
-        if ($contracts[0]->output->isSummaryRequired() && ! $definition->hasRole(RecordRole::Summary)) {
+        if ($this->needsSummaryRole($contracts, $command)) {
             throw ReaderDefinitionInvalid::summaryMissing();
         }
 
@@ -74,10 +75,24 @@ final readonly class ProposeReaderHandler implements CommandHandler
 
         $contracts = $declaration->payload->contracts;
 
-        if ($contracts === []) {
+        if (! $this->hasContracts($contracts)) {
             throw ReaderProposalRefused::noContract($requestId, $revision);
         }
 
         return $declaration;
+    }
+
+    /** @phpstan-assert-if-true !array{} $contracts */
+    private function hasContracts(mixed $contracts): bool
+    {
+        return $contracts !== [];
+    }
+
+    /** @param  array<array-key, mixed>  $contracts */
+    private function needsSummaryRole(
+        array $contracts,
+        ProposeReaderCommand $command,
+    ): bool {
+        return $contracts[0]->output->isSummaryRequired() && ! $command->definition->hasRole(RecordRole::Summary);
     }
 }

@@ -9,6 +9,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Settings\Commands\SetSetting\SetSettingCommand;
 use App\Settings\Contracts\SettingsCatalogue;
 use App\Settings\Data\SettingData;
+use App\Settings\Data\SettingGroupData;
 use App\Settings\Data\SettingsChange;
 use App\Settings\Dtos\InheritedSettingValue;
 use App\Settings\Dtos\SettingReference;
@@ -53,7 +54,7 @@ final readonly class ResetSettingsOverridesHandler implements CommandHandler
         $changed = [];
 
         foreach ($this->catalogue->owner($command->owner)->groups as $group) {
-            if ($group->identity->key === $command->group) {
+            if ($this->isSelectedGroup($group, $command)) {
                 array_push($changed, ...array_filter($group->settings, $this->isOverridden(...)));
             }
         }
@@ -64,5 +65,12 @@ final readonly class ResetSettingsOverridesHandler implements CommandHandler
     private function isOverridden(SettingData $setting): bool
     {
         return $setting->source === SettingSource::Override;
+    }
+
+    private function isSelectedGroup(
+        SettingGroupData $group,
+        ResetSettingsOverridesCommand $command,
+    ): bool {
+        return $group->identity->key === $command->group;
     }
 }

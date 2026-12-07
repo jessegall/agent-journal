@@ -6,17 +6,17 @@ namespace App\Http\Events;
 
 use App\Bus\Results\DefersUntilCommit;
 use App\Http\Enums\PageData;
-use App\Http\Navigation\Contracts\ClientUpdate;
+use App\Http\Navigation\Contracts\LiveValueChanged;
 
 /**
  * One page read became stale: for every page that reads it, or, with a subject, only for the page following that
  * subject.
  */
-final readonly class PageDataChanged implements ClientUpdate, WebEvent
+final readonly class PageDataChanged implements LiveValueChanged, WebEvent
 {
     use DefersUntilCommit;
 
-    public function __construct(public PageData $data, public string|null $subject) {}
+    public function __construct(public PageData $data, public string|null $subject = null) {}
 
     public function eventName(): string
     {

@@ -25,6 +25,7 @@ final readonly class ReassignHandler extends AssignmentCommandHandler
     public function handle(ReassignCommand $command): Generator
     {
         $this->transaction->assertOpen();
+
         $change = $this->reassigned($command);
         $fact = self::changeFact($command->actor(), AssignmentReason::Reassigned, $change);
 
@@ -45,7 +46,7 @@ final readonly class ReassignHandler extends AssignmentCommandHandler
         $recipient = $command->recipient;
         $actor = $command->actor();
 
-        if ($selection instanceof RecordIdentity) {
+        if ($this->isRecordIdentity($selection)) {
             $admitted = $this->admitted($selection, $recipient, $actor);
 
             return $this->replaced($admitted, $expected)->forRequest($admitted->request());
@@ -56,5 +57,11 @@ final readonly class ReassignHandler extends AssignmentCommandHandler
         $change = $this->groupGiven($group, $finished, $admitted->resolved);
 
         return $change->forRequest($admitted->request());
+    }
+
+    /** @phpstan-assert-if-true RecordIdentity $selection */
+    private function isRecordIdentity(mixed $selection): bool
+    {
+        return $selection instanceof RecordIdentity;
     }
 }

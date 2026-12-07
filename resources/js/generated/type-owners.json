@@ -1,5 +1,47 @@
 [
     {
+        "class": "App\\Access\\Data\\PolicyGrant",
+        "owner": "core",
+        "symbol": "PolicyGrant",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Access\\Enums\\AccessRuleType",
+        "owner": "core",
+        "symbol": "AccessRuleType",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Access\\Enums\\AuthorizationType",
+        "owner": "accounts",
+        "symbol": "AuthorizationType",
+        "module": "generated/types/accounts/index.ts"
+    },
+    {
+        "class": "App\\Access\\Enums\\ProfileAudience",
+        "owner": "core",
+        "symbol": "ProfileAudience",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Access\\Enums\\ReadEntitlementType",
+        "owner": "core",
+        "symbol": "ReadEntitlementType",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Access\\Enums\\ResourceType",
+        "owner": "core",
+        "symbol": "ResourceType",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Access\\Resources\\PermissionRevocationResource",
+        "owner": "core",
+        "symbol": "PermissionRevocationResource",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Accounts\\Data\\AccountListData",
         "owner": "accounts",
         "symbol": "AccountListData",
@@ -198,6 +240,18 @@
         "module": "generated/types/web/index.ts"
     },
     {
+        "class": "App\\Agents\\Data\\StartReceiptData",
+        "owner": "web",
+        "symbol": "StartReceiptData",
+        "module": "generated/types/web/index.ts"
+    },
+    {
+        "class": "App\\Agents\\Data\\StartReceiptInput",
+        "owner": "web",
+        "symbol": "StartReceiptInput",
+        "module": "generated/types/web/index.ts"
+    },
+    {
         "class": "App\\Agents\\Enums\\AccessType",
         "owner": "core",
         "symbol": "AccessType",
@@ -237,6 +291,12 @@
         "class": "App\\Agents\\Enums\\ExecutionModeType",
         "owner": "core",
         "symbol": "ExecutionModeType",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Agents\\Enums\\ModelTier",
+        "owner": "core",
+        "symbol": "ModelTier",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -345,6 +405,12 @@
         "class": "App\\Agents\\Resources\\PendingAgentMessageResource",
         "owner": "core",
         "symbol": "PendingAgentMessageResource",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Agents\\Resources\\ProfileResource",
+        "owner": "core",
+        "symbol": "ProfileResource",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -648,21 +714,9 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\Layouts\\Profiles\\ProfilesPageLayout",
-        "owner": "core",
-        "symbol": "ProfilesPageLayout",
-        "module": "generated/types/core/index.ts"
-    },
-    {
         "class": "App\\Http\\Layouts\\Projects\\ProjectsPageLayout",
         "owner": "core",
         "symbol": "ProjectsPageLayout",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Http\\Layouts\\ScriptTemplates\\ScriptTemplatesPageLayout",
-        "owner": "core",
-        "symbol": "ScriptTemplatesPageLayout",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -978,24 +1032,6 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\Pages\\Profiles\\ProfileShowPage",
-        "owner": "core",
-        "symbol": "ProfileShowPage",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Http\\Pages\\Profiles\\ProfilesIndexPage",
-        "owner": "core",
-        "symbol": "ProfilesIndexPage",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Http\\Pages\\Profiles\\Script\\ProfileScriptPage",
-        "owner": "core",
-        "symbol": "ProfileScriptPage",
-        "module": "generated/types/core/index.ts"
-    },
-    {
         "class": "App\\Http\\Pages\\Projects\\ProjectShowPage",
         "owner": "core",
         "symbol": "ProjectShowPage",
@@ -1029,30 +1065,6 @@
         "class": "App\\Http\\Pages\\Run\\RunPage",
         "owner": "core",
         "symbol": "RunPage",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Http\\Pages\\ScriptTemplates\\ScriptExampleShowPage",
-        "owner": "core",
-        "symbol": "ScriptExampleShowPage",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Http\\Pages\\ScriptTemplates\\ScriptTemplatePageTargetData",
-        "owner": "core",
-        "symbol": "ScriptTemplatePageTargetData",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Http\\Pages\\ScriptTemplates\\ScriptTemplateShowPage",
-        "owner": "core",
-        "symbol": "ScriptTemplateShowPage",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Http\\Pages\\ScriptTemplates\\ScriptTemplatesIndexPage",
-        "owner": "core",
-        "symbol": "ScriptTemplatesIndexPage",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -1324,24 +1336,6 @@
         "owner": "processes",
         "symbol": "RequestList",
         "module": "generated/types/processes/index.ts"
-    },
-    {
-        "class": "App\\Http\\View\\Profiles\\GivenSkill",
-        "owner": "core",
-        "symbol": "GivenSkill",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Http\\View\\Profiles\\ProfilePageTargetData",
-        "owner": "core",
-        "symbol": "ProfilePageTargetData",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Http\\View\\Profiles\\ProfileSkillList",
-        "owner": "core",
-        "symbol": "ProfileSkillList",
-        "module": "generated/types/core/index.ts"
     },
     {
         "class": "App\\Http\\View\\Projects\\LinkedFolderSection",
@@ -1908,286 +1902,16 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Profiles\\Data\\Flows\\FlowEdgeData",
-        "owner": "scripts",
-        "symbol": "FlowEdgeData",
-        "module": "generated/types/scripts/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Data\\Flows\\FlowGraphData",
-        "owner": "scripts",
-        "symbol": "FlowGraphData",
-        "module": "generated/types/scripts/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Data\\Flows\\FlowNodeData",
-        "owner": "scripts",
-        "symbol": "FlowNodeData",
-        "module": "generated/types/scripts/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Data\\Pages\\DeclarationData",
-        "owner": "processes",
-        "symbol": "DeclarationData",
-        "module": "generated/types/processes/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Data\\PolicyGrant",
-        "owner": "core",
-        "symbol": "PolicyGrant",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Data\\ProfileDraftData",
-        "owner": "scripts",
-        "symbol": "ProfileDraftData",
-        "module": "generated/types/scripts/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Data\\ProfileDriverChoice",
-        "owner": "core",
-        "symbol": "ProfileDriverChoice",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Data\\ProfileDriverDefault",
-        "owner": "core",
-        "symbol": "ProfileDriverDefault",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Data\\ProfileDriverDefaultSet",
-        "owner": "core",
-        "symbol": "ProfileDriverDefaultSet",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Data\\ProfileDriverPreference",
-        "owner": "core",
-        "symbol": "ProfileDriverPreference",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Data\\ProfileLanguageData",
-        "owner": "scripts",
-        "symbol": "ProfileLanguageData",
-        "module": "generated/types/scripts/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Data\\ProfileRunData",
-        "owner": "scripts",
-        "symbol": "ProfileRunData",
-        "module": "generated/types/scripts/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Data\\ProfileScriptData",
-        "owner": "scripts",
-        "symbol": "ProfileScriptData",
-        "module": "generated/types/scripts/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Data\\ProfileSettingsData",
-        "owner": "core",
-        "symbol": "ProfileSettingsData",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Data\\ProfileSettingsEditorData",
-        "owner": "core",
-        "symbol": "ProfileSettingsEditorData",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Data\\ProfileSkillChange",
-        "owner": "core",
-        "symbol": "ProfileSkillChange",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Data\\ProfileStepData",
-        "owner": "core",
-        "symbol": "ProfileStepData",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Data\\ProposalData",
-        "owner": "processes",
-        "symbol": "ProposalData",
-        "module": "generated/types/processes/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Data\\ScriptDiagnostic",
-        "owner": "accounts",
-        "symbol": "ScriptDiagnostic",
-        "module": "generated/types/accounts/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Data\\ScriptKeywordData",
-        "owner": "scripts",
-        "symbol": "ScriptKeywordData",
-        "module": "generated/types/scripts/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Data\\ScriptObjectData",
-        "owner": "scripts",
-        "symbol": "ScriptObjectData",
-        "module": "generated/types/scripts/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Data\\StartReceiptData",
-        "owner": "web",
-        "symbol": "StartReceiptData",
-        "module": "generated/types/web/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Data\\StartReceiptInput",
-        "owner": "web",
-        "symbol": "StartReceiptInput",
-        "module": "generated/types/web/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Enums\\AccessRuleType",
-        "owner": "core",
-        "symbol": "AccessRuleType",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Enums\\AuthorizationType",
-        "owner": "accounts",
-        "symbol": "AuthorizationType",
-        "module": "generated/types/accounts/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Enums\\CommandFolder",
-        "owner": "accounts",
-        "symbol": "CommandFolder",
-        "module": "generated/types/accounts/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Enums\\DiagnosticCode",
-        "owner": "scripts",
-        "symbol": "DiagnosticCode",
-        "module": "generated/types/scripts/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Enums\\FlowNodeType",
-        "owner": "scripts",
-        "symbol": "FlowNodeType",
-        "module": "generated/types/scripts/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Enums\\KeywordCategory",
-        "owner": "scripts",
-        "symbol": "KeywordCategory",
-        "module": "generated/types/scripts/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Enums\\ModelTier",
-        "owner": "core",
-        "symbol": "ModelTier",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Enums\\PolicyOriginType",
-        "owner": "accounts",
-        "symbol": "PolicyOriginType",
-        "module": "generated/types/accounts/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Enums\\ProfileAudience",
-        "owner": "core",
-        "symbol": "ProfileAudience",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Enums\\ProfileChangeType",
-        "owner": "accounts",
-        "symbol": "ProfileChangeType",
-        "module": "generated/types/accounts/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Enums\\ProfileRunStatus",
-        "owner": "scripts",
-        "symbol": "ProfileRunStatus",
-        "module": "generated/types/scripts/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Enums\\ReadEntitlementType",
-        "owner": "core",
-        "symbol": "ReadEntitlementType",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Enums\\ResourceType",
-        "owner": "core",
-        "symbol": "ResourceType",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Enums\\ScriptEffect",
-        "owner": "scripts",
-        "symbol": "ScriptEffect",
-        "module": "generated/types/scripts/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Enums\\ScriptOperandType",
-        "owner": "core",
-        "symbol": "ScriptOperandType",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Resources\\PermissionRevocationResource",
-        "owner": "core",
-        "symbol": "PermissionRevocationResource",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Resources\\ProfileDraftResource",
-        "owner": "core",
-        "symbol": "ProfileDraftResource",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Resources\\ProfileDraftRevisionResource",
-        "owner": "core",
-        "symbol": "ProfileDraftRevisionResource",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Resources\\ProfileResource",
-        "owner": "core",
-        "symbol": "ProfileResource",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Resources\\ProfileRevisionResource",
-        "owner": "core",
-        "symbol": "ProfileRevisionResource",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Resources\\ProfileRevisionRetirementResource",
-        "owner": "core",
-        "symbol": "ProfileRevisionRetirementResource",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Resources\\ProfileRunResource",
-        "owner": "core",
-        "symbol": "ProfileRunResource",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Profiles\\Resources\\ProfileStepResultResource",
-        "owner": "core",
-        "symbol": "ProfileStepResultResource",
-        "module": "generated/types/core/index.ts"
-    },
-    {
         "class": "App\\Projects\\Data\\CloneProgressData",
         "owner": "connections",
         "symbol": "CloneProgressData",
         "module": "generated/types/connections/index.ts"
+    },
+    {
+        "class": "App\\Projects\\Data\\ConfirmedProjectExport",
+        "owner": "core",
+        "symbol": "ConfirmedProjectExport",
+        "module": "generated/types/core/index.ts"
     },
     {
         "class": "App\\Projects\\Data\\ProjectChoiceData",
@@ -2382,120 +2106,6 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Scripts\\Data\\NamedCommand",
-        "owner": "core",
-        "symbol": "NamedCommand",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Scripts\\Data\\ScriptExample",
-        "owner": "core",
-        "symbol": "ScriptExample",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Scripts\\Data\\ScriptScenario",
-        "owner": "core",
-        "symbol": "ScriptScenario",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Scripts\\Data\\ScriptScenarioResponse",
-        "owner": "core",
-        "symbol": "ScriptScenarioResponse",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Scripts\\Data\\ScriptScenarioStep",
-        "owner": "core",
-        "symbol": "ScriptScenarioStep",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Scripts\\Data\\ScriptStageEffect",
-        "owner": "core",
-        "symbol": "ScriptStageEffect",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Scripts\\Data\\ScriptTemplateChoice",
-        "owner": "core",
-        "symbol": "ScriptTemplateChoice",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Scripts\\Data\\ScriptTemplateChoiceList",
-        "owner": "core",
-        "symbol": "ScriptTemplateChoiceList",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Scripts\\Data\\ScriptTestPanelData",
-        "owner": "core",
-        "symbol": "ScriptTestPanelData",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Scripts\\Data\\ScriptTestReceipt",
-        "owner": "core",
-        "symbol": "ScriptTestReceipt",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Scripts\\Data\\ScriptTestResult",
-        "owner": "core",
-        "symbol": "ScriptTestResult",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Scripts\\Data\\ScriptTraceStep",
-        "owner": "core",
-        "symbol": "ScriptTraceStep",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Scripts\\Enums\\ComparisonOperator",
-        "owner": "core",
-        "symbol": "ComparisonOperator",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Scripts\\Enums\\LogicOperator",
-        "owner": "core",
-        "symbol": "LogicOperator",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Scripts\\Enums\\ScriptEffectType",
-        "owner": "core",
-        "symbol": "ScriptEffectType",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Scripts\\Enums\\StepStatus",
-        "owner": "scripts",
-        "symbol": "StepStatus",
-        "module": "generated/types/scripts/index.ts"
-    },
-    {
-        "class": "App\\Scripts\\Enums\\TemplateInsertion",
-        "owner": "core",
-        "symbol": "TemplateInsertion",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Scripts\\Resources\\ScriptTemplateResource",
-        "owner": "core",
-        "symbol": "ScriptTemplateResource",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Scripts\\Resources\\ScriptTestRunResource",
-        "owner": "core",
-        "symbol": "ScriptTestRunResource",
-        "module": "generated/types/core/index.ts"
-    },
-    {
         "class": "App\\Search\\Enums\\FailureReason",
         "owner": "core",
         "symbol": "FailureReason",
@@ -2532,6 +2142,30 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Sessions\\Data\\ProfileDriverChoice",
+        "owner": "core",
+        "symbol": "ProfileDriverChoice",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Sessions\\Data\\ProfileDriverDefault",
+        "owner": "core",
+        "symbol": "ProfileDriverDefault",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Sessions\\Data\\ProfileDriverDefaultSet",
+        "owner": "core",
+        "symbol": "ProfileDriverDefaultSet",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Sessions\\Data\\ProfileDriverPreference",
+        "owner": "core",
+        "symbol": "ProfileDriverPreference",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Sessions\\Data\\ProfileRule",
         "owner": "core",
         "symbol": "ProfileRule",
@@ -2554,6 +2188,12 @@
         "owner": "core",
         "symbol": "OfflineReplyMode",
         "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Sessions\\Enums\\PolicyOriginType",
+        "owner": "accounts",
+        "symbol": "PolicyOriginType",
+        "module": "generated/types/accounts/index.ts"
     },
     {
         "class": "App\\Sessions\\Enums\\ResumeRefusal",
@@ -3048,6 +2688,18 @@
         "module": "generated/types/processes/index.ts"
     },
     {
+        "class": "App\\Shell\\Data\\Pages\\DeclarationData",
+        "owner": "processes",
+        "symbol": "DeclarationData",
+        "module": "generated/types/processes/index.ts"
+    },
+    {
+        "class": "App\\Shell\\Data\\ProposalData",
+        "owner": "processes",
+        "symbol": "ProposalData",
+        "module": "generated/types/processes/index.ts"
+    },
+    {
         "class": "App\\Shell\\Data\\SegmentSummaryData",
         "owner": "processes",
         "symbol": "SegmentSummaryData",
@@ -3514,6 +3166,12 @@
         "owner": "core",
         "symbol": "StateEventStage",
         "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\States\\Engine\\Enums\\StepStatus",
+        "owner": "scripts",
+        "symbol": "StepStatus",
+        "module": "generated/types/scripts/index.ts"
     },
     {
         "class": "App\\States\\Engine\\Enums\\TypeShape",
@@ -4914,6 +4572,144 @@
         "module": "generated/types/problems/index.ts"
     },
     {
+        "class": "Domain\\Profiles\\Data\\GivenSkill",
+        "owner": "profiles",
+        "symbol": "GivenSkill",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
+        "class": "Domain\\Profiles\\Data\\ProfileDraftData",
+        "owner": "profiles",
+        "symbol": "ProfileDraftData",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
+        "class": "Domain\\Profiles\\Data\\ProfileLanguageData",
+        "owner": "profiles",
+        "symbol": "ProfileLanguageData",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
+        "class": "Domain\\Profiles\\Data\\ProfilePageTargetData",
+        "owner": "profiles",
+        "symbol": "ProfilePageTargetData",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
+        "class": "Domain\\Profiles\\Data\\ProfileRunData",
+        "owner": "profiles",
+        "symbol": "ProfileRunData",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
+        "class": "Domain\\Profiles\\Data\\ProfileScriptData",
+        "owner": "profiles",
+        "symbol": "ProfileScriptData",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
+        "class": "Domain\\Profiles\\Data\\ProfileSettingsData",
+        "owner": "profiles",
+        "symbol": "ProfileSettingsData",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
+        "class": "Domain\\Profiles\\Data\\ProfileSettingsEditorData",
+        "owner": "profiles",
+        "symbol": "ProfileSettingsEditorData",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
+        "class": "Domain\\Profiles\\Data\\ProfileSkillChange",
+        "owner": "profiles",
+        "symbol": "ProfileSkillChange",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
+        "class": "Domain\\Profiles\\Data\\ProfileSkillList",
+        "owner": "profiles",
+        "symbol": "ProfileSkillList",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
+        "class": "Domain\\Profiles\\Data\\ProfileStepData",
+        "owner": "profiles",
+        "symbol": "ProfileStepData",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
+        "class": "Domain\\Profiles\\Enums\\ProfileChangeType",
+        "owner": "profiles",
+        "symbol": "ProfileChangeType",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
+        "class": "Domain\\Profiles\\Enums\\ProfileRunStatus",
+        "owner": "profiles",
+        "symbol": "ProfileRunStatus",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
+        "class": "Domain\\Profiles\\Http\\Layouts\\Profiles\\ProfilesPageLayout",
+        "owner": "profiles",
+        "symbol": "ProfilesPageLayout",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
+        "class": "Domain\\Profiles\\Http\\Pages\\Profiles\\ProfileShowPage",
+        "owner": "profiles",
+        "symbol": "ProfileShowPage",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
+        "class": "Domain\\Profiles\\Http\\Pages\\Profiles\\ProfilesIndexPage",
+        "owner": "profiles",
+        "symbol": "ProfilesIndexPage",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
+        "class": "Domain\\Profiles\\Http\\Pages\\Profiles\\Script\\ProfileScriptPage",
+        "owner": "profiles",
+        "symbol": "ProfileScriptPage",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
+        "class": "Domain\\Profiles\\Resources\\ProfileDraftResource",
+        "owner": "profiles",
+        "symbol": "ProfileDraftResource",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
+        "class": "Domain\\Profiles\\Resources\\ProfileDraftRevisionResource",
+        "owner": "profiles",
+        "symbol": "ProfileDraftRevisionResource",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
+        "class": "Domain\\Profiles\\Resources\\ProfileRevisionResource",
+        "owner": "profiles",
+        "symbol": "ProfileRevisionResource",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
+        "class": "Domain\\Profiles\\Resources\\ProfileRevisionRetirementResource",
+        "owner": "profiles",
+        "symbol": "ProfileRevisionRetirementResource",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
+        "class": "Domain\\Profiles\\Resources\\ProfileRunResource",
+        "owner": "profiles",
+        "symbol": "ProfileRunResource",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
+        "class": "Domain\\Profiles\\Resources\\ProfileStepResultResource",
+        "owner": "profiles",
+        "symbol": "ProfileStepResultResource",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
         "class": "Domain\\Questions\\Enums\\QuestionType",
         "owner": "questions",
         "symbol": "QuestionType",
@@ -5020,6 +4816,216 @@
         "owner": "rules",
         "symbol": "RuleResource",
         "module": "generated/types/rules/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\Flows\\FlowEdgeData",
+        "owner": "scripts",
+        "symbol": "FlowEdgeData",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\Flows\\FlowGraphData",
+        "owner": "scripts",
+        "symbol": "FlowGraphData",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\Flows\\FlowNodeData",
+        "owner": "scripts",
+        "symbol": "FlowNodeData",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\NamedCommand",
+        "owner": "scripts",
+        "symbol": "NamedCommand",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\ScriptDiagnostic",
+        "owner": "scripts",
+        "symbol": "ScriptDiagnostic",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\ScriptExample",
+        "owner": "scripts",
+        "symbol": "ScriptExample",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\ScriptKeywordData",
+        "owner": "scripts",
+        "symbol": "ScriptKeywordData",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\ScriptObjectData",
+        "owner": "scripts",
+        "symbol": "ScriptObjectData",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\ScriptScenario",
+        "owner": "scripts",
+        "symbol": "ScriptScenario",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\ScriptScenarioResponse",
+        "owner": "scripts",
+        "symbol": "ScriptScenarioResponse",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\ScriptScenarioStep",
+        "owner": "scripts",
+        "symbol": "ScriptScenarioStep",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\ScriptStageEffect",
+        "owner": "scripts",
+        "symbol": "ScriptStageEffect",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\ScriptTemplateChoice",
+        "owner": "scripts",
+        "symbol": "ScriptTemplateChoice",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\ScriptTemplateChoiceList",
+        "owner": "scripts",
+        "symbol": "ScriptTemplateChoiceList",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\ScriptTestPanelData",
+        "owner": "scripts",
+        "symbol": "ScriptTestPanelData",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\ScriptTestReceipt",
+        "owner": "scripts",
+        "symbol": "ScriptTestReceipt",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\ScriptTestResult",
+        "owner": "scripts",
+        "symbol": "ScriptTestResult",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\ScriptTraceStep",
+        "owner": "scripts",
+        "symbol": "ScriptTraceStep",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Enums\\CommandFolder",
+        "owner": "scripts",
+        "symbol": "CommandFolder",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Enums\\ComparisonOperator",
+        "owner": "scripts",
+        "symbol": "ComparisonOperator",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Enums\\DiagnosticCode",
+        "owner": "scripts",
+        "symbol": "DiagnosticCode",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Enums\\FlowNodeType",
+        "owner": "scripts",
+        "symbol": "FlowNodeType",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Enums\\KeywordCategory",
+        "owner": "scripts",
+        "symbol": "KeywordCategory",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Enums\\LogicOperator",
+        "owner": "scripts",
+        "symbol": "LogicOperator",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Enums\\ScriptEffect",
+        "owner": "scripts",
+        "symbol": "ScriptEffect",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Enums\\ScriptEffectType",
+        "owner": "scripts",
+        "symbol": "ScriptEffectType",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Enums\\ScriptOperandType",
+        "owner": "scripts",
+        "symbol": "ScriptOperandType",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Enums\\TemplateInsertion",
+        "owner": "scripts",
+        "symbol": "TemplateInsertion",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Http\\Layouts\\ScriptTemplates\\ScriptTemplatesPageLayout",
+        "owner": "scripts",
+        "symbol": "ScriptTemplatesPageLayout",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Http\\Pages\\ScriptTemplates\\ScriptExampleShowPage",
+        "owner": "scripts",
+        "symbol": "ScriptExampleShowPage",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Http\\Pages\\ScriptTemplates\\ScriptTemplatePageTargetData",
+        "owner": "scripts",
+        "symbol": "ScriptTemplatePageTargetData",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Http\\Pages\\ScriptTemplates\\ScriptTemplateShowPage",
+        "owner": "scripts",
+        "symbol": "ScriptTemplateShowPage",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Http\\Pages\\ScriptTemplates\\ScriptTemplatesIndexPage",
+        "owner": "scripts",
+        "symbol": "ScriptTemplatesIndexPage",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Resources\\ScriptTemplateResource",
+        "owner": "scripts",
+        "symbol": "ScriptTemplateResource",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Resources\\ScriptTestRunResource",
+        "owner": "scripts",
+        "symbol": "ScriptTestRunResource",
+        "module": "generated/types/scripts/index.ts"
     },
     {
         "class": "Domain\\Sequences\\Data\\SequenceEditorSectionData",

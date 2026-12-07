@@ -29,9 +29,9 @@ final class SkillResource extends Resource
         public readonly string $ownerType,
         #[Ulid]
         public readonly string $ownerId,
-        public readonly string|null $environment,
-        public readonly CarbonImmutable|null $retiredAt,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        public readonly string|null $environment = null,
+        public readonly CarbonImmutable|null $retiredAt = null,
+        public readonly CarbonImmutable|null $createdAt = null,
+        public readonly CarbonImmutable|null $updatedAt = null,
     ) {}
 }

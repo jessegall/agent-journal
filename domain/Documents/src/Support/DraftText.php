@@ -50,10 +50,15 @@ final readonly class DraftText
         $trimmed = trim($detail);
         $isOneLine = $trimmed !== '' && ! str_contains($trimmed, "\n");
 
-        if (! $isOneLine || mb_strlen($trimmed) > $characterLimit) {
+        if (self::hasInvalidExcerpt($isOneLine, $trimmed, $characterLimit)) {
             throw DraftDetailsInvalid::for($field, $characterLimit);
         }
 
         return $trimmed;
+    }
+
+    private static function hasInvalidExcerpt(bool $isOneLine, string $trimmed, int $characterLimit): bool
+    {
+        return ! $isOneLine || mb_strlen($trimmed) > $characterLimit;
     }
 }

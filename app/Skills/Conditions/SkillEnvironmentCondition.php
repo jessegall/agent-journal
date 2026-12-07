@@ -26,11 +26,7 @@ final readonly class SkillEnvironmentCondition implements SkillCondition
 
     public function evaluate(SkillRecipient $recipient): ConditionResult
     {
-        if (in_array(
-            $recipient->environment,
-            $this->keys,
-            true,
-        )) {
+        if ($this->matchesEnvironment($recipient)) {
             return ConditionResult::match('environment-listed');
         }
 
@@ -44,5 +40,14 @@ final readonly class SkillEnvironmentCondition implements SkillCondition
             'version' => self::VERSION,
             'keys' => $this->keys,
         ];
+    }
+
+    private function matchesEnvironment(SkillRecipient $recipient): bool
+    {
+        return in_array(
+            $recipient->environment,
+            $this->keys,
+            true,
+        );
     }
 }

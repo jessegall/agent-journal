@@ -70,7 +70,7 @@ final readonly class ScenarioWire
     /**
      * @param  (Closure(string, string, string): void)|null  $afterRequest
      */
-    private function forwardNextRequest(string $folder, Closure|null $afterRequest): void
+    private function forwardNextRequest(string $folder, Closure|null $afterRequest = null): void
     {
         $requestFile = $folder.'/request';
         clearstatcache(true, $requestFile);

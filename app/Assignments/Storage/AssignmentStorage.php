@@ -69,7 +69,7 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
     {
         $current = $this->lockCurrent($record);
 
-        if ($current->isEmpty() || ! $current->get()->reference->isSameAs($expected)) {
+        if ($this->hasUnexpectedAssignment($current, $expected)) {
             throw AssignmentConflict::staleReference($record);
         }
 
@@ -124,7 +124,7 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
         $held = $this->heldAssignments($holder);
         $released = $choose($held);
 
-        if ($released !== []) {
+        if ($this->hasReleasedAssignments($released)) {
             $endedIds = array_map(fn (Assignment $assignment) => $assignment->reference->id, $released);
             AssignmentRecord::query()->heldForRetirement($holder)->whereKey($endedIds)->delete();
             $this->replies->afterCommit(new AssignmentsEnded($endedIds));
@@ -166,7 +166,7 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
         );
 
         $changes = array_map(
-            fn (Assignment $assignment) => new AssignmentChange($assignment->record, $assignment, null),
+            fn (Assignment $assignment) => new AssignmentChange($assignment->record, $assignment),
             $released,
         );
 
@@ -174,5 +174,19 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
             $outcomes,
             $changes,
         );
+    }
+
+    /** @phpstan-assert-if-true !array{} $released */
+    private function hasReleasedAssignments(mixed $released): bool
+    {
+        return $released !== [];
+    }
+
+    /** @param  \PhpOption\Option<*>  $current */
+    private function hasUnexpectedAssignment(
+        Option $current,
+        AssignmentReference $expected,
+    ): bool {
+        return $current->isEmpty() || ! $current->get()->reference->isSameAs($expected);
     }
 }

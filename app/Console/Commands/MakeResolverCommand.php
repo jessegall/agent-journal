@@ -86,7 +86,7 @@ final class MakeResolverCommand extends Command
     {
         $area = Str::before(Str::after($model, '\\'), '\\');
 
-        if (str_starts_with($model, self::DOMAIN_PREFIX)) {
+        if ($this->isDomainModel($model)) {
             return self::DOMAIN_PREFIX.$area.'\\Resolvers';
         }
 
@@ -98,7 +98,7 @@ final class MakeResolverCommand extends Command
         $namespace = $this->namespaceOf($model);
         $file = class_basename($model).'Resolver.php';
 
-        if (str_starts_with($model, self::DOMAIN_PREFIX)) {
+        if ($this->isDomainModel($model)) {
             $area = Str::before(Str::after($namespace, self::DOMAIN_PREFIX), '\\');
 
             return "domain/{$area}/src/Resolvers/{$file}";
@@ -107,5 +107,10 @@ final class MakeResolverCommand extends Command
         $folder = str_replace('\\', '/', Str::after($namespace, 'App\\'));
 
         return "app/{$folder}/{$file}";
+    }
+
+    private function isDomainModel(string $model): bool
+    {
+        return str_starts_with($model, self::DOMAIN_PREFIX);
     }
 }

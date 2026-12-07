@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Sessions\Models;
 
 use App\Mcp\Concerns\Linkable;
-use App\Scripts\Dtos\StopCheckReference;
 use App\Sessions\Dtos\StartPolicy;
+use App\Sessions\Dtos\StopCheckReference;
 use App\Sessions\Dtos\StopIdentity;
 use App\Sessions\Enums\StopCheckStatus;
 use App\Sessions\Events\StopCheckCertified;

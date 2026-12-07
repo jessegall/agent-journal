@@ -115,7 +115,7 @@ final class SequenceRunsPage extends ListPageLayout
     {
         $followers = $this->followers();
 
-        if (count($followers) < 2) {
+        if (! self::hasFollowerChoice($followers)) {
             return [];
         }
 
@@ -212,5 +212,11 @@ final class SequenceRunsPage extends ListPageLayout
         $stepTitle = $run->currentStep();
 
         return "{$run->name} · step {$run->current_step} of {$stepCount} · {$stepTitle}";
+    }
+
+    /** @param list<ActorReference> $followers */
+    private static function hasFollowerChoice(array $followers): bool
+    {
+        return count($followers) >= 2;
     }
 }

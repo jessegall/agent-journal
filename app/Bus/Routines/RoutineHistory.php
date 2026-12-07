@@ -22,7 +22,7 @@ final readonly class RoutineHistory
 
     public function matchOrAppend(HistoryPosition $position, RequestDescription $request): RoutineEntry
     {
-        return $this->matchRequest($position, $request, null);
+        return $this->matchRequest($position, $request);
     }
 
     public function matchWait(HistoryPosition $position, WaitDefinition $wait): RoutineEntry
@@ -33,7 +33,7 @@ final readonly class RoutineHistory
     private function matchRequest(
         HistoryPosition $position,
         RequestDescription $request,
-        DateTimeImmutable|null $deadline,
+        DateTimeImmutable|null $deadline = null,
     ): RoutineEntry {
         return $this->writer->write(fn () => $this->match($position, $request, $deadline));
     }
@@ -45,8 +45,8 @@ final readonly class RoutineHistory
         RoutineRun $run,
         RoutineEntry $entry,
         array $result,
-        RequestDescription|null $inverse,
-        ActionIdentity|null $discharge,
+        RequestDescription|null $inverse = null,
+        ActionIdentity|null $discharge = null,
     ): void {
         $this->writer->write(function () use ($run, $entry, $result, $inverse, $discharge): void {
             $sequence = $run->takeSequence();
@@ -63,7 +63,7 @@ final readonly class RoutineHistory
         $reader = RoutineRecord::readerForId(ReadRoutineEntryId::class, $discharge->entryId);
         $owned = $reader->read()->getOrElse(null);
 
-        if ($owned === null || $owned->workflow_id !== $cleanup->workflow_id) {
+        if ($this->hasNoOwnedCleanup($owned, $cleanup)) {
             throw RoutinePayloadInvalid::forType('routine discharge');
         }
 
@@ -96,7 +96,7 @@ final readonly class RoutineHistory
         RoutineUpdate $update,
         HistoryPosition $position,
         OutcomeTag $tag,
-        array|null $reply,
+        array|null $reply = null,
     ): void {
         $this->writer->write(fn () => $this->settleUpdate($update, $position, $tag, $reply));
     }
@@ -108,13 +108,13 @@ final readonly class RoutineHistory
         RoutineUpdate $update,
         HistoryPosition $position,
         OutcomeTag $tag,
-        array|null $reply,
+        array|null $reply = null,
     ): void {
         $this->assertTailMatches($position);
         $code = $tag === OutcomeTag::Thrown ? 'update_failed' : null;
 
         if ($update->status === UpdateStatus::Settled) {
-            if ($update->outcome_tag !== $tag || $update->reply !== $reply || $update->failure_code !== $code) {
+            if ($this->hasDifferentUpdate($update, $tag, $reply, $code)) {
                 $expected = new RequestDescription($update->update_type, ['tag' => $update->outcome_tag?->value]);
                 $actual = new RequestDescription($update->update_type, ['tag' => $tag->value]);
 
@@ -147,7 +147,7 @@ final readonly class RoutineHistory
 
     public function canSend(Action $action): bool
     {
-        if (! $action->input instanceof GuardedAction) {
+        if (! $this->hasGuardedInput($action)) {
             return true;
         }
 
@@ -160,7 +160,7 @@ final readonly class RoutineHistory
     private function match(
         HistoryPosition $position,
         RequestDescription $request,
-        DateTimeImmutable|null $deadline,
+        DateTimeImmutable|null $deadline = null,
     ): RoutineEntry {
         $found = $this->read($position);
 
@@ -171,7 +171,7 @@ final readonly class RoutineHistory
         $entry = $found->get();
         $expected = $entry->request;
 
-        if ($entry->position !== $position->position || $expected->fields() !== $request->fields()) {
+        if ($this->hasChangedRecordedRequest($entry, $position, $expected, $request)) {
             throw RoutineHistoryMismatch::at($position, $expected, $request);
         }
 
@@ -183,7 +183,7 @@ final readonly class RoutineHistory
         $tail = $this->read($position);
 
         if ($tail->isDefined()) {
-            throw RoutineHistoryMismatch::at($position, $tail->get()->request, null);
+            throw RoutineHistoryMismatch::at($position, $tail->get()->request);
         }
     }
 
@@ -193,5 +193,38 @@ final readonly class RoutineHistory
     private function read(HistoryPosition $position): Option
     {
         return RoutineRecord::reader(ReadRoutineEntry::class, $position)->read();
+    }
+
+    /** @phpstan-assert-if-false !=null $owned */
+    private function hasNoOwnedCleanup(
+        RoutineEntry|null $owned,
+        RoutineEntry $cleanup,
+    ): bool {
+        return $owned === null || $owned->workflow_id !== $cleanup->workflow_id;
+    }
+
+    /** @param  array<string, mixed>|null  $reply */
+    private function hasDifferentUpdate(
+        RoutineUpdate $update,
+        mixed $tag,
+        array|null $reply = null,
+        string|null $code = null,
+    ): bool {
+        return $update->outcome_tag !== $tag || $update->reply !== $reply || $update->failure_code !== $code;
+    }
+
+    /** @phpstan-assert-if-true GuardedAction $action->input */
+    private function hasGuardedInput(Action $action): bool
+    {
+        return $action->input instanceof GuardedAction;
+    }
+
+    private function hasChangedRecordedRequest(
+        RoutineEntry $entry,
+        HistoryPosition $position,
+        RequestDescription $expected,
+        RequestDescription $request,
+    ): bool {
+        return $entry->position !== $position->position || $expected->fields() !== $request->fields();
     }
 }

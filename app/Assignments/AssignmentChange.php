@@ -14,7 +14,7 @@ final readonly class AssignmentChange
 {
     public function __construct(
         public RecordIdentity $record,
-        public Assignment|null $before,
-        public Assignment|null $after,
+        public Assignment|null $before = null,
+        public Assignment|null $after = null,
     ) {}
 }

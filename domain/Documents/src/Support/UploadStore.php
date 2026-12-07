@@ -108,11 +108,11 @@ final readonly class UploadStore
      */
     public function bodyOf(string|null $body, string|null $uploadId, UploadType $type): string
     {
-        if ($body !== null && $uploadId === null) {
+        if ($this->usesInlineBody($body, $uploadId)) {
             return $body;
         }
 
-        if ($body === null && $uploadId !== null) {
+        if ($this->usesStoredUpload($body, $uploadId)) {
             return $this->consume($uploadId, $type);
         }
 
@@ -125,5 +125,23 @@ final readonly class UploadStore
     private function deleteEach(Collection $uploads): void
     {
         $uploads->each(fn (TextUpload $upload) => $upload->delete());
+    }
+
+    /**
+     * @phpstan-assert-if-true !=null $body
+     * @phpstan-assert-if-true =null $uploadId
+     */
+    private function usesInlineBody(string|null $body = null, string|null $uploadId = null): bool
+    {
+        return $body !== null && $uploadId === null;
+    }
+
+    /**
+     * @phpstan-assert-if-true =null $body
+     * @phpstan-assert-if-true !=null $uploadId
+     */
+    private function usesStoredUpload(string|null $body = null, string|null $uploadId = null): bool
+    {
+        return $body === null && $uploadId !== null;
     }
 }

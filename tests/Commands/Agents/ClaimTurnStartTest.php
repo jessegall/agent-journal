@@ -11,12 +11,12 @@ use App\Agents\Models\AgentSession;
 use App\Agents\TurnStartService;
 use App\Bus\Enums\CommandEntry;
 use App\Drivers\Exceptions\TerminalStartRefused;
-use App\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
-use App\Profiles\ProfileKey;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
+use App\Sessions\Support\StartProfileKey;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -34,7 +34,7 @@ final class ClaimTurnStartTest extends TestCase
     {
         $agent = $this->journal->owner()->installProfiles()->createAgent('Main');
         $request = $this->admitted($agent->id);
-        $this->journal->asOwner(new RevokeProfilesCommand([ProfileKey::fromString('agent')]));
+        $this->journal->retireProfile(StartProfileKey::fromString('agent'));
 
         $this->journal->withSessionDriverLock($this->sessionFor($request), function () use ($request): void {
             $claimed = $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new ClaimTurnStartCommand($request->sessionId, $request->id))->get();
@@ -94,5 +94,10 @@ final class ClaimTurnStartTest extends TestCase
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
 
         return $request;
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

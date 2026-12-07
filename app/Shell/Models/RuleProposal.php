@@ -94,7 +94,7 @@ final class RuleProposal extends JournalModel implements ProjectOwned, RootModel
         ActorReference $author,
         string $requestId,
         ProposedRule $proposed,
-        ShellRequest|null $replies,
+        ShellRequest|null $replies = null,
     ): self {
         $proposal = new self();
         $proposal->setDraft($project, $author, $requestId, $proposed, $replies);
@@ -191,12 +191,6 @@ final class RuleProposal extends JournalModel implements ProjectOwned, RootModel
         return $this->belongsTo(ShellRequest::class);
     }
 
-    /** @return BelongsTo<ShellRequest, $this> */
-    public function lockedShellRequest(): BelongsTo
-    {
-        return $this->shellRequest()->locked();
-    }
-
     /**
      * @return HasMany<RuleProposalRevision, $this>
      */
@@ -214,7 +208,7 @@ final class RuleProposal extends JournalModel implements ProjectOwned, RootModel
      */
     public function assertRevisableAt(int $expectedRevision): void
     {
-        if ($expectedRevision !== $this->current_revision) {
+        if ($this->hasChangedRevision($expectedRevision)) {
             throw RuleProposalRefused::stale($this->id, $expectedRevision, $this->current_revision);
         }
     }
@@ -240,7 +234,7 @@ final class RuleProposal extends JournalModel implements ProjectOwned, RootModel
             throw RuleProposalRefused::notPending($this->id, $this->status);
         }
 
-        if ($expectedRevision !== $this->current_revision) {
+        if ($this->hasChangedRevision($expectedRevision)) {
             throw RuleProposalRefused::stale($this->id, $expectedRevision, $this->current_revision);
         }
     }
@@ -252,7 +246,7 @@ final class RuleProposal extends JournalModel implements ProjectOwned, RootModel
      */
     public function assertSameRequest(ProposedRule $proposed): void
     {
-        if ($this->payload_digest !== $proposed->digest()) {
+        if ($this->hasChangedPayload($proposed)) {
             throw RuleProposalRefused::requestReused($this->request_id);
         }
     }
@@ -275,7 +269,7 @@ final class RuleProposal extends JournalModel implements ProjectOwned, RootModel
         ActorReference $author,
         string $requestId,
         ProposedRule $proposed,
-        ShellRequest|null $replies,
+        ShellRequest|null $replies = null,
     ): void {
         $this->project_id = $project->id;
         $this->scope = $proposed->rule->scope;
@@ -335,5 +329,15 @@ final class RuleProposal extends JournalModel implements ProjectOwned, RootModel
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
+    }
+
+    private function hasChangedRevision(int $expectedRevision): bool
+    {
+        return $expectedRevision !== $this->current_revision;
+    }
+
+    private function hasChangedPayload(ProposedRule $proposed): bool
+    {
+        return $this->payload_digest !== $proposed->digest();
     }
 }

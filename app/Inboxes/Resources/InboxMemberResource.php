@@ -24,6 +24,6 @@ final class InboxMemberResource extends Resource
         #[Ulid]
         public readonly string $actorId,
         public readonly CarbonImmutable $joinedAt,
-        public readonly CarbonImmutable|null $leftAt,
+        public readonly CarbonImmutable|null $leftAt = null,
     ) {}
 }

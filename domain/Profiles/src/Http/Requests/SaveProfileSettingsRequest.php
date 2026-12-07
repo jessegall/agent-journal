@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Profiles\Http\Requests;
+
+use App\Http\Requests\DataFormRequest;
+use Domain\Profiles\Dtos\SaveProfileSettingsInput;
+use Illuminate\Container\Attributes\Scoped;
+
+/**
+ * @extends DataFormRequest<SaveProfileSettingsInput>
+ */
+#[Scoped]
+final class SaveProfileSettingsRequest extends DataFormRequest
+{
+    protected function dataClass(): string
+    {
+        return SaveProfileSettingsInput::class;
+    }
+}

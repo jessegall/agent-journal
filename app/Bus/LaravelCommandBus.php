@@ -69,7 +69,7 @@ final readonly class LaravelCommandBus implements CommandBus, GuardedCommandBus
      */
     private static function optionOf(mixed $result): Option
     {
-        if ($result instanceof Option) {
+        if (self::isOption($result)) {
             return $result;
         }
 
@@ -84,5 +84,11 @@ final readonly class LaravelCommandBus implements CommandBus, GuardedCommandBus
     public function runGuarded(Command $command, Closure $check): CommandOriginStatus
     {
         return $this->guardedReply($command, $check)->status;
+    }
+
+    /** @phpstan-assert-if-true Option<mixed> $result */
+    private static function isOption(mixed $result): bool
+    {
+        return $result instanceof Option;
     }
 }

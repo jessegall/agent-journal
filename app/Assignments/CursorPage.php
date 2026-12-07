@@ -12,5 +12,5 @@ final readonly class CursorPage
     /**
      * @param  list<T>  $items
      */
-    public function __construct(public array $items, public string|null $nextAfterId) {}
+    public function __construct(public array $items, public string|null $nextAfterId = null) {}
 }

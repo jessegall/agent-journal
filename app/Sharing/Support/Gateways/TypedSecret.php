@@ -20,10 +20,16 @@ final readonly class TypedSecret
      */
     public function storeIn(GatewaySecretStore $secrets): void
     {
-        if ($this->secretText === '') {
+        if (! $this->hasSecret()) {
             return;
         }
 
         $secrets->store($this->name, $this->secretText);
+    }
+
+    /** @phpstan-assert-if-true !'' $this->secretText */
+    private function hasSecret(): bool
+    {
+        return $this->secretText !== '';
     }
 }

@@ -71,40 +71,76 @@ final readonly class SetSettingHandler implements CommandHandler
     {
         $owner = $address->owner;
 
-        if ($value instanceof InheritedSettingValue) {
+        if ($this->isInheritedSettingValue($value)) {
             return [$this->targets->anySetting($address), null];
         }
 
-        if ($value instanceof IntegerChoiceValue || $value instanceof TextChoiceValue) {
+        if ($this->isChoiceValue($value)) {
             $setting = $this->targets->setting($address, OptionSetting::class, SettingType::Choice);
 
             return [$setting, $this->codec->encodeOption($owner, $setting, $value->key)];
         }
 
-        if ($value instanceof BooleanSettingValue) {
+        if ($this->isBooleanSettingValue($value)) {
             $setting = $this->targets->setting($address, BooleanSetting::class, SettingType::Boolean);
 
             return [$setting, $this->codec->encodeBoolean($value->isEnabled)];
         }
 
-        if ($value instanceof DecimalSettingValue) {
+        if ($this->isDecimalSettingValue($value)) {
             $setting = $this->targets->setting($address, DecimalSetting::class, SettingType::Decimal);
 
             return [$setting, $this->codec->encodeDecimal($owner, $setting, $value->decimal)];
         }
 
-        if ($value instanceof IntegerSettingValue) {
+        if ($this->isIntegerSettingValue($value)) {
             $setting = $this->targets->setting($address, IntegerSetting::class, SettingType::Integer);
 
             return [$setting, $this->codec->encodeInteger($owner, $setting, $value->number)];
         }
 
-        if (! $value instanceof TextSettingValue) {
+        if (! $this->isTextSettingValue($value)) {
             throw new LogicException('A setting value of '.$value::class.' has no stored form.');
         }
 
         $setting = $this->targets->setting($address, StringSetting::class, SettingType::String);
 
         return [$setting, $this->codec->encodeString($owner, $setting, $value->text)];
+    }
+
+    /** @phpstan-assert-if-true InheritedSettingValue $value */
+    private function isInheritedSettingValue(mixed $value): bool
+    {
+        return $value instanceof InheritedSettingValue;
+    }
+
+    /** @phpstan-assert-if-true BooleanSettingValue $value */
+    private function isBooleanSettingValue(SettingValue $value): bool
+    {
+        return $value instanceof BooleanSettingValue;
+    }
+
+    /** @phpstan-assert-if-true DecimalSettingValue $value */
+    private function isDecimalSettingValue(SettingValue $value): bool
+    {
+        return $value instanceof DecimalSettingValue;
+    }
+
+    /** @phpstan-assert-if-true IntegerSettingValue $value */
+    private function isIntegerSettingValue(SettingValue $value): bool
+    {
+        return $value instanceof IntegerSettingValue;
+    }
+
+    /** @phpstan-assert-if-true TextSettingValue $value */
+    private function isTextSettingValue(SettingValue $value): bool
+    {
+        return $value instanceof TextSettingValue;
+    }
+
+    /** @phpstan-assert-if-true IntegerChoiceValue|TextChoiceValue $value */
+    private function isChoiceValue(SettingValue $value): bool
+    {
+        return $value instanceof IntegerChoiceValue || $value instanceof TextChoiceValue;
     }
 }

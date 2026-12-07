@@ -142,7 +142,7 @@ final class PipelineRunner implements PipelineRunnerContract
      */
     private function build(object $made): Closure
     {
-        if (! $made instanceof PipelineDefinition) {
+        if (! $this->isPipelineDefinition($made)) {
             return ResolvedPipe::of($made)->handle(...);
         }
 
@@ -231,7 +231,7 @@ final class PipelineRunner implements PipelineRunnerContract
      */
     private function runOf(string|Step $step): Closure
     {
-        if (! is_string($step)) {
+        if (! $this->isStepText($step)) {
             return $step->run($this->sequence(...));
         }
 
@@ -250,5 +250,17 @@ final class PipelineRunner implements PipelineRunnerContract
     private static function end(object $carried): object
     {
         return $carried;
+    }
+
+    /** @phpstan-assert-if-true PipelineDefinition<object, object> $made */
+    private function isPipelineDefinition(object $made): bool
+    {
+        return $made instanceof PipelineDefinition;
+    }
+
+    /** @phpstan-assert-if-true string $step */
+    private function isStepText(string|Step $step): bool
+    {
+        return is_string($step);
     }
 }

@@ -15,8 +15,9 @@ final readonly class RequestManagedProjectExportHandler implements CommandHandle
     public function handle(RequestManagedProjectExportCommand $command): ExportKey
     {
         $exportId = $this->exports->freeIdFor($command->name);
+
         $this->exports->requestManaged($exportId);
 
-        return ExportKey::from(['key' => $exportId]);
+        return ExportKey::of($exportId);
     }
 }

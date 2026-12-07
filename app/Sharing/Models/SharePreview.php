@@ -140,7 +140,7 @@ final class SharePreview extends JournalModel implements RootModel
      */
     private function assertConsumableBy(string $ownerUserId): void
     {
-        if ($this->owner_user_id !== $ownerUserId) {
+        if ($this->hasDifferentOwner($ownerUserId)) {
             throw SharePreviewRefused::foreign($this->id);
         }
 
@@ -166,8 +166,7 @@ final class SharePreview extends JournalModel implements RootModel
         array $selection,
         ShareGatewayConfiguration $configuration,
     ): void {
-        if ($digest !== $this->checksum
-            || self::digestOf($ownerUserId, $this->root, $selection, $configuration) !== $this->checksum) {
+        if ($this->hasMismatchedPreviewDigest($digest, $ownerUserId, $selection, $configuration)) {
             throw SharePreviewRefused::changed($this->id);
         }
     }
@@ -248,5 +247,21 @@ final class SharePreview extends JournalModel implements RootModel
     public function shareGatewayConfiguration(): BelongsTo
     {
         return $this->belongsTo(ShareGatewayConfiguration::class, 'share_gateway_configuration_id');
+    }
+
+    private function hasDifferentOwner(string $userId): bool
+    {
+        return $this->owner_user_id !== $userId;
+    }
+
+    /** @param  list<ShareSelectedTarget>  $selection */
+    private function hasMismatchedPreviewDigest(
+        string $digest,
+        string $ownerUserId,
+        array $selection,
+        ShareGatewayConfiguration $configuration,
+    ): bool {
+        return $digest !== $this->checksum
+            || self::digestOf($ownerUserId, $this->root, $selection, $configuration) !== $this->checksum;
     }
 }

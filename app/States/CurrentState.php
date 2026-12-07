@@ -59,7 +59,7 @@ final readonly class CurrentState implements CurrentStateContract
      */
     private function workRecord(Frame $frame): Option
     {
-        if (! $frame->isLive() || ! $frame->state instanceof WorkState) {
+        if ($this->hasNoLiveWork($frame)) {
             return None::create();
         }
 
@@ -78,7 +78,13 @@ final readonly class CurrentState implements CurrentStateContract
             $restored = $this->restorer->restore($stack->frames, $stack->target);
 
             foreach (array_reverse($restored->frames()) as $frame) {
-                if ($matches($frame) && $frame->isLive()) {
+                $matchesFrame = $matches($frame);
+
+                if (! $matchesFrame) {
+                    continue;
+                }
+
+                if ($frame->isLive()) {
                     return new Some($frame);
                 }
             }
@@ -112,5 +118,11 @@ final readonly class CurrentState implements CurrentStateContract
         }
 
         return None::create();
+    }
+
+    /** @phpstan-assert-if-false =WorkState $frame->state */
+    private function hasNoLiveWork(Frame $frame): bool
+    {
+        return ! $frame->isLive() || ! $frame->state instanceof WorkState;
     }
 }

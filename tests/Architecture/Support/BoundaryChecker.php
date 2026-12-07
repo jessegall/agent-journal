@@ -102,7 +102,7 @@ final readonly class BoundaryChecker
 
         $violations = $isStateListenerUse ? [] : $this->eventViolations($use, $user, $owner);
 
-        if ($user !== null && $user->requiresDomain($owner)) {
+        if ($user !== null && ($user->requiresDomain($owner) || $user->hasOptionalRequirement($owner))) {
             return $violations;
         }
 

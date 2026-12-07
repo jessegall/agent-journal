@@ -36,9 +36,10 @@ final readonly class IssueSetupCommandLineHandler implements CommandHandler
     public function handle(IssueSetupCommandLineCommand $command): Generator
     {
         $run = $this->run->resolve();
+
         $run->assertRevision($command->revision);
 
-        $attempt = yield from Child::result(new IssueProjectExportAttemptCommand($command->codeDigest, null));
+        $attempt = yield from Child::result(new IssueProjectExportAttemptCommand($command->codeDigest));
 
         $run->waitOn($attempt->id);
 

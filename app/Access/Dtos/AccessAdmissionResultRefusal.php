@@ -24,8 +24,8 @@ final class AccessAdmissionResultRefusal extends Dto
         public readonly AgentText $reason,
         public readonly AgentText $correction,
         #[Ulid]
-        public readonly string|null $requestId,
-        public readonly string|null $next,
+        public readonly string|null $requestId = null,
+        public readonly string|null $next = null,
     ) {}
 
     public static function of(
@@ -35,7 +35,7 @@ final class AccessAdmissionResultRefusal extends Dto
         AgentText $reason,
         AgentText $correction,
     ): self {
-        return new self($code, $node, self::redacted($source), $reason, $correction, null, null);
+        return new self($code, $node, self::redacted($source), $reason, $correction);
     }
 
     /**
@@ -77,10 +77,15 @@ final class AccessAdmissionResultRefusal extends Dto
         $text = (string) preg_replace('#://[^/\s:@]+:[^/\s@]+@#', '://***@', $text);
         $escaped = addcslashes($text, "\0..\37\177");
 
-        if (strlen($escaped) > self::EXCERPT_LENGTH) {
+        if (self::exceedsExcerptLength($escaped)) {
             return substr($escaped, 0, self::EXCERPT_LENGTH).'...';
         }
 
         return $escaped;
+    }
+
+    private static function exceedsExcerptLength(string $escaped): bool
+    {
+        return strlen($escaped) > self::EXCERPT_LENGTH;
     }
 }

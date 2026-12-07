@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Tests\Commands;
 
-use App\Scripts\Commands\SaveScriptTemplate\SaveScriptTemplateCommand;
-use App\Scripts\Data\ScriptSource;
 use App\States\Contracts\StateBuilder;
+use Domain\Scripts\Commands\SaveScriptTemplate\SaveScriptTemplateCommand;
+use Domain\Scripts\Data\ScriptSource;
 use Domain\Sequences\Commands\DefineSequence\DefineSequenceCommand;
 use Domain\Sequences\Commands\StartSequenceRun\StartSequenceRunCommand;
 use Domain\Sequences\Data\SequenceStepData;

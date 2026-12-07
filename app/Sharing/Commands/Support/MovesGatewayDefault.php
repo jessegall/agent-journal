@@ -30,7 +30,7 @@ trait MovesGatewayDefault
             throw GatewayNotSetUp::forDefault($configuration->gateway_key, $setupCheck->problems);
         }
 
-        if ($configuration->is_default) {
+        if ($this->isDefaultGateway($configuration)) {
             return;
         }
 
@@ -39,5 +39,10 @@ trait MovesGatewayDefault
         }
 
         $configuration->makeDefault();
+    }
+
+    private function isDefaultGateway(ShareGatewayConfiguration $configuration): bool
+    {
+        return (bool) ($configuration->is_default);
     }
 }

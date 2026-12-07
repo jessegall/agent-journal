@@ -31,7 +31,7 @@ final readonly class DurableSubscriberRegistry
         foreach ($this->listeners->availableListenersOf($event::class, ListenerLane::Durable) as $name) {
             $listener = $this->durableListenerNamed($name);
 
-            if ($listener !== null && $listener->accepts($event)) {
+            if ($this->hasAcceptingListener($listener, $event)) {
                 $keys[] = self::keyOf($listener::class);
             }
         }
@@ -66,13 +66,13 @@ final readonly class DurableSubscriberRegistry
      */
     private function durableListenerNamed(mixed $name): DurableListener|null
     {
-        if (! is_string($name)) {
+        if (! $this->isNameText($name)) {
             return null;
         }
 
         $listener = $this->container->make(explode('@', $name, 2)[0]);
 
-        if ($listener instanceof DurableListener) {
+        if ($this->isDurableListener($listener)) {
             return $listener;
         }
 
@@ -85,5 +85,25 @@ final readonly class DurableSubscriberRegistry
     private static function keyOf(string $class): string
     {
         return Reflector::of($class)->attribute(Durable::class)->key;
+    }
+
+    /** @phpstan-assert-if-true string $name */
+    private function isNameText(mixed $name): bool
+    {
+        return is_string($name);
+    }
+
+    /** @phpstan-assert-if-true DurableListener $listener */
+    private function isDurableListener(mixed $listener): bool
+    {
+        return $listener instanceof DurableListener;
+    }
+
+    /** @phpstan-assert-if-true !=null $listener */
+    private function hasAcceptingListener(
+        DurableListener|null $listener,
+        RecordedChange $event,
+    ): bool {
+        return $listener !== null && $listener->accepts($event);
     }
 }

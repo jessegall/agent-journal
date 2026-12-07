@@ -30,7 +30,7 @@ abstract class AbstractResolver implements Resolver
      */
     public function resolve(): mixed
     {
-        if (! $this->hasValue) {
+        if (! $this->hasValue()) {
             $this->value = $this->resolveValue();
             $this->hasValue = true;
         }
@@ -45,7 +45,7 @@ abstract class AbstractResolver implements Resolver
      */
     final public function resolvedValue(): Option
     {
-        if (! $this->hasValue) {
+        if (! $this->hasValue()) {
             return None::create();
         }
 
@@ -75,4 +75,9 @@ abstract class AbstractResolver implements Resolver
      * @return T
      */
     abstract protected function resolveValue(): mixed;
+
+    private function hasValue(): bool
+    {
+        return (bool) ($this->hasValue);
+    }
 }

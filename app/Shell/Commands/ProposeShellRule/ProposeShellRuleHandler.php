@@ -10,6 +10,7 @@ use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Data\ProposalReceipt;
 use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\RuleProposalRefused;
+use App\Shell\Models\RuleProposal;
 use App\Shell\Models\ShellRequest;
 use App\Shell\ProposalCheck;
 use App\Shell\ShellRuleProposalService;
@@ -48,6 +49,7 @@ final readonly class ProposeShellRuleHandler implements CommandHandler
     public function handle(ProposeShellRuleCommand $command): ProposalReceipt
     {
         $actor = $command->actor();
+
         $request = $this->request->resolve();
 
         return $this->openProposal($command, $request, $actor);
@@ -70,10 +72,15 @@ final readonly class ProposeShellRuleHandler implements CommandHandler
             $request,
         );
 
-        if ($proposal->wasRecentlyCreated) {
+        if ($this->wasJustCreated($proposal)) {
             $request->replyWith($proposal);
         }
 
         return ProposalReceipt::of($proposal, $proposed);
+    }
+
+    private function wasJustCreated(RuleProposal $proposal): bool
+    {
+        return (bool) ($proposal->wasRecentlyCreated);
     }
 }

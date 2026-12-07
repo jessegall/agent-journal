@@ -95,14 +95,14 @@ final class ChatWindowResolver extends PageDataResolver
      */
     private function soleAgentOf(array $members): ChatAgent|null
     {
-        if (count($members) !== 1) {
+        if ($this->hasUnexpectedMemberCount($members)) {
             return null;
         }
 
         return $this->visibleOrPrivate($members[0]->id);
     }
 
-    private function agentIdOf(ChatAgent|null $agent): string|Optional
+    private function agentIdOf(ChatAgent|null $agent = null): string|Optional
     {
         if ($agent === null) {
             return Optional::create();
@@ -123,5 +123,11 @@ final class ChatWindowResolver extends PageDataResolver
         } catch (StackTargetRefused $refused) {
             throw PrivateRecordMissing::forReader($refused);
         }
+    }
+
+    /** @param  array<array-key, mixed>  $members */
+    private function hasUnexpectedMemberCount(array $members): bool
+    {
+        return count($members) !== 1;
     }
 }

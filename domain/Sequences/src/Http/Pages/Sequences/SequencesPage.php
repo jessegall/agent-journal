@@ -54,7 +54,7 @@ final class SequencesPage extends ListPageLayout
         public readonly bool $canReadRuns,
         #[Ulid]
         #[Hidden, Resolver(SequenceIdResolver::class)]
-        public readonly string|null $sequenceId,
+        public readonly string|null $sequenceId = null,
     ) {}
 
     public function component(): string

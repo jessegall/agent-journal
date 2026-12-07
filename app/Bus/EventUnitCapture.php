@@ -41,8 +41,13 @@ final readonly class EventUnitCapture implements RecordCapture
      */
     public function raising(Model&EventSource $record): void
     {
-        if ($this->units->activeFor($record->getConnection())->isEmpty() && ! $this->outsideCommands->isAllowed()) {
+        if ($this->needsActiveEventUnit($record)) {
             throw RaisedOutsideUnit::for($record::class);
         }
+    }
+
+    private function needsActiveEventUnit(mixed $record): bool
+    {
+        return $this->units->activeFor($record->getConnection())->isEmpty() && ! $this->outsideCommands->isAllowed();
     }
 }

@@ -23,7 +23,7 @@ final class AgentProjectSetData extends Data
     public function __construct(
         #[DataCollectionOf(AgentProjectChoiceData::class)]
         public readonly array $projects,
-        public readonly string|null $mainProjectId,
+        public readonly string|null $mainProjectId = null,
     ) {}
 
     public static function ofAgent(string $agentId): self

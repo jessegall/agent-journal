@@ -7,7 +7,7 @@ namespace Tests\Fixtures\HandBuiltRequestValues;
 use App\Agents\Dtos\AgentStart;
 use App\Agents\Dtos\AgentStartConfiguration;
 use App\Drivers\DriverKey;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -23,7 +23,7 @@ final class StartRequest extends FormRequest
             'account',
             'haiku',
             'low',
-        ), ProfileKey::fromString('agent'));
+        ), StartProfileKey::fromString('agent'));
     }
 
     public function startFromTheForm(): AgentStart

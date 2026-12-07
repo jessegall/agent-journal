@@ -6,6 +6,7 @@ namespace Tests\Routes\Settings;
 
 use App\Http\Pages\Settings\SettingsPage;
 use Inertia\Testing\AssertableInertia;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -35,5 +36,10 @@ final class SettingsControllerGroupGetTest extends GuardedRouteEntryTestCase
         $journal->owner()->installProfiles();
 
         return RouteCall::as(Caller::User)->parameters(['settingGroup' => 'general']);
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

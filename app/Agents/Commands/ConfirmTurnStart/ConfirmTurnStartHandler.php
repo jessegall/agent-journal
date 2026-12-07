@@ -29,11 +29,11 @@ final readonly class ConfirmTurnStartHandler implements CommandHandler
             $command->turnId,
             fn (SessionTurn $turn, AgentSession $session) => $this->confirm($turn, $session, $command->containerId),
         );
-
         $isAccepted = $confirmed !== false;
+
         $this->routine->recordDecision($command, $isAccepted);
 
-        if ($confirmed instanceof WatchTurn) {
+        if ($this->isWatchTurn($confirmed)) {
             yield AfterCommit::job($confirmed);
         }
 
@@ -42,7 +42,7 @@ final readonly class ConfirmTurnStartHandler implements CommandHandler
 
     private function confirm(SessionTurn $turn, AgentSession $session, string $containerId): bool|WatchTurn
     {
-        if ($turn->container_id !== $containerId) {
+        if ($this->hasDifferentContainer($turn, $containerId)) {
             return false;
         }
 
@@ -60,5 +60,16 @@ final readonly class ConfirmTurnStartHandler implements CommandHandler
         $session->runIn($containerId);
 
         return new WatchTurn($turn->session_id, $turn->id);
+    }
+
+    /** @phpstan-assert-if-true WatchTurn $confirmed */
+    private function isWatchTurn(mixed $confirmed): bool
+    {
+        return $confirmed instanceof WatchTurn;
+    }
+
+    private function hasDifferentContainer(SessionTurn $turn, string $containerId): bool
+    {
+        return $turn->container_id !== $containerId;
     }
 }

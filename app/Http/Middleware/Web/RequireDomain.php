@@ -31,7 +31,7 @@ final readonly class RequireDomain
         }
 
         // A page of a switched-off area leads to its switch in Settings and says so; any other request finds nothing.
-        if (! $request->isMethod('GET') || $request->expectsJson()) {
+        if ($this->needsDirectResponse($request)) {
             throw new NotFoundHttpException();
         }
 
@@ -41,5 +41,10 @@ final readonly class RequireDomain
             $url,
             "{$domain} is switched off. Switch it on here to open its pages.",
         );
+    }
+
+    private function needsDirectResponse(Request $request): bool
+    {
+        return ! $request->isMethod('GET') || $request->expectsJson();
     }
 }

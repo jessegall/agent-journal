@@ -188,7 +188,7 @@ class AgentStackRecordResolver extends ModelResolver
     }
 
     /** @return Option<AgentStackRecord> */
-    private static function activeRecord(AgentStackRecord|null $record): Option
+    private static function activeRecord(AgentStackRecord|null $record = null): Option
     {
         return Option::fromValue($record)->filter(fn (AgentStackRecord $candidate) => $candidate->isActive());
     }

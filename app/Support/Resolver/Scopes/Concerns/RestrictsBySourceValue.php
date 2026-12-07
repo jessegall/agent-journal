@@ -79,7 +79,7 @@ trait RestrictsBySourceValue
     {
         $value = self::valueOf($this->source, $context);
 
-        if ($value->isDefined() && get_debug_type($value->get()) !== $type && ! self::isInstanceOf($value->get(), $type)) {
+        if ($this->hasDifferentValueType($value, $type)) {
             throw EntryValueRefused::unusableValue($type, get_debug_type($value->get()));
         }
 
@@ -93,13 +93,13 @@ trait RestrictsBySourceValue
      */
     private static function valueOf(ScopeSource $source, ResolverContext $context): Option
     {
-        if ($source instanceof ModelResolver) {
+        if (self::isModelResolver($source)) {
             return Some::create($source->recordIn($context));
         }
 
         $value = self::entryValueOf($source, $context);
 
-        if ($value instanceof Option) {
+        if (self::isOption($value)) {
             return $value;
         }
 
@@ -108,7 +108,7 @@ trait RestrictsBySourceValue
 
     private static function entryValueOf(ScopeSource $source, ResolverContext $context): mixed
     {
-        if (! $source instanceof Bind) {
+        if (! self::isBind($source)) {
             throw EntryValueRefused::unusableValue('an entry value or a resolver', $source::class);
         }
 
@@ -118,5 +118,29 @@ trait RestrictsBySourceValue
     private static function isInstanceOf(mixed $value, string $type): bool
     {
         return Reflector::exists($type) && Reflector::of($type)->isInstance($value);
+    }
+
+    /** @phpstan-assert-if-true ModelResolver<*, *> $source */
+    private static function isModelResolver(ScopeSource $source): bool
+    {
+        return $source instanceof ModelResolver;
+    }
+
+    /** @phpstan-assert-if-true Option<mixed> $value */
+    private static function isOption(mixed $value): bool
+    {
+        return $value instanceof Option;
+    }
+
+    /** @phpstan-assert-if-true Bind $source */
+    private static function isBind(ScopeSource $source): bool
+    {
+        return $source instanceof Bind;
+    }
+
+    /** @param  \PhpOption\Option<*>  $value */
+    private function hasDifferentValueType(Option $value, string $type): bool
+    {
+        return $value->isDefined() && get_debug_type($value->get()) !== $type && ! self::isInstanceOf($value->get(), $type);
     }
 }

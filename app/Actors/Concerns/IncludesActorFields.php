@@ -32,8 +32,10 @@ trait IncludesActorFields
         $type = $properties['actorType'] ?? null;
         $id = $properties['actorId'] ?? null;
 
-        if (is_string($type) && is_string($id)) {
-            $properties['actor'] = ActorReference::fromStored($type, $id);
+        $reference = ActorReference::fromStoredFields($type, $id);
+
+        if ($reference !== null) {
+            $properties['actor'] = $reference;
         }
 
         unset($properties['actorType'], $properties['actorId']);

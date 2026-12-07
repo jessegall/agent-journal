@@ -65,8 +65,7 @@ final class BehaviourTypeRegistry
         $methods = $finder->findInstanceOf($resolved, ClassMethod::class);
 
         foreach ($methods as $candidate) {
-            if ($candidate->name->toString() === 'behaviours'
-                && $candidate->name->getStartLine() === $method->startLine()) {
+            if ($this->isDeclaredBehavioursMethod($candidate, $method)) {
                 return $this->instantiations($candidate, $finder);
             }
         }
@@ -90,7 +89,7 @@ final class BehaviourTypeRegistry
         $made = $finder->findInstanceOf($statements, New_::class);
 
         foreach ($made as $instantiation) {
-            if (! $instantiation->class instanceof Name) {
+            if (! $this->hasNamedBehaviourType($instantiation)) {
                 continue;
             }
 
@@ -102,5 +101,19 @@ final class BehaviourTypeRegistry
         }
 
         return array_values(array_unique($classes));
+    }
+
+    private function isDeclaredBehavioursMethod(
+        ClassMethod $candidate,
+        ReflectedMethod $method,
+    ): bool {
+        return $candidate->name->toString() === 'behaviours'
+            && $candidate->name->getStartLine() === $method->startLine();
+    }
+
+    /** @phpstan-assert-if-true Name $instantiation->class */
+    private function hasNamedBehaviourType(New_ $instantiation): bool
+    {
+        return $instantiation->class instanceof Name;
     }
 }

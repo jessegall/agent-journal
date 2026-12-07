@@ -39,8 +39,10 @@ use Domain\Chat\Http\Resolvers\AgentDriversResolver;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Resolvers\ChatResolver;
+use Domain\Chat\Resources\ChatMessageResource;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\Docking\DockPageReader;
+use Domain\Chat\Support\Wire\EncodedCard;
 use Domain\Questions\Contracts\QuestionSummaryReader;
 use Domain\Questions\Support\ShownQuestion;
 use Illuminate\Database\Eloquent\Collection as ModelCollection;
@@ -114,7 +116,7 @@ final readonly class ChatWindowReader
     /**
      * Up to a page of entries before the entry named, oldest first; the newest page when none is named.
      */
-    public function entriesBefore(string $inboxId, string|null $beforeId): ChatItemsPageData
+    public function entriesBefore(string $inboxId, string|null $beforeId = null): ChatItemsPageData
     {
         return $this->entriesOfPage($inboxId, $beforeId, $this->viewerModel());
     }
@@ -253,7 +255,7 @@ final readonly class ChatWindowReader
 
             $event = $events[$resource->id] ?? null;
 
-            if ($resource->type === ChatMessageType::Event && $event !== null) {
+            if ($this->isEventMessage($resource, $event)) {
                 $fields['event'] = $event;
             }
 
@@ -285,7 +287,7 @@ final readonly class ChatWindowReader
 
         $message = $record->source;
 
-        if (! $message instanceof Message) {
+        if (! $this->isMessage($message)) {
             return [];
         }
 
@@ -426,7 +428,7 @@ final readonly class ChatWindowReader
         return $this->participants->reader($this->actors->actor());
     }
 
-    private function runningCommand(ChatAgent|null $agent): RunningCommandData|Optional
+    private function runningCommand(ChatAgent|null $agent = null): RunningCommandData|Optional
     {
         if ($agent === null) {
             return Optional::create();
@@ -477,5 +479,19 @@ final readonly class ChatWindowReader
             'label' => $names->nameOf($member) ?? $member->text(),
             'driver' => $drivers[$member->text()] ?? null,
         ]), $members);
+    }
+
+    /** @phpstan-assert-if-true Message $message */
+    private function isMessage(mixed $message): bool
+    {
+        return $message instanceof Message;
+    }
+
+    /** @phpstan-assert-if-true !=null $event */
+    private function isEventMessage(
+        ChatMessageResource $resource,
+        EncodedCard|null $event = null,
+    ): bool {
+        return $resource->type === ChatMessageType::Event && $event !== null;
     }
 }

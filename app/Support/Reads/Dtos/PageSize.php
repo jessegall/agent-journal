@@ -19,18 +19,23 @@ final class PageSize extends Dto
     /**
      * @throws ValidationException
      */
-    public static function of(int|null $records): self
+    public static function of(int|null $records = null): self
     {
         $settings = Container::getInstance()->make(ReadConfiguration::class);
         $requested = $records ?? $settings->defaultLimit;
         $maximum = $settings->pageMax;
 
-        if ($requested < 1 || $requested > $maximum) {
+        if (self::isOutsidePageLimits($requested, $maximum)) {
             throw ValidationException::withMessages(
                 ['per_page' => "A page shows 1 to {$maximum} rows, not {$requested}."],
             );
         }
 
         return new self($requested);
+    }
+
+    private static function isOutsidePageLimits(int $requested, int $maximum): bool
+    {
+        return $requested < 1 || $requested > $maximum;
     }
 }

@@ -11,6 +11,7 @@ use App\Bus\Contracts\Pipe;
 use App\Bus\Results\ResultFrameFactory;
 use App\Drivers\Hooks\CallStages\SettledCall;
 use App\Drivers\Hooks\CallStages\WalkedCall;
+use App\States\Contracts\Events\Event;
 
 /**
  * Gives the open attempt the commands and facts the states answered the hook with, in their order, for after the hook
@@ -23,7 +24,7 @@ final readonly class PublishHookEffect implements Pipe
     public function handle(WalkedCall $walked): SettledCall
     {
         foreach ($walked->reply->effects as $effect) {
-            if (! $effect instanceof Command) {
+            if (! $this->isCommandEffect($effect)) {
                 $this->replies->afterCommit($effect);
 
                 continue;
@@ -38,5 +39,15 @@ final readonly class PublishHookEffect implements Pipe
         }
 
         return $walked->settled();
+    }
+
+    /**
+     * @param  Command<mixed>|Event  $effect
+     *
+     * @phpstan-assert-if-true Command<mixed> $effect
+     */
+    private function isCommandEffect(Command|Event $effect): bool
+    {
+        return $effect instanceof Command;
     }
 }

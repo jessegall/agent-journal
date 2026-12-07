@@ -40,10 +40,15 @@ final readonly class ProcessPolicy implements Policy
         $isRequester = $request->isByActor(ActorReference::of($caller));
         $administers = $this->gate->forUser($caller)->allows(AccessType::AdministerProcesses->ability(), ShellRequest::class);
 
-        if ($isRequester || $administers) {
+        if ($this->canReadProcess($isRequester, $administers)) {
             return Response::allow();
         }
 
         return Response::deny('Only the requester or an administrator changes this request.');
+    }
+
+    private function canReadProcess(bool $isRequester, bool $administers): bool
+    {
+        return $isRequester || $administers;
     }
 }

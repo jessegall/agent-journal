@@ -66,7 +66,7 @@ final readonly class AssignmentTransaction implements AssignmentTransactionContr
                     TransactionSetup::isolated(TransactionIsolation::RepeatableRead),
                 );
             } catch (QueryException $failure) {
-                if (! in_array($failure->getCode(), self::RETRYABLE_STATES, true)) {
+                if (! $this->isRetryable($failure)) {
                     throw $failure;
                 }
 
@@ -75,5 +75,10 @@ final readonly class AssignmentTransaction implements AssignmentTransactionContr
                 }
             }
         }
+    }
+
+    private function isRetryable(QueryException $failure): bool
+    {
+        return in_array($failure->getCode(), self::RETRYABLE_STATES, true);
     }
 }

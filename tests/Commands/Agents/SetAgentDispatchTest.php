@@ -4,16 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
+use App\Access\Data\SessionAuthorization;
 use App\Agents\Commands\SetAgentDispatch\SetAgentDispatchCommand;
 use App\Agents\Enums\DispatchSetting;
 use App\Agents\Exceptions\DispatchSettingRefused;
 use App\Agents\Models\Agent;
 use App\Bus\Exceptions\CommandNotRegistered;
-use App\Profiles\Data\ProfileAuthorization;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Resolvers\Agents\AgentResolver;
-use App\Sessions\Contracts\ProfileRepository;
+use App\Sessions\Contracts\AgentProfileReader;
 use Illuminate\Support\Str;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -98,10 +99,15 @@ final class SetAgentDispatchTest extends TestCase
         return [$model->canDispatch($profile), $model->canDispatchNative($profile)];
     }
 
-    private function profileOf(Agent $agent): ProfileAuthorization
+    private function profileOf(Agent $agent): SessionAuthorization
     {
         $key = $agent->profile_key;
 
-        return $this->app->make(ProfileRepository::class)->snapshotFor($key)->authorization;
+        return $this->app->make(AgentProfileReader::class)->snapshotFor($key)->authorization;
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

@@ -79,7 +79,7 @@ final class ProjectCloneRoutine extends Routine implements PipelineRoutine
         $notice = $this->notice;
         $this->notice = null;
 
-        if ($notice === null || ! $running->hasChanged($notice)) {
+        if ($this->hasNoProgressChange($notice, $running)) {
             throw RoutinePayloadInvalid::forType(ProjectProgress::class);
         }
 
@@ -89,5 +89,13 @@ final class ProjectCloneRoutine extends Routine implements PipelineRoutine
     public static function isFollowing(RunningProjectCommand $running): bool
     {
         return $running->progress->isFollowing;
+    }
+
+    /** @phpstan-assert-if-false !=null $notice */
+    private function hasNoProgressChange(
+        ProjectProgress|null $notice,
+        RunningProjectCommand $running,
+    ): bool {
+        return $notice === null || ! $running->hasChanged($notice);
     }
 }

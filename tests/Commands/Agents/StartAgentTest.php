@@ -11,9 +11,10 @@ use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
 use App\Drivers\DriverKey;
 use App\Drivers\Exceptions\TerminalStartRefused;
-use App\Profiles\Data\ProfileBase;
-use App\Profiles\ProfileKey;
 use App\Resolvers\Agents\AgentResolver;
+use App\Sessions\Data\ProfileBase;
+use App\Sessions\Support\StartProfileKey;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
@@ -57,8 +58,13 @@ final class StartAgentTest extends TestCase
         $this->assertDatabaseMissing('agents', ['name' => 'Writer']);
     }
 
-    private function start(string $accountId, ProfileKey $profileKey): StartAgentCommand
+    private function start(string $accountId, StartProfileKey $profileKey): StartAgentCommand
     {
         return new StartAgentCommand(new AgentStart('Writer', new AgentStartConfiguration(DriverKey::fromString('claude'), $accountId, 'haiku', 'low'), $profileKey));
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

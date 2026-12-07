@@ -26,6 +26,7 @@ final readonly class RenameAccountHandler implements CommandHandler
     public function handle(RenameAccountCommand $command): void
     {
         $account = $this->account->resolve();
+
         $account->rename($command->label);
     }
 }

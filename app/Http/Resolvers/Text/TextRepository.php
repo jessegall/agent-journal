@@ -13,9 +13,11 @@ use App\Records\Reads\Contracts\TextContent;
 use App\Support\Data\RecordIdentity;
 use App\Support\Data\TextExcerpt;
 use App\Support\Data\TextSelection;
+use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\MarkdownText;
 use App\Support\Reads\Dtos\PageSize;
 use App\Support\Text\Dtos\TextVersion;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * Reads a record's text through the record: it is authorized first, then only the version asked for is loaded.
@@ -60,7 +62,7 @@ final readonly class TextRepository
 
     public function read(RecordIdentity $target, string $version, TextSelection $selection): TextExcerpt
     {
-        if ($selection->isWholeText) {
+        if ($this->readsWholeText($selection)) {
             throw TextSelectionRefused::unbounded();
         }
 
@@ -71,14 +73,26 @@ final readonly class TextRepository
         return MarkdownText::body($this->textVersion($target, $version)->text)->excerpt($selection);
     }
 
-    private function textVersion(RecordIdentity $target, string|null $version): TextVersion
+    private function textVersion(RecordIdentity $target, string|null $version = null): TextVersion
     {
         $record = $this->records->requireReadable($target);
 
-        if ($record instanceof TextContent) {
+        if ($this->isTextContent($record)) {
             return $record->textVersion($version);
         }
 
         throw TargetHasNoText::for($target->type);
+    }
+
+    /** @phpstan-assert-if-true TextContent $record */
+    private function isTextContent(
+        Model&LockingModel $record,
+    ): bool {
+        return $record instanceof TextContent;
+    }
+
+    private function readsWholeText(TextSelection $selection): bool
+    {
+        return (bool) ($selection->isWholeText);
     }
 }

@@ -40,6 +40,7 @@ final readonly class RetireShellRuleHandler implements CommandHandler
         $reason = $command->reason;
 
         $rule->retire($command->expectedRevision, $reason);
+
         $retired = RuleRetired::forRule($rule, $reason);
 
         yield $retired->afterCommit();

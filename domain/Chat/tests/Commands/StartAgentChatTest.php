@@ -10,17 +10,18 @@ use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
 use App\Drivers\DriverKey;
 use App\Inboxes\Models\Inbox;
-use App\Profiles\Data\ProfileBase;
-use App\Profiles\ProfileKey;
 use App\Projects\Enums\WorkspaceMode;
 use App\Records\Models\NumberGroup;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxResolver;
+use App\Sessions\Data\ProfileBase;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Chat\Commands\StartAgentChat\StartAgentChatCommand;
 use Domain\Chat\Dtos\StartAgentChatInput;
 use Domain\Chat\Enums\NumberedName;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Support\Str;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
@@ -103,8 +104,13 @@ final class StartAgentChatTest extends TestCase
         return ($group?->last_number ?? 0) + 1;
     }
 
-    private function start(string $accountId, ProfileKey $profileKey, string|null $title = 'Writer'): StartAgentChatCommand
+    private function start(string $accountId, StartProfileKey $profileKey, string|null $title = 'Writer'): StartAgentChatCommand
     {
         return new StartAgentChatCommand(new StartAgentChatInput(DriverKey::fromString('claude'), $accountId, 'haiku', 'low', $profileKey, title: $title));
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

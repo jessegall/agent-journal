@@ -34,7 +34,7 @@ final readonly class WorkOccurrence
      */
     public function subjectId(): string
     {
-        if (! $this->subject instanceof SubjectReference) {
+        if (! $this->isSubjectReference()) {
             throw WorkOccurrenceStale::withoutSubject($this->typeKey);
         }
 
@@ -46,7 +46,7 @@ final readonly class WorkOccurrence
      */
     public function occurrenceNumber(): int
     {
-        if ($this->subject instanceof SubjectReference) {
+        if ($this->hasSubjectReference()) {
             return $this->subject->runNumber;
         }
 
@@ -74,5 +74,17 @@ final readonly class WorkOccurrence
         $number = $this->occurrenceNumber();
 
         return "{$this->typeKey} {$subjectId} occurrence {$number}";
+    }
+
+    /** @phpstan-assert-if-true SubjectReference $this->subject */
+    private function isSubjectReference(): bool
+    {
+        return $this->subject instanceof SubjectReference;
+    }
+
+    /** @phpstan-assert-if-true SubjectReference $this->subject */
+    private function hasSubjectReference(): bool
+    {
+        return $this->subject instanceof SubjectReference;
     }
 }

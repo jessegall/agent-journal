@@ -34,7 +34,7 @@ final readonly class ReadRoutineRun
         $reader = RoutineRecord::readerForId(self::class, $runId);
         $run = $reader->read()->getOrElse(null);
 
-        if ($run === null || $run->subject_key !== $subjectKey || $run->routine_type->key() !== $type->key()) {
+        if (self::hasNoMatchingRun($run, $subjectKey, $type)) {
             return null;
         }
 
@@ -47,5 +47,14 @@ final readonly class ReadRoutineRun
     public function read(): Option
     {
         return $this->run->resolve();
+    }
+
+    /** @phpstan-assert-if-false !=null $run */
+    private static function hasNoMatchingRun(
+        RoutineRun|null $run,
+        string $subjectKey,
+        RoutineType $type,
+    ): bool {
+        return $run === null || $run->subject_key !== $subjectKey || $run->routine_type->key() !== $type->key();
     }
 }

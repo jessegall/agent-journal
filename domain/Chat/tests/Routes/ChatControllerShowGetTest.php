@@ -9,6 +9,7 @@ use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Pages\Chat\ChatPage;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Inertia\Testing\AssertableInertia;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -135,7 +136,7 @@ final class ChatControllerShowGetTest extends GuardedRouteEntryTestCase
 
     protected static function bootedDomains(): array
     {
-        return DomainBoot::withRequirements(ChatDomain::class);
+        return ProfileFixtureBoot::alongside(...DomainBoot::withRequirements(ChatDomain::class));
     }
 
     protected function arrange(TestJournal $journal): RouteCall

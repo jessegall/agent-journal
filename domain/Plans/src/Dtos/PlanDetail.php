@@ -67,9 +67,9 @@ final class PlanDetail extends Dto
         #[Hidden]
         public readonly ActorReference $creator,
         public readonly array $phases,
-        public readonly int|null $nextTaskOffset,
-        public readonly string|null $brief,
-        public readonly string|null $finishNote,
-        public readonly string|null $cancelReason,
+        public readonly int|null $nextTaskOffset = null,
+        public readonly string|null $brief = null,
+        public readonly string|null $finishNote = null,
+        public readonly string|null $cancelReason = null,
     ) {}
 }

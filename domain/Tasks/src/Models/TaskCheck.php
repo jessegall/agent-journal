@@ -182,7 +182,7 @@ final class TaskCheck extends JournalModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function olderThan(Builder $query, string|null $afterId): void
+    protected function olderThan(Builder $query, string|null $afterId = null): void
     {
         $query->when($afterId !== null, fn (Builder $older) => $older->where('id', '<', $afterId));
     }

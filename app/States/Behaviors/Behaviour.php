@@ -22,8 +22,19 @@ abstract class Behaviour extends StateParticipant
         Event|AgentState $effect,
         string $method,
     ): void {
-        if ($receiver instanceof self && $effect instanceof AgentState) {
+        if (self::isBranchStateEffect($receiver, $effect)) {
             throw HandlerResultRefused::at($method, $effect, 'a behavior cannot push a state');
         }
+    }
+
+    /**
+     * @phpstan-assert-if-true =self $receiver
+     * @phpstan-assert-if-true =\App\States\AgentState $effect
+     */
+    private static function isBranchStateEffect(
+        StateParticipant $receiver,
+        AgentState|Event $effect,
+    ): bool {
+        return $receiver instanceof self && $effect instanceof AgentState;
     }
 }

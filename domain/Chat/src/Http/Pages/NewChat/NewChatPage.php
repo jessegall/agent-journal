@@ -6,6 +6,7 @@ namespace Domain\Chat\Http\Pages\NewChat;
 
 use App\Accounts\Data\AccountListData;
 use App\Accounts\Data\SignInReceiptData;
+use App\Agents\Resources\ProfileResource;
 use App\Http\Attributes\Resolver;
 use App\Http\Enums\PageData;
 use App\Http\LiveEventList;
@@ -13,9 +14,8 @@ use App\Http\Pages\Accounts\Resolvers\AccountAddFormResolver;
 use App\Http\Pages\Accounts\Resolvers\SignInReceiptResolver;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Projects\Resolvers\ProjectChoicesResolver;
-use App\Profiles\ProfileKey;
-use App\Profiles\Resources\ProfileResource;
 use App\Projects\Data\ProjectChoiceData;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Chat\Data\ChatData;
 use Domain\Chat\Http\Pages\Chat\HasChatScroll;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ChatWindowResolver;
@@ -51,7 +51,7 @@ final class NewChatPage extends PageObject
         #[DataCollectionOf(ProfileResource::class), Resolver(ProfilesResolver::class)]
         public readonly ClosureLazy|Collection $profiles,
         #[Resolver(DefaultProfileKeyResolver::class)]
-        public readonly ClosureLazy|ProfileKey $defaultProfileKey,
+        public readonly ClosureLazy|StartProfileKey $defaultProfileKey,
         #[DataCollectionOf(ProjectChoiceData::class), Resolver(ProjectChoicesResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
         public readonly LiveProp|array $projectChoices,
         #[Ulid, Resolver(StartProjectIdResolver::class)]
@@ -65,7 +65,7 @@ final class NewChatPage extends PageObject
         #[Resolver(AccountAddFormResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
         public readonly OptionalProp|AccountListData $addAccountForm,
         #[Resolver(SignInReceiptResolver::class, invalidatedBy: [PageData::SignInReceipts])]
-        public readonly LiveProp|SignInReceiptData|null $signInReceipt,
+        public readonly LiveProp|SignInReceiptData|null $signInReceipt = null,
     ) {}
 
     public function component(): string

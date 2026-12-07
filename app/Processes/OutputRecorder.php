@@ -72,11 +72,16 @@ final readonly class OutputRecorder implements OutputRecorderContract
             $this->files->makeFolder($chunk->parent(), Permission::OwnerOnly);
             $this->files->create($chunk, $bytes);
         } catch (ExistingFileRefusal $failure) {
-            if ($this->files->read($chunk) !== $bytes) {
+            if ($this->hasDifferentChunk($chunk, $bytes)) {
                 throw OutputStorageFailed::forChunk($chunk, $bytes, $failure);
             }
         } catch (FileUnwritable $failure) {
             throw OutputStorageFailed::forChunk($chunk, $bytes, $failure);
         }
+    }
+
+    private function hasDifferentChunk(FilePath $chunk, string $bytes): bool
+    {
+        return $this->files->read($chunk) !== $bytes;
     }
 }

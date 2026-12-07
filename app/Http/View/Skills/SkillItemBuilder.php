@@ -4,17 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\View\Skills;
 
-use App\Profiles\Models\Profile;
-use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Skills\DisabledSkillResolver;
+use App\Sessions\Contracts\ProfileSettingsReader;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillEntry;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Enums\SkillOrigin;
-use App\Skills\Models\ProfileSkill;
 use App\Skills\Shipped\JournalSkill;
+use App\Skills\Support\ProfileSkillChoiceList;
 use App\Support\Resolver\Attributes\Resolver;
-use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
@@ -32,12 +30,10 @@ final readonly class SkillItemBuilder
         #[Resolver]
         private DisabledSkillResolver $skill,
 
-        #[Resolver]
-        private ProfileResolver $profile,
-
         // ----------[ Dependencies ]----------
 
         private SkillRepository $catalogue,
+        private ProfileSettingsReader $profiles,
 
     ) {}
 
@@ -47,9 +43,9 @@ final readonly class SkillItemBuilder
     public function all(): array
     {
         $disabled = $this->skill->keys()->resolve();
-        $listed = $this->profile->listed(self::PROFILES)->many()->resolve();
+        $listed = $this->profiles->skillChoices(self::PROFILES);
         $refused = $this->refusedCountsOf($listed);
-        $profiles = $listed->count();
+        $profiles = count($listed);
 
         return array_map(
             fn (SkillEntry $entry) => $this->itemOf($entry, $disabled, $this->profileCountWith($entry, $profiles, $refused)),
@@ -101,14 +97,21 @@ final readonly class SkillItemBuilder
     /**
      * How many of the profiles refuse each skill, by skill key.
      *
-     * @param  Collection<int, Profile>  $profiles
+     * @param  list<ProfileSkillChoiceList>  $profiles
      * @return array<string, int>
      */
-    private function refusedCountsOf(Collection $profiles): array
+    private function refusedCountsOf(array $profiles): array
     {
-        $accesses = $profiles->flatMap(static fn (Profile $profile) => $profile->skillAccesses);
-        $refused = $accesses->filter(static fn (ProfileSkill $record) => $record->access === SkillAccess::None);
+        $refused = [];
 
-        return $refused->countBy(static fn (ProfileSkill $record) => $record->skill_key)->all();
+        foreach ($profiles as $profile) {
+            foreach ($profile->accesses as $key => $access) {
+                if ($access === SkillAccess::None) {
+                    $refused[] = $key;
+                }
+            }
+        }
+
+        return array_count_values($refused);
     }
 }

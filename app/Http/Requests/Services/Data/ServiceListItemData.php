@@ -49,7 +49,7 @@ final class ServiceListItemData extends Data
         public readonly ServiceStatus $status,
         public readonly bool $isRunning,
         public readonly string $state,
-        public readonly string|null $detail,
-        public readonly Optional|ContainerUsage|null $usage,
+        public readonly string|null $detail = null,
+        public readonly Optional|ContainerUsage|null $usage = null,
     ) {}
 }

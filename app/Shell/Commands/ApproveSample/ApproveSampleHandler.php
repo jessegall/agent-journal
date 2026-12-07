@@ -48,13 +48,13 @@ final readonly class ApproveSampleHandler implements CommandHandler
     {
         $request = $this->request->resolve();
 
-        if ($command->commandDigest !== $request->source_digest) {
+        if ($this->hasChangedSource($command, $request)) {
             throw SampleRefused::otherCommand($request->id);
         }
 
         $declaration = $this->declarationFor($request, $command->expectedRevision);
-
         $permit = $this->evidence->issueForRequest($request, $declaration->payload);
+
         $request->approveSample();
 
         return $permit;
@@ -62,23 +62,35 @@ final readonly class ApproveSampleHandler implements CommandHandler
 
     private function declarationFor(ShellRequest $request, int $revision): RuleProposalRevision
     {
-        $id = $request->id;
+        $requestId = $request->id;
 
-        $missing = SampleRefused::declarationMissing($id, $revision);
+        $missing = SampleRefused::declarationMissing($requestId, $revision);
         $declaration = $request->proposalRevisionReplying($revision)->getOrThrow($missing);
 
         $proposal = $declaration->proposal;
 
         $currentRevision = $proposal->current_revision;
 
-        if ($currentRevision !== $revision) {
-            throw SampleRefused::stale($id, $revision, $currentRevision);
+        if ($this->hasChangedRevision($currentRevision, $revision)) {
+            throw SampleRefused::stale($requestId, $revision, $currentRevision);
         }
 
         if ($declaration->payload->classes->isEmpty()) {
-            throw SampleRefused::effectsUnknown($id);
+            throw SampleRefused::effectsUnknown($requestId);
         }
 
         return $declaration;
+    }
+
+    private function hasChangedSource(
+        ApproveSampleCommand $command,
+        ShellRequest $request,
+    ): bool {
+        return $command->commandDigest !== $request->source_digest;
+    }
+
+    private function hasChangedRevision(int $currentRevision, int $revision): bool
+    {
+        return $currentRevision !== $revision;
     }
 }

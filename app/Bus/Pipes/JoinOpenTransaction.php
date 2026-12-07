@@ -60,20 +60,18 @@ final readonly class JoinOpenTransaction implements Pipe
     {
         $open = $this->currentTransaction->isolation() ?? $this->transaction->isolation();
 
-        if (! $this->currentTransaction->isActive() && ! $this->transaction->hasLimits()) {
+        if ($this->needsNoTransaction()) {
             throw CommandTransactionMismatch::for(
                 $run->name(),
                 'the open transaction has no lock and statement limits; open it through the bus or the stack transaction',
             );
         }
 
-        if ($this->currentTransaction->isActive()
-            && $run->isolation === TransactionIsolation::ReadCommitted
-            && $open === TransactionIsolation::RepeatableRead->value) {
+        if ($this->hasIncompatibleIsolation($run, $open)) {
             return TransactionIsolation::RepeatableRead;
         }
 
-        if ($open !== $run->isolation->value) {
+        if ($this->needsDifferentIsolation($open, $run)) {
             $outer = $this->currentTransaction->commandName() ?? 'code outside the bus';
 
             throw CommandTransactionMismatch::for(
@@ -113,5 +111,22 @@ final readonly class JoinOpenTransaction implements Pipe
         }
 
         return $next($joined);
+    }
+
+    private function needsDifferentIsolation(string $open, CommandTransactionRun $run): bool
+    {
+        return $open !== $run->isolation->value;
+    }
+
+    private function needsNoTransaction(): bool
+    {
+        return ! $this->currentTransaction->isActive() && ! $this->transaction->hasLimits();
+    }
+
+    private function hasIncompatibleIsolation(CommandTransactionRun $run, string $open): bool
+    {
+        return $this->currentTransaction->isActive()
+            && $run->isolation === TransactionIsolation::ReadCommitted
+            && $open === TransactionIsolation::RepeatableRead->value;
     }
 }

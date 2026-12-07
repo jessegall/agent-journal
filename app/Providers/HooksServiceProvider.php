@@ -27,12 +27,12 @@ use App\Drivers\Hooks\Hook\RetentionPeriod;
 use App\Drivers\Models\HookCall;
 use App\Processes\Contracts\StopEvidence as StopEvidenceContract;
 use App\Processes\Contracts\StopPlanner;
+use App\Processes\NoStopPreparation;
 use App\Processes\Readers\Contracts\Work\WorkProgress as WorkProgressContract;
 use App\Processes\Readers\WorkProgress;
 use App\Processes\Repositories\Support\StopEvidence;
 use App\Projects\Contracts\Work\StackTransaction as StackTransactionContract;
 use App\Providers\Concerns\LoadsCoreRoutes;
-use App\Scripts\NoStopPreparation;
 use App\Sessions\Exceptions\InvalidBaseState;
 use App\Sessions\Models\StopCheck;
 use App\Sessions\States\Support\SessionBaseStateFactory;
@@ -42,6 +42,7 @@ use App\States\AgentFocusStore;
 use App\States\AgentState;
 use App\States\CallerStackTargetReader;
 use App\States\Contracts\FrameFactory as FrameFactoryContract;
+use App\States\Contracts\ScriptMomentRunner;
 use App\States\Contracts\StackInspectionQuery as StackInspectionQueryContract;
 use App\States\Contracts\StateBuilder as StateBuilderContract;
 use App\States\Contracts\StateTypeCatalogue as StateTypeCatalogueContract;
@@ -54,6 +55,7 @@ use App\States\CurrentState;
 use App\States\Declarations\StateMethodRegistry;
 use App\States\FrameFactory;
 use App\States\IncomingWorkRegistry;
+use App\States\NoScriptMomentRunner;
 use App\States\RootState;
 use App\States\StackInspectionQuery;
 use App\States\StackStatePushService;
@@ -148,18 +150,15 @@ final class HooksServiceProvider extends ServiceProvider
      */
     private static function baseStateOf(mixed $entry): string
     {
-        if (! is_string($entry) || ! Reflector::exists($entry)) {
+        if (self::hasInvalidStopStateClass($entry)) {
             throw InvalidBaseState::for(self::entryName($entry));
         }
 
-        $type = Reflector::of($entry);
-
-        if (! $type->isSubclassOf(AgentState::class)
-            || ! StateBuilder::startsFrom($type->name(), SessionStart::class)) {
+        if (self::hasInvalidStateType($entry)) {
             throw InvalidBaseState::for($entry);
         }
 
-        return $type->name();
+        return Reflector::of($entry)->name();
     }
 
     private function retentionPeriods(): RetentionPeriod
@@ -172,7 +171,7 @@ final class HooksServiceProvider extends ServiceProvider
 
     private static function entryName(mixed $entry): string
     {
-        if (is_string($entry)) {
+        if (self::isEntryText($entry)) {
             return $entry;
         }
 
@@ -229,6 +228,7 @@ final class HooksServiceProvider extends ServiceProvider
         $this->app->scoped(StackAdmissionContract::class, StackAdmission::class);
         $this->app->scoped(StopEvidenceContract::class, StopEvidence::class);
         $this->app->bindIf(StopPlanner::class, NoStopPreparation::class);
+        $this->app->bindIf(ScriptMomentRunner::class, NoScriptMomentRunner::class);
         $this->app->bind(ActorGuidanceContract::class, ActorGuidance::class);
     }
 
@@ -259,5 +259,24 @@ final class HooksServiceProvider extends ServiceProvider
     {
         $this->app->extend('events', self::stateEventDispatcher(...));
         Event::clearResolvedInstance('events');
+    }
+
+    /** @phpstan-assert-if-true string $entry */
+    private static function isEntryText(mixed $entry): bool
+    {
+        return is_string($entry);
+    }
+
+    /** @phpstan-assert-if-false =class-string $entry */
+    private static function hasInvalidStopStateClass(mixed $entry): bool
+    {
+        return ! is_string($entry) || ! Reflector::exists($entry);
+    }
+
+    /** @phpstan-assert-if-false =class-string<AgentState> $type */
+    private static function hasInvalidStateType(string $type): bool
+    {
+        return ! Reflector::extendsType($type, AgentState::class)
+            || ! StateBuilder::startsFrom($type, SessionStart::class);
     }
 }

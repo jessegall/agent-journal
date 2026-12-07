@@ -30,7 +30,9 @@ final class TaskBriefLocation extends Dto
      */
     public static function fromId(string $id): self
     {
-        if (preg_match(self::ID_PATTERN, $id, $match) !== 1) {
+        $hasLocationId = preg_match(self::ID_PATTERN, $id, $match) === 1;
+
+        if (! $hasLocationId) {
             throw TaskLocationUnavailable::make();
         }
 

@@ -9,6 +9,8 @@ use App\Agents\Data\AgentToolCallInput;
 use App\Agents\Data\AgentToolCallListItemData;
 use App\Agents\Data\AgentToolCallsData;
 use App\Agents\Data\AgentToolCallsInput;
+use App\Agents\Data\StartReceiptData;
+use App\Agents\Data\StartReceiptInput;
 use App\Http\Data\InstallationData;
 use App\Http\Data\InstallationUpdateData;
 use App\Http\Data\InstallationUpdateNoticeData;
@@ -34,8 +36,6 @@ use App\Http\Pages\Data\DraftedRecordData;
 use App\Messages\Data\DraftQuestionsData;
 use App\Notifications\Data\ReadReceiptSectionData;
 use App\Processes\Data\RecoveryRefusalSectionData;
-use App\Profiles\Data\StartReceiptData;
-use App\Profiles\Data\StartReceiptInput;
 use App\Records\Contracts\TypeProvider;
 
 /**

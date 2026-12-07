@@ -108,10 +108,16 @@ final readonly class PlanOutline
      */
     private function nextAfter(array $page, array $shown): mixed
     {
-        if (count($page) <= self::TASKS_PER_PAGE) {
+        if ($this->fitsTaskPage($page)) {
             return Optional::create();
         }
 
         return (string) array_key_last($shown);
+    }
+
+    /** @param  array<array-key, mixed>  $page */
+    private function fitsTaskPage(array $page): bool
+    {
+        return count($page) <= self::TASKS_PER_PAGE;
     }
 }

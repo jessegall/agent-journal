@@ -22,7 +22,7 @@ final readonly class CollapsibleCardSection implements DockElement
     ) {
         ElementKey::assertGiven($key, ElementType::Disclosure);
 
-        if (trim($title) === '' || ($body->type()->isContainer() && $body->children() === [])) {
+        if ($this->hasMissingTitleOrBody($title, $body)) {
             throw DockCardInvalid::emptyDisclosure($key);
         }
     }
@@ -40,5 +40,10 @@ final readonly class CollapsibleCardSection implements DockElement
     public function children(): array
     {
         return [$this->body];
+    }
+
+    private function hasMissingTitleOrBody(string $title, DockElement $body): bool
+    {
+        return trim($title) === '' || ($body->type()->isContainer() && $body->children() === []);
     }
 }

@@ -40,10 +40,12 @@ final readonly class RequestSkillReadHandler implements CommandHandler
     public function handle(RequestSkillReadCommand $command): Generator
     {
         $session = $this->session->resolve();
+
         $keys = $command->skillKeys;
+
         self::assertReadable($session, $keys);
 
-        if ($keys !== []) {
+        if ($this->hasKeys($keys)) {
             yield self::readRequest($session, $keys)->afterCommit();
         }
 
@@ -81,5 +83,11 @@ final readonly class RequestSkillReadHandler implements CommandHandler
         $requestedAt = (int) CarbonImmutable::now()->format('Uu');
 
         return new SkillReadRequested($session->id, $keys, $requestId, $requestedAt);
+    }
+
+    /** @phpstan-assert-if-true !array{} $keys */
+    private function hasKeys(mixed $keys): bool
+    {
+        return $keys !== [];
     }
 }

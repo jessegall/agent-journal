@@ -43,7 +43,7 @@ final readonly class ChoiceOptionList
      */
     public static function check(string $key, array $options, string|int $default): self
     {
-        if ($options === [] || count($options) > self::MOST) {
+        if (self::hasInvalidOptionCount($options)) {
             throw SettingDeclarationInvalid::badOptionCount($key, self::MOST);
         }
 
@@ -64,7 +64,7 @@ final readonly class ChoiceOptionList
     public function contains(string|int $optionKey): bool
     {
         foreach ($this->options as $option) {
-            if ($option->optionKey === $optionKey) {
+            if ($this->hasRequestedKey($option, $optionKey)) {
                 return true;
             }
         }
@@ -77,7 +77,7 @@ final readonly class ChoiceOptionList
      */
     public static function valueData(string|bool|int|Decimal|BackedEnum $optionKey): CatalogueValue
     {
-        if (is_int($optionKey)) {
+        if (self::isOptionKeyInteger($optionKey)) {
             return IntegerChoiceValueData::from(['value' => $optionKey]);
         }
 
@@ -91,7 +91,7 @@ final readonly class ChoiceOptionList
      */
     public static function constraintsData(array $options): CatalogueConstraint
     {
-        if (is_int($options[0]->optionKey)) {
+        if (self::hasIntegerOptions($options)) {
             return IntegerChoiceConstraintsData::from(['options' => $options]);
         }
 
@@ -104,20 +104,69 @@ final readonly class ChoiceOptionList
         $optionCatalogue = [];
 
         foreach ($options as $option) {
-            if (get_debug_type($option->optionKey) !== get_debug_type($default)) {
+            if (self::hasDifferentKeyTypeFromDefault($option, $default)) {
                 throw SettingDeclarationInvalid::mixedOptionTypes($key);
             }
 
-            if (is_int($option->optionKey)
-                && ($option->optionKey < IntegerSetting::SMALLEST || $option->optionKey > IntegerSetting::LARGEST)) {
+            if (self::hasKeyOutsideIntegerRange($option)) {
                 throw SettingDeclarationInvalid::badBounds($key);
             }
 
-            if (in_array($option->optionKey, $optionCatalogue, true)) {
+            if (self::hasDuplicateOption($option, $optionCatalogue)) {
                 throw SettingDeclarationInvalid::optionTwice($key);
             }
 
             $optionCatalogue[] = $option->optionKey;
         }
+    }
+
+    /** @phpstan-assert-if-true int $optionKey */
+    private static function isOptionKeyInteger(string|bool|int|Decimal|BackedEnum $optionKey): bool
+    {
+        return is_int($optionKey);
+    }
+
+    /** @param  \App\Settings\Dtos\Choice<*>  $option */
+    private function hasRequestedKey(Choice $option, int|string $optionKey): bool
+    {
+        return $option->optionKey === $optionKey;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $options
+     *
+     * @phpstan-assert-if-false !=array{} $options
+     */
+    private static function hasInvalidOptionCount(array $options): bool
+    {
+        return $options === [] || count($options) > self::MOST;
+    }
+
+    /** @param  array<array-key, mixed>  $options */
+    private static function hasIntegerOptions(array $options): bool
+    {
+        return is_int($options[0]->optionKey);
+    }
+
+    /** @param  \App\Settings\Dtos\Choice<*>  $option */
+    private static function hasDifferentKeyTypeFromDefault(Choice $option, int|string $default): bool
+    {
+        return get_debug_type($option->optionKey) !== get_debug_type($default);
+    }
+
+    /** @param  \App\Settings\Dtos\Choice<*>  $option */
+    private static function hasKeyOutsideIntegerRange(Choice $option): bool
+    {
+        return is_int($option->optionKey)
+            && ($option->optionKey < IntegerSetting::SMALLEST || $option->optionKey > IntegerSetting::LARGEST);
+    }
+
+    /**
+     * @param  \App\Settings\Dtos\Choice<*>  $option
+     * @param  array<array-key, mixed>  $catalogue
+     */
+    private static function hasDuplicateOption(Choice $option, array $catalogue): bool
+    {
+        return in_array($option->optionKey, $catalogue, true);
     }
 }

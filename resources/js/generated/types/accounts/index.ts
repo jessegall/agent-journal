@@ -69,7 +69,6 @@ readonly resetsAt: string | null,
 readonly observedAt: string,
 };
 export type AuthorizationType = 'allows_everything' | 'policies';
-export type CommandFolder = 'workspace';
 export type DriverMethodsData = {
 readonly driver: string,
 readonly methods: SignInMethodData[],
@@ -93,15 +92,6 @@ readonly defaultModel: string | null,
 readonly preferredDriver: string | null,
 };
 export type PolicyOriginType = 'global_default' | 'project_type' | 'profile';
-export type ProfileChangeType = 'added' | 'changed' | 'unchanged';
-export type ScriptDiagnostic = {
-readonly code: string,
-readonly message: string,
-readonly line: number,
-readonly column: number,
-readonly length: number,
-readonly expectedForm: string,
-};
 export type SignInAttemptData = {
 id: string,
 driver: string,

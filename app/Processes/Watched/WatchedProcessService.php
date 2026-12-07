@@ -169,7 +169,7 @@ final readonly class WatchedProcessService
                 $this->pass($frame, $handshake, $run, $report, $containerId);
             }
 
-            if (hrtime(true) - $lastHeartbeat >= self::HEARTBEAT_SECONDS * 1_000_000_000) {
+            if ($this->needsHeartbeat($lastHeartbeat)) {
                 $report->heartbeat();
                 $stop->advance();
                 $lastHeartbeat = hrtime(true);
@@ -199,7 +199,7 @@ final readonly class WatchedProcessService
 
         $bytes = $handshake->read($frame->bytes, fn (int $group) => $this->recordStart($group, $run, $report, $host));
 
-        if ($bytes !== '') {
+        if ($this->hasBytes($bytes)) {
             $report->output(OutputStream::Stdout, $bytes);
         }
     }
@@ -247,7 +247,7 @@ final readonly class WatchedProcessService
             return;
         }
 
-        if ($containerId === null || $run->refresh()->isStopRequested()) {
+        if ($this->shouldSkipContainer($containerId, $run)) {
             $report->stoppedBeforeStart($run);
 
             return;
@@ -280,5 +280,22 @@ final readonly class WatchedProcessService
         }
 
         $this->watchExec($run, $command, $report);
+    }
+
+    /** @phpstan-assert-if-true !'' $bytes */
+    private function hasBytes(mixed $bytes): bool
+    {
+        return $bytes !== '';
+    }
+
+    private function needsHeartbeat(mixed $lastHeartbeat): bool
+    {
+        return hrtime(true) - $lastHeartbeat >= self::HEARTBEAT_SECONDS * 1_000_000_000;
+    }
+
+    /** @phpstan-assert-if-false !=null $containerId */
+    private function shouldSkipContainer(string|null $containerId, ProcessRun $run): bool
+    {
+        return $containerId === null || $run->refresh()->isStopRequested();
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Notifications\Repositories\Support;
 
 use App\Actors\ActorReference;
+use App\Notifications\Contracts\NotificationTargetQuery;
 use App\Notifications\Data\NotificationDestination;
 use App\Notifications\Data\NotificationItem;
 use App\Notifications\Data\NotificationPage;
@@ -45,7 +46,7 @@ final readonly class NotificationFeed
     /**
      * @throws NotificationCursorInvalid
      */
-    public function page(ActorReference $actor, string|null $cursor): NotificationPage
+    public function page(ActorReference $actor, string|null $cursor = null): NotificationPage
     {
         return $this->scope->for($this->scopes->keyFor($actor), $actor)->optional()->resolve()
             ->map(fn (NotificationScope $scope) => $this->pageOf($scope, $cursor))
@@ -59,7 +60,7 @@ final readonly class NotificationFeed
             ]));
     }
 
-    private function pageOf(NotificationScope $scope, string|null $cursor): NotificationPage
+    private function pageOf(NotificationScope $scope, string|null $cursor = null): NotificationPage
     {
         $scopeResource = $scope->asResource();
 
@@ -94,7 +95,7 @@ final readonly class NotificationFeed
         $resolver = $this->targets->resolverFor($occurrence->target_key);
         $link = Option::fromArraysValue(Option::fromArraysValue($links, $occurrence->target_key)->getOrElse([]), $occurrence->target_id);
 
-        if ($receipt->isHidden() || ($link->isEmpty() && ! $resolver->disclosesMissing())) {
+        if ($this->shouldHideReceipt($receipt, $link, $resolver)) {
             return None::create();
         }
 
@@ -147,7 +148,7 @@ final readonly class NotificationFeed
 
     private function nextCursor(bool $hasOlder, NotificationScope $scope, NotificationReceipt|false $last): string|null
     {
-        if (! $hasOlder || $last === false) {
+        if ($this->hasNoOlderPage($hasOlder, $last)) {
             return null;
         }
 
@@ -175,5 +176,20 @@ final readonly class NotificationFeed
         }
 
         return $links;
+    }
+
+    /** @param  \PhpOption\Option<*>  $link */
+    private function shouldHideReceipt(
+        NotificationReceipt $receipt,
+        Option $link,
+        NotificationTargetQuery $resolver,
+    ): bool {
+        return $receipt->isHidden() || ($link->isEmpty() && ! $resolver->disclosesMissing());
+    }
+
+    /** @phpstan-assert-if-false !=false $last */
+    private function hasNoOlderPage(bool $hasOlder, NotificationReceipt|false $last): bool
+    {
+        return ! $hasOlder || $last === false;
     }
 }

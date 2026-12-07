@@ -31,6 +31,7 @@ final readonly class RemoveAccountHandler implements CommandHandler
     public function handle(RemoveAccountCommand $command): void
     {
         $account = $this->account->resolve();
+
         $this->logins->remove($account->id);
         $account->remove();
     }

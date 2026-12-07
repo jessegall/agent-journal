@@ -24,8 +24,8 @@ final readonly class CardEncoder implements CardEncoderContract
         $root = $this->node($card->root);
         $header = $this->header($card->header);
 
-        if ($card->isOverBudget || strlen((string) json_encode($root)) > DockCard::BYTE_LIMIT) {
-            return new EncodedCard($entryId, $source, $header, null, null);
+        if ($this->exceedsCardBudget($card, $root)) {
+            return new EncodedCard($entryId, $source, $header);
         }
 
         $open = $this->open($card);
@@ -97,5 +97,11 @@ final readonly class CardEncoder implements CardEncoderContract
         }
 
         return $this->destinations->encode($card->open);
+    }
+
+    /** @param  array<array-key, mixed>  $root */
+    private function exceedsCardBudget(DockCard $card, array $root): bool
+    {
+        return $card->isOverBudget || strlen((string) json_encode($root)) > DockCard::BYTE_LIMIT;
     }
 }

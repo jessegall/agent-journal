@@ -8,6 +8,7 @@ use Domain\Chat\ChatDomain;
 use Domain\Memory\MemoryDomain;
 use Domain\Problems\ProblemsDomain;
 use Domain\Questions\QuestionsDomain;
+use Domain\Scripts\ScriptsDomain;
 use Domain\Sequences\SequencesDomain;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\Assertions\AssertsDomainDeclarations;
@@ -21,8 +22,10 @@ final class ChatDomainDeclarationTest extends TestCase
 
     public function test_it_describes_itself_requires_only_what_was_approved_and_exports_its_listed_types(): void
     {
-        $required = [SequencesDomain::class, QuestionsDomain::class, MemoryDomain::class, ProblemsDomain::class];
+        $chat = new ChatDomain();
+        $required = [QuestionsDomain::class, MemoryDomain::class, ProblemsDomain::class];
 
-        $this->assertDeclares(new ChatDomain(), $required);
+        $this->assertDeclares($chat, $required);
+        $this->assertSame([ScriptsDomain::class, SequencesDomain::class], $chat->optionalRequires());
     }
 }

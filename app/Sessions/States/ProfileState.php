@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Sessions\States;
 
 use App\Access\Dtos\AccessOperationDeclaration;
-use App\Accounts\Events\ProfileRevisionRevoked;
 use App\Agents\Dtos\AgentText;
 use App\Agents\Enums\StopPreparationStatus;
 use App\Agents\Inputs\FileEditRequested;
@@ -18,20 +17,21 @@ use App\Processes\Dtos\StopPreparation;
 use App\Processes\Dtos\StopPreparationRequest;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\StopCheckResolver;
-use App\Scripts\ScriptMomentExecution;
-use App\Scripts\States\ProfileScriptState;
 use App\Sessions\Commands\CertifyStopCheck\CertifyStopCheckCommand;
 use App\Sessions\Commands\OpenStopCheck\OpenStopCheckCommand;
 use App\Sessions\Contracts\SessionFact;
+use App\Sessions\Contracts\SessionRevisionRevoked;
 use App\Sessions\Dtos\StartPolicy;
 use App\Sessions\Dtos\StopIdentity;
 use App\Sessions\Enums\StopCheckStatus;
 use App\Sessions\Events\StopHoldReleased;
 use App\Sessions\Models\StopCheck;
 use App\Sessions\States\Data\UnchangedFailureRun;
+use App\Sessions\Support\StartProfileKey;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Events\Event;
+use App\States\Contracts\ScriptMomentRunner;
 use App\States\Contracts\Work\BaseState;
 use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueState;
@@ -40,6 +40,7 @@ use App\States\Decisions\MessageLine;
 use App\States\Decisions\StateReplyDecision;
 use App\States\Dtos\WorkReference;
 use App\States\References\SubjectReference;
+use App\States\ScriptState;
 use App\States\StartPayloads\SessionStart;
 use App\States\StartPayloads\StopHoldStart;
 use App\States\StopHoldState;
@@ -76,7 +77,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
         SessionStart $start,
         private readonly StopEvidence $evidence,
         private readonly StopPlanner $stopPlanner,
-        private readonly ScriptMomentExecution $scripts,
+        private readonly ScriptMomentRunner $scripts,
     ) {
         $this->agentId = $start->target->agentId;
         $this->sessionId = $start->target->sessionId;
@@ -98,12 +99,8 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
      */
     public function initialChildren(): Generator
     {
-        $compiled = $this->scripts->compiledFor($this->sessionId);
-
-        $triggers = array_keys($compiled->handlers);
-
-        if (array_diff($triggers, ['STOP']) !== []) {
-            yield new ProfileScriptState(
+        if ($this->scripts->hasMomentHandler($this->sessionId)) {
+            yield new ScriptState(
                 new SessionStart(new StackTarget($this->agentId, $this->sessionId)),
                 $this->scripts,
             );
@@ -155,7 +152,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
     /**
      * The revision this session started from was retired: from now on it uses no more tools.
      */
-    public function onProfileRevisionRevoked(ProfileRevisionRevoked $event): void
+    public function onSessionRevisionRevoked(SessionRevisionRevoked $event): void
     {
         $frozen = $this->frozenPolicy();
 
@@ -165,9 +162,9 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
 
         $policy = $frozen->get();
 
-        $isRevokedRevision = $policy->profileKey?->equals($event->key) === true;
+        $key = $event->key;
 
-        if ($isRevokedRevision && $policy->profileRevision === $event->revision) {
+        if ($this->matchesFrozenRevision($policy, $key, $event->revision)) {
             $this->isRevoked = true;
         }
     }
@@ -177,7 +174,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
      */
     public function onStopHoldReleased(StopHoldReleased $event): void
     {
-        if ($event->sessionId === $this->sessionId) {
+        if ($this->isCurrentSession($event->sessionId)) {
             $this->unchangedFailures->passStop();
         }
     }
@@ -192,7 +189,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
      */
     private function decide(array $operations): StateReplyDecision
     {
-        if ($this->isRevoked) {
+        if ($this->isRevoked === true) {
             return StateReplyDecision::deny(AgentText::of('core.access.revoked'));
         }
 
@@ -207,7 +204,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
         foreach ($operations as $operation) {
             $decision = $access->decide($operation);
 
-            if (! $decision->isAllowed) {
+            if ($decision->isAllowed === false) {
                 return StateReplyDecision::deny(AgentText::of('core.access.refused', ['reason' => $decision->reason]));
             }
         }
@@ -220,7 +217,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
      */
     private function prepare(HookIdentity $stop, StartPolicy $policy): StopPreparation
     {
-        if ($policy->profileKey === null || $policy->profileRevision === null) {
+        if ($this->hasNoFrozenProfileRevision($policy)) {
             return StopPreparation::finalChecks();
         }
 
@@ -327,5 +324,20 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
         }
 
         return new MessageLine($preparation->message);
+    }
+
+    private function isCurrentSession(string $sessionId): bool
+    {
+        return $sessionId === $this->sessionId;
+    }
+
+    private function matchesFrozenRevision(StartPolicy $policy, StartProfileKey $key, int $revision): bool
+    {
+        return $policy->profileKey?->equals($key) === true && $policy->profileRevision === $revision;
+    }
+
+    private function hasNoFrozenProfileRevision(StartPolicy $policy): bool
+    {
+        return $policy->profileKey === null || $policy->profileRevision === null;
     }
 }

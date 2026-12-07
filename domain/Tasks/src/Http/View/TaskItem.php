@@ -22,7 +22,7 @@ final class TaskItem extends Data
         public readonly int $number,
         public readonly string $title,
         public readonly TaskStatus $status,
-        public readonly string|null $focusedBy,
-        public readonly string|null $project,
+        public readonly string|null $focusedBy = null,
+        public readonly string|null $project = null,
     ) {}
 }

@@ -17,11 +17,11 @@ final readonly class SubstitutionQueue
     /**
      * @param  list<PendingSegment>  $pending
      */
-    private function __construct(public int $owner, public array $pending, public ShellSource|null $found) {}
+    private function __construct(public int $owner, public array $pending, public ShellSource|null $found = null) {}
 
     public static function of(UnparsedSubstitutionWord $toParse): self
     {
-        return new self($toParse->owner, PendingSegment::allOf($toParse), null);
+        return new self($toParse->owner, PendingSegment::allOf($toParse));
     }
 
     /**
@@ -34,7 +34,7 @@ final readonly class SubstitutionQueue
 
     public function empty(): self
     {
-        return new self($this->owner, [], null);
+        return new self($this->owner, []);
     }
 
     public function hasFound(): bool

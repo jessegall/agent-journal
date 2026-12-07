@@ -38,11 +38,18 @@ final class ReaderResult extends Dto
     public function has(ProblemCode $code): bool
     {
         foreach ($this->problems as $problem) {
-            if ($problem->code === $code) {
+            if ($this->hasProblemCode($problem, $code)) {
                 return true;
             }
         }
 
         return false;
+    }
+
+    private function hasProblemCode(
+        OutputProblem $problem,
+        ProblemCode $code,
+    ): bool {
+        return $problem->code === $code;
     }
 }

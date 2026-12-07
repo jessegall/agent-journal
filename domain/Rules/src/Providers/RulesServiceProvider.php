@@ -41,7 +41,7 @@ final class RulesServiceProvider extends ServiceProvider
         $reads->declare('rules_list', $readGrant);
 
         // A missing rule is not found; a rule no longer proposed is a review error on the review buttons.
-        if ($exceptions instanceof Handler) {
+        if ($this->isHandler($exceptions)) {
             $exceptions->map(
                 RuleMissing::class,
                 fn (RuleMissing $missingRule) => new NotFoundHttpException(previous: $missingRule),
@@ -54,5 +54,11 @@ final class RulesServiceProvider extends ServiceProvider
             );
         }
 
+    }
+
+    /** @phpstan-assert-if-true Handler $exceptions */
+    private function isHandler(ExceptionHandler $exceptions): bool
+    {
+        return $exceptions instanceof Handler;
     }
 }

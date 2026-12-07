@@ -15,10 +15,15 @@ final class CutText extends Dto
 
     public static function of(string $text, int $limit): self
     {
-        if (mb_strlen($text) > $limit) {
+        if (self::exceedsLengthLimit($text, $limit)) {
             return new self(mb_substr($text, 0, $limit), true);
         }
 
         return new self($text, false);
+    }
+
+    private static function exceedsLengthLimit(string $text, int $limit): bool
+    {
+        return mb_strlen($text) > $limit;
     }
 }

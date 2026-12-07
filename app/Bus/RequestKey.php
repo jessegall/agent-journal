@@ -37,11 +37,12 @@ final class RequestKey implements RequestKeyContract
      */
     public function set(string $key): void
     {
-        if (strlen($key) > self::LONGEST || preg_match(self::FORM, $key) !== 1) {
+        if ($this->hasInvalidKeyForm($key)) {
             throw RequestKeyInvalid::for($key);
         }
 
         $this->key = $key;
+        $this->isReceiptTaken = false;
     }
 
     /**
@@ -50,11 +51,6 @@ final class RequestKey implements RequestKeyContract
     public function markReceiptTaken(): void
     {
         $this->isReceiptTaken = true;
-    }
-
-    public function wasReceiptTaken(): bool
-    {
-        return $this->isReceiptTaken;
     }
 
     /**
@@ -112,7 +108,6 @@ final class RequestKey implements RequestKeyContract
 
         $this->set($key);
         $this->depth = 0;
-        $this->isReceiptTaken = false;
 
         try {
             return $work();
@@ -161,11 +156,17 @@ final class RequestKey implements RequestKeyContract
      */
     public function keyOfCurrentCommand(): string|null
     {
-        if ($this->depth === 1) {
+        if ($this->isOuterKeyScope()) {
             return $this->key;
         }
 
         return null;
+    }
+
+    /** The key a command may still take for a receipt, before the request’s write takes it. */
+    public function receiptKeyOfCurrentCommand(): string|null
+    {
+        return $this->isReceiptTaken ? null : $this->keyOfCurrentCommand();
     }
 
     /**
@@ -174,5 +175,15 @@ final class RequestKey implements RequestKeyContract
     public function isMissingForCurrentCommand(): bool
     {
         return $this->depth === 1 && $this->key === null;
+    }
+
+    private function hasInvalidKeyForm(string $key): bool
+    {
+        return strlen($key) > self::LONGEST || preg_match(self::FORM, $key) !== 1;
+    }
+
+    private function isOuterKeyScope(): bool
+    {
+        return $this->depth === 1;
     }
 }

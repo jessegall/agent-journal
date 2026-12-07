@@ -43,7 +43,7 @@ final class SentValueTypeProcessor implements ClassPropertyProcessor
         TypeNode|null $annotation,
         TypeScriptProperty $property,
     ): TypeScriptProperty {
-        if (! $property->type instanceof TypeScriptUnion) {
+        if (! $this->isUnionProperty($property)) {
             return $property;
         }
 
@@ -59,7 +59,7 @@ final class SentValueTypeProcessor implements ClassPropertyProcessor
      */
     private static function typeOf(array $types): TypeScriptNode
     {
-        if (count($types) === 1) {
+        if (self::namesSingleType($types)) {
             return $types[0];
         }
 
@@ -69,14 +69,42 @@ final class SentValueTypeProcessor implements ClassPropertyProcessor
     private static function isValueType(TypeScriptNode $type): bool
     {
         // A generic prop type, such as a scroll prop of its page, is judged by the type it is generic over.
-        if ($type instanceof TypeScriptGeneric) {
+        if (self::isTypeScriptGeneric($type)) {
             return self::isValueType($type->type);
         }
 
-        if (! $type instanceof TypeScriptReference || ! $type->reference instanceof ClassStringReference) {
+        $reference = self::classReference($type);
+
+        if ($reference === null) {
             return true;
         }
 
-        return ! in_array($type->reference->classString, self::SENT_TYPES, true);
+        return ! in_array($reference->classString, self::SENT_TYPES, true);
+    }
+
+    /** @phpstan-assert-if-true TypeScriptGeneric $type */
+    private static function isTypeScriptGeneric(
+        TypeScriptNode $type,
+    ): bool {
+        return $type instanceof TypeScriptGeneric;
+    }
+
+    /** @param  array<array-key, mixed>  $types */
+    private static function namesSingleType(array $types): bool
+    {
+        return count($types) === 1;
+    }
+
+    /** @phpstan-assert-if-true TypeScriptUnion $property->type */
+    private function isUnionProperty(TypeScriptProperty $property): bool
+    {
+        return $property->type instanceof TypeScriptUnion;
+    }
+
+    private static function classReference(TypeScriptNode $type): ClassStringReference|null
+    {
+        return $type instanceof TypeScriptReference && $type->reference instanceof ClassStringReference
+            ? $type->reference
+            : null;
     }
 }

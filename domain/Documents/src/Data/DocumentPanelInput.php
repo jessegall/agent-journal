@@ -24,10 +24,15 @@ final class DocumentPanelInput extends Data
 
     public function number(): int
     {
-        if (ctype_digit($this->recordKey)) {
+        if ($this->hasRecordNumber()) {
             return (int) $this->recordKey;
         }
 
         return DocumentResolver::numberFor($this->recordKey)->resolve();
+    }
+
+    private function hasRecordNumber(): bool
+    {
+        return ctype_digit($this->recordKey);
     }
 }

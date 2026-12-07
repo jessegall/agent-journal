@@ -27,8 +27,13 @@ final readonly class ProposalCheck
             throw RuleProposalRefused::outsideProject($rule->id);
         }
 
-        if (! $rule->hasContract() && ($isHeldForReader || $this->rules->coversAsCheck($rule))) {
+        if ($this->requiresContract($rule, $isHeldForReader)) {
             throw RuleProposalRefused::checkRenamed($rule->operation());
         }
+    }
+
+    private function requiresContract(ShellRule $rule, bool $isHeldForReader): bool
+    {
+        return ! $rule->hasContract() && ($isHeldForReader || $this->rules->coversAsCheck($rule));
     }
 }

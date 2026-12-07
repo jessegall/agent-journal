@@ -8,6 +8,7 @@ use App\Http\Pages\ListPage\Data\PageActionData;
 use Domain\Chat\Http\Support\ChatOfAgent;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Domain\Chat\Tests\TestCase;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 
@@ -56,5 +57,10 @@ final class ChatOfAgentTest extends TestCase
     private function addressOf(PageActionData $option): string|null
     {
         return $option->href;
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

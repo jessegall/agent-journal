@@ -14,6 +14,6 @@ final readonly class StartSignInHandler implements CommandHandler
 
     public function handle(StartSignInCommand $command): SignInAttempt
     {
-        return $this->signIns->start($command->driver, $command->method, null);
+        return $this->signIns->start($command->driver, $command->method);
     }
 }

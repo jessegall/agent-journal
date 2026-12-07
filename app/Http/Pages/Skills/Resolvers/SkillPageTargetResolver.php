@@ -9,13 +9,13 @@ use App\Http\Requests\Skills\SkillsRequest;
 use App\Http\View\Skills\SkillItemBuilder;
 use App\Http\View\Skills\SkillPageTargetData;
 use App\Http\View\Skills\SkillProfileAccess;
-use App\Profiles\Models\Profile;
-use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Skills\DisabledSkillResolver;
+use App\Sessions\Contracts\ProfileSettingsReader;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\FrontMatter;
+use App\Skills\Support\ProfileSkillChoiceList;
 use App\Support\MarkdownText;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -31,6 +31,7 @@ final class SkillPageTargetResolver extends PageDataResolver
         private readonly SkillsRequest $request,
         private readonly SkillRepository $catalogue,
         private readonly SkillItemBuilder $records,
+        private readonly ProfileSettingsReader $profiles,
     ) {}
 
     protected function resolveValue(): SkillPageTargetData
@@ -40,24 +41,32 @@ final class SkillPageTargetResolver extends PageDataResolver
         $profiles = $this->profileAccessesFor($key);
 
         $granted = array_filter($profiles, fn (SkillProfileAccess $profile) => $profile->access !== SkillAccess::None);
-        $record = $this->records->itemOf($entry, DisabledSkillResolver::keys()->resolve(), count($granted));
+        $disabled = DisabledSkillResolver::keys()->resolve();
+        $accessCount = count($granted);
+        $record = $this->records->itemOf($entry, $disabled, $accessCount);
         $text = $entry->rendered->markdown;
-        $bodyHtml = MarkdownText::body(FrontMatter::without($text))->toSafeHtml();
+        $markdown = FrontMatter::without($text);
+        $bodyHtml = MarkdownText::body($markdown)->toSafeHtml();
+        $frontMatter = FrontMatter::of($text);
 
-        return new SkillPageTargetData($record, FrontMatter::of($text), $bodyHtml, $profiles);
+        return new SkillPageTargetData($record, $frontMatter, $bodyHtml, $profiles);
     }
 
     /** @return list<SkillProfileAccess> */
     private function profileAccessesFor(SkillKey $key): array
     {
-        return [...ProfileResolver::listed(SkillItemBuilder::PROFILES)->many()->resolve()->map(
-            function (Profile $profile) use ($key) {
-                $resource = $profile->asResource();
+        $choices = $this->profiles->skillChoices(SkillItemBuilder::PROFILES);
 
-                $access = $profile->skillAccessByKey()[$key->key] ?? SkillAccess::Access;
+        return array_map(
+            fn (ProfileSkillChoiceList $choice) => $this->profileAccessOf($choice, $key),
+            $choices,
+        );
+    }
 
-                return new SkillProfileAccess($resource->key, $resource->label, $access);
-            },
-        )];
+    private function profileAccessOf(ProfileSkillChoiceList $choice, SkillKey $key): SkillProfileAccess
+    {
+        $access = $choice->accesses[$key->key] ?? SkillAccess::Access;
+
+        return new SkillProfileAccess($choice->profile->key, $choice->profile->label, $access);
     }
 }

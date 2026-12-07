@@ -73,13 +73,15 @@ final readonly class ActorReference implements Actor, MessageParticipant
      */
     public static function fromText(string $text): self
     {
-        if (preg_match('/^([a-z-]+):([0-9a-hjkmnp-tv-z]{26})$/i', $text, $pieces) !== 1) {
+        $matched = preg_match('/^([a-z-]+):([0-9a-hjkmnp-tv-z]{26})$/i', $text, $pieces);
+
+        if (! $matched) {
             throw InvalidActorText::for($text);
         }
 
         $type = strtolower($pieces[1]);
 
-        if ($type === SystemActor::storedType()) {
+        if ($type === SystemActor::TYPE) {
             throw InvalidActorText::for($text);
         }
 
@@ -89,6 +91,24 @@ final readonly class ActorReference implements Actor, MessageParticipant
     /**
      * The actor a row's two columns point at, its type and its id, as the journal wrote them.
      */
+    public static function fromStoredFields(mixed $type, mixed $id): self|null
+    {
+        if (! self::hasStoredFields($type, $id)) {
+            return null;
+        }
+
+        return self::fromStored($type, $id);
+    }
+
+    /**
+     * @phpstan-assert-if-true =string $type
+     * @phpstan-assert-if-true =string $id
+     */
+    private static function hasStoredFields(mixed $type, mixed $id): bool
+    {
+        return is_string($type) && is_string($id);
+    }
+
     public static function fromStored(string $type, string $id): self
     {
         return new self($type, $id);

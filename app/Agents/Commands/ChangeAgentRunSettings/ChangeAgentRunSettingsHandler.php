@@ -13,16 +13,14 @@ use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\CommandRefusal;
 use App\Drivers\DriverService;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Agents\Scopes\LiveAgentSessionScope;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
-use PhpOption\Option;
 
 // ----------[ Scopes ]----------
 
-#[Scoped(AgentSession::class, new PredicateScope('liveForAgent', new Bind('agentId')))]
+#[Scoped(AgentSession::class, LiveAgentSessionScope::class)]
 
 // ----------[ Attributes ]----------
 
@@ -31,13 +29,13 @@ use PhpOption\Option;
 final readonly class ChangeAgentRunSettingsHandler implements CommandHandler
 {
     /**
-     * @param  AgentSessionResolver<Option<AgentSession>>  $session
+     * @param  AgentSessionResolver<AgentSession>  $session
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Bind]
+        #[Bind]
         private AgentSessionResolver $session,
 
         // ----------[ Dependencies ]----------
@@ -56,7 +54,7 @@ final readonly class ChangeAgentRunSettingsHandler implements CommandHandler
      */
     public function handle(ChangeAgentRunSettingsCommand $command): Generator
     {
-        $session = $this->sessionFor($command);
+        $session = $this->session->resolve();
 
         $this->assertSettingsOffered($session, $command);
 
@@ -64,7 +62,7 @@ final readonly class ChangeAgentRunSettingsHandler implements CommandHandler
         $effort = $command->effort ?? $session->effort;
         $changed = $this->changedSettings($session, $model, $effort);
 
-        if ($changed === []) {
+        if (! $this->hasChangedSettings($changed)) {
             return;
         }
 
@@ -73,31 +71,17 @@ final readonly class ChangeAgentRunSettingsHandler implements CommandHandler
         yield new RestartAgentCommand($session->agent_id, $changed);
     }
 
-    private function sessionFor(ChangeAgentRunSettingsCommand $command): AgentSession
-    {
-        $live = $this->session->resolve();
-
-        if ($live->isEmpty()) {
-            throw SessionSettingRefused::sessionEnded($command->sessionId);
-        }
-
-        return $live->get();
-    }
-
     private function assertSettingsOffered(AgentSession $session, ChangeAgentRunSettingsCommand $command): void
     {
         $driver = $this->drivers->get($session->driver_key);
         $driver->assertChangeableByJournal();
 
-        $model = $command->model;
-        $effort = $command->effort;
-
-        if ($model !== null && ! in_array($model, $driver->models(), true)) {
-            throw SessionSettingRefused::notOffered('model', $model, $driver->label());
+        if ($command->model !== null) {
+            $driver->assertOffersModel($command->model);
         }
 
-        if ($effort !== null && ! in_array($effort, $driver->efforts(), true)) {
-            throw SessionSettingRefused::notOffered('effort', $effort, $driver->label());
+        if ($command->effort !== null) {
+            $driver->assertOffersEffort($command->effort);
         }
     }
 
@@ -110,14 +94,34 @@ final readonly class ChangeAgentRunSettingsHandler implements CommandHandler
     {
         $changed = [];
 
-        if ($model !== $session->model) {
+        if ($this->hasDifferentModel($model, $session)) {
             $changed[] = RestartSetting::Model;
         }
 
-        if ($effort !== $session->effort) {
+        if ($this->hasDifferentEffort($effort, $session)) {
             $changed[] = RestartSetting::Effort;
         }
 
         return $changed;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $changed
+     *
+     * @phpstan-assert-if-true !array{} $changed
+     */
+    private function hasChangedSettings(array $changed): bool
+    {
+        return $changed !== [];
+    }
+
+    private function hasDifferentModel(string $model, AgentSession $session): bool
+    {
+        return $model !== $session->model;
+    }
+
+    private function hasDifferentEffort(string $effort, AgentSession $session): bool
+    {
+        return $effort !== $session->effort;
     }
 }

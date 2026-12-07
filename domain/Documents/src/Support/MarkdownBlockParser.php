@@ -35,7 +35,7 @@ final readonly class MarkdownBlockParser
     private static function codeBlockEnd(array $lines, int $opening): int
     {
         for ($index = $opening + 1; $index < count($lines); $index++) {
-            if (str_starts_with($lines[$index], self::CODE_BLOCK_MARKER)) {
+            if (self::opensCodeBlock($lines[$index])) {
                 return $index;
             }
         }
@@ -45,11 +45,13 @@ final readonly class MarkdownBlockParser
 
     private static function lineBlock(string $line, int $number): DocumentBlockData
     {
-        if (preg_match('/^#{1,3} (.*)$/', $line, $heading) === 1) {
+        $hasHeading = preg_match('/^#{1,3} (.*)$/', $line, $heading) === 1;
+
+        if ($hasHeading) {
             return self::inlineBlock(DocumentBlockType::Heading, $heading[1], $number);
         }
 
-        if (str_starts_with($line, '- ')) {
+        if (self::isListItem($line)) {
             return self::inlineBlock(DocumentBlockType::Item, substr($line, 2), $number);
         }
 
@@ -73,7 +75,7 @@ final readonly class MarkdownBlockParser
         while ($index < count($lines)) {
             $line = $lines[$index];
 
-            if (str_starts_with($line, self::CODE_BLOCK_MARKER)) {
+            if (self::opensCodeBlock($line)) {
                 $end = self::codeBlockEnd($lines, $index);
                 $length = max(0, $end - $index - 1);
                 $codeLines = array_slice($lines, $index + 1, $length);
@@ -84,7 +86,7 @@ final readonly class MarkdownBlockParser
                 continue;
             }
 
-            if (trim($line) !== '') {
+            if (self::hasContent($line)) {
                 $blocks[] = self::lineBlock($line, $index + 1);
             }
 
@@ -92,5 +94,20 @@ final readonly class MarkdownBlockParser
         }
 
         return $blocks;
+    }
+
+    private static function isListItem(string $line): bool
+    {
+        return str_starts_with($line, '- ');
+    }
+
+    private static function opensCodeBlock(string $line): bool
+    {
+        return str_starts_with($line, self::CODE_BLOCK_MARKER);
+    }
+
+    private static function hasContent(string $line): bool
+    {
+        return trim($line) !== '';
     }
 }

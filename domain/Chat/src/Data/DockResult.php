@@ -17,7 +17,7 @@ final class DockResult extends Data
     private function __construct(
         public readonly DockOutcome $outcome,
         #[Ulid]
-        public readonly string|null $entryId,
+        public readonly string|null $entryId = null,
     ) {}
 
     public static function of(DockOutcome $outcome, string $entryId): self
@@ -27,6 +27,6 @@ final class DockResult extends Data
 
     public static function unavailable(): self
     {
-        return new self(DockOutcome::Unavailable, null);
+        return new self(DockOutcome::Unavailable);
     }
 }

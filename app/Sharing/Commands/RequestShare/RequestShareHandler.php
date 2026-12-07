@@ -43,12 +43,14 @@ final readonly class RequestShareHandler extends SharingCommandHandler
     {
         $agent = $command->actor();
         $root = $command->root;
+
         $rootOwner = $this->readableRootOwner($root);
 
         $this->assertProposalSlotFree();
 
         $expiry = CarbonImmutable::now()->addDays(Share::PROPOSAL_DAYS);
         $proposal = Share::create($root, $rootOwner, $expiry, new ShareProposal($agent));
+
         $proposal->createShareAudit(ShareAuditType::Created, $agent, null);
 
         return $proposal->proposalStatus;

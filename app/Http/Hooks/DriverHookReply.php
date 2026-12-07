@@ -13,7 +13,7 @@ use App\Drivers\Hooks\Dtos\HookPayload;
 use App\Drivers\Hooks\NativeHookObservation;
 use App\Http\Requests\Hooks\HookRequest;
 use App\Http\Resolvers\Hooks\HookAdapterResolver;
-use App\Scripts\ScriptMomentExecution;
+use App\States\Contracts\ScriptMomentRunner;
 use App\States\StackAccess;
 use App\Support\StackOperationDeadline;
 use Closure;
@@ -30,7 +30,7 @@ final readonly class DriverHookReply
         private HookAdapterResolver $adapters,
         private StackAccess $access,
         private AgentStateMachine $machine,
-        private ScriptMomentExecution $scripts,
+        private ScriptMomentRunner $scripts,
         private StackOperationDeadline $deadline,
         private AgentTextRenderer $texts,
     ) {}
@@ -40,7 +40,7 @@ final readonly class DriverHookReply
         $adapter = $this->adapters->resolve();
         $hookInput = $this->request->toData();
 
-        if ($hookInput->isFromNativeChild() || $hookInput->callsAnyOf($adapter->nativeChildTools())) {
+        if ($this->isNativeChildCall($hookInput, $adapter)) {
             $reason = $this->texts->render('core.drivers.driver_subagents');
 
             return DriverReplyShape::denyTool($reason, []);
@@ -66,12 +66,21 @@ final readonly class DriverHookReply
             ),
         );
 
-        $script = $this->scripts->compiledFor($identity->sessionId);
+        if ($call->walksStack()) {
+            return $reply;
+        }
 
-        if ($call->walksStack() || ! $script->handles(NativeHookObservation::TRIGGER)) {
+        if (! $this->scripts->hasHandler($identity->sessionId, NativeHookObservation::TRIGGER)) {
             return $reply;
         }
 
         return $this->machine->reply($observation, $capabilities, $this->deadline, static fn () => $reply);
+    }
+
+    private function isNativeChildCall(
+        HookPayload $input,
+        DriverAdapter $adapter,
+    ): bool {
+        return $input->isFromNativeChild() || $input->callsAnyOf($adapter->nativeChildTools());
     }
 }

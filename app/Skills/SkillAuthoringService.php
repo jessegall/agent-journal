@@ -73,7 +73,7 @@ final readonly class SkillAuthoringService
      */
     public function storedSkill(string $numberOrKey): Skill
     {
-        if (ctype_digit($numberOrKey)) {
+        if ($this->isSkillNumber($numberOrKey)) {
             $number = (int) $numberOrKey;
 
             return $this->skill->numbered($number)->refusing(SkillMissing::forNumber($number))->one()->resolve();
@@ -104,7 +104,7 @@ final readonly class SkillAuthoringService
         $sections = array_filter($text->sections, fn (Section $section) => $section->level > 0);
         $headings = array_values($sections);
 
-        if ($headings === []) {
+        if (! $this->hasHeadings($headings)) {
             return [new SectionDraft('instructions', 'Instructions', trim($text->text, "\n"))];
         }
 
@@ -130,7 +130,7 @@ final readonly class SkillAuthoringService
     {
         $named = array_filter($audience, fn (array $audienceMembers) => $audienceMembers !== []);
 
-        if ($conditions !== null && $named !== []) {
+        if ($this->hasTwoConditionSources($conditions, $named)) {
             throw SkillConditionInvalid::field(
                 '--conditions',
                 'cannot be mixed with audience flags; use one or the other',
@@ -262,7 +262,7 @@ final readonly class SkillAuthoringService
      */
     private static function bodyOf(string $body): string
     {
-        if ($body === '-') {
+        if (self::isEmptySectionMarker($body)) {
             return (string) file_get_contents('php://stdin');
         }
 
@@ -271,7 +271,7 @@ final readonly class SkillAuthoringService
 
     private static function lines(Section $section, MarkdownText $text): string
     {
-        if ($section->lastLine <= $section->firstLine) {
+        if (self::hasEmptySection($section)) {
             return '';
         }
 
@@ -297,10 +297,16 @@ final readonly class SkillAuthoringService
     private function assertAudienceHasValues(array $audience): void
     {
         foreach ($audience as $type => $audienceMembers) {
-            if (in_array('', $audienceMembers, true)) {
+            if ($this->hasBlankAudienceMember($audienceMembers)) {
                 throw SkillConditionInvalid::field("--{$type}", 'needs a value');
             }
         }
+    }
+
+    /** @param list<string> $members */
+    private function hasBlankAudienceMember(array $members): bool
+    {
+        return in_array('', $members, true);
     }
 
     /** @param array<string, list<string>> $named */
@@ -318,7 +324,7 @@ final readonly class SkillAuthoringService
             ];
         }
 
-        if ($children === []) {
+        if (! $this->hasChildren($children)) {
             return '';
         }
 
@@ -335,5 +341,47 @@ final readonly class SkillAuthoringService
         }
 
         throw SkillMissing::for($key);
+    }
+
+    /** @phpstan-assert-if-true !array{} $headings */
+    private function hasHeadings(mixed $headings): bool
+    {
+        return $headings !== [];
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $children
+     *
+     * @phpstan-assert-if-true !array{} $children
+     */
+    private function hasChildren(array $children): bool
+    {
+        return $children !== [];
+    }
+
+    private function isSkillNumber(string $orKey): bool
+    {
+        return ctype_digit($orKey);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $named
+     *
+     * @phpstan-assert-if-true !=null $conditions
+     * @phpstan-assert-if-true !=array{} $named
+     */
+    private function hasTwoConditionSources(string|null $conditions, array $named): bool
+    {
+        return $conditions !== null && $named !== [];
+    }
+
+    private static function isEmptySectionMarker(string $body): bool
+    {
+        return $body === '-';
+    }
+
+    private static function hasEmptySection(Section $section): bool
+    {
+        return $section->lastLine <= $section->firstLine;
     }
 }

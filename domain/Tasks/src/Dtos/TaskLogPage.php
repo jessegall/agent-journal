@@ -17,7 +17,7 @@ final class TaskLogPage extends Dto
      */
     public function __construct(
         public readonly array $lines,
-        public readonly int|null $olderBefore,
-        public readonly int|null $newerAfter,
+        public readonly int|null $olderBefore = null,
+        public readonly int|null $newerAfter = null,
     ) {}
 }

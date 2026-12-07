@@ -237,12 +237,21 @@ abstract class DocumentsPageLayout extends ListPageLayout
      */
     private function summaryOf(PublicationCard $card): string
     {
-        if (! $card->excerpt instanceof Optional && ! $card->foundIn instanceof Optional) {
+        if ($this->hasSearchExcerpt($card)) {
             return "{$card->foundIn}: {$card->excerpt}";
         }
 
         $owner = ProjectOwner::fromKey($card->ownerKey);
 
         return $this->projectLabels->lineFor($owner, '');
+    }
+
+    /**
+     * @phpstan-assert-if-true =string $card->excerpt
+     * @phpstan-assert-if-true =string $card->foundIn
+     */
+    private function hasSearchExcerpt(PublicationCard $card): bool
+    {
+        return ! $card->excerpt instanceof Optional && ! $card->foundIn instanceof Optional;
     }
 }

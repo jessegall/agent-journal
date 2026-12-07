@@ -21,9 +21,9 @@ use PhpOption\Some;
 
 // ----------[ Scopes ]----------
 
-#[Scoped(ProcessRun::class, [new PredicateScope('acrossActors'), new PredicateScope('acrossProjects')])]
-
 #[Scoped(ProcessRun::class, new ActorScope('actor'))]
+
+#[Scoped(ProcessRun::class, [new PredicateScope('acrossActors'), new PredicateScope('acrossProjects')])]
 
 /**
  * Under the run's lock: a run already numbered answers its number again, a run that ended first answers none, and
@@ -53,11 +53,10 @@ final readonly class MoveOutputHandler implements CommandHandler
         $run = $this->run->resolve();
 
         $numbered = $this->numberedOutput($run);
-
         $movedOn = $numbered->filter(static fn (ProcessOutput $output) => $output->hasMovedOn());
 
         if ($movedOn->isDefined()) {
-            return $this->outputNumber($movedOn);
+            return $movedOn->map(static fn (ProcessOutput $output): int => $output->number);
         }
 
         if ($run->lifecycle->isFinal()) {
@@ -69,29 +68,30 @@ final readonly class MoveOutputHandler implements CommandHandler
 
     /**
      * @param  Option<ProcessOutput>  $numbered
+     * @return Option<int>
      */
-    private function moveNumberedOutput(ProcessRun $run, Option $numbered): int
+    private function moveOutput(ProcessRun $run, Option $numbered): Option
     {
+        $this->assertWaitElapsed($run);
         $output = $numbered->getOrCall(static fn () => $run->createProcessOutput());
         $output->moveOn($run->foreground_seconds);
 
-        return $output->number;
+        return Some::create($output->number);
     }
 
     private function assertWaitElapsed(ProcessRun $run): void
     {
-        $id = $run->id;
+        $runId = $run->id;
 
         if (! $run->isTimed()) {
-            throw MoveRefused::foreground($id);
+            throw MoveRefused::foreground($runId);
         }
 
         $foregroundSeconds = $run->foreground_seconds;
         $startedAt = $run->started_at;
 
-        if ($startedAt === null
-            || $startedAt->addSeconds($foregroundSeconds)->isAfter(CarbonImmutable::now())) {
-            throw MoveRefused::beforeDeadline($id, $foregroundSeconds);
+        if ($this->hasRemainingForegroundTime($startedAt, $foregroundSeconds)) {
+            throw MoveRefused::beforeDeadline($runId, $foregroundSeconds);
         }
     }
 
@@ -103,27 +103,10 @@ final readonly class MoveOutputHandler implements CommandHandler
         return Option::fromValue($output);
     }
 
-    /**
-     * @param  Option<ProcessOutput>  $numbered
-     * @return Option<int>
-     */
-    private function moveOutput(ProcessRun $run, Option $numbered): Option
+    /** @phpstan-assert-if-false !=null $startedAt */
+    private function hasRemainingForegroundTime(CarbonImmutable|null $startedAt, int $seconds): bool
     {
-        $this->assertWaitElapsed($run);
-
-        $number = $this->moveNumberedOutput($run, $numbered);
-
-        return Some::create($number);
-    }
-
-    /**
-     * @param  Option<ProcessOutput>  $output
-     * @return Option<int>
-     */
-    private function outputNumber(Option $output): Option
-    {
-        $moved = $output->get();
-
-        return Some::create($moved->number);
+        return $startedAt === null
+            || $startedAt->addSeconds($seconds)->isAfter(CarbonImmutable::now());
     }
 }

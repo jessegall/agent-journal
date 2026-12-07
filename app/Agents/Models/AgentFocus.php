@@ -65,7 +65,7 @@ final class AgentFocus extends JournalModel
      */
     public function moveTo(RecordIdentity $record): void
     {
-        if ($this->exists && $this->holds($record)) {
+        if ($this->isFocusingOn($record)) {
             return;
         }
 
@@ -149,5 +149,10 @@ final class AgentFocus extends JournalModel
             $query->orWhere(fn (Builder $one) => $one->where('focused_type', $record->type)
                 ->where('focused_id', $record->id));
         }
+    }
+
+    private function isFocusingOn(RecordIdentity $record): bool
+    {
+        return $this->exists && $this->holds($record);
     }
 }

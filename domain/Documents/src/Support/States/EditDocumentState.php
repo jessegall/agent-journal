@@ -82,7 +82,7 @@ final class EditDocumentState extends AgentState implements FinishingState, Inst
 
     public function onStopRequested(StopRequested $input): StateReplyDecision
     {
-        if ($input->stop->isAfterRefusedStop) {
+        if ($this->followsRefusedStop($input)) {
             return StateReplyDecision::delegate();
         }
 
@@ -111,5 +111,10 @@ final class EditDocumentState extends AgentState implements FinishingState, Inst
     private function draftText(): AgentText
     {
         return AgentText::of('documents.close_draft', ['number' => $this->number, 'version' => $this->version]);
+    }
+
+    private function followsRefusedStop(StopRequested $input): bool
+    {
+        return (bool) ($input->stop->isAfterRefusedStop);
     }
 }

@@ -11,9 +11,11 @@ use App\Bus\Routines\Exceptions\RoutineRunMissing;
 use App\Bus\Routines\Exceptions\RoutineSignatureInvalid;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Reflection\ReflectedMethod;
+use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
 use App\Support\Registry;
 use Generator;
+use PhpOption\Option;
 use Spatie\LaravelData\Data;
 
 final class RoutineRegistry
@@ -113,7 +115,7 @@ final class RoutineRegistry
 
         $run = $this->generatorMethod($class, 'run', [$input]);
 
-        if ($run->declaringClass()->name() !== $routine) {
+        if ($this->hasInheritedRunMethod($run, $routine)) {
             throw RoutineSignatureInvalid::forMethod($routine, 'run');
         }
     }
@@ -291,7 +293,7 @@ final class RoutineRegistry
      */
     private function declaredMethod(Reflector $class, string $name): ReflectedMethod
     {
-        if (! $class->isInstantiable() || ! $class->hasMethod($name)) {
+        if ($this->hasUnavailableMethod($class, $name)) {
             $owner = $class->name();
 
             throw RoutineSignatureInvalid::forMethod($owner, $name);
@@ -310,9 +312,7 @@ final class RoutineRegistry
         $owner = $method->declaringClass()->name();
         $name = $method->name();
 
-        if (! $method->isPublicInstance() || $method->isAbstract()
-            || $return->isEmpty() || $return->get()->allowsNull || ! $return->get()->isNamedAs($output)
-            || count($parameters) !== count($inputs)) {
+        if (self::hasInvalidRoutineSignature($method, $return, $output, $parameters, $inputs)) {
             throw RoutineSignatureInvalid::forMethod($owner, $name);
         }
 
@@ -321,9 +321,7 @@ final class RoutineRegistry
 
             $expected = RoutineTypeSet::from($inputs[$index]);
 
-            if ($type->isEmpty() || $type->get()->allowsNull
-                || RoutineTypeSet::from($type->get()->names())->names !== $expected->names || $parameter->isOptional()
-                || $parameter->isPassedByReference() || $parameter->isVariadic()) {
+            if (self::hasInvalidRoutineParameter($type, $expected, $parameter)) {
                 throw RoutineSignatureInvalid::forMethod($owner, $name);
             }
         }
@@ -347,5 +345,44 @@ final class RoutineRegistry
         sort($types);
 
         return $types;
+    }
+
+    private function hasInheritedRunMethod(ReflectedMethod $run, string $routine): bool
+    {
+        return $run->declaringClass()->name() !== $routine;
+    }
+
+    /** @param  \App\Support\Reflection\Reflector<*>  $class */
+    private function hasUnavailableMethod(Reflector $class, string $name): bool
+    {
+        return ! $class->isInstantiable() || ! $class->hasMethod($name);
+    }
+
+    /**
+     * @param  \PhpOption\Option<*>  $return
+     * @param  array<array-key, mixed>  $parameters
+     * @param  array<array-key, mixed>  $inputs
+     */
+    private static function hasInvalidRoutineSignature(
+        ReflectedMethod $method,
+        Option $return,
+        string $output,
+        array $parameters,
+        array $inputs,
+    ): bool {
+        return ! $method->isPublicInstance() || $method->isAbstract()
+            || $return->isEmpty() || $return->get()->allowsNull || ! $return->get()->isNamedAs($output)
+            || count($parameters) !== count($inputs);
+    }
+
+    /** @param  \PhpOption\Option<*>  $type */
+    private static function hasInvalidRoutineParameter(
+        Option $type,
+        RoutineTypeSet $expected,
+        ReflectedParameter $parameter,
+    ): bool {
+        return $type->isEmpty() || $type->get()->allowsNull
+            || RoutineTypeSet::from($type->get()->names())->names !== $expected->names || $parameter->isOptional()
+            || $parameter->isPassedByReference() || $parameter->isVariadic();
     }
 }

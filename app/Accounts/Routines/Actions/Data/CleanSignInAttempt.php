@@ -16,9 +16,9 @@ final class CleanSignInAttempt extends Data implements RoutineData
 {
     public function __construct(
         public readonly SignInInput $attempt,
-        public readonly ContainerReference|null $container,
+        public readonly ContainerReference|null $container = null,
         #[Ulid]
-        public readonly string|null $folderEntryId,
+        public readonly string|null $folderEntryId = null,
     ) {}
 
     public static function fromAttempt(SignInAttempt $attempt): self
@@ -30,7 +30,7 @@ final class CleanSignInAttempt extends Data implements RoutineData
 
     public static function forAttempt(SignInInput $attempt): self
     {
-        return self::make($attempt, null, null);
+        return self::make($attempt);
     }
 
     public static function prepared(SignInPlan $plan, ContainerReference $container): self
@@ -40,8 +40,8 @@ final class CleanSignInAttempt extends Data implements RoutineData
 
     private static function make(
         SignInInput $attempt,
-        ContainerReference|null $container,
-        string|null $folderEntryId,
+        ContainerReference|null $container = null,
+        string|null $folderEntryId = null,
     ): self {
         return self::from(['attempt' => $attempt, 'container' => $container, 'folderEntryId' => $folderEntryId]);
     }

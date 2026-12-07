@@ -173,12 +173,22 @@ final readonly class AdvisoryLock
      */
     private function lockedInOrder(array $names, Closure $work): mixed
     {
-        if ($names === []) {
+        if (! $this->hasNames($names)) {
             return $work();
         }
 
         $rest = array_slice($names, 1);
 
         return $this->lock($names[0], fn () => $this->lockedInOrder($rest, $work));
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $names
+     *
+     * @phpstan-assert-if-true !array{} $names
+     */
+    private function hasNames(array $names): bool
+    {
+        return $names !== [];
     }
 }

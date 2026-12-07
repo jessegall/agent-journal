@@ -50,10 +50,15 @@ final readonly class ReadOutputLive implements Listener
 
         $segment = $found->get();
 
-        if ($this->assessments->pairOf($segment) === []) {
+        if ($this->hasNoAssessment($segment)) {
             return;
         }
 
         $this->commands->run(new ReadSegmentLiveCommand($segment->id));
+    }
+
+    private function hasNoAssessment(SegmentRun $segment): bool
+    {
+        return $this->assessments->pairOf($segment) === [];
     }
 }

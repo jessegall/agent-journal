@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Resolver\Attributes;
 
+use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\AbstractResolver;
@@ -66,7 +67,7 @@ class Resolver extends AbstractResolver implements ContextualAttribute
      */
     protected function resolveValue(): mixed
     {
-        if (! isset($this->parameter)) {
+        if (! $this->hasParameter()) {
             throw ResolverInjectionRefused::notBound();
         }
 
@@ -82,7 +83,7 @@ class Resolver extends AbstractResolver implements ContextualAttribute
         $untyped = ResolverInjectionRefused::untypedParameter($this->parameter->name());
         $type = $this->parameter->type()->getOrThrow($untyped);
 
-        if ($type->namesClass() && ResolverFactory::isTargetResolver($type->name())) {
+        if ($this->isTargetResolverType($type)) {
             /**
              * @var class-string<ModelResolver<mixed, Model>> $target isTargetResolver has just checked it
              */
@@ -96,7 +97,7 @@ class Resolver extends AbstractResolver implements ContextualAttribute
             return $target::delegateTo($this->delegateOf($named->get()->delegate));
         }
 
-        if ($type->namesClass() && Reflector::extendsType($type->name(), ResolverContract::class)) {
+        if ($this->isResolverType($type)) {
             /**
              * @var class-string<ResolverContract<mixed>> $resolverClass extendsType has just checked it
              */
@@ -106,6 +107,16 @@ class Resolver extends AbstractResolver implements ContextualAttribute
         }
 
         throw $untyped;
+    }
+
+    private function isTargetResolverType(DeclaredType $type): bool
+    {
+        return $type->namesClass() && ResolverFactory::isTargetResolver($type->name());
+    }
+
+    private function isResolverType(DeclaredType $type): bool
+    {
+        return $type->namesClass() && Reflector::extendsType($type->name(), ResolverContract::class);
     }
 
     /**
@@ -132,10 +143,21 @@ class Resolver extends AbstractResolver implements ContextualAttribute
         $key = $this->route ?? $this->parameter->name();
         $id = $this->request->route($key);
 
-        if (! is_string($id) || $id === '') {
+        if ($this->hasInvalidRecordId($id)) {
             throw ResolverInjectionRefused::routeValueMissing($key);
         }
 
         return $id;
+    }
+
+    private function hasParameter(): bool
+    {
+        return isset($this->parameter);
+    }
+
+    /** @phpstan-assert-if-false =string $id */
+    private function hasInvalidRecordId(mixed $id): bool
+    {
+        return ! is_string($id) || $id === '';
     }
 }

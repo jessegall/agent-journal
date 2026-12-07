@@ -9,6 +9,7 @@ use App\Bus\Transaction;
 use App\Processes\Contracts\StatementDeadlineRunner as StatementDeadlinesContract;
 use App\Search\Exceptions\StatementTimedOut;
 use Closure;
+use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\QueryException;
 
@@ -34,7 +35,7 @@ final readonly class StatementDeadlineRunner implements StatementDeadlinesContra
     {
         $connection = $this->connections->connection();
 
-        if ($connection->getDriverName() !== 'pgsql') {
+        if ($this->hasNoStatementTimeout($connection)) {
             return $statements();
         }
 
@@ -47,5 +48,10 @@ final readonly class StatementDeadlineRunner implements StatementDeadlinesContra
 
             throw StatementTimedOut::after($milliseconds, $failure);
         }
+    }
+
+    private function hasNoStatementTimeout(Connection $connection): bool
+    {
+        return $connection->getDriverName() !== 'pgsql';
     }
 }

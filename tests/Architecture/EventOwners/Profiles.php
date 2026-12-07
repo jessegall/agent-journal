@@ -9,24 +9,24 @@ use App\Accounts\Events\AccountRenamed;
 use App\Accounts\Events\AccountsChanged;
 use App\Accounts\Events\AccountSignedIn;
 use App\Accounts\Events\AccountStartDefaultsChanged;
-use App\Accounts\Events\ProfileRetired;
-use App\Accounts\Events\ProfileRevisionRevoked;
 use App\Accounts\Events\SignInAttemptChanged;
 use App\Drivers\DriverKey;
-use App\Profiles\Enums\ProfileRunStatus;
-use App\Profiles\Events\ProfileActivated;
-use App\Profiles\Events\ProfileDraftChanged;
-use App\Profiles\Events\ProfileRevisionUsed;
-use App\Profiles\Events\ProfileRunFinished;
-use App\Profiles\Events\ProfileRunStarted;
-use App\Profiles\Events\ProfileRunSuspended;
-use App\Profiles\Events\ScriptEditorBindingChanged;
-use App\Profiles\ProfileKey;
-use App\Scripts\Events\ScriptTemplateChanged;
-use App\Scripts\Events\ScriptTestProgressed;
-use App\Scripts\Events\ScriptTestQueued;
-use App\Scripts\Models\ScriptTemplate;
+use App\Sessions\Support\StartProfileKey;
 use App\Support\Data\RecordIdentity;
+use Domain\Profiles\Enums\ProfileRunStatus;
+use Domain\Profiles\Events\ProfileActivated;
+use Domain\Profiles\Events\ProfileDraftChanged;
+use Domain\Profiles\Events\ProfileRetired;
+use Domain\Profiles\Events\ProfileRevisionRevoked;
+use Domain\Profiles\Events\ProfileRevisionUsed;
+use Domain\Profiles\Events\ProfileRunFinished;
+use Domain\Profiles\Events\ProfileRunStarted;
+use Domain\Profiles\Events\ProfileRunSuspended;
+use Domain\Scripts\Events\ScriptEditorBindingChanged;
+use Domain\Scripts\Events\ScriptTemplateChanged;
+use Domain\Scripts\Events\ScriptTestProgressed;
+use Domain\Scripts\Events\ScriptTestQueued;
+use Domain\Scripts\Models\ScriptTemplate;
 use Tests\Architecture\Support\EventRole;
 
 /**
@@ -65,7 +65,7 @@ return [
         ],
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new ProfileDraftChanged(ProfileKey::fromString('agent'), 1, 0),
+        'sample' => fn () => new ProfileDraftChanged(StartProfileKey::fromString('agent'), 1, 0),
     ],
     AccountAdded::class => [
         'role' => EventRole::RecordFact,
@@ -128,7 +128,7 @@ return [
         'owner' => 'ProfileRevisionRetirement::create',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new ProfileRevisionRevoked(ProfileKey::fromString('agent'), 1, 'revision'),
+        'sample' => fn () => new ProfileRevisionRevoked(StartProfileKey::fromString('agent'), 1, 'revision'),
     ],
     AccountRemoved::class => [
         'role' => EventRole::RecordFact,
@@ -170,7 +170,7 @@ return [
         'owner' => 'ScriptEditorBinding::saveChange',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new ScriptEditorBindingChanged('binding', ProfileKey::fromString('agent')),
+        'sample' => fn () => new ScriptEditorBindingChanged('binding', 'agent'),
     ],
     ProfileActivated::class => [
         'role' => EventRole::RecordFact,

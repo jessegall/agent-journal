@@ -9,11 +9,11 @@ namespace Domain\Chat\Models\Concerns\Api;
  */
 trait ChatRelationApi
 {
+    use ChatInboxApi;
     use ChatChatMessagesApi;
+    use ChatPinsApi;
+    use ChatDockEntriesApi;
     use ChatDefaultingAgentsApi;
     use ChatDefaultingUsersApi;
-    use ChatDockEntriesApi;
-    use ChatInboxApi;
     use ChatMarksApi;
-    use ChatPinsApi;
 }

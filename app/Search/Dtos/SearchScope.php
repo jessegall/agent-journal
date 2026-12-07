@@ -11,11 +11,11 @@ use Spatie\LaravelData\Dto;
  */
 final class SearchScope extends Dto
 {
-    private function __construct(public readonly string|null $within) {}
+    private function __construct(public readonly string|null $within = null) {}
 
     public static function everywhere(): self
     {
-        return new self(null);
+        return new self();
     }
 
     public static function within(string $qualifiedKey): self

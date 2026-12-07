@@ -46,6 +46,7 @@ final readonly class AbandonTaskDependencyHandler extends TaskCommandHandler
     public function handle(AbandonTaskDependencyCommand $command): void
     {
         $task = $this->task->resolve();
+
         $waitId = $command->waitId;
 
         $missing = ModelMissing::for(TaskStartWait::class, $waitId);
@@ -55,6 +56,7 @@ final readonly class AbandonTaskDependencyHandler extends TaskCommandHandler
         }
 
         $wait = $task->get()->startWaitOwnedBy($waitId, $command->actor())->getOrThrow($missing);
+
         $wait->endWith(TaskStartWaitEnd::Abandoned);
     }
 }

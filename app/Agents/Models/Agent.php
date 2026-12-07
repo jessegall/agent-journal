@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
+use App\Access\Data\SessionAuthorization;
 use App\Actors\ActorReference;
 use App\Actors\Concerns\HasDefaultInbox;
 use App\Actors\Contracts\DefaultInboxHolder;
@@ -30,9 +31,6 @@ use App\Inboxes\Models\InboxMember;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
-use App\Profiles\Data\ProfileAuthorization;
-use App\Profiles\Models\ScriptEditorBinding;
-use App\Profiles\ProfileKey;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectSelection;
 use App\Projects\Dtos\ProjectWorkspace;
@@ -41,6 +39,7 @@ use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectWorktree;
 use App\Sessions\Exceptions\AgentNotAvailable;
+use App\Sessions\Support\StartProfileKey;
 use App\Skills\Models\SkillReadEntry;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Concerns\OrdersByCreation;
@@ -72,7 +71,7 @@ use PhpOption\Option;
  * @property int|null $name_number
  * @property string $name
  * @property string|null $project_id
- * @property ProfileKey $profile_key
+ * @property StartProfileKey $profile_key
  * @property int $workspace_revision
  * @property string|null $parent_agent_id
  * @property-read int $children_count
@@ -91,6 +90,10 @@ use PhpOption\Option;
  * @property-read Project|null $project
  * @property-read Collection<int, InboxMember> $inboxMemberships
  * @property-read int|null $inbox_memberships_count
+ * @property-read JournalModel|null $currentScriptEditorBinding
+ *
+ * @method HasMany<JournalModel, $this> scriptEditorBindings()
+ * @method HasOne<JournalModel, $this> currentScriptEditorBinding()
  *
  * @mixin \Eloquent
  */
@@ -141,7 +144,7 @@ final class Agent extends JournalModel implements
     protected function casts(): array
     {
         return [
-            'profile_key' => StringValueCast::class.':'.ProfileKey::class,
+            'profile_key' => StringValueCast::class.':'.StartProfileKey::class,
             'retired_at' => 'datetime',
             'deleted_at' => 'datetime',
             'name_number' => 'integer',
@@ -160,7 +163,7 @@ final class Agent extends JournalModel implements
      */
     public static function create(
         string $name,
-        ProfileKey $profileKey,
+        StartProfileKey $profileKey,
         Project|null $recordProject = null,
         int|null $number = null,
     ): self {
@@ -174,7 +177,7 @@ final class Agent extends JournalModel implements
     /**
      * A new agent the parent agent starts as its child.
      */
-    public static function createForParent(self $parent, string $name, ProfileKey $profileKey, int|null $number = null): self
+    public static function createForParent(self $parent, string $name, StartProfileKey $profileKey, int|null $number = null): self
     {
         $agent = self::named($name, $profileKey, $number);
         $agent->parent_agent_id = $parent->id;
@@ -184,6 +187,12 @@ final class Agent extends JournalModel implements
     }
 
     // ----------[ Mutations ]----------
+
+    /** Saves the binding that makes this agent the editor of a script. */
+    public function createScriptEditorBinding(JournalModel $binding): void
+    {
+        $this->createRegisteredChild('scriptEditorBindings', $binding);
+    }
 
     /**
      * The agent is deleted at the time given: it leaves every list, while its row, sessions and history stay for the
@@ -233,7 +242,7 @@ final class Agent extends JournalModel implements
      */
     public function restoreProjects(AgentProjectChangeData $change): bool
     {
-        if ($this->project_revision !== $change->revision) {
+        if ($this->hasChangedProjectRevision($change)) {
             return false;
         }
 
@@ -277,7 +286,7 @@ final class Agent extends JournalModel implements
      *
      * @throws DispatchSettingRefused
      */
-    public function setDispatch(DispatchSetting $setting, bool $isEnabled, ProfileAuthorization $profile): void
+    public function setDispatch(DispatchSetting $setting, bool $isEnabled, SessionAuthorization $profile): void
     {
         if ($setting === DispatchSetting::Native) {
             $this->assertNativeDispatchAllowed($isEnabled, $profile);
@@ -296,7 +305,7 @@ final class Agent extends JournalModel implements
     /**
      * Whether the agent may start its driver's own subagents: only while it may dispatch journal subagents.
      */
-    public function canDispatchNative(ProfileAuthorization $profile): bool
+    public function canDispatchNative(SessionAuthorization $profile): bool
     {
         $canDispatchNative = $this->native_dispatch_override ?? $profile->canDispatchNativeSubagents;
 
@@ -307,12 +316,12 @@ final class Agent extends JournalModel implements
      * Whether its dispatch is set off, by the owner or by its profile: such an agent starts no other agent. With
      * neither set, its grants alone decide, as before the settings.
      */
-    public function isDispatchSetOn(ProfileAuthorization $profile): bool
+    public function isDispatchSetOn(SessionAuthorization $profile): bool
     {
         return ($this->dispatch_override ?? $profile->canDispatchSubagents) === true;
     }
 
-    public function isDispatchSetOff(ProfileAuthorization $profile): bool
+    public function isDispatchSetOff(SessionAuthorization $profile): bool
     {
         return ($this->dispatch_override ?? $profile->canDispatchSubagents) === false;
     }
@@ -320,7 +329,7 @@ final class Agent extends JournalModel implements
     /**
      * Whether the agent may dispatch journal subagents: as the owner set it, else as its profile says.
      */
-    public function canDispatch(ProfileAuthorization $profile): bool
+    public function canDispatch(SessionAuthorization $profile): bool
     {
         return $this->dispatch_override ?? $profile->permitsJournalDispatch();
     }
@@ -356,6 +365,12 @@ final class Agent extends JournalModel implements
     }
 
     // ----------[ Getters ]----------
+
+    /** The editor binding of this agent, if it still has the given binding. */
+    public function scriptEditorBinding(string $id): JournalModel|null
+    {
+        return $this->scriptEditorBindings()->find($id);
+    }
 
     /**
      * The agent's first recorded skill reads, at most this many.
@@ -519,12 +534,6 @@ final class Agent extends JournalModel implements
         return $this->hasMany(self::class, 'parent_agent_id');
     }
 
-    /** @return HasMany<ScriptEditorBinding, $this> */
-    public function scriptEditorBindings(): HasMany
-    {
-        return $this->hasMany(ScriptEditorBinding::class);
-    }
-
     /**
      * The agent's restart that is not settled yet.
      *
@@ -612,9 +621,9 @@ final class Agent extends JournalModel implements
     /**
      * @throws DispatchSettingRefused
      */
-    private function assertNativeDispatchAllowed(bool $isEnabled, ProfileAuthorization $profile): void
+    private function assertNativeDispatchAllowed(bool $isEnabled, SessionAuthorization $profile): void
     {
-        if ($isEnabled && ! $this->canDispatch($profile)) {
+        if ($this->hasUnavailableDispatchProfile($isEnabled, $profile)) {
             throw DispatchSettingRefused::journalRequired();
         }
     }
@@ -669,9 +678,9 @@ final class Agent extends JournalModel implements
     /**
      * Native dispatch once journal dispatch is set: off when journal is set off or was off before, kept otherwise.
      */
-    private function nativeAfterJournalSet(bool $isEnabled, ProfileAuthorization $profile): bool|null
+    private function nativeAfterJournalSet(bool $isEnabled, SessionAuthorization $profile): bool|null
     {
-        if (! $isEnabled || ! $this->canDispatch($profile)) {
+        if ($this->isDispatchUnavailable($isEnabled, $profile)) {
             return false;
         }
 
@@ -687,7 +696,7 @@ final class Agent extends JournalModel implements
 
     // ----------[ Queries ]----------
 
-    private static function named(string $name, ProfileKey $profileKey, int|null $number): self
+    private static function named(string $name, StartProfileKey $profileKey, int|null $number = null): self
     {
         $agent = new self();
         $agent->name = $name;
@@ -855,8 +864,35 @@ final class Agent extends JournalModel implements
 
     /** @param Builder<self> $query */
     #[Scope]
+    protected function editingScript(Builder $query, string $source, string $owner): void
+    {
+        $query->whereHas('currentScriptEditorBinding', static fn (Builder $binding) => $binding->scopes([
+            'forSource' => [$source],
+            'ofOwner' => [$owner],
+        ]));
+    }
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function dueScriptEditor(Builder $query, CarbonImmutable $now, int $limit): void
+    {
+        $query->whereHas('currentScriptEditorBinding', static fn (Builder $binding) => $binding->scopes([
+            'running',
+            'dueAt' => [$now],
+        ]))
+            ->withMin('currentScriptEditorBinding as editor_due_at', 'due_at')
+            ->oldest('editor_due_at')
+            ->limit($limit);
+    }
+
+    /** @param Builder<self> $query */
+    #[Scope]
     protected function withoutScriptEditorBinding(Builder $query): void
     {
+        if ($this->relationResolver(self::class, 'scriptEditorBindings') === null) {
+            return;
+        }
+
         $query->doesntHave('scriptEditorBindings');
     }
 
@@ -970,5 +1006,22 @@ final class Agent extends JournalModel implements
     public function activityEntries(): HasMany
     {
         return $this->hasMany(ActivityEntry::class, 'actor_id')->where('actor_type', self::storedType());
+    }
+
+    private function hasChangedProjectRevision(AgentProjectChangeData $change): bool
+    {
+        return $this->project_revision !== $change->revision;
+    }
+
+    private function hasUnavailableDispatchProfile(
+        bool $isEnabled,
+        SessionAuthorization $profile,
+    ): bool {
+        return $isEnabled && ! $this->canDispatch($profile);
+    }
+
+    private function isDispatchUnavailable(bool $isEnabled, SessionAuthorization $profile): bool
+    {
+        return ! $isEnabled || ! $this->canDispatch($profile);
     }
 }

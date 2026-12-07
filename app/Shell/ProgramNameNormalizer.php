@@ -25,7 +25,7 @@ final readonly class ProgramNameNormalizer
     {
         $original = $word->literal();
 
-        if ($original === null || $original === '') {
+        if ($this->hasNoProgramName($original)) {
             return new UnresolvedFact(
                 UnresolvedType::UnresolvedExecutable,
                 $node,
@@ -42,5 +42,11 @@ final readonly class ProgramNameNormalizer
         }
 
         return new ProgramIdentity($name, $original);
+    }
+
+    /** @phpstan-assert-if-false !=null $original */
+    private function hasNoProgramName(string|null $original = null): bool
+    {
+        return $original === null || $original === '';
     }
 }

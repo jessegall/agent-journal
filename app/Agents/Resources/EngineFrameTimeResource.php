@@ -19,7 +19,7 @@ final class EngineFrameTimeResource extends Resource
         #[Ulid]
         public readonly string $id,
         public readonly CarbonImmutable $settledAt,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        public readonly CarbonImmutable|null $createdAt = null,
+        public readonly CarbonImmutable|null $updatedAt = null,
     ) {}
 }

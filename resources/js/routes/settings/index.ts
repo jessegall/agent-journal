@@ -888,7 +888,7 @@ reset.form = resetForm
 
 /**
 * @see \App\Http\Controllers\SwitchSettingsGroupPageController::__invoke
-* @see Http/Controllers/SwitchSettingsGroupPageController.php:23
+* @see Http/Controllers/SwitchSettingsGroupPageController.php:24
 * @route '/settings/switch'
 */
 export const switchMethod = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -903,7 +903,7 @@ switchMethod.definition = {
 
 /**
 * @see \App\Http\Controllers\SwitchSettingsGroupPageController::__invoke
-* @see Http/Controllers/SwitchSettingsGroupPageController.php:23
+* @see Http/Controllers/SwitchSettingsGroupPageController.php:24
 * @route '/settings/switch'
 */
 switchMethod.url = (options?: RouteQueryOptions) => {
@@ -912,7 +912,7 @@ switchMethod.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\SwitchSettingsGroupPageController::__invoke
-* @see Http/Controllers/SwitchSettingsGroupPageController.php:23
+* @see Http/Controllers/SwitchSettingsGroupPageController.php:24
 * @route '/settings/switch'
 */
 switchMethod.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -922,7 +922,7 @@ switchMethod.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\SwitchSettingsGroupPageController::__invoke
-* @see Http/Controllers/SwitchSettingsGroupPageController.php:23
+* @see Http/Controllers/SwitchSettingsGroupPageController.php:24
 * @route '/settings/switch'
 */
 const switchMethodForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -932,7 +932,7 @@ const switchMethodForm = (options?: RouteQueryOptions): RouteFormDefinition<'pos
 
 /**
 * @see \App\Http\Controllers\SwitchSettingsGroupPageController::__invoke
-* @see Http/Controllers/SwitchSettingsGroupPageController.php:23
+* @see Http/Controllers/SwitchSettingsGroupPageController.php:24
 * @route '/settings/switch'
 */
 switchMethodForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

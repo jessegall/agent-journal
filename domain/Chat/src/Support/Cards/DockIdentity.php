@@ -15,7 +15,7 @@ final readonly class DockIdentity implements Identifiable
 
     public static function of(Identifiable $source): self
     {
-        if ($source instanceof self) {
+        if (self::isDockIdentity($source)) {
             return $source;
         }
 
@@ -30,5 +30,11 @@ final readonly class DockIdentity implements Identifiable
     public function identityId(): string
     {
         return $this->id;
+    }
+
+    /** @phpstan-assert-if-true self $source */
+    private static function isDockIdentity(Identifiable $source): bool
+    {
+        return $source instanceof self;
     }
 }

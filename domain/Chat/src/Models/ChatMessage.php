@@ -152,7 +152,7 @@ final class ChatMessage extends JournalModel
      */
     public function assertInInbox(string $inboxId): void
     {
-        if ($this->inbox_id !== $inboxId) {
+        if ($this->belongsToDifferentInbox($inboxId)) {
             throw InboxUnavailable::forId($inboxId);
         }
     }
@@ -174,7 +174,7 @@ final class ChatMessage extends JournalModel
      */
     private function setGroup(Option $latest, ActorReference $author, CarbonImmutable $at): void
     {
-        $this->group_number = self::groupAfter($latest, $author, $at);
+        $this->group_number = $this->groupAfter($latest, $author, $at);
         $this->author_type = $author->type;
         $this->author_id = $author->id;
     }
@@ -184,7 +184,7 @@ final class ChatMessage extends JournalModel
      *
      * @param  Option<self>  $latestEntry
      */
-    private static function groupAfter(Option $latestEntry, ActorReference $author, CarbonImmutable $at): int
+    private function groupAfter(Option $latestEntry, ActorReference $author, CarbonImmutable $at): int
     {
         if ($latestEntry->isEmpty()) {
             return 1;
@@ -192,7 +192,7 @@ final class ChatMessage extends JournalModel
 
         $latest = $latestEntry->get();
 
-        if ($latest->isSameAuthor($author) && $latest->isWithinGroupWindow($at)) {
+        if (self::belongsToPreviousGroup($latest, $author, $at)) {
             return $latest->group_number;
         }
 
@@ -289,7 +289,7 @@ final class ChatMessage extends JournalModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function pageBefore(Builder $query, string $inboxId, self|null $cursor): void
+    protected function pageBefore(Builder $query, string $inboxId, self|null $cursor = null): void
     {
         $query->where('inbox_id', $inboxId)
             ->when($cursor !== null, fn (Builder $older) => $older->olderThanCursor($cursor))
@@ -404,7 +404,7 @@ final class ChatMessage extends JournalModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function beforeCursor(Builder $query, ChatMessage|null $cursor): void
+    protected function beforeCursor(Builder $query, ChatMessage|null $cursor = null): void
     {
         $query
             ->where('created_at', '<', $cursor->created_at)
@@ -417,7 +417,7 @@ final class ChatMessage extends JournalModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function olderThanCursor(Builder $query, ChatMessage|null $cursor): void
+    protected function olderThanCursor(Builder $query, ChatMessage|null $cursor = null): void
     {
         $query->where(fn (Builder $before) => $before->beforeCursor($cursor));
     }
@@ -430,5 +430,18 @@ final class ChatMessage extends JournalModel
     public function inbox(): BelongsTo
     {
         return $this->belongsTo(Inbox::class, 'inbox_id');
+    }
+
+    private function belongsToDifferentInbox(string $inboxId): bool
+    {
+        return $this->inbox_id !== $inboxId;
+    }
+
+    private static function belongsToPreviousGroup(
+        ChatMessage $latest,
+        ActorReference $author,
+        CarbonImmutable $at,
+    ): bool {
+        return $latest->isSameAuthor($author) && $latest->isWithinGroupWindow($at);
     }
 }

@@ -8,6 +8,7 @@ use App\Http\Events\PageChanged;
 use App\Http\Layouts\Projects\ProjectsPageLayout;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
 use Inertia\Testing\AssertableInertia;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -87,5 +88,10 @@ final class ProjectsControllerProjectsGetTest extends GuardedRouteEntryTestCase
         return RouteCall::as(Caller::User)
             ->query(['project' => $journal->projectCalled('Docs')->id])
             ->hiddenFrom('Member');
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

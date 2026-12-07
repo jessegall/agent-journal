@@ -14,6 +14,6 @@ final class WorkHost extends Data implements RoutineData
         public readonly int $generation,
         #[ExternalId('Docker')]
         public readonly string $id,
-        public readonly string|null $createdBy,
+        public readonly string|null $createdBy = null,
     ) {}
 }

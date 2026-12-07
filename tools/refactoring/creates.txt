@@ -28,8 +28,8 @@ App\Processes\Models\ReaderRevision propose create
 App\Processes\Models\ResultReceipt publish create
 App\Processes\Models\RuleRevision approve create
 App\Profiles\Models\Account signedIn create
-App\Profiles\Models\ProfileDraftRevision appendTo create
-App\Profiles\Models\ProfileRevision appendTo create
+Domain\Profiles\Models\ProfileDraftRevision appendTo create
+Domain\Profiles\Models\ProfileRevision appendTo create
 App\Scripts\Models\ProfileStepResult record create
 App\Sharing\Models\ShareGatewayConfiguration configure create
 App\Sharing\Models\ShareGatewayEndpoint openFor create

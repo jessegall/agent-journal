@@ -94,10 +94,23 @@ final class PublicCommentPageResolver extends AbstractResolver
     {
         $last = $shown->last();
 
-        if ($records->count() <= $shown->count() || $last === null) {
+        if (! self::hasMoreComments($records, $shown)) {
+            return null;
+        }
+
+        if ($last === null) {
             return null;
         }
 
         return CommentCursor::textAfter($last);
+    }
+
+    /**
+     * @param  Collection<int, Comment>  $records
+     * @param  Collection<int, Comment>  $shown
+     */
+    private static function hasMoreComments(Collection $records, Collection $shown): bool
+    {
+        return $records->count() > $shown->count();
     }
 }

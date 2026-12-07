@@ -26,12 +26,18 @@ final class ServiceLogResolver extends PageDataResolver
     {
         $service = $this->request->service();
 
-        if ($service === '') {
+        if (! $this->hasService($service)) {
             return null;
         }
 
         $input = ServiceLogInput::validateAndCreate(['group' => $this->request->serviceGroup(), 'name' => $service]);
 
         return ($this->logs)($input);
+    }
+
+    /** @phpstan-assert-if-true !'' $service */
+    private function hasService(string $service): bool
+    {
+        return $service !== '';
     }
 }

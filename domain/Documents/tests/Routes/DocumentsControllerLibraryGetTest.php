@@ -9,6 +9,7 @@ use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Http\Layouts\Documents\DocumentsPageLayout;
 use Domain\Documents\Tests\Fixtures\DocumentFixtureBuilder;
 use Inertia\Testing\AssertableInertia;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -25,7 +26,7 @@ final class DocumentsControllerLibraryGetTest extends GuardedRouteEntryTestCase
 {
     protected static function bootedDomains(): array
     {
-        return DomainBoot::withRequirements(DocumentsDomain::class);
+        return ProfileFixtureBoot::alongside(...DomainBoot::withRequirements(DocumentsDomain::class));
     }
 
     public function test_the_page_lays_out_documents_and_reports_as_one_list_newest_first(): void

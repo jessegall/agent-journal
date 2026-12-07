@@ -18,6 +18,7 @@ use App\Bus\Routines\RoutinePayload;
 use App\Bus\Routines\RoutineQueue;
 use App\Bus\Routines\RoutineUpdateDelivery;
 use App\Bus\Routines\RoutineWriter;
+use App\Docker\Dtos\ContainerInspection;
 use App\Drivers\Routines\Actions\InspectTemporaryContainer;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Bus\Dispatcher;
@@ -77,13 +78,13 @@ final readonly class AgentUserPreparation
     {
         $running = $this->started($run);
 
-        if ($running === null || $running->deadline()->lessThanOrEqualTo(CarbonImmutable::now())) {
+        if ($this->hasNoActiveProbe($running)) {
             return;
         }
 
         $found = $this->inspection->findOwned($running->container);
 
-        if ($found === null || ! $found->state->hasExited()) {
+        if ($this->hasNoExitedProbe($found)) {
             return;
         }
 
@@ -95,7 +96,7 @@ final readonly class AgentUserPreparation
     {
         $run = $this->runOf($attempt);
 
-        if ($run === null || $run->status->isRunnable()) {
+        if ($this->isRoutineStillPending($run)) {
             return true;
         }
 
@@ -125,7 +126,7 @@ final readonly class AgentUserPreparation
 
         $owner = $this->payload->completed($run, ['int']);
 
-        if (is_int($owner)) {
+        if ($this->isOwnerInteger($owner)) {
             return $owner;
         }
 
@@ -140,7 +141,7 @@ final readonly class AgentUserPreparation
 
         $started = $this->payload->recordedAt($run, self::START_POSITION, [RunningProbe::class]);
 
-        if ($started instanceof RunningProbe) {
+        if ($this->isRunningProbe($started)) {
             return $started;
         }
 
@@ -152,5 +153,35 @@ final readonly class AgentUserPreparation
         if ($running->deadline()->greaterThan(CarbonImmutable::now())) {
             $this->updates->accept($run, 'probe-exited', AgentUserProbeRoutine::noticeType(), $notice);
         }
+    }
+
+    /** @phpstan-assert-if-true int $owner */
+    private function isOwnerInteger(mixed $owner): bool
+    {
+        return is_int($owner);
+    }
+
+    /** @phpstan-assert-if-true RunningProbe $started */
+    private function isRunningProbe(mixed $started): bool
+    {
+        return $started instanceof RunningProbe;
+    }
+
+    /** @phpstan-assert-if-false !=null $running */
+    private function hasNoActiveProbe(RunningProbe|null $running = null): bool
+    {
+        return $running === null || $running->deadline()->lessThanOrEqualTo(CarbonImmutable::now());
+    }
+
+    /** @phpstan-assert-if-false !=null $found */
+    private function hasNoExitedProbe(ContainerInspection|null $found = null): bool
+    {
+        return $found === null || ! $found->state->hasExited();
+    }
+
+    /** @phpstan-assert-if-false !=null $run */
+    private function isRoutineStillPending(RoutineRun|null $run = null): bool
+    {
+        return $run === null || $run->status->isRunnable();
     }
 }

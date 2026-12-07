@@ -6,7 +6,8 @@ namespace App\Agents\Exceptions;
 
 use App\Bus\Contracts\CommandRefusal;
 use App\Drivers\DriverKey;
-use App\Profiles\ProfileKey;
+use App\Sessions\Exceptions\ProfileRetired;
+use App\Sessions\Support\StartProfileKey;
 use App\Sharing\Contracts\Refusals\CodedRefusal;
 use App\States\Engine\Enums\RefusalCode;
 use App\Support\Exceptions\Concerns\ThrowsLater;
@@ -50,7 +51,7 @@ final class StartRefused extends RuntimeException implements CodedRefusal, Comma
         return new self('Only an agent dispatches a subagent: it becomes the child of the agent that asks.');
     }
 
-    public static function profileOnlyForSubagents(ProfileKey $profileKey): self
+    public static function profileOnlyForSubagents(StartProfileKey $profileKey): self
     {
         return new self("The profile {$profileKey} runs only as a subagent, so the owner cannot start it.");
     }
@@ -60,7 +61,12 @@ final class StartRefused extends RuntimeException implements CodedRefusal, Comma
         return new self("The account {$account} is not an account of {$driver}.");
     }
 
-    public static function retiredProfileRevision(ProfileKey $profile, int $revision): self
+    public static function forRetiredProfile(ProfileRetired $retired): self
+    {
+        return new self($retired->getMessage(), previous: $retired);
+    }
+
+    public static function retiredProfileRevision(StartProfileKey $profile, int $revision): self
     {
         return new self("Revision {$revision} of the profile {$profile} was retired, so it starts no session.");
     }

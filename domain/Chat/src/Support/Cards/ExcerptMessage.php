@@ -18,7 +18,7 @@ final readonly class ExcerptMessage implements JsonSerializable
 
     public function __construct(public string $speaker, public DateTimeImmutable $sentAt, public string $preview)
     {
-        if (mb_strlen($preview) > self::PREVIEW_CHARACTER_LIMIT) {
+        if ($this->exceedsPreviewLength($preview)) {
             throw DockCardInvalid::tooMuchText($speaker, self::PREVIEW_CHARACTER_LIMIT);
         }
     }
@@ -30,5 +30,10 @@ final readonly class ExcerptMessage implements JsonSerializable
             'sentAt' => $this->sentAt->format(DateTimeInterface::ATOM),
             'preview' => $this->preview,
         ];
+    }
+
+    private function exceedsPreviewLength(string $preview): bool
+    {
+        return mb_strlen($preview) > self::PREVIEW_CHARACTER_LIMIT;
     }
 }

@@ -8,6 +8,7 @@ use App\Mcp\Data\DispatchOptionsData;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArgumentSet;
+use App\Sessions\Contracts\AgentProfileReader;
 use App\Sessions\Contracts\CurrentSession;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -25,7 +26,7 @@ final class ListStartableProfilesTool extends JournalReadTool
 {
     public const string NAME = 'startable_profiles_list';
 
-    public function __construct(private readonly CurrentSession $session) {}
+    public function __construct(private readonly CurrentSession $session, private readonly AgentProfileReader $profiles) {}
 
     public function schema(JsonSchema $schema): array
     {
@@ -34,7 +35,7 @@ final class ListStartableProfilesTool extends JournalReadTool
 
     protected function read(ToolArgumentSet $arguments): ToolResult
     {
-        $options = DispatchOptionsData::ofSession($this->session->sessionId());
+        $options = DispatchOptionsData::ofSession($this->session->sessionId(), $this->profiles->currentProfiles());
 
         return ToolResult::succeeded($options, [new NextAction('dispatch_subagent', [])]);
     }

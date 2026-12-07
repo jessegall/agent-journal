@@ -25,7 +25,7 @@ final readonly class DraftReply
         $trimmed = array_pad($trimmedReplies, self::QUESTION_COUNT, '');
 
         foreach (range(1, self::QUESTION_COUNT) as $number) {
-            if ($trimmed[$number - 1] === '') {
+            if (self::isBlankLine($trimmed, $number)) {
                 throw DraftReplyMissing::forQuestion($number);
             }
         }
@@ -52,5 +52,11 @@ final readonly class DraftReply
     public function firstReplyCutTo(int $limit): string
     {
         return mb_substr($this->to(1), 0, $limit);
+    }
+
+    /** @param  array<array-key, mixed>  $trimmed */
+    private static function isBlankLine(array $trimmed, int $number): bool
+    {
+        return $trimmed[$number - 1] === '';
     }
 }

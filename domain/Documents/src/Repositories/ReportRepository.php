@@ -69,7 +69,7 @@ final readonly class ReportRepository implements ReportResolverContract
     {
         $reports = $this->report->collection(...$ids)->resolve();
 
-        if ($words === '') {
+        if (! $this->hasWords($words)) {
             return $reports->mapWithKeys(fn (Report $report) => [$report->id => $report->card])->all();
         }
 
@@ -162,5 +162,11 @@ final readonly class ReportRepository implements ReportResolverContract
         $total = $matches->count();
 
         return PublicationList::ofPage($listed, $filters->page, $fetchedCount, $size, $lastId, $total);
+    }
+
+    /** @phpstan-assert-if-true !'' $words */
+    private function hasWords(string $words): bool
+    {
+        return $words !== '';
     }
 }

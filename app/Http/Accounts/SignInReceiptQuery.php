@@ -11,6 +11,7 @@ use App\Bus\Dtos\ReceiptResult;
 use App\Resolvers\Accounts\SignInAttemptResolver;
 use App\Shell\Enums\ReceiptStatus;
 use App\Support\Data\RecordIdentity;
+use UnexpectedValueException;
 
 /**
  * Notifies the owner what became of a sign-in start under its request key. It reads only the owner's receipt of that
@@ -28,7 +29,7 @@ final readonly class SignInReceiptQuery
     {
         $replies = $this->receipts->resultFor($input->command(), $input->key, $input->target());
 
-        if ($replies === []) {
+        if (! $this->hasReplies($replies)) {
             return SignInReceiptData::without(SignInReceiptStatus::Unknown);
         }
 
@@ -45,7 +46,12 @@ final readonly class SignInReceiptQuery
 
     private function started(ReceiptResult $receipt): SignInReceiptData
     {
-        $identity = RecordIdentity::from($receipt->fields);
+        $identity = $receipt->result;
+
+        if (! $this->isRecordIdentity($identity)) {
+            throw new UnexpectedValueException('A completed sign-in receipt must hold a sign-in attempt identity.');
+        }
+
         $found = SignInAttemptResolver::option($identity->id)->resolve();
 
         if ($found->isEmpty()) {
@@ -61,7 +67,22 @@ final readonly class SignInReceiptQuery
             $attempt->result_account_id,
             $attempt->method,
             $attempt->status,
-            null,
         );
+    }
+
+    /** @phpstan-assert-if-true RecordIdentity $identity */
+    private function isRecordIdentity(mixed $identity): bool
+    {
+        return $identity instanceof RecordIdentity;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $replies
+     *
+     * @phpstan-assert-if-true !array{} $replies
+     */
+    private function hasReplies(array $replies): bool
+    {
+        return $replies !== [];
     }
 }

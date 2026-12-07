@@ -30,12 +30,17 @@ final readonly class NotifySignInReceipt implements Listener
 
     public function handle(CommandReceiptEvent $receipt): Generator
     {
-        if (! in_array($receipt->command, [StartSignInCommand::class, SignInAgainCommand::class], true)) {
+        if (! $this->isSignInReceipt($receipt)) {
             return;
         }
 
         foreach ($this->receipt->readableKeysFor([$receipt->receiptId])->resolve() as $requestKey) {
             yield new PageDataChanged(PageData::SignInReceipts, $requestKey);
         }
+    }
+
+    private function isSignInReceipt(CommandReceiptEvent $receipt): bool
+    {
+        return in_array($receipt->command, [StartSignInCommand::class, SignInAgainCommand::class], true);
     }
 }

@@ -17,7 +17,7 @@ final readonly class SessionGitStartRecorded implements AgentSessionEvent, Sessi
 
     public function __construct(
         public string $sessionId,
-        public string|null $commit,
-        public string|null $branch,
+        public string|null $commit = null,
+        public string|null $branch = null,
     ) {}
 }

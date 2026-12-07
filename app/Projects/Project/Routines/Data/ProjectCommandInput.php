@@ -20,7 +20,7 @@ final class ProjectCommandInput extends Data implements RoutineData
         #[ExternalId('the export folder')]
         public readonly string $exportId,
         public readonly string $relativePath,
-        public readonly string|null $credentialGeneration,
+        public readonly string|null $credentialGeneration = null,
     ) {}
 
     public static function forClone(ProjectCloneRequest $request): self
@@ -30,10 +30,10 @@ final class ProjectCommandInput extends Data implements RoutineData
 
     public static function forGit(ProjectFolder $folder): self
     {
-        return self::create($folder->export_id, (string) Str::ulid(), null);
+        return self::create($folder->export_id, (string) Str::ulid());
     }
 
-    private static function create(string $exportId, string $operationId, string|null $generation): self
+    private static function create(string $exportId, string $operationId, string|null $generation = null): self
     {
         return self::from([
             'exportId' => $exportId,

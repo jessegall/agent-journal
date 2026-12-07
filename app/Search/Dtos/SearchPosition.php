@@ -16,8 +16,8 @@ final class SearchPosition extends Dto
     public function __construct(
         public readonly string $handle,
         public readonly string $state,
-        public readonly string|null $page,
-        public readonly string|null $successor,
+        public readonly string|null $page = null,
+        public readonly string|null $successor = null,
     ) {}
 
     public function wasResumed(): bool

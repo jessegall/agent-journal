@@ -95,7 +95,7 @@ final readonly class ShareScopeFinder
             foreach ($sources as $source) {
                 $capabilities = $this->records->relations($source->type)->linkedCapabilities();
 
-                if ($capabilities === []) {
+                if ($this->hasNoCapabilities($capabilities)) {
                     continue;
                 }
 
@@ -142,9 +142,7 @@ final readonly class ShareScopeFinder
             [$type, $id] = $link->otherSideFromKey($source->type, $source->id);
             $target = new RecordIdentity($type, $id);
 
-            if (! in_array($this->key($target), $seen, true)
-                && $this->records->has($type)
-                && $this->records->get($type)->advertisesAnyOf($capabilities)) {
+            if ($this->isNewSupportedTarget($target, $seen, $type, $capabilities)) {
                 $linkOfTarget[$type][$id] = $link->id;
             }
         }
@@ -156,7 +154,7 @@ final readonly class ShareScopeFinder
                 $targets = array_map(fn (string $id) => new RecordIdentity($type, $id), $ids);
 
                 foreach ($this->eligibleCards($source, $type, $targets, $budget) as $card) {
-                    if ($card->record->type === $type && array_key_exists($card->record->id, $linkOfId)) {
+                    if ($this->hasMatchingLink($card, $type, $linkOfId)) {
                         $candidates[] = new ShareLinkedCandidate($card, $source, $linkOfId[$card->record->id]);
                     }
                 }
@@ -207,5 +205,36 @@ final readonly class ShareScopeFinder
     private function touchingLinks(RecordIdentity $source, int $limit): Collection
     {
         return $this->link->touchingKeyOldest($source->type, $source->id, $limit)->many()->resolve();
+    }
+
+    /**
+     * @param  list<string>  $capabilities
+     *
+     * @phpstan-assert-if-true array{} $capabilities
+     */
+    private function hasNoCapabilities(array $capabilities): bool
+    {
+        return $capabilities === [];
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $seen
+     * @param  list<string>  $capabilities
+     */
+    private function isNewSupportedTarget(
+        RecordIdentity $target,
+        array $seen,
+        string $type,
+        array $capabilities,
+    ): bool {
+        return ! in_array($this->key($target), $seen, true)
+            && $this->records->has($type)
+            && $this->records->get($type)->advertisesAnyOf($capabilities);
+    }
+
+    /** @param  array<array-key, mixed>  $ofId */
+    private function hasMatchingLink(ShareRecordCard $card, string $type, array $ofId): bool
+    {
+        return $card->record->type === $type && array_key_exists($card->record->id, $ofId);
     }
 }

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\States;
 
-use App\Accounts\Events\ProfileRevisionRevoked;
 use App\Drivers\Hooks\Enums\ReplyType;
-use App\Profiles\ProfileKey;
 use App\Sessions\States\ProfileState;
+use App\Sessions\Support\StartProfileKey;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsState;
@@ -30,11 +30,16 @@ final class ProfileStateTest extends TestCase
      */
     private const array TABLES = ['agent_stacks', 'shell_receipts'];
 
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside();
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->journal->owner()->agent('Writer');
+        $this->journal->owner()->installProfiles()->agent('Writer');
     }
 
     public function test_a_granted_change_passes_and_a_protected_one_is_refused(): void
@@ -48,8 +53,8 @@ final class ProfileStateTest extends TestCase
 
     public function test_a_retired_revision_refuses_every_tool(): void
     {
-        $revision = $this->journal->profileCalled(ProfileKey::fromString('agent'))->currentRevision;
-        $revoked = new ProfileRevisionRevoked(ProfileKey::fromString('agent'), $revision->revision, $revision->id);
+        $revision = $this->journal->profileCalled(StartProfileKey::fromString('agent'))->currentRevision;
+        $revoked = $this->journal->revokedProfileRevision(StartProfileKey::fromString('agent'), $revision->revision, $revision->id);
 
         $this->journal->stateOn('Writer', $this->profileState(), fn (StateHandle $profile) => $profile
             ->event($revoked, fn (StateAssert $state) => $state->isLive())

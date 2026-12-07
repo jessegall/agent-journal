@@ -63,7 +63,7 @@ final readonly class StateEventRegistry
         $types = [];
 
         foreach ($listeners as $listener) {
-            if ($listener->method->name !== 'handleFact') {
+            if ($this->isConcreteEventMethod($listener)) {
                 $types[$listener->stateType] = true;
             }
         }
@@ -109,5 +109,10 @@ final readonly class StateEventRegistry
         sort($eventCacheEntries);
 
         return $eventCacheEntries;
+    }
+
+    private function isConcreteEventMethod(StateEventDeclaration $listener): bool
+    {
+        return $listener->method->name !== 'handleFact';
     }
 }

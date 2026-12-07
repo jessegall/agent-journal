@@ -32,10 +32,16 @@ final readonly class FillChildPagePlaceholder
     {
         $route = $request->route();
 
-        if ($route instanceof Route) {
+        if ($this->isRoute($route)) {
             return (string) $route->getName();
         }
 
         return '';
+    }
+
+    /** @phpstan-assert-if-true Route $route */
+    private function isRoute(mixed $route): bool
+    {
+        return $route instanceof Route;
     }
 }

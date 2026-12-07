@@ -54,7 +54,7 @@ final readonly class Load
         $declaration = Reflector::of($model);
 
         if (! $declaration->hasMethod($relationship)) {
-            return false;
+            return new $model()->relationResolver($model, $relationship) !== null;
         }
 
         foreach ($declaration->method($relationship)->returnType() as $returned) {

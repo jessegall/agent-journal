@@ -57,7 +57,7 @@ final class Publication
      */
     public function release(): void
     {
-        if ($this->isReleasing) {
+        if ($this->isReleasing()) {
             return;
         }
 
@@ -95,7 +95,7 @@ final class Publication
      */
     public function fail(CommittedFactListenerFailed $failure): void
     {
-        if (! $this->isReleasing) {
+        if (! $this->isReleasing()) {
             $this->handOn($failure);
 
             return;
@@ -118,7 +118,7 @@ final class Publication
         }
     }
 
-    private function deliver(Event $event, object|null $staged): void
+    private function deliver(Event $event, object|null $staged = null): void
     {
         try {
             $this->staging->deliver($event, $staged);
@@ -136,7 +136,7 @@ final class Publication
     {
         $written = $unit->takePendingDeliveries();
 
-        if ($written === []) {
+        if (! $this->hasWritten($written)) {
             return;
         }
 
@@ -150,7 +150,7 @@ final class Publication
     private function runDeferred(ChildOperation|ShouldQueue $work): void
     {
         try {
-            if ($work instanceof ChildOperation) {
+            if ($this->isChildOperation($work)) {
                 $work->execute();
 
                 return;
@@ -160,5 +160,23 @@ final class Publication
         } catch (Throwable $failure) {
             report($failure);
         }
+    }
+
+    /** @phpstan-assert-if-true ChildOperation $work */
+    private function isChildOperation(
+        ChildOperation|ShouldQueue $work,
+    ): bool {
+        return $work instanceof ChildOperation;
+    }
+
+    /** @phpstan-assert-if-true !array{} $written */
+    private function hasWritten(mixed $written): bool
+    {
+        return $written !== [];
+    }
+
+    private function isReleasing(): bool
+    {
+        return (bool) ($this->isReleasing);
     }
 }

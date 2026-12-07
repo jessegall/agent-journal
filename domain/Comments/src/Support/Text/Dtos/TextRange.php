@@ -59,7 +59,7 @@ final class TextRange extends Dto
      */
     public function anchorIn(TextVersion $version): TextAnchor
     {
-        if ($version->version !== $this->version) {
+        if (! $this->isFromVersion($version)) {
             throw InvalidTextRange::otherVersion($this->version, $version->version);
         }
 
@@ -86,7 +86,7 @@ final class TextRange extends Dto
      */
     private function checkedLines(TextVersion $version): array
     {
-        if ($this->firstLine < 1 || $this->lastLine < $this->firstLine || $this->lastLine > $version->lineCount()) {
+        if (! $this->hasValidLineWindow($version)) {
             throw InvalidTextRange::badLines($this->firstLine, $this->lastLine, $version->lineCount());
         }
 
@@ -103,24 +103,54 @@ final class TextRange extends Dto
 
         $quote = $this->quote ?? throw InvalidTextRange::badQuoteLength(self::QUOTE_BYTES);
 
-        if ($quote === '' || strlen($quote) > self::QUOTE_BYTES) {
+        if (! $this->hasValidQuoteLength($quote)) {
             throw InvalidTextRange::badQuoteLength(self::QUOTE_BYTES);
         }
 
-        if ($this->startOffset < 0 || $this->endOffset <= $this->startOffset || $this->endOffset > strlen($window)) {
+        if (! $this->hasValidOffsets($window)) {
             throw InvalidTextRange::badOffsets($this->startOffset, $this->endOffset);
         }
 
         $quoted = substr($window, $this->startOffset, $this->endOffset - $this->startOffset);
 
-        if (! mb_check_encoding($quoted, 'UTF-8')) {
+        if (! self::hasWholeCharacters($quoted)) {
             throw InvalidTextRange::splitCharacter();
         }
 
-        if ($quoted !== $quote) {
+        if (! $this->matchesQuote($quoted, $quote)) {
             throw AnchorMismatch::inVersion($version->label, $first, $last);
         }
 
         return TextAnchor::quote($version, $first, $last, $quote, $this->startOffset, $this->endOffset);
+    }
+
+    private function isFromVersion(TextVersion $version): bool
+    {
+        return $version->version === $this->version;
+    }
+
+    private function hasValidLineWindow(TextVersion $version): bool
+    {
+        return $this->firstLine >= 1 && $this->lastLine >= $this->firstLine && $this->lastLine <= $version->lineCount();
+    }
+
+    private function hasValidQuoteLength(string $quote): bool
+    {
+        return $quote !== '' && strlen($quote) <= self::QUOTE_BYTES;
+    }
+
+    private function matchesQuote(mixed $quoted, mixed $quote): bool
+    {
+        return $quoted === $quote;
+    }
+
+    private function hasValidOffsets(string $window): bool
+    {
+        return $this->startOffset >= 0 && $this->endOffset > $this->startOffset && $this->endOffset <= strlen($window);
+    }
+
+    private static function hasWholeCharacters(string $text): bool
+    {
+        return mb_check_encoding($text, 'UTF-8');
     }
 }

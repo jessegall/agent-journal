@@ -26,9 +26,7 @@ final readonly class ShellWordScanner
     {
         $start = $cursor->position;
 
-        if (substr($cursor->source, $start, 3) === '[[ '
-            && $cursor->dialect !== ShellDialect::Sh
-            && $cursor->isAtCommandStart()) {
+        if ($this->startsExtendedTest($cursor, $start)) {
             $this->readConditionalExpression($cursor, $start);
 
             return;
@@ -55,10 +53,7 @@ final readonly class ShellWordScanner
             $cursor->assertWithinBudget();
             $character = $cursor->source[$cursor->position];
 
-            if ($extended
-                && ($character === '<' || $character === '>')
-                && $cursor->at($cursor->position + 1) === '('
-                && $cursor->position === $start) {
+            if ($this->startsProcessSubstitution($extended, $character, $cursor, $start)) {
                 $readBalanced = $this->expansions->readBalanced($cursor, 'a process substitution');
 
                 $word->add(
@@ -69,7 +64,7 @@ final readonly class ShellWordScanner
                 continue;
             }
 
-            if (str_contains(self::WORD_ENDS, $character)) {
+            if ($this->endsWord($character)) {
                 break;
             }
 
@@ -90,7 +85,7 @@ final readonly class ShellWordScanner
      */
     private function readEscape(LexerCursor $cursor, WordBuilder $word): void
     {
-        if ($cursor->at($cursor->position + 1) === "\n") {
+        if ($this->hasEscapedNewline($cursor)) {
             $cursor->position += 2;
 
             return;
@@ -167,13 +162,13 @@ final readonly class ShellWordScanner
             $cursor->assertWithinBudget();
             $character = $cursor->source[$index];
 
-            if ($character === '\\') {
+            if ($this->isEscape($character)) {
                 $index += 2;
 
                 continue;
             }
 
-            if ($character === "'") {
+            if ($this->isSingleQuote($character)) {
                 $close = strpos($cursor->source, "'", $index + 1);
 
                 if ($close === false) {
@@ -185,7 +180,7 @@ final readonly class ShellWordScanner
                 continue;
             }
 
-            if ($character === '"' || $character === '`') {
+            if ($this->startsExpandedQuote($character)) {
                 $close = $this->expansions->closingQuote($cursor, $character, $index + 1, $index, 'a quoted string');
                 $index = $close + 1;
 
@@ -230,20 +225,20 @@ final readonly class ShellWordScanner
         while (true) {
             $cursor->assertWithinBudget();
 
-            if ($cursor->position >= $length) {
+            if ($this->hasReachedWordEnd($cursor, $length)) {
                 throw ShellLineUnreadable::unfinished('a double-quoted string', $open);
             }
 
             $character = $cursor->source[$cursor->position];
 
-            if ($character === '"') {
+            if ($this->isDoubleQuote($character)) {
                 break;
             }
 
             $next = $cursor->at($cursor->position + 1);
 
-            if ($character === '\\' && in_array($next, ['$', '`', '"', '\\', "\n"], true)) {
-                if ($next !== "\n") {
+            if ($this->escapesInDoubleQuote($character, $next)) {
+                if ($this->isNotNewline($next)) {
                     $text .= $next;
                 }
 
@@ -255,7 +250,7 @@ final readonly class ShellWordScanner
             $expansion = $this->quotedExpansionAt($cursor, $character, $next);
 
             if ($expansion !== null) {
-                if ($text !== '') {
+                if ($this->hasText($text)) {
                     $segments[] = new WordSegment(
                         WordSegmentType::DoubleQuoted,
                         $text,
@@ -274,7 +269,7 @@ final readonly class ShellWordScanner
             $cursor->position++;
         }
 
-        if ($text !== '' || $segments === []) {
+        if ($this->needsLiteralSegment($text, $segments)) {
             $segments[] = new WordSegment(
                 WordSegmentType::DoubleQuoted,
                 $text,
@@ -294,7 +289,7 @@ final readonly class ShellWordScanner
      */
     private function quotedExpansionAt(LexerCursor $cursor, string $character, string $next): WordSegment|null
     {
-        if ($character !== '`' && ($character !== '$' || $next === "'")) {
+        if ($this->hasNoExpansion($character, $next)) {
             return null;
         }
 
@@ -316,5 +311,91 @@ final readonly class ShellWordScanner
         };
 
         $cursor->append(new Token($type, new SourceRange($start, $cursor->position), word: $word));
+    }
+
+    /** @phpstan-assert-if-true !'' $text */
+    private function hasText(string $text): bool
+    {
+        return $text !== '';
+    }
+
+    private function hasReachedWordEnd(LexerCursor $cursor, int $length): bool
+    {
+        return $cursor->position >= $length;
+    }
+
+    private function startsExtendedTest(LexerCursor $cursor, int $start): bool
+    {
+        return substr($cursor->source, $start, 3) === '[[ '
+            && $cursor->dialect !== ShellDialect::Sh
+            && $cursor->isAtCommandStart();
+    }
+
+    private function startsProcessSubstitution(
+        bool $isExtended,
+        string $character,
+        LexerCursor $cursor,
+        int $start,
+    ): bool {
+        return $isExtended
+            && ($character === '<' || $character === '>')
+            && $cursor->at($cursor->position + 1) === '('
+            && $cursor->position === $start;
+    }
+
+    private function endsWord(string $character): bool
+    {
+        return str_contains(self::WORD_ENDS, $character);
+    }
+
+    private function hasEscapedNewline(LexerCursor $cursor): bool
+    {
+        return $cursor->at($cursor->position + 1) === "\n";
+    }
+
+    private function isEscape(string $character): bool
+    {
+        return $character === '\\';
+    }
+
+    private function isSingleQuote(string $character): bool
+    {
+        return $character === "'";
+    }
+
+    private function startsExpandedQuote(string $character): bool
+    {
+        return $character === '"' || $character === '`';
+    }
+
+    private function isDoubleQuote(string $character): bool
+    {
+        return $character === '"';
+    }
+
+    private function escapesInDoubleQuote(string $character, string $next): bool
+    {
+        return $character === '\\' && in_array($next, ['$', '`', '"', '\\', "\n"], true);
+    }
+
+    private function isNotNewline(mixed $next): bool
+    {
+        return $next !== "\n";
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $segments
+     *
+     * @phpstan-assert-if-false ='' $text
+     * @phpstan-assert-if-false !=array{} $segments
+     */
+    private function needsLiteralSegment(string $text, array $segments): bool
+    {
+        return $text !== '' || $segments === [];
+    }
+
+    private function hasNoExpansion(string $character, string $next): bool
+    {
+        return $character !== '`' && ($character !== '$' || $next === "'");
     }
 }

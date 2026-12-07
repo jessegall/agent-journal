@@ -35,12 +35,12 @@ final class StoredContainerStart extends Data implements RoutineData
         public readonly array $mounts,
         #[Present]
         public readonly array $labels,
-        public readonly string|null $workingFolder,
-        public readonly ContainerCredential|null $credential,
+        public readonly string|null $workingFolder = null,
+        public readonly ContainerCredential|null $credential = null,
         public readonly ContainerLimit|null $limit = null,
     ) {}
 
-    public static function fromTransport(ContainerStart $start, ContainerCredential|null $credential): self
+    public static function fromTransport(ContainerStart $start, ContainerCredential|null $credential = null): self
     {
         return self::from([
             'image' => $start->image,

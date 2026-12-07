@@ -33,6 +33,7 @@ final readonly class SkipTaskDependencyHandler extends TaskCommandHandler
         }
 
         $wait = $this->unskippedWait($dependent, $prerequisiteTaskId, Option::fromValue($prerequisite));
+
         $actor = $command->actor();
         $reason = $command->reason;
 
@@ -42,7 +43,7 @@ final readonly class SkipTaskDependencyHandler extends TaskCommandHandler
     private function recordSkip(TaskDependency $wait, ActorReference $actor, string $reason): void
     {
         $wait->skipWait($actor, $reason);
-        $wait->createTaskDependencyHistory(TaskDependencyChange::Skipped, $actor, $reason, null);
+        $wait->createTaskDependencyHistory(TaskDependencyChange::Skipped, $actor, $reason);
     }
 
     /**

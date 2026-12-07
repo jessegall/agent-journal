@@ -33,6 +33,7 @@ final readonly class CancelPlanReviewHandler extends PlanCommandHandler
     public function handle(CancelPlanReviewCommand $command): void
     {
         $plan = $this->plan->resolve();
+
         $plan->assertReviewing();
 
         $edition = $plan->requestedReview()->option()

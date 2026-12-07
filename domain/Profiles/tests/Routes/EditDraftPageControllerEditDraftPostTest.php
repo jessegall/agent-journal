@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Profiles\Tests\Routes;
+
+use App\Sessions\Support\StartProfileKey;
+use Domain\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
+use Domain\Profiles\Data\ProfileDraftData;
+use Domain\Scripts\Data\ScriptSource;
+use Domain\Scripts\Dtos\ScriptCheck;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
+use Tests\Support\Entries\Attributes\TestsRoute;
+use Tests\Support\Entries\Caller;
+use Tests\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Support\Entries\RouteCall;
+use Tests\Support\Seeding\TestJournal;
+
+#[TestsRoute('POST', 'scripts.edit-draft')]
+final class EditDraftPageControllerEditDraftPostTest extends GuardedRouteEntryTestCase
+{
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside();
+    }
+
+    protected function arrange(TestJournal $journal): RouteCall
+    {
+        $journal->owner()->installProfiles()->user('Member');
+
+        $check = new ScriptCheck([], [], null, '', '');
+        $draft = ProfileDraftData::fromCheck(StartProfileKey::fromString('agent'), 0, ScriptSource::none(), $check, 1);
+
+        return RouteCall::as(Caller::User)
+            ->parameters(['profile' => 'agent'])
+            ->payload(['working_version' => 0, 'start' => 0, 'before' => '', 'after' => 'example'])
+            ->expects(EditScriptDraftCommand::class)
+            ->reply(EditScriptDraftCommand::class, $draft)
+            ->hiddenFrom('Member');
+    }
+}

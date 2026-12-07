@@ -25,10 +25,20 @@ final readonly class UserPresenceCounter implements UserPresencesContract
 
     public function freshCountAmong(array $ids, CarbonImmutable $observedAt): int
     {
-        if ($ids === []) {
+        if (! $this->hasUserIds($ids)) {
             return 0;
         }
 
         return UserResolver::countPresentAmong($ids, $observedAt, $this->window)->resolve();
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $ids
+     *
+     * @phpstan-assert-if-true !array{} $ids
+     */
+    private function hasUserIds(array $ids): bool
+    {
+        return $ids !== [];
     }
 }

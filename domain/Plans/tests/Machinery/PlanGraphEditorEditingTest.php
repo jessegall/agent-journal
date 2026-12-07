@@ -18,6 +18,7 @@ use Domain\Tasks\Models\TaskDependency;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 
@@ -142,5 +143,10 @@ final class PlanGraphEditorEditingTest extends TestCase
                     $names[$wait->prerequisite_task_id],
                 ],
             )->all();
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

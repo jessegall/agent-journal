@@ -38,7 +38,7 @@ final readonly class HandlePruneContainerCandidate
         $candidate = $request->container;
         $sessionId = $candidate->labels[AgentContainerLabel::SESSION_LABEL] ?? null;
 
-        if ($sessionId === null || $candidate->created > $request->cutoff) {
+        if ($this->isNotOldSessionContainer($sessionId, $candidate, $request)) {
             return;
         }
 
@@ -55,7 +55,7 @@ final readonly class HandlePruneContainerCandidate
     {
         $candidate = $request->container;
 
-        if ($request->hasVerifiedDaemon && $this->ownership->hasScope($candidate->labels)) {
+        if ($this->isVerifiedLocalCandidate($request, $candidate)) {
             $this->checkRoutine($candidate, $sessionId);
         }
     }
@@ -65,7 +65,7 @@ final readonly class HandlePruneContainerCandidate
         $candidate = $request->container;
 
         if ($this->ownership->hasScope($candidate->labels)) {
-            if ($request->hasVerifiedDaemon) {
+            if ($this->hasVerifiedDaemon($request)) {
                 $this->checkOwned($candidate, $sessionId);
             }
 
@@ -74,7 +74,7 @@ final readonly class HandlePruneContainerCandidate
 
         $isLocal = $this->ownership->hasLocalInstallation($candidate->labels);
 
-        if ($request->trigger === PruneTrigger::Periodic && ! $isLocal) {
+        if ($this->isForeignPeriodicCandidate($request, $isLocal)) {
             $this->removeUnderSessionLock(
                 $candidate,
                 $sessionId,
@@ -100,16 +100,16 @@ final readonly class HandlePruneContainerCandidate
         $turnId = $candidate->labels[AgentContainerLabel::TURN_LABEL] ?? null;
 
         if ($turnId === null) {
-            $this->removeOwned($candidate, $sessionId, null);
+            $this->removeOwned($candidate, $sessionId);
 
             return;
         }
 
         $name = "turn-dispatch:{$turnId}";
-        $this->requests->runIfFree($name, fn () => $this->removeOwned($candidate, $sessionId, null));
+        $this->requests->runIfFree($name, fn () => $this->removeOwned($candidate, $sessionId));
     }
 
-    private function removeOwned(ContainerSummary $candidate, string $sessionId, string|null $runId): void
+    private function removeOwned(ContainerSummary $candidate, string $sessionId, string|null $runId = null): void
     {
         $this->removeUnderSessionLock(
             $candidate,
@@ -137,7 +137,13 @@ final readonly class HandlePruneContainerCandidate
         $this->remover->remove($sessionId, function () use ($candidate, $permitsRemoval): ContainerInspection|null {
             $found = $this->inspect($candidate);
 
-            if ($found === null || ! $permitsRemoval($found)) {
+            if ($found === null) {
+                return null;
+            }
+
+            $canRemove = $permitsRemoval($found);
+
+            if (! $canRemove) {
                 return null;
             }
 
@@ -145,11 +151,11 @@ final readonly class HandlePruneContainerCandidate
         });
     }
 
-    private function canRemoveOwned(ContainerInspection $found, string $sessionId, string|null $runId): bool
+    private function canRemoveOwned(ContainerInspection $found, string $sessionId, string|null $runId = null): bool
     {
         $labels = $found->config->labels;
 
-        if (! $this->ownership->hasScope($labels) || ! $found->isAsStarted() || ! $this->verify->run()) {
+        if ($this->hasUnverifiedContainer($labels, $found)) {
             return false;
         }
 
@@ -167,7 +173,7 @@ final readonly class HandlePruneContainerCandidate
             return ! $reader->hasLiveSession();
         }
 
-        if (! $found->state->isCreatedOnly() || $reader->hasPendingDispatch() || $reader->hasBoundOwner()) {
+        if ($this->hasContainerWork($found, $reader)) {
             return false;
         }
 
@@ -203,7 +209,7 @@ final readonly class HandlePruneContainerCandidate
     {
         $found = $this->docker->findContainer($candidate->id);
 
-        if ($found === null || ! self::isSameContainer($found, $candidate)) {
+        if ($this->hasNoMatchingCandidate($found, $candidate)) {
             return null;
         }
 
@@ -215,5 +221,54 @@ final readonly class HandlePruneContainerCandidate
         $labelsMatch = array_all($candidate->labels, fn (string $value, string $key) => $found->hasLabel($key, $value));
 
         return $found->id === $candidate->id && $labelsMatch;
+    }
+
+    /** @phpstan-assert-if-false !=null $sessionId */
+    private function isNotOldSessionContainer(
+        string|null $sessionId,
+        ContainerSummary $candidate,
+        PruneContainerCandidate $request,
+    ): bool {
+        return $sessionId === null || $candidate->created > $request->cutoff;
+    }
+
+    private function isVerifiedLocalCandidate(
+        PruneContainerCandidate $request,
+        ContainerSummary $candidate,
+    ): bool {
+        return $request->hasVerifiedDaemon && $this->ownership->hasScope($candidate->labels);
+    }
+
+    private function hasVerifiedDaemon(PruneContainerCandidate $request): bool
+    {
+        return (bool) ($request->hasVerifiedDaemon);
+    }
+
+    private function isForeignPeriodicCandidate(
+        PruneContainerCandidate $request,
+        bool $isLocal,
+    ): bool {
+        return $request->trigger === PruneTrigger::Periodic && ! $isLocal;
+    }
+
+    /** @param  array<array-key, mixed>  $labels */
+    private function hasUnverifiedContainer(array $labels, ContainerInspection $found): bool
+    {
+        return ! $this->ownership->hasScope($labels) || ! $found->isAsStarted() || ! $this->verify->run();
+    }
+
+    private function hasContainerWork(
+        ContainerInspection $found,
+        PruneSessionOwnership $reader,
+    ): bool {
+        return ! $found->state->isCreatedOnly() || $reader->hasPendingDispatch() || $reader->hasBoundOwner();
+    }
+
+    /** @phpstan-assert-if-false !=null $found */
+    private function hasNoMatchingCandidate(
+        ContainerInspection|null $found,
+        ContainerSummary $candidate,
+    ): bool {
+        return $found === null || ! self::isSameContainer($found, $candidate);
     }
 }

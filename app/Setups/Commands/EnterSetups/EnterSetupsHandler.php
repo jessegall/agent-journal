@@ -46,6 +46,7 @@ final readonly class EnterSetupsHandler implements CommandHandler
         }
 
         $openRuns = $this->runs->resolve();
+
         $openRunIds = $openRuns->pluck('id')->all();
 
         return new SetupEntryData(array_values($openRunIds));

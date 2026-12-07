@@ -34,14 +34,13 @@ final readonly class EditPlanHandler extends PlanCommandHandler
     public function handle(EditPlanCommand $command): int
     {
         $plan = $this->plan->resolve();
-        $plan->assertEditableAtRevision($command->expectedRevision);
 
+        $plan->assertEditableAtRevision($command->expectedRevision);
         $plan->describe(
             $command->title ?? $plan->title,
             $command->brief ?? $plan->brief,
             $command->type ?? $plan->type,
         );
-
         $plan->currentApproval?->markHistorical();
 
         return $plan->revision;

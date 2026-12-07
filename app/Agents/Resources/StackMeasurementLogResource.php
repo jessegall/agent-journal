@@ -20,7 +20,7 @@ final class StackMeasurementLogResource extends Resource
         public readonly string $id,
         #[Ulid]
         public readonly string $stackId,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        public readonly CarbonImmutable|null $createdAt = null,
+        public readonly CarbonImmutable|null $updatedAt = null,
     ) {}
 }

@@ -33,7 +33,7 @@ final class HitIdentity extends Dto
             strcmp($this->recordType, $other->recordType),
             strcmp($this->recordId, $other->recordId),
         ] as $order) {
-            if ($order !== 0) {
+            if ($this->hasDifferentOrder($order)) {
                 return $order;
             }
         }
@@ -56,7 +56,7 @@ final class HitIdentity extends Dto
 
     private function compareLocation(self $other): int
     {
-        if ($this->locationId === $other->locationId) {
+        if ($this->sharesLocation($other)) {
             return 0;
         }
 
@@ -69,5 +69,15 @@ final class HitIdentity extends Dto
         }
 
         return strcmp($this->locationId, $other->locationId) <=> 0;
+    }
+
+    private function sharesLocation(HitIdentity $other): bool
+    {
+        return $this->locationId === $other->locationId;
+    }
+
+    private function hasDifferentOrder(int $order): bool
+    {
+        return $order !== 0;
     }
 }

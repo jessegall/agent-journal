@@ -567,7 +567,7 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
     {
         $this->assertNotUnderReview();
 
-        if ($this->revision !== $expectedRevision) {
+        if ($this->hasChangedRevision($expectedRevision)) {
             throw PlanRevisionChanged::for($this->number, $expectedRevision, $this->revision);
         }
     }
@@ -583,14 +583,14 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
     {
         $unfinished = $progress->unfinished();
 
-        if ($unfinished > 0) {
+        if ($this->hasUnfinishedTasks($unfinished)) {
             throw PlanUnfinishedTaskRefusal::for($this->number, $unfinished);
         }
     }
 
     public function assertAtState(PlanStatus $expected): void
     {
-        if ($this->status !== $expected) {
+        if ($this->hasDifferentStatus($expected)) {
             throw PlanRevisionChanged::inState($this->number, $this->status->value);
         }
     }
@@ -666,5 +666,20 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
     public function numberGroup(): BelongsTo
     {
         return $this->belongsTo(NumberGroup::class, 'number_group_id');
+    }
+
+    private function hasChangedRevision(int $expectedRevision): bool
+    {
+        return $this->revision !== $expectedRevision;
+    }
+
+    private function hasDifferentStatus(PlanStatus $expected): bool
+    {
+        return $this->status !== $expected;
+    }
+
+    private function hasUnfinishedTasks(int $unfinished): bool
+    {
+        return $unfinished > 0;
     }
 }

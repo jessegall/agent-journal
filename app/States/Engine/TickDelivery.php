@@ -130,7 +130,7 @@ final readonly class TickDelivery
         $since = $checkpoints[$candidate->frameId] ?? $candidate->enteredAt;
         $microseconds = (int) $since->diffInMicroseconds($now, false);
 
-        if ($microseconds < 0) {
+        if ($this->hasNegativeDelay($microseconds)) {
             $this->log->warning('Engine recovered a frame time after now', ['frame' => $candidate->frameId]);
 
             return ElapsedTime::zero(true);
@@ -146,7 +146,7 @@ final readonly class TickDelivery
      */
     private function settle(array $settled): void
     {
-        if ($settled === []) {
+        if (! $this->hasSettled($settled)) {
             return;
         }
 
@@ -265,5 +265,20 @@ final readonly class TickDelivery
         }
 
         return $settlements;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $settled
+     *
+     * @phpstan-assert-if-true !array{} $settled
+     */
+    private function hasSettled(array $settled): bool
+    {
+        return $settled !== [];
+    }
+
+    private function hasNegativeDelay(int $microseconds): bool
+    {
+        return $microseconds < 0;
     }
 }

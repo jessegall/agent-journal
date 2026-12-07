@@ -108,7 +108,7 @@ final readonly class AgentList
      */
     public function selected(array $ids): array
     {
-        if ($ids === []) {
+        if (! $this->hasRecordIds($ids)) {
             return [];
         }
 
@@ -147,7 +147,7 @@ final readonly class AgentList
         $shown = array_slice($read, 0, self::PAGE_SIZE);
         $next = Optional::create();
 
-        if (count($read) > self::PAGE_SIZE) {
+        if ($this->hasAnotherAgentPage($read)) {
             $last = $shown[self::PAGE_SIZE - 1];
 
             $next = AgentPageCursorData::from([
@@ -223,7 +223,7 @@ final readonly class AgentList
     }
 
     /** @param array<string, int> $unread */
-    private function unreadCount(array $unread, string|null $inboxId): int
+    private function unreadCount(array $unread, string|null $inboxId = null): int
     {
         if ($inboxId === null) {
             return 0;
@@ -329,7 +329,7 @@ final readonly class AgentList
      */
     private function extra(array $missing, array $pairChats): array
     {
-        if ($missing === []) {
+        if (! $this->hasMissingAgents($missing)) {
             return [];
         }
 
@@ -409,6 +409,34 @@ final readonly class AgentList
         $chats = ChatResolver::withQuestionEntries($inboxIds)->many()->resolve();
         $questions = $chats->flatMap(static fn (Chat $chat) => $chat->chatMessages)->sortByDesc('created_at');
 
-        return array_values(array_map(strval(...), $questions->take(self::QUESTIONS_READ)->pluck('source_id')->all()));
+        $questionIds = $questions->take(self::QUESTIONS_READ)->pluck('source_id')->map(strval(...));
+
+        return iterator_to_array($questionIds, false);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $ids
+     *
+     * @phpstan-assert-if-true !array{} $ids
+     */
+    private function hasRecordIds(array $ids): bool
+    {
+        return $ids !== [];
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $missing
+     *
+     * @phpstan-assert-if-true !array{} $missing
+     */
+    private function hasMissingAgents(array $missing): bool
+    {
+        return $missing !== [];
+    }
+
+    /** @param  array<array-key, mixed>  $read */
+    private function hasAnotherAgentPage(array $read): bool
+    {
+        return count($read) > self::PAGE_SIZE;
     }
 }

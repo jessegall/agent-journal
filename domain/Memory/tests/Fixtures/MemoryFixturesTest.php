@@ -35,7 +35,7 @@ final class MemoryFixturesTest extends TestCase
 
         $this->journal->assertRefused(
             MemoryRevisionChanged::class,
-            fn () => $this->journal->runAs('Keeper', new EditMemoryCommand($id, 1, 'Stale words.', null))->get()->id,
+            fn () => $this->journal->runAs('Keeper', new EditMemoryCommand($id, 1, 'Stale words.'))->get()->id,
         );
 
         $memories->assertRevision('Plan', revision: 2, weight: 9, text: self::NEWER_TEXT);

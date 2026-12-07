@@ -58,7 +58,7 @@ final class FileContentCache
         }
 
         $bytes = $this->fresh($stat, $loader);
-        $this->keep(new KeptFile($stat, $bytes, null));
+        $this->keep(new KeptFile($stat, $bytes));
 
         return $bytes;
     }
@@ -109,7 +109,7 @@ final class FileContentCache
 
         $kept = $this->digests[$path] ?? null;
 
-        if ($kept !== null && $kept->stat->key() === $stat->key()) {
+        if ($this->hasMatchingCacheEntry($kept, $stat)) {
             return $kept->digest;
         }
 
@@ -180,7 +180,7 @@ final class FileContentCache
 
     private function forget(string $realPath): void
     {
-        if (! isset($this->kept[$realPath])) {
+        if (! $this->hasCachedContents($realPath)) {
             return;
         }
 
@@ -194,7 +194,7 @@ final class FileContentCache
 
         $isSettled = $file->stat->isSettled(CarbonImmutable::now()->getTimestamp());
 
-        if ($file->size() > $this->fileByteLimit || ! $isSettled) {
+        if ($this->isUncacheableFile($file, $isSettled)) {
             return;
         }
 
@@ -204,5 +204,23 @@ final class FileContentCache
         while ($this->keptBytes > $this->byteLimit) {
             $this->forget((string) array_key_first($this->kept));
         }
+    }
+
+    private function hasCachedContents(string $realPath): bool
+    {
+        return isset($this->kept[$realPath]);
+    }
+
+    /** @phpstan-assert-if-true !=null $kept */
+    private function hasMatchingCacheEntry(
+        KeptDigest|null $kept,
+        FileStat $stat,
+    ): bool {
+        return $kept !== null && $kept->stat->key() === $stat->key();
+    }
+
+    private function isUncacheableFile(KeptFile $file, mixed $isSettled): bool
+    {
+        return $file->size() > $this->fileByteLimit || ! $isSettled;
     }
 }

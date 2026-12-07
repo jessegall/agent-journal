@@ -1,0 +1,98 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Declarations;
+
+use App\Access\Enums\AuthorizationType;
+use App\Accounts\Data\AccountListData;
+use App\Accounts\Data\AccountMonthCostData;
+use App\Accounts\Data\AccountNoticeData;
+use App\Accounts\Data\AccountNoticesData;
+use App\Accounts\Data\AccountStartData;
+use App\Accounts\Data\AccountSummaryData;
+use App\Accounts\Data\AccountThreadTokensData;
+use App\Accounts\Data\AccountUsageData;
+use App\Accounts\Data\AccountUsageWindowData;
+use App\Accounts\Data\DriverMethodsData;
+use App\Accounts\Data\EligibleAccountData;
+use App\Accounts\Data\EligibleAccountsData;
+use App\Accounts\Data\SignInAttemptData;
+use App\Accounts\Data\SignInMethodData;
+use App\Accounts\Data\SignInReceiptData;
+use App\Accounts\Data\SignInReceiptInput;
+use App\Accounts\Enums\AccountNoticeReason;
+use App\Accounts\Enums\AccountStatus;
+use App\Accounts\Enums\SignInMethod;
+use App\Accounts\Enums\SignInReceiptStatus;
+use App\Accounts\Enums\SignInStatus;
+use App\Accounts\Enums\SignInType;
+use App\Accounts\Enums\UsageWindowSlot;
+use App\Accounts\Models\Account;
+use App\Agents\Enums\AccessType;
+use App\Http\Navigation\Contracts\NavigationProvider;
+use App\Http\Navigation\Declarations\DomainClient;
+use App\Http\Navigation\Declarations\NavigationItem;
+use App\Http\Navigation\Enums\Icon;
+use App\Records\Contracts\TypeProvider;
+use App\Sessions\Enums\PolicyOriginType;
+
+/**
+ * The owner reads the saved Claude Code and Codex accounts under /accounts,
+ * with choosing the one each driver starts with and renaming one.
+ */
+final class AccountPageCatalogue implements NavigationProvider, TypeProvider
+{
+    public function navigation(): array
+    {
+        return [
+            NavigationItem::link('skills', 'Skills', 'accounts.skills', Icon::Skills, position: 55)
+                ->visibleWhen(AccessType::Read, Account::class),
+            NavigationItem::link('accounts', 'Accounts', 'accounts.accounts', Icon::Accounts, position: 60)
+                ->visibleWhen(AccessType::Read, Account::class),
+        ];
+    }
+
+    /**
+     * The data classes and enums these pages own, generated in the accounts module.
+     */
+    public function types(): array
+    {
+        return [
+            AccountListData::class,
+            AccountMonthCostData::class,
+            AccountNoticeData::class,
+            AccountNoticesData::class,
+            AccountSummaryData::class,
+            AccountStartData::class,
+            AccountThreadTokensData::class,
+            AccountUsageData::class,
+            AccountUsageWindowData::class,
+            DriverMethodsData::class,
+            EligibleAccountData::class,
+            EligibleAccountsData::class,
+            SignInAttemptData::class,
+            SignInMethodData::class,
+            SignInReceiptData::class,
+            SignInReceiptInput::class,
+            AccountNoticeReason::class,
+            AccountStatus::class,
+            SignInMethod::class,
+            SignInReceiptStatus::class,
+            SignInStatus::class,
+            SignInType::class,
+            UsageWindowSlot::class,
+
+            AuthorizationType::class,
+            PolicyOriginType::class,
+        ];
+    }
+
+    /**
+     * The account pages under their own key, accounts, as checked with the domains' declarations.
+     */
+    public function declarations(): DomainClient
+    {
+        return DomainClient::ofCore($this, 'Accounts', 'accounts');
+    }
+}

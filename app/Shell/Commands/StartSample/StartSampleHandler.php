@@ -18,6 +18,7 @@ use App\Shell\Models\ShellRequest;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
+use PhpOption\Option;
 
 /**
  * Starts the request's approved sample as an evidence-only run and records that the request is capturing it. Before
@@ -52,13 +53,13 @@ final readonly class StartSampleHandler implements CommandHandler
 
         $found = $request->lockedPermit($command->permitId);
 
-        if ($found->isDefined() && $found->get()->wasStartedBy($command->requestKey)) {
+        if ($this->hasExistingSample($found, $command)) {
             $runId = $found->get()->process_run_id;
 
             return ProcessRunResolver::one((string) $runId)->resolve();
         }
 
-        if ($found->isEmpty() || $request->status !== RequestStatus::ReadyForSample) {
+        if ($this->isSampleUnavailable($found, $request)) {
             throw SampleRefused::notReady($request->next_step->command);
         }
 
@@ -74,5 +75,19 @@ final readonly class StartSampleHandler implements CommandHandler
         $request->startSample();
 
         return $run;
+    }
+
+    /** @param  \PhpOption\Option<*>  $found */
+    private function hasExistingSample(
+        Option $found,
+        StartSampleCommand $command,
+    ): bool {
+        return $found->isDefined() && $found->get()->wasStartedBy($command->requestKey);
+    }
+
+    /** @param  \PhpOption\Option<*>  $found */
+    private function isSampleUnavailable(Option $found, ShellRequest $request): bool
+    {
+        return $found->isEmpty() || $request->status !== RequestStatus::ReadyForSample;
     }
 }

@@ -9,6 +9,7 @@ use App\Accounts\Routines\SignInContainerPreparation;
 use App\Accounts\SignInAttemptLock;
 use App\Bus\Routines\ActionResult;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
+use App\Docker\Dtos\ContainerInspection;
 use App\Drivers\Routines\Data\ContainerReference;
 
 final readonly class HandleAdoptSignInContainer
@@ -40,10 +41,18 @@ final readonly class HandleAdoptSignInContainer
 
         $found = $this->finder->inspect($container->id, $input);
 
-        if ($found === null || ! $found->matchesStart($container->digest())) {
+        if ($this->hasNoMatchingContainer($found, $container)) {
             throw RoutineActionFailed::withCode('sign_in_container_unavailable');
         }
 
         return $container;
+    }
+
+    /** @phpstan-assert-if-false !=null $found */
+    private function hasNoMatchingContainer(
+        ContainerInspection|null $found,
+        ContainerReference $container,
+    ): bool {
+        return $found === null || ! $found->matchesStart($container->digest());
     }
 }

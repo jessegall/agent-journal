@@ -18,10 +18,16 @@ final class PublicPropertiesNormalizer implements Normalizer
      */
     public function normalize(mixed $value): array|null
     {
-        if (! is_object($value) || $value instanceof UnitEnum) {
+        if ($this->hasNoPublicPropertiesToRead($value)) {
             return null;
         }
 
         return get_object_vars($value);
+    }
+
+    /** @phpstan-assert-if-false =object $value */
+    private function hasNoPublicPropertiesToRead(mixed $value): bool
+    {
+        return ! is_object($value) || $value instanceof UnitEnum;
     }
 }

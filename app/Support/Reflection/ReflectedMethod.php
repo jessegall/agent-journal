@@ -139,7 +139,7 @@ final class ReflectedMethod
      */
     public function returnType(): Option
     {
-        if (isset($this->returnType)) {
+        if ($this->hasReadReturnType()) {
             return $this->returnType;
         }
 
@@ -196,7 +196,7 @@ final class ReflectedMethod
     {
         $parameters = $this->parameters();
 
-        if ($parameters === []) {
+        if (! $this->hasParameters($parameters)) {
             return None::create();
         }
 
@@ -211,5 +211,20 @@ final class ReflectedMethod
             static fn () => $method->getAttributes(),
             $this->label,
         );
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $parameters
+     *
+     * @phpstan-assert-if-true !array{} $parameters
+     */
+    private function hasParameters(array $parameters): bool
+    {
+        return $parameters !== [];
+    }
+
+    private function hasReadReturnType(): bool
+    {
+        return isset($this->returnType);
     }
 }

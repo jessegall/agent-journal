@@ -16,9 +16,9 @@ final class TextSearch
     /**
      * @param  Builder<covariant Model>  $query
      */
-    public static function filter(Builder $query, string $column, string|null $search): void
+    public static function filter(Builder $query, string $column, string|null $search = null): void
     {
-        if ($search === null || trim($search) === '') {
+        if (self::hasBlankSearch($search)) {
             return;
         }
 
@@ -31,5 +31,11 @@ final class TextSearch
     public static function literal(string $search): string
     {
         return addcslashes(trim($search), '%_\\');
+    }
+
+    /** @phpstan-assert-if-false !=null $search */
+    private static function hasBlankSearch(string|null $search = null): bool
+    {
+        return $search === null || trim($search) === '';
     }
 }

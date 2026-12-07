@@ -11,5 +11,5 @@ interface AttachmentReader
     /**
      * The attachment's text as a tool answer, read on from the continuation when one is given.
      */
-    public function attachment(string $id, string|null $continuation): ToolResult;
+    public function attachment(string $id, string|null $continuation = null): ToolResult;
 }

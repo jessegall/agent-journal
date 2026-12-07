@@ -45,13 +45,13 @@ final readonly class ProcessMark implements ChatMark
             RunPresentation::Starting => $this->view('Process starting', Tone::Neutral, 'Starting', StateMark::Busy),
             RunPresentation::Running => $this->view('Process running', Tone::Neutral, 'Running', StateMark::Busy),
             RunPresentation::Finished => $this->view('Process finished', Tone::Neutral, 'Finished', StateMark::Done),
-            RunPresentation::Stopped => $this->view('Process stopped', Tone::Neutral, 'Stopped', null),
+            RunPresentation::Stopped => $this->view('Process stopped', Tone::Neutral, 'Stopped'),
             RunPresentation::Failed => $this->view('Process failed', Tone::Danger, 'Failed', StateMark::Failed),
             RunPresentation::Lost => $this->view('Process lost', Tone::Danger, 'Lost', StateMark::Failed),
         };
     }
 
-    private function view(string $line, Tone $tone, string $status, StateMark|null $state): MarkSnapshot
+    private function view(string $line, Tone $tone, string $status, StateMark|null $state = null): MarkSnapshot
     {
         $run = $this->event->origin->permissionSubject;
 

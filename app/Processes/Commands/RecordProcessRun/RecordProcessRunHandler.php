@@ -22,11 +22,10 @@ final readonly class RecordProcessRunHandler implements CommandHandler
         $folder = $command->folder;
 
         $context = new ExecutionContext($command->dialect, $folder, $folder);
-
         $admission = $this->admissions->admit($command->line, $context->dialect, $context, $command->requestKey);
         $decision = $admission->decision;
 
-        if ($decision instanceof AccessAdmissionResultRefusal) {
+        if ($this->isAccessAdmissionResultRefusal($decision)) {
             return RecordedProcessRunData::from([
                 'outcome' => ProcessRefusalData::fromAdmissionRefusal($decision, $this->texts),
             ]);
@@ -35,5 +34,11 @@ final readonly class RecordProcessRunHandler implements CommandHandler
         $run = AdmittedProcessRunData::from(['runId' => $admission->runId()]);
 
         return RecordedProcessRunData::from(['outcome' => $run]);
+    }
+
+    /** @phpstan-assert-if-true AccessAdmissionResultRefusal $decision */
+    private function isAccessAdmissionResultRefusal(mixed $decision): bool
+    {
+        return $decision instanceof AccessAdmissionResultRefusal;
     }
 }

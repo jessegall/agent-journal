@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Bus\CurrentTransaction;
 use App\Messages\Contracts\AdmittedAudience;
 use App\Records\Contracts\ShareBudget as ShareBudgetContract;
+use App\Records\Dtos\ShareRelation;
 use App\Records\Enums\ShareRelationType;
 use App\Records\Exceptions\ShareBudgetExceeded;
 use App\Resolvers\Sharing\ShareResolver;
@@ -23,6 +24,7 @@ use App\Sharing\Support\Share\ShareBudget;
 use App\Sharing\Support\Share\ShareCursor;
 use App\Sharing\Support\Share\ShareCursorSigner;
 use App\Sharing\Support\Share\ShareLocation;
+use App\Sharing\Support\Share\ShareReadHop;
 use App\Sharing\Support\Share\ShareReadPath;
 use App\Sharing\Support\Share\ShareRecordRegistry;
 use App\Sharing\Support\SharedPage;
@@ -67,12 +69,12 @@ final readonly class ReadShareHandler extends SharingCommandHandler
         }
 
         $permit = $this->permits->take($command->permitReference);
+
         $share = ShareResolver::one($permit->shareId)->locked()->resolve();
+
         $root = $share->root;
 
-        if (! $share->isReadableNow()
-            || ! $share->isGrantedByOneOf($this->recipients->userIds())
-            || ! $this->records->provider($root->type)->canDisclose($root)) {
+        if ($this->hasUnreadableRoot($share, $root)) {
             return $this->deny($share, 'share');
         }
 
@@ -90,9 +92,7 @@ final readonly class ReadShareHandler extends SharingCommandHandler
         foreach ($path->hops as $hop) {
             $relation = $this->records->relation($from->type, $hop->relation);
 
-            if ($relation->type !== ShareRelationType::Linked
-                || ! $share->isApprovedOverLiveLink($from, $hop->target)
-                || ! $this->records->provider($hop->target->type)->canDisclose($hop->target)
+            if ($this->hasUnreadableLink($relation, $share, $from, $hop)
             ) {
                 return false;
             }
@@ -149,7 +149,7 @@ final readonly class ReadShareHandler extends SharingCommandHandler
             $provider = $this->records->provider($type);
 
             $page = $budget->run(
-                fn () => $provider->readTargets(new ShareTargetRequest([$target], $targets, null), $budget),
+                fn () => $provider->readTargets(new ShareTargetRequest([$target], $targets), $budget),
             );
 
             array_push($cards, ...array_map(SharedPageItem::fromCard(...), $page->eligible));
@@ -183,7 +183,7 @@ final readonly class ReadShareHandler extends SharingCommandHandler
             $relations,
         );
 
-        if ($owned === []) {
+        if (! $this->hasVisibleRecords($owned)) {
             return [
                 [],
                 null,
@@ -252,7 +252,7 @@ final readonly class ReadShareHandler extends SharingCommandHandler
         ReadShareCommand $command,
     ): SharedPage {
         $page = $this->read($share, $path->target($root), $path, $command);
-        $share->createShareAudit(ShareAuditType::ReadAllowed, ActorReference::system(), null);
+        $share->createShareAudit(ShareAuditType::ReadAllowed, ActorReference::system());
 
         return $page;
     }
@@ -270,5 +270,29 @@ final readonly class ReadShareHandler extends SharingCommandHandler
         }
 
         return $this->readAndAudit($share, $root, $path, $command);
+    }
+
+    /** @phpstan-assert-if-true !array{} $owned */
+    private function hasVisibleRecords(mixed $owned): bool
+    {
+        return $owned !== [];
+    }
+
+    private function hasUnreadableRoot(Share $share, RecordIdentity $root): bool
+    {
+        return ! $share->isReadableNow()
+            || ! $share->isGrantedByOneOf($this->recipients->userIds())
+            || ! $this->records->provider($root->type)->canDisclose($root);
+    }
+
+    private function hasUnreadableLink(
+        ShareRelation $relation,
+        Share $share,
+        RecordIdentity $from,
+        ShareReadHop $hop,
+    ): bool {
+        return $relation->type !== ShareRelationType::Linked
+            || ! $share->isApprovedOverLiveLink($from, $hop->target)
+            || ! $this->records->provider($hop->target->type)->canDisclose($hop->target);
     }
 }

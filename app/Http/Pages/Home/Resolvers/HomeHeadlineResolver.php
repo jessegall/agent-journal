@@ -32,7 +32,7 @@ final class HomeHeadlineResolver extends PageDataResolver
         $count = count($this->needs->resolve());
         $greeting = $this->greeting();
 
-        if ($count === 0) {
+        if ($this->hasNoUnreadItems($count)) {
             return "{$greeting}. You're all caught up.";
         }
 
@@ -51,5 +51,10 @@ final class HomeHeadlineResolver extends PageDataResolver
             $hour < 18 => 'Good afternoon',
             default => 'Good evening',
         };
+    }
+
+    private function hasNoUnreadItems(int $count): bool
+    {
+        return $count === 0;
     }
 }

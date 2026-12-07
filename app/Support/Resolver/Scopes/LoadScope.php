@@ -42,10 +42,16 @@ final readonly class LoadScope implements Scope
             $related = $relationship->getQuery();
 
             foreach ($query->readLock() as $lock) {
-                if ($related instanceof JournalBuilder) {
+                if (self::isJournalBuilder($related)) {
                     $related->locked($lock->ofRelated());
                 }
             }
         };
+    }
+
+    /** @phpstan-assert-if-true JournalBuilder<*> $related */
+    private static function isJournalBuilder(mixed $related): bool
+    {
+        return $related instanceof JournalBuilder;
     }
 }

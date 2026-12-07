@@ -26,7 +26,7 @@ final class ProjectWorktreeItem extends Data
         public readonly string|null $baseCommit,
         public readonly string $path,
         public readonly ProjectWorktreeStatus $status,
-        public readonly string|null $diagnostic,
+        public readonly string|null $diagnostic = null,
     ) {}
 
     public static function fromProjectWorktree(ProjectWorktree $tree): self

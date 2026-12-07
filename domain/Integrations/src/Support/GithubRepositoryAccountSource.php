@@ -113,7 +113,7 @@ final readonly class GithubRepositoryAccountSource implements RepositoryAccountS
     {
         $progress = Optional::create();
 
-        if ($import->progressPercent !== null && $import->progressReceived !== null) {
+        if ($this->hasCloneProgress($import)) {
             $progress = CloneProgressData::from([
                 'percent' => $import->progressPercent,
                 'received' => $import->progressReceived,
@@ -150,5 +150,10 @@ final readonly class GithubRepositoryAccountSource implements RepositoryAccountS
         $resource = $import->asResource();
 
         return $this->importView($resource);
+    }
+
+    private function hasCloneProgress(GithubImportResource $import): bool
+    {
+        return $import->progressPercent !== null && $import->progressReceived !== null;
     }
 }

@@ -63,7 +63,7 @@ final readonly class RuleProposalApprover
     {
         $declaration = $this->reviewableDeclaration($proposal, $approval);
         $classification = $this->classificationFor($proposal, $declaration, $approval);
-        $request = $proposal->lockedShellRequest;
+        $request = $proposal->shellRequest;
 
         $approved = $this->approvedRevision($proposal, $declaration, $approval, $approver);
         $this->activateProposal($proposal, $classification, $approved, $approval);
@@ -115,14 +115,14 @@ final readonly class RuleProposalApprover
     private function assertReaders(ShellRule $rule, RuleProposalRevision $declaration, array $readers): void
     {
         if (! $rule->hasContract()) {
-            if ($readers !== []) {
+            if ($this->hasReaderDeclarations($readers)) {
                 throw ApprovalRefused::readerWithoutContract($rule->id);
             }
 
             return;
         }
 
-        if (count($readers) !== 1) {
+        if ($this->hasAmbiguousReader($readers)) {
             throw ApprovalRefused::proofMissing($rule->id);
         }
 
@@ -137,7 +137,7 @@ final readonly class RuleProposalApprover
         $covered = array_map(fn (ProvenBranch $branch) => $branch->status, $proof->proven_branches->items());
         $admitted = array_map(fn (ExitBranch $branch) => $branch->status, $rule->contracts[0]->exits->branches);
 
-        if (array_diff($admitted, $covered) !== []) {
+        if ($this->hasUncoveredCommands($admitted, $covered)) {
             throw ApprovalRefused::branchesUnproven($proof->id);
         }
     }
@@ -148,7 +148,7 @@ final readonly class RuleProposalApprover
      */
     private function provesSameDeclaration(ReaderProof $proof, RuleProposalRevision $declaration): bool
     {
-        if ($proof->rule_proposal_revision_id === $declaration->id) {
+        if ($this->isProofOfRevision($proof, $declaration)) {
             return true;
         }
 
@@ -205,5 +205,37 @@ final readonly class RuleProposalApprover
         $classification->assertExpectedRevision($approval->expectedActiveRevision);
 
         return $classification;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $readers
+     *
+     * @phpstan-assert-if-true !array{} $readers
+     */
+    private function hasReaderDeclarations(array $readers): bool
+    {
+        return $readers !== [];
+    }
+
+    /** @param  array<array-key, mixed>  $readers */
+    private function hasAmbiguousReader(array $readers): bool
+    {
+        return count($readers) !== 1;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $admitted
+     * @param  array<array-key, mixed>  $covered
+     */
+    private function hasUncoveredCommands(array $admitted, array $covered): bool
+    {
+        return array_diff($admitted, $covered) !== [];
+    }
+
+    private function isProofOfRevision(
+        ReaderProof $proof,
+        RuleProposalRevision $declaration,
+    ): bool {
+        return $proof->rule_proposal_revision_id === $declaration->id;
     }
 }

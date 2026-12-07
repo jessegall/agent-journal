@@ -55,23 +55,40 @@ final readonly class ResumeAgentHandler implements CommandHandler
      */
     public function handle(ResumeAgentCommand $command): \Generator
     {
+        $request = $command->request;
+
         $found = $this->session->running()->resolve();
 
         if ($found->isDefined()) {
-            $request = $command->request;
-
             return $request->inSession($found->get());
         }
 
-        $session = $this->session->resolve();
-        $agent = $this->agent->resolve();
+        $open = $this->commandForResume();
 
-        if ($session->isEmpty() || $agent->isRetired()) {
+        if ($open === null) {
             return $request;
         }
 
-        $opened = yield from Child::result(new OpenSessionCommand($agent->id, $session->get()->options));
+        $opened = yield from Child::result($open);
 
         return $request->inSession(AgentSessionResolver::one($opened->id)->resolve());
+    }
+
+    private function commandForResume(): OpenSessionCommand|null
+    {
+        $session = $this->session->resolve();
+        $agent = $this->agent->resolve();
+
+        if ($this->hasNoResumableSession($session, $agent)) {
+            return null;
+        }
+
+        return new OpenSessionCommand($agent->id, $session->get()->options);
+    }
+
+    /** @param  \PhpOption\Option<*>  $session */
+    private function hasNoResumableSession(Option $session, Agent $agent): bool
+    {
+        return $session->isEmpty() || $agent->isRetired();
     }
 }

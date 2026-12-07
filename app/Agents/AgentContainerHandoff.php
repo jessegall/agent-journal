@@ -33,7 +33,7 @@ final readonly class AgentContainerHandoff
         $takingTurns = $session->get();
         $turn = $takingTurns->turnOf($turnId);
 
-        return $this->changeTurn($turn, $takingTurns, $change);
+        return $turn->map(fn (SessionTurn $activeTurn) => $change($activeTurn, $takingTurns))->getOrElse(false);
     }
 
     /** @return Option<AgentSession> */
@@ -43,23 +43,5 @@ final readonly class AgentContainerHandoff
         $session = $found->filter(static fn (AgentSession $taking) => $taking->isTakingTurns());
 
         return $session;
-    }
-
-    /**
-     * @template TResult
-     *
-     * @param  Option<SessionTurn>  $turn
-     * @param  Closure(SessionTurn, AgentSession): TResult  $change
-     * @return TResult|false
-     */
-    private function changeTurn(Option $turn, AgentSession $session, Closure $change): mixed
-    {
-        if ($turn->isEmpty()) {
-            return false;
-        }
-
-        $returningTurn = $turn->get();
-
-        return $change($returningTurn, $session);
     }
 }

@@ -206,7 +206,7 @@ final class SetupRun extends JournalModel implements RootModel
      */
     public function assertRevision(int $revision): void
     {
-        if ($this->revision !== $revision) {
+        if (! $this->matchesRevision($revision)) {
             throw SetupRefused::changedMeanwhile();
         }
     }
@@ -238,7 +238,7 @@ final class SetupRun extends JournalModel implements RootModel
      */
     private function assertAtLastStep(SetupStep $current): void
     {
-        if ($this->step_key !== $current->key || ! $current->isLast) {
+        if (! $this->isAtLastStep($current)) {
             throw SetupRefused::finishUnavailable();
         }
     }
@@ -310,5 +310,15 @@ final class SetupRun extends JournalModel implements RootModel
     protected function stillOpen(Builder $query): void
     {
         $query->where('status', SetupStatus::Open);
+    }
+
+    private function matchesRevision(int $revision): bool
+    {
+        return $this->revision === $revision;
+    }
+
+    private function isAtLastStep(SetupStep $current): bool
+    {
+        return $this->step_key === $current->key && $current->isLast;
     }
 }

@@ -14,6 +14,7 @@ use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
+use PhpOption\Option;
 
 #[Atomic]
 final readonly class FailTurnHandler implements CommandHandler
@@ -38,9 +39,10 @@ final readonly class FailTurnHandler implements CommandHandler
     public function handle(FailTurnCommand $command): Generator
     {
         $session = $this->session->resolve();
+
         $reserved = $session->turnOf($command->turnId)->filter(static fn (SessionTurn $turn) => $turn->isReserved());
 
-        if ($reserved->isEmpty() || $session->isDeparting()) {
+        if ($this->hasNoTurnToFail($reserved, $session)) {
             return;
         }
 
@@ -51,5 +53,11 @@ final readonly class FailTurnHandler implements CommandHandler
         $turn->fail();
 
         yield new EndAgentSessionTurnCommand($session->id, false);
+    }
+
+    /** @param  \PhpOption\Option<*>  $reserved */
+    private function hasNoTurnToFail(Option $reserved, AgentSession $session): bool
+    {
+        return $reserved->isEmpty() || $session->isDeparting();
     }
 }

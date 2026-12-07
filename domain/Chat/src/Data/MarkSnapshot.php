@@ -93,7 +93,7 @@ final class MarkSnapshot extends Data
      */
     private function shortened(): self
     {
-        if ($this->detail === '') {
+        if (! $this->hasDetail()) {
             $lineBytes = max(intdiv(strlen($this->line), 2), self::SHORTEST_LINE_BYTES);
             $line = SnapshotText::within($this->line, $lineBytes);
 
@@ -136,5 +136,11 @@ final class MarkSnapshot extends Data
         }
 
         return SnapshotText::within($this->detail, $detailBytes);
+    }
+
+    /** @phpstan-assert-if-true !'' $this->detail */
+    private function hasDetail(): bool
+    {
+        return $this->detail !== '';
     }
 }

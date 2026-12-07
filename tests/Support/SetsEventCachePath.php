@@ -9,7 +9,7 @@ namespace Tests\Support;
  */
 trait SetsEventCachePath
 {
-    private function useEventCachePath(string|null $path): void
+    private function useEventCachePath(string|null $path = null): void
     {
         if ($path === null) {
             unset($_SERVER['APP_EVENTS_CACHE'], $_ENV['APP_EVENTS_CACHE']);

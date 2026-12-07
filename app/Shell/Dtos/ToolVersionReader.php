@@ -48,7 +48,9 @@ final class ToolVersionReader extends Dto
             return null;
         }
 
-        if (preg_match('/^go (\d+\.\d+)/m', $code->file($relative), $match) === 1) {
+        $hasGoVersion = preg_match('/^go (\d+\.\d+)/m', $code->file($relative), $match) === 1;
+
+        if ($hasGoVersion) {
             return $match[1];
         }
 

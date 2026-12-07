@@ -19,6 +19,6 @@ final class TaskRunnerData extends Data
         public readonly string $actorType,
         #[Ulid]
         public readonly string $actorId,
-        public readonly string|null $actorLabel,
+        public readonly string|null $actorLabel = null,
     ) {}
 }

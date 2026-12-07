@@ -72,14 +72,24 @@ final class ScanProgress extends Dto
      */
     public function isAhead(string $stackId, int $stackVersion, int $position, string $frameId): bool
     {
-        if ($stackId !== $this->stackId) {
+        if ($this->hasDifferentStack($stackId)) {
             return $stackId > $this->stackId;
         }
 
-        if ($stackVersion !== $this->stackVersion) {
+        if ($this->hasDifferentStackVersion($stackVersion)) {
             return ! in_array($frameId, $this->delivered, true);
         }
 
         return $position > $this->position;
+    }
+
+    private function hasDifferentStack(string $stackId): bool
+    {
+        return $stackId !== $this->stackId;
+    }
+
+    private function hasDifferentStackVersion(int $version): bool
+    {
+        return $version !== $this->stackVersion;
     }
 }

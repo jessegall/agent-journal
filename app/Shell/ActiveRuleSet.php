@@ -78,13 +78,19 @@ final readonly class ActiveRuleSet
 
         foreach ($this->projectRules() as $rule) {
             foreach ($rule->replaces as $replaced) {
-                if (! array_any($known, fn (ShellRule $other): bool => $replaced->names($other))) {
+                if (! $this->hasReplacement($known, $replaced)) {
                     $missing[] = $replaced;
                 }
             }
         }
 
         return $missing;
+    }
+
+    /** @param list<ShellRule> $known */
+    private function hasReplacement(array $known, RuleReference $replaced): bool
+    {
+        return array_any($known, fn (ShellRule $other): bool => $replaced->names($other));
     }
 
     /**

@@ -6,10 +6,10 @@ namespace Tests\Fixtures\Profiles;
 
 use App\Agents\Enums\ExecutionModeType;
 use App\Processes\Data\ExecutionBudget;
-use App\Profiles\Data\ProfileBase;
-use App\Profiles\Data\ProfileProvenance;
-use App\Profiles\Data\ProfileStartPolicy;
-use App\Profiles\Enums\PolicyOriginType;
+use App\Sessions\Data\ProfileBase;
+use App\Sessions\Data\ProfileProvenance;
+use App\Sessions\Data\ProfileStartPolicy;
+use App\Sessions\Enums\PolicyOriginType;
 use App\Sessions\Data\ExecutionPolicy;
 use App\Sessions\Data\StopConditionList;
 use App\Support\AgentImage;

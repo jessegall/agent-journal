@@ -43,7 +43,7 @@ final readonly class GithubCloneRelay
      */
     public function advertisement(Request $request, string $importId): StreamedResponse
     {
-        if ($request->string('service')->toString() !== 'git-upload-pack') {
+        if ($this->hasUnknownGitService($request)) {
             throw GitRelayRefused::serviceNotAllowed();
         }
 
@@ -55,7 +55,7 @@ final readonly class GithubCloneRelay
      */
     public function pack(Request $request, string $importId): StreamedResponse
     {
-        if (strlen($request->getContent()) > self::BODY_LIMIT) {
+        if ($this->exceedsRequestSizeLimit($request)) {
             throw GitRelayRefused::bodyTooLarge(self::BODY_LIMIT);
         }
 
@@ -99,10 +99,25 @@ final readonly class GithubCloneRelay
 
         $import = $found->get();
 
-        if ($import->id !== $importId) {
+        if ($this->hasDifferentImportId($import, $importId)) {
             throw GitRelayRefused::notCloning();
         }
 
         return $import;
+    }
+
+    private function hasDifferentImportId(GithubImport $import, string $importId): bool
+    {
+        return $import->id !== $importId;
+    }
+
+    private function hasUnknownGitService(Request $request): bool
+    {
+        return $request->string('service')->toString() !== 'git-upload-pack';
+    }
+
+    private function exceedsRequestSizeLimit(Request $request): bool
+    {
+        return strlen($request->getContent()) > self::BODY_LIMIT;
     }
 }

@@ -7,6 +7,7 @@ namespace App\Projects\Project\Routines\Actions;
 use App\Bus\Routines\ActionResult;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Docker\Contracts\DockerApi;
+use App\Docker\Dtos\DockerfileImage;
 use App\Docker\Exceptions\ImageBuildFailed;
 use App\Projects\Project\ProjectFolderService;
 use App\Projects\Project\Routines\Actions\Data\BuildProjectImage;
@@ -19,7 +20,7 @@ final readonly class HandleBuildProjectImage
     {
         $image = $this->folders->folderImage();
 
-        if ($image->name() !== $action->image) {
+        if ($this->hasDifferentImageName($image, $action)) {
             throw RoutineActionFailed::withCode('project_image_unavailable');
         }
 
@@ -30,5 +31,12 @@ final readonly class HandleBuildProjectImage
         }
 
         return ActionResult::returned(null);
+    }
+
+    private function hasDifferentImageName(
+        DockerfileImage $image,
+        BuildProjectImage $action,
+    ): bool {
+        return $image->name() !== $action->image;
     }
 }

@@ -43,7 +43,7 @@ final readonly class RecordReceipt implements CommandMiddleware
 
     public function handle(CommandCall $call, Closure $next): mixed
     {
-        if ($this->registry->requiresRequestKey($call->name()) && $this->key->isMissingForCurrentCommand()) {
+        if ($this->isMissingRequiredKey($call)) {
             throw RequestKeyMissing::for($call->name());
         }
 
@@ -65,7 +65,7 @@ final readonly class RecordReceipt implements CommandMiddleware
     private function key(ReceiptPartition|null $partition, CommandCall $call): string|null
     {
         if ($partition === null) {
-            return $this->key->keyOfCurrentCommand();
+            return $this->key->receiptKeyOfCurrentCommand();
         }
 
         return $this->key->partitionKeyFor($partition->of($call->command()));
@@ -90,5 +90,10 @@ final readonly class RecordReceipt implements CommandMiddleware
         $receipt->complete($commandReply);
 
         return $commandReply;
+    }
+
+    private function isMissingRequiredKey(CommandCall $call): bool
+    {
+        return $this->registry->requiresRequestKey($call->name()) && $this->key->isMissingForCurrentCommand();
     }
 }

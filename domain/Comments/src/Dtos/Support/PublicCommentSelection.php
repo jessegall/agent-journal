@@ -17,7 +17,7 @@ final readonly class PublicCommentSelection
     public function __construct(
         public RecordIdentity $parent,
         public int $limit,
-        public string|null $after,
+        public string|null $after = null,
     ) {}
 
     /**

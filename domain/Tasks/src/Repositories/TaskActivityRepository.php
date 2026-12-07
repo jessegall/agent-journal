@@ -37,7 +37,7 @@ final readonly class TaskActivityRepository implements TaskActivityResolverContr
     {
         [$lines, $hasOlder] = $this->linesBefore($taskId, $sequence, $limit);
 
-        return $this->page($lines, $hasOlder, null);
+        return $this->page($lines, $hasOlder);
     }
 
     public function logAfter(string $taskId, int $sequence, int $limit): TaskLogPage
@@ -107,7 +107,7 @@ final readonly class TaskActivityRepository implements TaskActivityResolverContr
     /**
      * @param  Collection<int, TaskLogEntry>  $lines  oldest first
      */
-    private function page(Collection $lines, bool $hasOlder, int|null $newerAfter): TaskLogPage
+    private function page(Collection $lines, bool $hasOlder, int|null $newerAfter = null): TaskLogPage
     {
         $logLines = array_values($lines->map(fn (TaskLogEntry $entry) => $entry->line)->all());
 

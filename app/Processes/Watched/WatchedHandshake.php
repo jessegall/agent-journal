@@ -31,7 +31,7 @@ final class WatchedHandshake
      */
     public function read(string $bytes, Closure $groupRead): string
     {
-        if ($this->isRead) {
+        if ($this->hasReadHandshake()) {
             return $bytes;
         }
 
@@ -52,7 +52,7 @@ final class WatchedHandshake
      */
     public function assertRead(): void
     {
-        if (! $this->isRead) {
+        if (! $this->hasReadHandshake()) {
             throw WatchedStartFailed::silent();
         }
     }
@@ -62,7 +62,7 @@ final class WatchedHandshake
      */
     private function assertDigitsSoFar(string $line): void
     {
-        if (preg_match('/^[0-9]{0,'.self::GROUP_DIGIT_LIMIT.'}$/', $line) !== 1) {
+        if ($this->isGroupNumber($line)) {
             throw WatchedStartFailed::malformed($line);
         }
     }
@@ -74,7 +74,7 @@ final class WatchedHandshake
      */
     private static function groupOf(string $line): int
     {
-        if (preg_match('/^[0-9]{1,'.self::GROUP_DIGIT_LIMIT.'}$/', $line) !== 1 || (int) $line < 2) {
+        if (self::hasInvalidProcessGroup($line)) {
             throw WatchedStartFailed::malformed($line);
         }
 
@@ -90,5 +90,20 @@ final class WatchedHandshake
         $read($group);
 
         return substr($this->line, $end + 1);
+    }
+
+    private function isGroupNumber(string $line): bool
+    {
+        return preg_match('/^[0-9]{0,'.self::GROUP_DIGIT_LIMIT.'}$/', $line) !== 1;
+    }
+
+    private function hasReadHandshake(): bool
+    {
+        return (bool) ($this->isRead);
+    }
+
+    private static function hasInvalidProcessGroup(string $line): bool
+    {
+        return preg_match('/^[0-9]{1,'.self::GROUP_DIGIT_LIMIT.'}$/', $line) !== 1 || (int) $line < 2;
     }
 }

@@ -123,6 +123,20 @@ final readonly class CheckShellRuleSet
                 $this->projectFixer(),
                 $fix,
             ),
+            $this->check(
+                'core.php.relation-traits.check',
+                $php,
+                ['tools/refactoring/relation-traits.php'],
+                ArgumentGrammar::none()->withOptions(OptionGrammar::flag('--check')->required()),
+                $read,
+            ),
+            $this->check(
+                'core.php.relation-traits.write',
+                $php,
+                ['tools/refactoring/relation-traits.php'],
+                ArgumentGrammar::none()->withOptions(OptionGrammar::flag('--write')->required()),
+                $fix,
+            ),
             $this->check('core.commandments.judge', ProgramSpelling::from([
                 'family' => 'commandments',
                 'spellings' => ['commandments-release', 'commandments-go'],

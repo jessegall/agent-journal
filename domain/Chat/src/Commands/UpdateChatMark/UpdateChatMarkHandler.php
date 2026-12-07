@@ -59,6 +59,7 @@ final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements
     public function handle(UpdateChatMarkCommand $command): Generator
     {
         $change = $command->change;
+
         $mark = $this->markFor($change);
 
         if (! $mark->show($change)) {
@@ -67,11 +68,11 @@ final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements
 
         $shown = RecordIdentity::of($mark);
 
-        if (! $change->docksSource() && $mark->wasRecentlyCreated) {
+        if ($this->hasNewUndockedMark($change, $mark)) {
             yield CreateChatMessageCommand::of($change->chatId(), $mark, ChatMessageType::Event);
         }
 
-        if ($change->docksSource() && ! $this->refreshes($change)) {
+        if ($this->needsNewDockEntry($change)) {
             yield new DockActivitySourceCommand($change->chatId(), DockIdentity::of($change->source), $change->recipient());
             yield new CreateChatMessageCommand(
                 $change->chatId(),
@@ -93,7 +94,7 @@ final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements
         $holder = ChatResolver::showingSource($change->source)->optional()->resolve();
         $entry = $holder->flatMap(static fn (Chat $chat) => $chat->entryOfSource($change->source));
 
-        if ($entry->isDefined() && $entry->get()->inbox_id === $change->chatId()) {
+        if ($this->hasEntryInChat($entry, $change)) {
             $entry->get()->reload();
         }
 
@@ -105,5 +106,23 @@ final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements
         $chat = $this->chat->resolve();
 
         return $chat->markOf($change->source)->getOrCall(static fn () => ActivityMark::createForChange($change));
+    }
+
+    private function hasNewUndockedMark(
+        MarkChange $change,
+        ActivityMark $mark,
+    ): bool {
+        return ! $change->docksSource() && $mark->wasRecentlyCreated;
+    }
+
+    private function needsNewDockEntry(MarkChange $change): bool
+    {
+        return $change->docksSource() && ! $this->refreshes($change);
+    }
+
+    /** @param  \PhpOption\Option<*>  $entry */
+    private function hasEntryInChat(Option $entry, MarkChange $change): bool
+    {
+        return $entry->isDefined() && $entry->get()->inbox_id === $change->chatId();
     }
 }

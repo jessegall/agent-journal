@@ -22,9 +22,9 @@ final class AgentSessionListItemData extends Data
         public readonly string $driverLabel,
         public readonly string $model,
         public readonly string $effort,
-        public readonly CarbonImmutable|null $startedAt,
-        public readonly CarbonImmutable|null $endedAt,
-        public readonly string|null $failure,
+        public readonly CarbonImmutable|null $startedAt = null,
+        public readonly CarbonImmutable|null $endedAt = null,
+        public readonly string|null $failure = null,
     ) {}
 
     public static function fromSession(AgentSessionResource $session, string $driverLabel): self

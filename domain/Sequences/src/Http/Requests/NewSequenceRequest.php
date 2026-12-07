@@ -84,7 +84,7 @@ final class NewSequenceRequest extends FormRequest
     {
         $sequence = $this->route('sequence');
 
-        if (is_string($sequence)) {
+        if ($this->isSequenceText($sequence)) {
             return $sequence;
         }
 
@@ -97,5 +97,11 @@ final class NewSequenceRequest extends FormRequest
     public function isEditing(): bool
     {
         return $this->routeIs('sequences.new', 'sequences.edit');
+    }
+
+    /** @phpstan-assert-if-true string $sequence */
+    private function isSequenceText(mixed $sequence): bool
+    {
+        return is_string($sequence);
     }
 }

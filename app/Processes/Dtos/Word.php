@@ -41,7 +41,7 @@ final class Word extends Dto
      */
     public function shiftedBy(int $bytes): self
     {
-        if ($bytes === 0) {
+        if ($this->hasZeroLength($bytes)) {
             return $this;
         }
 
@@ -55,7 +55,7 @@ final class Word extends Dto
      */
     public function literal(): string|null
     {
-        if (count($this->segments) === 1) {
+        if ($this->hasSingleSegment()) {
             return $this->singleSegmentLiteral();
         }
 
@@ -76,7 +76,7 @@ final class Word extends Dto
      */
     public function boundTo(array $positional): self
     {
-        if ($positional === []) {
+        if (! $this->hasPositionalWords($positional)) {
             return $this;
         }
 
@@ -92,14 +92,21 @@ final class Word extends Dto
      */
     private function bindSegment(WordSegment $segment, array $positional): WordSegment
     {
-        if ($segment->type !== WordSegmentType::Expansion
-            || preg_match('/^\$\{?([1-9])\}?$/', $segment->text, $match) !== 1) {
+        if ($segment->type !== WordSegmentType::Expansion) {
+            return $segment;
+        }
+
+        $hasPosition = preg_match('/^\$\{?([1-9])\}?$/', $segment->text, $match) === 1;
+
+        if (! $hasPosition) {
             return $segment;
         }
 
         $index = (int) $match[1] - 1;
 
-        if (! isset($positional[$index])) {
+        $hasArgument = isset($positional[$index]);
+
+        if (! $hasArgument) {
             return $segment;
         }
 
@@ -111,7 +118,7 @@ final class Word extends Dto
      */
     public function isAssignment(): bool
     {
-        if ($this->segments === [] || $this->segments[0]->type !== WordSegmentType::Literal) {
+        if ($this->hasNoLeadingLiteral()) {
             return false;
         }
 
@@ -135,5 +142,31 @@ final class Word extends Dto
         }
 
         return $segment->text;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $positional
+     *
+     * @phpstan-assert-if-true !array{} $positional
+     */
+    private function hasPositionalWords(array $positional): bool
+    {
+        return $positional !== [];
+    }
+
+    private function hasSingleSegment(): bool
+    {
+        return count($this->segments) === 1;
+    }
+
+    private function hasZeroLength(int $bytes): bool
+    {
+        return $bytes === 0;
+    }
+
+    /** @phpstan-assert-if-false !=array{} $this->segments */
+    private function hasNoLeadingLiteral(): bool
+    {
+        return $this->segments === [] || $this->segments[0]->type !== WordSegmentType::Literal;
     }
 }

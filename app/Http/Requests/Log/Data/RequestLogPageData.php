@@ -27,6 +27,6 @@ final class RequestLogPageData extends Data
         public readonly int $limit,
         public readonly int $slowMs,
         #[Ulid]
-        public readonly string|null $nextBeforeId,
+        public readonly string|null $nextBeforeId = null,
     ) {}
 }

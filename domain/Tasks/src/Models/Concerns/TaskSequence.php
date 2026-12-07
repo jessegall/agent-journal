@@ -29,7 +29,7 @@ trait TaskSequence
      * @param  Builder<static>  $query
      */
     #[Scope]
-    protected function before(Builder $query, int|null $sequence): void
+    protected function before(Builder $query, int|null $sequence = null): void
     {
         $query->when($sequence !== null, fn (Builder $preceding) => $preceding->where('sequence', '<', $sequence));
     }

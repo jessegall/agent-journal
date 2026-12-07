@@ -24,6 +24,7 @@ final readonly class UnassignHandler extends AssignmentCommandHandler
     public function handle(UnassignCommand $command): Generator
     {
         $this->transaction->assertOpen();
+
         $change = $this->unassigned($command);
         $fact = self::changeFact($command->actor(), AssignmentReason::Unassigned, $change);
 
@@ -42,12 +43,18 @@ final readonly class UnassignHandler extends AssignmentCommandHandler
         $selection = $command->selection;
         $expected = $command->expected;
 
-        if ($selection instanceof RecordIdentity) {
+        if ($this->isRecordIdentity($selection)) {
             return $this->taken($selection, $expected);
         }
 
         [$group, $finished] = $this->expectedGroup($selection, $expected);
 
         return $this->groupCleared($group, $finished);
+    }
+
+    /** @phpstan-assert-if-true RecordIdentity $selection */
+    private function isRecordIdentity(mixed $selection): bool
+    {
+        return $selection instanceof RecordIdentity;
     }
 }

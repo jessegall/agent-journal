@@ -40,10 +40,16 @@ final readonly class PageScope implements SourcedScope
 
     private static function sourceOf(string|ScopeSource $source): ScopeSource
     {
-        if (is_string($source)) {
+        if (self::isSourceText($source)) {
             return new Bind($source);
         }
 
         return $source;
+    }
+
+    /** @phpstan-assert-if-true string $source */
+    private static function isSourceText(string|ScopeSource $source): bool
+    {
+        return is_string($source);
     }
 }

@@ -22,7 +22,7 @@ enum RunLogicalResult: string
      */
     public static function ofRootStatus(int $status): self
     {
-        if ($status === 0) {
+        if (self::isSuccessExitCode($status)) {
             return self::Succeeded;
         }
 
@@ -41,5 +41,10 @@ enum RunLogicalResult: string
             self::Unknown => 'Run outcome unknown',
             self::Stopped => 'Run stopped',
         };
+    }
+
+    private static function isSuccessExitCode(int $status): bool
+    {
+        return $status === 0;
     }
 }

@@ -48,7 +48,7 @@ final readonly class CheckCommandHandler implements Pipe
 
         $declaration = $this->reflectors->make($handler);
 
-        if (! $declaration->isFinal() || ! $declaration->isInstantiable()) {
+        if ($this->hasInvalidHandlerClass($declaration)) {
             throw CommandDeclarationInvalid::for($handler, 'a handler is a final class that can be built');
         }
 
@@ -106,7 +106,8 @@ final readonly class CheckCommandHandler implements Pipe
         }
 
         $ability = $authorize->access->ability();
-        $declaration = Reflector::of($policy);
+        $declaration = $this->reflectors->make($policy);
+
         $decidesOnRecord = $declaration->hasPublicInstanceMethod($ability)
             && $declaration->method($ability)->requiredParameterCount() > 1;
 
@@ -145,7 +146,10 @@ final readonly class CheckCommandHandler implements Pipe
             $method->parameters(),
         );
 
-        $fits = $types === [Actor::class, $model] && self::textOf($method->returnType()) === Response::class;
+        $fits = $types === [
+            Actor::class,
+            $model,
+        ] && self::textOf($method->returnType()) === Response::class;
 
         if (! $fits) {
             throw CommandAuthorizationInvalid::recordMethodInvalid($command, $policy, $model);
@@ -164,12 +168,16 @@ final readonly class CheckCommandHandler implements Pipe
     private static function assertDecidesOnArgument(string $command, string $policy, string $argument, ReflectedMethod $method): void
     {
         $property = Reflector::of($command)->property($argument);
+
         $types = array_map(
             fn (ReflectedParameter $parameter) => self::textOf($parameter->type()),
             $method->parameters(),
         );
 
-        $fits = $types === [Actor::class, self::textOf($property->type())]
+        $fits = $types === [
+            Actor::class,
+            self::textOf($property->type()),
+        ]
             && self::textOf($method->returnType()) === Response::class;
 
         if (! $fits) {
@@ -202,5 +210,11 @@ final readonly class CheckCommandHandler implements Pipe
     private static function textOf(Option $type): string
     {
         return $type->map(fn (DeclaredType $declared) => $declared->text)->getOrElse('');
+    }
+
+    /** @param  \App\Support\Reflection\Reflector<*>  $declaration */
+    private function hasInvalidHandlerClass(Reflector $declaration): bool
+    {
+        return ! $declaration->isFinal() || ! $declaration->isInstantiable();
     }
 }

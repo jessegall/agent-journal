@@ -96,14 +96,28 @@ final class SessionDriverLock
 
     public function assertHeld(string $sessionId): void
     {
-        if ($this->sessionId !== $sessionId || $this->connection === null || $this->pdo === null) {
+        if ($this->hasDifferentOrIncompleteLock($sessionId)) {
             throw EffectRefused::for('turn handoff', 'the session driver lock is required');
         }
 
         $this->connection->scalar('SELECT 1');
 
-        if ($this->connection->getRawPdo() !== $this->pdo) {
+        if ($this->changedConnection()) {
             throw EffectRefused::for('turn handoff', 'the session driver connection was lost');
         }
+    }
+
+    private function changedConnection(): bool
+    {
+        return $this->connection->getRawPdo() !== $this->pdo;
+    }
+
+    /**
+     * @phpstan-assert-if-false !=null $this->connection
+     * @phpstan-assert-if-false !=null $this->pdo
+     */
+    private function hasDifferentOrIncompleteLock(string $sessionId): bool
+    {
+        return $this->sessionId !== $sessionId || $this->connection === null || $this->pdo === null;
     }
 }

@@ -27,7 +27,7 @@ abstract class JournalResource extends Resource
     {
         $mimeType = parent::mimeType();
 
-        if (! in_array($mimeType, self::MIME_TYPES, true)) {
+        if (! $this->allowsMimeType($mimeType)) {
             throw ResourceMimeTypeRefused::for(static::class, $mimeType);
         }
 
@@ -46,4 +46,9 @@ abstract class JournalResource extends Resource
      * The resource's content for the request.
      */
     abstract protected function read(Request $request): Response;
+
+    private function allowsMimeType(string $mimeType): bool
+    {
+        return in_array($mimeType, self::MIME_TYPES, true);
+    }
 }

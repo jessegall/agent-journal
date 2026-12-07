@@ -47,7 +47,7 @@ final readonly class QuestionNotificationTargetQuery implements NotificationTarg
         $links = [];
 
         foreach ($questions as $question) {
-            if (! in_array($question->inboxId, $attached, true)) {
+            if (! $this->isAttachedInbox($question, $attached)) {
                 continue;
             }
 
@@ -66,5 +66,11 @@ final readonly class QuestionNotificationTargetQuery implements NotificationTarg
     public function disclosesMissing(): bool
     {
         return false;
+    }
+
+    /** @param  array<array-key, mixed>  $attached */
+    private function isAttachedInbox(QuestionSummary $question, array $attached): bool
+    {
+        return in_array($question->inboxId, $attached, true);
     }
 }

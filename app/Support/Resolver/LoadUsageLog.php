@@ -60,7 +60,7 @@ final readonly class LoadUsageLog
             $load = $parameter->attributes(Load::class)->first();
             $name = $parameter->name();
 
-            if ($load->isDefined() && array_key_exists($name, $readers)) {
+            if (self::hasLoadReader($load, $name, $readers)) {
                 $lines = [
                     ...$lines,
                     ...self::usageLines($handler, $name, $load->get(), $readers[$name]),
@@ -76,7 +76,7 @@ final readonly class LoadUsageLog
      */
     private function write(array $lines): void
     {
-        if ($lines === []) {
+        if (! $this->hasLoggedReads($lines)) {
             return;
         }
 
@@ -117,13 +117,13 @@ final readonly class LoadUsageLog
      */
     private static function usageLines(string $handler, string $parameter, Load $load, Resolver $reader): array
     {
-        if (! $reader instanceof AbstractResolver) {
+        if (! self::isAbstractResolver($reader)) {
             return [];
         }
 
         $records = self::loadedModelsOf($reader->resolvedValue());
 
-        if ($records === []) {
+        if (! self::hasRecords($records)) {
             return [];
         }
 
@@ -151,7 +151,7 @@ final readonly class LoadUsageLog
 
         $resolved = $value->get();
 
-        if ($resolved instanceof Option) {
+        if (self::isOption($resolved)) {
             return self::loadedModelsOf($resolved);
         }
 
@@ -182,5 +182,50 @@ final readonly class LoadUsageLog
         }
 
         return false;
+    }
+
+    /**
+     * @param  Resolver<*>  $reader
+     *
+     * @phpstan-assert-if-true AbstractResolver<*> $reader
+     */
+    private static function isAbstractResolver(Resolver $reader): bool
+    {
+        return $reader instanceof AbstractResolver;
+    }
+
+    /** @phpstan-assert-if-true Option<mixed> $resolved */
+    private static function isOption(mixed $resolved): bool
+    {
+        return $resolved instanceof Option;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $lines
+     *
+     * @phpstan-assert-if-true !array{} $lines
+     */
+    private function hasLoggedReads(array $lines): bool
+    {
+        return $lines !== [];
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $records
+     *
+     * @phpstan-assert-if-true !array{} $records
+     */
+    private static function hasRecords(array $records): bool
+    {
+        return $records !== [];
+    }
+
+    /**
+     * @param  \PhpOption\Option<*>  $load
+     * @param  array<array-key, mixed>  $readers
+     */
+    private static function hasLoadReader(Option $load, string $name, array $readers): bool
+    {
+        return $load->isDefined() && array_key_exists($name, $readers);
     }
 }

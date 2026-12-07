@@ -18,7 +18,7 @@ enum SignInType: string
     /**
      * The type of a sign-in for the saved account, or for a new one when there is none.
      */
-    public static function forAccount(string|null $accountId): self
+    public static function forAccount(string|null $accountId = null): self
     {
         if ($accountId === null) {
             return self::NewAccount;

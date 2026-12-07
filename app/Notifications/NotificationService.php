@@ -121,8 +121,18 @@ final readonly class NotificationService implements NotificationServiceContract
             $this->receipts->hide($receipt, $at);
         }
 
-        if ($receipts !== []) {
+        if ($this->hasReceipts($receipts)) {
             $this->replies->afterCommit(new NotificationsCancelled($recipient));
         }
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $receipts
+     *
+     * @phpstan-assert-if-true !array{} $receipts
+     */
+    private function hasReceipts(array $receipts): bool
+    {
+        return $receipts !== [];
     }
 }

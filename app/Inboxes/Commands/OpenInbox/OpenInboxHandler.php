@@ -52,7 +52,9 @@ final readonly class OpenInboxHandler implements CommandHandler
     public function handle(OpenInboxCommand $command): Inbox
     {
         $members = $command->memberGroup();
+
         $this->assertMembersValid($members);
+
         $key = $members->key();
         $existing = $this->existingInbox($members, $key);
 

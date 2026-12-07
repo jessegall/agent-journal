@@ -1,5 +1,6 @@
-import { ProfileStepData, NamedCommand } from '../core';
-import { ScriptDiagnostic } from '../accounts';
+import { ListPageLayoutData, FormData, AccessType } from '../core';
+export type CommandFolder = 'workspace';
+export type ComparisonOperator = '==' | '!=';
 export type DiagnosticCode = 'unknown_keyword' | 'invalid_form' | 'unknown_trigger' | 'unclosed_block' | 'unexpected_end' | 'unknown_object' | 'unknown_member' | 'non_boolean_member' | 'type_mismatch' | 'unknown_command' | 'unavailable_definition' | 'duplicate_handler' | 'statement_limit' | 'nesting_limit' | 'command_not_allowed' | 'invalid_command' | 'execution_budget';
 export type FlowEdgeData = {
 readonly from: string,
@@ -21,40 +22,39 @@ readonly order: number,
 };
 export type FlowNodeType = 'trigger' | 'instruction' | 'policy' | 'terminal';
 export type KeywordCategory = 'structure' | 'trigger' | 'operator' | 'statement';
-export type ProfileDraftData = {
-readonly profile: string,
-readonly revision: number,
-readonly source: string,
-readonly commands: NamedCommand[],
-readonly diagnostics: ScriptDiagnostic[],
-readonly graphDigest: string | null,
-readonly catalogueDigest: string,
-readonly flowchart: FlowGraphData | null,
-readonly workingVersion: number,
+export type LogicOperator = 'AND' | 'OR' | 'NOT';
+export type NamedCommand = {
+readonly key: string,
+readonly executable: string,
+readonly arguments: string[],
+readonly folder: CommandFolder,
+readonly effects: AccessType[],
+readonly timeoutSeconds: number,
+type: ScriptOperandType,
 };
-export type ProfileLanguageData = {
-readonly keywords: ScriptKeywordData[],
-readonly objects: ScriptObjectData[],
-readonly catalogueDigest: string,
-readonly events: Record<string, string[]>,
-readonly hooks: Record<string, string[]>,
-readonly commands: Record<string, string[]>,
-};
-export type ProfileRunData = {
-readonly id: string,
-readonly profile: string,
-readonly revision: number,
-readonly status: ProfileRunStatus,
+export type ScriptDiagnostic = {
+readonly code: string,
+readonly message: string,
 readonly line: number,
-readonly message: string | null,
-readonly steps: ProfileStepData[],
-};
-export type ProfileRunStatus = 'running' | 'suspended' | 'final_checks' | 'returned' | 'held';
-export type ProfileScriptData = {
-readonly draft: ProfileDraftData,
-readonly language: ProfileLanguageData,
+readonly column: number,
+readonly length: number,
+readonly expectedForm: string,
 };
 export type ScriptEffect = 'script.run-evidence';
+export type ScriptEffectType = 'guidance' | 'command' | 'message';
+export type ScriptExample = {
+readonly key: string,
+readonly group: string,
+readonly level: string,
+readonly title: string,
+readonly source: string,
+readonly scenario: ScriptScenario,
+};
+export type ScriptExampleShowPage = {
+target: ScriptTemplatePageTargetData,
+layout: ListPageLayoutData,
+title?: string | null,
+};
 export type ScriptKeywordData = {
 readonly token: string,
 readonly category: string,
@@ -68,5 +68,108 @@ readonly key: string,
 readonly members: Record<string, string>,
 readonly isAvailable: boolean,
 };
+export type ScriptOperandType = 'command' | 'condition' | 'logic' | 'dispatch' | 'text';
+export type ScriptScenario = {
+readonly protocol: string,
+readonly steps: ScriptScenarioStep[],
+readonly example: string | null,
+};
+export type ScriptScenarioResponse = {
+readonly name: string,
+readonly isSuccessful: boolean,
+};
+export type ScriptScenarioStep = {
+readonly trigger: string,
+readonly payload: string,
+readonly expectedCommands: string[],
+readonly expectedExit: number,
+readonly reads: ScriptScenarioResponse[],
+readonly commandResults: ScriptScenarioResponse[],
+readonly expectsRefusal: boolean,
+readonly expectsOutcome: boolean,
+};
+export type ScriptStageEffect = {
+readonly type: ScriptEffectType,
+readonly text: string,
+readonly inbox: string | null,
+};
+export type ScriptTemplateChoice = {
+readonly key: string,
+readonly name: string,
+readonly description: string,
+};
+export type ScriptTemplateChoiceList = {
+readonly saved: { data: ScriptTemplateChoice[]; meta: { prev_page_url: string | null; next_page_url: string | null }; links: unknown[] },
+readonly examples: ScriptTemplateChoice[],
+};
+export type ScriptTemplatePageTargetData = {
+readonly key: string,
+readonly template: ScriptTemplateChoice | ScriptTemplateResource,
+readonly source: string,
+readonly rename?: FormData,
+readonly remove?: FormData,
+};
+export type ScriptTemplateResource = {
+readonly id: string,
+readonly name: string,
+readonly description: string,
+};
+export type ScriptTemplateShowPage = {
+target: ScriptTemplatePageTargetData,
+layout: ListPageLayoutData,
+title?: string | null,
+};
+export type ScriptTemplatesIndexPage = {
+layout: ListPageLayoutData,
+title?: string | null,
+};
+export type ScriptTemplatesPageLayout = {
+layout: ListPageLayoutData,
+title?: string | null,
+};
+export type ScriptTestPanelData = {
+readonly recordings: Record<string, string[]>,
+readonly runs: ScriptTestRunResource[],
+readonly hookInputs: Record<string, Record<string, string>>,
+};
+export type ScriptTestReceipt = {
+readonly command: string,
+readonly arguments: string,
+readonly isAdmitted: boolean,
+readonly response: boolean | null,
+};
+export type ScriptTestResult = {
+readonly ordinal: number,
+readonly trigger: string,
+readonly commands: string[],
+readonly refusedCommands: string[],
+readonly stdout: string,
+readonly stderr: string,
+readonly exitCode: number,
+readonly matches: boolean,
+readonly line: number | null,
+readonly receipts: ScriptTestReceipt[],
+readonly trace: ScriptTraceStep[],
+};
+export type ScriptTestRunResource = {
+readonly id: string,
+readonly workingVersion: number,
+readonly stepCount: number,
+readonly source: string,
+readonly author: string,
+readonly isCancelled: boolean,
+readonly scenario: ScriptScenario,
+readonly cancelAddress: string | null,
+readonly results: ScriptTestResult[],
+readonly flow: FlowGraphData | null,
+};
+export type ScriptTraceStep = {
+readonly node: string,
+readonly label: string,
+readonly port: string | null,
+readonly next: string | null,
+readonly effects: ScriptStageEffect[],
+};
 export type StepStatus = 'completed' | 'failed' | 'pending' | 'uncertain';
 export type SyntaxForm = 'handler' | 'else_block' | 'end_block' | 'trigger' | 'negation' | 'command_key' | 'expression' | 'text' | 'block' | 'dispatch';
+export type TemplateInsertion = 'replace' | 'append';

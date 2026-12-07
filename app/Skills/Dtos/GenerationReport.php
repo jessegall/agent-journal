@@ -19,7 +19,7 @@ final class GenerationReport extends Dto implements JsonSerializable
         public readonly string $generationId,
         public readonly GenerationStatus $status,
         public readonly string $catalogueDigest,
-        public readonly string|null $error,
+        public readonly string|null $error = null,
     ) {}
 
     /**

@@ -111,13 +111,13 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
         $this->providers->recordProvider($record->type)->requireAssignable($record);
 
         if ($this->store->lockCurrent($record)->isEmpty()) {
-            return AssignmentResult::unchanged($record, null);
+            return AssignmentResult::unchanged($record);
         }
 
         $current = $this->store->lockExpected($record, $expected);
         $this->store->remove($current);
 
-        return AssignmentResult::changed($record, $current, null);
+        return AssignmentResult::changed($record, $current);
     }
 
     /**
@@ -130,7 +130,7 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
         $admitted = $this->admitted($root, $requested, $caller);
         $current = $this->store->lockCurrent($root);
 
-        if ($current->isDefined() && ! $current->get()->holder()->isSameAs($admitted->resolved)) {
+        if ($this->hasDifferentAssignee($current, $admitted)) {
             throw AssignmentConflict::heldByAnother($root);
         }
 
@@ -341,13 +341,13 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
         $current = $this->store->lockCurrent($record);
 
         if ($current->isEmpty()) {
-            return AssignmentResult::unchanged($record, null);
+            return AssignmentResult::unchanged($record);
         }
 
         $held = $current->get();
         $this->store->remove($held);
 
-        return AssignmentResult::changed($record, $held, null);
+        return AssignmentResult::changed($record, $held);
     }
 
     private function skipped(RecordIdentity $record): AssignmentResult
@@ -356,5 +356,13 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
         $outcome = new AssignmentOutcome($record, $current, AssignmentOutcomeType::SkippedFinished);
 
         return new AssignmentResult([$outcome], []);
+    }
+
+    /** @param  \PhpOption\Option<*>  $current */
+    private function hasDifferentAssignee(
+        Option $current,
+        AdmittedAssignment $admitted,
+    ): bool {
+        return $current->isDefined() && ! $current->get()->holder()->isSameAs($admitted->resolved);
     }
 }

@@ -20,8 +20,8 @@ function openDialog(action: PageActionData): void {
 </script>
 
 <template>
-    <ListPageLayout :layout="layout" :is-reader-shown="Boolean(chosen || editor)" data-sequences @dialog="openDialog">
+    <ListPageLayout :layout="layout" :is-reader-shown="Boolean(selected || editor)" data-sequences @dialog="openDialog">
         <template v-if="editor" #reader><SequenceEditor v-bind="editor" /></template>
-        <template v-else-if="chosen" #reader><SequenceReader :sequence="chosen" /></template>
+        <template v-else-if="selected" #reader><SequenceReader :sequence="selected" /></template>
     </ListPageLayout>
 </template>

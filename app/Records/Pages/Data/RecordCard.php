@@ -22,7 +22,7 @@ final class RecordCard extends Data
         public readonly string $number,
         public readonly string $label,
         public readonly string $title,
-        public readonly string|null $abstract,
-        public readonly string|null $route,
+        public readonly string|null $abstract = null,
+        public readonly string|null $route = null,
     ) {}
 }

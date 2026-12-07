@@ -12,11 +12,11 @@ use Illuminate\Contracts\Validation\ValidationRule;
  */
 final readonly class TextListRule implements ValidationRule
 {
-    public function __construct(private int|null $characterLimit) {}
+    public function __construct(private int|null $characterLimit = null) {}
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        if (is_array($value) && array_is_list($value) && array_all($value, $this->isAllowedText(...))) {
+        if ($this->isAllowedTextList($value)) {
             return;
         }
 
@@ -25,10 +25,22 @@ final readonly class TextListRule implements ValidationRule
 
     private function isAllowedText(mixed $item): bool
     {
-        if (! is_string($item) || $item === '') {
+        if ($this->isInvalidText($item)) {
             return false;
         }
 
         return $this->characterLimit === null || mb_strlen($item) <= $this->characterLimit;
+    }
+
+    /** @phpstan-assert-if-true =array<array-key, mixed> $value */
+    private function isAllowedTextList(mixed $value): bool
+    {
+        return is_array($value) && array_is_list($value) && array_all($value, $this->isAllowedText(...));
+    }
+
+    /** @phpstan-assert-if-false =string $item */
+    private function isInvalidText(mixed $item): bool
+    {
+        return ! is_string($item) || $item === '';
     }
 }

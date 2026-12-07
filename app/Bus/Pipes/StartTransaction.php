@@ -68,11 +68,16 @@ final readonly class StartTransaction implements Pipe
                 $options,
             );
         } catch (QueryException $failure) {
-            if (in_array($failure->getCode(), self::TIMED_OUT_CODES, true)) {
+            if ($this->hasTimeoutCode($failure)) {
                 throw StackLockTimedOut::after($deadline->milliseconds, $failure);
             }
 
             throw $failure;
         }
+    }
+
+    private function hasTimeoutCode(QueryException $failure): bool
+    {
+        return in_array($failure->getCode(), self::TIMED_OUT_CODES, true);
     }
 }

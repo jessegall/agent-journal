@@ -50,10 +50,9 @@ final readonly class TunlerGateway implements ShareGateway
         private FileService $files,
     ) {}
 
-    #[OutsideTheRootFolder(RootFolderExemption::GatewayBinary)]
     public function setupCheck(GatewayConfiguration $configuration): GatewaySetupCheck
     {
-        if (! is_file($this->binary) || ! is_executable($this->binary)) {
+        if ($this->hasNoExecutableBinary()) {
             return new GatewaySetupCheck([self::NOT_INSTALLED]);
         }
 
@@ -202,11 +201,11 @@ final readonly class TunlerGateway implements ShareGateway
             return new GatewaySetupCheck([...$problems, 'Tunler did not report its login status.']);
         }
 
-        if (! $status->isLoggedIn) {
+        if (! $this->isLoggedIn($status)) {
             $problems[] = self::NOT_LOGGED_IN;
         }
 
-        if ($status->host !== $configuration->settings->providerHost) {
+        if ($this->hasDifferentHost($status, $configuration)) {
             $problems[] = self::otherHost($configuration->settings->providerHost);
         }
 
@@ -226,10 +225,33 @@ final readonly class TunlerGateway implements ShareGateway
             $problems[] = self::NO_SUBDOMAIN;
         }
 
-        if (! str_contains($this->run(['version']), $configuration->settings->executableVersion)) {
+        if (! $this->reportsConfiguredVersion($configuration)) {
             $problems[] = self::otherVersion($configuration->settings->executableVersion);
         }
 
         return $problems;
+    }
+
+    private function reportsConfiguredVersion(GatewayConfiguration $configuration): bool
+    {
+        return str_contains($this->run(['version']), $configuration->settings->executableVersion);
+    }
+
+    private function hasDifferentHost(
+        TunlerStatus $status,
+        GatewayConfiguration $configuration,
+    ): bool {
+        return $status->host !== $configuration->settings->providerHost;
+    }
+
+    #[OutsideTheRootFolder(RootFolderExemption::GatewayBinary)]
+    private function hasNoExecutableBinary(): bool
+    {
+        return ! is_file($this->binary) || ! is_executable($this->binary);
+    }
+
+    private function isLoggedIn(TunlerStatus $status): bool
+    {
+        return (bool) ($status->isLoggedIn);
     }
 }

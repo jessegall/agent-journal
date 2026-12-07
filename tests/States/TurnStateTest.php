@@ -30,6 +30,7 @@ use App\States\StateBuilder;
 use App\States\TurnState;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsState;
@@ -291,5 +292,10 @@ final class TurnStateTest extends TestCase
             TurnState::class,
             new SessionStart($this->journal->sessionCalled($agent)->target),
         );
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

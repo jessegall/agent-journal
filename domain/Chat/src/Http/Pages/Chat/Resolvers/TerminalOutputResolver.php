@@ -40,7 +40,7 @@ final class TerminalOutputResolver extends PageDataResolver implements ScrollPag
         private readonly TerminalPosition|null $position,
         private readonly string|null $token,
         private readonly int $requestId,
-        private readonly StreamPositionData|null $anchor,
+        private readonly StreamPositionData|null $anchor = null,
     ) {}
 
     public static function forOccurrence(
@@ -130,7 +130,7 @@ final class TerminalOutputResolver extends PageDataResolver implements ScrollPag
 
     private function anchoredEnd(OutputStream $stream, int $available): int
     {
-        if ($this->anchor?->stream !== $stream) {
+        if ($this->hasDifferentAnchorStream($stream)) {
             return $available;
         }
 
@@ -160,11 +160,11 @@ final class TerminalOutputResolver extends PageDataResolver implements ScrollPag
 
     private function fragment(OutputStream $stream, int $start, int $end): TerminalFragmentData|null
     {
-        if ($this->segment === null || $end <= $start) {
+        if ($this->hasNoOutputRange($end, $start)) {
             return null;
         }
 
-        if ($this->position?->direction === TerminalDirection::Older && $this->position->offsetOf($stream) === 0) {
+        if ($this->isAtStartOfOlderOutput($stream)) {
             return null;
         }
 
@@ -192,5 +192,21 @@ final class TerminalOutputResolver extends PageDataResolver implements ScrollPag
             $direction,
             $offsets,
         ));
+    }
+
+    private function hasDifferentAnchorStream(OutputStream $stream): bool
+    {
+        return $this->anchor?->stream !== $stream;
+    }
+
+    /** @phpstan-assert-if-false !=null $this->segment */
+    private function hasNoOutputRange(int $end, int $start): bool
+    {
+        return $this->segment === null || $end <= $start;
+    }
+
+    private function isAtStartOfOlderOutput(OutputStream $stream): bool
+    {
+        return $this->position?->direction === TerminalDirection::Older && $this->position->offsetOf($stream) === 0;
     }
 }

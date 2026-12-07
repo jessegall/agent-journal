@@ -33,7 +33,7 @@ final class PlanInHand extends Data implements HeldItem
      */
     public function count(PlanProgressChanged $event): void
     {
-        if ($event->countedAtMicroseconds < $this->countedAtMicroseconds) {
+        if ($this->isOlderCount($event)) {
             return;
         }
 
@@ -41,5 +41,10 @@ final class PlanInHand extends Data implements HeldItem
         $this->hasFinished = $event->hasFinished;
         $this->total = $event->total;
         $this->countedAtMicroseconds = $event->countedAtMicroseconds;
+    }
+
+    private function isOlderCount(PlanProgressChanged $event): bool
+    {
+        return $event->countedAtMicroseconds < $this->countedAtMicroseconds;
     }
 }

@@ -24,7 +24,7 @@ final class ChangeFeed implements ChangeFeedContract
 
     public function register(string $source): void
     {
-        if (in_array($source, $this->sources, true)) {
+        if ($this->hasExpectedSource($source)) {
             throw ChangeSourceInvalid::repeated($source);
         }
 
@@ -51,5 +51,10 @@ final class ChangeFeed implements ChangeFeedContract
     private static function newestFirst(RecordChange $first, RecordChange $second): int
     {
         return $second->at <=> $first->at;
+    }
+
+    private function hasExpectedSource(string $source): bool
+    {
+        return in_array($source, $this->sources, true);
     }
 }

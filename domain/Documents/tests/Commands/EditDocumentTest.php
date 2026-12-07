@@ -30,6 +30,7 @@ use Domain\Documents\Exceptions\DraftMissing;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Tests\TestCase;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestId;
@@ -79,6 +80,11 @@ final class EditDocumentTest extends TestCase
     TEXT;
 
     private const string SECOND_BODY = "# Goal\nShip it twice.\n";
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
+    }
 
     public function test_a_designer_can_publish_a_section_from_a_sealed_upload(): void
     {
@@ -146,7 +152,7 @@ final class EditDocumentTest extends TestCase
         $bus->run(
             new EditDocumentCommand(
                 new DraftTarget($created->id, $draft->token, 1),
-                new SectionEdit('1', $broken, null),
+                new SectionEdit('1', $broken),
             ),
         );
 
@@ -216,7 +222,7 @@ final class EditDocumentTest extends TestCase
                 ## Missing
                 Text.
 
-                TEXT, null)),
+                TEXT)),
                 SectionMissing::class,
             ],
         ];

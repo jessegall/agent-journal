@@ -34,7 +34,7 @@ final class CommandNesting
      */
     public function within(string $command, Closure $work): mixed
     {
-        if (count($this->commands) >= self::LIMIT) {
+        if ($this->hasReachedDepthLimit()) {
             throw CommandNestingTooDeep::at(count($this->commands) + 1);
         }
 
@@ -78,5 +78,10 @@ final class CommandNesting
     public function isEmpty(): bool
     {
         return $this->commands === [];
+    }
+
+    private function hasReachedDepthLimit(): bool
+    {
+        return count($this->commands) >= self::LIMIT;
     }
 }

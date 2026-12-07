@@ -37,7 +37,7 @@ final readonly class AuthenticateUser
     {
         $user = $request->user();
 
-        if (! $user instanceof Actor) {
+        if (! $this->isActor($user)) {
             throw JournalAccessRefused::forUser();
         }
 
@@ -63,7 +63,7 @@ final readonly class AuthenticateUser
             return new OwnerAuthority('the web sign-in');
         }
 
-        if (! $this->gate->forUser($user)->allows('useInboxes', User::class) || ! $this->isMemberRoute($request)) {
+        if ($this->hasUnavailableMemberRoute($user, $request)) {
             throw JournalAccessRefused::forUser();
         }
 
@@ -79,5 +79,16 @@ final readonly class AuthenticateUser
         }
 
         return $this->memberRoutes->admits((string) $route->getName());
+    }
+
+    /** @phpstan-assert-if-true Actor $user */
+    private function isActor(mixed $user): bool
+    {
+        return $user instanceof Actor;
+    }
+
+    private function hasUnavailableMemberRoute(Actor $user, Request $request): bool
+    {
+        return ! $this->gate->forUser($user)->allows('useInboxes', User::class) || ! $this->isMemberRoute($request);
     }
 }

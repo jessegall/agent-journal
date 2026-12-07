@@ -56,6 +56,7 @@ final readonly class AnswerQuestionHandler extends QuestionCommandHandler implem
     public function handle(AnswerQuestionCommand $command): Generator
     {
         $answeredBy = $command->actor();
+
         $question = $this->question->resolve();
 
         $question->answer($answeredBy, trim($command->answer), $this->clock->now());

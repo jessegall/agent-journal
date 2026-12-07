@@ -80,7 +80,7 @@ final readonly class IsolatedListener
             return $this->runWithReaders($container, ...$eventArguments);
         }
 
-        if ($this->listener instanceof AvailableListener || $this->listener instanceof Closure) {
+        if ($this->hasCallableListener()) {
             return ($this->listener)(...$eventArguments);
         }
 
@@ -92,11 +92,11 @@ final readonly class IsolatedListener
      */
     private function readsThroughResolvers(): bool
     {
-        if ($this->listener instanceof Closure || is_array($this->listener)) {
+        if ($this->hasDirectListener()) {
             return false;
         }
 
-        if ($this->listener instanceof AvailableListener && ! $this->listener->isAvailable()) {
+        if ($this->hasUnavailableListener()) {
             return false;
         }
 
@@ -142,7 +142,7 @@ final readonly class IsolatedListener
     {
         $method = Str::after($this->listenerName(), '@');
 
-        if ($method === $this->listenerName()) {
+        if ($this->isListenerMethod($method)) {
             return 'handle';
         }
 
@@ -154,15 +154,15 @@ final readonly class IsolatedListener
      */
     public function listenerName(): string
     {
-        if ($this->listener instanceof AvailableListener) {
+        if ($this->isAvailableListener()) {
             return $this->listener->listener;
         }
 
-        if ($this->listener instanceof Closure) {
+        if ($this->isClosure()) {
             return 'Closure at '.Reflector::locationOf($this->listener);
         }
 
-        if (is_array($this->listener)) {
+        if ($this->isListenerArray()) {
             return implode('@', $this->listener);
         }
 
@@ -171,10 +171,61 @@ final readonly class IsolatedListener
 
     private function run(mixed $event, string $listener): ListenerRun|null
     {
-        if (! is_object($event)) {
+        if (! $this->isEventObject($event)) {
             return null;
         }
 
         return new ListenerRun($listener, $event);
+    }
+
+    /** @phpstan-assert-if-true AvailableListener $this->listener */
+    private function isAvailableListener(): bool
+    {
+        return $this->listener instanceof AvailableListener;
+    }
+
+    /**
+     * @phpstan-assert-if-true Closure $this->listener
+     *
+     * @phpstan-assert-if-false !\Closure $this->listener
+     */
+    private function isClosure(): bool
+    {
+        return $this->listener instanceof Closure;
+    }
+
+    /** @phpstan-assert-if-true array<array-key, mixed> $this->listener */
+    private function isListenerArray(): bool
+    {
+        return is_array($this->listener);
+    }
+
+    /** @phpstan-assert-if-true object $event */
+    private function isEventObject(mixed $event): bool
+    {
+        return is_object($event);
+    }
+
+    private function isListenerMethod(string $method): bool
+    {
+        return $method === $this->listenerName();
+    }
+
+    /** @phpstan-assert-if-true AvailableListener|Closure $this->listener */
+    private function hasCallableListener(): bool
+    {
+        return $this->listener instanceof AvailableListener || $this->listener instanceof Closure;
+    }
+
+    /** @phpstan-assert-if-false !=\Closure $this->listener */
+    private function hasDirectListener(): bool
+    {
+        return $this->listener instanceof Closure || is_array($this->listener);
+    }
+
+    /** @phpstan-assert-if-true =\App\Bus\AvailableListener $this->listener */
+    private function hasUnavailableListener(): bool
+    {
+        return $this->listener instanceof AvailableListener && ! $this->listener->isAvailable();
     }
 }

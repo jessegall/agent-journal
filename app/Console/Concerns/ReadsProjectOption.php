@@ -16,10 +16,16 @@ trait ReadsProjectOption
     {
         $key = $this->option('project');
 
-        if (! is_string($key)) {
+        if (! $this->isKeyText($key)) {
             return ProjectResolver::withKey(Project::localKey())->one()->resolve();
         }
 
         return ProjectResolver::withKey($key)->one()->resolve();
+    }
+
+    /** @phpstan-assert-if-true string $key */
+    private function isKeyText(mixed $key): bool
+    {
+        return is_string($key);
     }
 }

@@ -25,6 +25,7 @@ final readonly class CancelSequenceHandler extends SequenceCommandHandler
     public function handle(CancelSequenceCommand $command): void
     {
         $sequenceRun = $this->run->lockedById($command->sequenceRunId)->resolve();
+
         $sequenceRun->cancel();
     }
 }

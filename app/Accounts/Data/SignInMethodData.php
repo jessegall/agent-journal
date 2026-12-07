@@ -24,7 +24,7 @@ final class SignInMethodData extends Data
         public readonly string $title,
         public readonly string $description,
         public readonly string $billingLabel,
-        public readonly string|null $secretSource,
+        public readonly string|null $secretSource = null,
     ) {}
 
     public static function fromProtocol(SignInProtocol $protocol): self

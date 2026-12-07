@@ -111,7 +111,7 @@ final class RunWindowResolver extends PageDataResolver
      */
     private function outputs(int $budget, SegmentRun $segment): array
     {
-        if ($budget <= 0) {
+        if ($this->hasNoReadBudget($budget)) {
             return [];
         }
 
@@ -137,5 +137,10 @@ final class RunWindowResolver extends PageDataResolver
         }
 
         return $segmentOutputs;
+    }
+
+    private function hasNoReadBudget(int $budget): bool
+    {
+        return $budget <= 0;
     }
 }

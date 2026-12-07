@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import AddAccountWizard from "@domain/accounts/exports/AddAccountWizard";
+import AddAccountWizard from "@components/addAccount/AddAccountWizard.vue";
 import Accounts from "./Accounts.vue";
 
 const post = vi.hoisted(() => vi.fn());

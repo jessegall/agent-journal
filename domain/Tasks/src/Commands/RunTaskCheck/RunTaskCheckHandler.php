@@ -24,12 +24,12 @@ use PhpOption\Option;
 
 // ----------[ Scopes ]----------
 
+#[Scoped(ProcessRun::class, new ActorScope('actor'))]
+
 #[Scoped(Task::class, [
     new PredicateScope('acrossProjects'),
     new PredicateScope('checkedByProcessRun', new Bind('processRunId')),
 ])]
-
-#[Scoped(ProcessRun::class, new ActorScope('actor'))]
 
 final readonly class RunTaskCheckHandler extends TaskCommandHandler
 {
@@ -67,8 +67,8 @@ final readonly class RunTaskCheckHandler extends TaskCommandHandler
         $task = $this->task->resolve();
 
         $run = $this->requireCurrentRun($task, $command->runNumber);
-        $caller = $command->actor();
 
+        $caller = $command->actor();
         $processRunId = $command->processRunId;
 
         $this->assertCheckAvailable($processRunId);

@@ -214,7 +214,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
             ...$unresolvedRedirects,
         ];
 
-        if ($node->words === []) {
+        if (! $this->hasWords($node)) {
             return new SegmentClassification(
                 $node->id,
                 [],
@@ -248,7 +248,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
         int $depth,
         ExecutionContext $context,
     ): SegmentClassification {
-        if ($words === []) {
+        if (! self::hasParsedWords($words)) {
             return new SegmentClassification($node, [], [], ShellType::Ordinary);
         }
 
@@ -270,13 +270,13 @@ final readonly class CommandClassifier implements CommandClassifierContract
         $boundWords = array_map(fn (Word $word) => $word->boundTo($context->positional), $words);
         $program = $this->names->canonical($boundWords[0], $node, $this->rules->spellings());
 
-        if ($program instanceof UnresolvedFact) {
+        if ($this->isUnresolvedFact($program)) {
             return new SegmentClassification($node, [], [$program], ShellType::Unknown);
         }
 
         $programClassifiers = $this->programClassifiers->for($program);
 
-        if ($programClassifiers !== []) {
+        if ($this->hasProgramClassifiers($programClassifiers)) {
             return $programClassifiers[0]->classify($boundWords, $node, $program, $context);
         }
 
@@ -287,7 +287,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
             $context->projectRoot,
         );
 
-        if ($scripts !== []) {
+        if ($this->hasScripts($scripts)) {
             return $this->scriptSegment($program, $scripts[0], $node, $depth, $context);
         }
 
@@ -316,7 +316,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
     {
         $rule = $this->rules->match($program, array_slice($words, 1), $node);
 
-        if ($rule instanceof UnresolvedFact) {
+        if ($this->isUnresolvedRule($rule)) {
             return new SegmentClassification($node, [], [$rule], ShellType::Unknown, $program);
         }
 
@@ -347,14 +347,9 @@ final readonly class CommandClassifier implements CommandClassifierContract
         while ($index < count($words) && str_starts_with((string) $words[$index]->literal(), '-')) {
             $option = (string) $words[$index]->literal();
 
-            if (in_array($option, ['-C', '--git-dir', '--work-tree', '--namespace'], true)) {
+            if ($this->takesGitOptionValue($option)) {
                 $index += 2;
-            } elseif (in_array(
-                $option,
-                ['--no-pager', '--no-optional-locks', '--bare', '--literal-pathspecs', '-P'],
-                true,
-            )
-                || preg_match('/^--(git-dir|work-tree|namespace)=/', $option) === 1) {
+            } elseif ($this->isGitFlag($option)) {
                 $index++;
             } else {
                 $agentText = AgentText::of('core.shell.git_option', ['option' => $option]);
@@ -392,7 +387,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
                 continue;
             }
 
-            if (preg_match('/^[A-Za-z_\\\\]+::[A-Za-z_]+$/', $line) === 1) {
+            if ($this->isStaticMethodName($line)) {
                 $agentText = AgentText::of(
                     'core.shell.composer_callback',
                     ['callback' => $line, 'binding' => $script->binding->reference()],
@@ -467,7 +462,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
     {
         $first = strtok($reference, ' ');
 
-        if (in_array($first, ['php', 'composer'], true)) {
+        if ($this->usesPhpLauncher($first)) {
             return $reference;
         }
 
@@ -503,15 +498,19 @@ final readonly class CommandClassifier implements CommandClassifierContract
         while ($index < count($words)) {
             $text = $words[$index]->literal();
 
-            if ($text === '--') {
+            $endsOptions = $text === '--';
+
+            if ($endsOptions) {
                 $index++;
 
                 break;
             }
 
-            if ($wrapper->takesAssignments
+            $hasAssignment = $wrapper->takesAssignments
                 && $text !== null
-                && preg_match('/^([A-Za-z_][A-Za-z0-9_]*)=/', $text, $match) === 1) {
+                && preg_match('/^([A-Za-z_][A-Za-z0-9_]*)=/', $text, $match) === 1;
+
+            if ($hasAssignment) {
                 $unresolved = [
                     ...$unresolved,
                     ...$this->contextAssignment($match[1], $node),
@@ -522,13 +521,15 @@ final readonly class CommandClassifier implements CommandClassifierContract
                 continue;
             }
 
-            if ($text === null || ! str_starts_with($text, '-') || $text === '-') {
+            if ($this->isWrapperArgument($text)) {
                 break;
             }
 
             $option = $wrapper->optionFor($text);
 
-            if ($option === []) {
+            $hasOption = $option !== [];
+
+            if (! $hasOption) {
                 $agentText = AgentText::of('core.shell.wrapper_option', [
                     'wrapper' => $wrapper->family,
                     'option' => $text,
@@ -547,7 +548,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
 
         $child = array_slice($words, $index + $wrapper->leadingOperands);
 
-        if ($child === []) {
+        if (! $this->hasChild($child)) {
             return $this->defaultChildOf(
                 $wrapper,
                 $program,
@@ -560,7 +561,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
             );
         }
 
-        if ($wrapper->family === 'xargs' && array_key_exists((string) $child[0]->literal(), self::SHELL_DIALECTS)) {
+        if ($this->isXargsShellInvocation($wrapper, $child)) {
             return $this->unknown(
                 $node,
                 $program,
@@ -594,7 +595,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
         int $depth,
         ExecutionContext $context,
     ): SegmentClassification {
-        if ($wrapper->family !== 'xargs') {
+        if ($this->isNotXargsWrapper($wrapper)) {
             return WrapperChildFact::join($node, $program, $wrapperFacts, $unresolved, []);
         }
 
@@ -628,7 +629,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
             $index += $words[$index]->literal() === '-o' ? 2 : 1;
         }
 
-        if (($words[$index] ?? null)?->literal() !== '-c') {
+        if ($this->hasNoShellCommandFlag($words, $index)) {
             $agentText = AgentText::of('core.shell.script_unread', ['program' => $program->family]);
 
             return $this->unknown(
@@ -695,10 +696,12 @@ final readonly class CommandClassifier implements CommandClassifierContract
         for ($index = 1; $index < count($words); $index++) {
             $text = (string) $words[$index]->literal();
 
-            if (in_array($text, self::FIND_CHILD_STARTS, true)) {
+            if ($this->startsFindChild($text)) {
                 $end = $this->findChildEnd($words, $index + 1);
 
-                if ($end < 0 || $end === $index + 1) {
+                $hasCompleteChild = $end >= 0 && $end !== $index + 1;
+
+                if (! $hasCompleteChild) {
                     $agentText = AgentText::of('core.shell.find_without_end', ['option' => $text]);
 
                     return $this->unknown(
@@ -740,7 +743,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
     private function findChildEnd(array $words, int $from): int
     {
         for ($index = $from; $index < count($words); $index++) {
-            if (in_array($words[$index]->literal(), [';', '+'], true)) {
+            if ($this->endsFindChild($words[$index])) {
                 return $index;
             }
         }
@@ -759,7 +762,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
             array_filter($segments, fn (SegmentClassification $segment) => $segment->purpose !== ShellType::Ordinary),
         );
 
-        if ($special === []) {
+        if (! $this->hasSpecial($special)) {
             return ShellType::Ordinary;
         }
 
@@ -825,7 +828,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
      */
     private function contextAssignment(string $name, int $node): array
     {
-        if (! in_array($name, self::CONTEXT_ASSIGNMENTS, true) && ! str_starts_with($name, 'BASH_FUNC_')) {
+        if ($this->isOrdinaryAssignment($name)) {
             return [];
         }
 
@@ -861,7 +864,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
 
     private function source(string $line, ProgramIdentity $program): string
     {
-        if (! str_starts_with($line, '@')) {
+        if (! $this->isAnnotationLine($line)) {
             return $line;
         }
 
@@ -900,5 +903,131 @@ final readonly class CommandClassifier implements CommandClassifierContract
             ...$unresolved,
             ...$this->contextAssignment(rtrim($name, '+'), $node->id),
         ];
+    }
+
+    /** @phpstan-assert-if-true UnresolvedFact $program */
+    private function isUnresolvedFact(ProgramIdentity|UnresolvedFact $program): bool
+    {
+        return $program instanceof UnresolvedFact;
+    }
+
+    private function hasWords(ShellNode $node): bool
+    {
+        return $node->words !== [];
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $classifiers
+     *
+     * @phpstan-assert-if-true !array{} $classifiers
+     */
+    private function hasProgramClassifiers(array $classifiers): bool
+    {
+        return $classifiers !== [];
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $scripts
+     *
+     * @phpstan-assert-if-true !array{} $scripts
+     */
+    private function hasScripts(array $scripts): bool
+    {
+        return $scripts !== [];
+    }
+
+    /** @phpstan-assert-if-true !array{} $child */
+    private function hasChild(mixed $child): bool
+    {
+        return $child !== [];
+    }
+
+    /** @phpstan-assert-if-true !array{} $special */
+    private function hasSpecial(mixed $special): bool
+    {
+        return $special !== [];
+    }
+
+    private function isAnnotationLine(string $line): bool
+    {
+        return str_starts_with($line, '@');
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $words
+     *
+     * @phpstan-assert-if-true !array{} $words
+     */
+    private static function hasParsedWords(array $words): bool
+    {
+        return $words !== [];
+    }
+
+    private function usesPhpLauncher(string|false $first): bool
+    {
+        return in_array($first, ['php', 'composer'], true);
+    }
+
+    /** @phpstan-assert-if-true UnresolvedFact $rule */
+    private function isUnresolvedRule(ShellRule|UnresolvedFact $rule): bool
+    {
+        return $rule instanceof UnresolvedFact;
+    }
+
+    private function takesGitOptionValue(string $option): bool
+    {
+        return in_array($option, ['-C', '--git-dir', '--work-tree', '--namespace'], true);
+    }
+
+    private function isGitFlag(string $option): bool
+    {
+        return in_array(
+            $option,
+            ['--no-pager', '--no-optional-locks', '--bare', '--literal-pathspecs', '-P'],
+            true,
+        )
+                || preg_match('/^--(git-dir|work-tree|namespace)=/', $option) === 1;
+    }
+
+    private function isStaticMethodName(string $line): bool
+    {
+        return preg_match('/^[A-Za-z_\\\\]+::[A-Za-z_]+$/', $line) === 1;
+    }
+
+    /** @param  array<array-key, mixed>  $child */
+    private function isXargsShellInvocation(WrapperRule $wrapper, array $child): bool
+    {
+        return $wrapper->family === 'xargs' && array_key_exists((string) $child[0]->literal(), self::SHELL_DIALECTS);
+    }
+
+    private function isNotXargsWrapper(WrapperRule $wrapper): bool
+    {
+        return $wrapper->family !== 'xargs';
+    }
+
+    /** @param  array<array-key, mixed>  $words */
+    private function hasNoShellCommandFlag(array $words, int $index): bool
+    {
+        return ($words[$index] ?? null)?->literal() !== '-c';
+    }
+
+    private function isOrdinaryAssignment(string $name): bool
+    {
+        return ! in_array($name, self::CONTEXT_ASSIGNMENTS, true) && ! str_starts_with($name, 'BASH_FUNC_');
+    }
+
+    private function isWrapperArgument(string|null $text = null): bool
+    {
+        return $text === null || ! str_starts_with($text, '-') || $text === '-';
+    }
+
+    private function startsFindChild(string|null $text = null): bool
+    {
+        return in_array($text, self::FIND_CHILD_STARTS, true);
+    }
+
+    private function endsFindChild(Word $word): bool
+    {
+        return in_array($word->literal(), [';', '+'], true);
     }
 }

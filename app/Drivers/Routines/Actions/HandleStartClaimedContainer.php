@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Routines\Actions;
 
 use App\Agents\Commands\ClaimContainerStart\ClaimContainerStartCommand;
+use App\Agents\Models\AgentSession;
 use App\Bus\Routines\ActionIdentity;
 use App\Bus\Routines\ActionResult;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
@@ -19,6 +20,7 @@ use App\Drivers\Routines\TurnContainerCredential;
 use App\Drivers\Routines\TurnContainerPreparation;
 use App\Drivers\Routines\TurnStartCommandBus;
 use App\Projects\Exceptions\ProjectFolderRefused;
+use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionDriverLock;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
@@ -59,7 +61,11 @@ final readonly class HandleStartClaimedContainer
     {
         $claim = new ClaimContainerStartCommand($action->turn->sessionId, $action->turn->turnId, $action->container->id);
 
-        if (! $this->commands->claimSend($claim, $identity) || ! $this->canSend($action)) {
+        if (! $this->commands->claimSend($claim, $identity)) {
+            return false;
+        }
+
+        if (! $this->canSend($action)) {
             return false;
         }
 
@@ -83,7 +89,7 @@ final readonly class HandleStartClaimedContainer
         $reported = $this->docker->findContainer($action->container->id);
         $digest = $action->container->digest();
 
-        if ($reported === null || ! $this->matches($reported, $action, $digest) || $reported->state->isCreatedOnly()) {
+        if ($this->hasNoStartedMatch($reported, $action, $digest)) {
             throw RoutineReceiptUncertain::forAction($identity, $failure);
         }
     }
@@ -94,15 +100,14 @@ final readonly class HandleStartClaimedContainer
         $turn = $records->turnOf($action->turn->turnId)->getOrElse(null);
         $session = $records->session()->getOrElse(null);
 
-        if ($session === null || ! $session->isTakingTurns() || $turn === null
-            || ! $turn->canStartBoundContainer($action->container->id)) {
+        if ($this->hasNoStartableTurn($session, $turn, $action)) {
             return false;
         }
 
         $current = $this->preparation->start($session, $turn);
         $digest = $current->digest();
 
-        if ($turn->container_start_digest !== $digest || ! $this->ownership->isVerified()) {
+        if ($this->hasUnverifiedStart($turn, $digest)) {
             return false;
         }
 
@@ -119,5 +124,32 @@ final readonly class HandleStartClaimedContainer
 
         return $sameContainer && $found->matchesStart($digest)
             && $this->ownership->hasScope($found->config->labels);
+    }
+
+    /** @phpstan-assert-if-false !=null $reported */
+    private function hasNoStartedMatch(
+        ContainerInspection|null $reported,
+        StartClaimedContainer $action,
+        string $digest,
+    ): bool {
+        return $reported === null || ! $this->matches($reported, $action, $digest) || $reported->state->isCreatedOnly();
+    }
+
+    /**
+     * @phpstan-assert-if-false !=null $session
+     * @phpstan-assert-if-false !=null $turn
+     */
+    private function hasNoStartableTurn(
+        AgentSession|null $session,
+        SessionTurn|null $turn,
+        StartClaimedContainer $action,
+    ): bool {
+        return $session === null || ! $session->isTakingTurns() || $turn === null
+            || ! $turn->canStartBoundContainer($action->container->id);
+    }
+
+    private function hasUnverifiedStart(SessionTurn $turn, string $digest): bool
+    {
+        return $turn->container_start_digest !== $digest || ! $this->ownership->isVerified();
     }
 }

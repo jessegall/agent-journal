@@ -9,6 +9,7 @@ use Domain\Tasks\Http\Layouts\Tasks\TasksPageLayout;
 use Domain\Tasks\TasksDomain;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Inertia\Testing\AssertableInertia;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -86,7 +87,7 @@ final class TasksControllerTaskGetTest extends GuardedRouteEntryTestCase
 
     protected static function bootedDomains(): array
     {
-        return DomainBoot::withRequirements(TasksDomain::class);
+        return ProfileFixtureBoot::alongside(...DomainBoot::withRequirements(TasksDomain::class));
     }
 
     protected function arrange(TestJournal $journal): RouteCall

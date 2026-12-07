@@ -7,6 +7,7 @@ namespace Domain\Chat\Tests\Routes;
 use App\Inboxes\Models\Inbox;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -48,7 +49,7 @@ final class ChatControllerIndexGetTest extends GuardedRouteEntryTestCase
 
     protected static function bootedDomains(): array
     {
-        return DomainBoot::withRequirements(ChatDomain::class);
+        return ProfileFixtureBoot::alongside(...DomainBoot::withRequirements(ChatDomain::class));
     }
 
     protected function arrange(TestJournal $journal): RouteCall

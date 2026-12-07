@@ -36,7 +36,7 @@ final class SourceNodeAttributeCheck
     {
         $replies = isset($this->replies[$node]) ? $this->replies[$node] : [];
 
-        if (! array_key_exists($attribute, $replies)) {
+        if (! $this->hasAttributeReply($attribute, $replies)) {
             $replies[$attribute] = $node->getAttributes($attribute) !== [];
             $this->replies[$node] = $replies;
         }
@@ -52,5 +52,11 @@ final class SourceNodeAttributeCheck
     public function argument(PhpClassNode|PhpPropertyNode $node, string $attribute, string $name): mixed
     {
         return $node->getAttributes($attribute)[0]->getArgument($name);
+    }
+
+    /** @param  array<array-key, mixed>  $replies */
+    private function hasAttributeReply(string $attribute, array $replies): bool
+    {
+        return array_key_exists($attribute, $replies);
     }
 }

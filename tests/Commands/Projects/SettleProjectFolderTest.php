@@ -54,7 +54,7 @@ final class SettleProjectFolderTest extends TestCase
         $this->assertSame(ProjectFolderStatus::Preparing, $this->folder->refresh()->status);
     }
 
-    private function receipt(string $operation, string|null $identity, string|null $diagnostic): ProjectFolderReceiptData
+    private function receipt(string $operation, string|null $identity = null, string|null $diagnostic = null): ProjectFolderReceiptData
     {
         return ProjectFolderReceiptData::from([
             'operationId' => $operation,

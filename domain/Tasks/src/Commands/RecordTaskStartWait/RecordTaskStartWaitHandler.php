@@ -43,15 +43,13 @@ final readonly class RecordTaskStartWaitHandler extends TaskCommandHandler
 
         $task = $this->lock->lockForStart($task);
         $unmet = $this->waits->waitsOf($task->id)->unmetTaskIds();
-
         $status = $task->status;
 
-        if ($status === TaskStatus::Started || $status->hasEnded() || $unmet === []) {
+        if ($this->needsNoWait($status, $unmet)) {
             return;
         }
 
         $this->supersedeOpenWaits($task);
-
         $task->createTaskStartWait($command->actor(), $unmet);
     }
 
@@ -60,5 +58,15 @@ final readonly class RecordTaskStartWaitHandler extends TaskCommandHandler
         foreach ($task->openStartWaits as $older) {
             $older->endWith(TaskStartWaitEnd::Superseded);
         }
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $unmet
+     *
+     * @phpstan-assert-if-false !=array{} $unmet
+     */
+    private function needsNoWait(TaskStatus $status, array $unmet): bool
+    {
+        return $status === TaskStatus::Started || $status->hasEnded() || $unmet === [];
     }
 }

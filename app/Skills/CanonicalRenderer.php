@@ -49,14 +49,14 @@ final readonly class CanonicalRenderer
      */
     private function checkSections(SkillKey $key, array $sections): void
     {
-        if ($sections === [] || count($sections) > self::MOST_SECTIONS) {
+        if ($this->hasInvalidSectionCount($sections)) {
             throw SkillDeclarationInvalid::sectionCount($key->key, count($sections), self::MOST_SECTIONS);
         }
 
         $seen = [];
 
         foreach ($sections as $section) {
-            if (in_array($section->key, $seen, true)) {
+            if ($this->hasDuplicateSection($section, $seen)) {
                 throw SkillDeclarationInvalid::sectionKeyTwice($key->key, $section->key);
             }
 
@@ -66,11 +66,11 @@ final readonly class CanonicalRenderer
 
     private function assertValidDescription(SkillKey $key, string $description): void
     {
-        if (! mb_check_encoding($description, 'UTF-8')) {
+        if (! $this->hasUtf8Description($description)) {
             throw SkillDeclarationInvalid::encoding($key->key);
         }
 
-        if ($description === '' || strlen($description) > self::MOST_DESCRIPTION_BYTES) {
+        if ($this->hasInvalidDescriptionSize($description)) {
             throw SkillDeclarationInvalid::descriptionLength($key->key, self::MOST_DESCRIPTION_BYTES);
         }
     }
@@ -111,12 +111,49 @@ final readonly class CanonicalRenderer
 
     private function assertValidMarkdown(SkillKey $key, string $markdown): void
     {
-        if (! mb_check_encoding($markdown, 'UTF-8')) {
+        if (! $this->hasUtf8Markdown($markdown)) {
             throw SkillDeclarationInvalid::encoding($key->key);
         }
 
-        if (strlen($markdown) > self::MOST_BYTES) {
+        if ($this->exceedsSkillSizeLimit($markdown)) {
             throw SkillDeclarationInvalid::tooLarge($key->key, self::MOST_BYTES);
         }
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $sections
+     *
+     * @phpstan-assert-if-false !=array{} $sections
+     */
+    private function hasInvalidSectionCount(array $sections): bool
+    {
+        return $sections === [] || count($sections) > self::MOST_SECTIONS;
+    }
+
+    /** @param  array<array-key, mixed>  $seen */
+    private function hasDuplicateSection(SkillSection $section, array $seen): bool
+    {
+        return in_array($section->key, $seen, true);
+    }
+
+    private function hasUtf8Description(string $description): bool
+    {
+        return (bool) (mb_check_encoding($description, 'UTF-8'));
+    }
+
+    /** @phpstan-assert-if-false !='' $description */
+    private function hasInvalidDescriptionSize(string $description): bool
+    {
+        return $description === '' || strlen($description) > self::MOST_DESCRIPTION_BYTES;
+    }
+
+    private function hasUtf8Markdown(string $markdown): bool
+    {
+        return (bool) (mb_check_encoding($markdown, 'UTF-8'));
+    }
+
+    private function exceedsSkillSizeLimit(string $markdown): bool
+    {
+        return strlen($markdown) > self::MOST_BYTES;
     }
 }

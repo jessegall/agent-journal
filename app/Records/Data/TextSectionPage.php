@@ -23,6 +23,6 @@ final class TextSectionPage extends Data
         #[MapName('items')]
         #[DataCollectionOf(Section::class)]
         public readonly array $sections,
-        public readonly int|null $nextAfterSection,
+        public readonly int|null $nextAfterSection = null,
     ) {}
 }

@@ -20,16 +20,28 @@ final readonly class RefusalReason
 
     public static function of(CommandRefusal $refusal): self
     {
-        if ($refusal instanceof StaleRefusal) {
+        if (self::isStaleRefusal($refusal)) {
             return new self($refusal->staleCode(), 409);
         }
 
         $code = Str::kebab(class_basename($refusal));
 
-        if ($refusal instanceof CodedRefusal) {
+        if (self::isCodedRefusal($refusal)) {
             return new self($code, $refusal->refusalCode()->status());
         }
 
         return new self($code, 403);
+    }
+
+    /** @phpstan-assert-if-true StaleRefusal $refusal */
+    private static function isStaleRefusal(CommandRefusal $refusal): bool
+    {
+        return $refusal instanceof StaleRefusal;
+    }
+
+    /** @phpstan-assert-if-true CodedRefusal $refusal */
+    private static function isCodedRefusal(CommandRefusal $refusal): bool
+    {
+        return $refusal instanceof CodedRefusal;
     }
 }

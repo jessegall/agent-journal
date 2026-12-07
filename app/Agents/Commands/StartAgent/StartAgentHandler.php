@@ -11,18 +11,19 @@ use App\Agents\Commands\SetAgentProjects\SetAgentProjectsCommand;
 use App\Agents\Dtos\AgentStart;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
 use App\Agents\Support\AgentProfileProvider;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\CommandRefusal;
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\DriverService;
-use App\Profiles\Data\ProfileSnapshot;
-use App\Profiles\ProfileKey;
 use App\Resolvers\Accounts\AccountResolver;
 use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Commands\OpenSession\OpenSessionCommand;
-use App\Sessions\Contracts\ProfileRepository;
+use App\Sessions\Contracts\AgentProfileReader;
+use App\Sessions\Data\ProfileSnapshot;
+use App\Sessions\Support\StartProfileKey;
 use Generator;
 use PhpOption\None;
 use PhpOption\Option;
@@ -34,7 +35,7 @@ final readonly class StartAgentHandler implements CommandHandler
     public function __construct(
 
         private DriverService $drivers,
-        private ProfileRepository $profiles,
+        private AgentProfileReader $profiles,
         private AgentProfileProvider $agentProfiles,
         private CurrentActor $actors,
 
@@ -49,10 +50,10 @@ final readonly class StartAgentHandler implements CommandHandler
     public function handle(StartAgentCommand $command): Generator
     {
         $start = $command->start;
+
         $driver = $this->startableDriver($start);
         $parent = $this->parentFor($start, $driver, $command->actor());
         $profile = $this->startableProfile($start, $parent);
-
         $agent = $this->agentStartedBy($parent, $start, $profile->key);
 
         yield new SetAgentProjectsCommand($agent->id, $start->projectSet());
@@ -75,7 +76,7 @@ final readonly class StartAgentHandler implements CommandHandler
         $refusal = StartRefused::notRunning($starter->id);
         $session = Option::fromValue($parent->liveSession)->getOrThrow($refusal);
 
-        if ($session->account_id !== $start->accountId || ! $session->driver_key->equals($driver->key())) {
+        if ($this->hasDifferentAccountOrDriver($session, $start, $driver)) {
             throw StartRefused::accountOfAnotherOwner($start->accountId);
         }
 
@@ -100,7 +101,7 @@ final readonly class StartAgentHandler implements CommandHandler
     /**
      * @param  Option<Agent>  $parent
      */
-    private function agentStartedBy(Option $parent, AgentStart $start, ProfileKey $profileKey): Agent
+    private function agentStartedBy(Option $parent, AgentStart $start, StartProfileKey $profileKey): Agent
     {
         if ($parent->isDefined()) {
             return Agent::createForParent($parent->get(), $start->name, $profileKey, $start->number);
@@ -123,10 +124,26 @@ final readonly class StartAgentHandler implements CommandHandler
         $key = $start->profileKey;
         $profile = $this->profiles->snapshotFor($key);
 
-        if ($parent->isEmpty() && ! $profile->isAttachable()) {
+        if ($this->hasNoAttachableProfile($parent, $profile)) {
             throw StartRefused::profileOnlyForSubagents($start->profileKey);
         }
 
         return $profile;
+    }
+
+    private function hasDifferentAccountOrDriver(
+        AgentSession $session,
+        AgentStart $start,
+        AgentDriver $driver,
+    ): bool {
+        return $session->account_id !== $start->accountId || ! $session->driver_key->equals($driver->key());
+    }
+
+    /** @param  \PhpOption\Option<*>  $parent */
+    private function hasNoAttachableProfile(
+        Option $parent,
+        ProfileSnapshot $profile,
+    ): bool {
+        return $parent->isEmpty() && ! $profile->isAttachable();
     }
 }

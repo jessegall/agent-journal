@@ -29,7 +29,7 @@ final class ReminderResource extends Resource
         public readonly string $title,
         public readonly CarbonImmutable $dueAt,
         public readonly ReminderStatus $status,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        public readonly CarbonImmutable|null $createdAt = null,
+        public readonly CarbonImmutable|null $updatedAt = null,
     ) {}
 }

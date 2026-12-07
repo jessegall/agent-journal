@@ -97,7 +97,7 @@ final readonly class DomainRegistry
     public function ownerOfClass(string $className): Option
     {
         foreach ($this->domainsByName as $entry) {
-            if (str_starts_with($className, $entry->namespace.'\\')) {
+            if ($this->belongsToDomain($className, $entry)) {
                 return new Some($entry);
             }
         }
@@ -274,7 +274,7 @@ final readonly class DomainRegistry
         $definitions = [SettingRegistry::CORE => $core];
 
         foreach ($this->all() as $entry) {
-            if (isset($definitions[$entry->name])) {
+            if ($this->hasDuplicateDefinition($definitions, $entry)) {
                 throw SettingDeclarationInvalid::ownerTwice($entry->name);
             }
 
@@ -342,7 +342,7 @@ final readonly class DomainRegistry
         $installed = self::installedClasses($basePath);
         $named = $_SERVER[self::BOOTED_DOMAINS] ?? getenv(self::BOOTED_DOMAINS);
 
-        if (! is_string($named)) {
+        if (! self::isNamedText($named)) {
             return $installed;
         }
 
@@ -364,7 +364,7 @@ final readonly class DomainRegistry
         foreach ($classNames as $className) {
             $entry = DomainEntry::fromClass($className);
 
-            if (array_key_exists($entry->name, $domainsByName)) {
+            if (self::hasDuplicateDomainName($entry, $domainsByName)) {
                 throw DomainListedTwice::for($entry->name);
             }
 
@@ -387,10 +387,39 @@ final readonly class DomainRegistry
 
         foreach ($domainsByName as $entry) {
             foreach ($entry->requires as $requiredClass) {
-                if (! in_array($requiredClass, $listedClasses, true)) {
+                if (! self::listsRequiredClass($requiredClass, $listedClasses)) {
                     throw RequiredDomainMissing::for($entry->name, DomainEntry::nameOf($requiredClass));
                 }
             }
         }
+    }
+
+    /** @phpstan-assert-if-true string $named */
+    private static function isNamedText(mixed $named): bool
+    {
+        return is_string($named);
+    }
+
+    private function belongsToDomain(string $className, DomainEntry $entry): bool
+    {
+        return str_starts_with($className, $entry->namespace.'\\');
+    }
+
+    /** @param  array<array-key, mixed>  $definitions */
+    private function hasDuplicateDefinition(array $definitions, DomainEntry $entry): bool
+    {
+        return isset($definitions[$entry->name]);
+    }
+
+    /** @param  array<array-key, mixed>  $domainsByName */
+    private static function hasDuplicateDomainName(DomainEntry $entry, array $domainsByName): bool
+    {
+        return array_key_exists($entry->name, $domainsByName);
+    }
+
+    /** @param  array<array-key, mixed>  $listedClasses */
+    private static function listsRequiredClass(string $class, array $listedClasses): bool
+    {
+        return in_array($class, $listedClasses, true);
     }
 }

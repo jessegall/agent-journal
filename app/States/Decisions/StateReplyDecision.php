@@ -52,7 +52,7 @@ final readonly class StateReplyDecision implements ReplyPiece
      */
     public function replacementLine(): string
     {
-        if (! $this->reply instanceof Rewritten) {
+        if (! $this->isRewritten()) {
             throw NoReplacementLine::forReply($this->replyType()->value);
         }
 
@@ -64,7 +64,7 @@ final readonly class StateReplyDecision implements ReplyPiece
      */
     public function refusalReason(): AgentText
     {
-        if (! $this->reply instanceof Refused) {
+        if (! $this->isRefused()) {
             throw NoRefusalReason::forReply($this->replyType()->value);
         }
 
@@ -74,5 +74,17 @@ final readonly class StateReplyDecision implements ReplyPiece
     public function replyType(): ReplyType
     {
         return $this->reply->type();
+    }
+
+    /** @phpstan-assert-if-true Rewritten $this->reply */
+    private function isRewritten(): bool
+    {
+        return $this->reply instanceof Rewritten;
+    }
+
+    /** @phpstan-assert-if-true Refused $this->reply */
+    private function isRefused(): bool
+    {
+        return $this->reply instanceof Refused;
     }
 }

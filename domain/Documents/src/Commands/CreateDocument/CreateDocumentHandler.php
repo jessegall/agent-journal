@@ -36,12 +36,13 @@ final readonly class CreateDocumentHandler extends DocumentCommandHandler
     public function handle(CreateDocumentCommand $command): Generator
     {
         $actor = $command->actor();
+
         $body = $this->uploads->bodyOf($command->body, $command->uploadId, UploadType::DocumentBody);
         $document = Document::create($actor, $command->owner());
 
         $this->publishInitialRevision($document, $command, $actor, $body);
-
         $this->recordProvenance($document);
+
         $source = RecordIdentity::of($document);
 
         foreach (RecordIdentity::distinctInOrder($command->relatedRecords) as $target) {

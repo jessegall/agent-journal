@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Resolver\Scopes;
 
 use App\Access\Models\User;
+use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Exceptions\ScopeTargetRefused;
 use App\Support\Resolver\ResolverContext;
 
@@ -17,10 +18,13 @@ final readonly class AuthenticatedUser extends AuthenticatedActor
     {
         $actor = parent::resolve($context);
 
-        if (! $actor instanceof User) {
+        $type = Reflector::of(User::class);
+        $signedIn = $type->asInstance($actor);
+
+        if ($signedIn->isEmpty()) {
             throw ScopeTargetRefused::expected(User::class);
         }
 
-        return $actor;
+        return $signedIn->get();
     }
 }

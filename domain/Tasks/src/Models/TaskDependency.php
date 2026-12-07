@@ -122,7 +122,7 @@ final class TaskDependency extends JournalModel implements RootModel
      * The one rule of a wait: met once it is skipped or its prerequisite is finished. Open, started, blocked, cancelled
      * and a prerequisite that is gone (no state) all leave it outstanding.
      */
-    public function isSatisfiedBy(TaskStatus|null $prerequisiteState): bool
+    public function isSatisfiedBy(TaskStatus|null $prerequisiteState = null): bool
     {
         return $this->isSkipped() || $prerequisiteState === TaskStatus::Finished;
     }

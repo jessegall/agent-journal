@@ -16,8 +16,10 @@ final class ShownShellLine extends Dto
 
     public static function of(string $line): string
     {
-        if (preg_match(self::SECRET_WORDS, $line) === 1) {
-            return self::hidden(strtok($line, " \t\n"));
+        if (self::mentionsSecret($line)) {
+            $command = self::firstWord($line);
+
+            return self::hidden($command);
         }
 
         return $line;
@@ -29,5 +31,18 @@ final class ShownShellLine extends Dto
     public static function hidden(string $command): string
     {
         return "{$command} with a private value";
+    }
+
+    private static function firstWord(string $line): string
+    {
+        $trimmed = ltrim($line, " \t\n");
+        $withSpaces = str_replace(["\t", "\n"], ' ', $trimmed);
+
+        return explode(' ', $withSpaces, 2)[0];
+    }
+
+    private static function mentionsSecret(string $line): bool
+    {
+        return preg_match(self::SECRET_WORDS, $line) === 1;
     }
 }

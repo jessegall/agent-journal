@@ -8,6 +8,7 @@ use App\Domains\DomainRegistry;
 use Domain\Plans\Enums\PlanType;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Tests\TestCase;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\Settings\SwitchesDomainsOff;
@@ -27,7 +28,7 @@ final class DomainRegistrySwitchPagesTest extends TestCase
      */
     protected static function bootedDomains(): array
     {
-        return DomainRegistry::installedClasses(dirname(__DIR__, 5));
+        return ProfileFixtureBoot::alongside(...DomainRegistry::installedClasses(dirname(__DIR__, 5)));
     }
 
     protected function setUp(): void

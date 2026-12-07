@@ -24,7 +24,7 @@ final class ProblemConsoleData extends Data
          */
         #[DataCollectionOf(ProblemListItemData::class)]
         public readonly array $items,
-        public readonly string|null $previous,
-        public readonly string|null $next,
+        public readonly string|null $previous = null,
+        public readonly string|null $next = null,
     ) {}
 }

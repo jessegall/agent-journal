@@ -20,6 +20,7 @@ use App\Agents\Events\AgentRestartRequested;
 use App\Agents\Inputs\PromptSubmitted;
 use App\Agents\Inputs\StopRequested;
 use App\Agents\Inputs\TerminalWorkRequested;
+use App\Drivers\Inputs\Dtos\StopDetail;
 use App\Messages\Events\MessageRead;
 use App\Sessions\Contracts\SessionFact;
 use App\Sessions\Data\TurnRequest;
@@ -129,7 +130,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
     {
         if ($this->claimed !== null) {
             yield new AcceptTurnPromptCommand($this->sessionId, $this->claimed->turnId(), $input->prompt->text);
-        } elseif ($this->isTerminalSession) {
+        } elseif ($this->isTerminalSession()) {
             yield $this->observedTurnOf($input->prompt->text, []);
         }
 
@@ -166,17 +167,17 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
      */
     public function onStopRequested(StopRequested $input): Generator
     {
-        if ($input->stop->hasClosingWords() && ! $this->isClosingShared) {
+        if ($this->hasUnsharedClosingWords($input->stop)) {
             yield $this->prepareClosingWords($input->stop->closingWords);
         }
 
-        if (! $this->isTerminalSession || $this->claimed === null) {
+        if ($this->hasNoClaimedTerminalTurn()) {
             yield StateReplyDecision::delegate();
 
             return;
         }
 
-        if ($this->pending === []) {
+        if (! $this->hasPendingActions()) {
             yield new CloseTerminalTurnCommand($this->agentId, $this->sessionId, $this->claimed->turnId());
             yield StateReplyDecision::delegate();
 
@@ -198,9 +199,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
      */
     public function onTurnWorkArrived(TurnWorkArrived $event): Generator
     {
-        $isClaimed = $this->claimed !== null && $this->claimed->carries($event->originKey);
-
-        if (isset($this->held[$event->originKey]) || $isClaimed) {
+        if ($this->hasTurnWork($event->originKey)) {
             return;
         }
 
@@ -216,7 +215,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
     {
         $actor = ActorReference::forAgent($this->agentId);
 
-        if ($this->isTerminalSession && $event->reader->isSameAs($actor)) {
+        if ($this->hasTerminalRead($event->reader, $actor)) {
             $origin = AttentionOrigin::message($event->messageId);
             unset($this->pending[$origin->keyFor($actor)]);
         }
@@ -227,7 +226,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
      */
     public function onSessionTurnPromptAccepted(SessionTurnPromptAccepted $event): void
     {
-        if ($this->claimed === null || ! $this->claimed->isTurn($event->turnId)) {
+        if (! $this->hasClaimedTurn($event->turnId)) {
             return;
         }
 
@@ -242,11 +241,11 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
      */
     public function onSessionTurnRecorded(SessionTurnRecorded $event): Generator
     {
-        if ($this->claimed === null || ! $this->claimed->isTurn($event->turnId) || $event->status->isLive()) {
+        if (! $this->hasSettledClaimedTurn($event->turnId, $event->status)) {
             return;
         }
 
-        if (! $this->claimed->isDelivered) {
+        if (! $this->isClaimedTurnDelivered()) {
             $this->putBack($this->claimed);
         }
 
@@ -256,7 +255,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
 
         if ($queued !== null) {
             yield $queued;
-        } elseif ($event->status === SessionTurnStatus::Exited && ! $this->isHeldForRestart) {
+        } elseif ($this->shouldRecordAgentStopped($event->status)) {
             yield new RecordAgentStoppedCommand(stack: $stack, turnId: $event->turnId);
         }
     }
@@ -268,7 +267,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
      */
     public function onAgentRestartRequested(AgentRestartRequested $event): Generator
     {
-        if ($event->sessionId !== $this->sessionId) {
+        if ($this->hasDifferentSession($event->sessionId)) {
             return;
         }
 
@@ -330,7 +329,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
      */
     private function releaseFor(string $sessionId): Generator
     {
-        if ($sessionId !== $this->sessionId) {
+        if ($this->hasDifferentSession($sessionId)) {
             return;
         }
 
@@ -347,7 +346,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
      */
     private function claim(): QueueTurnCommand|null
     {
-        if ($this->claimed !== null || $this->pending === [] || $this->isHeldForRestart || $this->isTerminalSession) {
+        if ($this->hasNoClaimablePendingTurn()) {
             return null;
         }
 
@@ -426,5 +425,75 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
         $message = AgentText::of('core.stop.work_waiting', ['work' => $work]);
 
         return StateReplyDecision::deny($message);
+    }
+
+    /** @phpstan-assert-if-true !array{} $this->pending */
+    private function hasPendingActions(): bool
+    {
+        return $this->pending !== [];
+    }
+
+    private function hasDifferentSession(string $sessionId): bool
+    {
+        return $sessionId !== $this->sessionId;
+    }
+
+    private function isTerminalSession(): bool
+    {
+        return (bool) ($this->isTerminalSession);
+    }
+
+    private function hasUnsharedClosingWords(StopDetail $stop): bool
+    {
+        return $stop->hasClosingWords() && ! $this->isClosingShared;
+    }
+
+    private function hasTurnWork(string $originKey): bool
+    {
+        $isClaimed = $this->claimed !== null && $this->claimed->carries($originKey);
+
+        return isset($this->held[$originKey]) || $isClaimed;
+    }
+
+    private function hasTerminalRead(ActorReference $reader, ActorReference $actor): bool
+    {
+        return $this->isTerminalSession && $reader->isSameAs($actor);
+    }
+
+    /** @phpstan-assert-if-true !=null $this->claimed */
+    private function hasClaimedTurn(string $turnId): bool
+    {
+        return $this->claimed !== null && $this->claimed->isTurn($turnId);
+    }
+
+    /** @phpstan-assert-if-true !=null $this->claimed */
+    private function hasSettledClaimedTurn(string $turnId, SessionTurnStatus $status): bool
+    {
+        return $this->hasClaimedTurn($turnId) && ! $status->isLive();
+    }
+
+    private function shouldRecordAgentStopped(SessionTurnStatus $status): bool
+    {
+        return $status === SessionTurnStatus::Exited && ! $this->isHeldForRestart;
+    }
+
+    /** @phpstan-assert-if-false !=null $this->claimed */
+    private function hasNoClaimedTerminalTurn(): bool
+    {
+        return ! $this->isTerminalSession || $this->claimed === null;
+    }
+
+    private function isClaimedTurnDelivered(): bool
+    {
+        return (bool) ($this->claimed->isDelivered);
+    }
+
+    /**
+     * @phpstan-assert-if-false =null $this->claimed
+     * @phpstan-assert-if-false !=array{} $this->pending
+     */
+    private function hasNoClaimablePendingTurn(): bool
+    {
+        return $this->claimed !== null || $this->pending === [] || $this->isHeldForRestart || $this->isTerminalSession;
     }
 }

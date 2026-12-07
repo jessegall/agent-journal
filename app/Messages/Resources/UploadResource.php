@@ -30,7 +30,7 @@ final class UploadResource extends Resource
         public readonly string $name,
         public readonly string $mimeType,
         public readonly int $size,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        public readonly CarbonImmutable|null $createdAt = null,
+        public readonly CarbonImmutable|null $updatedAt = null,
     ) {}
 }

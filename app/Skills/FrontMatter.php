@@ -16,7 +16,9 @@ final readonly class FrontMatter
      */
     public static function of(string $text): string
     {
-        if (preg_match(self::BLOCK, $text, $found) === 1) {
+        $hasFrontMatter = preg_match(self::BLOCK, $text, $found) === 1;
+
+        if ($hasFrontMatter) {
             return $found[1];
         }
 

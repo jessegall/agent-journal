@@ -168,7 +168,7 @@ final class ClassificationRule extends JournalModel implements ProjectOwned, Roo
      */
     public function assertExpectedRevision(int $revision): void
     {
-        if ($revision !== $this->active_revision) {
+        if ($this->hasChangedActiveRevision($revision)) {
             throw ClassificationRuleRefused::stale($this->rule_id, $revision, $this->active_revision);
         }
     }
@@ -192,7 +192,7 @@ final class ClassificationRule extends JournalModel implements ProjectOwned, Roo
      */
     private function assertNewer(RuleRevision $revision): void
     {
-        if ($revision->revision <= $this->active_revision) {
+        if ($this->isRevisionAlreadyActive($revision)) {
             throw ClassificationRuleRefused::notNewer($this->rule_id, $revision->revision, $this->active_revision);
         }
     }
@@ -267,5 +267,15 @@ final class ClassificationRule extends JournalModel implements ProjectOwned, Roo
     public function revisionNumbered(int $number): HasMany
     {
         return $this->project->ruleRevisions()->ofRule($this->scope, $this->rule_id)->withRevision($number);
+    }
+
+    private function hasChangedActiveRevision(int $revision): bool
+    {
+        return $revision !== $this->active_revision;
+    }
+
+    private function isRevisionAlreadyActive(RuleRevision $revision): bool
+    {
+        return $revision->revision <= $this->active_revision;
     }
 }

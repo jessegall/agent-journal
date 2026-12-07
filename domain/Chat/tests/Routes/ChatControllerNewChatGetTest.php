@@ -7,10 +7,11 @@ namespace Domain\Chat\Tests\Routes;
 use App\Http\Events\PageChanged;
 use App\Http\View\Projects\ProjectListItemData;
 use App\Inboxes\Models\Inbox;
-use App\Profiles\Data\ProfileBase;
+use App\Sessions\Data\ProfileBase;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Pages\NewChat\NewChatPage;
 use Inertia\Testing\AssertableInertia;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -29,7 +30,7 @@ final class ChatControllerNewChatGetTest extends GuardedRouteEntryTestCase
     {
         $this->journal->owner()->installProfiles()->project('Library');
         $project = $this->journal->projectCalled('Library');
-        $item = ProjectListItemData::fromFolder($project->id, 'Library', null);
+        $item = ProjectListItemData::fromFolder($project->id, 'Library');
 
         $this->actingAs($this->journal->ownerUser())->get(route('chat.new-chat'))->assertInertia(
             fn (AssertableInertia $page) => $page->where('projectChoices.0.item', $item->toArray())->etc(),
@@ -89,7 +90,7 @@ final class ChatControllerNewChatGetTest extends GuardedRouteEntryTestCase
 
     protected static function bootedDomains(): array
     {
-        return DomainBoot::withRequirements(ChatDomain::class);
+        return ProfileFixtureBoot::alongside(...DomainBoot::withRequirements(ChatDomain::class));
     }
 
     protected function arrange(TestJournal $journal): RouteCall

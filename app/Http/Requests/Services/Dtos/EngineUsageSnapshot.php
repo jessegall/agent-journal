@@ -19,7 +19,7 @@ final class EngineUsageSnapshot extends Dto
 
     public function usageOf(string $name): ContainerUsage|null
     {
-        if (! isset($this->services[$name]) || $this->services[$name] === []) {
+        if ($this->hasNoServiceUsage($name)) {
             return null;
         }
 
@@ -50,7 +50,7 @@ final class EngineUsageSnapshot extends Dto
     /** @param array<int, float> $samples */
     private function percentage(array $samples): float|null
     {
-        if ($samples === []) {
+        if (! $this->hasSamples($samples)) {
             return null;
         }
 
@@ -60,5 +60,20 @@ final class EngineUsageSnapshot extends Dto
     public static function none(): self
     {
         return new self(null, []);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $samples
+     *
+     * @phpstan-assert-if-true !array{} $samples
+     */
+    private function hasSamples(array $samples): bool
+    {
+        return $samples !== [];
+    }
+
+    private function hasNoServiceUsage(string $name): bool
+    {
+        return ! isset($this->services[$name]) || $this->services[$name] === [];
     }
 }

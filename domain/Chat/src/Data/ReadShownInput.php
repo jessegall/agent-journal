@@ -27,6 +27,6 @@ final class ReadShownInput extends Data
         public readonly array $messageIds,
         // The agent the chat was chosen by, or none for a chat chosen by its inbox, such as a group chat.
         #[Ulid]
-        public readonly string|null $agent,
+        public readonly string|null $agent = null,
     ) {}
 }

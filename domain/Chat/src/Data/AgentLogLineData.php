@@ -24,11 +24,11 @@ final class AgentLogLineData extends Data
         public readonly string $title,
         public readonly string $detail,
         public readonly bool $isFailure,
-        public readonly string|null $reason,
-        public readonly string|null $evidence,
+        public readonly string|null $reason = null,
+        public readonly string|null $evidence = null,
         /**
          * When a waiting retry runs, so the chat counts down to it; none for any other line.
          */
-        public readonly string|null $retryAt,
+        public readonly string|null $retryAt = null,
     ) {}
 }

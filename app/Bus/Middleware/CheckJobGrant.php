@@ -22,7 +22,7 @@ final readonly class CheckJobGrant implements CommandMiddleware
 
     public function handle(CommandCall $call, Closure $next): mixed
     {
-        if ($this->nesting->isNested() || ! $this->registry->isApplicationCommand($call->name())) {
+        if ($this->needsNoJobGrantCheck($call)) {
             return $next($call);
         }
 
@@ -30,5 +30,10 @@ final readonly class CheckJobGrant implements CommandMiddleware
         $this->admission->assess($command)->assertAllowed();
 
         return $next($call);
+    }
+
+    private function needsNoJobGrantCheck(CommandCall $call): bool
+    {
+        return $this->nesting->isNested() || ! $this->registry->isApplicationCommand($call->name());
     }
 }

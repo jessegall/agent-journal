@@ -81,15 +81,15 @@ final class SearchText extends Dto
     {
         $folded = self::fold(trim($title));
 
-        if ($folded === $this->folded) {
+        if ($this->matchesFoldedText($folded)) {
             return ScoreTier::ExactTitle;
         }
 
-        if (str_starts_with($folded, $this->folded)) {
+        if ($this->matchesTextPrefix($folded)) {
             return ScoreTier::TitlePrefix;
         }
 
-        if (str_contains($folded, $this->folded)) {
+        if ($this->containsSearchText($folded)) {
             return ScoreTier::TitleContains;
         }
 
@@ -108,5 +108,20 @@ final class SearchText extends Dto
         }
 
         return trim($input);
+    }
+
+    private function matchesTextPrefix(string $folded): bool
+    {
+        return str_starts_with($folded, $this->folded);
+    }
+
+    private function containsSearchText(string $folded): bool
+    {
+        return str_contains($folded, $this->folded);
+    }
+
+    private function matchesFoldedText(string $folded): bool
+    {
+        return $folded === $this->folded;
     }
 }

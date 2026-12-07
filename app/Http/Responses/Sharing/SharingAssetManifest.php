@@ -30,7 +30,7 @@ final readonly class SharingAssetManifest
      */
     public function fileResponse(string $file): BinaryFileResponse
     {
-        if (! in_array($file, $this->files(), true)) {
+        if (! $this->isListedAsset($file)) {
             throw SharedAddressMissing::asset($file);
         }
 
@@ -48,11 +48,17 @@ final readonly class SharingAssetManifest
     {
         $entry = $this->manifest()[self::STYLESHEET] ?? null;
 
-        if (is_array($entry) && is_string($entry['file'] ?? null)) {
+        if ($this->hasAssetFile($entry)) {
             return $entry['file'];
         }
 
         return null;
+    }
+
+    /** @phpstan-assert-if-true =array{file: string} $entry */
+    private function hasAssetFile(mixed $entry): bool
+    {
+        return is_array($entry) && is_string($entry['file'] ?? null);
     }
 
     /**
@@ -63,7 +69,7 @@ final readonly class SharingAssetManifest
         $files = [];
 
         foreach ($this->manifest() as $entry) {
-            if (! is_array($entry)) {
+            if (! $this->isAssetEntry($entry)) {
                 continue;
             }
 
@@ -95,5 +101,16 @@ final readonly class SharingAssetManifest
         }
 
         return [];
+    }
+
+    private function isListedAsset(string $file): bool
+    {
+        return in_array($file, $this->files(), true);
+    }
+
+    /** @phpstan-assert-if-true array<array-key, mixed> $entry */
+    private function isAssetEntry(mixed $entry): bool
+    {
+        return is_array($entry);
     }
 }

@@ -26,14 +26,14 @@ final readonly class LimitMcpMessage
     {
         $body = $request->getContent();
 
-        if (strlen($body) > self::BYTE_LIMIT) {
+        if ($this->exceedsMessageSize($body)) {
             return new JsonResponse(
                 ['message' => 'The message is larger than '.self::BYTE_LIMIT.' bytes.'],
                 Response::HTTP_REQUEST_ENTITY_TOO_LARGE,
             );
         }
 
-        if (! json_validate($body, self::MAX_DEPTH) && json_last_error() === JSON_ERROR_DEPTH) {
+        if ($this->exceedsJsonDepth($body)) {
             return new JsonResponse(
                 ['message' => 'The message is nested deeper than '.self::MAX_DEPTH.' levels.'],
                 Response::HTTP_BAD_REQUEST,
@@ -41,5 +41,15 @@ final readonly class LimitMcpMessage
         }
 
         return $next($request);
+    }
+
+    private function exceedsMessageSize(string $body): bool
+    {
+        return strlen($body) > self::BYTE_LIMIT;
+    }
+
+    private function exceedsJsonDepth(string $body): bool
+    {
+        return ! json_validate($body, self::MAX_DEPTH) && json_last_error() === JSON_ERROR_DEPTH;
     }
 }

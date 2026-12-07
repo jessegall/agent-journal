@@ -7,12 +7,13 @@ namespace App\Actors;
 use App\Actors\Contracts\ActorAttention as ActorAttentionContract;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Actors\Enums\ActorAbility;
+use App\Agents\Contracts\EditorInboxReader;
 use App\Agents\Dtos\AgentText;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
-use App\Profiles\Data\ProfileBase;
+use App\Agents\Support\EditorInbox;
+use App\Messages\Models\Message;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Events\TurnWorkArrived;
 use App\Sessions\Models\TurnDispatch;
@@ -26,7 +27,11 @@ use PhpOption\Option;
  */
 final readonly class ActorAttention implements ActorAttentionContract
 {
-    public function __construct(private Events $events, private AgentTextRenderer $texts) {}
+    public function __construct(
+        private Events $events,
+        private AgentTextRenderer $texts,
+        private EditorInboxReader $editors,
+    ) {}
 
     public function request(ActorReference $actor, AttentionOrigin $origin): AttentionOutcome
     {
@@ -42,6 +47,11 @@ final readonly class ActorAttention implements ActorAttentionContract
 
         $session = $resumable->get();
 
+        return $this->sendToSession($session, $origin, $actor);
+    }
+
+    private function sendToSession(AgentSession $session, AttentionOrigin $origin, ActorReference $actor): AttentionOutcome
+    {
         $prompt = $this->promptFor($session, $origin);
         $key = $origin->keyFor($actor);
 
@@ -53,7 +63,7 @@ final readonly class ActorAttention implements ActorAttentionContract
             TurnDispatch::create($request);
         }
 
-        return AttentionOutcome::accepted($origin->keyFor($actor), 0);
+        return AttentionOutcome::accepted($key, 0);
     }
 
     private function promptFor(AgentSession $session, AttentionOrigin $origin): string
@@ -62,40 +72,28 @@ final readonly class ActorAttention implements ActorAttentionContract
             return $this->texts->render('core.messages.attention');
         }
 
-        $isTerminal = $session->terminal_name !== null;
-
-        if (! $isTerminal && ! $session->profile_key->equals(ProfileBase::scriptEditor()->key)) {
-            return $this->texts->render('core.messages.attention');
-        }
-
-        $message = $session->agent->getInboxMessage($origin->id);
-
-        if ($isTerminal) {
+        if ($session->terminal_name !== null) {
+            $message = $session->agent->getInboxMessage($origin->id);
             $text = AgentText::of('core.messages.terminal_prompt', ['body' => $message->body]);
 
             return $this->texts->render($text);
         }
 
-        $found = ScriptEditorBindingResolver::currentForAgent($session->agent_id)->optional()->resolve();
+        $editor = $this->editors->currentFor($session->agent_id);
 
-        if ($found->isEmpty()) {
+        if ($editor === null) {
             return $this->texts->render('core.messages.attention');
         }
 
-        $binding = $found->get();
+        $message = $session->agent->getInboxMessage($origin->id);
 
-        if (! $binding->belongsToInbox($message->inbox_id)) {
+        if (! self::isForEditorInbox($editor, $message)) {
             return $this->texts->render('core.messages.attention');
         }
 
-        $request = AgentText::of('core.scripts.owner_request', [
-            'profile' => $binding->profile_key->key,
-            'inbox' => $message->inbox_id,
-            'number' => $message->number,
-            'body' => $message->body,
-        ]);
+        $prompt = $this->editors->promptFor($editor, $message);
 
-        return $this->texts->render($request);
+        return $this->texts->render($prompt);
     }
 
     /**
@@ -123,5 +121,10 @@ final readonly class ActorAttention implements ActorAttentionContract
     private static function liveOrLatestSessionOf(Agent $agent): Option
     {
         return Option::fromValue($agent->liveSession ?? $agent->latestSession);
+    }
+
+    private static function isForEditorInbox(EditorInbox $editor, Message $message): bool
+    {
+        return $editor->inboxId === $message->inbox_id;
     }
 }

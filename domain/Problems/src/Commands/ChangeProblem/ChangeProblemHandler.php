@@ -49,7 +49,7 @@ final readonly class ChangeProblemHandler extends ProblemCommandHandler
         $change = $command->change;
         $owner = $command->actor();
 
-        if (! $change instanceof ProblemItemAction) {
+        if (! $this->isProblemItemAction($change)) {
             $this->showAll();
 
             return;
@@ -99,5 +99,11 @@ final readonly class ChangeProblemHandler extends ProblemCommandHandler
                 $problem->deleteProblemIgnore($ignore->id);
             }
         }
+    }
+
+    /** @phpstan-assert-if-true ProblemItemAction $change */
+    private function isProblemItemAction(mixed $change): bool
+    {
+        return $change instanceof ProblemItemAction;
     }
 }

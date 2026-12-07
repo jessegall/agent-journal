@@ -45,10 +45,11 @@ final readonly class FollowAgentProjectsHandler implements CommandHandler
     public function handle(FollowAgentProjectsCommand $command): void
     {
         $session = $this->session->resolve();
+
         $records = $session->projects->keyBy('project_id')->all();
         $followed = $this->followDesiredProjects($session, $records);
-
         $left = array_diff_key($records, $followed);
+
         $this->leave($session, $left);
 
         if ($session->hasTakenTurns()) {

@@ -32,12 +32,21 @@ trait IncludesNumberFields
         $groupId = $properties['numberGroupId'] ?? null;
         $number = $properties['number'] ?? null;
 
-        if (is_string($groupId) && is_int($number)) {
+        if (self::hasAssignedNumber($groupId, $number)) {
             $properties['recordNumber'] = new RecordNumber($groupId, $number);
         }
 
         unset($properties['numberGroupId'], $properties['number']);
 
         return $properties;
+    }
+
+    /**
+     * @phpstan-assert-if-true =string $groupId
+     * @phpstan-assert-if-true =int $number
+     */
+    private static function hasAssignedNumber(mixed $groupId, mixed $number): bool
+    {
+        return is_string($groupId) && is_int($number);
     }
 }

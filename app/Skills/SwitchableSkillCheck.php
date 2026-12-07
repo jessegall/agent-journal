@@ -21,10 +21,15 @@ final readonly class SwitchableSkillCheck
     {
         $skills->find($key);
 
-        if ($key->key === new JournalSkill()->key()) {
+        if (self::isJournalSkill($key)) {
             throw SkillAlwaysOn::for($key);
         }
 
         return $key;
+    }
+
+    private static function isJournalSkill(SkillKey $key): bool
+    {
+        return $key->key === new JournalSkill()->key();
     }
 }

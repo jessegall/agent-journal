@@ -40,8 +40,14 @@ final class RoutineCommandScope
     {
         $key = $this->active;
 
-        if ($key !== null && $key->command->name === $command::class) {
+        if ($this->hasMatchingCommandKey($key, $command)) {
             $this->receipts->put($key, self::DECISION, $isAccepted);
         }
+    }
+
+    /** @phpstan-assert-if-true !=null $key */
+    private function hasMatchingCommandKey(ReceiptKey|null $key, object $command): bool
+    {
+        return $key !== null && $key->command->name === $command::class;
     }
 }

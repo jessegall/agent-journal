@@ -40,7 +40,7 @@ final class RequestProblemHelpControllerHelpPostTest extends GuardedRouteEntryTe
         return RouteCall::as(Caller::User)
             ->payload(['id' => self::PROBLEM, 'version' => 1, 'actorId' => self::AGENT, 'note' => 'a note'])
             ->expects(RequestProblemHelpCommand::class)
-            ->reply(RequestProblemHelpCommand::class, ProblemHelpAddress::from(['url' => '/?window=chat']))
+            ->reply(RequestProblemHelpCommand::class, ProblemHelpAddress::at('/?window=chat'))
             ->hiddenFrom('Member');
     }
 }

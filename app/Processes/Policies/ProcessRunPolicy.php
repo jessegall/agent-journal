@@ -28,7 +28,7 @@ final readonly class ProcessRunPolicy implements Policy
 
     public function edit(Actor $caller, ProcessRun $run): Response
     {
-        if ($run->isByActor(ActorReference::of($caller)) || $this->administersProcesses($caller)) {
+        if ($this->canReadRun($run, $caller)) {
             return Response::allow();
         }
 
@@ -38,5 +38,10 @@ final readonly class ProcessRunPolicy implements Policy
     private function administersProcesses(Actor $caller): bool
     {
         return $this->gate->forUser($caller)->allows(AccessType::AdministerProcesses->ability(), ShellRequest::class);
+    }
+
+    private function canReadRun(ProcessRun $run, Actor $caller): bool
+    {
+        return $run->isByActor(ActorReference::of($caller)) || $this->administersProcesses($caller);
     }
 }

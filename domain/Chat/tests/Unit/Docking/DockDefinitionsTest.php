@@ -89,7 +89,7 @@ final class DockDefinitionsTest extends TestCase
 
         $context = new OpenGate()->context();
 
-        $card = new LinkCardDockable($record, null)->composeDockCard($context);
+        $card = new LinkCardDockable($record)->composeDockCard($context);
 
         $this->assertSame($record->title, $card->header->title);
         $this->assertSame([], $card->root->children());

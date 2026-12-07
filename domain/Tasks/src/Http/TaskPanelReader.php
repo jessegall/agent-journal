@@ -24,16 +24,26 @@ final readonly class TaskPanelReader implements SharedPageDataProvider
 
     public function props(): array
     {
-        if (! $this->reads->hasRequest() || ! $this->actors->hasActor()) {
+        if ($this->hasNoActingRequest()) {
             return [];
         }
 
-        if ($this->actors->authority() instanceof InboxMemberAuthority) {
+        if ($this->hasInboxMemberAuthority()) {
             return [];
         }
 
         return [
             'agentTasks' => $this->reads->portion(AgentTasksInput::class, $this->agentTasks->__invoke(...)),
         ];
+    }
+
+    private function hasNoActingRequest(): bool
+    {
+        return ! $this->reads->hasRequest() || ! $this->actors->hasActor();
+    }
+
+    private function hasInboxMemberAuthority(): bool
+    {
+        return $this->actors->authority() instanceof InboxMemberAuthority;
     }
 }

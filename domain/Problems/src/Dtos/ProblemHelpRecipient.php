@@ -13,6 +13,6 @@ final class ProblemHelpRecipient extends Dto
 {
     public function __construct(
         public readonly string $actorId,
-        public readonly string|null $expectedSessionId,
+        public readonly string|null $expectedSessionId = null,
     ) {}
 }

@@ -8,6 +8,7 @@ use App\Http\Layouts\Projects\ProjectsPageLayout;
 use App\Http\View\Projects\LinkedFolderSection;
 use App\Http\View\Projects\ProjectAgentItem;
 use Inertia\Testing\AssertableInertia;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -64,5 +65,10 @@ final class ProjectsControllerProjectGetTest extends GuardedRouteEntryTestCase
         return RouteCall::as(Caller::User)
             ->parameters(['project' => $journal->projectCalled('Shop')->id])
             ->hiddenFrom('Member');
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

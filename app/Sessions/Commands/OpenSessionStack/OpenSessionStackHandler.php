@@ -31,7 +31,9 @@ final readonly class OpenSessionStackHandler implements CommandHandler
     public function handle(OpenSessionStackCommand $command): void
     {
         $target = AgentSessionResolver::one($command->sessionId)->resolve()->target;
+
         $this->transaction->assertOpen($target);
+
         $states = $this->baseStates->statesFor($target);
         $frames = $this->baseStates->framesFor($states);
         $isCreated = AgentStackRecord::create($target, $frames, $this->types->ticking());

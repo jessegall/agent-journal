@@ -29,7 +29,7 @@ final readonly class NotificationCursor
     {
         $pieces = CursorText::piecesOf($text);
 
-        if (count($pieces) !== 2 || $pieces[0] !== $scopeId || ! ctype_digit($pieces[1])) {
+        if (self::hasInvalidReceiptCursor($pieces, $scopeId)) {
             throw NotificationCursorInvalid::create();
         }
 
@@ -39,5 +39,11 @@ final readonly class NotificationCursor
     public function text(): string
     {
         return CursorText::of([$this->scopeId, $this->beforeSequence]);
+    }
+
+    /** @param  array<array-key, mixed>  $pieces */
+    private static function hasInvalidReceiptCursor(array $pieces, string $scopeId): bool
+    {
+        return count($pieces) !== 2 || $pieces[0] !== $scopeId || ! ctype_digit($pieces[1]);
     }
 }

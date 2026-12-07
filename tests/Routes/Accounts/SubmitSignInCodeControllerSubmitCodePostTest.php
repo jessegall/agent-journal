@@ -13,6 +13,7 @@ use App\Drivers\DriverKey;
 use App\Http\Responses\PageActionResponder;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Support\Entries\RouteCall;
@@ -72,5 +73,10 @@ final class SubmitSignInCodeControllerSubmitCodePostTest extends GuardedRouteEnt
         return RouteCall::recorded('account-sign-in-code', ['01JPAGEREQUESTATTEMPT00000' => $attemptId])
             ->expects(SubmitSignInCodeCommand::class, ['attemptId' => $attemptId, 'code' => '123456'])
             ->hiddenFrom('Member');
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

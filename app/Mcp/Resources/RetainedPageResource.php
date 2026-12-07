@@ -21,7 +21,7 @@ final class RetainedPageResource extends Resource
         #[Ulid]
         public readonly string $agentId,
         public readonly CarbonImmutable $expiresAt,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        public readonly CarbonImmutable|null $createdAt = null,
+        public readonly CarbonImmutable|null $updatedAt = null,
     ) {}
 }

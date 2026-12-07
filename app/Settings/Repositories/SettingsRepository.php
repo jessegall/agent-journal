@@ -135,7 +135,7 @@ final class SettingsRepository implements SettingsResolverContract
     {
         $this->isStorageReady ??= $this->record->isStorageReady()->resolve();
 
-        if (! $this->isStorageReady) {
+        if (! $this->isStorageReady()) {
             return new StoredSettingSet($owner, 0, SettingsDocument::empty(), $this->codec, $this->registry);
         }
 
@@ -158,5 +158,10 @@ final class SettingsRepository implements SettingsResolverContract
             ->getOrCall(
                 fn () => new StoredSettingSet($owner, 0, SettingsDocument::empty(), $this->codec, $this->registry),
             );
+    }
+
+    private function isStorageReady(): bool
+    {
+        return (bool) ($this->isStorageReady);
     }
 }

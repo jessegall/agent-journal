@@ -110,7 +110,7 @@ final readonly class TaskLogStream
      */
     private static function olderBeforeOf(string $taskId, string $historyNext, string $logNext): Optional|string
     {
-        if ($historyNext === '0' && $logNext === '0') {
+        if (self::hasNoOlderEntries($historyNext, $logNext)) {
             return Optional::create();
         }
 
@@ -120,9 +120,9 @@ final readonly class TaskLogStream
     /**
      * @return array{entries: list<TaskTransition>, hasOlder: bool}
      */
-    private function changes(string $taskId, int|null $before): array
+    private function changes(string $taskId, int|null $before = null): array
     {
-        if ($before === 0) {
+        if ($this->isEndOfStream($before)) {
             return [
                 'entries' => [],
                 'hasOlder' => false,
@@ -140,9 +140,9 @@ final readonly class TaskLogStream
     /**
      * @return array{entries: list<TaskLogLine>, hasOlder: bool}
      */
-    private function lines(string $taskId, int|null $before): array
+    private function lines(string $taskId, int|null $before = null): array
     {
-        if ($before === 0) {
+        if ($this->isEndOfStream($before)) {
             return [
                 'entries' => [],
                 'hasOlder' => false,
@@ -166,11 +166,11 @@ final readonly class TaskLogStream
      */
     private static function nextOf(int|null $before, array $read, array $shown): string
     {
-        if (count($shown) === count($read['entries']) && ! $read['hasOlder']) {
+        if (self::hasShownAllEntries($shown, $read)) {
             return '0';
         }
 
-        if ($shown === []) {
+        if (! self::hasShownEntries($shown)) {
             if ($before === null) {
                 return 'n';
             }
@@ -186,7 +186,7 @@ final readonly class TaskLogStream
      */
     private static function cursorOf(string $taskId, string $before): array
     {
-        if (! str_starts_with($before, $taskId.':')) {
+        if (! self::hasCursorForTask($before, $taskId)) {
             return [
                 null,
                 null,
@@ -210,7 +210,7 @@ final readonly class TaskLogStream
      */
     private static function positionOf(string $piece): int|null
     {
-        if ($piece === 'n') {
+        if (self::isNoHistoryMarker($piece)) {
             return null;
         }
 
@@ -224,5 +224,44 @@ final readonly class TaskLogStream
         }
 
         return $this->activity->logBefore($taskId, $before, self::PAGE);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $shown
+     *
+     * @phpstan-assert-if-true !array{} $shown
+     */
+    private static function hasShownEntries(array $shown): bool
+    {
+        return $shown !== [];
+    }
+
+    private static function hasCursorForTask(string $before, string $taskId): bool
+    {
+        return str_starts_with($before, $taskId.':');
+    }
+
+    private static function hasNoOlderEntries(string $historyNext, string $logNext): bool
+    {
+        return $historyNext === '0' && $logNext === '0';
+    }
+
+    private function isEndOfStream(int|null $before = null): bool
+    {
+        return $before === 0;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $shown
+     * @param  array<array-key, mixed>  $read
+     */
+    private static function hasShownAllEntries(array $shown, array $read): bool
+    {
+        return count($shown) === count($read['entries']) && ! $read['hasOlder'];
+    }
+
+    private static function isNoHistoryMarker(string $piece): bool
+    {
+        return $piece === 'n';
     }
 }

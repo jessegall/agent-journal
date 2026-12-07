@@ -101,7 +101,7 @@ final class SearchSourceRegistry
     {
         $qualifiedKey = strtolower($owner).'.'.$searchable->localKey;
 
-        if (strlen($qualifiedKey) > self::QUALIFIED_KEY_BYTE_LIMIT || ! self::isQualifiedKey($qualifiedKey)) {
+        if (self::hasInvalidQualifiedKey($qualifiedKey)) {
             throw SearchableInvalid::forQualifiedLength($qualifiedKey, self::QUALIFIED_KEY_BYTE_LIMIT);
         }
 
@@ -137,5 +137,10 @@ final class SearchSourceRegistry
 
             $next->put($declared->qualifiedKey, $declared);
         }
+    }
+
+    private static function hasInvalidQualifiedKey(string $qualifiedKey): bool
+    {
+        return strlen($qualifiedKey) > self::QUALIFIED_KEY_BYTE_LIMIT || ! self::isQualifiedKey($qualifiedKey);
     }
 }

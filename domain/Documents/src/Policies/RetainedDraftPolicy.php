@@ -43,10 +43,15 @@ final readonly class RetainedDraftPolicy implements Policy
         $isKeepingSession = $this->provenance->isFromCurrentSession($draft);
         $isChildSession = $this->provenance->isFromEndedChildSession($draft, ActorReference::of($caller));
 
-        if ($administers || $isKeepingSession || $isChildSession) {
+        if ($this->canReadDraft($administers, $isKeepingSession, $isChildSession)) {
             return Response::allow();
         }
 
         return Response::deny('Only an administrator or the session that kept this draft reads it.');
+    }
+
+    private function canReadDraft(bool $administers, bool $isKeepingSession, bool $isChildSession): bool
+    {
+        return $administers || $isKeepingSession || $isChildSession;
     }
 }

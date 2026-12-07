@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Events;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Fixtures\Events\EventPayloadCatalogue;
 use Tests\Support\Assertions\AssertsEventPayloads;
 use Tests\TestCase;
 

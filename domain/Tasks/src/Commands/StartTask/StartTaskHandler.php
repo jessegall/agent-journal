@@ -68,6 +68,7 @@ final readonly class StartTaskHandler extends TaskCommandHandler
         $targetTask = $this->task->resolve();
 
         $task = $this->graphLock->lockForStart($targetTask);
+
         $actor = $command->actor();
 
         if ($task->status !== TaskStatus::Started) {
@@ -75,7 +76,6 @@ final readonly class StartTaskHandler extends TaskCommandHandler
         }
 
         $this->facts->holdUntilReturn(fn (): Generator => $this->startAndTake($task, $actor));
-
         $this->facts->runTransactionListeners();
 
         foreach ($this->targets->ofCaller() as $target) {
@@ -96,7 +96,7 @@ final readonly class StartTaskHandler extends TaskCommandHandler
 
         $unmet = array_values($waits);
 
-        if ($unmet === []) {
+        if (! $this->hasUnmetDependencies($unmet)) {
             return;
         }
 
@@ -124,5 +124,11 @@ final readonly class StartTaskHandler extends TaskCommandHandler
         $run = $this->currentRunOf($task, $actor);
 
         yield new TakeTaskCommand($task->id, $run->run_number);
+    }
+
+    /** @phpstan-assert-if-true !array{} $unmet */
+    private function hasUnmetDependencies(mixed $unmet): bool
+    {
+        return $unmet !== [];
     }
 }

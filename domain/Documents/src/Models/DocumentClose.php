@@ -181,7 +181,7 @@ final class DocumentClose extends JournalModel
         $query->orderByDesc('closed_at')->orderByDesc('id');
     }
 
-    private static function trimmedReason(string|null $reason): string|null
+    private static function trimmedReason(string|null $reason = null): string|null
     {
         if ($reason === null) {
             return null;

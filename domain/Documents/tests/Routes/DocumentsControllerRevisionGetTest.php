@@ -8,6 +8,7 @@ use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Http\Pages\Revision\RevisionPage;
 use Inertia\Testing\AssertableInertia;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -37,7 +38,7 @@ final class DocumentsControllerRevisionGetTest extends GuardedRouteEntryTestCase
 
     protected static function bootedDomains(): array
     {
-        return DomainBoot::withRequirements(DocumentsDomain::class);
+        return ProfileFixtureBoot::alongside(...DomainBoot::withRequirements(DocumentsDomain::class));
     }
 
     protected function arrange(TestJournal $journal): RouteCall

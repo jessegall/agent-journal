@@ -36,7 +36,7 @@ final class ReassessSegmentOutputTest extends TestCase
         $first = $this->journal->actAsAgentIds(
             $this->start->agent->id,
             $this->start->session->id,
-        )->runUnkeyed(new AssessSegmentOutputCommand($segment->id))->get()->text;
+        )->runUnkeyed(new AssessSegmentOutputCommand($segment->id))->get()->id;
         $runs = ProcessRun::query()->withoutGlobalScopes()->count();
 
         $second = $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(new ReassessSegmentOutputCommand($segment->id))->get()->id;

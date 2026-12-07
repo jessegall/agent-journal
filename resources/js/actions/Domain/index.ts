@@ -1,3 +1,5 @@
+import Scripts from './Scripts'
+import Profiles from './Profiles'
 import Comments from './Comments'
 import Tasks from './Tasks'
 import Plans from './Plans'
@@ -10,6 +12,8 @@ import Integrations from './Integrations'
 import Problems from './Problems'
 
 const Domain = {
+    Scripts: Object.assign(Scripts, Scripts),
+    Profiles: Object.assign(Profiles, Profiles),
     Comments: Object.assign(Comments, Comments),
     Tasks: Object.assign(Tasks, Tasks),
     Plans: Object.assign(Plans, Plans),

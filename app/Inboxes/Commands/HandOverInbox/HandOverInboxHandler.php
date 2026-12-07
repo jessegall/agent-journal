@@ -38,9 +38,10 @@ final readonly class HandOverInboxHandler implements CommandHandler
     public function handle(HandOverInboxCommand $command): Generator
     {
         $inbox = $this->inbox->resolve();
-        $id = $inbox->id;
 
-        yield new JoinInboxCommand($id, $command->to);
-        yield new RemoveInboxMembersCommand($id, [$command->from]);
+        $inboxId = $inbox->id;
+
+        yield new JoinInboxCommand($inboxId, $command->to);
+        yield new RemoveInboxMembersCommand($inboxId, [$command->from]);
     }
 }

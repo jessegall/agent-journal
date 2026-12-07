@@ -130,12 +130,12 @@ final class SpawnedProcess
             return false;
         }
 
-        if (! posix_kill(-$this->pid, 0)) {
+        if (! $this->hasLiveProcessGroup()) {
             return true;
         }
 
         foreach (self::processStates() as [$group, $state]) {
-            if ($group === $this->pid && $state !== 'Z') {
+            if ($this->isLiveGroupMember($group, $state)) {
                 return false;
             }
         }
@@ -158,7 +158,7 @@ final class SpawnedProcess
             foreach (explode("\n", (string) shell_exec('cat /proc/[0-9]*/stat 2>/dev/null')) as $line) {
                 $fields = explode(' ', trim(substr($line, (int) strrpos($line, ')') + 1)));
 
-                if (count($fields) >= 3) {
+                if (self::hasProcessFields($fields)) {
                     $states[] = [
                         (int) $fields[2],
                         $fields[0],
@@ -217,7 +217,7 @@ final class SpawnedProcess
      */
     private static function emitted(array $gathered, int $descriptor, int $atLeast, callable $onOutput): array
     {
-        if ($gathered[$descriptor] === '' || strlen($gathered[$descriptor]) < $atLeast) {
+        if (self::needsMoreOutput($gathered, $descriptor, $atLeast)) {
             return $gathered;
         }
 
@@ -259,22 +259,16 @@ final class SpawnedProcess
         ];
 
         while ($streams !== [] && ! $stop->isRequested()) {
-            $read = array_values($streams);
-            $write = null;
-            $except = null;
-            $ready = stream_select($read, $write, $except, 1);
+            $ready = self::waitForOutput($streams);
 
             if ($ready === false) {
                 break;
             }
 
             foreach ($streams as $descriptor => $stream) {
-                $bytes = fread($stream, 1_048_576);
-                $gathered[$descriptor] .= $bytes === false ? '' : $bytes;
-                $atLeast = $ready === 0 || feof($stream) ? 1 : self::EXCERPT_BYTE_LIMIT;
-                $gathered = self::emitted($gathered, $descriptor, $atLeast, $onOutput);
+                $gathered = self::readOutput($stream, $descriptor, $gathered, $ready, $onOutput);
 
-                if (feof($stream)) {
+                if ($this->isAtEndOfStream($stream)) {
                     fclose($stream);
                     unset($streams[$descriptor]);
                 }
@@ -282,19 +276,55 @@ final class SpawnedProcess
 
             $deadline ??= $this->endedDeadline($seconds);
 
-            if ($deadline !== null && $streams !== [] && microtime(true) > $deadline) {
+            if ($this->hasTimedOutWithOpenStreams($deadline, $streams)) {
                 array_map(fclose(...), $streams);
-                $gathered = self::emitted($gathered, 1, 1, $onOutput);
-                $gathered = self::emitted($gathered, 2, 1, $onOutput);
-
-                return false;
+                break;
             }
         }
 
-        $gathered = self::emitted($gathered, 1, 1, $onOutput);
-        $gathered = self::emitted($gathered, 2, 1, $onOutput);
+        self::flushOutput($gathered, $onOutput);
 
         return $streams === [];
+    }
+
+    /** @param array<int, resource> $streams */
+    private static function waitForOutput(array $streams): int|false
+    {
+        $read = array_values($streams);
+        $write = null;
+        $except = null;
+
+        return stream_select($read, $write, $except, 1);
+    }
+
+    /**
+     * @param  resource  $stream
+     * @param  array<int, string>  $gathered
+     * @param  callable(OutputStream, string): void  $onOutput
+     * @return array<int, string>
+     */
+    private static function readOutput(
+        mixed $stream,
+        int $descriptor,
+        array $gathered,
+        int $ready,
+        callable $onOutput,
+    ): array {
+        $bytes = fread($stream, 1_048_576);
+        $gathered[$descriptor] .= $bytes === false ? '' : $bytes;
+        $atLeast = $ready === 0 || feof($stream) ? 1 : self::EXCERPT_BYTE_LIMIT;
+
+        return self::emitted($gathered, $descriptor, $atLeast, $onOutput);
+    }
+
+    /**
+     * @param  array<int, string>  $gathered
+     * @param  callable(OutputStream, string): void  $onOutput
+     */
+    private static function flushOutput(array $gathered, callable $onOutput): void
+    {
+        self::emitted($gathered, 1, 1, $onOutput);
+        self::emitted($gathered, 2, 1, $onOutput);
     }
 
     /** @return array<int, resource> */
@@ -326,10 +356,10 @@ final class SpawnedProcess
             pcntl_signal(SIGPIPE, SIG_IGN);
         }
 
-        if (! is_resource($process)) {
+        if (! self::hasProcessResource($process)) {
             $error = self::lastWarning();
 
-            if ($error === '') {
+            if (self::hasNoStartError($error)) {
                 return "{$command[0]} could not be started";
             }
 
@@ -346,5 +376,60 @@ final class SpawnedProcess
         while (! $this->isGroupGone() && microtime(true) < $deadline) {
             usleep(20_000);
         }
+    }
+
+    private function hasLiveProcessGroup(): bool
+    {
+        return (bool) (posix_kill(-$this->pid, 0));
+    }
+
+    private function isLiveGroupMember(int $group, string $state): bool
+    {
+        return $group === $this->pid && $state !== 'Z';
+    }
+
+    /** @param  array<array-key, mixed>  $fields */
+    private static function hasProcessFields(array $fields): bool
+    {
+        return count($fields) >= 3;
+    }
+
+    /** @param  array<array-key, mixed>  $gathered */
+    private static function needsMoreOutput(array $gathered, int $descriptor, int $atLeast): bool
+    {
+        return $gathered[$descriptor] === '' || strlen($gathered[$descriptor]) < $atLeast;
+    }
+
+    /** @param resource $stream */
+    private function isAtEndOfStream(mixed $stream): bool
+    {
+        return (bool) (feof($stream));
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $streams
+     *
+     * @phpstan-assert-if-true !=null $deadline
+     * @phpstan-assert-if-true !=array{} $streams
+     */
+    private function hasTimedOutWithOpenStreams(float|null $deadline, array $streams): bool
+    {
+        return $deadline !== null && $streams !== [] && microtime(true) > $deadline;
+    }
+
+    /**
+     * @param  resource|false  $process
+     *
+     * @phpstan-assert-if-true resource $process
+     */
+    private static function hasProcessResource(mixed $process): bool
+    {
+        return is_resource($process);
+    }
+
+    /** @phpstan-assert-if-true '' $error */
+    private static function hasNoStartError(string $error): bool
+    {
+        return $error === '';
     }
 }

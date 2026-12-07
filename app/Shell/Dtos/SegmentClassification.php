@@ -52,7 +52,7 @@ final class SegmentClassification extends Dto
      */
     public function holdReason(): string
     {
-        if ($this->facts !== []) {
+        if ($this->hasFacts()) {
             return $this->facts[0]->origin->reference();
         }
 
@@ -118,5 +118,11 @@ final class SegmentClassification extends Dto
     private function runsTests(): bool
     {
         return array_any($this->contracts, fn (VerificationContract $contract) => $contract->tool->runsTests());
+    }
+
+    /** @phpstan-assert-if-true !array{} $this->facts */
+    private function hasFacts(): bool
+    {
+        return $this->facts !== [];
     }
 }

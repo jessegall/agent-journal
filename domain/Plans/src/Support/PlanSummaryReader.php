@@ -86,7 +86,7 @@ final readonly class PlanSummaryReader implements SummaryProvider
         );
     }
 
-    private static function summary(PlanCard $plan, string|null $currentPhaseTitle): RecordSummary
+    private static function summary(PlanCard $plan, string|null $currentPhaseTitle = null): RecordSummary
     {
         $page = new SummaryPage('plans.plan', 'plan', (string) $plan->number);
 

@@ -39,8 +39,8 @@ final readonly class RecordHeartbeatHandler implements CommandHandler
     public function handle(RecordHeartbeatCommand $command): void
     {
         $session = $this->session->resolve();
-        $this->assertUsableSession($session);
 
+        $this->assertUsableSession($session);
         $session->recordHeartbeatAt($this->clock->now());
     }
 }

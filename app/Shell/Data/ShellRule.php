@@ -66,7 +66,7 @@ final class ShellRule extends Data
         ShellClassSet $classes,
         ShellType $purpose = ShellType::Ordinary,
     ): self {
-        if (preg_match('/^[a-z0-9-]+(\.[a-z0-9-]+)+$/', $id) !== 1) {
+        if (self::hasValidRuleId($id)) {
             throw ShellRuleInvalid::id($id);
         }
 
@@ -109,7 +109,7 @@ final class ShellRule extends Data
         ShellType $purpose,
         ToolType $tool,
     ): self {
-        if (preg_match('/^[a-z0-9-]+(\.[a-z0-9-]+)+$/', $id) !== 1) {
+        if (self::hasValidRuleId($id)) {
             throw ShellRuleInvalid::id($id);
         }
 
@@ -271,11 +271,21 @@ final class ShellRule extends Data
     public function subcommandLength(array $words): int
     {
         foreach ($this->subcommands as $index => $subcommand) {
-            if (($words[$index] ?? null)?->literal() !== $subcommand) {
+            if (! $this->matchesSubcommand($subcommand, $words[$index] ?? null)) {
                 return -1;
             }
         }
 
         return count($this->subcommands);
+    }
+
+    private function matchesSubcommand(string $subcommand, Word|null $word = null): bool
+    {
+        return $word?->literal() === $subcommand;
+    }
+
+    private static function hasValidRuleId(string $id): bool
+    {
+        return preg_match('/^[a-z0-9-]+(\.[a-z0-9-]+)+$/', $id) !== 1;
     }
 }

@@ -37,11 +37,19 @@ final readonly class HandleRemoveStoppedWorkContainer
             return;
         }
 
-        if ($current->isRunning || $id !== $previous->id || $current->generation !== $previous->generation) {
+        if ($this->hasChangedWorkContainer($current, $id, $previous)) {
             throw RoutineActionFailed::withCode('work_container_changed');
         }
 
         $this->locks->assertHeld($session->sessionId);
         $this->docker->removeStopped($id);
+    }
+
+    private function hasChangedWorkContainer(
+        WorkHostObservation $current,
+        string $id,
+        WorkHostObservation $previous,
+    ): bool {
+        return $current->isRunning || $id !== $previous->id || $current->generation !== $previous->generation;
     }
 }

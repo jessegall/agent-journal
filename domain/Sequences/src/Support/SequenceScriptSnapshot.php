@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Support;
 
-use App\Scripts\Data\ScriptSource;
-use App\Scripts\Models\ScriptTemplate;
+use Domain\Scripts\Data\ScriptSource;
+use Domain\Scripts\Models\ScriptTemplate;
 use Domain\Sequences\Data\SequenceStepData;
 use Domain\Sequences\Data\SequenceStepScriptPair;
 use Domain\Sequences\Exceptions\SequenceRunInvalid;
@@ -31,7 +31,7 @@ final readonly class SequenceScriptSnapshot
     }
 
     /** @param Collection<string, ScriptSource> $sources */
-    private function source(Collection $sources, string|null $id): ScriptSource|null
+    private function source(Collection $sources, string|null $id = null): ScriptSource|null
     {
         if ($id === null) {
             return null;

@@ -31,7 +31,7 @@ final class ProjectChoicesResolver extends PageDataResolver
     {
         $projects = $this->projects->resolve();
 
-        if ($projects === []) {
+        if (! $this->hasProjects($projects)) {
             return [];
         }
 
@@ -91,5 +91,11 @@ final class ProjectChoicesResolver extends PageDataResolver
     private function folderPaths(): array
     {
         return array_column($this->exports->all(), 'hostPath', 'id');
+    }
+
+    /** @phpstan-assert-if-true !array{} $projects */
+    private function hasProjects(mixed $projects): bool
+    {
+        return $projects !== [];
     }
 }

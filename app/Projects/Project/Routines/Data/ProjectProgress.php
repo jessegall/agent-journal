@@ -15,6 +15,6 @@ final class ProjectProgress extends Data implements RoutineData
         #[ExternalId('Docker')]
         public readonly string $containerId,
         public readonly bool $isFollowing,
-        public readonly CloneProgressData|null $progress,
+        public readonly CloneProgressData|null $progress = null,
     ) {}
 }

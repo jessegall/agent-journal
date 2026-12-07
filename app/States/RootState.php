@@ -66,7 +66,7 @@ final class RootState extends AgentState implements BaseState, SubjectState, Uni
     {
         yield $this->guide();
 
-        if ($this->unaskedMandatoryKeys !== []) {
+        if ($this->hasUnaskedRequirements()) {
             yield $this->mandatoryReadsRequest();
         }
     }
@@ -78,7 +78,7 @@ final class RootState extends AgentState implements BaseState, SubjectState, Uni
      */
     public function onPromptSubmitted(PromptSubmitted $input): Generator
     {
-        if ($this->unaskedMandatoryKeys !== []) {
+        if ($this->hasUnaskedRequirements()) {
             yield $this->mandatoryReadsRequest();
         }
 
@@ -137,5 +137,11 @@ final class RootState extends AgentState implements BaseState, SubjectState, Uni
     private function guide(): ContextLine
     {
         return new ContextLine('core.root.guide');
+    }
+
+    /** @phpstan-assert-if-true !array{} $this->unaskedMandatoryKeys */
+    private function hasUnaskedRequirements(): bool
+    {
+        return $this->unaskedMandatoryKeys !== [];
     }
 }

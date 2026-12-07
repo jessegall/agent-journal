@@ -7,6 +7,7 @@ namespace Tests\Routes\Agents;
 use App\Http\Layouts\Agents\AgentsPageLayout;
 use App\Resolvers\Agents\AgentResolver;
 use Inertia\Testing\AssertableInertia;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -45,5 +46,10 @@ final class AgentsControllerSubagentsGetTest extends GuardedRouteEntryTestCase
         return RouteCall::as(Caller::User)
             ->parameters(['agent' => $journal->agentCalled('Writer')->id])
             ->hiddenFrom('Member');
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Routines\Actions;
 
+use App\Accounts\Models\SignInAttempt;
 use App\Accounts\Routines\Data\SignInInput;
 use App\Accounts\Routines\SignInContainerPreparation;
 use App\Accounts\SignInAttemptLock;
@@ -71,7 +72,7 @@ final readonly class HandleRemoveOwnedContainer
     {
         $attempt = $this->signIn->read($input)->getOrElse(null);
 
-        if ($attempt?->container_id === $container->id) {
+        if ($this->isAttemptContainer($attempt, $container)) {
             return;
         }
 
@@ -125,7 +126,7 @@ final readonly class HandleRemoveOwnedContainer
             return null;
         }
 
-        if ($container->createdBy === null || $found->id !== $container->id || ! $this->ownership->isVerified()) {
+        if ($this->hasNoVerifiedCreator($container, $found)) {
             throw RoutineActionFailed::withCode('container_ownership_changed');
         }
 
@@ -135,10 +136,32 @@ final readonly class HandleRemoveOwnedContainer
 
         $matchesDescriptor = $found->hasLabel(ContainerDescriptor::LABEL, $digest);
 
-        if (! $this->routineOwnership->matches($found, $creator) || ! $matchesDescriptor) {
+        if ($this->hasMismatchedOwnership($found, $creator, $matchesDescriptor)) {
             throw RoutineActionFailed::withCode('container_ownership_changed');
         }
 
         return $found;
+    }
+
+    private function isAttemptContainer(
+        SignInAttempt|null $attempt,
+        ContainerReference $container,
+    ): bool {
+        return $attempt?->container_id === $container->id;
+    }
+
+    private function hasNoVerifiedCreator(
+        ContainerReference $container,
+        ContainerInspection $found,
+    ): bool {
+        return $container->createdBy === null || $found->id !== $container->id || ! $this->ownership->isVerified();
+    }
+
+    private function hasMismatchedOwnership(
+        ContainerInspection $found,
+        ActionIdentity $creator,
+        bool $matchesDescriptor,
+    ): bool {
+        return ! $this->routineOwnership->matches($found, $creator) || ! $matchesDescriptor;
     }
 }

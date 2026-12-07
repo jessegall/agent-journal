@@ -26,8 +26,6 @@ use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
 use App\Installation\Contracts\AppContext;
 use App\Messages\Models\Message;
-use App\Profiles\Models\Profile;
-use App\Profiles\ProfileKey;
 use App\Projects\Commands\ConfirmProjectExportAttempt\ConfirmProjectExportAttemptCommand;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
 use App\Projects\Commands\RecordProjectExportPath\RecordProjectExportPathCommand;
@@ -45,6 +43,7 @@ use App\Sessions\Commands\ReplaceSessionToken\ReplaceSessionTokenCommand;
 use App\Sessions\Dtos\SessionOptions;
 use App\Sessions\Models\SessionToken;
 use App\Sessions\SessionDriverLock;
+use App\Sessions\Support\StartProfileKey;
 use App\Setups\Commands\ChooseSetupAction\ChooseSetupActionCommand;
 use App\Setups\Commands\ConfirmSetupFolder\ConfirmSetupFolderCommand;
 use App\Setups\Commands\DismissSetup\DismissSetupCommand;
@@ -66,6 +65,7 @@ use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Str;
 use PhpOption\Option;
 use Tests\Fixtures\Agents\TestStart;
+use Tests\Fixtures\Profiles\ArrangesProfiles;
 use Tests\Fixtures\Projects\LocalAgentProjectSource;
 use Tests\Support\Agents\TestAgent;
 use Tests\Support\Assertions\Assert;
@@ -408,9 +408,8 @@ final class TestJournal
     ): self {
         $name = trim($name);
         $this->assertNameFree($name);
-        // An agent always has its profile, as an installation always holds the built-in ones.
-        $this->installProfiles();
-        $profileKey = ProfileKey::fromString($profile);
+        $this->installAvailableProfiles();
+        $profileKey = StartProfileKey::fromString($profile);
         $agent = Agent::create($name, $profileKey, $this->recordProjectOf($project));
         $this->inboxes->defaultOf(ActorReference::of($agent));
         $this->agents[$name] = $agent;
@@ -441,7 +440,7 @@ final class TestJournal
         }
 
         $model = $this->agentCalled($agent);
-        $this->installProfiles();
+        $this->installAvailableProfiles();
         $account = $this->testAccountOf($driver);
         $started = $this->requests->during(static fn () => null, function () use ($model, $driver, $account) {
             $reserve = new OpenSessionCommand(
@@ -574,7 +573,7 @@ final class TestJournal
             new ChooseSetupActionCommand($run->id, 1, 'continue'),
             new ChooseSetupActionCommand($run->id, 2, 'folder'),
             new IssueSetupCommandLineCommand($run->id, 3, 'welcome-walk'),
-            new RecordProjectExportPathCommand('welcome-walk', '/srv/shop', 'owners-machine', null),
+            new RecordProjectExportPathCommand('welcome-walk', '/srv/shop', 'owners-machine'),
             new ConfirmSetupFolderCommand($run->id, 4),
             new ChooseSetupActionCommand($run->id, 5, 'continue'),
             new ChooseSetupActionCommand($run->id, 6, 'continue'),
@@ -706,7 +705,7 @@ final class TestJournal
     public function linkedFolder(string $path, string $hostMachineName, string $folderKey = ''): HostMachineFolder
     {
         $digest = hash('sha256', "{$hostMachineName}:{$path}");
-        $attemptId = $this->asOwner(new IssueProjectExportAttemptCommand($digest, null))->get()->id;
+        $attemptId = $this->asOwner(new IssueProjectExportAttemptCommand($digest))->get()->id;
         $key = $folderKey === '' ? bin2hex(random_bytes(32)) : $folderKey;
         $keyDigest = $this->app->make(OneTimeCode::class)->digestOf($key);
         $report = new RecordProjectExportPathCommand($digest, $path, $hostMachineName, $keyDigest);
@@ -1143,7 +1142,7 @@ final class TestJournal
     /**
      * The project an agent's records belong to: the named one, the local one by default, or none.
      */
-    private function recordProjectOf(string|NoProject|null $project): Project|null
+    private function recordProjectOf(string|NoProject|null $project = null): Project|null
     {
         if ($project instanceof NoProject) {
             return null;

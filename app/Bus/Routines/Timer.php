@@ -14,6 +14,6 @@ final readonly class Timer implements WaitRequest
     {
         $deadline = $context->deadline($this->seconds);
 
-        return $context->describe('timer', ['seconds' => $this->seconds], $deadline, null);
+        return $context->describe('timer', ['seconds' => $this->seconds], $deadline);
     }
 }

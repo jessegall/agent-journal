@@ -27,10 +27,16 @@ final readonly class HandleBindAgentContainer
 
         $creator = $action->container->createdBy;
 
-        if ($bound && $creator !== null) {
+        if ($this->hasBoundCreator($bound, $creator)) {
             return ActionResult::discharging(true, new ActionIdentity($creator, ActionDirection::Forward));
         }
 
         return ActionResult::returned($bound);
+    }
+
+    /** @phpstan-assert-if-true !=null $creator */
+    private function hasBoundCreator(bool $isBound, string|null $creator = null): bool
+    {
+        return $isBound && $creator !== null;
     }
 }

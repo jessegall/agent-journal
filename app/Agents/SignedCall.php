@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Agents\Exceptions\ApiFieldInvalid;
-use App\Profiles\StartProfilePin;
+use App\Sessions\Support\StartProfilePin;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 
@@ -139,11 +139,16 @@ final readonly class SignedCall
     private static function sign(string $token, array $fields): string
     {
         foreach ($fields as $field) {
-            if (str_contains($field, "\n") || str_contains($field, "\r")) {
+            if (self::containsLineBreak($field)) {
                 throw ApiFieldInvalid::lineBreak();
             }
         }
 
         return hash_hmac('sha256', implode("\n", $fields), $token);
+    }
+
+    private static function containsLineBreak(string $field): bool
+    {
+        return str_contains($field, "\n") || str_contains($field, "\r");
     }
 }

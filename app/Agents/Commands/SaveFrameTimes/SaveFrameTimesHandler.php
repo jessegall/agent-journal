@@ -20,7 +20,7 @@ final readonly class SaveFrameTimesHandler implements CommandHandler
     {
         $settlements = $command->settlements;
 
-        if ($settlements === []) {
+        if (! $this->hasSettlements($settlements)) {
             return;
         }
 
@@ -32,5 +32,11 @@ final readonly class SaveFrameTimesHandler implements CommandHandler
         }
 
         $this->times->write($settlements);
+    }
+
+    /** @phpstan-assert-if-true !array{} $settlements */
+    private function hasSettlements(mixed $settlements): bool
+    {
+        return $settlements !== [];
     }
 }

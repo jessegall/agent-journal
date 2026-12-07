@@ -6,6 +6,7 @@ namespace Domain\Plans\Providers;
 
 use App\Access\Contracts\ReadEntitlementRegistry;
 use App\Access\Dtos\ReadEntitlement;
+use App\Domains\ScriptClassRegistry;
 use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Contracts\RecordHolderLabel;
 use App\Records\Contracts\ChangeFeed;
@@ -13,6 +14,10 @@ use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract
 use App\Support\ProjectCode;
 use App\Support\Time\Contracts\VerificationTiming;
 use Domain\Plans\Contracts\PlanRepository as PlanResolverContract;
+use Domain\Plans\Events\PlanCancelled;
+use Domain\Plans\Events\PlanFinished;
+use Domain\Plans\Events\PlanReviewRequested;
+use Domain\Plans\Events\PlanStarted;
 use Domain\Plans\Exceptions\PlanMissing;
 use Domain\Plans\Exceptions\StartRefused;
 use Domain\Plans\Http\Layouts\Plans\PlanShowPageLayout;
@@ -44,18 +49,24 @@ final class PlansServiceProvider extends ServiceProvider
     }
 
     public function boot(
+        ScriptClassRegistry $scriptClasses,
         ChildPageRegistry $children,
         ExceptionHandler $exceptions,
         ReadEntitlementRegistry $reads,
         RecordSummaryRegistryContract $summaries,
         ChangeFeed $changes,
     ): void {
+        $scriptClasses->register(
+            PlanCancelled::class,
+            PlanFinished::class,
+            PlanReviewRequested::class,
+            PlanStarted::class,
+        );
+
         $changes->register(PlanChangeReader::class);
 
-        $readGrant = ReadEntitlement::grant(PlanPolicy::class);
-
         $summaries->register(Plan::linkType(), PlanSummaryReader::class);
-        $this->declareReads($reads, $readGrant);
+        $this->declareReads($reads);
 
         $this->registerExceptionResponses($exceptions);
 
@@ -64,8 +75,10 @@ final class PlansServiceProvider extends ServiceProvider
         $this->registerChildPages($children);
     }
 
-    private function declareReads(ReadEntitlementRegistry $reads, ReadEntitlement $grant): void
+    private function declareReads(ReadEntitlementRegistry $reads): void
     {
+        $grant = ReadEntitlement::grant(PlanPolicy::class);
+
         $reads->declare('plans_read', $grant);
         $reads->declare('plans_list', $grant);
         $reads->declare('plans_assigned', $grant);
@@ -81,7 +94,7 @@ final class PlansServiceProvider extends ServiceProvider
     private function registerExceptionResponses(ExceptionHandler $exceptions): void
     {
         // A missing plan is not found; a refused start is a form error on the start button.
-        if ($exceptions instanceof Handler) {
+        if ($this->isHandler($exceptions)) {
             $exceptions->map(
                 PlanMissing::class,
                 fn (PlanMissing $missingPlan) => new NotFoundHttpException(previous: $missingPlan),
@@ -91,5 +104,11 @@ final class PlansServiceProvider extends ServiceProvider
                 ->back(303)
                 ->withErrors(['start' => $refused->getMessage()]));
         }
+    }
+
+    /** @phpstan-assert-if-true Handler $exceptions */
+    private function isHandler(ExceptionHandler $exceptions): bool
+    {
+        return $exceptions instanceof Handler;
     }
 }

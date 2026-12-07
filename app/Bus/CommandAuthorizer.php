@@ -48,7 +48,7 @@ final readonly class CommandAuthorizer
 
         $model = $authorize->policy::model();
 
-        if (! self::needsRecord($authorize) && $this->isChecked($call->name(), $authorize)) {
+        if ($this->canAuthorizeWithoutRecord($authorize, $call)) {
             $command = $call->command();
             $arguments = self::argumentsOf($command, $authorize);
             $decision = $this->decisionOn($command->actor(), $authorize, $model, ...$arguments);
@@ -75,7 +75,7 @@ final readonly class CommandAuthorizer
      */
     private function authorizedOnce(CommandCall $call): CommandCall
     {
-        if ($call->authorizedTarget() !== []) {
+        if ($this->hasAuthorizedTarget($call)) {
             return $call;
         }
 
@@ -95,7 +95,7 @@ final readonly class CommandAuthorizer
     {
         $authorize = $this->registry->authorizeOf($command::class);
 
-        if ($authorize === null || ! self::needsRecord($authorize) || ! $this->isChecked($command::class, $authorize)) {
+        if ($this->needsNoRecordAuthorization($authorize, $command)) {
             return;
         }
 
@@ -148,7 +148,11 @@ final readonly class CommandAuthorizer
     {
         $argument = $authorize->argument;
 
-        return $argument === null ? [] : [$command->{$argument}];
+        if ($argument === null) {
+            return [];
+        }
+
+        return [$command->{$argument}];
     }
 
     /**
@@ -173,5 +177,29 @@ final readonly class CommandAuthorizer
     private function isChecked(string $command, Authorize $authorize): bool
     {
         return ! $this->creationAccesses->admitsPastProfile($command, $authorize);
+    }
+
+    private function hasAuthorizedTarget(CommandCall $call): bool
+    {
+        return $call->authorizedTarget() !== [];
+    }
+
+    private function canAuthorizeWithoutRecord(
+        Authorize $authorize,
+        CommandCall $call,
+    ): bool {
+        return ! self::needsRecord($authorize) && $this->isChecked($call->name(), $authorize);
+    }
+
+    /**
+     * @param  Command<mixed>  $command
+     *
+     * @phpstan-assert-if-false !=null $authorize
+     */
+    private function needsNoRecordAuthorization(
+        Authorize|null $authorize,
+        Command $command,
+    ): bool {
+        return $authorize === null || ! self::needsRecord($authorize) || ! $this->isChecked($command::class, $authorize);
     }
 }

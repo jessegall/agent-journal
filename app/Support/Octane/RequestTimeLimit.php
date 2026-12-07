@@ -27,10 +27,15 @@ final readonly class RequestTimeLimit
     public function lendWait(int $seconds): void
     {
         // A process with no limit, such as a console command or a test run, keeps none: a wait never sets one on it.
-        if ((int) ini_get('max_execution_time') === 0) {
+        if ($this->hasDisabledTimeLimit()) {
             return;
         }
 
         set_time_limit($seconds + $this->seconds);
+    }
+
+    private function hasDisabledTimeLimit(): bool
+    {
+        return (int) ini_get('max_execution_time') === 0;
     }
 }

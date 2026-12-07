@@ -23,7 +23,7 @@ final readonly class AssignmentPolicy implements Policy
     /**
      * The access a change of holder asks for: taking the work oneself, handing it to another, or clearing it.
      */
-    public static function accessFor(AssigneeIdentity $caller, AssigneeIdentity|null $recipient): AccessType
+    public static function accessFor(AssigneeIdentity $caller, AssigneeIdentity|null $recipient = null): AccessType
     {
         return match (true) {
             $recipient === null => AccessType::Delete,

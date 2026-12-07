@@ -17,7 +17,7 @@ final readonly class CountedProgress implements DockElement
     {
         ElementKey::assertGiven($key, ElementType::CountedProgress);
 
-        if ($completed < 0 || $total <= 0 || $completed > $total) {
+        if ($this->hasInvalidProgress($completed, $total)) {
             throw DockCardInvalid::progressOutOfRange($key, $completed, $total);
         }
     }
@@ -35,5 +35,10 @@ final readonly class CountedProgress implements DockElement
     public function children(): array
     {
         return [];
+    }
+
+    private function hasInvalidProgress(int $completed, int $total): bool
+    {
+        return $completed < 0 || $total <= 0 || $completed > $total;
     }
 }

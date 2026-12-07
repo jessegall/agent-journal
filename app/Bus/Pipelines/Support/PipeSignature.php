@@ -8,7 +8,9 @@ use App\Bus\Attributes\Yields;
 use App\Bus\Contracts\GeneratorPipe;
 use App\Bus\Contracts\PipelineContext;
 use App\Bus\Effects\Exceptions\EffectRefused;
+use App\Support\Reflection\AttributeList;
 use App\Support\Reflection\DeclaredType;
+use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
 use Generator;
@@ -32,7 +34,7 @@ final readonly class PipeSignature
         public bool $takesContext,
         public bool $takesNext,
         public Option $returns,
-        public string|null $yields,
+        public string|null $yields = null,
     ) {}
 
     /**
@@ -70,10 +72,7 @@ final readonly class PipeSignature
         $parameters = $handle->parameters();
         $yields = $class->attributes(Yields::class);
 
-        if (count($parameters) !== 1 || $parameters[0]->isVariadic() || $parameters[0]->isPassedByReference()
-            || $takes->filter(self::isObjectType(...))->isEmpty()
-            || $handle->returnType()->filter(self::isGeneratorType(...))->isEmpty() || count($yields) !== 1
-            || ! $handle->isPublicInstance()) {
+        if (self::hasInvalidHandleSignature($parameters, $takes, $handle, $yields)) {
             throw EffectRefused::for($pipe, 'a generator pipe needs one object input, Generator and one Yields');
         }
 
@@ -109,10 +108,37 @@ final readonly class PipeSignature
      */
     private static function firstParameterType(array $parameters): Option
     {
-        if ($parameters === []) {
+        if (! self::hasParameters($parameters)) {
             return None::create();
         }
 
         return $parameters[0]->type();
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $parameters
+     *
+     * @phpstan-assert-if-true !array{} $parameters
+     */
+    private static function hasParameters(array $parameters): bool
+    {
+        return $parameters !== [];
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $parameters
+     * @param  \PhpOption\Option<*>  $takes
+     * @param  \App\Support\Reflection\AttributeList<*>  $yields
+     */
+    private static function hasInvalidHandleSignature(
+        array $parameters,
+        Option $takes,
+        ReflectedMethod $handle,
+        AttributeList $yields,
+    ): bool {
+        return count($parameters) !== 1 || $parameters[0]->isVariadic() || $parameters[0]->isPassedByReference()
+            || $takes->filter(self::isObjectType(...))->isEmpty()
+            || $handle->returnType()->filter(self::isGeneratorType(...))->isEmpty() || count($yields) !== 1
+            || ! $handle->isPublicInstance();
     }
 }

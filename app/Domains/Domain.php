@@ -7,13 +7,10 @@ namespace App\Domains;
 use App\Domains\Bootstrappers\DraftBuildersBootstrapper;
 use App\Domains\Bootstrappers\MigrationsBootstrapper;
 use App\Domains\Bootstrappers\MorphAliasesBootstrapper;
-use App\Domains\Bootstrappers\ScriptDefinitionsBootstrapper;
 use App\Domains\Contracts\DomainBootstrapper;
 use App\Domains\Support\McpToolDiscovery;
 use App\Http\Navigation\Contracts\DraftBuilderProvider;
 use App\Mcp\Tools\JournalTool;
-use App\Scripts\Contracts\ScriptKeywordProvider;
-use App\Scripts\Contracts\ScriptObjectProvider;
 use App\Support\Reflection\Reflector;
 use App\Support\SearchSource;
 
@@ -93,17 +90,12 @@ abstract class Domain
     {
         $fromTraits = $this->traitBootstrappers();
 
-        $scripts = $this instanceof ScriptObjectProvider || $this instanceof ScriptKeywordProvider
-            ? [ScriptDefinitionsBootstrapper::class]
-            : [];
-
         $drafts = $this instanceof DraftBuilderProvider ? [DraftBuildersBootstrapper::class] : [];
 
         $bootstrappers = array_unique([
             MigrationsBootstrapper::class,
             MorphAliasesBootstrapper::class,
             ...$fromTraits,
-            ...$scripts,
             ...$drafts,
             ...$this->bootstrappers(),
         ]);

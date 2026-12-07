@@ -14,7 +14,7 @@ final readonly class PublicOriginCheck
     {
         $host = parse_url($publicOrigin, PHP_URL_HOST);
 
-        if (! is_string($host)) {
+        if (! $this->isHostText($host)) {
             return false;
         }
 
@@ -25,5 +25,11 @@ final readonly class PublicOriginCheck
             [$origin, "{$origin}/"],
             true,
         ) && in_array($address, [$origin, "{$origin}/"], true);
+    }
+
+    /** @phpstan-assert-if-true string $host */
+    private function isHostText(mixed $host): bool
+    {
+        return is_string($host);
     }
 }

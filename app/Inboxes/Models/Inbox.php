@@ -21,7 +21,6 @@ use App\Inboxes\Policies\InboxPolicy;
 use App\Inboxes\Resources\InboxResource;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Models\Message;
-use App\Profiles\Models\ScriptEditorBinding;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Contracts\RootModel;
@@ -50,6 +49,9 @@ use PhpOption\Option;
  * @property-read Collection<int, InboxMember> $activeMembers
  * @property-read InboxMemberSet|null $memberSet
  * @property-read int|null $members_count
+ * @property-read JournalModel|null $scriptEditor
+ *
+ * @method HasOne<JournalModel, $this> scriptEditor()
  *
  * @mixin \Eloquent
  */
@@ -337,13 +339,13 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
      * The inboxes that hold these messages, each with only those messages and their reads loaded.
      *
      * @param  Builder<self>  $query
-     * @param  list<string>  $messageIds
+     * @param  list<string>  $ids
      */
     #[Scope]
-    protected function holdingMessagesWithReads(Builder $query, array $messageIds): void
+    protected function holdingMessagesWithReads(Builder $query, array $ids): void
     {
-        $query->whereHas('messages', static fn (Builder $messages) => $messages->whereKey($messageIds))
-            ->with(['messages' => static fn (HasMany $messages) => $messages->whereKey($messageIds)->with('reads')]);
+        $query->whereHas('messages', static fn (Builder $messages) => $messages->whereKey($ids))
+            ->with(['messages' => static fn (HasMany $messages) => $messages->whereKey($ids)->with('reads')]);
     }
 
     /**
@@ -401,15 +403,5 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
     public function messages(): HasMany
     {
         return $this->hasMany(Message::class, 'inbox_id');
-    }
-
-    /**
-     * The script editor bindings of the record.
-     *
-     * @return HasMany<ScriptEditorBinding, $this>
-     */
-    public function scriptEditorBindings(): HasMany
-    {
-        return $this->hasMany(ScriptEditorBinding::class, 'chat_id');
     }
 }

@@ -8,6 +8,7 @@ use App\Bus\Routines\Enums\OutcomeTag;
 use App\Bus\Routines\Enums\RoutineStatus;
 use App\Bus\Routines\Enums\ScalarType;
 use App\Bus\Routines\Exceptions\RoutinePayloadInvalid;
+use App\Bus\Routines\Models\RoutineEntry;
 use App\Bus\Routines\Models\RoutineRun;
 use Illuminate\Contracts\Container\Container;
 use Spatie\LaravelData\Data;
@@ -37,7 +38,7 @@ final readonly class RoutinePayload
      */
     public function completed(RoutineRun $run, array $output): mixed
     {
-        if ($run->status !== RoutineStatus::Completed || $run->result === null) {
+        if ($this->hasNoCompletedResult($run)) {
             return null;
         }
 
@@ -53,7 +54,7 @@ final readonly class RoutinePayload
         $reader = RoutineRecord::reader(ReadRoutineEntry::class, $position);
         $entry = $reader->read()->getOrElse(null);
 
-        if ($entry === null || $entry->outcome_tag !== OutcomeTag::Returned || $entry->result === null) {
+        if ($this->hasNoReturnedResult($entry)) {
             return null;
         }
 
@@ -99,7 +100,7 @@ final readonly class RoutinePayload
     {
         $decoded = $this->decode($type, $payload);
 
-        if (! $decoded instanceof Data) {
+        if (! $this->isData($decoded)) {
             throw RoutinePayloadInvalid::forType($type->key());
         }
 
@@ -115,7 +116,7 @@ final readonly class RoutinePayload
         foreach ($output as $name) {
             $scalar = ScalarType::tryFrom($name);
 
-            if ($scalar !== null && $scalar->accepts($result)) {
+            if ($this->hasAcceptedScalar($scalar, $result)) {
                 if ($scalar === ScalarType::Void) {
                     return ['type' => $name];
                 }
@@ -126,7 +127,7 @@ final readonly class RoutinePayload
                 ];
             }
 
-            if (is_object($result) && $result::class === $name) {
+            if ($this->hasMatchingObjectType($result, $name)) {
                 $encoded = $this->encodeData(new RoutineType($name, $version), $result);
 
                 return [
@@ -147,7 +148,7 @@ final readonly class RoutinePayload
     {
         $name = $payload['type'] ?? null;
 
-        if (! is_string($name) || ! in_array($name, $output, true)) {
+        if ($this->hasInvalidOutputName($name, $output)) {
             throw RoutinePayloadInvalid::forType(implode('|', $output));
         }
 
@@ -164,7 +165,7 @@ final readonly class RoutinePayload
             return $this->replayScalar($scalar, $result);
         }
 
-        if (is_array($result)) {
+        if ($this->isResultArray($result)) {
             return $this->decode(new RoutineType($name, $version), $result);
         }
 
@@ -186,7 +187,7 @@ final readonly class RoutinePayload
      */
     public static function canonical(array $payload): array
     {
-        if (! array_is_list($payload)) {
+        if (! self::hasPayloadKeys($payload)) {
             ksort($payload, SORT_STRING);
         }
 
@@ -225,14 +226,77 @@ final readonly class RoutinePayload
 
     private static function jsonValue(mixed $value): mixed
     {
-        if (is_array($value)) {
+        if (self::isValueArray($value)) {
             return self::canonical($value);
         }
 
-        if ($value === null || is_scalar($value)) {
+        if (self::isScalarOrNull($value)) {
             return $value;
         }
 
         throw RoutinePayloadInvalid::forType('JSON');
+    }
+
+    /** @phpstan-assert-if-true Data $decoded */
+    private function isData(object $decoded): bool
+    {
+        return $decoded instanceof Data;
+    }
+
+    /** @phpstan-assert-if-true array<array-key, mixed> $result */
+    private function isResultArray(mixed $result): bool
+    {
+        return is_array($result);
+    }
+
+    /** @phpstan-assert-if-true array<array-key, mixed> $value */
+    private static function isValueArray(mixed $value): bool
+    {
+        return is_array($value);
+    }
+
+    private function hasNoCompletedResult(RoutineRun $run): bool
+    {
+        return $run->status !== RoutineStatus::Completed || $run->result === null;
+    }
+
+    /** @phpstan-assert-if-false !=null $entry */
+    private function hasNoReturnedResult(RoutineEntry|null $entry = null): bool
+    {
+        return $entry === null || $entry->outcome_tag !== OutcomeTag::Returned || $entry->result === null;
+    }
+
+    /** @phpstan-assert-if-true !=null $scalar */
+    private function hasAcceptedScalar(ScalarType|null $scalar, mixed $result): bool
+    {
+        return $scalar !== null && $scalar->accepts($result);
+    }
+
+    /** @phpstan-assert-if-true =object $result */
+    private function hasMatchingObjectType(mixed $result, string $name): bool
+    {
+        return is_object($result) && $result::class === $name;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $output
+     *
+     * @phpstan-assert-if-false =string $name
+     */
+    private function hasInvalidOutputName(mixed $name, array $output): bool
+    {
+        return ! is_string($name) || ! in_array($name, $output, true);
+    }
+
+    /** @param  array<array-key, mixed>  $payload */
+    private static function hasPayloadKeys(array $payload): bool
+    {
+        return (bool) (array_is_list($payload));
+    }
+
+    /** @phpstan-assert-if-false !=null $value */
+    private static function isScalarOrNull(mixed $value): bool
+    {
+        return $value === null || is_scalar($value);
     }
 }

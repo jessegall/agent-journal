@@ -17,6 +17,7 @@ use App\Support\Declarations\RegisteredNavigation;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Route;
 use PhpOption\Option;
 use Psr\Log\LoggerInterface;
 use Spatie\LaravelData\Optional;
@@ -112,7 +113,7 @@ final readonly class NavigationBuilder implements NavigationRecordsContract
         $url = $this->urls->route($routeName, $navigation->navigationItem->routeValues, false);
         $query = $navigation->navigationItem->queryValues;
 
-        if ($query === []) {
+        if (! $this->hasQuery($query)) {
             return $url;
         }
 
@@ -133,7 +134,7 @@ final readonly class NavigationBuilder implements NavigationRecordsContract
         foreach ($index->entries() as $candidate) {
             $score = $this->matchScore($candidate, $request);
 
-            if ($score < 0) {
+            if ($this->hasNoMatch($score)) {
                 continue;
             }
 
@@ -143,7 +144,7 @@ final readonly class NavigationBuilder implements NavigationRecordsContract
                 $candidate->key(),
             ];
 
-            if ($bestRank === null || $this->outranks($rank, $bestRank)) {
+            if ($this->hasBetterRank($bestRank, $rank)) {
                 [$best, $bestRank] = [
                     $candidate->path,
                     $rank,
@@ -151,7 +152,7 @@ final readonly class NavigationBuilder implements NavigationRecordsContract
             }
         }
 
-        if ($best === []) {
+        if (! $this->hasBestMatch($best)) {
             return $this->homePathAt($request, $index);
         }
 
@@ -207,7 +208,7 @@ final readonly class NavigationBuilder implements NavigationRecordsContract
 
         $route = $request->route();
 
-        if ($navigation->routeName === null || $route === null || $route->getName() !== $navigation->routeName) {
+        if ($this->hasDifferentRoute($navigation, $route)) {
             return -1;
         }
 
@@ -222,7 +223,7 @@ final readonly class NavigationBuilder implements NavigationRecordsContract
         ];
 
         foreach ($routeArguments as $name => $optionalField) {
-            if ((string) (Option::fromArraysValue($actual, $name)->getOrElse('')) !== $optionalField) {
+            if ($this->hasDifferentArgument($actual, $name, $optionalField)) {
                 return -1;
             }
         }
@@ -240,5 +241,49 @@ final readonly class NavigationBuilder implements NavigationRecordsContract
         }
 
         return $this->urlOf($navigation->routeName, $candidate);
+    }
+
+    /** @phpstan-assert-if-true !array{} $query */
+    private function hasQuery(mixed $query): bool
+    {
+        return $query !== [];
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $best
+     *
+     * @phpstan-assert-if-true !array{} $best
+     */
+    private function hasBestMatch(array $best): bool
+    {
+        return $best !== [];
+    }
+
+    private function hasNoMatch(int $score): bool
+    {
+        return $score < 0;
+    }
+
+    /**
+     * @param  array{int, int, string}|null  $bestRank
+     * @param  array{int, int, string}  $rank
+     */
+    private function hasBetterRank(array|null $bestRank, array $rank): bool
+    {
+        return $bestRank === null || $this->outranks($rank, $bestRank);
+    }
+
+    /** @phpstan-assert-if-false !=null $route */
+    private function hasDifferentRoute(
+        RegisteredNavigation $navigation,
+        Route|null $route = null,
+    ): bool {
+        return $navigation->routeName === null || $route === null || $route->getName() !== $navigation->routeName;
+    }
+
+    /** @param  array<array-key, mixed>  $actual */
+    private function hasDifferentArgument(array $actual, string $name, string $optionalField): bool
+    {
+        return (string) (Option::fromArraysValue($actual, $name)->getOrElse('')) !== $optionalField;
     }
 }

@@ -12,6 +12,7 @@ use App\Messages\Commands\ReadUnreadMessages\ReadUnreadMessagesCommand;
 use App\Messages\Models\Message;
 use App\Resolvers\Agents\AgentResolver;
 use App\States\Data\StackTarget;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
@@ -103,5 +104,10 @@ final class RecordAgentStoppedTest extends TestCase
         $notice = AgentText::of('core.subagents.stopped', ['agent' => $stop->stack->agentId, 'session' => $stop->stack->sessionId]);
 
         return $this->app->make(AgentTextRendererContract::class)->render($notice);
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

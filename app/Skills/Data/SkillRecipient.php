@@ -27,7 +27,7 @@ final class SkillRecipient extends Data
         public readonly string $sessionId,
         public readonly string $environment,
         public readonly StartProfile $profile,
-        public readonly DriverKey|null $driver,
-        public readonly ProviderKey|null $provider,
+        public readonly DriverKey|null $driver = null,
+        public readonly ProviderKey|null $provider = null,
     ) {}
 }

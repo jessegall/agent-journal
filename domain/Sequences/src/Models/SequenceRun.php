@@ -231,7 +231,7 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered,
     /** @param array<array-key, mixed> $steps */
     private static function assertStepExists(array $steps, int $position): void
     {
-        if (! array_is_list($steps) || $position < 1 || $position > count($steps)) {
+        if (! self::hasStepAt($steps, $position)) {
             throw SequenceRunInvalid::step($position);
         }
     }
@@ -248,7 +248,7 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered,
 
     private function advancePosition(int $ended): bool
     {
-        if ($ended === count($this->steps)) {
+        if ($this->isLastStep($ended)) {
             $this->finish();
 
             return true;
@@ -347,5 +347,16 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered,
     public function numberGroup(): BelongsTo
     {
         return $this->belongsTo(NumberGroup::class, 'number_group_id');
+    }
+
+    /** @param array<array-key, mixed> $steps */
+    private static function hasStepAt(array $steps, int $position): bool
+    {
+        return array_is_list($steps) && $position >= 1 && $position <= count($steps);
+    }
+
+    private function isLastStep(int $position): bool
+    {
+        return $position === count($this->steps);
     }
 }

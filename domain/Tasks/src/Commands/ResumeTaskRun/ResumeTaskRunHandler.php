@@ -62,14 +62,14 @@ final readonly class ResumeTaskRunHandler extends TaskCommandHandler
     public function handle(ResumeTaskRunCommand $command): Generator
     {
         $task = $this->task->resolve();
+
         $run = $this->currentRunOf($task, $command->runId);
+        $taskId = $task->id;
 
-        $id = $task->id;
-
-        yield new TakeTaskCommand($id, $run->run_number);
+        yield new TakeTaskCommand($taskId, $run->run_number);
 
         foreach ($this->targets->ofCaller() as $target) {
-            yield new TaskRunResumeRequested($target, $id);
+            yield new TaskRunResumeRequested($target, $taskId);
         }
 
         return $run->run_number;
@@ -90,10 +90,15 @@ final readonly class ResumeTaskRunHandler extends TaskCommandHandler
             throw TaskRunFinished::forRun($run->id);
         }
 
-        if ($task->status !== TaskStatus::Started || ! $task->isCurrentRun($run->run_number)) {
+        if ($this->hasNoCurrentRun($task, $run)) {
             throw TaskRunStale::forRun($task->number, $run->run_number);
         }
 
         return $run;
+    }
+
+    private function hasNoCurrentRun(Task $task, TaskRun $run): bool
+    {
+        return $task->status !== TaskStatus::Started || ! $task->isCurrentRun($run->run_number);
     }
 }

@@ -59,7 +59,7 @@ final readonly class PipeSequence
      */
     private function steps(string|Flow $pipe, mixed $input): Generator
     {
-        if ($pipe instanceof Flow) {
+        if ($this->isFlow($pipe)) {
             return $pipe->run($this, $input);
         }
 
@@ -67,10 +67,26 @@ final readonly class PipeSequence
         $method = $this->reflection->make($pipe)->method('handle');
         $steps = $method->invokeOn($leaf, $input);
 
-        if (! $steps instanceof Generator) {
+        if (! $this->isGenerator($steps)) {
             throw RoutineSignatureInvalid::forMethod($pipe, 'handle');
         }
 
         return $steps;
+    }
+
+    /** @phpstan-assert-if-true Flow $pipe */
+    private function isFlow(string|Flow $pipe): bool
+    {
+        return $pipe instanceof Flow;
+    }
+
+    /**
+     * @phpstan-assert-if-true Generator $steps
+     *
+     * @phpstan-assert-if-false !\Generator $steps
+     */
+    private function isGenerator(mixed $steps): bool
+    {
+        return $steps instanceof Generator;
     }
 }

@@ -94,7 +94,7 @@ final class RemoveRuleTest extends TestCase
     {
         Event::fake([PageChanged::class]);
 
-        $this->app->instance(AccessConfiguration::class, new AccessConfiguration(null));
+        $this->app->instance(AccessConfiguration::class, new AccessConfiguration());
 
         $this->app->make(CommandBus::class)->run(
             new RemoveRuleCommand($this->oldRule()->id),

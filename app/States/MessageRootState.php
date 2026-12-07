@@ -148,7 +148,7 @@ final class MessageRootState extends SessionRootState
             $this->lastInboxId = $inboxId;
         }
 
-        if (count($inboxes) < self::UNREAD_PAGE_LIMIT) {
+        if ($this->isLastInboxPage($inboxes)) {
             $this->lastInboxId = null;
         }
 
@@ -173,8 +173,20 @@ final class MessageRootState extends SessionRootState
             $this->lastReply = ReplyRecoveryCursor::from($message->asResource());
         }
 
-        if (count($messages) < self::REPLY_PAGE_LIMIT) {
+        if ($this->isLastReplyPage($messages)) {
             $this->lastReply = null;
         }
+    }
+
+    /** @param  array<array-key, mixed>  $inboxes */
+    private function isLastInboxPage(array $inboxes): bool
+    {
+        return count($inboxes) < self::UNREAD_PAGE_LIMIT;
+    }
+
+    /** @param  array<array-key, mixed>  $messages */
+    private function isLastReplyPage(array $messages): bool
+    {
+        return count($messages) < self::REPLY_PAGE_LIMIT;
     }
 }

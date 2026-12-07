@@ -11,6 +11,8 @@ use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 use SplFileInfo;
+use Tests\Architecture\Support\HandlerStepSpacing;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Separates multiline expressions from neighbouring statements inside the same block.
@@ -120,6 +122,9 @@ final class BlankLineAroundMultilineStatementFixer implements FixerInterface
             $this->openLineAfter($tokens, $end);
             $this->openLineBefore($tokens, $start);
         }
+
+        $file = ParsedFile::fromCode($file->getPathname(), $tokens->generateCode());
+        $tokens->setCode(HandlerStepSpacing::formatted($file));
     }
 
     /**

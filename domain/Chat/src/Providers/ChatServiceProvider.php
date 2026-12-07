@@ -10,10 +10,10 @@ use App\Access\Dtos\ReadEntitlement;
 use App\Agents\Enums\AccessType;
 use App\Agents\Models\AgentRestart;
 use App\Bus\FactCodecRegistry;
+use App\Domains\ScriptClassRegistry;
 use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Home\HomeSourceRegistry;
 use App\Http\Layouts\Agents\AgentShowPageLayout;
-use App\Http\Pages\Profiles\Script\ProfileScriptPage;
 use App\Http\Sharing\ShellPropsRegistry;
 use App\Inboxes\Contracts\DepartingInboxSource;
 use App\Inboxes\Contracts\InboxMemberRouteRegistry;
@@ -29,6 +29,7 @@ use Domain\Chat\Contracts\Docking\DestinationGate as DestinationGateContract;
 use Domain\Chat\Contracts\Docking\DockRegistry as DockRegistrationContract;
 use Domain\Chat\Contracts\Docking\FallbackDockFinder as FallbackDockFinderContract;
 use Domain\Chat\Dtos\DockedOutput;
+use Domain\Chat\Events\DockChanged;
 use Domain\Chat\Http\ChatPanelReader;
 use Domain\Chat\Http\Layouts\Agents\AgentSheetPageLayout;
 use Domain\Chat\Http\Pages\Agents\AgentChatsPage;
@@ -81,6 +82,7 @@ final class ChatServiceProvider extends ServiceProvider
     }
 
     public function boot(
+        ScriptClassRegistry $scriptClasses,
         ShellPropsRegistry $shellProps,
         ReadEntitlementRegistry $reads,
         GrantRegistry $members,
@@ -92,6 +94,8 @@ final class ChatServiceProvider extends ServiceProvider
         ChildPageRegistry $children,
         FactCodecRegistry $codecs,
     ): void {
+        $scriptClasses->register(DockChanged::class);
+
         $this->registerSources($shellProps, $marks, $codecs, $homeSources);
         $this->registerDockSources($docks);
         $this->registerMembership($members, $memberRoutes, $notificationTargets);
@@ -148,7 +152,7 @@ final class ChatServiceProvider extends ServiceProvider
     private function registerPages(ChildPageRegistry $children): void
     {
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
-        $children->addPanel(ProfileScriptPage::class, ScriptEditorChatPanel::class);
+        $children->addPanel('script-editor', ScriptEditorChatPanel::class);
         $children->addActions(AgentShowPageLayout::class, ChatOfAgent::class);
 
         $children->add(AgentShowPageLayout::class, AgentChatsPage::class);

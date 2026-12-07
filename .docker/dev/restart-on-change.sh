@@ -3,11 +3,20 @@
 # QUIET_SECONDS (10), runs RELOAD_COMMAND if set or else starts the command again. Tests never count as a change.
 set -eu
 
+dev_scripts=$(dirname "$0")
+. "$dev_scripts/lib/watch-files.sh"
+
 main() {
-    local stamp child
-    stamp=$(make_stamp)
+    local stamp quiet child relations
+    stamp=$(mktemp)
+    quiet=$(mktemp)
     child=$(start_command "$@")
-    trap 'stop_command "$child"; exit 0' TERM INT
+    relations=
+    if [ "${WATCH_RELATION_API:-0}" = 1 ]; then
+        sh "$dev_scripts/watch-relation-api.sh" &
+        relations=$!
+    fi
+    trap 'stop_command "$child"; if [ -n "$relations" ]; then stop_command "$relations"; fi; rm -f "$stamp" "$quiet"; exit 0' TERM INT
 
     while true; do
         sleep "${POLL_SECONDS:-2}"
@@ -15,19 +24,11 @@ main() {
         if ! is_running "$child"; then
             child=$(start_command "$@")
         elif has_changes "$stamp"; then
-            wait_for_quiet
+            wait_for_quiet has_changes touch "$quiet"
             touch "$stamp"
             child=$(apply_change "$child" "$@")
         fi
     done
-}
-
-# A file whose time marks the last start: a PHP file newer than it is a change.
-make_stamp() {
-    local stamp
-    stamp=$(mktemp)
-    touch "$stamp"
-    echo "$stamp"
 }
 
 # The command runs in the background, printing to the container's own output, and its process id is printed.
@@ -54,22 +55,8 @@ apply_change() {
 
 has_changes() {
     local changed
-    changed=$(find app domain config routes database -newer "$1" -name '*.php' -not -path '*/tests/*' -print 2>/dev/null | head -n 1)
+    changed=$(find app domain config routes database -newer "$1" -name '*.php' -not -path '*/tests/*' -print -quit 2>/dev/null || true)
     [ -n "$changed" ] || [ composer.lock -nt "$1" ]
-}
-
-# A burst of edits counts once: it waits until no PHP file changed for the quiet period.
-wait_for_quiet() {
-    local quiet
-    quiet=$(make_stamp)
-    sleep "${QUIET_SECONDS:-10}"
-
-    while has_changes "$quiet"; do
-        touch "$quiet"
-        sleep "${QUIET_SECONDS:-10}"
-    done
-
-    rm -f "$quiet"
 }
 
 is_running() {

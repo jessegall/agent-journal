@@ -31,7 +31,7 @@ final readonly class AssignmentResult
     /**
      * The record moved from one holder, or none, to another, or none.
      */
-    public static function changed(RecordIdentity $record, Assignment|null $before, Assignment|null $after): self
+    public static function changed(RecordIdentity $record, Assignment|null $before = null, Assignment|null $after = null): self
     {
         return new self(
             [new AssignmentOutcome($record, $after, AssignmentOutcomeType::Changed)],
@@ -42,7 +42,7 @@ final readonly class AssignmentResult
     /**
      * The record kept the holder it had, or stayed unheld.
      */
-    public static function unchanged(RecordIdentity $record, Assignment|null $current): self
+    public static function unchanged(RecordIdentity $record, Assignment|null $current = null): self
     {
         return new self([new AssignmentOutcome($record, $current, AssignmentOutcomeType::Unchanged)], []);
     }

@@ -8,9 +8,8 @@ use App\Agents\Commands\RequestAgentSessionDeparture\RequestAgentSessionDepartur
 use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
-use App\Profiles\Models\Profile;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Profiles\ProfileResolver;
+use App\Sessions\Contracts\AgentProfileReader;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
@@ -19,8 +18,6 @@ use Generator;
 use Illuminate\Support\Collection;
 
 // ----------[ Scopes ]----------
-
-#[Scoped(Profile::class, new PredicateScope('withKey', new Bind('profileKey')))]
 
 #[Scoped(AgentSession::class, new PredicateScope('revocationBatch', new Bind('profileKey'), new Bind('revision')))]
 
@@ -34,17 +31,18 @@ use Illuminate\Support\Collection;
 final readonly class StopRevokedSessionsHandler implements CommandHandler
 {
     /**
-     * @param  ProfileResolver<Profile>  $profile
      * @param  AgentSessionResolver<Collection<int, AgentSession>>  $sessions
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        private ProfileResolver $profile,
-
         #[Resolve(Resolve::COLLECTION)]
         private AgentSessionResolver $sessions,
+
+        // ----------[ Dependencies ]----------
+
+        private AgentProfileReader $profiles,
 
     ) {}
 
@@ -53,7 +51,7 @@ final readonly class StopRevokedSessionsHandler implements CommandHandler
      */
     public function handle(StopRevokedSessionsCommand $command): Generator
     {
-        if (! $this->profile->resolve()->isRevisionRetired($command->revision)) {
+        if (! $this->profiles->isRevisionRetired($command->profileKey, $command->revision)) {
             return 0;
         }
 

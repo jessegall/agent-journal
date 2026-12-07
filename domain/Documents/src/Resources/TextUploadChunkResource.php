@@ -22,7 +22,7 @@ final class TextUploadChunkResource extends Resource
         public readonly string $uploadId,
         public readonly int $position,
         public readonly string $encodedText,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        public readonly CarbonImmutable|null $createdAt = null,
+        public readonly CarbonImmutable|null $updatedAt = null,
     ) {}
 }

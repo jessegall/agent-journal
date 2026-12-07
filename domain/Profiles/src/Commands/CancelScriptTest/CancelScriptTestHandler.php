@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Profiles\Commands\CancelScriptTest;
+
+use App\Bus\Attributes\Atomic;
+use App\Bus\Contracts\CommandHandler;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Lock;
+use Domain\Scripts\Commands\CancelScriptTestRun\CancelScriptTestRunCommand;
+use Domain\Scripts\Exceptions\ScriptInputRefused;
+use Domain\Scripts\Models\ScriptTestRun;
+use Domain\Scripts\Resolvers\ScriptTestRunResolver;
+use Generator;
+
+#[Atomic]
+final readonly class CancelScriptTestHandler implements CommandHandler
+{
+    /**
+     * @param  ScriptTestRunResolver<ScriptTestRun>  $run
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Bind, Lock]
+        private ScriptTestRunResolver $run,
+
+    ) {}
+
+    /**
+     * @return Generator<int, CancelScriptTestRunCommand, mixed, void>
+     */
+    public function handle(CancelScriptTestCommand $command): Generator
+    {
+        $run = $this->run->resolve();
+
+        if ($this->belongsToDifferentProfile($run, $command)) {
+            throw ScriptInputRefused::invalidScenario();
+        }
+
+        yield new CancelScriptTestRunCommand($run->id);
+    }
+
+    private function belongsToDifferentProfile(
+        ScriptTestRun $run,
+        CancelScriptTestCommand $command,
+    ): bool {
+        return $run->source_key !== $command->profile->key;
+    }
+}

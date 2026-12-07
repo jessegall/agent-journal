@@ -149,6 +149,11 @@ final readonly class DomainEntry
         return in_array($other->className(), $this->requires, true);
     }
 
+    public function hasOptionalRequirement(self $other): bool
+    {
+        return in_array($other->className(), $this->optionalRequires, true);
+    }
+
     /**
      * The names of the domains this domain requires.
      *
@@ -232,7 +237,7 @@ final readonly class DomainEntry
     {
         $both = array_values(array_intersect($requires, $optionalRequires));
 
-        if ($both !== []) {
+        if (self::hasConflictingDeclarations($both)) {
             throw RequiredDomainTwice::for($name, self::nameOf($both[0]));
         }
     }
@@ -243,18 +248,29 @@ final readonly class DomainEntry
      */
     private static function checkedRequirements(string $name, string $className, array $requires): array
     {
-        $seen = [];
-
         foreach ($requires as $requiredClass) {
             if (! Reflector::factory()->isSubclassOf($requiredClass, Domain::class)) {
                 throw NotADomain::for($requiredClass);
             }
+        }
 
-            if ($requiredClass === $className) {
+        return self::distinctRequirements($name, $className, $requires);
+    }
+
+    /**
+     * @param  list<class-string<Domain>>  $requires
+     * @return list<class-string<Domain>>
+     */
+    private static function distinctRequirements(string $name, string $className, array $requires): array
+    {
+        $seen = [];
+
+        foreach ($requires as $requiredClass) {
+            if (self::namesRequiredDomain($requiredClass, $className)) {
                 throw DomainRequiresItself::for($name);
             }
 
-            if (in_array($requiredClass, $seen, true)) {
+            if (self::hasSeenRequiredClass($requiredClass, $seen)) {
                 throw RequiredDomainTwice::for($name, self::nameOf($requiredClass));
             }
 
@@ -275,7 +291,7 @@ final readonly class DomainEntry
         $checked = [];
 
         foreach ($skills as $class) {
-            if (! Reflector::exists($class) || Reflector::of($class)->not()->isClass()) {
+            if (self::hasInvalidDeclarationClass($class)) {
                 throw SkillDeclarationRefused::for($name, $class, 'no such class exists');
             }
 
@@ -283,7 +299,7 @@ final readonly class DomainEntry
                 throw SkillDeclarationRefused::for($name, $class, 'it does not implement '.Skill::class);
             }
 
-            if (stripos(ltrim($class, '\\'), $namespace.'\\') !== 0) {
+            if (self::hasForeignDeclarationClass($class, $namespace)) {
                 throw SkillDeclarationRefused::for($name, $class, 'it lies outside the domain\'s own package');
             }
 
@@ -640,7 +656,7 @@ final readonly class DomainEntry
      */
     private static function providedSkills(Domain $domain, string $name, string $namespace): array
     {
-        if (! $domain instanceof SkillProvider) {
+        if (! self::isSkillProvider($domain)) {
             return [];
         }
 
@@ -652,7 +668,7 @@ final readonly class DomainEntry
      */
     private static function providedSkillConditions(Domain $domain, string $name): array
     {
-        if (! $domain instanceof SkillConditionProvider) {
+        if (! self::isSkillConditionProvider($domain)) {
             return [];
         }
 
@@ -683,7 +699,7 @@ final readonly class DomainEntry
 
         $folder = dirname($file);
         $requires = self::checkedRequirements($name, $className, $domain->requires());
-        $optionalRequires = self::checkedRequirements($name, $className, $domain->optionalRequires());
+        $optionalRequires = self::distinctRequirements($name, $className, $domain->optionalRequires());
         self::assertRequiredOnce($name, $requires, $optionalRequires);
         $settings = self::settingsOf($domain);
         $skills = self::providedSkills($domain, $name, $namespace);
@@ -705,7 +721,7 @@ final readonly class DomainEntry
 
     private static function settingsOf(Domain $domain): SettingsDefinition
     {
-        if ($domain instanceof SettingsProvider) {
+        if (self::isSettingsProvider($domain)) {
             return $domain->settings();
         }
 
@@ -721,5 +737,50 @@ final readonly class DomainEntry
         foreach ($domain->overviewContributions() as $contribution) {
             $registration->registerOverviewContribution($contribution);
         }
+    }
+
+    /** @phpstan-assert-if-true SkillProvider $domain */
+    private static function isSkillProvider(Domain $domain): bool
+    {
+        return $domain instanceof SkillProvider;
+    }
+
+    /** @phpstan-assert-if-true SkillConditionProvider $domain */
+    private static function isSkillConditionProvider(Domain $domain): bool
+    {
+        return $domain instanceof SkillConditionProvider;
+    }
+
+    /** @phpstan-assert-if-true SettingsProvider $domain */
+    private static function isSettingsProvider(Domain $domain): bool
+    {
+        return $domain instanceof SettingsProvider;
+    }
+
+    /** @phpstan-assert-if-true !array{} $both */
+    private static function hasConflictingDeclarations(mixed $both): bool
+    {
+        return $both !== [];
+    }
+
+    private static function namesRequiredDomain(string $class, string $className): bool
+    {
+        return $class === $className;
+    }
+
+    /** @param  array<array-key, mixed>  $seen */
+    private static function hasSeenRequiredClass(string $class, array $seen): bool
+    {
+        return in_array($class, $seen, true);
+    }
+
+    private static function hasInvalidDeclarationClass(string $class): bool
+    {
+        return ! Reflector::exists($class) || Reflector::of($class)->not()->isClass();
+    }
+
+    private static function hasForeignDeclarationClass(string $class, string $namespace): bool
+    {
+        return stripos(ltrim($class, '\\'), $namespace.'\\') !== 0;
     }
 }

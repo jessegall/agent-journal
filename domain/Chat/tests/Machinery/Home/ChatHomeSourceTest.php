@@ -11,6 +11,7 @@ use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Domain\Chat\Tests\TestCase;
 use Domain\Questions\Tests\Fixtures\QuestionFixtureBuilder;
 use Spatie\LaravelData\Optional;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 
@@ -54,5 +55,10 @@ final class ChatHomeSourceTest extends TestCase
     private function addressAndTone(HomeNeedData $need): array
     {
         return [$need->href, $need->tone];
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

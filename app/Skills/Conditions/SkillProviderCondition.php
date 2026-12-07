@@ -32,11 +32,7 @@ final readonly class SkillProviderCondition implements SkillCondition
             return ConditionResult::unavailable('provider-unavailable');
         }
 
-        if (in_array(
-            $recipient->provider->key,
-            $this->keyTexts(),
-            true,
-        )) {
+        if ($this->matchesProvider($recipient)) {
             return ConditionResult::match('provider-listed');
         }
 
@@ -58,5 +54,14 @@ final readonly class SkillProviderCondition implements SkillCondition
     private function keyTexts(): array
     {
         return array_map(fn (ProviderKey $key) => $key->key, $this->keys);
+    }
+
+    private function matchesProvider(SkillRecipient $recipient): bool
+    {
+        return in_array(
+            $recipient->provider->key,
+            $this->keyTexts(),
+            true,
+        );
     }
 }

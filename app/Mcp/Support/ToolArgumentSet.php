@@ -7,7 +7,7 @@ namespace App\Mcp\Support;
 use App\Mcp\Exceptions\ContinuationInvalid;
 use App\Mcp\Exceptions\ToolArgumentInvalid;
 use App\Mcp\Exceptions\ToolArgumentUnknown;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use App\Support\RecordReference;
 use BackedEnum;
 use Illuminate\Contracts\Support\Arrayable;
@@ -100,7 +100,7 @@ final readonly class ToolArgumentSet implements Arrayable
         $declared = [];
 
         foreach ($arguments as $name => $argument) {
-            if (! is_string($name) || ! in_array($name, $fields, true)) {
+            if (self::hasUnrecognizedField($name, $fields)) {
                 throw ToolArgumentUnknown::for($context, (string) $name);
             }
 
@@ -135,7 +135,7 @@ final readonly class ToolArgumentSet implements Arrayable
      */
     public function optionalObject(string $name, array $fields): self|null
     {
-        if (array_key_exists($name, $this->arguments)) {
+        if ($this->hasArgument($name)) {
             return $this->object($name, $fields);
         }
 
@@ -170,7 +170,7 @@ final readonly class ToolArgumentSet implements Arrayable
 
     public function optionalUlid(string $name): string|null
     {
-        if (array_key_exists($name, $this->arguments)) {
+        if ($this->hasArgument($name)) {
             return $this->ulid($name);
         }
 
@@ -191,11 +191,11 @@ final readonly class ToolArgumentSet implements Arrayable
     {
         $argument = $this->arguments[$name] ?? null;
 
-        if (is_int($argument)) {
+        if ($this->isArgumentInteger($argument)) {
             return $this->positiveInteger($name);
         }
 
-        if (is_string($argument) && RecordReference::isNumber($argument)) {
+        if ($this->isNumberReference($argument)) {
             return (int) $argument;
         }
 
@@ -207,7 +207,7 @@ final readonly class ToolArgumentSet implements Arrayable
      */
     public function optionalList(string $name): array
     {
-        if (array_key_exists($name, $this->arguments)) {
+        if ($this->hasArgument($name)) {
             return $this->list($name);
         }
 
@@ -221,7 +221,7 @@ final readonly class ToolArgumentSet implements Arrayable
     {
         $ids = $this->list($name);
 
-        if ($ids === []) {
+        if (! $this->hasRecordIds($ids)) {
             throw ToolArgumentInvalid::for($name, 'at least one ULID');
         }
 
@@ -242,7 +242,7 @@ final readonly class ToolArgumentSet implements Arrayable
     {
         $argument = $this->arguments[$name] ?? null;
 
-        if (! is_array($argument) || $argument === [] || ! array_is_list($argument)) {
+        if (! $this->isNonEmptyList($argument)) {
             throw ToolArgumentInvalid::for($name, 'a list of objects');
         }
 
@@ -270,12 +270,12 @@ final readonly class ToolArgumentSet implements Arrayable
      */
     public function continuation(): string|null
     {
-        if (! array_key_exists('continuation', $this->arguments)) {
+        if (! $this->hasArgument('continuation')) {
             return null;
         }
 
         foreach (self::FIRST_PAGE_FILTERS as $filter) {
-            if (array_key_exists($filter, $this->arguments)) {
+            if ($this->hasArgument($filter)) {
                 throw ContinuationInvalid::withFilters($filter);
             }
         }
@@ -290,7 +290,7 @@ final readonly class ToolArgumentSet implements Arrayable
     {
         $argument = $this->arguments[$name] ?? null;
 
-        if (! is_int($argument) || $argument < 1 || $argument > $largest) {
+        if (! $this->isPositiveWithinLimit($argument, $largest)) {
             $expected = $this->expected($largest);
 
             throw ToolArgumentInvalid::for($name, $expected);
@@ -308,7 +308,7 @@ final readonly class ToolArgumentSet implements Arrayable
     {
         $argument = $this->arguments[$name] ?? null;
 
-        if (! is_int($argument) || $argument < 0) {
+        if (! $this->isWholeNumber($argument)) {
             throw ToolArgumentInvalid::for($name, 'a whole number of at least 0');
         }
 
@@ -317,7 +317,7 @@ final readonly class ToolArgumentSet implements Arrayable
 
     public function optionalWholeNumber(string $name): int|null
     {
-        if (array_key_exists($name, $this->arguments)) {
+        if ($this->hasArgument($name)) {
             return $this->wholeNumber($name);
         }
 
@@ -326,7 +326,7 @@ final readonly class ToolArgumentSet implements Arrayable
 
     public function wholeNumberOr(string $name, int $default): int
     {
-        if (array_key_exists($name, $this->arguments)) {
+        if ($this->hasArgument($name)) {
             return $this->wholeNumber($name);
         }
 
@@ -340,7 +340,7 @@ final readonly class ToolArgumentSet implements Arrayable
      */
     public function positiveIntegerOr(string $name, int $default, int $largest = PHP_INT_MAX): int
     {
-        if (array_key_exists($name, $this->arguments)) {
+        if ($this->hasArgument($name)) {
             return $this->positiveInteger($name, $largest);
         }
 
@@ -354,7 +354,7 @@ final readonly class ToolArgumentSet implements Arrayable
     {
         $argument = $this->arguments[$name] ?? null;
 
-        if (! is_string($argument)) {
+        if (! $this->isArgumentText($argument)) {
             throw ToolArgumentInvalid::for($name, 'text');
         }
 
@@ -366,9 +366,9 @@ final readonly class ToolArgumentSet implements Arrayable
      *
      * @throws ToolArgumentInvalid
      */
-    public function profileKey(): ProfileKey
+    public function profileKey(): StartProfileKey
     {
-        return ProfileKey::fromString($this->text('profile'));
+        return StartProfileKey::fromString($this->text('profile'));
     }
 
     /**
@@ -378,11 +378,11 @@ final readonly class ToolArgumentSet implements Arrayable
      */
     public function flag(string $name): bool
     {
-        if (! array_key_exists($name, $this->arguments)) {
+        if (! $this->hasArgument($name)) {
             return false;
         }
 
-        if (! is_bool($this->arguments[$name])) {
+        if (! $this->hasBooleanArgument($name)) {
             throw ToolArgumentInvalid::for($name, 'true or false');
         }
 
@@ -396,11 +396,11 @@ final readonly class ToolArgumentSet implements Arrayable
      */
     public function optionalPositiveInteger(string $name): int|null
     {
-        if (! array_key_exists($name, $this->arguments)) {
+        if (! $this->hasArgument($name)) {
             return null;
         }
 
-        if (! is_int($this->arguments[$name])) {
+        if (! $this->hasIntegerArgument($name)) {
             throw ToolArgumentInvalid::for($name, 'a whole number');
         }
 
@@ -444,10 +444,7 @@ final readonly class ToolArgumentSet implements Arrayable
     {
         $argument = $this->arguments[$name] ?? null;
 
-        if (! is_array($argument)
-            || ! array_is_list($argument)
-            || array_filter($argument, is_string(...)) !== $argument
-        ) {
+        if (! $this->isTextList($argument)) {
             throw ToolArgumentInvalid::for($name, 'a list of texts');
         }
 
@@ -466,7 +463,7 @@ final readonly class ToolArgumentSet implements Arrayable
      */
     public function stateValues(string $type): array
     {
-        if (! array_key_exists(self::STATES, $this->arguments)) {
+        if (! $this->hasArgument(self::STATES)) {
             return [];
         }
 
@@ -492,7 +489,7 @@ final readonly class ToolArgumentSet implements Arrayable
     {
         $argument = $this->arguments[$name] ?? null;
 
-        if (! is_string($argument) || ! in_array($argument, $values, true)) {
+        if (! $this->isAllowedChoice($argument, $values)) {
             throw ToolArgumentInvalid::for($name, 'one of '.implode(', ', $values));
         }
 
@@ -512,7 +509,7 @@ final readonly class ToolArgumentSet implements Arrayable
         $argument = $this->arguments[$name] ?? null;
         $expected = 'one of '.self::valuesOf($type);
 
-        if (! is_string($argument) && ! is_int($argument)) {
+        if ($this->hasInvalidReference($argument)) {
             throw ToolArgumentInvalid::for($name, $expected);
         }
 
@@ -527,7 +524,7 @@ final readonly class ToolArgumentSet implements Arrayable
      */
     public function enumOr(string $name, BackedEnum $default): BackedEnum
     {
-        if (array_key_exists($name, $this->arguments)) {
+        if ($this->hasArgument($name)) {
             return $this->enum($name, $default::class);
         }
 
@@ -542,7 +539,7 @@ final readonly class ToolArgumentSet implements Arrayable
      */
     public function optionalEnum(string $name, string $type): BackedEnum|null
     {
-        if (array_key_exists($name, $this->arguments)) {
+        if ($this->hasArgument($name)) {
             return $this->enum($name, $type);
         }
 
@@ -577,10 +574,108 @@ final readonly class ToolArgumentSet implements Arrayable
     {
         $argument = $this->arguments[$name] ?? null;
 
-        if (! is_array($argument) || array_is_list($argument)) {
+        if (! $this->isObjectArgument($argument)) {
             throw ToolArgumentInvalid::for($name, 'an object');
         }
 
         return $argument;
+    }
+
+    /** @phpstan-assert-if-true int $argument */
+    private function isArgumentInteger(mixed $argument): bool
+    {
+        return is_int($argument);
+    }
+
+    private function isNumberReference(mixed $argument): bool
+    {
+        return is_string($argument) && RecordReference::isNumber($argument);
+    }
+
+    /** @phpstan-assert-if-true =non-empty-list<mixed> $argument */
+    private function isNonEmptyList(mixed $argument): bool
+    {
+        return is_array($argument) && $argument !== [] && array_is_list($argument);
+    }
+
+    /** @phpstan-assert-if-true =positive-int $argument */
+    private function isPositiveWithinLimit(mixed $argument, int $largest): bool
+    {
+        return is_int($argument) && $argument >= 1 && $argument <= $largest;
+    }
+
+    /** @phpstan-assert-if-true non-negative-int $argument */
+    private function isWholeNumber(mixed $argument): bool
+    {
+        return is_int($argument) && $argument >= 0;
+    }
+
+    /** @phpstan-assert-if-true list<string> $argument */
+    private function isTextList(mixed $argument): bool
+    {
+        return is_array($argument) && array_is_list($argument) && array_filter($argument, is_string(...)) === $argument;
+    }
+
+    /**
+     * @param  list<string>  $values
+     *
+     * @phpstan-assert-if-true =string $argument
+     */
+    private function isAllowedChoice(mixed $argument, array $values): bool
+    {
+        return is_string($argument) && in_array($argument, $values, true);
+    }
+
+    /** @phpstan-assert-if-true =array<string, mixed> $argument */
+    private function isObjectArgument(mixed $argument): bool
+    {
+        return is_array($argument) && ! array_is_list($argument);
+    }
+
+    /** @phpstan-assert-if-true string $argument */
+    private function isArgumentText(mixed $argument): bool
+    {
+        return is_string($argument);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $ids
+     *
+     * @phpstan-assert-if-true !array{} $ids
+     */
+    private function hasRecordIds(array $ids): bool
+    {
+        return $ids !== [];
+    }
+
+    private function hasArgument(string $name): bool
+    {
+        return array_key_exists($name, $this->arguments);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $fields
+     *
+     * @phpstan-assert-if-false =string $name
+     */
+    private static function hasUnrecognizedField(mixed $name, array $fields): bool
+    {
+        return ! is_string($name) || ! in_array($name, $fields, true);
+    }
+
+    private function hasBooleanArgument(string $name): bool
+    {
+        return is_bool($this->arguments[$name]);
+    }
+
+    private function hasIntegerArgument(string $name): bool
+    {
+        return is_int($this->arguments[$name]);
+    }
+
+    /** @phpstan-assert-if-true !=string $argument */
+    private function hasInvalidReference(mixed $argument): bool
+    {
+        return ! is_string($argument) && ! is_int($argument);
     }
 }

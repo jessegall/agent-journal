@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Agents\Contracts\HookInput;
-use App\Scripts\Contracts\ScriptedMomentRunner;
 use App\States\Contracts\Events\Event;
+use App\States\Contracts\ScriptedMomentRunner;
 use App\States\Declarations\StateMethod;
 use App\States\Declarations\StateMethodRegistry;
 use App\States\Frames\Frame;

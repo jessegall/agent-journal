@@ -2,8 +2,9 @@
 import ItemAction from "@domain/chat/components/button/ItemAction.vue";
 import Icon from "@components/icon/Icon.vue";
 import HintText from "@components/Text/HintText.vue";
-import AddAccountWizard from "@domain/accounts/exports/AddAccountWizard";
-import type { AccountListData, WizardRequest } from "@domain/accounts/exports/AddAccountWizard";
+import AddAccountWizard from "@components/addAccount/AddAccountWizard.vue";
+import type { AccountListData } from "@generated/types/accounts";
+import type { WizardRequest } from "@components/addAccount/signIn";
 import { router, usePage } from "@inertiajs/vue3";
 import { ref } from "vue";
 

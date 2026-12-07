@@ -61,7 +61,7 @@ final class RecordRepository implements RecordProviderRegistration, RecordReposi
         foreach ($this->providerOfType->keys() as $type) {
             $provider = $this->providerOf($type);
 
-            if ($provider->referenceWord() === $reference->type) {
+            if ($this->acceptsReferenceType($provider, $reference)) {
                 return $provider->identityOf($reference->number);
             }
         }
@@ -120,5 +120,12 @@ final class RecordRepository implements RecordProviderRegistration, RecordReposi
     private function providerOf(string $type): RecordProvider
     {
         return Container::getInstance()->make($this->providerOfType->get($type));
+    }
+
+    private function acceptsReferenceType(
+        RecordProvider $provider,
+        RecordReference $reference,
+    ): bool {
+        return $provider->referenceWord() === $reference->type;
     }
 }

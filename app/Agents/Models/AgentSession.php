@@ -11,9 +11,6 @@ use App\Agents\Models\Concerns\Api\AgentSessionRelationApi;
 use App\Agents\Resources\AgentSessionResource;
 use App\Drivers\DriverKey;
 use App\Mcp\Concerns\Linkable;
-use App\Profiles\Models\Profile;
-use App\Profiles\ProfileKey;
-use App\Profiles\StartProfilePin;
 use App\Projects\Models\HostMachineFolder;
 use App\Sessions\Data\SessionProjectVersion;
 use App\Sessions\Dtos\SessionOptions;
@@ -34,6 +31,8 @@ use App\Sessions\Models\SessionProject;
 use App\Sessions\Models\SessionSwitch;
 use App\Sessions\Models\SessionToken;
 use App\Sessions\Models\SessionTurn;
+use App\Sessions\Support\StartProfileKey;
+use App\Sessions\Support\StartProfilePin;
 use App\Skills\Data\StartProfile;
 use App\Skills\Models\SkillGeneration;
 use App\Skills\Models\SkillReadEntry;
@@ -61,7 +60,7 @@ use PhpOption\Option;
  * @property string $account_id
  * @property string $model
  * @property string $effort
- * @property ProfileKey $profile_key
+ * @property StartProfileKey $profile_key
  * @property int $profile_revision
  * @property string|null $turn_failure
  * @property string|null $skill_generation_id
@@ -129,7 +128,7 @@ final class AgentSession extends JournalModel implements RootModel
             'ended_at' => 'immutable_datetime',
             'departure_requested_at' => 'immutable_datetime',
             'last_heartbeat_at' => 'immutable_datetime',
-            'profile_key' => StringValueCast::class.':'.ProfileKey::class,
+            'profile_key' => StringValueCast::class.':'.StartProfileKey::class,
             'driver_key' => StringValueCast::class.':'.DriverKey::class,
             'profile_revision' => 'integer',
             'work_container_generation' => 'integer',
@@ -222,11 +221,11 @@ final class AgentSession extends JournalModel implements RootModel
             return false;
         }
 
-        if ($this->work_container_id === $containerId) {
+        if ($this->hasSameContainer($containerId)) {
             return in_array($this->work_container_generation, [$generation, $generation + 1], true);
         }
 
-        if ($this->work_container_generation !== $generation) {
+        if ($this->hasDifferentContainerGeneration($generation)) {
             return false;
         }
 
@@ -364,14 +363,6 @@ final class AgentSession extends JournalModel implements RootModel
     public function hasSkill(string $key): bool
     {
         return in_array($key, $this->skill_keys, true);
-    }
-
-    /**
-     * Whether the profile revision the session started from was retired.
-     */
-    public function isOnRetiredProfile(): bool
-    {
-        return $this->profile->isRevisionRetired($this->profile_revision);
     }
 
     // ----------[ Getters ]----------
@@ -806,7 +797,7 @@ final class AgentSession extends JournalModel implements RootModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function fromProfileRevision(Builder $query, ProfileKey $key, int $revision): void
+    protected function fromProfileRevision(Builder $query, StartProfileKey $key, int $revision): void
     {
         $query->where('profile_key', $key->key)->where('profile_revision', $revision);
     }
@@ -817,7 +808,7 @@ final class AgentSession extends JournalModel implements RootModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function revocationBatch(Builder $query, ProfileKey $key, int $revision): void
+    protected function revocationBatch(Builder $query, StartProfileKey $key, int $revision): void
     {
         $query->running()->fromProfileRevision($key, $revision)->limit(self::REVOCATION_BATCH);
     }
@@ -999,13 +990,13 @@ final class AgentSession extends JournalModel implements RootModel
         return $this->hasMany(SkillReadEntry::class, 'session_id');
     }
 
-    /**
-     * The profile the record runs a revision of.
-     *
-     * @return BelongsTo<Profile, $this>
-     */
-    public function profile(): BelongsTo
+    private function hasSameContainer(string $containerId): bool
     {
-        return $this->belongsTo(Profile::class, 'profile_key', 'key');
+        return $this->work_container_id === $containerId;
+    }
+
+    private function hasDifferentContainerGeneration(int $generation): bool
+    {
+        return $this->work_container_generation !== $generation;
     }
 }

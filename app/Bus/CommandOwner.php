@@ -47,7 +47,7 @@ final readonly class CommandOwner
      */
     public function holdsIn(string $folder, string $class): bool
     {
-        if (! str_starts_with($class, "{$this->namespace}\\")) {
+        if (! $this->ownsClass($class)) {
             return false;
         }
 
@@ -65,5 +65,10 @@ final readonly class CommandOwner
     public function requiresOwner(string $name): bool
     {
         return $name === self::CORE || in_array($name, $this->requires, true);
+    }
+
+    private function ownsClass(string $class): bool
+    {
+        return str_starts_with($class, "{$this->namespace}\\");
     }
 }

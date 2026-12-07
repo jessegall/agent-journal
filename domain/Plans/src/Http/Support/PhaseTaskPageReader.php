@@ -25,10 +25,15 @@ final readonly class PhaseTaskPageReader
 
         $key = 'phase'.$page->phase;
 
-        if ($page->isRevisionChanged) {
+        if ($this->hasRevisionChanged($page)) {
             return [$key => $page];
         }
 
         return [$key => new ScrolledList(new PhaseTaskScroll($page), 'number')];
+    }
+
+    private function hasRevisionChanged(PhaseTaskPageData $page): bool
+    {
+        return (bool) ($page->isRevisionChanged);
     }
 }

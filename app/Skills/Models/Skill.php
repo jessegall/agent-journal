@@ -25,7 +25,6 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
@@ -69,7 +68,7 @@ final class Skill extends JournalModel implements Numbered, RootModel
     /**
      * A new stored skill under its key, owned by the actor that creates it; it has no revision yet.
      */
-    public static function create(SkillKey $key, ActorReference $owner, string|null $environment): self
+    public static function create(SkillKey $key, ActorReference $owner, string|null $environment = null): self
     {
         $skill = new self();
         $skill->key = $key->key;
@@ -177,14 +176,6 @@ final class Skill extends JournalModel implements Numbered, RootModel
 
     // ----------[ Asserts ]----------
 
-    /** @phpstan-assert !null $this->currentRevision */
-    public function assertCurrentRevisionExists(): void
-    {
-        if ($this->currentRevision === null) {
-            throw new ModelNotFoundException()->setModel(SkillRevision::class);
-        }
-    }
-
     /**
      * Refuses a skill that has no revision yet.
      *
@@ -213,7 +204,7 @@ final class Skill extends JournalModel implements Numbered, RootModel
 
         $latest = $revision->revision;
 
-        if ($latest !== $expectedRevision) {
+        if ($this->hasChangedRevision($latest, $expectedRevision)) {
             throw SkillRevisionConflict::latest($this->key, $latest);
         }
     }
@@ -284,5 +275,10 @@ final class Skill extends JournalModel implements Numbered, RootModel
     public function requests(): HasMany
     {
         return $this->hasMany(SkillRequest::class, 'skill_id');
+    }
+
+    private function hasChangedRevision(int $latest, int $expectedRevision): bool
+    {
+        return $latest !== $expectedRevision;
     }
 }

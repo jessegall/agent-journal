@@ -21,7 +21,7 @@ final class ProjectResource extends Resource
         public readonly string $key,
         public readonly string $label,
         public readonly string $folderName,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        public readonly CarbonImmutable|null $createdAt = null,
+        public readonly CarbonImmutable|null $updatedAt = null,
     ) {}
 }

@@ -12,8 +12,8 @@ final readonly class RankedAgent
 {
     public function __construct(
         public string $agentId,
-        public string|null $inboxId,
-        public string|null $lastActiveAt,
+        public string|null $inboxId = null,
+        public string|null $lastActiveAt = null,
         public string|null $chatName = null,
     ) {}
 }

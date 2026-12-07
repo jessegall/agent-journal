@@ -44,7 +44,7 @@ final readonly class ScopeTargetValidator implements ScopeValidator
     {
         $predicate = $scope->predicate();
 
-        if ($predicate === '') {
+        if (! self::hasPredicate($predicate)) {
             return;
         }
 
@@ -74,5 +74,11 @@ final readonly class ScopeTargetValidator implements ScopeValidator
 
         return $declaration->hasMethod($predicate)
             && $declaration->method($predicate)->attributes(ScopeAttribute::class)->first()->isDefined();
+    }
+
+    /** @phpstan-assert-if-true !'' $predicate */
+    private static function hasPredicate(mixed $predicate): bool
+    {
+        return $predicate !== '';
     }
 }

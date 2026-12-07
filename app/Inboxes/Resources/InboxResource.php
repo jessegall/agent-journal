@@ -22,7 +22,7 @@ class InboxResource extends Resource
         public readonly string $label,
         public readonly bool $forwardsMembers,
         public readonly int $lastMessageNumber,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        public readonly CarbonImmutable|null $createdAt = null,
+        public readonly CarbonImmutable|null $updatedAt = null,
     ) {}
 }

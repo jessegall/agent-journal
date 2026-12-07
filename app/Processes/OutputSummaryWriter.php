@@ -13,6 +13,7 @@ use App\Processes\Run\SegmentResult;
 use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\ActiveRuleSet;
 use App\Support\Resolver\Attributes\Resolver;
+use PhpOption\Option;
 
 /**
  * Describes each segment of a run: how it ended and its result as the one receipt gate answers it, never a pass read
@@ -71,13 +72,13 @@ final readonly class OutputSummaryWriter
         $found = $segment->currentAssessment();
 
         if ($found->isEmpty()) {
-            if ($this->assessments->pairOf($segment) !== []) {
+            if ($this->hasAssessment($segment)) {
                 return SegmentResult::reading();
             }
 
             $request = $this->request->openForOperation($segment->operation)->optional()->resolve();
 
-            if ($this->rules->registry()->needsReader($segment->operation) && $request->isDefined()) {
+            if ($this->hasUnapprovedReaderRequest($segment, $request)) {
                 return SegmentResult::noReader($request->get()->id);
             }
 
@@ -89,5 +90,18 @@ final readonly class OutputSummaryWriter
         $codes = array_map(fn (OutputProblem $problem) => $problem->code->value, $result->problems->items());
 
         return SegmentResult::unavailable($codes);
+    }
+
+    private function hasAssessment(SegmentRun $segment): bool
+    {
+        return $this->assessments->pairOf($segment) !== [];
+    }
+
+    /** @param  \PhpOption\Option<*>  $request */
+    private function hasUnapprovedReaderRequest(
+        SegmentRun $segment,
+        Option $request,
+    ): bool {
+        return $this->rules->registry()->needsReader($segment->operation) && $request->isDefined();
     }
 }

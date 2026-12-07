@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Enums;
 
-use App\Profiles\BuiltInAuthorizationCatalogue;
+use App\Access\BuiltInAuthorizationCatalogue;
 
 /**
  * The built-in profile bases the tool contract is written for.

@@ -45,7 +45,9 @@ final readonly class ApproveRuleBundleHandler implements CommandHandler
     {
         $bundle = $this->installedBundle($command);
         $project = $this->projects->find();
+
         $project->createModuleRuleBundle($bundle, $command->actor());
+
         $approval = $this->bundle->forBundle($project, $bundle)->one()->resolve();
 
         yield BundleActivated::forApproval($approval)->afterCommit();
@@ -71,10 +73,16 @@ final readonly class ApproveRuleBundleHandler implements CommandHandler
 
         $installed = array_values($bundles);
 
-        if ($installed === []) {
+        if (! $this->hasInstalled($installed)) {
             throw ApprovalRefused::bundleChanged($module);
         }
 
         return $installed[0];
+    }
+
+    /** @phpstan-assert-if-true !array{} $installed */
+    private function hasInstalled(mixed $installed): bool
+    {
+        return $installed !== [];
     }
 }

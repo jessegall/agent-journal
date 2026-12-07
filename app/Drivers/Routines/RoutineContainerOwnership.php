@@ -79,7 +79,7 @@ final readonly class RoutineContainerOwnership
         $operation = $found->config->labels[ContainerOwnership::OPERATION] ?? null;
         $entry = $this->entry($operation);
 
-        if ($entry === null || $entry->workflow_id !== $runId || $this->hasUnresolvedAttempt($entry)) {
+        if ($this->hasNoResolvedEntryForRun($entry, $runId)) {
             return false;
         }
 
@@ -94,12 +94,12 @@ final readonly class RoutineContainerOwnership
         return $run !== null && ! $run->status->isRunnable() && $run->status !== RoutineStatus::Blocked;
     }
 
-    private static function hasRoutineLabel(string|null $operation): bool
+    private static function hasRoutineLabel(string|null $operation = null): bool
     {
         return $operation !== null && str_starts_with($operation, self::PREFIX);
     }
 
-    private function entry(string|null $operation): RoutineEntry|null
+    private function entry(string|null $operation = null): RoutineEntry|null
     {
         if ($operation === null) {
             return null;
@@ -107,8 +107,7 @@ final readonly class RoutineContainerOwnership
 
         $operationSegments = explode('/', $operation);
 
-        if (count($operationSegments) !== 3 || $operationSegments[0] !== 'routine' || ! Str::isUlid($operationSegments[1])
-            || ActionDirection::tryFrom($operationSegments[2]) !== ActionDirection::Forward) {
+        if ($this->hasInvalidOperationPath($operationSegments)) {
             return null;
         }
 
@@ -123,5 +122,18 @@ final readonly class RoutineContainerOwnership
         $reader = RoutineRecord::reader(ReadUnresolvedRoutineAttempt::class, $scope);
 
         return $reader->exists();
+    }
+
+    /** @phpstan-assert-if-false !=null $entry */
+    private function hasNoResolvedEntryForRun(RoutineEntry|null $entry, string $runId): bool
+    {
+        return $entry === null || $entry->workflow_id !== $runId || $this->hasUnresolvedAttempt($entry);
+    }
+
+    /** @param  array<array-key, mixed>  $segments */
+    private function hasInvalidOperationPath(array $segments): bool
+    {
+        return count($segments) !== 3 || $segments[0] !== 'routine' || ! Str::isUlid($segments[1])
+            || ActionDirection::tryFrom($segments[2]) !== ActionDirection::Forward;
     }
 }

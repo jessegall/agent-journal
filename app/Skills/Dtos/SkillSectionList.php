@@ -38,10 +38,16 @@ final class SkillSectionList extends Dto
      */
     public function resolve(MarkdownExcerptReader $pieces, SkillOwner $owner, string $name): array
     {
-        if (is_string($this->source)) {
+        if ($this->isSourceText()) {
             return $pieces->sectionsOf($this->source, $owner, $name);
         }
 
         return $this->source;
+    }
+
+    /** @phpstan-assert-if-true string $this->source */
+    private function isSourceText(): bool
+    {
+        return is_string($this->source);
     }
 }

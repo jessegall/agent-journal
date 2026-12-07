@@ -10,8 +10,10 @@ use App\Agents\Dtos\AgentStart;
 use App\Agents\Dtos\AgentStartConfiguration;
 use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
-use App\Profiles\Data\ProfileBase;
+use App\Sessions\Data\ProfileBase;
+use App\Settings\Contracts\EnabledSettingsGroup as EnabledGroupValues;
 use App\Settings\Contracts\SettingsRepository;
+use App\Settings\DisabledSettingsGroup;
 use App\Settings\EnabledSettingsGroup;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
@@ -52,7 +54,7 @@ final readonly class ReporterStart
     {
         $group = $this->values->group($this->settings->reporter);
 
-        if (! $group instanceof EnabledSettingsGroup) {
+        if (! self::isReporterEnabled($group)) {
             return false;
         }
 
@@ -99,11 +101,17 @@ final readonly class ReporterStart
     {
         $group = $this->values->group($this->settings->reporter);
 
-        if (! $group instanceof EnabledSettingsGroup) {
+        if (! self::isReporterEnabled($group)) {
             throw ReporterUnavailable::off();
         }
 
         return $group;
+    }
+
+    /** @phpstan-assert-if-true EnabledSettingsGroup $group */
+    private static function isReporterEnabled(EnabledGroupValues|DisabledSettingsGroup $group): bool
+    {
+        return $group instanceof EnabledSettingsGroup;
     }
 
     private function providerOf(EnabledSettingsGroup $group): DriverKey

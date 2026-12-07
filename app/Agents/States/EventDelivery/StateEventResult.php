@@ -41,7 +41,7 @@ final readonly class StateEventResult
         $pushes = [];
 
         foreach ($replied as $piece) {
-            if ($piece instanceof AgentState) {
+            if (self::isState($piece)) {
                 $pushes[] = $piece;
 
                 continue;
@@ -51,6 +51,16 @@ final readonly class StateEventResult
         }
 
         return new self($selection->frame->record(), $selection->method, $selection->slot, $effects, $pushes);
+    }
+
+    /**
+     * @param  Command<mixed>|AgentState|Event  $piece
+     *
+     * @phpstan-assert-if-true AgentState $piece
+     */
+    private static function isState(Command|AgentState|Event $piece): bool
+    {
+        return $piece instanceof AgentState;
     }
 
     public static function forWork(SelectedStateMethod $selection, StackWork $work): self

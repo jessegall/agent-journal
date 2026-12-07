@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Access\Contracts\PolicyCatalogue;
-use App\Access\Dtos\PolicyDefinition;
-use App\Access\Policies\UserAccountPolicy;
-use App\Agents\Enums\AccessType;
 use App\Bus\Contracts\CommandRefusal;
 use App\Bus\Contracts\Refusals\StartRefusal;
 use App\Console\Commands\GenerateClientManifest;
@@ -125,7 +121,7 @@ final class WebServiceProvider extends ServiceProvider
         string $code,
         array $errors,
     ): RedirectResponse {
-        if (! array_key_exists('command', $errors)) {
+        if (! self::hasCommandError($errors)) {
             return $responses->backWith(CommandRefusal::CODE_FLASH_KEY, $code);
         }
 
@@ -137,7 +133,7 @@ final class WebServiceProvider extends ServiceProvider
      */
     private static function fieldErrorOf(CommandRefusal $refusal): array
     {
-        if ($refusal instanceof FieldRefusal) {
+        if (self::isFieldRefusal($refusal)) {
             return [$refusal->field() => $refusal->fieldError()];
         }
 
@@ -150,7 +146,7 @@ final class WebServiceProvider extends ServiceProvider
      */
     private static function fieldOf(CommandRefusal $refusal): string
     {
-        if ($refusal instanceof StartRefusal) {
+        if (self::isStartRefusal($refusal)) {
             return $refusal->reason()->remedy()->type->field();
         }
 
@@ -172,7 +168,7 @@ final class WebServiceProvider extends ServiceProvider
 
     private function renderRefusals(ExceptionHandler $exceptions, PageActionResponder $responses): void
     {
-        if (! $exceptions instanceof Handler) {
+        if (! $this->isHandler($exceptions)) {
             return;
         }
 
@@ -180,7 +176,7 @@ final class WebServiceProvider extends ServiceProvider
             Throwable $failure,
             Request $request,
         ) use ($responses): JsonResponse|RedirectResponse|Response|null {
-            if (! $failure instanceof CommandRefusal || $failure instanceof ValidationException) {
+            if ($this->hasNoRenderableCommandRefusal($failure)) {
                 return null;
             }
 
@@ -204,7 +200,7 @@ final class WebServiceProvider extends ServiceProvider
         // A coded refusal of a read, such as a page cursor that no longer fits, answers with its own status, so a
         // partial reload receives why its read was refused.
         $exceptions->renderable(function (Throwable $refused, Request $request): JsonResponse|Response|null {
-            if (! $refused instanceof CodedRefusal || ! $request->hasSession() || $refused instanceof CommandRefusal) {
+            if ($this->hasNoRenderableCodedRefusal($refused, $request)) {
                 return null;
             }
 
@@ -309,7 +305,6 @@ final class WebServiceProvider extends ServiceProvider
             'connections',
             'processes',
             'profiles',
-            'scripts',
             'settings',
             'setups',
             'sharing',
@@ -324,5 +319,41 @@ final class WebServiceProvider extends ServiceProvider
         $broadcast->routes(['middleware' => ['web', 'auth', 'journal.user']]);
 
         $broadcast->channel(UserChannel::PATTERN, UserChannel::class);
+    }
+
+    /** @phpstan-assert-if-true FieldRefusal $refusal */
+    private static function isFieldRefusal(CommandRefusal $refusal): bool
+    {
+        return $refusal instanceof FieldRefusal;
+    }
+
+    /** @phpstan-assert-if-true StartRefusal $refusal */
+    private static function isStartRefusal(CommandRefusal $refusal): bool
+    {
+        return $refusal instanceof StartRefusal;
+    }
+
+    /** @phpstan-assert-if-true Handler $exceptions */
+    private function isHandler(ExceptionHandler $exceptions): bool
+    {
+        return $exceptions instanceof Handler;
+    }
+
+    /** @param  array<array-key, mixed>  $errors */
+    private static function hasCommandError(array $errors): bool
+    {
+        return array_key_exists('command', $errors);
+    }
+
+    /** @phpstan-assert-if-false =\App\Bus\Contracts\CommandRefusal $failure */
+    private function hasNoRenderableCommandRefusal(Throwable $failure): bool
+    {
+        return ! $failure instanceof CommandRefusal || $failure instanceof ValidationException;
+    }
+
+    /** @phpstan-assert-if-false =\App\Sharing\Contracts\Refusals\CodedRefusal $refused */
+    private function hasNoRenderableCodedRefusal(Throwable $refused, Request $request): bool
+    {
+        return ! $refused instanceof CodedRefusal || ! $request->hasSession() || $refused instanceof CommandRefusal;
     }
 }

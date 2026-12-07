@@ -70,7 +70,7 @@ final class PipelineChain
      */
     private function through(string|Step $step, array $carried): array
     {
-        if ($step instanceof Step) {
+        if ($this->isStep($step)) {
             return $step->carriesOn($carried, $this->follow(...));
         }
 
@@ -90,7 +90,7 @@ final class PipelineChain
             return $carried;
         }
 
-        if (! $signature->takesContext) {
+        if (! $this->takesPipeContext($signature)) {
             $this->checkTaken($step, self::typeNames($signature->takes), $carried);
         }
 
@@ -98,7 +98,7 @@ final class PipelineChain
             return [$signature->yields];
         }
 
-        if (! $signature->takesNext) {
+        if (! $this->takesContinuation($signature)) {
             return self::typeNames($signature->returns);
         }
 
@@ -162,10 +162,31 @@ final class PipelineChain
      */
     private static function namesOf(DeclaredType $type): array
     {
-        if ($type->members !== []) {
+        if (self::hasMembers($type)) {
             return array_merge(...array_map(self::namesOf(...), $type->members));
         }
 
         return [$type->name()];
+    }
+
+    /** @phpstan-assert-if-true Step $step */
+    private function isStep(string|Step $step): bool
+    {
+        return $step instanceof Step;
+    }
+
+    private static function hasMembers(DeclaredType $type): bool
+    {
+        return $type->members !== [];
+    }
+
+    private function takesPipeContext(PipeSignature $signature): bool
+    {
+        return (bool) ($signature->takesContext);
+    }
+
+    private function takesContinuation(PipeSignature $signature): bool
+    {
+        return (bool) ($signature->takesNext);
     }
 }

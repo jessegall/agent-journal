@@ -27,6 +27,7 @@ use Domain\Documents\Models\DocumentClose;
 use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Tests\TestCase;
 use Illuminate\Contracts\Events\Dispatcher;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestId;
@@ -98,12 +99,17 @@ final class CloseDocumentTest extends TestCase
         );
     }
 
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
+    }
+
     public function test_two_saves_close_into_exactly_one_next_revision(): void
     {
         $draft = $this->bus()->run(new OpenDocumentCommand('1'))->get();
 
         $draft = $this->bus()->run(
-            new EditDocumentCommand($draft->target(), new SectionEdit('3', self::RISKS_TEXT, null)),
+            new EditDocumentCommand($draft->target(), new SectionEdit('3', self::RISKS_TEXT)),
         )->get();
 
         $draft = $this->bus()->run(

@@ -18,6 +18,6 @@ final class DockReplyData extends Data
     public function __construct(
         public readonly DockOutcome $outcome,
         #[Ulid]
-        public readonly string|null $entryId,
+        public readonly string|null $entryId = null,
     ) {}
 }

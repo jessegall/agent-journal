@@ -53,18 +53,17 @@ final readonly class FocusTaskHandler extends TaskCommandHandler
         $this->focuses->focus($command->actor(), $task);
 
         foreach ($this->targets->ofCaller() as $target) {
-            $id = $task->id;
-
+            $taskId = $task->id;
             $alreadyCurrent = $this->states->top($target)->filter(
                 fn (Frame $frame) => $frame->state instanceof WorkOnTasksState
-                    && $frame->state->stateSubject()->id === $id,
+                    && $frame->state->stateSubject()->id === $taskId,
             );
 
             if ($alreadyCurrent->isDefined()) {
                 continue;
             }
 
-            yield new TaskFocusChanged($target, $id);
+            yield new TaskFocusChanged($target, $taskId);
         }
     }
 }

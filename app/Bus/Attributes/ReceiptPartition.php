@@ -35,14 +35,26 @@ final readonly class ReceiptPartition
 
     private static function plain(mixed $value): mixed
     {
-        if ($value instanceof ActorReference) {
+        if (self::isActorReference($value)) {
             return $value->text();
         }
 
-        if (is_array($value)) {
+        if (self::isValueArray($value)) {
             return array_map(self::plain(...), $value);
         }
 
         return $value;
+    }
+
+    /** @phpstan-assert-if-true ActorReference $value */
+    private static function isActorReference(mixed $value): bool
+    {
+        return $value instanceof ActorReference;
+    }
+
+    /** @phpstan-assert-if-true array<array-key, mixed> $value */
+    private static function isValueArray(mixed $value): bool
+    {
+        return is_array($value);
     }
 }

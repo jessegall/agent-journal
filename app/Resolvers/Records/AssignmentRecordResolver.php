@@ -169,7 +169,7 @@ class AssignmentRecordResolver extends ModelResolver
      * @param  JournalBuilder<AssignmentRecord>  $ordered
      * @return list<string>
      */
-    private static function idsAfter(JournalBuilder $ordered, string|null $after): array
+    private static function idsAfter(JournalBuilder $ordered, string|null $after = null): array
     {
         if ($after !== null) {
             $ordered->recordAfter($after);

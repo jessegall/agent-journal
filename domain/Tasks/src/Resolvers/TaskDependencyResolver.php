@@ -150,7 +150,7 @@ class TaskDependencyResolver extends ModelResolver
      */
     private static function readWithin(JournalBuilder $query, array $ids): array
     {
-        if ($ids === []) {
+        if (! self::hasRecordIds($ids)) {
             return [];
         }
 
@@ -161,5 +161,15 @@ class TaskDependencyResolver extends ModelResolver
         $within = array_filter($waits->all(), fn (TaskDependency $wait) => isset($among[$wait->prerequisite_task_id]));
 
         return array_values($within);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $ids
+     *
+     * @phpstan-assert-if-true !array{} $ids
+     */
+    private static function hasRecordIds(array $ids): bool
+    {
+        return $ids !== [];
     }
 }

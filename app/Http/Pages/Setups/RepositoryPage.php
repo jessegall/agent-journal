@@ -47,7 +47,7 @@ final class RepositoryPage extends SetupStepPageLayout
 
     protected function title(): string
     {
-        if ($this->accountReader->resolve()->isConnected) {
+        if ($this->isAccountConnected()) {
             return 'Choose a repository';
         }
 
@@ -58,7 +58,7 @@ final class RepositoryPage extends SetupStepPageLayout
     {
         $login = $this->accountReader->resolve()->login;
 
-        if (is_string($login)) {
+        if ($this->isLoginText($login)) {
             return "Signed in as {$login}";
         }
 
@@ -68,5 +68,16 @@ final class RepositoryPage extends SetupStepPageLayout
     protected function back(): SetupActionData
     {
         return new SetupActionData('Back', 'back');
+    }
+
+    /** @phpstan-assert-if-true string $login */
+    private function isLoginText(mixed $login): bool
+    {
+        return is_string($login);
+    }
+
+    private function isAccountConnected(): bool
+    {
+        return (bool) ($this->accountReader->resolve()->isConnected);
     }
 }

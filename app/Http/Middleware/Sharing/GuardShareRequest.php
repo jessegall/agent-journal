@@ -24,7 +24,7 @@ final readonly class GuardShareRequest
 
     public function handle(Request $request, Closure $next): Response
     {
-        if (! in_array($request->getMethod(), self::METHODS, true)) {
+        if (! $this->isAllowedMethod($request)) {
             return $this->responses->refused(405);
         }
 
@@ -36,5 +36,10 @@ final readonly class GuardShareRequest
         $request->headers->remove('Cookie');
 
         return $next($request);
+    }
+
+    private function isAllowedMethod(Request $request): bool
+    {
+        return in_array($request->getMethod(), self::METHODS, true);
     }
 }

@@ -46,6 +46,7 @@ final readonly class CreateSkillHandler implements CommandHandler
     public function handle(CreateSkillCommand $command): SkillRevisionResult
     {
         $key = $command->skillKey();
+
         $inputDigest = $this->inputDigest($command, $key);
 
         return $this->writes->once(
@@ -62,7 +63,7 @@ final readonly class CreateSkillHandler implements CommandHandler
     {
         $draft = $command->draft;
 
-        if ($draft instanceof SkillDraft) {
+        if ($this->hasSkillDraft($draft)) {
             $draftInput = "{$key->key}|{$draft->digest()}";
 
             return hash('sha256', $draftInput);
@@ -86,7 +87,7 @@ final readonly class CreateSkillHandler implements CommandHandler
         $author = $this->writes->author();
         $draft = $command->draft;
 
-        if (! $draft instanceof SkillDraft) {
+        if (! $this->hasSkillDraft($draft)) {
             return $this->copied($key, $author, (string) $command->sourceKey);
         }
 
@@ -114,5 +115,11 @@ final readonly class CreateSkillHandler implements CommandHandler
             $source->key->key,
             $source->rendered->digest,
         );
+    }
+
+    /** @phpstan-assert-if-true SkillDraft $draft */
+    private function hasSkillDraft(mixed $draft): bool
+    {
+        return $draft instanceof SkillDraft;
     }
 }

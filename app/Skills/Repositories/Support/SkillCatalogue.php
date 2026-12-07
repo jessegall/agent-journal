@@ -49,7 +49,7 @@ final readonly class SkillCatalogue implements SkillRepository
     ): self {
         $skillsByKey = self::shippedSkills($registry, $container, $renderer, $conditions);
 
-        self::addStoredSkills($skillsByKey, $stored, $renderer);
+        $skillsByKey = self::withStoredSkills($skillsByKey, $stored, $renderer);
 
         return new self($skillsByKey);
     }
@@ -82,7 +82,7 @@ final readonly class SkillCatalogue implements SkillRepository
                 $key = SkillKey::fromString($skill->key());
                 $owner->assertKey($key);
 
-                if (array_key_exists($key->key, $skillsByKey)) {
+                if (self::hasDuplicateSkillKey($key, $skillsByKey)) {
                     throw SkillConflict::between($key->key, $skillsByKey[$key->key]->owner, $owner->name);
                 }
 
@@ -110,18 +110,21 @@ final readonly class SkillCatalogue implements SkillRepository
         return $skillsByKey;
     }
 
-    /** @param array<string, SkillEntry> $byKey */
-    private static function addStoredSkills(
-        array &$byKey,
+    /**
+     * @param  array<string, SkillEntry>  $byKey
+     * @return array<string, SkillEntry>
+     */
+    private static function withStoredSkills(
+        array $byKey,
         StoredSkillsResolver $stored,
         CanonicalRenderer $renderer,
-    ): void {
+    ): array {
         $storedOwner = SkillOwner::stored();
 
         foreach ($stored->resolve() as $storedSkill) {
             $key = SkillKey::fromString($storedSkill->key());
 
-            if (array_key_exists($key->key, $byKey)) {
+            if (self::hasDuplicateSelectedKey($key, $byKey)) {
                 throw SkillConflict::between($key->key, $byKey[$key->key]->owner, $storedOwner->name);
             }
 
@@ -139,5 +142,19 @@ final readonly class SkillCatalogue implements SkillRepository
                 false,
             );
         }
+
+        return $byKey;
+    }
+
+    /** @param  array<array-key, mixed>  $skillsByKey */
+    private static function hasDuplicateSkillKey(SkillKey $key, array $skillsByKey): bool
+    {
+        return array_key_exists($key->key, $skillsByKey);
+    }
+
+    /** @param  array<array-key, mixed>  $byKey */
+    private static function hasDuplicateSelectedKey(SkillKey $key, array $byKey): bool
+    {
+        return array_key_exists($key->key, $byKey);
     }
 }

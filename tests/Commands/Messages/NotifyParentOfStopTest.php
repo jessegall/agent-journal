@@ -10,6 +10,7 @@ use App\Agents\Dtos\AgentText;
 use App\Bus\Enums\CommandEntry;
 use App\Messages\Commands\NotifyParentOfStop\NotifyParentOfStopCommand;
 use App\Messages\Models\Message;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
@@ -45,5 +46,10 @@ final class NotifyParentOfStopTest extends TestCase
         $this->assertSame($inbox->id, $message->inbox_id);
         $this->assertSame($this->app->make(AgentTextRenderer::class)->render($text), $message->body);
         $this->assertTrue($message->sender->isSameAs(ActorReference::system()));
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

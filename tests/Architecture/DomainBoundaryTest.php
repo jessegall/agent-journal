@@ -44,7 +44,8 @@ final class DomainBoundaryTest extends TestCase
         $planted = PlanStructureEditor::class;
 
         try {
-            file_put_contents($seeder, str_replace('use Illuminate\\Database\\Seeder;', "use Illuminate\\Database\\Seeder;\nuse {$planted};", $original));
+            $namespace = 'namespace Database\\Seeders;';
+            file_put_contents($seeder, str_replace($namespace, "{$namespace}\n\nuse {$planted};", $original));
             $violations = $this->checker($registry)->compositionViolations(NamesUsedAnywhere::usesIn([$seeder], $roots), base_path());
         } finally {
             file_put_contents($seeder, $original);

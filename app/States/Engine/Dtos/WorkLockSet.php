@@ -50,7 +50,7 @@ final class WorkLockSet extends Dto
      */
     public function covers(object $command): bool
     {
-        if (! $command instanceof TickSubjectLock) {
+        if (! $this->isTickSubjectLock($command)) {
             return true;
         }
 
@@ -60,5 +60,11 @@ final class WorkLockSet extends Dto
             $command->lockedSubjects(),
             fn (WorkOccurrence $subject) => in_array($subject->lockKey(), $held, true),
         );
+    }
+
+    /** @phpstan-assert-if-true TickSubjectLock $command */
+    private function isTickSubjectLock(object $command): bool
+    {
+        return $command instanceof TickSubjectLock;
     }
 }

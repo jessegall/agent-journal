@@ -46,11 +46,11 @@ final class SkillAvailability extends Data
      */
     public function exclusionOf(SkillKey $key): string|null
     {
-        if ($key->key === new JournalSkill()->key()) {
+        if ($this->isJournalSkill($key)) {
             return null;
         }
 
-        if (in_array($key->key, $this->disabledKeys, true)) {
+        if ($this->isDisabledKey($key)) {
             return 'disabled';
         }
 
@@ -83,5 +83,15 @@ final class SkillAvailability extends Data
     private function accessOf(string $key): SkillAccess
     {
         return $this->accesses[$key] ?? SkillAccess::Access;
+    }
+
+    private function isDisabledKey(SkillKey $key): bool
+    {
+        return in_array($key->key, $this->disabledKeys, true);
+    }
+
+    private function isJournalSkill(SkillKey $key): bool
+    {
+        return $key->key === new JournalSkill()->key();
     }
 }

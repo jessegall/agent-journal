@@ -24,8 +24,13 @@ final readonly class RetentionPeriod
      */
     public function assertLongerThan(HookRetryWindow $retryWindow): void
     {
-        if ($this->hookCallDays * 86400 <= $retryWindow->seconds) {
+        if ($this->expiresWithinRetryWindow($retryWindow)) {
             throw RetentionTooShort::forDays($this->hookCallDays, $retryWindow->seconds);
         }
+    }
+
+    private function expiresWithinRetryWindow(HookRetryWindow $window): bool
+    {
+        return $this->hookCallDays * 86400 <= $window->seconds;
     }
 }

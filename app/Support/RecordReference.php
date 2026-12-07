@@ -13,14 +13,14 @@ use Illuminate\Support\Str;
  */
 final readonly class RecordReference
 {
-    private function __construct(public string $type, public int $number, public RecordReference|null $parent) {}
+    private function __construct(public string $type, public int $number, public RecordReference|null $parent = null) {}
 
     /**
      * A record numbered across the journal, such as task 47.
      */
     public static function of(string $type, int $number): self
     {
-        return new self($type, $number, null);
+        return new self($type, $number);
     }
 
     /**
@@ -48,7 +48,9 @@ final readonly class RecordReference
      */
     public static function parse(string $text): self
     {
-        if (preg_match('/^([a-z][a-z-]*) (\S+)$/', $text, $pieces) !== 1) {
+        $hasRecordReference = preg_match('/^([a-z][a-z-]*) (\S+)$/', $text, $pieces) === 1;
+
+        if (! $hasRecordReference) {
             throw InvalidRecordReference::unreadable($text);
         }
 

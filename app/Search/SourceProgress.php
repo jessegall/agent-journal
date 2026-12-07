@@ -9,6 +9,7 @@ use App\Search\Dtos\BufferedHit;
 use App\Search\Dtos\SearchBatch;
 use App\Search\Dtos\SearchResult;
 use App\Search\Dtos\SourcePosition;
+use App\Search\Dtos\Support\BufferedSearchMatch;
 
 /**
  * Where one source of a search stands: the position to ask it from next, whether its range is exhausted, the
@@ -48,13 +49,10 @@ final class SourceProgress
      */
     public function keepStillMatching(SearchBatch $current): array
     {
-        $kept = [];
+        $matches = $this->matchingHits($current);
+        $this->buffer = $matches->buffer;
 
-        $fresh = $this->matchingHits($current, $kept);
-
-        $this->buffer = $kept;
-
-        return $fresh;
+        return $matches->results;
     }
 
     public function head(): BufferedHit|null
@@ -112,24 +110,21 @@ final class SourceProgress
         return $this->advancePosition($outcome);
     }
 
-    /**
-     * @param  list<BufferedHit>  $kept
-     * @return array<string, SearchResult>
-     */
-    private function matchingHits(SearchBatch $current, array &$kept): array
+    private function matchingHits(SearchBatch $current): BufferedSearchMatch
     {
+        $kept = [];
         $fresh = [];
 
         foreach ($this->buffer as $held) {
             $match = $current->currentMatch($held->identity);
 
-            if ($match !== null && $match->score === $held->score) {
+            if ($this->hasSameScore($match, $held)) {
                 $kept[] = $held;
                 $fresh[$held->identity->key()] = $match;
             }
         }
 
-        return $fresh;
+        return new BufferedSearchMatch($kept, $fresh);
     }
 
     private function advancePosition(BatchOutcome $outcome): bool
@@ -145,5 +140,11 @@ final class SourceProgress
         $this->isExhausted = $outcome->isLastBatch();
 
         return true;
+    }
+
+    /** @phpstan-assert-if-true !=null $match */
+    private function hasSameScore(SearchResult|null $match, BufferedHit $held): bool
+    {
+        return $match !== null && $match->score === $held->score;
     }
 }

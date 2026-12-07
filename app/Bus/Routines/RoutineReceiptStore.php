@@ -22,7 +22,7 @@ final readonly class RoutineReceiptStore
     {
         $this->assertTransaction();
         $encoded = $this->payload->freeze($types, $key->command->version, $result);
-        RoutineCommandReceipt::record($key, OutcomeTag::Returned, $encoded, null);
+        RoutineCommandReceipt::record($key, OutcomeTag::Returned, $encoded);
     }
 
     public function refuse(ReceiptKey $key, string $code): void
@@ -43,7 +43,7 @@ final readonly class RoutineReceiptStore
     {
         $receipt = $this->read($key);
 
-        if ($receipt->outcome_tag === OutcomeTag::Thrown && $receipt->failure_code !== null) {
+        if ($this->hasRecordedFailure($receipt)) {
             return RoutineOutcome::failed($receipt->failure_code);
         }
 
@@ -60,8 +60,7 @@ final readonly class RoutineReceiptStore
     {
         $receipt = $this->find($key)->getOrElse(null);
 
-        if ($receipt === null || $receipt->command_type !== $key->command->name
-            || $receipt->command_version !== $key->command->version) {
+        if ($this->hasNoMatchingReceipt($receipt, $key)) {
             throw RoutineReceiptUncertain::forAction($key->identity);
         }
 
@@ -83,5 +82,19 @@ final readonly class RoutineReceiptStore
         if (! $this->transaction->isOpen()) {
             throw RoutineAdmissionClosed::outsideTransaction();
         }
+    }
+
+    private function hasRecordedFailure(RoutineCommandReceipt $receipt): bool
+    {
+        return $receipt->outcome_tag === OutcomeTag::Thrown && $receipt->failure_code !== null;
+    }
+
+    /** @phpstan-assert-if-false !=null $receipt */
+    private function hasNoMatchingReceipt(
+        RoutineCommandReceipt|null $receipt,
+        ReceiptKey $key,
+    ): bool {
+        return $receipt === null || $receipt->command_type !== $key->command->name
+            || $receipt->command_version !== $key->command->version;
     }
 }

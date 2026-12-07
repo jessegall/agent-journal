@@ -8,6 +8,7 @@ use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Contracts\Scope;
+use App\Support\Resolver\Contracts\ScopeSource;
 use App\Support\Resolver\Contracts\ScopeValidator;
 use App\Support\Resolver\Contracts\SourcedScope;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
@@ -33,19 +34,19 @@ final readonly class ScopeSourceValidator implements ScopeValidator
      */
     protected function validateScope(Scope $scope): void
     {
-        if (! $scope instanceof SourcedScope) {
+        if (! $this->isSourcedScope($scope)) {
             return;
         }
 
         $source = $scope->source;
 
-        if ($source instanceof Bind) {
+        if ($this->isBind($source)) {
             self::assertPathDeclared($source, $this->entries);
 
             return;
         }
 
-        if (! $source instanceof ModelResolver || ! $scope->acceptsSourceOf($source::modelClass())) {
+        if ($this->hasIncompatibleSource($source, $scope)) {
             throw EntryValueRefused::sourceOfOtherTarget($scope::class, $source::class);
         }
 
@@ -62,7 +63,7 @@ final readonly class ScopeSourceValidator implements ScopeValidator
         $words = explode('.', $path);
         $entry = self::entryOf($bind, $entries);
 
-        if (! array_key_exists($entry, $entries)) {
+        if (! self::hasSourceEntry($entry, $entries)) {
             throw EntryValueRefused::unknownWord($path, $entry);
         }
 
@@ -84,11 +85,17 @@ final readonly class ScopeSourceValidator implements ScopeValidator
             return $reflector->method($word)->returnType()->map(self::nameOf(...))->getOrElse('mixed');
         }
 
-        if (! $reflector->hasProperty($word) || ! $reflector->property($word)->isPublic()) {
+        if (! self::hasPublicProperty($reflector, $word)) {
             throw EntryValueRefused::unknownWord($path, $word);
         }
 
         return $reflector->property($word)->type()->map(self::nameOf(...))->getOrElse('mixed');
+    }
+
+    /** @param Reflector<object> $reflector */
+    private static function hasPublicProperty(Reflector $reflector, string $word): bool
+    {
+        return $reflector->hasProperty($word) && $reflector->property($word)->isPublic();
     }
 
     private static function nameOf(DeclaredType $type): string
@@ -107,10 +114,41 @@ final readonly class ScopeSourceValidator implements ScopeValidator
      */
     private static function entryOf(Bind $bind, array $entries): string
     {
-        if ($bind->entry !== '') {
+        if (self::hasEntry($bind)) {
             return $bind->entry;
         }
 
         return ResolverContext::subjectAmong(array_keys($entries));
+    }
+
+    /** @phpstan-assert-if-true SourcedScope $scope */
+    private function isSourcedScope(Scope $scope): bool
+    {
+        return $scope instanceof SourcedScope;
+    }
+
+    /** @phpstan-assert-if-true Bind $source */
+    private function isBind(mixed $source): bool
+    {
+        return $source instanceof Bind;
+    }
+
+    private static function hasEntry(Bind $bind): bool
+    {
+        return $bind->entry !== '';
+    }
+
+    /** @param  array<array-key, mixed>  $entries */
+    private static function hasSourceEntry(string $entry, array $entries): bool
+    {
+        return array_key_exists($entry, $entries);
+    }
+
+    /** @phpstan-assert-if-false =\App\Support\Resolver\ModelResolver<*, *> $source */
+    private function hasIncompatibleSource(
+        ScopeSource $source,
+        SourcedScope $scope,
+    ): bool {
+        return ! $source instanceof ModelResolver || ! $scope->acceptsSourceOf($source::modelClass());
     }
 }

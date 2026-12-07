@@ -33,13 +33,19 @@ final readonly class AccountOwnerScope implements Scope
      */
     public function apply(Builder $builder, Model $model): void
     {
-        if (! ($this->actors)()->hasActor() || ! $this->canRead()) {
+        if (! $this->canRead()) {
             $builder->whereKey([]);
         }
     }
 
     private function canRead(): bool
     {
+        $actors = ($this->actors)();
+
+        if (! $actors->hasActor()) {
+            return false;
+        }
+
         $gate = ($this->gate)();
 
         return $gate->allows(AccessType::Read->ability(), Account::class);

@@ -936,7 +936,7 @@ final class RunInTransactionTest extends TestCase
      */
     private function command(callable $work): void
     {
-        $call = CommandCall::of(new StartTaskCommand('task'), 'Tasks', false, null);
+        $call = CommandCall::of(new StartTaskCommand('task'), 'Tasks', false);
 
         try {
             $this->app->make(CommandNesting::class)->within(

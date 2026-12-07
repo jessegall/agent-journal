@@ -131,7 +131,7 @@ final class ProjectCode
         foreach ($this->folder($this->projectPathOf("{$folders}/*.php")) as $entry) {
             $class = $this->names->classOf($entry->stat->realPath);
 
-            if ($this->reflectors->is($class, $type) && $this->reflectors->make($class)->isInstantiable()) {
+            if ($this->isInstantiableType($class, $type)) {
                 $classes[] = $class;
             }
         }
@@ -159,7 +159,7 @@ final class ProjectCode
 
     private static function rootOf(Container $container): string
     {
-        if ($container instanceof Application) {
+        if (self::isApplication($container)) {
             return $container->basePath();
         }
 
@@ -197,7 +197,7 @@ final class ProjectCode
      */
     public function projectPathOf(string $absolutePath): FilePath
     {
-        if (! str_starts_with($absolutePath, "{$this->projectRoot}/")) {
+        if (! $this->isInsideProject($absolutePath)) {
             throw FileOutsideRootFolder::given();
         }
 
@@ -277,5 +277,28 @@ final class ProjectCode
         }
 
         return $bytes;
+    }
+
+    /** @phpstan-assert-if-true Application $container */
+    private static function isApplication(Container $container): bool
+    {
+        return $container instanceof Application;
+    }
+
+    private function isInsideProject(string $absolutePath): bool
+    {
+        return str_starts_with($absolutePath, "{$this->projectRoot}/");
+    }
+
+    /**
+     * @template T of object
+     *
+     * @param  class-string<T>  $type
+     *
+     * @phpstan-assert-if-true =class-string<T> $class
+     */
+    private function isInstantiableType(string $class, string $type): bool
+    {
+        return $this->reflectors->is($class, $type) && $this->reflectors->make($class)->isInstantiable();
     }
 }

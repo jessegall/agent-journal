@@ -78,13 +78,8 @@ final readonly class SwitchAgentHandler implements CommandHandler
         $options = $this->startableOptions($command);
         $session = $this->changeableSession();
 
-        if ($session !== null && self::isModelChange($session, $options)) {
-            yield new ChangeAgentRunSettingsCommand(
-                $session->agent_id,
-                $session->id,
-                $command->model,
-                null,
-            );
+        if ($this->isSessionModelChange($session, $options)) {
+            yield new ChangeAgentRunSettingsCommand($session->agent_id, $session->id, $command->model);
 
             return;
         }
@@ -118,7 +113,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
      *
      * @throws CommandRefusal
      */
-    private function assertChangeable(AgentSession|null $session): void
+    private function assertChangeable(AgentSession|null $session = null): void
     {
         if ($session === null) {
             return;
@@ -135,11 +130,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
             throw StartRefused::accountOfOtherDriver($account->label, $driver->label());
         }
 
-        $model = $command->model;
-
-        if (! in_array($model, $driver->models(), true)) {
-            throw SessionSettingRefused::notOffered('model', $model, $driver->label());
-        }
+        $driver->assertOffersModel($command->model);
 
         return $account;
     }
@@ -191,5 +182,13 @@ final readonly class SwitchAgentHandler implements CommandHandler
         $this->assertChangeable($session);
 
         return $session;
+    }
+
+    /** @phpstan-assert-if-true !=null $session */
+    private function isSessionModelChange(
+        AgentSession|null $session,
+        SessionOptions $options,
+    ): bool {
+        return $session !== null && self::isModelChange($session, $options);
     }
 }

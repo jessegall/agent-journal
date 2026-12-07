@@ -44,11 +44,16 @@ final readonly class PageComponentCheck
             $file = "{$owner->scriptFolder}/pages/{$component}.vue";
             $isOwners = str_starts_with($component, "{$owner->key}/");
 
-            if ($isOwners && $this->files->exists(FilePath::in(RootFolder::Project, Str::after($file, "{$this->root}/")))) {
+            if ($this->hasOwnerComponent($isOwners, $file)) {
                 return $file;
             }
         }
 
         return $this->shellPages->find($component);
+    }
+
+    private function hasOwnerComponent(bool $isOwners, string $file): bool
+    {
+        return $isOwners && $this->files->exists(FilePath::in(RootFolder::Project, Str::after($file, "{$this->root}/")));
     }
 }

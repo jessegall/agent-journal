@@ -18,18 +18,19 @@ use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Projects\Commands\CancelProjectExportAttempt\CancelProjectExportAttemptCommand;
 use App\Projects\Commands\ConfirmProjectExportAttempt\ConfirmProjectExportAttemptCommand;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
+use App\Projects\Data\ConfirmedProjectExport;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Sessions\Models\SessionToken;
 use App\Skills\Commands\RefreshSkills\RefreshSkillsCommand;
-use App\Support\Data\RecordIdentity;
 use Closure;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Sleep;
 use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Process\Process;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\OverTheWire;
 use Tests\Support\Installation\MockDocker;
@@ -220,8 +221,7 @@ final class FolderReportScriptTest extends TestCase
 
         $terminal = $this->terminalAfter(function (string $attempt) use ($folder): void {
             $linked = $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attempt))->get();
-            $this->assertInstanceOf(RecordIdentity::class, $linked);
-            $this->assertSame($folder->project_id, $linked->id);
+            $this->assertEquals(ConfirmedProjectExport::linked($folder->project_id), $linked);
         });
 
         $this->assertSame(0, $terminal->getExitCode(), $terminal->getErrorOutput());
@@ -326,7 +326,7 @@ final class FolderReportScriptTest extends TestCase
             'token_digest' => SessionToken::digestOf($token),
         ];
         $registration = $this->recordTerminal($request);
-        $recording = File::json(base_path('app/Drivers/ScriptTest/recordings/codex.json'));
+        $recording = File::json(base_path('domain/Scripts/resources/recordings/codex.json'));
         $hook = $recording['session start'];
         $response = $this->postJson(route('hooks.reply', ['driver' => 'codex']), $hook, [
             'Authorization' => 'Bearer '.$token,
@@ -509,7 +509,7 @@ final class FolderReportScriptTest extends TestCase
      */
     private function recordedClaudeHook(string $moment, array $headers): TestResponse
     {
-        $recording = File::json(base_path('app/Drivers/ScriptTest/recordings/claude-code.json'));
+        $recording = File::json(base_path('domain/Scripts/resources/recordings/claude-code.json'));
 
         return $this->postJson(route('hooks.reply', ['driver' => 'claude-code']), $recording[$moment], $headers);
     }
@@ -721,5 +721,10 @@ final class FolderReportScriptTest extends TestCase
         $this->assertStringNotContainsString($code, $terminal->getOutput().$terminal->getErrorOutput().$log);
 
         return $terminal;
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

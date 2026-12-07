@@ -16,6 +16,6 @@ final class TaskProofPage extends Dto
      */
     public function __construct(
         public readonly array $proofs,
-        public readonly string|null $nextAfter,
+        public readonly string|null $nextAfter = null,
     ) {}
 }

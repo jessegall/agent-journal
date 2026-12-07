@@ -14,7 +14,7 @@ trait ReadsOptionalInput
     {
         $text = $this->string($key)->toString();
 
-        if ($text === '') {
+        if (! $this->hasText($text)) {
             return null;
         }
 
@@ -58,5 +58,11 @@ trait ReadsOptionalInput
         }
 
         return [$text];
+    }
+
+    /** @phpstan-assert-if-true !'' $text */
+    private function hasText(mixed $text): bool
+    {
+        return $text !== '';
     }
 }

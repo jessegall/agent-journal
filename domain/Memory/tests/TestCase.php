@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Memory\Tests;
 
 use Domain\Memory\MemoryDomain;
-use Tests\Support\DomainBoot;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\TestCase as BaseTestCase;
 
 /**
@@ -15,6 +15,6 @@ abstract class TestCase extends BaseTestCase
 {
     protected static function bootedDomains(): array
     {
-        return DomainBoot::withRequirements(MemoryDomain::class);
+        return ProfileFixtureBoot::alongside(MemoryDomain::class);
     }
 }

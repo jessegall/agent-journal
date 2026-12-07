@@ -21,7 +21,7 @@ final readonly class ChangeAgentRunSettingsCommand extends AgentCommand
     public function __construct(
         public string $agentId,
         public string $sessionId,
-        public string|null $model,
-        public string|null $effort,
+        public string|null $model = null,
+        public string|null $effort = null,
     ) {}
 }

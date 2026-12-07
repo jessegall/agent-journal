@@ -20,7 +20,7 @@ trait CreatedWithAttention
      * @param  Builder<static>  $query
      */
     #[Scope]
-    protected function inAttention(Builder $query, AttentionStatus|null $status): void
+    protected function inAttention(Builder $query, AttentionStatus|null $status = null): void
     {
         $query->when($status !== null, fn (Builder $records) => $records->where('attention', $status?->value));
     }

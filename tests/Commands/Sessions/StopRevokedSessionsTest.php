@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Commands\Sessions;
 
 use App\Bus\Enums\CommandEntry;
-use App\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
-use App\Profiles\ProfileKey;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\StopRevokedSessions\StopRevokedSessionsCommand;
 use App\Sessions\Enums\SessionStatus;
+use App\Sessions\Support\StartProfileKey;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
@@ -29,18 +29,23 @@ final class StopRevokedSessionsTest extends TestCase
 
     public function test_a_session_of_a_retired_revision_stops(): void
     {
-        $this->journal->owner()->agent('Writer');
+        $this->journal->owner()->installProfiles()->agent('Writer');
         $session = $this->journal->sessionOf('Writer');
         $revision = (int) $session->profile_revision;
 
         $this->assertSame(0, $this->journal->runAsJournal(
             CommandEntry::DriverWorker,
             'retired profile revision',
-            new StopRevokedSessionsCommand(ProfileKey::fromString('agent'), $revision),
+            new StopRevokedSessionsCommand(StartProfileKey::fromString('agent'), $revision),
         )->get());
 
-        $this->journal->asOwner(new RevokeProfilesCommand([ProfileKey::fromString('agent')]));
+        $this->journal->retireProfile(StartProfileKey::fromString('agent'));
 
         $this->assertSame(SessionStatus::Ended, AgentSessionResolver::one($session->id)->resolve()->status);
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

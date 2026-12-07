@@ -23,6 +23,6 @@ final class ReporterRunResource extends Resource
         public readonly CarbonImmutable $windowUntil,
         public readonly ReporterRunStatus $status,
         #[Ulid]
-        public readonly string|null $reportId,
+        public readonly string|null $reportId = null,
     ) {}
 }

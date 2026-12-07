@@ -167,7 +167,7 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned, RootMod
     /**
      * The rule as a read shows it, with the number of the rule it replaces, if any.
      */
-    public function details(int|null $replacedNumber): RuleDetail
+    public function details(int|null $replacedNumber = null): RuleDetail
     {
         return new RuleDetail($this->asResource(), $replacedNumber);
     }
@@ -182,7 +182,7 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned, RootMod
      */
     private function assertOwnerFits(ProjectOwner $owner): void
     {
-        if (! $owner->isGlobal() && $owner->key() !== $this->projectOwner()->key()) {
+        if (! $this->canHaveOwner($owner)) {
             throw CrossProjectEdge::forRecord("rule {$this->number}");
         }
 
@@ -193,7 +193,7 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned, RootMod
         $record = self::query()->findOrFail($this->replaces_rule_id);
         $replaced = $record->projectOwner();
 
-        if ($replaced->key() !== $owner->key()) {
+        if (! self::hasSameOwner($replaced, $owner)) {
             throw CrossProjectEdge::forRecord("rule {$this->number}");
         }
     }
@@ -257,7 +257,7 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned, RootMod
     #[Scope]
     protected function inStatuses(Builder $query, array $statuses): void
     {
-        if ($statuses === []) {
+        if (! self::hasStatusFilter($statuses)) {
             return;
         }
 
@@ -292,5 +292,21 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned, RootMod
     public function numberGroup(): BelongsTo
     {
         return $this->belongsTo(NumberGroup::class, 'number_group_id');
+    }
+
+    private function canHaveOwner(ProjectOwner $owner): bool
+    {
+        return $owner->isGlobal() || self::hasSameOwner($owner, $this->projectOwner());
+    }
+
+    private static function hasSameOwner(ProjectOwner $first, ProjectOwner $second): bool
+    {
+        return $first->key() === $second->key();
+    }
+
+    /** @param list<RuleStatus> $statuses */
+    private static function hasStatusFilter(array $statuses): bool
+    {
+        return $statuses !== [];
     }
 }

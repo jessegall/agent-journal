@@ -16,13 +16,13 @@ final readonly class ChatHistoryPosition
 
     public static function read(string $token): self|null
     {
-        if (str_starts_with($token, self::LATER)) {
+        if (self::isLaterCursor($token)) {
             $entryId = Str::after($token, self::LATER);
 
             return self::of($entryId, true);
         }
 
-        if (str_starts_with($token, self::OLDER)) {
+        if (self::isOlderCursor($token)) {
             $entryId = Str::after($token, self::OLDER);
 
             return self::of($entryId, false);
@@ -48,5 +48,15 @@ final readonly class ChatHistoryPosition
     public static function later(string $entryId): string
     {
         return self::LATER.$entryId;
+    }
+
+    private static function isLaterCursor(string $token): bool
+    {
+        return str_starts_with($token, self::LATER);
+    }
+
+    private static function isOlderCursor(string $token): bool
+    {
+        return str_starts_with($token, self::OLDER);
     }
 }

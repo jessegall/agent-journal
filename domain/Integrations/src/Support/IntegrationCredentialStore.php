@@ -29,7 +29,7 @@ final readonly class IntegrationCredentialStore
         private FileService $files,
         #[SensitiveParameter]
         #[Config('journal.integrations.credentials_key')]
-        private string|null $credentialsKey,
+        private string|null $credentialsKey = null,
     ) {}
 
     /**
@@ -125,10 +125,16 @@ final readonly class IntegrationCredentialStore
     {
         $keyBytes = base64_decode((string) $this->credentialsKey, true);
 
-        if ($keyBytes === false || strlen($keyBytes) !== SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_KEYBYTES) {
+        if ($this->hasInvalidEncryptionKey($keyBytes)) {
             throw new CredentialKeyMissing();
         }
 
         return $keyBytes;
+    }
+
+    /** @phpstan-assert-if-false !=false $bytes */
+    private function hasInvalidEncryptionKey(string|false $bytes): bool
+    {
+        return $bytes === false || strlen($bytes) !== SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_KEYBYTES;
     }
 }

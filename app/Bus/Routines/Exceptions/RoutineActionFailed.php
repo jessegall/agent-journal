@@ -9,7 +9,7 @@ use Throwable;
 
 final class RoutineActionFailed extends RuntimeException
 {
-    private function __construct(public readonly string $failureCode, Throwable|null $cause)
+    private function __construct(public readonly string $failureCode, Throwable|null $cause = null)
     {
         parent::__construct("Routine action failed with code {$failureCode}.", previous: $cause);
     }

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Access\Contracts;
 
+use App\Access\Enums\ProfileAudience;
 use App\Agents\Enums\AccessType;
-use App\Profiles\Enums\ProfileAudience;
 
 /**
  * A policy that narrows who is granted some of its accesses beyond what each access type says.

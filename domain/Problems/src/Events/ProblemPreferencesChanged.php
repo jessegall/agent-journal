@@ -26,6 +26,6 @@ final readonly class ProblemPreferencesChanged implements ProblemTransitionEvent
      */
     public function transition(): ProblemTransition
     {
-        return new ProblemTransition(null, ProblemTransitionType::Preferences, null);
+        return new ProblemTransition(null, ProblemTransitionType::Preferences);
     }
 }

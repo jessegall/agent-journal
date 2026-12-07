@@ -33,7 +33,7 @@ final readonly class PlanGraphCache
     {
         $kept = $this->cache->get($this->key('suggestion', $planId, $actorId));
 
-        if ($kept instanceof TaskGraphSuggestion) {
+        if ($this->isTaskGraphSuggestion($kept)) {
             return new Some($kept);
         }
 
@@ -53,7 +53,7 @@ final readonly class PlanGraphCache
     {
         $kept = $this->cache->get($this->key('undo', $planId, $actorId));
 
-        if ($kept instanceof PlanGraphUndo) {
+        if ($this->isPlanGraphUndo($kept)) {
             return new Some($kept);
         }
 
@@ -68,5 +68,17 @@ final readonly class PlanGraphCache
     private function key(string $piece, string $planId, string $actorId): string
     {
         return "plan-graph-{$piece}:{$planId}:{$actorId}";
+    }
+
+    /** @phpstan-assert-if-true TaskGraphSuggestion $kept */
+    private function isTaskGraphSuggestion(mixed $kept): bool
+    {
+        return $kept instanceof TaskGraphSuggestion;
+    }
+
+    /** @phpstan-assert-if-true PlanGraphUndo $kept */
+    private function isPlanGraphUndo(mixed $kept): bool
+    {
+        return $kept instanceof PlanGraphUndo;
     }
 }

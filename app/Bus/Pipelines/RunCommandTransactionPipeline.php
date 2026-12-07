@@ -60,14 +60,25 @@ final readonly class RunCommandTransactionPipeline implements PipelineDefinition
      */
     private function shouldRetry(Throwable $failure, CommandTransactionRun $run): bool
     {
-        if (! $failure instanceof RolledBackConflict) {
+        if (! $this->isRolledBackConflict($failure)) {
             return false;
         }
 
-        if ($run->attempt === self::ATTEMPTS || $this->deadline->hasRunOut()) {
+        if ($this->hasNoMoreAttempts($run)) {
             throw CommandRetryExhausted::for($run->name(), $run->attempt, previous: $failure->failure);
         }
 
         return true;
+    }
+
+    /** @phpstan-assert-if-true RolledBackConflict $failure */
+    private function isRolledBackConflict(Throwable $failure): bool
+    {
+        return $failure instanceof RolledBackConflict;
+    }
+
+    private function hasNoMoreAttempts(CommandTransactionRun $run): bool
+    {
+        return $run->attempt === self::ATTEMPTS || $this->deadline->hasRunOut();
     }
 }

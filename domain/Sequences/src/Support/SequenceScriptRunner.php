@@ -7,11 +7,11 @@ namespace Domain\Sequences\Support;
 use App\Bus\Child;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandAdmission;
-use App\Scripts\Contracts\ScriptCompilation;
-use App\Scripts\Data\CompiledScript;
-use App\Scripts\Data\ScriptSource;
-use App\Scripts\Rehearsal\ScriptTrace;
-use App\Scripts\ScriptMomentExecution;
+use Domain\Scripts\Contracts\ScriptCompilation;
+use Domain\Scripts\Data\CompiledScript;
+use Domain\Scripts\Data\ScriptSource;
+use Domain\Scripts\Support\Rehearsal\ScriptTrace;
+use Domain\Scripts\Support\ScriptMomentExecution;
 use Domain\Sequences\Data\SequenceStepScriptPair;
 use Domain\Sequences\Events\SequenceStepReached;
 use Domain\Sequences\Exceptions\SequenceRunInvalid;
@@ -89,7 +89,7 @@ final readonly class SequenceScriptRunner
         $script = $this->compiler->compile($action->get());
 
         foreach ($this->dispatches($script, $event, new ScriptTrace()) as $command) {
-            if ($this->admission->admits($command::class)->isAllowed) {
+            if ($this->isAdmitted($command)) {
                 yield from Child::run($command);
             }
         }
@@ -119,5 +119,11 @@ final readonly class SequenceScriptRunner
         }
 
         return yield from $this->execution->dispatches($script, $trigger, $event, $trace);
+    }
+
+    /** @param Command<mixed> $command */
+    private function isAdmitted(Command $command): bool
+    {
+        return $this->admission->admits($command::class)->isAllowed;
     }
 }

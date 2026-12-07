@@ -6,6 +6,7 @@ namespace Tests\Routes\Processes;
 
 use App\Http\Pages\ShellRequests\ShellRequestsPage;
 use Inertia\Testing\AssertableInertia;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -60,5 +61,10 @@ final class ShellRequestsControllerShellRequestsGetTest extends GuardedRouteEntr
         $journal->actAs('Owner');
 
         return RouteCall::as(Caller::User);
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

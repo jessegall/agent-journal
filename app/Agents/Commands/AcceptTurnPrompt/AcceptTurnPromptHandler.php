@@ -7,6 +7,7 @@ namespace App\Agents\Commands\AcceptTurnPrompt;
 use App\Actors\ActorReference;
 use App\Actors\AttentionOrigin;
 use App\Actors\Enums\ActorAbility;
+use App\Agents\Contracts\EditorInboxReader;
 use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
@@ -16,11 +17,9 @@ use App\Messages\ShownMessage;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Inboxes\InboxResolver;
-use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 use PhpOption\Option;
 
@@ -39,8 +38,9 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
         #[Bind, Lock]
         private AgentSessionResolver $session,
 
-        #[Resolver]
-        private ScriptEditorBindingResolver $binding,
+        // ----------[ Dependencies ]----------
+
+        private EditorInboxReader $editors,
 
     ) {}
 
@@ -56,10 +56,12 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
         }
 
         $turn = $pending->get();
+
         $turn->acceptPrompt($command->prompt);
+
         $actor = $command->actor();
 
-        if ($turn->prompt_accepted_at !== null && ActorAbility::WorksInSessions->isHeldBy($actor)) {
+        if ($this->hasAcceptedAsSessionActor($turn, $actor)) {
             foreach ($this->acceptedEditorMessageIds($turn, $actor) as $messageId) {
                 yield new ReadMessageCommand($messageId);
             }
@@ -80,20 +82,25 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
      */
     private function acceptedEditorMessageIds(SessionTurn $turn, ActorReference $actor): array
     {
-        $found = $this->binding->currentForAgent($actor->id)->optional()->resolve();
+        $editor = $this->editors->currentFor($actor->id);
 
-        if ($found->isEmpty()) {
+        if ($editor === null) {
             return [];
         }
 
-        $binding = $found->get();
-
         $reader = AgentResolver::one($actor->id)->resolve();
-        $chat = InboxResolver::one($binding->chat_id)->resolve();
-        $messages = $chat->unreadMessagesOf($reader, self::EDITOR_MESSAGE_LIMIT);
+        $inbox = InboxResolver::one($editor->inboxId)->resolve();
+        $messages = $inbox->unreadMessagesOf($reader, self::EDITOR_MESSAGE_LIMIT);
         $origins = $messages->mapWithKeys(fn (Message $message) => [AttentionOrigin::message($message->id)->keyFor($actor) => $message->id]);
         $accepted = $turn->receivedOrigins([...$origins->keys()->values()]);
 
         return array_map(static fn (string $key) => $origins[$key], $accepted);
+    }
+
+    private function hasAcceptedAsSessionActor(
+        SessionTurn $turn,
+        ActorReference $actor,
+    ): bool {
+        return $turn->prompt_accepted_at !== null && ActorAbility::WorksInSessions->isHeldBy($actor);
     }
 }

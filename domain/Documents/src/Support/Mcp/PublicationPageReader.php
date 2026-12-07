@@ -66,7 +66,7 @@ final readonly class PublicationPageReader
      */
     private function actions(int $next, array $outline, McpReadContinuation $position, string $key): array
     {
-        if ($next > count($outline)) {
+        if ($this->hasNoMoreSections($next, $outline)) {
             return [];
         }
 
@@ -96,7 +96,7 @@ final readonly class PublicationPageReader
             ],
         ]);
 
-        if ($commentPage->nextActions !== [] || $nextAfter === null) {
+        if ($this->canReturnCommentPage($commentPage, $nextAfter)) {
             return $commentPage;
         }
 
@@ -122,7 +122,7 @@ final readonly class PublicationPageReader
             $excerpt = TextPreview::within($heading, 70);
             $length += strlen(json_encode($excerpt, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)) + 1;
 
-            if ($entries !== [] && $length > 6200) {
+            if ($this->exceedsRemainingEntryBudget($entries, $length)) {
                 break;
             }
 
@@ -130,5 +130,27 @@ final readonly class PublicationPageReader
         }
 
         return $entries;
+    }
+
+    /** @param  array<array-key, mixed>  $outline */
+    private function hasNoMoreSections(int $next, array $outline): bool
+    {
+        return $next > count($outline);
+    }
+
+    /** @phpstan-assert-if-false !=null $nextAfter */
+    private function canReturnCommentPage(ToolResult $page, string|null $nextAfter = null): bool
+    {
+        return $page->nextActions !== [] || $nextAfter === null;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $entries
+     *
+     * @phpstan-assert-if-true !=array{} $entries
+     */
+    private function exceedsRemainingEntryBudget(array $entries, int $length): bool
+    {
+        return $entries !== [] && $length > 6200;
     }
 }

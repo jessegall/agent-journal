@@ -36,7 +36,6 @@ final readonly class CancelTaskHandler extends TaskCommandHandler
         $task = $this->task->resolve();
 
         $this->assertCancellable($task, $command);
-
         $task->cancel($command->reason);
     }
 
@@ -57,8 +56,13 @@ final readonly class CancelTaskHandler extends TaskCommandHandler
 
         $isRunMoved = $expectedRunNumber !== null && $expectedRunNumber !== $runNumber;
 
-        if ($isRevisionMoved || $isRunMoved) {
+        if ($this->hasStaleTaskOrRun($isRevisionMoved, $isRunMoved)) {
             throw TaskChangedSinceRead::now($number, $status, $runNumber);
         }
+    }
+
+    private function hasStaleTaskOrRun(bool $isRevisionMoved, bool $isRunMoved): bool
+    {
+        return $isRevisionMoved || $isRunMoved;
     }
 }

@@ -16,8 +16,8 @@ final readonly class SharedPageItem
         public string $type,
         public string $id,
         public string $title,
-        public string|null $excerpt,
-        public string|null $quote,
+        public string|null $excerpt = null,
+        public string|null $quote = null,
     ) {}
 
     public static function fromCard(ShareRecordCard $card): self

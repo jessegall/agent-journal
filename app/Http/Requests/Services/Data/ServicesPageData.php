@@ -25,6 +25,6 @@ final class ServicesPageData extends Data
         public readonly string|null $observedAt,
         #[DataCollectionOf(ServiceListItemData::class)]
         public readonly array $items,
-        public readonly MachineUsage|null $machine,
+        public readonly MachineUsage|null $machine = null,
     ) {}
 }

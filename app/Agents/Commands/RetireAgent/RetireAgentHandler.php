@@ -70,6 +70,7 @@ final readonly class RetireAgentHandler implements CommandHandler
     {
         // The exclusive lifecycle lock comes first, so a start of the same agent waits or is retried as a whole.
         $target = $this->agent->resolve();
+
         $caller = $command->actor();
 
         if (! $this->retireIfActive($target)) {

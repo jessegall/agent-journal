@@ -57,7 +57,7 @@ final class RoutineCommandReceipt extends Model implements Identifiable, Locking
     /**
      * @param  array<string, mixed>|null  $result
      */
-    private function fillOutcome(ReceiptKey $key, OutcomeTag $tag, array|null $result, string|null $failure): void
+    private function fillOutcome(ReceiptKey $key, OutcomeTag $tag, array|null $result = null, string|null $failure = null): void
     {
         $this->entry_id = $key->identity->entryId;
         $this->direction = $key->identity->direction;
@@ -73,7 +73,7 @@ final class RoutineCommandReceipt extends Model implements Identifiable, Locking
     /**
      * @param  array<string, mixed>|null  $result
      */
-    public static function record(ReceiptKey $key, OutcomeTag $tag, array|null $result, string|null $failure): self
+    public static function record(ReceiptKey $key, OutcomeTag $tag, array|null $result = null, string|null $failure = null): self
     {
         $receipt = new self();
         $receipt->fillOutcome($key, $tag, $result, $failure);

@@ -149,11 +149,17 @@ final readonly class CommentRecordProvider implements RecordProvider
         foreach ($records as $record) {
             $comment = $comments->get($record->id);
 
-            if ($comment instanceof Comment) {
+            if (self::isComment($comment)) {
                 $cards[] = self::cardOf($comment, $visibleTargets[$comment->target_type.' '.$comment->target_id]);
             }
         }
 
         return $cards;
+    }
+
+    /** @phpstan-assert-if-true Comment $record */
+    private static function isComment(mixed $record): bool
+    {
+        return $record instanceof Comment;
     }
 }

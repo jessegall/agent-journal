@@ -26,8 +26,8 @@ final class TaskRunResource extends Resource
         #[Ulid]
         public readonly string $startedById,
         public readonly TaskRunStatus $status,
-        public readonly string|null $outcome,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        public readonly string|null $outcome = null,
+        public readonly CarbonImmutable|null $createdAt = null,
+        public readonly CarbonImmutable|null $updatedAt = null,
     ) {}
 }

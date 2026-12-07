@@ -102,7 +102,7 @@ final readonly class ShellCommandParser implements ShellCommandParserContract
             $parent = $tree->node($current->parent);
             $join = $parent->type->segmentJoin();
 
-            if ($join !== null && ! $this->isLastChild($parent, $current)) {
+            if ($this->hasFollowingJoinedCommand($join, $parent, $current)) {
                 return $join;
             }
 
@@ -144,5 +144,14 @@ final readonly class ShellCommandParser implements ShellCommandParserContract
     private function hasExpansion(ShellNode $segment): bool
     {
         return array_any($segment->words, fn (Word $word) => $word->hasExpansion());
+    }
+
+    /** @phpstan-assert-if-true !=null $join */
+    private function hasFollowingJoinedCommand(
+        SegmentJoin|null $join,
+        ShellNode $parent,
+        ShellNode $current,
+    ): bool {
+        return $join !== null && ! $this->isLastChild($parent, $current);
     }
 }

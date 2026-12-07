@@ -73,7 +73,7 @@ final class IntegrationAccount extends JournalModel implements RootModel
      */
     public function hold(VerifiedCredential $credential): void
     {
-        if ($this->exists && $this->remote_id !== $credential->remoteId) {
+        if ($this->hasDifferentRemoteAccount($credential)) {
             $this->authorization_epoch++;
         }
 
@@ -110,5 +110,10 @@ final class IntegrationAccount extends JournalModel implements RootModel
     protected function of(Builder $query, IntegrationProvider $provider): void
     {
         $query->where('provider', $provider->value);
+    }
+
+    private function hasDifferentRemoteAccount(VerifiedCredential $credential): bool
+    {
+        return $this->exists && $this->remote_id !== $credential->remoteId;
     }
 }

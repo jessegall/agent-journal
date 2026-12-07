@@ -34,10 +34,16 @@ final readonly class EntryDispatcher
      */
     public function run(Command $command): Option
     {
-        if (! $this->registry->has($command::class) || $this->registry->entryOf($command::class) !== $this->entry) {
+        if ($this->hasWrongEntry($command)) {
             throw CommandNotRegistered::for($command::class);
         }
 
         return $this->entrance->through($this->entry, fn () => $this->bus->run($command));
+    }
+
+    /** @param  \App\Bus\Contracts\Command<*>  $command */
+    private function hasWrongEntry(Command $command): bool
+    {
+        return ! $this->registry->has($command::class) || $this->registry->entryOf($command::class) !== $this->entry;
     }
 }

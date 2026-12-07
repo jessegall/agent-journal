@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\ReviseRuleProposal;
 
-use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Shell\RuleProposalResolver;
 use App\Shell\Data\ProposalReceipt;
@@ -16,6 +15,7 @@ use App\Shell\Models\ShellRequest;
 use App\Shell\ProposalCheck;
 use App\Shell\ShellRuleProposalService;
 use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 
 /**
@@ -30,7 +30,7 @@ final readonly class ReviseRuleProposalHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Bind, Lock, Load('shellRequest')]
         private RuleProposalResolver $proposal,
 
         // ----------[ Dependencies ]----------
@@ -46,28 +46,22 @@ final readonly class ReviseRuleProposalHandler implements CommandHandler
      */
     public function handle(ReviseRuleProposalCommand $command): ProposalReceipt
     {
-        $actor = $command->actor();
         $proposal = $this->proposal->resolve();
-        $request = $proposal->lockedShellRequest;
-        $proposed = $command->proposed;
 
-        $this->reviseProposal($proposal, $proposed, $request, $command->expectedRevision, $actor);
+        $request = $proposal->shellRequest;
+
+        $this->assertCanRevise($command->proposed, $request);
+        $this->proposals->revise($proposal, $command->expectedRevision, $command->proposed, $command->actor());
 
         if ($request !== null) {
             $request->replyWith($proposal);
         }
 
-        return ProposalReceipt::of($proposal, $proposed);
+        return ProposalReceipt::of($proposal, $command->proposed);
     }
 
-    private function reviseProposal(
-        RuleProposal $proposal,
-        ProposedRule $proposed,
-        ShellRequest|null $request,
-        int $expectedRevision,
-        ActorReference $actor,
-    ): void {
+    private function assertCanRevise(ProposedRule $proposed, ShellRequest|null $request = null): void
+    {
         $this->checks->assertCanBeProposed($proposed->rule, $request !== null && $request->pause_reason->needsReader());
-        $this->proposals->revise($proposal, $expectedRevision, $proposed, $actor);
     }
 }

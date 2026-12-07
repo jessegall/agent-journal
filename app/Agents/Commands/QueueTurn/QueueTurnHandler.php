@@ -36,7 +36,9 @@ final readonly class QueueTurnHandler implements CommandHandler
     public function handle(QueueTurnCommand $command): void
     {
         $session = $this->session->resolve();
+
         $session->queueTurn();
+
         $admission = $this->drivers->get($session->driver_key)->workAdmission();
 
         if ($admission === WorkAdmission::RunByJournal) {

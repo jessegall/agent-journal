@@ -28,6 +28,6 @@ final class ProcessOutputResource extends Resource
         public readonly string|null $actorId,
         public readonly int|null $waitedSeconds,
         public readonly CarbonImmutable $movedAt,
-        public readonly CarbonImmutable|null $movedOnAt,
+        public readonly CarbonImmutable|null $movedOnAt = null,
     ) {}
 }

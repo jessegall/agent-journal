@@ -60,7 +60,7 @@ final class ShareRelationSet extends Dto
     public function find(string $name): Option
     {
         foreach ($this->relations as $relation) {
-            if ($relation->name === $name) {
+            if ($this->hasRelationName($relation, $name)) {
                 return Some::create($relation);
             }
         }
@@ -84,5 +84,10 @@ final class ShareRelationSet extends Dto
         $unique = array_unique($capabilities);
 
         return array_values($unique);
+    }
+
+    private function hasRelationName(ShareRelation $relation, string $name): bool
+    {
+        return $relation->name === $name;
     }
 }

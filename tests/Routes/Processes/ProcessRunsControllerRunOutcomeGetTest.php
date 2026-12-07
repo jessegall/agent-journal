@@ -10,6 +10,7 @@ use App\Processes\Enums\RunResultSource;
 use App\Processes\RunOutcomeRecorder;
 use App\Resolvers\Processes\ProcessRunResolver;
 use Inertia\Testing\AssertableInertia;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -59,5 +60,10 @@ final class ProcessRunsControllerRunOutcomeGetTest extends GuardedRouteEntryTest
             ->parameters([
                 'run' => $runId,
             ]);
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

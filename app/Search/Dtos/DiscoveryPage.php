@@ -22,7 +22,7 @@ final class DiscoveryPage extends Dto
     public function __construct(
         public readonly string $prefix,
         public readonly array $sources,
-        public readonly string|null $nextAfter,
+        public readonly string|null $nextAfter = null,
     ) {}
 
     public function hasMore(): bool

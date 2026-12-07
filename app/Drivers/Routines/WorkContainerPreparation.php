@@ -45,10 +45,18 @@ final readonly class WorkContainerPreparation
         $session = $this->session($input);
         $current = $this->describe($session);
 
-        if (! $session->isTakingTurns() || $stored->digest() !== $current->digest()) {
+        if ($this->hasUnusableStart($session, $stored, $current)) {
             throw RoutineActionFailed::withCode('work_container_plan_changed');
         }
 
         return $current;
+    }
+
+    private function hasUnusableStart(
+        AgentSession $session,
+        StoredContainerStart $stored,
+        ContainerStart $current,
+    ): bool {
+        return ! $session->isTakingTurns() || $stored->digest() !== $current->digest();
     }
 }

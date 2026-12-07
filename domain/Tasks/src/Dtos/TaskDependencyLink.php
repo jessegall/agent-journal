@@ -23,8 +23,8 @@ final class TaskDependencyLink extends Dto
         public readonly string|null $title,
         public readonly TaskStatus|null $status,
         public readonly bool $isSatisfied,
-        public readonly string|null $skipReason,
-        public readonly CarbonImmutable|null $skippedAt,
-        public readonly ActorReference|null $skippedBy,
+        public readonly string|null $skipReason = null,
+        public readonly CarbonImmutable|null $skippedAt = null,
+        public readonly ActorReference|null $skippedBy = null,
     ) {}
 }

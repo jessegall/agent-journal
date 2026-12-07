@@ -31,7 +31,7 @@ final class ProjectExportListItemData extends Data
         public readonly bool $isBound,
     ) {}
 
-    public static function fromExport(ProjectExport $export, ProjectFolder|null $folder): self
+    public static function fromExport(ProjectExport $export, ProjectFolder|null $folder = null): self
     {
         $diagnostic = ProjectFolderDiagnostic::sentenceFor($folder?->diagnostic);
 
@@ -61,7 +61,7 @@ final class ProjectExportListItemData extends Data
     /**
      * A folder's project names it; a folder that is no project yet is named for the last part of its path.
      */
-    private static function nameOf(ProjectExport $export, ProjectFolder|null $folder): string
+    private static function nameOf(ProjectExport $export, ProjectFolder|null $folder = null): string
     {
         if ($folder === null) {
             return basename($export->hostPath);

@@ -119,7 +119,7 @@ final readonly class UserAssigneeProvider implements AssigneeProvider
      */
     private function nextAfterId(array $shownIds, bool $hasMore): string|null
     {
-        if (! $hasMore || $shownIds === []) {
+        if ($this->hasNoNextAssigneePage($hasMore, $shownIds)) {
             return null;
         }
 
@@ -150,5 +150,15 @@ final readonly class UserAssigneeProvider implements AssigneeProvider
     private function usesJournal(User $user): bool
     {
         return $this->gate->forUser($user)->allows('useJournal', User::class);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $shownIds
+     *
+     * @phpstan-assert-if-false !=array{} $shownIds
+     */
+    private function hasNoNextAssigneePage(bool $hasMore, array $shownIds): bool
+    {
+        return ! $hasMore || $shownIds === [];
     }
 }

@@ -9,6 +9,7 @@ use App\Http\Pages\Home\HomePage;
 use App\Setups\Models\SetupRun;
 use App\Setups\WelcomeSetup;
 use Inertia\Testing\AssertableInertia;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -45,5 +46,10 @@ final class OpenSetupOnEntryTest extends TestCase
 
         $this->assertFalse($response->isRedirect(route('setups.show', ['run' => 'any'])));
         $this->assertFalse(SetupRun::query()->acrossActors()->exists());
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

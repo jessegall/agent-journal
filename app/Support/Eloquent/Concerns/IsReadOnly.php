@@ -8,8 +8,7 @@ use App\Support\Eloquent\Exceptions\ReadOnlyModelWritten;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * A model that only reads: saving or deleting it is refused. For a model that views another model's table, such as a
- * chat over its inbox, so the record changes only through its owner.
+ * Refuses saves and deletes on a model that reads another model's table.
  *
  * @mixin Model
  */

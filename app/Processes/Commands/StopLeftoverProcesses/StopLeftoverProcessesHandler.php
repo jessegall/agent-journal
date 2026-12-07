@@ -37,6 +37,7 @@ final readonly class StopLeftoverProcessesHandler implements CommandHandler
     public function handle(StopLeftoverProcessesCommand $command): ProcessRun
     {
         $run = $this->run->resolve();
+
         $run->stopLeftoverProcesses();
 
         return $run;

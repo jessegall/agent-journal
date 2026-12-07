@@ -44,12 +44,17 @@ final class PaginatorResolver extends ModelResolverDelegate
 
     private function pageRead(): RecordPage
     {
-        if (isset($this->page)) {
+        if ($this->hasSelectedPage()) {
             return $this->page;
         }
 
         $request = Container::getInstance()->make(Request::class);
 
         return RecordPage::fromRequest($request);
+    }
+
+    private function hasSelectedPage(): bool
+    {
+        return isset($this->page);
     }
 }

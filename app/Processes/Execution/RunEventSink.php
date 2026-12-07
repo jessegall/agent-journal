@@ -56,7 +56,7 @@ final class RunEventSink implements RunEventsContract
 
     public function startedInside(SegmentKey $segment, string $host): void
     {
-        $this->recordStart(ProcessEventFact::segmentStartedInside($segment), $segment, $host, null);
+        $this->recordStart(ProcessEventFact::segmentStartedInside($segment), $segment, $host);
     }
 
     public function output(SegmentKey $segment, OutputStream $stream, string $bytes): void
@@ -142,11 +142,21 @@ final class RunEventSink implements RunEventsContract
      */
     public function runFinished(int $rootStatus): void
     {
-        if (! $this->note(ProcessEventFact::runFinished($rootStatus)) || $this->run->refresh()->isStopped()) {
+        $finished = ProcessEventFact::runFinished($rootStatus);
+
+        if (! $this->note($finished)) {
             return;
         }
 
-        // A stop asked of the run is its intent: the run that then ends, whatever its root's status, ended stopped.
+        if ($this->run->refresh()->isStopped()) {
+            return;
+        }
+
+        $this->recordRunEnd($rootStatus);
+    }
+
+    private function recordRunEnd(int $rootStatus): void
+    {
         if ($this->run->isStopRequested()) {
             $this->run->markStopped((string) $this->run->stop_reason);
             $this->outcomes->record($this->run, RunLogicalResult::Stopped, RunResultSource::Signed);
@@ -155,7 +165,8 @@ final class RunEventSink implements RunEventsContract
         }
 
         $this->run->markEnded();
-        $this->outcomes->record($this->run, RunLogicalResult::ofRootStatus($rootStatus), RunResultSource::Signed);
+        $result = RunLogicalResult::ofRootStatus($rootStatus);
+        $this->outcomes->record($this->run, $result, RunResultSource::Signed);
     }
 
     /**
@@ -190,7 +201,7 @@ final class RunEventSink implements RunEventsContract
     /**
      * Records a segment's start once: a process with its pid, or one started inside another with none of its own.
      */
-    private function recordStart(ProcessEventFact $facts, SegmentKey $segment, string $host, int|null $pid): void
+    private function recordStart(ProcessEventFact $facts, SegmentKey $segment, string $host, int|null $pid = null): void
     {
         if (! $this->note($facts)) {
             return;
@@ -216,11 +227,19 @@ final class RunEventSink implements RunEventsContract
             return true;
         }
 
-        if ($existing->get()->payload->toArray() !== $facts->toArray()) {
+        if ($this->hasDifferentRecordedPayload($existing, $facts)) {
             $next = $this->run->next_event_sequence;
             $this->run->createProcessEvent($next, ProcessEventFact::conflict($sequence, $facts));
         }
 
         return false;
+    }
+
+    /** @param  \PhpOption\Option<*>  $existing */
+    private function hasDifferentRecordedPayload(
+        Option $existing,
+        ProcessEventFact $facts,
+    ): bool {
+        return $existing->get()->payload->toArray() !== $facts->toArray();
     }
 }

@@ -49,7 +49,7 @@ final class SearchBatch extends Dto
      */
     public static function more(string $observedVersion, array $hits, SourcePosition $nextSeek): self
     {
-        if ($hits === []) {
+        if (! self::hasHits($hits)) {
             throw SearchBatchInvalid::moreWithoutHits();
         }
 
@@ -128,5 +128,15 @@ final class SearchBatch extends Dto
         self::validate(['observedVersion' => $observedVersion, 'hits' => $hits, 'outcome' => $outcome]);
 
         return new self($observedVersion, $hits, $outcome);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $hits
+     *
+     * @phpstan-assert-if-true !array{} $hits
+     */
+    private static function hasHits(array $hits): bool
+    {
+        return $hits !== [];
     }
 }

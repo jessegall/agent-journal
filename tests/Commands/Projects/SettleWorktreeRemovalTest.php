@@ -24,10 +24,10 @@ final class SettleWorktreeRemovalTest extends TestCase
         $oldOperation = $tree->operation_id;
         $tree->startRemoving();
 
-        $this->journal->asSystem(new SettleWorktreeRemovalCommand($tree->id, $oldOperation, true, null));
+        $this->journal->asSystem(new SettleWorktreeRemovalCommand($tree->id, $oldOperation, true));
         $this->assertSame(ProjectWorktreeStatus::Removing, $tree->refresh()->status);
 
-        $this->journal->asSystem(new SettleWorktreeRemovalCommand($tree->id, $tree->operation_id, true, null));
+        $this->journal->asSystem(new SettleWorktreeRemovalCommand($tree->id, $tree->operation_id, true));
         $this->assertSame(ProjectWorktreeStatus::Removed, $tree->refresh()->status);
     }
 }

@@ -15,11 +15,17 @@ final readonly class WorkerHeartbeat
     {
         $path = getenv('JOURNAL_WORKER_HEARTBEAT');
 
-        if ($path === false || $path === '') {
+        if ($this->hasNoHeartbeatPath($path)) {
             return;
         }
 
         $heartbeat = $this->files->pathIn(RootFolder::Temporary, $path);
         $this->files->write($heartbeat, '');
+    }
+
+    /** @phpstan-assert-if-false !=false $path */
+    private function hasNoHeartbeatPath(string|false $path): bool
+    {
+        return $path === false || $path === '';
     }
 }

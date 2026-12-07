@@ -18,11 +18,16 @@ final class DefaultValueRuleBuilder implements RuleInferrer
 {
     public function handle(DataProperty $property, PropertyRules $rules, ValidationContext $context): PropertyRules
     {
-        if ($property->hasDefaultValue) {
+        if ($this->hasDefaultValue($property)) {
             $rules->removeType(Required::class);
             $rules->prepend(new Sometimes());
         }
 
         return $rules;
+    }
+
+    private function hasDefaultValue(DataProperty $property): bool
+    {
+        return (bool) ($property->hasDefaultValue);
     }
 }

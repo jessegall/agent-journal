@@ -43,10 +43,10 @@ final readonly class RequestLogPageReader
 
     public function newest(RequestLogPageInput $input): RequestLogPageData
     {
-        return $this->page(RequestLogFilter::of($input), null);
+        return $this->page(RequestLogFilter::of($input));
     }
 
-    private function page(RequestLogFilter $filter, string|null $beforeId): RequestLogPageData
+    private function page(RequestLogFilter $filter, string|null $beforeId = null): RequestLogPageData
     {
         $entries = $this->entry->page($filter, $beforeId, self::PAGE_LIMIT + 1)->many()->resolve()->values();
         $page = [...$entries->take(self::PAGE_LIMIT)->values()];

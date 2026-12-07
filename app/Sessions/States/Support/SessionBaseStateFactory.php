@@ -78,7 +78,7 @@ final readonly class SessionBaseStateFactory
         $stored = $rooted->all();
         $ordered = $this->orderedFrames($stored, $start);
 
-        if ($ordered === $stored) {
+        if ($this->hasSameOrder($ordered, $stored)) {
             return $rooted;
         }
 
@@ -101,13 +101,13 @@ final readonly class SessionBaseStateFactory
         $keys = [];
 
         foreach ($classes as $class) {
-            if (! $this->reflectors->is($class, BaseState::class) || ! StateBuilder::startsFrom($class, SessionStart::class)) {
+            if ($this->hasInvalidBaseState($class)) {
                 throw InvalidBaseState::for($class);
             }
 
             $key = StateTypeCatalogue::keyOf($class);
 
-            if (isset($keys[$key])) {
+            if ($this->hasDuplicateStateKey($keys, $key)) {
                 throw InvalidBaseState::repeated($key);
             }
 
@@ -193,5 +193,26 @@ final readonly class SessionBaseStateFactory
             ...$baseFrames,
             ...$workFrames,
         ];
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $ordered
+     * @param  array<array-key, mixed>  $stored
+     */
+    private function hasSameOrder(array $ordered, array $stored): bool
+    {
+        return $ordered === $stored;
+    }
+
+    /** @param  class-string<AgentState>  $class */
+    private function hasInvalidBaseState(string $class): bool
+    {
+        return ! $this->reflectors->is($class, BaseState::class) || ! StateBuilder::startsFrom($class, SessionStart::class);
+    }
+
+    /** @param  array<array-key, mixed>  $keys */
+    private function hasDuplicateStateKey(array $keys, string $key): bool
+    {
+        return isset($keys[$key]);
     }
 }

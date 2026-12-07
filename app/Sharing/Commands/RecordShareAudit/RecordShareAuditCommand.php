@@ -15,5 +15,5 @@ use App\Sharing\SharingCommand;
  */
 final readonly class RecordShareAuditCommand extends SharingCommand
 {
-    public function __construct(public ShareAuditType $type, public string|null $reasonCode) {}
+    public function __construct(public ShareAuditType $type, public string|null $reasonCode = null) {}
 }

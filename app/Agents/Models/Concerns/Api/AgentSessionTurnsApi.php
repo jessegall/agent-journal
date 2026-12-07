@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Models\Concerns\Api;
 
+use App\Sessions\Data\TurnRequest;
 use App\Sessions\Models\SessionTurn;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -58,7 +59,7 @@ trait AgentSessionTurnsApi
     /**
      * Makes a session turn of the record through SessionTurn::create.
      */
-    public function createSessionTurn(\App\Sessions\Data\TurnRequest $request): SessionTurn|null
+    public function createSessionTurn(TurnRequest $request): SessionTurn|null
     {
         return SessionTurn::create($this, $request);
     }

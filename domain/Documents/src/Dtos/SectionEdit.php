@@ -13,7 +13,7 @@ final class SectionEdit extends Dto
 {
     public function __construct(
         public readonly string $section,
-        public readonly string|null $body,
+        public readonly string|null $body = null,
         public readonly string|null $uploadId = null,
     ) {}
 }

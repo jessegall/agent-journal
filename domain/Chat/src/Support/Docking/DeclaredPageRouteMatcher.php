@@ -24,7 +24,7 @@ final readonly class DeclaredPageRouteMatcher
     /**
      * @return Option<DockDestination>
      */
-    public function destinationOf(string|null $address): Option
+    public function destinationOf(string|null $address = null): Option
     {
         if ($address === null) {
             return None::create();
@@ -51,10 +51,16 @@ final readonly class DeclaredPageRouteMatcher
 
         $name = $route->getName();
 
-        if ($name === null || ! $this->declarations->declares($name)) {
+        if ($this->hasNoDeclaredDestination($name)) {
             return None::create();
         }
 
         return new Some(new DockDestination($name, ...$arguments));
+    }
+
+    /** @phpstan-assert-if-false !=null $name */
+    private function hasNoDeclaredDestination(string|null $name = null): bool
+    {
+        return $name === null || ! $this->declarations->declares($name);
     }
 }

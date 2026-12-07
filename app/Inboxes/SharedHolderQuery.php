@@ -20,7 +20,7 @@ final readonly class SharedHolderQuery implements SharedHoldersContract
 
     public function sharedWith(AssigneeIdentity $member): array
     {
-        if (! in_array($member->type, $this->actorTypes->types(), true)) {
+        if (! $this->hasActorType($member)) {
             return [];
         }
 
@@ -30,5 +30,10 @@ final readonly class SharedHolderQuery implements SharedHoldersContract
                 ->ownedBy(ActorReference::fromStored($member->type, $member->id))
                 ->inboxIds(),
         ];
+    }
+
+    private function hasActorType(AssigneeIdentity $member): bool
+    {
+        return in_array($member->type, $this->actorTypes->types(), true);
     }
 }

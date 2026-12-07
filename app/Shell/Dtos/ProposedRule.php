@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Dtos;
 
+use App\Processes\Declarations\Data\VerificationContract;
 use App\Shell\Data\RuleExample;
 use App\Shell\Data\ShellRule;
 use Spatie\LaravelData\Dto;
@@ -38,17 +39,20 @@ final class ProposedRule extends Dto
     {
         $missing = [];
 
-        if (trim($this->evidence) === '') {
+        if ($this->hasBlankEvidence()) {
             $missing[] = 'evidence';
         }
 
-        if (! array_any($this->examples, fn (RuleExample $example) => $example->isPositive())) {
+        if (! $this->hasPositiveExample()) {
             $missing[] = 'examples';
         }
 
         $missingExits = $this->missingContractExits();
 
-        return [...$missing, ...$missingExits];
+        return [
+            ...$missing,
+            ...$missingExits,
+        ];
     }
 
     /**
@@ -67,11 +71,26 @@ final class ProposedRule extends Dto
         $missing = [];
 
         foreach ($this->rule->contracts as $index => $contract) {
-            if ($contract->exits->branches === []) {
+            if ($this->hasNoExitBranches($contract)) {
                 $missing[] = "contracts.{$index}.exits";
             }
         }
 
         return $missing;
+    }
+
+    private function hasPositiveExample(): bool
+    {
+        return array_any($this->examples, fn (RuleExample $example) => $example->isPositive());
+    }
+
+    private function hasBlankEvidence(): bool
+    {
+        return trim($this->evidence) === '';
+    }
+
+    private function hasNoExitBranches(VerificationContract $contract): bool
+    {
+        return $contract->exits->branches === [];
     }
 }

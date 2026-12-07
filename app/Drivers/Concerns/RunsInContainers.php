@@ -24,6 +24,8 @@ use PhpOption\Option;
  */
 trait RunsInContainers
 {
+    use ChecksOfferedSettings;
+
     public function __construct(
         private readonly AgentContainerService $containers,
         private readonly SubmitAgentContainerRoutine $routines,

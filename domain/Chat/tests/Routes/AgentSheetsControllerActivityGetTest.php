@@ -9,6 +9,7 @@ use App\Http\Enums\PageData;
 use App\Http\Layouts\Agents\AgentsPageLayout;
 use Domain\Chat\ChatDomain;
 use Inertia\Testing\AssertableInertia;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -76,7 +77,7 @@ final class AgentSheetsControllerActivityGetTest extends GuardedRouteEntryTestCa
 
     protected static function bootedDomains(): array
     {
-        return DomainBoot::withRequirements(ChatDomain::class);
+        return ProfileFixtureBoot::alongside(...DomainBoot::withRequirements(ChatDomain::class));
     }
 
     protected function arrange(TestJournal $journal): RouteCall

@@ -12,6 +12,7 @@ use App\Accounts\Routines\Actions\Data\FindSignInContainer;
 use App\Accounts\Routines\Actions\Data\PrepareSignInAttempt;
 use App\Accounts\Routines\Actions\Data\RecordSignInObservation;
 use App\Accounts\Routines\Actions\Data\StartSignInContainer;
+use App\Accounts\Routines\Data\SignInHost;
 use App\Accounts\Routines\Data\SignInInput;
 use App\Accounts\Routines\Data\SignInNotice;
 use App\Accounts\Routines\Data\SignInPlan;
@@ -86,7 +87,7 @@ final class SignInContainerRoutine extends Routine
             'container' => $container,
         ];
 
-        if ($found->container === null || $found->isCreated) {
+        if ($this->needsContainerStart($found)) {
             yield self::execute(CheckMount::from(['container' => $container]));
             yield self::execute(StartSignInContainer::from($bind));
         }
@@ -94,6 +95,11 @@ final class SignInContainerRoutine extends Routine
         yield self::execute(BindSignInContainer::from($bind));
 
         return $container;
+    }
+
+    private function needsContainerStart(SignInHost $found): bool
+    {
+        return $found->container === null || $found->isCreated;
     }
 
     /**

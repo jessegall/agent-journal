@@ -21,8 +21,8 @@ final class ShareGatewayConfigurationResource extends Resource
         public readonly string $gatewayKey,
         public readonly int $configurationVersion,
         public readonly bool $isDefault,
-        public readonly CarbonImmutable|null $disabledAt,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        public readonly CarbonImmutable|null $disabledAt = null,
+        public readonly CarbonImmutable|null $createdAt = null,
+        public readonly CarbonImmutable|null $updatedAt = null,
     ) {}
 }

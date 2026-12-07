@@ -41,7 +41,7 @@ final readonly class HandleFindWorkContainer
         $this->locks->assertHeld($input->sessionId);
         $found = $this->docker->findContainer($id);
 
-        if ($found !== null && ($found->id !== $id || ! $this->canUse($found, $input))) {
+        if ($this->hasUnexpectedContainer($found, $id, $input)) {
             throw RoutineActionFailed::withCode('work_container_ownership_changed');
         }
 
@@ -53,7 +53,7 @@ final readonly class HandleFindWorkContainer
         $session = $this->preparation->session($input);
 
         if (! $session->isTakingTurns()) {
-            return $this->observation($session, null);
+            return $this->observation($session);
         }
 
         $id = $session->work_container_id;
@@ -67,7 +67,7 @@ final readonly class HandleFindWorkContainer
         $name = AgentContainerService::workContainerName($session);
         $found = $this->docker->findContainer($name);
 
-        if ($found !== null && ! $this->canUse($found, $input)) {
+        if ($this->hasUnusableContainer($found, $input)) {
             throw RoutineActionFailed::withCode('work_container_ownership_changed');
         }
 
@@ -79,7 +79,7 @@ final readonly class HandleFindWorkContainer
         return $this->ownership->owns($found, $input->sessionId) && $this->ownership->isVerified();
     }
 
-    private function observation(AgentSession $session, ContainerInspection|null $found): WorkHostObservation
+    private function observation(AgentSession $session, ContainerInspection|null $found = null): WorkHostObservation
     {
         return WorkHostObservation::from([
             'id' => $found?->id,
@@ -87,5 +87,22 @@ final readonly class HandleFindWorkContainer
             'isRunning' => $found?->isRunning() === true,
             'isPublished' => $found !== null && $session->work_container_id === $found->id,
         ]);
+    }
+
+    /** @phpstan-assert-if-true !=null $found */
+    private function hasUnexpectedContainer(
+        ContainerInspection|null $found,
+        string $id,
+        SessionInput $input,
+    ): bool {
+        return $found !== null && ($found->id !== $id || ! $this->canUse($found, $input));
+    }
+
+    /** @phpstan-assert-if-true !=null $found */
+    private function hasUnusableContainer(
+        ContainerInspection|null $found,
+        SessionInput $input,
+    ): bool {
+        return $found !== null && ! $this->canUse($found, $input);
     }
 }

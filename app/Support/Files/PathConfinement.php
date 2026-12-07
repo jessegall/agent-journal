@@ -56,7 +56,7 @@ final readonly class PathConfinement
     {
         $real = $this->existingRealPath($folder) ?? throw $this->missing($folder, FolderMissing::at($folder->label()));
 
-        if (! is_dir($real)) {
+        if (! $this->isFolder($real)) {
             throw FolderMissing::at($folder->label());
         }
 
@@ -112,7 +112,7 @@ final readonly class PathConfinement
 
     private function absolutePath(#[SensitiveParameter] string $root, FilePath $file): string
     {
-        if ($file->relative === '') {
+        if (! $this->hasRelativePath($file)) {
             return $root;
         }
 
@@ -167,13 +167,13 @@ final readonly class PathConfinement
         while ($names !== [] && $links <= self::LINK_LIMIT) {
             $name = array_shift($names);
 
-            if ($name === '' || $name === '.') {
+            if ($this->isCurrentFolderSegment($name)) {
                 continue;
             }
 
             $next = $this->next($name, $current);
 
-            if (is_link($next)) {
+            if ($this->isSymlink($next)) {
                 $links++;
                 $target = (string) readlink($next);
 
@@ -187,7 +187,7 @@ final readonly class PathConfinement
                 continue;
             }
 
-            if (! file_exists($next)) {
+            if (! $this->hasPath($next)) {
                 return false;
             }
 
@@ -211,7 +211,7 @@ final readonly class PathConfinement
 
     private function next(string $name, string $current): string
     {
-        if ($name !== '..') {
+        if ($this->isNotParentSegment($name)) {
             return "{$current}/{$name}";
         }
 
@@ -235,7 +235,7 @@ final readonly class PathConfinement
 
         $confined = $this->confined($file, $root, $real);
 
-        if ($missing === []) {
+        if (! $this->hasMissingFolders($missing)) {
             return $confined;
         }
 
@@ -252,11 +252,11 @@ final readonly class PathConfinement
             throw FileMissing::at($file->label());
         }
 
-        if (is_link($real)) {
+        if ($this->isSymlinkPath($real)) {
             throw LinkLeavesRootFolder::from($file->label());
         }
 
-        if (! is_file($real)) {
+        if (! $this->isFile($real)) {
             throw FileUnreadable::at($file->label());
         }
 
@@ -271,7 +271,7 @@ final readonly class PathConfinement
     {
         $opened = fstat($handle);
 
-        if ($opened === false || $opened['ino'] !== $checked['ino'] || $opened['dev'] !== $checked['dev']) {
+        if ($this->hasChangedOpenedFile($opened, $checked)) {
             fclose($handle);
 
             throw LinkLeavesRootFolder::from($file->label());
@@ -292,5 +292,67 @@ final readonly class PathConfinement
         }
 
         return $this->confinedWritePath($file, $root, $existing, $missing);
+    }
+
+    private function hasRelativePath(FilePath $file): bool
+    {
+        return $file->relative !== '';
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $missing
+     *
+     * @phpstan-assert-if-true !array{} $missing
+     */
+    private function hasMissingFolders(array $missing): bool
+    {
+        return $missing !== [];
+    }
+
+    private function isFolder(string $real): bool
+    {
+        return is_dir($real);
+    }
+
+    /** @phpstan-assert-if-false !='' $name */
+    private function isCurrentFolderSegment(string $name): bool
+    {
+        return $name === '' || $name === '.';
+    }
+
+    private function isSymlink(string $next): bool
+    {
+        return is_link($next);
+    }
+
+    private function hasPath(string $next): bool
+    {
+        return file_exists($next);
+    }
+
+    private function isNotParentSegment(string $name): bool
+    {
+        return $name !== '..';
+    }
+
+    private function isSymlinkPath(string $real): bool
+    {
+        return is_link($real);
+    }
+
+    private function isFile(string $real): bool
+    {
+        return is_file($real);
+    }
+
+    /**
+     * @param  array{ino: int, dev: int}|false  $opened
+     * @param  array{ino: int, dev: int}  $checked
+     *
+     * @phpstan-assert-if-false !=false $opened
+     */
+    private function hasChangedOpenedFile(array|false $opened, array $checked): bool
+    {
+        return $opened === false || $opened['ino'] !== $checked['ino'] || $opened['dev'] !== $checked['dev'];
     }
 }

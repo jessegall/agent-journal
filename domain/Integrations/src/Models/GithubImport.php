@@ -162,7 +162,7 @@ final class GithubImport extends JournalModel implements RootModel
             return false;
         }
 
-        if ($this->progress_percent !== $progress->percent || $this->progress_received !== $progress->received) {
+        if ($this->hasNewProgress($progress)) {
             $this->progress_percent = $progress->percent;
             $this->progress_received = $progress->received;
             $this->saveAndAssert();
@@ -273,5 +273,10 @@ final class GithubImport extends JournalModel implements RootModel
     public function cloneRun(): BelongsTo
     {
         return $this->belongsTo(RoutineRun::class, 'clone_run_id');
+    }
+
+    private function hasNewProgress(CloneProgressData $progress): bool
+    {
+        return $this->progress_percent !== $progress->percent || $this->progress_received !== $progress->received;
     }
 }

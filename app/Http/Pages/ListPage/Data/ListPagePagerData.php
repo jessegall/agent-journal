@@ -19,13 +19,13 @@ final class ListPagePagerData extends Data
         public readonly int $page,
         public readonly int $lastPage,
         #[MapOutputName('first_page_url')]
-        public readonly string|null $firstPageUrl,
+        public readonly string|null $firstPageUrl = null,
         #[MapOutputName('prev_page_url')]
-        public readonly string|null $previousPageUrl,
+        public readonly string|null $previousPageUrl = null,
         #[MapOutputName('next_page_url')]
-        public readonly string|null $nextPageUrl,
+        public readonly string|null $nextPageUrl = null,
         #[MapOutputName('last_page_url')]
-        public readonly string|null $lastPageUrl,
+        public readonly string|null $lastPageUrl = null,
     ) {}
 
     /** @param LengthAwarePaginator<int, mixed> $pages */
@@ -50,10 +50,16 @@ final class ListPagePagerData extends Data
      */
     private static function urlOfPage(LengthAwarePaginator $pages, int $page): string|null
     {
-        if ($page === $pages->currentPage()) {
+        if (self::isCurrentPage($page, $pages)) {
             return null;
         }
 
         return $pages->url($page);
+    }
+
+    /** @param  \Illuminate\Contracts\Pagination\LengthAwarePaginator<*, *>  $pages */
+    private static function isCurrentPage(int $page, LengthAwarePaginator $pages): bool
+    {
+        return $page === $pages->currentPage();
     }
 }

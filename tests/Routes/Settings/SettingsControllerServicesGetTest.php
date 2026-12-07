@@ -7,6 +7,7 @@ namespace Tests\Routes\Settings;
 use App\Http\Pages\Settings\SettingsPage;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -39,5 +40,10 @@ final class SettingsControllerServicesGetTest extends GuardedRouteEntryTestCase
         Http::fake(['*' => Http::failedConnection()]);
 
         return RouteCall::as(Caller::User);
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

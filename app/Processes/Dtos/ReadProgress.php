@@ -13,12 +13,12 @@ final class ReadProgress extends Dto
 {
     public function __construct(
         public readonly int $completed,
-        public readonly int|null $total,
+        public readonly int|null $total = null,
     ) {}
 
     public static function none(): self
     {
-        return new self(0, null);
+        return new self(0);
     }
 
     public function isPastItsTotal(): bool

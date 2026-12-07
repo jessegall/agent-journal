@@ -54,7 +54,9 @@ final class TaggedReply extends Dto
     {
         $trimmed = trim($words);
 
-        if (preg_match(self::TAG, $trimmed, $pieces) !== 1) {
+        $hasTag = preg_match(self::TAG, $trimmed, $pieces) === 1;
+
+        if (! $hasTag) {
             throw ReplyTagMissing::in($words);
         }
 

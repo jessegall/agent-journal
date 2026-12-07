@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Messages\Commands\SendMessage;
 
 use App\Actors\ActorReference;
+use App\Actors\Enums\ActorAbility;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
@@ -62,6 +63,7 @@ final readonly class SendMessageHandler implements CommandHandler
     public function handle(SendMessageCommand $command): Generator
     {
         $sender = $command->actor();
+
         $inbox = $this->inboxFor($sender);
         $message = $this->newMessage($command, $inbox, $sender);
 
@@ -102,7 +104,9 @@ final readonly class SendMessageHandler implements CommandHandler
      */
     private function assertSameProjectAsHolder(MessageSender $sender, Inbox $inbox): void
     {
-        if (! $sender instanceof Agent) {
+        $origin = ActorReference::of($sender);
+
+        if (! ActorAbility::WorksInSessions->isHeldBy($origin)) {
             return;
         }
 
@@ -129,7 +133,7 @@ final readonly class SendMessageHandler implements CommandHandler
         $running = $this->session->runningAgentIds($agentIds)->resolve();
 
         foreach ($recipients as $agent) {
-            if (! $sender->isSameAs($agent) && ! in_array($agent->id, $running, true)) {
+            if (self::needsAttention($sender, $agent, $running)) {
                 yield new RequestMessageAttentionCommand(agent: $agent, messageId: $messageId)->afterCommit();
             }
         }
@@ -154,5 +158,11 @@ final readonly class SendMessageHandler implements CommandHandler
     private static function liveSessionOf(Agent $agent): Option
     {
         return Option::fromValue($agent->liveSession);
+    }
+
+    /** @param list<string> $running */
+    private static function needsAttention(ActorReference $sender, ActorReference $recipient, array $running): bool
+    {
+        return ! $sender->isSameAs($recipient) && ! in_array($recipient->id, $running, true);
     }
 }

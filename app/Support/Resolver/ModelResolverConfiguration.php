@@ -59,7 +59,7 @@ final readonly class ModelResolverConfiguration
     public function selectedId(): Option
     {
         foreach ($this->scopes as $scope) {
-            if ($scope instanceof IdScope) {
+            if ($this->isIdScope($scope)) {
                 return $scope->idIn($this->context->get());
             }
         }
@@ -73,8 +73,10 @@ final readonly class ModelResolverConfiguration
     public function selectedPage(): RecordPage
     {
         foreach ($this->scopes as $scope) {
-            if ($scope instanceof PageScope && $scope->source instanceof Bind) {
-                return $this->pageAt($scope->source);
+            $source = $this->pageBinding($scope);
+
+            if ($source !== null) {
+                return $this->pageAt($source);
             }
         }
 
@@ -90,10 +92,27 @@ final readonly class ModelResolverConfiguration
     {
         $page = $this->context->get()->value($source);
 
-        if (! $page instanceof RecordPage) {
+        if (! $this->isRecordPage($page)) {
             throw EntryValueRefused::missing($source->path, $source->path);
         }
 
         return $page;
+    }
+
+    /** @phpstan-assert-if-true RecordPage $page */
+    private function isRecordPage(mixed $page): bool
+    {
+        return $page instanceof RecordPage;
+    }
+
+    /** @phpstan-assert-if-true IdScope $scope */
+    private function isIdScope(Scope $scope): bool
+    {
+        return $scope instanceof IdScope;
+    }
+
+    private function pageBinding(Scope $scope): Bind|null
+    {
+        return $scope instanceof PageScope && $scope->source instanceof Bind ? $scope->source : null;
     }
 }

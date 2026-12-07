@@ -38,7 +38,7 @@ final class ReaderProofFailed extends RuntimeException implements CodedRefusal, 
     {
         $lines = [...$failures];
 
-        if ($unprovenStatuses !== []) {
+        if (self::hasUnprovenStatuses($unprovenStatuses)) {
             $lines[] = 'exit statuses without a sample: '.implode(', ', $unprovenStatuses);
         }
 
@@ -58,5 +58,15 @@ final class ReaderProofFailed extends RuntimeException implements CodedRefusal, 
     public function refusalCode(): RefusalCode
     {
         return RefusalCode::InvalidInput;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $statuses
+     *
+     * @phpstan-assert-if-true !array{} $statuses
+     */
+    private static function hasUnprovenStatuses(array $statuses): bool
+    {
+        return $statuses !== [];
     }
 }

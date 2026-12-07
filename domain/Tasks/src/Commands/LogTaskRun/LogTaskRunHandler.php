@@ -38,7 +38,6 @@ final readonly class LogTaskRunHandler extends TaskCommandHandler
         $task = $this->task->resolve();
 
         $run = $this->requireCurrentRun($task, $command->runNumber);
-
         $sequence = $task->next_log_sequence;
 
         return $task->createTaskLogEntry($run, $command->actor(), $command->text, $sequence);

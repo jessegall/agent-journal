@@ -38,7 +38,7 @@ final readonly class PublicationChunker
         return $this->lineRange($position, $arguments, $offset !== null ? $firstLine : $lastLine);
     }
 
-    private function lineRange(McpReadContinuation $position, ToolArgumentSet $arguments, int|null $lastLine): McpReadContinuation
+    private function lineRange(McpReadContinuation $position, ToolArgumentSet $arguments, int|null $lastLine = null): McpReadContinuation
     {
         $firstLine = $arguments->wholeNumberOr('line_start', 1);
         $offset = $arguments->wholeNumberOr('character_offset', 0);
@@ -70,18 +70,18 @@ final readonly class PublicationChunker
         $lines = explode("\n", $text);
         $lastLine = $position->filters['line_end'] ?? count($lines);
 
-        if ($position->offset < 1 || $lastLine < $position->offset || ! isset($lines[$position->offset - 1])) {
+        if ($this->hasInvalidLineOffset($position, $lastLine, $lines)) {
             throw ToolArgumentInvalid::for('line_start', 'a line in the record and within the selected range');
         }
 
-        if ($position->characterOffset > mb_strlen($lines[$position->offset - 1])) {
+        if ($this->hasInvalidCharacterOffset($position, $lines)) {
             throw ToolArgumentInvalid::for('character_offset', 'a character offset within the selected line');
         }
 
         $selected = $this->selected($lastLine, $lines, $text);
         $chunk = TextChunk::of($selected, $position->offset, $position->characterOffset);
 
-        if (strlen(json_encode($chunk->text, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)) <= 5000) {
+        if ($this->fitsReply($chunk)) {
             return $chunk;
         }
 
@@ -93,7 +93,7 @@ final readonly class PublicationChunker
      */
     private function next(TextChunk $chunk, McpReadContinuation $position, string $selectorName): array
     {
-        if (! $chunk->hasMore) {
+        if (! $this->hasMoreText($chunk)) {
             return [];
         }
 
@@ -112,20 +112,20 @@ final readonly class PublicationChunker
      */
     private function selected(mixed $lastLine, array $lines, string $text): string
     {
-        if ($lastLine >= count($lines)) {
+        if ($this->extendsToLastLine($lastLine, $lines)) {
             return $text;
         }
 
         return implode("\n", array_slice($lines, 0, $lastLine));
     }
 
-    private function assertRangeAvailable(string|null $section, int|null $firstLine, int|null $lastLine, int|null $offset): void
+    private function assertRangeAvailable(string|null $section = null, int|null $firstLine = null, int|null $lastLine = null, int|null $offset = null): void
     {
-        if ($section !== null && ($firstLine !== null || $lastLine !== null || $offset !== null)) {
+        if ($this->hasSectionWithExplicitRange($section, $firstLine, $lastLine, $offset)) {
             throw ToolArgumentInvalid::for('section', 'a section without line or character arguments');
         }
 
-        if ($offset !== null && ($firstLine === null || ($lastLine !== null && $lastLine !== $firstLine))) {
+        if ($this->hasOffsetOutsideSingleLine($offset, $firstLine, $lastLine)) {
             throw ToolArgumentInvalid::for('character_offset', 'a character offset on one explicitly selected line');
         }
     }
@@ -135,5 +135,55 @@ final readonly class PublicationChunker
         $selected = $body->sectionBy($section);
 
         return $position->lines($selected->firstLine, $selected->lastLine, 0);
+    }
+
+    private function fitsReply(TextChunk $chunk): bool
+    {
+        return strlen(json_encode($chunk->text, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)) <= 5000;
+    }
+
+    /** @param  array<array-key, mixed>  $lines */
+    private function hasInvalidLineOffset(
+        McpReadContinuation $position,
+        mixed $lastLine,
+        array $lines,
+    ): bool {
+        return $position->offset < 1 || $lastLine < $position->offset || ! isset($lines[$position->offset - 1]);
+    }
+
+    /** @param  array<array-key, mixed>  $lines */
+    private function hasInvalidCharacterOffset(McpReadContinuation $position, array $lines): bool
+    {
+        return $position->characterOffset > mb_strlen($lines[$position->offset - 1]);
+    }
+
+    private function hasMoreText(TextChunk $chunk): bool
+    {
+        return (bool) ($chunk->hasMore);
+    }
+
+    /** @param  array<array-key, mixed>  $lines */
+    private function extendsToLastLine(mixed $line, array $lines): bool
+    {
+        return $line >= count($lines);
+    }
+
+    /** @phpstan-assert-if-true !=null $section */
+    private function hasSectionWithExplicitRange(
+        string|null $section = null,
+        int|null $firstLine = null,
+        int|null $lastLine = null,
+        int|null $offset = null,
+    ): bool {
+        return $section !== null && ($firstLine !== null || $lastLine !== null || $offset !== null);
+    }
+
+    /** @phpstan-assert-if-true !=null $offset */
+    private function hasOffsetOutsideSingleLine(
+        int|null $offset = null,
+        int|null $firstLine = null,
+        int|null $lastLine = null,
+    ): bool {
+        return $offset !== null && ($firstLine === null || ($lastLine !== null && $lastLine !== $firstLine));
     }
 }

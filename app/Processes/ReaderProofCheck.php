@@ -7,6 +7,7 @@ namespace App\Processes;
 use App\Processes\Data\OutputProblem;
 use App\Processes\Data\ProvenBranch;
 use App\Processes\Declarations\Data\VerificationContract;
+use App\Processes\Dtos\ReaderResult;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\ReaderRevision;
 use App\Processes\Models\SegmentRun;
@@ -67,13 +68,13 @@ final readonly class ReaderProofCheck
     /**
      * @return list<string>
      */
-    private function runFailures(ShellRequest $request, ProcessRun $run, SegmentRun|null $segment): array
+    private function runFailures(ShellRequest $request, ProcessRun $run, SegmentRun|null $segment = null): array
     {
         if ($segment === null) {
             return ["no segment of the run is {$request->operation}"];
         }
 
-        if (! $run->hasEnded() || ! $segment->end->hasStatus()) {
+        if ($this->hasIncompleteExitEvidence($run, $segment)) {
             return ['the run has not ended with its own exit status'];
         }
 
@@ -117,7 +118,7 @@ final readonly class ReaderProofCheck
             $failures[] = "the reader claims {$claimed} for exit {$segment->end_code}, which means {$outcome->value}";
         }
 
-        if ($result->records === [] && $contract->output->isEmptyRefused()) {
+        if ($this->hasRefusedEmptyOutput($result, $contract)) {
             $failures[] = 'the reader found no record and the contract does not allow an empty output';
         }
 
@@ -178,11 +179,11 @@ final readonly class ReaderProofCheck
             $segment = $this->sampleSegment($request, $run);
             $runFailures = $this->runFailures($request, $run, $segment);
 
-            if ($runFailures === []) {
+            if ($this->hasNoRunFailures($runFailures)) {
                 $runFailures = $this->replayFailures($reader, $contract, $segment);
             }
 
-            if ($runFailures === []) {
+            if ($this->hasNoRunFailures($runFailures)) {
                 $proven[] = $this->branchOf($contract, $segment);
             }
 
@@ -193,10 +194,46 @@ final readonly class ReaderProofCheck
 
         $unproven = $this->unprovenStatuses($contract, $proven);
 
-        if ($failures !== [] || $unproven !== []) {
+        if ($this->hasMissingProof($failures, $unproven)) {
             throw ReaderProofFailed::because($failures, $unproven);
         }
 
         return $proven;
+    }
+
+    private function hasIncompleteExitEvidence(
+        ProcessRun $run,
+        SegmentRun $segment,
+    ): bool {
+        return ! $run->hasEnded() || ! $segment->end->hasStatus();
+    }
+
+    private function hasRefusedEmptyOutput(
+        ReaderResult $result,
+        VerificationContract $contract,
+    ): bool {
+        return $result->records === [] && $contract->output->isEmptyRefused();
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $failures
+     *
+     * @phpstan-assert-if-true array{} $failures
+     */
+    private function hasNoRunFailures(array $failures): bool
+    {
+        return $failures === [];
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $failures
+     * @param  array<array-key, mixed>  $unproven
+     *
+     * @phpstan-assert-if-false =array{} $failures
+     * @phpstan-assert-if-false =array{} $unproven
+     */
+    private function hasMissingProof(array $failures, array $unproven): bool
+    {
+        return $failures !== [] || $unproven !== [];
     }
 }

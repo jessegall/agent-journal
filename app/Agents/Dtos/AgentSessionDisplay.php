@@ -11,9 +11,9 @@ final class AgentSessionDisplay extends Dto
 {
     public function __construct(
         #[Ulid]
-        public readonly string|null $sessionId,
-        public readonly string|null $sessionDriverLabel,
-        public readonly string|null $sessionModel,
-        public readonly string|null $sessionEffort,
+        public readonly string|null $sessionId = null,
+        public readonly string|null $sessionDriverLabel = null,
+        public readonly string|null $sessionModel = null,
+        public readonly string|null $sessionEffort = null,
     ) {}
 }

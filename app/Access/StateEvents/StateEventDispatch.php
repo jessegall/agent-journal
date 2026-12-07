@@ -94,8 +94,13 @@ final readonly class StateEventDispatch
     {
         $listens = array_any($this->listening, fn (StackTarget $listening) => $listening->isSameAs($target));
 
-        if (! $this->admits($target) && ! $listens) {
+        if ($this->hasNoInterestedTarget($target, $listens)) {
             throw StackTargetRefused::forTarget($target->description());
         }
+    }
+
+    private function hasNoInterestedTarget(StackTarget $target, bool $listens): bool
+    {
+        return ! $this->admits($target) && ! $listens;
     }
 }

@@ -101,19 +101,31 @@ final class TaskPageTargetData extends Data
 
     private static function briefHtml(TaskDetail $details): string
     {
-        if (! $details->text instanceof TaskText) {
+        if (! self::hasTaskText($details)) {
             return '';
         }
 
         return MarkdownText::safeHtmlOf($details->text->brief);
     }
 
-    private static function runningNow(TaskExecution|null $execution): TaskRunnerData|null
+    private static function runningNow(TaskExecution|null $execution = null): TaskRunnerData|null
     {
-        if ($execution === null || ! $execution->isRunningNow) {
+        if (self::hasNoRunningExecution($execution)) {
             return null;
         }
 
         return TaskRunnerData::from($execution->run);
+    }
+
+    /** @phpstan-assert-if-true TaskText $details->text */
+    private static function hasTaskText(TaskDetail $details): bool
+    {
+        return $details->text instanceof TaskText;
+    }
+
+    /** @phpstan-assert-if-false !=null $execution */
+    private static function hasNoRunningExecution(TaskExecution|null $execution = null): bool
+    {
+        return $execution === null || ! $execution->isRunningNow;
     }
 }

@@ -6,6 +6,7 @@ namespace Tests\Architecture\Support;
 
 use App\Domains\Attributes\DependsOn;
 use PhpParser\Node\Expr\ClassConstFetch;
+use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\NodeFinder;
@@ -29,7 +30,7 @@ final readonly class OptionalDomainUseScan implements FileScan
     {
         $declared = json_encode($this->optionalNamespaces, JSON_THROW_ON_ERROR);
 
-        return 'optional-domain-use-1-'.md5($declared);
+        return 'optional-domain-use-2-'.md5($declared);
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -47,6 +48,16 @@ final readonly class OptionalDomainUseScan implements FileScan
 
             foreach (new NodeFinder()->findInstanceOf($class, Name::class) as $name) {
                 $domain = $this->optionalDomainOf($name->toString());
+
+                $constant = $name->getAttribute('parent');
+
+                if ($domain === $name->toString()
+                    && $constant instanceof ClassConstFetch
+                    && $constant->name instanceof Identifier
+                    && $constant->name->toLowerString() === 'class'
+                    && NameScan::declaresOptionalRequirement($constant)) {
+                    continue;
+                }
 
                 if ($domain !== '' && ! in_array($domain, $marked, true)) {
                     $findings[] = "{$file->path}:{$name->getStartLine()} names optional domain {$domain} unmarked";

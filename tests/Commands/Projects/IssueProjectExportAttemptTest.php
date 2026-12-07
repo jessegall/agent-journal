@@ -34,9 +34,9 @@ final class IssueProjectExportAttemptTest extends TestCase
 
     public function test_a_new_request_ends_the_open_one(): void
     {
-        $firstAttempt = $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand('digest-1', null))->get()->id;
+        $firstAttempt = $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand('digest-1'))->get()->id;
 
-        $this->journal->asOwner(new IssueProjectExportAttemptCommand('digest-2', null));
+        $this->journal->asOwner(new IssueProjectExportAttemptCommand('digest-2'));
 
         $ended = ProjectExportAttemptResolver::one($firstAttempt)->resolve();
         $this->assertSame([ProjectExportAttemptStatus::Cancelled, null], [$ended->status, $ended->code_digest]);

@@ -137,7 +137,7 @@ final class ReadSkillState extends AgentState implements FinishingState, Instruc
         $before = $this->skillKeys;
         $this->skillKeys = $this->pendingRequests->skills();
 
-        if (array_diff($this->skillKeys, $before) !== []) {
+        if ($this->hasNewSkillKeys($before)) {
             $this->toolUses = 0;
         }
     }
@@ -210,5 +210,11 @@ final class ReadSkillState extends AgentState implements FinishingState, Instruc
                 );
             }
         }
+    }
+
+    /** @param  array<array-key, mixed>  $before */
+    private function hasNewSkillKeys(array $before): bool
+    {
+        return array_diff($this->skillKeys, $before) !== [];
     }
 }

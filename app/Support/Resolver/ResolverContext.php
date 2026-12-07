@@ -87,7 +87,7 @@ final readonly class ResolverContext
         $missing = ActorContextMissing::forRequest();
         $authentication = Option::fromArraysValue($this->entries, 'authentication')->getOrThrow($missing);
 
-        if (! $authentication instanceof Authentication) {
+        if (! $this->isAuthentication($authentication)) {
             throw $missing;
         }
 
@@ -115,7 +115,7 @@ final readonly class ResolverContext
 
     private static function valueAt(mixed $holder, string $word, string $path): mixed
     {
-        if (! is_object($holder)) {
+        if (! self::isHolderObject($holder)) {
             throw EntryValueRefused::missing($path, $word);
         }
 
@@ -125,7 +125,7 @@ final readonly class ResolverContext
             return $holder->{$word}();
         }
 
-        if (! $declaration->hasProperty($word) || ! isset($holder->{$word})) {
+        if (self::hasUnreadableProperty($declaration, $word, $holder)) {
             throw EntryValueRefused::missing($path, $word);
         }
 
@@ -140,5 +140,26 @@ final readonly class ResolverContext
     public static function hasGetter(Reflector $declaration, string $word): bool
     {
         return $declaration->hasPublicInstanceMethod($word) && $declaration->method($word)->requiredParameterCount() === 0;
+    }
+
+    /** @phpstan-assert-if-true Authentication $authentication */
+    private function isAuthentication(mixed $authentication): bool
+    {
+        return $authentication instanceof Authentication;
+    }
+
+    /** @phpstan-assert-if-true object $holder */
+    private static function isHolderObject(mixed $holder): bool
+    {
+        return is_object($holder);
+    }
+
+    /** @param  \App\Support\Reflection\Reflector<*>  $declaration */
+    private static function hasUnreadableProperty(
+        Reflector $declaration,
+        string $word,
+        object $holder,
+    ): bool {
+        return ! $declaration->hasProperty($word) || ! isset($holder->{$word});
     }
 }

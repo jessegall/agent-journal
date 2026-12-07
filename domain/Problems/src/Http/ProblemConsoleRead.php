@@ -223,7 +223,7 @@ final readonly class ProblemConsoleRead
      */
     private function read(array $messages): array
     {
-        if ($messages === []) {
+        if (! $this->hasMessages($messages)) {
             return [];
         }
 
@@ -245,7 +245,7 @@ final readonly class ProblemConsoleRead
         return $names->nameOf($recipient);
     }
 
-    private function handoffUrl(string|null $inbox): string|null
+    private function handoffUrl(string|null $inbox = null): string|null
     {
         if ($inbox === null) {
             return null;
@@ -318,5 +318,11 @@ final readonly class ProblemConsoleRead
         }
 
         return $this->page($items->latestClosedFirst(), $view->section, null, $view->page, $owner);
+    }
+
+    /** @param  array<array-key, mixed>  $messages */
+    private function hasMessages(array $messages): bool
+    {
+        return $messages !== [];
     }
 }

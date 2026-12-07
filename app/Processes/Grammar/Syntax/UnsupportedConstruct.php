@@ -40,7 +40,7 @@ final class UnsupportedConstruct
      */
     private readonly array $openers;
 
-    public function __construct(private readonly string|null $terminator)
+    public function __construct(private readonly string|null $terminator = null)
     {
         $this->openers = UnsupportedKeyword::closedBy($terminator);
     }
@@ -69,7 +69,7 @@ final class UnsupportedConstruct
 
         $groupChange = $this->groupChange($token);
 
-        if ($groupChange !== 0) {
+        if ($this->changesGroupDepth($groupChange)) {
             $this->parentheses += $groupChange;
 
             return;
@@ -90,17 +90,17 @@ final class UnsupportedConstruct
 
     private function readReservedWord(string $literal): void
     {
-        if (in_array($literal, $this->openers, true)) {
+        if ($this->isUnsupportedOpener($literal)) {
             $this->nesting++;
 
             return;
         }
 
-        if ($literal !== $this->terminator) {
+        if ($this->hasDifferentTerminator($literal)) {
             return;
         }
 
-        if ($this->nesting === 0) {
+        if ($this->isOutsideGroup()) {
             $this->isClosed = true;
 
             return;
@@ -118,10 +118,39 @@ final class UnsupportedConstruct
         };
     }
 
-    private function checkReservedWord(bool $wasAtCommandStart, string|null $literal): void
+    private function checkReservedWord(bool $wasAtCommandStart, string|null $literal = null): void
     {
-        if ($this->terminator !== null && $wasAtCommandStart && $literal !== null) {
+        if ($this->canStartTerminatedCommand($wasAtCommandStart, $literal)) {
             $this->readReservedWord($literal);
         }
+    }
+
+    private function isUnsupportedOpener(string $literal): bool
+    {
+        return in_array($literal, $this->openers, true);
+    }
+
+    private function changesGroupDepth(int $change): bool
+    {
+        return $change !== 0;
+    }
+
+    private function hasDifferentTerminator(string $literal): bool
+    {
+        return $literal !== $this->terminator;
+    }
+
+    private function isOutsideGroup(): bool
+    {
+        return $this->nesting === 0;
+    }
+
+    /**
+     * @phpstan-assert-if-true !=null $this->terminator
+     * @phpstan-assert-if-true !=null $literal
+     */
+    private function canStartTerminatedCommand(bool $wasAtCommandStart, string|null $literal = null): bool
+    {
+        return $this->terminator !== null && $wasAtCommandStart && $literal !== null;
     }
 }

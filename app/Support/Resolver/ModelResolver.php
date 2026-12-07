@@ -115,7 +115,12 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
         $valid = new ScopeTargetValidator(static::class)->validate([$scope]);
 
         $options = $this->options;
-        $scopes = [...$options->scopes, $valid[0]];
+
+        $scopes = [
+            ...$options->scopes,
+            $valid[0],
+        ];
+
         $scoped = new ModelResolverConfiguration($options->lock, $scopes, $options->context);
 
         return $this->carrying($scoped);
@@ -140,7 +145,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
 
     /**
      * This reader reading its records under the lock, for code the container does not build, such as a state:
-     * ChatResolver::one($id)->locked().
+     * InboxResolver::one($id)->locked().
      */
     public function locked(ReadLock $mode = ReadLock::Update): static
     {
@@ -305,7 +310,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
         self::restrictTo($query, $this->scopes, $context);
         $records = $query->limit(2)->get();
 
-        if ($records->count() !== 1) {
+        if ($this->hasNoSingleRecord($records)) {
             throw EntryValueRefused::notOneSourceRecord(static::class, $records->count());
         }
 
@@ -321,7 +326,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     {
         $query = static::modelClass()::query();
 
-        if (! $query instanceof JournalBuilder) {
+        if (! self::isJournalBuilder($query)) {
             throw RecordSelectionRefused::outsideJournalBuilder(static::modelClass());
         }
 
@@ -441,7 +446,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     {
         ScopedRecordSelection::apply($query, $scope);
 
-        if ($query->getQuery()->orders === null || $query->getQuery()->orders === []) {
+        if (self::hasNoOrdering($query)) {
             $query->orderBy($query->getModel()->getQualifiedKeyName());
         }
 
@@ -453,15 +458,15 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      */
     private static function recordsIn(mixed $resolved): Collection
     {
-        if ($resolved instanceof Option) {
+        if (self::isOption($resolved)) {
             return new Collection(iterator_to_array($resolved, false));
         }
 
-        if ($resolved instanceof LengthAwarePaginator) {
+        if (self::isLengthAwarePaginator($resolved)) {
             return new Collection($resolved->items());
         }
 
-        if ($resolved instanceof Collection) {
+        if (self::isCollection($resolved)) {
             return $resolved;
         }
 
@@ -476,7 +481,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     private function refusingScope(): Option
     {
         foreach ($this->options->scopes as $scope) {
-            if ($scope instanceof RefusingSourcedScope) {
+            if ($this->isRefusingScope($scope)) {
                 return Some::create($scope);
             }
         }
@@ -499,5 +504,47 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
         }
 
         return $query;
+    }
+
+    /** @phpstan-assert-if-true JournalBuilder<TModel> $query */
+    private static function isJournalBuilder(mixed $query): bool
+    {
+        return $query instanceof JournalBuilder;
+    }
+
+    /** @phpstan-assert-if-true Option<*> $resolved */
+    private static function isOption(mixed $resolved): bool
+    {
+        return $resolved instanceof Option;
+    }
+
+    /** @phpstan-assert-if-true LengthAwarePaginator<*, *> $resolved */
+    private static function isLengthAwarePaginator(mixed $resolved): bool
+    {
+        return $resolved instanceof LengthAwarePaginator;
+    }
+
+    /** @phpstan-assert-if-true Collection<int, Model> $resolved */
+    private static function isCollection(mixed $resolved): bool
+    {
+        return $resolved instanceof Collection;
+    }
+
+    /** @param  \Illuminate\Database\Eloquent\Collection<*, *>  $records */
+    private function hasNoSingleRecord(\Illuminate\Database\Eloquent\Collection $records): bool
+    {
+        return $records->count() !== 1;
+    }
+
+    /** @param  \App\Support\Eloquent\JournalBuilder<*>  $query */
+    private static function hasNoOrdering(JournalBuilder $query): bool
+    {
+        return $query->getQuery()->orders === null || $query->getQuery()->orders === [];
+    }
+
+    /** @phpstan-assert-if-true RefusingSourcedScope $scope */
+    private function isRefusingScope(Scope $scope): bool
+    {
+        return $scope instanceof RefusingSourcedScope;
     }
 }

@@ -38,6 +38,7 @@ final readonly class SetAgentDispatchHandler implements CommandHandler
     public function handle(SetAgentDispatchCommand $command): void
     {
         $agent = $this->agent->resolve();
+
         $agent->setDispatch($command->setting, $command->isEnabled, $this->profiles->profileAuthorizationOf($agent));
     }
 }

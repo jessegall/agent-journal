@@ -41,8 +41,8 @@ final class CommitUploadTool extends JournalWriteTool
      */
     protected function present(Option $replied): ToolResult
     {
-        $upload = $replied->get();
+        $attachment = $replied->get();
 
-        return ToolResult::succeeded(['attachment_id' => $upload->id]);
+        return ToolResult::succeeded(['attachment_id' => $attachment->id]);
     }
 }

@@ -27,7 +27,7 @@ final class SettingKey
             throw SettingDeclarationInvalid::badKey($key, self::KEY_CHARACTERS);
         }
 
-        if (trim($label) === '') {
+        if (self::isBlankLabel($label)) {
             throw SettingDeclarationInvalid::emptyLabel($key);
         }
 
@@ -50,5 +50,10 @@ final class SettingKey
     public static function labelFits(string $label): bool
     {
         return trim($label) !== '' && mb_strlen($label) <= self::LABEL_CHARACTERS;
+    }
+
+    private static function isBlankLabel(string $label): bool
+    {
+        return trim($label) === '';
     }
 }

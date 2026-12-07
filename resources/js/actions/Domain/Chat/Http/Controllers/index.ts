@@ -9,9 +9,6 @@ import AnswerQuestionController from './AnswerQuestionController'
 import UndockController from './UndockController'
 import Membership from './Membership'
 import RenameChatController from './RenameChatController'
-import StartScriptEditorChatController from './StartScriptEditorChatController'
-import ReplaceScriptEditorChatController from './ReplaceScriptEditorChatController'
-import RemoveScriptEditorChatController from './RemoveScriptEditorChatController'
 import AgentChatsController from './AgentChatsController'
 import AgentSheetsController from './AgentSheetsController'
 
@@ -27,9 +24,6 @@ const Controllers = {
     UndockController: Object.assign(UndockController, UndockController),
     Membership: Object.assign(Membership, Membership),
     RenameChatController: Object.assign(RenameChatController, RenameChatController),
-    StartScriptEditorChatController: Object.assign(StartScriptEditorChatController, StartScriptEditorChatController),
-    ReplaceScriptEditorChatController: Object.assign(ReplaceScriptEditorChatController, ReplaceScriptEditorChatController),
-    RemoveScriptEditorChatController: Object.assign(RemoveScriptEditorChatController, RemoveScriptEditorChatController),
     AgentChatsController: Object.assign(AgentChatsController, AgentChatsController),
     AgentSheetsController: Object.assign(AgentSheetsController, AgentSheetsController),
 }

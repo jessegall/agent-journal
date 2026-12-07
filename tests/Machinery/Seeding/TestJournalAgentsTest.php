@@ -7,6 +7,7 @@ namespace Tests\Machinery\Seeding;
 use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Enums\SessionStatus;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Agents\TestAgent;
 use Tests\Support\Agents\TestSession;
 use Tests\Support\Assertions\Assert;
@@ -108,5 +109,10 @@ final class TestJournalAgentsTest extends TestCase
             FixtureRefused::class,
             fn (TestJournal $journal) => $journal->withAgent('Nobody', fn (TestAgent $nobody) => $nobody->retire()),
         );
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Resolvers;
 
+use App\Agents\Resources\ProfileResource;
 use App\Http\Pages\PageDataResolver;
-use App\Profiles\Models\Profile;
-use App\Profiles\Resources\ProfileResource;
-use App\Resolvers\Profiles\ProfileResolver;
-use App\Sessions\Contracts\ProfileRepository;
+use App\Sessions\Contracts\AgentProfileReader;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Collection;
 
@@ -21,21 +19,10 @@ use Illuminate\Support\Collection;
 #[Scoped]
 final class ProfilesResolver extends PageDataResolver
 {
-    public function __construct(private readonly ProfileRepository $profiles) {}
+    public function __construct(private readonly AgentProfileReader $profiles) {}
 
     protected function resolveValue(): Collection
     {
-        return ProfileResolver::current()->many()->resolve()->map($this->startable(...))->filter()->values();
-    }
-
-    private function startable(Profile $profile): ProfileResource|null
-    {
-        $snapshot = $this->profiles->snapshotFor($profile->key);
-
-        if (! $snapshot->isAttachable() || $snapshot->base->isScriptEditor()) {
-            return null;
-        }
-
-        return new ProfileResource($profile->key, $profile->label, $profile->description, $snapshot->driverDefaults);
+        return $this->profiles->startableMainProfiles();
     }
 }

@@ -20,15 +20,14 @@ use App\Providers\FilesServiceProvider;
 use App\Providers\HooksServiceProvider;
 use App\Providers\NumbersServiceProvider;
 use App\Providers\ProcessesServiceProvider;
-use App\Providers\ProfilesServiceProvider;
 use App\Providers\ReadsServiceProvider;
 use App\Providers\RecordsServiceProvider;
 use App\Providers\ReflectionServiceProvider;
-use App\Providers\ScriptsServiceProvider;
 use App\Providers\SettingsServiceProvider;
 use App\Providers\SetupsServiceProvider;
 use App\Providers\SharingServiceProvider;
 use App\Providers\SkillsServiceProvider;
+use App\Providers\StartPolicyServiceProvider;
 use App\Providers\TextServiceProvider;
 use App\Providers\TypeScriptServiceProvider;
 use App\Providers\WebServiceProvider;
@@ -41,8 +40,7 @@ return [
     SkillsServiceProvider::class,
     DomainEventServiceProvider::class,
     CoreServiceProvider::class,
-    ProfilesServiceProvider::class,
-    ScriptsServiceProvider::class,
+    StartPolicyServiceProvider::class,
     SetupsServiceProvider::class,
     ActorsServiceProvider::class,
     AgentsServiceProvider::class,

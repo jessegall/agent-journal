@@ -91,11 +91,10 @@ final readonly class ProveReaderHandler implements CommandHandler
         $request = $this->request->resolve();
 
         $reader = $this->readerForProof($request);
-
         $declaration = $this->declarationForProof($request, $reader);
-
         $branches = $this->check->prove($request, $reader, $declaration->payload->contracts[0], $command->runIds);
         $proof = $reader->createReaderProof($declaration, $branches, $command->actor());
+
         $request->prove();
 
         if ($this->isOnlyAddingAReader($declaration->payload)) {
@@ -132,17 +131,17 @@ final readonly class ProveReaderHandler implements CommandHandler
         $classification = $this->rule->forRule($proposal->project, $rule)->optional()->resolve();
         $inForce = $classification->map(self::activeRevisionOf(...))->getOrElse(0);
 
-        $id = $proof->id;
+        $proofId = $proof->id;
         $readerId = $reader->id;
 
         $approval = new OwnerApproval(
             $proposal->current_revision,
             $inForce,
-            [ReaderApproval::from(['reader_revision_id' => $readerId, 'proof_id' => $id])],
+            [ReaderApproval::from(['reader_revision_id' => $readerId, 'proof_id' => $proofId])],
             'Proven on the agent\'s own runs of a command already allowed.',
         );
 
-        return new ApproveProvenReaderCommand($request->id, $readerId, $id, $approval);
+        return new ApproveProvenReaderCommand($request->id, $readerId, $proofId, $approval);
     }
 
     private function readerForProof(ShellRequest $request): ReaderRevision
@@ -161,7 +160,7 @@ final readonly class ProveReaderHandler implements CommandHandler
         $noContract = ReaderProposalRefused::noContract($request->id, $declarationRevision);
         $declaration = $request->proposalRevisionReplying($declarationRevision)->getOrThrow($noContract);
 
-        if ($declaration->payload->contracts === []) {
+        if ($this->hasNoReaderContracts($declaration)) {
             throw $noContract;
         }
 
@@ -171,5 +170,10 @@ final readonly class ProveReaderHandler implements CommandHandler
     private static function activeRevisionOf(ClassificationRule $classification): int
     {
         return $classification->active_revision;
+    }
+
+    private function hasNoReaderContracts(RuleProposalRevision $declaration): bool
+    {
+        return $declaration->payload->contracts === [];
     }
 }

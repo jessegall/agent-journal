@@ -106,7 +106,7 @@ final readonly class AsyncActionDispatcher
 
     private function create(AttemptSelection $selection, Action $action): RoutineAttempt
     {
-        if (! $action->input instanceof DurableAction) {
+        if (! $this->hasDurableInput($action)) {
             throw RoutinePayloadInvalid::forType($action->input::class);
         }
 
@@ -127,9 +127,7 @@ final readonly class AsyncActionDispatcher
         $entry = $entryReader->read()->getOrElse(null);
         $attempt = $this->read($selection)->getOrElse(null);
 
-        if ($run === null || $entry === null || $entry->workflow_id !== $runId || $attempt === null
-            || $attempt->dispatch_state !== AttemptStatus::Ready || $entry->status !== EntryStatus::Pending
-            || ! $run->status->isRunnable()) {
+        if ($this->hasNoReadyDispatch($run, $entry, $runId, $attempt)) {
             return null;
         }
 
@@ -143,8 +141,7 @@ final readonly class AsyncActionDispatcher
         $request = $entry->request;
         $stored = $request->input['action'] ?? null;
 
-        if (! is_array($stored) || ! is_string($stored['type'] ?? null) || ! is_int($stored['version'] ?? null)
-            || ! is_array($stored['input'] ?? null)) {
+        if ($this->hasInvalidDispatchPayload($stored)) {
             throw RoutinePayloadInvalid::forType($request->type->key());
         }
 
@@ -171,17 +168,17 @@ final readonly class AsyncActionDispatcher
         $selection = new AttemptSelection($sent->identity, $sent->attempt->generation);
         $attempt = $this->read($selection)->getOrElse(null);
 
-        if ($entry === null || $run === null || $attempt === null || $attempt->send_state !== SendStatus::Sending) {
+        if ($this->hasNoSendingAttempt($entry, $run, $attempt)) {
             return;
         }
 
-        if ($entry->status === EntryStatus::Pending && $this->hasExpired($entry)) {
+        if ($this->hasExpiredPendingEntry($entry)) {
             $this->history->expire($run, $entry);
         }
 
         if ($entry->isCompleted()) {
             $this->recordLateEffect($entry, $result);
-        } elseif ($result instanceof RoutineActionFailed) {
+        } elseif ($this->isRoutineActionFailed($result)) {
             $this->history->recordFailure($run, $entry, $result->failureCode);
         } else {
             $this->actions->settle($run, $entry, $sent->definition, $result);
@@ -192,7 +189,7 @@ final readonly class AsyncActionDispatcher
 
     private function recordLateEffect(RoutineEntry $entry, ActionResult|RoutineActionFailed $result): void
     {
-        if ($result instanceof ActionResult && $result->inverse !== null) {
+        if ($this->hasInverseAction($result)) {
             $entry->rememberInverse($this->actions->describe($result->inverse));
         }
     }
@@ -217,5 +214,66 @@ final readonly class AsyncActionDispatcher
     private function read(AttemptSelection $selection): Option
     {
         return RoutineRecord::reader(ReadRoutineAttempt::class, $selection)->read();
+    }
+
+    /** @phpstan-assert-if-true RoutineActionFailed $result */
+    private function isRoutineActionFailed(
+        ActionResult|RoutineActionFailed $result,
+    ): bool {
+        return $result instanceof RoutineActionFailed;
+    }
+
+    /** @phpstan-assert-if-true DurableAction $action->input */
+    private function hasDurableInput(Action $action): bool
+    {
+        return $action->input instanceof DurableAction;
+    }
+
+    /**
+     * @phpstan-assert-if-false !=null $run
+     * @phpstan-assert-if-false !=null $entry
+     * @phpstan-assert-if-false !=null $attempt
+     */
+    private function hasNoReadyDispatch(
+        RoutineRun|null $run,
+        RoutineEntry|null $entry,
+        string $runId,
+        RoutineAttempt|null $attempt = null,
+    ): bool {
+        return $run === null || $entry === null || $entry->workflow_id !== $runId || $attempt === null
+            || $attempt->dispatch_state !== AttemptStatus::Ready || $entry->status !== EntryStatus::Pending
+            || ! $run->status->isRunnable();
+    }
+
+    /** @phpstan-assert-if-false =array<array-key, mixed> $stored */
+    private function hasInvalidDispatchPayload(mixed $stored): bool
+    {
+        return ! is_array($stored) || ! is_string($stored['type'] ?? null) || ! is_int($stored['version'] ?? null)
+            || ! is_array($stored['input'] ?? null);
+    }
+
+    /**
+     * @phpstan-assert-if-false !=null $entry
+     * @phpstan-assert-if-false !=null $run
+     * @phpstan-assert-if-false !=null $attempt
+     */
+    private function hasNoSendingAttempt(
+        RoutineEntry|null $entry = null,
+        RoutineRun|null $run = null,
+        RoutineAttempt|null $attempt = null,
+    ): bool {
+        return $entry === null || $run === null || $attempt === null || $attempt->send_state !== SendStatus::Sending;
+    }
+
+    private function hasExpiredPendingEntry(RoutineEntry $entry): bool
+    {
+        return $entry->status === EntryStatus::Pending && $this->hasExpired($entry);
+    }
+
+    /** @phpstan-assert-if-true =\App\Bus\Routines\ActionResult $result */
+    private function hasInverseAction(
+        ActionResult|RoutineActionFailed $result,
+    ): bool {
+        return $result instanceof ActionResult && $result->inverse !== null;
     }
 }

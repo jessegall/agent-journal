@@ -38,7 +38,7 @@ final readonly class CommandCall
         Command $command,
         string $owner,
         bool $readsOneSnapshot,
-        ActorReference|null $actor,
+        ActorReference|null $actor = null,
     ): self {
         return new self($command, $command, $owner, $readsOneSnapshot, $actor);
     }
@@ -145,7 +145,7 @@ final readonly class CommandCall
      */
     public function replacedBy(object $command): self
     {
-        if (! $command instanceof Command || $command::class !== $this->command::class) {
+        if ($this->hasUnexpectedCommand($command)) {
             throw CommandReplacedWithOtherClass::for($this->name(), $command::class);
         }
 
@@ -185,10 +185,26 @@ final readonly class CommandCall
     {
         $authorized = $this->authorized[0] ?? null;
 
-        if ($authorized !== null && $authorized[0] === $this->command) {
+        if ($this->hasCachedAuthorization($authorized)) {
             return [$authorized[1]];
         }
 
         return [];
+    }
+
+    /** @phpstan-assert-if-false =Command<mixed> $command */
+    private function hasUnexpectedCommand(object $command): bool
+    {
+        return ! $command instanceof Command || $command::class !== $this->command::class;
+    }
+
+    /**
+     * @param  array{Command<mixed>, object|string}|null  $authorized
+     *
+     * @phpstan-assert-if-true !=null $authorized
+     */
+    private function hasCachedAuthorization(array|null $authorized = null): bool
+    {
+        return $authorized !== null && $authorized[0] === $this->command;
     }
 }

@@ -21,8 +21,8 @@ final class ValueRulesOfListsTest extends TestCase
 {
     public function test_a_distinct_list_fails_an_item_named_twice_whole_or_by_its_field(): void
     {
-        $this->assertTrue(self::passes(new DistinctListRule(null), ['one', 'two']));
-        $this->assertFalse(self::passes(new DistinctListRule(null), ['one', 'one']));
+        $this->assertTrue(self::passes(new DistinctListRule(), ['one', 'two']));
+        $this->assertFalse(self::passes(new DistinctListRule(), ['one', 'one']));
         $this->assertTrue(self::passes(new DistinctListRule('key'), [['key' => 'a'], ['key' => 'b']]));
         $this->assertFalse(self::passes(new DistinctListRule('key'), [['key' => 'a', 'n' => 1], ['key' => 'a', 'n' => 2]]));
     }

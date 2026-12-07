@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
+use App\Access\Dtos\RefusedGrant;
 use App\Actors\ActorReference;
 use App\Agents\Commands\DispatchSubagent\DispatchSubagentCommand;
 use App\Agents\Commands\SetAgentDispatch\SetAgentDispatchCommand;
@@ -17,10 +18,10 @@ use App\Agents\Models\Agent;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Messages\Models\Message;
-use App\Profiles\Data\ProfileBase;
-use App\Profiles\Dtos\RefusedGrant;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxResolver;
+use App\Sessions\Data\ProfileBase;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Fixtures\Profiles\TestProposal;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -128,5 +129,10 @@ final class DispatchSubagentTest extends TestCase
         ]);
 
         return new DispatchSubagentCommand($dispatch);
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

@@ -48,7 +48,7 @@ use PhpOption\Option;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read QuestionAnswerNotice|null $answerNotice
- * @property-read mixed $sender
+ * @property-read ActorReference $sender
  * @property-read mixed $shown
  * @property-read mixed $summary
  * @property-read mixed $target
@@ -231,12 +231,17 @@ final class Question extends JournalModel implements AuthoredModel, ProjectOwned
             throw QuestionRefused::alreadyAnswered($this->id);
         }
 
-        if ($this->type === QuestionType::Choice && ! in_array($answer, $this->options, true)) {
+        if (! $this->acceptsAnswer($answer)) {
             throw QuestionRefused::notAnOption($this->id);
         }
     }
 
     // ----------[ Internals ]----------
+
+    private function acceptsAnswer(string $answer): bool
+    {
+        return $this->type !== QuestionType::Choice || in_array($answer, $this->options, true);
+    }
 
     /**
      * @param  list<string>  $options

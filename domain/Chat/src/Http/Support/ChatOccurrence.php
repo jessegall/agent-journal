@@ -15,7 +15,7 @@ final readonly class ChatOccurrence
         public string $inboxId,
         public string|null $binding,
         public string $key,
-        public string|null $record,
+        public string|null $record = null,
     ) {}
 
     public function matches(self $current): bool

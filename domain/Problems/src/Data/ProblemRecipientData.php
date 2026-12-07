@@ -23,13 +23,13 @@ final class ProblemRecipientData extends Data
         public readonly string $label,
         public readonly string $state,
         #[Ulid]
-        public readonly string|null $expectedSessionId,
+        public readonly string|null $expectedSessionId = null,
     ) {}
 
     /**
      * The agent as the picker offers it, with the session it runs now, if any.
      */
-    public static function ofAgent(Agent $agent, AgentSession|null $session): self
+    public static function ofAgent(Agent $agent, AgentSession|null $session = null): self
     {
         $resource = $agent->asResource();
         $presence = AgentPresence::of($agent->isRetired(), $session !== null);

@@ -8,7 +8,6 @@ use App\Access\StateEvents\StateEventDispatch;
 use App\Agents\Models\AgentStackRecord;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Agents\AgentStackRecordResolver;
-use App\Scripts\States\ProfileScriptState;
 use App\States\AgentStack;
 use App\States\Contracts\Events\Event;
 use App\States\Contracts\StateTypeCatalogue;
@@ -16,6 +15,7 @@ use App\States\Contracts\Work\BaseState;
 use App\States\Data\StackTarget;
 use App\States\Declarations\StateEventRegistry;
 use App\States\RootState;
+use App\States\ScriptState;
 use App\States\StackRestorer;
 use App\States\StateTypeCatalogue as StateTypeKeys;
 use App\Support\Reflection\Contracts\ReflectorFactory;
@@ -41,24 +41,35 @@ final readonly class StateEventStackRestorer
     {
         $typeKeys = $this->declarations->nativeTypesFor($event);
 
-        if ($typeKeys === []) {
+        if (! $this->hasStateTypes($typeKeys)) {
             return [];
         }
 
-        $types = $this->types->registry();
+        $root = $this->rootTypeFor($typeKeys);
 
-        foreach ($typeKeys as $key) {
-            if ($this->reflectors->isSubclassOf($types->get($key)->stateClass, BaseState::class)) {
-                $typeKeys[] = StateTypeKeys::keyOf(RootState::class);
-
-                break;
-            }
-        }
-
-        $unique = array_unique($typeKeys);
+        $unique = array_unique([...$typeKeys, ...$root]);
         $keys = array_values($unique);
 
         return AgentStackRecordResolver::targetsHolding($keys)->resolve();
+    }
+
+    /**
+     * @param  list<string>  $keys
+     * @return list<string>
+     */
+    private function rootTypeFor(array $keys): array
+    {
+        $types = $this->types->registry();
+
+        foreach ($keys as $key) {
+            $type = $types->get($key);
+
+            if ($this->reflectors->isSubclassOf($type->stateClass, BaseState::class)) {
+                return [StateTypeKeys::keyOf(RootState::class)];
+            }
+        }
+
+        return [];
     }
 
     public function assertOpen(StackTarget $target): void
@@ -68,7 +79,7 @@ final readonly class StateEventStackRestorer
 
     public function holdsScript(StackTarget $target): bool
     {
-        $type = StateTypeKeys::keyOf(ProfileScriptState::class);
+        $type = StateTypeKeys::keyOf(ScriptState::class);
 
         return AgentStackRecordResolver::activeFor($target)->resolve()
             ->map(fn (AgentStackRecord $record) => $record->frames->holdAnyOf([$type]))
@@ -89,5 +100,15 @@ final readonly class StateEventStackRestorer
         return AgentStackRecordResolver::activeAuthorizedFor($target)->locked()->resolve()->map(
             fn (AgentStackRecord $record) => $this->restorer->restore($record->frames, $record->target),
         );
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $keys
+     *
+     * @phpstan-assert-if-true !array{} $keys
+     */
+    private function hasStateTypes(array $keys): bool
+    {
+        return $keys !== [];
     }
 }

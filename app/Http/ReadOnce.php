@@ -20,11 +20,16 @@ final class ReadOnce
 
     public function __invoke(): mixed
     {
-        if (! $this->isRead) {
+        if (! $this->isRead()) {
             $this->value = ($this->read)();
             $this->isRead = true;
         }
 
         return $this->value;
+    }
+
+    private function isRead(): bool
+    {
+        return (bool) ($this->isRead);
     }
 }

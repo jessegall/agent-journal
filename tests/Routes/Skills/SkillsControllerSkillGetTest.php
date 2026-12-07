@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Routes\Skills;
 
 use App\Http\Layouts\Skills\SkillsPageLayout;
-use App\Profiles\ProfileKey;
-use App\Skills\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
+use App\Sessions\Support\StartProfileKey;
 use App\Skills\Commands\SwitchSkill\SwitchSkillCommand;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Enums\SkillSwitch;
 use Inertia\Testing\AssertableInertia;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -26,14 +26,8 @@ final class SkillsControllerSkillGetTest extends GuardedRouteEntryTestCase
     public function test_the_skill_named_is_read_with_each_profile_s_access(): void
     {
         $journal = $this->journal->owner()->installProfiles();
-        $journal->asOwner(
-            new SetProfileSkillAccessCommand(
-                ProfileKey::fromString('agent'),
-                skill: 'journal-shell',
-                access: SkillAccess::Mandatory,
-            ),
-        );
-        $journal->asOwner(new SwitchSkillCommand(skill: 'journal-shell', switch: SkillSwitch::Off));
+        $journal->setProfileSkillAccess(StartProfileKey::fromString('agent'), 'journal-shell', SkillAccess::Mandatory);
+        $journal->asOwner(new SwitchSkillCommand('journal-shell', SkillSwitch::Off));
 
         $this->actingAs($journal->ownerUser())->get(
             route('accounts.skill', ['skill' => 'journal-shell']),
@@ -53,5 +47,10 @@ final class SkillsControllerSkillGetTest extends GuardedRouteEntryTestCase
         $journal->owner()->user('Member');
 
         return RouteCall::as(Caller::User)->parameters(['skill' => 'journal-shell'])->hiddenFrom('Member');
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

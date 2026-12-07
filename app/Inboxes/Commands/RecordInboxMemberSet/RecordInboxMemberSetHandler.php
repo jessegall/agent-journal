@@ -34,10 +34,12 @@ final readonly class RecordInboxMemberSetHandler implements CommandHandler
     public function handle(RecordInboxMemberSetCommand $command): void
     {
         $inbox = $this->inbox->resolve();
+
         $inbox->memberSet?->detach();
+
         $actors = $inbox->activeActors();
 
-        if ($actors === []) {
+        if (! $this->hasActors($actors)) {
             return;
         }
 
@@ -46,5 +48,11 @@ final readonly class RecordInboxMemberSetHandler implements CommandHandler
         if (! InboxMemberSetResolver::option($key)->exists()) {
             $inbox->createInboxMemberSet($key);
         }
+    }
+
+    /** @phpstan-assert-if-true !array{} $actors */
+    private function hasActors(mixed $actors): bool
+    {
+        return $actors !== [];
     }
 }

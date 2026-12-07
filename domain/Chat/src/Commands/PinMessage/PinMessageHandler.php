@@ -38,9 +38,11 @@ final readonly class PinMessageHandler extends ChatCommandHandler
     public function handle(PinMessageCommand $command): void
     {
         $chat = $this->chat->resolve();
+
         $messageId = $command->messageId;
 
         $chat->assertHasMessage($messageId);
+
         $actor = $command->actor();
 
         $pinned = $chat->pinOf($actor, $messageId);

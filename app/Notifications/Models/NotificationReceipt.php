@@ -214,7 +214,7 @@ final class NotificationReceipt extends JournalModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function beforeSequence(Builder $query, int|null $sequence): void
+    protected function beforeSequence(Builder $query, int|null $sequence = null): void
     {
         $query->when($sequence !== null, fn (Builder $older) => $older->where('sequence', '<', $sequence));
     }

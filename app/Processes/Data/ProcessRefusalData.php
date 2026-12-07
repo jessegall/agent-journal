@@ -18,7 +18,7 @@ final class ProcessRefusalData extends Data
         public readonly string $code,
         public readonly string $message,
         #[Ulid]
-        public readonly string|null $requestId,
+        public readonly string|null $requestId = null,
     ) {}
 
     public static function fromAdmissionRefusal(AccessAdmissionResultRefusal $refusal, AgentTextRenderer $texts): self

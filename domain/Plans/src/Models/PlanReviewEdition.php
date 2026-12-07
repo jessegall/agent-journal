@@ -91,7 +91,7 @@ final class PlanReviewEdition extends JournalModel
      */
     public function approve(ActorReference $actor, string $requestKey): void
     {
-        $this->decide(PlanReviewStatus::Approved, $actor, $requestKey, null);
+        $this->decide(PlanReviewStatus::Approved, $actor, $requestKey);
         $this->raise(new PlanReviewEditionApproved($this->plan_id, $this->id));
     }
 
@@ -139,7 +139,7 @@ final class PlanReviewEdition extends JournalModel
         PlanReviewStatus $status,
         ActorReference $actor,
         string $requestKey,
-        string|null $reason,
+        string|null $reason = null,
     ): void {
         $this->status = $status;
         $this->decided_by_type = $actor->type;

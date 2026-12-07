@@ -27,8 +27,8 @@ final class ContinuationPayload extends Data
         public readonly array $filters,
         public readonly int $offset,
         public readonly int $characterOffset,
-        public readonly int|null $revision,
-        public readonly string|null $retainedPage,
+        public readonly int|null $revision = null,
+        public readonly string|null $retainedPage = null,
     ) {}
 
     public function continuation(): McpReadContinuation

@@ -19,7 +19,7 @@ final readonly class ShareRecordPage
     public function __construct(
         public array $eligible,
         public array $ineligible,
-        public string|null $continuation,
+        public string|null $continuation = null,
     ) {}
 
     public function hasMore(): bool

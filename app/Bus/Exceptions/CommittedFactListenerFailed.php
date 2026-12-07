@@ -19,7 +19,7 @@ final class CommittedFactListenerFailed extends RuntimeException
         public readonly string $event,
         public readonly string $listener,
         public readonly Throwable $cause,
-        public readonly ListenerRun|null $run,
+        public readonly ListenerRun|null $run = null,
     ) {
         parent::__construct($message, previous: $cause);
     }

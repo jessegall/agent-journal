@@ -61,10 +61,15 @@ final class ContainerState extends Dto
      */
     public function endedExitCode(): Option
     {
-        if ($this->isRunning) {
+        if ($this->isRunning()) {
             return None::create();
         }
 
         return Some::create($this->exitCode);
+    }
+
+    private function isRunning(): bool
+    {
+        return $this->isRunning;
     }
 }

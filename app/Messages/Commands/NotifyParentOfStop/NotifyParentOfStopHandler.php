@@ -25,12 +25,10 @@ final readonly class NotifyParentOfStopHandler implements CommandHandler
     {
         $parent = ActorReference::forAgent($command->parentAgentId);
         $inboxId = DefaultInboxHolderResolver::forActor($parent)->resolve()->defaultInboxId();
-
         $values = [
             'agent' => $command->childAgentId,
             'session' => $command->sessionId,
         ];
-
         $notice = $this->texts->render(AgentText::of('core.subagents.stopped', $values));
 
         return yield from Child::result(new SendMessageCommand($inboxId, $notice));

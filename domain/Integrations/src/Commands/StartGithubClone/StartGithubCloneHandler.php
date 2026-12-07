@@ -29,6 +29,7 @@ final readonly class StartGithubCloneHandler extends IntegrationCommandHandler
         }
 
         $import->startCloning($command->credentialDigest);
+
         $generation = $command->generation;
 
         if ($generation !== null) {

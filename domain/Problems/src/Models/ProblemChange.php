@@ -113,7 +113,7 @@ final class ProblemChange extends JournalModel implements RootModel
     /**
      * The transition's label cut to the most a change keeps, or none.
      */
-    private static function labelWithin(string|null $label): string|null
+    private static function labelWithin(string|null $label = null): string|null
     {
         if ($label === null) {
             return null;

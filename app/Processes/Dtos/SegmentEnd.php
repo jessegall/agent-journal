@@ -16,22 +16,22 @@ final class SegmentEnd extends Dto
     private function __construct(
         public readonly SegmentEndType $type,
         public readonly int $code,
-        public readonly string|null $reason,
+        public readonly string|null $reason = null,
     ) {}
 
     public static function notYet(): self
     {
-        return new self(SegmentEndType::NotYet, 0, null);
+        return new self(SegmentEndType::NotYet, 0);
     }
 
     public static function exited(int $status): self
     {
-        return new self(SegmentEndType::Exited, $status, null);
+        return new self(SegmentEndType::Exited, $status);
     }
 
     public static function signalled(int $signal): self
     {
-        return new self(SegmentEndType::Signalled, $signal, null);
+        return new self(SegmentEndType::Signalled, $signal);
     }
 
     public static function unavailable(string $reason): self
@@ -42,7 +42,7 @@ final class SegmentEnd extends Dto
     /**
      * The end a run event or a stored row describes by its type and the fields that type fills.
      */
-    public static function described(SegmentEndType $type, int|null $code, string|null $reason): self
+    public static function described(SegmentEndType $type, int|null $code = null, string|null $reason = null): self
     {
         return match ($type) {
             SegmentEndType::NotYet => self::notYet(),

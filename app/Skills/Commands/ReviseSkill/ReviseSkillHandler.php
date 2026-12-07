@@ -56,7 +56,7 @@ final readonly class ReviseSkillHandler implements CommandHandler
         $skillKey = $command->skill;
         $expectedRevision = $command->expectedRevision;
 
-        if ($draft instanceof SkillDraft) {
+        if ($this->hasSkillDraft($draft)) {
             $draftInput = "{$skillKey}|{$expectedRevision}|{$draft->digest()}";
 
             return hash('sha256', $draftInput);
@@ -72,11 +72,11 @@ final readonly class ReviseSkillHandler implements CommandHandler
         $skill = $this->skill->resolve();
         $skillKey = $skill->key;
         $draft = $command->draft;
-        $skill->assertCurrentRevisionExists();
+        $skill->assertHasRevision();
         $skill->assertWritableAt($skill->currentRevision, $command->expectedRevision);
         $author = $this->writes->author();
 
-        if ($draft instanceof SkillDraft) {
+        if ($this->hasSkillDraft($draft)) {
             $condition = $this->writes->checkedCondition($skillKey, $draft);
 
             return $this->writes->appendRevision($skill, $draft, $condition, $author);
@@ -86,5 +86,11 @@ final readonly class ReviseSkillHandler implements CommandHandler
         $condition = $this->writes->checkedCondition($skillKey, $restored->draft);
 
         return $this->writes->restoreFrom($skill, $restored, $condition, $author);
+    }
+
+    /** @phpstan-assert-if-true SkillDraft $draft */
+    private function hasSkillDraft(mixed $draft): bool
+    {
+        return $draft instanceof SkillDraft;
     }
 }

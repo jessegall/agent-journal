@@ -8,6 +8,7 @@ use App\Agents\Models\AgentSession;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Docker\Dtos\ContainerStart;
 use App\Drivers\AgentContainerAddress;
+use App\Drivers\Routines\Data\ContainerCredential;
 use App\Drivers\Routines\Data\StoredContainerStart;
 use App\Drivers\Routines\Data\TurnInput;
 use App\Sessions\Models\SessionToken;
@@ -22,7 +23,7 @@ final readonly class TurnContainerCredential
     {
         $credential = $start->credential;
 
-        if ($credential === null || $credential->purpose !== TurnContainerPreparation::TOKEN_PURPOSE) {
+        if ($this->hasNoTurnCredential($credential)) {
             throw RoutineActionFailed::withCode('credential_unavailable');
         }
 
@@ -51,7 +52,7 @@ final readonly class TurnContainerCredential
         $digest = $start->digest();
         $current = $this->preparation->start($session, $turn);
 
-        if ($turn->container_id !== null || $turn->container_start_digest !== $digest || $current->digest() !== $digest) {
+        if ($this->hasChangedContainerStart($turn, $digest, $current)) {
             throw RoutineActionFailed::withCode('container_plan_changed');
         }
 
@@ -71,17 +72,45 @@ final readonly class TurnContainerCredential
         $session = $records->session()->getOrThrow($missing);
         $credential = $session->sessionToken;
 
-        if (! $session->isTakingTurns() || $turn->session_id !== $session->id || $credential === null
-            || $credential->isRevoked()) {
+        if ($this->hasNoLiveCredential($session, $turn, $credential)) {
             throw $missing;
         }
 
         $token = $this->tokens->make($turn);
 
-        if (! hash_equals($credential->token_hash, SessionToken::digestOf($token))) {
+        if (! $this->hasMatchingToken($credential, $token)) {
             throw $missing;
         }
 
         return $token;
+    }
+
+    /** @phpstan-assert-if-false !=null $credential */
+    private function hasNoTurnCredential(ContainerCredential|null $credential = null): bool
+    {
+        return $credential === null || $credential->purpose !== TurnContainerPreparation::TOKEN_PURPOSE;
+    }
+
+    private function hasChangedContainerStart(
+        SessionTurn $turn,
+        string $digest,
+        ContainerStart $current,
+    ): bool {
+        return $turn->container_id !== null || $turn->container_start_digest !== $digest || $current->digest() !== $digest;
+    }
+
+    /** @phpstan-assert-if-false !=null $credential */
+    private function hasNoLiveCredential(
+        AgentSession $session,
+        SessionTurn $turn,
+        SessionToken|null $credential = null,
+    ): bool {
+        return ! $session->isTakingTurns() || $turn->session_id !== $session->id || $credential === null
+            || $credential->isRevoked();
+    }
+
+    private function hasMatchingToken(SessionToken $credential, string $token): bool
+    {
+        return (bool) (hash_equals($credential->token_hash, SessionToken::digestOf($token)));
     }
 }

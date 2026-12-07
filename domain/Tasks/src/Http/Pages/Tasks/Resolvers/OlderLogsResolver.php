@@ -30,7 +30,7 @@ final class OlderLogsResolver extends PageDataResolver implements ScrollPageReso
     {
         $before = $this->request->logsBefore();
 
-        if ($before === '') {
+        if (! $this->hasCursor($before)) {
             return TaskStreamPageData::from([
                 'before' => '',
                 'entries' => [],
@@ -52,5 +52,11 @@ final class OlderLogsResolver extends PageDataResolver implements ScrollPageReso
         $currentPage = $page->before === '' ? 1 : $page->before;
 
         return new ScrollMetadata(TaskRequest::LOGS_BEFORE, previousPage: $previousPage, currentPage: $currentPage);
+    }
+
+    /** @phpstan-assert-if-true !'' $before */
+    private function hasCursor(string $before): bool
+    {
+        return $before !== '';
     }
 }

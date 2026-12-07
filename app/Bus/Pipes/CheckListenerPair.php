@@ -14,6 +14,7 @@ use App\States\Engine\Enums\TypeShape;
 use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\Reflector;
+use PhpOption\Option;
 
 /**
  * Checks each listener declaration against its callable, concrete event and owner.
@@ -22,13 +23,25 @@ final readonly class CheckListenerPair implements Pipe
 {
     public function handle(ListenerDeclarationSet $declarations): ListenerDeclarationSet
     {
+        $checked = [];
+
         foreach ($declarations->events as $event => $listeners) {
             foreach ($listeners as $listener) {
+                if ($declarations->ownership->isOptionalEventMissing($event, $listener)) {
+                    continue;
+                }
+
                 $this->assertPair($declarations->ownership, $event, $listener);
+                $checked[$event][] = $listener;
             }
         }
 
-        return $declarations;
+        return new ListenerDeclarationSet(
+            $checked,
+            $declarations->ownership,
+            $declarations->inCommandTransaction,
+            $declarations->durable,
+        );
     }
 
     private function assertPair(ListenerOwnership $ownership, string $event, string $listener): void
@@ -43,7 +56,7 @@ final readonly class CheckListenerPair implements Pipe
 
         $handler = $listenerType->filter(fn (Reflector $type) => $type->isClass() && $type->hasMethod($method));
 
-        if ($handler->isEmpty() || ! $this->doesFirstParameterAccept($handler->get()->method($method), $event)) {
+        if ($this->hasInvalidListenerArgument($handler, $method, $event)) {
             throw InvalidListener::staleCache($listener, $event);
         }
 
@@ -63,7 +76,7 @@ final readonly class CheckListenerPair implements Pipe
     {
         $parameters = $method->parameters();
 
-        if ($parameters === [] || $parameters[0]->type()->isEmpty()) {
+        if ($this->hasNoTypedParameter($parameters)) {
             return false;
         }
 
@@ -76,5 +89,21 @@ final readonly class CheckListenerPair implements Pipe
                 && Reflector::exists($arm->name())
                 && Reflector::factory()->is($event, $arm->name()),
         );
+    }
+
+    /** @param  \PhpOption\Option<*>  $handler */
+    private function hasInvalidListenerArgument(Option $handler, string $method, string $event): bool
+    {
+        return $handler->isEmpty() || ! $this->doesFirstParameterAccept($handler->get()->method($method), $event);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $parameters
+     *
+     * @phpstan-assert-if-false !=array{} $parameters
+     */
+    private function hasNoTypedParameter(array $parameters): bool
+    {
+        return $parameters === [] || $parameters[0]->type()->isEmpty();
     }
 }

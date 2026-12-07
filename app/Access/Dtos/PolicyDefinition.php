@@ -58,10 +58,7 @@ final class PolicyDefinition extends Dto
 
     private function isGrantedToAgent(AccessType $access, bool $isMain, bool $isReadOnly): bool
     {
-        if (! $access->audience()->admitsAgent($isMain, $isReadOnly)
-            || ($isReadOnly
-                && Reflector::factory()->isSubclassOf($this->policy, WorkspacePolicy::class)
-                && $access->changesFiles())
+        if ($this->doesNotAdmitAgent($access, $isMain, $isReadOnly)
         ) {
             return false;
         }
@@ -71,5 +68,13 @@ final class PolicyDefinition extends Dto
         }
 
         return true;
+    }
+
+    private function doesNotAdmitAgent(AccessType $access, bool $isMain, bool $isReadOnly): bool
+    {
+        return ! $access->audience()->admitsAgent($isMain, $isReadOnly)
+            || ($isReadOnly
+                && Reflector::factory()->isSubclassOf($this->policy, WorkspacePolicy::class)
+                && $access->changesFiles());
     }
 }

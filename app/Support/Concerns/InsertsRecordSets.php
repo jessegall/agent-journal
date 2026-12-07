@@ -18,7 +18,7 @@ trait InsertsRecordSets
      */
     protected static function insertRecords(array $records): array
     {
-        if ($records === []) {
+        if (! self::hasRecords($records)) {
             return [];
         }
 
@@ -39,5 +39,15 @@ trait InsertsRecordSets
         static::query()->insert($attributes);
 
         return $ids;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $records
+     *
+     * @phpstan-assert-if-true !array{} $records
+     */
+    private static function hasRecords(array $records): bool
+    {
+        return $records !== [];
     }
 }

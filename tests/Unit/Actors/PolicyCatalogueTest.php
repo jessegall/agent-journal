@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Actors;
 
 use App\Access\Contracts\PolicyCatalogue;
+use App\Access\Data\PolicyGrant;
 use App\Access\Dtos\PolicyDefinition;
 use App\Access\Exceptions\ActorNotAllowed;
 use App\Access\Exceptions\GrantNotRegistered;
@@ -14,7 +15,6 @@ use App\Domains\Contracts\DomainAvailability;
 use App\Domains\Domain;
 use App\Domains\DomainEntry;
 use App\Domains\DomainRegistry;
-use App\Profiles\Data\PolicyGrant;
 use Tests\Fixtures\Modules\Notes\Models\Note;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\Fixtures\Modules\Notes\Policies\NotePolicy;

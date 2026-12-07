@@ -33,7 +33,7 @@ final readonly class InstantField implements ElementField
 
     public function typeScript(): string
     {
-        if ($this->isOptional) {
+        if ($this->isOptional()) {
             return 'string | null';
         }
 
@@ -44,10 +44,25 @@ final readonly class InstantField implements ElementField
     {
         $value = $element->{$this->name};
 
-        if ($value instanceof DateTimeInterface) {
+        if ($this->isDateTimeInterface($value)) {
             return $value->format(DateTimeInterface::ATOM);
         }
 
         return null;
+    }
+
+    /**
+     * @phpstan-assert-if-true DateTimeInterface $value
+     *
+     * @phpstan-assert-if-false !\DateTimeInterface $value
+     */
+    private function isDateTimeInterface(mixed $value): bool
+    {
+        return $value instanceof DateTimeInterface;
+    }
+
+    private function isOptional(): bool
+    {
+        return (bool) ($this->isOptional);
     }
 }

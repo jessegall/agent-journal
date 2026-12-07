@@ -68,7 +68,7 @@ final class SkillReadEntry extends JournalModel implements SessionRecord
         AgentSession $session,
         string $skillKey,
         ReadEvidence $evidence,
-        FactAddress|null $address,
+        FactAddress|null $address = null,
     ): self {
         $entry = new self();
         $entry->prepare($session, $skillKey, $evidence);
@@ -104,7 +104,7 @@ final class SkillReadEntry extends JournalModel implements SessionRecord
 
     // ----------[ Internals ]----------
 
-    private function readOrigin(AgentSession $session, CarbonImmutable $now, FactAddress|null $address): ChangeOrigin
+    private function readOrigin(AgentSession $session, CarbonImmutable $now, FactAddress|null $address = null): ChangeOrigin
     {
         $agent = ActorReference::forAgent($session->agent_id);
         $source = RecordIdentity::of($this);

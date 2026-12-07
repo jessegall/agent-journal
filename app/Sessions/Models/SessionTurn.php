@@ -116,7 +116,7 @@ final class SessionTurn extends JournalModel implements SessionRecord
      */
     public function bindContainer(string $containerId): bool
     {
-        if ($this->status !== SessionTurnStatus::Reserved || $this->container_start_digest === null) {
+        if ($this->hasNoReservedContainerStart()) {
             return false;
         }
 
@@ -136,7 +136,7 @@ final class SessionTurn extends JournalModel implements SessionRecord
      */
     public function claimContainerStart(string $containerId): bool
     {
-        if (! $this->canStartBoundContainer($containerId) || $this->start_claimed_at !== null) {
+        if ($this->hasUnclaimableContainerStart($containerId)) {
             return false;
         }
 
@@ -192,7 +192,7 @@ final class SessionTurn extends JournalModel implements SessionRecord
      */
     public function acceptPrompt(string $submitted): void
     {
-        if ($this->prompt_accepted_at !== null || $this->prompt_digest !== self::digestOf($submitted)) {
+        if ($this->hasUnacceptablePrompt($submitted)) {
             return;
         }
 
@@ -434,5 +434,23 @@ final class SessionTurn extends JournalModel implements SessionRecord
     protected function liveOf(Builder $query, string $sessionId): void
     {
         $query->where('live_session_claim', $sessionId);
+    }
+
+    /** @phpstan-assert-if-false !=null $this->container_start_digest */
+    private function hasNoReservedContainerStart(): bool
+    {
+        return $this->status !== SessionTurnStatus::Reserved || $this->container_start_digest === null;
+    }
+
+    /** @phpstan-assert-if-false =null $this->start_claimed_at */
+    private function hasUnclaimableContainerStart(string $containerId): bool
+    {
+        return ! $this->canStartBoundContainer($containerId) || $this->start_claimed_at !== null;
+    }
+
+    /** @phpstan-assert-if-false =null $this->prompt_accepted_at */
+    private function hasUnacceptablePrompt(string $submitted): bool
+    {
+        return $this->prompt_accepted_at !== null || $this->prompt_digest !== self::digestOf($submitted);
     }
 }

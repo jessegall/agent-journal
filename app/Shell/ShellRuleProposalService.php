@@ -39,13 +39,13 @@ final readonly class ShellRuleProposalService
         ActorReference $author,
         string $requestId,
         ProposedRule $proposed,
-        ShellRequest|null $replies,
+        ShellRequest|null $replies = null,
     ): RuleProposal {
         $existingProposal = $this->proposal->requestedBy($project, $author, $requestId)->optional()->resolve();
         $existingProposal->forAll(fn (RuleProposal $proposal) => $proposal->assertSameRequest($proposed));
         $proposal = $existingProposal->getOrCall(fn (): RuleProposal => $project->createRuleProposal($author, $requestId, $proposed, $replies));
 
-        if ($proposal->current_revision === 0) {
+        if ($this->hasNoRevision($proposal)) {
             $this->record($proposal, $proposed, $author);
         }
 
@@ -81,5 +81,10 @@ final readonly class ShellRuleProposalService
         $proposal->adopt($revision, $proposed);
 
         return $revision;
+    }
+
+    private function hasNoRevision(RuleProposal $proposal): bool
+    {
+        return $proposal->current_revision === 0;
     }
 }

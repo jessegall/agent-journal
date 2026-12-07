@@ -16,6 +16,6 @@ final class ProblemRecipient extends Dto
     public function __construct(
         public readonly ActorReference $actor,
         #[Ulid]
-        public readonly string|null $expectedSessionId,
+        public readonly string|null $expectedSessionId = null,
     ) {}
 }

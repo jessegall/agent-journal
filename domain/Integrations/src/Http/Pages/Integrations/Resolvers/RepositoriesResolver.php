@@ -37,7 +37,7 @@ final class RepositoriesResolver extends PageDataResolver implements ScrollPageR
         $page = $this->request->pageNumber();
         $words = $this->request->searchWords();
 
-        if ($this->request->provider() !== IntegrationProvider::Github || $this->account->resolve() === null) {
+        if ($this->hasNoGithubAccount()) {
             return RepositoryPageData::none($page, $words);
         }
 
@@ -55,5 +55,10 @@ final class RepositoriesResolver extends PageDataResolver implements ScrollPageR
         $previous = $page->page > 1 ? $page->page - 1 : null;
 
         return new ScrollMetadata(IntegrationsRequest::PAGE, $previous, $next, $page->page);
+    }
+
+    private function hasNoGithubAccount(): bool
+    {
+        return $this->request->provider() !== IntegrationProvider::Github || $this->account->resolve() === null;
     }
 }

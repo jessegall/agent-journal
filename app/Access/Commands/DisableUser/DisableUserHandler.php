@@ -39,6 +39,7 @@ final readonly class DisableUserHandler extends AccessCommandHandler
     public function handle(DisableUserCommand $command): Generator
     {
         $user = $this->user->resolve();
+
         $user->disable(CarbonImmutable::now());
 
         yield new EndActorInboxParticipationCommand(ActorReference::of($user));

@@ -6,10 +6,8 @@ namespace Domain\Chat\Http\Support;
 
 use App\Accounts\Models\Account;
 use App\Agents\Enums\AccessType;
-use App\Profiles\Models\Profile;
-use App\Profiles\Models\ScriptEditorBinding;
-use App\Profiles\ProfileKey;
-use App\Resolvers\Profiles\ProfileResolver;
+use App\Agents\Support\EditorInbox;
+use App\Sessions\Contracts\ProfileSettingsReader;
 use Domain\Chat\Data\ScriptEditorChatData;
 use Illuminate\Contracts\Auth\Access\Gate;
 
@@ -19,6 +17,7 @@ final readonly class EmbeddedEditorChat
 
         private Gate $gate,
         private ScriptEditorChat $editor,
+        private ProfileSettingsReader $profiles,
 
     ) {}
 
@@ -41,10 +40,10 @@ final readonly class EmbeddedEditorChat
             return null;
         }
 
-        return new ChatScrollSubject($binding->chat_id, $binding->id);
+        return new ChatScrollSubject($binding->inboxId, $binding->bindingId);
     }
 
-    private function binding(string $record): ScriptEditorBinding|null
+    private function binding(string $record): EditorInbox|null
     {
         $profile = $this->profile($record);
 
@@ -55,14 +54,12 @@ final readonly class EmbeddedEditorChat
         return $this->editor->currentBinding($profile);
     }
 
-    private function profile(string $record): ProfileKey|null
+    private function profile(string $record): string|null
     {
         if (! $this->gate->allows(AccessType::Read->ability(), Account::class)) {
             return null;
         }
 
-        $profile = ProfileResolver::option($record)->resolve();
-
-        return $profile->map(static fn (Profile $found) => $found->key)->getOrElse(null);
+        return $this->profiles->keyOf($record);
     }
 }

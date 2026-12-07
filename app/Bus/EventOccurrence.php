@@ -15,7 +15,7 @@ final readonly class EventOccurrence
     /**
      * @param  list<string>  $chain
      */
-    public function __construct(public Event $event, public array $chain, public object|null $staged) {}
+    public function __construct(public Event $event, public array $chain, public object|null $staged = null) {}
 
     /**
      * Its chain with itself at the end, as the facts its transaction listeners raise carry it.

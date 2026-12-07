@@ -7,6 +7,7 @@ namespace Domain\Documents\Support;
 use App\Support\Reads\Exceptions\TextVersionUnavailable;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentRevision;
+use PhpOption\Option;
 
 final readonly class DocumentRevisionReader
 {
@@ -17,16 +18,31 @@ final readonly class DocumentRevisionReader
         return $document->currentRevision;
     }
 
-    public static function published(Document $document, string|null $version): DocumentRevision
+    public static function published(Document $document, string|null $version = null): DocumentRevision
     {
-        if ($version !== null && ! ctype_digit($version)) {
+        if (! self::isValidVersion($version)) {
             throw TextVersionUnavailable::named($version);
         }
 
-        $number = $version === null ? null : (int) $version;
-        $found = $document->publishedRevisionAt($number);
+        $found = self::findPublished($document, $version);
         $missing = TextVersionUnavailable::named($version ?? 'current');
 
         return $found->getOrThrow($missing);
+    }
+
+    /** @return Option<DocumentRevision> */
+    private static function findPublished(Document $document, string|null $version = null): Option
+    {
+        if ($version === null) {
+            return Option::fromValue($document->currentPublishedRevision);
+        }
+
+        return $document->publishedRevisionAt((int) $version);
+    }
+
+    /** @phpstan-assert-if-false !=null $version */
+    private static function isValidVersion(string|null $version = null): bool
+    {
+        return $version === null || ctype_digit($version);
     }
 }

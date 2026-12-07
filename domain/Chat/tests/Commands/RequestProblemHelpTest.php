@@ -19,6 +19,7 @@ use Domain\Problems\Enums\ProblemSeverity;
 use Domain\Problems\Enums\ProblemType;
 use Domain\Problems\Exceptions\ProblemRefused;
 use Domain\Problems\Models\Problem;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -52,7 +53,7 @@ final class RequestProblemHelpTest extends TestCase
      */
     protected static function bootedDomains(): array
     {
-        return DomainBoot::withRequirements(ChatDomain::class);
+        return ProfileFixtureBoot::alongside(...DomainBoot::withRequirements(ChatDomain::class));
     }
 
     protected function setUp(): void
@@ -142,8 +143,6 @@ final class RequestProblemHelpTest extends TestCase
             ProblemReason::CallRefused,
             "The journal refused the host's call (status 500).",
             'Check that the machine is awake and online.',
-            null,
-            null,
         ));
     }
 }

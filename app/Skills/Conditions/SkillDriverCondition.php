@@ -31,11 +31,7 @@ final readonly class SkillDriverCondition implements SkillCondition
             return ConditionResult::unavailable('driver-unavailable');
         }
 
-        if (in_array(
-            $recipient->driver->key,
-            $this->keyTexts(),
-            true,
-        )) {
+        if ($this->matchesDriver($recipient)) {
             return ConditionResult::match('driver-listed');
         }
 
@@ -57,5 +53,14 @@ final readonly class SkillDriverCondition implements SkillCondition
     private function keyTexts(): array
     {
         return array_map(fn (DriverKey $key) => $key->key, $this->keys);
+    }
+
+    private function matchesDriver(SkillRecipient $recipient): bool
+    {
+        return in_array(
+            $recipient->driver->key,
+            $this->keyTexts(),
+            true,
+        );
     }
 }

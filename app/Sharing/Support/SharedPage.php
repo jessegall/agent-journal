@@ -22,11 +22,11 @@ final readonly class SharedPage
         public string $body,
         public array $linked,
         public array $children,
-        public string|null $nextCursor,
+        public string|null $nextCursor = null,
     ) {}
 
     public static function refused(): self
     {
-        return new self(false, '', '', '', [], [], null);
+        return new self(false, '', '', '', [], []);
     }
 }

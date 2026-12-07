@@ -50,7 +50,7 @@ final readonly class HandleCleanSignInAttempt
     {
         $attempt = $this->preparation->attempt($action->attempt);
 
-        if ($direction === ActionDirection::Undo && $attempt->isLive()) {
+        if ($this->shouldCloseAttempt($direction, $attempt)) {
             $attempt->failContainer();
         }
 
@@ -91,10 +91,25 @@ final readonly class HandleCleanSignInAttempt
         $name = SignInContainerPreparation::nameOf($attempt);
         $found = $this->docker->findContainer($name);
 
-        if ($found !== null && ! $this->finder->owns($found, $input)) {
+        if ($this->hasForeignContainer($found, $input)) {
             throw RoutineActionFailed::withCode('sign_in_ownership_changed');
         }
 
         return $found;
+    }
+
+    private function shouldCloseAttempt(
+        ActionDirection $direction,
+        SignInAttempt $attempt,
+    ): bool {
+        return $direction === ActionDirection::Undo && $attempt->isLive();
+    }
+
+    /** @phpstan-assert-if-true !=null $found */
+    private function hasForeignContainer(
+        ContainerInspection|null $found,
+        SignInInput $input,
+    ): bool {
+        return $found !== null && ! $this->finder->owns($found, $input);
     }
 }

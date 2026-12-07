@@ -185,7 +185,7 @@ class PlanResolver extends ModelResolver
      *
      * @return PlanResolver<bool>
      */
-    public static function isListed(string $id, string|null $search): self
+    public static function isListed(string $id, string|null $search = null): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readIsListed($query, $id, $search));
     }
@@ -193,7 +193,7 @@ class PlanResolver extends ModelResolver
     /**
      * @param  JournalBuilder<Plan>  $query
      */
-    private static function readIsListed(JournalBuilder $query, string $id, string|null $search): bool
+    private static function readIsListed(JournalBuilder $query, string $id, string|null $search = null): bool
     {
         return $query->matching($search)->whereKey($id)->exists();
     }

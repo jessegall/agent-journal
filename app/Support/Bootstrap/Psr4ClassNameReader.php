@@ -48,13 +48,13 @@ final class Psr4ClassNameReader
         $names = [];
 
         foreach (explode('/', $folder) as $name) {
-            if ($name === '..') {
+            if (self::isParentSegment($name)) {
                 array_pop($names);
 
                 continue;
             }
 
-            if ($name !== '' && $name !== '.') {
+            if (self::isFolderName($name)) {
                 $names[] = $name;
             }
         }
@@ -71,7 +71,7 @@ final class Psr4ClassNameReader
     public function classOf(string $path): string
     {
         foreach ($this->roots as $folder => $namespace) {
-            if (! str_starts_with($path, $folder.DIRECTORY_SEPARATOR)) {
+            if (! $this->isWithinFolder($path, $folder)) {
                 continue;
             }
 
@@ -93,5 +93,21 @@ final class Psr4ClassNameReader
         }
 
         throw FileOutsideAutoload::missingClass($path, $class);
+    }
+
+    private static function isParentSegment(string $name): bool
+    {
+        return $name === '..';
+    }
+
+    /** @phpstan-assert-if-true !='' $name */
+    private static function isFolderName(string $name): bool
+    {
+        return $name !== '' && $name !== '.';
+    }
+
+    private function isWithinFolder(string $path, string $folder): bool
+    {
+        return str_starts_with($path, $folder.DIRECTORY_SEPARATOR);
     }
 }

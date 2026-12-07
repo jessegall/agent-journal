@@ -59,7 +59,7 @@ final readonly class StoredSettingSet
      */
     public function assertSameSetting(Setting $setting): void
     {
-        if ($this->registry->ownerOf($setting)->owner !== $this->owner) {
+        if ($this->hasDifferentSettingOwner($setting)) {
             throw SettingUnavailable::for($this->owner, $setting->key());
         }
     }
@@ -72,7 +72,7 @@ final readonly class StoredSettingSet
      */
     public function group(ToggleGroup $group): EnabledSettingsGroupContract|DisabledSettingsGroup
     {
-        if ($this->registry->ownerOf($group)->owner !== $this->owner) {
+        if ($this->hasDifferentGroupOwner($group)) {
             throw SettingUnavailable::for($this->owner, $group->key);
         }
 
@@ -183,5 +183,15 @@ final readonly class StoredSettingSet
                 $stored->value,
             ))
             ->getOrElse($setting->defaultValue);
+    }
+
+    private function hasDifferentSettingOwner(Setting $setting): bool
+    {
+        return $this->registry->ownerOf($setting)->owner !== $this->owner;
+    }
+
+    private function hasDifferentGroupOwner(ToggleGroup $group): bool
+    {
+        return $this->registry->ownerOf($group)->owner !== $this->owner;
     }
 }

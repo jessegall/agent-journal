@@ -24,7 +24,7 @@ final class Decimal extends Dto
      */
     public static function parse(string $text): self
     {
-        if (preg_match('/^-?\d+(\.\d+)?$/', $text) !== 1) {
+        if (self::isDecimalText($text)) {
             throw DecimalInvalid::notPlain();
         }
 
@@ -86,5 +86,10 @@ final class Decimal extends Dto
     private function number(): BigDecimal
     {
         return BigDecimal::of($this->text);
+    }
+
+    private static function isDecimalText(string $text): bool
+    {
+        return preg_match('/^-?\d+(\.\d+)?$/', $text) !== 1;
     }
 }

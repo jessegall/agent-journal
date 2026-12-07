@@ -26,7 +26,7 @@ final readonly class StringValueCast implements CastsAttributes
      */
     public function get(Model $model, string $key, mixed $value, array $attributes): StringValue|null
     {
-        if (! is_string($value)) {
+        if (! $this->isValueText($value)) {
             return null;
         }
 
@@ -38,10 +38,22 @@ final readonly class StringValueCast implements CastsAttributes
      */
     public function set(Model $model, string $key, mixed $value, array $attributes): string|null
     {
-        if (! $value instanceof StringValue && ! is_string($value)) {
+        if ($this->hasInvalidStringValue($value)) {
             return null;
         }
 
         return (string) $value;
+    }
+
+    /** @phpstan-assert-if-true string $value */
+    private function isValueText(mixed $value): bool
+    {
+        return is_string($value);
+    }
+
+    /** @phpstan-assert-if-true !=\App\Support\Values\Contracts\StringValue $value */
+    private function hasInvalidStringValue(StringValue|string|null $value = null): bool
+    {
+        return ! $value instanceof StringValue && ! is_string($value);
     }
 }

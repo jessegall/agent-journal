@@ -76,7 +76,7 @@ final class HookReplyOrigin implements ResultOrigin
     {
         Behaviour::assertEffectAllowed($this->receiver, $effect, $this->method());
 
-        if ($effect instanceof AgentState) {
+        if ($this->isAgentState($effect)) {
             $this->pushes[] = $effect;
 
             return;
@@ -95,7 +95,7 @@ final class HookReplyOrigin implements ResultOrigin
      */
     public function recordControl(StateReplyDecision|ContextLine|MessageLine $control): void
     {
-        if (! $control instanceof StateReplyDecision) {
+        if (! $this->isStateReplyDecision($control)) {
             $this->lines[] = $control;
 
             return;
@@ -144,7 +144,7 @@ final class HookReplyOrigin implements ResultOrigin
         string $hook,
         StackTarget $target,
     ): self {
-        if (is_iterable($returned) && ! $returned instanceof Generator) {
+        if (self::isImmediateIterable($returned)) {
             throw HookReplyRefused::notAnReply($receiver::class, $hook, $returned);
         }
 
@@ -199,5 +199,24 @@ final class HookReplyOrigin implements ResultOrigin
         $this->effects[] = $command;
 
         return null;
+    }
+
+    /** @phpstan-assert-if-true AgentState $effect */
+    private function isAgentState(Event|AgentState $effect): bool
+    {
+        return $effect instanceof AgentState;
+    }
+
+    /** @phpstan-assert-if-true StateReplyDecision $control */
+    private function isStateReplyDecision(
+        StateReplyDecision|ContextLine|MessageLine $control,
+    ): bool {
+        return $control instanceof StateReplyDecision;
+    }
+
+    /** @phpstan-assert-if-true !=\Generator $returned */
+    private static function isImmediateIterable(mixed $returned): bool
+    {
+        return is_iterable($returned) && ! $returned instanceof Generator;
     }
 }

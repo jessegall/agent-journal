@@ -29,9 +29,9 @@ final class RecordedRequest extends Dto
         public readonly ReadCount $reads,
         public readonly ActorReference|null $actor,
         public readonly array $requestHeaders,
-        public readonly CutText|null $requestBody,
-        public readonly string|null $responseContentType,
-        public readonly CutText|null $responseBody,
+        public readonly CutText|null $requestBody = null,
+        public readonly string|null $responseContentType = null,
+        public readonly CutText|null $responseBody = null,
     ) {}
 
     public static function of(
@@ -66,7 +66,7 @@ final class RecordedRequest extends Dto
     {
         $route = $request->route();
 
-        if (! $route instanceof Route) {
+        if (! self::isRoute($route)) {
             return null;
         }
 
@@ -77,7 +77,7 @@ final class RecordedRequest extends Dto
     {
         $fields = $request->isJson() ? $request->json()->all() : $request->request->all();
 
-        if ($fields === []) {
+        if (! self::hasFields($fields)) {
             return null;
         }
 
@@ -95,13 +95,13 @@ final class RecordedRequest extends Dto
         RequestMask $mask,
         int $limit,
     ): CutText|null {
-        if ($contentType === null || ! str_contains($contentType, 'json')) {
+        if (self::hasNoJsonContentType($contentType)) {
             return null;
         }
 
         $decoded = json_decode((string) $response->getContent(), true);
 
-        if (! is_array($decoded)) {
+        if (! self::isDecodedArray($decoded)) {
             return null;
         }
 
@@ -119,5 +119,29 @@ final class RecordedRequest extends Dto
         $json = json_encode($mask->fields($fields), $flags);
 
         return CutText::of($json, $limit);
+    }
+
+    /** @phpstan-assert-if-true Route $route */
+    private static function isRoute(mixed $route): bool
+    {
+        return $route instanceof Route;
+    }
+
+    /** @phpstan-assert-if-true array<array-key, mixed> $decoded */
+    private static function isDecodedArray(mixed $decoded): bool
+    {
+        return is_array($decoded);
+    }
+
+    /** @phpstan-assert-if-true !array{} $fields */
+    private static function hasFields(mixed $fields): bool
+    {
+        return $fields !== [];
+    }
+
+    /** @phpstan-assert-if-false !=null $contentType */
+    private static function hasNoJsonContentType(string|null $contentType = null): bool
+    {
+        return $contentType === null || ! str_contains($contentType, 'json');
     }
 }

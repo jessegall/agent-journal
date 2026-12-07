@@ -45,10 +45,16 @@ final class ReadOnlyRange
      */
     public function reader(): Option
     {
-        if ($this->readers === []) {
+        if (! $this->hasReaders()) {
             return None::create();
         }
 
         return new Some($this->readers[array_key_last($this->readers)]);
+    }
+
+    /** @phpstan-assert-if-true !array{} $this->readers */
+    private function hasReaders(): bool
+    {
+        return $this->readers !== [];
     }
 }

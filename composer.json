@@ -65,8 +65,10 @@
             "Domain\\Reminders\\": "domain/Reminders/src/",
             "Domain\\Reporting\\": "domain/Reporting/src/",
             "Domain\\Problems\\": "domain/Problems/src/",
+            "Domain\\Profiles\\": "domain/Profiles/src/",
             "Domain\\Integrations\\": "domain/Integrations/src/",
             "Domain\\Rules\\": "domain/Rules/src/",
+            "Domain\\Scripts\\": "domain/Scripts/src/",
             "Domain\\Sequences\\": "domain/Sequences/src/",
             "Domain\\Sequences\\Database\\Seeders\\": "domain/Sequences/database/seeders/",
             "Domain\\Tasks\\": "domain/Tasks/src/",
@@ -82,10 +84,12 @@
             "Domain\\Reminders\\Tests\\": "domain/Reminders/tests/",
             "Domain\\Reporting\\Tests\\": "domain/Reporting/tests/",
             "Domain\\Problems\\Tests\\": "domain/Problems/tests/",
+            "Domain\\Profiles\\Tests\\": "domain/Profiles/tests/",
             "Domain\\Integrations\\Tests\\": "domain/Integrations/tests/",
             "Domain\\Documents\\Tests\\": "domain/Documents/tests/",
             "Domain\\Plans\\Tests\\": "domain/Plans/tests/",
             "Domain\\Rules\\Tests\\": "domain/Rules/tests/",
+            "Domain\\Scripts\\Tests\\": "domain/Scripts/tests/",
             "Domain\\Sequences\\Tests\\": "domain/Sequences/tests/",
             "Domain\\Memory\\Tests\\": "domain/Memory/tests/",
             "Domain\\Tasks\\Tests\\": "domain/Tasks/tests/",
@@ -120,12 +124,14 @@
             "@lint"
         ],
         "lint": [
+            "@php tools/refactoring/relation-traits.php --write",
             "@php -d memory_limit=1G vendor/bin/php-cs-fixer fix --quiet --config=tools/code-style/php-cs-fixer.php",
             "pint --parallel",
             "@php tools/refactoring/resolver-constructors.php --apply",
             "@php tools/refactoring/guideline-code.php --apply"
         ],
         "lint:check": [
+            "@php tools/refactoring/relation-traits.php --check",
             "pint --parallel --test",
             "@php -d memory_limit=1G vendor/bin/php-cs-fixer check --config=tools/code-style/php-cs-fixer.php",
             "@php tools/refactoring/resolver-constructors.php",

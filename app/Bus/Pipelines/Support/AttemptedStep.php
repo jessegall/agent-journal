@@ -36,7 +36,9 @@ final readonly class AttemptedStep extends Step
                 try {
                     return $attempt($value, $next);
                 } catch (Throwable $failure) {
-                    if (! $retry($failure, $value)) {
+                    $canRetry = $retry($failure, $value);
+
+                    if (! $canRetry) {
                         throw $failure;
                     }
                 }

@@ -56,7 +56,7 @@ final class ActorStore implements ActorRunner, CurrentActor, CurrentActorSetter
 
         $authority = $this->authority();
 
-        if (! $authority instanceof StartProfileAuthority) {
+        if (! $this->isStartProfileAuthority($authority)) {
             return None::create();
         }
 
@@ -117,5 +117,11 @@ final class ActorStore implements ActorRunner, CurrentActor, CurrentActorSetter
     private function current(): array
     {
         return $this->installed[0] ?? throw ActorContextMissing::forRequest();
+    }
+
+    /** @phpstan-assert-if-true StartProfileAuthority $authority */
+    private function isStartProfileAuthority(AuthoritySource $authority): bool
+    {
+        return $authority instanceof StartProfileAuthority;
     }
 }

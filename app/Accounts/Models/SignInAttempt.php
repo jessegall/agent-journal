@@ -109,7 +109,7 @@ final class SignInAttempt extends JournalModel implements EventSource, RootModel
     /**
      * The login running in its container shows what the user approves: an address and, for some drivers, a code.
      */
-    public function showChallenge(string $address, string|null $code): void
+    public function showChallenge(string $address, string|null $code = null): void
     {
         $this->address = $address;
         $this->code = $code;
@@ -196,7 +196,7 @@ final class SignInAttempt extends JournalModel implements EventSource, RootModel
      */
     public function acceptVolumeOwner(int $ownerId): void
     {
-        if ($this->status !== SignInStatus::Starting || $this->hasExpired(CarbonImmutable::now())) {
+        if ($this->hasClosedChallengeWindow()) {
             return;
         }
 
@@ -385,7 +385,7 @@ final class SignInAttempt extends JournalModel implements EventSource, RootModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ofSignIn(Builder $query, DriverKey $driver, SignInMethod $method, string|null $accountId): void
+    protected function ofSignIn(Builder $query, DriverKey $driver, SignInMethod $method, string|null $accountId = null): void
     {
         $query->where('driver', $driver->key)->where('method', $method)->where('account_id', $accountId);
     }
@@ -426,5 +426,10 @@ final class SignInAttempt extends JournalModel implements EventSource, RootModel
     public function uidProbeRun(): BelongsTo
     {
         return $this->belongsTo(RoutineRun::class, 'uid_probe_run_id');
+    }
+
+    private function hasClosedChallengeWindow(): bool
+    {
+        return $this->status !== SignInStatus::Starting || $this->hasExpired(CarbonImmutable::now());
     }
 }

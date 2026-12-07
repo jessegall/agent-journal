@@ -79,7 +79,7 @@ final class Memory extends JournalModel implements Numbered, RootModel
     /**
      * Rewrites the text, the weight or both as one change, one revision later; a value left out stays as it is.
      */
-    public function revise(string|null $text, int|null $weight): void
+    public function revise(string|null $text = null, int|null $weight = null): void
     {
         $this->text = $text === null ? $this->text : $text;
         $this->weight = $weight === null ? $this->weight : $weight;

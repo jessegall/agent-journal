@@ -52,7 +52,7 @@ final readonly class ScopedRecordSelection
      */
     public static function apply(JournalBuilder $query, callable|RecordScope $scope): void
     {
-        if (! $scope instanceof RecordScope) {
+        if (! self::isRecordScope($scope)) {
             $scope($query);
 
             return;
@@ -157,7 +157,7 @@ final readonly class ScopedRecordSelection
      */
     private function lockedScope(ReadLock $mode): Closure|RecordScope
     {
-        if ($this->scope instanceof RefusingScope) {
+        if ($this->isRefusingScope()) {
             /**
              * @var LockedRefusingScope<M> $locked instanceof drops the scope's model, which stays M
              */
@@ -177,5 +177,21 @@ final readonly class ScopedRecordSelection
         self::apply($query->locked($mode), $this->scope);
 
         return $query;
+    }
+
+    /**
+     * @param  callable|RecordScope<*>  $scope
+     *
+     * @phpstan-assert-if-true RecordScope<*> $scope
+     */
+    private static function isRecordScope(callable|RecordScope $scope): bool
+    {
+        return $scope instanceof RecordScope;
+    }
+
+    /** @phpstan-assert-if-true RefusingScope<M> $this->scope */
+    private function isRefusingScope(): bool
+    {
+        return $this->scope instanceof RefusingScope;
     }
 }

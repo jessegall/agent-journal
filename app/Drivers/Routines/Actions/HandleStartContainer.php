@@ -7,6 +7,7 @@ namespace App\Drivers\Routines\Actions;
 use App\Bus\Routines\ActionResult;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Docker\Contracts\DockerApi;
+use App\Docker\Dtos\ContainerInspection;
 use App\Drivers\AgentContainerService;
 use App\Drivers\Routines\Actions\Data\StartContainer;
 use App\Drivers\Routines\Data\ContainerReference;
@@ -51,7 +52,7 @@ final readonly class HandleStartContainer
         $reported = $this->hosts->inspectOwned($container->id, $input);
         $digest = $start->digest();
 
-        if ($reported === null || ! $reported->matchesStart($digest)) {
+        if ($this->hasNoMatchingContainer($reported, $digest)) {
             throw RoutineActionFailed::withCode('work_container_changed');
         }
 
@@ -65,9 +66,21 @@ final readonly class HandleStartContainer
         } catch (RequestException|ConnectionException $failure) {
             $after = $this->hosts->inspectOwned($container->id, $input);
 
-            if ($after === null || ! $after->isRunning() || ! $after->matchesStart($digest)) {
+            if ($this->hasNoRunningMatch($after, $digest)) {
                 throw RoutineActionFailed::withCode('work_container_start_unavailable', $failure);
             }
         }
+    }
+
+    /** @phpstan-assert-if-false !=null $reported */
+    private function hasNoMatchingContainer(ContainerInspection|null $reported, string $digest): bool
+    {
+        return $reported === null || ! $reported->matchesStart($digest);
+    }
+
+    /** @phpstan-assert-if-false !=null $after */
+    private function hasNoRunningMatch(ContainerInspection|null $after, string $digest): bool
+    {
+        return $after === null || ! $after->isRunning() || ! $after->matchesStart($digest);
     }
 }

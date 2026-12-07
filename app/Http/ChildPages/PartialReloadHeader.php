@@ -45,7 +45,7 @@ final readonly class PartialReloadHeader
         $unique = array_unique([...$this->namedProps(), ...$properties]);
         $props = array_values($unique);
 
-        if ($props === []) {
+        if (! $this->hasProperties($props)) {
             $props = [ChildPageVisit::PROPERTIES_PLACEHOLDER];
         }
 
@@ -57,7 +57,7 @@ final readonly class PartialReloadHeader
     {
         $props = $this->namedProps();
 
-        if ($props === []) {
+        if (! $this->hasProperties($props)) {
             $this->request->headers->remove(Header::PARTIAL_ONLY);
 
             return;
@@ -95,5 +95,11 @@ final readonly class PartialReloadHeader
         $header = (string) $this->request->headers->get(Header::PARTIAL_ONLY);
 
         return array_values(array_filter(explode(',', $header)));
+    }
+
+    /** @phpstan-assert-if-true !array{} $props */
+    private function hasProperties(mixed $props): bool
+    {
+        return $props !== [];
     }
 }

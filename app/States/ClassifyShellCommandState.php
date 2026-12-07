@@ -143,7 +143,7 @@ final class ClassifyShellCommandState extends AgentState implements FinishingSta
     {
         $added = array_diff($event->programs, $this->programs);
 
-        if ($added !== []) {
+        if ($this->hasAddedFindings($added)) {
             $this->programs = [
                 ...$this->programs,
                 ...$added,
@@ -199,5 +199,11 @@ final class ClassifyShellCommandState extends AgentState implements FinishingSta
     private function programList(): string
     {
         return implode(', ', $this->programs);
+    }
+
+    /** @phpstan-assert-if-true !array{} $added */
+    private function hasAddedFindings(mixed $added): bool
+    {
+        return $added !== [];
     }
 }

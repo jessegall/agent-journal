@@ -40,7 +40,7 @@ final readonly class AssignmentGroup
             }
         }
 
-        if (count($unique) > self::LARGEST) {
+        if (self::exceedsMemberLimit($unique)) {
             throw AssignmentGroupTooLarge::for(count($unique));
         }
 
@@ -59,5 +59,11 @@ final readonly class AssignmentGroup
         }
 
         return false;
+    }
+
+    /** @param  array<array-key, mixed>  $unique */
+    private static function exceedsMemberLimit(array $unique): bool
+    {
+        return count($unique) > self::LARGEST;
     }
 }

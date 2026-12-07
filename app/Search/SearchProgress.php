@@ -105,7 +105,7 @@ final class SearchProgress
                 continue;
             }
 
-            if ($firstSource === null || $source->comesBefore($firstSource)) {
+            if ($this->isBeforeCurrentSource($firstSource, $source)) {
                 $firstSource = $source;
             }
         }
@@ -144,5 +144,13 @@ final class SearchProgress
             $stored->idleCalls,
             $stored->calls,
         );
+    }
+
+    /** @phpstan-assert-if-false !=null $firstSource */
+    private function isBeforeCurrentSource(
+        SourceProgress|null $firstSource,
+        SourceProgress $source,
+    ): bool {
+        return $firstSource === null || $source->comesBefore($firstSource);
     }
 }

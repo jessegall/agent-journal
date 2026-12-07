@@ -8,6 +8,7 @@ use App\Http\Dtos\Redirect;
 use App\Processes\Grammar\Unparsed\UnparsedCommand;
 use App\Processes\Grammar\Unparsed\UnparsedWord;
 use App\Shell\Enums\TokenType;
+use App\Support\Syntax\TokenCursor;
 
 /**
  * A simple command part-way through: its segments so far, and whether a word turned it into an array assignment.
@@ -28,7 +29,7 @@ final readonly class SimpleCommandDraft
     {
         $cursor = $this->toParse->cursor();
 
-        if ($this->isArrayAssignment || $cursor->isAtEnd()) {
+        if ($this->hasNoFurtherWords($cursor)) {
             return false;
         }
 
@@ -56,5 +57,10 @@ final readonly class SimpleCommandDraft
     public function asArrayAssignment(): self
     {
         return clone ($this, ['isArrayAssignment' => true]);
+    }
+
+    private function hasNoFurtherWords(TokenCursor $cursor): bool
+    {
+        return $this->isArrayAssignment || $cursor->isAtEnd();
     }
 }

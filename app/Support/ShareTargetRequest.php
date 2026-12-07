@@ -19,6 +19,6 @@ final readonly class ShareTargetRequest
     public function __construct(
         public array $sources,
         public array $targets,
-        public string|null $continuation,
+        public string|null $continuation = null,
     ) {}
 }

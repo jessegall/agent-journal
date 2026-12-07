@@ -7,6 +7,7 @@ namespace App\Agents\Commands\WatchTurn;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverService;
+use App\Drivers\Dtos\RunExit;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
@@ -38,6 +39,7 @@ final readonly class WatchTurnHandler implements CommandHandler
     public function handle(WatchTurnCommand $command): bool
     {
         $session = $this->session->resolve();
+
         $found = $session->turnOf($command->turnId);
 
         if ($found->isEmpty()) {
@@ -46,7 +48,7 @@ final readonly class WatchTurnHandler implements CommandHandler
 
         $turn = $found->get();
 
-        if ($turn->status !== SessionTurnStatus::Running || $turn->container_id === null) {
+        if ($this->hasNoRunningContainer($turn)) {
             return false;
         }
 
@@ -66,7 +68,7 @@ final readonly class WatchTurnHandler implements CommandHandler
         $turn->exit();
         $run = $exit->get();
 
-        if ($run->failure === null || $turn->wasKilled()) {
+        if ($this->hasNoUnexpectedFailure($run, $turn)) {
             $session->endTurn(true);
 
             return false;
@@ -75,5 +77,17 @@ final readonly class WatchTurnHandler implements CommandHandler
         $session->failTurn($run->failure);
 
         return false;
+    }
+
+    private function hasNoRunningContainer(SessionTurn $turn): bool
+    {
+        return $turn->status !== SessionTurnStatus::Running || $turn->container_id === null;
+    }
+
+    private function hasNoUnexpectedFailure(
+        RunExit $run,
+        SessionTurn $turn,
+    ): bool {
+        return $run->failure === null || $turn->wasKilled();
     }
 }

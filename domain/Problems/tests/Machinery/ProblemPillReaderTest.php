@@ -9,6 +9,7 @@ use Domain\Problems\Dtos\BrowserError;
 use Domain\Problems\Http\ProblemPillReader;
 use Domain\Problems\Tests\TestCase;
 use Inertia\Testing\AssertableInertia;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 
@@ -32,5 +33,10 @@ final class ProblemPillReaderTest extends TestCase
                 ->missing('problemConsole')
                 ->reloadOnly('problemConsole', fn (AssertableInertia $reload) => $reload->has('problemConsole.items', 1)),
         );
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

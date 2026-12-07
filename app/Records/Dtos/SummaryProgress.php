@@ -15,10 +15,15 @@ final class SummaryProgress extends Dto
 
     public static function forCounts(int $finished, int $total): self|null
     {
-        if ($finished === 0 && $total === 0) {
+        if (self::hasNoProgress($finished, $total)) {
             return null;
         }
 
         return new self($finished, $total);
+    }
+
+    private static function hasNoProgress(int $finished, int $total): bool
+    {
+        return $finished === 0 && $total === 0;
     }
 }

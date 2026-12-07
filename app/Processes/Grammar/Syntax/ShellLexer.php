@@ -21,7 +21,7 @@ final readonly class ShellLexer
 
     public function lex(string $source, ShellDialect $dialect): LexedLine
     {
-        if (AnalysisLimit::SourceBytes->isPassedBy(strlen($source))) {
+        if ($this->exceedsSourceSizeLimit($source)) {
             return $this->sourceLimitExceeded();
         }
 
@@ -48,12 +48,17 @@ final readonly class ShellLexer
     private function unreadableLine(ShellLineUnreadable $unreadable): LexedLine
     {
         $outcome = $unreadable->isLimit ? ParseOutcome::LimitExceeded : ParseOutcome::Invalid;
-        $at = TreeDiagnostic::at($unreadable->position, $unreadable->reason);
+        $diagnostic = TreeDiagnostic::at($unreadable->position, $unreadable->reason);
 
         return new LexedLine(
             $outcome,
             [],
-            $at,
+            $diagnostic,
         );
+    }
+
+    private function exceedsSourceSizeLimit(string $source): bool
+    {
+        return (bool) (AnalysisLimit::SourceBytes->isPassedBy(strlen($source)));
     }
 }

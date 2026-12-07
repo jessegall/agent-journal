@@ -50,7 +50,7 @@ final class ProjectItemLabel
             $line,
         ];
 
-        $shown = array_filter($pieces, fn (string|null $piece) => $piece !== null && $piece !== '');
+        $shown = array_filter($pieces, fn (string|null $piece = null) => $piece !== null && $piece !== '');
 
         return implode(' · ', $shown);
     }

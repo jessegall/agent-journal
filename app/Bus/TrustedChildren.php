@@ -6,6 +6,7 @@ namespace App\Bus;
 
 use App\Bus\Dtos\TrustedChild;
 use App\Bus\Dtos\TrustedChildEdge;
+use App\Bus\Enums\CommandEntry;
 use App\Bus\Exceptions\TrustedChildInvalid;
 use App\Support\CommandRegistry;
 
@@ -30,7 +31,7 @@ final readonly class TrustedChildren
         $keyed = [];
 
         foreach ($edges as $edge) {
-            if (array_key_exists($edge->key(), $keyed)) {
+            if (self::hasDuplicateEdge($edge, $keyed)) {
                 throw TrustedChildInvalid::repeated($edge->handler, $edge->child);
             }
 
@@ -40,7 +41,7 @@ final readonly class TrustedChildren
 
             $registered = $commands->entryOf($edge->child);
 
-            if ($registered !== $edge->trusted->entry) {
+            if (self::hasDifferentRegisteredEntry($registered, $edge)) {
                 throw TrustedChildInvalid::entryDiffers($edge->child, $edge->trusted->entry, $registered);
             }
 
@@ -56,5 +57,18 @@ final readonly class TrustedChildren
     public function of(string $builder, string $child): TrustedChild|null
     {
         return ($this->edges[TrustedChildEdge::keyOf($builder, $child)] ?? null)?->trusted;
+    }
+
+    private static function hasDifferentRegisteredEntry(
+        CommandEntry $registered,
+        TrustedChildEdge $edge,
+    ): bool {
+        return $registered !== $edge->trusted->entry;
+    }
+
+    /** @param  array<array-key, mixed>  $keyed */
+    private static function hasDuplicateEdge(TrustedChildEdge $edge, array $keyed): bool
+    {
+        return array_key_exists($edge->key(), $keyed);
     }
 }

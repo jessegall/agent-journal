@@ -14,10 +14,16 @@ final readonly class TextOrArrayRule implements ValidationRule
 {
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        if (is_string($value) || is_array($value)) {
+        if ($this->isTextOrArray($value)) {
             return;
         }
 
         $fail('The :attribute must be a text or an array.');
+    }
+
+    /** @phpstan-assert-if-false !=string $value */
+    private function isTextOrArray(mixed $value): bool
+    {
+        return is_string($value) || is_array($value);
     }
 }

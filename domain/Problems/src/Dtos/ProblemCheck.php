@@ -16,13 +16,13 @@ final class ProblemCheck extends Dto
 {
     private function __construct(
         public readonly ProblemCheckType $type,
-        private readonly ProblemObservation|null $observation,
-        private readonly string|null $explanation,
+        private readonly ProblemObservation|null $observation = null,
+        private readonly string|null $explanation = null,
     ) {}
 
     public static function present(ProblemObservation $observation): self
     {
-        return new self(ProblemCheckType::Present, $observation, null);
+        return new self(ProblemCheckType::Present, $observation);
     }
 
     public static function absent(string $explanation): self
@@ -32,7 +32,7 @@ final class ProblemCheck extends Dto
 
     public static function unavailable(): self
     {
-        return new self(ProblemCheckType::Unavailable, null, null);
+        return new self(ProblemCheckType::Unavailable);
     }
 
     /**
