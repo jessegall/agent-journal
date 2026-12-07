@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Agents;
 
-use App\Agents\Commands\ChooseNextStart\ChooseNextStartCommand;
+use App\Agents\Commands\ChooseNextSessionOptions\ChooseNextSessionOptionsCommand;
 use App\Agents\Dtos\ChosenAccount;
 use App\Drivers\DriverKey;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -31,7 +31,7 @@ final class ChooseNextStartControllerNextStartPostTest extends GuardedRouteEntry
                 'accountRevision' => 1,
                 'model' => 'gpt-6-luna',
             ])
-            ->expects(ChooseNextStartCommand::class, [
+            ->expects(ChooseNextSessionOptionsCommand::class, [
                 'agentId' => $agent->id,
                 'driver' => $driver,
                 'account' => $choice,

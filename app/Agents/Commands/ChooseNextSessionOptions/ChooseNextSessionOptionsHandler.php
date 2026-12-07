@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Agents\Commands\ChooseNextStart;
+namespace App\Agents\Commands\ChooseNextSessionOptions;
 
 use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandHandler;
@@ -15,7 +15,7 @@ use PhpOption\Option;
 /**
  * Keeps the choice for the agent's next start, in place of the one it kept before.
  */
-final readonly class ChooseNextStartHandler implements CommandHandler
+final readonly class ChooseNextSessionOptionsHandler implements CommandHandler
 {
     /**
      * @param  AgentResolver<Agent>  $agent
@@ -29,7 +29,7 @@ final readonly class ChooseNextStartHandler implements CommandHandler
 
     ) {}
 
-    public function handle(ChooseNextStartCommand $command): void
+    public function handle(ChooseNextSessionOptionsCommand $command): void
     {
         $agent = $this->agent->resolve();
         $found = Option::fromValue($agent->startChoice);

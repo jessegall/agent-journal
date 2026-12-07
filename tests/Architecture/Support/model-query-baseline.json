@@ -325,8 +325,8 @@
         "Tests\\Commands\\Agents\\ApplyAgentRestartTest::test_a_restart_applied_twice_is_applied_once starts AgentRestart::query": 2,
         "Tests\\Commands\\Agents\\ApplyAgentRestartTest::test_the_stopped_agent_is_woken_and_the_restart_is_done starts AgentRestart::query": 1
     },
-    "tests/Commands/Agents/ChooseNextStartTest.php": {
-        "Tests\\Commands\\Agents\\ChooseNextStartTest::test_the_first_choice_is_kept_and_a_later_one_replaces_it starts AgentStartChoice::query": 1
+    "tests/Commands/Agents/ChooseNextSessionOptionsTest.php": {
+        "Tests\\Commands\\Agents\\ChooseNextSessionOptionsTest::test_the_first_choice_is_kept_and_a_later_one_replaces_it starts AgentStartChoice::query": 1
     },
     "tests/Commands/Agents/ClaimTurnDispatchTest.php": {
         "Tests\\Commands\\Agents\\ClaimTurnDispatchTest::test_the_dispatcher_takes_the_due_turn_and_holds_it_against_a_second_take starts TurnDispatch::query": 1

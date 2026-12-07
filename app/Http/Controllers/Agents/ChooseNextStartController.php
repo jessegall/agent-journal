@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Agents;
 
-use App\Agents\Commands\ChooseNextStart\ChooseNextStartCommand;
+use App\Agents\Commands\ChooseNextSessionOptions\ChooseNextSessionOptionsCommand;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Agents\ChooseNextStartRequest;
@@ -13,7 +13,7 @@ use Illuminate\Http\RedirectResponse;
 
 final readonly class ChooseNextStartController
 {
-    #[DispatchesCommand(ChooseNextStartCommand::class)]
+    #[DispatchesCommand(ChooseNextSessionOptionsCommand::class)]
     public function __invoke(
         ChooseNextStartRequest $request,
         CommandBus $commands,

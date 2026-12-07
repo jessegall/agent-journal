@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Agents\Commands\ChooseNextStart;
+namespace App\Agents\Commands\ChooseNextSessionOptions;
 
 use App\Agents\AgentCommand;
 use App\Agents\Dtos\ChosenAccount;
@@ -18,7 +18,7 @@ use App\Profiles\Policies\ProfilePolicy;
  * @extends AgentCommand<null>
  */
 #[Authorize(ProfilePolicy::class, AccessType::ConfigureAgentStart)]
-final readonly class ChooseNextStartCommand extends AgentCommand
+final readonly class ChooseNextSessionOptionsCommand extends AgentCommand
 {
     public function __construct(
         public string $agentId,

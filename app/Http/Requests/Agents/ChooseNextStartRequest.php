@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Agents;
 
-use App\Agents\Commands\ChooseNextStart\ChooseNextStartCommand;
+use App\Agents\Commands\ChooseNextSessionOptions\ChooseNextSessionOptionsCommand;
 use App\Agents\Dtos\NextStartChoice;
 use App\Http\Requests\DataFormRequest;
 use Illuminate\Container\Attributes\Scoped;
@@ -15,12 +15,12 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final class ChooseNextStartRequest extends DataFormRequest
 {
-    public function command(): ChooseNextStartCommand
+    public function command(): ChooseNextSessionOptionsCommand
     {
         $agentId = (string) $this->route('agent');
         $choice = $this->toData();
 
-        return new ChooseNextStartCommand($agentId, $choice->driver, $choice->account(), $choice->model);
+        return new ChooseNextSessionOptionsCommand($agentId, $choice->driver, $choice->account(), $choice->model);
     }
 
     protected function dataClass(): string

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Agents;
 
 use App\Resolvers\Agents\AgentResolver;
-use App\Agents\Commands\ChooseNextStart\ChooseNextStartCommand;
+use App\Agents\Commands\ChooseNextSessionOptions\ChooseNextSessionOptionsCommand;
 use App\Agents\Dtos\ChosenAccount;
 use App\Agents\Models\AgentStartChoice;
 use App\Drivers\DriverKey;
@@ -17,8 +17,8 @@ use Tests\TestCase;
 /**
  * The owner's choice for an agent's next start is kept for it, the first one made and each later one in its place.
  */
-#[TestsCommand(ChooseNextStartCommand::class)]
-final class ChooseNextStartTest extends TestCase
+#[TestsCommand(ChooseNextSessionOptionsCommand::class)]
+final class ChooseNextSessionOptionsTest extends TestCase
 {
     use RefreshHookDatabase;
 
@@ -31,11 +31,11 @@ final class ChooseNextStartTest extends TestCase
         $agentId = $this->journal->owner()->idleAgent('Main', 'agent')->agentCalled('Main')->id;
 
         $this->journal->asOwner(
-            new ChooseNextStartCommand($agentId, DriverKey::fromString('claude-code-headless'), model: 'opus', account: new ChosenAccount(self::FIRST_ACCOUNT, 1)),
+            new ChooseNextSessionOptionsCommand($agentId, DriverKey::fromString('claude-code-headless'), model: 'opus', account: new ChosenAccount(self::FIRST_ACCOUNT, 1)),
         );
         $first = AgentResolver::one($agentId)->resolve()->startChoice;
         $this->journal->asOwner(
-            new ChooseNextStartCommand($agentId, DriverKey::fromString('codex-headless'), model: 'gpt-6-luna', account: new ChosenAccount(self::LATER_ACCOUNT, 2)),
+            new ChooseNextSessionOptionsCommand($agentId, DriverKey::fromString('codex-headless'), model: 'gpt-6-luna', account: new ChosenAccount(self::LATER_ACCOUNT, 2)),
         );
         $later = AgentResolver::one($agentId)->resolve()->startChoice;
 
@@ -59,7 +59,7 @@ final class ChooseNextStartTest extends TestCase
             ->withAgent('Main', fn (TestAgent $main) => $main
                 ->keepStartChoice('codex-headless', 'gpt-6-luna', 'medium'))
             ->agentCalled('Main')->id;
-        $switch = new ChooseNextStartCommand(
+        $switch = new ChooseNextSessionOptionsCommand(
             $agentId,
             DriverKey::fromString('claude-code-headless'),
             model: 'opus',
