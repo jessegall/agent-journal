@@ -44,7 +44,7 @@ final readonly class RequestSkillReadHandler implements CommandHandler
         self::assertReadable($session, $keys);
 
         if ($keys !== []) {
-            yield new AfterCommit(self::readRequest($session, $keys));
+            yield self::readRequest($session, $keys)->afterCommit();
         }
 
         return new RequestedSkillRead($keys);

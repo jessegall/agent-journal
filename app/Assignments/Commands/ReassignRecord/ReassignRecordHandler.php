@@ -29,7 +29,7 @@ final readonly class ReassignRecordHandler extends AssignmentCommandHandler
         $fact = self::changeFact($actor, AssignmentReason::Reassigned, $change);
 
         if ($fact->isDefined()) {
-            yield $fact->get();
+            yield $fact->get()->afterCommit();
         }
 
         return $change->forRequest($admitted->request());

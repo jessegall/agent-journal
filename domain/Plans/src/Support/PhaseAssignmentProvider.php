@@ -134,6 +134,8 @@ final readonly class PhaseAssignmentProvider implements AssignableProvider
 
     private static function planRecovery(Phase $phase): RecoveryCall
     {
-        return new RecoveryCall('plans_read', ['plan_id' => $phase->plan_id]);
+        $planId = $phase->asResource()->planId;
+
+        return new RecoveryCall('plans_read', ['plan_id' => $planId]);
     }
 }

@@ -30,7 +30,7 @@ final readonly class AssignGroupHandler extends AssignmentCommandHandler
         $fact = self::changeFact($actor, AssignmentReason::Assigned, $change);
 
         if ($fact->isDefined()) {
-            yield $fact->get();
+            yield $fact->get()->afterCommit();
         }
 
         return $change->forRequest($admitted->request());

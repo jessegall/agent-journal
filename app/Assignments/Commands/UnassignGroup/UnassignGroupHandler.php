@@ -30,7 +30,7 @@ final readonly class UnassignGroupHandler extends AssignmentCommandHandler
         $fact = self::changeFact($actor, AssignmentReason::Unassigned, $change);
 
         if ($fact->isDefined()) {
-            yield $fact->get();
+            yield $fact->get()->afterCommit();
         }
 
         return $change;

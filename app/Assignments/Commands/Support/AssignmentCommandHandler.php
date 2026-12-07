@@ -23,7 +23,6 @@ use App\Assignments\Exceptions\AssignmentRootFinished;
 use App\Assignments\Policies\AssignmentPolicy;
 use App\Assignments\Storage\AssignmentStorage;
 use App\Bus\Contracts\CommandHandler;
-use App\Bus\Results\AfterCommit;
 use App\Projects\Contracts\ProjectJoinValidator;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\Assignment;
@@ -41,6 +40,10 @@ use PhpOption\Some;
  */
 abstract readonly class AssignmentCommandHandler implements CommandHandler
 {
+    /**
+     * The services the assignment steps share: the caller's authorization, the record and assignee providers, the
+     * destination of each assignee and the assignment rows.
+     */
     public function __construct(
         private CurrentAuthorizer $authorizer,
         private CleanupAdmission $cleanup,
@@ -216,9 +219,9 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
     }
 
     /**
-     * The fact of a change for the bus to send once it is saved; none when nothing changed.
+     * The fact of a change, for the bus to send once it is saved; none when nothing changed.
      *
-     * @return Option<AfterCommit>
+     * @return Option<AssignmentsChanged>
      */
     protected static function changeFact(ActorReference $actor, AssignmentReason $reason, AssignmentResult $change): Option
     {
@@ -228,7 +231,7 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
 
         $fact = AssignmentsChanged::forChange($actor, $reason, $change);
 
-        return Some::create(new AfterCommit($fact));
+        return Some::create($fact);
     }
 
     private function holderFor(RecordIdentity $record, AssigneeIdentity $requested): AdmittedAssignment
