@@ -38,7 +38,7 @@ final readonly class HandleInspectAgentContainer
     private function inspect(AgentStartPlan $plan): AgentContainerObservation
     {
         $owner = $this->turns->read($plan->turn);
-        $turn = $owner->turn()->getOrThrow(RoutineActionFailed::withCode('turn_unavailable'));
+        $turn = $owner->turnOf($plan->turn->turnId)->getOrThrow(RoutineActionFailed::withCode('turn_unavailable'));
         $recordedId = $turn->container_id;
         $found = $this->docker->findContainer($recordedId ?? $plan->start->name);
 

@@ -90,7 +90,7 @@ final readonly class HandleStartClaimedContainer
     private function canSend(StartClaimedContainer $action): bool
     {
         $records = $this->preparation->read($action->turn);
-        $turn = $records->turn()->getOrElse(null);
+        $turn = $records->turnOf($action->turn->turnId)->getOrElse(null);
         $session = $records->session()->getOrElse(null);
 
         if ($session === null || ! $session->isTakingTurns() || $turn === null

@@ -38,7 +38,7 @@ final readonly class HandleReconcileTurnStart
     private function reconcile(ReconcileTurnStart $action, ActionIdentity $identity): ActionResult
     {
         $owner = $this->preparation->read($action->turn);
-        $turn = $owner->turn()->getOrElse(null);
+        $turn = $owner->turnOf($action->turn->turnId)->getOrElse(null);
 
         if ($turn === null) {
             throw RoutineActionFailed::withCode('turn_unavailable');

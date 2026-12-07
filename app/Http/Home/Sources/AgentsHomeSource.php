@@ -12,7 +12,6 @@ use App\Http\Pages\Home\Data\HomeNeedData;
 use App\Processes\Enums\Tone;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 
@@ -33,9 +32,6 @@ final readonly class AgentsHomeSource implements HomeSource
         #[Resolver]
         private AgentResolver $agent,
 
-        #[Resolver]
-        private SessionTurnResolver $turn,
-
     ) {}
 
     public function needs(): array
@@ -55,7 +51,7 @@ final readonly class AgentsHomeSource implements HomeSource
     public function figures(): array
     {
         $weekStart = CarbonImmutable::now()->startOfWeek();
-        $turns = $this->turn->countCreatedSince($weekStart)->resolve();
+        $turns = $this->session->turnCountSince($weekStart)->resolve();
 
         return [new HomeFigureData((string) $turns, 'agent turns')];
     }

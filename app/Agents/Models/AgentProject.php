@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
+use App\Projects\Dtos\ProjectWorkspace;
+use App\Projects\Exceptions\ProjectFolderRefused;
+use App\Projects\Models\ProjectFolder;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use App\Agents\Data\AgentProjectChoiceData;
 use App\Agents\Events\AgentProjectKept;
 use App\Agents\Events\AgentProjectLeft;
@@ -58,6 +62,30 @@ final class AgentProject extends JournalModel
         $record->saveAndAssert();
 
         return $record;
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The project's folder while it is ready to work in.
+     *
+     * @return HasOne<ProjectFolder, $this>
+     */
+    public function readyFolder(): HasOne
+    {
+        return $this->hasOne(ProjectFolder::class, 'project_id', 'project_id')->ready();
+    }
+
+    /**
+     * The workspace the agent works in for this project, in its mode.
+     *
+     * @throws ProjectFolderRefused when the project's folder is not ready
+     */
+    public function workspace(): ProjectWorkspace
+    {
+        $folder = $this->readyFolder ?? throw ProjectFolderRefused::notReady($this->project_id);
+
+        return $folder->resolveWorkspace($this->mode);
     }
 
     // ----------[ Mutations ]----------

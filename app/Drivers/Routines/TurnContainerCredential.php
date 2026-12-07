@@ -33,7 +33,7 @@ final readonly class TurnContainerCredential
     {
         $records = $this->preparation->read($input);
         $changed = RoutineActionFailed::withCode('container_plan_changed');
-        $turn = $records->turn()->getOrThrow($changed);
+        $turn = $records->turnOf($input->turnId)->getOrThrow($changed);
         $session = $records->session()->getOrThrow($changed);
         $start = $this->matchingStart($specification, $session, $turn);
         $token = $this->authorizedToken($input);
@@ -67,7 +67,7 @@ final readonly class TurnContainerCredential
     {
         $records = $this->preparation->read($input);
         $missing = RoutineActionFailed::withCode('credential_unavailable');
-        $turn = $records->turn()->getOrThrow($missing);
+        $turn = $records->turnOf($input->turnId)->getOrThrow($missing);
         $session = $records->session()->getOrThrow($missing);
         $credential = $session->sessionToken;
 

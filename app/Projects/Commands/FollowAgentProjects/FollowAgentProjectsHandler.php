@@ -4,21 +4,17 @@ declare(strict_types=1);
 
 namespace App\Projects\Commands\FollowAgentProjects;
 
+use App\Support\Resolver\Attributes\Load;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Exceptions\ProjectFolderRefused;
-use App\Resolvers\Agents\AgentProjectResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Projects\ProjectResolver;
 use App\Resolvers\Sessions\SessionProjectResolver;
-use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Contracts\SessionRecord;
 use App\Sessions\Models\SessionProject;
-use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Resolve;
-use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\SessionScope;
 use Illuminate\Support\Collection;
@@ -35,24 +31,13 @@ final readonly class FollowAgentProjectsHandler implements CommandHandler
 {
     /**
      * @param  AgentSessionResolver<AgentSession>  $session
-     * @param  SessionProjectResolver<Collection<int, SessionProject>>  $projects
-     * @param  SessionTurnResolver<Collection<int, SessionTurn>>  $turns
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Bind]
+        #[Bind, Load('agent', 'projects')]
         private AgentSessionResolver $session,
-
-        #[Resolve(Resolve::COLLECTION)]
-        private SessionProjectResolver $projects,
-
-        #[Resolve(Resolve::COLLECTION)]
-        private SessionTurnResolver $turns,
-
-        #[Resolver]
-        private AgentProjectResolver $project,
 
     ) {}
 
@@ -62,17 +47,17 @@ final readonly class FollowAgentProjectsHandler implements CommandHandler
     public function handle(FollowAgentProjectsCommand $command): void
     {
         $session = $this->session->resolve();
-        $records = $this->projects->resolve()->keyBy('project_id')->all();
+        $records = $session->projects->keyBy('project_id')->all();
         $followed = [];
 
-        foreach ($this->project->desiredWorkspacesFor($session->agent_id)->resolve() as $index => $workspace) {
+        foreach ($session->agent->desiredWorkspaces() as $index => $workspace) {
             $held = $records[$workspace->projectId] ?? null;
             $followed[$workspace->projectId] = $this->followedRecord($session, $held, $workspace, $index === 0);
         }
 
         $this->leave(array_diff_key($records, $followed));
 
-        if ($this->turns->exists()) {
+        if ($session->hasTakenTurns()) {
             $this->admit($followed);
         }
     }

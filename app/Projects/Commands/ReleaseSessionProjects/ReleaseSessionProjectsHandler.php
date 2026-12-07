@@ -4,20 +4,12 @@ declare(strict_types=1);
 
 namespace App\Projects\Commands\ReleaseSessionProjects;
 
+use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
-use App\Resolvers\Sessions\SessionProjectResolver;
-use App\Resolvers\Sessions\SessionTurnResolver;
-use App\Sessions\Contracts\SessionRecord;
-use App\Sessions\Models\SessionProject;
-use App\Sessions\Models\SessionTurn;
-use App\Support\Resolver\Attributes\Resolve;
-use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\SessionScope;
-use Illuminate\Support\Collection;
+use App\Resolvers\Agents\AgentSessionResolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 
-// ----------[ Scopes ]----------
-
-#[Scoped(SessionRecord::class, new SessionScope())]
 
 /**
  * Takes each project's state off a session that took its projects.
@@ -25,29 +17,27 @@ use Illuminate\Support\Collection;
 final readonly class ReleaseSessionProjectsHandler implements CommandHandler
 {
     /**
-     * @param  SessionProjectResolver<Collection<int, SessionProject>>  $projects
-     * @param  SessionTurnResolver<Collection<int, SessionTurn>>  $turns
+     * @param  AgentSessionResolver<AgentSession>  $session
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::COLLECTION)]
-        private SessionProjectResolver $projects,
-
-        #[Resolve(Resolve::COLLECTION)]
-        private SessionTurnResolver $turns,
+        #[Bind, Load('projects')]
+        private AgentSessionResolver $session,
 
     ) {}
 
     public function handle(ReleaseSessionProjectsCommand $command): void
     {
+        $session = $this->session->resolve();
+
         // A session that never had a turn admitted never took its projects.
-        if (! $this->turns->exists()) {
+        if (! $session->hasTakenTurns()) {
             return;
         }
 
-        foreach ($this->projects->resolve() as $record) {
+        foreach ($session->projects as $record) {
             $record->release();
         }
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Agents;
 
+use App\Sessions\Models\SessionTurn;
 use App\Actors\PresenceWindow;
 use App\Agents\Models\AgentSession;
 use App\Agents\Resources\AgentSessionResource;
@@ -26,6 +27,7 @@ use PhpOption\Option;
  * @extends ModelResolver<T, AgentSession>
  *
  * @method AgentSessionResolver one(string $id)
+ * @method AgentSessionResolver turnCountSince(CarbonImmutable $since)
  * @method AgentSessionResolver option(string $id)
  * @method AgentSessionResolver collection(string ...$ids)
  * @method AgentSessionResolver paginator(RecordPage $page, string ...$ids)
@@ -534,5 +536,20 @@ class AgentSessionResolver extends ModelResolver
         $running = $query->runningFor($agentId)->oldestFirst()->limit($limit);
 
         return self::idsOf($running->pluck('id')->all());
+    }
+
+    /**
+     * How many turns the sessions took since the moment.
+     *
+     * @return AgentSessionResolver<int>
+     */
+    protected static function scopeTurnCountSince(CarbonImmutable $since): self
+    {
+        return self::reading(static fn (JournalBuilder $query) => self::readTurnCountSince($since));
+    }
+
+    private static function readTurnCountSince(CarbonImmutable $since): int
+    {
+        return SessionTurn::query()->createdSince($since)->count();
     }
 }

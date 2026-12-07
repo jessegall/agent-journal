@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
+use App\Sessions\Models\SessionProject;
 use App\Agents\Exceptions\StartRefused;
 use App\Sessions\Models\SessionPolicy;
 use PhpOption\Option;
@@ -412,6 +413,16 @@ final class AgentSession extends JournalModel implements RootModel
     }
 
     /**
+     * The projects the session works in.
+     *
+     * @return HasMany<SessionProject, $this>
+     */
+    public function projects(): HasMany
+    {
+        return $this->hasMany(SessionProject::class, 'session_id');
+    }
+
+    /**
      * Every turn the session has taken.
      *
      * @return HasMany<SessionTurn, $this>
@@ -439,6 +450,14 @@ final class AgentSession extends JournalModel implements RootModel
     public function frozenPolicy(): SessionPolicy
     {
         return $this->policy ?? throw StartRefused::withoutFrozenPolicy($this->id);
+    }
+
+    /**
+     * Whether a turn of the session was ever admitted, so it took its projects.
+     */
+    public function hasTakenTurns(): bool
+    {
+        return $this->turns()->exists();
     }
 
     /**
@@ -576,6 +595,33 @@ final class AgentSession extends JournalModel implements RootModel
     /**
      * Only the id of each session, as a subquery.
      *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function holdingProject(Builder $query, string $projectId): void
+    {
+        $query->whereHas('projects', fn (Builder $projects) => $projects->holding($projectId));
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withTakenTurns(Builder $query): void
+    {
+        $query->has('turns');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withTurnBoundTo(Builder $query, string $containerId): void
+    {
+        $query->whereHas('turns', fn (Builder $turns) => $turns->boundTo($containerId));
+    }
+
+    /**
      * @param  Builder<self>  $query
      */
     #[Scope]

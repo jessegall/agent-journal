@@ -62,7 +62,7 @@ final readonly class HandleReserveAgentStart
         }
 
         $records = $this->preparation->read($input);
-        $turn = $records->turn()->getOrThrow(RoutineActionFailed::withCode('turn_unavailable'));
+        $turn = $records->turnOf($input->turnId)->getOrThrow(RoutineActionFailed::withCode('turn_unavailable'));
         $session = $records->session()->getOrThrow(RoutineActionFailed::withCode('session_unavailable'));
         $start = $this->preparation->start($session, $turn);
         $digest = $start->digest();

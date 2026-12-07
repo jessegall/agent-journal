@@ -6,7 +6,6 @@ namespace App\Drivers\Routines;
 
 use App\Agents\Models\AgentSession;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
@@ -15,15 +14,11 @@ use PhpOption\Option;
 final readonly class ReadTurnContainerStart
 {
     /**
-     * @param  SessionTurnResolver<Option<SessionTurn>>  $turn
      * @param  AgentSessionResolver<Option<AgentSession>>  $session
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
-
-        #[Optional, Bind('selection.turnId')]
-        private SessionTurnResolver $turn,
 
         #[Optional, Bind('selection.sessionId')]
         private AgentSessionResolver $session,
@@ -31,11 +26,13 @@ final readonly class ReadTurnContainerStart
     ) {}
 
     /**
+     * The session's turn of that id, none when the session or its turn is gone.
+     *
      * @return Option<SessionTurn>
      */
-    public function turn(): Option
+    public function turnOf(string $turnId): Option
     {
-        return $this->turn->resolve();
+        return $this->session->resolve()->flatMap(static fn (AgentSession $session) => $session->turnOf($turnId));
     }
 
     /**

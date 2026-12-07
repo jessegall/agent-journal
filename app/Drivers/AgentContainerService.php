@@ -15,7 +15,6 @@ use App\Drivers\Dtos\AgentRun;
 use App\Drivers\Dtos\RunExit;
 use App\Projects\Dtos\ProjectMountConfiguration;
 use App\Projects\Project\ProjectService;
-use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Data\ExecutionPolicy;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
@@ -60,9 +59,6 @@ final readonly class AgentContainerService
     public function __construct(
 
         // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private SessionTurnResolver $turn,
 
         // ----------[ Dependencies ]----------
 
@@ -116,7 +112,7 @@ final readonly class AgentContainerService
      */
     public function stop(AgentSession $session): void
     {
-        $live = $this->turn->liveFor($session->id)->optional()->resolve();
+        $live = Option::fromValue($session->liveTurn);
         $starting = $live->filter(self::isStarting(...));
 
         if ($starting->isDefined()) {

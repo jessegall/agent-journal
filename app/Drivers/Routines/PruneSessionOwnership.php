@@ -6,7 +6,6 @@ namespace App\Drivers\Routines;
 
 use App\Agents\Models\AgentSession;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Resolvers\Sessions\TurnDispatchResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\Models\TurnDispatch;
@@ -19,31 +18,27 @@ use PhpOption\Option;
 
 // ----------[ Scopes ]----------
 
-#[Scoped(SessionTurn::class, [new SourcedPredicateScope('boundTo', new Bind('containerId'), 'string')])]
+#[Scoped(AgentSession::class, [new SourcedPredicateScope('withTurnBoundTo', new Bind('containerId'), 'string')])]
 
 final readonly class PruneSessionOwnership
 {
     /**
      * @param  AgentSessionResolver<Option<AgentSession>>  $session
      * @param  TurnDispatchResolver<Option<TurnDispatch>>  $dispatch
-     * @param  SessionTurnResolver<Option<SessionTurn>>  $turn
-     * @param  SessionTurnResolver<Option<SessionTurn>>  $owner
+     * @param  AgentSessionResolver<Option<AgentSession>>  $owner
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Bind, Lock]
+        #[Optional, Bind, Lock, Scoped]
         private AgentSessionResolver $session,
 
         #[Optional, Bind('turnKey'), Lock]
         private TurnDispatchResolver $dispatch,
 
-        #[Optional, Bind('turnKey'), Lock, Scoped]
-        private SessionTurnResolver $turn,
-
         #[Optional, Lock]
-        private SessionTurnResolver $owner,
+        private AgentSessionResolver $owner,
 
     ) {}
 
@@ -67,10 +62,12 @@ final readonly class PruneSessionOwnership
     }
 
     /**
+     * The live session's turn of that id, none when the session or its turn is gone.
+     *
      * @return Option<SessionTurn>
      */
-    public function turn(): Option
+    public function turnOf(string $turnId): Option
     {
-        return $this->turn->resolve();
+        return $this->session->resolve()->flatMap(static fn (AgentSession $session) => $session->turnOf($turnId));
     }
 }

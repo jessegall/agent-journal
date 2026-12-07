@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
+use App\Projects\Exceptions\ProjectFolderRefused;
+use App\Projects\Dtos\ProjectWorkspace;
 use App\Agents\Models\AgentRestart;
 use App\Actors\Concerns\HasDefaultInbox;
 use App\Actors\Contracts\DefaultInboxHolder;
@@ -352,7 +354,19 @@ final class Agent extends JournalModel implements
      */
     public function projectRecords(): HasMany
     {
-        return $this->hasMany(AgentProject::class);
+        return $this->hasMany(AgentProject::class)->orderByDesc('is_main')->orderBy('created_at')->orderBy('id');
+    }
+
+    /**
+     * The workspaces the agent works in, its main project first.
+     *
+     * @return list<ProjectWorkspace>
+     *
+     * @throws ProjectFolderRefused naming the first project whose folder is not ready
+     */
+    public function desiredWorkspaces(): array
+    {
+        return array_values(array_map(self::workspaceOf(...), $this->projectRecords->all()));
     }
 
     /**
@@ -402,6 +416,11 @@ final class Agent extends JournalModel implements
     }
 
     // ----------[ Internals ]----------
+
+    private static function workspaceOf(AgentProject $record): ProjectWorkspace
+    {
+        return $record->workspace();
+    }
 
     /**
      * Native dispatch once journal dispatch is set: off when journal is set off or was off before, kept otherwise.

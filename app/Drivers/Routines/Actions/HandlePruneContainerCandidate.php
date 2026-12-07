@@ -170,7 +170,8 @@ final readonly class HandlePruneContainerCandidate
             return false;
         }
 
-        $owner = $reader->turn()->getOrElse(null);
+        $turnId = $labels[AgentContainerLabel::TURN_LABEL] ?? '';
+        $owner = $reader->turnOf($turnId)->getOrElse(null);
 
         if ($owner === null) {
             return isset($labels[AgentContainerLabel::TURN_LABEL]);

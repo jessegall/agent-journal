@@ -4,30 +4,44 @@ declare(strict_types=1);
 
 namespace App\Projects\Commands\RequestProjectRemoval;
 
+use Illuminate\Support\Collection;
+use App\Support\Resolver\Scopes\PredicateScope;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Bind;
+use App\Resolvers\Agents\AgentSessionResolver;
+use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Events\ProjectRemovalRequested;
 use App\Projects\Exceptions\ProjectInUse;
 use App\Projects\Exceptions\ProjectOccupancyUncertain;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Sessions\SessionProjectResolver;
-use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Contracts\Events\Dispatcher;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(AgentSession::class, [
+    new PredicateScope('staying'),
+    new PredicateScope('holdingProject', new Bind('projectId')),
+    new PredicateScope('withTakenTurns'),
+])]
 
 /**
  * Asks every session that holds the project and refuses when one works in it or did not answer.
  */
 final readonly class RequestProjectRemovalHandler implements CommandHandler
 {
+    /**
+     * @param  AgentSessionResolver<Collection<int, AgentSession>>  $holders
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private SessionProjectResolver $project,
-
-        #[Resolver]
-        private SessionTurnResolver $turn,
+        #[Resolve(Resolve::COLLECTION)]
+        private AgentSessionResolver $holders,
 
         #[Resolver]
         private AgentResolver $agent,
@@ -48,7 +62,7 @@ final readonly class RequestProjectRemovalHandler implements CommandHandler
     public function handle(RequestProjectRemovalCommand $command): void
     {
         $request = new ProjectRemovalRequested($command->projectId);
-        $expected = $this->holderSessionIds($command->projectId);
+        $expected = $this->holders->resolve()->modelKeys();
         $this->events->dispatch($request);
 
         if (array_diff($expected, $request->repliedSessionIds()) !== []) {
@@ -68,20 +82,5 @@ final readonly class RequestProjectRemovalHandler implements CommandHandler
         if ($blocking !== []) {
             throw ProjectInUse::forAgents($request->projectId, $this->agent->namesFor($blocking)->resolve());
         }
-    }
-
-    /**
-     * The sessions that must answer before the project changes: every session admitted to a turn in it that still
-     * runs and was not asked to leave, idle ones too.
-     *
-     * @return list<string>
-     */
-    private function holderSessionIds(string $projectId): array
-    {
-        $holders = $this->project->holderSessionIds($projectId)->resolve();
-        $admitted = $this->turn->admittedLiveSessionIds()->resolve();
-        $activeHolders = array_intersect($admitted, $holders);
-
-        return array_values($activeHolders);
     }
 }

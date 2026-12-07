@@ -106,7 +106,7 @@ final readonly class HandleRemoveOwnedContainer
         if ($container->start->credential !== null) {
             $turn = $this->credentials->turn($container->start);
             $records = $this->preparation->read($turn);
-            $owner = $records->turn()->getOrElse(null);
+            $owner = $records->turnOf($turn->turnId)->getOrElse(null);
 
             return $owner !== null && $owner->container_id === $container->id;
         }
