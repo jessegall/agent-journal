@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\AuthoredModel;
@@ -44,7 +45,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class ActivityMark extends JournalModel implements AuthoredModel
+final class ActivityMark extends JournalModel implements AuthoredModel, RootModel
 {
     use BelongsToChat;
     use Linkable;

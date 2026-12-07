@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
@@ -37,7 +38,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class RetainedDraft extends JournalModel
+final class RetainedDraft extends JournalModel implements RootModel
 {
     use HasPublicationText;
     use Linkable;

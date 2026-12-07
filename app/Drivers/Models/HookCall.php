@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Agents\Models\AgentStackRecord;
 use App\Drivers\Events\HookCallRecorded;
 use App\Drivers\Hooks\Resources\HookCallResource;
@@ -33,7 +34,7 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class HookCall extends JournalModel
+final class HookCall extends JournalModel implements RootModel
 {
     use Linkable;
 

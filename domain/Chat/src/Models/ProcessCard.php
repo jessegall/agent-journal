@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Models\ProcessRun;
 use App\States\Data\ChangeOrigin;
@@ -25,7 +26,7 @@ use Illuminate\Support\Str;
  * @property RunPresentation|null $presentation
  * @property int $revision
  */
-final class ProcessCard extends JournalModel
+final class ProcessCard extends JournalModel implements RootModel
 {
     use Linkable;
 

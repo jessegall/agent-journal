@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Actors\Contracts\Actor;
 use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\Accessor;
@@ -32,7 +33,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class RecordSettlement extends JournalModel
+final class RecordSettlement extends JournalModel implements RootModel
 {
     use Linkable;
 

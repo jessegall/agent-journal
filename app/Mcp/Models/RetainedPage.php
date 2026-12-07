@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Actors\Contracts\ActorVisibility;
 use App\Agents\AgentContext;
 use App\Mcp\Concerns\Linkable;
@@ -27,7 +28,7 @@ use Illuminate\Database\Eloquent\MassPrunable;
  *
  * @mixin \Eloquent
  */
-final class RetainedPage extends JournalModel
+final class RetainedPage extends JournalModel implements RootModel
 {
     use Linkable;
     use MassPrunable;

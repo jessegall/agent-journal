@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Inboxes\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Inboxes\Events\InboxMemberSetDetached;
 use App\Inboxes\Exceptions\InboxAddressTaken;
 use App\Inboxes\Resources\InboxMemberSetResource;
@@ -22,7 +23,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @mixin \Eloquent
  */
 #[Table('inbox_member_sets')]
-final class InboxMemberSet extends JournalModel
+final class InboxMemberSet extends JournalModel implements RootModel
 {
     use Linkable;
 

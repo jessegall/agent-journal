@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Records\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Data\DeliveredFieldSet;
 use App\Records\Enums\FactDeliveryStatus;
@@ -41,7 +42,7 @@ use Throwable;
  *
  * @mixin \Eloquent
  */
-final class PendingFactDelivery extends Model implements Identifiable, LockingModel
+final class PendingFactDelivery extends Model implements Identifiable, LockingModel, RootModel
 {
     use BuildsJournalQueries;
     use HasUlidKey;

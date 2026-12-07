@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Data\RevokedPatternData;
@@ -33,7 +34,7 @@ use Spatie\LaravelData\DataCollection;
  *
  * @mixin \Eloquent
  */
-final class PermissionRevocation extends JournalModel
+final class PermissionRevocation extends JournalModel implements RootModel
 {
     use Linkable;
     use OrdersById;

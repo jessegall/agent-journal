@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Actors\ActorReference;
 use App\Actors\AttentionOrigin;
 use App\Agents\Events\PendingAgentMessageDelivered;
@@ -31,7 +32,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class PendingAgentMessage extends JournalModel
+final class PendingAgentMessage extends JournalModel implements RootModel
 {
     use BelongsToOneActor;
     use InsertsRecordSets;

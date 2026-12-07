@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Actors\ActorReference;
 use App\Actors\Concerns\HasApprover;
 use App\Mcp\Concerns\Linkable;
@@ -30,7 +31,7 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class ModuleRuleBundle extends JournalModel implements ProjectOwned
+final class ModuleRuleBundle extends JournalModel implements ProjectOwned, RootModel
 {
     use HasApprover;
     use InsertsAbsentRecords;
