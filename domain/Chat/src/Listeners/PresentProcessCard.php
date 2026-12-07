@@ -12,29 +12,42 @@ use App\Processes\Events\ProcessRunLost;
 use App\Processes\Events\ProcessRunSpawned;
 use App\Processes\Events\ProcessRunWatched;
 use App\Processes\Events\RunOutcomeRecorded;
+use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Chat\Enums\RunPresentation;
 use Domain\Chat\Models\ProcessCard;
 use Domain\Chat\Resolvers\ProcessCardResolver;
+use PhpOption\Option;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(ProcessRun::class, [new PredicateScope('acrossActors'), new PredicateScope('acrossProjects')])]
+
+// ----------[ Attributes ]----------
 
 #[InCommandTransaction]
+
 final readonly class PresentProcessCard implements Listener
 {
     public const int QUICK_RUN_SECONDS_LIMIT = 10;
 
     /**
-     * @param  ProcessCardResolver<ProcessCard>  $card
+     * @param  ProcessCardResolver<Option<ProcessCard>>  $card
+     * @param  ProcessRunResolver<ProcessRun>  $run
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Optional, Bind('runId'), Lock]
         private ProcessCardResolver $card,
 
-        #[Resolver]
+        #[Bind('runId')]
         private ProcessRunResolver $run,
 
     ) {}
@@ -46,17 +59,17 @@ final readonly class PresentProcessCard implements Listener
 
     public function handleWatched(ProcessRunWatched $event): void
     {
-        $this->present($event->runId, RunPresentation::Starting);
+        $this->present(RunPresentation::Starting);
     }
 
     public function handleSpawn(ProcessRunSpawned $event): void
     {
-        $this->presentIfShown($event->runId, RunPresentation::Running);
+        $this->presentIfShown(RunPresentation::Running);
     }
 
     public function handleHeartbeat(ProcessRunHeartbeatRecorded $event): void
     {
-        $foundCard = $this->card->option($event->runId)->resolve();
+        $foundCard = $this->card->resolve();
 
         if ($foundCard->isEmpty()) {
             return;
@@ -68,7 +81,7 @@ final readonly class PresentProcessCard implements Listener
             return;
         }
 
-        $run = $this->run->forAnyoneWithId($event->runId)->one()->resolve();
+        $run = $this->run->resolve();
         $visibleAt = $run->started_at?->addSeconds(self::QUICK_RUN_SECONDS_LIMIT);
 
         if ($visibleAt !== null && $visibleAt->isPast()) {
@@ -78,18 +91,18 @@ final readonly class PresentProcessCard implements Listener
 
     public function handleLost(ProcessRunLost $event): void
     {
-        $this->presentIfShown($event->runId, RunPresentation::Lost);
+        $this->presentIfShown(RunPresentation::Lost);
     }
 
     public function handleOutcome(RunOutcomeRecorded $event): void
     {
         $next = RunPresentation::ofResult($event->result);
-        $this->presentIfShown($event->runId, $next);
+        $this->presentIfShown($next);
     }
 
-    private function present(string $runId, RunPresentation $next): void
+    private function present(RunPresentation $next): void
     {
-        $found = $this->card->option($runId)->resolve();
+        $found = $this->card->resolve();
 
         if ($found->isDefined()) {
             $card = $found->get();
@@ -97,16 +110,15 @@ final readonly class PresentProcessCard implements Listener
         }
     }
 
-    private function presentIfShown(string $runId, RunPresentation $next): void
+    private function presentIfShown(RunPresentation $next): void
     {
-        $card = $this->card->option($runId)->resolve();
+        $card = $this->card->resolve();
         $shown = $card->filter(static fn (ProcessCard $found) => $found->hasShown());
         $shown->forAll(fn (ProcessCard $found) => $this->presentRun($found, $next));
     }
 
     private function presentRun(ProcessCard $card, RunPresentation $next): void
     {
-        $run = $this->run->forAnyoneWithId($card->id)->one()->resolve();
-        $card->present($run, $next);
+        $card->present($this->run->resolve(), $next);
     }
 }
