@@ -9,6 +9,8 @@ use App\Processes\ProcessAdministration;
 use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Models\ShellRequest;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 
 final readonly class CancelShellRequestHandler implements CommandHandler
@@ -20,7 +22,7 @@ final readonly class CancelShellRequestHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind('requestId'), Lock, Load('project')]
         private ShellRequestResolver $request,
 
         // ----------[ Dependencies ]----------
@@ -35,7 +37,7 @@ final readonly class CancelShellRequestHandler implements CommandHandler
     public function handle(CancelShellRequestCommand $command): ShellRequest
     {
         $actor = $command->actor();
-        $request = $this->request->withIdAndProject($command->requestId)->one()->resolve();
+        $request = $this->request->resolve();
 
         if (! $this->administration->isGrantedToCaller() && ! $request->isByActor($actor)) {
             throw RequestTransitionRefused::notTheRequester();

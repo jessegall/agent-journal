@@ -25,7 +25,6 @@ use PhpOption\Option;
  * @method ShellRequestResolver option(string $id)
  * @method ShellRequestResolver collection(string ...$ids)
  * @method ShellRequestResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection withIdAndProject(string $id)
  * @method ScopedRecordSelection openForOperation(string $operation)
  * @method ScopedRecordSelection openFor(ActorReference $actor, string $operation, string $bindingDigest)
  */
@@ -37,16 +36,6 @@ class ShellRequestResolver extends ModelResolver
     public static function modelClass(): string
     {
         return ShellRequest::class;
-    }
-
-    /**
-     * The ShellRequest records named forChange.
-     *
-     * @return ScopedRecordSelection<ShellRequest>
-     */
-    protected static function scopeWithIdAndProject(string $id): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->with('project')->whereKey($id));
     }
 
     /**

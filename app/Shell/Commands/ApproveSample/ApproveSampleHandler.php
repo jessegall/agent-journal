@@ -13,6 +13,8 @@ use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\SampleRefused;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\ShellRequest;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 
@@ -29,7 +31,7 @@ final readonly class ApproveSampleHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind('shellRequestId'), Lock, Load('project')]
         private ShellRequestResolver $request,
 
         #[Resolver]
@@ -48,7 +50,7 @@ final readonly class ApproveSampleHandler implements CommandHandler
      */
     public function handle(ApproveSampleCommand $command): string
     {
-        $request = $this->request->withIdAndProject($command->shellRequestId)->one()->resolve();
+        $request = $this->request->resolve();
 
         if ($command->commandDigest !== $request->source_digest) {
             throw SampleRefused::otherCommand($request->id);

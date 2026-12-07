@@ -13,6 +13,8 @@ use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Models\ShellRequest;
 use App\Shell\ProposalCheck;
 use App\Shell\ShellRuleProposalService;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 
 /**
@@ -29,7 +31,7 @@ final readonly class ProposeShellRuleHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind('shellRequestId'), Lock, Load('project')]
         private ShellRequestResolver $request,
 
         // ----------[ Dependencies ]----------
@@ -47,7 +49,7 @@ final readonly class ProposeShellRuleHandler implements CommandHandler
     public function handle(ProposeShellRuleCommand $command): ProposalReceipt
     {
         $actor = $command->actor();
-        $request = $this->request->withIdAndProject($command->shellRequestId)->one()->resolve();
+        $request = $this->request->resolve();
 
         if (! $request->acceptsProposalFrom($actor, $this->administration->isGrantedToCaller())) {
             throw RuleProposalRefused::notTheRequester($request->id);

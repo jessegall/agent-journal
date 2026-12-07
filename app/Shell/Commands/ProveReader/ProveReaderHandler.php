@@ -25,6 +25,8 @@ use App\Shell\Models\ClassificationRule;
 use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\ShellRequest;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;
@@ -45,7 +47,7 @@ final readonly class ProveReaderHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind('shellRequestId'), Lock, Load('project')]
         private ShellRequestResolver $request,
 
         #[Lock]
@@ -73,7 +75,7 @@ final readonly class ProveReaderHandler implements CommandHandler
      */
     public function handle(ProveReaderCommand $command): Generator
     {
-        $request = $this->request->withIdAndProject($command->shellRequestId)->one()->resolve();
+        $request = $this->request->resolve();
 
         $reader = $this->readerForProof($request, $command->readerRevisionId);
 

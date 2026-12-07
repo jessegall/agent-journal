@@ -14,6 +14,8 @@ use App\Shell\Exceptions\ReaderDefinitionInvalid;
 use App\Shell\Exceptions\ReaderProposalRefused;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\ShellRequest;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 
 /**
@@ -29,7 +31,7 @@ final readonly class ProposeReaderHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind('shellRequestId'), Lock, Load('project')]
         private ShellRequestResolver $request,
 
         // ----------[ Dependencies ]----------
@@ -45,7 +47,7 @@ final readonly class ProposeReaderHandler implements CommandHandler
     public function handle(ProposeReaderCommand $command): ReaderRevision
     {
         $actor = $command->actor();
-        $request = $this->request->withIdAndProject($command->shellRequestId)->one()->resolve();
+        $request = $this->request->resolve();
 
         $this->assertCanPropose($request, $actor);
 

@@ -14,6 +14,8 @@ use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\SampleRefused;
 use App\Shell\Models\EvidencePermit;
 use App\Shell\Models\ShellRequest;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 
@@ -26,7 +28,7 @@ final readonly class SettleSampleHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind('shellRequestId'), Lock, Load('project')]
         private ShellRequestResolver $request,
 
         #[Resolver]
@@ -43,7 +45,7 @@ final readonly class SettleSampleHandler implements CommandHandler
      */
     public function handle(SettleSampleCommand $command): SampleOutcome
     {
-        $request = $this->request->withIdAndProject($command->shellRequestId)->one()->resolve();
+        $request = $this->request->resolve();
 
         if ($request->status !== RequestStatus::CapturingSample) {
             throw SampleRefused::notReady($request->nextStep->command);
