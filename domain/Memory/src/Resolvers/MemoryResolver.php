@@ -25,7 +25,6 @@ use PhpOption\Option;
  * @method MemoryResolver option(string $id)
  * @method MemoryResolver collection(string ...$ids)
  * @method MemoryResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection owned()
  * @method MemoryResolver textsFor(ActorReference $owner)
  * @method MemoryResolver hasAnyFor(ActorReference $owner)
  * @method ScopedRecordSelection ownedPage(ActorReference $owner, int $page, int $size)
@@ -40,16 +39,6 @@ class MemoryResolver extends ModelResolver
     public static function modelClass(): string
     {
         return Memory::class;
-    }
-
-    /**
-     * The calling actor's memories, locked for a change to each.
-     *
-     * @return ScopedRecordSelection<Memory>
-     */
-    protected static function scopeOwned(): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query);
     }
 
     /**

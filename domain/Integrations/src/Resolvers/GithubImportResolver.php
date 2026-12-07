@@ -30,7 +30,6 @@ use PhpOption\Option;
  * @method ScopedRecordSelection forAnyoneWithId(string $importId)
  * @method ScopedRecordSelection cloningByDigest(string $credentialDigest)
  * @method GithubImportResolver reservedExports(ActorReference $owner, list $ids)
- * @method GithubImportResolver ownedByWithId(ActorReference $owner, string $importId)
  */
 class GithubImportResolver extends ModelResolver
 {
@@ -114,23 +113,5 @@ class GithubImportResolver extends ModelResolver
         $unique = array_unique($exports);
 
         return array_values($unique);
-    }
-
-    /**
-     * The owner's import with this id, locked.
-     *
-     * @return GithubImportResolver<GithubImport>
-     */
-    protected static function scopeOwnedByWithId(ActorReference $owner, string $importId): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readOwnedByWithId($query, $owner, $importId));
-    }
-
-    /**
-     * @param  JournalBuilder<GithubImport>  $query
-     */
-    private static function readOwnedByWithId(JournalBuilder $query, ActorReference $owner, string $importId): GithubImport
-    {
-        return $query->ownedBy($owner)->whereKey($importId)->firstOrFail();
     }
 }
