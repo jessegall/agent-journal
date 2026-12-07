@@ -14,7 +14,9 @@ use App\Support\ShareRecordEligibility;
 use App\Support\ShareRelationRequest;
 use App\Support\ShareSelection;
 use App\Support\ShareTargetRequest;
+use Domain\Comments\Dtos\Support\PublicCommentSelection;
 use Domain\Comments\Support\PublicComment;
+use Domain\Comments\Support\PublicCommentPageResolver;
 use Domain\Documents\Models\Document;
 
 /**
@@ -58,7 +60,8 @@ trait SharesPublishedRecords
             return new ShareRecordEligibility([], [], null);
         }
 
-        $page = $this->comments->pageOf($read->parent, $read->limit, $read->continuation);
+        $selection = new PublicCommentSelection($read->parent, $read->limit, $read->continuation);
+        $page = PublicCommentPageResolver::of($selection)->resolve();
         $quoted = array_filter($page->comments, fn (PublicComment $comment) => $comment->quote !== null);
         $body = $this->quotedBody($quoted, $read, $budget);
         $cards = [];

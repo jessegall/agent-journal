@@ -6,9 +6,7 @@ namespace Domain\Comments\Providers;
 
 use App\Support\ProjectCode;
 use Domain\Comments\Contracts\CommentRepository as CommentResolverContract;
-use Domain\Comments\Contracts\PublicCommentRepository as PublicCommentResolverContract;
 use Domain\Comments\Repositories\CommentRepository;
-use Domain\Comments\Repositories\PublicCommentRepository;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -19,7 +17,6 @@ final class CommentsServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(CommentResolverContract::class, CommentRepository::class);
-        $this->app->bind(PublicCommentResolverContract::class, PublicCommentRepository::class);
     }
 
     public function boot(): void

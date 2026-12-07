@@ -15,6 +15,7 @@ use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Comments\Data\TextAnchor;
+use Domain\Comments\Dtos\Support\CommentCursor;
 use Domain\Comments\Dtos\Support\CommentSubmission;
 use Domain\Comments\Events\CommentPosted;
 use Domain\Comments\Exceptions\CommentImmutable;
@@ -27,6 +28,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Override;
+use PhpOption\Option;
 
 /**
  * @property string $id
@@ -213,39 +215,26 @@ final class Comment extends JournalModel implements RootModel, Shareable
     }
 
     /**
-     * The comments on one record, oldest first by written time and then id.
+     * The first comments on the record after the cursor, oldest first by written time and then id, each with its
+     * anchor's quote and its body cut by the database to its first characters, so a long body is never loaded.
      *
      * @param  Builder<self>  $query
+     * @param  Option<CommentCursor>  $cursor
      */
     #[Scope]
-    protected function publiclyOrderedOn(Builder $query, string $type, string $id): void
+    protected function publicExcerpts(Builder $query, RecordIdentity $parent, Option $cursor, int $characters, int $count): void
     {
-        $query->where('target_type', $type)->where('target_id', $id)->orderBy('created_at')->orderBy('id');
-    }
+        $query->where('target_type', $parent->type)->where('target_id', $parent->id)->orderBy('created_at')->orderBy('id');
 
-    /**
-     * The comments written after this position, by written time and then id.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function writtenAfter(Builder $query, CarbonImmutable $writtenAt, string $id): void
-    {
-        $query->where(fn (Builder $later) => $later->laterThan($writtenAt, $id));
-    }
+        if ($cursor->isDefined()) {
+            $after = $cursor->get();
+            $query->where(fn (Builder $later) => $later->laterThan($after->writtenAt, $after->id));
+        }
 
-    /**
-     * The columns a public page shows: the id and written time, the quote of its anchor, and the body cut to its first
-     * characters by the database, so a long body is never loaded.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function excerpts(Builder $query, int $characters): void
-    {
         $query->select(['id', 'created_at'])
             ->selectRaw('left(body, ?) as excerpt', [$characters])
-            ->with('anchor:comment_id,quote');
+            ->with('anchor:comment_id,quote')
+            ->limit($count);
     }
 
     /**

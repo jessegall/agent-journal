@@ -8,7 +8,6 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Carbon\CarbonImmutable;
 use Domain\Comments\Models\Comment;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -28,8 +27,6 @@ use PhpOption\Option;
  * @method ScopedRecordSelection onTarget(string $type, string $id, int $limit)
  * @method ScopedRecordSelection onTargetAfter(string $type, string $id, string $afterId, int $limit)
  * @method ScopedRecordSelection onTargetWithId(string $type, string $id, string $commentId)
- * @method ScopedRecordSelection publicExcerpts(string $type, string $id, int $characters, int $limit)
- * @method ScopedRecordSelection publicExcerptsAfter(string $type, string $id, CarbonImmutable $writtenAt, string $afterId, int $characters, int $limit)
  * @method ScopedRecordSelection amongWithTargets(list $ids)
  * @method ScopedRecordSelection amongWithAnchors(list $ids)
  */
@@ -81,39 +78,6 @@ class CommentResolver extends ModelResolver
             ->onTarget($type, $id)
             ->withAnchor()
             ->whereKey($commentId));
-    }
-
-    /**
-     * The first public comments on the record as excerpts, in order.
-     *
-     * @return ScopedRecordSelection<Comment>
-     */
-    protected static function scopePublicExcerpts(string $type, string $id, int $characters, int $limit): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->publiclyOrderedOn($type, $id)
-            ->excerpts($characters)
-            ->limit($limit));
-    }
-
-    /**
-     * The public comments on the record written after this point, as excerpts, in order.
-     *
-     * @return ScopedRecordSelection<Comment>
-     */
-    protected static function scopePublicExcerptsAfter(
-        string $type,
-        string $id,
-        CarbonImmutable $writtenAt,
-        string $afterId,
-        int $characters,
-        int $limit,
-    ): ScopedRecordSelection {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->publiclyOrderedOn($type, $id)
-            ->writtenAfter($writtenAt, $afterId)
-            ->excerpts($characters)
-            ->limit($limit));
     }
 
     /**

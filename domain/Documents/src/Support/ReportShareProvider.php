@@ -14,7 +14,6 @@ use App\Support\MarkdownText;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\ShareContentRequest;
 use App\Support\SharedContent;
-use Domain\Comments\Contracts\PublicCommentRepository;
 use Domain\Documents\Concerns\SharesPublishedRecords;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Resolvers\ReportResolver;
@@ -40,10 +39,6 @@ final readonly class ReportShareProvider implements ShareRecordProvider
 
         #[Resolver]
         private ReportResolver $report,
-
-        // ----------[ Dependencies ]----------
-
-        private PublicCommentRepository $comments,
 
     ) {}
 
