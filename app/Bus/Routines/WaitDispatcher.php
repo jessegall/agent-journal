@@ -49,7 +49,7 @@ final readonly class WaitDispatcher
         }
 
         $result = $this->payload->freeze(['bool'], 1, true);
-        $this->history->complete($run, $entry, $result, null, null);
+        $this->history->complete($run, $entry, $result);
 
         return RoutineOutcome::returned(true);
     }

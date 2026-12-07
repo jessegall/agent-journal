@@ -24,9 +24,9 @@ final class StartPolicy extends Dto
         public readonly AccessPolicy $access,
         public readonly StopConditionList $stopConditions,
         public readonly ExecutionPolicy $execution,
-        public readonly StartProfileKey|null $profileKey,
-        public readonly int|null $profileRevision,
-        public readonly string|null $configurationDigest,
+        public readonly StartProfileKey|null $profileKey = null,
+        public readonly int|null $profileRevision = null,
+        public readonly string|null $configurationDigest = null,
     ) {}
 
     /**
@@ -38,9 +38,6 @@ final class StartPolicy extends Dto
             AccessPolicy::forPaths([], ProcessGrant::everything()),
             new StopConditionList([]),
             $execution,
-            null,
-            null,
-            null,
         );
     }
 
@@ -50,7 +47,7 @@ final class StartPolicy extends Dto
      */
     public static function mainOnHost(): self
     {
-        return self::mainAt(ExecutionModeType::ProtectedHost, null);
+        return self::mainAt(ExecutionModeType::ProtectedHost);
     }
 
     /**
@@ -62,7 +59,7 @@ final class StartPolicy extends Dto
         return self::mainAt(ExecutionModeType::RequiredContainer, $imageReference);
     }
 
-    private static function mainAt(ExecutionModeType $mode, string|null $imageReference): self
+    private static function mainAt(ExecutionModeType $mode, string|null $imageReference = null): self
     {
         return self::withoutProfile(self::executionAt($mode, $imageReference, ExecutionBudget::defaults()));
     }

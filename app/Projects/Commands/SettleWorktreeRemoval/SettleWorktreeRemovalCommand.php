@@ -18,6 +18,6 @@ final readonly class SettleWorktreeRemovalCommand extends ProjectCommand
         public string $treeId,
         public string $operationId,
         public bool $isRemoved,
-        public string|null $diagnostic,
+        public string|null $diagnostic = null,
     ) {}
 }

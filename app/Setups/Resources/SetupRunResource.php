@@ -24,8 +24,8 @@ final class SetupRunResource extends Resource
         public readonly SetupStatus $status,
         public readonly int $revision,
         public readonly int $generation,
-        public readonly CarbonImmutable|null $restartedAt,
-        public readonly CarbonImmutable|null $dismissedAt,
-        public readonly CarbonImmutable|null $completedAt,
+        public readonly CarbonImmutable|null $restartedAt = null,
+        public readonly CarbonImmutable|null $dismissedAt = null,
+        public readonly CarbonImmutable|null $completedAt = null,
     ) {}
 }

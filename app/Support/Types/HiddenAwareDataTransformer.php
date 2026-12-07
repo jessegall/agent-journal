@@ -52,7 +52,7 @@ final class HiddenAwareDataTransformer extends DataClassTransformer
     protected function resolvePropertyAnnotation(
         PhpPropertyNode $phpPropertyNode,
         PhpClassNode $phpClassNode,
-        ParsedClass|null $parsedClass,
+        ParsedClass|null $parsedClass = null,
     ): array {
         [$annotation, $source] = parent::resolvePropertyAnnotation($phpPropertyNode, $phpClassNode, $parsedClass);
         $type = $annotation?->type;

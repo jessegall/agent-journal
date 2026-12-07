@@ -30,7 +30,7 @@ final class ChatControllerNewChatGetTest extends GuardedRouteEntryTestCase
     {
         $this->journal->owner()->installProfiles()->project('Library');
         $project = $this->journal->projectCalled('Library');
-        $item = ProjectListItemData::fromFolder($project->id, 'Library', null);
+        $item = ProjectListItemData::fromFolder($project->id, 'Library');
 
         $this->actingAs($this->journal->ownerUser())->get(route('chat.new-chat'))->assertInertia(
             fn (AssertableInertia $page) => $page->where('projectChoices.0.item', $item->toArray())->etc(),

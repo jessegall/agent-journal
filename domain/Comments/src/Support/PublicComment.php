@@ -16,6 +16,6 @@ final readonly class PublicComment
         public RecordIdentity $comment,
         public string $writtenAt,
         public string $excerpt,
-        public string|null $quote,
+        public string|null $quote = null,
     ) {}
 }

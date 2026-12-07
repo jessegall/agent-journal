@@ -11,8 +11,8 @@ final class StepOutcome extends Dto
 {
     private function __construct(
         public readonly StepStatus $status,
-        public readonly string|null $port,
-        public readonly string|null $evidence,
+        public readonly string|null $port = null,
+        public readonly string|null $evidence = null,
     ) {}
 
     public static function completed(string $port, string|null $evidence = null): self
@@ -33,7 +33,7 @@ final class StepOutcome extends Dto
     /**
      * The outcome a host reported for a step it ran or read.
      */
-    public static function reported(StepStatus $status, string|null $port, string|null $evidence): self
+    public static function reported(StepStatus $status, string|null $port = null, string|null $evidence = null): self
     {
         return new self($status, $port, $evidence);
     }

@@ -60,7 +60,7 @@ final readonly class ReviseRuleProposalHandler implements CommandHandler
         return ProposalReceipt::of($proposal, $command->proposed);
     }
 
-    private function assertCanRevise(ProposedRule $proposed, ShellRequest|null $request): void
+    private function assertCanRevise(ProposedRule $proposed, ShellRequest|null $request = null): void
     {
         $this->checks->assertCanBeProposed($proposed->rule, $request !== null && $request->pause_reason->needsReader());
     }

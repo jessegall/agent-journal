@@ -32,7 +32,7 @@ final readonly class TerminalScrollReader
     ) {}
 
     /** @return list<TerminalScrollScopeData> */
-    public function scopes(ChatScrollSubject|null $subject): array
+    public function scopes(ChatScrollSubject|null $subject = null): array
     {
         $slots = array_filter($this->request->slots(), fn (array $slot) => isset($slot['runId']));
         $visible = $this->visibleRunIdsOf($slots);
@@ -71,7 +71,7 @@ final readonly class TerminalScrollReader
      *
      * @param  array<string, mixed>  $slot
      */
-    private function scopeOf(array $slot, ChatScrollSubject|null $subject): TerminalScrollScopeData
+    private function scopeOf(array $slot, ChatScrollSubject|null $subject = null): TerminalScrollScopeData
     {
         $current = $this->occurrenceOf($slot, $subject);
         $token = $slot['token'] ?? null;
@@ -87,7 +87,7 @@ final readonly class TerminalScrollReader
     /** @return ScrollProp<TerminalLinesPageData>|TerminalStatusData|ScrollReadFailureData */
     public function read(
         string $property,
-        ChatScrollSubject|null $subject,
+        ChatScrollSubject|null $subject = null,
     ): ScrollProp|TerminalStatusData|ScrollReadFailureData {
         $token = $this->request->occurrence();
         $occurrence = $this->occurrence($token);
@@ -138,7 +138,7 @@ final readonly class TerminalScrollReader
     private function output(
         TerminalOccurrence $occurrence,
         TerminalScrollScopeData $scope,
-        SegmentRun|null $segment,
+        SegmentRun|null $segment = null,
     ): ScrollProp|ScrollReadFailureData {
         $cursor = $this->request->cursor($scope->position);
         $position = $this->position($cursor, $occurrence, $segment);
@@ -177,7 +177,7 @@ final readonly class TerminalScrollReader
     /**
      * @param  array<string, mixed>  $slot
      */
-    private function occurrenceOf(array $slot, ChatScrollSubject|null $subject): TerminalOccurrence
+    private function occurrenceOf(array $slot, ChatScrollSubject|null $subject = null): TerminalOccurrence
     {
         $piece = $this->pieceOf($slot);
         $stream = $this->streamOf($slot);
@@ -220,7 +220,7 @@ final readonly class TerminalScrollReader
         return OutputStream::from($slot['stream']);
     }
 
-    private function previousOccurrence(string|null $token): TerminalOccurrence|null
+    private function previousOccurrence(string|null $token = null): TerminalOccurrence|null
     {
         if ($token === null) {
             return null;
@@ -238,7 +238,7 @@ final readonly class TerminalScrollReader
         return $segment->committedLengthOf($stream);
     }
 
-    private function status(TerminalOccurrence $occurrence, SegmentRun|null $segment): TerminalStatusData
+    private function status(TerminalOccurrence $occurrence, SegmentRun|null $segment = null): TerminalStatusData
     {
         $ends = array_map(
             fn (OutputStream $stream) => new StreamPositionData($stream, $this->committedLength($segment, $stream)),
@@ -257,7 +257,7 @@ final readonly class TerminalScrollReader
         ]);
     }
 
-    private function isCurrent(TerminalOccurrence $occurrence, ChatScrollSubject|null $subject): bool
+    private function isCurrent(TerminalOccurrence $occurrence, ChatScrollSubject|null $subject = null): bool
     {
         return $occurrence->viewer === $this->actors->actor()->text()
             && $occurrence->host === $this->request->host()
@@ -278,7 +278,7 @@ final readonly class TerminalScrollReader
     private function position(
         string|null $token,
         TerminalOccurrence $occurrence,
-        SegmentRun|null $segment,
+        SegmentRun|null $segment = null,
     ): TerminalPosition|null {
         if ($token === null || $segment === null) {
             return null;

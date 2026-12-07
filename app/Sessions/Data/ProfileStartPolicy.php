@@ -35,7 +35,7 @@ final class ProfileStartPolicy extends Data
         public readonly ProfileProvenance $provenance,
     ) {}
 
-    public function withPreferredDriver(DriverKey|null $driver): self
+    public function withPreferredDriver(DriverKey|null $driver = null): self
     {
         return self::from([
             'preferred_driver' => $driver,
@@ -64,7 +64,7 @@ final class ProfileStartPolicy extends Data
         return $this->access->decide($operation);
     }
 
-    public function startPolicyOf(StartProfileKey|null $profileKey, int|null $revision): StartPolicy
+    public function startPolicyOf(StartProfileKey|null $profileKey = null, int|null $revision = null): StartPolicy
     {
         return new StartPolicy(
             $this->access,

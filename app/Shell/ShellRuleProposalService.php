@@ -39,7 +39,7 @@ final readonly class ShellRuleProposalService
         ActorReference $author,
         string $requestId,
         ProposedRule $proposed,
-        ShellRequest|null $replies,
+        ShellRequest|null $replies = null,
     ): RuleProposal {
         $existingProposal = $this->proposal->requestedBy($project, $author, $requestId)->optional()->resolve();
         $existingProposal->forAll(fn (RuleProposal $proposal) => $proposal->assertSameRequest($proposed));

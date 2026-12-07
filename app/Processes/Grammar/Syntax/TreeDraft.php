@@ -42,7 +42,7 @@ final class TreeDraft
         private readonly TimeBudget $budget = new TimeBudget(),
     ) {}
 
-    public function add(NodeType $type, SourceRange $range, int|null $parent): int
+    public function add(NodeType $type, SourceRange $range, int|null $parent = null): int
     {
         $id = $this->nextId++;
         $this->nodes[$id] = new DraftNode($type, $range, $parent ?? $id, $parent === null && $id === 0);
@@ -69,7 +69,7 @@ final class TreeDraft
     {
         $lastChild = $children[array_key_last($children)];
         $end = $this->range($lastChild)->end;
-        $node = $this->add($type, $this->rangeTo($children[0], $end), null);
+        $node = $this->add($type, $this->rangeTo($children[0], $end));
 
         foreach ($children as $child) {
             $this->adopt($node, $child);

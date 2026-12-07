@@ -31,7 +31,7 @@ final readonly class SequenceScriptSnapshot
     }
 
     /** @param Collection<string, ScriptSource> $sources */
-    private function source(Collection $sources, string|null $id): ScriptSource|null
+    private function source(Collection $sources, string|null $id = null): ScriptSource|null
     {
         if ($id === null) {
             return null;

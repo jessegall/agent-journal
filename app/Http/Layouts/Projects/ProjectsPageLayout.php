@@ -167,7 +167,7 @@ abstract class ProjectsPageLayout extends ListPageLayout
 
         foreach ($projects as $project) {
             if (! in_array($project->id, $linked, true)) {
-                $items[] = $this->projectItem($project->id, $project->label, null);
+                $items[] = $this->projectItem($project->id, $project->label);
             }
         }
 
@@ -187,7 +187,7 @@ abstract class ProjectsPageLayout extends ListPageLayout
         return $items;
     }
 
-    private function projectItem(string $id, string $label, string|null $folderPath): ListPageItemData
+    private function projectItem(string $id, string $label, string|null $folderPath = null): ListPageItemData
     {
         $href = route(ProjectShowPage::ROUTE, ['project' => $id], false);
 

@@ -118,7 +118,7 @@ final class Publication
         }
     }
 
-    private function deliver(Event $event, object|null $staged): void
+    private function deliver(Event $event, object|null $staged = null): void
     {
         try {
             $this->staging->deliver($event, $staged);

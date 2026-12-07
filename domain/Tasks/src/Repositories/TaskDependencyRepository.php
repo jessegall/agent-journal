@@ -96,7 +96,7 @@ final readonly class TaskDependencyRepository implements TaskDependencyResolverC
         TaskDependency $wait,
         Task|null $other,
         string $otherId,
-        Task|null $prerequisite,
+        Task|null $prerequisite = null,
     ): TaskDependencyLink {
         $number = $other?->number;
         $title = $other?->title;

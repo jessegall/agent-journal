@@ -443,7 +443,7 @@ final readonly class RecordSearch implements RecordSearchContract
     /**
      * The hit as shown, when its current match is known and the reader may still open it now.
      */
-    private function shown(SearchReader $reader, DeclaredSearchable $source, SearchResult|null $result): EmittedHit|null
+    private function shown(SearchReader $reader, DeclaredSearchable $source, SearchResult|null $result = null): EmittedHit|null
     {
         if ($result === null || ! $this->eligibility->admits($reader, $source)) {
             return null;
@@ -612,7 +612,7 @@ final readonly class RecordSearch implements RecordSearchContract
         $progress->idleCalls++;
 
         if ($progress->idleCalls >= self::IDLE_CALL_LIMIT) {
-            return $this->incomplete($progress, $sources, $emitted, null);
+            return $this->incomplete($progress, $sources, $emitted);
         }
 
         return new SearchOutput($isTimedOut ? SearchStatus::Retryable : SearchStatus::Pending);
@@ -629,7 +629,7 @@ final readonly class RecordSearch implements RecordSearchContract
         SearchProgress $progress,
         array $sources,
         array $emitted,
-        string|null $stalledKey,
+        string|null $stalledKey = null,
     ): SearchOutput {
         $keys = array_keys($sources);
 
@@ -823,7 +823,7 @@ final readonly class RecordSearch implements RecordSearchContract
         SearchReader $reader,
         array $sources,
         string $key,
-        SearchResult|null $match,
+        SearchResult|null $match = null,
     ): EmittedHit|null {
         if (! $isSeen) {
             return null;

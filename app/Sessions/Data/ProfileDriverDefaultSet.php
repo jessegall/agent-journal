@@ -26,6 +26,6 @@ final class ProfileDriverDefaultSet extends Data
             }
         }
 
-        return new ProfileDriverDefault($key, null, null);
+        return new ProfileDriverDefault($key);
     }
 }

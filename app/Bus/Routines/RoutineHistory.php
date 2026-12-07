@@ -22,7 +22,7 @@ final readonly class RoutineHistory
 
     public function matchOrAppend(HistoryPosition $position, RequestDescription $request): RoutineEntry
     {
-        return $this->matchRequest($position, $request, null);
+        return $this->matchRequest($position, $request);
     }
 
     public function matchWait(HistoryPosition $position, WaitDefinition $wait): RoutineEntry
@@ -33,7 +33,7 @@ final readonly class RoutineHistory
     private function matchRequest(
         HistoryPosition $position,
         RequestDescription $request,
-        DateTimeImmutable|null $deadline,
+        DateTimeImmutable|null $deadline = null,
     ): RoutineEntry {
         return $this->writer->write(fn () => $this->match($position, $request, $deadline));
     }
@@ -45,8 +45,8 @@ final readonly class RoutineHistory
         RoutineRun $run,
         RoutineEntry $entry,
         array $result,
-        RequestDescription|null $inverse,
-        ActionIdentity|null $discharge,
+        RequestDescription|null $inverse = null,
+        ActionIdentity|null $discharge = null,
     ): void {
         $this->writer->write(function () use ($run, $entry, $result, $inverse, $discharge): void {
             $sequence = $run->takeSequence();
@@ -96,7 +96,7 @@ final readonly class RoutineHistory
         RoutineUpdate $update,
         HistoryPosition $position,
         OutcomeTag $tag,
-        array|null $reply,
+        array|null $reply = null,
     ): void {
         $this->writer->write(fn () => $this->settleUpdate($update, $position, $tag, $reply));
     }
@@ -108,7 +108,7 @@ final readonly class RoutineHistory
         RoutineUpdate $update,
         HistoryPosition $position,
         OutcomeTag $tag,
-        array|null $reply,
+        array|null $reply = null,
     ): void {
         $this->assertTailMatches($position);
         $code = $tag === OutcomeTag::Thrown ? 'update_failed' : null;
@@ -160,7 +160,7 @@ final readonly class RoutineHistory
     private function match(
         HistoryPosition $position,
         RequestDescription $request,
-        DateTimeImmutable|null $deadline,
+        DateTimeImmutable|null $deadline = null,
     ): RoutineEntry {
         $found = $this->read($position);
 
@@ -183,7 +183,7 @@ final readonly class RoutineHistory
         $tail = $this->read($position);
 
         if ($tail->isDefined()) {
-            throw RoutineHistoryMismatch::at($position, $tail->get()->request, null);
+            throw RoutineHistoryMismatch::at($position, $tail->get()->request);
         }
     }
 

@@ -8,5 +8,5 @@ final readonly class RoutineScanPage
 {
     public const int LIMIT = 100;
 
-    public function __construct(public string|null $afterId) {}
+    public function __construct(public string|null $afterId = null) {}
 }

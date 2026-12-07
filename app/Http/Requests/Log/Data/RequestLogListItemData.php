@@ -56,8 +56,8 @@ final class RequestLogListItemData extends Data
         public readonly CarbonImmutable $createdAt,
         #[Hidden]
         public readonly RequestLogLine $requestLine,
-        public readonly string|null $actorType,
+        public readonly string|null $actorType = null,
         #[Ulid]
-        public readonly string|null $actorId,
+        public readonly string|null $actorId = null,
     ) {}
 }

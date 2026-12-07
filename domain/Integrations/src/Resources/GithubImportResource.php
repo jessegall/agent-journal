@@ -28,9 +28,9 @@ final class GithubImportResource extends Resource
         #[ExternalId('Host')]
         public readonly string $exportId,
         public readonly GithubImportStatus $status,
-        public readonly string|null $failure,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        public readonly string|null $failure = null,
+        public readonly CarbonImmutable|null $createdAt = null,
+        public readonly CarbonImmutable|null $updatedAt = null,
         public readonly int|null $progressPercent = null,
         public readonly string|null $progressReceived = null,
         public readonly GithubCloneOutputData|null $failureOutput = null,

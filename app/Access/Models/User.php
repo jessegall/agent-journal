@@ -156,7 +156,7 @@ class User extends Authenticatable implements
         string $name,
         string $email,
         string $passwordHash,
-        CarbonImmutable|null $verifiedAt,
+        CarbonImmutable|null $verifiedAt = null,
     ): void {
         $user = self::unsavedWith($name, $email, $passwordHash);
         $user->id = $id;

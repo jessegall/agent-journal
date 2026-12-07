@@ -48,7 +48,7 @@ trait ProvidesModelRecords
         Model $record,
         string $label,
         string $title,
-        string|null $route,
+        string|null $route = null,
         string|null $abstract = null,
     ): RecordCard {
         return RecordCard::from([

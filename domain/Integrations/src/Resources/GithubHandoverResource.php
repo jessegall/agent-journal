@@ -28,7 +28,7 @@ final class GithubHandoverResource extends Resource
         public readonly ActorReference $actor,
         public readonly GithubHandoverStatus $status,
         public readonly CarbonImmutable $expiresAt,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        public readonly CarbonImmutable|null $createdAt = null,
+        public readonly CarbonImmutable|null $updatedAt = null,
     ) {}
 }

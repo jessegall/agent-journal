@@ -13,7 +13,7 @@ final class ProfileDriverDefault extends Data
 {
     public function __construct(
         public readonly DriverKey $driver,
-        public readonly string|null $model,
-        public readonly string|null $effort,
+        public readonly string|null $model = null,
+        public readonly string|null $effort = null,
     ) {}
 }

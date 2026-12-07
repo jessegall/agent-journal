@@ -22,7 +22,7 @@ final class RecoveryCall extends Data
      *
      * @return array<string, array{tool: string, arguments: object}>
      */
-    public static function detailsOf(self|null $recovery): array
+    public static function detailsOf(self|null $recovery = null): array
     {
         if ($recovery === null) {
             return [];

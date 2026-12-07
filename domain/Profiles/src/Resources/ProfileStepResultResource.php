@@ -23,9 +23,9 @@ final class ProfileStepResultResource extends Resource
         public readonly string $profileRunId,
         public readonly string $stepReference,
         public readonly StepStatus $status,
-        public readonly string|null $port,
-        public readonly string|null $evidence,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        public readonly string|null $port = null,
+        public readonly string|null $evidence = null,
+        public readonly CarbonImmutable|null $createdAt = null,
+        public readonly CarbonImmutable|null $updatedAt = null,
     ) {}
 }

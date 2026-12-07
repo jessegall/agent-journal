@@ -166,7 +166,7 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
         );
 
         $changes = array_map(
-            fn (Assignment $assignment) => new AssignmentChange($assignment->record, $assignment, null),
+            fn (Assignment $assignment) => new AssignmentChange($assignment->record, $assignment),
             $released,
         );
 

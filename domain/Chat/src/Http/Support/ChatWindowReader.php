@@ -114,7 +114,7 @@ final readonly class ChatWindowReader
     /**
      * Up to a page of entries before the entry named, oldest first; the newest page when none is named.
      */
-    public function entriesBefore(string $inboxId, string|null $beforeId): ChatItemsPageData
+    public function entriesBefore(string $inboxId, string|null $beforeId = null): ChatItemsPageData
     {
         return $this->entriesOfPage($inboxId, $beforeId, $this->viewerModel());
     }
@@ -426,7 +426,7 @@ final readonly class ChatWindowReader
         return $this->participants->reader($this->actors->actor());
     }
 
-    private function runningCommand(ChatAgent|null $agent): RunningCommandData|Optional
+    private function runningCommand(ChatAgent|null $agent = null): RunningCommandData|Optional
     {
         if ($agent === null) {
             return Optional::create();

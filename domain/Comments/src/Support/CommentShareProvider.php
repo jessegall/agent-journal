@@ -50,12 +50,12 @@ final readonly class CommentShareProvider implements ShareRecordProvider
 
     public function readTargets(ShareTargetRequest $read, ShareBudget $budget): ShareRecordPage
     {
-        return new ShareRecordPage([], $read->targets, null);
+        return new ShareRecordPage([], $read->targets);
     }
 
     public function readRelated(ShareRelationRequest $read, ShareBudget $budget): ShareRecordPage
     {
-        return new ShareRecordPage([], [], null);
+        return new ShareRecordPage([], []);
     }
 
     /**

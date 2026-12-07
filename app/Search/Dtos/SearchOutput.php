@@ -88,7 +88,7 @@ final class SearchOutput extends Dto
         return clone ($this, ['failedSources' => $sources]);
     }
 
-    public function withContinuation(string|null $continuation): self
+    public function withContinuation(string|null $continuation = null): self
     {
         return clone ($this, ['continuation' => $continuation]);
     }

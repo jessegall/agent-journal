@@ -16,7 +16,7 @@ final class ScopedRead extends Data
 {
     public function __construct(public readonly string $name, public readonly string|null $target = null) {}
 
-    public function covers(string $name, string|null $target): bool
+    public function covers(string $name, string|null $target = null): bool
     {
         return $this->name === $name && ($this->target === null || $this->target === $target);
     }

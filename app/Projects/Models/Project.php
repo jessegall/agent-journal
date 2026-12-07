@@ -253,7 +253,7 @@ final class Project extends JournalModel implements RootModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function afterId(Builder $query, string|null $id): void
+    protected function afterId(Builder $query, string|null $id = null): void
     {
         $query->when($id !== null, fn (Builder $after) => $after->where('id', '>', $id));
     }

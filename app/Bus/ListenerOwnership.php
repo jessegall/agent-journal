@@ -36,7 +36,7 @@ final readonly class ListenerOwnership
         string $event,
         string $listener,
         string $method,
-        DomainEntry|null $domain,
+        DomainEntry|null $domain = null,
     ): void {
         $owner = $this->eventDomain($event, $listener);
 

@@ -23,7 +23,7 @@ final class TextExcerpt extends Data
         public readonly string $text,
         public readonly int $firstLine,
         public readonly int $lastLine,
-        public readonly int|null $nextLine,
+        public readonly int|null $nextLine = null,
     ) {}
 
     /**

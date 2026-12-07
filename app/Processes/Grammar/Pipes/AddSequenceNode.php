@@ -24,6 +24,6 @@ final readonly class AddSequenceNode implements Pipe
         $range = new SourceRange($source->offset, $source->offset + strlen($source->text));
         $sequence = $source->draft->add(NodeType::Sequence, $range, $source->parent);
 
-        return new UnparsedList(new GrammarContext($source, $cursor), $sequence, $source->depth, null);
+        return new UnparsedList(new GrammarContext($source, $cursor), $sequence, $source->depth);
     }
 }

@@ -30,7 +30,7 @@ final readonly class AttachmentReader implements AttachmentReaderContract
 
     ) {}
 
-    public function attachment(string $id, string|null $continuation): ToolResult
+    public function attachment(string $id, string|null $continuation = null): ToolResult
     {
         $upload = $this->upload->sealedWithId($id)->one()->resolve();
 

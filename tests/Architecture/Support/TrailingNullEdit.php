@@ -1,0 +1,110 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use App\Support\Reflection\ReflectedParameter;
+use App\Support\Reflection\Reflector;
+use Tools\Refactoring\SourceEdit;
+
+/**
+ * Checks the cached call locations against current signatures so changes to a callee take effect on unchanged callers.
+ *
+ * @phpstan-import-type NullCall from TrailingNullScan
+ * @phpstan-import-type NullFinding from TrailingNullScan
+ */
+final class TrailingNullEdit
+{
+    /** @param NullFinding $finding */
+    public static function editFor(array $finding): SourceEdit|null
+    {
+        $call = $finding['call'];
+
+        if ($call === null) {
+            return SourceEdit::between($finding['start'], $finding['end'], $finding['text']);
+        }
+
+        $parameters = self::parametersOf($call);
+        $byName = [];
+
+        foreach ($parameters as $parameter) {
+            $byName[$parameter->name()] = $parameter;
+        }
+
+        $start = null;
+        $end = $call['arguments'][0]['end'];
+
+        foreach ($call['arguments'] as $argument) {
+            $name = $argument['name'];
+            $parameter = $name === null ? $parameters[$argument['position']] ?? null : $byName[$name] ?? null;
+
+            if ($parameter === null || ! self::defaultsToNull($parameter)) {
+                break;
+            }
+
+            $start = $argument['start'];
+
+            if ($argument['position'] === 0) {
+                $end = $call['end'];
+            }
+        }
+
+        if ($start === null) {
+            return null;
+        }
+
+        return SourceEdit::between($start, $end, '');
+    }
+
+    /**
+     * @param  NullCall  $call
+     * @return list<ReflectedParameter>
+     */
+    private static function parametersOf(array $call): array
+    {
+        $className = $call['class'];
+        $name = $call['method'];
+
+        if ($className === null) {
+            if (! function_exists($name)) {
+                return [];
+            }
+
+            $function = $name(...);
+
+            return self::isProjectCode(Reflector::locationOf($function))
+                ? Reflector::closureSignature($function)->parameters
+                : [];
+        }
+
+        if (! Reflector::exists($className)) {
+            return [];
+        }
+
+        $class = Reflector::of($className);
+
+        if (! $class->hasMethod($name)) {
+            return [];
+        }
+
+        $method = $class->method($name);
+        $exact = $call['exact'] || $class->isFinal() || $method->isFinal() || $method->isPrivate();
+
+        return $exact && self::isProjectCode($method->fileName()->getOrElse('')) ? $method->parameters() : [];
+    }
+
+    private static function defaultsToNull(ReflectedParameter $parameter): bool
+    {
+        return $parameter->hasDefaultValue() && $parameter->defaultValue() === null;
+    }
+
+    private static function isProjectCode(string $file): bool
+    {
+        $root = dirname(__DIR__, 3).DIRECTORY_SEPARATOR;
+
+        return str_starts_with($file, $root)
+            && ! str_starts_with($file, $root.'vendor'.DIRECTORY_SEPARATOR)
+            && ! str_starts_with($file, $root.'storage'.DIRECTORY_SEPARATOR);
+    }
+}

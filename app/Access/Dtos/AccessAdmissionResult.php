@@ -15,7 +15,7 @@ final class AccessAdmissionResult extends Dto
 {
     private function __construct(
         public readonly AdmittedRun|AccessAdmissionResultRefusal $decision,
-        private readonly string|null $queuedRunId,
+        private readonly string|null $queuedRunId = null,
     ) {}
 
     public static function allowed(AdmittedRun $run, string $runId): self
@@ -25,7 +25,7 @@ final class AccessAdmissionResult extends Dto
 
     public static function refused(AccessAdmissionResultRefusal $refusal): self
     {
-        return new self($refusal, null);
+        return new self($refusal);
     }
 
     public function isAllowed(): bool

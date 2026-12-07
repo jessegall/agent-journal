@@ -15,7 +15,7 @@ use Domain\Documents\Dtos\PublicationLocation;
  */
 abstract readonly class PublicationSearchAccess extends ReadToolSearchAccess
 {
-    public function openAction(string $recordId, RecordLocation|null $location): OpenAction
+    public function openAction(string $recordId, RecordLocation|null $location = null): OpenAction
     {
         $excerpt = self::excerptAt($location);
 
@@ -29,7 +29,7 @@ abstract readonly class PublicationSearchAccess extends ReadToolSearchAccess
     /**
      * An excerpt opens the revision it was found in, when it names one.
      */
-    public function pagePath(RecordLocation|null $location): string
+    public function pagePath(RecordLocation|null $location = null): string
     {
         $revision = self::excerptAt($location)?->revision;
 
@@ -43,7 +43,7 @@ abstract readonly class PublicationSearchAccess extends ReadToolSearchAccess
     /**
      * The excerpt the location names; none for no location or one that names no excerpt.
      */
-    private static function excerptAt(RecordLocation|null $location): PublicationLocation|null
+    private static function excerptAt(RecordLocation|null $location = null): PublicationLocation|null
     {
         if ($location === null || ! PublicationLocation::isId($location->id)) {
             return null;

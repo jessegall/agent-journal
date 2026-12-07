@@ -15,6 +15,6 @@ final class SetupActionData extends Data
 {
     public function __construct(
         public readonly string $label,
-        public readonly string|null $choice,
+        public readonly string|null $choice = null,
     ) {}
 }

@@ -75,7 +75,7 @@ final readonly class AccountSignInService
      *
      * @throws SignInRefused
      */
-    public function start(DriverKey $driverKey, SignInMethod $method, Account|null $account): SignInAttempt
+    public function start(DriverKey $driverKey, SignInMethod $method, Account|null $account = null): SignInAttempt
     {
         $this->drivers->signInProtocolOf($driverKey, $method);
         $accountId = $account?->id;
@@ -84,7 +84,7 @@ final readonly class AccountSignInService
         return $this->lock->lock($lockName, fn () => $this->openAttempt($driverKey, $method, $accountId));
     }
 
-    private function openAttempt(DriverKey $driver, SignInMethod $method, string|null $accountId): SignInAttempt
+    private function openAttempt(DriverKey $driver, SignInMethod $method, string|null $accountId = null): SignInAttempt
     {
         $live = $this->liveAttempt($driver, $method, $accountId);
 
@@ -124,7 +124,7 @@ final readonly class AccountSignInService
     /**
      * @return Option<SignInAttempt>
      */
-    private function liveAttempt(DriverKey $driver, SignInMethod $method, string|null $accountId): Option
+    private function liveAttempt(DriverKey $driver, SignInMethod $method, string|null $accountId = null): Option
     {
         if ($accountId === null) {
             return $this->attempt->liveFor($driver, $method, null)->optional()->resolve();
@@ -282,8 +282,8 @@ final readonly class AccountSignInService
      */
     public function watch(
         SignInAttempt $attempt,
-        string|null $startedContainer,
-        SignInObservation|null $observation,
+        string|null $startedContainer = null,
+        SignInObservation|null $observation = null,
     ): bool {
         if (! $attempt->isLive()) {
             return false;
@@ -300,8 +300,8 @@ final readonly class AccountSignInService
 
     private function watchRoutine(
         SignInAttempt $attempt,
-        string|null $startedContainer,
-        SignInObservation|null $observation,
+        string|null $startedContainer = null,
+        SignInObservation|null $observation = null,
     ): bool {
         if ($attempt->isPreparingVolume()) {
             return $this->finishPreparation($attempt);

@@ -17,6 +17,6 @@ final class RefreshResult extends Data
         #[Ulid]
         public readonly string $generationId,
         public readonly bool $isReused,
-        public readonly string|null $failure,
+        public readonly string|null $failure = null,
     ) {}
 }

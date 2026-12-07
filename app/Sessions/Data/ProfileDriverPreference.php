@@ -11,5 +11,5 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ProfileDriverPreference extends Data
 {
-    public function __construct(public readonly DriverKey|null $driver) {}
+    public function __construct(public readonly DriverKey|null $driver = null) {}
 }

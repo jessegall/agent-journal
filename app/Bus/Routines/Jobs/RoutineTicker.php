@@ -29,7 +29,7 @@ final class RoutineTicker implements ShouldQueue
 
     private function scan(RoutineQueue $queue): void
     {
-        $page = new RoutineScanPage(null);
+        $page = new RoutineScanPage();
 
         do {
             $reader = RoutineRecord::reader(ReadRoutinePage::class, $page);

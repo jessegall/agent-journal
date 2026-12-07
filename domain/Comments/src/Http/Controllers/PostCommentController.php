@@ -9,7 +9,6 @@ use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponder;
 use App\Support\Data\RecordIdentity;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
-use Domain\Comments\Commands\PostTextComment\PostTextCommentCommand;
 use Domain\Comments\Http\Requests\PostCommentRequest;
 use Domain\Comments\Http\Resolvers\CommentTargetResolver;
 use Illuminate\Http\RedirectResponse;
@@ -26,7 +25,7 @@ final readonly class PostCommentController
     public const string POSTED_COMMENT = 'postedCommentId';
 
     #[DispatchesCommand(PostCommentCommand::class)]
-    #[DispatchesCommand(PostTextCommentCommand::class)]
+    #[DispatchesCommand(PostCommentCommand::class)]
     public function __invoke(
         PostCommentRequest $request,
         CommandBus $commands,

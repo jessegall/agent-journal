@@ -49,7 +49,7 @@ final class SourceLineMarksTest extends TestCase
         ## Later
 
         Text.
-        TEXT, 40, 42, null)->toSafeHtml();
+        TEXT, 40, 42)->toSafeHtml();
 
         $this->assertStringContainsString($this->opening('h2', 40, 40).'Later</h2>', $html);
         $this->assertStringContainsString($this->opening('p', 42, 42).'Text.</p>', $html);

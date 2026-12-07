@@ -28,7 +28,7 @@ final class RecordProjectExportPathTest extends TestCase
 
     public function test_the_waiting_request_keeps_the_reported_path_and_spends_its_code(): void
     {
-        $attemptId = $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand('digest-1', null))->get()->id;
+        $attemptId = $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand('digest-1'))->get()->id;
 
         $this->recordPath('digest-1');
 
@@ -41,7 +41,7 @@ final class RecordProjectExportPathTest extends TestCase
 
     public function test_a_folder_reported_from_another_machine_keeps_that_machines_name(): void
     {
-        $attemptId = $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand('digest-1', null))->get()->id;
+        $attemptId = $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand('digest-1'))->get()->id;
 
         $this->recordPath('digest-1', 'lees-mac', 'key-digest-1');
 
@@ -52,7 +52,7 @@ final class RecordProjectExportPathTest extends TestCase
 
     public function test_a_spent_code_is_refused(): void
     {
-        $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand('digest-1', null));
+        $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand('digest-1'));
         $this->recordPath('digest-1');
 
         $this->expectExceptionObject(FolderReportRefused::codeUnknown());
@@ -62,7 +62,7 @@ final class RecordProjectExportPathTest extends TestCase
 
     public function test_an_expired_code_is_refused(): void
     {
-        $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand('digest-1', null));
+        $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand('digest-1'));
         $later = CarbonImmutable::now()->addMinutes(ProjectExportAttempt::MINUTE_LIMIT + 1);
         $this->journal->travelTo($later);
 

@@ -19,7 +19,7 @@ final class PageSize extends Dto
     /**
      * @throws ValidationException
      */
-    public static function of(int|null $records): self
+    public static function of(int|null $records = null): self
     {
         $settings = Container::getInstance()->make(ReadConfiguration::class);
         $requested = $records ?? $settings->defaultLimit;

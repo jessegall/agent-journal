@@ -31,7 +31,7 @@ final readonly class StateDeliveryFactStaging implements FactStaging
         return null;
     }
 
-    public function deliver(Event $event, object|null $staged): void
+    public function deliver(Event $event, object|null $staged = null): void
     {
         $dispatcher = $this->dispatcher();
 

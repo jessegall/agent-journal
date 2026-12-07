@@ -223,7 +223,7 @@ final readonly class AgentList
     }
 
     /** @param array<string, int> $unread */
-    private function unreadCount(array $unread, string|null $inboxId): int
+    private function unreadCount(array $unread, string|null $inboxId = null): int
     {
         if ($inboxId === null) {
             return 0;

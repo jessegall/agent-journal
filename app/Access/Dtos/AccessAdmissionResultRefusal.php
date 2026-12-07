@@ -24,8 +24,8 @@ final class AccessAdmissionResultRefusal extends Dto
         public readonly AgentText $reason,
         public readonly AgentText $correction,
         #[Ulid]
-        public readonly string|null $requestId,
-        public readonly string|null $next,
+        public readonly string|null $requestId = null,
+        public readonly string|null $next = null,
     ) {}
 
     public static function of(
@@ -35,7 +35,7 @@ final class AccessAdmissionResultRefusal extends Dto
         AgentText $reason,
         AgentText $correction,
     ): self {
-        return new self($code, $node, self::redacted($source), $reason, $correction, null, null);
+        return new self($code, $node, self::redacted($source), $reason, $correction);
     }
 
     /**

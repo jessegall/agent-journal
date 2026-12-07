@@ -38,7 +38,7 @@ final readonly class PublicationChunker
         return $this->lineRange($position, $arguments, $offset !== null ? $firstLine : $lastLine);
     }
 
-    private function lineRange(McpReadContinuation $position, ToolArgumentSet $arguments, int|null $lastLine): McpReadContinuation
+    private function lineRange(McpReadContinuation $position, ToolArgumentSet $arguments, int|null $lastLine = null): McpReadContinuation
     {
         $firstLine = $arguments->wholeNumberOr('line_start', 1);
         $offset = $arguments->wholeNumberOr('character_offset', 0);
@@ -119,7 +119,7 @@ final readonly class PublicationChunker
         return implode("\n", array_slice($lines, 0, $lastLine));
     }
 
-    private function assertRangeAvailable(string|null $section, int|null $firstLine, int|null $lastLine, int|null $offset): void
+    private function assertRangeAvailable(string|null $section = null, int|null $firstLine = null, int|null $lastLine = null, int|null $offset = null): void
     {
         if ($section !== null && ($firstLine !== null || $lastLine !== null || $offset !== null)) {
             throw ToolArgumentInvalid::for('section', 'a section without line or character arguments');

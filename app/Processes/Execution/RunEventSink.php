@@ -56,7 +56,7 @@ final class RunEventSink implements RunEventsContract
 
     public function startedInside(SegmentKey $segment, string $host): void
     {
-        $this->recordStart(ProcessEventFact::segmentStartedInside($segment), $segment, $host, null);
+        $this->recordStart(ProcessEventFact::segmentStartedInside($segment), $segment, $host);
     }
 
     public function output(SegmentKey $segment, OutputStream $stream, string $bytes): void
@@ -190,7 +190,7 @@ final class RunEventSink implements RunEventsContract
     /**
      * Records a segment's start once: a process with its pid, or one started inside another with none of its own.
      */
-    private function recordStart(ProcessEventFact $facts, SegmentKey $segment, string $host, int|null $pid): void
+    private function recordStart(ProcessEventFact $facts, SegmentKey $segment, string $host, int|null $pid = null): void
     {
         if (! $this->note($facts)) {
             return;

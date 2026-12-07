@@ -17,6 +17,6 @@ final class ScriptTestReceipt extends Data
         public readonly string $command,
         public readonly string $arguments,
         public readonly bool $isAdmitted,
-        public readonly bool|null $response,
+        public readonly bool|null $response = null,
     ) {}
 }

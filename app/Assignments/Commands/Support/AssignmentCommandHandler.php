@@ -125,13 +125,13 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
         $this->providers->recordProvider($record->type)->requireAssignable($record);
 
         if ($this->store->lockCurrent($record)->isEmpty()) {
-            return AssignmentResult::unchanged($record, null);
+            return AssignmentResult::unchanged($record);
         }
 
         $current = $this->store->lockExpected($record, $expected);
         $this->store->remove($current);
 
-        return AssignmentResult::changed($record, $current, null);
+        return AssignmentResult::changed($record, $current);
     }
 
     /**
@@ -355,13 +355,13 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
         $current = $this->store->lockCurrent($record);
 
         if ($current->isEmpty()) {
-            return AssignmentResult::unchanged($record, null);
+            return AssignmentResult::unchanged($record);
         }
 
         $held = $current->get();
         $this->store->remove($held);
 
-        return AssignmentResult::changed($record, $held, null);
+        return AssignmentResult::changed($record, $held);
     }
 
     private function skipped(RecordIdentity $record): AssignmentResult

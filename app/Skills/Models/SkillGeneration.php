@@ -67,7 +67,7 @@ final class SkillGeneration extends JournalModel implements RootModel
         GenerationStatus $status,
         string $catalogueDigest,
         array $definitions,
-        string|null $errorReason,
+        string|null $errorReason = null,
     ): self {
         $skillGeneration = new self();
         $skillGeneration->catalogue_digest = $catalogueDigest;

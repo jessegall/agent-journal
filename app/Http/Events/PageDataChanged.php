@@ -16,7 +16,7 @@ final readonly class PageDataChanged implements LiveValueChanged, WebEvent
 {
     use DefersUntilCommit;
 
-    public function __construct(public PageData $data, public string|null $subject) {}
+    public function __construct(public PageData $data, public string|null $subject = null) {}
 
     public function eventName(): string
     {

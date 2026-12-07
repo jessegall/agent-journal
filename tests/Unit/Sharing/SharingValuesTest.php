@@ -79,7 +79,7 @@ final class SharingValuesTest extends TestCase
     public function test_a_page_of_records_has_more_only_with_a_continuation_and_problems_mean_not_ready(): void
     {
         $this->assertTrue(new ShareRecordPage([], [], 'next')->hasMore());
-        $this->assertFalse(new ShareRecordPage([], [], null)->hasMore());
+        $this->assertFalse(new ShareRecordPage([], [])->hasMore());
         $this->assertTrue(GatewaySetupCheck::passed()->isComplete());
         $this->assertFalse(new GatewaySetupCheck(['The tunler program is not installed.'])->isComplete());
         $this->assertTrue(GatewayHealth::healthy()->isHealthy());

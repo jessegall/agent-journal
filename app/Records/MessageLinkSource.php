@@ -61,7 +61,6 @@ final readonly class MessageLinkSource implements RecordProvider
             $record,
             "message {$record->number}",
             $title,
-            null,
         );
     }
 

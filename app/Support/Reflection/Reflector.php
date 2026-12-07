@@ -948,7 +948,7 @@ final class Reflector implements ReflectorContract
     /**
      * @return None|Some<ReflectedMethod>
      */
-    private function constructorMethod(ReflectionMethod|null $constructor): None|Some
+    private function constructorMethod(ReflectionMethod|null $constructor = null): None|Some
     {
         if ($constructor === null) {
             return None::create();
@@ -972,7 +972,7 @@ final class Reflector implements ReflectorContract
     /**
      * @return None|Some<string>
      */
-    private function backingTypeName(ReflectionNamedType|null $backing): None|Some
+    private function backingTypeName(ReflectionNamedType|null $backing = null): None|Some
     {
         if ($backing === null) {
             return None::create();

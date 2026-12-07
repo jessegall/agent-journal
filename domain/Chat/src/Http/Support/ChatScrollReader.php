@@ -69,7 +69,7 @@ final readonly class ChatScrollReader
      * @param  array<int, array{slot: string, token?: string, binding?: string, record?: string, runId?: string}>  $slots
      * @return list<ChatScrollScopeData>
      */
-    private function scopesOf(array $slots, ChatScrollSubject|null $subject): array
+    private function scopesOf(array $slots, ChatScrollSubject|null $subject = null): array
     {
         $scopes = [];
 
@@ -248,7 +248,7 @@ final readonly class ChatScrollReader
     }
 
     /** @return list<TerminalScrollScopeData> */
-    private function terminalScopes(ChatScrollSubject|null $subject): array
+    private function terminalScopes(ChatScrollSubject|null $subject = null): array
     {
         if ($subject === null && ($this->chat->selectedInbox()->isDefined() || $this->request->editorKey() !== null)) {
             return [];
@@ -279,7 +279,7 @@ final readonly class ChatScrollReader
         $chat = ChatResolver::option($inbox->get())->resolve()->filter($this->isViewersChat(...));
 
         if ($chat->isDefined()) {
-            return new ChatScrollSubject($inbox->get(), null);
+            return new ChatScrollSubject($inbox->get());
         }
 
         return null;
@@ -301,7 +301,7 @@ final readonly class ChatScrollReader
         return new ChatScrollSubject($binding->inboxId, $binding->bindingId);
     }
 
-    private function historyPosition(string|null $before): ChatHistoryPosition|null
+    private function historyPosition(string|null $before = null): ChatHistoryPosition|null
     {
         if ($before === null) {
             return null;
@@ -310,7 +310,7 @@ final readonly class ChatScrollReader
         return ChatHistoryPosition::read($before);
     }
 
-    private function previousOccurrence(string|null $token): ChatOccurrence|null
+    private function previousOccurrence(string|null $token = null): ChatOccurrence|null
     {
         if ($token === null) {
             return null;
@@ -319,7 +319,7 @@ final readonly class ChatScrollReader
         return $this->tokens->read($token);
     }
 
-    private function positionSubject(ChatScrollSubject|null $host, string|null $record): ChatScrollSubject|null
+    private function positionSubject(ChatScrollSubject|null $host = null, string|null $record = null): ChatScrollSubject|null
     {
         if ($host === null || $record === null) {
             return $host;
@@ -328,7 +328,7 @@ final readonly class ChatScrollReader
         return $this->embeddedEditor->subject($record);
     }
 
-    private function occurrence(ChatScrollSubject $subject, string $slot, string|null $record): ChatOccurrence
+    private function occurrence(ChatScrollSubject $subject, string $slot, string|null $record = null): ChatOccurrence
     {
         return new ChatOccurrence(
             $this->actors->actor()->text(),

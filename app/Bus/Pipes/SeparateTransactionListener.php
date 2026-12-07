@@ -99,7 +99,7 @@ final readonly class SeparateTransactionListener implements Pipe
      *
      * @throws InvalidListener
      */
-    private function assertDurableOnly(string $event, string $listener, Reflector|null $class): void
+    private function assertDurableOnly(string $event, string $listener, Reflector|null $class = null): void
     {
         if ($class !== null) {
             throw InvalidListener::durableInTransaction($listener, $event);

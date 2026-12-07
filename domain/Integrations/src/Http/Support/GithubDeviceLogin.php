@@ -151,7 +151,7 @@ final readonly class GithubDeviceLogin
 
         $this->credentials->connect($token, $owner, CredentialSource::DeviceLogin, $connect);
 
-        return $this->finish(null);
+        return $this->finish();
     }
 
     /** @return Fluent<string, mixed> */
@@ -189,7 +189,7 @@ final readonly class GithubDeviceLogin
         return DeviceLoginCheck::from(['isConnected' => false, 'waitSeconds' => $seconds, 'error' => null]);
     }
 
-    private function finish(string|null $error): DeviceLoginCheck
+    private function finish(string|null $error = null): DeviceLoginCheck
     {
         $this->session->forget(self::SESSION_KEY);
 

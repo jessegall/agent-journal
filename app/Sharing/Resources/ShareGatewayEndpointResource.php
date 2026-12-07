@@ -24,8 +24,8 @@ final class ShareGatewayEndpointResource extends Resource
         public readonly int $endpointVersion,
         public readonly string $publicOrigin,
         public readonly GatewayEndpointStatus $status,
-        public readonly CarbonImmutable|null $lastHealthAt,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        public readonly CarbonImmutable|null $lastHealthAt = null,
+        public readonly CarbonImmutable|null $createdAt = null,
+        public readonly CarbonImmutable|null $updatedAt = null,
     ) {}
 }

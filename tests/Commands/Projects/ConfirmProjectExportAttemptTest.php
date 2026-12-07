@@ -72,7 +72,7 @@ final class ConfirmProjectExportAttemptTest extends TestCase
 
     public function test_a_request_that_reported_nothing_is_refused(): void
     {
-        $attemptId = $this->journal->asOwner(new IssueProjectExportAttemptCommand('digest-1', null))->get()->id;
+        $attemptId = $this->journal->asOwner(new IssueProjectExportAttemptCommand('digest-1'))->get()->id;
 
         $this->expectExceptionObject(ProjectFolderRefused::attemptEnded());
 
@@ -105,7 +105,7 @@ final class ConfirmProjectExportAttemptTest extends TestCase
         string|null $hostMachineName = null,
         string|null $folderKeyDigest = null,
     ): string {
-        $attemptId = $this->journal->asOwner(new IssueProjectExportAttemptCommand('digest-1', null))->get()->id;
+        $attemptId = $this->journal->asOwner(new IssueProjectExportAttemptCommand('digest-1'))->get()->id;
         $report = new RecordProjectExportPathCommand('digest-1', $path, $hostMachineName, $folderKeyDigest);
         $this->journal->runAsJournal(CommandEntry::FolderReport, 'folder report', $report);
 

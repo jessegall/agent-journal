@@ -102,7 +102,7 @@ final class ChatWindowResolver extends PageDataResolver
         return $this->visibleOrPrivate($members[0]->id);
     }
 
-    private function agentIdOf(ChatAgent|null $agent): string|Optional
+    private function agentIdOf(ChatAgent|null $agent = null): string|Optional
     {
         if ($agent === null) {
             return Optional::create();

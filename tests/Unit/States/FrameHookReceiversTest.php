@@ -76,7 +76,7 @@ final class FrameHookReceiversTest extends TestCase
     public function test_even_a_losing_sibling_cannot_rewrite_a_prompt(): void
     {
         $hook = new HookIdentity('agent', 'session', 'hook', 'digest');
-        $prompt = new PromptDetail('prompt', 'Continue', null);
+        $prompt = new PromptDetail('prompt', 'Continue');
         $input = new PromptSubmitted($hook, $prompt);
         $state = $this->state(StateReplyDecision::allow(), StateReplyDecision::rewrite('ls'));
 

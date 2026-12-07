@@ -12,13 +12,13 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ConfirmedProjectExport extends Data
 {
     private function __construct(
-        public readonly string|null $exportKey,
-        public readonly string|null $projectId,
+        public readonly string|null $exportKey = null,
+        public readonly string|null $projectId = null,
     ) {}
 
     public static function requested(string $exportKey): self
     {
-        return new self($exportKey, null);
+        return new self($exportKey);
     }
 
     public static function linked(string $projectId): self

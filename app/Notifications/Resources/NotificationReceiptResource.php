@@ -21,8 +21,8 @@ final class NotificationReceiptResource extends Resource
         #[Ulid]
         public readonly string $occurrenceId,
         public readonly int $sequence,
-        public readonly CarbonImmutable|null $readAt,
-        public readonly CarbonImmutable|null $hiddenAt,
-        public readonly CarbonImmutable|null $createdAt,
+        public readonly CarbonImmutable|null $readAt = null,
+        public readonly CarbonImmutable|null $hiddenAt = null,
+        public readonly CarbonImmutable|null $createdAt = null,
     ) {}
 }

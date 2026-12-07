@@ -14,6 +14,6 @@ final class SessionStartDetail extends Data
         #[ExternalId('the driver')]
         public readonly string $vendorSessionId,
         public readonly ContextStartType $source,
-        public readonly string|null $transcriptPath,
+        public readonly string|null $transcriptPath = null,
     ) {}
 }

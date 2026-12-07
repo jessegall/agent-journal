@@ -27,6 +27,6 @@ final class ShareAuditData extends Data
         public readonly int $prunedAllowedReads,
         public readonly int $prunedRefusedReads,
         public readonly int $prunedLifecycleRecords,
-        public readonly CarbonImmutable|null $lastPrunedAt,
+        public readonly CarbonImmutable|null $lastPrunedAt = null,
     ) {}
 }

@@ -8,6 +8,7 @@ use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\EditDocument\EditDocumentCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
 use Domain\Documents\DocumentsDomain;
+use Domain\Documents\Dtos\SectionEdit;
 use Domain\Documents\Mcp\Tools\EditDocumentTool;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
@@ -48,6 +49,6 @@ final class EditDocumentToolTest extends McpToolEntryTestCase
                 'request_key' => 'documents-1',
             ])
             ->reply(EditDocumentCommand::class, $opened)
-            ->expects(EditDocumentCommand::class, ['section' => '1', 'body' => 'New text.']);
+            ->expects(EditDocumentCommand::class, ['change' => new SectionEdit('1', 'New text.')]);
     }
 }

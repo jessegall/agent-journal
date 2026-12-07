@@ -136,7 +136,6 @@ final readonly class InstallationProblemScanner
             "Read its log on the journal's machine for the cause. Once it stays up, the updater's next check "
                 .'clears this.',
             "docker compose logs {$name} --tail 50",
-            null,
         );
     }
 

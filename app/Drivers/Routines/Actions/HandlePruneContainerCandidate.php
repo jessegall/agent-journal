@@ -100,16 +100,16 @@ final readonly class HandlePruneContainerCandidate
         $turnId = $candidate->labels[AgentContainerLabel::TURN_LABEL] ?? null;
 
         if ($turnId === null) {
-            $this->removeOwned($candidate, $sessionId, null);
+            $this->removeOwned($candidate, $sessionId);
 
             return;
         }
 
         $name = "turn-dispatch:{$turnId}";
-        $this->requests->runIfFree($name, fn () => $this->removeOwned($candidate, $sessionId, null));
+        $this->requests->runIfFree($name, fn () => $this->removeOwned($candidate, $sessionId));
     }
 
-    private function removeOwned(ContainerSummary $candidate, string $sessionId, string|null $runId): void
+    private function removeOwned(ContainerSummary $candidate, string $sessionId, string|null $runId = null): void
     {
         $this->removeUnderSessionLock(
             $candidate,
@@ -145,7 +145,7 @@ final readonly class HandlePruneContainerCandidate
         });
     }
 
-    private function canRemoveOwned(ContainerInspection $found, string $sessionId, string|null $runId): bool
+    private function canRemoveOwned(ContainerInspection $found, string $sessionId, string|null $runId = null): bool
     {
         $labels = $found->config->labels;
 

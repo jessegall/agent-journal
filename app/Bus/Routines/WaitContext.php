@@ -36,8 +36,8 @@ final readonly class WaitContext
     public function describe(
         string $name,
         array $input,
-        DateTimeImmutable|null $dueAt,
-        Await|null $await,
+        DateTimeImmutable|null $dueAt = null,
+        Await|null $await = null,
     ): WaitDefinition {
         $type = new RoutineType($name, 1);
         $description = new RequestDescription($type, $input);

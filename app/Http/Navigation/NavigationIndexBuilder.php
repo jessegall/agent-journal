@@ -107,7 +107,7 @@ final readonly class NavigationIndexBuilder
         $dropped = [];
 
         foreach ($occurrences as $key => $contributions) {
-            $listed = array_filter($contributions, fn (int|null $contribution) => $contribution !== null);
+            $listed = array_filter($contributions, fn (int|null $contribution = null) => $contribution !== null);
 
             if ($listed === [] || (count($contributions) === 1 && ! array_key_exists($key, $declaredKeys))) {
                 continue;

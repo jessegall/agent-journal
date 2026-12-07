@@ -17,7 +17,7 @@ final readonly class TunlerStatus
 {
     public function __construct(
         public bool $isLoggedIn,
-        public string|null $host,
+        public string|null $host = null,
     ) {}
 
     /**

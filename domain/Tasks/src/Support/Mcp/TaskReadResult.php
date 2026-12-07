@@ -107,7 +107,7 @@ final readonly class TaskReadResult
         return $arguments->enumOr('view', ReadView::Summary);
     }
 
-    private function readText(string $taskId, TaskDetail $task, string|null $cursor): ToolResult
+    private function readText(string $taskId, TaskDetail $task, string|null $cursor = null): ToolResult
     {
         $summary = $task->summaryFields();
         $text = $this->text($task);

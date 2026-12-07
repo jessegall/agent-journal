@@ -45,7 +45,7 @@ final readonly class NotificationFeed
     /**
      * @throws NotificationCursorInvalid
      */
-    public function page(ActorReference $actor, string|null $cursor): NotificationPage
+    public function page(ActorReference $actor, string|null $cursor = null): NotificationPage
     {
         return $this->scope->for($this->scopes->keyFor($actor), $actor)->optional()->resolve()
             ->map(fn (NotificationScope $scope) => $this->pageOf($scope, $cursor))
@@ -59,7 +59,7 @@ final readonly class NotificationFeed
             ]));
     }
 
-    private function pageOf(NotificationScope $scope, string|null $cursor): NotificationPage
+    private function pageOf(NotificationScope $scope, string|null $cursor = null): NotificationPage
     {
         $scopeResource = $scope->asResource();
 

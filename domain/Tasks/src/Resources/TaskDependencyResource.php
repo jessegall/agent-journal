@@ -21,12 +21,12 @@ final class TaskDependencyResource extends Resource
         public readonly string $createdByType,
         #[Ulid]
         public readonly string $createdById,
-        public readonly CarbonImmutable|null $skippedAt,
-        public readonly string|null $skippedByType,
+        public readonly CarbonImmutable|null $skippedAt = null,
+        public readonly string|null $skippedByType = null,
         #[Ulid]
-        public readonly string|null $skippedById,
-        public readonly string|null $skipReason,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        public readonly string|null $skippedById = null,
+        public readonly string|null $skipReason = null,
+        public readonly CarbonImmutable|null $createdAt = null,
+        public readonly CarbonImmutable|null $updatedAt = null,
     ) {}
 }

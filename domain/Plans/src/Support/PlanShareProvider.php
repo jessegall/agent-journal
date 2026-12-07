@@ -83,13 +83,12 @@ final readonly class PlanShareProvider implements ShareRecordProvider
         return new ShareRecordPage(
             $cards,
             $ineligible,
-            null,
         );
     }
 
     public function readRelated(ShareRelationRequest $read, ShareBudget $budget): ShareRecordPage
     {
-        return new ShareRecordPage([], [], null);
+        return new ShareRecordPage([], []);
     }
 
     /**

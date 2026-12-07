@@ -63,7 +63,7 @@ final readonly class DockedRun implements Dockable
      * Where the run stands: starting until its first segment spawns, busy while it runs, done once its last segment exited
      * cleanly, failed when it exited with an error or did not exit.
      */
-    private function stateOf(bool $hasEnded, bool $isStarting, SegmentRun|null $last): StateLabel
+    private function stateOf(bool $hasEnded, bool $isStarting, SegmentRun|null $last = null): StateLabel
     {
         if (! $hasEnded && $isStarting) {
             return new StateLabel('state', 'Starting', Tone::Note, StateMark::Busy);
@@ -83,7 +83,7 @@ final readonly class DockedRun implements Dockable
     /**
      * The name its agent gave the run, else what it runs.
      */
-    private function titleOf(string|null $operation): string
+    private function titleOf(string|null $operation = null): string
     {
         if ($this->run->name !== null) {
             return $this->run->name;
@@ -101,7 +101,7 @@ final readonly class DockedRun implements Dockable
         StateLabel $state,
         CarbonImmutable|null $startedAt,
         bool $hasEnded,
-        SegmentRun|null $last,
+        SegmentRun|null $last = null,
     ): DockHeader {
         $details = [];
 

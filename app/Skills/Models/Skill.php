@@ -68,7 +68,7 @@ final class Skill extends JournalModel implements Numbered, RootModel
     /**
      * A new stored skill under its key, owned by the actor that creates it; it has no revision yet.
      */
-    public static function create(SkillKey $key, ActorReference $owner, string|null $environment): self
+    public static function create(SkillKey $key, ActorReference $owner, string|null $environment = null): self
     {
         $skill = new self();
         $skill->key = $key->key;

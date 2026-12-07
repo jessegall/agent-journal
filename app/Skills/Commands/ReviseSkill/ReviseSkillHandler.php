@@ -8,6 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Skills\SkillResolver;
 use App\Skills\Data\SkillRecipient;
 use App\Skills\Data\SkillRevisionResult;
+use App\Skills\Dtos\SkillDraft;
 use App\Skills\Models\Skill;
 use App\Skills\StoredSkillWriter;
 use App\Support\Resolver\Attributes\Bind;
@@ -40,28 +41,40 @@ final readonly class ReviseSkillHandler implements CommandHandler
 
     public function handle(ReviseSkillCommand $command): SkillRevisionResult
     {
-        $skillId = $command->skill;
+        $inputDigest = $this->inputDigest($command);
 
-        $inputDigest = hash('sha256', "{$skillId}|{$command->expectedRevision}|".$command->draft->digest());
-
-        return $this->writes->once($command->requestId, $inputDigest, fn (): mixed => $this->reviseOnce($command, $skillId));
+        return $this->writes->once($command->requestId, $inputDigest, fn (): mixed => $this->reviseOnce($command));
     }
 
-    private function reviseOnce(ReviseSkillCommand $command, string $skillId): mixed
+    /**
+     * What a retry of the same request must repeat: the skill, the revision read, and the draft or the revision
+     * restored.
+     */
+    private function inputDigest(ReviseSkillCommand $command): string
+    {
+        if ($command->draft instanceof SkillDraft) {
+            return hash('sha256', "{$command->skill}|{$command->expectedRevision}|".$command->draft->digest());
+        }
+
+        return hash('sha256', "{$command->skill}|{$command->fromRevision}|{$command->expectedRevision}");
+    }
+
+    private function reviseOnce(ReviseSkillCommand $command): mixed
     {
         $skill = $this->skill->resolve();
         $skill->assertHasRevision();
-        $revision = $skill->currentRevision;
-        $skill->assertWritableAt($revision, $command->expectedRevision);
-        $draft = $command->draft;
+        $skill->assertWritableAt($skill->currentRevision, $command->expectedRevision);
+        $author = $this->writes->author();
 
-        $condition = $this->writes->checkedCondition($skill->key, $draft);
+        if ($command->draft instanceof SkillDraft) {
+            $condition = $this->writes->checkedCondition($skill->key, $command->draft);
 
-        return $this->writes->appendRevision(
-            $skill,
-            $draft,
-            $condition,
-            $this->writes->author(),
-        );
+            return $this->writes->appendRevision($skill, $command->draft, $condition, $author);
+        }
+
+        $restored = $skill->revisions()->atRevision((int) $command->fromRevision)->firstOrFail();
+        $condition = $this->writes->checkedCondition($skill->key, $restored->draft);
+
+        return $this->writes->restoreFrom($skill, $restored, $condition, $author);
     }
 }

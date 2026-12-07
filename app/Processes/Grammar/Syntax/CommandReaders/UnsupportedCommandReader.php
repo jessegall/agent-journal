@@ -28,7 +28,7 @@ abstract readonly class UnsupportedCommandReader implements CommandReader, Pipe
      */
     public function handle(UnparsedCommand $toParse): NodeRead
     {
-        return new NodeRead($this->unsupported->skip($toParse->context, $this->reason(), null));
+        return new NodeRead($this->unsupported->skip($toParse->context, $this->reason()));
     }
 
     /**

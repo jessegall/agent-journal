@@ -97,8 +97,8 @@ final class ProjectFolder extends JournalModel implements RootModel
         string $operation,
         int $generation,
         string $identity,
-        string|null $writeDiagnostic,
-        string|null $worktreeDiagnostic,
+        string|null $writeDiagnostic = null,
+        string|null $worktreeDiagnostic = null,
     ): void {
         if (! $this->awaits($operation, $generation)) {
             return;
@@ -276,7 +276,7 @@ final class ProjectFolder extends JournalModel implements RootModel
         $this->status = ProjectFolderStatus::Preparing;
     }
 
-    private function markVerified(string $identity, string|null $writeDiagnostic, string|null $worktreeDiagnostic): void
+    private function markVerified(string $identity, string|null $writeDiagnostic = null, string|null $worktreeDiagnostic = null): void
     {
         $this->source_identity = $identity;
         $this->diagnostic = null;

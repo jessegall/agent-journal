@@ -8,7 +8,7 @@ final readonly class ChatScrollSubject
 {
     public function __construct(
         public string $inboxId,
-        public string|null $binding,
+        public string|null $binding = null,
     ) {}
 
     public function identity(): string

@@ -27,8 +27,8 @@ final readonly class EditMemoryCommand extends MemoryCommand
         public string $memoryId,
         public int $expectedRevision,
         #[Filled, RequiredWithout('weight')]
-        public string|null $text,
+        public string|null $text = null,
         #[Between(MemoryWeightLimit::Lightest->value, MemoryWeightLimit::Heaviest->value)]
-        public int|null $weight,
+        public int|null $weight = null,
     ) {}
 }

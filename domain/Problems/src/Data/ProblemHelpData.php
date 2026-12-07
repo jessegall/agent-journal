@@ -20,7 +20,7 @@ final class ProblemHelpData extends Data
          */
         #[DataCollectionOf(ProblemRecipientData::class)]
         public readonly array $recipients,
-        public readonly string|null $next,
-        public readonly string|null $previous,
+        public readonly string|null $next = null,
+        public readonly string|null $previous = null,
     ) {}
 }

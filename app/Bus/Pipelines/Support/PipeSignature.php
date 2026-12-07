@@ -32,7 +32,7 @@ final readonly class PipeSignature
         public bool $takesContext,
         public bool $takesNext,
         public Option $returns,
-        public string|null $yields,
+        public string|null $yields = null,
     ) {}
 
     /**

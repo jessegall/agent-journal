@@ -27,6 +27,6 @@ final class MessageHandlingResource extends Resource
         #[MapInputName('exclusive')]
         public readonly bool $isExclusive,
         public readonly CarbonImmutable $grantedAt,
-        public readonly CarbonImmutable|null $deliveredAt,
+        public readonly CarbonImmutable|null $deliveredAt = null,
     ) {}
 }

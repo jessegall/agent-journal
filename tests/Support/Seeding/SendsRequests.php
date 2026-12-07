@@ -294,7 +294,7 @@ trait SendsRequests
     /**
      * @param  array<string, mixed>|string|null  $body
      */
-    private static function contentOf(array|string|null $body): string
+    private static function contentOf(array|string|null $body = null): string
     {
         return match (true) {
             $body === null => '',

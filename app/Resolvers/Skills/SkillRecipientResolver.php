@@ -46,7 +46,6 @@ final class SkillRecipientResolver extends AbstractResolver
             environment: SkillRecipient::ENVIRONMENT,
             profile: $profile,
             driver: $driver,
-            provider: null,
         );
     }
 

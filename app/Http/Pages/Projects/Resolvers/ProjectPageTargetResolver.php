@@ -64,7 +64,7 @@ final class ProjectPageTargetResolver extends PageDataResolver
         ]);
     }
 
-    private function linkedFolderOf(HostMachineFolder|null $linked): LinkedFolderSection|Optional
+    private function linkedFolderOf(HostMachineFolder|null $linked = null): LinkedFolderSection|Optional
     {
         if ($linked === null) {
             return Optional::create();

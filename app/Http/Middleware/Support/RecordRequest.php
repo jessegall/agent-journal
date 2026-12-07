@@ -97,7 +97,7 @@ final readonly class RecordRequest
         $this->retention->prune();
 
         if (! RequestLogReading::isMarked($request)) {
-            $this->events->dispatch(new PageDataChanged(PageData::RequestLog, null));
+            $this->events->dispatch(new PageDataChanged(PageData::RequestLog));
         }
     }
 }

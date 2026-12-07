@@ -27,6 +27,6 @@ final class PlanCard extends Dto
         public readonly bool $canStart,
         public readonly bool $isFocused,
         public readonly PlanProgress $progress,
-        public readonly int|null $currentPhase,
+        public readonly int|null $currentPhase = null,
     ) {}
 }

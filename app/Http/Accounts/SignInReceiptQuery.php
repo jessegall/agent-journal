@@ -67,7 +67,6 @@ final readonly class SignInReceiptQuery
             $attempt->result_account_id,
             $attempt->method,
             $attempt->status,
-            null,
         );
     }
 }

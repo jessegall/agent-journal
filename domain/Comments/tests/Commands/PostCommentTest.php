@@ -15,13 +15,17 @@ use Domain\Comments\CommentsDomain;
 use Domain\Comments\Contracts\CommentRepository;
 use Domain\Comments\Data\RecordCommentLocation;
 use Domain\Comments\Data\RecordCommentView;
+use Domain\Comments\Dtos\Support\CommentPosition;
+use Domain\Comments\Exceptions\AnchorMismatch;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Support\Exceptions\SubmissionKeyConflict;
+use Domain\Comments\Support\Text\Dtos\TextRange;
 use Domain\Comments\Tests\TestCase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Fixtures\Modules\DispatchFixture\DispatchFixtureDomain;
 use Tests\Fixtures\Modules\Notes\Models\Note;
+use Tests\Fixtures\Modules\Notes\Models\NotePage;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommitsHookRecords;
@@ -94,7 +98,9 @@ final class PostCommentTest extends TestCase
 
     public function test_a_comment_on_the_whole_record_keeps_its_body_and_author(): void
     {
-        $commentId = $this->journal->run(new PostCommentCommand($this->note, self::QUESTION, (string) Str::uuid()))->get()->id;
+        $commentId = $this->journal->run(
+            new PostCommentCommand($this->note, CommentPosition::wholeRecord(), self::QUESTION, (string) Str::uuid()),
+        )->get()->id;
 
         $comment = Comment::query()->findOrFail($commentId);
         $this->assertSame(self::QUESTION, $comment->body);
@@ -105,13 +111,19 @@ final class PostCommentTest extends TestCase
     public function test_the_same_submission_is_one_comment_and_another_body_under_its_key_is_a_conflict(): void
     {
         $key = (string) Str::uuid();
-        $first = $this->journal->run(new PostCommentCommand($this->note, self::QUESTION, $key))->get()->id;
-        $again = $this->journal->run(new PostCommentCommand($this->note, self::QUESTION, $key))->get()->id;
+        $first = $this->journal->run(
+            new PostCommentCommand($this->note, CommentPosition::wholeRecord(), self::QUESTION, $key),
+        )->get()->id;
+        $again = $this->journal->run(
+            new PostCommentCommand($this->note, CommentPosition::wholeRecord(), self::QUESTION, $key),
+        )->get()->id;
 
         $this->assertSame($first, $again);
 
         $this->assertThrows(
-            fn () => $this->journal->run(new PostCommentCommand($this->note, 'Another question.', $key)),
+            fn () => $this->journal->run(
+                new PostCommentCommand($this->note, CommentPosition::wholeRecord(), 'Another question.', $key),
+            ),
             SubmissionKeyConflict::class,
         );
 
@@ -119,12 +131,25 @@ final class PostCommentTest extends TestCase
         $this->assertSame(1, $comment);
     }
 
+    public function test_a_quote_that_is_not_the_text_is_refused(): void
+    {
+        $page = NotePage::written("# Plan\nShip the editor.\n");
+        $target = new RecordIdentity(NotePage::linkType(), $page->id);
+        $quote = TextRange::quote('1', 2, 2, 'the plan', 5, 13);
+        $command = new PostCommentCommand($target, CommentPosition::inText($quote), 'About nothing.', 'quote-1');
+
+        $this->assertThrows(fn () => $this->journal->run($command), AnchorMismatch::class);
+        $this->assertSame(0, Comment::query()->count());
+    }
+
     public function test_a_record_that_is_not_there_takes_no_comment(): void
     {
         $missing = new RecordIdentity(Note::linkType(), (string) Str::ulid());
 
         $this->assertThrows(
-            fn () => $this->journal->run(new PostCommentCommand($missing, self::QUESTION, (string) Str::uuid())),
+            fn () => $this->journal->run(
+                new PostCommentCommand($missing, CommentPosition::wholeRecord(), self::QUESTION, (string) Str::uuid()),
+            ),
             RecordUnavailable::class,
         );
 
@@ -135,7 +160,12 @@ final class PostCommentTest extends TestCase
     public function test_a_comment_on_the_whole_note_is_listed_and_leads_to_the_note(): void
     {
         $commentId = $this->app->make(CommandBus::class)->run(
-            new PostCommentCommand($this->target(), self::QUESTION, (string) Str::uuid()),
+            new PostCommentCommand(
+                $this->target(),
+                CommentPosition::wholeRecord(),
+                self::QUESTION,
+                (string) Str::uuid(),
+            ),
         )->get()->id;
 
         $items = $this->app->make(CommentRepository::class)->list($this->target(), new IdListPage())->comments;
@@ -152,7 +182,12 @@ final class PostCommentTest extends TestCase
     {
         $ids = array_map(
             fn (int $index) => $this->app->make(CommandBus::class)->run(
-                new PostCommentCommand($this->target(), "Comment {$index}.", (string) Str::uuid()),
+                new PostCommentCommand(
+                    $this->target(),
+                    CommentPosition::wholeRecord(),
+                    "Comment {$index}.",
+                    (string) Str::uuid(),
+                ),
             )->get()->id,
             range(1, 3),
         );

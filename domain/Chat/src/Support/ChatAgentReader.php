@@ -231,7 +231,7 @@ final readonly class ChatAgentReader
         return $read[$readKey];
     }
 
-    private function snapshotOf(StartProfileKey $key, int|null $revision): ProfileSnapshot
+    private function snapshotOf(StartProfileKey $key, int|null $revision = null): ProfileSnapshot
     {
         if ($revision === null) {
             return $this->profiles->snapshotFor($key);
@@ -240,7 +240,7 @@ final readonly class ChatAgentReader
         return $this->profiles->admittedPin($key, $revision);
     }
 
-    private function sessionDriverLabel(AgentSession|null $session): string|null
+    private function sessionDriverLabel(AgentSession|null $session = null): string|null
     {
         if ($session === null) {
             return null;

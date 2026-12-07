@@ -36,9 +36,9 @@ final class ShellReceiptResource extends Resource
         public readonly string|null $refusalMessage,
         #[MapInputName('answers_until')]
         public readonly CarbonImmutable $repliesUntil,
-        public readonly CarbonImmutable|null $refusesUntil,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
-        public readonly string|null $target,
+        public readonly CarbonImmutable|null $refusesUntil = null,
+        public readonly CarbonImmutable|null $createdAt = null,
+        public readonly CarbonImmutable|null $updatedAt = null,
+        public readonly string|null $target = null,
     ) {}
 }

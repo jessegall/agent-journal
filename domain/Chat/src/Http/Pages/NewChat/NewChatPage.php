@@ -65,7 +65,7 @@ final class NewChatPage extends PageObject
         #[Resolver(AccountAddFormResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
         public readonly OptionalProp|AccountListData $addAccountForm,
         #[Resolver(SignInReceiptResolver::class, invalidatedBy: [PageData::SignInReceipts])]
-        public readonly LiveProp|SignInReceiptData|null $signInReceipt,
+        public readonly LiveProp|SignInReceiptData|null $signInReceipt = null,
     ) {}
 
     public function component(): string

@@ -381,7 +381,7 @@ final readonly class AgentStack implements HookResponder
         iterable $selected,
         HookInput $input,
         AgentTextRenderer $texts,
-        NativeHookObservation|null $observation,
+        NativeHookObservation|null $observation = null,
     ): HookReply {
         $before = $this->snapshot();
         $steps = [];

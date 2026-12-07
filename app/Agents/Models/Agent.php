@@ -690,7 +690,7 @@ final class Agent extends JournalModel implements
 
     // ----------[ Queries ]----------
 
-    private static function named(string $name, StartProfileKey $profileKey, int|null $number): self
+    private static function named(string $name, StartProfileKey $profileKey, int|null $number = null): self
     {
         $agent = new self();
         $agent->name = $name;

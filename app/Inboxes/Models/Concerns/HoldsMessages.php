@@ -73,7 +73,7 @@ trait HoldsMessages
      *
      * @return Collection<int, Message>
      */
-    public function messageHistoryOf(MessageParticipant $reader, int $limit, int|null $beforeNumber): Collection
+    public function messageHistoryOf(MessageParticipant $reader, int $limit, int|null $beforeNumber = null): Collection
     {
         $history = $this->messages()->historyOf($reader, $this->id)->limit($limit);
 

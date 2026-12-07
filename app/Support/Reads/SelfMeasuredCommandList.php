@@ -24,7 +24,7 @@ final class SelfMeasuredCommandList
         $this->commands[] = $command;
     }
 
-    public function has(string|null $command): bool
+    public function has(string|null $command = null): bool
     {
         return in_array($command, $this->commands, true);
     }

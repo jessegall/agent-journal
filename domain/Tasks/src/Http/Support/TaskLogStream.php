@@ -120,7 +120,7 @@ final readonly class TaskLogStream
     /**
      * @return array{entries: list<TaskTransition>, hasOlder: bool}
      */
-    private function changes(string $taskId, int|null $before): array
+    private function changes(string $taskId, int|null $before = null): array
     {
         if ($before === 0) {
             return [
@@ -140,7 +140,7 @@ final readonly class TaskLogStream
     /**
      * @return array{entries: list<TaskLogLine>, hasOlder: bool}
      */
-    private function lines(string $taskId, int|null $before): array
+    private function lines(string $taskId, int|null $before = null): array
     {
         if ($before === 0) {
             return [

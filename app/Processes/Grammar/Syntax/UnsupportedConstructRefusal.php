@@ -22,7 +22,7 @@ final readonly class UnsupportedConstructRefusal
      *
      * @throws ShellGrammarStopped
      */
-    public function skip(GrammarContext $context, AgentText $reason, string|null $terminator): int
+    public function skip(GrammarContext $context, AgentText $reason, string|null $terminator = null): int
     {
         $cursor = $context->cursor;
         $start = $cursor->position();

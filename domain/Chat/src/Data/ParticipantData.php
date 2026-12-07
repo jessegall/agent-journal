@@ -17,6 +17,6 @@ final class ParticipantData extends Data
     public function __construct(
         public readonly string $actor,
         public readonly string $label,
-        public readonly string|null $driver,
+        public readonly string|null $driver = null,
     ) {}
 }

@@ -33,7 +33,7 @@ final readonly class HandlePrepareProbeFolder
         $folder = ProbeFolder::for($action->probe);
         $this->files->makeFolder($folder, Permission::Open);
         $start = $this->startFor($action->probe, $folder);
-        $stored = StoredContainerStart::fromTransport($start, null);
+        $stored = StoredContainerStart::fromTransport($start);
         $plan = ProbePlan::from(['probe' => $action->probe, 'start' => $stored, 'folderEntryId' => $identity->entryId]);
         $cleanup = CleanProbeFolder::from(['probe' => $action->probe]);
 

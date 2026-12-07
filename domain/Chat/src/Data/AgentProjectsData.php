@@ -27,7 +27,7 @@ final class AgentProjectsData extends Data
         #[DataCollectionOf(ProjectChoiceData::class)]
         public readonly array $choices,
         public readonly bool $isTerminal,
-        public readonly string|null $terminalPath,
-        public readonly string|null $terminalHost,
+        public readonly string|null $terminalPath = null,
+        public readonly string|null $terminalHost = null,
     ) {}
 }

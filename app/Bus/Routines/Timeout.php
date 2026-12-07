@@ -22,7 +22,7 @@ final readonly class Timeout implements WaitRequest
                 'seconds' => $this->seconds,
             ];
 
-            return $context->describe('timed-action', $input, $deadline, null);
+            return $context->describe('timed-action', $input, $deadline);
         }
 
         $subject = $context->subject($this->request);

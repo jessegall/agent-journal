@@ -135,7 +135,7 @@ final class RoutineRun extends Model implements Identifiable, LockingModel, Root
      */
     public function complete(array $result): void
     {
-        $this->settle(RoutineStatus::Completed, $result, null);
+        $this->settle(RoutineStatus::Completed, $result);
     }
 
     /**
@@ -198,7 +198,7 @@ final class RoutineRun extends Model implements Identifiable, LockingModel, Root
      * @param  array<string, mixed>|null  $result
      * @param  array<string, mixed>|null  $failure
      */
-    private function settle(RoutineStatus $status, array|null $result, array|null $failure): void
+    private function settle(RoutineStatus $status, array|null $result = null, array|null $failure = null): void
     {
         $this->status = $status;
         $this->result = $result;

@@ -62,8 +62,6 @@ final class BrowserError extends Dto
             reasonCode: ProblemReason::BrowserError,
             reason: $this->message,
             advice: self::ADVICE,
-            command: null,
-            targetRelease: null,
         );
     }
 

@@ -19,10 +19,10 @@ final readonly class TaskSearchAccess extends ReadToolSearchAccess
     /**
      * The task summary through tasks_read, or for a brief excerpt the same read opened at that excerpt.
      */
-    public function openAction(string $recordId, RecordLocation|null $location): OpenAction
+    public function openAction(string $recordId, RecordLocation|null $location = null): OpenAction
     {
         if ($location === null) {
-            return parent::openAction($recordId, null);
+            return parent::openAction($recordId);
         }
 
         $arguments = [
@@ -46,7 +46,7 @@ final readonly class TaskSearchAccess extends ReadToolSearchAccess
     /**
      * A brief excerpt opens the inspector on its Brief tab at that excerpt.
      */
-    public function pagePath(RecordLocation|null $location): string
+    public function pagePath(RecordLocation|null $location = null): string
     {
         if ($location === null) {
             return '';

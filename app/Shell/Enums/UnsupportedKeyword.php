@@ -65,7 +65,7 @@ enum UnsupportedKeyword: string
      *
      * @return list<string>
      */
-    public static function closedBy(string|null $terminator): array
+    public static function closedBy(string|null $terminator = null): array
     {
         $keywords = [];
 

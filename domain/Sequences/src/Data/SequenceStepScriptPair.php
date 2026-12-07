@@ -9,5 +9,5 @@ use Spatie\LaravelData\Data;
 
 final class SequenceStepScriptPair extends Data
 {
-    public function __construct(public readonly ScriptSource|null $condition, public readonly ScriptSource|null $action) {}
+    public function __construct(public readonly ScriptSource|null $condition = null, public readonly ScriptSource|null $action = null) {}
 }

@@ -73,6 +73,6 @@ final class TaskHistoryEntryResource extends Resource
         #[Ulid]
         public readonly string $taskId,
         #[Ulid]
-        public readonly string|null $taskRunId,
+        public readonly string|null $taskRunId = null,
     ) {}
 }

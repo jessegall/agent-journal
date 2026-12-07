@@ -16,7 +16,7 @@ final class TextSearch
     /**
      * @param  Builder<covariant Model>  $query
      */
-    public static function filter(Builder $query, string $column, string|null $search): void
+    public static function filter(Builder $query, string $column, string|null $search = null): void
     {
         if ($search === null || trim($search) === '') {
             return;

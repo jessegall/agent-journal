@@ -183,7 +183,7 @@ final readonly class PlanReadResult
     /**
      * @return array{}|array{NextAction}
      */
-    private function nextActions(McpReadContinuation|null $next): array
+    private function nextActions(McpReadContinuation|null $next = null): array
     {
         if ($next === null) {
             return [];

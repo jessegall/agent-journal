@@ -78,7 +78,7 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
             $candidates = $heldIds->resolve();
 
             if ($candidates === []) {
-                return new RecordIdPage($ids, null);
+                return new RecordIdPage($ids);
             }
 
             $records = array_map(fn (string $id) => new RecordIdentity($type, $id), $candidates);
@@ -106,7 +106,7 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
             }
 
             if (count($candidates) < self::LARGEST_BATCH) {
-                return new RecordIdPage($ids, null);
+                return new RecordIdPage($ids);
             }
         }
     }

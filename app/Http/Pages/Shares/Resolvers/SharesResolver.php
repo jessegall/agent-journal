@@ -69,7 +69,7 @@ final class SharesResolver extends PageDataResolver implements ScrollPageResolve
     private function gatewayIds(Collection $shares): array
     {
         return [...$shares->map(fn (Share $share) => $share->share_gateway_configuration_id)
-            ->filter(fn (string|null $id) => $id !== null && $id !== '' && $id !== '0')
+            ->filter(fn (string|null $id = null) => $id !== null && $id !== '' && $id !== '0')
             ->unique()];
     }
 }

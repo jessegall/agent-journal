@@ -202,7 +202,7 @@ final class FixtureRequest
         }
     }
 
-    private function restore(Closure|null $previous): void
+    private function restore(Closure|null $previous = null): void
     {
         $this->clear();
         $this->selected = $previous;

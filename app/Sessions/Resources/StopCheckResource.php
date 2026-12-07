@@ -23,8 +23,8 @@ final class StopCheckResource extends Resource
         public readonly string $agentId,
         public readonly int $workspaceGeneration,
         public readonly StopCheckStatus $status,
-        public readonly CarbonImmutable|null $certifiedAt,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        public readonly CarbonImmutable|null $certifiedAt = null,
+        public readonly CarbonImmutable|null $createdAt = null,
+        public readonly CarbonImmutable|null $updatedAt = null,
     ) {}
 }

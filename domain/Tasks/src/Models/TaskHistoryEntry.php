@@ -70,7 +70,7 @@ final class TaskHistoryEntry extends JournalModel
         TaskRun|null $run,
         ActorReference $actor,
         TaskStatus $fromStatus,
-        string|null $text,
+        string|null $text = null,
     ): self {
         $entry = new self();
         $entry->setChange($id, $task, $run, $actor, $fromStatus, $text);
@@ -120,7 +120,7 @@ final class TaskHistoryEntry extends JournalModel
         TaskRun|null $run,
         ActorReference $actor,
         TaskStatus $fromStatus,
-        string|null $text,
+        string|null $text = null,
     ): void {
         $this->task_id = $task->id;
         $this->task_run_id = $run?->id;

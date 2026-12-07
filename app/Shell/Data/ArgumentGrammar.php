@@ -148,7 +148,7 @@ final class ArgumentGrammar extends Data
         return array_any($this->options, fn (OptionGrammar $known) => $known->sharesNameWith($option));
     }
 
-    private function isOptionWord(string|null $text): bool
+    private function isOptionWord(string|null $text = null): bool
     {
         return $text !== null && $text !== '-' && str_starts_with($text, '-');
     }
@@ -254,7 +254,7 @@ final class ArgumentGrammar extends Data
         return new UnresolvedFact(UnresolvedType::UnknownOption, $node, $text);
     }
 
-    private function problem(string|null $text): AgentText
+    private function problem(string|null $text = null): AgentText
     {
         if ($text === null) {
             return AgentText::of('core.shell.operand_with_expansion');

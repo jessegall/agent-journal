@@ -63,7 +63,7 @@ final class AgentRunFactListResolver extends PageDataResolver
         ]);
     }
 
-    private function stopHoldId(AgentSessionResource|null $session): string|Optional
+    private function stopHoldId(AgentSessionResource|null $session = null): string|Optional
     {
         if ($session === null) {
             return Optional::create();
@@ -79,7 +79,7 @@ final class AgentRunFactListResolver extends PageDataResolver
         return Optional::create();
     }
 
-    private function driverLabelOf(DriverKey|null $driverKey): string|null
+    private function driverLabelOf(DriverKey|null $driverKey = null): string|null
     {
         if ($driverKey === null) {
             return null;

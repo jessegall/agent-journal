@@ -56,8 +56,8 @@ final class AgentStartChoice extends JournalModel
         string $agentId,
         DriverKey $driver,
         string $model,
-        SelectedAccount|null $account,
-        string|null $effort,
+        SelectedAccount|null $account = null,
+        string|null $effort = null,
     ): self {
         $choice = new self();
         $choice->agent_id = $agentId;
@@ -72,7 +72,7 @@ final class AgentStartChoice extends JournalModel
     /**
      * Replaces the driver, model and account of the agent's next start; the effort it was given stays.
      */
-    public function choose(DriverKey $driver, string $model, SelectedAccount|null $account): void
+    public function choose(DriverKey $driver, string $model, SelectedAccount|null $account = null): void
     {
         $this->driver = $driver;
         $this->model = $model;

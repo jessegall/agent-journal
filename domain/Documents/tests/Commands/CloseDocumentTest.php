@@ -7,13 +7,14 @@ namespace Domain\Documents\Tests\Commands;
 use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandBus;
-use Domain\Documents\Commands\ChangeDocumentDetails\ChangeDocumentDetailsCommand;
 use Domain\Documents\Commands\CloseDocument\CloseDocumentCommand;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\EditDocument\EditDocumentCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
-use Domain\Documents\Commands\ReplaceDocumentText\ReplaceDocumentTextCommand;
 use Domain\Documents\Contracts\Documents\DocumentRepository;
+use Domain\Documents\Dtos\DetailsChange;
+use Domain\Documents\Dtos\SectionEdit;
+use Domain\Documents\Dtos\TextReplacement;
 use Domain\Documents\Enums\CloseCause;
 use Domain\Documents\Events\DocumentClosed;
 use Domain\Documents\Events\DocumentCreated;
@@ -93,7 +94,9 @@ final class CloseDocumentTest extends TestCase
         $this->journal->putBareAgentsInLocalProject();
 
         $this->journal->actAsUserId(TestId::of(1));
-        $this->bus()->run(new CreateDocumentCommand('Design', 'What we build', self::BODY, TestProjectFactory::local()->id));
+        $this->bus()->run(
+            new CreateDocumentCommand('Design', 'What we build', self::BODY, TestProjectFactory::local()->id),
+        );
     }
 
     protected static function bootedDomains(): array
@@ -105,9 +108,13 @@ final class CloseDocumentTest extends TestCase
     {
         $draft = $this->bus()->run(new OpenDocumentCommand('1'))->get();
 
-        $draft = $this->bus()->run(new EditDocumentCommand($draft->target(), '3', self::RISKS_TEXT))->get();
+        $draft = $this->bus()->run(
+            new EditDocumentCommand($draft->target(), new SectionEdit('3', self::RISKS_TEXT)),
+        )->get();
 
-        $draft = $this->bus()->run(new ChangeDocumentDetailsCommand($draft->target(), 'Design', 'What we build next'))->get();
+        $draft = $this->bus()->run(
+            new EditDocumentCommand($draft->target(), new DetailsChange('Design', 'What we build next')),
+        )->get();
         $closed = $this->bus()->run(new CloseDocumentCommand($draft->target()))->get();
 
         $this->assertSame(3, $draft->version);
@@ -128,8 +135,12 @@ final class CloseDocumentTest extends TestCase
     public function test_an_unchanged_draft_adds_no_revision_and_a_repeated_close_returns_the_first_outcome(): void
     {
         $draft = $this->bus()->run(new OpenDocumentCommand('1'))->get();
-        $draft = $this->bus()->run(new ReplaceDocumentTextCommand($draft->target(), 'One.', 'Two.'))->get();
-        $draft = $this->bus()->run(new ReplaceDocumentTextCommand($draft->target(), 'Two.', 'One.'))->get();
+        $draft = $this->bus()->run(
+            new EditDocumentCommand($draft->target(), new TextReplacement('One.', 'Two.')),
+        )->get();
+        $draft = $this->bus()->run(
+            new EditDocumentCommand($draft->target(), new TextReplacement('Two.', 'One.')),
+        )->get();
         $first = $this->bus()->run(new CloseDocumentCommand($draft->target()))->get();
         $repeated = $this->bus()->run(new CloseDocumentCommand($draft->target()))->get();
 
@@ -177,7 +188,9 @@ final class CloseDocumentTest extends TestCase
         ));
 
         $draft = $this->bus()->run(new OpenDocumentCommand('1'))->get();
-        $draft = $this->bus()->run(new ReplaceDocumentTextCommand($draft->target(), 'Ship it.', 'Ship it soon.'))->get();
+        $draft = $this->bus()->run(
+            new EditDocumentCommand($draft->target(), new TextReplacement('Ship it.', 'Ship it soon.')),
+        )->get();
         $this->bus()->run(new CloseDocumentCommand($draft->target()));
 
         $this->assertSame([
@@ -243,7 +256,7 @@ final class CloseDocumentTest extends TestCase
         $this->journal->owner();
         $designer = $this->startedWriter('Designer');
         $draft = $this->bus()->run(new OpenDocumentCommand('1'))->get();
-        $this->bus()->run(new ReplaceDocumentTextCommand($draft->target(), 'Ship it.', 'Shipped.'));
+        $this->bus()->run(new EditDocumentCommand($draft->target(), new TextReplacement('Ship it.', 'Shipped.')));
         $recorder = $this->startedWriter('Recorder');
         $this->bus()->run(new OpenDocumentCommand('2'));
 

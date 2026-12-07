@@ -40,7 +40,7 @@ trait AssignableListing
      * @param  Builder<static>  $query
      */
     #[Scope]
-    protected function matching(Builder $query, string|null $search): void
+    protected function matching(Builder $query, string|null $search = null): void
     {
         TextSearch::filter($query, 'title', $search);
     }

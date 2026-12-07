@@ -20,7 +20,7 @@ final class SettingsRecordResource extends Resource
         public readonly string $id,
         public readonly string $owner,
         public readonly int $revision,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        public readonly CarbonImmutable|null $createdAt = null,
+        public readonly CarbonImmutable|null $updatedAt = null,
     ) {}
 }

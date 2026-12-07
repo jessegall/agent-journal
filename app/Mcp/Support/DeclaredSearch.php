@@ -50,7 +50,7 @@ final readonly class DeclaredSearch
         $request = $this->requestFrom($arguments, $continuation);
 
         if ($request->isDiscovery()) {
-            return $this->discover($request->discoveryPrefix(), $request->limit, null);
+            return $this->discover($request->discoveryPrefix(), $request->limit);
         }
 
         return $this->reply($this->main->search($this->owner(), $this->reader(), $request));
@@ -70,7 +70,7 @@ final readonly class DeclaredSearch
         );
     }
 
-    private function discover(string $prefix, int $limit, string|null $after): ToolResult
+    private function discover(string $prefix, int $limit, string|null $after = null): ToolResult
     {
         $page = $this->eligibility->discover($this->reader(), $prefix, $limit, $after);
         $next = [];
@@ -176,7 +176,7 @@ final readonly class DeclaredSearch
         return substr_count($continuation, '.') === 1;
     }
 
-    private function requestFrom(ToolArgumentSet $arguments, string|null $continuation): SearchRequest
+    private function requestFrom(ToolArgumentSet $arguments, string|null $continuation = null): SearchRequest
     {
         $query = $arguments->optionalString('query');
         $within = $arguments->optionalString('within');

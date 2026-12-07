@@ -12,7 +12,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
  */
 final readonly class TextListRule implements ValidationRule
 {
-    public function __construct(private int|null $characterLimit) {}
+    public function __construct(private int|null $characterLimit = null) {}
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {

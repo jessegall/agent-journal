@@ -167,7 +167,7 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned, RootMod
     /**
      * The rule as a read shows it, with the number of the rule it replaces, if any.
      */
-    public function details(int|null $replacedNumber): RuleDetail
+    public function details(int|null $replacedNumber = null): RuleDetail
     {
         return new RuleDetail($this->asResource(), $replacedNumber);
     }

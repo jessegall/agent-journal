@@ -20,7 +20,7 @@ final readonly class RecordProjectExportPathCommand extends ProjectCommand
     public function __construct(
         public string $codeDigest,
         public string $path,
-        public string|null $hostMachineName,
-        public string|null $folderKeyDigest,
+        public string|null $hostMachineName = null,
+        public string|null $folderKeyDigest = null,
     ) {}
 }

@@ -12,12 +12,12 @@ use Spatie\LaravelData\Dto;
 final class RunExit extends Dto
 {
     private function __construct(
-        public readonly string|null $failure,
+        public readonly string|null $failure = null,
     ) {}
 
     public static function clean(): self
     {
-        return new self(null);
+        return new self();
     }
 
     public static function failed(string $failure): self

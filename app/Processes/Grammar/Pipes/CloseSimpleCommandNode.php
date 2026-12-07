@@ -48,7 +48,7 @@ final readonly class CloseSimpleCommandNode implements Pipe
         $context->draft->remove($segments->node);
 
         $reason = AgentText::of('core.shell.array_assignment_unsupported');
-        $node = $this->unsupported->skip($context, $reason, null);
+        $node = $this->unsupported->skip($context, $reason);
 
         return new NodeRead($node);
     }

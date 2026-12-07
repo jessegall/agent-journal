@@ -143,8 +143,6 @@ final class RequestProblemHelpTest extends TestCase
             ProblemReason::CallRefused,
             "The journal refused the host's call (status 500).",
             'Check that the machine is awake and online.',
-            null,
-            null,
         ));
     }
 }

@@ -25,7 +25,7 @@ final readonly class SetupStep
         public array $choices,
         public array $outcomes,
         public bool $isLast,
-        public int|null $stage,
+        public int|null $stage = null,
     ) {}
 
     /**
@@ -36,7 +36,7 @@ final readonly class SetupStep
      */
     public static function page(string $key, string $page, array $choices): self
     {
-        return new self($key, $page, $choices, [], false, null);
+        return new self($key, $page, $choices, [], false);
     }
 
     /**
@@ -48,7 +48,7 @@ final readonly class SetupStep
      */
     public static function waiting(string $key, string $page, array $choices, array $outcomes): self
     {
-        return new self($key, $page, $choices, $outcomes, false, null);
+        return new self($key, $page, $choices, $outcomes, false);
     }
 
     /**
@@ -58,7 +58,7 @@ final readonly class SetupStep
      */
     public static function last(string $key, string $page): self
     {
-        return new self($key, $page, [], [], true, null);
+        return new self($key, $page, [], [], true);
     }
 
     /**

@@ -81,7 +81,7 @@ final readonly class ScriptMomentExecution implements ScriptMomentRunner
     /**
      * @return Generator<int, Command<mixed>, mixed, AgentText|null> the guidance the script gives, if any
      */
-    public function forHook(string $sessionId, HookInput $input, NativeHookObservation|null $observation): Generator
+    public function forHook(string $sessionId, HookInput $input, NativeHookObservation|null $observation = null): Generator
     {
         $script = $this->scripts->compiledFor($sessionId);
         $input = $this->hookInput($script, $input, $observation);
@@ -100,7 +100,7 @@ final readonly class ScriptMomentExecution implements ScriptMomentRunner
     public function hookInput(
         CompiledScript $script,
         HookInput $input,
-        NativeHookObservation|null $observation,
+        NativeHookObservation|null $observation = null,
     ): HookInput {
         $trigger = substr($input->methodName(), 2);
 
@@ -186,7 +186,7 @@ final readonly class ScriptMomentExecution implements ScriptMomentRunner
         string $trigger,
         object $input,
         string $declared,
-        ScriptTrace|null $trace,
+        ScriptTrace|null $trace = null,
     ): Generator {
         $next = $handler->entry;
         $trace?->start($trigger, $next);

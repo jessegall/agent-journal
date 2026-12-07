@@ -6,7 +6,7 @@ namespace Domain\Comments\Tests\Fixtures;
 
 use App\Support\Data\RecordIdentity;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
-use Domain\Comments\Commands\PostTextComment\PostTextCommentCommand;
+use Domain\Comments\Dtos\Support\CommentPosition;
 use Domain\Comments\Enums\TextAnchorType;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Support\Text\Dtos\TextRange;
@@ -31,7 +31,10 @@ final class CommentFixtureBuilder
     public function recordComment(string $name, RecordIdentity $target, string $author, string $body): self
     {
         $this->aliases->claim($name);
-        $id = $this->journal->runAs($author, new PostCommentCommand($target, $body, (string) Str::uuid()))->get()->id;
+        $id = $this->journal->runAs(
+$author,
+ new PostCommentCommand($target, CommentPosition::wholeRecord(), $body, (string) Str::uuid()),
+)->get()->id;
         $this->aliases->rememberResult($name, $id, Comment::class);
 
         return $this;
@@ -47,7 +50,7 @@ final class CommentFixtureBuilder
         $this->aliases->claim($name);
         $id = $this->journal->runAs(
             $author,
-            new PostTextCommentCommand($target, body: $body, range: $range, submissionKey: (string) Str::uuid()),
+            new PostCommentCommand($target, CommentPosition::inText($range), $body, (string) Str::uuid()),
         )->get()->id;
         $this->aliases->rememberResult($name, $id, Comment::class);
 

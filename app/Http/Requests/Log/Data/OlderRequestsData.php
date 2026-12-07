@@ -17,6 +17,6 @@ final class OlderRequestsData extends Data
         #[DataCollectionOf(RequestLogListItemData::class)]
         public readonly array $items,
         #[Ulid]
-        public readonly string|null $nextBeforeId,
+        public readonly string|null $nextBeforeId = null,
     ) {}
 }

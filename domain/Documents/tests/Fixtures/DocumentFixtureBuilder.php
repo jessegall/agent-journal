@@ -7,12 +7,13 @@ namespace Domain\Documents\Tests\Fixtures;
 use Closure;
 use Domain\Documents\Commands\CloseDocument\CloseDocumentCommand;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
+use Domain\Documents\Commands\EditDocument\EditDocumentCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
-use Domain\Documents\Commands\ReplaceDocumentBody\ReplaceDocumentBodyCommand;
+use Domain\Documents\Dtos\BodyReplacement;
+use Domain\Documents\Dtos\DraftTarget;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Models\DocumentRevision;
-use Domain\Documents\Dtos\DraftTarget;
 use PHPUnit\Framework\Assert;
 use Tests\Support\Seeding\FixtureAliasRegistry;
 use Tests\Support\Seeding\TestJournal;
@@ -54,7 +55,10 @@ final class DocumentFixtureBuilder
     ): self {
         $this->aliases->claim($name);
         $owner = TestProjectFactory::ownerOf($this->journal->userOrAgentCalled($author))->key();
-        $created = $this->journal->runAs($author, new CreateDocumentCommand($title ?? $name, $abstract, $body, $owner))->get();
+        $created = $this->journal->runAs(
+            $author,
+            new CreateDocumentCommand($title ?? $name, $abstract, $body, $owner),
+        )->get();
         $this->aliases->rememberResult($name, $created->id, Document::class);
 
         return $this;
@@ -81,7 +85,10 @@ final class DocumentFixtureBuilder
 
         $this->journal->runAs(
             $editor,
-            new ReplaceDocumentBodyCommand(new DraftTarget($number, $opened->token, $opened->version), $body),
+            new EditDocumentCommand(
+                new DraftTarget($number, $opened->token, $opened->version),
+                new BodyReplacement($body),
+            ),
         );
 
         return $this;

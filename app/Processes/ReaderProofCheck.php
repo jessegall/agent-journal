@@ -67,7 +67,7 @@ final readonly class ReaderProofCheck
     /**
      * @return list<string>
      */
-    private function runFailures(ShellRequest $request, ProcessRun $run, SegmentRun|null $segment): array
+    private function runFailures(ShellRequest $request, ProcessRun $run, SegmentRun|null $segment = null): array
     {
         if ($segment === null) {
             return ["no segment of the run is {$request->operation}"];

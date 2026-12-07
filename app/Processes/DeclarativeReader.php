@@ -277,7 +277,7 @@ final readonly class DeclarativeReader
      *
      * @return array<string, int>
      */
-    private function countsOf(CheckpointBuilder $builder, OutputRecord|null $summary): array
+    private function countsOf(CheckpointBuilder $builder, OutputRecord|null $summary = null): array
     {
         if ($summary === null) {
             return [];
@@ -316,7 +316,7 @@ final readonly class DeclarativeReader
     private function progressOf(
         CheckpointBuilder $builder,
         ReaderCheckpoint $checkpoint,
-        OutputRecord|null $summary,
+        OutputRecord|null $summary = null,
     ): ReadProgress {
         $progress = $checkpoint->progress();
 
@@ -370,7 +370,7 @@ final readonly class DeclarativeReader
     /**
      * What the summary's failure count claims, unknown when the reader names no count or the output has no summary.
      */
-    private function summaryClaimOf(OutputRecord|null $summary): ClaimedOutcome
+    private function summaryClaimOf(OutputRecord|null $summary = null): ClaimedOutcome
     {
         $field = $this->definition->failureField;
 

@@ -27,7 +27,7 @@ final readonly class OperationReadResult
         private ResultBudget $budget,
     ) {}
 
-    public function read(string $requestKey, string|null $cursor): ToolResult
+    public function read(string $requestKey, string|null $cursor = null): ToolResult
     {
         $offset = $this->offset($cursor, $requestKey);
 

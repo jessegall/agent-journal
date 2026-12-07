@@ -151,7 +151,7 @@ final readonly class ReadShareHandler extends SharingCommandHandler
             $provider = $this->records->provider($type);
 
             $page = $budget->run(
-                fn () => $provider->readTargets(new ShareTargetRequest([$target], $targets, null), $budget),
+                fn () => $provider->readTargets(new ShareTargetRequest([$target], $targets), $budget),
             );
 
             array_push($cards, ...array_map(SharedPageItem::fromCard(...), $page->eligible));

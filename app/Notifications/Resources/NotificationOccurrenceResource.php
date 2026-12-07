@@ -22,6 +22,6 @@ final class NotificationOccurrenceResource extends Resource
         public readonly string $occurrenceKey,
         public readonly NotificationSourceType $sourceType,
         public readonly string $targetKey,
-        public readonly CarbonImmutable|null $createdAt,
+        public readonly CarbonImmutable|null $createdAt = null,
     ) {}
 }

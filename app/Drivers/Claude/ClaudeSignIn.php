@@ -57,7 +57,7 @@ final readonly class ClaudeSignIn implements ContainerSignIn
             return null;
         }
 
-        return new SignInChallenge($match[0], null);
+        return new SignInChallenge($match[0]);
     }
 
     public function takesCode(): bool

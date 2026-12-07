@@ -19,7 +19,7 @@ final class TerminalCommandData extends Data
         public readonly string $runId,
         public readonly string $line,
         public readonly bool $isRunning,
-        public readonly int|null $exitCode,
-        public readonly string|null $startedAt,
+        public readonly int|null $exitCode = null,
+        public readonly string|null $startedAt = null,
     ) {}
 }

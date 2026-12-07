@@ -7,7 +7,7 @@ namespace Domain\Comments\Http\Requests;
 use App\Http\Requests\RecordTargetRequest;
 use App\Support\Data\RecordIdentity;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
-use Domain\Comments\Commands\PostTextComment\PostTextCommentCommand;
+use Domain\Comments\Dtos\Support\CommentPosition;
 use Domain\Comments\Enums\TextAnchorType;
 use Domain\Comments\Support\Text\Dtos\TextRange;
 use Illuminate\Container\Attributes\Scoped;
@@ -139,22 +139,22 @@ final class PostCommentRequest extends RecordTargetRequest
      * The command for the comment asked for: about the whole record when no anchor field is given, otherwise about
      * the one place the fields describe.
      */
-    public function command(RecordIdentity $target): PostCommentCommand|PostTextCommentCommand
+    public function command(RecordIdentity $target): PostCommentCommand
     {
         if ($this->givenAnchorFields() === []) {
-            return new PostCommentCommand($target, $this->body(), $this->submissionKey());
+            return new PostCommentCommand(
+                $target,
+                CommentPosition::wholeRecord(),
+                $this->body(),
+                $this->submissionKey(),
+            );
         }
 
         $typeValue = array_search($this->givenAnchorFields(), self::FIELDS_OF_TYPE, true);
         $anchorType = TextAnchorType::from((string) $typeValue);
         $range = $this->range($anchorType);
 
-        return new PostTextCommentCommand(
-            $target,
-            body: $this->body(),
-            range: $range,
-            submissionKey: $this->submissionKey(),
-        );
+        return new PostCommentCommand($target, CommentPosition::inText($range), $this->body(), $this->submissionKey());
     }
 
     private function range(TextAnchorType $type): TextRange

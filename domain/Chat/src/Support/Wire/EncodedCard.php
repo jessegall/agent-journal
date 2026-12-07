@@ -32,8 +32,8 @@ final readonly class EncodedCard implements JsonSerializable
         public string $entryId,
         public DockIdentity $source,
         public array $header,
-        public DockLink|null $open,
-        public array|null $root,
+        public DockLink|null $open = null,
+        public array|null $root = null,
     ) {
         $this->accessibleName = $header['title'];
     }

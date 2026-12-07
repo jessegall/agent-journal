@@ -16,12 +16,12 @@ final class ObjectRead extends Dto
 {
     private function __construct(
         public readonly mixed $value,
-        public readonly StepOutcome|null $unread,
+        public readonly StepOutcome|null $unread = null,
     ) {}
 
     public static function value(mixed $value): self
     {
-        return new self($value, null);
+        return new self($value);
     }
 
     public static function pending(string $reference): self

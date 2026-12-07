@@ -35,7 +35,7 @@ final class IntegrationAccountResource extends Resource
         public readonly string $login,
         public readonly CredentialSource $source,
         public readonly int $authorizationEpoch,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        public readonly CarbonImmutable|null $createdAt = null,
+        public readonly CarbonImmutable|null $updatedAt = null,
     ) {}
 }

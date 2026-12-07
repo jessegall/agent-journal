@@ -22,6 +22,6 @@ final class NotificationChangeResource extends Resource
         public readonly int $version,
         public readonly NotificationMutationType $mutationType,
         public readonly int $sequence,
-        public readonly CarbonImmutable|null $createdAt,
+        public readonly CarbonImmutable|null $createdAt = null,
     ) {}
 }

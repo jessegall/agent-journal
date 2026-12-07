@@ -188,7 +188,7 @@ final class McpCatalogue implements JournalToolNameList, McpRegistration
      * @param  list<class-string>|null  $classes
      * @return array<string, array<string, mixed>>
      */
-    public function toolDefinitionsFor(array|null $classes): array
+    public function toolDefinitionsFor(array|null $classes = null): array
     {
         $definitions = [];
 
@@ -324,7 +324,7 @@ final class McpCatalogue implements JournalToolNameList, McpRegistration
      *
      * @param  list<class-string>|null  $classes
      */
-    private function isListed(object $tool, array|null $classes): bool
+    private function isListed(object $tool, array|null $classes = null): bool
     {
         if ($classes === null) {
             return true;

@@ -43,7 +43,7 @@ final class SegmentSnapshotData extends Data
         public readonly string|null $outcome,
         public readonly array $problems,
         #[Ulid]
-        public readonly string|null $receiptId,
+        public readonly string|null $receiptId = null,
     ) {}
 
     /**
@@ -53,9 +53,9 @@ final class SegmentSnapshotData extends Data
     public static function of(
         SegmentRun $segment,
         SegmentActivity $activity,
-        ReaderPosition|null $position,
-        OutputAssessment|null $result,
-        string|null $receiptId,
+        ReaderPosition|null $position = null,
+        OutputAssessment|null $result = null,
+        string|null $receiptId = null,
     ): self {
         $segmentResource = $segment->asResource();
 
@@ -86,7 +86,7 @@ final class SegmentSnapshotData extends Data
     }
 
     /** @return list<string> */
-    private static function problemCodes(OutputAssessment|null $result): array
+    private static function problemCodes(OutputAssessment|null $result = null): array
     {
         $problems = $result === null ? [] : $result->problems->items();
 

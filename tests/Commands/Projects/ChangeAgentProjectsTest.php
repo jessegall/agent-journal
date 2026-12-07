@@ -59,7 +59,7 @@ final class ChangeAgentProjectsTest extends TestCase
         $folder = $this->journal->readyFolder('manual', 'Manual');
         $choice = new AgentProjectChoiceData($folder->project_id, WorkspaceMode::Direct);
         $assigned = new AgentProjectSetData([$choice], $folder->project_id);
-        $scratch = new AgentProjectSetData([], null);
+        $scratch = new AgentProjectSetData([]);
         $revision = $writer->project_revision;
 
         $this->journal->asOwner(

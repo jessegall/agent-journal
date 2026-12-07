@@ -19,7 +19,7 @@ final class InstallationFailure extends Dto
         public readonly string $sinceAt,
         public readonly int $attempts,
         public readonly bool $isExhausted,
-        public readonly int|null $exitStatus,
+        public readonly int|null $exitStatus = null,
     ) {}
 
     /**

@@ -14,10 +14,10 @@ use Carbon\CarbonImmutable;
 final readonly class ShareListSelection
 {
     public function __construct(
-        public ShareStatus|null $status,
-        public string|null $rootType,
-        public string|null $configurationId,
-        public CarbonImmutable|null $expiresBefore,
-        public string|null $after,
+        public ShareStatus|null $status = null,
+        public string|null $rootType = null,
+        public string|null $configurationId = null,
+        public CarbonImmutable|null $expiresBefore = null,
+        public string|null $after = null,
     ) {}
 }

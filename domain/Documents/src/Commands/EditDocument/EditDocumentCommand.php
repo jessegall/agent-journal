@@ -8,10 +8,17 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use Domain\Documents\Data\DraftReference;
 use Domain\Documents\DocumentCommand;
+use Domain\Documents\Dtos\BodyReplacement;
+use Domain\Documents\Dtos\DetailsChange;
 use Domain\Documents\Dtos\DraftTarget;
+use Domain\Documents\Dtos\SectionEdit;
+use Domain\Documents\Dtos\TextReplacement;
 use Domain\Documents\Policies\DocumentPolicy;
 
 /**
+ * Makes one edit in an open draft at the version the editor holds: a section, the whole body, an exact piece of the
+ * body, or the title and abstract.
+ *
  * @extends DocumentCommand<DraftReference>
  */
 #[Authorize(DocumentPolicy::class, AccessType::Edit)]
@@ -19,8 +26,6 @@ final readonly class EditDocumentCommand extends DocumentCommand
 {
     public function __construct(
         public DraftTarget $draft,
-        public string $section,
-        public string|null $body,
-        public string|null $uploadId = null,
+        public SectionEdit|BodyReplacement|TextReplacement|DetailsChange $change,
     ) {}
 }

@@ -38,7 +38,7 @@ final readonly class CommandCall
         Command $command,
         string $owner,
         bool $readsOneSnapshot,
-        ActorReference|null $actor,
+        ActorReference|null $actor = null,
     ): self {
         return new self($command, $command, $owner, $readsOneSnapshot, $actor);
     }

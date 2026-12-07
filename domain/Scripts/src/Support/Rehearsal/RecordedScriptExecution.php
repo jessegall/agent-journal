@@ -77,7 +77,7 @@ final class RecordedScriptExecution implements ScriptExecution
         return StepOutcome::completed('returned', $guidance);
     }
 
-    private function recordAdmittedCommand(NamedCommand $command, bool|null $response): StepOutcome
+    private function recordAdmittedCommand(NamedCommand $command, bool|null $response = null): StepOutcome
     {
         $this->commands[] = $command->key;
 

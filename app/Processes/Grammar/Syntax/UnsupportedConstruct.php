@@ -40,7 +40,7 @@ final class UnsupportedConstruct
      */
     private readonly array $openers;
 
-    public function __construct(private readonly string|null $terminator)
+    public function __construct(private readonly string|null $terminator = null)
     {
         $this->openers = UnsupportedKeyword::closedBy($terminator);
     }
@@ -118,7 +118,7 @@ final class UnsupportedConstruct
         };
     }
 
-    private function checkReservedWord(bool $wasAtCommandStart, string|null $literal): void
+    private function checkReservedWord(bool $wasAtCommandStart, string|null $literal = null): void
     {
         if ($this->terminator !== null && $wasAtCommandStart && $literal !== null) {
             $this->readReservedWord($literal);

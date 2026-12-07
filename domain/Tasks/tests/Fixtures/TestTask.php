@@ -44,7 +44,7 @@ final readonly class TestTask
     /**
      * The newest wait to start the task ended for this reason, or is still open.
      */
-    public function assertStartWaitEnd(TaskStartWaitEnd|null $end): self
+    public function assertStartWaitEnd(TaskStartWaitEnd|null $end = null): self
     {
         Assert::assertSame($end, $this->tasks->startWaitOf($this->name)->end_reason);
 

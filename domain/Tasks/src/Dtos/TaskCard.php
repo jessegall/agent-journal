@@ -22,6 +22,6 @@ final class TaskCard extends Dto
         #[Hidden]
         public readonly WorkCard $work,
         public readonly TaskStatus $status,
-        public readonly TaskExecution|null $execution,
+        public readonly TaskExecution|null $execution = null,
     ) {}
 }

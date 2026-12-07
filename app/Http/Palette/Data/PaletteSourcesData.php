@@ -21,6 +21,6 @@ final class PaletteSourcesData extends Data
         public readonly string $prefix,
         #[DataCollectionOf(PaletteSourceData::class)]
         public readonly array $sources,
-        public readonly string|null $nextAfter,
+        public readonly string|null $nextAfter = null,
     ) {}
 }

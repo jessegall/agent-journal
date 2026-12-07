@@ -76,7 +76,7 @@ final readonly class EventUnitLifecycle implements CommandFactCollector, UnitOfW
      */
     public function runInOpen(ConnectionInterface $connection, string $owner, Closure $work): mixed
     {
-        return $this->runUnit($connection, $owner, $work, null, null);
+        return $this->runUnit($connection, $owner, $work);
     }
 
     /**
@@ -186,8 +186,8 @@ final readonly class EventUnitLifecycle implements CommandFactCollector, UnitOfW
         ConnectionInterface $connection,
         string $owner,
         Closure $work,
-        PhysicalAttempt|null $attempt,
-        TransactionSetup|null $options,
+        PhysicalAttempt|null $attempt = null,
+        TransactionSetup|null $options = null,
     ): mixed {
         $stack = new EffectStack();
         $logical = $attempt === null ? $this->outerOwner->effectOutcome() : null;
@@ -261,9 +261,9 @@ final readonly class EventUnitLifecycle implements CommandFactCollector, UnitOfW
         ResultWork $results,
         Closure $work,
         string $owner,
-        PhysicalAttempt|null $attempt,
-        TransactionSetup|null $options,
-        EffectOutcome|null $logical,
+        PhysicalAttempt|null $attempt = null,
+        TransactionSetup|null $options = null,
+        EffectOutcome|null $logical = null,
     ): array {
         try {
             if ($options === null || $attempt === null) {
@@ -273,7 +273,7 @@ final readonly class EventUnitLifecycle implements CommandFactCollector, UnitOfW
 
                 $result = $this->transaction->runOn(
                     $connection,
-                    fn () => $this->runWork($unit, $results, $work, $owner, $attempt, null),
+                    fn () => $this->runWork($unit, $results, $work, $owner, $attempt),
                     $options,
                 );
             }
@@ -302,8 +302,8 @@ final readonly class EventUnitLifecycle implements CommandFactCollector, UnitOfW
         ResultWork $results,
         Closure $work,
         string $owner,
-        PhysicalAttempt|null $attempt,
-        EffectOutcome|null $logical,
+        PhysicalAttempt|null $attempt = null,
+        EffectOutcome|null $logical = null,
     ): mixed {
         try {
             $attempt?->open();
@@ -349,8 +349,8 @@ final readonly class EventUnitLifecycle implements CommandFactCollector, UnitOfW
     private function admitEffect(
         string $step,
         ResultWork $results,
-        PhysicalAttempt|null $attempt,
-        EffectOutcome|null $logical,
+        PhysicalAttempt|null $attempt = null,
+        EffectOutcome|null $logical = null,
     ): void {
         if ($attempt === null && $logical === null) {
             throw EffectRefused::for($step, 'the open transaction has no effect owner');

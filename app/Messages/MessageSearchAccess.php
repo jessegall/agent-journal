@@ -53,7 +53,7 @@ final readonly class MessageSearchAccess extends ReadToolSearchAccess
         return $this->editors->isPrivateInbox($inbox->id);
     }
 
-    public function openAction(string $recordId, RecordLocation|null $location): OpenAction
+    public function openAction(string $recordId, RecordLocation|null $location = null): OpenAction
     {
         $requestKey = Str::ulid()->toString();
 

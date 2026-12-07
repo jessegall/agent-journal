@@ -88,7 +88,7 @@ final class UpdateReportsSetupPage extends SetupStepPageLayout
      */
     protected function primary(): SetupActionData
     {
-        return new SetupActionData('Finish setup', null);
+        return new SetupActionData('Finish setup');
     }
 
     protected function isCentred(): bool

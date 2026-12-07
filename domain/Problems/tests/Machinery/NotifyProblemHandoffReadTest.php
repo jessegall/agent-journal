@@ -70,8 +70,6 @@ final class NotifyProblemHandoffReadTest extends TestCase
             ProblemReason::CallRefused,
             "The journal refused the host's call (status 500).",
             'Check that the machine is awake and online.',
-            null,
-            null,
         ));
         $problem->handOff($agent, '01JINBOX000000000000000001', 'ask-1');
         Link::createForKey($problem, Message::linkType(), '01JMESSAGE0000000000000001');

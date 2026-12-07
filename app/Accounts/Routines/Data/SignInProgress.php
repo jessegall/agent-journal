@@ -13,8 +13,8 @@ final class SignInProgress extends Data implements RoutineData
 {
     public function __construct(
         public readonly SignInStatus $status,
-        public readonly string|null $digest,
+        public readonly string|null $digest = null,
         #[Ulid]
-        public readonly string|null $accountId,
+        public readonly string|null $accountId = null,
     ) {}
 }

@@ -22,5 +22,5 @@ interface ScriptMomentRunner
     public function forEvent(string $sessionId, Event $event): Generator;
 
     /** @return Generator<int, Command<mixed>, mixed, AgentText|null> */
-    public function forHook(string $sessionId, HookInput $input, NativeHookObservation|null $observation): Generator;
+    public function forHook(string $sessionId, HookInput $input, NativeHookObservation|null $observation = null): Generator;
 }

@@ -81,7 +81,7 @@ final class ShellRequestDetailResolver extends PageDataResolver
     /**
      * The rule the newest revision of the newest proposal declares, or none while there is no proposal or revision.
      */
-    private function latestRuleOf(RuleProposal|null $proposal): ShellRule|null
+    private function latestRuleOf(RuleProposal|null $proposal = null): ShellRule|null
     {
         if ($proposal === null) {
             return null;
@@ -96,7 +96,7 @@ final class ShellRequestDetailResolver extends PageDataResolver
         return $revision->payload;
     }
 
-    private function activeRule(ShellRequest $request, ShellRule|null $declared): ClassificationRule|null
+    private function activeRule(ShellRequest $request, ShellRule|null $declared = null): ClassificationRule|null
     {
         if ($declared === null) {
             return null;
@@ -109,7 +109,7 @@ final class ShellRequestDetailResolver extends PageDataResolver
             ->first();
     }
 
-    private function proposalOf(RuleProposal $proposal, ClassificationRule|null $active): ProposalData
+    private function proposalOf(RuleProposal $proposal, ClassificationRule|null $active = null): ProposalData
     {
         $proposalResource = $proposal->asResource();
 
@@ -199,7 +199,7 @@ final class ShellRequestDetailResolver extends PageDataResolver
     /**
      * @return list<int>
      */
-    private function unsampledOf(ShellRequest $request, ShellRule|null $declared): array
+    private function unsampledOf(ShellRequest $request, ShellRule|null $declared = null): array
     {
         $statuses = [];
         $endCodes = SegmentRunResolver::sampledEndCodesFor($request)->resolve();

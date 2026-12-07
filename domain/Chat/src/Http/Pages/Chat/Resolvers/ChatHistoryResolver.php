@@ -29,7 +29,7 @@ final class ChatHistoryResolver extends PageDataResolver implements ScrollPageRe
         private readonly string $pageName,
         private readonly string $scope,
         private readonly int $requestId,
-        private readonly string|null $anchor,
+        private readonly string|null $anchor = null,
     ) {}
 
     public static function forInbox(

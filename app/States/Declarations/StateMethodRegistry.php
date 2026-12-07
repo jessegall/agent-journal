@@ -333,7 +333,7 @@ final class StateMethodRegistry
     }
 
     /** @return class-string<Event>|null */
-    private function eventForListener(ReflectedMethod $method, string $name, string|null $parameterClass): string|null
+    private function eventForListener(ReflectedMethod $method, string $name, string|null $parameterClass = null): string|null
     {
         $takesEvent = $parameterClass !== null
             && Reflector::factory()->is($parameterClass, Event::class);

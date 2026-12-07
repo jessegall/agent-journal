@@ -94,7 +94,7 @@ final class RuleProposal extends JournalModel implements ProjectOwned, RootModel
         ActorReference $author,
         string $requestId,
         ProposedRule $proposed,
-        ShellRequest|null $replies,
+        ShellRequest|null $replies = null,
     ): self {
         $proposal = new self();
         $proposal->setDraft($project, $author, $requestId, $proposed, $replies);
@@ -269,7 +269,7 @@ final class RuleProposal extends JournalModel implements ProjectOwned, RootModel
         ActorReference $author,
         string $requestId,
         ProposedRule $proposed,
-        ShellRequest|null $replies,
+        ShellRequest|null $replies = null,
     ): void {
         $this->project_id = $project->id;
         $this->scope = $proposed->rule->scope;

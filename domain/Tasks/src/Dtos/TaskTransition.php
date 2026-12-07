@@ -25,6 +25,6 @@ final class TaskTransition extends Dto
         public readonly int|null $runNumber,
         public readonly TaskStatus $fromStatus,
         public readonly TaskStatus $toStatus,
-        public readonly string|null $text,
+        public readonly string|null $text = null,
     ) {}
 }

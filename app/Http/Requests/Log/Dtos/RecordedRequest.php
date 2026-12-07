@@ -29,9 +29,9 @@ final class RecordedRequest extends Dto
         public readonly ReadCount $reads,
         public readonly ActorReference|null $actor,
         public readonly array $requestHeaders,
-        public readonly CutText|null $requestBody,
-        public readonly string|null $responseContentType,
-        public readonly CutText|null $responseBody,
+        public readonly CutText|null $requestBody = null,
+        public readonly string|null $responseContentType = null,
+        public readonly CutText|null $responseBody = null,
     ) {}
 
     public static function of(

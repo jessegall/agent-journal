@@ -79,7 +79,7 @@ trait ReadsOutlinePages
     /**
      * Where the phase's task page continues; with no phase asked for, its tasks start at the first.
      */
-    private function tasksAfter(int|null $phase): int
+    private function tasksAfter(int|null $phase = null): int
     {
         if ($phase === null) {
             return 0;

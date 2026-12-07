@@ -12,7 +12,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
  */
 final readonly class DistinctListRule implements ValidationRule
 {
-    public function __construct(private string|null $field) {}
+    public function __construct(private string|null $field = null) {}
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {

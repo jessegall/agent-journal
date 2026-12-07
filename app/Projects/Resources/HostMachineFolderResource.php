@@ -22,6 +22,6 @@ final class HostMachineFolderResource extends Resource
         public readonly string $projectId,
         public readonly string $hostMachineName,
         public readonly string $path,
-        public readonly CarbonImmutable|null $createdAt,
+        public readonly CarbonImmutable|null $createdAt = null,
     ) {}
 }

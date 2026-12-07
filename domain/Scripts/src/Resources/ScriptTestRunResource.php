@@ -35,7 +35,7 @@ final class ScriptTestRunResource extends Resource
         public readonly FlowGraphData|null $flow = null,
     ) {}
 
-    public static function forRun(ScriptTestRun $run, string|null $cancelAddress): self
+    public static function forRun(ScriptTestRun $run, string|null $cancelAddress = null): self
     {
         $stepCount = count($run->scenario->steps);
         $flow = FlowGraphData::fromCompiled($run->compiled);

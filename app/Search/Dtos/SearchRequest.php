@@ -25,8 +25,8 @@ final class SearchRequest extends Dto
         public readonly SearchText|null $words,
         public readonly string|null $within,
         public readonly int $limit,
-        public readonly string|null $continuation,
-        public readonly string|null $prefix,
+        public readonly string|null $continuation = null,
+        public readonly string|null $prefix = null,
     ) {}
 
     /**
@@ -114,13 +114,13 @@ final class SearchRequest extends Dto
             throw SearchRequestInvalid::conflicting('continuation', 'discover');
         }
 
-        return new self(SearchRequestType::Continuation, null, null, $limit, $continuation, null);
+        return new self(SearchRequestType::Continuation, null, null, $limit, $continuation);
     }
 
     /**
      * @throws SearchRequestInvalid
      */
-    private static function checkedLimit(int|null $limit): int
+    private static function checkedLimit(int|null $limit = null): int
     {
         if ($limit === null) {
             return self::DEFAULT_LIMIT;
@@ -133,7 +133,7 @@ final class SearchRequest extends Dto
         return $limit;
     }
 
-    private static function scope(string|null $within): string|null
+    private static function scope(string|null $within = null): string|null
     {
         if ($within === null) {
             return null;
@@ -142,7 +142,7 @@ final class SearchRequest extends Dto
         return trim($within);
     }
 
-    private static function trimmedPrefix(string|null $prefix): string
+    private static function trimmedPrefix(string|null $prefix = null): string
     {
         if ($prefix === null) {
             return '';
@@ -182,6 +182,6 @@ final class SearchRequest extends Dto
 
         $scope = self::scope($within);
 
-        return new self(SearchRequestType::Fresh, SearchText::fromInput($query), $scope, $checkedLimit, null, null);
+        return new self(SearchRequestType::Fresh, SearchText::fromInput($query), $scope, $checkedLimit);
     }
 }

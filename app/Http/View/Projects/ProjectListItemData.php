@@ -17,7 +17,7 @@ final class ProjectListItemData extends ListPageItemData
     public static function fromFolder(
         string $id,
         string $label,
-        string|null $path,
+        string|null $path = null,
         string|null $href = null,
     ): self {
         if ($path === null) {

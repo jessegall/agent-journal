@@ -52,7 +52,7 @@ final class ShareAuditResolver extends PageDataResolver implements ScrollPageRes
         );
     }
 
-    private function auditPage(Share $share, string|null $after): ShareAuditPage
+    private function auditPage(Share $share, string|null $after = null): ShareAuditPage
     {
         $found = ShareAuditSubject::pageFor($share, $after, self::ITEMS)->many()->resolve()->values();
         $items = $found->take(self::ITEMS);

@@ -22,7 +22,7 @@ final readonly class MemoryReadResult
         private TextFieldPagerContract $fields,
     ) {}
 
-    public function read(string $id, string|null $cursor): ToolResult
+    public function read(string $id, string|null $cursor = null): ToolResult
     {
         $selection = new MemoryCardSelection($this->actors->actor(), $id);
         $memory = MemoryCardResolver::of($selection)->resolve();

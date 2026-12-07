@@ -12,11 +12,11 @@ use PhpOption\Option;
  */
 final readonly class CommentPosition
 {
-    private function __construct(public TextRange|null $range) {}
+    private function __construct(public TextRange|null $range = null) {}
 
     public static function wholeRecord(): self
     {
-        return new self(null);
+        return new self();
     }
 
     public static function inText(TextRange $range): self

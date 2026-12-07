@@ -23,7 +23,7 @@ final class RunOutcomeResource extends Resource
         public readonly RunLogicalResult $result,
         public readonly RunResultSource $source,
         public readonly int $version,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        public readonly CarbonImmutable|null $createdAt = null,
+        public readonly CarbonImmutable|null $updatedAt = null,
     ) {}
 }

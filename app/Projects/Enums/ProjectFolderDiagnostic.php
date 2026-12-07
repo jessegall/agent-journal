@@ -37,7 +37,7 @@ enum ProjectFolderDiagnostic: string
      * The sentence for a code the manager reported, nothing for no code; a code this list does not know is shown as the
      * manager wrote it.
      */
-    public static function sentenceFor(string|null $code): string|null
+    public static function sentenceFor(string|null $code = null): string|null
     {
         if ($code === null) {
             return null;

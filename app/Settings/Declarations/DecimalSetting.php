@@ -39,8 +39,8 @@ final readonly class DecimalSetting implements Setting
         public Decimal $defaultValue,
         public int $precision,
         public int $scale,
-        public Decimal|null $minimum,
-        public Decimal|null $maximum,
+        public Decimal|null $minimum = null,
+        public Decimal|null $maximum = null,
         public string|null $description = null,
     ) {}
 
@@ -149,7 +149,7 @@ final readonly class DecimalSetting implements Setting
             'maximum' => $this->maximum?->text,
         ];
 
-        return DecimalConstraintsData::from(array_filter($limits, fn (int|string|null $limit) => $limit !== null));
+        return DecimalConstraintsData::from(array_filter($limits, fn (int|string|null $limit = null) => $limit !== null));
     }
 
     private function checkedDefault(Decimal $default): Decimal

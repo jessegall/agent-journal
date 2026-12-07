@@ -57,7 +57,7 @@ final class RecordSettlement extends JournalModel implements RootModel
         string $parentId,
         Actor $actor,
         string $reason,
-        int|null $revisionNumber,
+        int|null $revisionNumber = null,
     ): self {
         $recordSettlement = new self();
         $recordSettlement->setSettlement($parentType, $parentId, $actor, $reason, $revisionNumber);
@@ -105,7 +105,7 @@ final class RecordSettlement extends JournalModel implements RootModel
         string $parentId,
         Actor $actor,
         string $reason,
-        int|null $revisionNumber,
+        int|null $revisionNumber = null,
     ): void {
         $this->parent_type = $parentType;
         $this->parent_id = $parentId;

@@ -11,11 +11,13 @@ use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
 use Domain\Documents\Commands\RecoverDraft\RecoverDraftCommand;
 use Domain\Documents\Data\DraftReference;
 use Domain\Documents\Dtos\DraftTarget;
+use Domain\Documents\Dtos\SectionEdit;
 use Domain\Documents\Exceptions\DraftMissing;
 use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Models\RetainedDraft;
 use Domain\Documents\Tests\TestCase;
 use Illuminate\Support\Str;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\TestProjectFactory;
@@ -30,6 +32,11 @@ final class RecoverDraftTest extends TestCase
     use RefreshHookDatabase;
 
     private const string INVALID_TABLE = "| Missing | Dashes |\n| A | B |";
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
+    }
 
     public function test_a_kept_draft_opens_again_as_the_documents_draft(): void
     {
@@ -63,7 +70,7 @@ final class RecoverDraftTest extends TestCase
         )->get();
         $opened = $this->journal->run(new OpenDocumentCommand($document->id, 1))->get();
         $target = new DraftTarget($document->id, $opened->token, $opened->version);
-        $this->journal->run(new EditDocumentCommand($target, '1', self::INVALID_TABLE));
+        $this->journal->run(new EditDocumentCommand($target, new SectionEdit('1', self::INVALID_TABLE)));
         $this->journal->asOwner(new StopAgentCommand($subagent->id));
 
         return RetainedDraft::query()->sole()->id;

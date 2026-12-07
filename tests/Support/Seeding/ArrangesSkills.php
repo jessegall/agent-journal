@@ -22,14 +22,16 @@ trait ArrangesSkills
      */
     public function skill(string $key, SkillDraft $draft): self
     {
-        $this->run(new CreateSkillCommand(key: $key, requestId: "create-{$key}", draft: $draft));
+        $this->run(new CreateSkillCommand("create-{$key}", $key, $draft));
 
         return $this;
     }
 
     public function skillRevisionOf(string $key): SkillRevision
     {
-        return Skill::query()->withoutGlobalScopes()->withKey(SkillKey::fromString($key))->sole()->currentRevision()->firstOrFail();
+        return Skill::query()->withoutGlobalScopes()->withKey(
+            SkillKey::fromString($key),
+        )->sole()->currentRevision()->firstOrFail();
     }
 
     /**

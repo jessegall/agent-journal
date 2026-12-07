@@ -112,7 +112,7 @@ abstract class JournalModel extends Model implements EventSource, Identifiable, 
         return app(ChildChangeGuard::class);
     }
 
-    private function timeAt(string|null $column): CarbonImmutable|null
+    private function timeAt(string|null $column = null): CarbonImmutable|null
     {
         if ($column === null) {
             return null;

@@ -10,7 +10,7 @@ final readonly class WaitDefinition
 {
     public function __construct(
         public RequestDescription $request,
-        public DateTimeImmutable|null $dueAt,
-        public Await|null $await,
+        public DateTimeImmutable|null $dueAt = null,
+        public Await|null $await = null,
     ) {}
 }

@@ -14,6 +14,6 @@ final readonly class PublicCommentPage
      */
     public function __construct(
         public array $comments,
-        public string|null $next,
+        public string|null $next = null,
     ) {}
 }

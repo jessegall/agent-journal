@@ -23,8 +23,8 @@ final class NumberGroupResource extends Resource
         public readonly string $holderId,
         public readonly string $recordType,
         public readonly int $lastNumber,
-        public readonly CarbonImmutable|null $retiredAt,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        public readonly CarbonImmutable|null $retiredAt = null,
+        public readonly CarbonImmutable|null $createdAt = null,
+        public readonly CarbonImmutable|null $updatedAt = null,
     ) {}
 }

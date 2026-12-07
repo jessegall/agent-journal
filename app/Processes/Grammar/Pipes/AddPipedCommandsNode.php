@@ -44,7 +44,7 @@ final readonly class AddPipedCommandsNode implements Pipe
     private function negatedPipeline(TreeDraft $draft, int $pipeline, int $negationStart): NodeRead
     {
         $range = new SourceRange($negationStart, $draft->range($pipeline)->end);
-        $negation = $draft->add(NodeType::Negation, $range, null);
+        $negation = $draft->add(NodeType::Negation, $range);
         $draft->adopt($negation, $pipeline);
 
         return new NodeRead($negation);

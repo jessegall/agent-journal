@@ -25,8 +25,8 @@ final class SessionTurnResource extends Resource
         public readonly string|null $liveSessionClaim,
         public readonly SessionTurnStatus $status,
         public readonly string $prompt,
-        public readonly CarbonImmutable|null $promptAcceptedAt,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        public readonly CarbonImmutable|null $promptAcceptedAt = null,
+        public readonly CarbonImmutable|null $createdAt = null,
+        public readonly CarbonImmutable|null $updatedAt = null,
     ) {}
 }

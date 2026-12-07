@@ -17,7 +17,7 @@ final readonly class ReceiptRetention
 {
     private const int STANDARD_DAYS = 30;
 
-    private function __construct(public int $retentionDays, public int|null $refusalDays) {}
+    private function __construct(public int $retentionDays, public int|null $refusalDays = null) {}
 
     public static function standard(): self
     {
@@ -47,7 +47,7 @@ final readonly class ReceiptRetention
             throw CommandDeclarationInvalid::for($command, 'RetainedActorRequestKey answers for at least a day');
         }
 
-        return new self($declaration->resultDays, null);
+        return new self($declaration->resultDays);
     }
 
     public function repliesUntil(CarbonImmutable $taken): CarbonImmutable

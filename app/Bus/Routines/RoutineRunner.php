@@ -198,7 +198,7 @@ final readonly class RoutineRunner
         }
 
         if ($outcome->tag === OutcomeTag::Thrown) {
-            $this->history->finishUpdate($update, $result->position, OutcomeTag::Thrown, null);
+            $this->history->finishUpdate($update, $result->position, OutcomeTag::Thrown);
 
             return;
         }

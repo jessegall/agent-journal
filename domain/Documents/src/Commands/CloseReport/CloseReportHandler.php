@@ -42,6 +42,6 @@ final readonly class CloseReportHandler extends DocumentCommandHandler
         $report = $this->report->resolve();
 
         $this->changes->requireChangeOf($report);
-        $this->settling->settle($report, $command->actor(), $command->reason, null);
+        $this->settling->settle($report, $command->actor(), $command->reason);
     }
 }

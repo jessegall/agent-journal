@@ -40,7 +40,7 @@ final class TerminalOutputResolver extends PageDataResolver implements ScrollPag
         private readonly TerminalPosition|null $position,
         private readonly string|null $token,
         private readonly int $requestId,
-        private readonly StreamPositionData|null $anchor,
+        private readonly StreamPositionData|null $anchor = null,
     ) {}
 
     public static function forOccurrence(

@@ -18,7 +18,7 @@ final readonly class UnparsedList
         public GrammarContext $context,
         public int $parent,
         public int $depth,
-        public TokenType|null $closing,
+        public TokenType|null $closing = null,
     ) {}
 
     public function andOr(): UnparsedNode

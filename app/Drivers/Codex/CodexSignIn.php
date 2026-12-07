@@ -26,7 +26,6 @@ final readonly class CodexSignIn implements ContainerSignIn
             'Sign in with ChatGPT',
             "Enter a short code on OpenAI's site. The rest happens by itself.",
             'Your ChatGPT subscription pays for what agents use.',
-            null,
         );
     }
 

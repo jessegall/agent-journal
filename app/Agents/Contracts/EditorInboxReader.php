@@ -24,7 +24,7 @@ interface EditorInboxReader
     public function currentForSubject(string $subjectKey, ActorReference $owner): EditorInbox|null;
 
     /** @return (Closure(string): AfterCommit)|null */
-    public function admitPost(string $inboxId, ActorReference $sender, int|null $saveVersion): Closure|null;
+    public function admitPost(string $inboxId, ActorReference $sender, int|null $saveVersion = null): Closure|null;
 
     public function admitClosingWords(string $inboxId, Agent $agent): ClosingWordsAdmission;
 

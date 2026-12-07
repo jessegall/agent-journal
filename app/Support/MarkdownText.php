@@ -228,7 +228,7 @@ final readonly class MarkdownText
             $bytes += strlen($line) + 1;
         }
 
-        return new TextExcerpt(implode("\n", $taken), $first, $last, null);
+        return new TextExcerpt(implode("\n", $taken), $first, $last);
     }
 
     /**
@@ -325,7 +325,7 @@ final readonly class MarkdownText
      */
     public static function safeHtmlOf(string $text): string
     {
-        return self::rendered($text, null);
+        return self::rendered($text);
     }
 
     /**
@@ -356,7 +356,7 @@ final readonly class MarkdownText
      */
     public static function publicHtmlOf(string $text): string
     {
-        $rendered = self::rendered($text, null);
+        $rendered = self::rendered($text);
 
         return (string) preg_replace_callback(
             '/<a rel="noopener noreferrer" href="([^"]*)">(.*?)<\/a>/s',
@@ -369,7 +369,7 @@ final readonly class MarkdownText
      * Renders safely; with a first line, each block is marked with its source lines after that offset. Raw HTML is
      * escaped, so an author can never write these marks.
      */
-    private static function rendered(string $text, int|null $firstLine): string
+    private static function rendered(string $text, int|null $firstLine = null): string
     {
         $environment = self::coreEnvironment([]);
 

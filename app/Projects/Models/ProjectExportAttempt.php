@@ -75,7 +75,7 @@ final class ProjectExportAttempt extends JournalModel implements RootModel
      * A request of the actor, by the digest of its one-time code, with the name of the folder the browser chose when
      * it had a chooser.
      */
-    public static function create(ActorReference $actor, string $codeDigest, string|null $folderName): self
+    public static function create(ActorReference $actor, string $codeDigest, string|null $folderName = null): self
     {
         $attempt = new self();
         $attempt->prepare($actor, $codeDigest, $folderName);
@@ -91,7 +91,7 @@ final class ProjectExportAttempt extends JournalModel implements RootModel
      * The script reported the folder's real path, and the name of its machine and the digest of the folder key it
      * made when that is not the journal's: its code is spent, and the owner has a fresh while to confirm.
      */
-    public function recordPath(string $path, string|null $hostMachineName, string|null $folderKeyDigest): void
+    public function recordPath(string $path, string|null $hostMachineName = null, string|null $folderKeyDigest = null): void
     {
         $this->assertCanReport();
         $this->setReport($path, $hostMachineName, $folderKeyDigest);
@@ -231,7 +231,7 @@ final class ProjectExportAttempt extends JournalModel implements RootModel
         };
     }
 
-    private function setReport(string $path, string|null $hostMachineName, string|null $folderKeyDigest): void
+    private function setReport(string $path, string|null $hostMachineName = null, string|null $folderKeyDigest = null): void
     {
         $this->report_status_digest = self::reportStatusDigestOf($this->code_digest);
         $this->code_digest = null;
@@ -242,7 +242,7 @@ final class ProjectExportAttempt extends JournalModel implements RootModel
         $this->expires_at = CarbonImmutable::now()->addMinutes(self::MINUTE_LIMIT);
     }
 
-    private function prepare(ActorReference $actor, string $codeDigest, string|null $folderName): void
+    private function prepare(ActorReference $actor, string $codeDigest, string|null $folderName = null): void
     {
         $this->belongTo($actor);
         $this->code_digest = $codeDigest;

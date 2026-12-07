@@ -25,11 +25,11 @@ final class PaletteHitData extends Data
         public readonly string $recordType,
         #[Ulid]
         public readonly string $recordId,
-        public readonly string|null $locationLabel,
-        public readonly string|null $href,
+        public readonly string|null $locationLabel = null,
+        public readonly string|null $href = null,
     ) {}
 
-    public static function of(EmittedHit $hit, string|null $href): self
+    public static function of(EmittedHit $hit, string|null $href = null): self
     {
         return new self(
             $hit->sourceKey,

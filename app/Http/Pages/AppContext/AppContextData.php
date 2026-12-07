@@ -255,7 +255,7 @@ final class AppContextData extends Data
     {
         $actor = $this->actors->actor();
 
-        return $this->notificationFeed->page($actor, null);
+        return $this->notificationFeed->page($actor);
     }
 
     /**

@@ -361,8 +361,8 @@ final readonly class TieredSearch implements TieredSearchContract
         SearchQuery $query,
         TieredSearchSource $source,
         HitIdentity $candidate,
-        Model|null $model,
-        SearchResult|null $reference,
+        Model|null $model = null,
+        SearchResult|null $reference = null,
     ): SearchResult|null {
         if ($model === null || ! $source->admitsOpen($candidate->recordId)) {
             return null;

@@ -29,7 +29,7 @@ final class PhaseHeadingData extends Data
         public readonly bool $isCurrent,
     ) {}
 
-    public static function ofPhase(Phase $phase, int|null $currentPhase): self
+    public static function ofPhase(Phase $phase, int|null $currentPhase = null): self
     {
         $phaseResource = $phase->asResource();
 

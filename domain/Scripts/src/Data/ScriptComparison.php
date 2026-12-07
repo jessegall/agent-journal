@@ -11,7 +11,7 @@ final class ScriptComparison extends Data
 {
     public function __construct(
         public readonly ComparisonOperator $operator,
-        public readonly bool|int|float|string|null $literal,
+        public readonly bool|int|float|string|null $literal = null,
     ) {}
 
     public function label(): string

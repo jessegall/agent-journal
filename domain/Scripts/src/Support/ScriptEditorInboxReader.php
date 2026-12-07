@@ -35,7 +35,7 @@ final readonly class ScriptEditorInboxReader implements EditorInboxReader
         return $this->activeConversation($agent);
     }
 
-    private function activeConversation(Agent|null $agent): EditorInbox|null
+    private function activeConversation(Agent|null $agent = null): EditorInbox|null
     {
         $binding = $agent?->currentScriptEditorBinding;
 
@@ -90,7 +90,7 @@ final readonly class ScriptEditorInboxReader implements EditorInboxReader
     }
 
     /** @return (Closure(string): AfterCommit)|null */
-    public function admitPost(string $inboxId, ActorReference $sender, int|null $saveVersion): Closure|null
+    public function admitPost(string $inboxId, ActorReference $sender, int|null $saveVersion = null): Closure|null
     {
         $found = $this->lockedBindingIn($inboxId);
 
@@ -104,7 +104,7 @@ final readonly class ScriptEditorInboxReader implements EditorInboxReader
         return fn (string $messageId): AfterCommit => $this->recordPost($binding, $messageId, $saveVersion);
     }
 
-    private function recordPost(ScriptEditorBinding $binding, string $messageId, int|null $saveVersion): AfterCommit
+    private function recordPost(ScriptEditorBinding $binding, string $messageId, int|null $saveVersion = null): AfterCommit
     {
         $followUp = $this->extendDeadline($binding);
 

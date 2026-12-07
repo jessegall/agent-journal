@@ -18,6 +18,6 @@ final class RehearsedEffectList extends Dto
         public readonly array $commands,
         public readonly array $refused,
         public readonly array $receipts,
-        public readonly string|null $guidance,
+        public readonly string|null $guidance = null,
     ) {}
 }

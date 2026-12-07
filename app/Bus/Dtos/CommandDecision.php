@@ -11,11 +11,11 @@ use Spatie\LaravelData\Dto;
 
 final class CommandDecision extends Dto
 {
-    private function __construct(private readonly CommandAdmissionRefused|null $refusal) {}
+    private function __construct(private readonly CommandAdmissionRefused|null $refusal = null) {}
 
     public static function allow(): self
     {
-        return new self(null);
+        return new self();
     }
 
     public static function refuse(RefusalCode $code, string $reason, RecoveryCall|null $recovery = null): self

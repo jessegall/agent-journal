@@ -58,7 +58,7 @@ final class FileContentCache
         }
 
         $bytes = $this->fresh($stat, $loader);
-        $this->keep(new KeptFile($stat, $bytes, null));
+        $this->keep(new KeptFile($stat, $bytes));
 
         return $bytes;
     }

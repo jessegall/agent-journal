@@ -37,7 +37,7 @@ final class ExecStart extends Dto
     public function __construct(
         public readonly array $command,
         public readonly string $user,
-        public readonly string|null $workingFolder,
+        public readonly string|null $workingFolder = null,
     ) {}
 
     /**
@@ -47,7 +47,7 @@ final class ExecStart extends Dto
      */
     public static function watched(array $arguments): self
     {
-        return new self([...self::WATCHED_START, ...$arguments], self::CONTAINER_USER, null);
+        return new self([...self::WATCHED_START, ...$arguments], self::CONTAINER_USER);
     }
 
     /**
@@ -58,7 +58,6 @@ final class ExecStart extends Dto
         return new self(
             ['sh', '-c', 'kill -s "$1" -- "-$2"', 'journal-signal', $signal->value, (string) $group],
             self::CONTAINER_USER,
-            null,
         );
     }
 }

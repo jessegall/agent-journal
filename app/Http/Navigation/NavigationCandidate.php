@@ -21,7 +21,7 @@ final readonly class NavigationCandidate
         public RegisteredNavigation $navigation,
         public array $path,
         public array $children,
-        public int|null $contribution,
+        public int|null $contribution = null,
     ) {}
 
     /**

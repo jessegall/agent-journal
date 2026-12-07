@@ -79,7 +79,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
         $session = $this->changeableSession();
 
         if ($session !== null && self::isModelChange($session, $options)) {
-            yield new ChangeAgentRunSettingsCommand($session->agent_id, $session->id, $command->model, null);
+            yield new ChangeAgentRunSettingsCommand($session->agent_id, $session->id, $command->model);
 
             return;
         }
@@ -113,7 +113,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
      *
      * @throws CommandRefusal
      */
-    private function assertChangeable(AgentSession|null $session): void
+    private function assertChangeable(AgentSession|null $session = null): void
     {
         if ($session === null) {
             return;

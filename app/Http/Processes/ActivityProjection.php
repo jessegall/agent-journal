@@ -94,7 +94,7 @@ final readonly class ActivityProjection
         return (int) abs($until->diffInSeconds($started));
     }
 
-    private function latestLine(OutputChunk|null $newest): string|null
+    private function latestLine(OutputChunk|null $newest = null): string|null
     {
         if ($newest === null) {
             return null;

@@ -19,6 +19,6 @@ final class SkillRefreshRequestResource extends Resource
         #[Ulid]
         public readonly string $skillRevisionId,
         public readonly bool $isRetirement,
-        public readonly CarbonImmutable|null $publishedAt,
+        public readonly CarbonImmutable|null $publishedAt = null,
     ) {}
 }

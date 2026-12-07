@@ -38,7 +38,7 @@ final readonly class CallKey
      *
      * @throws CallKeyInvalid
      */
-    public static function fromOption(string|null $option): self
+    public static function fromOption(string|null $option = null): self
     {
         return new self($option);
     }

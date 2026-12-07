@@ -17,13 +17,13 @@ final class ScriptTestFrame extends Data
         public readonly string $agent,
         public readonly string $session,
         public readonly int $nextOrdinal,
-        public readonly string|null $lastTrigger,
-        public readonly int|null $lastLine,
+        public readonly string|null $lastTrigger = null,
+        public readonly int|null $lastLine = null,
     ) {}
 
     public static function begin(): self
     {
-        return new self((string) Str::ulid(), (string) Str::ulid(), 1, null, null);
+        return new self((string) Str::ulid(), (string) Str::ulid(), 1);
     }
 
     public function target(): StackTarget

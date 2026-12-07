@@ -52,7 +52,7 @@ final readonly class RecordMenuBuilder implements RecordMenusContract
     {
         $menu = $this->declarations->menu($menuKey);
 
-        return $this->menuOf($menu, [(string) $menu->recordParameter => $record], null);
+        return $this->menuOf($menu, [(string) $menu->recordParameter => $record]);
     }
 
     public function forViewer(RecordMenuTargetData $target): LayoutMenuData
@@ -70,7 +70,7 @@ final readonly class RecordMenuBuilder implements RecordMenusContract
 
     public function general(string $menuKey): LayoutMenuData
     {
-        return $this->menuOf($this->declarations->menu($menuKey), [], null);
+        return $this->menuOf($this->declarations->menu($menuKey), []);
     }
 
     /**
@@ -79,7 +79,7 @@ final readonly class RecordMenuBuilder implements RecordMenusContract
      *
      * @param  array<string, string>  $routeValues
      */
-    private function menuOf(RegisteredMenu $menu, array $routeValues, MenuRecord|null $record): LayoutMenuData
+    private function menuOf(RegisteredMenu $menu, array $routeValues, MenuRecord|null $record = null): LayoutMenuData
     {
         $grouped = [];
 
@@ -115,7 +115,7 @@ final readonly class RecordMenuBuilder implements RecordMenusContract
      *
      * @return list<SelectedMenuItem>
      */
-    private function selected(RegisteredMenu $menu, RegisteredMenuItem $item, MenuRecord|null $record): array
+    private function selected(RegisteredMenu $menu, RegisteredMenuItem $item, MenuRecord|null $record = null): array
     {
         if (! $this->isVisible($menu, $item)) {
             return [];
@@ -134,7 +134,7 @@ final readonly class RecordMenuBuilder implements RecordMenusContract
      * What the item does: its declared route, or the choice its resolver makes from the record, none when it refuses
      * or no record was read.
      */
-    private function choiceOf(RegisteredMenuItem $item, MenuRecord|null $record): RecordMenuChoice|null
+    private function choiceOf(RegisteredMenuItem $item, MenuRecord|null $record = null): RecordMenuChoice|null
     {
         $declared = $item->menuItem;
 

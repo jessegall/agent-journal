@@ -19,8 +19,8 @@ final class ShareInstallationResource extends Resource
         #[Ulid]
         public readonly string $id,
         public readonly string $name,
-        public readonly CarbonImmutable|null $runLeaseEndsAt,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        public readonly CarbonImmutable|null $runLeaseEndsAt = null,
+        public readonly CarbonImmutable|null $createdAt = null,
+        public readonly CarbonImmutable|null $updatedAt = null,
     ) {}
 }

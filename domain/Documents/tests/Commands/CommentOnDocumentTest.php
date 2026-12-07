@@ -14,20 +14,21 @@ use App\Support\Data\RecordIdentity;
 use App\Support\IdListPage;
 use App\Support\RecordReference;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
-use Domain\Comments\Commands\PostTextComment\PostTextCommentCommand;
 use Domain\Comments\Contracts\CommentRepository;
 use Domain\Comments\Data\RecordCommentView;
 use Domain\Comments\Data\TextCommentLocation;
 use Domain\Comments\Data\TextCommentView;
+use Domain\Comments\Dtos\Support\CommentPosition;
 use Domain\Comments\Exceptions\AnchorMismatch;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Support\Text\Dtos\TextRange;
 use Domain\Documents\Commands\CloseDocument\CloseDocumentCommand;
 use Domain\Documents\Commands\CommentOnDocument\CommentOnDocumentCommand;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
+use Domain\Documents\Commands\EditDocument\EditDocumentCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
-use Domain\Documents\Commands\ReplaceDocumentText\ReplaceDocumentTextCommand;
 use Domain\Documents\Contracts\Documents\DocumentRepository;
+use Domain\Documents\Dtos\TextReplacement;
 use Domain\Documents\Exceptions\DocumentMissing;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Tests\TestCase;
@@ -149,27 +150,30 @@ final class CommentOnDocumentTest extends TestCase
         );
 
         $section = $this->bus()->run(
-            new PostTextCommentCommand(
+            new PostCommentCommand(
                 $this->documentNumbered(2),
-                body: 'About the third part.',
-                range: TextRange::section('1', 3),
-                submissionKey: (string) Str::uuid(),
+                CommentPosition::inText(TextRange::section('1', 3)),
+                'About the third part.',
+                (string) Str::uuid(),
             ),
         )->get()->id;
 
         $lines = $this->bus()->run(
-            new PostTextCommentCommand(
+            new PostCommentCommand(
                 $this->documentNumbered(2),
-                body: 'About these lines.',
-                range: TextRange::lines('1', 2, 5),
-                submissionKey: (string) Str::uuid(),
+                CommentPosition::inText(TextRange::lines('1', 2, 5)),
+                'About these lines.',
+                (string) Str::uuid(),
             ),
         )->get()->id;
 
         $draft = $this->bus()->run(new OpenDocumentCommand('2'))->get();
 
         $draft = $this->bus()->run(
-            new ReplaceDocumentTextCommand($draft->target(), self::THIRD_EXCERPT, 'A rewritten third part.'),
+            new EditDocumentCommand(
+                $draft->target(),
+                new TextReplacement(self::THIRD_EXCERPT, 'A rewritten third part.'),
+            ),
         )->get();
 
         $this->bus()->run(new CloseDocumentCommand($draft->target()));
@@ -260,12 +264,14 @@ final class CommentOnDocumentTest extends TestCase
 
     private function commentOnWhole(string $body): void
     {
-        $this->bus()->run(new PostCommentCommand($this->document(), $body, (string) Str::uuid()));
+        $this->bus()->run(
+            new PostCommentCommand($this->document(), CommentPosition::wholeRecord(), $body, (string) Str::uuid()),
+        );
     }
 
     private function commentOnText(string $body, TextRange $range): void
     {
         $key = (string) Str::uuid();
-        $this->bus()->run(new PostTextCommentCommand($this->document(), body: $body, range: $range, submissionKey: $key));
+        $this->bus()->run(new PostCommentCommand($this->document(), CommentPosition::inText($range), $body, $key));
     }
 }

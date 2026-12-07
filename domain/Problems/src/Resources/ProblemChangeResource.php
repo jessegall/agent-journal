@@ -23,7 +23,7 @@ final class ProblemChangeResource extends Resource
         #[Ulid]
         public readonly string|null $problemId,
         public readonly ProblemTransitionType $transition,
-        public readonly string|null $label,
-        public readonly CarbonImmutable|null $createdAt,
+        public readonly string|null $label = null,
+        public readonly CarbonImmutable|null $createdAt = null,
     ) {}
 }

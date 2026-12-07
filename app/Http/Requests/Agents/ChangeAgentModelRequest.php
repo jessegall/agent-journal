@@ -40,7 +40,6 @@ final class ChangeAgentModelRequest extends FormRequest
             $agentId,
             $this->string('sessionId')->lower()->toString(),
             $this->string('model')->toString(),
-            null,
         );
     }
 }

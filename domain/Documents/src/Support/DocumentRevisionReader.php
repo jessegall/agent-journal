@@ -18,7 +18,7 @@ final readonly class DocumentRevisionReader
         return $document->currentRevision;
     }
 
-    public static function published(Document $document, string|null $version): DocumentRevision
+    public static function published(Document $document, string|null $version = null): DocumentRevision
     {
         if ($version !== null && ! ctype_digit($version)) {
             throw TextVersionUnavailable::named($version);
@@ -31,7 +31,7 @@ final readonly class DocumentRevisionReader
     }
 
     /** @return Option<DocumentRevision> */
-    private static function findPublished(Document $document, string|null $version): Option
+    private static function findPublished(Document $document, string|null $version = null): Option
     {
         if ($version === null) {
             return Option::fromValue($document->currentPublishedRevision);

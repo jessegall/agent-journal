@@ -12,5 +12,5 @@ use Spatie\LaravelData\Dto;
  */
 final class SignInChallenge extends Dto
 {
-    public function __construct(public readonly string $address, public readonly string|null $code) {}
+    public function __construct(public readonly string $address, public readonly string|null $code = null) {}
 }

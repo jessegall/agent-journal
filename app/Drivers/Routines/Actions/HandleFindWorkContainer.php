@@ -53,7 +53,7 @@ final readonly class HandleFindWorkContainer
         $session = $this->preparation->session($input);
 
         if (! $session->isTakingTurns()) {
-            return $this->observation($session, null);
+            return $this->observation($session);
         }
 
         $id = $session->work_container_id;
@@ -79,7 +79,7 @@ final readonly class HandleFindWorkContainer
         return $this->ownership->owns($found, $input->sessionId) && $this->ownership->isVerified();
     }
 
-    private function observation(AgentSession $session, ContainerInspection|null $found): WorkHostObservation
+    private function observation(AgentSession $session, ContainerInspection|null $found = null): WorkHostObservation
     {
         return WorkHostObservation::from([
             'id' => $found?->id,

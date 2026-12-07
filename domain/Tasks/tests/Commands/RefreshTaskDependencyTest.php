@@ -74,7 +74,7 @@ final class RefreshTaskDependencyTest extends TestCase
         $this->journal->actAs('Ada')->run(new RefreshTaskDependencyCommand($this->tasks->startWaitOf('Ship')->id));
 
         $this->assertGreaterThanOrEqual($before + 2, $this->tasks->startWaitOf('Ship')->version);
-        $this->tasks->withTask('Ship', fn (TestTask $task) => $task->assertStartWaitEnd(null)->assertRunCount(0));
+        $this->tasks->withTask('Ship', fn (TestTask $task) => $task->assertStartWaitEnd()->assertRunCount(0));
     }
 
     public function test_a_started_task_ends_the_wait(): void

@@ -289,7 +289,7 @@ final class ChatMessage extends JournalModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function pageBefore(Builder $query, string $inboxId, self|null $cursor): void
+    protected function pageBefore(Builder $query, string $inboxId, self|null $cursor = null): void
     {
         $query->where('inbox_id', $inboxId)
             ->when($cursor !== null, fn (Builder $older) => $older->olderThanCursor($cursor))
@@ -404,7 +404,7 @@ final class ChatMessage extends JournalModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function beforeCursor(Builder $query, ChatMessage|null $cursor): void
+    protected function beforeCursor(Builder $query, ChatMessage|null $cursor = null): void
     {
         $query
             ->where('created_at', '<', $cursor->created_at)
@@ -417,7 +417,7 @@ final class ChatMessage extends JournalModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function olderThanCursor(Builder $query, ChatMessage|null $cursor): void
+    protected function olderThanCursor(Builder $query, ChatMessage|null $cursor = null): void
     {
         $query->where(fn (Builder $before) => $before->beforeCursor($cursor));
     }

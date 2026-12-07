@@ -142,7 +142,7 @@ final class NavigationItem
      * @param  list<NavigationItem>  $children
      * @param  class-string<NavigationChildren>|null  $resolver
      */
-    private function withChildren(array $children, string|null $resolver): self
+    private function withChildren(array $children, string|null $resolver = null): self
     {
         foreach ($children as $child) {
             if ($child->group !== null || $child->isAtBottom) {

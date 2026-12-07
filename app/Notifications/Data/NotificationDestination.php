@@ -20,6 +20,6 @@ final class NotificationDestination extends Data
         public readonly string $id,
         public readonly string $url,
         #[Ulid]
-        public readonly string|null $projectId,
+        public readonly string|null $projectId = null,
     ) {}
 }

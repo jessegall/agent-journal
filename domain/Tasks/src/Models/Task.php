@@ -340,7 +340,7 @@ final class Task extends JournalModel implements
      *
      * @param  Option<AssignmentHolder>  $holder
      */
-    public function card(Option $holder, TaskExecution|null $execution): TaskCard
+    public function card(Option $holder, TaskExecution|null $execution = null): TaskCard
     {
         return new TaskCard(
             new WorkCard($this->id, $this->number, $this->title, $this->projectOwner(), $holder),
@@ -354,7 +354,7 @@ final class Task extends JournalModel implements
      *
      * @param  Option<AssignmentHolder>  $holder
      */
-    public function details(Option $holder, TaskExecution|null $execution): TaskDetail
+    public function details(Option $holder, TaskExecution|null $execution = null): TaskDetail
     {
         return TaskDetailsFactory::details($this, $holder, $execution);
     }
@@ -364,7 +364,7 @@ final class Task extends JournalModel implements
      *
      * @param  Option<AssignmentHolder>  $holder
      */
-    public function detailsWithText(Option $holder, TaskExecution|null $execution): TaskDetail
+    public function detailsWithText(Option $holder, TaskExecution|null $execution = null): TaskDetail
     {
         return $this->details($holder, $execution)->withText(TaskDetailsFactory::text($this));
     }

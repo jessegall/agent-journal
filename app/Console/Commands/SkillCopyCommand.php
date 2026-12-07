@@ -6,7 +6,7 @@ namespace App\Console\Commands;
 
 use App\Bus\Contracts\CommandBus;
 use App\Console\Concerns\PrintsSkillRefusals;
-use App\Skills\Commands\CopySkill\CopySkillCommand;
+use App\Skills\Commands\CreateSkill\CreateSkillCommand;
 use App\Skills\SkillAuthoringService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
@@ -34,10 +34,11 @@ final class SkillCopyCommand extends Command
     private function copySkill(SkillAuthoringService $console, CommandBus $commands, string $requestId): mixed
     {
         $revision = $commands->run(
-            new CopySkillCommand(
-                sourceKey: (string) $this->argument('key'),
-                key: (string) $this->argument('new-key'),
-                requestId: $requestId,
+            new CreateSkillCommand(
+                $requestId,
+                (string) $this->argument('new-key'),
+                null,
+                (string) $this->argument('key'),
             ),
         )->get();
 

@@ -52,9 +52,9 @@ final class RetireSkillTest extends TestCase
         $created = $this->as(
             7,
             new CreateSkillCommand(
-                key: 'user-review-notes',
-                requestId: 'create-1',
-                draft: new SkillDraft('Review notes', 'Read.', [new SectionDraft('notes', 'Notes', 'Text.')], ''),
+                'create-1',
+                'user-review-notes',
+                new SkillDraft('Review notes', 'Read.', [new SectionDraft('notes', 'Notes', 'Text.')], ''),
             ),
         );
         $this->as(7, new RetireSkillCommand(skill: $created->skillId, expectedRevision: 1, requestId: 'retire-1'));
@@ -64,7 +64,10 @@ final class RetireSkillTest extends TestCase
             'user-review-notes',
             array_column(json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR), 'key'),
         );
-        $this->assertCount(1, array_values(Skill::query()->whereKey($created->skillId)->firstOrFail()->newestRevisions(10)->all()));
+        $this->assertCount(
+            1,
+            array_values(Skill::query()->whereKey($created->skillId)->firstOrFail()->newestRevisions(10)->all()),
+        );
     }
 
     public function test_an_agent_cannot_retire_a_users_skill(): void
@@ -72,9 +75,9 @@ final class RetireSkillTest extends TestCase
         $created = $this->as(
             7,
             new CreateSkillCommand(
-                key: 'user-review-notes',
-                requestId: 'create-1',
-                draft: new SkillDraft('Review notes', 'Read.', [new SectionDraft('notes', 'Notes', 'Text.')], ''),
+                'create-1',
+                'user-review-notes',
+                new SkillDraft('Review notes', 'Read.', [new SectionDraft('notes', 'Notes', 'Text.')], ''),
             ),
         );
 

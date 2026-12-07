@@ -77,7 +77,7 @@ final readonly class TaskGraphLock
     /**
      * The name of the lock on the wait graph of the project, or of the tasks of no project.
      */
-    private function graphOf(string|null $projectId): string
+    private function graphOf(string|null $projectId = null): string
     {
         return 'task-waits:project:'.($projectId ?? 'none');
     }

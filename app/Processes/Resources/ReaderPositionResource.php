@@ -26,7 +26,7 @@ final class ReaderPositionResource extends Resource
         public readonly string $readerRevisionId,
         public readonly PositionPurpose $purpose,
         public readonly InterpretationStatus $interpretation,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        public readonly CarbonImmutable|null $createdAt = null,
+        public readonly CarbonImmutable|null $updatedAt = null,
     ) {}
 }

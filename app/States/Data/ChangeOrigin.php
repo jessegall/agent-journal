@@ -22,8 +22,8 @@ final class ChangeOrigin extends Data
         public readonly RecordIdentity $permissionSubject,
         public readonly string $at,
         public readonly ActorReference $actor,
-        public readonly FactAddress|null $address,
-        public readonly RecordIdentity|null $message,
+        public readonly FactAddress|null $address = null,
+        public readonly RecordIdentity|null $message = null,
     ) {}
 
     /**
@@ -34,11 +34,11 @@ final class ChangeOrigin extends Data
         RecordIdentity $permissionSubject,
         CarbonImmutable $moment,
         ActorReference $actor,
-        FactAddress|null $address,
+        FactAddress|null $address = null,
     ): self {
         $at = $moment->format(self::TIME_FORMAT);
 
-        return new self($occurrenceId, $permissionSubject, $at, $actor, $address, null);
+        return new self($occurrenceId, $permissionSubject, $at, $actor, $address);
     }
 
     /**
@@ -99,7 +99,7 @@ final class ChangeOrigin extends Data
     /**
      * @param  array{recipient: array{type: string, id: string}, inbox: array{type: string, id: string}}|null  $fields
      */
-    private static function addressOf(array|null $fields): FactAddress|null
+    private static function addressOf(array|null $fields = null): FactAddress|null
     {
         if ($fields === null) {
             return null;
@@ -111,7 +111,7 @@ final class ChangeOrigin extends Data
     /**
      * @param  array{type: string, id: string}|null  $fields
      */
-    private static function messageOf(array|null $fields): RecordIdentity|null
+    private static function messageOf(array|null $fields = null): RecordIdentity|null
     {
         if ($fields === null) {
             return null;

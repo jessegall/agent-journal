@@ -10,10 +10,11 @@ use Domain\Documents\Commands\CloseDocument\CloseDocumentCommand;
 use Domain\Documents\Commands\CloseReport\CloseReportCommand;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\CreateReport\CreateReportCommand;
+use Domain\Documents\Commands\EditDocument\EditDocumentCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
-use Domain\Documents\Commands\ReplaceDocumentText\ReplaceDocumentTextCommand;
 use Domain\Documents\Commands\SettleDocument\SettleDocumentCommand;
 use Domain\Documents\Contracts\Documents\DocumentRepository as DocumentRepositoryContract;
+use Domain\Documents\Dtos\TextReplacement;
 use Domain\Documents\Enums\AttentionStatus;
 use Domain\Documents\Events\DocumentClosed;
 use Domain\Documents\Events\DocumentCreated;
@@ -87,7 +88,7 @@ final class SettleDocumentTest extends TestCase
 
         $draft = $this->bus()->run(new OpenDocumentCommand('1'))->get();
         $draft = $this->bus()->run(
-            new ReplaceDocumentTextCommand($draft->target(), 'Ship it.', 'Ship it again.'),
+            new EditDocumentCommand($draft->target(), new TextReplacement('Ship it.', 'Ship it again.')),
         )->get();
         $this->bus()->run(new CloseDocumentCommand($draft->target()));
 
@@ -115,7 +116,12 @@ final class SettleDocumentTest extends TestCase
     public function test_a_reason_over_its_limit_is_refused_and_the_record_stays_unsettled(): void
     {
         $this->bus()->run(
-            new CreateReportCommand(title: 'Check', abstract: 'What we found', body: "All good\n", projectId: TestProjectFactory::local()->id),
+            new CreateReportCommand(
+                title: 'Check',
+                abstract: 'What we found',
+                body: "All good\n",
+                projectId: TestProjectFactory::local()->id,
+            ),
         );
         $tooLong = str_repeat('a', Document::SETTLEMENT_REASON_CHARACTER_LIMIT + 1);
 
@@ -176,7 +182,12 @@ final class SettleDocumentTest extends TestCase
         $this->bus()->run(new SettleDocumentCommand(1, 1, 'Shipped.'));
         $this->bus()->run(new SettleDocumentCommand(1, 1, 'Shipped.'));
         $this->bus()->run(
-            new CreateReportCommand(title: 'Check', abstract: 'What we found', body: "All good\n", projectId: TestProjectFactory::local()->id),
+            new CreateReportCommand(
+                title: 'Check',
+                abstract: 'What we found',
+                body: "All good\n",
+                projectId: TestProjectFactory::local()->id,
+            ),
         );
         $this->bus()->run(new CloseReportCommand('1', 'Read.'));
 

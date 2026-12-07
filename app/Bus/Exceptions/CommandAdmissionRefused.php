@@ -16,12 +16,12 @@ final class CommandAdmissionRefused extends RuntimeException implements CodedRef
     private function __construct(
         private readonly RefusalCode $refusal,
         string $reason,
-        public readonly RecoveryCall|null $recovery,
+        public readonly RecoveryCall|null $recovery = null,
     ) {
         parent::__construct($reason);
     }
 
-    public static function forDecision(RefusalCode $code, string $reason, RecoveryCall|null $recovery): self
+    public static function forDecision(RefusalCode $code, string $reason, RecoveryCall|null $recovery = null): self
     {
         return new self($code, $reason, $recovery);
     }

@@ -112,7 +112,7 @@ final class RecordRunChunkTest extends TestCase
             ->processRunCalled('Read');
         $bus = $this->app->make(CommandBus::class);
 
-        return fn (int $offset, string|null $text) => $bus->run(new RecordRunChunkCommand(
+        return fn (int $offset, string|null $text = null) => $bus->run(new RecordRunChunkCommand(
             $run->id,
             node: 1,
             attempt: 1,

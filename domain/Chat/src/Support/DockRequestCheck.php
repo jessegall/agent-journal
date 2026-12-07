@@ -56,7 +56,7 @@ final readonly class DockRequestCheck
      * The chat a journal caller means: the one whose inbox it names, which it must be attached to, or else the only
      * one it has. With several and none named it refuses, and docks nothing.
      */
-    public function selectedInbox(string|null $chat): Inbox
+    public function selectedInbox(string|null $chat = null): Inbox
     {
         if ($chat !== null) {
             return $this->attachedChat($chat);

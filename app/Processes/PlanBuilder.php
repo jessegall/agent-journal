@@ -159,7 +159,7 @@ final class PlanBuilder
         ]);
     }
 
-    private static function builtinOf(string|null $program): BuiltinCommand|null
+    private static function builtinOf(string|null $program = null): BuiltinCommand|null
     {
         if ($program === null) {
             return null;

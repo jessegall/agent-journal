@@ -17,8 +17,8 @@ final class TurnDispatchResource extends Resource
     public function __construct(
         #[Ulid]
         public readonly string $id,
-        public readonly CarbonImmutable|null $dueAt,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        public readonly CarbonImmutable|null $dueAt = null,
+        public readonly CarbonImmutable|null $createdAt = null,
+        public readonly CarbonImmutable|null $updatedAt = null,
     ) {}
 }

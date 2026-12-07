@@ -134,7 +134,7 @@ final class ProjectWorktree extends JournalModel implements RootModel
      * Takes the manager's answer to the removal: the checkout is gone with its branch kept, or it stays ready with the
      * diagnostic why it was kept; an answer to another operation changes nothing.
      */
-    public function settleRemoval(string $operationId, bool $isRemoved, string|null $diagnostic): void
+    public function settleRemoval(string $operationId, bool $isRemoved, string|null $diagnostic = null): void
     {
         if ($this->status !== ProjectWorktreeStatus::Removing || $operationId !== $this->operation_id) {
             return;

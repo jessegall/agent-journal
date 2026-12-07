@@ -71,7 +71,7 @@ final readonly class TextRepository
         return MarkdownText::body($this->textVersion($target, $version)->text)->excerpt($selection);
     }
 
-    private function textVersion(RecordIdentity $target, string|null $version): TextVersion
+    private function textVersion(RecordIdentity $target, string|null $version = null): TextVersion
     {
         $record = $this->records->requireReadable($target);
 

@@ -25,6 +25,6 @@ final class SegmentActivity extends Dto
         public readonly int $elapsedSeconds,
         public readonly array $bytes,
         public readonly string $lastActivityAt,
-        public readonly string|null $latestLine,
+        public readonly string|null $latestLine = null,
     ) {}
 }

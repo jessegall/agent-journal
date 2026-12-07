@@ -35,7 +35,7 @@ final readonly class SearchSource
         public Icon $icon,
         public string $accessClass,
         public string|Closure $provider,
-        public string|null $recognizerClass,
+        public string|null $recognizerClass = null,
     ) {}
 
     /**

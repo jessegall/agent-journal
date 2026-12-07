@@ -67,7 +67,7 @@ final class RouteCall
      */
     private function __construct(
         public readonly Caller $caller,
-        public readonly TestStart|string|null $signer,
+        public readonly TestStart|string|null $signer = null,
     ) {}
 
     public static function as(Caller $caller, TestStart|string|null $signer = null): self

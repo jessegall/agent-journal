@@ -53,8 +53,6 @@ final readonly class DraftCloser
             $target,
             fn (DocumentDraft $draft) => $this->assertDraftEditor($draft, $this->editors),
             CloseCause::Author,
-            null,
-            null,
         );
     }
 
@@ -90,8 +88,8 @@ final readonly class DraftCloser
         DraftTarget $target,
         callable $requireCloser,
         CloseCause $cause,
-        Actor|null $closer,
-        string|null $reason,
+        Actor|null $closer = null,
+        string|null $reason = null,
     ): CloseResult {
         $document = $this->document->forReferenceWithCurrentRevision($target->documentKey())->locked()->resolve();
         $closed = $document->closeWithToken($target->token);
@@ -116,8 +114,8 @@ final readonly class DraftCloser
         Document $document,
         DocumentDraft $draft,
         CloseCause $cause,
-        Actor|null $closer,
-        string|null $reason,
+        Actor|null $closer = null,
+        string|null $reason = null,
     ): CloseResult {
         MarkdownCheck::publication($draft->body);
         $base = DocumentRevisionReader::current($document);
@@ -146,7 +144,7 @@ final readonly class DraftCloser
     private function closeAfterLifecycle(Document $document, DocumentDraft $held): void
     {
         try {
-            $this->closeLocked($document, $held, CloseCause::Lifecycle, null, null);
+            $this->closeLocked($document, $held, CloseCause::Lifecycle);
         } catch (DraftMarkdownInvalid $invalid) {
             $kept = RetainedDraft::create($held, $invalid->getMessage());
             $this->provenance->inherit($kept, $held);

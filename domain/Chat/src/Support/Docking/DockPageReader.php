@@ -180,7 +180,7 @@ final readonly class DockPageReader
         return $cards;
     }
 
-    private static function listed(DockEntry $entry, EncodedCard|null $card): DockedSourceData
+    private static function listed(DockEntry $entry, EncodedCard|null $card = null): DockedSourceData
     {
         $entryResource = $entry->asResource();
 

@@ -96,7 +96,7 @@ final readonly class RefreshSkillsHandler implements CommandHandler
             $request->publish($publishedAt);
         }
 
-        return new RefreshResult($generation->id, $reusable->isDefined(), null);
+        return new RefreshResult($generation->id, $reusable->isDefined());
     }
 
     /**
@@ -114,7 +114,6 @@ final readonly class RefreshSkillsHandler implements CommandHandler
             GenerationStatus::Ready,
             $catalogueDigest,
             $generationEntries,
-            null,
         );
     }
 

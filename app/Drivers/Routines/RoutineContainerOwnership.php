@@ -94,12 +94,12 @@ final readonly class RoutineContainerOwnership
         return $run !== null && ! $run->status->isRunnable() && $run->status !== RoutineStatus::Blocked;
     }
 
-    private static function hasRoutineLabel(string|null $operation): bool
+    private static function hasRoutineLabel(string|null $operation = null): bool
     {
         return $operation !== null && str_starts_with($operation, self::PREFIX);
     }
 
-    private function entry(string|null $operation): RoutineEntry|null
+    private function entry(string|null $operation = null): RoutineEntry|null
     {
         if ($operation === null) {
             return null;

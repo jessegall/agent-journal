@@ -13,5 +13,5 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class SelectedTaskLogData extends Data
 {
-    public function __construct(public readonly TaskStreamEntryData|null $entry) {}
+    public function __construct(public readonly TaskStreamEntryData|null $entry = null) {}
 }

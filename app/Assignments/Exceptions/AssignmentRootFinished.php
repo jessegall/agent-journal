@@ -17,7 +17,7 @@ final class AssignmentRootFinished extends RuntimeException implements CodedRefu
 {
     use RendersRefusal;
 
-    private function __construct(string $message, private readonly RecoveryCall|null $recovery)
+    private function __construct(string $message, private readonly RecoveryCall|null $recovery = null)
     {
         parent::__construct($message);
     }

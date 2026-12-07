@@ -24,7 +24,7 @@ final readonly class DeclaredPageRouteMatcher
     /**
      * @return Option<DockDestination>
      */
-    public function destinationOf(string|null $address): Option
+    public function destinationOf(string|null $address = null): Option
     {
         if ($address === null) {
             return None::create();

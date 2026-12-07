@@ -28,12 +28,12 @@ final class RefusalReplayed extends RuntimeException implements
     private function __construct(
         private readonly RefusalCode $storedCode,
         string $message,
-        private readonly RecoveryCall|null $storedRecovery,
+        private readonly RecoveryCall|null $storedRecovery = null,
     ) {
         parent::__construct($message);
     }
 
-    public static function of(RefusalCode $code, string $message, RecoveryCall|null $recovery): self
+    public static function of(RefusalCode $code, string $message, RecoveryCall|null $recovery = null): self
     {
         return new self($code, $message, $recovery);
     }

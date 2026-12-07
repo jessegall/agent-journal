@@ -139,7 +139,7 @@ final class DockEntry extends JournalModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function olderThan(Builder $query, string|null $assignedAt, string|null $entryId): void
+    protected function olderThan(Builder $query, string|null $assignedAt = null, string|null $entryId = null): void
     {
         if ($assignedAt === null || $entryId === null) {
             return;

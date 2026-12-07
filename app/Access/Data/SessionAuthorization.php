@@ -190,7 +190,7 @@ final class SessionAuthorization extends Data
     /**
      * Whether the profile holds the named read for this target; an unrestricted profile holds every read.
      */
-    public function holdsRead(string $name, string|null $target): bool
+    public function holdsRead(string $name, string|null $target = null): bool
     {
         return $this->type === AuthorizationType::AllowsEverything
             || $this->holdsScopedRead($name, $target);
@@ -202,7 +202,7 @@ final class SessionAuthorization extends Data
      */
     public function readTargets(string $name): AllowedNameList
     {
-        if ($this->holdsRead($name, null)) {
+        if ($this->holdsRead($name)) {
             return AllowedNameList::all();
         }
 
@@ -299,7 +299,7 @@ final class SessionAuthorization extends Data
         return ! $other->permitsDirectStart() || $this->permitsDirectStart();
     }
 
-    private function holdsScopedRead(string $name, string|null $target): bool
+    private function holdsScopedRead(string $name, string|null $target = null): bool
     {
         return array_any($this->reads, fn (ScopedRead $read) => $read->covers($name, $target));
     }

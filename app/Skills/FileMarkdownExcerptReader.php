@@ -175,7 +175,7 @@ final readonly class FileMarkdownExcerptReader implements MarkdownExcerptReader
         return [SkillSection::text('purpose', 'Purpose', $purpose)];
     }
 
-    private function purposeOf(MarkdownText $markdown, Section $title, Section|null $firstHeading): string
+    private function purposeOf(MarkdownText $markdown, Section $title, Section|null $firstHeading = null): string
     {
         $end = $firstHeading === null ? $title->lastLine : $firstHeading->firstLine - 1;
         $body = $this->bodyUnderHeading($markdown, $title->firstLine, $end);

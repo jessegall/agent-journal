@@ -63,6 +63,6 @@ final class ProblemListItemData extends Data
         public readonly string|null $handoffUrl,
         public readonly bool $hasHelp,
         public readonly bool $isRecipientRead,
-        public readonly string|null $repairResult,
+        public readonly string|null $repairResult = null,
     ) {}
 }

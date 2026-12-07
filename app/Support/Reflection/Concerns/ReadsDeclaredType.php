@@ -17,7 +17,7 @@ trait ReadsDeclaredType
     /**
      * @return None|Some<DeclaredType>
      */
-    private function declaredType(ReflectionType|null $type): None|Some
+    private function declaredType(ReflectionType|null $type = null): None|Some
     {
         if ($type === null) {
             return None::create();

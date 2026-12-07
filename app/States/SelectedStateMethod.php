@@ -31,7 +31,7 @@ final readonly class SelectedStateMethod
         public int $slot,
     ) {}
 
-    public function replyHook(HookInput $input, NativeHookObservation|null $observation): mixed
+    public function replyHook(HookInput $input, NativeHookObservation|null $observation = null): mixed
     {
         $state = $this->receiver;
 

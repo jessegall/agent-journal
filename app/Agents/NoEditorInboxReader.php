@@ -32,7 +32,7 @@ final readonly class NoEditorInboxReader implements EditorInboxReader
         return null;
     }
 
-    public function admitPost(string $inboxId, ActorReference $sender, int|null $saveVersion): Closure|null
+    public function admitPost(string $inboxId, ActorReference $sender, int|null $saveVersion = null): Closure|null
     {
         return null;
     }

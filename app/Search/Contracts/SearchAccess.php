@@ -35,11 +35,11 @@ interface SearchAccess
     /**
      * The read that opens this record, or the excerpt at this location, such as tasks_read with its task_id.
      */
-    public function openAction(string $recordId, RecordLocation|null $location): OpenAction;
+    public function openAction(string $recordId, RecordLocation|null $location = null): OpenAction;
 
     /**
      * The path after the record's own address that opens its page at this location, such as /logs/<line>; '' for
      * the record itself.
      */
-    public function pagePath(RecordLocation|null $location): string;
+    public function pagePath(RecordLocation|null $location = null): string;
 }

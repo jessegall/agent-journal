@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace Domain\Documents\Commands\SaveDocumentDraft;
 
 use App\Bus\Child;
-use Domain\Documents\Commands\ChangeDocumentDetails\ChangeDocumentDetailsCommand;
-use Domain\Documents\Commands\ReplaceDocumentBody\ReplaceDocumentBodyCommand;
+use Domain\Documents\Commands\EditDocument\EditDocumentCommand;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Data\DraftReference;
+use Domain\Documents\Dtos\BodyReplacement;
+use Domain\Documents\Dtos\DetailsChange;
 use Generator;
 
 /**
@@ -17,12 +18,14 @@ use Generator;
 final readonly class SaveDocumentDraftHandler extends DocumentCommandHandler
 {
     /**
-     * @return Generator<int, ChangeDocumentDetailsCommand|ReplaceDocumentBodyCommand, DraftReference, DraftReference>
+     * @return Generator<int, EditDocumentCommand|EditDocumentCommand, DraftReference, DraftReference>
      */
     public function handle(SaveDocumentDraftCommand $command): Generator
     {
-        $saved = yield from Child::result(new ChangeDocumentDetailsCommand($command->draft, $command->title, $command->abstract));
+        $saved = yield from Child::result(
+            new EditDocumentCommand($command->draft, new DetailsChange($command->title, $command->abstract)),
+        );
 
-        return yield from Child::result(new ReplaceDocumentBodyCommand($saved->target(), $command->body));
+        return yield from Child::result(new EditDocumentCommand($saved->target(), new BodyReplacement($command->body)));
     }
 }

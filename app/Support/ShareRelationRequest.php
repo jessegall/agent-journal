@@ -16,6 +16,6 @@ final readonly class ShareRelationRequest
         public RecordIdentity $parent,
         public string $relation,
         public int $limit,
-        public string|null $continuation,
+        public string|null $continuation = null,
     ) {}
 }

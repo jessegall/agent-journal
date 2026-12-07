@@ -159,7 +159,7 @@ final class RequestLogEntry extends JournalModel implements RootModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function olderThan(Builder $query, string|null $id): void
+    protected function olderThan(Builder $query, string|null $id = null): void
     {
         $query->when($id !== null, fn (Builder $q) => $q->where('id', '<', $id));
     }

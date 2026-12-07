@@ -25,7 +25,7 @@ final readonly class CardEncoder implements CardEncoderContract
         $header = $this->header($card->header);
 
         if ($card->isOverBudget || strlen((string) json_encode($root)) > DockCard::BYTE_LIMIT) {
-            return new EncodedCard($entryId, $source, $header, null, null);
+            return new EncodedCard($entryId, $source, $header);
         }
 
         $open = $this->open($card);

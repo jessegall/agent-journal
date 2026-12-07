@@ -26,7 +26,7 @@ final class ProjectChoiceData extends Data
     /**
      * A project as a choice, drawn as the same list item as everywhere else, with the folder it is linked to.
      */
-    public static function forProject(ProjectData $project, ProjectFolder|null $folder, string|null $folderPath): self
+    public static function forProject(ProjectData $project, ProjectFolder|null $folder = null, string|null $folderPath = null): self
     {
         $item = ProjectListItemData::fromFolder($project->id, $project->label, $folderPath);
         $isReady = $folder !== null;

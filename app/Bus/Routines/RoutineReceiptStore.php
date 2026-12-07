@@ -22,7 +22,7 @@ final readonly class RoutineReceiptStore
     {
         $this->assertTransaction();
         $encoded = $this->payload->freeze($types, $key->command->version, $result);
-        RoutineCommandReceipt::record($key, OutcomeTag::Returned, $encoded, null);
+        RoutineCommandReceipt::record($key, OutcomeTag::Returned, $encoded);
     }
 
     public function refuse(ReceiptKey $key, string $code): void

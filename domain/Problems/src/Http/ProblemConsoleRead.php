@@ -245,7 +245,7 @@ final readonly class ProblemConsoleRead
         return $names->nameOf($recipient);
     }
 
-    private function handoffUrl(string|null $inbox): string|null
+    private function handoffUrl(string|null $inbox = null): string|null
     {
         if ($inbox === null) {
             return null;

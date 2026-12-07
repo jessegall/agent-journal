@@ -8,18 +8,18 @@ final readonly class ActionResult
 {
     private function __construct(
         public mixed $result,
-        public Action|null $inverse,
-        public ActionIdentity|null $discharge,
+        public Action|null $inverse = null,
+        public ActionIdentity|null $discharge = null,
     ) {}
 
     public static function returned(mixed $result): self
     {
-        return new self($result, null, null);
+        return new self($result);
     }
 
     public static function withUndo(mixed $result, object $inverse): self
     {
-        return new self($result, new Action($inverse), null);
+        return new self($result, new Action($inverse));
     }
 
     public static function discharging(mixed $result, ActionIdentity $identity): self

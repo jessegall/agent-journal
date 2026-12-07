@@ -16,10 +16,10 @@ use Domain\Tasks\Support\Mcp\TaskReadResult;
  */
 final readonly class TaskLogSearchAccess extends ReadToolSearchAccess
 {
-    public function openAction(string $recordId, RecordLocation|null $location): OpenAction
+    public function openAction(string $recordId, RecordLocation|null $location = null): OpenAction
     {
         if ($location === null) {
-            return parent::openAction($recordId, null);
+            return parent::openAction($recordId);
         }
 
         return new OpenAction(TaskLogReadResult::TOOL, [
@@ -41,7 +41,7 @@ final readonly class TaskLogSearchAccess extends ReadToolSearchAccess
     /**
      * A log line opens the inspector on its Logs tab at that line.
      */
-    public function pagePath(RecordLocation|null $location): string
+    public function pagePath(RecordLocation|null $location = null): string
     {
         if ($location === null) {
             return '';

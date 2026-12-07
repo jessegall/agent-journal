@@ -39,7 +39,7 @@ final readonly class IssueSetupCommandLineHandler implements CommandHandler
 
         $run->assertRevision($command->revision);
 
-        $attempt = yield from Child::result(new IssueProjectExportAttemptCommand($command->codeDigest, null));
+        $attempt = yield from Child::result(new IssueProjectExportAttemptCommand($command->codeDigest));
 
         $run->waitOn($attempt->id);
 

@@ -14,17 +14,17 @@ final readonly class RoutineOutcome
     private function __construct(
         public OutcomeTag|null $tag,
         public mixed $result,
-        public string|null $failureCode,
+        public string|null $failureCode = null,
     ) {}
 
     public static function pending(): self
     {
-        return new self(null, null, null);
+        return new self(null, null);
     }
 
     public static function returned(mixed $result): self
     {
-        return new self(OutcomeTag::Returned, $result, null);
+        return new self(OutcomeTag::Returned, $result);
     }
 
     public static function failed(string $code): self

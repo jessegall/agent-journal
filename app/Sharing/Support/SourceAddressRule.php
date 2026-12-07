@@ -12,11 +12,11 @@ use Illuminate\Http\Request;
  */
 final readonly class SourceAddressRule
 {
-    private function __construct(private string|null $header) {}
+    private function __construct(private string|null $header = null) {}
 
     public static function none(): self
     {
-        return new self(null);
+        return new self();
     }
 
     public static function forHeader(string $header): self

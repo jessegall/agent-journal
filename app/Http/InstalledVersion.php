@@ -67,7 +67,7 @@ final readonly class InstalledVersion implements InstalledVersionContract
     /**
      * The tag of a commit on main that has one, else the commit's first characters.
      */
-    private function labelOf(string $commit, string|null $branch, string|null $tag): string
+    private function labelOf(string $commit, string|null $branch = null, string|null $tag = null): string
     {
         if ($branch === 'main' && $tag !== null && $tag !== '') {
             return $tag;

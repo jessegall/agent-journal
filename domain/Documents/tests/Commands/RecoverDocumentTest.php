@@ -8,12 +8,13 @@ use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Bus\Exceptions\CommandInputInvalid;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
+use Domain\Documents\Commands\EditDocument\EditDocumentCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
 use Domain\Documents\Commands\RecoverDocument\RecoverDocumentCommand;
-use Domain\Documents\Commands\ReplaceDocumentText\ReplaceDocumentTextCommand;
 use Domain\Documents\Contracts\Documents\DocumentRepository;
 use Domain\Documents\Data\DraftView;
 use Domain\Documents\Dtos\DraftTarget;
+use Domain\Documents\Dtos\TextReplacement;
 use Domain\Documents\Enums\CloseCause;
 use Domain\Documents\Exceptions\DraftConflict;
 use Domain\Documents\Models\DocumentClose;
@@ -85,7 +86,9 @@ final class RecoverDocumentTest extends TestCase
         $reason = 'Agent gone.';
         $this->journal->actAsAgentIds(TestId::of(9), TestId::of(90));
         $draft = $this->bus()->run(new OpenDocumentCommand('1'))->get();
-        $draft = $this->bus()->run(new ReplaceDocumentTextCommand($draft->target(), 'Ship it.', self::SHIPPED_SOON))->get();
+        $draft = $this->bus()->run(
+            new EditDocumentCommand($draft->target(), new TextReplacement('Ship it.', self::SHIPPED_SOON)),
+        )->get();
 
         $this->journal->actAsUserId(TestId::of(1));
         $editing = $this->documents()->inspect(1)->editing;

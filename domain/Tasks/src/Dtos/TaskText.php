@@ -16,8 +16,8 @@ final class TaskText extends Dto
 {
     public function __construct(
         public readonly string $brief,
-        public readonly string|null $resultNote,
-        public readonly string|null $blockReason,
-        public readonly string|null $cancelReason,
+        public readonly string|null $resultNote = null,
+        public readonly string|null $blockReason = null,
+        public readonly string|null $cancelReason = null,
     ) {}
 }

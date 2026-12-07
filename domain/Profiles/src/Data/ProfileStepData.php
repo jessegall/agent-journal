@@ -20,8 +20,8 @@ final class ProfileStepData extends Data
         #[MapInputName('stepReference')]
         public readonly string $step,
         public readonly StepStatus $status,
-        public readonly string|null $port,
-        public readonly string|null $evidence,
+        public readonly string|null $port = null,
+        public readonly string|null $evidence = null,
     ) {}
 
     /**

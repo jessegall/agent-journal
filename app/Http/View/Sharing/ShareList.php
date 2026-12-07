@@ -21,6 +21,6 @@ final class ShareList extends Data
     public function __construct(
         #[DataCollectionOf(ShareListItemData::class)]
         public readonly array $items,
-        public readonly string|null $after,
+        public readonly string|null $after = null,
     ) {}
 }

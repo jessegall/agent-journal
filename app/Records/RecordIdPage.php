@@ -15,6 +15,6 @@ final readonly class RecordIdPage
      */
     public function __construct(
         public array $ids,
-        public string|null $nextAfterId,
+        public string|null $nextAfterId = null,
     ) {}
 }

@@ -63,7 +63,7 @@ final readonly class InstallationChangePublisher
             return;
         }
 
-        $this->events->dispatch(new PageDataChanged($data, null));
+        $this->events->dispatch(new PageDataChanged($data));
         $this->cache->forever($key, $digest);
     }
 

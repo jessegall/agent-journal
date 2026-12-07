@@ -48,7 +48,7 @@ final readonly class MarkContent
     /**
      * The skill a mark names, while the journal still has it.
      */
-    private function skillOf(MarkSubject|null $subject): SkillEntry|null
+    private function skillOf(MarkSubject|null $subject = null): SkillEntry|null
     {
         if ($subject?->type !== MarkSubjectType::Skill) {
             return null;

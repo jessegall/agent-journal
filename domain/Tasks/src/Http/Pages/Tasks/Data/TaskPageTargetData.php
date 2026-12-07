@@ -108,7 +108,7 @@ final class TaskPageTargetData extends Data
         return MarkdownText::safeHtmlOf($details->text->brief);
     }
 
-    private static function runningNow(TaskExecution|null $execution): TaskRunnerData|null
+    private static function runningNow(TaskExecution|null $execution = null): TaskRunnerData|null
     {
         if ($execution === null || ! $execution->isRunningNow) {
             return null;

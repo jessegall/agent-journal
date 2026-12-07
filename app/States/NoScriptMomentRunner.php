@@ -28,7 +28,7 @@ final readonly class NoScriptMomentRunner implements ScriptMomentRunner
         return yield from [];
     }
 
-    public function forHook(string $sessionId, HookInput $input, NativeHookObservation|null $observation): Generator
+    public function forHook(string $sessionId, HookInput $input, NativeHookObservation|null $observation = null): Generator
     {
         return yield from [];
     }

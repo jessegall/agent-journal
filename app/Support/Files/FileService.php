@@ -364,7 +364,7 @@ final class FileService implements FilesContract
     /**
      * The file's bytes, all of them or at most a limit, from a handle checked to be the file fingerprinted.
      */
-    private function loaded(FilePath $file, FileStat $stat, int|null $limit): string
+    private function loaded(FilePath $file, FileStat $stat, int|null $limit = null): string
     {
         $handle = $this->confinement->opened($file, $stat->realPath, 'rb');
 
@@ -433,7 +433,7 @@ final class FileService implements FilesContract
         $stat = $this->stat($file);
 
         if ($file->rootFolder->isPrivate()) {
-            $bytes = $this->contents->fresh($stat, fn () => $this->loaded($file, $stat, null));
+            $bytes = $this->contents->fresh($stat, fn () => $this->loaded($file, $stat));
 
             return $this->decoded($file, $bytes);
         }
@@ -441,7 +441,7 @@ final class FileService implements FilesContract
         return $this->contents->decoded(
             $stat,
             fn (string $bytes) => $this->decoded($file, $bytes),
-            fn () => $this->loaded($file, $stat, null),
+            fn () => $this->loaded($file, $stat),
         );
     }
 
@@ -461,10 +461,10 @@ final class FileService implements FilesContract
         $stat = $this->stat($file);
 
         if ($file->rootFolder->isPrivate()) {
-            return $this->contents->fresh($stat, fn () => $this->loaded($file, $stat, null));
+            return $this->contents->fresh($stat, fn () => $this->loaded($file, $stat));
         }
 
-        return $this->contents->kept($stat, fn () => $this->loaded($file, $stat, null));
+        return $this->contents->kept($stat, fn () => $this->loaded($file, $stat));
     }
 
     private function readAtMostFresh(FilePath $file, int $bytes): string

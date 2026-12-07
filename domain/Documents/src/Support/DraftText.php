@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Documents\Support;
 
 use App\Support\MarkdownText;
+use Domain\Documents\Exceptions\DraftDetailsInvalid;
+use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentDraft;
 
 /**
@@ -29,8 +31,29 @@ final readonly class DraftText
         return $this->withBody($this->body->withNamedSectionReplaced($numberOrHeading, $body));
     }
 
+    /**
+     * @throws DraftDetailsInvalid when the title or the abstract is empty, runs over lines or is too long
+     */
     public function withDetails(string $title, string $abstract): self
     {
-        return new self(trim($title), trim($abstract), $this->body);
+        $checkedTitle = self::checkedDetail('title', $title, Document::TITLE_CHARACTER_LIMIT);
+        $checkedAbstract = self::checkedDetail('abstract', $abstract, Document::ABSTRACT_CHARACTER_LIMIT);
+
+        return new self($checkedTitle, $checkedAbstract, $this->body);
+    }
+
+    /**
+     * The detail trimmed, refused when it is empty, more than one line or longer than its limit.
+     */
+    private static function checkedDetail(string $field, string $detail, int $characterLimit): string
+    {
+        $trimmed = trim($detail);
+        $isOneLine = $trimmed !== '' && ! str_contains($trimmed, "\n");
+
+        if (! $isOneLine || mb_strlen($trimmed) > $characterLimit) {
+            throw DraftDetailsInvalid::for($field, $characterLimit);
+        }
+
+        return $trimmed;
     }
 }

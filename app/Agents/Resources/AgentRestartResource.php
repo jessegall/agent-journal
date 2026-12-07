@@ -31,8 +31,8 @@ final class AgentRestartResource extends Resource
         public readonly RestartStage $stage,
         public readonly CarbonImmutable $requestedAt,
         public readonly CarbonImmutable $killDueAt,
-        public readonly CarbonImmutable|null $appliedAt,
-        public readonly CarbonImmutable|null $settledAt,
-        public readonly string|null $failure,
+        public readonly CarbonImmutable|null $appliedAt = null,
+        public readonly CarbonImmutable|null $settledAt = null,
+        public readonly string|null $failure = null,
     ) {}
 }

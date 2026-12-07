@@ -26,7 +26,7 @@ final class PublicationLocation extends Dto
     /**
      * Whether the location id names an excerpt; no location names none.
      */
-    public static function isId(string|null $text): bool
+    public static function isId(string|null $text = null): bool
     {
         return $text !== null && preg_match(self::ID_PATTERN, $text) === 1;
     }

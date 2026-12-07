@@ -28,11 +28,11 @@ final class ProfilePageTargetData extends Data
         public readonly string|null $tierDescription,
         public readonly DriverKey|null $preferredDriver,
         public readonly ProfileRuleGroupResult|Optional $rules,
-        public readonly string|null $script,
+        public readonly string|null $script = null,
     ) {}
 
     public static function retired(StartProfileKey $key, string $label, string $description): self
     {
-        return new self($key, $label, $description, true, null, null, null, null, Optional::create(), null);
+        return new self($key, $label, $description, true, null, null, null, null, Optional::create());
     }
 }

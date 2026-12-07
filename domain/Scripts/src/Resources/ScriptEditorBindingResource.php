@@ -19,6 +19,6 @@ final class ScriptEditorBindingResource extends Resource
         public readonly string $inboxId,
         public readonly int $generation,
         public readonly CarbonImmutable $dueAt,
-        public readonly CarbonImmutable|null $stoppedAt,
+        public readonly CarbonImmutable|null $stoppedAt = null,
     ) {}
 }

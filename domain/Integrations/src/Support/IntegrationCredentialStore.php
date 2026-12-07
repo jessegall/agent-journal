@@ -29,7 +29,7 @@ final readonly class IntegrationCredentialStore
         private FileService $files,
         #[SensitiveParameter]
         #[Config('journal.integrations.credentials_key')]
-        private string|null $credentialsKey,
+        private string|null $credentialsKey = null,
     ) {}
 
     /**

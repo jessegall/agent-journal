@@ -21,6 +21,6 @@ final readonly class IssueProjectExportAttemptCommand extends ProjectCommand
 {
     public function __construct(
         public string $codeDigest,
-        public string|null $folderName,
+        public string|null $folderName = null,
     ) {}
 }

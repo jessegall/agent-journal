@@ -42,7 +42,7 @@ final readonly class SubagentChatLoader
         $child = AgentResolver::one($input->agentId)->resolve();
         $inbox = $this->sharedInboxOf($child);
 
-        return $this->pages->entriesBefore($inbox->id, null);
+        return $this->pages->entriesBefore($inbox->id);
     }
 
     private function sharedInboxOf(Agent $child): Inbox

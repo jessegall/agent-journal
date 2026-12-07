@@ -7,6 +7,7 @@ namespace Domain\Documents\Mcp\Tools;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Support\ToolArgumentSet;
 use Domain\Documents\Commands\EditDocument\EditDocumentCommand;
+use Domain\Documents\Dtos\SectionEdit;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -39,11 +40,6 @@ final class EditDocumentTool extends DraftWriteTool
         $body = $arguments->optionalString('body');
         $uploadId = $arguments->optionalUlid('upload_id');
 
-        return new EditDocumentCommand(
-            $draft,
-            $section,
-            $body,
-            $uploadId,
-        );
+        return new EditDocumentCommand($draft, new SectionEdit($section, $body, $uploadId));
     }
 }

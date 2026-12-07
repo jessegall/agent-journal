@@ -28,6 +28,6 @@ final class TaskProof extends Dto
         public readonly string|null $receiptId,
         public readonly string|null $outcome,
         public readonly CarbonImmutable $registeredAt,
-        public readonly CarbonImmutable|null $boundAt,
+        public readonly CarbonImmutable|null $boundAt = null,
     ) {}
 }

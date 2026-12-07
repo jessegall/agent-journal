@@ -17,8 +17,8 @@ final class GitObservationReceiptData extends Data implements RoutineData
     public function __construct(
         #[Ulid]
         public readonly string $operationId,
-        public readonly string|null $commit,
-        public readonly string|null $branch,
-        public readonly string|null $diagnostic,
+        public readonly string|null $commit = null,
+        public readonly string|null $branch = null,
+        public readonly string|null $diagnostic = null,
     ) {}
 }

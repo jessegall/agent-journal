@@ -85,7 +85,7 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel, Ro
      *
      * @param  array<string, mixed>  $response
      */
-    public function complete(array $response, int $sequence, RequestDescription|null $inverse): void
+    public function complete(array $response, int $sequence, RequestDescription|null $inverse = null): void
     {
         $this->result = $response;
         $this->status = EntryStatus::Completed;
@@ -187,7 +187,7 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel, Ro
     private function fillRequest(
         HistoryPosition $position,
         RequestDescription $request,
-        DateTimeImmutable|null $deadline,
+        DateTimeImmutable|null $deadline = null,
     ): void {
         $this->workflow_id = $position->workflowId;
         $this->stream = $position->stream;
@@ -215,7 +215,7 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel, Ro
     public static function intend(
         HistoryPosition $position,
         RequestDescription $request,
-        DateTimeImmutable|null $deadline,
+        DateTimeImmutable|null $deadline = null,
     ): self {
         $entry = new self();
         $entry->fillRequest($position, $request, $deadline);

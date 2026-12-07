@@ -97,7 +97,7 @@ final class TestSession
         );
         $input = $type === ContextStartType::Compact
             ? new ContextCompacted($identity, new CompactionDetail('compaction-'.bin2hex(random_bytes(4))))
-            : new SessionStarted($identity, new SessionStartDetail('vendor-session', $type, null));
+            : new SessionStarted($identity, new SessionStartDetail('vendor-session', $type));
         $target = new StackTarget($this->session->agent_id, $this->session->id);
         $this->context = $this->journal->replyHook($target, $input, TestJournal::testDriver())->context;
 

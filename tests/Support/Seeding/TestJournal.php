@@ -578,7 +578,7 @@ final class TestJournal
             new ChooseSetupActionCommand($run->id, 1, 'continue'),
             new ChooseSetupActionCommand($run->id, 2, 'folder'),
             new IssueSetupCommandLineCommand($run->id, 3, 'welcome-walk'),
-            new RecordProjectExportPathCommand('welcome-walk', '/srv/shop', 'owners-machine', null),
+            new RecordProjectExportPathCommand('welcome-walk', '/srv/shop', 'owners-machine'),
             new ConfirmSetupFolderCommand($run->id, 4),
             new ChooseSetupActionCommand($run->id, 5, 'continue'),
             new ChooseSetupActionCommand($run->id, 6, 'continue'),
@@ -707,7 +707,7 @@ final class TestJournal
     public function linkedFolder(string $path, string $hostMachineName, string $folderKey = ''): HostMachineFolder
     {
         $digest = hash('sha256', "{$hostMachineName}:{$path}");
-        $attemptId = $this->asOwner(new IssueProjectExportAttemptCommand($digest, null))->get()->id;
+        $attemptId = $this->asOwner(new IssueProjectExportAttemptCommand($digest))->get()->id;
         $key = $folderKey === '' ? bin2hex(random_bytes(32)) : $folderKey;
         $keyDigest = $this->app->make(OneTimeCode::class)->digestOf($key);
         $report = new RecordProjectExportPathCommand($digest, $path, $hostMachineName, $keyDigest);
@@ -1142,7 +1142,7 @@ final class TestJournal
     /**
      * The project an agent's records belong to: the named one, the local one by default, or none.
      */
-    private function recordProjectOf(string|NoProject|null $project): Project|null
+    private function recordProjectOf(string|NoProject|null $project = null): Project|null
     {
         if ($project instanceof NoProject) {
             return null;

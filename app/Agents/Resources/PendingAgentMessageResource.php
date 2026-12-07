@@ -29,7 +29,7 @@ final class PendingAgentMessageResource extends Resource
         #[Ulid]
         public readonly string $originId,
         public readonly bool $requestsAttention,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        public readonly CarbonImmutable|null $createdAt = null,
+        public readonly CarbonImmutable|null $updatedAt = null,
     ) {}
 }

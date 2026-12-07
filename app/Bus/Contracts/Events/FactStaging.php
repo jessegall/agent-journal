@@ -20,5 +20,5 @@ interface FactStaging
     /**
      * Delivers the committed fact once through Laravel's dispatcher, under the context staged for it.
      */
-    public function deliver(Event $event, object|null $staged): void;
+    public function deliver(Event $event, object|null $staged = null): void;
 }

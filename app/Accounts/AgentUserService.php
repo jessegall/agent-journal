@@ -27,7 +27,7 @@ final readonly class AgentUserService
     public function __construct(
         private FileService $files,
         #[Config('journal.accounts.agent_user')]
-        private int|string|null $configured,
+        private int|string|null $configured = null,
     ) {}
 
     /**

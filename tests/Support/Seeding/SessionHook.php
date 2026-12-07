@@ -75,7 +75,7 @@ final readonly class SessionHook
     {
         return new self('', 'hook-input', fn (HookIdentity $identity) => new SessionStarted(
             $identity,
-            new SessionStartDetail('vendor-session-1', ContextStartType::Start, null),
+            new SessionStartDetail('vendor-session-1', ContextStartType::Start),
         ));
     }
 
@@ -97,7 +97,7 @@ final readonly class SessionHook
     {
         return new self($text, 'hook-input', fn (HookIdentity $identity) => new PromptSubmitted(
             $identity,
-            new PromptDetail('prompt-1', $text, null),
+            new PromptDetail('prompt-1', $text),
         ));
     }
 

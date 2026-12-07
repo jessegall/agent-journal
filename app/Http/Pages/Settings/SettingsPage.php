@@ -299,7 +299,7 @@ final class SettingsPage extends ListPageLayout
         return array_values($items);
     }
 
-    private function itemOf(SettingsGroupView $group, string|null $description): ListPageItemData
+    private function itemOf(SettingsGroupView $group, string|null $description = null): ListPageItemData
     {
         $name = array_find($group->items, fn (SettingItemView $item) => $item->key === 'display_name');
         $line = $group->isSwitched ? $description : ($name->text ?? $group->description);

@@ -13,6 +13,6 @@ final class ReconcileTurnStart extends Data implements RoutineData
 {
     public function __construct(
         public readonly TurnInput $turn,
-        public readonly ContainerReference|null $container,
+        public readonly ContainerReference|null $container = null,
     ) {}
 }

@@ -32,7 +32,7 @@ final class ChangeAgentRunSettingsTest extends TestCase
     {
         $session = $this->journal->sessionOf('Main');
 
-        $this->journal->asOwner(new ChangeAgentRunSettingsCommand($session->agent_id, $session->id, 'opus', null));
+        $this->journal->asOwner(new ChangeAgentRunSettingsCommand($session->agent_id, $session->id, 'opus'));
 
         $this->assertSame('opus', $session->refresh()->model);
     }
@@ -72,7 +72,7 @@ final class ChangeAgentRunSettingsTest extends TestCase
         $this->expectException(SessionSettingRefused::class);
 
         $this->journal->asOwner(
-            new ChangeAgentRunSettingsCommand($session->agent_id, $session->id, 'gpt-6-luna', null),
+            new ChangeAgentRunSettingsCommand($session->agent_id, $session->id, 'gpt-6-luna'),
         );
     }
 
@@ -83,7 +83,7 @@ final class ChangeAgentRunSettingsTest extends TestCase
         $this->expectException(SessionSettingRefused::class);
 
         $this->journal->asOwner(
-            new ChangeAgentRunSettingsCommand($session->agent_id, Str::lower((string) Str::ulid()), 'opus', null),
+            new ChangeAgentRunSettingsCommand($session->agent_id, Str::lower((string) Str::ulid()), 'opus'),
         );
     }
 
@@ -96,6 +96,6 @@ final class ChangeAgentRunSettingsTest extends TestCase
         )->sessionOf('Chat');
         $this->expectException(TerminalDriverFixed::class);
 
-        $this->journal->asOwner(new ChangeAgentRunSettingsCommand($session->agent_id, $session->id, 'opus', null));
+        $this->journal->asOwner(new ChangeAgentRunSettingsCommand($session->agent_id, $session->id, 'opus'));
     }
 }

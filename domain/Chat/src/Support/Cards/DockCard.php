@@ -54,7 +54,7 @@ final readonly class DockCard
     /**
      * The same card, opening the place it shows when it is clicked.
      */
-    public function opening(DockDestination|null $open): self
+    public function opening(DockDestination|null $open = null): self
     {
         return clone ($this, ['open' => $open]);
     }
