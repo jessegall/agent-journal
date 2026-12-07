@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\PinMessage;
 
-use App\Support\Resolver\Attributes\Load;
+use App\Support\Resolver\Attributes\Scoped;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\MessagePin;
 use Domain\Chat\Resolvers\ChatResolver;
+use Domain\Chat\Resolvers\Scopes\AttachedToScope;
 use Domain\Chat\Support\Exceptions\MessageMissing;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(Chat::class, new AttachedToScope())]
 
 /**
  * Pins a message of the chat for the caller; a message the caller already pinned stays as it is.
@@ -23,7 +28,6 @@ final readonly class PinMessageHandler extends ChatCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Load('activeMembers')]
         private ChatResolver $chat,
 
     ) {}
@@ -34,7 +38,7 @@ final readonly class PinMessageHandler extends ChatCommandHandler
     public function handle(PinMessageCommand $command): void
     {
         $chat = $this->chat->resolve();
-        $chat->assertHasMessage($command->messageId, $command->actor());
+        $chat->assertHasMessage($command->messageId);
         $pinned = $chat->pinOf($command->actor(), $command->messageId);
 
         if ($pinned->isEmpty()) {

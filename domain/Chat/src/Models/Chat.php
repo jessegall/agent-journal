@@ -195,13 +195,13 @@ final class Chat extends Inbox implements RootModel
     // ----------[ Asserts ]----------
 
     /**
-     * Refuses a message that is not in this chat, and a reader who is no member of the chat.
+     * Refuses a message that is not in this chat.
      *
      * @throws MessageMissing
      */
-    public function assertHasMessage(string $messageId, ActorReference $reader): void
+    public function assertHasMessage(string $messageId): void
     {
-        if (! $this->hasActiveMember($reader) || $this->messages()->find($messageId) === null) {
+        if ($this->messages()->find($messageId) === null) {
             throw MessageMissing::forId($messageId);
         }
     }

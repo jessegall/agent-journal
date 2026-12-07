@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\UndockSource;
 
-use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Contracts\ActiveChatHandler;
 use Domain\Chat\Data\DockResult;
@@ -13,8 +14,13 @@ use Domain\Chat\Enums\DockOutcome;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\DockEntry;
 use Domain\Chat\Resolvers\ChatResolver;
+use Domain\Chat\Resolvers\Scopes\AttachedToScope;
 use Domain\Chat\Support\DockRequestCheck;
 use PhpOption\Option;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(Chat::class, [new AttachedToScope(), new PredicateScope('withoutScriptEditor')])]
 
 /**
  * Takes the source out of the chat's dock; an entry that is not there, or docks another source, is answered as
@@ -29,7 +35,7 @@ final readonly class UndockSourceHandler extends ChatCommandHandler implements A
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('activeMembers')]
+        #[Lock]
         private ChatResolver $chat,
 
         // ----------[ Dependencies ]----------
@@ -40,7 +46,7 @@ final readonly class UndockSourceHandler extends ChatCommandHandler implements A
 
     public function handle(UndockSourceCommand $command): DockResult
     {
-        $chat = $this->attachedChat($command);
+        $chat = $this->chat->resolve();
         $entryId = $command->entryId;
         $docked = $this->readableEntry($chat, $command);
 
@@ -51,14 +57,6 @@ final readonly class UndockSourceHandler extends ChatCommandHandler implements A
         $chat->undock($entryId);
 
         return DockResult::of(DockOutcome::Removed, $entryId);
-    }
-
-    private function attachedChat(UndockSourceCommand $command): Chat
-    {
-        $chat = $this->chat->resolve();
-        $chat->assertAttached($command->actor());
-
-        return $chat;
     }
 
     /**

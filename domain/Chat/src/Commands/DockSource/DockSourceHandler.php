@@ -4,15 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\DockSource;
 
-use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Contracts\ActiveChatHandler;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Enums\DockOutcome;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Resolvers\ChatResolver;
+use Domain\Chat\Resolvers\Scopes\AttachedToScope;
 use Domain\Chat\Support\DockRequestCheck;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(Chat::class, [new AttachedToScope(), new PredicateScope('withoutScriptEditor')])]
 
 /**
  * Docks the source in the chat, or answers the entry it has there already; the locked chat keeps two docks of one
@@ -27,7 +33,7 @@ final readonly class DockSourceHandler extends ChatCommandHandler implements Act
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('activeMembers')]
+        #[Lock]
         private ChatResolver $chat,
 
         // ----------[ Dependencies ]----------
@@ -41,7 +47,6 @@ final readonly class DockSourceHandler extends ChatCommandHandler implements Act
         $source = $command->source;
         $actor = $command->actor();
         $chat = $this->chat->resolve();
-        $chat->assertAttached($actor);
         $this->requests->assertReadable($source, $command->presentation);
         $docked = $chat->dockEntryOf($source);
 

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
+use App\Records\Exceptions\RecordUnavailable;
 use Domain\Chat\Commands\PinMessage\PinMessageCommand;
 use Domain\Chat\Models\MessagePin;
-use Domain\Chat\Support\Exceptions\MessageMissing;
 use Domain\Chat\Tests\Support\OpensTeamInboxMessage;
 use Domain\Chat\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
@@ -49,7 +49,7 @@ final class PinMessageTest extends TestCase
     {
         $this->asAgent($this->reviewer);
 
-        $this->expectException(MessageMissing::class);
+        $this->expectException(RecordUnavailable::class);
 
         $this->pin();
     }

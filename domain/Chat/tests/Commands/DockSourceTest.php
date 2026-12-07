@@ -11,12 +11,12 @@ use App\Bus\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\RequestKey;
 use App\Inboxes\Models\Inbox;
+use App\Records\Exceptions\RecordUnavailable;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\DockSource\DockSourceCommand;
 use Domain\Chat\Commands\UndockSource\UndockSourceCommand;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Enums\DockOutcome;
-use Domain\Chat\Exceptions\ChatUnavailable;
 use Domain\Chat\Models\DockEntry;
 use Domain\Chat\Support\Docking\DockPageReader;
 use Domain\Chat\Support\Wire\EncodedCard;
@@ -144,7 +144,7 @@ final class DockSourceTest extends TestCase
             $this->journal->actorCalled('Agent two'),
         );
 
-        $this->expectException(ChatUnavailable::class);
+        $this->expectException(RecordUnavailable::class);
 
         $this->runKeyed(
             new DockSourceCommand($strangers->id, $this->note),
