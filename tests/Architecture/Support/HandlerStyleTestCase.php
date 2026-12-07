@@ -27,26 +27,10 @@ abstract class HandlerStyleTestCase extends TestCase
     }
 
     #[TimeLimit(seconds: 30, reason: 'Reads every application and domain handler through the scan cache.')]
-    public function test_the_handler_findings_match_the_baseline(): void
+    public function test_no_handler_breaks_the_rule(): void
     {
         $counts = HandlerStyleReport::in([app_path(), ...DomainFileReader::domainCode()]);
-        $found = $counts[static::RULE] ?? [];
-        $allowed = self::baselineAt($this->baseline());
 
-        $this->assertNoResults(array_filter(
-            $found,
-            static fn (int $count, string $subject) => $count > ($allowed[$subject] ?? 0),
-            ARRAY_FILTER_USE_BOTH,
-        ));
-    }
-
-    public function test_the_baseline_only_shrinks(): void
-    {
-        $this->assertBaselineOnlyShrinks($this->baseline(), 'Fix new handler findings where they occur.');
-    }
-
-    private function baseline(): string
-    {
-        return 'tests/Architecture/Support/'.static::RULE.'-baseline.json';
+        $this->assertNoResults($counts[static::RULE] ?? []);
     }
 }

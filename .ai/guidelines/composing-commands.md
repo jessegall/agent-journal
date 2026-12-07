@@ -274,8 +274,8 @@ final readonly class ReleaseSessionProjectsHandler implements CommandHandler
 - A handler never returns `null`. When its value may be missing, it returns an option.
 - A handler answers with the record it made or resolved, never with that record's id as a string:
   `return DockEntry::create(...);`. The bus hands the caller the record's identity (`RecordIdentity`, its type and
-  id), so no model leaves the bus and a stored receipt stays a small value. `HandlerRecordAnswerTest` fails on a
-  handler whose `handle()` answers with a string; those that still do are in its baseline, which only shrinks.
+  id), so no model leaves the bus and a stored receipt stays a small value. `HandlerRecordResultTest` fails on a
+  handler whose `handle()` answers with a string.
 - A command that only other handlers yield is not open to users or agents: it has no `#[Authorize]` and no
   `#[CommandEntryAttribute]`, and its doc comment says which action runs it, such as "only the ending of a session
   runs it".

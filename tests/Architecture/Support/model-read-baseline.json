@@ -1,6 +1,0 @@
-{
-    "app/Projects/Models/Project.php: static read Project::freeFolderName": 1,
-    "app/Records/Models/GlobalGroup.php: static read GlobalGroup::findJournal": 1,
-    "domain/Chat/src/Models/ChatMessage.php: static read ChatMessage::groupAfter": 1,
-    "domain/Documents/src/Models/TextUpload.php: static read TextUpload::assertSameChunk": 1
-}

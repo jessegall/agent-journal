@@ -11,15 +11,12 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * Only a model queries its relations: other code reads a loaded relation as a property or calls a method of the model,
- * such as one of its generated relation traits ($chat->getMessage($id)). What breaks this today is listed in a
- * baseline that only shrinks.
+ * such as one of its generated relation traits ($chat->getMessage($id)). It fails on every place it finds.
  */
 #[TimeLimit(seconds: 60, reason: 'It parses every PHP file of the app and the domains.')]
 final class RelationQueryTest extends TestCase
 {
     private const string FIXTURES = 'tests/Fixtures/RelationQueries';
-
-    private const string BASELINE = 'tests/Architecture/Support/relation-query-baseline.json';
 
     public function test_a_query_on_a_relation_outside_its_model_is_found_and_the_query_inside_the_model_is_not(): void
     {
@@ -28,18 +25,11 @@ final class RelationQueryTest extends TestCase
         $this->assertSame($expected, array_keys(self::findingsIn([base_path(self::FIXTURES)])));
     }
 
-    public function test_only_the_findings_in_the_baseline_query_a_relation_outside_its_model(): void
+    public function test_no_class_queries_a_relation_outside_its_model(): void
     {
         $folders = [app_path(), ...DomainFileReader::domainCode()];
 
-        $this->assertSame(self::baselineAt(self::BASELINE), self::findingsIn($folders));
-    }
-
-    public function test_the_baseline_only_shrinks(): void
-    {
-        $message = 'A relation was queried outside its model: call a method of the model, such as getMessage($id).';
-
-        $this->assertBaselineOnlyShrinks(self::BASELINE, $message);
+        $this->assertNoResults(self::findingsIn($folders));
     }
 
     /**

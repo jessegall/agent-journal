@@ -13,14 +13,12 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * A resolver's record is used where it is read: no resolve() whose result is thrown away, and no static resolver read
- * inside a loop, which runs a query on every pass. The places not yet moved are listed in a baseline that only shrinks.
+ * inside a loop, which runs a query on every pass. It fails on every place it finds.
  */
 #[TimeLimit(seconds: 45, reason: 'It parses every PHP file of the app and the domains.')]
 final class ResolverUseTest extends TestCase
 {
     private const string FIXTURES = 'tests/Fixtures/ResolverUse';
-
-    private const string BASELINE = 'tests/Architecture/Support/resolver-use-baseline.json';
 
     public function test_a_thrown_away_resolve_and_a_read_in_a_loop_are_found_and_a_used_read_is_not(): void
     {
@@ -30,16 +28,11 @@ final class ResolverUseTest extends TestCase
         ], self::findingsIn([base_path(self::FIXTURES)]));
     }
 
-    public function test_only_the_reads_in_the_baseline_go_wrong(): void
+    public function test_no_resolver_read_goes_wrong(): void
     {
         $folders = [app_path(), ...DomainFileReader::domainCode()];
 
-        $this->assertSame(self::baselineAt(self::BASELINE), self::findingsIn($folders));
-    }
-
-    public function test_the_baseline_only_shrinks(): void
-    {
-        $this->assertBaselineOnlyShrinks(self::BASELINE, 'A resolver read was added to the baseline: use what it reads, once.');
+        $this->assertNoResults(self::findingsIn($folders));
     }
 
     /**
