@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Bus\Results\AfterCommit;
 use App\States\Contracts\Events\Event;
 use App\Support\Reflection\Reflector;
 use PhpParser\Node;
@@ -69,7 +70,7 @@ final readonly class EventCallScan implements FileScan
 
     public function key(): string
     {
-        return 'event-calls-9';
+        return 'event-calls-10';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -332,6 +333,19 @@ final readonly class EventCallScan implements FileScan
         );
     }
 
+    /**
+     * The value a yield sends: the fact inside new AfterCommit(...), or the value itself.
+     */
+    private static function yieldedValueOf(Expr\Yield_ $yield): Expr|null
+    {
+        $value = $yield->value;
+        $isAfterCommit = $value instanceof Expr\New_ && $value->class instanceof Name
+            && $value->class->toString() === AfterCommit::class
+            && isset($value->args[0]) && $value->args[0] instanceof Arg;
+
+        return $isAfterCommit ? $value->args[0]->value : $value;
+    }
+
     private static function eventCall(
         ParsedFile $file,
         Expr\CallLike|Expr\Yield_ $call,
@@ -339,7 +353,7 @@ final readonly class EventCallScan implements FileScan
         bool $raises,
         bool $takesOnlyEvents,
     ): EventCall {
-        $event = $call instanceof Expr\Yield_ ? $call->value : self::sentValueOf($call);
+        $event = $call instanceof Expr\Yield_ ? self::yieldedValueOf($call) : self::sentValueOf($call);
 
         [$eventClass, $eventMethod] = $event === null ? [null, null] : self::sentEventOf($event, $call);
 

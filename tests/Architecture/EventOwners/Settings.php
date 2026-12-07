@@ -16,7 +16,7 @@ return [
         'role' => EventRole::CommandFact,
         'migrated' => false,
         'builders' => [
-            'app/Settings/Setting/SettingsWriter.php',
+            'app/Settings/Commands/ReviseSettings/ReviseSettingsHandler.php',
         ],
     ],
     SettingsRevised::class => [

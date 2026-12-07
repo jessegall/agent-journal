@@ -7,7 +7,7 @@ namespace Tests\Fixtures\CompositeSteps\Commands;
 use App\Bus\Contracts\CommandHandler;
 
 /**
- * Ships a value whose class its code does not show, so the walk cannot tell which change it reaches.
+ * Ships a value whose class its code does not show, so the walk cannot know which change it reaches.
  */
 final readonly class GuessOrderHandler implements CommandHandler
 {

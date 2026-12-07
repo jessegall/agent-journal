@@ -4,17 +4,18 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\EventProducers\Senders;
 
+use App\Bus\Results\AfterCommit;
 use Generator;
 use Tests\Fixtures\EventProducers\Events\FixtureChanged;
 
 /**
- * A sender the list does not name, which yields its event through a variable and through a method of its own: both
- * sends are found.
+ * A sender the list does not name, which yields its event through a variable, a method of its own and AfterCommit:
+ * every send is found.
  */
 final readonly class YieldingSender
 {
     /**
-     * @return Generator<int, FixtureChanged, mixed, void>
+     * @return Generator<int, FixtureChanged|AfterCommit, mixed, void>
      */
     public function send(string $taskId): Generator
     {
@@ -23,6 +24,8 @@ final readonly class YieldingSender
         yield $changed;
 
         yield from $this->changesOf($taskId);
+
+        yield new AfterCommit(new FixtureChanged($taskId));
     }
 
     /**

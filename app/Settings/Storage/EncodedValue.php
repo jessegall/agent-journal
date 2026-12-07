@@ -22,7 +22,7 @@ final readonly class EncodedValue implements JsonSerializable
         | JSON_PRESERVE_ZERO_FRACTION
         | JSON_THROW_ON_ERROR;
 
-    private function __construct(private string $json) {}
+    private function __construct(public readonly string $json) {}
 
     /**
      * A value as json_decode gives it with objects kept as objects, so an empty object stays an empty object.

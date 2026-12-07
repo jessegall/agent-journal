@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace App\Settings\Commands\SetSetting;
 
+use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
+use App\Settings\Commands\ReviseSettings\ReviseSettingsCommand;
+use App\Settings\Contracts\OptionSetting;
+use App\Settings\Contracts\Setting;
 use App\Settings\Contracts\SettingValue;
 use App\Settings\Data\SettingsChange;
 use App\Settings\Declarations\BooleanSetting;
@@ -19,68 +23,80 @@ use App\Settings\Dtos\IntegerSettingValue;
 use App\Settings\Dtos\SettingReference;
 use App\Settings\Dtos\TextChoiceValue;
 use App\Settings\Dtos\TextSettingValue;
+use App\Settings\Enums\SettingTarget;
 use App\Settings\Enums\SettingType;
-use App\Settings\Setting\OptionChangeStore;
 use App\Settings\Setting\SettingCodec;
 use App\Settings\Setting\SettingQuery;
-use App\Settings\Setting\SettingsWriter;
+use App\Settings\Setting\SettingRegistry;
+use App\Settings\Storage\EncodedValue;
+use Generator;
 use LogicException;
 
 /**
- * Stores the value the command gives after checking who asks, what it names and that the value fits the setting.
+ * Stores the value the command gives after checking what it names and that the value fits the setting; storing it
+ * is the owner's settings' next revision.
  */
 final readonly class SetSettingHandler implements CommandHandler
 {
     public function __construct(
         private SettingQuery $targets,
         private SettingCodec $codec,
-        private SettingsWriter $writer,
-        private OptionChangeStore $options,
+        private SettingRegistry $registry,
     ) {}
 
-    public function handle(SetSettingCommand $command): SettingsChange
+    /**
+     * @return Generator<int, ReviseSettingsCommand, mixed, SettingsChange>
+     */
+    public function handle(SetSettingCommand $command): Generator
     {
-        $address = $command->setting;
-        $value = $command->value;
-        $revision = $command->expectedRevision;
+        [$setting, $encoded] = $this->storedFormOf($command->setting, $command->value);
+        $owner = $this->registry->ownerOf($setting)->owner;
 
-        if ($this->isInheritedSettingValue($value)) {
-            return $this->writer->reset($this->targets->anySetting($address), $revision);
-        }
-
-        if ($this->isChoiceValue($value)) {
-            return $this->options->choose($address, $value->key, $revision);
-        }
-
-        return $this->stored($address, $value, $revision);
+        return yield from Child::result(new ReviseSettingsCommand(
+            $owner,
+            SettingTarget::Setting,
+            $setting->key(),
+            $command->expectedRevision,
+            $encoded,
+        ));
     }
 
     /**
-     * Writes a value of the setting's own type, encoded as the setting declares.
+     * The setting the address names, checked to be of the kind the value fits, with the value as it is stored; no
+     * value when the setting follows its default again.
+     *
+     * @return array{0: Setting, 1: EncodedValue|null}
      */
-    private function stored(
-        SettingReference $address,
-        SettingValue $value,
-        int $revision,
-    ): SettingsChange {
+    private function storedFormOf(SettingReference $address, SettingValue $value): array
+    {
+        $owner = $address->owner;
+
+        if ($this->isInheritedSettingValue($value)) {
+            return [$this->targets->anySetting($address), null];
+        }
+
+        if ($this->isChoiceValue($value)) {
+            $setting = $this->targets->setting($address, OptionSetting::class, SettingType::Choice);
+
+            return [$setting, $this->codec->encodeOption($owner, $setting, $value->key)];
+        }
+
         if ($this->isBooleanSettingValue($value)) {
             $setting = $this->targets->setting($address, BooleanSetting::class, SettingType::Boolean);
 
-            return $this->writer->setValue($setting, $this->codec->encodeBoolean($value->isEnabled), $revision);
+            return [$setting, $this->codec->encodeBoolean($value->isEnabled)];
         }
 
         if ($this->isDecimalSettingValue($value)) {
             $setting = $this->targets->setting($address, DecimalSetting::class, SettingType::Decimal);
-            $encoded = $this->codec->encodeDecimal($address->owner, $setting, $value->decimal);
 
-            return $this->writer->setValue($setting, $encoded, $revision);
+            return [$setting, $this->codec->encodeDecimal($owner, $setting, $value->decimal)];
         }
 
         if ($this->isIntegerSettingValue($value)) {
             $setting = $this->targets->setting($address, IntegerSetting::class, SettingType::Integer);
-            $encoded = $this->codec->encodeInteger($address->owner, $setting, $value->number);
 
-            return $this->writer->setValue($setting, $encoded, $revision);
+            return [$setting, $this->codec->encodeInteger($owner, $setting, $value->number)];
         }
 
         if (! $this->isTextSettingValue($value)) {
@@ -88,9 +104,8 @@ final readonly class SetSettingHandler implements CommandHandler
         }
 
         $setting = $this->targets->setting($address, StringSetting::class, SettingType::String);
-        $encoded = $this->codec->encodeString($address->owner, $setting, $value->text);
 
-        return $this->writer->setValue($setting, $encoded, $revision);
+        return [$setting, $this->codec->encodeString($owner, $setting, $value->text)];
     }
 
     /** @phpstan-assert-if-true InheritedSettingValue $value */
