@@ -10,8 +10,9 @@ use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalReadTool;
 use App\Records\Models\SettingsRecord;
-use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
+use App\Settings\Commands\SetSetting\SetSettingCommand;
 use App\Settings\Dtos\SettingReference;
+use App\Settings\Dtos\TextSettingValue;
 use App\Settings\Setting\SettingRegistry;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -53,7 +54,16 @@ final class FixtureReadTool extends JournalReadTool
             'refused' => throw FixtureRecordUnavailable::for($number),
             'broken' => throw FixtureReaderBroke::withSecret(),
             'large' => ToolResult::succeeded(['body' => str_repeat('a', 20 * 1024)], []),
-            'sends' => ToolResult::succeeded(['change' => $this->bus->run(new SetStringSettingCommand(new SettingReference(SettingRegistry::CORE, 'display_name'), 'Renamed', 0))], []),
+            'sends' => ToolResult::succeeded(
+                [
+                    'change' => $this->bus->run(new SetSettingCommand(
+                        new SettingReference(SettingRegistry::CORE, 'display_name'),
+                        new TextSettingValue('Renamed'),
+                        0,
+                    )),
+                ],
+                [],
+            ),
             'writes' => ToolResult::succeeded(['rows' => SettingsRecord::query()->delete()], []),
             default => ToolResult::succeeded(
                 ['number' => $number],

@@ -5,20 +5,21 @@ declare(strict_types=1);
 namespace Tests\Unit\Settings;
 
 use App\Domains\DomainRegistry;
-use App\Settings\Commands\ResetSetting\ResetSettingCommand;
-use App\Settings\Commands\SetBooleanSetting\SetBooleanSettingCommand;
-use App\Settings\Commands\SetDecimalSetting\SetDecimalSettingCommand;
-use App\Settings\Commands\SetIntegerChoice\SetIntegerChoiceCommand;
-use App\Settings\Commands\SetIntegerSetting\SetIntegerSettingCommand;
-use App\Settings\Commands\SetStringChoice\SetStringChoiceCommand;
-use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
+use App\Settings\Commands\SetSetting\SetSettingCommand;
 use App\Settings\Commands\SwitchSettingGroup\SwitchSettingGroupCommand;
 use App\Settings\Contracts\SettingCommandFactory as SettingCommandsContract;
 use App\Settings\CoreSettingCatalogue;
 use App\Settings\Declarations\IntegerSetting;
+use App\Settings\Dtos\BooleanSettingValue;
 use App\Settings\Dtos\Decimal;
+use App\Settings\Dtos\DecimalSettingValue;
 use App\Settings\Dtos\GroupReference;
+use App\Settings\Dtos\InheritedSettingValue;
+use App\Settings\Dtos\IntegerChoiceValue;
+use App\Settings\Dtos\IntegerSettingValue;
 use App\Settings\Dtos\SettingReference;
+use App\Settings\Dtos\TextChoiceValue;
+use App\Settings\Dtos\TextSettingValue;
 use App\Settings\Enums\GroupSwitch;
 use App\Settings\Exceptions\SettingHandleUnknown;
 use App\Settings\Setting\SettingCommandFactory;
@@ -52,31 +53,35 @@ final class SettingCommandsTest extends TestCase
         $reviews = $this->reviews;
 
         $this->assertEquals(
-            new SetStringSettingCommand(new SettingReference('Reviews', 'title'), 'Weekly', 3),
+            new SetSettingCommand(new SettingReference('Reviews', 'title'), new TextSettingValue('Weekly'), 3),
             $this->commands->string($reviews->title, 'Weekly', 3),
         );
         $this->assertEquals(
-            new SetBooleanSettingCommand(new SettingReference('Reviews', 'notify_owner'), false, 3),
+            new SetSettingCommand(new SettingReference('Reviews', 'notify_owner'), new BooleanSettingValue(false), 3),
             $this->commands->boolean($reviews->notifyOwner, false, 3),
         );
         $this->assertEquals(
-            new SetIntegerSettingCommand(new SettingReference('Reviews', 'retry_limit'), 4, 0),
+            new SetSettingCommand(new SettingReference('Reviews', 'retry_limit'), new IntegerSettingValue(4), 0),
             $this->commands->integer($reviews->retryLimit, 4, 0),
         );
         $this->assertEquals(
-            new SetDecimalSettingCommand(new SettingReference('Reviews', 'weight'), Decimal::parse('0.75'), 1),
+            new SetSettingCommand(
+                new SettingReference('Reviews', 'weight'),
+                new DecimalSettingValue(Decimal::parse('0.75')),
+                1,
+            ),
             $this->commands->decimal($reviews->weight, Decimal::parse('0.75'), 1),
         );
         $this->assertEquals(
-            new SetStringChoiceCommand(new SettingReference('Reviews', 'summary_style'), 'long', 1),
+            new SetSettingCommand(new SettingReference('Reviews', 'summary_style'), new TextChoiceValue('long'), 1),
             $this->commands->stringChoice($reviews->summaryStyle, 'long', 1),
         );
         $this->assertEquals(
-            new SetIntegerChoiceCommand(new SettingReference('Reviews', 'priority'), 1, 1),
+            new SetSettingCommand(new SettingReference('Reviews', 'priority'), new IntegerChoiceValue(1), 1),
             $this->commands->integerChoice($reviews->priority, 1, 1),
         );
         $this->assertEquals(
-            new ResetSettingCommand(new SettingReference('Reviews', 'retry_limit'), 5),
+            new SetSettingCommand(new SettingReference('Reviews', 'retry_limit'), new InheritedSettingValue(), 5),
             $this->commands->reset($reviews->retryLimit, 5),
         );
         $this->assertEquals(

@@ -6,7 +6,8 @@ namespace Tests\Fixtures\Modules\Notes\Commands\SetIntegerSettingThenFail;
 
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommandHandler;
-use App\Settings\Commands\SetIntegerSetting\SetIntegerSettingCommand;
+use App\Settings\Commands\SetSetting\SetSettingCommand;
+use App\Settings\Dtos\IntegerSettingValue;
 use Tests\Fixtures\Modules\Notes\Exceptions\NoteWorkFailed;
 
 final class SetIntegerSettingThenFailHandler implements CommandHandler
@@ -15,7 +16,13 @@ final class SetIntegerSettingThenFailHandler implements CommandHandler
 
     public function handle(SetIntegerSettingThenFailCommand $command): void
     {
-        $this->bus->run(new SetIntegerSettingCommand($command->setting, $command->value, $command->expectedRevision));
+        $this->bus->run(
+            new SetSettingCommand(
+                $command->setting,
+                new IntegerSettingValue($command->value),
+                $command->expectedRevision,
+            ),
+        );
 
         throw NoteWorkFailed::afterNestedWork();
     }

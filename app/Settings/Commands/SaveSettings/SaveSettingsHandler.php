@@ -7,20 +7,21 @@ namespace App\Settings\Commands\SaveSettings;
 use App\Bus\Child;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandHandler;
-use App\Settings\Commands\SetBooleanSetting\SetBooleanSettingCommand;
-use App\Settings\Commands\SetDecimalSetting\SetDecimalSettingCommand;
-use App\Settings\Commands\SetIntegerChoice\SetIntegerChoiceCommand;
-use App\Settings\Commands\SetIntegerSetting\SetIntegerSettingCommand;
-use App\Settings\Commands\SetStringChoice\SetStringChoiceCommand;
-use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
+use App\Settings\Commands\SetSetting\SetSettingCommand;
 use App\Settings\Contracts\SettingsCatalogue;
 use App\Settings\Data\IntegerChoiceValueData;
 use App\Settings\Data\SettingData;
 use App\Settings\Data\SettingsChange;
 use App\Settings\Data\StringChoiceValueData;
+use App\Settings\Dtos\BooleanSettingValue;
 use App\Settings\Dtos\Decimal;
+use App\Settings\Dtos\DecimalSettingValue;
+use App\Settings\Dtos\IntegerChoiceValue;
+use App\Settings\Dtos\IntegerSettingValue;
 use App\Settings\Dtos\SettingReference;
 use App\Settings\Dtos\SubmittedSetting;
+use App\Settings\Dtos\TextChoiceValue;
+use App\Settings\Dtos\TextSettingValue;
 use App\Settings\Enums\SettingType;
 use App\Settings\SettingValuePresentation;
 use Generator;
@@ -108,12 +109,32 @@ final readonly class SaveSettingsHandler implements CommandHandler
         $reference = new SettingReference($setting->identity->owner, $setting->identity->key);
 
         return match (true) {
-            $setting->default instanceof StringChoiceValueData => new SetStringChoiceCommand($reference, $text, $revision),
-            $setting->default instanceof IntegerChoiceValueData => new SetIntegerChoiceCommand($reference, (int) $text, $revision),
-            $setting->type === SettingType::Boolean => new SetBooleanSettingCommand($reference, $text === '1', $revision),
-            $setting->type === SettingType::Integer => new SetIntegerSettingCommand($reference, (int) $text, $revision),
-            $setting->type === SettingType::Decimal => new SetDecimalSettingCommand($reference, Decimal::parse($text), $revision),
-            default => new SetStringSettingCommand($reference, $text, $revision),
+            $setting->default instanceof StringChoiceValueData => new SetSettingCommand(
+                $reference,
+                new TextChoiceValue($text),
+                $revision,
+            ),
+            $setting->default instanceof IntegerChoiceValueData => new SetSettingCommand(
+                $reference,
+                new IntegerChoiceValue((int) $text),
+                $revision,
+            ),
+            $setting->type === SettingType::Boolean => new SetSettingCommand(
+                $reference,
+                new BooleanSettingValue($text === '1'),
+                $revision,
+            ),
+            $setting->type === SettingType::Integer => new SetSettingCommand(
+                $reference,
+                new IntegerSettingValue((int) $text),
+                $revision,
+            ),
+            $setting->type === SettingType::Decimal => new SetSettingCommand(
+                $reference,
+                new DecimalSettingValue(Decimal::parse($text)),
+                $revision,
+            ),
+            default => new SetSettingCommand($reference, new TextSettingValue($text), $revision),
         };
     }
 }

@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Tests\Unit\Support;
 
 use App\Bus\Contracts\CommandBus;
-use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
+use App\Settings\Commands\SetSetting\SetSettingCommand;
 use App\Settings\Dtos\SettingReference;
+use App\Settings\Dtos\TextSettingValue;
 use App\Settings\Setting\SettingRegistry;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Http\Client\StrayRequestException;
@@ -37,7 +38,11 @@ final class UnitTestGuardsTest extends TestCase
 
     public function test_a_command_on_the_bus_is_refused(): void
     {
-        $command = new SetStringSettingCommand(new SettingReference(SettingRegistry::CORE, 'display_name'), 'Renamed', 0);
+        $command = new SetSettingCommand(
+            new SettingReference(SettingRegistry::CORE, 'display_name'),
+            new TextSettingValue('Renamed'),
+            0,
+        );
 
         $this->assertThrows(fn () => $this->app->make(CommandBus::class)->run($command), BusUsedInUnitTest::class);
     }

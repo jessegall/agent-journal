@@ -13,10 +13,10 @@ use App\Bus\Middleware\LogCommand;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
-use App\Settings\Commands\SetBooleanSetting\SetBooleanSettingCommand;
-use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
+use App\Settings\Commands\SetSetting\SetSettingCommand;
 use App\Settings\Data\SettingsChange;
 use App\Settings\Dtos\SettingReference;
+use App\Settings\Dtos\TextSettingValue;
 use App\Settings\Enums\SettingsOutcome;
 use App\Settings\Setting\SettingRegistry;
 use App\Support\Data\RecordIdentity;
@@ -129,7 +129,9 @@ final class TestJournalRecordsCommandsTest extends TestCase
             payload: ['label' => 'Writing'],
         );
 
-        $this->journal->assertDispatchedExactly([ExpectedCommand::of(RenameAccountCommand::class, ['label' => 'Writing'])]);
+        $this->journal->assertDispatchedExactly(
+            [ExpectedCommand::of(RenameAccountCommand::class, ['label' => 'Writing'])],
+        );
         $this->assertThrows(fn () => $this->journal->assertDispatchedExactly([]), AssertionFailedError::class);
     }
 
@@ -166,18 +168,24 @@ final class TestJournalRecordsCommandsTest extends TestCase
     public function test_a_value_object_argument_matches_an_equal_one_and_fails_a_different_one(): void
     {
         $this->journal->owner()->recordCommands()->recorderReply(
-            SetStringSettingCommand::class,
+            SetSettingCommand::class,
             new SettingsChange(SettingRegistry::CORE, 1, SettingsOutcome::Changed),
         );
-        $this->journal->runUnkeyed(new SetStringSettingCommand(new SettingReference(SettingRegistry::CORE, 'display_name'), 'Renamed', 0));
+        $this->journal->runUnkeyed(
+            new SetSettingCommand(
+                new SettingReference(SettingRegistry::CORE, 'display_name'),
+                new TextSettingValue('Renamed'),
+                0,
+            ),
+        );
 
         $this->journal->assertDispatched(
-            SetStringSettingCommand::class,
+            SetSettingCommand::class,
             ['setting' => new SettingReference(SettingRegistry::CORE, 'display_name')],
         );
         $this->assertThrows(
             fn () => $this->journal->assertDispatched(
-                SetStringSettingCommand::class,
+                SetSettingCommand::class,
                 ['setting' => new SettingReference(SettingRegistry::CORE, 'title')],
             ),
             AssertionFailedError::class,
@@ -237,9 +245,12 @@ final class TestJournalRecordsCommandsTest extends TestCase
 
         $members = [ActorReference::of($this->journal->agentCalled('Ada'))];
 
-        $this->assertThrows(fn () => $this->journal->recorderReply(OpenInboxCommand::class, 7), RecordedReplyRefused::class);
         $this->assertThrows(
-            fn () => $this->journal->recorderReply(SetBooleanSettingCommand::class, 'saved'),
+            fn () => $this->journal->recorderReply(OpenInboxCommand::class, 7),
+            RecordedReplyRefused::class,
+        );
+        $this->assertThrows(
+            fn () => $this->journal->recorderReply(SetSettingCommand::class, 'saved'),
             RecordedReplyRefused::class,
         );
         $this->assertThrows(
