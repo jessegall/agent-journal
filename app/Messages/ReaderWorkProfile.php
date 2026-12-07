@@ -10,7 +10,6 @@ use App\Messages\Enums\ReaderAction;
 use App\Profiles\Models\Profile;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Profiles\ProfileResolver;
-use App\Resolvers\Profiles\ProfileRevisionResolver;
 use App\Support\Resolver\Attributes\Resolver;
 
 /**
@@ -35,8 +34,6 @@ final class ReaderWorkProfile
         #[Resolver]
         private readonly ProfileResolver $profile,
 
-        #[Resolver]
-        private readonly ProfileRevisionResolver $revision,
 
     ) {}
 
@@ -65,7 +62,7 @@ final class ReaderWorkProfile
 
         $profile = $this->profile->byKey($session->profile_key)->one()->resolve();
 
-        return $this->revision->numbered($profile, $session->profile_revision)->resolve()->message_work
+        return $profile->revisionNumbered($session->profile_revision)->message_work
             ?? ReaderAction::Participate;
     }
 }

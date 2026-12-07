@@ -11,7 +11,6 @@ use App\Http\View\Profiles\ProfilePageTargetData;
 use App\Profiles\Models\Profile;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Profiles\ProfileResolver;
-use App\Resolvers\Profiles\ProfileRevisionResolver;
 use App\Sessions\Contracts\ProfileRepository;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -46,7 +45,7 @@ final class ProfilePageTargetResolver extends PageDataResolver
     private function activeTarget(Profile $profile, ProfileKey $key): ProfilePageTargetData
     {
         $snapshot = $this->profiles->snapshotFor($key);
-        $script = ProfileRevisionResolver::currentFor($profile)->one()->resolve()->script_source;
+        $script = $profile->revision()->script_source;
 
         $tier = $snapshot->preferredTier->label();
         $tierDescription = $snapshot->preferredTier->description();

@@ -10,9 +10,6 @@ use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileRevision;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Profiles\ProfileResolver;
-use App\Resolvers\Profiles\ProfileRevisionResolver;
-use App\Resolvers\Profiles\Scopes\CurrentProfileRevisionScope;
-use App\Resolvers\Profiles\Scopes\NumberedProfileRevisionScope;
 use App\Resolvers\Profiles\Scopes\ProfileKeyScope;
 use App\Scripts\Contracts\ProfileScriptReader;
 use App\Sessions\Contracts\ProfileRepository as ProfileRepositoryContract;
@@ -28,8 +25,6 @@ final readonly class ProfileRepository implements ProfileRepositoryContract, Pro
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private ProfileRevisionResolver $revision,
 
         #[Resolver]
         private ProfileResolver $profile,
@@ -38,9 +33,7 @@ final readonly class ProfileRepository implements ProfileRepositoryContract, Pro
 
     public function snapshotFor(ProfileKey $key): ProfileSnapshot
     {
-        $profileRevision = $this->revision->withScope(new CurrentProfileRevisionScope($this->admitted($key)))
-            ->one()
-            ->resolve();
+        $profileRevision = $this->admitted($key)->revision();
 
         return $profileRevision->snapshot($key);
     }
@@ -61,9 +54,7 @@ final readonly class ProfileRepository implements ProfileRepositoryContract, Pro
     {
         $profile = $this->admitted($key);
 
-        $profileRevision = $this->revision->withScope(new NumberedProfileRevisionScope($profile, $revision))
-            ->one()
-            ->resolve();
+        $profileRevision = $profile->revisionNumbered($revision);
 
         return $profileRevision->snapshot($key);
     }
@@ -80,9 +71,7 @@ final readonly class ProfileRepository implements ProfileRepositoryContract, Pro
     {
         $profile = $this->profile->withScope(new ProfileKeyScope($key))->one()->resolve();
 
-        $numbered = new NumberedProfileRevisionScope($profile, $revision);
-
-        return $this->revision->withScope($numbered)->one()->resolve();
+        return $profile->revisionNumbered($revision);
     }
 
     /**

@@ -17,8 +17,6 @@ use App\Profiles\Models\Profile;
 use App\Profiles\Resources\ProfileDraftResource;
 use App\Profiles\Resources\ProfileResource;
 use App\Resolvers\Profiles\ProfileDraftResolver;
-use App\Resolvers\Profiles\ProfileRevisionResolver;
-use App\Resolvers\Profiles\Scopes\CurrentProfileRevisionScope;
 use App\Resolvers\Skills\ProfileSkillResolver;
 use App\Skills\Enums\SkillAccess;
 use App\Support\Resolver\Attributes\Resolver;
@@ -36,8 +34,6 @@ final readonly class ProfileSettingsService
         #[Resolver]
         private ProfileSkillResolver $skill,
 
-        #[Resolver]
-        private ProfileRevisionResolver $revision,
 
         // ----------[ Dependencies ]----------
 
@@ -80,7 +76,7 @@ final readonly class ProfileSettingsService
     private function activeSnapshot(Profile $profile): ProfileSnapshot
     {
         $key = $profile->key;
-        $revision = $this->revision->withScope(new CurrentProfileRevisionScope($profile))->one()->resolve();
+        $revision = $profile->revision();
 
         return $revision->snapshot($key);
     }

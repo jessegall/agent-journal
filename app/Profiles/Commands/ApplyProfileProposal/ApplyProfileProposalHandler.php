@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles\Commands\ApplyProfileProposal;
 
+use PhpOption\Option;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Exceptions\GrantNotRegistered;
 use App\Actors\ActorReference;
@@ -25,8 +26,6 @@ use App\Profiles\ProposedProfile;
 use App\Profiles\Queries\PolicyQuery;
 use App\Resolvers\Profiles\ProfileDraftResolver;
 use App\Resolvers\Profiles\ProfileResolver;
-use App\Resolvers\Profiles\ProfileRevisionResolver;
-use App\Resolvers\Profiles\Scopes\CurrentProfileRevisionScope;
 use App\Resolvers\Profiles\Scopes\ProfileKeyScope;
 use App\Scripts\Contracts\ScriptCompilation;
 use App\Scripts\Data\CompiledScript;
@@ -46,9 +45,6 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
 
         #[Resolver]
         private ProfileResolver $profile,
-
-        #[Resolver]
-        private ProfileRevisionResolver $revision,
 
         #[Resolver]
         private ProfileDraftResolver $draft,
@@ -89,7 +85,7 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
     private function amend(ProfileSettingsAmendment $amendment, ActorReference $author): ProfileActivation
     {
         $profile = $this->profile->withScope(new ProfileKeyScope($amendment->profile))->locked()->one()->resolve();
-        $revision = $this->revision->withScope(new CurrentProfileRevisionScope($profile))->one()->resolve();
+        $revision = $profile->revision();
         $active = $revision->snapshot($amendment->profile);
 
         if ($profile->isRetired() || $active->revision !== $amendment->expectedRevision) {
@@ -150,7 +146,7 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
     private function keptAsItIs(ProfileDefinition $definition, ScriptDiff $diff): ActivatedProfile
     {
         $profile = $this->profile->withScope(new ProfileKeyScope($definition->key))->one()->resolve();
-        $current = $this->revision->withScope(new CurrentProfileRevisionScope($profile))->one()->resolve();
+        $current = $profile->revision();
 
         return new ActivatedProfile($definition->key, $current->revision, ProfileChangeType::Unchanged, $diff);
     }
@@ -185,11 +181,30 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
         $profile = $known->getOrCall(fn () => self::createdProfile($definition));
 
         $profile->activateAs($definition->label, $definition->description);
-        $number = $this->revision->nextRevisionFor($profile)->resolve();
+        $number = $profile->nextRevisionNumber();
         $revision = ProfileRevision::create($profile, $definition, $author, $source, $compiled, $number);
         $profile->useRevision($revision);
 
         return $revision;
+    }
+
+    /**
+     * The script source of each profile's current revision, by key; a key with no revision has none.
+     *
+     * @param  list<string>  $keys
+     * @return array<string, ScriptSource>
+     */
+    private function currentSources(array $keys): array
+    {
+        $sources = array_fill_keys($keys, ScriptSource::none());
+
+        foreach ($this->profile->withKeysAndRevisions($keys)->many()->resolve() as $profile) {
+            $revision = Option::fromValue($profile->currentRevision);
+            $sources[$profile->key->key] = $revision->map(static fn (ProfileRevision $current) => $current->script_source)
+                ->getOrElse(ScriptSource::none());
+        }
+
+        return $sources;
     }
 
     /** @return list<string> */
@@ -236,7 +251,7 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
     ): ProfileActivation {
         $changes = array_map($this->changeOf(...), $definitions);
         $author = $actor;
-        $current = $this->revision->currentSources($keys)->resolve();
+        $current = $this->currentSources($keys);
 
         $compiled = array_map(
             fn (

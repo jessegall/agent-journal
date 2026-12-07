@@ -7,8 +7,6 @@ namespace App\Profiles\Commands\RevokeProfiles;
 use App\Bus\Contracts\CommandHandler;
 use App\Profiles\Models\ProfileRevisionRetirement;
 use App\Resolvers\Profiles\ProfileResolver;
-use App\Resolvers\Profiles\ProfileRevisionResolver;
-use App\Resolvers\Profiles\Scopes\CurrentProfileRevisionScope;
 use App\Resolvers\Profiles\Scopes\ProfileKeyScope;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
@@ -26,8 +24,6 @@ final readonly class RevokeProfilesHandler implements CommandHandler
         #[Resolver]
         private ProfileResolver $profile,
 
-        #[Resolver]
-        private ProfileRevisionResolver $revision,
 
         // ----------[ Dependencies ]----------
 
@@ -39,7 +35,7 @@ final readonly class RevokeProfilesHandler implements CommandHandler
     {
         foreach ($command->keys as $key) {
             $profile = $this->profile->withScope(new ProfileKeyScope($key))->locked()->one()->resolve();
-            $revision = $this->revision->withScope(new CurrentProfileRevisionScope($profile))->one()->resolve();
+            $revision = $profile->revision();
             $profile->retire();
             ProfileRevisionRetirement::create($profile->key, $revision, $this->clock->now());
         }

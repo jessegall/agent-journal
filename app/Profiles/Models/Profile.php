@@ -19,6 +19,10 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Profiles\Exceptions\ProfileMissing;
+use PhpOption\Option;
 
 /**
  * @property string $id
@@ -104,6 +108,48 @@ final class Profile extends JournalModel implements RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The revision the profile runs on now.
+     *
+     * @throws ProfileMissing when the profile has no revision yet
+     */
+    public function revision(): ProfileRevision
+    {
+        return Option::fromValue($this->currentRevision)->getOrThrow(ProfileMissing::for($this->key));
+    }
+
+    /**
+     * The profile's revision with this number, retired or not.
+     */
+    public function revisionNumbered(int $number): ProfileRevision
+    {
+        return $this->revisions()->atRevision($number)->firstOrFail();
+    }
+
+    /**
+     * The number a new revision of the profile takes.
+     */
+    public function nextRevisionNumber(): int
+    {
+        return (int) $this->revisions()->max('revision') + 1;
+    }
+
+    /**
+     * @return HasMany<ProfileRevision, $this>
+     */
+    public function revisions(): HasMany
+    {
+        return $this->hasMany(ProfileRevision::class);
+    }
+
+    /**
+     * @return BelongsTo<ProfileRevision, $this>
+     */
+    public function currentRevision(): BelongsTo
+    {
+        return $this->belongsTo(ProfileRevision::class, 'current_revision_id');
+    }
 
     /**
      * The row as its one Resource, the value it is sent out as.

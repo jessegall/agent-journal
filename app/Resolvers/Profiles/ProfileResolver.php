@@ -78,6 +78,17 @@ class ProfileResolver extends ModelResolver
     }
 
     /**
+     * The profiles under these keys, retired or not, with their current revisions.
+     *
+     * @param  list<string>  $keys
+     * @return ScopedRecordSelection<Profile>
+     */
+    protected static function scopeWithKeysAndRevisions(array $keys): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->withKeys($keys)->with('currentRevision'));
+    }
+
+    /**
      * Every profile the user sees, current ones and retired ones, by key; the system profiles are left out.
      *
      * @return ScopedRecordSelection<Profile>
