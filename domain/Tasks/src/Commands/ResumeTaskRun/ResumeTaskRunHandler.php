@@ -7,6 +7,10 @@ namespace Domain\Tasks\Commands\ResumeTaskRun;
 use App\Bus\Attributes\Atomic;
 use App\Projects\Exceptions\ModelMissing;
 use App\States\Contracts\Work\CallerStackTargetReader;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Commands\TakeTask\TakeTaskCommand;
 use Domain\Tasks\Enums\TaskStatus;
@@ -16,15 +20,35 @@ use Domain\Tasks\Exceptions\TaskRunStale;
 use Domain\Tasks\Exceptions\TaskRunTaken;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
+use Domain\Tasks\Resolvers\TaskResolver;
 use Generator;
 use Illuminate\Contracts\Events\Dispatcher;
 
+// ----------[ Scopes ]----------
+
+#[Scoped(Task::class, new PredicateScope('hasRun', new Bind('runId')))]
+
+// ----------[ Attributes ]----------
+
 #[Atomic]
+
 final readonly class ResumeTaskRunHandler extends TaskCommandHandler
 {
+    /**
+     * @param  TaskResolver<Task>  $task
+     */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Lock]
+        private TaskResolver $task,
+
+        // ----------[ Dependencies ]----------
+
         private CallerStackTargetReader $targets,
         private Dispatcher $events,
+
     ) {}
 
     /**
@@ -37,9 +61,30 @@ final readonly class ResumeTaskRunHandler extends TaskCommandHandler
      * @throws TaskRunStale
      * @throws TaskRunTaken
      */
-    public function handle(ResumeTaskRunCommand $command, Task $task): Generator
+    public function handle(ResumeTaskRunCommand $command): Generator
     {
-        $run = $task->runs()->findOr($command->runId, ModelMissing::throwing()->for(TaskRun::class, $command->runId));
+        $task = $this->task->resolve();
+        $run = $this->currentRunOf($task, $command->runId);
+
+        yield new TakeTaskCommand($task->id, $run->run_number);
+
+        foreach ($this->targets->ofCaller() as $target) {
+            $this->events->dispatch(new TaskRunResumeRequested($target, $task->id));
+        }
+
+        return $run->run_number;
+    }
+
+    /**
+     * The task's run of this id, refused when it finished or is no longer the task's current run.
+     *
+     * @throws TaskRunFinished
+     * @throws TaskRunStale
+     */
+    private function currentRunOf(Task $task, string $runId): TaskRun
+    {
+        $missing = ModelMissing::throwing()->for(TaskRun::class, $runId);
+        $run = $task->runs()->findOr($runId, $missing);
 
         if ($run->isFinished()) {
             throw TaskRunFinished::forRun($run->id);
@@ -49,12 +94,6 @@ final readonly class ResumeTaskRunHandler extends TaskCommandHandler
             throw TaskRunStale::forRun($task->number, $run->run_number);
         }
 
-        yield new TakeTaskCommand($task->id, $run->run_number);
-
-        foreach ($this->targets->ofCaller() as $target) {
-            $this->events->dispatch(new TaskRunResumeRequested($target, $task->id));
-        }
-
-        return $run->run_number;
+        return $run;
     }
 }

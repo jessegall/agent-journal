@@ -7,6 +7,7 @@ namespace Tests\Support\Entries;
 use App\Support\Reflection\Reflector;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\NodeFinder;
+use Tests\Support\Reflection\ClassConstant;
 use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\ScanCache\ScanCache;
@@ -26,7 +27,7 @@ final class PageConstantScan implements FileScan
         foreach ($controller->lineage() as $declaringType) {
             foreach ([$declaringType, ...$declaringType->allTraits(), ...$declaringType->interfaces()] as $source) {
                 foreach (self::namesOf($source) as $name) {
-                    $page = $controller->constantValue($name)->getOrElse(null);
+                    $page = ClassConstant::valueOf($class, $name);
 
                     if (is_string($page)) {
                         $pages[$page] = true;

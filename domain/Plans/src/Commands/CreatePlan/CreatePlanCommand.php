@@ -9,7 +9,6 @@ use App\Bus\Attributes\Authorize;
 use App\Data\Attributes\Rules\OneLine;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectTarget;
-use App\Projects\ReadsProjectTarget;
 use App\Support\Data\RecordIdentity;
 use Domain\Plans\Enums\PlanType;
 use Domain\Plans\Models\Plan;
@@ -26,8 +25,6 @@ use Spatie\LaravelData\Attributes\Validation\Required;
 #[Authorize(PlanPolicy::class, AccessType::Create)]
 final readonly class CreatePlanCommand extends PlanCommand implements ProjectTarget
 {
-    use ReadsProjectTarget;
-
     public function __construct(
         public string $projectId,
         public PlanType $type,

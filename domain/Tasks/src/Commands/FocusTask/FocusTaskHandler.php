@@ -9,20 +9,35 @@ use App\States\Contracts\Work\AgentFocusStore;
 use App\States\Contracts\Work\CallerStackTargetReader;
 use App\States\Contracts\Work\CurrentState;
 use App\States\Frames\Frame;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Lock;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Events\TaskFocusChanged;
 use Domain\Tasks\Exceptions\TaskChangedSinceRead;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Resolvers\TaskResolver;
 use Domain\Tasks\Support\States\WorkOnTasksState;
 use Illuminate\Contracts\Events\Dispatcher;
 
 final readonly class FocusTaskHandler extends TaskCommandHandler
 {
+    /**
+     * @param  TaskResolver<Task>  $task
+     */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Bind, Lock]
+        private TaskResolver $task,
+
+        // ----------[ Dependencies ]----------
+
         private CallerStackTargetReader $targets,
         private AgentFocusStore $focuses,
         private CurrentState $states,
         private Dispatcher $events,
+
     ) {}
 
     /**
@@ -32,8 +47,10 @@ final readonly class FocusTaskHandler extends TaskCommandHandler
      * @throws TaskChangedSinceRead
      * @throws FrameNotHeld
      */
-    public function handle(FocusTaskCommand $command, Task $task): void
+    public function handle(FocusTaskCommand $command): void
     {
+        $task = $this->task->resolve();
+
         $this->focuses->focus($command->actor(), $task);
 
         foreach ($this->targets->ofCaller() as $target) {

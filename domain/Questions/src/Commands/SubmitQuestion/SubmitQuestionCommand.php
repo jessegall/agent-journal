@@ -12,7 +12,6 @@ use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Messages\Policies\MessagePolicy;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectTarget;
-use App\Projects\ReadsProjectTarget;
 use App\Support\Data\RecordIdentity;
 use Domain\Questions\Enums\QuestionType;
 use Domain\Questions\QuestionCommand;
@@ -29,8 +28,6 @@ use Spatie\LaravelData\Attributes\Validation\Required;
 #[Authorize(MessagePolicy::class, AccessType::Create)]
 final readonly class SubmitQuestionCommand extends QuestionCommand implements ProjectTarget
 {
-    use ReadsProjectTarget;
-
     /**
      * @param  list<string>  $options
      */

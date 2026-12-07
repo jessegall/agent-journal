@@ -10,9 +10,7 @@ use App\Scripts\Contracts\ScriptAvailable;
 use App\Support\Data\RecordIdentity;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Policies\TaskPolicy;
-use Domain\Tasks\ReadsTaskTarget;
 use Domain\Tasks\TaskCommand;
-use Domain\Tasks\TaskTarget;
 use Spatie\LaravelData\Attributes\Validation\Max;
 
 /**
@@ -21,10 +19,8 @@ use Spatie\LaravelData\Attributes\Validation\Max;
  * @extends TaskCommand<RecordIdentity>
  */
 #[Authorize(TaskPolicy::class, AccessType::ChangeTaskRun)]
-final readonly class LogTaskRunCommand extends TaskCommand implements ScriptAvailable, TaskTarget
+final readonly class LogTaskRunCommand extends TaskCommand implements ScriptAvailable
 {
-    use ReadsTaskTarget;
-
     public function __construct(
         public string $taskId,
         public int $runNumber,

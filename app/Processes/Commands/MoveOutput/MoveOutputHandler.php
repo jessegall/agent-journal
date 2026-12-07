@@ -23,8 +23,6 @@ use PhpOption\Some;
 
 #[Scoped(ProcessRun::class, [new PredicateScope('acrossActors'), new PredicateScope('acrossProjects')])]
 
-// ----------[ Scopes ]----------
-
 #[Scoped(ProcessRun::class, new ActorScope('actor'))]
 
 /**

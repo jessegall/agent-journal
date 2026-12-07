@@ -16,6 +16,7 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\NodeFinder;
+use Tests\Support\Reflection\ClassConstant;
 use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -90,7 +91,7 @@ final readonly class RouteNameCallsScan implements FileScan
             return null;
         }
 
-        $value = Reflector::of($class)->constantValue($expression->name->toString())->getOrElse(null);
+        $value = ClassConstant::valueOf($class, $expression->name->toString());
 
         return is_string($value) ? $value : null;
     }

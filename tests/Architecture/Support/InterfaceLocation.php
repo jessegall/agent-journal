@@ -44,7 +44,7 @@ final class InterfaceLocation
 
     /**
      * An entity or a target in the root of its subject, such as app/Projects/ProjectEntity.php or ProjectTarget.php,
-     * or the base Entity, CommandEntity and CommandTarget of app and app/Bus.
+     * or the base Entity and CommandEntity of app and app/Bus.
      */
     private static function isSubjectRootContract(string $path): bool
     {

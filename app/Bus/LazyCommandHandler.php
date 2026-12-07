@@ -39,12 +39,11 @@ final readonly class LazyCommandHandler
      */
     public function handle(Command $command): mixed
     {
-        $target = $this->container->make(CommandTargetAuthorizer::class)->targetFor($command);
         $signedIn = $this->container->make(CurrentActor::class);
         $context = ResolverContext::signedIn($signedIn, ['command' => $command]);
         $contexts = $this->container->make(ResolverContextStack::class);
 
-        return $contexts->within($context, fn (): mixed => $this->run($command, $context, $target));
+        return $contexts->within($context, fn (): mixed => $this->run($command, $context));
     }
 
     /**
@@ -52,9 +51,8 @@ final readonly class LazyCommandHandler
      * and drives what it answers.
      *
      * @param  Command<mixed>  $command
-     * @param  list<object|string>  $target
      */
-    private function run(Command $command, ResolverContext $context, array $target): mixed
+    private function run(Command $command, ResolverContext $context): mixed
     {
         $readers = ResolverFactory::readersFor($this->handler, $context);
         $handler = $this->container->makeWith($this->handler, $readers);
@@ -76,7 +74,8 @@ final readonly class LazyCommandHandler
             return HandlerResult::drive($frame, null);
         }
 
-        $returned = $handler->handle($command, ...$target);
+        $this->container->make(CommandAuthorizer::class)->authorizeRecord($command, $this->handler, $readers);
+        $returned = $handler->handle($command);
         $result = HandlerResult::drive($frame, $returned);
         $this->container->make(LoadUsageLog::class)->record($this->handler, $readers);
 

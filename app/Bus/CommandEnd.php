@@ -12,10 +12,10 @@ use Closure;
  */
 final readonly class CommandEnd implements CommandEndContract
 {
-    public function __construct(private CommandTargetAuthorizer $targets) {}
+    public function __construct(private CommandAuthorizer $authorizer) {}
 
     public function finish(CommandCall $call, Closure $handler): mixed
     {
-        return $this->targets->authorize($call, $handler);
+        return $this->authorizer->authorize($call, $handler);
     }
 }

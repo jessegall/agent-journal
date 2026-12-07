@@ -8,7 +8,6 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectTarget;
-use App\Projects\ReadsProjectTarget;
 use App\Support\Data\RecordIdentity;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Policies\RulePolicy;
@@ -25,8 +24,6 @@ use Spatie\LaravelData\Attributes\Validation\Required;
 #[Authorize(RulePolicy::class, AccessType::Create)]
 final readonly class ProposeRuleCommand extends RuleCommand implements ProjectTarget
 {
-    use ReadsProjectTarget;
-
     public function __construct(
         public string $projectId,
         #[Required, Max(Rule::TEXT_CHARACTER_LIMIT)]

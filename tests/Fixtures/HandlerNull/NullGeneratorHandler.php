@@ -18,5 +18,7 @@ final readonly class NullGeneratorHandler implements CommandHandler
     public function handle(object $command): Generator
     {
         yield $command;
+
+        return null;
     }
 }

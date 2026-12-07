@@ -8,7 +8,6 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectTarget;
-use App\Projects\ReadsProjectTarget;
 use Domain\Rules\Policies\RulePolicy;
 use Domain\Rules\RuleCommand;
 
@@ -20,8 +19,6 @@ use Domain\Rules\RuleCommand;
 #[Authorize(RulePolicy::class, AccessType::Edit)]
 final readonly class ApproveRuleCommand extends RuleCommand implements ProjectTarget
 {
-    use ReadsProjectTarget;
-
     /**
      * @param  string  $ownerKey  the proposal's own project id, or the Global key to approve it for every project
      */

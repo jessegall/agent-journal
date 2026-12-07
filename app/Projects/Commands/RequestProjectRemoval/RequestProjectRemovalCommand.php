@@ -7,7 +7,6 @@ namespace App\Projects\Commands\RequestProjectRemoval;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectCommand;
 use App\Projects\ProjectTarget;
-use App\Projects\ReadsProjectTarget;
 
 /**
  * Requests the project's removal from the sessions that work in it, which refuse while one still does; only an
@@ -17,8 +16,6 @@ use App\Projects\ReadsProjectTarget;
  */
 final readonly class RequestProjectRemovalCommand extends ProjectCommand implements ProjectTarget
 {
-    use ReadsProjectTarget;
-
     public function __construct(
         public string $projectId,
     ) {}

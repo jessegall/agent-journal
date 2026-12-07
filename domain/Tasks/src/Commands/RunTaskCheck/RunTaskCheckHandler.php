@@ -7,8 +7,10 @@ namespace Domain\Tasks\Commands\RunTaskCheck;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\ActorScope;
 use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Exceptions\TaskCheckRefused;
@@ -27,18 +29,24 @@ use PhpOption\Option;
     new PredicateScope('checkedByProcessRun', new Bind('processRunId')),
 ])]
 
+#[Scoped(ProcessRun::class, new ActorScope('actor'))]
+
 final readonly class RunTaskCheckHandler extends TaskCommandHandler
 {
     /**
-     * @param  TaskResolver<Option<Task>>  $task
+     * @param  TaskResolver<Task>  $task
+     * @param  TaskResolver<Option<Task>>  $checkedTask
      * @param  ProcessRunResolver<Option<ProcessRun>>  $run
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Optional]
+        #[Bind, Lock, Scoped]
         private TaskResolver $task,
+
+        #[Optional]
+        private TaskResolver $checkedTask,
 
         #[Optional, Bind('processRunId')]
         private ProcessRunResolver $run,
@@ -54,18 +62,18 @@ final readonly class RunTaskCheckHandler extends TaskCommandHandler
      * @throws ProcessRunOfAnotherActor
      * @throws TaskCheckRefused
      */
-    public function handle(RunTaskCheckCommand $command, Task $task): TaskCheck
+    public function handle(RunTaskCheckCommand $command): TaskCheck
     {
+        $task = $this->task->resolve();
+
         $run = $this->requireCurrentRun($task, $command->runNumber);
         $caller = $command->actor();
 
-        $opened = $this->run->resolve()->filter(fn (ProcessRun $found) => $found->isOwnedBy($caller));
-
-        if ($opened->isEmpty()) {
+        if (! $this->run->exists()) {
             throw ProcessRunOfAnotherActor::forRun($command->processRunId);
         }
 
-        if ($this->task->exists()) {
+        if ($this->checkedTask->exists()) {
             throw TaskCheckRefused::alreadyRegistered($command->processRunId);
         }
 

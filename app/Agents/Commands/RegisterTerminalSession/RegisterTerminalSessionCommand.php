@@ -11,7 +11,6 @@ use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Enums\CommandEntry;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectTarget;
-use App\Projects\ReadsProjectTarget;
 
 /**
  * A linked folder's launcher registers a new terminal agent: its name, the command the owner typed, the terminal
@@ -23,8 +22,6 @@ use App\Projects\ReadsProjectTarget;
 #[CommandEntryAttribute(CommandEntry::TerminalLink)]
 final readonly class RegisterTerminalSessionCommand extends AgentCommand implements ProjectTarget
 {
-    use ReadsProjectTarget;
-
     public function __construct(
         public string $projectId,
         public string $hostCommand,

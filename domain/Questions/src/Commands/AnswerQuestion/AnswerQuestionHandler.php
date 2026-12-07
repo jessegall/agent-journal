@@ -22,11 +22,14 @@ use Generator;
 
 #[Scoped(Question::class, new PredicateScope('inInboxOf', new Bind('actor')))]
 
+// ----------[ Attributes ]----------
+
+#[Atomic]
+
 /**
  * Only the target, still attached to the inbox, answers, and only once; the question's row is locked while it does, and
  * the asking agent's notice and work are written in the same transaction.
  */
-#[Atomic]
 final readonly class AnswerQuestionHandler extends QuestionCommandHandler implements QuestionTargetHandler
 {
     /**

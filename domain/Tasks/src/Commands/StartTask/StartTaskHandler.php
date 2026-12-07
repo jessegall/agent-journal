@@ -8,6 +8,8 @@ use App\Actors\ActorReference;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandFactCollector;
 use App\States\Contracts\Work\CallerStackTargetReader;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Lock;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Commands\TakeTask\TakeTaskCommand;
 use Domain\Tasks\Contracts\TaskDependencyRepository;
@@ -19,6 +21,7 @@ use Domain\Tasks\Exceptions\TaskRestartRefused;
 use Domain\Tasks\Exceptions\TaskRunTaken;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
+use Domain\Tasks\Resolvers\TaskResolver;
 use Domain\Tasks\Support\TaskGraphLock;
 use Generator;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -31,7 +34,17 @@ use Illuminate\Contracts\Events\Dispatcher;
 #[Atomic]
 final readonly class StartTaskHandler extends TaskCommandHandler
 {
+    /**
+     * @param  TaskResolver<Task>  $task
+     */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Bind, Lock]
+        private TaskResolver $task,
+
+        // ----------[ Dependencies ]----------
 
         private CommandFactCollector $facts,
         private TaskDependencyRepository $waits,
@@ -50,8 +63,10 @@ final readonly class StartTaskHandler extends TaskCommandHandler
      * @throws TaskRunTaken
      * @throws TaskDependenciesUnmet
      */
-    public function handle(StartTaskCommand $command, Task $targetTask): int
+    public function handle(StartTaskCommand $command): int
     {
+        $targetTask = $this->task->resolve();
+
         $task = $this->graphLock->lockForStart($targetTask);
         $actor = $command->actor();
         $this->assertRunNotTaken($task, $actor);

@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\RecordTaskStartWait;
 
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Lock;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Contracts\TaskDependencyRepository;
 use Domain\Tasks\Enums\TaskStartWaitEnd;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Resolvers\TaskResolver;
 use Domain\Tasks\Support\TaskGraphLock;
 
 /**
@@ -17,15 +20,27 @@ use Domain\Tasks\Support\TaskGraphLock;
  */
 final readonly class RecordTaskStartWaitHandler extends TaskCommandHandler
 {
+    /**
+     * @param  TaskResolver<Task>  $task
+     */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Bind, Lock]
+        private TaskResolver $task,
+
+        // ----------[ Dependencies ]----------
 
         private TaskGraphLock $lock,
         private TaskDependencyRepository $waits,
 
     ) {}
 
-    public function handle(RecordTaskStartWaitCommand $command, Task $task): void
+    public function handle(RecordTaskStartWaitCommand $command): void
     {
+        $task = $this->task->resolve();
+
         $task = $this->lock->lockForStart($task);
         $unmet = $this->waits->waitsOf($task->id)->unmetTaskIds();
 

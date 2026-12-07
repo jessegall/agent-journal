@@ -8,7 +8,6 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectTarget;
-use App\Projects\ReadsProjectTarget;
 use App\Scripts\Contracts\ScriptAvailable;
 use App\Support\Data\RecordIdentity;
 use Domain\Tasks\Models\Task;
@@ -26,8 +25,6 @@ use Spatie\LaravelData\Attributes\Validation\Required;
 #[Authorize(TaskPolicy::class, AccessType::Create)]
 final readonly class CreateTaskCommand extends TaskCommand implements ProjectTarget, ScriptAvailable
 {
-    use ReadsProjectTarget;
-
     public function __construct(
         public string $projectId,
         #[Required, Max(Task::TITLE_CHARACTER_LIMIT)]

@@ -10,7 +10,6 @@ use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Policies\ConnectionsPolicy;
 use App\Projects\ProjectCommand;
 use App\Projects\ProjectTarget;
-use App\Projects\ReadsProjectTarget;
 
 /**
  * The owner brings a removed project's folder back: it is prepared and verified again, and agents need new grants.
@@ -20,8 +19,6 @@ use App\Projects\ReadsProjectTarget;
 #[Authorize(ConnectionsPolicy::class, AccessType::Edit)]
 final readonly class ReattachProjectFolderCommand extends ProjectCommand implements ProjectTarget
 {
-    use ReadsProjectTarget;
-
     public function __construct(public string $projectId) {}
 
     public function owner(): ProjectOwner

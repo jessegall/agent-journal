@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Bus\CommandEntity;
-use App\Bus\CommandTarget;
 use App\Entity;
 use App\Projects\ProjectTarget;
 use App\Support\Reflection\Reflector;
@@ -172,14 +171,14 @@ final class CommandGroupTest extends TestCase
     }
 
     /**
-     * A target interface and every interface it extends; nothing for any other interface.
+     * The project target and every interface it extends; nothing for any other interface.
      *
      * @param  Reflector<object>  $interface
      * @return list<string>
      */
     private static function targetInterfacesOf(Reflector $interface): array
     {
-        if (! Reflector::extendsType($interface->name(), CommandTarget::class)) {
+        if (! Reflector::matchesType($interface->name(), ProjectTarget::class)) {
             return [];
         }
 

@@ -19,7 +19,7 @@ final class CommandAuthorizationInvalid extends LogicException
 
     public static function recordPolicyWithoutRecord(string $command, string $policy): self
     {
-        return new self("{$command} declares the record policy {$policy}, so it must implement a target of its model.");
+        return new self("{$command} declares the record policy {$policy}, so its handler must read one record of its model.");
     }
 
     public static function permitsMissing(string $command, string $policy, string $model): self
@@ -30,10 +30,5 @@ final class CommandAuthorizationInvalid extends LogicException
             $policy,
             $model,
         ));
-    }
-
-    public static function handlerShape(string $command, string $handler, string $expected): self
-    {
-        return new self("{$handler} handles {$command}, so its handle takes {$expected}.");
     }
 }

@@ -9,6 +9,9 @@ use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\Commands\RecordInboxMemberSet\RecordInboxMemberSetCommand;
 use App\Inboxes\Models\Inbox;
+use App\Resolvers\Inboxes\InboxResolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
 
@@ -19,7 +22,15 @@ use Generator;
 #[Atomic]
 final readonly class RemoveInboxMembersHandler implements CommandHandler
 {
+    /**
+     * @param  InboxResolver<Inbox>  $inbox
+     */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Bind, Lock]
+        private InboxResolver $inbox,
 
         // ----------[ Dependencies ]----------
 
@@ -30,8 +41,10 @@ final readonly class RemoveInboxMembersHandler implements CommandHandler
     /**
      * @return Generator<int, RecordInboxMemberSetCommand, mixed, void>
      */
-    public function handle(RemoveInboxMembersCommand $command, Inbox $inbox): Generator
+    public function handle(RemoveInboxMembersCommand $command): Generator
     {
+        $inbox = $this->inbox->resolve();
+
         foreach ($command->actors as $actor) {
             $this->leave($inbox, $actor);
         }

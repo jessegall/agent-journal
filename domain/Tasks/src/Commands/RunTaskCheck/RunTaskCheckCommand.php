@@ -8,9 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Support\Data\RecordIdentity;
 use Domain\Tasks\Policies\TaskPolicy;
-use Domain\Tasks\ReadsTaskTarget;
 use Domain\Tasks\TaskCommand;
-use Domain\Tasks\TaskTarget;
 use Spatie\LaravelData\Attributes\Validation\Max;
 
 /**
@@ -20,10 +18,8 @@ use Spatie\LaravelData\Attributes\Validation\Max;
  * @extends TaskCommand<RecordIdentity>
  */
 #[Authorize(TaskPolicy::class, AccessType::ChangeTaskRun)]
-final readonly class RunTaskCheckCommand extends TaskCommand implements TaskTarget
+final readonly class RunTaskCheckCommand extends TaskCommand
 {
-    use ReadsTaskTarget;
-
     public function __construct(
         public string $taskId,
         public string $processRunId,

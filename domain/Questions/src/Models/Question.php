@@ -6,7 +6,6 @@ namespace Domain\Questions\Models;
 
 use App\Actors\ActorReference;
 use App\Inboxes\Models\Inbox;
-use App\Inboxes\Models\InboxMember;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
@@ -295,7 +294,7 @@ final class Question extends JournalModel implements AuthoredModel, ProjectOwned
     #[Scope]
     protected function inInboxOf(Builder $query, ActorReference $member): void
     {
-        $query->whereIn('inbox_id', InboxMember::query()->active()->ownedBy($member)->inboxIds());
+        $query->whereHas('inbox.activeMembers', static fn (Builder $members) => $members->ownedBy($member));
     }
 
     /**

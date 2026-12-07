@@ -8,7 +8,6 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectTarget;
-use App\Projects\ReadsProjectTarget;
 use App\Support\Data\RecordIdentity;
 use Domain\Sequences\Data\SequenceStepData;
 use Domain\Sequences\Policies\SequencePolicy;
@@ -22,8 +21,6 @@ use Domain\Sequences\SequenceCommand;
 #[Authorize(SequencePolicy::class, AccessType::Create)]
 final readonly class DefineSequenceCommand extends SequenceCommand implements ProjectTarget
 {
-    use ReadsProjectTarget;
-
     /**
      * @param  list<SequenceStepData>  $steps
      */

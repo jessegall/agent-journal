@@ -8,9 +8,7 @@ use App\Actors\ActorReference;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Inboxes\InboxCommand;
-use App\Inboxes\InboxTarget;
 use App\Inboxes\Policies\InboxPolicy;
-use App\Inboxes\ReadsInboxTarget;
 
 /**
  * Detaches each of the actors from the inbox, in one write.
@@ -18,10 +16,8 @@ use App\Inboxes\ReadsInboxTarget;
  * @extends InboxCommand<null>
  */
 #[Authorize(InboxPolicy::class, AccessType::Edit)]
-final readonly class RemoveInboxMembersCommand extends InboxCommand implements InboxTarget
+final readonly class RemoveInboxMembersCommand extends InboxCommand
 {
-    use ReadsInboxTarget;
-
     /**
      * @param  list<ActorReference>  $actors
      */

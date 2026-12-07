@@ -8,7 +8,6 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectTarget;
-use App\Projects\ReadsProjectTarget;
 use Domain\Documents\DocumentCommand;
 use Domain\Documents\Enums\UploadLimit;
 use Domain\Documents\Enums\UploadType;
@@ -20,8 +19,6 @@ use Domain\Documents\Policies\UploadPolicy;
 #[Authorize(UploadPolicy::class, AccessType::Create)]
 final readonly class BeginUploadCommand extends DocumentCommand implements ProjectTarget
 {
-    use ReadsProjectTarget;
-
     /**
      * The most bytes a text upload holds in all.
      */

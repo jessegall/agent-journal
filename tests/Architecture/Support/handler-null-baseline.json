@@ -9,7 +9,6 @@
     "Domain\\Chat\\Commands\\DockRestart\\DockRestartHandler",
     "Domain\\Chat\\Commands\\MarkContextStart\\MarkContextStartHandler",
     "Domain\\Chat\\Commands\\ReadShownMessages\\ReadShownMessagesHandler",
-    "Domain\\Chat\\Commands\\RemoveChat\\RemoveChatHandler",
     "Domain\\Chat\\Commands\\RemoveScriptEditorChat\\RemoveScriptEditorChatHandler",
     "Domain\\Questions\\Commands\\AnswerQuestion\\AnswerQuestionHandler",
     "Domain\\Reporting\\Commands\\FinishUpdateReport\\FinishUpdateReportHandler"

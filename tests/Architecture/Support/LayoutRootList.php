@@ -122,12 +122,12 @@ final readonly class LayoutRootList
     }
 
     /**
-     * A subject's root holds its entity, its base command, its targets and their readers, such as ProjectEntity.php,
-     * ProjectCommand.php, ProjectTarget.php and ReadsProjectTarget.php.
+     * A subject's root holds its entity, its base command and its target, such as ProjectEntity.php, ProjectCommand.php
+     * and ProjectTarget.php.
      */
     private static function isNotSubjectRootFile(string $file): bool
     {
-        return preg_match('/^(Reads\w+Target|\w+(Entity|Command|Target))\.php$/', $file) !== 1;
+        return preg_match('/^\w+(Entity|Command|Target)\.php$/', $file) !== 1;
     }
 
     /**

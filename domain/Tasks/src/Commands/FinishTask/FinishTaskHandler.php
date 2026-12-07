@@ -5,17 +5,30 @@ declare(strict_types=1);
 namespace Domain\Tasks\Commands\FinishTask;
 
 use App\Bus\Contracts\CommandFactCollector;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Lock;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Exceptions\TaskChangedSinceRead;
 use Domain\Tasks\Exceptions\TaskRunFinished;
 use Domain\Tasks\Exceptions\TaskRunOfAnotherActor;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
+use Domain\Tasks\Resolvers\TaskResolver;
 use PhpOption\Option;
 
 final readonly class FinishTaskHandler extends TaskCommandHandler
 {
+    /**
+     * @param  TaskResolver<Task>  $task
+     */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Bind, Lock]
+        private TaskResolver $task,
+
+        // ----------[ Dependencies ]----------
 
         private CommandFactCollector $facts,
 
@@ -28,8 +41,10 @@ final readonly class FinishTaskHandler extends TaskCommandHandler
      * @throws TaskRunFinished
      * @throws TaskChangedSinceRead
      */
-    public function handle(FinishTaskCommand $command, Task $task): void
+    public function handle(FinishTaskCommand $command): void
     {
+        $task = $this->task->resolve();
+
         $this->assertCurrentTaskRun($task, $command->runNumber);
 
         if ($command->expectedRevision !== null && $command->expectedRevision !== $task->revision) {

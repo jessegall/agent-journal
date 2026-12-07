@@ -182,14 +182,14 @@ domain's resolvers, such as `Domain\Questions\Resolvers\Scopes\QuestionScope` an
 
 - Every domain has a base command that all its commands extend, named in the singular: `ProjectCommand`,
   `SessionCommand`, `TaskCommand`.
-- A command that acts on one record of a model says so by implementing that model's target interface and using its
-  trait: `FinishTaskCommand implements TaskTarget` with `ReadsTaskTarget`. The interface names the model, and the
-  trait reads the record.
-- A command that works inside a project implements `ProjectTarget` with `ReadsProjectTarget` and an `owner()` that
-  says which project. The journal then checks that the sender may write in that project, and `ProjectTargetScope`
-  keeps the handler's reads inside it.
-- When a command has a permission check on a record, the journal reads that record through the command's target,
-  checks it, and hands it to the handler.
+- A command that acts on one record carries its id, such as `taskId`, and its handler reads it through a resolver
+  property: `#[Bind, Lock] private TaskResolver $task`. `handle` takes only its command.
+- A command that works inside a project implements `ProjectTarget` with an `owner()` that says which project. The
+  journal then checks that the sender may write in that project, and `ProjectTargetScope` keeps the handler's reads
+  inside it.
+- When a command's policy checks a record, the journal checks the record the handler reads through its one-record
+  resolver of that model, before `handle` runs. A handler whose policy needs a record and that reads no such record
+  is refused when the journal starts.
 - `tests/Architecture/CommandGroupTest.php` fails on a command that does not extend its domain's base, and on one
   that carries a `projectId` without `ProjectTarget`. Commands older than the rule are in its baseline, which only
   shrinks.
