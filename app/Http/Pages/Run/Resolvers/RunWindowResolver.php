@@ -13,7 +13,6 @@ use App\Processes\Data\SegmentOutputData;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\StoredOutput;
-use App\Resolvers\Processes\OutputAssessmentResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Collection;
 use Spatie\LaravelData\Optional;
@@ -96,7 +95,7 @@ final class RunWindowResolver extends PageDataResolver
      */
     private function problemsOf(SegmentRun $segment): array
     {
-        $found = OutputAssessmentResolver::latestFor($segment)->optional()->resolve();
+        $found = $segment->currentAssessment();
 
         if ($found->isEmpty()) {
             return [];

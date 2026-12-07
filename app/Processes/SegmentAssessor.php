@@ -16,7 +16,6 @@ use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\ReaderPosition;
 use App\Processes\Models\SegmentRun;
-use App\Resolvers\Processes\OutputAssessmentResolver;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Processes\ReaderPositionResolver;
 use App\Resolvers\Processes\ReaderRevisionResolver;
@@ -43,8 +42,6 @@ final readonly class SegmentAssessor
         #[Resolver]
         private ReaderRevisionResolver $revision,
 
-        #[Resolver]
-        private OutputAssessmentResolver $assessment,
 
         // ----------[ Dependencies ]----------
 
@@ -109,7 +106,7 @@ final readonly class SegmentAssessor
         ReplayedOutput $replayed,
         OutputValidation $validation,
     ): OutputAssessment {
-        $previous = $this->assessment->latestFor($segment)->optional()->resolve();
+        $previous = $segment->currentAssessment();
 
         return OutputAssessment::create($run, $segment, $pair->declaration, $pair->reader, $replayed, $validation, $previous);
     }

@@ -10,7 +10,6 @@ use App\Processes\Dtos\SegmentSummary;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\Run\SegmentResult;
-use App\Resolvers\Processes\OutputAssessmentResolver;
 use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\ActiveRuleSet;
 use App\Support\Resolver\Attributes\Resolver;
@@ -25,8 +24,6 @@ final readonly class OutputSummaryWriter
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private OutputAssessmentResolver $assessment,
 
         #[Resolver]
         private ShellRequestResolver $request,
@@ -72,7 +69,7 @@ final readonly class OutputSummaryWriter
             return SegmentResult::recorded($receipt->get()->outcome->value, $receipt->get()->receiptId);
         }
 
-        $found = $this->assessment->latestFor($segment)->optional()->resolve();
+        $found = $segment->currentAssessment();
 
         if ($found->isEmpty()) {
             if ($this->assessments->pairOf($segment) !== []) {

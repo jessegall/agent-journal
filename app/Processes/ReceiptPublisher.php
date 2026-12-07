@@ -6,7 +6,6 @@ namespace App\Processes;
 
 use App\Processes\Dtos\VerifiedOutput;
 use App\Processes\Models\ResultReceipt;
-use App\Resolvers\Processes\OutputAssessmentResolver;
 use App\Resolvers\Processes\ResultReceiptResolver;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
@@ -24,8 +23,6 @@ final readonly class ReceiptPublisher
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private OutputAssessmentResolver $assessment,
 
         #[Lock]
         private ResultReceiptResolver $receipt,
@@ -38,7 +35,7 @@ final readonly class ReceiptPublisher
 
     public function publish(VerifiedOutput $verified): ResultReceipt
     {
-        $stored = $this->assessment->one($verified->result->id)->resolve();
+        $stored = $verified->segment->assessments()->findOrFail($verified->result->id);
         $checked = $this->validator->verify($stored);
 
         $earlier = $this->receipt->currentForSegment($checked->segment->id)->optional()->resolve();

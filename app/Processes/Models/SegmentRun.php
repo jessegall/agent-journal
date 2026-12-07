@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Processes\Models;
 
+use PhpOption\Option;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Agents\Dtos\EvidenceRange;
 use App\Mcp\Concerns\Linkable;
@@ -326,6 +328,24 @@ final class SegmentRun extends JournalModel implements RootModel
     public function run(): BelongsTo
     {
         return $this->belongsTo(ProcessRun::class, 'process_run_id');
+    }
+
+    /**
+     * The newest assessment of the segment's output, none before the first.
+     *
+     * @return Option<OutputAssessment>
+     */
+    public function currentAssessment(): Option
+    {
+        return Option::fromValue($this->latestAssessment);
+    }
+
+    /**
+     * @return HasOne<OutputAssessment, $this>
+     */
+    public function latestAssessment(): HasOne
+    {
+        return $this->hasOne(OutputAssessment::class)->latestOfMany('created_at');
     }
 
     /**

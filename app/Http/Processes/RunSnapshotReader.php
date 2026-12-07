@@ -9,7 +9,6 @@ use App\Processes\Data\RunSnapshotData;
 use App\Processes\Data\SegmentSnapshotData;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
-use App\Resolvers\Processes\OutputAssessmentResolver;
 use App\Resolvers\Processes\ReaderPositionResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Database\Eloquent\Builder;
@@ -25,8 +24,6 @@ final readonly class RunSnapshotReader
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private OutputAssessmentResolver $assessment,
 
         #[Resolver]
         private ReaderPositionResolver $position,
@@ -76,7 +73,7 @@ final readonly class RunSnapshotReader
 
         $position = $this->position->liveForSegment($segment->id)->optional()->resolve()->getOrElse(null);
 
-        $result = $this->assessment->latestFor($segment)->optional()->resolve()->getOrElse(null);
+        $result = $segment->currentAssessment()->getOrElse(null);
         $receipt = $this->receipts->forSegment($segment->id);
         $receipt = $receipt->isDefined() ? $receipt->get()->receiptId : null;
 

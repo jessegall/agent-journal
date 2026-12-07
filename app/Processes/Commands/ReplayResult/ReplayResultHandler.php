@@ -13,7 +13,6 @@ use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\ProcessAdministration;
 use App\Processes\SegmentAssessor;
-use App\Resolvers\Processes\OutputAssessmentResolver;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Shell\RuleRevisionResolver;
 use App\Support\Resolver\Attributes\Resolver;
@@ -31,8 +30,6 @@ final readonly class ReplayResultHandler implements CommandHandler
         #[Resolver]
         private ProcessRunResolver $run,
 
-        #[Resolver]
-        private OutputAssessmentResolver $assessment,
 
         #[Resolver]
         private RuleRevisionResolver $revision,
@@ -69,7 +66,7 @@ final readonly class ReplayResultHandler implements CommandHandler
      */
     private function assertSameContract(SegmentRun $segment, ApprovedPair $pair): void
     {
-        $found = $this->assessment->latestFor($segment)->optional()->resolve();
+        $found = $segment->currentAssessment();
 
         if ($found->isEmpty()) {
             return;

@@ -9,7 +9,6 @@ use App\Processes\Events\RunChanged;
 use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\ReaderPosition;
 use App\Processes\Models\SegmentRun;
-use App\Resolvers\Processes\OutputAssessmentResolver;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Processes\ReaderPositionResolver;
 use App\Support\Resolver\Attributes\Resolver;
@@ -31,8 +30,6 @@ final readonly class RunUpdateSender
         #[Resolver]
         private ProcessRunResolver $run,
 
-        #[Resolver]
-        private OutputAssessmentResolver $assessment,
 
         #[Resolver]
         private ReaderPositionResolver $position,
@@ -66,7 +63,7 @@ final readonly class RunUpdateSender
     {
         $run = $this->run->forAnyoneWithId($segment->process_run_id)->one()->resolve();
         $position = $this->position->newestForSegment($segment->id)->optional()->resolve();
-        $result = $this->assessment->latestFor($segment)->optional()->resolve();
+        $result = $segment->currentAssessment();
         $revisionId = $position->map(static fn (ReaderPosition $read) => $read->reader_revision_id);
         $readerRevisionId = $revisionId->getOrElse('');
         $resultId = $result->map(static fn (OutputAssessment $latest) => $latest->id)->getOrElse('');
