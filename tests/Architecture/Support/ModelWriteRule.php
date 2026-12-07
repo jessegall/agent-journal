@@ -32,12 +32,7 @@ final readonly class ModelWriteRule
      */
     public static function across(string $projectRoot): self
     {
-        $folders = [
-            ...glob("{$projectRoot}/app/*/Models", GLOB_ONLYDIR) ?: [],
-            ...glob("{$projectRoot}/domain/*/src/Models", GLOB_ONLYDIR) ?: [],
-        ];
-
-        return self::in($projectRoot, $folders);
+        return self::in($projectRoot, ModelFileList::folders($projectRoot));
     }
 
     /**

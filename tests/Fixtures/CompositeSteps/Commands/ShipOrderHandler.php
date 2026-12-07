@@ -8,7 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 use Tests\Fixtures\CompositeSteps\Models\Order;
 
 /**
- * Makes the one change its command names, so it owns the ship transition.
+ * Ships the order: the command that makes that change.
  */
 final readonly class ShipOrderHandler implements CommandHandler
 {

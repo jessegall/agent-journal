@@ -8,7 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 use Tests\Fixtures\CompositeSteps\Models\Order;
 
 /**
- * Ships the order by hand, a change ShipOrder already makes.
+ * Unpacks and ships the order by hand, changes PackOrder and ShipOrder already make.
  */
 final readonly class HandOverOrderHandler implements CommandHandler
 {
