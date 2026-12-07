@@ -29,19 +29,29 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
+
+// ----------[ Scopes ]----------
+
+#[Scoped([RuleProposal::class, ReaderRevision::class], new PredicateScope('ofShellRequest', new Bind('shellRequestId')))]
+
+// ----------[ Attributes ]----------
+
+#[Atomic]
 
 /**
  * Proves the request's draft reader against its sample runs, records the proof and moves the request on to the owner's
  * approval, or approves it by the proof when it only adds a reader; a failing check keeps the request awaiting proof
  * and names what failed.
  */
-#[Atomic]
 final readonly class ProveReaderHandler implements CommandHandler
 {
     /**
      * @param  ShellRequestResolver<ShellRequest>  $request
      * @param  RuleProposalResolver<RuleProposal>  $proposal
+     * @param  ReaderRevisionResolver<ReaderRevision>  $reader
      */
     public function __construct(
 
@@ -53,8 +63,8 @@ final readonly class ProveReaderHandler implements CommandHandler
         #[Lock]
         private RuleProposalResolver $proposal,
 
-        #[Resolver]
-        private ReaderRevisionResolver $revision,
+        #[Bind('readerRevisionId')]
+        private ReaderRevisionResolver $reader,
 
         #[Resolver]
         private ClassificationRuleResolver $rule,
@@ -77,7 +87,7 @@ final readonly class ProveReaderHandler implements CommandHandler
     {
         $request = $this->request->resolve();
 
-        $reader = $this->readerForProof($request, $command->readerRevisionId);
+        $reader = $this->readerForProof($request);
 
         $declaration = $this->declarationForProof($request, $reader);
 
@@ -114,7 +124,7 @@ final readonly class ProveReaderHandler implements CommandHandler
         ReaderProof $proof,
         ShellRule $rule,
     ): ApproveProvenReaderCommand {
-        $proposal = $this->proposal->forShellRequest($request->id)->one()->resolve();
+        $proposal = $this->proposal->resolve();
         $proposal->loadMissing('project');
         $classification = $this->rule->forRule($proposal->project, $rule)->optional()->resolve();
         $inForce = $classification->map(self::activeRevisionOf(...))->getOrElse(0);
@@ -129,13 +139,13 @@ final readonly class ProveReaderHandler implements CommandHandler
         return new ApproveProvenReaderCommand($request->id, $reader->id, $proof->id, $approval);
     }
 
-    private function readerForProof(ShellRequest $request, string $readerId): ReaderRevision
+    private function readerForProof(ShellRequest $request): ReaderRevision
     {
         if (! $request->awaitsProof()) {
             throw ReaderProofFailed::notAwaiting($request->next_step->command);
         }
 
-        return $this->revision->forShellRequestWithId($request->id, $readerId)->one()->resolve();
+        return $this->reader->resolve();
     }
 
     private function declarationForProof(ShellRequest $request, ReaderRevision $reader): RuleProposalRevision
