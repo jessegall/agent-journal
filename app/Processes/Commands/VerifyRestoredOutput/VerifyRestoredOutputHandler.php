@@ -10,7 +10,13 @@ use App\Processes\Data\SegmentCapture;
 use App\Processes\ManifestCheck;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(ProcessRun::class, [new PredicateScope('acrossActors'), new PredicateScope('acrossProjects')])]
 
 /**
  * Sets each segment's capture from its manifest as the disk holds it now: complete only when every chunk is there with
@@ -18,11 +24,14 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class VerifyRestoredOutputHandler implements CommandHandler
 {
+    /**
+     * @param  ProcessRunResolver<ProcessRun>  $run
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
+        #[Bind]
         private ProcessRunResolver $run,
 
         // ----------[ Dependencies ]----------
@@ -33,7 +42,7 @@ final readonly class VerifyRestoredOutputHandler implements CommandHandler
 
     public function handle(VerifyRestoredOutputCommand $command): RestoredCaptureState
     {
-        $run = $this->run->forAnyoneWithId($command->runId)->one()->resolve();
+        $run = $this->run->resolve();
         $captures = [];
 
         foreach ($run->segments()->limit(ProcessRun::SEGMENT_LIMIT)->get() as $segment) {

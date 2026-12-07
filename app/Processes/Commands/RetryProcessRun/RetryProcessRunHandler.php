@@ -15,17 +15,28 @@ use App\Processes\Exceptions\RetryRefused;
 use App\Processes\Models\ProcessRun;
 use App\Processes\ProcessAdministration;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(ProcessRun::class, [new PredicateScope('acrossActors'), new PredicateScope('acrossProjects')])]
+
+// ----------[ Attributes ]----------
 
 #[Atomic]
 final readonly class RetryProcessRunHandler implements CommandHandler
 {
+    /**
+     * @param  ProcessRunResolver<ProcessRun>  $run
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
+        #[Bind]
         private ProcessRunResolver $run,
 
         // ----------[ Dependencies ]----------
@@ -41,7 +52,7 @@ final readonly class RetryProcessRunHandler implements CommandHandler
      */
     public function handle(RetryProcessRunCommand $command): Generator
     {
-        $lost = $this->run->forAnyoneWithId($command->runId)->one()->resolve();
+        $lost = $this->run->resolve();
         $this->assertCanRetry($command, $lost);
 
         $result = yield from Child::result(new RecordProcessRunCommand(

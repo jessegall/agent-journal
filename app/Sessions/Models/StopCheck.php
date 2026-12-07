@@ -190,6 +190,17 @@ final class StopCheck extends JournalModel implements RootModel
     // ----------[ Scopes ]----------
 
     /**
+     * The attempt of the stop hook, whichever session reads it.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofStopInAnySession(Builder $query, StopIdentity $stop): void
+    {
+        $query->withoutGlobalScope(AgentSessionScope::class)->ofStop($stop);
+    }
+
+    /**
      * The attempt of the stop hook.
      *
      * @param  Builder<self>  $query

@@ -9,17 +9,25 @@ use App\Resolvers\Sessions\StopCheckResolver;
 use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\Enums\StopCheckStatus;
 use App\Sessions\Models\StopCheck;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(StopCheck::class, new PredicateScope('ofStopInAnySession', new Bind('stop')))]
 
 final readonly class OpenStopCheckHandler implements CommandHandler
 {
     private const string NO_CONDITIONS_SUBMISSION = 'no-conditions';
 
+    /**
+     * @param  StopCheckResolver<StopCheck>  $check
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
         private StopCheckResolver $check,
 
         // ----------[ Dependencies ]----------
@@ -32,7 +40,7 @@ final readonly class OpenStopCheckHandler implements CommandHandler
     {
         $policy = $this->policies->policyFor($command->sessionId);
         StopCheck::create($command->stop(), $policy);
-        $attempt = $this->check->forStop($command->stop())->one()->resolve();
+        $attempt = $this->check->resolve();
 
         // A stop with no conditions has nothing to wait on: it passes as it opens.
         if ($policy->stopConditions->isEmpty() && ! $attempt->isSettled()) {
