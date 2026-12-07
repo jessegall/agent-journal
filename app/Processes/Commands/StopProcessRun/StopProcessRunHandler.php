@@ -12,7 +12,14 @@ use App\Processes\Models\ProcessRun;
 use App\Processes\ProcessAdministration;
 use App\Processes\RunOutcomeRecorder;
 use App\Resolvers\Processes\ProcessRunResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(ProcessRun::class, [new PredicateScope('acrossActors'), new PredicateScope('acrossProjects')])]
 
 /**
  * Asks a claimed run to stop: it is stale for its supervisor, which starts no further segment, stops its process group
@@ -27,7 +34,7 @@ final readonly class StopProcessRunHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind('runId'), Lock]
         private ProcessRunResolver $run,
 
         // ----------[ Dependencies ]----------
@@ -42,7 +49,7 @@ final readonly class StopProcessRunHandler implements CommandHandler
      */
     public function handle(StopProcessRunCommand $command): ProcessRun
     {
-        $run = $this->run->forAnyoneWithId($command->runId)->one()->resolve();
+        $run = $this->run->resolve();
         $actor = $command->actor();
 
         if (! $this->administration->isGrantedToCaller() && ! $run->isByActor($actor)) {

@@ -10,17 +10,28 @@ use App\Bus\Contracts\CommandHandler;
 use App\Notifications\Contracts\NotificationService as NotificationServiceContract;
 use App\Notifications\Dtos\NotificationTarget;
 use App\Processes\Exceptions\RunOutcomeAccessRefused;
+use App\Processes\Models\ProcessRun;
 use App\Processes\Queries\RunNotificationTargetQuery;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(ProcessRun::class, [new PredicateScope('acrossActors'), new PredicateScope('acrossProjects')])]
 
 final readonly class RevokeRunOutcomeAccessHandler implements CommandHandler
 {
+    /**
+     * @param  ProcessRunResolver<ProcessRun>  $run
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
+        #[Bind('runId'), Lock]
         private ProcessRunResolver $run,
 
         // ----------[ Dependencies ]----------
@@ -34,7 +45,7 @@ final readonly class RevokeRunOutcomeAccessHandler implements CommandHandler
      */
     public function handle(RevokeRunOutcomeAccessCommand $command): void
     {
-        $run = $this->run->lockedForAnyActor($command->runId)->resolve();
+        $run = $this->run->resolve();
 
         if (! $run->isByActor($command->actor())) {
             throw RunOutcomeAccessRefused::ofAnotherActor($run->id);

@@ -11,15 +11,25 @@ use App\Processes\Execution\RunEventSink;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Support\Reads\Contracts\OutputRecorder;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(ProcessRun::class, [new PredicateScope('acrossActors'), new PredicateScope('acrossProjects')])]
 
 final readonly class RecordRunChunkHandler implements CommandHandler
 {
+    /**
+     * @param  ProcessRunResolver<ProcessRun>  $run
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
+        #[Bind('processRunId'), Lock]
         private ProcessRunResolver $run,
 
         // ----------[ Dependencies ]----------
@@ -37,7 +47,7 @@ final readonly class RecordRunChunkHandler implements CommandHandler
     public function handle(RecordRunChunkCommand $command): int
     {
         // The run's lock holds every chunk of it in turn, so one offset is published once.
-        $processRun = $this->run->lockedForAnyActor($command->processRunId)->resolve();
+        $processRun = $this->run->resolve();
 
         $events = new RunEventSink($processRun, $this->recorder);
         $segment = new SegmentKey($command->node, $command->attempt, $command->operation);

@@ -8,7 +8,14 @@ use App\Bus\Contracts\CommandHandler;
 use App\Processes\Exceptions\RetryRefused;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(ProcessRun::class, [new PredicateScope('acrossActors'), new PredicateScope('acrossProjects')])]
 
 final readonly class StopLeftoverProcessesHandler implements CommandHandler
 {
@@ -19,7 +26,7 @@ final readonly class StopLeftoverProcessesHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind('runId'), Lock]
         private ProcessRunResolver $run,
 
     ) {}
@@ -29,7 +36,7 @@ final readonly class StopLeftoverProcessesHandler implements CommandHandler
      */
     public function handle(StopLeftoverProcessesCommand $command): ProcessRun
     {
-        $run = $this->run->forAnyoneWithId($command->runId)->one()->resolve();
+        $run = $this->run->resolve();
         $run->stopLeftoverProcesses();
 
         return $run;
