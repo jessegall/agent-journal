@@ -9,7 +9,9 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
+use Domain\Integrations\Exceptions\GithubImportRefused;
 use Domain\Integrations\Models\GithubImport;
+use Exception;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -26,7 +28,6 @@ use PhpOption\Option;
  * @method GithubImportResolver collection(string ...$ids)
  * @method GithubImportResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection latestFor(ActorReference $owner)
- * @method ScopedRecordSelection forAnyoneWithId(string $importId)
  * @method ScopedRecordSelection cloningByDigest(string $credentialDigest)
  * @method GithubImportResolver reservedExports(ActorReference $owner, list $ids)
  */
@@ -41,6 +42,14 @@ class GithubImportResolver extends ModelResolver
     }
 
     /**
+     * An import that is gone was cleaned up after its clone ended.
+     */
+    protected static function missing(string $id): Exception
+    {
+        return GithubImportRefused::ended($id);
+    }
+
+    /**
      * The GithubImport records named latestOf.
      *
      * @return ScopedRecordSelection<GithubImport>
@@ -48,19 +57,6 @@ class GithubImportResolver extends ModelResolver
     protected static function scopeLatestFor(ActorReference $owner): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ownedBy($owner)->newestFirst());
-    }
-
-    /**
-     * The GithubImport records named ofAnyone.
-     *
-     * @return ScopedRecordSelection<GithubImport>
-     */
-    protected static function scopeForAnyoneWithId(string $importId): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->acrossActors()
-            ->whereKey($importId)
-            ->locked());
     }
 
     /**

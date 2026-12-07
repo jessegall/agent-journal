@@ -6,20 +6,31 @@ namespace Domain\Integrations\Commands\FinishGithubClone;
 
 use App\Bus\Attributes\Atomic;
 use App\Projects\Commands\ConnectProjectFolder\ConnectProjectFolderCommand;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Domain\Integrations\Exceptions\GithubImportRefused;
+use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Resolvers\GithubImportResolver;
 use Generator;
 
 #[Atomic]
+// ----------[ Scopes ]----------
+
+#[Scoped(GithubImport::class, new PredicateScope('acrossActors'))]
+
 final readonly class FinishGithubCloneHandler extends IntegrationCommandHandler
 {
+    /**
+     * @param  GithubImportResolver<GithubImport>  $import
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
+        #[Bind, Lock]
         private GithubImportResolver $import,
 
     ) {}
@@ -31,8 +42,7 @@ final readonly class FinishGithubCloneHandler extends IntegrationCommandHandler
      */
     public function handle(FinishGithubCloneCommand $command): Generator
     {
-        $refusal = GithubImportRefused::ended($command->importId);
-        $import = $this->import->forAnyoneWithId($command->importId)->resolveOrThrow($refusal);
+        $import = $this->import->resolve();
 
         $import->finish();
         $label = basename($import->full_name);
