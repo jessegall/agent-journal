@@ -8,6 +8,7 @@ use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
+use App\Profiles\Models\ScriptEditorBinding;
 use App\Projects\Commands\AdmitSessionProjects\AdmitSessionProjectsCommand;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
@@ -16,21 +17,34 @@ use App\Sessions\Enums\TurnAdmission;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 
+// ----------[ Scopes ]----------
+
+#[Scoped(ScriptEditorBinding::class, [
+    new PredicateScope('current'),
+    new PredicateScope('ofAgent', new Bind('request.agentId')),
+])]
+
+// ----------[ Attributes ]----------
+
+#[Atomic]
+
 /**
  * Admits the request on its own session only: a session that ended or is to leave closes it, another live turn makes
  * it wait, and a request that was reserved before resumes the same turn.
  */
-#[Atomic]
 final readonly class StartTurnHandler implements CommandHandler
 {
     /**
      * @param  AgentSessionResolver<AgentSession>  $session
+     * @param  ScriptEditorBindingResolver<Option<ScriptEditorBinding>>  $editorBinding
      */
     public function __construct(
 
@@ -39,8 +53,8 @@ final readonly class StartTurnHandler implements CommandHandler
         #[Bind('request.sessionId'), Lock]
         private AgentSessionResolver $session,
 
-        #[Resolver]
-        private ScriptEditorBindingResolver $binding,
+        #[Optional]
+        private ScriptEditorBindingResolver $editorBinding,
 
     ) {}
 
@@ -73,7 +87,7 @@ final readonly class StartTurnHandler implements CommandHandler
      */
     private function refusalOf(AgentSession $session): Option
     {
-        if ($session->isDeparting() && $this->binding->currentForAgent($session->agent_id)->optional()->resolve()->isDefined()) {
+        if ($session->isDeparting() && $this->editorBinding->exists()) {
             return Some::create(TurnAdmission::Busy);
         }
 
