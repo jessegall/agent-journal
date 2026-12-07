@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Docking;
 
-use App\Resolvers\Agents\AgentResolver;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentRestart;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Resolvers\Agents\AgentResolver;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockableProvider;
@@ -23,7 +22,6 @@ final readonly class RestartDockableProvider implements DockableProvider
     public function __construct(
 
         // ----------[ Resolvers ]----------
-
 
     ) {}
 
@@ -64,6 +62,8 @@ final readonly class RestartDockableProvider implements DockableProvider
         $agents = AgentResolver::holdingRestarts($ids)->many()->resolve();
         $restarts = $agents->flatMap(static fn (Agent $agent) => $agent->restarts)->filter(static fn (AgentRestart $restart) => in_array($restart->id, $ids, true));
 
-        return array_values($restarts->all());
+        $found = $restarts->all();
+
+        return array_values($found);
     }
 }

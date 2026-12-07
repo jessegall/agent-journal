@@ -12,7 +12,6 @@ use App\Http\Data\RunningCommandData;
 use App\Http\Events\RunningCommandChanged;
 use App\Inboxes\Models\Inbox;
 use App\Resolvers\Inboxes\InboxResolver;
-use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
@@ -25,7 +24,6 @@ final readonly class BroadcastRunningCommand implements Listener
 
         // ----------[ Resolvers ]----------
 
-
         // ----------[ Dependencies ]----------
 
         private Dispatcher $events,
@@ -37,7 +35,8 @@ final readonly class BroadcastRunningCommand implements Listener
         $agent = ActorReference::forAgent($change->agentId);
         $inboxes = InboxResolver::attachedTo($agent)->many()->resolve();
         $users = $inboxes->flatMap(static fn (Inbox $inbox) => $inbox->activeActorsOfType(User::class));
-        $userIds = array_values(array_unique($users->map(static fn (ActorReference $user) => $user->id)->all()));
+        $everyUserId = $users->map(static fn (ActorReference $user) => $user->id)->unique()->all();
+        $userIds = array_values($everyUserId);
 
         if ($userIds === []) {
             return;

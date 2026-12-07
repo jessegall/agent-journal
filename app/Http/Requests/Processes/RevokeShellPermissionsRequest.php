@@ -30,8 +30,10 @@ final class RevokeShellPermissionsRequest extends FormRequest
     public function command(): RevokeShellPermissionsCommand
     {
         $source = $this->string('source')->toString();
-        $classes = array_map(ShellClass::from(...), array_values($this->array('classes')));
-        $patterns = array_map(ShellPattern::ofWords(...), array_values($this->array('patterns')));
+        $classNames = array_values($this->array('classes'));
+        $patternWords = array_values($this->array('patterns'));
+        $classes = array_map(ShellClass::from(...), $classNames);
+        $patterns = array_map(ShellPattern::ofWords(...), $patternWords);
 
         return new RevokeShellPermissionsCommand($source, $classes, $patterns);
     }

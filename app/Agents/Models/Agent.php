@@ -304,20 +304,6 @@ final class Agent extends JournalModel implements
     // ----------[ Getters ]----------
 
     /**
-     * This agent, refused when it is retired.
-     *
-     * @throws AgentNotAvailable
-     */
-    public function refuseRetired(): static
-    {
-        if ($this->isRetired()) {
-            throw AgentNotAvailable::forAgent($this->id);
-        }
-
-        return $this;
-    }
-
-    /**
      * The agent's first recorded skill reads, at most this many.
      *
      * @return Collection<int, SkillReadEntry>
@@ -453,7 +439,9 @@ final class Agent extends JournalModel implements
     {
         $this->loadMissing('projectRecords.readyFolder');
 
-        return array_values(array_map(self::workspaceOf(...), $this->projectRecords->all()));
+        $workspaces = array_map(self::workspaceOf(...), $this->projectRecords->all());
+
+        return array_values($workspaces);
     }
 
     /**
@@ -491,6 +479,18 @@ final class Agent extends JournalModel implements
     }
 
     // ----------[ Asserts ]----------
+
+    /**
+     * Refuses an agent that was retired.
+     *
+     * @throws AgentNotAvailable
+     */
+    public function assertNotRetired(): void
+    {
+        if ($this->isRetired()) {
+            throw AgentNotAvailable::forAgent($this->id);
+        }
+    }
 
     /**
      * @throws DispatchSettingRefused

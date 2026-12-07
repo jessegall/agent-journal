@@ -68,13 +68,13 @@ final readonly class RequestProjectRemovalHandler implements CommandHandler
             throw ProjectOccupancyUncertain::forProject($command->projectId);
         }
 
-        $this->refuseBlocked($request);
+        $this->assertNotBlocked($request);
     }
 
     /**
      * @throws ProjectInUse when an agent still works in the project
      */
-    private function refuseBlocked(ProjectRemovalRequested $request): void
+    private function assertNotBlocked(ProjectRemovalRequested $request): void
     {
         $blocking = $request->blockingAgentIds();
 

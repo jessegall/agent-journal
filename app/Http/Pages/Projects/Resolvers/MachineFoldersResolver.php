@@ -26,6 +26,8 @@ final class MachineFoldersResolver extends PageDataResolver
     {
         $projects = ProjectResolver::linkedFromHostMachines()->many()->resolve();
 
-        return array_values($projects->map(static fn (Project $project) => $project->linkedFolder->asResource())->all());
+        $folders = $projects->map(static fn (Project $project) => $project->linkedFolder->asResource())->all();
+
+        return array_values($folders);
     }
 }

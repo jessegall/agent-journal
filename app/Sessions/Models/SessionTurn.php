@@ -277,8 +277,9 @@ final class SessionTurn extends JournalModel implements SessionRecord
     public function receivedOrigins(array $keys): array
     {
         $received = $this->originReceipts->pluck('origin_key')->all();
+        $kept = array_intersect($keys, $received);
 
-        return array_values(array_intersect($keys, $received));
+        return array_values($kept);
     }
 
     public function asResource(): SessionTurnResource

@@ -22,7 +22,8 @@ final readonly class FrameTimeWriter
      */
     public function write(array $settlements): void
     {
-        $stackIds = array_unique(array_map(static fn (FrameSettlement $settlement) => $settlement->stackId, $settlements));
+        $allStackIds = array_map(static fn (FrameSettlement $settlement) => $settlement->stackId, $settlements);
+        $stackIds = array_unique($allStackIds);
 
         foreach ($stackIds as $stackId) {
             EngineDiagnostics::create($stackId);

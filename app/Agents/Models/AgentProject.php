@@ -116,9 +116,25 @@ final class AgentProject extends JournalModel
      */
     public function workspace(): ProjectWorkspace
     {
-        $folder = $this->readyFolder ?? throw ProjectFolderRefused::notReady($this->project_id);
+        $this->assertFolderReady();
 
-        return $folder->resolveWorkspace($this->mode);
+        return $this->readyFolder->resolveWorkspace($this->mode);
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a project whose folder is not ready to work in.
+     *
+     * @phpstan-assert !null $this->readyFolder
+     *
+     * @throws ProjectFolderRefused
+     */
+    public function assertFolderReady(): void
+    {
+        if ($this->readyFolder === null) {
+            throw ProjectFolderRefused::notReady($this->project_id);
+        }
     }
 
     // ----------[ Scopes ]----------

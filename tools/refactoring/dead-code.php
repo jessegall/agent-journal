@@ -272,7 +272,7 @@ function codeOnlyTestsUse(array $scanned, array $testFiles, array $files, array 
 }
 
 /**
- * Whether a person wrote the file: a relation trait that tools/refactoring/relation-traits.php writes holds every read
+ * Whether the file was written by hand: a relation trait that tools/refactoring/relation-traits.php writes holds every read
  * of its relation, used or not, so its methods are never dead.
  */
 function isWrittenByHand(string $file): bool

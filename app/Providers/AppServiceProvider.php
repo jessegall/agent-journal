@@ -50,6 +50,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->singleton(TraitRequirementCheck::class);
         $this->app->singleton(ChildChangeGuard::class, $this->childChangeGuard(...));
+        $this->app->singleton(HandlerQueryGuard::class, $this->handlerQueryGuard(...));
         $this->bindPageRegistries();
         $this->app->bind(DataValidationRulesResolver::class, BuiltValueRuleResolver::class);
         $this->app->scoped(AppContextContract::class, AppContext::class);
@@ -84,7 +85,6 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->refuseDestructiveCommandsOutsideTestDatabases();
-        $this->refuseQueriesStartedByHandlers();
         $this->enforceMorphAliases();
         $this->registerAgentTabs($children);
         $this->registerWorkerHeartbeats($heartbeat);
@@ -130,13 +130,11 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * In development and in tests, a command handler that starts a query on a model itself is refused.
+     * The guard over queries a command handler starts on a model itself, on in development and in tests.
      */
-    protected function refuseQueriesStartedByHandlers(): void
+    private function handlerQueryGuard(): HandlerQueryGuard
     {
-        if ($this->app->environment('local', 'testing')) {
-            HandlerQueryGuard::enable();
-        }
+        return new HandlerQueryGuard($this->app->environment('local', 'testing'));
     }
 
     /**

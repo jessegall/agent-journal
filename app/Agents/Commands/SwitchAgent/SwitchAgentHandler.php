@@ -67,7 +67,8 @@ final readonly class SwitchAgentHandler implements CommandHandler
      */
     public function handle(SwitchAgentCommand $command): Generator
     {
-        $agent = $this->agent->resolve()->refuseRetired();
+        $agent = $this->agent->resolve();
+        $agent->assertNotRetired();
         $options = $this->startableOptions($command);
 
         $session = $this->changeableSession($agent);

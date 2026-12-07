@@ -45,8 +45,7 @@ final readonly class HandleReadProjectReceipt
         }
 
         $type = $command->isClone() ? ProjectCloneReceiptData::class : GitObservationReceiptData::class;
-        $payload = json_decode($line[1], true, flags: JSON_THROW_ON_ERROR);
-        $receipt = $type::validateAndCreate($payload);
+        $receipt = $type::validateAndCreate(json_decode($line[1], true, flags: JSON_THROW_ON_ERROR));
 
         if ($receipt->operationId !== $command->operationId) {
             throw ProjectFolderReceiptMissing::forOperation($command->operationId);

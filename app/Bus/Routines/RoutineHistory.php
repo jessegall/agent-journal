@@ -76,7 +76,7 @@ final readonly class RoutineHistory
     public function finish(RoutineRun $run, HistoryPosition $position, array $result): void
     {
         $this->writer->write(function () use ($run, $position, $result): void {
-            $this->checkTail($position);
+            $this->assertTailMatches($position);
             $run->complete($result);
         });
     }
@@ -84,7 +84,7 @@ final readonly class RoutineHistory
     public function fail(RoutineRun $run, HistoryPosition $position): void
     {
         $this->writer->write(function () use ($run, $position): void {
-            $this->checkTail($position);
+            $this->assertTailMatches($position);
             $run->beginUndo('routine_failed');
         });
     }
@@ -110,7 +110,7 @@ final readonly class RoutineHistory
         OutcomeTag $tag,
         array|null $reply,
     ): void {
-        $this->checkTail($position);
+        $this->assertTailMatches($position);
         $code = $tag === OutcomeTag::Thrown ? 'update_failed' : null;
 
         if ($update->status === UpdateStatus::Settled) {
@@ -178,7 +178,7 @@ final readonly class RoutineHistory
         return $entry;
     }
 
-    private function checkTail(HistoryPosition $position): void
+    private function assertTailMatches(HistoryPosition $position): void
     {
         $tail = $this->read($position);
 

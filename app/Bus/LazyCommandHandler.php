@@ -11,12 +11,14 @@ use App\Bus\Results\HandlerResult;
 use App\Bus\Results\ResultFrameFactory;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Contracts\Identifiable;
+use App\Support\Resolver\Contracts\Resolver;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverContextStack;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Eloquent\Model;
 use PhpOption\None;
+use PhpOption\Option;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -59,9 +61,7 @@ final readonly class LazyCommandHandler
         // Resolved here, not in the bus: the frames' child commands run through the bus again.
         $frame = $this->container->make(ResultFrameFactory::class)->forHandler($handler);
 
-        $missing = $handler instanceof ContinuesGracefully
-            ? ResolverFactory::missingRecordOf($this->handler, $readers)
-            : None::create();
+        $missing = $this->missingRecordOf($handler, $readers);
 
         // A handler that continues gracefully is not run without a record it must find: it answers nothing.
         if ($missing->isDefined()) {
@@ -75,19 +75,34 @@ final readonly class LazyCommandHandler
             return HandlerResult::drive($frame, null);
         }
 
-        return self::answerOf(HandlerResult::drive($frame, $handler->handle($command, ...$target)));
+        return self::resultOf(HandlerResult::drive($frame, $handler->handle($command, ...$target)));
     }
 
     /**
      * What leaves the bus for a handler's answer: a record it returned leaves as its identity, so a caller and a
      * stored receipt hold a small value and never a model; anything else leaves as it is.
      */
-    private static function answerOf(mixed $answer): mixed
+    private static function resultOf(mixed $result): mixed
     {
-        if ($answer instanceof Model && $answer instanceof Identifiable) {
-            return RecordIdentity::of($answer);
+        if ($result instanceof Model && $result instanceof Identifiable) {
+            return RecordIdentity::of($result);
         }
 
-        return $answer;
+        return $result;
+    }
+
+    /**
+     * The model of a record the handler may skip on that is missing; none for a handler that skips on nothing.
+     *
+     * @param  array<string, Resolver<mixed>>  $readers
+     * @return Option<class-string<Model>>
+     */
+    private function missingRecordOf(object $handler, array $readers): Option
+    {
+        if (! $handler instanceof ContinuesGracefully) {
+            return None::create();
+        }
+
+        return ResolverFactory::missingRecordOf($this->handler, $readers);
     }
 }

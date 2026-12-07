@@ -367,7 +367,9 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
      */
     public function approvedLinkIds(): array
     {
-        return array_values(array_map(strval(...), $this->currentMembers()->pluck('link_id')->all()));
+        $ids = array_map(strval(...), $this->currentMembers()->pluck('link_id')->all());
+
+        return array_values($ids);
     }
 
     /**

@@ -80,21 +80,6 @@ final class Comment extends JournalModel implements RootModel, Shareable
     // ----------[ Getters ]----------
 
     /**
-     * The comment's id for a retry of the submission it was written from; a different submission under its key is
-     * refused.
-     *
-     * @throws SubmissionKeyConflict
-     */
-    public function idFor(CommentSubmission $submission): string
-    {
-        if ($this->submission_hash !== $submission->digest()) {
-            throw SubmissionKeyConflict::for($this->submission_key);
-        }
-
-        return $this->id;
-    }
-
-    /**
      * The comment as it is sent out.
      */
     public function asResource(): CommentResource
@@ -163,6 +148,18 @@ final class Comment extends JournalModel implements RootModel, Shareable
     }
 
     // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a submission under this comment's key that differs from the one that made it.
+     *
+     * @throws SubmissionKeyConflict
+     */
+    public function assertSameSubmission(CommentSubmission $submission): void
+    {
+        if ($this->submission_hash !== $submission->digest()) {
+            throw SubmissionKeyConflict::for($this->submission_key);
+        }
+    }
 
     /**
      * Refuses every edit: a comment stays as it was written.

@@ -154,7 +154,7 @@ final class RoutineRegistry
             ActionIdentity::class,
         ] : [$input];
 
-        self::checkMethod($method, $inputs, ActionResult::class);
+        self::assertMethodShape($method, $inputs, ActionResult::class);
 
         return $usesIdentity;
     }
@@ -281,7 +281,7 @@ final class RoutineRegistry
     private function generatorMethod(Reflector $class, string $name, array $inputs): ReflectedMethod
     {
         $method = $this->declaredMethod($class, $name);
-        self::checkMethod($method, $inputs, Generator::class);
+        self::assertMethodShape($method, $inputs, Generator::class);
 
         return $method;
     }
@@ -303,7 +303,7 @@ final class RoutineRegistry
     /**
      * @param  list<string|list<string>>  $inputs
      */
-    private static function checkMethod(ReflectedMethod $method, array $inputs, string $output): void
+    private static function assertMethodShape(ReflectedMethod $method, array $inputs, string $output): void
     {
         $parameters = $method->parameters();
         $return = $method->returnType();

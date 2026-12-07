@@ -60,7 +60,7 @@ final readonly class ScopeSourceValidator implements ScopeValidator
     {
         $path = $bind->path;
         $words = explode('.', $path);
-        $entry = $bind->entry === '' ? ResolverContext::subjectAmong(array_keys($entries)) : $bind->entry;
+        $entry = self::entryOf($bind, $entries);
 
         if (! array_key_exists($entry, $entries)) {
             throw EntryValueRefused::unknownWord($path, $entry);
@@ -98,5 +98,19 @@ final readonly class ScopeSourceValidator implements ScopeValidator
         }
 
         return 'mixed';
+    }
+
+    /**
+     * The entry the bound value is read from: the one it names, else the subject among the entries.
+     *
+     * @param  array<string, class-string>  $entries
+     */
+    private static function entryOf(Bind $bind, array $entries): string
+    {
+        if ($bind->entry !== '') {
+            return $bind->entry;
+        }
+
+        return ResolverContext::subjectAmong(array_keys($entries));
     }
 }

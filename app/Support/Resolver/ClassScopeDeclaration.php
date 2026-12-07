@@ -35,10 +35,7 @@ final readonly class ClassScopeDeclaration
     {
         $declarations = [];
 
-        foreach ([
-            ...$class->lineage(),
-            ...$class->interfaces(),
-        ] as $type) {
+        foreach (self::typesOf($class) as $type) {
             array_push($declarations, ...$type->attributes(Scoped::class));
         }
 
@@ -141,5 +138,16 @@ final readonly class ClassScopeDeclaration
     private static function lockedAs(Lock $locked): ModelResolverConfiguration
     {
         return ModelResolverConfiguration::lockedAs($locked->mode);
+    }
+
+    /**
+     * The class, its parents and its interfaces, each of which may declare scopes.
+     *
+     * @param  Reflector<object>  $class
+     * @return list<Reflector<object>>
+     */
+    private static function typesOf(Reflector $class): array
+    {
+        return [...$class->lineage(), ...$class->interfaces()];
     }
 }

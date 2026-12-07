@@ -23,7 +23,7 @@ final readonly class PageScope implements SourcedScope
      */
     public function __construct(string|ScopeSource $source)
     {
-        $this->source = is_string($source) ? new Bind($source) : $source;
+        $this->source = self::sourceOf($source);
     }
 
     public function predicate(): string
@@ -37,4 +37,13 @@ final readonly class PageScope implements SourcedScope
     }
 
     public function restrict(JournalBuilder $query, ResolverContext $context): void {}
+
+    private static function sourceOf(string|ScopeSource $source): ScopeSource
+    {
+        if (is_string($source)) {
+            return new Bind($source);
+        }
+
+        return $source;
+    }
 }

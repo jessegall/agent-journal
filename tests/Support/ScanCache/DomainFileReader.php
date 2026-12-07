@@ -55,7 +55,7 @@ final class DomainFileReader
     }
 
     /**
-     * Whether the file is PHP a person wrote: the relation API that tools/refactoring/relation-traits.php writes into
+     * Whether the file is PHP written by hand: the relation API that tools/refactoring/relation-traits.php writes into
      * Models/Concerns/Api is left to PHPStan alone.
      */
     public static function isHandWrittenPhp(string $file): bool

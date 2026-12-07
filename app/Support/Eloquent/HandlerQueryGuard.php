@@ -6,13 +6,14 @@ namespace App\Support\Eloquent;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Support\Eloquent\Exceptions\HandlerStartedQuery;
+use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * In development and in tests, refuses a command handler that starts a query on a model itself (Model::query() or a
- * static call such as Model::where()). A read through a resolver or a relationship of a held record passes.
+ * Refuses a command handler that starts a query on a model itself (Model::query() or a static call such as
+ * Model::where()). A read through a resolver or a relationship of a held record passes.
  */
-final class HandlerQueryGuard
+final readonly class HandlerQueryGuard
 {
     /**
      * How far up the calls a query's start is looked for.
@@ -24,19 +25,14 @@ final class HandlerQueryGuard
         '__callStatic',
     ];
 
-    private static bool $isEnabled = false;
-
-    public static function enable(): void
-    {
-        self::$isEnabled = true;
-    }
+    public function __construct(private bool $isEnabled) {}
 
     /**
      * @throws HandlerStartedQuery
      */
-    public static function check(Model $model): void
+    public function check(Model $model): void
     {
-        if (! self::$isEnabled) {
+        if (! $this->isEnabled) {
             return;
         }
 
@@ -47,9 +43,9 @@ final class HandlerQueryGuard
                 continue;
             }
 
-            $caller = $calls[$position + 1]['class'] ?? '';
+            $caller = $calls[$position + 1]['class'] ?? null;
 
-            if (self::refuses($caller)) {
+            if ($caller !== null && self::refuses($caller)) {
                 throw HandlerStartedQuery::on($caller, $model::class);
             }
 
@@ -62,7 +58,9 @@ final class HandlerQueryGuard
      */
     private static function startsQuery(array $call): bool
     {
-        return ($call['class'] ?? '') === Model::class && in_array($call['function'], self::STARTERS, true);
+        $isModel = isset($call['class']) && $call['class'] === Model::class;
+
+        return $isModel && in_array($call['function'], self::STARTERS, true);
     }
 
     /**
@@ -70,6 +68,6 @@ final class HandlerQueryGuard
      */
     private static function refuses(string $caller): bool
     {
-        return is_subclass_of($caller, CommandHandler::class);
+        return Reflector::extendsType($caller, CommandHandler::class);
     }
 }

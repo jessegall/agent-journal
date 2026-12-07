@@ -131,7 +131,8 @@ final readonly class TaskHolderService
             return;
         }
 
-        $agent = AgentResolver::locking()->one($actor->id)->resolve()->refuseRetired();
+        $agent = AgentResolver::locking()->one($actor->id)->resolve();
+        $agent->assertNotRetired();
         $this->release->assertJoinable($agent->projectOwner(), $record);
     }
 

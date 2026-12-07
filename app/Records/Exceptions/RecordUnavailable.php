@@ -53,7 +53,8 @@ final class RecordUnavailable extends RuntimeException implements CodedRefusal, 
      */
     public static function forNotFound(ModelNotFoundException $missing): self
     {
-        $ids = implode(', ', array_map(strval(...), $missing->getIds()));
+        $idTexts = array_map(strval(...), $missing->getIds());
+        $ids = implode(', ', $idTexts);
 
         return self::forModel($missing->getModel(), $ids);
     }

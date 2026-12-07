@@ -52,7 +52,10 @@ final readonly class SubmitCommentHandler extends CommentCommandHandler
         $submitted = $this->comment->resolve();
 
         if ($submitted->isDefined()) {
-            return $submitted->get()->idFor($submission);
+            $comment = $submitted->get();
+            $comment->assertSameSubmission($submission);
+
+            return $comment->id;
         }
 
         $target = $this->commentable($command);

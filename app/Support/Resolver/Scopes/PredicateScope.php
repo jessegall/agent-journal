@@ -35,9 +35,21 @@ final readonly class PredicateScope implements Scope
         $values = [];
 
         foreach ($this->arguments as $argument) {
-            $values[] = $argument instanceof Bind ? $context->value($argument) : $argument;
+            $values[] = self::valueOf($argument, $context);
         }
 
         $query->{$this->predicate}(...$values);
+    }
+
+    /**
+     * The argument as the condition takes it: a bound value read from what the method is handed, else the argument.
+     */
+    private static function valueOf(mixed $argument, ResolverContext $context): mixed
+    {
+        if ($argument instanceof Bind) {
+            return $context->value($argument);
+        }
+
+        return $argument;
     }
 }
