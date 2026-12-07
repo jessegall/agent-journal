@@ -14,24 +14,35 @@ use App\Processes\Models\SegmentRun;
 use App\Processes\OutputRecorder;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Processes\SegmentRunResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Illuminate\Contracts\Filesystem\Factory;
 use Illuminate\Support\Collection;
+
+// ----------[ Scopes ]----------
+
+#[Scoped([ProcessRun::class, SegmentRun::class], new PredicateScope('cleaningBatch', new Bind('runIds')))]
 
 /**
  * Previews or removes the stored output of ended runs; any run that has not ended refuses the whole clean.
  */
 final readonly class CleanProcessOutputHandler implements CommandHandler
 {
+    /**
+     * @param  ProcessRunResolver<Collection<int, ProcessRun>>  $runs
+     * @param  SegmentRunResolver<Collection<int, SegmentRun>>  $segments
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private ProcessRunResolver $run,
+        #[Resolve(Resolve::COLLECTION)]
+        private ProcessRunResolver $runs,
 
-        #[Resolver]
-        private SegmentRunResolver $segment,
+        #[Resolve(Resolve::COLLECTION)]
+        private SegmentRunResolver $segments,
 
         // ----------[ Dependencies ]----------
 
@@ -44,11 +55,11 @@ final readonly class CleanProcessOutputHandler implements CommandHandler
      */
     public function handle(CleanProcessOutputCommand $command): CleanPreview
     {
-        $runs = $this->run->forAnyoneAmong($command->runIds, 100)->many()->resolve();
+        $runs = $this->runs->resolve();
 
         $this->assertRunsEnded($runs);
 
-        $segments = $this->segmentsOf($runs);
+        $segments = $this->segments->resolve();
         $chunks = $this->chunksOf($segments);
 
         $preview = $this->preview($runs, $segments, $chunks, ! $command->isPreview);
@@ -60,17 +71,6 @@ final readonly class CleanProcessOutputHandler implements CommandHandler
         $this->removeCapture($segments, $chunks);
 
         return $preview;
-    }
-
-    /**
-     * @param  Collection<int, ProcessRun>  $runs
-     * @return Collection<int, SegmentRun>
-     */
-    private function segmentsOf(Collection $runs): Collection
-    {
-        $runIds = array_values($runs->map(static fn (ProcessRun $run) => $run->id)->all());
-
-        return $this->segment->forRunsAtMost($runIds, 5_000)->many()->resolve();
     }
 
     /**

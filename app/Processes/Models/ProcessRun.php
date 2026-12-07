@@ -134,6 +134,11 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     public const int STALE_BATCH = 1_000;
 
     /**
+     * The most runs one cleaning of process output takes.
+     */
+    public const int CLEANING_BATCH = 100;
+
+    /**
      * @var array<string, mixed>
      */
     protected $attributes = [
@@ -777,6 +782,18 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * A batch of the runs among these ids, whoever started them.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $ids
+     */
+    #[Scope]
+    protected function cleaningBatch(Builder $query, array $ids): void
+    {
+        $query->acrossActors()->whereKey($ids)->limit(self::CLEANING_BATCH);
+    }
 
     /**
      * Only the id of each run, as a subquery.

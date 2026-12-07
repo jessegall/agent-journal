@@ -91,6 +91,11 @@ final class SegmentRun extends JournalModel implements RootModel
     public const int ASSESSMENT_BATCH = 100;
 
     /**
+     * The most segments one cleaning of process output takes.
+     */
+    public const int CLEANING_BATCH = 5_000;
+
+    /**
      * How far back a catch-up of the live readers looks for written segments.
      */
     public const int CATCH_UP_LOOKBACK_MINUTES = 10;
@@ -526,6 +531,18 @@ final class SegmentRun extends JournalModel implements RootModel
     protected function ofRuns(Builder $query, array $ids): void
     {
         $query->whereIn('process_run_id', $ids);
+    }
+
+    /**
+     * A batch of the segments of the runs among these ids that a cleaning takes.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $runIds
+     */
+    #[Scope]
+    protected function cleaningBatch(Builder $query, array $runIds): void
+    {
+        $query->whereHas('run', static fn (Builder $runs) => $runs->cleaningBatch($runIds))->limit(self::CLEANING_BATCH);
     }
 
     /**

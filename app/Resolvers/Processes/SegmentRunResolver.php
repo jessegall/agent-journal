@@ -29,7 +29,6 @@ use PhpOption\Option;
  * @method SegmentRunResolver operationFor(string $runId)
  * @method ScopedRecordSelection forRunAtMost(string $runId, int $limit)
  * @method SegmentRunResolver sampledEndCodesFor(ShellRequest $request)
- * @method ScopedRecordSelection forRunsAtMost(list $ids, int $limit)
  * @method ScopedRecordSelection forRunAt(string $runId, int $node, int $attempt)
  * @method ScopedRecordSelection latestAttemptAt(string $runId, int $node)
  */
@@ -110,17 +109,6 @@ class SegmentRunResolver extends ModelResolver
     private static function runIdOf(EvidencePermit $permit): string|null
     {
         return $permit->process_run_id;
-    }
-
-    /**
-     * The segments of these runs, at most this many.
-     *
-     * @param  list<string>  $ids
-     * @return ScopedRecordSelection<SegmentRun>
-     */
-    protected static function scopeForRunsAtMost(array $ids, int $limit): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofRuns($ids)->limit($limit));
     }
 
     /**
