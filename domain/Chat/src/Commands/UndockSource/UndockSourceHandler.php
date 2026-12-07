@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\UndockSource;
 
+use Domain\Chat\Models\DockEntry;
+use PhpOption\Option;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
@@ -38,12 +40,9 @@ final readonly class UndockSourceHandler extends ChatCommandHandler implements A
 
     public function handle(UndockSourceCommand $command): DockResult
     {
-        $chat = $this->chat->resolve();
-        $chat->assertAttached($command->actor());
-        $source = $command->source;
+        $chat = $this->attachedChat($command);
         $entryId = $command->entryId;
-        $this->requests->assertReadable($source);
-        $docked = $chat->dockEntryOf($source);
+        $docked = $this->readableEntry($chat, $command);
 
         if ($docked->isEmpty() || $docked->get()->id !== $entryId) {
             return DockResult::unavailable();
@@ -52,5 +51,26 @@ final readonly class UndockSourceHandler extends ChatCommandHandler implements A
         $chat->undock($entryId);
 
         return DockResult::of(DockOutcome::Removed, $entryId);
+    }
+
+    private function attachedChat(UndockSourceCommand $command): Chat
+    {
+        $chat = $this->chat->resolve();
+        $chat->assertAttached($command->actor());
+
+        return $chat;
+    }
+
+    /**
+     * The chat's dock entry of the command's source, which the actor may read; none when it is not docked.
+     *
+     * @return Option<DockEntry>
+     */
+    private function readableEntry(Chat $chat, UndockSourceCommand $command): Option
+    {
+        $source = $command->source;
+        $this->requests->assertReadable($source);
+
+        return $chat->dockEntryOf($source);
     }
 }
