@@ -47,7 +47,7 @@ final readonly class UserAssigneeProvider implements AssigneeProvider
     {
         $this->actors->actor();
 
-        $user = $this->user->ofId($recipient->id)->locked()->optional()->resolve();
+        $user = UserResolver::locking()->option($recipient->id)->resolve();
 
         return $this->admitted($user, $recipient);
     }
@@ -56,7 +56,7 @@ final readonly class UserAssigneeProvider implements AssigneeProvider
     {
         $this->actors->actor();
 
-        $user = $this->user->ofId($recipient->id)->locked()->optional()->resolve();
+        $user = UserResolver::locking()->option($recipient->id)->resolve();
 
         return $this->admitted($user, $recipient);
     }
