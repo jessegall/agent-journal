@@ -8,11 +8,9 @@ use App\Bus\Contracts\CommandHandler;
 use App\Processes\Exceptions\MoveRefused;
 use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
-use App\Resolvers\Processes\ProcessOutputResolver;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
 use Carbon\CarbonImmutable;
@@ -40,9 +38,6 @@ final readonly class MoveOutputHandler implements CommandHandler
         #[Bind, Lock]
         private ProcessRunResolver $run,
 
-        #[Resolver]
-        private ProcessOutputResolver $output,
-
     ) {}
 
     /**
@@ -58,7 +53,7 @@ final readonly class MoveOutputHandler implements CommandHandler
             throw MoveRefused::ofAnotherActor($run->id);
         }
 
-        $numbered = $this->output->forRun($run->id)->optional()->resolve();
+        $numbered = Option::fromValue($run->processOutputs()->first());
         $movedOn = $numbered->filter(static fn (ProcessOutput $output) => $output->hasMovedOn());
 
         if ($movedOn->isDefined()) {

@@ -21,7 +21,6 @@ use App\Shell\Commands\StartSample\StartSampleCommand;
 use App\Shell\Enums\EvidenceSource;
 use App\Shell\Models\ShellRequest;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use Generator;
 
@@ -41,9 +40,6 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
 
         #[Bind]
         private ShellRequestResolver $request,
-
-        #[Resolver]
-        private ProcessRunResolver $run,
 
         // ----------[ Dependencies ]----------
 
@@ -72,7 +68,7 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
     {
         $reader = $command->reader;
         $sample = $command->sample;
-        $run = $this->run->forAnyoneWithId($runId)->one()->resolve();
+        $run = ProcessRunResolver::one($runId)->resolve();
         $bytes = $reader->outputOf($sample);
         $segment = $run->createSegmentRun(new SegmentKey(1, 1, $reader->invocation));
         $segment->start('shipped');
