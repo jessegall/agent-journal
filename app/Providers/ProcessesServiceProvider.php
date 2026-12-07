@@ -15,7 +15,6 @@ use App\Bus\Contracts\CommandClassifier as CommandClassifierContract;
 use App\Bus\Contracts\ResultReceiptGate as ResultReceiptsContract;
 use App\Console\Commands\ProcessReconcileCommand;
 use App\Notifications\Contracts\NotificationTargetRegistry as NotificationTargetRegistryContract;
-use App\Processes\Contracts\ProcessRunRepository as ProcessRunResolverContract;
 use App\Processes\Contracts\ShellCommandParser as ShellCommandParserContract;
 use App\Processes\ForegroundDeadline;
 use App\Processes\OutputRecorder;
@@ -23,7 +22,6 @@ use App\Processes\Policies\ProcessPolicy;
 use App\Processes\ProgramClassifier;
 use App\Processes\Queries\RunNotificationTargetQuery;
 use App\Processes\ReceiptPublisher;
-use App\Processes\Repositories\ProcessRunRepository;
 use App\Processes\RequiredServiceSet;
 use App\Processes\ResultReceiptGate;
 use App\Processes\ShellCommandParser;
@@ -115,7 +113,6 @@ final class ProcessesServiceProvider extends ServiceProvider
         $this->app->scoped(VerificationTiming::class, OpenTiming::class);
         $this->app->scoped(ReceiptPublisher::class);
         $this->app->scoped(ResultReceiptsContract::class, ResultReceiptGate::class);
-        $this->app->scoped(ProcessRunResolverContract::class, ProcessRunRepository::class);
     }
 
     private function registerProcessPolicies(PolicyCatalogue $policies, SystemEntryPolicyRegistry $entries): void

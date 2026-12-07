@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\RunTaskCheck;
 
-use App\Actors\ActorReference;
-use App\Processes\Contracts\ProcessRunRepository;
+use App\Processes\Models\ProcessRun;
+use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
@@ -31,6 +31,7 @@ final readonly class RunTaskCheckHandler extends TaskCommandHandler
 {
     /**
      * @param  TaskResolver<Option<Task>>  $task
+     * @param  ProcessRunResolver<Option<ProcessRun>>  $run
      */
     public function __construct(
 
@@ -39,9 +40,8 @@ final readonly class RunTaskCheckHandler extends TaskCommandHandler
         #[Optional]
         private TaskResolver $task,
 
-        // ----------[ Dependencies ]----------
-
-        private ProcessRunRepository $processRuns,
+        #[Optional, Bind('processRunId')]
+        private ProcessRunResolver $run,
 
     ) {}
 
@@ -59,9 +59,11 @@ final readonly class RunTaskCheckHandler extends TaskCommandHandler
         $run = $this->requireCurrentRun($task, $command->runNumber);
         $caller = $command->actor();
 
-        $this->processRuns->actorOf($command->processRunId)
-            ->filter(fn (ActorReference $opener) => $opener->isSameAs($caller))
-            ->getOrThrow(ProcessRunOfAnotherActor::forRun($command->processRunId));
+        $opened = $this->run->resolve()->filter(fn (ProcessRun $found) => $found->isOwnedBy($caller));
+
+        if ($opened->isEmpty()) {
+            throw ProcessRunOfAnotherActor::forRun($command->processRunId);
+        }
 
         if ($this->task->exists()) {
             throw TaskCheckRefused::alreadyRegistered($command->processRunId);

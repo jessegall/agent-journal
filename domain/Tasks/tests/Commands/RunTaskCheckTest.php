@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Commands;
 
-use App\Access\Models\User;
-use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandBus;
-use App\Processes\Contracts\ProcessRunRepository;
 use Domain\Tasks\Commands\RunTaskCheck\RunTaskCheckCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Events\TaskCheckRecorded;
@@ -18,12 +15,8 @@ use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\TestCase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestId;
 
 /**
  * A worker makes a process run it opened a check of its current task run, once; a run of another caller and the
@@ -61,15 +54,10 @@ final class RunTaskCheckTest extends TestCase
     {
         Event::fake([TaskCheckRecorded::class]);
         $task = $this->tasks()->createTask('task');
-        $ownerCheckId = (string) Str::ulid();
         $other = (string) Str::ulid();
 
-        $this->actorsAre([
-            $ownerCheckId => ActorReference::of($this->journal->ownerUser()),
-            $other => ActorReference::ofClass(User::class, TestId::of(9)),
-        ]);
-
         $this->journal->actAsUserId($this->journal->ownerUser()->id);
+        $ownerCheckId = $this->journal->createAdmittedProcessRun('check', 'acme verify')->id;
         $this->runCommand(new StartTaskCommand($task->id));
 
         $this->runCommand(
@@ -93,29 +81,6 @@ final class RunTaskCheckTest extends TestCase
         $check = TaskCheck::query()->where('task_id', $task->id)->sole();
 
         $this->assertSame([1, null], [$check->run_number, $check->result_receipt_id]);
-    }
-
-    /**
-     * @param  array<string, ActorReference>  $actors
-     */
-    private function actorsAre(array $actors): void
-    {
-        $this->app->instance(ProcessRunRepository::class, new readonly class($actors) implements ProcessRunRepository
-        {
-            /**
-             * @param  array<string, ActorReference>  $actors
-             */
-            public function __construct(private array $actors) {}
-
-            public function actorOf(string $runId): Option
-            {
-                if (isset($this->actors[$runId])) {
-                    return Some::create($this->actors[$runId]);
-                }
-
-                return None::create();
-            }
-        });
     }
 
     private function runCommand(object $command): void

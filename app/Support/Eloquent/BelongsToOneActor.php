@@ -59,6 +59,14 @@ trait BelongsToOneActor
     }
 
     /**
+     * Whether the row was given to this actor.
+     */
+    public function isOwnedBy(ActorReference $actor): bool
+    {
+        return $this->getAttribute('actor_id') !== null && $this->owningActor()->isSameAs($actor);
+    }
+
+    /**
      * The actor the row belongs to, once it was given to one.
      */
     public function owningActor(): ActorReference
