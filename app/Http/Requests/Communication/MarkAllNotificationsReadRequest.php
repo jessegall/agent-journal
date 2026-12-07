@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Communication;
 
-use App\Notifications\Commands\MarkAllNotificationsRead\MarkAllNotificationsReadCommand;
+use App\Notifications\Commands\MarkNotificationsRead\MarkNotificationsReadCommand;
+use App\Notifications\Dtos\NotificationWatermark;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -25,8 +26,8 @@ final class MarkAllNotificationsReadRequest extends FormRequest
         ];
     }
 
-    public function command(): MarkAllNotificationsReadCommand
+    public function command(): MarkNotificationsReadCommand
     {
-        return new MarkAllNotificationsReadCommand($this->integer('through'));
+        return new MarkNotificationsReadCommand(new NotificationWatermark($this->integer('through')));
     }
 }

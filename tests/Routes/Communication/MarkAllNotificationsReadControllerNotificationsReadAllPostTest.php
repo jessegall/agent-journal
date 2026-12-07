@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Communication;
 
-use App\Notifications\Commands\MarkAllNotificationsRead\MarkAllNotificationsReadCommand;
+use App\Notifications\Commands\MarkNotificationsRead\MarkNotificationsReadCommand;
+use App\Notifications\Dtos\NotificationWatermark;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -25,9 +26,9 @@ final class MarkAllNotificationsReadControllerNotificationsReadAllPostTest exten
             ->payload([
                 'through' => 3,
             ])
-            ->reply(MarkAllNotificationsReadCommand::class, true)
-            ->expects(MarkAllNotificationsReadCommand::class, [
-                'through' => 3,
+            ->reply(MarkNotificationsReadCommand::class, true)
+            ->expects(MarkNotificationsReadCommand::class, [
+                'selection' => new NotificationWatermark(3),
             ]);
     }
 }

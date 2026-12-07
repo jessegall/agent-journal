@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Communication;
 
 use App\Http\Requests\DataFormRequest;
-use App\Notifications\Commands\MarkTargetNotificationRead\MarkTargetNotificationReadCommand;
+use App\Notifications\Commands\MarkNotificationsRead\MarkNotificationsReadCommand;
 use App\Notifications\Dtos\NotificationTarget;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -17,9 +17,9 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final class MarkTargetNotificationReadRequest extends DataFormRequest
 {
-    public function command(): MarkTargetNotificationReadCommand
+    public function command(): MarkNotificationsReadCommand
     {
-        return new MarkTargetNotificationReadCommand($this->toData());
+        return new MarkNotificationsReadCommand($this->toData());
     }
 
     protected function dataClass(): string
