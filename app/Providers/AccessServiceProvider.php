@@ -128,7 +128,11 @@ class AccessServiceProvider extends ServiceProvider
             return false;
         }
 
-        return Reflector::of($policy)->hasMethod($access->ability()) ? null : true;
+        if (Reflector::of($policy)->hasMethod($access->ability())) {
+            return null;
+        }
+
+        return true;
     }
 
     /**
@@ -219,7 +223,12 @@ class AccessServiceProvider extends ServiceProvider
     ): void {
         $actors->register(User::class, UserActorProvider::class);
         $assignments->registerAssignees(new AssigneeDefinition(User::storedType(), UserAssigneeProvider::class));
-        $policies->register('Core', new PolicyDefinition(UserAccountPolicy::class, [AccessType::Edit]));
+
+        $policies->register('Core', new PolicyDefinition(UserAccountPolicy::class, [
+            AccessType::Edit,
+            AccessType::RecordPresence,
+        ]));
+
         $actors->registerVisibility(User::class, UserVisibility::class);
         $presentActors->register(PresentUserCounter::class);
     }

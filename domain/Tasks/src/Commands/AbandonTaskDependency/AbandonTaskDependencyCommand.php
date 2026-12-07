@@ -6,7 +6,7 @@ namespace Domain\Tasks\Commands\AbandonTaskDependency;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use Domain\Tasks\Policies\TaskStartWaitPolicy;
+use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\TaskCommand;
 
 /**
@@ -14,7 +14,7 @@ use Domain\Tasks\TaskCommand;
  *
  * @extends TaskCommand<null>
  */
-#[Authorize(TaskStartWaitPolicy::class, AccessType::Edit)]
+#[Authorize(TaskPolicy::class, AccessType::ChangeStartWaits)]
 final readonly class AbandonTaskDependencyCommand extends TaskCommand
 {
     public function __construct(public string $waitId) {}

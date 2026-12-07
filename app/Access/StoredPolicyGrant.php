@@ -16,6 +16,11 @@ final readonly class StoredPolicyGrant
         'AssignmentRecipientPolicy' => 'AssignmentPolicy',
         'DocumentAdministrationPolicy' => 'DocumentPolicy',
         'MessageAdministrationPolicy' => 'App\Inboxes\Policies\InboxPolicy',
+        'MessagePolicy' => 'App\Inboxes\Policies\InboxPolicy',
+        'MessagePinPolicy' => 'App\Inboxes\Policies\InboxPolicy',
+        'DockEntryPolicy' => 'App\Inboxes\Policies\InboxPolicy',
+        'PresencePolicy' => 'App\Access\Policies\UserAccountPolicy',
+        'TaskStartWaitPolicy' => 'TaskPolicy',
         'ProfileDraftPolicy' => 'ProfilePolicy',
         'ProfileCheckPolicy' => 'App\Profiles\Policies\ProfilePolicy',
         'ProfileAdministrationPolicy' => 'App\Profiles\Policies\ProfilePolicy',
@@ -49,6 +54,23 @@ final readonly class StoredPolicyGrant
         'MessageAdministrationPolicy' => [
             AccessType::Read->value => AccessType::ReadAllMessages->value,
             AccessType::Edit->value => AccessType::AdministerMessages->value,
+        ],
+        'MessagePolicy' => [
+            AccessType::Read->value => AccessType::ReadMessages->value,
+            AccessType::Create->value => AccessType::SendMessages->value,
+            AccessType::Edit->value => AccessType::MarkMessagesRead->value,
+        ],
+        'MessagePinPolicy' => [
+            AccessType::Edit->value => AccessType::PinMessages->value,
+        ],
+        'DockEntryPolicy' => [
+            AccessType::Edit->value => AccessType::ChangeDock->value,
+        ],
+        'PresencePolicy' => [
+            AccessType::Edit->value => AccessType::RecordPresence->value,
+        ],
+        'TaskStartWaitPolicy' => [
+            AccessType::Edit->value => AccessType::ChangeStartWaits->value,
         ],
         'ProfileDraftPolicy' => [
             AccessType::Read->value => AccessType::Read->value,

@@ -6,6 +6,7 @@ namespace App\Providers;
 
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Dtos\PolicyDefinition;
+use App\Access\Policies\UserAccountPolicy;
 use App\Agents\Enums\AccessType;
 use App\Bus\Contracts\CommandRefusal;
 use App\Bus\Contracts\Refusals\StartRefusal;
@@ -37,7 +38,6 @@ use App\Http\UserChannel;
 use App\Inboxes\Contracts\InboxMemberRouteRegistry;
 use App\Notifications\Contracts\Refusals\FieldRefusal;
 use App\Providers\Concerns\LoadsCoreRoutes;
-use App\Sessions\Policies\PresencePolicy;
 use App\Sharing\Contracts\Refusals\CodedRefusal;
 use App\Support\ClientDeclarationSet;
 use App\Support\Files\Contracts\FileService;
@@ -90,11 +90,11 @@ final class WebServiceProvider extends ServiceProvider
         Router $router,
         ExceptionHandler $exceptions,
         PageActionResponder $responses,
-        PolicyCatalogue $policies,
         InboxMemberRouteRegistry $memberRoutes,
     ): void {
         $shellProps->add(WebPanelReader::class);
-        $this->registerAccess($policies, $memberRoutes);
+        // An inbox member may open one shell route: a record's context menu, which admits it again per menu.
+        $memberRoutes->openExact('records.menu');
         $this->renderRefusals($exceptions, $responses);
         $this->callAfterResolving(Schedule::class, $this->scheduleInstallationRead(...));
 
@@ -105,17 +105,6 @@ final class WebServiceProvider extends ServiceProvider
         $this->registerPresenceBroadcast($broadcast);
 
         $events->listen(JobProcessing::class, [PageChangeBroadcastLog::class, 'record']);
-    }
-
-    /**
-     * Who may edit presence, and the one shell route an inbox member may open: a record's context menu, which admits
-     * it again per menu.
-     */
-    private function registerAccess(PolicyCatalogue $policies, InboxMemberRouteRegistry $memberRoutes): void
-    {
-        $presence = new PolicyDefinition(PresencePolicy::class, [AccessType::Edit]);
-        $policies->register('Core', $presence);
-        $memberRoutes->openExact('records.menu');
     }
 
     /**

@@ -7,13 +7,11 @@ namespace App\Sessions\Models;
 use App\Actors\PresenceWindow;
 use App\Mcp\Concerns\Linkable;
 use App\Sessions\Events\UserPresenceConfirmed;
-use App\Sessions\Policies\PresencePolicy;
 use App\Sessions\Resources\UserPresenceResource;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -26,7 +24,6 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @mixin \Eloquent
  */
-#[UsePolicy(PresencePolicy::class)]
 final class UserPresence extends JournalModel
 {
     use Linkable;
