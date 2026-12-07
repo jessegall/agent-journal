@@ -5,19 +5,30 @@ declare(strict_types=1);
 namespace App\Skills\Commands\ReviseSkill;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Resolvers\Skills\Scopes\VisibleSkillScope;
 use App\Resolvers\Skills\SkillResolver;
+use App\Skills\Data\SkillRecipient;
 use App\Skills\Data\SkillRevisionResult;
+use App\Skills\Models\Skill;
 use App\Skills\StoredSkillWriter;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(Skill::class, new PredicateScope('visibleIn', SkillRecipient::ENVIRONMENT))]
 
 final readonly class ReviseSkillHandler implements CommandHandler
 {
+    /**
+     * @param  SkillResolver<Skill>  $skill
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
+        #[Bind('skill'), Lock]
         private SkillResolver $skill,
 
         // ----------[ Dependencies ]----------
@@ -37,7 +48,7 @@ final readonly class ReviseSkillHandler implements CommandHandler
 
     private function reviseOnce(ReviseSkillCommand $command, string $skillId): mixed
     {
-        $skill = $this->skill->withScope(new VisibleSkillScope($skillId))->locked()->one()->resolve();
+        $skill = $this->skill->resolve();
         $revision = $skill->currentRevision()->firstOrFail();
         $skill->assertWritableAt($revision, $command->expectedRevision);
         $draft = $command->draft;
