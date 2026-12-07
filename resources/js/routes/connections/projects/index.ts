@@ -453,7 +453,7 @@ folderScript.form = folderScriptForm
 
 /**
 * @see \App\Http\Controllers\Connections\RecordProjectExportPathController::__invoke
-* @see Http/Controllers/Connections/RecordProjectExportPathController.php:22
+* @see Http/Controllers/Connections/RecordProjectExportPathController.php:21
 * @route '/connections/projects/folder-reports'
 */
 export const folderReports = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -468,7 +468,7 @@ folderReports.definition = {
 
 /**
 * @see \App\Http\Controllers\Connections\RecordProjectExportPathController::__invoke
-* @see Http/Controllers/Connections/RecordProjectExportPathController.php:22
+* @see Http/Controllers/Connections/RecordProjectExportPathController.php:21
 * @route '/connections/projects/folder-reports'
 */
 folderReports.url = (options?: RouteQueryOptions) => {
@@ -477,7 +477,7 @@ folderReports.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Connections\RecordProjectExportPathController::__invoke
-* @see Http/Controllers/Connections/RecordProjectExportPathController.php:22
+* @see Http/Controllers/Connections/RecordProjectExportPathController.php:21
 * @route '/connections/projects/folder-reports'
 */
 folderReports.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -487,7 +487,7 @@ folderReports.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
 
 /**
 * @see \App\Http\Controllers\Connections\RecordProjectExportPathController::__invoke
-* @see Http/Controllers/Connections/RecordProjectExportPathController.php:22
+* @see Http/Controllers/Connections/RecordProjectExportPathController.php:21
 * @route '/connections/projects/folder-reports'
 */
 const folderReportsForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -497,7 +497,7 @@ const folderReportsForm = (options?: RouteQueryOptions): RouteFormDefinition<'po
 
 /**
 * @see \App\Http\Controllers\Connections\RecordProjectExportPathController::__invoke
-* @see Http/Controllers/Connections/RecordProjectExportPathController.php:22
+* @see Http/Controllers/Connections/RecordProjectExportPathController.php:21
 * @route '/connections/projects/folder-reports'
 */
 folderReportsForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
