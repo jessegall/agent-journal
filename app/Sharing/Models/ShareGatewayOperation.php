@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Mcp\Concerns\Linkable;
 use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Enums\GatewayOutcome;
@@ -36,7 +37,7 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class ShareGatewayOperation extends JournalModel
+final class ShareGatewayOperation extends JournalModel implements RootModel
 {
     use InsertsRecordSets;
     use Linkable;

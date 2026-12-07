@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Mcp\Concerns\Linkable;
 use App\Scripts\Dtos\StopCheckReference;
 use App\Sessions\Dtos\StartPolicy;
@@ -44,7 +45,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @mixin \Eloquent
  */
-final class StopCheck extends JournalModel
+final class StopCheck extends JournalModel implements RootModel
 {
     use Linkable;
     use OrdersById;
