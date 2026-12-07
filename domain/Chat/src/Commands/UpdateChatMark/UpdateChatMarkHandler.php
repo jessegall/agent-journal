@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\UpdateChatMark;
 
 use App\Bus\Attributes\Atomic;
-use App\Bus\Contracts\SkipsGracefully;
+use App\Bus\Contracts\ContinuesGracefully;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
@@ -44,7 +44,7 @@ use PhpOption\Some;
  * it stands for docked once and its one row refreshed after. A chat that is gone, a recipient no longer in it, or a
  * version already shown changes nothing.
  */
-final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements RequiresActiveChat, SkipsGracefully
+final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements ContinuesGracefully, RequiresActiveChat
 {
     /**
      * @param  ChatResolver<Chat>  $chat

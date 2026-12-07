@@ -9,13 +9,13 @@ use App\Support\Resolver\Contracts\Scope;
 use App\Support\Resolver\ResolverContext;
 
 /**
- * Keeps the records that are not being removed, through the model's notRemoving predicate.
+ * Keeps the records that are active, such as an inbox that is not being removed, through the model's active predicate.
  */
-final readonly class NotRemovingScope implements Scope
+final readonly class Active implements Scope
 {
     public function predicate(): string
     {
-        return 'notRemoving';
+        return 'active';
     }
 
     public function restrict(JournalBuilder $query, ResolverContext $context): void

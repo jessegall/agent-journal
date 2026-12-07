@@ -6,7 +6,7 @@ namespace App\Bus;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\Contracts\Command;
-use App\Bus\Contracts\SkipsGracefully;
+use App\Bus\Contracts\ContinuesGracefully;
 use App\Bus\Results\HandlerResult;
 use App\Bus\Results\ResultFrameFactory;
 use App\Support\Data\RecordIdentity;
@@ -59,11 +59,11 @@ final readonly class LazyCommandHandler
         // Resolved here, not in the bus: the frames' child commands run through the bus again.
         $frame = $this->container->make(ResultFrameFactory::class)->forHandler($handler);
 
-        $missing = $handler instanceof SkipsGracefully
+        $missing = $handler instanceof ContinuesGracefully
             ? ResolverFactory::missingRecordOf($this->handler, $readers)
             : None::create();
 
-        // A handler that skips gracefully is not run without a record it must find: it answers nothing.
+        // A handler that continues gracefully is not run without a record it must find: it answers nothing.
         if ($missing->isDefined()) {
             $skipped = [
                 'handler' => $this->handler,

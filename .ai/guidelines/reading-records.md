@@ -130,7 +130,7 @@ A scope limits the records a resolver reads. A class names its scopes above the 
 - A scope is inherited. A scope on a base class or on an interface holds for every class under it, so a rule that
   every class of a group needs is written once. `ChatCommandHandler` carries `#[Scoped(Chat::class, new InboxScope())]`,
   so every chat handler reads the chat of the inbox its command names, and a chat command names that inbox `inboxId`.
-  The interface `RequiresActiveChat` carries the `NotRemovingScope`; a handler implements it when it works only in a
+  The interface `RequiresActiveChat` carries the `Active`; a handler implements it when it works only in a
   chat that is not being removed. Such a handler writes no scope and no `#[Bind]` for the chat: its property is only
   `#[Lock, Load('activeMembers')] private ChatResolver $chat`.
 
@@ -142,7 +142,7 @@ The scopes to pick from are in `app/Support/Resolver/Scopes`:
 - by a value: `IdScope`, `VersionScope`, `PageScope`, `NameScope`, `StatusScope`, `TypeScope`, `DeletedScope`;
 - `PredicateScope('active')` for a condition of the model; it also takes the condition's values, and a value may be
   read from what the method is handed: `new PredicateScope('attachedTo', new Bind('actor'))`.
-- `NotRemovingScope` for records that are not being removed.
+- `Active` for records that are active, such as an inbox that is not being removed.
 
 A scope applies a named condition that the model itself declares (a `#[Scope]` method), such as `ownedBy` for
 `ActorScope` and `inProject` for `ProjectScope`. A scope on a model that does not declare its condition is refused.
@@ -156,7 +156,7 @@ domain's resolvers, such as `Domain\Questions\Resolvers\Scopes\QuestionScope` an
 - A resolver property with no attribute must find its record: reading it refuses when the record is missing. This is
   the usual form.
 - `#[Optional]`: the record may be missing, and the handler deals with that.
-- A handler for which a missing record is no fault implements `App\Bus\Contracts\SkipsGracefully`, a marker with no
+- A handler for which a missing record is no fault implements `App\Bus\Contracts\ContinuesGracefully`, a marker with no
   methods. Before its `handle` runs, each record it must find is looked for. When one is missing, `handle` is not
   called, the command answers nothing, and the skip is logged with the handler and the model. Use it only where
   nothing is wrong, such as a mark that arrives for a chat that was just removed.

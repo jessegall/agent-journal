@@ -211,7 +211,7 @@ final class Chat extends Inbox implements RootModel
     #[Scope]
     protected function conversations(Builder $query): void
     {
-        $query->notRemoving()
+        $query->active()
             ->unnamed()
             ->whereDoesntHave('scriptEditor')
             ->withoutIds(Agent::query()->defaultInboxIds())

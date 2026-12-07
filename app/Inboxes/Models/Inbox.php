@@ -243,7 +243,7 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function notRemoving(Builder $query): void
+    protected function active(Builder $query): void
     {
         $query->where('is_removing', false);
     }

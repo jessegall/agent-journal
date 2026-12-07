@@ -146,7 +146,7 @@ final readonly class ChatCatalogue
         $agentInboxes = Agent::query()->defaultInboxIds();
         $userInboxes = User::query()->defaultInboxIds();
 
-        return Inbox::query()->notRemoving()->unnamed()->withoutIds(ScriptEditorBindingResolver::inboxIds()->resolve())
+        return Inbox::query()->active()->unnamed()->withoutIds(ScriptEditorBindingResolver::inboxIds()->resolve())
             ->withoutIds($agentInboxes)->withoutIds($userInboxes);
     }
 

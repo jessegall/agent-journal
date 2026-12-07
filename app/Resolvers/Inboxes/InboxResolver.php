@@ -113,7 +113,7 @@ class InboxResolver extends ModelResolver
      */
     protected static function scopeNotRemovingWithId(string $inboxId): ScopedRecordSelection
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->notRemoving()->whereKey($inboxId));
+        return self::withScope(static fn (JournalBuilder $query) => $query->active()->whereKey($inboxId));
     }
 
     /**
