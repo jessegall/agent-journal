@@ -28,10 +28,10 @@ final class ChildConstructionTest extends TestCase
 
     public function test_no_code_makes_a_child_outside_its_parents_api(): void
     {
-        $folders = [app_path(), ...DomainFileReader::domainCode(), base_path('tests')];
-        $found = array_filter(self::findingsIn($folders), self::isOutsideFixtures(...), ARRAY_FILTER_USE_KEY);
+        $tests = array_values(array_diff(glob(base_path('tests/*'), GLOB_ONLYDIR) ?: [], [base_path('tests/Fixtures')]));
+        $folders = [app_path(), ...DomainFileReader::domainCode(), ...$tests];
 
-        $this->assertSame([], array_keys($found));
+        $this->assertSame([], array_keys(self::findingsIn($folders)));
     }
 
     /**
@@ -90,11 +90,6 @@ final class ChildConstructionTest extends TestCase
         $method = explode('::', $call)[1];
 
         return method_exists($class, $method) && new ReflectionMethod($class, $method)->getDeclaringClass()->getName() === $class;
-    }
-
-    private static function isOutsideFixtures(string $finding): bool
-    {
-        return ! str_starts_with($finding, 'tests/Fixtures/');
     }
 
     private static function relativeOf(string $path): string

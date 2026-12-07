@@ -143,7 +143,7 @@ return [
     ],
     ShellCommandClassified::class => [
         'role' => EventRole::RecordFact,
-        'owner' => ['ShellCommandClassification::create', 'ShellCommandClassification::moveTo'],
+        'owner' => ['ShellCommandClassification::classify', 'ShellCommandClassification::moveTo'],
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new ShellCommandClassified(

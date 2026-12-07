@@ -24,7 +24,7 @@ return [
     ],
     ProblemPreferencesChanged::class => [
         'role' => EventRole::RecordFact,
-        'owner' => ['ProblemIgnore::create', 'ProblemIgnore::accept', 'ProblemIgnore::show'],
+        'owner' => ['ProblemIgnore::create', 'ProblemIgnore::accept', 'ProblemIgnore::remove'],
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new ProblemPreferencesChanged(ActorReference::forUser('01JOWNER000000000000000000')),

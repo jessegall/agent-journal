@@ -39,6 +39,7 @@ trait ProjectRelationApi
     use ProjectAgentRecordAgentProjectsApi;
     use ProjectAgentScriptEditorBindingsApi;
     use ProjectAgentAgentStopsApi;
+    use ProjectAgentAgentToolCallsApi;
     use ProjectAgentMembershipInboxMembersApi;
     use ProjectProcessRunRunOutcomesApi;
     use ProjectProcessRunSegmentRunsApi;

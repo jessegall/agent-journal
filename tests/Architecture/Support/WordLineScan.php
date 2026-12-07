@@ -28,7 +28,9 @@ final readonly class WordLineScan
 
     private const array EXTENSIONS = ['php', 'ts', 'vue'];
 
-    private const array GENERATED = ['/resources/js/generated/', '/resources/js/actions/', '/resources/js/routes/'];
+    private const array GENERATED = [
+        '/resources/js/generated/', '/resources/js/actions/', '/resources/js/routes/', '/Models/Concerns/Api/',
+    ];
 
     /**
      * Where the project's own files are: its code, tests, tools, documents, designs, scripts and Docker files.
@@ -53,6 +55,7 @@ final readonly class WordLineScan
         '/resources/recordings/', '/tests/Fixtures/UserWords/',
         '/tests/Architecture/UserWordTest.php',
         '/tests/Architecture/Support/WordLineScan.php', '/tests/Architecture/FrozenModelWrites/',
+        '/Models/Concerns/Api/',
     ];
 
     /**

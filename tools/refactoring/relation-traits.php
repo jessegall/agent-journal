@@ -3,9 +3,8 @@
 declare(strict_types=1);
 
 /**
- * Writes the relation API of every model: one trait per relation (and, for a root, per root reached through a
- * child) holding the reads and changes a caller needs, and one <Model>RelationApi trait that uses them all and that
- * the model uses.
+ * Writes the relation API of every model: one trait per relation, and per root reached through a child, with the reads
+ * and changes a caller needs, and one <Model>RelationApi trait the model uses that uses them all.
  * Usage: php tools/refactoring/relation-traits.php [--write]
  */
 

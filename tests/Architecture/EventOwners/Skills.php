@@ -50,7 +50,7 @@ return [
     ],
     SkillReadForgotten::class => [
         'role' => EventRole::RecordFact,
-        'owner' => 'SkillReadEntry::forget',
+        'owner' => 'SkillReadEntry::remove',
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new SkillReadForgotten('session', 'journal'),
@@ -85,7 +85,7 @@ return [
     ],
     ProfileSkillAccessChanged::class => [
         'role' => EventRole::RecordFact,
-        'owner' => ['ProfileSkill::create', 'ProfileSkill::changeAccess'],
+        'owner' => ['ProfileSkill::create', 'ProfileSkill::changeAccess', 'ProfileSkill::remove'],
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new ProfileSkillAccessChanged('profile', 'journal-shell', SkillAccess::Mandatory),

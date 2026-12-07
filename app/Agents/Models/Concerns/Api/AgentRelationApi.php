@@ -53,5 +53,4 @@ trait AgentRelationApi
     use AgentInboxInboxMembersApi;
     use AgentInboxActiveInboxMembersApi;
     use AgentInboxMessagesApi;
-    use AgentInboxUsersApi;
 }

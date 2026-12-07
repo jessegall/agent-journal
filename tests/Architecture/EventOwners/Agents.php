@@ -139,7 +139,7 @@ return [
     ],
     AgentFocusCleared::class => [
         'role' => EventRole::RecordFact,
-        'owner' => 'AgentFocus::clear',
+        'owner' => 'AgentFocus::remove',
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new AgentFocusCleared('agent', new RecordIdentity('tasks.task', TestId::of(1))),
@@ -321,7 +321,7 @@ return [
     ],
     AgentToolCallDropped::class => [
         'role' => EventRole::RecordFact,
-        'owner' => 'AgentToolCall::drop',
+        'owner' => 'AgentToolCall::remove',
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new AgentToolCallDropped('call', 'agent'),
@@ -342,7 +342,7 @@ return [
     ],
     AgentProjectLeft::class => [
         'role' => EventRole::RecordFact,
-        'owner' => 'AgentProject::leave',
+        'owner' => 'AgentProject::remove',
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new AgentProjectLeft('agent', 'project'),

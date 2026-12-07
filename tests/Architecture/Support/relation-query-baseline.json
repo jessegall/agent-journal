@@ -10,7 +10,6 @@
     "app/Processes/RunReconciler.php: queries the relation segments": 1,
     "app/Projects/Project/ProjectService.php: queries the relation projects": 1,
     "app/Providers/AccessServiceProvider.php: queries the relation session": 1,
-    "app/Sessions/Commands/RecordUserHeartbeat/RecordUserHeartbeatHandler.php: queries the relation presence": 1,
     "app/Shell/Commands/ApproveProvenReader/ApproveProvenReaderHandler.php: queries the relation proofs": 1,
     "app/Shell/Commands/RefuseRuleProposal/RefuseRuleProposalHandler.php: queries the relation shellRequest": 1,
     "app/Shell/Commands/RestoreShellRule/RestoreShellRuleHandler.php: queries the relation proposalRevision": 1,

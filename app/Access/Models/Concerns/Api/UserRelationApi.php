@@ -17,7 +17,5 @@ trait UserRelationApi
     use UserInboxApi;
     use UserInboxInboxMembersApi;
     use UserInboxActiveInboxMembersApi;
-    use UserInboxAgentsApi;
     use UserInboxMessagesApi;
-    use UserInboxUsersApi;
 }

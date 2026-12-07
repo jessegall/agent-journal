@@ -28,7 +28,7 @@ use Throwable;
  */
 #[TestsMachinery(JournalModel::class)]
 #[TimeLimit(seconds: 60, reason: 'It runs every generated query of every root model.')]
-final class RelationApiTest extends TestCase
+final class JournalModelRelationApiTest extends TestCase
 {
     use RefreshHookDatabase;
 

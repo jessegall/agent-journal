@@ -60,7 +60,6 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Override;
 use PhpOption\None;
 use PhpOption\Option;
@@ -785,36 +784,12 @@ final class Agent extends JournalModel implements
     }
 
     /**
-     * Moves the agent's focus to the record, opening its focus when it focuses on nothing yet.
-     */
-    public function focusOn(RecordIdentity $record): void
-    {
-        if ($this->focus === null) {
-            $this->createAgentFocus($record);
-
-            return;
-        }
-
-        $this->focus->moveTo($record);
-    }
-
-    /**
-     * Takes the record out of the agent's focus; a focus on another record, or none, is left as it is.
-     */
-    public function clearFocusOn(RecordIdentity $record): void
-    {
-        if ($this->focus?->holds($record) === true) {
-            $this->deleteAgentFocus();
-        }
-    }
-
-    /**
-     * The tool calls the agent's log keeps.
+     * The tool calls the agent's log keeps, stored under the agent's actor type.
      *
-     * @return MorphMany<AgentToolCall, $this>
+     * @return HasMany<AgentToolCall, $this>
      */
-    public function toolCalls(): MorphMany
+    public function toolCalls(): HasMany
     {
-        return $this->morphMany(AgentToolCall::class, 'actor');
+        return $this->hasMany(AgentToolCall::class, 'actor_id')->acrossActors()->where('actor_type', self::storedType());
     }
 }

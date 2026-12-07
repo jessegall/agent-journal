@@ -16,5 +16,5 @@ return [
     'Problem::releaseQueueWithReason',
     'ProblemIgnore::create',
     'ProblemIgnore::accept',
-    'ProblemIgnore::show',
+    'ProblemIgnore::remove',
 ];

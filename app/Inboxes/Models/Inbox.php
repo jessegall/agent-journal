@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace App\Inboxes\Models;
 
-use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\StoredActor;
-use App\Agents\Models\Agent;
 use App\Assignments\Contracts\Assignee;
 use App\Inboxes\Contracts\LabelledInbox;
 use App\Inboxes\Dtos\InboxMemberGroup;
@@ -355,16 +353,6 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
     }
 
     /**
-     * The agents of the record.
-     *
-     * @return HasMany<Agent, $this>
-     */
-    public function agents(): HasMany
-    {
-        return $this->hasMany(Agent::class, 'default_inbox_id');
-    }
-
-    /**
      * The messages of the record.
      *
      * @return HasMany<Message, $this>
@@ -382,15 +370,5 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
     public function scriptEditorBindings(): HasMany
     {
         return $this->hasMany(ScriptEditorBinding::class, 'chat_id');
-    }
-
-    /**
-     * The users of the record.
-     *
-     * @return HasMany<User, $this>
-     */
-    public function users(): HasMany
-    {
-        return $this->hasMany(User::class, 'default_inbox_id');
     }
 }

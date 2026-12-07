@@ -24,12 +24,26 @@ final readonly class AgentFocusStore implements AgentFocusStoreContract
     public function focus(ActorReference $agent, Focusable $focusable): void
     {
         $focusable->assertFocusable();
-        $this->lockedAgentOf($agent)->focusOn($focusable->focusIdentity());
+        $locked = $this->lockedAgentOf($agent);
+        $record = $focusable->focusIdentity();
+
+        if (! $locked->hasAgentFocus()) {
+            $locked->createAgentFocus($record);
+
+            return;
+        }
+
+        $locked->getAgentFocus()->moveTo($record);
     }
 
     public function clearFocus(ActorReference $agent, Focusable $focusable): void
     {
-        $this->lockedAgentOf($agent)->clearFocusOn($focusable->focusIdentity());
+        $locked = $this->lockedAgentOf($agent);
+        $isFocused = $locked->hasAgentFocus() && $locked->getAgentFocus()->holds($focusable->focusIdentity());
+
+        if ($isFocused) {
+            $locked->deleteAgentFocus();
+        }
     }
 
     public function focusingAgentsOf(array $records): array
