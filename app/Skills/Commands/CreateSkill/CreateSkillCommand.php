@@ -8,6 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Dtos\SkillDraft;
+use App\Skills\Dtos\SkillKey;
 use App\Skills\Policies\SkillPolicy;
 use App\Skills\SkillCommand;
 
@@ -25,4 +26,12 @@ final readonly class CreateSkillCommand extends SkillCommand
         public SkillDraft $draft,
         public string $key,
     ) {}
+
+    /**
+     * The key the new skill takes.
+     */
+    public function skillKey(): SkillKey
+    {
+        return SkillKey::fromString($this->key);
+    }
 }

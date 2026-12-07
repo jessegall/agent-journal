@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Skills;
 
-use App\Skills\Dtos\SkillKey;
 use App\Skills\Models\Skill;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
@@ -25,7 +24,6 @@ use PhpOption\Option;
  * @method SkillResolver collection(string ...$ids)
  * @method SkillResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection activeIn(string $environment, int $limit)
- * @method SkillResolver isKeyTaken(SkillKey $key)
  * @method ScopedRecordSelection numbered(int $number)
  */
 class SkillResolver extends ModelResolver
@@ -50,24 +48,6 @@ class SkillResolver extends ModelResolver
             ->unretired()
             ->inKeyOrder()
             ->limit($limit));
-    }
-
-    /**
-     * Whether a skill already has this key.
-     *
-     * @return SkillResolver<bool>
-     */
-    protected static function scopeIsKeyTaken(SkillKey $key): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readIsKeyTaken($query, $key));
-    }
-
-    /**
-     * @param  JournalBuilder<Skill>  $query
-     */
-    private static function readIsKeyTaken(JournalBuilder $query, SkillKey $key): bool
-    {
-        return $query->withKey($key)->exists();
     }
 
     /**

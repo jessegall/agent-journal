@@ -15,15 +15,23 @@ use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\Exceptions\SkillKeyTaken;
 use App\Skills\Models\Skill;
 use App\Skills\StoredSkillWriter;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(Skill::class, new PredicateScope('withKey', new Bind('skillKey')))]
 
 final readonly class CreateSkillHandler implements CommandHandler
 {
+    /**
+     * @param  SkillResolver<Skill>  $skill
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
         private SkillResolver $skill,
 
         // ----------[ Dependencies ]----------
@@ -34,7 +42,7 @@ final readonly class CreateSkillHandler implements CommandHandler
 
     public function handle(CreateSkillCommand $command): SkillRevisionResult
     {
-        $key = SkillKey::fromString($command->key);
+        $key = $command->skillKey();
         $draft = $command->draft;
 
         $inputDigest = hash('sha256', $key->key.'|'.$draft->digest());
@@ -48,7 +56,7 @@ final readonly class CreateSkillHandler implements CommandHandler
             throw SkillDeclarationInvalid::reservedKey(SkillOwner::STORED, $key->key);
         }
 
-        if ($this->skill->isKeyTaken($key)->resolve()) {
+        if ($this->skill->exists()) {
             throw SkillKeyTaken::for($key->key);
         }
 
