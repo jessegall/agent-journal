@@ -7,6 +7,7 @@ namespace App\Agents\Models;
 use App\Agents\Data\AgentProjectChoiceData;
 use App\Agents\Events\AgentProjectKept;
 use App\Agents\Events\AgentProjectLeft;
+use App\Agents\Models\Concerns\Api\AgentProjectRelationApi;
 use App\Agents\Models\Concerns\HasProjectChoice;
 use App\Agents\Resources\AgentProjectResource;
 use App\Mcp\Concerns\Linkable;
@@ -36,6 +37,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  */
 final class AgentProject extends JournalModel
 {
+    use AgentProjectRelationApi;
     use HasProjectChoice;
     use Linkable;
 
@@ -82,7 +84,7 @@ final class AgentProject extends JournalModel
     /**
      * The agent no longer works in the project.
      */
-    public function leave(): void
+    public function remove(): void
     {
         $this->deleteAndAssert();
         $this->raise(new AgentProjectLeft($this->agent_id, $this->project_id));

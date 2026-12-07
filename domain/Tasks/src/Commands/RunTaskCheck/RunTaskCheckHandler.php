@@ -67,6 +67,6 @@ final readonly class RunTaskCheckHandler extends TaskCommandHandler
             throw TaskCheckRefused::alreadyRegistered($command->processRunId);
         }
 
-        return TaskCheck::create($run, $command->operation, $caller, $command->processRunId);
+        return $run->createTaskCheck($command->operation, $caller, $command->processRunId);
     }
 }

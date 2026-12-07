@@ -145,7 +145,7 @@ final readonly class AgentProjectAssignment
             $choice = $this->choiceFor($projects, $record->project_id);
 
             if ($choice === null) {
-                $record->leave();
+                $agent->deleteAgentProject($record->id);
             } else {
                 $record->keep($choice, false);
                 $kept[$record->project_id] = $record;

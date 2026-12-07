@@ -9,7 +9,6 @@ use Domain\Tasks\Enums\TaskDependencyChange;
 use Domain\Tasks\Exceptions\TaskDependencyRefused;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependency;
-use Domain\Tasks\Models\TaskDependencyHistory;
 use Domain\Tasks\Support\TaskGraphLock;
 use PhpOption\Option;
 
@@ -33,7 +32,7 @@ final readonly class SkipTaskDependencyHandler extends TaskCommandHandler
         $wait = $this->unskippedWait($dependent, $command->prerequisiteTaskId, $prerequisite->number ?? 0);
         $actor = $command->actor();
         $wait->skipWait($actor, $command->reason);
-        TaskDependencyHistory::create($wait, TaskDependencyChange::Skipped, $actor, $command->reason, null);
+        $wait->createTaskDependencyHistory(TaskDependencyChange::Skipped, $actor, $command->reason, null);
     }
 
     /**

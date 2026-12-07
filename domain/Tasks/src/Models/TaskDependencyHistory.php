@@ -11,6 +11,7 @@ use Carbon\CarbonImmutable;
 use Domain\Tasks\Enums\TaskDependencyChange;
 use Domain\Tasks\Resources\TaskDependencyHistoryResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -89,5 +90,15 @@ final class TaskDependencyHistory extends JournalModel
         $this->actor_id = $actor->id;
         $this->reason = $reason;
         $this->batch_id = $batchId;
+    }
+
+    /**
+     * The dependency the change belongs to.
+     *
+     * @return BelongsTo<TaskDependency, $this>
+     */
+    public function dependency(): BelongsTo
+    {
+        return $this->belongsTo(TaskDependency::class, 'task_dependency_id');
     }
 }

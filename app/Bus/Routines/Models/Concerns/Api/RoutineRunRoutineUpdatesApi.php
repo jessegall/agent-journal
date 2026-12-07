@@ -54,4 +54,14 @@ trait RoutineRunRoutineUpdatesApi
     {
         return $this->routineUpdates()->count();
     }
+
+    /**
+     * Makes a routine update of the record through RoutineUpdate::accept.
+     *
+     * @param  array<string|int, mixed>  $input
+     */
+    public function acceptRoutineUpdate(string $key, \App\Bus\Routines\RoutineType $type, array $input): RoutineUpdate
+    {
+        return RoutineUpdate::accept($this->getKey(), $key, $type, $input);
+    }
 }

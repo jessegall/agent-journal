@@ -7,6 +7,7 @@ namespace App\Projects\Models;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Events\HostMachineFolderConnected;
 use App\Projects\Events\HostMachineFolderRemoved;
+use App\Projects\Models\Concerns\Api\HostMachineFolderRelationApi;
 use App\Projects\Resources\HostMachineFolderResource;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\JournalModel;
@@ -36,6 +37,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 final class HostMachineFolder extends JournalModel
 {
     use BelongsToOneActor;
+    use HostMachineFolderRelationApi;
     use Linkable;
 
     protected function casts(): array

@@ -54,4 +54,12 @@ trait ProjectShellRequestsApi
     {
         return $this->shellRequests()->count();
     }
+
+    /**
+     * Makes a shell request of the record through ShellRequest::create.
+     */
+    public function createShellRequest(\App\Actors\ActorReference $actor, \App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand $command): ShellRequest
+    {
+        return ShellRequest::create($this, $actor, $command);
+    }
 }

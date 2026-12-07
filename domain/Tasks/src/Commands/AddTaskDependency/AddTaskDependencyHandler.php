@@ -10,14 +10,13 @@ use App\Support\Resolver\Attributes\Bind;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Enums\TaskDependencyChange;
-use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Exceptions\TaskDependencyRefused;
+use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependency;
-use Domain\Tasks\Models\TaskDependencyHistory;
 use Domain\Tasks\Resolvers\TaskResolver;
-use Domain\Tasks\Support\TaskGraphLock;
 use Domain\Tasks\Support\TaskDependencyGuard;
+use Domain\Tasks\Support\TaskGraphLock;
 
 final readonly class AddTaskDependencyHandler extends TaskCommandHandler
 {
@@ -72,7 +71,7 @@ final readonly class AddTaskDependencyHandler extends TaskCommandHandler
     private function recordWait(Task $dependent, Task $prerequisite, ActorReference $actor): string
     {
         $wait = TaskDependency::create($dependent, $prerequisite, $actor);
-        TaskDependencyHistory::create($wait, TaskDependencyChange::Added, $actor, null, null);
+        $wait->createTaskDependencyHistory(TaskDependencyChange::Added, $actor, null, null);
 
         return $wait->getKey();
     }

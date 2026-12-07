@@ -68,6 +68,6 @@ trait ProfileSkillAccessesApi
      */
     public function deleteProfileSkill(string $id): void
     {
-        $this->skillAccesses()->findOrFail($id)->delete();
+        $this->skillAccesses()->findOrFail($id)->remove();
     }
 }

@@ -54,4 +54,12 @@ trait ProjectClassificationRulesApi
     {
         return $this->classificationRules()->count();
     }
+
+    /**
+     * Makes a classification rule of the record through ClassificationRule::create.
+     */
+    public function createClassificationRule(\App\Shell\Data\ShellRule $rule): ClassificationRule
+    {
+        return ClassificationRule::create($this, $rule);
+    }
 }

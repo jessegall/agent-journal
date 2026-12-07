@@ -3,8 +3,9 @@
 declare(strict_types=1);
 
 /**
- * Writes the relation API of every root model: one trait per relation, and per root reached through a child, holding
- * the reads a caller needs, and one <Model>RelationApi trait that uses them all and that the model uses.
+ * Writes the relation API of every model: one trait per relation (and, for a root, per root reached through a
+ * child) holding the reads and changes a caller needs, and one <Model>RelationApi trait that uses them all and that
+ * the model uses.
  * Usage: php tools/refactoring/relation-traits.php [--write]
  */
 
@@ -58,7 +59,7 @@ function main(bool $isWriting): void
 
     $paths = [];
 
-    foreach (rootModelFiles() as $path => $class) {
+    foreach (modelFiles() as $path => $class) {
         $traits = array_values(array_filter(traitsOf($class), static fn (array $trait) => ! isset($paths[$trait['path']])));
         $paths += array_fill_keys(array_column($traits, 'path'), true);
         GeneratedMethods::$byClass[$class] = array_merge(...array_map(array_keys(...), array_column($traits, 'methods')));
@@ -93,7 +94,10 @@ function traitsOf(string $class): array
 
     foreach (relationsOf($class) as $method => $relation) {
         $direct[] = traitFor($class, $method, $relation);
-        array_push($through, ...throughTraitsFor($class, $method, $relation));
+
+        if (is_subclass_of($class, RootModel::class)) {
+            array_push($through, ...throughTraitsFor($class, $method, $relation));
+        }
     }
 
     return withoutRepeatedMethods([...array_filter($direct), ...$through]);
@@ -342,7 +346,7 @@ function throughTrait(string $class, string $method, BelongsTo $belongs): array|
  *
  * @return array<string, class-string<Model>>
  */
-function rootModelFiles(): array
+function modelFiles(): array
 {
     $models = [];
     $folders = [base_path('app'), ...(glob(base_path('domain/*/src')) ?: [])];
@@ -351,7 +355,7 @@ function rootModelFiles(): array
         $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($folder, FilesystemIterator::SKIP_DOTS));
 
         foreach ($iterator as $file) {
-            $class = rootModelIn($file->getPathname());
+            $class = modelIn($file->getPathname());
 
             if ($class !== null) {
                 $models[$file->getPathname()] = $class;
@@ -367,7 +371,7 @@ function rootModelFiles(): array
 /**
  * @return class-string<Model&RootModel>|null
  */
-function rootModelIn(string $path): string|null
+function modelIn(string $path): string|null
 {
     if (! str_ends_with($path, '.php') || ! str_contains($path, '/Models/')) {
         return null;
@@ -383,9 +387,9 @@ function rootModelIn(string $path): string|null
 
     $class = $namespace[1].'\\'.$name[1];
 
-    $isRoot = is_subclass_of($class, Model::class) && is_subclass_of($class, RootModel::class);
+    $isModel = is_subclass_of($class, Model::class);
 
-    return $isRoot && ! new ReflectionClass($class)->isAbstract() ? $class : null;
+    return $isModel && ! new ReflectionClass($class)->isAbstract() ? $class : null;
 }
 
 /**
@@ -476,8 +480,8 @@ function traitFor(string $class, string $method, Relation $relation): array|null
 }
 
 /**
- * The changes a parent makes to its children: one create method for each named constructor of the child, with the
- * parent filled in, and a delete method; none for a relation to a root, which changes itself.
+ * The changes a parent makes to what it has many or one of: one create method for each named constructor, with the
+ * parent filled in, and, for a child, a delete method; a root removes itself.
  *
  * @param  class-string<Model>  $class
  * @param  Relation<Model, Model, mixed>  $relation
@@ -486,11 +490,12 @@ function traitFor(string $class, string $method, Relation $relation): array|null
 function changeMethods(string $class, string $method, Relation $relation): array
 {
     $related = $relation->getRelated()::class;
-    $isOwnChild = ($relation instanceof HasMany || $relation instanceof HasOne) && ! is_subclass_of($related, RootModel::class);
 
-    if (! $isOwnChild || ! $relation instanceof HasOneOrMany) {
+    if (! $relation instanceof HasOneOrMany) {
         return [];
     }
+
+    $isChild = ! is_subclass_of($related, RootModel::class);
 
     $record = class_basename($related);
     $methods = [];
@@ -504,7 +509,10 @@ function changeMethods(string $class, string $method, Relation $relation): array
     }
 
     $delete = preferredNamesOf($related)['delete'] ?? 'delete'.$record;
-    $methods[$delete] = deleteMethodOf($relation, $method, $delete, removalOf($related));
+
+    if ($isChild) {
+        $methods[$delete] = deleteMethodOf($relation, $method, $delete, removalOf($related));
+    }
 
     return freeMethods($class, $methods);
 }
@@ -520,7 +528,8 @@ function createMethodOf(string $class, HasOneOrMany $relation, string $record, R
     $related = $relation->getRelated()::class;
     $returns = (string) $constructor->getReturnType();
     $isOwnReturn = in_array($returns, ['self', 'static', 'void', $related], true);
-    $isConstructor = $constructor->getDeclaringClass()->getName() === $related && $isOwnReturn && makesRow($constructor);
+    $isPublicStatic = $constructor->isPublic() && $constructor->isStatic();
+    $isConstructor = $isPublicStatic && $constructor->getDeclaringClass()->getName() === $related && $isOwnReturn && makesRow($constructor);
 
     if (! $isConstructor) {
         return null;
@@ -741,7 +750,7 @@ function deleteMethodOf(HasOneOrMany $relation, string $method, string $delete, 
 {
     $words = wordsOf(class_basename($relation->getRelated()));
 
-    if ($relation instanceof HasOne) {
+    if ($relation instanceof HasOne || $relation instanceof MorphOne) {
         return <<<PHP
                 /**
                  * Deletes the record's {$words}; refused when it has none.

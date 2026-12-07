@@ -56,6 +56,14 @@ trait SegmentRunChunksApi
     }
 
     /**
+     * Makes a output chunk of the record through OutputChunk::create.
+     */
+    public function createOutputChunk(\App\Processes\Dtos\CapturedChunk $chunk, int $offset, string $storagePath): OutputChunk
+    {
+        return OutputChunk::create($this, $chunk, $offset, $storagePath);
+    }
+
+    /**
      * Deletes the output chunk with this id; refused when the record does not have it.
      */
     public function deleteOutputChunk(string $id): void

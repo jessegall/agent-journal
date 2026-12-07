@@ -52,10 +52,10 @@ final class OutputChunk extends JournalModel
     /**
      * The record of a captured chunk written to the spool at its offset in its stream.
      */
-    public static function create(CapturedChunk $chunk, int $offset, string $storagePath): self
+    public static function create(SegmentRun $segment, CapturedChunk $chunk, int $offset, string $storagePath): self
     {
         $outputChunk = new self();
-        $outputChunk->setCapture($chunk, $offset, $storagePath);
+        $outputChunk->setCapture($segment, $chunk, $offset, $storagePath);
         $outputChunk->save();
 
         return $outputChunk;
@@ -73,9 +73,9 @@ final class OutputChunk extends JournalModel
 
     // ----------[ Internals ]----------
 
-    private function setCapture(CapturedChunk $chunk, int $offset, string $storagePath): void
+    private function setCapture(SegmentRun $segment, CapturedChunk $chunk, int $offset, string $storagePath): void
     {
-        $this->segment_run_id = $chunk->segment->id;
+        $this->segment_run_id = $segment->id;
         $this->stream = $chunk->stream;
         $this->offset = $offset;
         $this->length = strlen($chunk->bytes);

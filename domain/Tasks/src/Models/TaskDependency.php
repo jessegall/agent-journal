@@ -4,18 +4,20 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Models;
 
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Support\Concerns\OrdersById;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
-use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Enums\TaskDependencyChange;
+use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskDependencyChanged;
+use Domain\Tasks\Models\Concerns\Api\TaskDependencyRelationApi;
 use Domain\Tasks\Resources\TaskDependencyResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property string $id
@@ -36,6 +38,7 @@ final class TaskDependency extends JournalModel implements RootModel
 {
     use Linkable;
     use OrdersById;
+    use TaskDependencyRelationApi;
 
     /**
      * @return array<string, string>
@@ -204,5 +207,15 @@ final class TaskDependency extends JournalModel implements RootModel
     protected function unmetDependentIds(Builder $query): void
     {
         $query->select('dependent_task_id')->unmet();
+    }
+
+    /**
+     * The changes of the dependency, oldest first.
+     *
+     * @return HasMany<TaskDependencyHistory, $this>
+     */
+    public function history(): HasMany
+    {
+        return $this->hasMany(TaskDependencyHistory::class, 'task_dependency_id');
     }
 }

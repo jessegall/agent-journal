@@ -54,4 +54,12 @@ trait PlanPhasesApi
     {
         return $this->phases()->count();
     }
+
+    /**
+     * Makes a phase of the record through Phase::create.
+     */
+    public function createPhase(string $title): Phase
+    {
+        return Phase::create($this, $title);
+    }
 }

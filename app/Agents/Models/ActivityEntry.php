@@ -11,6 +11,7 @@ use App\Agents\Resources\ActivityEntryResource;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\HasActorColumns;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
@@ -37,7 +38,7 @@ use Illuminate\Database\Eloquent\Model;
  * @mixin \Eloquent
  */
 #[Table('activity_entries')]
-final class ActivityEntry extends JournalModel implements ProjectOwned
+final class ActivityEntry extends JournalModel implements ProjectOwned, RootModel
 {
     use HasActorColumns;
     use Linkable;

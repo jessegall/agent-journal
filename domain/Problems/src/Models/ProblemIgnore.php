@@ -68,9 +68,9 @@ final class ProblemIgnore extends JournalModel
     }
 
     /**
-     * The owner shows the problem again.
+     * Removes the ignore: the owner sees the problem again.
      */
-    public function show(): void
+    public function remove(): void
     {
         $owner = $this->actor();
         $this->deleteAndAssert();

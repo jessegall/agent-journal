@@ -54,4 +54,12 @@ trait ProcessRunProcessOutputsApi
     {
         return $this->processOutputs()->count();
     }
+
+    /**
+     * Makes a process output of the record through ProcessOutput::create.
+     */
+    public function createProcessOutput(): ProcessOutput
+    {
+        return ProcessOutput::create($this);
+    }
 }

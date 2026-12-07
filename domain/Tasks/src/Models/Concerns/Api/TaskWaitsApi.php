@@ -54,4 +54,12 @@ trait TaskWaitsApi
     {
         return $this->waits()->count();
     }
+
+    /**
+     * Makes a task dependency of the record through TaskDependency::create.
+     */
+    public function createTaskDependency(\App\Actors\ActorReference $actor): TaskDependency
+    {
+        return TaskDependency::create($this, $this, $actor);
+    }
 }

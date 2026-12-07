@@ -54,4 +54,12 @@ trait ProcessRunSegmentsApi
     {
         return $this->segments()->count();
     }
+
+    /**
+     * Makes a segment run of the record through SegmentRun::create.
+     */
+    public function createSegmentRun(\App\Processes\Dtos\SegmentKey $segment): SegmentRun
+    {
+        return SegmentRun::create($this, $segment);
+    }
 }

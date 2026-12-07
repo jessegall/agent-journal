@@ -12,12 +12,14 @@ use Carbon\CarbonImmutable;
 use Domain\Tasks\Enums\TaskRunStatus;
 use Domain\Tasks\Events\TaskRunEnded;
 use Domain\Tasks\Exceptions\TaskRunFinished;
+use Domain\Tasks\Models\Concerns\Api\TaskRunRelationApi;
 use Domain\Tasks\Resources\TaskRunResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property string $id
@@ -37,6 +39,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 final class TaskRun extends JournalModel
 {
     use Linkable;
+    use TaskRunRelationApi;
 
     /**
      * @return array<string, mixed>
@@ -179,5 +182,35 @@ final class TaskRun extends JournalModel
     public function task(): BelongsTo
     {
         return $this->belongsTo(Task::class, 'task_id');
+    }
+
+    /**
+     * The task checks of the record.
+     *
+     * @return HasMany<TaskCheck, $this>
+     */
+    public function taskChecks(): HasMany
+    {
+        return $this->hasMany(TaskCheck::class, 'task_run_id');
+    }
+
+    /**
+     * The task history entries of the record.
+     *
+     * @return HasMany<TaskHistoryEntry, $this>
+     */
+    public function taskHistoryEntries(): HasMany
+    {
+        return $this->hasMany(TaskHistoryEntry::class, 'task_run_id');
+    }
+
+    /**
+     * The task log entries of the record.
+     *
+     * @return HasMany<TaskLogEntry, $this>
+     */
+    public function taskLogEntries(): HasMany
+    {
+        return $this->hasMany(TaskLogEntry::class, 'task_run_id');
     }
 }

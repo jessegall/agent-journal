@@ -54,4 +54,12 @@ trait ShareAuditsApi
     {
         return $this->audits()->count();
     }
+
+    /**
+     * Makes a share audit of the record through ShareAudit::create.
+     */
+    public function createShareAudit(\App\Sharing\Enums\ShareAuditType $type, \App\Actors\ActorReference $actor, string|null $reasonCode): ShareAudit
+    {
+        return ShareAudit::create($this, $type, $actor, $reasonCode);
+    }
 }

@@ -119,7 +119,7 @@ final class SessionProject extends JournalModel implements SessionRecord
     /**
      * The agent no longer works in the project, so the session's next run leaves it out.
      */
-    public function leave(): void
+    public function remove(): void
     {
         $this->release();
         $this->deleteOrFail();

@@ -60,6 +60,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Override;
 use PhpOption\None;
 use PhpOption\Option;
@@ -798,5 +799,15 @@ final class Agent extends JournalModel implements
     public function clearFocusOn(RecordIdentity $record): void
     {
         $this->focus?->clear($record);
+    }
+
+    /**
+     * The tool calls the agent's log keeps.
+     *
+     * @return MorphMany<AgentToolCall, $this>
+     */
+    public function toolCalls(): MorphMany
+    {
+        return $this->morphMany(AgentToolCall::class, 'actor');
     }
 }

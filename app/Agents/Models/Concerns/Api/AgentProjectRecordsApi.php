@@ -68,6 +68,6 @@ trait AgentProjectRecordsApi
      */
     public function deleteAgentProject(string $id): void
     {
-        $this->projectRecords()->findOrFail($id)->delete();
+        $this->projectRecords()->findOrFail($id)->remove();
     }
 }

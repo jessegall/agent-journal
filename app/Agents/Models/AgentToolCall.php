@@ -64,10 +64,10 @@ final class AgentToolCall extends JournalModel
     /**
      * Keeps the call in the agent's log.
      */
-    public static function create(ActorReference $agent, RecordedToolCall $call): self
+    public static function create(Agent $agent, RecordedToolCall $call): self
     {
         $record = new self();
-        $record->setCall($agent, $call);
+        $record->setCall(ActorReference::of($agent), $call);
         $record->save();
 
         return $record;
@@ -78,7 +78,7 @@ final class AgentToolCall extends JournalModel
     /**
      * Drops the call from the agent's log.
      */
-    public function drop(): void
+    public function remove(): void
     {
         $this->deleteAndAssert();
         $this->raise(new AgentToolCallDropped($this->id, $this->actor_id));

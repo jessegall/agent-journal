@@ -54,4 +54,14 @@ trait InboxMessagesApi
     {
         return $this->messages()->count();
     }
+
+    /**
+     * Makes a message of the record through Message::create.
+     *
+     * @param  \PhpOption\Option<\App\Drivers\DriverKey>  $driverKey  the driver the sender's running session is on; only an agent has one
+     */
+    public function createMessage(int $number, \App\Actors\ActorReference $from, string $body, \App\Messages\Models\Message|null $target, \App\Messages\Enums\MessagePurpose $purpose, \PhpOption\Option $driverKey): Message
+    {
+        return Message::create($this, $number, $from, $body, $target, $purpose, $driverKey);
+    }
 }

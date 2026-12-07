@@ -27,4 +27,12 @@ trait InboxMemberSetApi
     {
         return $this->memberSet()->exists();
     }
+
+    /**
+     * Makes a inbox member set of the record through InboxMemberSet::create.
+     */
+    public function createInboxMemberSet(string $memberKey): InboxMemberSet
+    {
+        return InboxMemberSet::create($memberKey, $this);
+    }
 }

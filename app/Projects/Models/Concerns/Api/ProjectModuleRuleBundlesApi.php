@@ -54,4 +54,12 @@ trait ProjectModuleRuleBundlesApi
     {
         return $this->moduleRuleBundles()->count();
     }
+
+    /**
+     * Makes a module rule bundle of the record through ModuleRuleBundle::create.
+     */
+    public function createModuleRuleBundle(\App\Shell\Dtos\RuleBundle $bundle, \App\Actors\ActorReference $approver): void
+    {
+        ModuleRuleBundle::create($this, $bundle, $approver);
+    }
 }

@@ -54,4 +54,14 @@ trait ShareGatewayConfigurationSharePreviewsApi
     {
         return $this->sharePreviews()->count();
     }
+
+    /**
+     * Makes a share preview of the record through SharePreview::create.
+     *
+     * @param  list<\App\Sharing\Support\Share\Data\ShareSelectedTarget>  $selection
+     */
+    public function createSharePreview(string $ownerUserId, \App\Support\Data\RecordIdentity $root, array $selection): SharePreview
+    {
+        return SharePreview::create($ownerUserId, $root, $selection, $this);
+    }
 }

@@ -36,7 +36,9 @@ final readonly class SetProfileSkillAccessHandler implements CommandHandler
 
         $known = $profile->skillAccessOf($key);
 
-        if ($known->isDefined()) {
+        if ($known->isDefined() && $command->access === SkillAccess::Access) {
+            $profile->deleteProfileSkill($known->get()->id);
+        } elseif ($known->isDefined()) {
             $known->get()->changeAccess($command->access, $actor);
         } elseif ($command->access !== SkillAccess::Access) {
             $profile->createProfileSkill($key, $command->access, $actor);

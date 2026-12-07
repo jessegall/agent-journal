@@ -7,9 +7,11 @@ namespace App\Shell\Models;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Exceptions\RevisionImmutable;
+use App\Processes\Models\ReaderProof;
 use App\Shell\Data\RuleExample;
 use App\Shell\Data\ShellRule;
 use App\Shell\Dtos\ProposedRule;
+use App\Shell\Models\Concerns\Api\RuleProposalRevisionRelationApi;
 use App\Shell\Resources\RuleProposalRevisionResource;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
@@ -18,6 +20,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Spatie\LaravelData\DataCollection;
 
@@ -39,6 +42,7 @@ use Spatie\LaravelData\DataCollection;
 final class RuleProposalRevision extends JournalModel
 {
     use Linkable;
+    use RuleProposalRevisionRelationApi;
 
     public const null UPDATED_AT = null;
 
@@ -171,5 +175,15 @@ final class RuleProposalRevision extends JournalModel
     protected function newestRevisionFirst(Builder $query): void
     {
         $query->orderByDesc('revision');
+    }
+
+    /**
+     * The reader proofs of the record.
+     *
+     * @return HasMany<ReaderProof, $this>
+     */
+    public function readerProofs(): HasMany
+    {
+        return $this->hasMany(ReaderProof::class, 'rule_proposal_revision_id');
     }
 }

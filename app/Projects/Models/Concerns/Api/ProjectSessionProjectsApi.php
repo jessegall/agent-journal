@@ -60,6 +60,6 @@ trait ProjectSessionProjectsApi
      */
     public function deleteSessionProject(string $id): void
     {
-        $this->sessionProjects()->findOrFail($id)->delete();
+        $this->sessionProjects()->findOrFail($id)->remove();
     }
 }

@@ -73,4 +73,12 @@ trait SequenceRunsApi
     {
         return $this->runs()->ownedBy($actor)->exists();
     }
+
+    /**
+     * Makes a sequence run of the record through SequenceRun::createForDefinition.
+     */
+    public function createSequenceRunForDefinition(): SequenceRun
+    {
+        return SequenceRun::createForDefinition($this);
+    }
 }

@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Actors\Concerns\HasApprover;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Exceptions\RevisionImmutable;
+use App\Processes\Models\OutputAssessment;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Models\Project;
 use App\Shell\Concerns\NamedByRuleScope;
@@ -16,6 +17,7 @@ use App\Shell\Data\RuleScope;
 use App\Shell\Data\ScriptBinding;
 use App\Shell\Data\ShellRule;
 use App\Shell\Exceptions\RuleRevisionInvalid;
+use App\Shell\Models\Concerns\Api\RuleRevisionRelationApi;
 use App\Shell\Resources\RuleRevisionResource;
 use App\Shell\Support\Casts\RuleScopeCast;
 use App\Support\Eloquent\JournalModel;
@@ -24,6 +26,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\LaravelData\DataCollection;
 
 /**
@@ -54,6 +57,7 @@ final class RuleRevision extends JournalModel implements ProjectOwned
     use Linkable;
     use NamedByRuleScope;
     use ProjectMembership;
+    use RuleRevisionRelationApi;
 
     public const string CREATED_AT = 'approved_at';
 
@@ -225,5 +229,15 @@ final class RuleRevision extends JournalModel implements ProjectOwned
     protected function ofRuleProposalRevision(Builder $query, string $revisionId): void
     {
         $query->where('rule_proposal_revision_id', $revisionId);
+    }
+
+    /**
+     * The output assessments of the record.
+     *
+     * @return HasMany<OutputAssessment, $this>
+     */
+    public function outputAssessments(): HasMany
+    {
+        return $this->hasMany(OutputAssessment::class, 'rule_revision_id');
     }
 }

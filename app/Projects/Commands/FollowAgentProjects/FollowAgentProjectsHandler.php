@@ -53,7 +53,7 @@ final readonly class FollowAgentProjectsHandler implements CommandHandler
             $followed[$workspace->projectId] = $this->followedRecord($session, $held, $workspace, $index === 0);
         }
 
-        $this->leave(array_diff_key($records, $followed));
+        $this->leave($session, array_diff_key($records, $followed));
 
         if ($session->hasTakenTurns()) {
             $this->admit($followed);
@@ -63,10 +63,10 @@ final readonly class FollowAgentProjectsHandler implements CommandHandler
     /**
      * @param  array<string, SessionProject>  $records  the projects the agent left
      */
-    private function leave(array $records): void
+    private function leave(AgentSession $session, array $records): void
     {
         foreach ($records as $record) {
-            $record->leave();
+            $session->deleteSessionProject($record->id);
         }
     }
 

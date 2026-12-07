@@ -54,4 +54,12 @@ trait ProjectShellCommandClassificationsApi
     {
         return $this->shellCommandClassifications()->count();
     }
+
+    /**
+     * Makes a shell command classification of the record through ShellCommandClassification::create.
+     */
+    public function createShellCommandClassification(string $program, \App\Shell\Enums\ShellCommandGroup $group, \App\Actors\ActorReference $classifier): ShellCommandClassification
+    {
+        return ShellCommandClassification::create($this, $program, $group, $classifier);
+    }
 }

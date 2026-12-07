@@ -22,6 +22,7 @@ trait AgentRelationApi
     use AgentLatestSessionApi;
     use AgentProjectWorktreesApi;
     use AgentStopsApi;
+    use AgentToolCallsApi;
     use AgentInboxMembershipsApi;
     use AgentAgentSessionApi;
     use AgentAgentSessionSessionProjectsApi;

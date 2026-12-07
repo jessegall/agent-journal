@@ -68,6 +68,6 @@ trait ProblemIgnoresApi
      */
     public function deleteProblemIgnore(string $id): void
     {
-        $this->ignores()->findOrFail($id)->delete();
+        $this->ignores()->findOrFail($id)->remove();
     }
 }

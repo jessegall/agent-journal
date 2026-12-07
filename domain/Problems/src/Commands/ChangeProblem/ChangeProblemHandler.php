@@ -66,7 +66,7 @@ final readonly class ChangeProblemHandler extends ProblemCommandHandler
         }
 
         if ($ignore->isDefined()) {
-            $ignore->get()->show();
+            $problem->deleteProblemIgnore($ignore->get()->id);
         }
     }
 
@@ -88,7 +88,7 @@ final readonly class ChangeProblemHandler extends ProblemCommandHandler
     {
         foreach ($this->problems->resolve() as $problem) {
             foreach ($problem->ignores as $ignore) {
-                $ignore->show();
+                $problem->deleteProblemIgnore($ignore->id);
             }
         }
     }

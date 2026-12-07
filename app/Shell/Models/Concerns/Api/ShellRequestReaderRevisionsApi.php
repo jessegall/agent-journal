@@ -54,4 +54,12 @@ trait ShellRequestReaderRevisionsApi
     {
         return $this->readerRevisions()->count();
     }
+
+    /**
+     * Makes a reader revision of the record through ReaderRevision::create.
+     */
+    public function createReaderRevision(int $declarationRevision, string $contractLabel, \App\Shell\Data\ReaderDefinition $definition, \App\Actors\ActorReference $author): ReaderRevision
+    {
+        return ReaderRevision::create($this, $declarationRevision, $contractLabel, $definition, $author);
+    }
 }

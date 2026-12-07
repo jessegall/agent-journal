@@ -17,6 +17,7 @@ use App\Sessions\Events\SessionTurnPromptAccepted;
 use App\Sessions\Events\SessionTurnRecorded;
 use App\Sessions\Events\SessionTurnStartClaimed;
 use App\Sessions\Events\SessionTurnWatched;
+use App\Sessions\Models\Concerns\Api\SessionTurnRelationApi;
 use App\Sessions\Resources\SessionTurnResource;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\JournalModel;
@@ -59,6 +60,7 @@ final class SessionTurn extends JournalModel implements SessionRecord
     use BelongsToSession;
     use InsertsAbsentRecords;
     use Linkable;
+    use SessionTurnRelationApi;
 
     /**
      * @return array<string, string>

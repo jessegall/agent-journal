@@ -54,4 +54,12 @@ trait ShellRequestRuleProposalsApi
     {
         return $this->ruleProposals()->count();
     }
+
+    /**
+     * Makes a rule proposal of the record through RuleProposal::create.
+     */
+    public function createRuleProposal(\App\Projects\Models\Project $project, \App\Actors\ActorReference $author, string $requestId, \App\Shell\Dtos\ProposedRule $proposed): RuleProposal
+    {
+        return RuleProposal::create($project, $author, $requestId, $proposed, $this);
+    }
 }

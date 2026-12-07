@@ -66,17 +66,19 @@ final class ProfileSkill extends JournalModel
     // ----------[ Mutations ]----------
 
     /**
-     * Changes what the profile's agents get; back to the default access, the row goes.
+     * Removes the row: the profile's agents get the skill's default access again.
+     */
+    public function remove(): void
+    {
+        $this->deleteAndAssert();
+        $this->raise(new ProfileSkillAccessChanged($this->profile_id, $this->skill_key, SkillAccess::Access));
+    }
+
+    /**
+     * Changes what the profile's agents get to another access than the default.
      */
     public function changeAccess(SkillAccess $access, ActorReference $actor): void
     {
-        if ($access === SkillAccess::Access) {
-            $this->delete();
-            $this->raise(new ProfileSkillAccessChanged($this->profile_id, $this->skill_key, $access));
-
-            return;
-        }
-
         $this->access = $access;
         $this->actor_type = $actor->type;
         $this->actor_id = $actor->id;

@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace App\Agents;
 
-use App\Resolvers\Agents\AgentResolver;
 use App\Actors\ActorReference;
 use App\Agents\Dtos\RecordedToolCall;
 use App\Agents\Models\AgentToolCall;
 use App\Http\Enums\PageData;
 use App\Http\Events\PageDataChanged;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Resolvers\Agents\AgentResolver;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
@@ -23,7 +22,6 @@ final readonly class AgentToolCallLogService
 
         // ----------[ Resolvers ]----------
 
-
         // ----------[ Dependencies ]----------
 
         private Dispatcher $events,
@@ -32,10 +30,11 @@ final readonly class AgentToolCallLogService
 
     public function record(ActorReference $agent, RecordedToolCall $call): void
     {
-        AgentToolCall::create($agent, $call);
+        $record = AgentResolver::one($agent->id)->resolve();
+        $record->createAgentToolCall($call);
 
-        foreach (AgentResolver::one($agent->id)->resolve()->toolCallsPastLimit() as $older) {
-            $older->drop();
+        foreach ($record->toolCallsPastLimit() as $older) {
+            $record->deleteAgentToolCall($older->id);
         }
 
         $this->events->dispatch(new PageDataChanged(PageData::ToolCalls, $agent->id));

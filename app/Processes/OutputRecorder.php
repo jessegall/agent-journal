@@ -11,7 +11,6 @@ use App\Processes\Dtos\SegmentEnd;
 use App\Processes\Events\OutputChunkCommitted;
 use App\Processes\Exceptions\ExistingFileRefusal;
 use App\Processes\Exceptions\OutputStorageFailed;
-use App\Processes\Models\OutputChunk;
 use App\Processes\Models\SegmentRun;
 use App\Processes\Support\Reads\Contracts\OutputRecorder as OutputRecorderContract;
 use App\Processes\Support\Reads\Dtos\OutputPosition;
@@ -49,7 +48,7 @@ final readonly class OutputRecorder implements OutputRecorderContract
         ).'.chunk';
 
         $this->write(FilePath::in(RootFolder::ProcessOutput, $relative), $chunk->bytes);
-        $stored = OutputChunk::create($chunk, $offset, $relative);
+        $stored = $chunk->segment->createOutputChunk($chunk, $offset, $relative);
         $chunk->segment->captureUpTo($stored);
         $this->replies->afterCommit(new OutputChunkCommitted($chunk->segment->id, $stream, $offset, $stored->length));
 

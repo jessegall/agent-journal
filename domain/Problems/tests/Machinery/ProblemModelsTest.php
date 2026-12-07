@@ -136,7 +136,7 @@ final class ProblemModelsTest extends TestCase
         $this->assertSame([$ignore->id], $ignores);
         $this->assertSame($problem->fingerprint, $ignore->fingerprint);
 
-        $ignore->show();
+        $problem->deleteProblemIgnore($ignore->id);
         $this->assertSame(0, ProblemIgnore::query()->byActor($owner)->count());
     }
 

@@ -7,9 +7,8 @@ namespace Domain\Tasks\Commands\RemoveTaskDependency;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Enums\TaskDependencyChange;
 use Domain\Tasks\Exceptions\TaskDependencyRefused;
-use Domain\Tasks\Models\TaskDependencyHistory;
-use Domain\Tasks\Support\TaskGraphLock;
 use Domain\Tasks\Support\TaskDependencyGuard;
+use Domain\Tasks\Support\TaskGraphLock;
 
 final readonly class RemoveTaskDependencyHandler extends TaskCommandHandler
 {
@@ -24,7 +23,7 @@ final readonly class RemoveTaskDependencyHandler extends TaskCommandHandler
         $wait = $this->rules->existingToRemove($dependent, $command->prerequisiteTaskId);
 
         $actor = $command->actor();
-        TaskDependencyHistory::create($wait, TaskDependencyChange::Removed, $actor, null, null);
+        $wait->createTaskDependencyHistory(TaskDependencyChange::Removed, $actor, null, null);
         $wait->remove();
     }
 }
