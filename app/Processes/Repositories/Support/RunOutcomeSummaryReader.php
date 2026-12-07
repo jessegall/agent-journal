@@ -10,7 +10,6 @@ use App\Processes\Data\RunOutcomeSummaryData;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\RunOutcome;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Resolvers\Processes\RunOutcomeResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use PhpOption\Option;
 
@@ -25,8 +24,6 @@ final readonly class RunOutcomeSummaryReader
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private RunOutcomeResolver $outcome,
 
         #[Resolver]
         private ProcessRunResolver $run,
@@ -89,7 +86,7 @@ final readonly class RunOutcomeSummaryReader
      */
     private function outcomeSummaryOf(ProcessRun $found): Option
     {
-        return $this->outcome->forRun($found)->optional()->resolve()
+        return $found->outcome()
             ->map(fn (RunOutcome $outcome) => $this->summary($found, $outcome));
     }
 }

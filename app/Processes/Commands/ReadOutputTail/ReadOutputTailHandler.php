@@ -10,7 +10,6 @@ use App\Processes\Data\OutputTail;
 use App\Processes\Models\ProcessRun;
 use App\Processes\StoredOutput;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Resolvers\Processes\RunOutcomeResolver;
 use App\Resolvers\Processes\SegmentRunResolver;
 use App\Shell\Enums\EvidenceSource;
 use App\Shell\Models\EvidenceRead;
@@ -29,8 +28,6 @@ final readonly class ReadOutputTailHandler implements CommandHandler
         #[Bind('processRunId')]
         private ProcessRunResolver $run,
 
-        #[Resolver]
-        private RunOutcomeResolver $outcome,
 
         #[Resolver]
         private SegmentRunResolver $segment,
@@ -56,7 +53,7 @@ final readonly class ReadOutputTailHandler implements CommandHandler
             $tail['end'],
         );
 
-        EvidenceRead::createMany($run, $command->actor(), [$range], $this->outcome->versionFor($run->id)->resolve());
+        EvidenceRead::createMany($run, $command->actor(), [$range], $run->outcomeVersion());
 
         return new OutputTail(
             'diagnostic output',

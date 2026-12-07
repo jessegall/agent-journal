@@ -14,7 +14,6 @@ use App\Processes\Enums\OutputStream;
 use App\Processes\Models\SegmentRun;
 use App\Processes\OutputRecorder;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Resolvers\Processes\RunOutcomeResolver;
 use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Commands\ApproveSample\ApproveSampleCommand;
 use App\Shell\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
@@ -47,8 +46,6 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
         #[Resolver]
         private ProcessRunResolver $run,
 
-        #[Resolver]
-        private RunOutcomeResolver $outcome,
 
         // ----------[ Dependencies ]----------
 
@@ -93,6 +90,6 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
             $whole,
         ];
 
-        return new RecordEvidenceReadsCommand($run->id, $ranges, $this->outcome->versionFor($run->id)->resolve());
+        return new RecordEvidenceReadsCommand($run->id, $ranges, $run->outcomeVersion());
     }
 }

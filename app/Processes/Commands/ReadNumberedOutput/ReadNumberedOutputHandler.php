@@ -16,7 +16,6 @@ use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\OutputSummaryWriter;
 use App\Processes\ProcessOutputAccess;
-use App\Resolvers\Processes\RunOutcomeResolver;
 use App\Resolvers\Processes\SegmentRunResolver;
 use App\Shell\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
 use App\Support\Resolver\Attributes\Resolver;
@@ -37,8 +36,6 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
         #[Resolver]
         private SegmentRunResolver $run,
 
-        #[Resolver]
-        private RunOutcomeResolver $outcome,
 
         // ----------[ Dependencies ]----------
 
@@ -82,7 +79,7 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
     private function evidenceReadOf(ProcessRun $run, Collection $segments): RecordEvidenceReadsCommand
     {
         $envelopes = array_values($segments->map($this->messageOf(...))->all());
-        $shown = $this->outcome->versionFor($run->id)->resolve();
+        $shown = $run->outcomeVersion();
 
         return new RecordEvidenceReadsCommand($run->id, $envelopes, $shown);
     }

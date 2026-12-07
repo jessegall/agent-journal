@@ -10,7 +10,6 @@ use App\Processes\Models\ProcessRun;
 use App\Processes\Models\RunOutcome;
 use App\Processes\Models\RunResultConflict;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Resolvers\Processes\RunOutcomeResolver;
 
 /**
  * Records a run attempt's logical result once, under the attempt's own lock: the first authoritative result wins over
@@ -24,7 +23,7 @@ final readonly class RunOutcomeRecorder
         $locked = ProcessRunResolver::lockedForAnyActor($run->id)->resolve();
         $attemptId = $locked->attempt_id;
 
-        RunOutcomeResolver::forAttempt($attemptId)->locked()->optional()->resolve()
+        $locked->outcome()
             ->map(fn (RunOutcome $outcome) => $this->settle($outcome, $result, $source))
             ->getOrCall(fn () => RunOutcome::create($locked, $attemptId, $result, $source));
     }

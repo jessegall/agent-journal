@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Processes\Models;
 
+use PhpOption\Option;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Agents\Dtos\EvidenceRange;
@@ -577,6 +579,40 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     }
 
     // ----------[ Relations ]----------
+
+    /**
+     * The logical result recorded for the run's attempt, none before one is recorded.
+     *
+     * @return Option<RunOutcome>
+     */
+    public function outcome(): Option
+    {
+        return Option::fromValue($this->attemptOutcome);
+    }
+
+    /**
+     * The newest outcome version of the run, 0 before any.
+     */
+    public function outcomeVersion(): int
+    {
+        return (int) $this->outcomes()->max('version');
+    }
+
+    /**
+     * @return HasOne<RunOutcome, $this>
+     */
+    public function attemptOutcome(): HasOne
+    {
+        return $this->hasOne(RunOutcome::class, 'attempt_id', 'attempt_id');
+    }
+
+    /**
+     * @return HasMany<RunOutcome, $this>
+     */
+    public function outcomes(): HasMany
+    {
+        return $this->hasMany(RunOutcome::class, 'run_id');
+    }
 
     /**
      * @return HasMany<SegmentRun, $this>
