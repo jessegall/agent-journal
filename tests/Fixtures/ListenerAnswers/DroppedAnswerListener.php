@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Fixtures\ListenerAnswers;
+
+use App\Bus\Attributes\Listeners\InCommandTransaction;
+use App\Bus\Contracts\Events\Listener;
+use Generator;
+use stdClass;
+
+/**
+ * A listener inside the transaction whose answers are dropped: it yields and returns, yet is no result listener.
+ */
+#[InCommandTransaction]
+final readonly class DroppedAnswerListener implements Listener
+{
+    public function handle(stdClass $event): Generator
+    {
+        yield $event;
+    }
+
+    public function handleOther(stdClass $event): stdClass
+    {
+        return $event;
+    }
+
+    public function handleQuiet(stdClass $event): void {}
+}
