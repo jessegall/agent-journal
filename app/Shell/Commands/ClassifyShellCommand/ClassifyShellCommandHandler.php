@@ -37,10 +37,12 @@ final readonly class ClassifyShellCommandHandler implements CommandHandler
         $found = $this->classification->forProgram($command->program)->optional()->resolve();
 
         if ($found->isDefined()) {
-            return self::movedId($found, $command);
+            return $this->movedId($found, $command);
         }
 
-        return $this->createdId($command);
+        $classification = $this->newClassification($command);
+
+        return $classification->id;
     }
 
     /**
@@ -48,7 +50,7 @@ final readonly class ClassifyShellCommandHandler implements CommandHandler
      *
      * @param  Option<ShellCommandClassification>  $found
      */
-    private static function movedId(Option $found, ClassifyShellCommandCommand $command): string
+    private function movedId(Option $found, ClassifyShellCommandCommand $command): string
     {
         $existing = $found->get();
         $existing->moveTo($command->group, $command->actor());
@@ -58,23 +60,20 @@ final readonly class ClassifyShellCommandHandler implements CommandHandler
 
     /**
      * Classifies the program in the command's group: in the scratch space for an agent with no project, else in its
-     * project; answers the new classification's id.
+     * project.
      */
-    private function createdId(ClassifyShellCommandCommand $command): string
+    private function newClassification(ClassifyShellCommandCommand $command): ShellCommandClassification
     {
         $dispatcher = $command->actor();
         $program = $command->program;
         $group = $command->group;
 
         if ($this->projects->selection()->isForUnassignedAgent()) {
-            $classification = ShellCommandClassification::createForScratch($program, $group, $dispatcher);
-
-            return $classification->id;
+            return ShellCommandClassification::createForScratch($program, $group, $dispatcher);
         }
 
         $project = $this->project->find();
-        $classification = $project->createShellCommandClassification($program, $group, $dispatcher);
 
-        return $classification->id;
+        return $project->createShellCommandClassification($program, $group, $dispatcher);
     }
 }

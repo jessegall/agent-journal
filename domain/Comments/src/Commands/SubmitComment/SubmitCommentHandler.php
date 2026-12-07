@@ -52,7 +52,7 @@ final readonly class SubmitCommentHandler extends CommentCommandHandler
         $submitted = $this->comment->resolve();
 
         if ($submitted->isDefined()) {
-            return self::repeatedId($submitted, $submission);
+            return $this->repeatedId($submitted, $submission);
         }
 
         $target = $this->commentable($command);
@@ -74,7 +74,7 @@ final readonly class SubmitCommentHandler extends CommentCommandHandler
      *
      * @param  Option<Comment>  $submitted
      */
-    private static function repeatedId(Option $submitted, CommentSubmission $submission): string
+    private function repeatedId(Option $submitted, CommentSubmission $submission): string
     {
         $comment = $submitted->get();
         $comment->assertSameSubmission($submission);

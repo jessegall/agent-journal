@@ -54,8 +54,10 @@ final readonly class HandlerQueryGuard
     private static function queryCallerOf(array $calls): Option
     {
         foreach ($calls as $position => $call) {
-            if (self::startsQuery($call)) {
-                return Option::fromArraysValue($calls[$position + 1] ?? [], 'class');
+            $callerPosition = $position + 1;
+
+            if (self::startsQuery($call) && array_key_exists($callerPosition, $calls)) {
+                return Option::fromArraysValue($calls[$callerPosition], 'class');
             }
         }
 

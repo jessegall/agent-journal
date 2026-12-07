@@ -122,7 +122,7 @@ final readonly class CommandGrammar
     {
         $type = $handle->returnType();
 
-        if ($type->filter(self::isAnsweredWithoutProblem(...))->isDefined()) {
+        if ($type->filter(self::needsNoFurtherCheck(...))->isDefined()) {
             return null;
         }
 
@@ -132,7 +132,7 @@ final readonly class CommandGrammar
     /**
      * Whether a handler that answers with this type needs no further check: a reply in pieces, an option or a record.
      */
-    private static function isAnsweredWithoutProblem(DeclaredType $type): bool
+    private static function needsNoFurtherCheck(DeclaredType $type): bool
     {
         foreach (self::REPLIED_IN_PIECES as $name) {
             if ($type->isNamedAs($name)) {

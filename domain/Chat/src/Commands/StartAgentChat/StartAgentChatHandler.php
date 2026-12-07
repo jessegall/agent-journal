@@ -66,8 +66,8 @@ final readonly class StartAgentChatHandler extends ChatCommandHandler
     /**
      * The chat's title: the one the start names, or the numbered chat name.
      */
-    private static function titleOf(StartAgentChatCommand $command, int $chatNumber): string
+    private static function titleOf(StartAgentChatCommand $command, int $number): string
     {
-        return $command->start->title ?? NumberedName::Chat->withNumber($chatNumber);
+        return $command->start->title ?? NumberedName::Chat->withNumber($number);
     }
 }
