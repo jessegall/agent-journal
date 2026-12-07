@@ -53,7 +53,7 @@ const exitText = computed(() => {
         <p>Result: {{ result }}</p>
         <Form v-if="!evidenceOnly && segment.lifecycle === 'ended' && !segment.isOutputLost"
             v-bind="reassessSegmentOutput.form({ segment: segment.id })" v-slot="{ processing, errors }">
-            <Button type="submit" variant="bordered" :pending="processing">Replay result</Button>
+            <Button type="submit" variant="bordered" :pending="processing">Reassess output</Button>
             <FormErrors :errors="errors" />
         </Form>
         <template v-if="exitText !== ''">

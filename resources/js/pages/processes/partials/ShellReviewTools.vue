@@ -58,10 +58,10 @@ function revoke(): void {
             <Form :action="issueEvidencePermit()" v-slot="{ processing, errors }" class="flex flex-col gap-2">
                 <label class="flex flex-col gap-1">Command <Input name="line" required /></label>
                 <label class="flex flex-col gap-1">Working folder <Input name="working_folder" required /></label>
-                <label class="flex flex-col gap-1">Runner reference <Input name="runner" placeholder="agent:…" required /></label>
-                <label class="flex flex-col gap-1">Byte cap <Input v-model="byteCap" name="byte_cap" numeric min="1" required /></label>
-                <label class="flex flex-col gap-1">Seconds cap <Input v-model="secondsCap" name="seconds_cap" numeric min="1" required /></label>
-                <label class="flex flex-col gap-1">Valid for minutes <Input v-model="minutesValid" name="minutes_valid" numeric min="1" required /></label>
+                <label class="flex flex-col gap-1">Runner <Input name="runner" placeholder="agent:…" required /></label>
+                <label class="flex flex-col gap-1">Most bytes <Input v-model="byteCap" name="byte_cap" numeric min="1" required /></label>
+                <label class="flex flex-col gap-1">Most seconds <Input v-model="secondsCap" name="seconds_cap" numeric min="1" required /></label>
+                <label class="flex flex-col gap-1">Minutes valid <Input v-model="minutesValid" name="minutes_valid" numeric min="1" required /></label>
                 <Button type="submit" variant="bordered" :pending="processing">Issue permit</Button>
                 <FormErrors :errors="errors" />
             </Form>

@@ -27,6 +27,7 @@ Add a skill
 Add an account
 Add another
 Add it as a new account
+Add project
 Add to project
 Agent
 Agent containers
@@ -34,6 +35,7 @@ Agents
 Agents can now work on it.
 Agents can use this skill when needed.
 Agents cannot use this skill.
+Agents get new limits when they next start, the journal when it next restarts
 Agents in this project
 Agents read mandatory skills before starting and use skills they have access to as needed.
 Agents read this skill before starting.
@@ -49,25 +51,26 @@ Approve proposal {{ proposal.number }}
 Approve revision {{ proposal.currentRevision }}
 Attempt
 Audit
+Authorize the journal on ${props.service}.
 Back
 Back to the accounts
 Before you share
 Build
+CPU
 Cancel
+Cancel proposal
+Cancel request
 Cancel sign-in
-Cancel start
 Cancelling the sign-in…
 Change the last answer
 Check activation
 Check agent change
-Check and switch
 Check gateway change
 Check output restored to the disk
 Check profile change
 Check request
 Check review
 Check script change
-Check status
 Check test change
 Checked reader revision
 Checking the sign-in with {{ driverLabel(driver) }}…
@@ -83,12 +86,13 @@ Choose another repository
 Choose another way
 Choose how to connect.
 Choose one
+Classes
 Classifying a command does not allow it to run.
 Claude Code
 Clear filters
 Clear search
 Cleared old entries on {{ audit.lastPrunedAt }}: {{ audit.prunedAllowedReads }} allowed and {{ audit.prunedRefusedReads }} refused reads, and {{ audit.prunedLifecycleRecords }} others.
-Clone a repository into a new project.
+Clone a repository into a new project
 Clone stopped
 Cloning the repository
 Cloning the repository…
@@ -111,15 +115,17 @@ Confirm the folder to link it from {{ attempt.hostMachineName }} as a project of
 Connect GitHub to see your repositories
 Connect a GitHub repository
 Connect a project
-Connect a project on your machine.
+Connect a project on your machine
 Connect again
 Connect an account
 Connect another project
 Connect to GitHub
 Connect using CLI
 Connect your local project
+Connect your own machine’s login to this hosted journal.
 Connected
 Connecting
+Connecting this machine’s {{ service }} login…
 Containers appear while an agent takes a turn, an account signs in or a project folder is managed.
 Continue
 Continues on its own
@@ -138,6 +144,7 @@ Couldn't refresh notifications
 Couldn’t add the repository
 Created
 Dark
+Declaration file JSON
 Default
 Default account for new agents
 Default effort
@@ -150,6 +157,7 @@ Disabled
 Disabling revokes these shares:
 Disconnect
 Disconnect project
+Disk
 Dismiss
 Documents
 Done
@@ -162,14 +170,16 @@ Duration
 Edit
 Effort
 Email
-End session
 Engine
+Enter a JSON list of argument lists.
+Enter this code on {{ service }}.
 Enter this code there when it asks.
 Every agent works in this project.
 Every profile reads it
 Every request the journal serves shows here as it arrives, newest first.
 Every skill is added
-Everything the journal holds is removed and it starts again as a new installation within a minute.
+Evidence permit
+Exact commands
 Exact operation
 Examples
 Exceptional work
@@ -177,7 +187,6 @@ Exit codes not seen in a sample yet: {{ data.unsampledStatuses.join(", ") }}
 Exited (${exit})
 Expires at {{ expiryTime }}
 Expires before
-Factory reset
 Failed
 First
 Fixed public address
@@ -187,6 +196,7 @@ Gateway
 Gateway runtime
 General
 General work
+Getting a sign-in code…
 GitHub did not answer
 GitHub is not available
 Global
@@ -197,9 +207,12 @@ Hide pop-ups for now
 Hide this notice
 How to sign in
 Idle
+Import proposals
+Import rule proposals
 In the panel
-Interrupt
 Interrupting
+Issue an evidence permit
+Issue permit
 It has no email, so give it a name you'll recognise.
 It has started no subagents.
 It is
@@ -227,6 +240,8 @@ Loading more repositories
 Loading notifications
 Local project
 Log lines
+Machine CPU
+Machine CPU usage
 Main project
 Make a new command
 Make a token
@@ -237,13 +252,17 @@ Making the line…
 Mandatory
 Mark all read
 Mark read
+Memory
 Menus and lists
 Messaging
 Method
+Minutes valid
 Model
 Module bundles waiting
 More actions
 More pages
+Most bytes
+Most seconds
 NOT
 Name
 Name this account
@@ -303,6 +322,7 @@ Open it on Skills
 Open keyboard help
 Open the draft
 Open the {{ label }} sign-in page and sign in.
+Open {{ service }}
 Open ↗
 Opening it as a project
 Operation
@@ -325,6 +345,7 @@ Paste it below and send it.
 Path
 Path or route
 Payload
+Permission source
 Personal access token
 Preview saved; it can be confirmed until
 Previous
@@ -369,12 +390,14 @@ Ready to add on this machine
 Ready to connect
 Reason
 Reason to retire it
+Reassess output
 Receiving files
 Receiving files · {{ attempt.progress.received }}
 Reconnecting to the sign-in…
 Record type
 Recorded
 Reject
+Release stop hold
 Removal
 Remove
 Remove account
@@ -383,12 +406,13 @@ Remove stored output ({{ storedBytes }} bytes)
 Remove {{ target.template.name }} from your saved templates?
 Removed
 Removed, branch kept
+Rename
+Rename agent
 Reported {{ timeOfDayToTheSecond(lastObserved) }}
 Repository added
 Request
 Request log
 Requests
-Reset the journal
 Response
 Restarting on the new effort
 Restarting on the new model
@@ -400,25 +424,34 @@ Retired
 Retry
 Reveal address
 Review this proposal
+Revise proposal
 Revision {{ revision.revision }}: {{ revision.operation }} ({{ revision.owner }})
+Revoke
+Revoke outcome access
+Revoke permissions
+Revoke shell permissions
 Rows
 Rows show here.
+Rule declaration JSON
 Rule in use: {{ data.activeRevision === 0 ? "none yet" : `revision ${data.activeRevision}` }}
 Rules
-Run one command on your machine.
 Run outcome
 Run this in
 Run this in a terminal on a machine where the {{ service }} CLI is signed in. It names the login and asks once before it connects.
 Run this in your project's folder:
 Run {{ run.id }}
 Run {{ sample.runId }}: {{ sample.segments.join("; ") }}
+Runner
 Running
 Runs
 Runs on
 Samples
 Save
+Save a rule
 Save gateway
+Save name
 Save preview
+Save rule revision
 Scenario replay
 Scripts
 Search
@@ -430,8 +463,9 @@ Search your repositories
 Search {{ source.label }}
 Searching
 Secrets
-Select a project from your files.
+Select a project from your files
 Send code
+Separate class names with spaces or commas.
 Services
 Session history
 Setups
@@ -441,6 +475,7 @@ Share for
 Share gateways
 Share {{ share.number }} · {{ share.status }}
 Shares
+Shell rule management
 Show all shares
 Show in notifications
 Show more
@@ -453,6 +488,7 @@ Shown in the account list and the agent bar.
 Sidebar
 Sign in
 Sign in again
+Sign in with ${props.service}
 Sign out
 Sign-in
 Signed in as {{ accountIdentity }}.
@@ -479,11 +515,11 @@ Status: {{ segment.lifecycle }}, ended by {{ segment.end }}
 Step {{ progress.step }} of 3
 Still to do: {{ data.steps.join("; ") }}
 Stop
+Stop leftover processes
 Stop the clone
 Stopping
 Stops after {{ sample.byteCap }} bytes or {{ sample.secondsCap }} seconds
 Subagents
-Switch
 System
 Terminal
 Tests and checks
@@ -499,6 +535,7 @@ The desk
 The draft is ready. Drafted by {{ draft.agent }}.
 The folder did not pass the write check, so {{ agent.name }} reads it without changing it.
 The gateway provider can see the public address and everything a share shows.
+The journal
 The journal did not answer. Requests are still recorded.
 The journal did not confirm the review.
 The log could not be read
@@ -532,6 +569,8 @@ Update share {{ liveShare.number }}
 Updating
 Usage
 Usage unavailable
+Use the login the journal found on this machine.
+Use this machine’s ${props.service} CLI login
 Used for {{ revision.purpose }}; its output is {{ revision.outputRequirement }}
 Used when starting an agent with this account. Leave blank to use the provider's default effort.
 Used when starting an agent with this account. Leave blank to use the provider's default model.
@@ -542,16 +581,17 @@ Waiting for sign-in
 Waiting for the updater
 Waiting for you to finish on the {{ label }} sign-in page…
 Waiting for you to run the command
+Waiting for {{ service }}…
 Welcome to your journal
 What
 What it says
 When
-Where is your project?
 Where the request stands
 Where to get it.
 Who
 Why
 Working
+Working folder
 Write
 Wrong folder? Choose again
 You can approve once the request is ready for review; a check first needs a checked reader.
@@ -599,8 +639,12 @@ the host's own account folders, written by the host tools without the applicatio
 the host's secret file the sign-in runner is given
 tools
 unresolved
+{{ Number(memory.toFixed(1)) }} GB
+{{ capacity.cores }} cores
 {{ data.request.state }}: waiting because {{ data.request.pauseReason }}
 {{ form.guidedWay }} instead
+{{ gigabytes(machine.diskUsed) }} of {{ gigabytes(machine.diskTotal) }} ({{ share(machine.diskUsed, machine.diskTotal) }}%)
+{{ gigabytes(machine.memoryUsed) }} of {{ gigabytes(machine.memoryTotal) }} ({{ share(machine.memoryUsed, machine.memoryTotal) }}%)
 {{ index
 {{ list.total }} requests
 {{ newCount }} new {{ newCount === 1 ? "request" : "requests" }}
