@@ -6,8 +6,8 @@ namespace Tests\Commands\Sessions;
 
 use App\Records\Exceptions\RecordUnavailable;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Sessions\Commands\OpenSession\OpenSessionCommand;
 use App\Sessions\Commands\ReplaceSessionToken\ReplaceSessionTokenCommand;
-use App\Sessions\Commands\ReserveSession\ReserveSessionCommand;
 use App\Sessions\Dtos\SessionOptions;
 use App\Sessions\Models\SessionToken;
 use Illuminate\Support\Str;
@@ -24,10 +24,7 @@ final class ReplaceSessionTokenTest extends TestCase
     {
         $this->journal->owner()->idleAgent('Writer');
         $account = $this->journal->createAccount('Start');
-        $id = $this->journal->asSystem(new ReserveSessionCommand(
-            $this->journal->agentCalled('Writer')->id,
-            new SessionOptions($account->driver, $account->id, 'haiku', 'low'),
-        ))->get()->id;
+        $id = $this->journal->asSystem(new OpenSessionCommand($this->journal->agentCalled('Writer')->id, new SessionOptions($account->driver, $account->id, 'haiku', 'low')))->get()->id;
         $session = AgentSessionResolver::one($id)->resolve();
         $firstDigest = SessionToken::digestOf('first-token');
         $nextDigest = SessionToken::digestOf('next-token');
