@@ -8,7 +8,7 @@ use App\Access\Commands\EnsureInstallationOwner\EnsureInstallationOwnerCommand;
 use App\Access\Data\InstallationOwnerResult;
 use App\Access\Models\User;
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Inboxes\Models\Inbox;
+use App\Resolvers\Access\UserResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use Illuminate\Support\Facades\Hash;
 use Tests\Support\CommitsHookRecords;
@@ -32,14 +32,14 @@ final class EnsureInstallationOwnerTest extends TestCase
     {
         $result = $this->ensure('first-secret');
 
-        $owner = User::query()->findOrFail($result->userId);
+        $owner = UserResolver::one($result->userId)->resolve();
         $this->assertTrue($result->wasCreated);
         $this->assertTrue(InboxResolver::one($owner->refresh()->defaultInboxId())->resolve()->exists);
     }
 
     public function test_an_owner_without_an_inbox_gets_one_and_a_changed_password_is_set(): void
     {
-        $owner = User::createForInstallation('Owner', self::EMAIL, 'first-secret')->get();
+        $owner = User::createForInstallation('Owner', self::EMAIL, 'first-secret');
 
         $result = $this->ensure('second-secret');
 
@@ -50,7 +50,8 @@ final class EnsureInstallationOwnerTest extends TestCase
 
     private function ensure(string $password): InstallationOwnerResult
     {
-        return $this->app->make(JournalCommandDispatcher::class)->run(new EnsureInstallationOwnerCommand(self::EMAIL, $password, 'Owner'),
-        )->get();
+        $command = new EnsureInstallationOwnerCommand(self::EMAIL, $password, 'Owner');
+
+        return $this->app->make(JournalCommandDispatcher::class)->run($command)->get();
     }
 }
