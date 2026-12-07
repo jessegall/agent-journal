@@ -29,7 +29,6 @@ use PhpOption\Option;
  * @method ScopedRecordSelection forAgentIn(string $projectId, string $agentId)
  * @method ScopedRecordSelection removingByOperation(string $treeId, string $operationId)
  * @method ProjectWorktreeResolver pageForProject(string $projectId, int $page)
- * @method ProjectWorktreeResolver hasRetainedIn(string $projectId)
  * @method ProjectWorktreeResolver pendingRemovals()
  */
 class ProjectWorktreeResolver extends ModelResolver
@@ -93,24 +92,6 @@ class ProjectWorktreeResolver extends ModelResolver
         $last = max(1, (int) ceil($total / self::PAGE_SIZE_LIMIT));
 
         return $query->paginate(self::PAGE_SIZE_LIMIT, page: min($page, $last), total: $total);
-    }
-
-    /**
-     * Whether the project still keeps a checkout of an agent on disk.
-     *
-     * @return ProjectWorktreeResolver<bool>
-     */
-    protected static function scopeHasRetainedIn(string $projectId): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readHasRetainedIn($query, $projectId));
-    }
-
-    /**
-     * @param  JournalBuilder<ProjectWorktree>  $query
-     */
-    private static function readHasRetainedIn(JournalBuilder $query, string $projectId): bool
-    {
-        return $query->inProject($projectId)->retained()->exists();
     }
 
     /**

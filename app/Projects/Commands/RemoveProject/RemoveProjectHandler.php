@@ -5,45 +5,59 @@ declare(strict_types=1);
 namespace App\Projects\Commands\RemoveProject;
 
 use App\Agents\AgentProjectAssignment;
+use App\Agents\Models\Agent;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Commands\RequestProjectRemoval\RequestProjectRemovalCommand;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\HostMachineFolder;
-use App\Projects\Models\ProjectFolder;
-use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Projects\ProjectResolver;
 use App\Projects\Models\Project;
-use PhpOption\Option;
+use App\Projects\Models\ProjectFolder;
+use App\Projects\Models\ProjectWorktree;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Projects\ProjectFolderResolver;
+use App\Resolvers\Projects\ProjectResolver;
 use App\Resolvers\Projects\ProjectWorktreeResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 #[Atomic]
+// ----------[ Scopes ]----------
+
+#[Scoped(ProjectFolder::class, new PredicateScope('forProject', new Bind('projectId')))]
+#[Scoped(ProjectWorktree::class, [new PredicateScope('inProject', new Bind('projectId')), new PredicateScope('retained')])]
+#[Scoped(Agent::class, new PredicateScope('projectRemovalBatch', new Bind('projectId')))]
+
 final readonly class RemoveProjectHandler implements CommandHandler
 {
     /**
-     * @param  ProjectFolderResolver<ProjectFolder>  $folder
+     * @param  ProjectFolderResolver<Option<ProjectFolder>>  $folder
      * @param  ProjectResolver<Project>  $project
+     * @param  ProjectWorktreeResolver<Collection<int, ProjectWorktree>>  $retainedWorktrees
+     * @param  AgentResolver<Collection<int, Agent>>  $agents
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Optional, Lock]
         private ProjectFolderResolver $folder,
 
         #[Bind, Lock, Load('linkedFolder')]
         private ProjectResolver $project,
 
-        #[Resolver]
-        private ProjectWorktreeResolver $worktree,
+        #[Resolve(Resolve::COLLECTION)]
+        private ProjectWorktreeResolver $retainedWorktrees,
 
-        #[Resolver]
-        private AgentResolver $agent,
+        #[Resolve(Resolve::COLLECTION)]
+        private AgentResolver $agents,
 
         // ----------[ Dependencies ]----------
 
@@ -56,7 +70,7 @@ final readonly class RemoveProjectHandler implements CommandHandler
      */
     public function handle(RemoveProjectCommand $command): \Generator
     {
-        $folder = $this->folder->forProject($command->projectId)->optional()->resolve();
+        $folder = $this->folder->resolve();
         $linked = Option::fromValue($this->project->resolve()->linkedFolder);
 
         if ($folder->isEmpty() && $linked->isEmpty()) {
@@ -65,11 +79,11 @@ final readonly class RemoveProjectHandler implements CommandHandler
 
         yield new RequestProjectRemovalCommand($command->projectId);
 
-        if ($this->worktree->hasRetainedIn($command->projectId)->resolve()) {
+        if ($this->retainedWorktrees->exists()) {
             throw ProjectFolderRefused::worktreesRetained($command->projectId);
         }
 
-        foreach ($this->agent->workingIn($command->projectId)->resolve() as $agent) {
+        foreach ($this->agents->resolve() as $agent) {
             $this->assignment->leave($agent, $command->projectId);
         }
 

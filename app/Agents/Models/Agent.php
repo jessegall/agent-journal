@@ -115,6 +115,11 @@ final class Agent extends JournalModel implements
     public const int SUBAGENT_LIST_MAXIMUM = 100;
 
     /**
+     * The most agents one removal of a project lets go of the project.
+     */
+    public const int PROJECT_REMOVAL_BATCH = 500;
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -708,6 +713,17 @@ final class Agent extends JournalModel implements
     protected function workingIn(Builder $query, string $projectId): void
     {
         $query->whereHas('projectRecords', fn (Builder $records) => $records->where('project_id', $projectId));
+    }
+
+    /**
+     * A batch of the agents working in the project, which its removal lets go of it.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function projectRemovalBatch(Builder $query, string $projectId): void
+    {
+        $query->workingIn($projectId)->limit(self::PROJECT_REMOVAL_BATCH);
     }
 
     /**

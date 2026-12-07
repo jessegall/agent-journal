@@ -34,7 +34,6 @@ use PhpOption\Option;
  * @method AgentResolver projectOwnersFor(list $ids)
  * @method AgentResolver listedChildrenFor(Agent $parent)
  * @method AgentResolver listedInProject(string $projectId, int $page)
- * @method AgentResolver workingIn(string $projectId)
  * @method AgentResolver listedOutsideProject(string $projectId, int $page)
  * @method ScopedRecordSelection unretiredWithId(string $id)
  * @method ScopedRecordSelection oldestFirstAmong(list $ids)
@@ -52,11 +51,6 @@ class AgentResolver extends ModelResolver
     {
         return Agent::class;
     }
-
-    /**
-     * The most agents a removed project moves out at once.
-     */
-    private const int PROJECT_AGENT_LIMIT = 500;
 
     /**
      * The most children of one agent a read lists.
@@ -196,25 +190,6 @@ class AgentResolver extends ModelResolver
         $query = $query->listedWithProject($projectId)->with('projectRecords');
 
         return self::listedPage($query, $page);
-    }
-
-    /**
-     * The agents that work in the project now.
-     *
-     * @return AgentResolver<list<Agent>>
-     */
-    protected static function scopeWorkingIn(string $projectId): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readWorkingIn($query, $projectId));
-    }
-
-    /**
-     * @param  JournalBuilder<Agent>  $query
-     * @return list<Agent>
-     */
-    private static function readWorkingIn(JournalBuilder $query, string $projectId): array
-    {
-        return array_values($query->workingIn($projectId)->limit(self::PROJECT_AGENT_LIMIT)->get()->all());
     }
 
     /**
