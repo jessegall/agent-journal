@@ -11,7 +11,6 @@ use App\Sharing\Exceptions\GatewayLeaseRefused;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareInstallation;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 
 /**
@@ -29,7 +28,7 @@ final readonly class RecordGatewayHealthHandler extends SharingCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock, Load('endpoints')]
+        #[Bind, Lock]
         private ShareGatewayConfigurationResolver $configuration,
 
     ) {}

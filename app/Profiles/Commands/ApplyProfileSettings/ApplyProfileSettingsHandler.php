@@ -19,7 +19,6 @@ use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Profiles\Scopes\ProfileDraftScope;
 use App\Resolvers\Profiles\Scopes\ProfileKeyScope;
 use App\Skills\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
-use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\Scoped;
@@ -48,7 +47,7 @@ final readonly class ApplyProfileSettingsHandler implements CommandHandler
         #[Resolver]
         private ProfileResolver $profile,
 
-        #[Lock, Load('currentRevision')]
+        #[Lock]
         private ProfileDraftResolver $draft,
 
         // ----------[ Dependencies ]----------
