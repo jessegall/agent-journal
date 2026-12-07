@@ -168,11 +168,6 @@
         "Domain\\Chat\\Jobs\\FinishChatRemoval::purge starts Message::query": 1,
         "Domain\\Chat\\Jobs\\FinishChatRemoval::purge starts Upload::query": 1
     },
-    "domain/Chat/src/Support/ChatCatalogue.php": {
-        "Domain\\Chat\\Support\\ChatCatalogue::conversations starts Agent::query": 1,
-        "Domain\\Chat\\Support\\ChatCatalogue::conversations starts Inbox::query": 1,
-        "Domain\\Chat\\Support\\ChatCatalogue::conversations starts User::query": 1
-    },
     "domain/Documents/src/Http/Layouts/Documents/DocumentsPageLayout.php": {
         "Domain\\Documents\\Http\\Layouts\\Documents\\DocumentsPageLayout::query starts LibraryEntry::query": 1
     },

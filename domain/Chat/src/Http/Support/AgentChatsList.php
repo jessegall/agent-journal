@@ -12,8 +12,10 @@ use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Inboxes\Models\Inbox;
 use App\Support\NumberedPage;
-use Domain\Chat\Support\ChatCatalogue;
-use Illuminate\Database\Eloquent\Builder;
+use Domain\Chat\Dtos\Support\ActorChatSelection;
+use Domain\Chat\Models\Chat;
+use Domain\Chat\Support\ActorChatResolver;
+use Illuminate\Support\Collection;
 
 /**
  * The chats an agent takes part in, as the Chats tab of its page lists them, each a link to the chat.
@@ -41,27 +43,28 @@ final readonly class AgentChatsList implements AgentRecordList
 
     public function countOf(string $agentId): int
     {
-        return $this->chatsOf($agentId)->count();
+        return $this->chatsOf($agentId, '')->count();
     }
 
     public function pageOf(string $agentId, string $search, NumberedPage $page): AgentItemPageData
     {
-        $matching = $this->chatsOf($agentId)->labelHolding($search);
-        $total = $matching->clone()->count();
-        $chats = $matching->newestFirst()->forPage($page->number, $page->size)->get();
+        $matching = $this->chatsOf($agentId, $search);
+        $total = $matching->count();
+        $chats = $matching->forPage($page->number, $page->size);
         $items = array_values($chats->map($this->itemOf(...))->all());
 
         return AgentItemPageData::from(['items' => $items, 'total' => $total]);
     }
 
     /**
-     * @return Builder<Inbox>
+     * @return Collection<int, Chat>
      */
-    private function chatsOf(string $agentId): Builder
+    private function chatsOf(string $agentId, string $search): Collection
     {
         $agent = ActorReference::ofClass(Agent::class, $agentId);
+        $selection = new ActorChatSelection($agent, $search);
 
-        return ChatCatalogue::conversations()->attachedTo($agent);
+        return ActorChatResolver::of($selection)->resolve();
     }
 
     private function itemOf(Inbox $chat): ListPageItemData

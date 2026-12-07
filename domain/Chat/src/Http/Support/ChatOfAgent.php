@@ -10,10 +10,10 @@ use App\Agents\Models\Agent;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ChildPages\Contracts\PageActionSource;
 use App\Http\Pages\ListPage\Data\PageActionData;
+use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
 use Domain\Chat\Http\Pages\Agents\Sheets\AgentActivitySheetPage;
 use Domain\Chat\Http\Pages\Agents\Sheets\AgentTerminalSheetPage;
-use Domain\Chat\Support\ChatCatalogue;
 
 /**
  * The viewer's chat with an agent opens on that chat's own page; its other ways open the agent's terminal or recent
@@ -29,12 +29,13 @@ final readonly class ChatOfAgent implements PageActionSource
 
     public const string OPTIONS = 'More ways to open the chat';
 
-    public function __construct(private ChatCatalogue $chats, private CurrentActor $actors) {}
+    public function __construct(private CurrentActor $actors) {}
 
     public function actionsFor(string $targetId): array
     {
         $agent = ActorReference::ofClass(Agent::class, $targetId);
-        $existing = $this->chats->existingOf([$this->actors->actor(), $agent]);
+        $members = InboxMemberGroup::of([$this->actors->actor(), $agent]);
+        $existing = MemberChatResolver::of($members)->resolve();
 
         return $existing->map(fn (Inbox $chat) => $this->actionsOfChat($chat, $targetId))->getOrElse([]);
     }

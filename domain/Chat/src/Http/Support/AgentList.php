@@ -24,7 +24,7 @@ use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Resolvers\ChatMessageResolver;
 use Domain\Chat\Support\AgentChatSummary;
 use Domain\Chat\Support\ChatAgentReader;
-use Domain\Chat\Support\ViewerChatReader;
+use Domain\Chat\Support\ViewerChatResolver;
 use Domain\Questions\Contracts\QuestionSummaryReader;
 use Domain\Questions\Support\ShownQuestion;
 use Illuminate\Database\Eloquent\Builder;
@@ -66,7 +66,7 @@ final readonly class AgentList
 
         // ----------[ Dependencies ]----------
 
-        private ViewerChatReader $chats,
+        private ViewerChatResolver $chats,
         private ChatAgentReader $agents,
         private CurrentActor $actors,
         private MessageParticipantSource $participants,
@@ -297,7 +297,7 @@ final readonly class AgentList
      */
     private function pairChats(): array
     {
-        return $this->chats->pairs()->pluck('label', 'id')->all();
+        return $this->chats->resolve()->filter(self::isPair(...))->pluck('label', 'id')->all();
     }
 
     /**
@@ -396,5 +396,13 @@ final readonly class AgentList
         $holding = $agents->filter(static fn (Agent $agent) => $agent->openRestart !== null);
 
         return $holding->mapWithKeys(static fn (Agent $agent) => [$agent->id => $agent->openRestart])->all();
+    }
+
+    /**
+     * Whether the chat is between two members.
+     */
+    private static function isPair(Chat $chat): bool
+    {
+        return $chat->activeMembers->count() === 2;
     }
 }

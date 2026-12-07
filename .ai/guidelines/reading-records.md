@@ -204,6 +204,26 @@ domain's resolvers, such as `Domain\Questions\Resolvers\Scopes\QuestionScope` an
 - A listener that runs inside the command's transaction is built with its event, so its scopes read the event the
   way a handler's scopes read its command.
 
+## A class handed its values
+
+A class that gets its values as method arguments, such as a page list given an agent id and the words searched, or a
+contract given an actor, reads through a small resolver built for those values. It is never a repository or a catalogue
+with methods that take arguments.
+
+- Put the values in one selection value, such as `ActorChatSelection` (the actor and the words searched).
+- The resolver extends `AbstractResolver`, and its resolver properties and `#[Scoped]` lists read from that
+  selection, the way a handler's read from its command: `new AttachedToScope()` reads the selection's `actor`,
+  `new PredicateScope('labelHolding', new Bind('search'))` its words.
+- Its static `of($selection)` builds it:
+  `ResolverFactory::build(self::class, ResolverContext::of(['page' => $selection]))`.
+- The caller reads it: `ActorChatResolver::of($selection)->resolve()`.
+- A class the container builds, such as a page resolver, takes such a resolver bound in its owner's service
+  provider, built with `ResolverFactory::readersFor` in the request's `ResolverContextStack::current()`, as
+  `ViewerChatResolver` is. Its scopes name who is signed in with `new Bind('actor', 'authentication')`.
+
+`ActorChatResolver` and `ViewerChatResolver` in `domain/Chat/src/Support` and `MemberChatResolver` in
+`domain/Chat/src/Http/Support` are the examples.
+
 ## How such a class is laid out
 
 `composer lint` writes this layout, and `composer lint:check` fails on a class that is not written so.

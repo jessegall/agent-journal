@@ -26,7 +26,7 @@ final readonly class DockRequestCheck
 {
     public function __construct(
 
-        private ViewerChatReader $chats,
+        private ViewerChatResolver $chats,
         private CurrentActor $actors,
         private DockRegistry $registry,
         private Container $container,
@@ -41,7 +41,7 @@ final readonly class DockRequestCheck
      */
     public function joinedChats(): array
     {
-        $joined = $this->chats->joined();
+        $joined = $this->chats->resolve();
 
         $options = $joined->map(fn (Inbox $inbox) => [
             'value' => $inbox->id,
@@ -63,7 +63,7 @@ final readonly class DockRequestCheck
             return $this->attachedChat($chat);
         }
 
-        $joined = $this->chats->joined();
+        $joined = $this->chats->resolve();
 
         if ($joined->isEmpty()) {
             throw ChatUnavailable::none();

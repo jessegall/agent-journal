@@ -23,7 +23,7 @@ use Domain\Chat\Models\Chat;
 use Domain\Chat\Resolvers\ChatResolver;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Chat\Support\Exceptions\PrivateRecordMissing;
-use Domain\Chat\Support\ViewerChatReader;
+use Domain\Chat\Support\ViewerChatResolver;
 use Illuminate\Container\Attributes\Scoped as ContainerScoped;
 use Spatie\LaravelData\Optional;
 
@@ -37,7 +37,7 @@ final class ChatWindowResolver extends PageDataResolver
 {
     public function __construct(
 
-        private readonly ViewerChatReader $chats,
+        private readonly ViewerChatResolver $chats,
         private readonly ChatRequest $request,
         private readonly CurrentActor $actors,
         private readonly CurrentAuthorizer $authorizer,
@@ -49,7 +49,7 @@ final class ChatWindowResolver extends PageDataResolver
 
     protected function resolveValue(): ChatData
     {
-        $chats = $this->chats->joined();
+        $chats = $this->chats->resolve();
         $selectedAgents = [];
         $selectedInboxId = Optional::create();
         $selectedAgentId = Optional::create();
