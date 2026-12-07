@@ -24,9 +24,9 @@ final readonly class AccountOwnerScope implements Scope
 {
     /**
      * @param  Closure(): CurrentActor  $actors
-     * @param  Closure(): Gate  $authorizer
+     * @param  Closure(): Gate  $gate
      */
-    public function __construct(private Closure $actors, private Closure $authorizer) {}
+    public function __construct(private Closure $actors, private Closure $gate) {}
 
     /**
      * @param  Builder<covariant Model>  $builder
@@ -40,6 +40,6 @@ final readonly class AccountOwnerScope implements Scope
 
     private function canRead(): bool
     {
-        return ($this->authorizer)()->allows(AccessType::Read->ability(), Account::class);
+        return ($this->gate)()->allows(AccessType::Read->ability(), Account::class);
     }
 }

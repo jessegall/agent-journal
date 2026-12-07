@@ -35,7 +35,7 @@ final readonly class TaskSummaryReader implements SummaryProvider
         // ----------[ Dependencies ]----------
 
         private AssigneeRepository $assignees,
-        private Gate $authorizer,
+        private Gate $gate,
 
     ) {}
 
@@ -84,6 +84,6 @@ final readonly class TaskSummaryReader implements SummaryProvider
 
     private function isReadable(Task $task): bool
     {
-        return $this->authorizer->allows(AccessType::Read->ability(), $task);
+        return $this->gate->allows(AccessType::Read->ability(), $task);
     }
 }

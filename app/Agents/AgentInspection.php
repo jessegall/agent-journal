@@ -16,11 +16,11 @@ use Illuminate\Database\Eloquent\Builder;
  */
 final readonly class AgentInspection
 {
-    public function __construct(private Gate $authorizer) {}
+    public function __construct(private Gate $gate) {}
 
     public function seesEveryAgent(): bool
     {
-        return $this->authorizer->allows(AccessType::InspectAgentCleanup->ability(), Agent::class);
+        return $this->gate->allows(AccessType::InspectAgentCleanup->ability(), Agent::class);
     }
 
     /**

@@ -29,7 +29,7 @@ final readonly class DraftReader implements DraftReaderContract
         // ----------[ Dependencies ]----------
 
         private CurrentActor $actors,
-        private Gate $authorizer,
+        private Gate $gate,
         private SessionProvenance $provenance,
 
     ) {}
@@ -37,7 +37,7 @@ final readonly class DraftReader implements DraftReaderContract
     public function canAdminister(): bool
     {
         return $this->actors->hasActor()
-            && $this->authorizer->allows(AccessType::AdministerDocuments->ability(), Document::class);
+            && $this->gate->allows(AccessType::AdministerDocuments->ability(), Document::class);
     }
 
     public function draft(string $id): RetainedDraftView

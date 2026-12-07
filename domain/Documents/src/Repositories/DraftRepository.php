@@ -31,7 +31,7 @@ final readonly class DraftRepository implements DraftResolverContract
         // ----------[ Dependencies ]----------
 
         private RequestEditor $editors,
-        private Gate $authorizer,
+        private Gate $gate,
 
     ) {}
 
@@ -66,7 +66,7 @@ final readonly class DraftRepository implements DraftResolverContract
                 'holder' => $draft->holderLabel,
             ];
 
-            $canAdminister = $this->authorizer->allows(AccessType::AdministerDocuments->ability(), Document::class);
+            $canAdminister = $this->gate->allows(AccessType::AdministerDocuments->ability(), Document::class);
 
             return DraftState::from($this->stateFields($canAdminister, $held, $draft, $document));
         }

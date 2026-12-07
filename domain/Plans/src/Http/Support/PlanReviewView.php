@@ -32,7 +32,7 @@ final readonly class PlanReviewView
 
     public function __construct(
 
-        private Gate $authorizer,
+        private Gate $gate,
         private AssigneeRepository $assignees,
 
     ) {}
@@ -41,8 +41,8 @@ final readonly class PlanReviewView
     {
         $plan = PlanResolver::one($planId)->resolve();
 
-        $canEdit = $this->authorizer->allows(AccessType::Edit->ability(), $plan);
-        $canDecide = $this->authorizer->allows(AccessType::Admin->ability(), $plan);
+        $canEdit = $this->gate->allows(AccessType::Edit->ability(), $plan);
+        $canDecide = $this->gate->allows(AccessType::Admin->ability(), $plan);
 
         $changes = Option::fromValue($plan->latestReview)->filter(
             static fn (PlanReviewEdition $edition) => $edition->status === PlanReviewStatus::ChangesRequested,

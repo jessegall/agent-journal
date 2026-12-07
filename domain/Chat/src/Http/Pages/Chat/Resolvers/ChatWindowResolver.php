@@ -40,7 +40,7 @@ final class ChatWindowResolver extends PageDataResolver
         private readonly ViewerChatResolver $chats,
         private readonly ChatRequest $request,
         private readonly CurrentActor $actors,
-        private readonly Gate $authorizer,
+        private readonly Gate $gate,
         private readonly ChatAgentReader $agents,
         private readonly ChatWindowReader $pages,
         private readonly AgentList $listing,
@@ -72,7 +72,7 @@ final class ChatWindowResolver extends PageDataResolver
             'selectedAgentId' => $selectedAgentId,
             'conversation' => $conversation,
             'chats' => $this->pages->summariesOf($chats),
-            'canCreateChats' => $this->authorizer->allows(AccessType::Create->ability(), Inbox::class),
+            'canCreateChats' => $this->gate->allows(AccessType::Create->ability(), Inbox::class),
             'addAccountAddress' => $this->addAccountAddress(),
         ]);
     }

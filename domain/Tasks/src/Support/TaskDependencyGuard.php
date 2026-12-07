@@ -32,7 +32,7 @@ final readonly class TaskDependencyGuard
 
         // ----------[ Dependencies ]----------
 
-        private Gate $authorizer,
+        private Gate $gate,
 
     ) {}
 
@@ -41,7 +41,7 @@ final readonly class TaskDependencyGuard
      */
     public function canChange(Task $task): bool
     {
-        $canEdit = $this->authorizer->allows(AccessType::Edit->ability(), $task);
+        $canEdit = $this->gate->allows(AccessType::Edit->ability(), $task);
 
         return $canEdit && ! $task->status->hasEnded();
     }

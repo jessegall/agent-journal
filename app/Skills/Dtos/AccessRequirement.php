@@ -30,8 +30,8 @@ final class AccessRequirement extends Dto
     /**
      * Whether the calling actor's own profile grants the access; a failing policy throws, never answers no.
      */
-    public function isGrantedToCaller(Gate $authorizer): bool
+    public function isGrantedToCaller(Gate $gate): bool
     {
-        return $authorizer->allows($this->access->ability(), $this->policy::model());
+        return $gate->allows($this->access->ability(), $this->policy::model());
     }
 }

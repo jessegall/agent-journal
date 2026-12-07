@@ -63,7 +63,7 @@ final readonly class RetireAgentHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private Gate $authorizer,
+        private Gate $gate,
         private AssignmentStorage $store,
 
     ) {}
@@ -103,7 +103,7 @@ final readonly class RetireAgentHandler implements CommandHandler
             throw AgentRetirementRefused::forCaller($caller, $target->id);
         }
 
-        if ($this->authorizer->denies(AccessType::Delete->ability(), Agent::class)) {
+        if ($this->gate->denies(AccessType::Delete->ability(), Agent::class)) {
             throw ActorNotAllowed::to(AccessType::Delete, 'agent');
         }
     }

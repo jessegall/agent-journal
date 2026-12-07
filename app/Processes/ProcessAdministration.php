@@ -13,10 +13,10 @@ use Illuminate\Contracts\Auth\Access\Gate;
  */
 final readonly class ProcessAdministration
 {
-    public function __construct(private Gate $authorizer) {}
+    public function __construct(private Gate $gate) {}
 
     public function isGrantedToCaller(): bool
     {
-        return $this->authorizer->allows(AccessType::AdministerProcesses->ability(), ShellRequest::class);
+        return $this->gate->allows(AccessType::AdministerProcesses->ability(), ShellRequest::class);
     }
 }
