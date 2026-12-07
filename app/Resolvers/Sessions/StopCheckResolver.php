@@ -9,7 +9,6 @@ use App\Agents\Models\Agent;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Scripts\Dtos\StopCheckReference;
 use App\Sessions\Dtos\StopIdentity;
-use App\Sessions\Enums\StopCheckStatus;
 use App\Sessions\Models\StopCheck;
 use App\Support\Eloquent\AgentSessionScope;
 use App\Support\Eloquent\JournalBuilder;
@@ -31,7 +30,6 @@ use PhpOption\Option;
  * @method StopCheckResolver option(string $id)
  * @method StopCheckResolver collection(string ...$ids)
  * @method StopCheckResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection passedUncertified(int $limit)
  * @method ScopedRecordSelection forStop(StopIdentity $stop)
  * @method StopCheckResolver agentFor(StopCheckReference $attempt)
  * @method ScopedRecordSelection withIdAndResults(string $attemptId)
@@ -44,21 +42,6 @@ class StopCheckResolver extends ModelResolver
     public static function modelClass(): string
     {
         return StopCheck::class;
-    }
-
-    /**
-     * Attempts whose final checks passed and whose work is not yet certified, oldest first: their stop was answered before the host reported, or never came back.
-     *
-     * @return ScopedRecordSelection<StopCheck>
-     */
-    protected static function scopePassedUncertified(int $limit): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->withoutGlobalScope(AgentSessionScope::class)
-            ->inState(StopCheckStatus::Passed)
-            ->uncertified()
-            ->oldestFirst()
-            ->limit($limit));
     }
 
     /**

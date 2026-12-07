@@ -53,6 +53,11 @@ final class StopCheck extends JournalModel implements RootModel
     use StopCheckRelationApi;
 
     /**
+     * The most passed stops one certification pass certifies.
+     */
+    public const int CERTIFICATION_BATCH = 20;
+
+    /**
      * The workspace generation every attempt is asked under until the host counts the changes it admits.
      */
     public const int FIRST_GENERATION = 0;
@@ -243,6 +248,21 @@ final class StopCheck extends JournalModel implements RootModel
     protected function settled(Builder $query): void
     {
         $query->where('status', '!=', StopCheckStatus::Pending->value);
+    }
+
+    /**
+     * A batch of the passed attempts not certified yet, in any session, oldest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function certificationBatch(Builder $query): void
+    {
+        $query->withoutGlobalScope(AgentSessionScope::class)
+            ->inState(StopCheckStatus::Passed)
+            ->uncertified()
+            ->oldestFirst()
+            ->limit(self::CERTIFICATION_BATCH);
     }
 
     /**

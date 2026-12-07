@@ -7,7 +7,15 @@ namespace App\Sessions\Commands\CertifyPassedStops;
 use App\Access\Contracts\CleanupAdmission;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Sessions\StopCheckResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Sessions\Models\StopCheck;
+use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
+use Illuminate\Support\Collection;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(StopCheck::class, new PredicateScope('certificationBatch'))]
 
 /**
  * Certifies a bounded batch of passed, uncertified stops under the engine's hooks.certify grant.
@@ -15,16 +23,14 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class CertifyPassedStopsHandler implements CommandHandler
 {
     /**
-     * The most stops one pass certifies.
+     * @param  StopCheckResolver<Collection<int, StopCheck>>  $passed
      */
-    private const int PASS_LIMIT = 20;
-
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private StopCheckResolver $check,
+        #[Resolve(Resolve::COLLECTION)]
+        private StopCheckResolver $passed,
 
         // ----------[ Dependencies ]----------
 
@@ -36,7 +42,7 @@ final readonly class CertifyPassedStopsHandler implements CommandHandler
     {
         $this->access->assertCleanupGranted(CertifyPassedStopsCommand::CLEANUP_SCOPE);
 
-        foreach ($this->check->passedUncertified(self::PASS_LIMIT)->many()->resolve() as $attempt) {
+        foreach ($this->passed->resolve() as $attempt) {
             $attempt->certify();
         }
     }
