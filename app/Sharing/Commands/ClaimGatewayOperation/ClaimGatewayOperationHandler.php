@@ -15,10 +15,17 @@ use App\Sharing\Models\ShareGatewayEndpoint;
 use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Support\ClaimedGatewayOperation;
 use App\Sharing\Support\GatewayRunHolder;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(ShareGatewayOperation::class, new PredicateScope('nextClaimable'))]
 
 /**
  * Claims a gateway operation for the run, which takes the installation over from older runs. An open reuses the run's
@@ -27,15 +34,19 @@ use PhpOption\Some;
  */
 final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
 {
+    /**
+     * @param  ShareGatewayOperationResolver<Option<ShareGatewayOperation>>  $named
+     * @param  ShareGatewayOperationResolver<Option<ShareGatewayOperation>>  $next
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private ShareGatewayOperationResolver $operation,
+        #[Optional, Bind('namedOperationId'), Scoped]
+        private ShareGatewayOperationResolver $named,
 
-        #[Resolver]
-        private ShareGatewayConfigurationResolver $configuration,
+        #[Optional]
+        private ShareGatewayOperationResolver $next,
 
         // ----------[ Dependencies ]----------
 
@@ -49,42 +60,33 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
     public function handle(ClaimGatewayOperationCommand $command): Option
     {
         $this->runs->hold($command->runId);
-        $found = $this->operationIdOf($command);
+        $found = $this->operationOf($command);
 
         if ($found->isEmpty()) {
             return None::create();
         }
 
-        return $this->claimById($found->get(), $command->runId);
+        $configurationId = $found->get()->share_gateway_configuration_id;
+        $configuration = ShareGatewayConfigurationResolver::locking()->one($configurationId)->resolve();
+        $running = $configuration->runningEndpointOf($command->runId);
+        $operation = $configuration->shareGatewayOperations()->findOrFail($found->get()->id);
+
+        return $this->claim($operation, $running, $configuration, $command->runId);
     }
 
     /**
-     * The operation the command names, or else the next one any run may claim.
+     * The operation the command names, or else the next one any run may claim; read unlocked, so its configuration
+     * is locked before it.
      *
-     * @return Option<string>
+     * @return Option<ShareGatewayOperation>
      */
-    private function operationIdOf(ClaimGatewayOperationCommand $command): Option
+    private function operationOf(ClaimGatewayOperationCommand $command): Option
     {
         if ($command->operationId !== null) {
-            return new Some($command->operationId);
+            return $this->named->resolve();
         }
 
-        return $this->operation->nextClaimable()->resolve();
-    }
-
-    /**
-     * Claims the operation with its configuration locked first, then the operation.
-     *
-     * @return Option<ClaimedGatewayOperation>
-     */
-    private function claimById(string $operationId, string $runId): Option
-    {
-        $configurationId = $this->operation->one($operationId)->resolve()->share_gateway_configuration_id;
-        $configuration = $this->configuration->ofId($configurationId)->locked()->one()->resolve();
-        $running = $configuration->runningEndpointOf($runId);
-        $operation = $this->operation->ofId($operationId)->locked()->one()->resolve();
-
-        return $this->claim($operation, $running, $configuration, $runId);
+        return $this->next->resolve();
     }
 
     /**

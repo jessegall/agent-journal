@@ -29,7 +29,6 @@ use PhpOption\Option;
  * @method ShareGatewayOperationResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection unfinishedOpensFor(string $configurationId)
  * @method ScopedRecordSelection unfinishedClaimedByOtherThan(string $runId)
- * @method ShareGatewayOperationResolver nextClaimable()
  * @method ShareGatewayOperationResolver configurationsWaitingToOpen(list $ids)
  */
 class ShareGatewayOperationResolver extends ModelResolver
@@ -63,28 +62,6 @@ class ShareGatewayOperationResolver extends ModelResolver
     protected static function scopeUnfinishedClaimedByOtherThan(string $runId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->unfinished()->claimedByOtherThan($runId));
-    }
-
-    /**
-     * The id of the oldest operation no run holds now: never claimed, or claimed under a lease that ran out without an
-     * outcome.
-     *
-     * @return ShareGatewayOperationResolver<Option<string>>
-     */
-    protected static function scopeNextClaimable(): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readNextClaimable($query));
-    }
-
-    /**
-     * @param  JournalBuilder<ShareGatewayOperation>  $query
-     * @return Option<string>
-     */
-    private static function readNextClaimable(JournalBuilder $query): Option
-    {
-        $shareGatewayOperationValue = $query->claimable()->oldestFirst()->value('id');
-
-        return Option::fromValue($shareGatewayOperationValue)->map(strval(...));
     }
 
     /**

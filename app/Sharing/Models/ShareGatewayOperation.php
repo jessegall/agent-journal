@@ -213,6 +213,17 @@ final class ShareGatewayOperation extends JournalModel implements RootModel
     // ----------[ Scopes ]----------
 
     /**
+     * The claimable operations, the oldest first, so the first is the one any run claims next.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function nextClaimable(Builder $query): void
+    {
+        $query->claimable()->oldestFirst();
+    }
+
+    /**
      * @param  Builder<self>  $query
      */
     #[Scope]
