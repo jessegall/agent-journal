@@ -14,10 +14,9 @@ use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\ProjectFolder;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
+use PhpOption\Option;
 
 /**
  * The one way an agent's projects change: the agent works in exactly the set given from its next start, each project
@@ -32,9 +31,6 @@ final readonly class AgentProjectAssignment
     public function __construct(
 
         // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private AgentSessionResolver $session,
 
         #[Lock]
         private ProjectFolderResolver $folder,
@@ -172,7 +168,8 @@ final readonly class AgentProjectAssignment
      */
     private function assertNotInTerminal(Agent $agent): void
     {
-        $session = $this->session->latestFor($agent->id)->optional()->resolve();
+        $unlocked = AgentResolver::one($agent->id)->resolve();
+        $session = Option::fromValue($unlocked->latestSession);
         $inTerminal = $session->filter(static fn (AgentSession $latest) => $latest->host_machine_folder_id !== null);
 
         if ($inTerminal->isDefined()) {

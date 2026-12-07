@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
-use App\Resolvers\Inboxes\InboxResolver;
 use App\Actors\ActorReference;
 use App\Agents\Commands\DispatchSubagent\DispatchSubagentCommand;
 use App\Agents\Commands\SetAgentDispatch\SetAgentDispatchCommand;
@@ -21,7 +20,7 @@ use App\Messages\Models\Message;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Dtos\RefusedGrant;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Inboxes\InboxResolver;
 use Tests\Fixtures\Profiles\TestProposal;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -48,7 +47,7 @@ final class DispatchSubagentTest extends TestCase
 
         $this->journal->owner()->installProfiles()->installInboxes()->agent('Lead');
         $lead = $this->journal->agentCalled('Lead');
-        $this->accountId = AgentSessionResolver::latestFor($lead->id)->one()->resolve()->account_id;
+        $this->accountId = AgentResolver::one($lead->id)->resolve()->latestSession->account_id;
     }
 
     public function test_a_child_starts_under_its_parent_with_the_brief_in_their_shared_inbox(): void

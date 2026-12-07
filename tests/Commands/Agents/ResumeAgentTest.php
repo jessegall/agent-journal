@@ -8,7 +8,6 @@ use App\Agents\Commands\ResumeAgent\ResumeAgentCommand;
 use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Data\TurnRequest;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -26,7 +25,7 @@ final class ResumeAgentTest extends TestCase
     public function test_an_ended_agent_gets_a_new_session_like_its_last(): void
     {
         $agent = $this->journal->owner()->createAgent('Main');
-        $ended = AgentSessionResolver::latestFor($agent->id)->optional()->resolve()->getOrElse(null);
+        $ended = AgentResolver::one($agent->id)->resolve()->latestSession;
         $this->journal->asOwner(new StopAgentCommand($agent->id));
 
         $request = $this->resume(TurnRequest::forSession($ended ?? $this->fail('No session.'), 'Go on.', []));

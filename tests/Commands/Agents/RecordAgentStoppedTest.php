@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
-use App\Resolvers\Messages\MessageResolver;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\AgentTextRenderer as AgentTextRendererContract;
 use App\Agents\Commands\RecordAgentStopped\RecordAgentStoppedCommand;
 use App\Agents\Dtos\AgentText;
 use App\Messages\Commands\ReadUnreadMessages\ReadUnreadMessagesCommand;
 use App\Messages\Models\Message;
-use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Agents\AgentResolver;
+use App\Resolvers\Messages\MessageResolver;
 use App\States\Data\StackTarget;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -81,7 +81,7 @@ final class RecordAgentStoppedTest extends TestCase
 
     private function stopOf(string $agentId, string $turn): RecordAgentStoppedCommand
     {
-        $session = AgentSessionResolver::latestFor($agentId)->optional()->resolve()->getOrElse(null);
+        $session = AgentResolver::one($agentId)->resolve()->latestSession;
         $seed = "{$agentId}-{$turn}";
         $turnId = substr(md5($seed), 0, 26);
 
