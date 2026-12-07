@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Skills;
 
 use App\Access\Dtos\OwnerAuthority;
+use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
@@ -14,7 +15,6 @@ use App\Skills\Commands\RetireSkill\RetireSkillCommand;
 use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Dtos\SectionDraft;
 use App\Skills\Dtos\SkillDraft;
-use App\Skills\Exceptions\SkillOwnerRequired;
 use App\Skills\Models\Skill;
 use Illuminate\Support\Facades\Artisan;
 use Tests\Support\CommitsHookRecords;
@@ -67,7 +67,7 @@ final class RetireSkillTest extends TestCase
         $this->assertCount(1, array_values(Skill::query()->whereKey($created->skillId)->firstOrFail()->newestRevisions(10)->all()));
     }
 
-    public function test_another_owner_cannot_retire_it(): void
+    public function test_an_agent_cannot_retire_a_skill_it_does_not_own(): void
     {
         $created = $this->as(
             7,
@@ -78,9 +78,12 @@ final class RetireSkillTest extends TestCase
             ),
         );
 
-        $this->expectException(SkillOwnerRequired::class);
+        $retire = new RetireSkillCommand(skill: $created->skillId, expectedRevision: 1, requestId: 'retire-1');
 
-        $this->as(8, new RetireSkillCommand(skill: $created->skillId, expectedRevision: 1, requestId: 'retire-1'));
+        $this->journal->owner()->agent('Planner')->actAs('Planner')->assertRefused(
+            ActorNotAllowed::class,
+            fn () => $this->journal->run($retire),
+        );
     }
 
     /**

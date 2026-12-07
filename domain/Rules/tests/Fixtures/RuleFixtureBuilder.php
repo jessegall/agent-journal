@@ -38,17 +38,12 @@ final class RuleFixtureBuilder
     }
 
     /**
-     * A rule the proposer put forward and the approver, another user, approved.
+     * A rule the proposer put forward and someone else approved.
      */
-    public function holdingRule(
-        string $name,
-        string $text,
-        string $proposer,
-        string $approver,
-        string $reason = self::REASON,
-    ): self {
+    public function holdingRule(string $name, string $text, string $proposer, string $reason = self::REASON): self
+    {
         $rule = $this->proposedRule($name, $text, $proposer, $reason)->ruleCalled($name);
-        $rule->approveBy($this->journal->actorCalled($approver), $rule->projectOwner());
+        $rule->approve($rule->projectOwner());
 
         return $this;
     }

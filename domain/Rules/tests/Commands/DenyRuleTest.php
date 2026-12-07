@@ -62,7 +62,7 @@ final class DenyRuleTest extends TestCase
     public function test_a_rule_that_holds_cannot_be_refused(): void
     {
         $active = $this->journal->fixtures(RuleFixtureBuilder::class)
-            ->holdingRule('Held', 'Held rule.', proposer: 'Planner', approver: 'Owner')
+            ->holdingRule('Held', 'Held rule.', proposer: 'Planner')
             ->ruleCalled('Held');
 
         $this->assertThrows(fn () => $this->journal->run(new DenyRuleCommand($active->id)), RuleNotProposed::class);

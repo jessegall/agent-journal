@@ -27,7 +27,7 @@ final class RuleFixturesTest extends TestCase
         parent::setUp();
 
         $this->rules = $this->journal->agent('Planner')->user('Colleague')->owner()->fixtures(RuleFixtureBuilder::class)
-            ->holdingRule('Held', 'Held rule.', proposer: 'Colleague', approver: 'Owner');
+            ->holdingRule('Held', 'Held rule.', proposer: 'Colleague');
     }
 
     public function test_an_agent_can_not_remove_a_rule_and_it_still_holds(): void
