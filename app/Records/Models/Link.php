@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Records\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
@@ -42,7 +43,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * @mixin \Eloquent
  */
 #[Table('links')]
-final class Link extends MorphPivot implements EventSource, Identifiable, LockingModel, ProjectOwned
+final class Link extends MorphPivot implements EventSource, Identifiable, LockingModel, ProjectOwned, RootModel
 {
     use BuildsJournalQueries;
     use CountsPivotLoads;

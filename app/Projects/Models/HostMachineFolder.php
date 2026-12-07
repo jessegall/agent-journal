@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Projects\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Events\HostMachineFolderConnected;
 use App\Projects\Events\HostMachineFolderRemoved;
@@ -32,7 +33,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @mixin \Eloquent
  */
-final class HostMachineFolder extends JournalModel
+final class HostMachineFolder extends JournalModel implements RootModel
 {
     use BelongsToOneActor;
     use Linkable;

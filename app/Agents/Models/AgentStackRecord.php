@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Actors\ActorReference;
 use App\Agents\Enums\StackStatus;
 use App\Agents\Events\AgentStackClosed;
@@ -44,7 +45,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class AgentStackRecord extends JournalModel
+final class AgentStackRecord extends JournalModel implements RootModel
 {
     use Linkable;
     use OrdersById;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Bus\CommandName;
 use App\Bus\Contracts\ReceiptCommand;
 use App\Mcp\Concerns\Linkable;
@@ -53,7 +54,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class ShellReceipt extends JournalModel
+final class ShellReceipt extends JournalModel implements RootModel
 {
     use Linkable;
 
