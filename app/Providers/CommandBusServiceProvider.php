@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Access\Contracts\OperationRepository as OperationResolverContract;
-use App\Access\Repositories\OperationRepository;
 use App\Bus\AcceptedReceipt;
 use App\Bus\CommandEnd;
 use App\Bus\CommandOriginCheckSupplier;
@@ -154,7 +152,6 @@ final class CommandBusServiceProvider extends ServiceProvider
     {
         $this->app->alias(RequestKey::class, RequestKeyContract::class);
         $this->app->bind(CommandEndContract::class, CommandEnd::class);
-        $this->app->bind(OperationResolverContract::class, OperationRepository::class);
         $this->app->bind(RefusalMapperContract::class, RefusalMapper::class);
         $this->app->bind(OwnerCommandsContract::class, OwnerCommandDispatcher::class);
         $this->app->scoped(AcceptedReceipt::class);

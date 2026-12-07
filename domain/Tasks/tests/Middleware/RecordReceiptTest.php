@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Middleware;
 
-use App\Access\Contracts\OperationRepository;
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
@@ -14,6 +13,7 @@ use App\Bus\Exceptions\RequestKeyMissing;
 use App\Bus\Middleware\RecordReceipt;
 use App\Bus\RequestKey;
 use App\Http\Middleware\Web\ReadIdempotencyKey;
+use App\Mcp\Support\OperationResolver;
 use App\Records\Models\AssignmentRecord;
 use App\Sessions\Models\SessionToken;
 use App\Shell\Enums\ReceiptStatus;
@@ -90,7 +90,7 @@ final class RecordReceiptTest extends TestCase
 
         $this->assertSame(
             ReceiptStatus::Completed,
-            $this->app->make(OperationRepository::class)->operation(self::KEY)->status,
+            OperationResolver::of(self::KEY)->resolve()->status,
         );
     }
 

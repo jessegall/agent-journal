@@ -31,7 +31,6 @@ use PhpOption\Option;
  * @method ShellReceiptResolver forCallerRequest(ReceiptCaller $caller, string $command, string $requestKey)
  * @method ShellReceiptResolver lockedFor(ReceiptCaller $caller, class-string $command, string $requestKey)
  * @method ScopedRecordSelection withRequestKey(string $requestKey)
- * @method ScopedRecordSelection currentWithRequestKey(string $requestKey)
  */
 class ShellReceiptResolver extends ModelResolver
 {
@@ -144,18 +143,5 @@ class ShellReceiptResolver extends ModelResolver
     protected static function scopeWithRequestKey(string $requestKey): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withRequestKey($requestKey));
-    }
-
-    /**
-     * The newest receipt of this request key under the current contract.
-     *
-     * @return ScopedRecordSelection<ShellReceipt>
-     */
-    protected static function scopeCurrentWithRequestKey(string $requestKey): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->withContractMajor(ShellReceipt::CONTRACT_MAJOR)
-            ->withRequestKey($requestKey)
-            ->newestCreatedFirst());
     }
 }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Middleware;
 
-use App\Access\Contracts\OperationRepository;
 use App\Access\Exceptions\OperationUnavailable;
 use App\Actors\ActorStore;
 use App\Bus\Contracts\CommandBus;
@@ -14,6 +13,7 @@ use App\Bus\Middleware\ValidateCommand;
 use App\Bus\RefusalMapper;
 use App\Bus\RequestKey;
 use App\Data\Validation\Rules\OneLineRule;
+use App\Mcp\Support\OperationResolver;
 use App\States\Engine\Enums\RefusalCode;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Validator;
@@ -107,7 +107,7 @@ final class ValidateCommandTest extends TestCase
 
         $this->assertThrows(fn () => $bus->run(new LimitNoteCommand('sixsix')), CommandInputInvalid::class);
         $this->assertThrows(
-            fn () => $this->app->make(OperationRepository::class)->operation(self::KEY),
+            fn () => OperationResolver::of(self::KEY)->resolve(),
             OperationUnavailable::class,
         );
 

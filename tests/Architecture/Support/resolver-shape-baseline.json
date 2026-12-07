@@ -3,7 +3,6 @@
     "app/Access/InboxEligibility.php: shape 2: #[Resolver] on UserResolver $user": 1,
     "app/Access/InboxEligibility.php: shape 6: UserResolver->enabledIds() is a maker": 1,
     "app/Access/InboxEligibility.php: shape 6: UserResolver->isEnabledUser() is a maker": 1,
-    "app/Access/Repositories/OperationRepository.php: shape 8: ShellReceiptResolver::currentWithRequestKey()": 1,
     "app/Access/ShellAdmission.php: shape 1: ProcessRunResolver $run is a target for makers": 1,
     "app/Access/ShellAdmission.php: shape 1: ShellCommandClassificationResolver $classification is a target for makers": 1,
     "app/Access/ShellAdmission.php: shape 2: #[Resolver] on ProcessRunResolver $run": 1,

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Mcp\Support;
 
-use App\Access\Contracts\OperationRepository;
 use App\Access\Exceptions\OperationUnavailable;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
@@ -15,7 +14,7 @@ use App\Support\RecordedWrite;
  * result, and up to 20 outcomes per page, each page read again for the calling session. A key this session
  * never wrote under, or whose write rolled back, reads as unknown.
  */
-final readonly class McpOperationReader
+final readonly class OperationReadResult
 {
     public const string TOOL = 'operations_read';
 
@@ -24,7 +23,6 @@ final readonly class McpOperationReader
     private const string UNKNOWN = 'unknown';
 
     public function __construct(
-        private OperationRepository $operations,
         private ContinuationCodec $continuations,
         private ResultBudget $budget,
     ) {}
@@ -34,7 +32,7 @@ final readonly class McpOperationReader
         $offset = $this->offset($cursor, $requestKey);
 
         try {
-            $operation = $this->operations->operation($requestKey);
+            $operation = OperationResolver::of($requestKey)->resolve();
         } catch (OperationUnavailable) {
             return ToolResult::succeeded(['request_key' => $requestKey, 'state' => self::UNKNOWN], []);
         }
