@@ -7,7 +7,6 @@ namespace App\Agents\Commands\OpenObservedTurn;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Sessions\SessionPolicyResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
@@ -25,8 +24,6 @@ final readonly class OpenObservedTurnHandler implements CommandHandler
         #[Bind('request.sessionId'), Lock]
         private AgentSessionResolver $session,
 
-        #[Resolver]
-        private SessionPolicyResolver $policy,
 
     ) {}
 
@@ -36,7 +33,7 @@ final readonly class OpenObservedTurnHandler implements CommandHandler
     public function handle(OpenObservedTurnCommand $command): void
     {
         $session = $this->session->resolve();
-        $this->policy->frozenFor($command->request->sessionId)->resolve();
+        $session->frozenPolicy();
         $turn = SessionTurn::create($command->request);
 
         if ($turn === null) {

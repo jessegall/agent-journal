@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions;
 
-use App\Resolvers\Sessions\SessionPolicyResolver;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Contracts\SessionPolicyReader as SessionPolicyReaderContract;
 use App\Sessions\Dtos\StartPolicy;
 use App\Support\Resolver\Attributes\Resolver;
@@ -18,18 +18,16 @@ final readonly class SessionPolicyReader implements SessionPolicyReaderContract
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private SessionPolicyResolver $policy,
 
     ) {}
 
     public function policyFor(string $sessionId): StartPolicy
     {
-        return $this->policy->forSession($sessionId)->one()->resolve()->policy;
+        return AgentSessionResolver::one($sessionId)->resolve()->frozenPolicy()->policy;
     }
 
     public function isFrozenFor(string $sessionId): bool
     {
-        return $this->policy->isFrozenFor($sessionId)->resolve();
+        return AgentSessionResolver::one($sessionId)->resolve()->hasFrozenPolicy();
     }
 }

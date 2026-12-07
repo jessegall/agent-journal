@@ -476,7 +476,12 @@ final class AgentSession extends JournalModel implements RootModel
      */
     public function frozenPolicy(): SessionPolicy
     {
-        return $this->policy ?? throw StartRefused::withoutFrozenPolicy($this->id);
+        return Option::fromValue($this->policy)->getOrThrow(StartRefused::withoutFrozenPolicy($this->id));
+    }
+
+    public function hasFrozenPolicy(): bool
+    {
+        return $this->policy()->exists();
     }
 
     /**
