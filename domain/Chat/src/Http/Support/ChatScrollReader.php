@@ -24,6 +24,7 @@ use Domain\Chat\Http\Pages\Chat\Resolvers\ChatHistoryResolver;
 use Domain\Chat\Http\Pages\Chat\Resolvers\DockCardsResolver;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Requests\ChatScrollRequest;
+use Domain\Chat\Models\Chat;
 use Domain\Chat\Resolvers\ChatResolver;
 use Domain\Chat\Support\Docking\DockPageReader;
 use Inertia\Inertia;
@@ -264,13 +265,14 @@ final readonly class ChatScrollReader
             return null;
         }
 
-        $chat = ChatResolver::option($inbox->get())->resolve();
+        $chat = ChatResolver::option($inbox->get())->resolve()->filter($this->isViewersChat(...));
 
-        if ($chat->isEmpty() || ! $chat->get()->isAttachedTo($this->actors->actor())) {
-            return null;
-        }
+        return $chat->isDefined() ? new ChatScrollSubject($inbox->get(), null) : null;
+    }
 
-        return new ChatScrollSubject($inbox->get(), null);
+    private function isViewersChat(Chat $chat): bool
+    {
+        return $chat->isAttachedTo($this->actors->actor());
     }
 
     private function editorSubject(): ChatScrollSubject|null
