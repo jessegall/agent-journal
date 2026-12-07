@@ -7,7 +7,6 @@ namespace Tests\Commands\Agents;
 use App\Agents\Commands\RetireAgent\RetireAgentCommand;
 use App\Agents\Models\Agent;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Agents\AgentSessionResolver;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
@@ -30,6 +29,6 @@ final class RetireAgentTest extends TestCase
         $this->journal->asOwner(new RetireAgentCommand($writer->id));
 
         $this->assertTrue(AgentResolver::option($writer->id)->resolve()->get()->isRetired());
-        $this->assertNull(AgentSessionResolver::liveFor($writer->id)->optional()->resolve()->getOrElse(null));
+        $this->assertNull(AgentResolver::one($writer->id)->resolve()->liveSession);
     }
 }

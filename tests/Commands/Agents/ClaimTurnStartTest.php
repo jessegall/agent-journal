@@ -13,6 +13,7 @@ use App\Bus\Enums\CommandEntry;
 use App\Drivers\Exceptions\TerminalStartRefused;
 use App\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
 use App\Profiles\ProfileKey;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
@@ -88,7 +89,7 @@ final class ClaimTurnStartTest extends TestCase
 
     private function admitted(string $agentId): TurnRequest
     {
-        $session = AgentSessionResolver::liveFor($agentId)->optional()->resolve()->getOrElse(null) ?? $this->fail('No session.');
+        $session = AgentResolver::one($agentId)->resolve()->liveSession ?? $this->fail('No session.');
         $request = TurnRequest::forSession($session, 'Go on.', []);
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
 

@@ -17,7 +17,7 @@ use App\Messages\Exceptions\InboxUnavailable;
 use App\Messages\Models\Message;
 use App\Projects\Exceptions\CrossProjectEdge;
 use App\Records\Exceptions\RecordUnavailable;
-use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
@@ -251,7 +251,7 @@ final class SendMessageTest extends TestCase
 
         $this->assertNull(Message::query()->findOrFail($ownersId)->driver_key);
         $this->assertEquals(
-            AgentSessionResolver::liveFor($builder->id)->one()->resolve()->driver_key,
+            AgentResolver::one($builder->id)->resolve()->liveSession->driver_key,
             Message::query()->findOrFail($buildersId)->driver_key,
         );
         $this->assertNotNull(Message::query()->findOrFail($buildersId)->driver_key);

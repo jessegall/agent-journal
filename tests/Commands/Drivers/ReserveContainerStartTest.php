@@ -7,7 +7,7 @@ namespace Tests\Commands\Drivers;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Bus\Enums\CommandEntry;
 use App\Drivers\Commands\ReserveContainerStart\ReserveContainerStartCommand;
-use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Data\TurnRequest;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -21,7 +21,7 @@ final class ReserveContainerStartTest extends TestCase
     public function test_a_reserved_turn_keeps_its_first_start_descriptor(): void
     {
         $agent = $this->journal->owner()->createAgent('Writer');
-        $session = AgentSessionResolver::liveFor($agent->id)->optional()->resolve()->getOrElse(null) ?? $this->fail('The agent runs no session.');
+        $session = AgentResolver::one($agent->id)->resolve()->liveSession ?? $this->fail('The agent runs no session.');
         $request = TurnRequest::forSession($session, 'Review the draft.', []);
 
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));

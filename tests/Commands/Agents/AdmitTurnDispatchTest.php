@@ -9,6 +9,7 @@ use App\Agents\Commands\ClaimTurnDispatch\ClaimTurnDispatchCommand;
 use App\Agents\Data\TurnDispatchClaim;
 use App\Agents\Models\AgentSession;
 use App\Bus\Enums\CommandEntry;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
@@ -56,7 +57,7 @@ final class AdmitTurnDispatchTest extends TestCase
     {
         $agent = $this->journal->owner()->createAgent('Main');
 
-        return AgentSessionResolver::liveFor($agent->id)->optional()->resolve()->getOrElse(null) ?? $this->fail('No session.');
+        return AgentResolver::one($agent->id)->resolve()->liveSession ?? $this->fail('No session.');
     }
 
     private function requested(AgentSession $session, string $prompt): TurnRequest

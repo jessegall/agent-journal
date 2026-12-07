@@ -7,6 +7,7 @@ namespace Tests\Commands\Agents;
 use App\Agents\Commands\FailTurn\FailTurnCommand;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Bus\Enums\CommandEntry;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
@@ -26,7 +27,7 @@ final class FailTurnTest extends TestCase
 
     public function test_a_reserved_turn_fails_and_frees_the_session(): void
     {
-        $session = AgentSessionResolver::liveFor($this->journal->owner()->createAgent('Main')->id)->optional()->resolve()->getOrElse(null) ?? $this->fail('No session.');
+        $session = AgentResolver::one($this->journal->owner()->createAgent('Main')->id)->resolve()->liveSession ?? $this->fail('No session.');
         $request = TurnRequest::forSession($session, 'Go on.', []);
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
 

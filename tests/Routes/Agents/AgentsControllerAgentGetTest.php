@@ -6,7 +6,7 @@ namespace Tests\Routes\Agents;
 
 use App\Http\ChildPages\ChildPageVisit;
 use App\Http\Layouts\Agents\AgentsPageLayout;
-use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Agents\AgentResolver;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -24,7 +24,7 @@ final class AgentsControllerAgentGetTest extends GuardedRouteEntryTestCase
     {
         $this->journal->owner()->installProfiles()->installInboxes()->agent('Writer')->subagent('Writer', 'Reader');
         $writer = $this->journal->agentCalled('Writer');
-        $session = AgentSessionResolver::liveFor($writer->id)->optional()->resolve()->getOrElse(null);
+        $session = AgentResolver::one($writer->id)->resolve()->liveSession;
 
         $address = route('agents.agent', ['agent' => $writer->id]);
 

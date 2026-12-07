@@ -9,6 +9,7 @@ use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentSession;
 use App\Bus\Enums\CommandEntry;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\TurnAdmission;
@@ -71,7 +72,7 @@ final class StartTurnTest extends TestCase
 
     private function sessionOf(string $agentId): AgentSession
     {
-        return AgentSessionResolver::liveFor($agentId)->optional()->resolve()->getOrElse(null) ?? $this->fail('The agent runs no session.');
+        return AgentResolver::one($agentId)->resolve()->liveSession ?? $this->fail('The agent runs no session.');
     }
 
     private function admit(TurnRequest $request): TurnAdmission

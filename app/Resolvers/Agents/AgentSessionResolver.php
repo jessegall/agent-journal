@@ -30,7 +30,6 @@ use PhpOption\Option;
  * @method AgentSessionResolver option(string $id)
  * @method AgentSessionResolver collection(string ...$ids)
  * @method AgentSessionResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection liveFor(string $agentId)
  * @method ScopedRecordSelection latestFor(string $agentId)
  * @method AgentSessionResolver recentForAccounts(list $ids, int $limit)
  * @method AgentSessionResolver runningCountsFor(list $accountIds)
@@ -70,16 +69,6 @@ class AgentSessionResolver extends ModelResolver
     public function running(): static
     {
         return $this->within(new PredicateScope('running'));
-    }
-
-    /**
-     * The agent's most recent running session, or null when none runs.
-     *
-     * @return ScopedRecordSelection<AgentSession>
-     */
-    protected static function scopeLiveFor(string $agentId): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->runningFor($agentId)->newestFirst());
     }
 
     /**

@@ -10,7 +10,7 @@ use App\Agents\Commands\FailTurn\FailTurnCommand;
 use App\Agents\Commands\SettleTurnDispatch\SettleTurnDispatchCommand;
 use App\Agents\Data\TurnDispatchClaim;
 use App\Bus\Enums\CommandEntry;
-use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Sessions\TurnDispatchResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Models\TurnDispatch;
@@ -52,7 +52,7 @@ final class SettleTurnDispatchTest extends TestCase
     private function admitted(): TurnDispatchClaim
     {
         $agent = $this->journal->owner()->createAgent('Main');
-        $session = AgentSessionResolver::liveFor($agent->id)->optional()->resolve()->getOrElse(null) ?? $this->fail('No session.');
+        $session = AgentResolver::one($agent->id)->resolve()->liveSession ?? $this->fail('No session.');
         TurnDispatch::create(TurnRequest::forSession($session, 'Go on.', []));
         $claim = $this->journal->runAsJournal(
             CommandEntry::DriverWorker,

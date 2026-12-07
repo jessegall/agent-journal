@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Machinery\Sessions;
 
 use App\Agents\Models\AgentSession;
-use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
@@ -31,7 +31,7 @@ final class SessionTurnTest extends TestCase
     {
         parent::setUp();
 
-        $this->session = AgentSessionResolver::liveFor($this->journal->owner()->createAgent('Main')->id)->optional()->resolve()->getOrElse(null)
+        $this->session = AgentResolver::one($this->journal->owner()->createAgent('Main')->id)->resolve()->liveSession
             ?? $this->fail('The agent runs no session.');
     }
 

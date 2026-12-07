@@ -15,10 +15,11 @@ use App\Messages\Contracts\MessageSender;
 use App\Messages\Enums\MessagePurpose;
 use App\Messages\Models\Message;
 use App\Resolvers\Actors\DefaultInboxHolderResolver;
-use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\ConnectionInterface;
+use PhpOption\Option;
 
 /**
  * The inboxes a test arranges, stored as the journal stores them: an actor's default inbox, an inbox two actors
@@ -69,7 +70,7 @@ final readonly class FixtureInboxBuilder
         $number = $locked->takeMessageNumber();
 
         $from = ActorReference::of($sender);
-        $session = AgentSessionResolver::liveFor($from->id)->optional()->resolve();
+        $session = Option::fromValue(AgentResolver::one($from->id)->resolve()->liveSession);
         $driverKey = $session->map(static fn (AgentSession $running) => $running->driver_key);
 
         return $locked->createMessage($number, $from, $body, null, MessagePurpose::Message, $driverKey);

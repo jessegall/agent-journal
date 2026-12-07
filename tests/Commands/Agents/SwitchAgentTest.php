@@ -9,7 +9,7 @@ use App\Agents\Exceptions\StartRefused;
 use App\Drivers\DriverKey;
 use App\Drivers\Exceptions\TerminalDriverFixed;
 use App\Drivers\Exceptions\TerminalStartRefused;
-use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Commands\EndAgentSession\EndAgentSessionCommand;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -42,7 +42,7 @@ final class SwitchAgentTest extends TestCase
 
         $this->assertSame(
             $session->id,
-            AgentSessionResolver::liveFor($session->agent_id)->optional()->resolve()->getOrElse(null)?->id,
+            AgentResolver::one($session->agent_id)->resolve()->liveSession?->id,
         );
         $this->assertSame('opus', $session->refresh()->model);
     }
@@ -60,12 +60,12 @@ final class SwitchAgentTest extends TestCase
         $this->assertTrue($session->refresh()->isDeparting());
         $this->assertSame(
             $session->id,
-            AgentSessionResolver::liveFor($session->agent_id)->optional()->resolve()->getOrElse(null)?->id,
+            AgentResolver::one($session->agent_id)->resolve()->liveSession?->id,
         );
 
         $this->journal->asSystem(new EndAgentSessionCommand($session->id));
 
-        $live = AgentSessionResolver::liveFor($session->agent_id)->optional()->resolve()->getOrElse(null);
+        $live = AgentResolver::one($session->agent_id)->resolve()->liveSession;
         $this->assertNotSame($session->id, $live?->id);
         $this->assertSame($home->id, $live?->account_id);
         $this->assertSame($session->effort, $live?->effort);
