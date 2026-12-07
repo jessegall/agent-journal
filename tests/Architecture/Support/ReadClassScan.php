@@ -15,18 +15,18 @@ use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * Every class named for a read (a Reader, a Query or a Finder), with the classes it calls statically, makes with new
+ * Every class named for a read (a Reader, a Query, a Finder or a Repository), with the classes it calls statically, makes with new
  * or takes in its constructor: what ReadClassesAreResolversTest reads to find a read that is no resolver.
  *
  * @implements FileScan<array{line: int, class: string, reaches: list<string>}>
  */
 final readonly class ReadClassScan implements FileScan
 {
-    private const string READ_NAME = '/(Reader|Query|Finder)$/';
+    private const string READ_NAME = '/(Reader|Query|Finder|Repository)$/';
 
     public function key(): string
     {
-        return 'read-classes-1';
+        return 'read-classes-2';
     }
 
     public function resultsIn(ParsedFile $file): array

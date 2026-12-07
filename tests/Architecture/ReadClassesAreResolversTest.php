@@ -13,7 +13,7 @@ use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * A class named for a read (a Reader, a Query or a Finder) that reads records, by a model or a resolver, is a resolver
+ * A class named for a read (a Reader, a Query, a Finder or a Repository) that reads records, by a model or a resolver, is a resolver
  * itself. The read classes not yet turned into resolvers are listed in a baseline that only shrinks.
  */
 #[TimeLimit(seconds: 45, reason: 'It parses every PHP file of the app and the domains.')]
@@ -29,6 +29,7 @@ final class ReadClassesAreResolversTest extends TestCase
 
         $this->assertSame([
             'Tests\\Fixtures\\ReadClasses\\NoteReader',
+            'Tests\\Fixtures\\ReadClasses\\NoteRepository',
             'Tests\\Fixtures\\ReadClasses\\NoteTitleQuery',
         ], $found);
     }

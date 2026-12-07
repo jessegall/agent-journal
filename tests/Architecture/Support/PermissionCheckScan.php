@@ -1,0 +1,229 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use PhpParser\Node;
+use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\Assign;
+use PhpParser\Node\Expr\ClassConstFetch;
+use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\NullsafeMethodCall;
+use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Expr\Throw_;
+use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
+use PhpParser\Node\Stmt\ClassLike;
+use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Expression;
+use PhpParser\Node\Stmt\If_;
+use PhpParser\Node\Stmt\Interface_;
+use PhpParser\Node\Stmt\Return_;
+use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
+
+/**
+ * Every hand-written permission check in a class: an access or permission enum handed to a check call, an if that asks
+ * about the caller and then refuses or returns, and an assert call given the caller. PermissionChecksTest reads it.
+ *
+ * @implements FileScan<array{line: int, class: string, shape: string}>
+ */
+final readonly class PermissionCheckScan implements FileScan
+{
+    public const string ACCESS_ASKED = 'access-asked';
+
+    public const string CALLER_REFUSED = 'caller-refused';
+
+    public const string CALLER_ASSERTED = 'caller-asserted';
+
+    private const string PERMISSION_ENUM = '/^(AccessType|\\w*Access|InboxPermission)$/';
+
+    private const string CHECK_METHOD = '/^(is|has|can|may|allows|authorize|grants|check|require|assert)/';
+
+    private const string ASSERT_METHOD = '/^(assert|require|authorize|ensure)/';
+
+    private const array CALLER_TYPES = [
+        'App\\Actors\\ActorReference',
+        'App\\Actors\\Contracts\\Actor',
+        'App\\Actors\\Contracts\\ActorIdentity',
+        'App\\Actors\\Contracts\\RecipientActor',
+        'App\\Actors\\Contracts\\StoredActor',
+    ];
+
+    public function key(): string
+    {
+        return 'permission-checks-3';
+    }
+
+    public function resultsIn(ParsedFile $file): array
+    {
+        $classes = new NodeFinder()->findInstanceOf($file->statements, ClassLike::class);
+        $findings = [];
+
+        foreach ($classes as $class) {
+            if ($class instanceof Interface_ || $class->namespacedName === null) {
+                continue;
+            }
+
+            $name = $class->namespacedName->toString();
+
+            foreach ($class->getMethods() as $method) {
+                $findings = [...$findings, ...self::findingsIn($method, $name)];
+            }
+        }
+
+        return $findings;
+    }
+
+    /**
+     * @return list<array{line: int, class: string, shape: string}>
+     */
+    private static function findingsIn(ClassMethod $method, string $class): array
+    {
+        $statements = $method->stmts ?? [];
+        $callers = self::callerNamesIn($method);
+        $findings = [];
+
+        foreach (new NodeFinder()->find($statements, self::isCall(...)) as $call) {
+            if (self::asksAccess($call)) {
+                $findings[] = ['line' => $call->getStartLine(), 'class' => $class, 'shape' => self::ACCESS_ASKED];
+            }
+
+            if (self::assertsCaller($call, $callers)) {
+                $findings[] = ['line' => $call->getStartLine(), 'class' => $class, 'shape' => self::CALLER_ASSERTED];
+            }
+        }
+
+        foreach (new NodeFinder()->findInstanceOf($statements, If_::class) as $branch) {
+            if (self::mentionsCaller($branch->cond, $callers) && self::exitsAtOnce($branch)) {
+                $findings[] = ['line' => $branch->getStartLine(), 'class' => $class, 'shape' => self::CALLER_REFUSED];
+            }
+        }
+
+        return $findings;
+    }
+
+    private static function isCall(Node $node): bool
+    {
+        $isCall = $node instanceof MethodCall || $node instanceof NullsafeMethodCall || $node instanceof StaticCall;
+
+        return $isCall && ! $node->isFirstClassCallable();
+    }
+
+    /**
+     * The names that hold the caller in the method: its parameters typed as an actor, and variables given an actor().
+     *
+     * @return list<string>
+     */
+    private static function callerNamesIn(ClassMethod $method): array
+    {
+        $names = [];
+
+        foreach ($method->params as $parameter) {
+            if ($parameter->var instanceof Variable && self::isCallerType($parameter->type)) {
+                $names[] = (string) $parameter->var->name;
+            }
+        }
+
+        foreach (new NodeFinder()->findInstanceOf($method->stmts ?? [], Assign::class) as $assignment) {
+            if ($assignment->var instanceof Variable && self::isActorCall($assignment->expr)) {
+                $names[] = (string) $assignment->var->name;
+            }
+        }
+
+        return $names;
+    }
+
+    private static function isCallerType(Node|null $type): bool
+    {
+        return $type instanceof Name && in_array($type->toString(), self::CALLER_TYPES, true);
+    }
+
+    private static function isActorCall(Node $node): bool
+    {
+        return $node instanceof MethodCall && $node->name instanceof Identifier
+            && $node->name->toString() === 'actor' && $node->args === [];
+    }
+
+    /**
+     * @param  MethodCall|NullsafeMethodCall|StaticCall  $call
+     */
+    private static function asksAccess(Expr $call): bool
+    {
+        if (! $call->name instanceof Identifier || preg_match(self::CHECK_METHOD, $call->name->toString()) !== 1) {
+            return false;
+        }
+
+        foreach ($call->getArgs() as $argument) {
+            if (self::isPermissionCase($argument->value)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static function isPermissionCase(Expr $value): bool
+    {
+        return $value instanceof ClassConstFetch && $value->class instanceof Name
+            && preg_match(self::PERMISSION_ENUM, $value->class->getLast()) === 1;
+    }
+
+    /**
+     * @param  MethodCall|NullsafeMethodCall|StaticCall  $call
+     * @param  list<string>  $callers
+     */
+    private static function assertsCaller(Expr $call, array $callers): bool
+    {
+        if (! $call->name instanceof Identifier || preg_match(self::ASSERT_METHOD, $call->name->toString()) !== 1) {
+            return false;
+        }
+
+        foreach ($call->getArgs() as $argument) {
+            if (self::mentionsCaller($argument->value, $callers)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @param  list<string>  $callers
+     */
+    private static function mentionsCaller(Node $node, array $callers): bool
+    {
+        $found = new NodeFinder()->findFirst([$node], static fn (Node $part) => self::isCaller($part, $callers));
+
+        return $found !== null;
+    }
+
+    /**
+     * @param  list<string>  $callers
+     */
+    private static function isCaller(Node $node, array $callers): bool
+    {
+        if (self::isActorCall($node)) {
+            return true;
+        }
+
+        return $node instanceof Variable && is_string($node->name) && in_array($node->name, $callers, true);
+    }
+
+    /**
+     * Whether the branch's first statement refuses or returns.
+     */
+    private static function exitsAtOnce(If_ $branch): bool
+    {
+        $first = $branch->stmts[0] ?? null;
+
+        if ($first instanceof Return_) {
+            return true;
+        }
+
+        return $first instanceof Expression && $first->expr instanceof Throw_;
+    }
+}
