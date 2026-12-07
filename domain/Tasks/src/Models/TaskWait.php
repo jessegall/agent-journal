@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Support\Concerns\OrdersById;
@@ -31,7 +32,7 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class TaskWait extends JournalModel
+final class TaskWait extends JournalModel implements RootModel
 {
     use Linkable;
     use OrdersById;

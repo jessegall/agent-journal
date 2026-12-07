@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Reporting\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\JournalModel;
@@ -30,7 +31,7 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class ReporterRun extends JournalModel
+final class ReporterRun extends JournalModel implements RootModel
 {
     use Linkable;
 
