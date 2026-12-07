@@ -11,16 +11,14 @@ use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * How a model resolver is injected, used and defined: a class names what each resolves as, never calls a maker, a static
- * read or a hand-written scope, and a resolver keeps no method that takes a context or names a lock. What breaks a rule
- * today is listed in a baseline that only shrinks.
+ * How a model resolver is injected, used and defined: a class names what each resolves as, never calls a maker, a
+ * static read or a hand-written scope, and a resolver keeps no method that takes a context or names a lock. It fails on
+ * every place it finds.
  */
 #[TimeLimit(seconds: 60, reason: 'It parses every PHP file of the app and the domains.')]
 final class ResolverShapeTest extends TestCase
 {
     private const string FIXTURES = 'tests/Fixtures/ResolverShapes';
-
-    private const string BASELINE = 'tests/Architecture/Support/resolver-shape-baseline.json';
 
     public function test_each_rule_is_found_in_the_fixture_and_a_rightly_shaped_class_passes(): void
     {
@@ -32,18 +30,11 @@ final class ResolverShapeTest extends TestCase
         $this->assertSame([], array_filter(array_keys($found), self::isRightlyShapedFixture(...)));
     }
 
-    public function test_only_the_findings_in_the_baseline_break_a_rule(): void
+    public function test_no_resolver_use_breaks_a_rule(): void
     {
         $folders = [app_path(), ...DomainFileReader::domainCode()];
 
-        $this->assertSame(self::baselineAt(self::BASELINE), self::findingsIn($folders));
-    }
-
-    public function test_the_baseline_only_shrinks(): void
-    {
-        $message = 'A resolver shape finding was added to the baseline: follow the rule it names.';
-
-        $this->assertBaselineOnlyShrinks(self::BASELINE, $message);
+        $this->assertNoResults(self::findingsIn($folders));
     }
 
     /**

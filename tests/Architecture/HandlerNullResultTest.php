@@ -15,14 +15,12 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * A handler answers a value, an option or nothing, never null: no return null in its handle, and no Generator whose
- * answer is null. The handlers not yet moved are listed in a baseline that only shrinks.
+ * answer is null. It fails on every place it finds.
  */
 #[TimeLimit(seconds: 45, reason: 'It parses every PHP file of the app and the domains.')]
 final class HandlerNullResultTest extends TestCase
 {
     private const string FIXTURES = 'tests/Fixtures/HandlerNull';
-
-    private const string BASELINE = 'tests/Architecture/Support/handler-null-baseline.json';
 
     public function test_a_null_return_and_a_null_generator_are_found_and_a_void_one_is_not(): void
     {
@@ -32,16 +30,11 @@ final class HandlerNullResultTest extends TestCase
         ], self::handlersIn([base_path(self::FIXTURES)]));
     }
 
-    public function test_only_the_handlers_in_the_baseline_return_null(): void
+    public function test_no_handler_returns_null(): void
     {
         $folders = [app_path(), ...DomainFileReader::domainCode()];
 
-        $this->assertSame(self::baselineAt(self::BASELINE), self::handlersIn($folders));
-    }
-
-    public function test_the_baseline_only_shrinks(): void
-    {
-        $this->assertBaselineOnlyShrinks(self::BASELINE, 'A handler was added to the baseline: answer nothing or an option.');
+        $this->assertNoResults(self::handlersIn($folders));
     }
 
     /**

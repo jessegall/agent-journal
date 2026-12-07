@@ -9,8 +9,6 @@ declare(strict_types=1);
  *       prints the count of findings per rule.
  *   php tools/refactoring/resolver-shapes.php --list [<path text>]
  *       prints every finding, or those of the files whose path holds the text.
- *   php tools/refactoring/resolver-shapes.php --write
- *       writes the findings to the test's baseline, which only shrinks.
  *   php tools/refactoring/resolver-shapes.php --docs
  *       writes the doc type of every resolver parameter whose doc type is missing or wrong.
  */
@@ -24,8 +22,6 @@ use Tests\Support\ScanCache\ParsedFile;
 
 require_once dirname(__DIR__, 2).'/vendor/autoload.php';
 require_once __DIR__.'/models.php';
-
-const BASELINE = 'tests/Architecture/Support/resolver-shape-baseline.json';
 
 main(array_slice($argv, 1));
 
@@ -43,10 +39,6 @@ function main(array $arguments): void
     }
 
     $found = findings($root);
-
-    if (in_array('--write', $arguments, true)) {
-        file_put_contents($root.BASELINE, json_encode($found, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n");
-    }
 
     if (in_array('--list', $arguments, true)) {
         $pathText = $arguments[array_search('--list', $arguments, true) + 1] ?? '';

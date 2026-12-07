@@ -10,16 +10,13 @@ use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * A command handler answers with the record it made or resolved, never with that record's id as a string: the bus
- * hands its caller the record's identity. The handlers that still answer with a string are in a baseline that only
- * shrinks.
+ * A command handler answers with the record it made or resolved, never with that record's id as a string: the bus hands
+ * its caller the record's identity. It fails on every place it finds.
  */
 #[TimeLimit(seconds: 30, reason: 'It parses every PHP file of the app and the domains.')]
 final class HandlerRecordResultTest extends TestCase
 {
     private const string FIXTURES = 'tests/Fixtures/HandlerRecordResults';
-
-    private const string BASELINE = 'tests/Architecture/Support/handler-string-result-baseline.json';
 
     public function test_a_string_result_is_found_and_a_record_result_passes(): void
     {
@@ -31,18 +28,11 @@ final class HandlerRecordResultTest extends TestCase
         ], $found);
     }
 
-    public function test_only_the_handlers_in_the_baseline_return_a_string(): void
+    public function test_no_handler_gives_a_string_result(): void
     {
         $folders = [app_path(), ...DomainFileReader::domainCode()];
 
-        $this->assertSame(self::baselineAt(self::BASELINE), self::findingsIn($folders));
-    }
-
-    public function test_the_baseline_only_shrinks(): void
-    {
-        $message = 'A handler that answers with a string was added to the baseline: return the record.';
-
-        $this->assertBaselineOnlyShrinks(self::BASELINE, $message);
+        $this->assertNoResults(self::findingsIn($folders));
     }
 
     /**

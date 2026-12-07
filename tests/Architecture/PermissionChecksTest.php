@@ -22,14 +22,12 @@ use Tests\Support\TimeLimits\TimeLimit;
 /**
  * Whether the caller may act is decided by a policy through #[Authorize], never by hand: an access or permission enum
  * asked, an if on the caller that refuses or returns, or an assert given the caller is found outside the policies,
- * authorizers and bus middleware. The places not yet moved are listed in a baseline that only shrinks.
+ * authorizers and bus middleware. It fails on every place it finds.
  */
 #[TimeLimit(seconds: 45, reason: 'It parses every PHP file of the app and the domains.')]
 final class PermissionChecksTest extends TestCase
 {
     private const string FIXTURES = 'tests/Fixtures/PermissionChecks';
-
-    private const string BASELINE = 'tests/Architecture/Support/permission-check-baseline.json';
 
     private const array AUTHORIZATION_CONTRACTS = [
         Policy::class,
@@ -53,16 +51,11 @@ final class PermissionChecksTest extends TestCase
         ], $found);
     }
 
-    public function test_only_the_checks_in_the_baseline_are_written_by_hand(): void
+    public function test_no_permission_check_is_written_by_hand(): void
     {
         $folders = [app_path(), ...DomainFileReader::domainCode()];
 
-        $this->assertSame(self::baselineAt(self::BASELINE), self::checksIn($folders));
-    }
-
-    public function test_the_baseline_only_shrinks(): void
-    {
-        $this->assertBaselineOnlyShrinks(self::BASELINE, 'A permission check was added to the baseline: declare it as a policy.');
+        $this->assertNoResults(self::checksIn($folders));
     }
 
     /**

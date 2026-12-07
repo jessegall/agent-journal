@@ -91,7 +91,7 @@ Then the class calls only three things on the property:
 - A model has no static method that reads. What a model answers from its own row and its loaded relationships is a
   method of the model, and it gives an option, never null: `$inbox->activeMemberOf($actor)`.
 - `tests/Architecture/ModelReadTest.php` fails on a resolver for a model that is not marked a root and on a static
-  read on a model. What exists today is in its baseline, which only shrinks.
+  read on a model.
 - A class that needs a child injects the root's resolver and nothing for the child. Name the relationships it needs
   in `#[Load(...)]`, so they come in the same read and under the same lock.
 - On a relationship, call only `find`, `findOrFail` and the like, by id. Never build a `where` chain on one. When a
@@ -191,8 +191,7 @@ domain's resolvers, such as `Domain\Questions\Resolvers\Scopes\QuestionScope` an
   resolver of that model, before `handle` runs. A handler whose policy needs a record and that reads no such record
   is refused when the journal starts.
 - `tests/Architecture/CommandGroupTest.php` fails on a command that does not extend its domain's base, and on one
-  that carries a `projectId` without `ProjectTarget`. Commands older than the rule are in its baseline, which only
-  shrinks.
+  that carries a `projectId` without `ProjectTarget`.
 
 ## Pages and states
 
@@ -255,8 +254,8 @@ with methods that take arguments.
 
 ## What the test refuses
 
-`tests/Architecture/ResolverShapeTest.php` checks every class that uses a resolver. What still breaks a rule is in
-its baseline, which only shrinks: a new class follows every rule from its first line.
+`tests/Architecture/ResolverShapeTest.php` checks every class that uses a resolver and fails on each place that
+breaks a rule.
 
 - A class calls `resolve()`, `exists()` and narrowings without arguments on a resolver property, and nothing else.
 - It does not call a resolver's method that takes arguments, such as `->forProject($project)->one()`. These older
@@ -285,5 +284,5 @@ order and stop at the first yes.
 6. **Does the value come from an argument of a service or a repository method?** The read belongs to the handler,
    page or tool that has that value. Move it there; the service keeps only what it does with the records, or goes.
 
-After a batch run `php tools/refactoring/resolver-shapes.php --write`. It prints how many findings are left, and the
-number must have gone down.
+After a batch run `php tools/refactoring/resolver-shapes.php`. It prints how many findings are left, and the number
+must have gone down.

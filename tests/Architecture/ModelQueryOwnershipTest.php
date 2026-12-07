@@ -16,8 +16,8 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * A model query starts only in a resolver: a static query(), locked(), find... or a builder call forwarded through the
- * model, and a static find or lock method declared on a model, are refused anywhere else. The queries not yet moved
- * are listed in a baseline that only shrinks.
+ * model, and a static find or lock method declared on a model, are refused anywhere else. It fails on every place it
+ * finds.
  */
 #[TimeLimit(seconds: 45, reason: 'It parses every PHP file of the app, the domains and the tests.')]
 final class ModelQueryOwnershipTest extends TestCase
@@ -27,8 +27,6 @@ final class ModelQueryOwnershipTest extends TestCase
     private const array BASE_FILES = [JournalBuilder::class, BuildsJournalQueries::class];
 
     private const string FIXTURES = 'tests/Fixtures/ModelQueryOwnership';
-
-    private const string BASELINE = 'tests/Architecture/Support/model-query-baseline.json';
 
     public function test_a_query_outside_a_resolver_is_found_and_a_resolver_starts_one(): void
     {
@@ -42,33 +40,9 @@ final class ModelQueryOwnershipTest extends TestCase
         ], $found);
     }
 
-    public function test_only_the_queries_in_the_baseline_start_outside_a_resolver(): void
+    public function test_no_query_starts_outside_a_resolver(): void
     {
-        $this->assertSame(self::projectBaseline(), self::projectFindings());
-    }
-
-    public function test_the_baseline_only_shrinks(): void
-    {
-        $message = 'A query started outside a resolver was added to the baseline: move it into a resolver.';
-
-        $this->assertBaselineOnlyShrinks(self::BASELINE, $message);
-    }
-
-    /** @return array<string, array<string, int>> */
-    private static function projectBaseline(): array
-    {
-        $baseline = [];
-
-        foreach (self::baselineAt(self::BASELINE) as $path => $findings) {
-            if (is_string($path) && is_array($findings)) {
-                $relative = ctype_upper($path[0]) ? 'app/'.$path : $path;
-                $baseline[$relative] = $findings;
-            }
-        }
-
-        ksort($baseline);
-
-        return $baseline;
+        $this->assertNoResults(self::projectFindings());
     }
 
     /**

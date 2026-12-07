@@ -22,14 +22,12 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * Every command implements its domain's group, which extends the domain's entity, and no other domain's entity; a
- * command that carries a projectId implements ProjectTarget. Commands not yet there sit in a baseline that only shrinks.
+ * command that carries a projectId implements ProjectTarget. It fails on every place it finds.
  */
 #[TimeLimit(seconds: 30, reason: 'It parses every PHP file of the app and the domains.')]
 final class CommandGroupTest extends TestCase
 {
     private const string FIXTURES = 'tests/Fixtures/CommandGroups';
-
-    private const string BASELINE = 'tests/Architecture/Support/command-group-baseline.json';
 
     public function test_a_command_outside_its_group_entity_or_project_and_a_group_outside_its_entity_are_found(): void
     {
@@ -43,18 +41,11 @@ final class CommandGroupTest extends TestCase
         ], $faults);
     }
 
-    public function test_only_the_commands_in_the_baseline_are_outside_their_group(): void
+    public function test_every_command_belongs_to_its_group(): void
     {
         $faults = self::faultsIn([app_path(), ...DomainFileReader::domainCode()]);
 
-        $this->assertSame(self::baselineAt(self::BASELINE), $faults);
-    }
-
-    public function test_the_baseline_only_shrinks(): void
-    {
-        $message = 'A command was added outside its group: give it its interface instead.';
-
-        $this->assertBaselineOnlyShrinks(self::BASELINE, $message);
+        $this->assertNoResults($faults);
     }
 
     /**

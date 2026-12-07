@@ -13,15 +13,13 @@ use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * A class named for a read (a Reader, a Query, a Finder or a Repository) that reads records, by a model or a resolver, is a resolver
- * itself. The read classes not yet turned into resolvers are listed in a baseline that only shrinks.
+ * A class named for a read (a Reader, a Query, a Finder or a Repository) that reads records, by a model or a resolver,
+ * is a resolver itself. It fails on every place it finds.
  */
 #[TimeLimit(seconds: 45, reason: 'It parses every PHP file of the app and the domains.')]
 final class ReadClassesAreResolversTest extends TestCase
 {
     private const string FIXTURES = 'tests/Fixtures/ReadClasses';
-
-    private const string BASELINE = 'tests/Architecture/Support/read-class-baseline.json';
 
     public function test_a_read_class_that_reads_records_is_found_and_one_that_reads_none_is_not(): void
     {
@@ -34,16 +32,11 @@ final class ReadClassesAreResolversTest extends TestCase
         ], $found);
     }
 
-    public function test_only_the_read_classes_in_the_baseline_are_no_resolvers(): void
+    public function test_every_read_class_is_a_resolver(): void
     {
         $folders = [app_path(), ...DomainFileReader::domainCode()];
 
-        $this->assertSame(self::baselineAt(self::BASELINE), self::readClassesIn($folders));
-    }
-
-    public function test_the_baseline_only_shrinks(): void
-    {
-        $this->assertBaselineOnlyShrinks(self::BASELINE, 'A read class was added to the baseline: make it a resolver.');
+        $this->assertNoResults(self::readClassesIn($folders));
     }
 
     /**

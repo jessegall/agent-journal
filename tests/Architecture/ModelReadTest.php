@@ -10,16 +10,13 @@ use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * Records are read through resolvers: a model has no static method that queries, and only a model marked RootModel
- * has a resolver, because every other model is read through the root it belongs to. What breaks this today is listed
- * in a baseline that only shrinks.
+ * Records are read through resolvers: a model has no static method that queries, and only a model marked RootModel has
+ * a resolver, because every other model is read through the root it belongs to. It fails on every place it finds.
  */
 #[TimeLimit(seconds: 60, reason: 'It parses every PHP file of the app and the domains.')]
 final class ModelReadTest extends TestCase
 {
     private const string FIXTURES = 'tests/Fixtures/ModelReads';
-
-    private const string BASELINE = 'tests/Architecture/Support/model-read-baseline.json';
 
     public function test_a_static_read_and_a_child_resolver_are_found_and_a_constructor_and_a_root_are_not(): void
     {
@@ -31,18 +28,11 @@ final class ModelReadTest extends TestCase
         $this->assertSame($expected, array_keys(self::findingsIn([base_path(self::FIXTURES)])));
     }
 
-    public function test_only_the_findings_in_the_baseline_read_a_model_the_old_way(): void
+    public function test_no_class_reads_a_model_the_old_way(): void
     {
         $folders = [app_path(), ...DomainFileReader::domainCode()];
 
-        $this->assertSame(self::baselineAt(self::BASELINE), self::findingsIn($folders));
-    }
-
-    public function test_the_baseline_only_shrinks(): void
-    {
-        $message = 'A static read or a child resolver was added: read the record through the resolver of its root.';
-
-        $this->assertBaselineOnlyShrinks(self::BASELINE, $message);
+        $this->assertNoResults(self::findingsIn($folders));
     }
 
     /**

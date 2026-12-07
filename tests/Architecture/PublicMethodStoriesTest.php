@@ -16,8 +16,6 @@ final class PublicMethodStoriesTest extends TestCase
 {
     private const string FIXTURE = 'tests/Fixtures/PublicMethodStories';
 
-    private const string BASELINE = 'tests/Architecture/Support/long-method-baseline.json';
-
     #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
     public function test_every_public_method_reads_as_a_short_story_of_named_steps(): void
     {
@@ -26,14 +24,7 @@ final class PublicMethodStoriesTest extends TestCase
         $faults = $this->faultsIn($folders);
 
         $this->assertNoResults(array_values(array_filter($faults, self::isShortMethodFault(...))));
-        $this->assertSame(self::baselineAt(self::BASELINE), self::longMethodsAmong($faults));
-    }
-
-    public function test_the_baseline_of_long_methods_only_shrinks(): void
-    {
-        $message = 'A long public method was added to the baseline: name its steps as private methods.';
-
-        $this->assertBaselineOnlyShrinks(self::BASELINE, $message);
+        $this->assertNoResults(self::longMethodsAmong($faults));
     }
 
     public function test_a_nested_call_a_spread_call_a_ternary_between_calls_and_a_long_method_are_listed_and_a_story_and_private_steps_are_not(): void
