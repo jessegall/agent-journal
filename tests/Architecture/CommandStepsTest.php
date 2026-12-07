@@ -13,7 +13,7 @@ use Tests\Support\TimeLimits\TimeLimit;
  * its rows, whatever they call on the way. A handler that needs the change yields that command; two commands that
  * only make it are one command; commands under different policies yield one child-only command that makes it.
  */
-#[TimeLimit(seconds: 5, reason: 'It parses every PHP file of app and the domains and walks every handler through all it calls.')]
+#[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains and walks every handler through all it calls; alone it takes about 5 seconds cold, more beside a parallel run.')]
 final class CommandStepsTest extends TestCase
 {
     private const string FIXTURES = 'tests/Fixtures/CompositeSteps';

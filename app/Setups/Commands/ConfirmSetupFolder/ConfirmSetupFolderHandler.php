@@ -8,6 +8,7 @@ use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Commands\ConfirmProjectExportAttempt\ConfirmProjectExportAttemptCommand;
 use App\Resolvers\Setups\SetupRunResolver;
+use App\Setups\Commands\EnterSetupRun\EnterSetupRunCommand;
 use App\Setups\Models\SetupRun;
 use App\Setups\SetupCatalogue;
 use App\Support\Resolver\Attributes\Bind;
@@ -34,7 +35,7 @@ final readonly class ConfirmSetupFolderHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, ConfirmProjectExportAttemptCommand, string, void>
+     * @return Generator<int, ConfirmProjectExportAttemptCommand|EnterSetupRunCommand, string, void>
      */
     public function handle(ConfirmSetupFolderCommand $command): Generator
     {
@@ -46,7 +47,6 @@ final readonly class ConfirmSetupFolderHandler implements CommandHandler
         $destination = $step->destinationAfter(ConfirmSetupFolderCommand::CONNECTED);
 
         yield new ConfirmProjectExportAttemptCommand($run->awaitedRequestId());
-
-        $run->enter($destination);
+        yield new EnterSetupRunCommand($run->id, $destination);
     }
 }

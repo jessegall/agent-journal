@@ -15,6 +15,7 @@ use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Time\Contracts\ServerClock;
 use Carbon\CarbonImmutable;
+use Domain\Scripts\Commands\StopScriptEditorBinding\StopScriptEditorBindingCommand;
 use Domain\Scripts\Models\ScriptEditorBinding;
 use Generator;
 
@@ -39,7 +40,7 @@ final readonly class StopIdleScriptEditorHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, StopAgentCommand, null, void>
+     * @return Generator<int, StopAgentCommand|StopScriptEditorBindingCommand, null, void>
      */
     public function handle(StopIdleScriptEditorCommand $command): Generator
     {
@@ -56,7 +57,7 @@ final readonly class StopIdleScriptEditorHandler implements CommandHandler
             yield new StopAgentCommand($agent->id);
         }
 
-        $binding->stop($now);
+        yield new StopScriptEditorBindingCommand($agent->id, $binding->id, $now);
     }
 
     /** @phpstan-assert-if-false =\Domain\Scripts\Models\ScriptEditorBinding $binding */

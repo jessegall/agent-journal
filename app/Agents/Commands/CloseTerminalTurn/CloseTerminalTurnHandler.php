@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\CloseTerminalTurn;
 
+use App\Agents\Commands\EndAgentSessionTurn\EndAgentSessionTurnCommand;
 use App\Agents\Models\AgentSession;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use Generator;
 
+#[Atomic]
 final readonly class CloseTerminalTurnHandler implements CommandHandler
 {
     /**
@@ -26,8 +30,10 @@ final readonly class CloseTerminalTurnHandler implements CommandHandler
 
     /**
      * The terminal turn ends cleanly and the session waits for its next prompt; a turn of another session is left alone.
+     *
+     * @return Generator<int, EndAgentSessionTurnCommand, mixed, void>
      */
-    public function handle(CloseTerminalTurnCommand $command): void
+    public function handle(CloseTerminalTurnCommand $command): Generator
     {
         $session = $this->session->resolve();
 
@@ -40,6 +46,7 @@ final readonly class CloseTerminalTurnHandler implements CommandHandler
         $turn = $found->get();
 
         $turn->exit();
-        $session->endTurn(true);
+
+        yield new EndAgentSessionTurnCommand($session->id, true);
     }
 }

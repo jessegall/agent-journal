@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\CancelScriptTest;
 
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use Domain\Scripts\Commands\CancelScriptTestRun\CancelScriptTestRunCommand;
 use Domain\Scripts\Exceptions\ScriptInputRefused;
 use Domain\Scripts\Models\ScriptTestRun;
 use Domain\Scripts\Resolvers\ScriptTestRunResolver;
+use Generator;
 
+#[Atomic]
 final readonly class CancelScriptTestHandler implements CommandHandler
 {
     /**
@@ -25,7 +29,10 @@ final readonly class CancelScriptTestHandler implements CommandHandler
 
     ) {}
 
-    public function handle(CancelScriptTestCommand $command): void
+    /**
+     * @return Generator<int, CancelScriptTestRunCommand, mixed, void>
+     */
+    public function handle(CancelScriptTestCommand $command): Generator
     {
         $run = $this->run->resolve();
 
@@ -33,7 +40,7 @@ final readonly class CancelScriptTestHandler implements CommandHandler
             throw ScriptInputRefused::invalidScenario();
         }
 
-        $run->cancel();
+        yield new CancelScriptTestRunCommand($run->id);
     }
 
     private function belongsToDifferentProfile(

@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Commands\AdvanceScriptTestStep;
 
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use Domain\Scripts\Commands\CancelScriptTestRun\CancelScriptTestRunCommand;
 use Domain\Scripts\Contracts\ScriptRevisionStatus;
 use Domain\Scripts\Drivers\ScriptTest\ScriptTestDriver;
 use Domain\Scripts\Models\ScriptTestRun;
 use Domain\Scripts\Resolvers\ScriptTestRunResolver;
+use Generator;
 
+#[Atomic]
 final readonly class AdvanceScriptTestStepHandler implements CommandHandler
 {
     /**
@@ -31,7 +35,8 @@ final readonly class AdvanceScriptTestStepHandler implements CommandHandler
 
     ) {}
 
-    public function handle(AdvanceScriptTestStepCommand $command): bool
+    /** @return Generator<int, CancelScriptTestRunCommand, null, bool> */
+    public function handle(AdvanceScriptTestStepCommand $command): Generator
     {
         $run = $this->run->resolve();
 
@@ -41,7 +46,9 @@ final readonly class AdvanceScriptTestStepHandler implements CommandHandler
             return false;
         }
 
-        if ($this->cancelIfUnavailable($run)) {
+        if ($this->hasRetiredSource($run)) {
+            yield new CancelScriptTestRunCommand($run->id);
+
             return false;
         }
 
@@ -55,17 +62,6 @@ final readonly class AdvanceScriptTestStepHandler implements CommandHandler
         $result = $this->driver->runStep($run, $next);
         $run->createScriptTestStep($result);
         $run->advance($result);
-    }
-
-    private function cancelIfUnavailable(ScriptTestRun $run): bool
-    {
-        if ($this->hasRetiredSource($run)) {
-            $run->cancel();
-
-            return true;
-        }
-
-        return false;
     }
 
     private function hasNoNextStep(ScriptTestRun $run, int $next): bool

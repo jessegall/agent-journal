@@ -9,6 +9,7 @@ use App\Bus\Command;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Contracts\RepositoryAccountSource;
 use App\Resolvers\Setups\SetupRunResolver;
+use App\Setups\Commands\EnterSetupRun\EnterSetupRunCommand;
 use App\Setups\Models\SetupRun;
 use App\Setups\SetupCatalogue;
 use App\Support\Resolver\Attributes\Bind;
@@ -36,7 +37,7 @@ final readonly class ChooseSetupRepositoryHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, Command<mixed>, mixed, void>
+     * @return Generator<int, Command<mixed>|EnterSetupRunCommand, mixed, void>
      */
     public function handle(ChooseSetupRepositoryCommand $command): Generator
     {
@@ -48,7 +49,6 @@ final readonly class ChooseSetupRepositoryHandler implements CommandHandler
         $destination = $step->destinationAfter(ChooseSetupRepositoryCommand::SELECTED);
 
         yield $this->repositories->githubImport($command->repositoryId, $command->fullName);
-
-        $run->enter($destination);
+        yield new EnterSetupRunCommand($run->id, $destination);
     }
 }

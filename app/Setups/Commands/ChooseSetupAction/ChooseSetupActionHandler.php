@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 namespace App\Setups\Commands\ChooseSetupAction;
 
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Setups\SetupRunResolver;
+use App\Setups\Commands\EnterSetupRun\EnterSetupRunCommand;
 use App\Setups\Models\SetupRun;
 use App\Setups\SetupCatalogue;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use Generator;
 
+#[Atomic]
 final readonly class ChooseSetupActionHandler implements CommandHandler
 {
     /**
@@ -29,7 +33,10 @@ final readonly class ChooseSetupActionHandler implements CommandHandler
 
     ) {}
 
-    public function handle(ChooseSetupActionCommand $command): void
+    /**
+     * @return Generator<int, EnterSetupRunCommand, mixed, void>
+     */
+    public function handle(ChooseSetupActionCommand $command): Generator
     {
         $run = $this->run->resolve();
 
@@ -38,6 +45,6 @@ final readonly class ChooseSetupActionHandler implements CommandHandler
         $step = $this->setups->find($run->setup_key)->step($run->step_key);
         $destination = $step->destinationOf($command->choice);
 
-        $run->enter($destination);
+        yield new EnterSetupRunCommand($run->id, $destination);
     }
 }

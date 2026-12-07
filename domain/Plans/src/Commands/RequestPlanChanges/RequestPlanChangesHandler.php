@@ -4,15 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\RequestPlanChanges;
 
+use App\Bus\Attributes\Atomic;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use Domain\Plans\Commands\SettlePlanReview\SettlePlanReviewCommand;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Enums\PlanReviewStatus;
 use Domain\Plans\Exceptions\PlanReviewRefused;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Models\PlanReviewEdition;
 use Domain\Plans\Resolvers\PlanResolver;
+use Generator;
 
+#[Atomic]
 final readonly class RequestPlanChangesHandler extends PlanCommandHandler
 {
     /**
@@ -30,9 +34,11 @@ final readonly class RequestPlanChangesHandler extends PlanCommandHandler
     /**
      * The edition's id, sent back with the reason as the plan's visible changes-requested note.
      *
+     * @return Generator<int, SettlePlanReviewCommand, mixed, PlanReviewEdition>
+     *
      * @throws PlanReviewRefused
      */
-    public function handle(RequestPlanChangesCommand $command): PlanReviewEdition
+    public function handle(RequestPlanChangesCommand $command): Generator
     {
         $plan = $this->plan->resolve();
 
@@ -41,7 +47,8 @@ final readonly class RequestPlanChangesHandler extends PlanCommandHandler
 
         $edition->assertRequestedFor($plan);
         $edition->requestChanges($command->actor(), $command->requestKey, $command->reason);
-        $plan->settleReview($edition->id, PlanReviewStatus::ChangesRequested);
+
+        yield new SettlePlanReviewCommand($plan->id, $edition->id, PlanReviewStatus::ChangesRequested);
 
         return $edition;
     }

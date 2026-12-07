@@ -39,6 +39,13 @@ abstract class RefactoringTool
     private bool $isApplying = false;
 
     /**
+     * The files the tool makes, by path.
+     *
+     * @var array<string, string>
+     */
+    private array $newFiles = [];
+
+    /**
      * The changes this tool makes to one file; what it cannot change it leaves for a hand fix with leaveForHand().
      *
      * @return list<SourceEdit>
@@ -88,6 +95,10 @@ abstract class RefactoringTool
             $this->fix($this->parsedOnce($path));
         }
 
+        foreach ($this->newFiles as $path => $code) {
+            $this->writeNew($path, $code);
+        }
+
         foreach ($this->handWork as $line) {
             echo "by hand: {$line}\n";
         }
@@ -97,6 +108,31 @@ abstract class RefactoringTool
         }
 
         return 1;
+    }
+
+    /**
+     * A file the tool makes, such as a new command, written once the run applies its edits and only named otherwise.
+     */
+    protected function addNewFile(string $path, string $code): void
+    {
+        $this->newFiles[$path] = $code;
+    }
+
+    private function writeNew(string $path, string $code): void
+    {
+        echo "new {$path}\n";
+
+        if (! $this->isApplying) {
+            return;
+        }
+
+        $folder = dirname($path);
+
+        if (! is_dir($folder)) {
+            mkdir($folder, 0777, true);
+        }
+
+        file_put_contents($path, $code);
     }
 
     protected function leaveForHand(ParsedFile $file, string $what): void
