@@ -18,7 +18,6 @@
     "App\\Messages\\Commands\\GrantMessageWork\\GrantMessageWorkHandler: caller-refused",
     "App\\Messages\\Commands\\GrantMessageWork\\GrantMessageWorkHandler: caller-refused",
     "App\\Messages\\Commands\\SendMessage\\SendMessageHandler: caller-asserted",
-    "App\\Messages\\Commands\\SendMessage\\SendMessageHandler: caller-refused",
     "App\\Messages\\ReaderWorkProfile: caller-refused",
     "App\\Processes\\Commands\\ReassessSegmentOutput\\ReassessSegmentOutputHandler: caller-refused",
     "App\\Processes\\Commands\\RetryProcessRun\\RetryProcessRunHandler: caller-refused",

@@ -13,7 +13,6 @@ use App\Drivers\DriverKey;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Commands\RequestMessageAttention\RequestMessageAttentionCommand;
 use App\Messages\Contracts\MessageSender;
-use App\Messages\Exceptions\InboxUnavailable;
 use App\Messages\Message\MessageParticipantSource;
 use App\Messages\Models\Message;
 use App\Projects\Contracts\ProjectJoinValidator as ProjectJoinValidatorContract;
@@ -22,9 +21,17 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Resolvers\Messages\MessageResolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
 use PhpOption\Option;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(Inbox::class, new PredicateScope('writableBy', new Bind('actor')))]
 
 /**
  * Sends the message as the actor in hand, who must be attached to the inbox unless it is the journal itself; a target
@@ -35,6 +42,9 @@ final readonly class SendMessageHandler implements CommandHandler
     public function __construct(
 
         // ----------[ Resolvers ]----------
+
+        #[Bind, Lock]
+        private InboxResolver $inbox,
 
         #[Resolver]
         private AgentSessionResolver $session,
@@ -55,13 +65,12 @@ final readonly class SendMessageHandler implements CommandHandler
     /**
      * @return Generator<int, AfterCommit, null, Message>
      *
-     * @throws InboxUnavailable
      * @throws CrossProjectEdge when an agent writes to the default inbox of an agent of another project
      */
     public function handle(SendMessageCommand $command): Generator
     {
         $sender = $command->actor();
-        $inbox = $this->inboxFor($command->inboxId, $sender);
+        $inbox = $this->inboxFor($sender);
         $message = $this->newMessage($command, $inbox, $sender);
 
         if (! $command->purpose->wakesReaders()) {
@@ -85,15 +94,10 @@ final readonly class SendMessageHandler implements CommandHandler
         return $inbox->createMessage($number, $sender, $command->body, $target, $command->purpose, $driverKey);
     }
 
-    private function inboxFor(string $inboxId, ActorReference $actor): Inbox
+    private function inboxFor(ActorReference $actor): Inbox
     {
         $isJournal = $actor->isSameAs(ActorReference::system());
-
-        $inbox = InboxResolver::locking()->one($inboxId)->resolve();
-
-        if (! $isJournal && ! $inbox->hasActiveMember($actor)) {
-            throw InboxUnavailable::forActor($inboxId);
-        }
+        $inbox = $this->inbox->resolve();
 
         if (! $isJournal) {
             $this->assertSameProjectAsHolder($this->participants->sender($actor), $inbox);

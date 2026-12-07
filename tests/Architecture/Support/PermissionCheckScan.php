@@ -230,7 +230,9 @@ final readonly class PermissionCheckScan implements FileScan
             return self::mentionsCaller($node->expr, $callers);
         }
 
-        if (! self::isCall($node) || ! $node->name instanceof Identifier || preg_match(self::QUESTION_METHOD, $node->name->toString()) !== 1) {
+        $isCall = $node instanceof MethodCall || $node instanceof NullsafeMethodCall || $node instanceof StaticCall;
+
+        if (! $isCall || $node->isFirstClassCallable() || ! self::isQuestionName($node->name)) {
             return false;
         }
 
@@ -238,6 +240,11 @@ final readonly class PermissionCheckScan implements FileScan
         $given = array_map(static fn (Arg $argument) => $argument->value, $node->getArgs());
 
         return array_any([...$receiver, ...$given], static fn (Node $value) => self::mentionsCaller($value, $callers));
+    }
+
+    private static function isQuestionName(Node $name): bool
+    {
+        return $name instanceof Identifier && preg_match(self::QUESTION_METHOD, $name->toString()) === 1;
     }
 
     /**
