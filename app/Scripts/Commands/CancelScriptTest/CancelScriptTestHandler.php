@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Scripts\Commands\CancelScriptTest;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Profiles\Exceptions\ProfileDraftRefused;
+use App\Scripts\Exceptions\ScriptInputRefused;
 use App\Resolvers\Scripts\ScriptTestRunResolver;
 use App\Scripts\Models\ScriptTestRun;
 use App\Support\Resolver\Attributes\Bind;
@@ -30,7 +30,7 @@ final readonly class CancelScriptTestHandler implements CommandHandler
         $run = $this->run->resolve();
 
         if (! $run->profile_key->equals($command->profile)) {
-            throw ProfileDraftRefused::invalidScenario();
+            throw ScriptInputRefused::invalidScenario();
         }
 
         $run->cancel();

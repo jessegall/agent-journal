@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Scripts\Data;
 
-use App\Profiles\Dtos\ProfileDefinition;
 use Domain\Scripts\Enums\ScriptOperandType;
 use App\Scripts\Contracts\InstructionRefusalCheck;
 use App\Scripts\Dtos\ObjectRead;
@@ -65,13 +64,12 @@ final class BooleanOperand extends ScriptCondition
 
     public function refusalFor(
         InstructionRefusalCheck $refusals,
-        ProfileDefinition $profile,
         string $keyword,
     ): string|null {
         if ($this->isTriggerField()) {
             return null;
         }
 
-        return $refusals->ofRead($profile, $this->object, $this->member);
+        return $refusals->ofRead($this->object, $this->member);
     }
 }

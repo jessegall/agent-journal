@@ -16,7 +16,6 @@ use App\Scripts\Contracts\ProfileScriptReader;
 use App\Scripts\Contracts\ScriptChecker as ScriptCheckerContract;
 use App\Scripts\Data\CompiledScript;
 use App\Scripts\Data\Instruction;
-use App\Scripts\Dtos\ProfileRevisionReference;
 use App\Scripts\Dtos\RunContext;
 use App\Scripts\Dtos\ScriptContext;
 use App\Support\Files\Dtos\WorkspaceReadReference;
@@ -204,7 +203,6 @@ final readonly class ScriptStopPreparation implements StopPlanner
         return new ScriptContext(
             $request->actor,
             $request->work,
-            new ProfileRevisionReference($run->profile_key, $run->profile_revision),
             $run->trigger_reference,
             new WorkspaceReadReference("{$run->id}:{$read}"),
         );

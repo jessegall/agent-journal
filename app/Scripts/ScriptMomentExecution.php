@@ -9,44 +9,40 @@ use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandAdmission;
 use App\Drivers\Hooks\NativeHookObservation;
 use Domain\Scripts\Enums\ScriptOperandType;
-use App\Resolvers\Agents\AgentSessionResolver;
-use App\Scripts\Contracts\ProfileScriptReader;
+use App\Scripts\Contracts\SessionScripts;
 use App\Scripts\Data\CompiledScript;
 use App\Scripts\Data\Instruction;
 use App\Scripts\Data\ScriptHandler;
 use App\Scripts\Rehearsal\ScriptTrace;
 use App\States\Contracts\Events\Event;
+use App\States\Contracts\ScriptMoments;
 use App\States\Engine\Dtos\StepOutcome;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use Generator;
 
-final readonly class ScriptMomentExecution
+final readonly class ScriptMomentExecution implements ScriptMoments
 {
     public const int DISPATCH_LIMIT = 10;
 
     public function __construct(
-        private ProfileScriptReader $scripts,
+        private SessionScripts $scripts,
         private ScriptCatalogue $catalogue,
         private ScriptDispatch $dispatch,
         private CommandAdmission $admission,
         private ReflectorFactory $reflectors,
     ) {}
 
-    public function compiledFor(string $sessionId): CompiledScript
+    public function hasHandler(string $sessionId, string $trigger): bool
     {
-        $frozen = AgentSessionResolver::one($sessionId)->resolve()->frozen_policy;
+        return $this->scripts->compiledFor($sessionId)->handles($trigger);
+    }
 
-        if ($frozen->isEmpty()) {
-            return CompiledScript::none();
-        }
+    public function hasMomentHandler(string $sessionId): bool
+    {
+        $compiled = $this->scripts->compiledFor($sessionId);
+        $triggers = array_keys($compiled->handlers);
 
-        $policy = $frozen->get();
-
-        if ($policy->profileKey === null || $policy->profileRevision === null) {
-            return CompiledScript::none();
-        }
-
-        return $this->scripts->scriptAt($policy->profileKey, $policy->profileRevision)->compiled;
+        return array_diff($triggers, ['STOP']) !== [];
     }
 
     /**
@@ -54,7 +50,7 @@ final readonly class ScriptMomentExecution
      */
     public function forEvent(string $sessionId, Event $event): Generator
     {
-        $script = $this->compiledFor($sessionId);
+        $script = $this->scripts->compiledFor($sessionId);
         $trigger = $this->eventTrigger($script, $event);
 
         if ($trigger === null) {
@@ -85,7 +81,7 @@ final readonly class ScriptMomentExecution
      */
     public function forHook(string $sessionId, HookInput $input, NativeHookObservation|null $observation): Generator
     {
-        $script = $this->compiledFor($sessionId);
+        $script = $this->scripts->compiledFor($sessionId);
         $input = $this->hookInput($script, $input, $observation);
 
         $trigger = substr($input->methodName(), 2);

@@ -26,7 +26,7 @@ use App\Profiles\Queries\PolicyQuery;
 use App\Resolvers\Profiles\ProfileDraftResolver;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Profiles\Scopes\ProfileKeyScope;
-use App\Scripts\Contracts\ScriptCompilation;
+use App\Profiles\Scripts\ProfileScriptCompiler;
 use App\Scripts\Data\CompiledScript;
 use App\Scripts\Data\ScriptSource;
 use App\Sessions\Contracts\ProfileRepository;
@@ -54,7 +54,7 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
         private PolicyQuery $resolver,
         private ProfileRepository $profiles,
         private PolicyCatalogue $catalogue,
-        private ScriptCompilation $scripts,
+        private ProfileScriptCompiler $scripts,
 
     ) {}
 
@@ -88,7 +88,7 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
         $definition = $amendment->definition($active);
         $definition->authorization->assertGrantableIn($this->catalogue);
         $source = $revision->script_source;
-        $compiled = $this->scripts->compileForProfile($source, $definition);
+        $compiled = $this->scripts->compile($source, $definition);
         $change = $this->changeOf($definition);
         $published = $this->publish($definition, $author, $change, new ScriptDiff($source, $source), $compiled);
         $digest = hash('sha256', json_encode($amendment, JSON_THROW_ON_ERROR));
@@ -252,7 +252,7 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
             fn (
                 ProfileDefinition $definition,
                 ScriptSource $source,
-            ) => $this->scripts->compileForProfile($source, $definition),
+            ) => $this->scripts->compile($source, $definition),
             $definitions,
             $sources,
         );

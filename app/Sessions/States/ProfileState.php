@@ -18,7 +18,7 @@ use App\Processes\Dtos\StopPreparation;
 use App\Processes\Dtos\StopPreparationRequest;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\StopCheckResolver;
-use App\Scripts\ScriptMomentExecution;
+use App\States\Contracts\ScriptMoments;
 use App\Scripts\States\ProfileScriptState;
 use App\Sessions\Commands\CertifyStopCheck\CertifyStopCheckCommand;
 use App\Sessions\Commands\OpenStopCheck\OpenStopCheckCommand;
@@ -76,7 +76,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
         SessionStart $start,
         private readonly StopEvidence $evidence,
         private readonly StopPlanner $stopPlanner,
-        private readonly ScriptMomentExecution $scripts,
+        private readonly ScriptMoments $scripts,
     ) {
         $this->agentId = $start->target->agentId;
         $this->sessionId = $start->target->sessionId;
@@ -98,11 +98,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
      */
     public function initialChildren(): Generator
     {
-        $compiled = $this->scripts->compiledFor($this->sessionId);
-
-        $triggers = array_keys($compiled->handlers);
-
-        if (array_diff($triggers, ['STOP']) !== []) {
+        if ($this->scripts->hasMomentHandler($this->sessionId)) {
             yield new ProfileScriptState(
                 new SessionStart(new StackTarget($this->agentId, $this->sessionId)),
                 $this->scripts,

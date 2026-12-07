@@ -13,7 +13,7 @@ use App\Drivers\Hooks\Dtos\HookPayload;
 use App\Drivers\Hooks\NativeHookObservation;
 use App\Http\Requests\Hooks\HookRequest;
 use App\Http\Resolvers\Hooks\HookAdapterResolver;
-use App\Scripts\ScriptMomentExecution;
+use App\States\Contracts\ScriptMoments;
 use App\States\StackAccess;
 use App\Support\StackOperationDeadline;
 use Closure;
@@ -30,7 +30,7 @@ final readonly class DriverHookReply
         private HookAdapterResolver $adapters,
         private StackAccess $access,
         private AgentStateMachine $machine,
-        private ScriptMomentExecution $scripts,
+        private ScriptMoments $scripts,
         private StackOperationDeadline $deadline,
         private AgentTextRenderer $texts,
     ) {}
@@ -66,9 +66,11 @@ final readonly class DriverHookReply
             ),
         );
 
-        $script = $this->scripts->compiledFor($identity->sessionId);
+        if ($call->walksStack()) {
+            return $reply;
+        }
 
-        if ($call->walksStack() || ! $script->handles(NativeHookObservation::TRIGGER)) {
+        if (! $this->scripts->hasHandler($identity->sessionId, NativeHookObservation::TRIGGER)) {
             return $reply;
         }
 

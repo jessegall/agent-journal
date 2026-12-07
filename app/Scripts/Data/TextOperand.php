@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Scripts\Data;
 
-use App\Profiles\Dtos\ProfileDefinition;
 use Domain\Scripts\Enums\ScriptOperandType;
 use App\Scripts\Contracts\InstructionRefusalCheck;
 
@@ -25,9 +24,8 @@ final class TextOperand extends ScriptOperand
 
     public function refusalFor(
         InstructionRefusalCheck $refusals,
-        ProfileDefinition $profile,
         string $keyword,
     ): string|null {
-        return $refusals->ofKeyword($profile, $keyword);
+        return $refusals->ofKeyword($keyword);
     }
 }

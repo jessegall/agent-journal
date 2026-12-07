@@ -8,8 +8,6 @@ use App\Actors\ActorReference;
 use App\Domains\Bootstrappers\ScriptDefinitionsBootstrapper;
 use App\Domains\Contracts\DomainAvailability;
 use App\Domains\DomainEntry;
-use App\Profiles\ProfileKey;
-use App\Scripts\Dtos\ProfileRevisionReference;
 use App\Scripts\Dtos\ScriptContext;
 use App\Support\Files\Dtos\WorkspaceReadReference;
 use App\Scripts\Exceptions\ScriptDefinitionRefused;
@@ -80,7 +78,6 @@ final class ScriptDefinitionsTest extends TestCase
         return new ScriptContext(
             ActorReference::forUser('owner'),
             WorkReference::free('ask'),
-            new ProfileRevisionReference(ProfileKey::fromString('draft-test'), 1),
             $trigger,
             new WorkspaceReadReference('workspace-read'),
         );

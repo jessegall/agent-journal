@@ -9,7 +9,7 @@ use App\Agents\Dtos\AgentText;
 use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\NativeHookObservation;
 use App\States\Contracts\ScriptedMomentRunner;
-use App\Scripts\ScriptMomentExecution;
+use App\States\Contracts\ScriptMoments;
 use App\Sessions\Contracts\SessionFact;
 use App\Sessions\Events\TurnWorkArrived;
 use App\States\AgentState;
@@ -30,7 +30,7 @@ final class ProfileScriptState extends AgentState implements PassiveState, Scrip
 {
     private readonly StackTarget $target;
 
-    public function __construct(SessionStart $start, private readonly ScriptMomentExecution $execution)
+    public function __construct(SessionStart $start, private readonly ScriptMoments $execution)
     {
         $this->target = $start->target;
     }

@@ -14,7 +14,6 @@ final class ScriptContext extends Dto
     public function __construct(
         public readonly ActorReference $actor,
         public readonly WorkReference $work,
-        public readonly ProfileRevisionReference $profile,
         public readonly string $trigger,
         public readonly WorkspaceReadReference $read,
     ) {}

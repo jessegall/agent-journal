@@ -33,6 +33,8 @@ use App\Scripts\ScriptObjectRegistry;
 use App\Scripts\ScriptStopPreparation;
 use App\Shell\Enums\SyntaxForm;
 use Domain\Scripts\Objects\WorkspaceScriptObject;
+use App\Scripts\ScriptMomentExecution;
+use App\States\Contracts\ScriptMoments;
 use Illuminate\Support\ServiceProvider;
 
 final class ScriptsServiceProvider extends ServiceProvider
@@ -49,6 +51,7 @@ final class ScriptsServiceProvider extends ServiceProvider
         $this->app->bind(ScriptCompilationContract::class, ScriptCompilation::class);
         $this->app->bind(ScriptCheckerContract::class, ScriptChecker::class);
         $this->app->bind(StopPlanner::class, ScriptStopPreparation::class);
+        $this->app->bind(ScriptMoments::class, ScriptMomentExecution::class);
     }
 
     public function boot(

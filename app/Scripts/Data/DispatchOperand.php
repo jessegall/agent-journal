@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Scripts\Data;
 
-use App\Profiles\Dtos\ProfileDefinition;
 use Domain\Scripts\Enums\ScriptOperandType;
 use App\Scripts\Contracts\InstructionRefusalCheck;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -27,7 +26,7 @@ final class DispatchOperand extends ScriptOperand
         return $this->command;
     }
 
-    public function refusalFor(InstructionRefusalCheck $refusals, ProfileDefinition $profile, string $keyword): null
+    public function refusalFor(InstructionRefusalCheck $refusals, string $keyword): null
     {
         return null;
     }

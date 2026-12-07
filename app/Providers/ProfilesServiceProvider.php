@@ -31,6 +31,8 @@ use App\Profiles\Queries\CommandPermissionQuery;
 use App\Profiles\Repositories\ProfileRepository;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Scripts\Contracts\ProfileScriptReader;
+use App\Scripts\Contracts\SessionScripts;
+use App\Profiles\Scripts\ProfileSessionScripts;
 use App\Sessions\Contracts\ProfileRepository as ProfileRepositoryContract;
 use App\Support\AgentImage;
 use Illuminate\Console\Scheduling\Schedule;
@@ -106,6 +108,7 @@ final class ProfilesServiceProvider extends ServiceProvider
         $this->app->bind(ProfileRepositoryContract::class, ProfileRepository::class);
         $this->app->bind(ProfileRuleSource::class, UnreadProfileRuleSource::class);
         $this->app->bind(ProfileScriptReader::class, ProfileRepository::class);
+        $this->app->bind(SessionScripts::class, ProfileSessionScripts::class);
     }
 
     private function declareOrientationReads(ReadEntitlementRegistry $reads): void

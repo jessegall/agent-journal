@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Scripts\Data;
 
-use App\Profiles\Exceptions\ProfileDraftRefused;
+use App\Scripts\Exceptions\ScriptInputRefused;
 use App\Scripts\Dtos\ScriptScenarioPayload;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Present;
@@ -48,7 +48,7 @@ final class ScriptScenarioStep extends Data
         $payload = ltrim($this->payload);
 
         if (! str_starts_with($payload, '{') || ! json_validate($this->payload)) {
-            throw ProfileDraftRefused::invalidScenario();
+            throw ScriptInputRefused::invalidScenario();
         }
 
         $fields = $this->decodedFields();
@@ -56,7 +56,7 @@ final class ScriptScenarioStep extends Data
         $keys = array_keys($fields);
 
         if (array_filter($keys, is_int(...)) !== []) {
-            throw ProfileDraftRefused::invalidScenario();
+            throw ScriptInputRefused::invalidScenario();
         }
 
         /**
@@ -97,7 +97,7 @@ final class ScriptScenarioStep extends Data
         try {
             $fields = ScriptScenarioPayload::from('{"fields":'.$this->payload.'}')->fields;
         } catch (CannotCreateData|TypeError) {
-            throw ProfileDraftRefused::invalidScenario();
+            throw ScriptInputRefused::invalidScenario();
         }
 
         return $fields;

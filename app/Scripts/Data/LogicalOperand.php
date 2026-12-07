@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Scripts\Data;
 
-use App\Profiles\Dtos\ProfileDefinition;
 use Domain\Scripts\Enums\ScriptOperandType;
 use App\Scripts\Contracts\InstructionRefusalCheck;
 use App\Scripts\Dtos\ObjectRead;
@@ -49,10 +48,10 @@ final class LogicalOperand extends ScriptCondition
         return $this->evaluateTerms($read, $isOr);
     }
 
-    public function refusalFor(InstructionRefusalCheck $refusals, ProfileDefinition $profile, string $keyword): string|null
+    public function refusalFor(InstructionRefusalCheck $refusals, string $keyword): string|null
     {
         foreach ($this->terms as $term) {
-            $refusal = $term->refusalFor($refusals, $profile, $keyword);
+            $refusal = $term->refusalFor($refusals, $keyword);
 
             if ($refusal !== null) {
                 return $refusal;

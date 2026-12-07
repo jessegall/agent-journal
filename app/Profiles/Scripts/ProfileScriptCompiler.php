@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Profiles\Scripts;
+
+use App\Access\Contracts\ReadEntitlementRegistry;
+use App\Actors\Contracts\AgentTextRenderer;
+use App\Profiles\Dtos\ProfileDefinition;
+use App\Scripts\Contracts\ScriptCompilation;
+use App\Scripts\Data\CompiledScript;
+use App\Scripts\Data\ScriptSource;
+use App\Scripts\ScriptKeywordRegistry;
+use App\Scripts\ScriptObjectRegistry;
+
+/** Compiles a profile's script under the permissions of the revision it will run in. */
+final readonly class ProfileScriptCompiler
+{
+    public function __construct(
+        private ScriptCompilation $scripts,
+        private ScriptKeywordRegistry $keywords,
+        private ScriptObjectRegistry $objects,
+        private ReadEntitlementRegistry $reads,
+        private AgentTextRenderer $texts,
+    ) {}
+
+    public function compile(ScriptSource $source, ProfileDefinition $profile): CompiledScript
+    {
+        $refusals = new ProfileInstructionRefusals($profile, $this->keywords, $this->objects, $this->reads, $this->texts);
+
+        return $this->scripts->compileChecked($source, $refusals);
+    }
+}

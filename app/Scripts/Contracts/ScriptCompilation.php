@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Scripts\Contracts;
 
-use App\Profiles\Dtos\ProfileDefinition;
 use App\Scripts\Data\CompiledScript;
 use App\Scripts\Data\ScriptSource;
 
@@ -16,7 +15,7 @@ interface ScriptCompilation
     public function compile(ScriptSource $source): CompiledScript;
 
     /**
-     * The script source compiled for the profile, so its commands are checked against what the profile may run.
+     * The script source compiled and checked against the supplied access rules.
      */
-    public function compileForProfile(ScriptSource $source, ProfileDefinition $profile): CompiledScript;
+    public function compileChecked(ScriptSource $source, InstructionRefusalCheck $refusals): CompiledScript;
 }

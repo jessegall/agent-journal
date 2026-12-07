@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Scripts\Rehearsal;
 
 use App\Actors\ActorReference;
-use App\Profiles\Exceptions\ProfileDraftRefused;
+use App\Scripts\Exceptions\ScriptInputRefused;
 use App\Scripts\Data\ScriptScenarioStep;
 use App\Scripts\ScriptCatalogue;
 use App\States\Contracts\Events\Event;
@@ -26,7 +26,7 @@ final readonly class ScriptEventFactory
     {
         $prefixLength = strlen('EVENT ');
         $key = substr($step->trigger, $prefixLength);
-        $class = $this->catalogue->events()[$key] ?? throw ProfileDraftRefused::invalidScenario();
+        $class = $this->catalogue->events()[$key] ?? throw ScriptInputRefused::invalidScenario();
         $arguments = $step->payloadFields();
 
         try {
@@ -34,7 +34,7 @@ final readonly class ScriptEventFactory
 
             return new $class(...$arguments);
         } catch (Error|CannotCreateData) {
-            throw ProfileDraftRefused::invalidScenario();
+            throw ScriptInputRefused::invalidScenario();
         }
     }
 
@@ -45,7 +45,7 @@ final readonly class ScriptEventFactory
             $id = $value['id'] ?? null;
 
             if (! is_string($type) || ! is_string($id)) {
-                throw ProfileDraftRefused::invalidScenario();
+                throw ScriptInputRefused::invalidScenario();
             }
 
             return ActorReference::fromStored($type, $id);

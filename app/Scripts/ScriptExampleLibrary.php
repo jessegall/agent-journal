@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Scripts;
 
-use App\Profiles\Exceptions\ProfileDraftRefused;
+use App\Scripts\Exceptions\ScriptInputRefused;
 use App\Scripts\Data\ScriptExample;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
@@ -27,7 +27,7 @@ final readonly class ScriptExampleLibrary
 
     public function find(string $key): ScriptExample
     {
-        return $this->findByKey($key) ?? throw ProfileDraftRefused::invalidScenario();
+        return $this->findByKey($key) ?? throw ScriptInputRefused::invalidScenario();
     }
 
     public function findByKey(string $key): ScriptExample|null

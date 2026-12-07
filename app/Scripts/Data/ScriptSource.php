@@ -6,7 +6,7 @@ namespace App\Scripts\Data;
 
 use App\Bus\Support\Validation\ValidationOnRead;
 use App\Data\Attributes\Rules\MaxByteCount;
-use App\Profiles\Exceptions\ProfileDraftRefused;
+use App\Scripts\Exceptions\ScriptInputRefused;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Data;
 
@@ -67,7 +67,7 @@ final class ScriptSource extends Data
 
         foreach ($template->commands as $command) {
             if (isset($commands[$command->key]) && $commands[$command->key]->toArray() !== $command->toArray()) {
-                throw ProfileDraftRefused::templateCommandConflict($command->key);
+                throw ScriptInputRefused::templateCommandConflict($command->key);
             }
 
             $commands[$command->key] = $command;

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Scripts\Data;
 
-use App\Profiles\Dtos\ProfileDefinition;
 use Domain\Scripts\Enums\ScriptOperandType;
 use App\Scripts\Contracts\InstructionRefusalCheck;
 use Spatie\LaravelData\Attributes\PropertyForMorph;
@@ -38,11 +37,10 @@ abstract class ScriptOperand extends Data implements PropertyMorphableData
     abstract public function label(): string;
 
     /**
-     * Why the profile may not run the instruction this operand belongs to under its keyword, or null when it may.
+     * Why the caller may not run the instruction this operand belongs to under its keyword, or null when it may.
      */
     abstract public function refusalFor(
         InstructionRefusalCheck $refusals,
-        ProfileDefinition $profile,
         string $keyword,
     ): string|null;
 }

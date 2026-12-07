@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace App\Scripts\Data;
 
 use App\Agents\Enums\AccessType;
-use App\Profiles\Dtos\ProfileDefinition;
 use App\Profiles\Enums\CommandFolder;
 use Domain\Scripts\Enums\ScriptOperandType;
-use App\Profiles\Exceptions\ProfileDraftRefused;
+use App\Scripts\Exceptions\ScriptInputRefused;
 use App\Scripts\Contracts\InstructionRefusalCheck;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -34,7 +33,7 @@ final class NamedCommand extends ScriptOperand
     {
         if (preg_match('/^[a-z][a-z0-9.-]{0,63}$/D', $key) !== 1 || ! is_array($definition)
             || count($definition) !== 5) {
-            throw ProfileDraftRefused::invalidCommand($key);
+            throw ScriptInputRefused::invalidCommand($key);
         }
 
         return self::checkedDefinition($key, $definition);
@@ -48,10 +47,10 @@ final class NamedCommand extends ScriptOperand
     private static function effectOf(string $key, mixed $effect): AccessType
     {
         if (! is_string($effect)) {
-            throw ProfileDraftRefused::invalidCommand($key);
+            throw ScriptInputRefused::invalidCommand($key);
         }
 
-        return AccessType::tryFrom($effect) ?? throw ProfileDraftRefused::invalidCommand($key);
+        return AccessType::tryFrom($effect) ?? throw ScriptInputRefused::invalidCommand($key);
     }
 
     /**
@@ -64,10 +63,9 @@ final class NamedCommand extends ScriptOperand
 
     public function refusalFor(
         InstructionRefusalCheck $refusals,
-        ProfileDefinition $profile,
         string $keyword,
     ): string|null {
-        return $refusals->ofHostAction($profile, 'profile.command:'.$this->key, $this->effects);
+        return $refusals->ofHostAction('profile.command:'.$this->key, $this->effects);
     }
 
     private static function hasNonArgument(mixed $arguments): bool
@@ -90,7 +88,7 @@ final class NamedCommand extends ScriptOperand
             || $folder !== CommandFolder::Workspace->value
             || ! is_array($effects) || ! array_is_list($effects) || $effects === []
             || ! is_int($timeout) || $timeout < 1 || $timeout > 3600) {
-            throw ProfileDraftRefused::invalidCommand($key);
+            throw ScriptInputRefused::invalidCommand($key);
         }
 
         $commandEffects = array_map(fn (mixed $effect) => self::effectOf($key, $effect), $effects);
