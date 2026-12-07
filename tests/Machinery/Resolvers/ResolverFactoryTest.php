@@ -141,7 +141,7 @@ final class ResolverFactoryTest extends TestCase
         ResolverFactory::checkScopes(PickedUserReader::class, ['command' => UserPick::class]);
 
         $this->assertThrows(
-            fn () => ResolverFactory::checkScopes(PickedUserReader::class, ['command' => UserPick::class]),
+            fn () => ResolverFactory::checkScopes(PickedUserReader::class, ['command' => AgentPick::class]),
             EntryValueRefused::class,
         );
     }
