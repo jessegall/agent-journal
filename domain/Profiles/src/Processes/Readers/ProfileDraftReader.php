@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Processes\Readers;
 
-use App\Profiles\Data\ProfileDraftData;
-use App\Profiles\Models\ProfileDraft;
+use Domain\Profiles\Data\ProfileDraftData;
+use Domain\Profiles\Models\ProfileDraft;
 use App\Profiles\ProfileKey;
-use App\Resolvers\Profiles\ProfileDraftResolver;
+use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Scripts\Contracts\ScriptChecker as ScriptCheckerContract;
 use Domain\Scripts\Data\ScriptSource;
 use App\Support\Resolver\Attributes\Resolver;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Profiles\Models\Profile;
-use App\Resolvers\Profiles\ProfileResolver;
+use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Resolvers\ProfileResolver;
 use Illuminate\Console\Command;
 
 /**

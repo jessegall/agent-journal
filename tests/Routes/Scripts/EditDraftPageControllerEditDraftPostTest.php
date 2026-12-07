@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Scripts;
 
-use App\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
-use App\Profiles\Data\ProfileDraftData;
+use Domain\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
+use Domain\Profiles\Data\ProfileDraftData;
 use App\Profiles\ProfileKey;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Dtos\ScriptCheck;

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Skills;
 
 use App\Http\Layouts\Skills\SkillsPageLayout;
-use App\Profiles\Models\Profile;
+use Domain\Profiles\Models\Profile;
 use App\Skills\Shipped\JournalSkill;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;

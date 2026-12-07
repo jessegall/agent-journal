@@ -11,7 +11,7 @@ use App\Agents\Models\Concerns\Api\AgentSessionRelationApi;
 use App\Agents\Resources\AgentSessionResource;
 use App\Drivers\DriverKey;
 use App\Mcp\Concerns\Linkable;
-use App\Profiles\Models\Profile;
+use Domain\Profiles\Models\Profile;
 use App\Profiles\ProfileKey;
 use App\Profiles\StartProfilePin;
 use App\Projects\Models\HostMachineFolder;

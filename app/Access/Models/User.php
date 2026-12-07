@@ -17,7 +17,6 @@ use App\Inboxes\Models\InboxMember;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
-use Domain\Scripts\Models\ScriptEditorBinding;
 use App\Sessions\Models\UserPresence;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Concerns\ParticipatesInMessages;
@@ -315,16 +314,6 @@ class User extends Authenticatable implements
     public function defaultInbox(): BelongsTo
     {
         return $this->belongsTo(Inbox::class, 'default_inbox_id');
-    }
-
-    /**
-     * The script editor bindings of the record.
-     *
-     * @return HasMany<ScriptEditorBinding, $this>
-     */
-    public function scriptEditorBindings(): HasMany
-    {
-        return $this->hasMany(ScriptEditorBinding::class, 'owner_id');
     }
 
     /**

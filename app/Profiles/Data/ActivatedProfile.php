@@ -7,6 +7,7 @@ namespace App\Profiles\Data;
 use App\Profiles\Enums\ProfileChangeType;
 use App\Profiles\ProfileKey;
 use Spatie\LaravelData\Data;
+use Domain\Profiles\Data\ScriptDiff;
 
 /**
  * A profile an activation reached, with the revision number it appended and how it differs from the revision that was

@@ -63015,8 +63015,8 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "77194ecc0134e94c9ec0b0a026a4ee4cbcba3025",
-        "old_path": "app/Profiles/Commands/SaveProfileDraft/SaveProfileDraftCommand.php",
-        "old_class": "App\\Profiles\\Commands\\SaveProfileDraft\\SaveProfileDraftCommand",
+        "old_path": "domain/Profiles/src/Commands/SaveProfileDraft/SaveProfileDraftCommand.php",
+        "old_class": "Domain\\Profiles\\Commands\\SaveProfileDraft\\SaveProfileDraftCommand",
         "final_path": "app/Commands/SaveProfileDraft/SaveProfileDraftCommand.php",
         "final_class": "App\\Commands\\SaveProfileDraft\\SaveProfileDraftCommand",
         "status": "move",
@@ -63037,8 +63037,8 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "d91fd57cca35d836c945bb680e506cac7f1513f6",
-        "old_path": "app/Profiles/Commands/SaveProfileDraft/SaveProfileDraftHandler.php",
-        "old_class": "App\\Profiles\\Commands\\SaveProfileDraft\\SaveProfileDraftHandler",
+        "old_path": "domain/Profiles/src/Commands/SaveProfileDraft/SaveProfileDraftHandler.php",
+        "old_class": "Domain\\Profiles\\Commands\\SaveProfileDraft\\SaveProfileDraftHandler",
         "final_path": "app/Commands/SaveProfileDraft/SaveProfileDraftHandler.php",
         "final_class": "App\\Commands\\SaveProfileDraft\\SaveProfileDraftHandler",
         "status": "move",
@@ -65610,10 +65610,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "df3cc3943b11a5f315a287b2ca2b6b6798f5b013",
-        "old_path": "app/Profiles/Repositories/ProfileRepository.php",
-        "old_class": "App\\Profiles\\Repositories\\ProfileRepository",
-        "final_path": "app/Profiles/Repositories/ProfileRepository.php",
-        "final_class": "App\\Profiles\\Repositories\\ProfileRepository",
+        "old_path": "domain/Profiles/src/Repositories/ProfileRepository.php",
+        "old_class": "Domain\\Profiles\\Repositories\\ProfileRepository",
+        "final_path": "domain/Profiles/src/Repositories/ProfileRepository.php",
+        "final_class": "Domain\\Profiles\\Repositories\\ProfileRepository",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -85459,10 +85459,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "1b3bede7e6e11a8eb1498e1f071c0bc92faf56bb",
-        "old_path": "app/Profiles/ProfileSnapshotFactory.php",
-        "old_class": "App\\Profiles\\ProfileSnapshotFactory",
-        "final_path": "app/Profiles/ProfileSnapshotFactory.php",
-        "final_class": "App\\Profiles\\ProfileSnapshotFactory",
+        "old_path": "domain/Profiles/src/ProfileSnapshotFactory.php",
+        "old_class": "Domain\\Profiles\\ProfileSnapshotFactory",
+        "final_path": "domain/Profiles/src/ProfileSnapshotFactory.php",
+        "final_class": "Domain\\Profiles\\ProfileSnapshotFactory",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -100688,10 +100688,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "dcf61e95b17e8c94baa85074416970519f78ba75",
-        "old_path": "app/Profiles/Data/ScriptDiff.php",
-        "old_class": "App\\Profiles\\Data\\ScriptDiff",
-        "final_path": "app/Profiles/Data/ScriptDiff.php",
-        "final_class": "App\\Profiles\\Data\\ScriptDiff",
+        "old_path": "domain/Profiles/src/Data/ScriptDiff.php",
+        "old_class": "Domain\\Profiles\\Data\\ScriptDiff",
+        "final_path": "domain/Profiles/src/Data/ScriptDiff.php",
+        "final_class": "Domain\\Profiles\\Data\\ScriptDiff",
         "status": "stay",
         "kind": "class",
         "generator": {

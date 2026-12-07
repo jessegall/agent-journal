@@ -8,29 +8,18 @@ use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
-use Domain\Scripts\Models\ScriptEditorBinding;
+use App\Agents\Contracts\EditorConversations;
 use App\Projects\Commands\AdmitSessionProjects\AdmitSessionProjectsCommand;
 use App\Resolvers\Agents\AgentSessionResolver;
-use Domain\Scripts\Resolvers\ScriptEditorBindingResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\TurnAdmission;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(ScriptEditorBinding::class, [
-    new PredicateScope('current'),
-    new PredicateScope('ofAgent', new Bind('request.agentId')),
-])]
 
 // ----------[ Attributes ]----------
 
@@ -44,7 +33,6 @@ final readonly class StartTurnHandler implements CommandHandler
 {
     /**
      * @param  AgentSessionResolver<AgentSession>  $session
-     * @param  ScriptEditorBindingResolver<Option<ScriptEditorBinding>>  $binding
      */
     public function __construct(
 
@@ -53,8 +41,9 @@ final readonly class StartTurnHandler implements CommandHandler
         #[Bind('request.sessionId'), Lock]
         private AgentSessionResolver $session,
 
-        #[Optional]
-        private ScriptEditorBindingResolver $binding,
+        // ----------[ Dependencies ]----------
+
+        private EditorConversations $editors,
 
     ) {}
 
@@ -88,7 +77,7 @@ final readonly class StartTurnHandler implements CommandHandler
      */
     private function refusalOf(AgentSession $session): Option
     {
-        if ($session->isDeparting() && $this->binding->exists()) {
+        if ($session->isDeparting() && $this->editors->currentFor($session->agent_id) !== null) {
             return Some::create(TurnAdmission::Busy);
         }
 

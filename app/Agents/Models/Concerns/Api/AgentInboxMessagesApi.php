@@ -13,36 +13,45 @@ use Illuminate\Database\Eloquent\Collection;
 trait AgentInboxMessagesApi
 {
     /**
-     * The message with this id of the inboxes the record reaches through its inbox memberships; refused when none.
+     * The inbox message with this id; refused when the record does not have it, so ask hasInboxMessage first.
      */
-    public function getMessage(string $id): Message
+    public function getInboxMessage(string $id): Message
     {
-        return Message::query()->whereIn('inbox_id', $this->inboxMemberships()->select('inbox_id'))->whereKey($id)->firstOrFail();
+        return $this->inboxMessages()->findOrFail($id);
     }
 
     /**
-     * The messages of the inboxes the record reaches through its inbox memberships.
+     * The inbox messages of the record with these ids.
      *
+     * @param  list<string>  $ids
      * @return Collection<int, Message>
      */
-    public function getMessages(): Collection
+    public function getInboxMessages(array $ids): Collection
     {
-        return Message::query()->whereIn('inbox_id', $this->inboxMemberships()->select('inbox_id'))->get();
+        return $this->inboxMessages()->whereKey($ids)->get();
     }
 
     /**
-     * Whether the inboxes the record reaches through its inbox memberships hold the message with this id.
+     * Whether the record has the inbox message with this id.
      */
-    public function hasMessage(string $id): bool
+    public function hasInboxMessage(string $id): bool
     {
-        return Message::query()->whereIn('inbox_id', $this->inboxMemberships()->select('inbox_id'))->whereKey($id)->exists();
+        return $this->inboxMessages()->whereKey($id)->exists();
     }
 
     /**
-     * How many messages the inboxes the record reaches through its inbox memberships hold.
+     * Whether the record has any inbox message.
      */
-    public function countMessages(): int
+    public function hasInboxMessages(): bool
     {
-        return Message::query()->whereIn('inbox_id', $this->inboxMemberships()->select('inbox_id'))->count();
+        return $this->inboxMessages()->exists();
+    }
+
+    /**
+     * How many inbox messages the record has.
+     */
+    public function countInboxMessages(): int
+    {
+        return $this->inboxMessages()->count();
     }
 }

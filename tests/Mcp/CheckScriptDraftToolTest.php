@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Mcp;
 
 use App\Mcp\Tools\CheckScriptDraftTool;
-use App\Profiles\Commands\CheckScriptDraft\CheckScriptDraftCommand;
-use App\Profiles\Data\ProfileDraftData;
+use Domain\Profiles\Commands\CheckScriptDraft\CheckScriptDraftCommand;
+use Domain\Profiles\Data\ProfileDraftData;
 use App\Profiles\ProfileKey;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Dtos\ScriptCheck;

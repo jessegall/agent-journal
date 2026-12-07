@@ -6,8 +6,8 @@ namespace App\Messages\Commands\RetryDelivery;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Inboxes\Policies\InboxPolicy;
 use App\Messages\MessageCommand;
-use App\Messages\Policies\MessagePolicy;
 
 /**
  * The sender of a message whose delivery failed queues it again: its failure and reason are cleared, and it waits for
@@ -15,7 +15,7 @@ use App\Messages\Policies\MessagePolicy;
  *
  * @extends MessageCommand<null>
  */
-#[Authorize(MessagePolicy::class, AccessType::Create)]
+#[Authorize(InboxPolicy::class, AccessType::SendMessages)]
 final readonly class RetryDeliveryCommand extends MessageCommand
 {
     public function __construct(public string $messageId) {}

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Mcp\Data;
 
 use App\Drivers\DriverKey;
-use App\Profiles\Models\Profile;
+use Domain\Profiles\Models\Profile;
 use App\Profiles\Resources\ProfileResource;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Profiles\ProfileResolver;
+use Domain\Profiles\Resolvers\ProfileResolver;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapOutputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;

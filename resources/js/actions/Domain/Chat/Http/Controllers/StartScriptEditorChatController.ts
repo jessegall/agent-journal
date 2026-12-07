@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\StartScriptEditorChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/StartScriptEditorChatController.php:17
+* @see domain/Profiles/src/Http/Controllers/StartScriptEditorChatController.php:17
 * @route '/scripts/{profile}/chat/start'
 */
 const StartScriptEditorChatController = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ StartScriptEditorChatController.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\StartScriptEditorChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/StartScriptEditorChatController.php:17
+* @see domain/Profiles/src/Http/Controllers/StartScriptEditorChatController.php:17
 * @route '/scripts/{profile}/chat/start'
 */
 StartScriptEditorChatController.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ StartScriptEditorChatController.url = (args: { profile: string | number } | [pro
 
 /**
 * @see \Domain\Chat\Http\Controllers\StartScriptEditorChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/StartScriptEditorChatController.php:17
+* @see domain/Profiles/src/Http/Controllers/StartScriptEditorChatController.php:17
 * @route '/scripts/{profile}/chat/start'
 */
 StartScriptEditorChatController.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ StartScriptEditorChatController.post = (args: { profile: string | number } | [pr
 
 /**
 * @see \Domain\Chat\Http\Controllers\StartScriptEditorChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/StartScriptEditorChatController.php:17
+* @see domain/Profiles/src/Http/Controllers/StartScriptEditorChatController.php:17
 * @route '/scripts/{profile}/chat/start'
 */
 const StartScriptEditorChatControllerForm = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const StartScriptEditorChatControllerForm = (args: { profile: string | number } 
 
 /**
 * @see \Domain\Chat\Http\Controllers\StartScriptEditorChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/StartScriptEditorChatController.php:17
+* @see domain/Profiles/src/Http/Controllers/StartScriptEditorChatController.php:17
 * @route '/scripts/{profile}/chat/start'
 */
 StartScriptEditorChatControllerForm.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

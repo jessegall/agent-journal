@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Profiles;
 
-use App\Profiles\Commands\ReadScriptDraft\ReadScriptDraftCommand;
+use Domain\Profiles\Commands\ReadScriptDraft\ReadScriptDraftCommand;
 use App\Profiles\ProfileKey;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;

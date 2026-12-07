@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts;
 
-use App\Domains\Contracts\DomainAvailability;
+use App\Domains\ScriptCatalogue;
 use Domain\Scripts\Contracts\ScriptObjectRegistry as ScriptObjectRegistryContract;
 use Domain\Scripts\Dtos\ObjectDefinition;
 use Domain\Scripts\Dtos\ScriptContext;
@@ -20,7 +20,11 @@ final readonly class ScriptObjectRegistry implements ScriptObjectRegistryContrac
      */
     private Registry $objects;
 
-    public function __construct(private ObjectReflection $reflection, private Container $container)
+    public function __construct(
+        private ObjectReflection $reflection,
+        private Container $container,
+        private ScriptCatalogue $catalogue,
+    )
     {
         $this->objects = Registry::once(ScriptDefinitionRefused::unknown(...), ScriptDefinitionRefused::duplicate(...));
     }
@@ -68,7 +72,7 @@ final readonly class ScriptObjectRegistry implements ScriptObjectRegistryContrac
 
     public function isAvailable(ObjectDefinition $object): bool
     {
-        return $this->container->make(DomainAvailability::class)->isEnabled($object->owner);
+        return $this->catalogue->offersFrom($object->owner);
     }
 
     public function make(string $key, ScriptContext $context): object

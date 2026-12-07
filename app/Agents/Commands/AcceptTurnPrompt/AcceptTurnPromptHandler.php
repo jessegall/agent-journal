@@ -15,12 +15,11 @@ use App\Messages\Models\Message;
 use App\Messages\ShownMessage;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Messages\MessageResolver;
-use Domain\Scripts\Resolvers\ScriptEditorBindingResolver;
+use App\Agents\Contracts\EditorConversations;
+use App\Resolvers\Inboxes\InboxResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 use PhpOption\Option;
 
@@ -39,11 +38,9 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
         #[Bind, Lock]
         private AgentSessionResolver $session,
 
-        #[Resolver]
-        private ScriptEditorBindingResolver $binding,
+        // ----------[ Dependencies ]----------
 
-        #[Resolver]
-        private MessageResolver $message,
+        private EditorConversations $editors,
 
     ) {}
 
@@ -85,16 +82,15 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
      */
     private function acceptedEditorMessageIds(SessionTurn $turn, ActorReference $actor): array
     {
-        $found = $this->binding->currentForAgent($actor->id)->optional()->resolve();
+        $editor = $this->editors->currentFor($actor->id);
 
-        if ($found->isEmpty()) {
+        if ($editor === null) {
             return [];
         }
 
-        $binding = $found->get();
-
         $reader = AgentResolver::one($actor->id)->resolve();
-        $messages = $this->message->unreadIn($binding->chat_id, $reader, self::EDITOR_MESSAGE_LIMIT)->many()->resolve();
+        $chat = InboxResolver::one($editor->inboxId)->resolve();
+        $messages = $chat->unreadMessagesOf($reader, self::EDITOR_MESSAGE_LIMIT);
         $origins = $messages->mapWithKeys(fn (Message $message) => [AttentionOrigin::message($message->id)->keyFor($actor) => $message->id]);
         $accepted = $turn->receivedOrigins([...$origins->keys()->values()]);
 

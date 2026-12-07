@@ -10,10 +10,8 @@ use App\Actors\Enums\ActorAbility;
 use App\Agents\Dtos\AgentText;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
-use App\Profiles\Data\ProfileBase;
+use App\Agents\Contracts\EditorConversations;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Messages\MessageResolver;
-use Domain\Scripts\Resolvers\ScriptEditorBindingResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Events\TurnWorkArrived;
 use App\Sessions\Models\TurnDispatch;
@@ -27,7 +25,11 @@ use PhpOption\Option;
  */
 final readonly class ActorAttention implements ActorAttentionContract
 {
-    public function __construct(private Events $events, private AgentTextRenderer $texts) {}
+    public function __construct(
+        private Events $events,
+        private AgentTextRenderer $texts,
+        private EditorConversations $editors,
+    ) {}
 
     public function request(ActorReference $actor, AttentionOrigin $origin): AttentionOutcome
     {
@@ -64,12 +66,13 @@ final readonly class ActorAttention implements ActorAttentionContract
         }
 
         $isTerminal = $session->terminal_name !== null;
+        $editor = $isTerminal ? null : $this->editors->currentFor($session->agent_id);
 
-        if (! $isTerminal && ! $session->profile_key->equals(ProfileBase::scriptEditor()->key)) {
+        if (! $isTerminal && $editor === null) {
             return $this->texts->render('core.messages.attention');
         }
 
-        $message = MessageResolver::withId($origin->id)->resolve();
+        $message = $session->agent->getInboxMessage($origin->id);
 
         if ($isTerminal) {
             $text = AgentText::of('core.messages.terminal_prompt', ['body' => $message->body]);
@@ -77,20 +80,12 @@ final readonly class ActorAttention implements ActorAttentionContract
             return $this->texts->render($text);
         }
 
-        $found = ScriptEditorBindingResolver::currentForAgent($session->agent_id)->optional()->resolve();
-
-        if ($found->isEmpty()) {
-            return $this->texts->render('core.messages.attention');
-        }
-
-        $binding = $found->get();
-
-        if (! $binding->belongsToInbox($message->inbox_id)) {
+        if ($editor === null || $editor->inboxId !== $message->inbox_id) {
             return $this->texts->render('core.messages.attention');
         }
 
         $request = AgentText::of('core.scripts.owner_request', [
-            'profile' => $binding->profile_key,
+            'profile' => $editor->subjectKey,
             'inbox' => $message->inbox_id,
             'number' => $message->number,
             'body' => $message->body,

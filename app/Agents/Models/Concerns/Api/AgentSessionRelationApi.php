@@ -43,7 +43,6 @@ trait AgentSessionRelationApi
     use AgentSessionProjectProjectWorktreesApi;
     use AgentSessionProjectProjectLinksApi;
     use AgentSessionAgentRecordAgentProjectsApi;
-    use AgentSessionAgentScriptEditorBindingsApi;
     use AgentSessionAgentRunningAgentSessionsApi;
     use AgentSessionAgentAgentStopsApi;
     use AgentSessionAgentAgentToolCallsApi;

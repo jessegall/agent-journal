@@ -6,8 +6,8 @@ namespace Domain\Profiles\Http\Controllers\Pages;
 
 use App\Http\Responses\PageActionResponder;
 use Domain\Profiles\Processes\Readers\ProfileDraftReader;
-use App\Profiles\Dtos\CheckProfileScriptPayload;
-use App\Resolvers\Profiles\ProfileDraftResolver;
+use Domain\Profiles\Dtos\CheckProfileScriptPayload;
+use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Http\RedirectResponse;
 

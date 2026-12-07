@@ -6,7 +6,7 @@ namespace App\Profiles\Commands\InstallBuiltInProfiles;
 
 use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
-use App\Profiles\Commands\ApplyProfileProposal\ApplyProfileProposalCommand;
+use Domain\Profiles\Commands\ApplyProfileProposal\ApplyProfileProposalCommand;
 use App\Profiles\Data\ProfileActivation;
 use App\Profiles\ProfileProposal;
 use Generator;

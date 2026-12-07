@@ -6,11 +6,17 @@ namespace App\Messages\Commands\RetryDelivery;
 
 use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandHandler;
+use App\Inboxes\Models\Inbox;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Messages\Message\MessageParticipantSource;
 use App\Messages\Models\Message;
-use App\Resolvers\Messages\MessageResolver;
-use App\Support\Resolver\Attributes\Bind;
+use App\Resolvers\Inboxes\InboxResolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\MessageScope;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(Inbox::class, new MessageScope())]
 
 /**
  * Only the message's own sender may queue it again; anyone else is refused as if the message were not there.
@@ -18,14 +24,13 @@ use App\Support\Resolver\Attributes\Bind;
 final readonly class RetryDeliveryHandler implements CommandHandler
 {
     /**
-     * @param  MessageResolver<Message>  $message
+     * @param  InboxResolver<Inbox>  $inbox
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Bind]
-        private MessageResolver $message,
+        private InboxResolver $inbox,
 
         // ----------[ Dependencies ]----------
 
@@ -38,8 +43,7 @@ final readonly class RetryDeliveryHandler implements CommandHandler
      */
     public function handle(RetryDeliveryCommand $command): void
     {
-        $message = $this->message->resolve();
-
+        $message = $this->inbox->resolve()->getMessage($command->messageId);
         $sender = ActorReference::of($this->participants->sender($command->actor()));
 
         if (! $message->sender->isSameAs($sender)) {

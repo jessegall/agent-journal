@@ -8,7 +8,7 @@ use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use Domain\Profiles\Http\Requests\Scripts\SaveScriptRevisionRequest;
 use App\Http\Responses\PageActionResponder;
-use App\Profiles\Commands\SaveScriptRevision\SaveScriptRevisionCommand;
+use Domain\Profiles\Commands\SaveScriptRevision\SaveScriptRevisionCommand;
 use App\Profiles\ProfileKey;
 use Illuminate\Http\RedirectResponse;
 

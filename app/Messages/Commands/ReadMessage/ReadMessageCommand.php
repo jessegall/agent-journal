@@ -6,8 +6,8 @@ namespace App\Messages\Commands\ReadMessage;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Inboxes\Policies\InboxPolicy;
 use App\Messages\MessageCommand;
-use App\Messages\Policies\MessagePolicy;
 use App\Messages\ShownMessage;
 
 /**
@@ -15,7 +15,7 @@ use App\Messages\ShownMessage;
  *
  * @extends MessageCommand<ShownMessage>
  */
-#[Authorize(MessagePolicy::class, AccessType::Read)]
+#[Authorize(InboxPolicy::class, AccessType::ReadMessages)]
 final readonly class ReadMessageCommand extends MessageCommand
 {
     public function __construct(public string $messageId) {}

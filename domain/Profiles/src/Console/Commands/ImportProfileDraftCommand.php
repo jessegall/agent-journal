@@ -6,7 +6,7 @@ namespace Domain\Profiles\Console\Commands;
 
 use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\CommandBus;
-use App\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
+use Domain\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
 use App\Profiles\Dtos\DraftExpectation;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\ProfileKey;

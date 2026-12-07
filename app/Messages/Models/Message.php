@@ -16,17 +16,14 @@ use App\Messages\Events\MessageDeliveryChanged;
 use App\Messages\Events\MessageHandlingAdvanced;
 use App\Messages\Events\MessageSent;
 use App\Messages\Models\Concerns\Api\MessageRelationApi;
-use App\Messages\Policies\MessagePolicy;
 use App\Messages\Resources\MessageResource;
 use App\Records\Contracts\AuthoredModel;
 use App\Sessions\Models\TurnOriginReceipt;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Casts\StringValueCast;
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
@@ -60,8 +57,7 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
-#[UsePolicy(MessagePolicy::class)]
-final class Message extends JournalModel implements AuthoredModel, RootModel
+final class Message extends JournalModel implements AuthoredModel
 {
     use Linkable;
     use MessageRelationApi;
@@ -360,7 +356,7 @@ final class Message extends JournalModel implements AuthoredModel, RootModel
     #[Scope]
     protected function unreadInInboxAmong(Builder $query, string $inboxId, MessageParticipant $reader, array $ids): void
     {
-        $query->inInbox($inboxId)->unreadBy($reader)->whereKey($ids)->reorder('id');
+        $query->inInbox($inboxId)->unreadBy($reader)->whereKey($ids)->reorder('messages.id');
     }
 
     /**
@@ -380,7 +376,7 @@ final class Message extends JournalModel implements AuthoredModel, RootModel
     #[Scope]
     protected function inIdOrder(Builder $query): void
     {
-        $query->orderBy('id');
+        $query->orderBy('messages.id');
     }
 
     /**
@@ -406,8 +402,8 @@ final class Message extends JournalModel implements AuthoredModel, RootModel
             ->wakingReaders()
             ->whereNotSender($reader)
             ->whereNotReadBy($reader)
-            ->orderBy('inbox_id')
-            ->orderBy('number');
+            ->orderBy('messages.inbox_id')
+            ->orderBy('messages.number');
     }
 
     /**
@@ -422,8 +418,16 @@ final class Message extends JournalModel implements AuthoredModel, RootModel
             ->whereNotSender($reader)
             ->whereReadBy($reader)
             ->whereNotRepliedBy($reader)
-            ->orderBy('inbox_id')
-            ->orderBy('number');
+            ->orderBy('messages.inbox_id')
+            ->orderBy('messages.number');
+    }
+
+    /**
+     * Whether the reader holds a grant on this message and has not answered it yet.
+     */
+    public function isAwaitingAnswerFrom(MessageParticipant $reader): bool
+    {
+        return $this->newQuery()->whereKey($this->getKey())->grantedUnansweredBy($reader)->exists();
     }
 
     /**
@@ -443,10 +447,10 @@ final class Message extends JournalModel implements AuthoredModel, RootModel
     #[Scope]
     protected function unreadInboxPage(Builder $query, string|null $after): void
     {
-        $query->reorder('inbox_id')->groupBy('inbox_id');
+        $query->reorder('messages.inbox_id')->groupBy('messages.inbox_id');
 
         if ($after !== null) {
-            $query->where('inbox_id', '>', $after);
+            $query->where('messages.inbox_id', '>', $after);
         }
     }
 
@@ -457,12 +461,12 @@ final class Message extends JournalModel implements AuthoredModel, RootModel
     protected function replyPage(Builder $query, ReplyRecoveryCursor|null $after): void
     {
         $columns = [
-            'inbox_id',
-            'number',
-            'id',
+            'messages.inbox_id',
+            'messages.number',
+            'messages.id',
         ];
 
-        $query->reorder('inbox_id')->orderBy('number')->orderBy('id');
+        $query->reorder('messages.inbox_id')->orderBy('messages.number')->orderBy('messages.id');
 
         if ($after !== null) {
             $query->whereRowValues($columns, '>', [$after->inboxId, $after->number, $after->messageId]);
@@ -475,7 +479,7 @@ final class Message extends JournalModel implements AuthoredModel, RootModel
     #[Scope]
     protected function inNumberOrder(Builder $query): void
     {
-        $query->orderBy('number');
+        $query->orderBy('messages.number');
     }
 
     /**
@@ -486,7 +490,7 @@ final class Message extends JournalModel implements AuthoredModel, RootModel
     #[Scope]
     protected function inInbox(Builder $query, string $inboxId): void
     {
-        $query->where('inbox_id', $inboxId);
+        $query->where('messages.inbox_id', $inboxId);
     }
 
     /**
@@ -521,7 +525,7 @@ final class Message extends JournalModel implements AuthoredModel, RootModel
     #[Scope]
     protected function inInboxes(Builder $query, array $ids): void
     {
-        $query->whereIn('inbox_id', $ids);
+        $query->whereIn('messages.inbox_id', $ids);
     }
 
     /**
@@ -531,7 +535,7 @@ final class Message extends JournalModel implements AuthoredModel, RootModel
     #[Scope]
     protected function inInboxQuery(Builder $query, Builder $inboxes): void
     {
-        $query->whereIn('inbox_id', $inboxes);
+        $query->whereIn('messages.inbox_id', $inboxes);
     }
 
     /**
@@ -541,7 +545,7 @@ final class Message extends JournalModel implements AuthoredModel, RootModel
     #[Scope]
     protected function withoutInboxQuery(Builder $query, Builder $inboxes): void
     {
-        $query->whereNotIn('inbox_id', $inboxes);
+        $query->whereNotIn('messages.inbox_id', $inboxes);
     }
 
     /**
@@ -620,7 +624,7 @@ final class Message extends JournalModel implements AuthoredModel, RootModel
     #[Scope]
     protected function withNumber(Builder $query, int $number): void
     {
-        $query->where('number', $number);
+        $query->where('messages.number', $number);
     }
 
     /**
@@ -642,7 +646,7 @@ final class Message extends JournalModel implements AuthoredModel, RootModel
     #[Scope]
     protected function numberedBelow(Builder $query, int $number): void
     {
-        $query->where('number', '<', $number);
+        $query->where('messages.number', '<', $number);
     }
 
     /**
@@ -653,7 +657,7 @@ final class Message extends JournalModel implements AuthoredModel, RootModel
     #[Scope]
     protected function sentBetween(Builder $query, CarbonImmutable $from, CarbonImmutable $until): void
     {
-        $query->where('created_at', '>=', $from)->where('created_at', '<', $until);
+        $query->where('messages.created_at', '>=', $from)->where('messages.created_at', '<', $until);
     }
 
     /**
@@ -664,7 +668,7 @@ final class Message extends JournalModel implements AuthoredModel, RootModel
     #[Scope]
     protected function newestNumberFirst(Builder $query): void
     {
-        $query->orderByDesc('number');
+        $query->orderByDesc('messages.number');
     }
 
     /**
@@ -673,7 +677,7 @@ final class Message extends JournalModel implements AuthoredModel, RootModel
     #[Scope]
     protected function countUnreadPerInbox(Builder $query): void
     {
-        $query->reorder()->groupBy('inbox_id')->selectRaw('inbox_id, count(*) as unread_count');
+        $query->reorder()->groupBy('messages.inbox_id')->selectRaw('messages.inbox_id as inbox_id, count(*) as unread_count');
     }
 
     /**

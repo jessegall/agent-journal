@@ -9,7 +9,7 @@ use Domain\Scripts\Commands\StopIdleScriptEditor\StopIdleScriptEditorCommand;
 use Domain\Scripts\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
+use Domain\Profiles\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;

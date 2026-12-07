@@ -6,12 +6,12 @@ namespace Domain\Profiles\Commands\LoadScriptTemplate;
 
 use App\Bus\Contracts\CommandHandler;
 use Domain\Profiles\Processes\Readers\ProfileDraftReader;
-use App\Profiles\Data\ProfileDraftData;
-use App\Profiles\Dtos\DraftReplacement;
+use Domain\Profiles\Data\ProfileDraftData;
+use Domain\Profiles\Dtos\DraftReplacement;
 use App\Profiles\Exceptions\ProfileDraftRefused;
-use App\Profiles\Models\ProfileDraft;
-use App\Resolvers\Profiles\ProfileDraftResolver;
-use App\Resolvers\Profiles\Scopes\ProfileDraftScope;
+use Domain\Profiles\Models\ProfileDraft;
+use Domain\Profiles\Resolvers\ProfileDraftResolver;
+use Domain\Profiles\Resolvers\Scopes\ProfileDraftScope;
 use Domain\Scripts\Resolvers\ScriptTemplateResolver;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Enums\TemplateInsertion;

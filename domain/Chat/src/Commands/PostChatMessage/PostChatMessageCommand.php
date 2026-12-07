@@ -8,8 +8,8 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
+use App\Inboxes\Policies\InboxPolicy;
 use App\Messages\Dtos\IncomingFile;
-use App\Messages\Policies\MessagePolicy;
 use App\Support\Data\RecordIdentity;
 use Domain\Chat\ChatCommand;
 use Spatie\LaravelData\Attributes\Validation\Required;
@@ -23,7 +23,7 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  */
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
-#[Authorize(MessagePolicy::class, AccessType::Create)]
+#[Authorize(InboxPolicy::class, AccessType::SendMessages)]
 final readonly class PostChatMessageCommand extends ChatCommand
 {
     /**

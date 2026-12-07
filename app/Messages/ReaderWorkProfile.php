@@ -9,9 +9,9 @@ use App\Actors\Enums\ActorAbility;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Messages\Enums\ReaderAction;
-use App\Profiles\Models\Profile;
+use Domain\Profiles\Models\Profile;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Profiles\ProfileResolver;
+use Domain\Profiles\Resolvers\ProfileResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use PhpOption\Option;
 

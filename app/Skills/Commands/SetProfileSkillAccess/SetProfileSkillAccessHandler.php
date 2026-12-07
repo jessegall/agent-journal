@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Skills\Commands\SetProfileSkillAccess;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Profiles\Models\Profile;
-use App\Resolvers\Profiles\ProfileResolver;
-use App\Resolvers\Profiles\Scopes\ProfileScope;
+use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Resolvers\ProfileResolver;
+use Domain\Profiles\Resolvers\Scopes\ProfileScope;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\SwitchableSkillCheck;

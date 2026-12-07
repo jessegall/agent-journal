@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Scripts;
 
 use App\Profiles\ProfileKey;
-use App\Resolvers\Profiles\ProfileResolver;
+use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Scripts\Contracts\ScriptRevisionStatus;
 
 /** Rejects rehearsals of a profile revision once its owner retires it. */

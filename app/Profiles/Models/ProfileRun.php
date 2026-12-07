@@ -10,7 +10,7 @@ use App\Profiles\Enums\ProfileRunStatus;
 use App\Profiles\Events\ProfileRunFinished;
 use App\Profiles\Events\ProfileRunStarted;
 use App\Profiles\Events\ProfileRunSuspended;
-use App\Profiles\Models\Concerns\Api\ProfileRunRelationApi;
+use Domain\Profiles\Models\Concerns\Api\ProfileRunRelationApi;
 use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ProfileRunResource;
 use App\States\Dtos\WorkReference;

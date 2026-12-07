@@ -11,7 +11,7 @@ use App\Messages\Contracts\MessageWorkGranted;
 use App\Messages\Data\ReplyRecoveryCursor;
 use App\Messages\Events\MessageSent;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Messages\MessageResolver;
+use App\Resolvers\Inboxes\InboxResolver;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Events\SessionOpened;
 use App\Sessions\Events\SessionTurnRecorded;
@@ -54,7 +54,7 @@ final class MessageRootState extends SessionRootState
     private function recoverSent(string $inboxId, string $messageId): Generator
     {
         $agent = AgentResolver::one($this->target->agentId)->resolve();
-        $unread = MessageResolver::isUnreadBy($agent, $messageId)->resolve();
+        $unread = $agent->hasUnreadMessage($messageId);
 
         if (! $unread) {
             return;
@@ -82,7 +82,8 @@ final class MessageRootState extends SessionRootState
     private function recoverGranted(string $inboxId, string $messageId): Generator
     {
         $agent = AgentResolver::one($this->target->agentId)->resolve();
-        $found = MessageResolver::grantedUnansweredInInboxWithId($agent, $inboxId, $messageId)->optional()->resolve();
+        $inbox = InboxResolver::one($inboxId)->resolve();
+        $found = $inbox->grantedUnansweredMessageOf($agent, $messageId);
 
         if ($found->isDefined()) {
             $read = $found->get();
@@ -92,7 +93,7 @@ final class MessageRootState extends SessionRootState
             return;
         }
 
-        if (MessageResolver::isUnreadBy($agent, $messageId)->resolve()) {
+        if ($agent->hasUnreadMessage($messageId)) {
             yield $this->states->make(new InboxReading($inboxId, $agent->id));
         }
     }
@@ -133,7 +134,7 @@ final class MessageRootState extends SessionRootState
      */
     private function recoverUnread(Agent $agent): Generator
     {
-        $inboxes = MessageResolver::unreadInboxIds($agent, $this->lastInboxId, self::UNREAD_PAGE_LIMIT)->resolve();
+        $inboxes = $agent->unreadInboxIds($this->lastInboxId, self::UNREAD_PAGE_LIMIT);
 
         foreach ($inboxes as $inboxId) {
             $start = new InboxReading($inboxId, $agent->id);
@@ -158,7 +159,7 @@ final class MessageRootState extends SessionRootState
      */
     private function recoverReplies(Agent $agent): Generator
     {
-        $messages = MessageResolver::grantedUnansweredAfter($agent, $this->lastReply, self::REPLY_PAGE_LIMIT)->resolve();
+        $messages = $agent->grantedUnansweredMessages($this->lastReply, self::REPLY_PAGE_LIMIT);
 
         foreach ($messages as $message) {
             $start = new ReplyMessageStart($message, $agent->id);

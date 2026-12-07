@@ -6,7 +6,7 @@ namespace Domain\Questions\Commands\ReadQuestion;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Messages\Policies\MessagePolicy;
+use App\Inboxes\Policies\InboxPolicy;
 use Domain\Questions\QuestionCommand;
 use Domain\Questions\Support\ShownQuestion;
 
@@ -15,7 +15,7 @@ use Domain\Questions\Support\ShownQuestion;
  *
  * @extends QuestionCommand<ShownQuestion>
  */
-#[Authorize(MessagePolicy::class, AccessType::Read)]
+#[Authorize(InboxPolicy::class, AccessType::ReadMessages)]
 final readonly class ReadQuestionCommand extends QuestionCommand
 {
     public function __construct(public string $questionId) {}

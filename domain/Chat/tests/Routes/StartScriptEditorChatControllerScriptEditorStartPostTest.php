@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Routes;
 
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
+use Domain\Profiles\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;

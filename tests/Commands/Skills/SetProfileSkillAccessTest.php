@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Commands\Skills;
 
 use App\Profiles\Exceptions\ProfileMissing;
-use App\Profiles\Models\Profile;
+use Domain\Profiles\Models\Profile;
 use App\Profiles\ProfileKey;
-use App\Resolvers\Profiles\ProfileResolver;
+use Domain\Profiles\Resolvers\ProfileResolver;
 use App\Skills\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Exceptions\SkillAlwaysOn;

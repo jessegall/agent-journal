@@ -9,7 +9,7 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
-use App\Messages\Policies\MessagePolicy;
+use App\Inboxes\Policies\InboxPolicy;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectTarget;
 use App\Support\Data\RecordIdentity;
@@ -25,7 +25,7 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  */
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
-#[Authorize(MessagePolicy::class, AccessType::Create)]
+#[Authorize(InboxPolicy::class, AccessType::SendMessages)]
 final readonly class SubmitQuestionCommand extends QuestionCommand implements ProjectTarget
 {
     /**

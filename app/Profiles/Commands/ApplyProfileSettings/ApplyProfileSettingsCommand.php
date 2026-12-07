@@ -7,7 +7,7 @@ namespace App\Profiles\Commands\ApplyProfileSettings;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RetainedActorRequestKey;
-use App\Profiles\Policies\ProfilePolicy;
+use Domain\Profiles\Policies\ProfilePolicy;
 use App\Profiles\ProfileCommand;
 use App\Profiles\ProfileKey;
 

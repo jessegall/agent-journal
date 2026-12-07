@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts;
 
-use App\Domains\Contracts\DomainAvailability;
+use App\Domains\ScriptCatalogue;
 use Domain\Scripts\Enums\KeywordCategory;
 use Domain\Scripts\Contracts\ScriptKeywordDefinition as ScriptKeywordDefinitionContract;
 use Domain\Scripts\Contracts\ScriptKeywordRegistry as ScriptKeywordRegistryContract;
@@ -25,7 +25,7 @@ final readonly class ScriptKeywordRegistry implements ScriptKeywordRegistryContr
      */
     private Registry $keywords;
 
-    public function __construct(private Container $container, private ReflectorFactory $reflectors)
+    public function __construct(private Container $container, private ScriptCatalogue $catalogue, private ReflectorFactory $reflectors)
     {
         $this->keywords = Registry::once(
             ScriptDefinitionRefused::unknown(...),
@@ -106,7 +106,7 @@ final readonly class ScriptKeywordRegistry implements ScriptKeywordRegistryContr
 
     public function isAvailable(RegisteredKeyword $keyword): bool
     {
-        return $this->container->make(DomainAvailability::class)->isEnabled($keyword->owner);
+        return $this->catalogue->offersFrom($keyword->owner);
     }
 
     public function statement(ScriptKeywordDefinition $keyword): ScriptStatement

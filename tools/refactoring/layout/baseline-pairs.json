@@ -1866,8 +1866,8 @@
     {
       "owner": "Profiles",
       "stem": "SaveProfileDraft",
-      "command": "App\\Profiles\\Commands\\SaveProfileDraft\\SaveProfileDraftCommand",
-      "handler": "App\\Profiles\\Commands\\SaveProfileDraft\\SaveProfileDraftHandler",
+      "command": "Domain\\Profiles\\Commands\\SaveProfileDraft\\SaveProfileDraftCommand",
+      "handler": "Domain\\Profiles\\Commands\\SaveProfileDraft\\SaveProfileDraftHandler",
       "class": "paired Core area"
     },
     {

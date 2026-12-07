@@ -16,11 +16,11 @@ use App\Inboxes\Events\InboxOpened;
 use App\Inboxes\Events\InboxRemovalRequested;
 use App\Inboxes\Events\InboxRenamed;
 use App\Inboxes\Models\Concerns\Api\InboxRelationApi;
+use App\Inboxes\Models\Concerns\HoldsMessages;
 use App\Inboxes\Policies\InboxPolicy;
 use App\Inboxes\Resources\InboxResource;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Models\Message;
-use Domain\Scripts\Models\ScriptEditorBinding;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Contracts\RootModel;
@@ -56,6 +56,7 @@ use PhpOption\Option;
 #[UsePolicy(InboxPolicy::class)]
 class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
 {
+    use HoldsMessages;
     use InboxRelationApi;
     use Linkable;
     use OrdersById;
@@ -321,6 +322,42 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
     }
 
     /**
+     * The inbox that holds the message.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function holdingMessage(Builder $query, string $messageId): void
+    {
+        $query->whereRelation('messages', 'id', $messageId);
+    }
+
+    /**
+     * The inboxes that hold these messages, each with only those messages and their reads loaded.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $messageIds
+     */
+    #[Scope]
+    protected function holdingMessagesWithReads(Builder $query, array $messageIds): void
+    {
+        $query->whereHas('messages', static fn (Builder $messages) => $messages->whereKey($messageIds))
+            ->with(['messages' => static fn (HasMany $messages) => $messages->whereKey($messageIds)->with('reads')]);
+    }
+
+    /**
+     * The inboxes with messages sent in the window, each with only those messages loaded.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withMessagesSentBetween(Builder $query, CarbonImmutable $from, CarbonImmutable $until): void
+    {
+        $query->whereHas('messages', static fn (Builder $messages) => $messages->sentBetween($from, $until))
+            ->with(['messages' => static fn (HasMany $messages) => $messages->sentBetween($from, $until)]);
+    }
+
+    /**
      * The inboxes the actor is attached to now.
      *
      * @param  Builder<self>  $query
@@ -376,15 +413,5 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
     public function messages(): HasMany
     {
         return $this->hasMany(Message::class, 'inbox_id');
-    }
-
-    /**
-     * The script editor bindings of the record.
-     *
-     * @return HasMany<ScriptEditorBinding, $this>
-     */
-    public function scriptEditorBindings(): HasMany
-    {
-        return $this->hasMany(ScriptEditorBinding::class, 'chat_id');
     }
 }

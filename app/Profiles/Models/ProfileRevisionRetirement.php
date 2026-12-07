@@ -15,6 +15,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Domain\Profiles\Models\ProfileRevision;
 
 /**
  * The exact retirement of one profile revision: sessions started from it are refused new turns, while sessions of an

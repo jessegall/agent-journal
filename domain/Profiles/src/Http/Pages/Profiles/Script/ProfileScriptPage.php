@@ -17,7 +17,7 @@ use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\ScriptExamplesResolver;
 use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\ScriptProfileResolver;
 use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\ScriptTemplateChoiceListResolver;
 use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\ScriptTestPanelResolver;
-use App\Profiles\Data\ProfileScriptData;
+use Domain\Profiles\Data\ProfileScriptData;
 use Domain\Scripts\Data\ScriptExample;
 use Domain\Scripts\Data\ScriptTemplateChoiceList;
 use Domain\Scripts\Data\ScriptTestPanelData;

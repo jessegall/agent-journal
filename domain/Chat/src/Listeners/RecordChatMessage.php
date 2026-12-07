@@ -9,7 +9,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\Events\Listener;
 use App\Messages\Events\MessageSent;
 use App\Messages\Models\Message;
-use App\Resolvers\Messages\MessageResolver;
+use App\Resolvers\Inboxes\InboxResolver;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Support\Emoji;
@@ -25,7 +25,8 @@ final readonly class RecordChatMessage implements Listener
 
     public function handle(MessageSent $event): void
     {
-        $message = MessageResolver::one($event->messageId)->resolve();
+        $inbox = InboxResolver::one($event->inboxId)->resolve();
+        $message = $inbox->getMessage($event->messageId);
 
         $type = $event->targetMessageId !== null && Emoji::isOne($message->body)
             ? ChatMessageType::Reaction

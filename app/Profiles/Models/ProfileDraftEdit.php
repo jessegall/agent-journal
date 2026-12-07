@@ -6,7 +6,7 @@ namespace App\Profiles\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
-use App\Profiles\Dtos\DraftReplacement;
+use Domain\Profiles\Dtos\DraftReplacement;
 use App\Profiles\Resources\ProfileDraftEditResource;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Domain\Profiles\Models\ProfileDraft;
 
 /**
  * @property string $id

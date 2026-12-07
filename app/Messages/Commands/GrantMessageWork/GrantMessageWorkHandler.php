@@ -6,14 +6,20 @@ namespace App\Messages\Commands\GrantMessageWork;
 
 use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandHandler;
+use App\Inboxes\Models\Inbox;
 use App\Messages\Contracts\MessageReaderPolicy;
 use App\Messages\Enums\ReaderAction;
 use App\Messages\Message\MessageParticipantSource;
 use App\Messages\Models\Message;
-use App\Resolvers\Messages\MessageResolver;
-use App\Support\Resolver\Attributes\Bind;
+use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\MessageScope;
 use App\Support\Time\Contracts\ServerClock;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(Inbox::class, new MessageScope())]
 
 /**
  * Admits the dispatching actor's independent grant on the message; a reader never takes part for someone else, and
@@ -22,14 +28,14 @@ use App\Support\Time\Contracts\ServerClock;
 final readonly class GrantMessageWorkHandler implements CommandHandler
 {
     /**
-     * @param  MessageResolver<Message>  $message
+     * @param  InboxResolver<Inbox>  $inbox
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
-        private MessageResolver $message,
+        #[Lock]
+        private InboxResolver $inbox,
 
         // ----------[ Dependencies ]----------
 
@@ -41,8 +47,7 @@ final readonly class GrantMessageWorkHandler implements CommandHandler
 
     public function handle(GrantMessageWorkCommand $command): bool
     {
-        $message = $this->message->resolve();
-
+        $message = $this->inbox->resolve()->getMessage($command->messageId);
         $reader = $command->actor();
 
         if (! $this->canParticipate($message, $reader)) {

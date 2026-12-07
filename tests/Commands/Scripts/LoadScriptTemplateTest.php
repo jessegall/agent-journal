@@ -6,7 +6,7 @@ namespace Tests\Commands\Scripts;
 
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\ProfileKey;
-use App\Resolvers\Profiles\ProfileDraftResolver;
+use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Profiles\Commands\LoadScriptTemplate\LoadScriptTemplateCommand;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Dtos\ScriptTemplateLoad;

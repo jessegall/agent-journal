@@ -6,10 +6,10 @@ namespace Domain\Chat\Http\Support;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Accounts\AccountOwnerCheck;
-use App\Profiles\Models\Profile;
+use Domain\Profiles\Models\Profile;
 use Domain\Scripts\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
-use App\Resolvers\Profiles\ProfileResolver;
+use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Chat\Data\ScriptEditorChatData;
 
 final readonly class EmbeddedEditorChat

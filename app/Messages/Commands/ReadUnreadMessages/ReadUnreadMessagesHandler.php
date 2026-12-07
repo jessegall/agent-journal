@@ -14,35 +14,18 @@ use App\Messages\Models\MessageReadEntry;
 use App\Messages\ShownMessage;
 use App\Messages\ShownMessageList;
 use App\Resolvers\Inboxes\InboxResolver;
-use App\Resolvers\Messages\MessageResolver;
-use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Returns the reader's unread messages and records a read of each one it returns, and only of those: the messages are
- * locked in ascending id order, and one whose inbox the reader left meanwhile is passed over.
+ * read through their inboxes, locked in ascending id order, and one whose inbox the reader left meanwhile is passed over.
  */
 #[Atomic]
 final readonly class ReadUnreadMessagesHandler implements CommandHandler
 {
-    /**
-     * @param  MessageResolver<Message>  $lockedMessageResolver
-     */
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private MessageResolver $messageResolver,
-
-        #[Lock]
-        private MessageResolver $lockedMessageResolver,
-
-        // ----------[ Dependencies ]----------
-
         private ServerClock $clock,
         private MessageParticipantSource $participants,
 
@@ -54,10 +37,8 @@ final readonly class ReadUnreadMessagesHandler implements CommandHandler
     public function handle(ReadUnreadMessagesCommand $command): Generator
     {
         $reader = $this->participants->reader($command->actor());
-
-        $unread = $this->messageResolver->unreadBy($reader, ReadUnreadMessagesCommand::LIMIT)->resolve();
-
-        $this->lockedMessageResolver->amongInIdOrder($unread)->locked()->resolve();
+        $unread = $reader->unreadMessages(ReadUnreadMessagesCommand::LIMIT);
+        $this->lockInboxesOf($unread);
 
         $actor = ActorReference::of($reader);
         $readable = $this->inAttachedInboxes($unread, $actor);
@@ -70,6 +51,18 @@ final readonly class ReadUnreadMessagesHandler implements CommandHandler
         }
 
         return $this->shown($readable);
+    }
+
+    /**
+     * Locks the inboxes of the messages in id order, so two reads of one reader record each read once.
+     *
+     * @param  Collection<int, Message>  $unread
+     */
+    private function lockInboxesOf(Collection $unread): void
+    {
+        $inboxIds = $unread->pluck('inbox_id')->unique()->sort()->values()->all();
+
+        InboxResolver::collection(...$inboxIds)->locked()->resolve();
     }
 
     /**

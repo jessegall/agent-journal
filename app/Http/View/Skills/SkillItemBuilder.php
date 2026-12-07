@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\View\Skills;
 
-use App\Profiles\Models\Profile;
-use App\Resolvers\Profiles\ProfileResolver;
+use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Resolvers\ProfileResolver;
 use App\Resolvers\Skills\DisabledSkillResolver;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillEntry;

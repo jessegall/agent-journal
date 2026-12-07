@@ -13,7 +13,7 @@ use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Exceptions\ProfileMissing;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Agents\Scopes\LiveSessionScope;
-use App\Resolvers\Profiles\PermissionRevocationResolver;
+use Domain\Profiles\Resolvers\PermissionRevocationResolver;
 use App\Sessions\Contracts\ProfileRepository;
 use App\Sessions\Data\ProcessGrant;
 use App\Sessions\Exceptions\ProfileRetired;

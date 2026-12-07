@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Http\Controllers;
 
 use Domain\Profiles\Http\Profiles\Script\ProfileLanguage;
-use App\Profiles\Data\ProfileLanguageData;
+use Domain\Profiles\Data\ProfileLanguageData;
 use App\Profiles\Dtos\ReadProfileLanguagePayload;
 
 /**

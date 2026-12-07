@@ -6,7 +6,7 @@ namespace Domain\Scripts\Drivers\ScriptTest;
 
 use App\Drivers\Contracts\DriverAdapterRegistry;
 use App\Drivers\Hooks\Dtos\HookPayload;
-use App\Profiles\Exceptions\ProfileDraftRefused;
+use Domain\Scripts\Exceptions\ScriptInputRefused;
 use Domain\Scripts\Data\ScriptScenario;
 use Domain\Scripts\Data\ScriptScenarioStep;
 use App\Support\Files\Contracts\FileService;
@@ -51,7 +51,7 @@ final readonly class ScriptRecordingStore
     public function pin(ScriptScenario $scenario): ScriptScenario
     {
         if (! $this->adapters->supports($scenario->protocol)) {
-            throw ProfileDraftRefused::invalidScenario();
+            throw ScriptInputRefused::invalidScenario();
         }
 
         $recordings = $this->recordingsOf($scenario->protocol);
@@ -69,7 +69,7 @@ final readonly class ScriptRecordingStore
             return $step;
         }
 
-        $recorded = $recordings[$step->trigger] ?? throw ProfileDraftRefused::invalidScenario();
+        $recorded = $recordings[$step->trigger] ?? throw ScriptInputRefused::invalidScenario();
         $overrides = array_intersect_key($step->payloadFields(), self::EDITABLE);
         $payload = array_replace($recorded, $overrides);
         HookPayload::validate($payload);
@@ -82,7 +82,7 @@ final readonly class ScriptRecordingStore
      */
     private function recordingsOf(string $protocol): array
     {
-        $path = FilePath::in(RootFolder::Project, "app/Drivers/ScriptTest/recordings/{$protocol}.json");
+        $path = FilePath::in(RootFolder::Project, "domain/Scripts/resources/recordings/{$protocol}.json");
 
         return $this->files->readJson($path);
     }

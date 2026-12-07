@@ -26,7 +26,7 @@ use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
 use App\Installation\Contracts\AppContext;
 use App\Messages\Models\Message;
-use App\Profiles\Models\Profile;
+use Domain\Profiles\Models\Profile;
 use App\Profiles\ProfileKey;
 use App\Projects\Commands\ConfirmProjectExportAttempt\ConfirmProjectExportAttemptCommand;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;

@@ -6,8 +6,8 @@ namespace Domain\Profiles\Providers;
 
 use App\Access\Contracts\GrantRegistry;
 use App\Processes\Contracts\StopPlanner;
-use App\Profiles\Policies\ProfilePolicy;
-use App\Profiles\Repositories\ProfileRepository;
+use Domain\Profiles\Policies\ProfilePolicy;
+use Domain\Profiles\Repositories\ProfileRepository;
 use Domain\Profiles\Contracts\ProfileScripts;
 use Domain\Profiles\Scripts\ProfileSessionScripts;
 use Domain\Profiles\Scripts\ProfileScriptRevisionStatus;

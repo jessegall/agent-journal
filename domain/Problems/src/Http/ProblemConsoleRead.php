@@ -6,10 +6,11 @@ namespace Domain\Problems\Http;
 
 use App\Actors\ActorReference;
 use App\Inboxes\Contracts\ProblemHandoff;
+use App\Inboxes\Models\Inbox;
 use App\Messages\Models\Message;
 use App\Messages\Models\MessageReadEntry;
 use App\Resolvers\Actors\ActorNameResolver;
-use App\Resolvers\Messages\MessageResolver;
+use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\ActorNameRegistry;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Attributes\Resolver;
@@ -31,7 +32,6 @@ use Domain\Problems\Resolvers\ProblemChangeResolver;
 use Domain\Problems\Resolvers\ProblemResolver;
 use Domain\Problems\Support\ProblemAccess;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
 /**
@@ -210,6 +210,14 @@ final readonly class ProblemConsoleRead
     }
 
     /**
+     * @return Collection<int, MessageReadEntry>
+     */
+    private static function readsOf(Inbox $inbox): Collection
+    {
+        return $inbox->messages->flatMap(static fn (Message $message) => $message->reads);
+    }
+
+    /**
      * @param  array<int, mixed>  $messages
      * @return array<int, non-falsy-string>
      */
@@ -220,7 +228,8 @@ final readonly class ProblemConsoleRead
         }
 
         $messageIds = array_values(array_map(strval(...), $messages));
-        $entries = EloquentCollection::make(MessageResolver::collection(...$messageIds)->resolve()->all())->load('reads')->flatMap(static fn (Message $message) => $message->reads);
+        $inboxes = InboxResolver::holdingMessagesWithReads($messageIds)->many()->resolve();
+        $entries = $inboxes->flatMap(self::readsOf(...));
 
         return $entries
             ->map(fn (MessageReadEntry $entry) => "{$entry->message_id}|{$entry->reader_type}|{$entry->reader_id}")

@@ -9,8 +9,8 @@ use App\Http\Requests\Profiles\ProfilesRequest;
 use App\Http\View\Profiles\GivenSkill;
 use App\Http\View\Profiles\ProfileSkillList;
 use App\Http\View\Skills\SkillItemBuilder;
-use App\Profiles\Models\Profile;
-use App\Resolvers\Profiles\ProfileResolver;
+use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Resolvers\ProfileResolver;
 use App\Skills\Enums\SkillAccess;
 use Illuminate\Container\Attributes\Scoped;
 

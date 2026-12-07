@@ -8,7 +8,7 @@ use App\Http\Pages\PageDataResolver;
 use Domain\Profiles\Http\Profiles\Script\ProfileLanguage;
 use Domain\Profiles\Http\Requests\Scripts\ProfileScriptRequest;
 use Domain\Profiles\Processes\Readers\ProfileDraftReader;
-use App\Profiles\Data\ProfileScriptData;
+use Domain\Profiles\Data\ProfileScriptData;
 use Illuminate\Container\Attributes\Scoped;
 
 /**

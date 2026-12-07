@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Scripts;
 
-use App\Profiles\Commands\SaveScriptRevision\SaveScriptRevisionCommand;
+use Domain\Profiles\Commands\SaveScriptRevision\SaveScriptRevisionCommand;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;

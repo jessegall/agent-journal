@@ -6,7 +6,7 @@ namespace App\Messages;
 
 use App\Actors\ActorReference;
 use App\Messages\Models\Message;
-use Domain\Scripts\Resolvers\ScriptEditorBindingResolver;
+use App\Agents\Contracts\EditorConversations;
 use App\Search\Contracts\MessageSearch as MessageSearchContract;
 use App\Search\Dtos\AdmittedConstraint;
 use App\Search\Dtos\RefreshCandidateQuery;
@@ -30,6 +30,7 @@ final readonly class MessageSearch implements MessageSearchContract
     public function __construct(
         private MessageSearchAccess $access,
         private TieredSearch $tiers,
+        private EditorConversations $editors,
     ) {}
 
     public function search(SearchQuery|RefreshCandidateQuery $query): SearchBatch
@@ -41,7 +42,7 @@ final readonly class MessageSearch implements MessageSearchContract
         }
 
         return $this->tiers->search($query, new TieredSearchSource(
-            admitted: fn () => self::admitted($constraints, $query->reader),
+            admitted: fn () => $this->admitted($constraints, $query->reader),
             idColumn: 'id',
             titleColumn: 'body',
             columns: ['id', 'number', 'body'],
@@ -55,11 +56,16 @@ final readonly class MessageSearch implements MessageSearchContract
     /**
      * @return JournalBuilder<Message>
      */
-    private static function admitted(AdmittedConstraint $constraints, SearchReader $reader): JournalBuilder
+    private function admitted(AdmittedConstraint $constraints, SearchReader $reader): JournalBuilder
     {
         $actor = ActorReference::fromStored($reader->actor->actorType(), $reader->actor->actorId());
 
-        $query = Message::query()->inInboxesOf($actor)->withoutInboxQuery(ScriptEditorBindingResolver::inboxIds()->resolve());
+        $query = Message::query()->inInboxesOf($actor);
+        $private = $this->editors->privateInboxes();
+
+        if ($private !== null) {
+            $query->withoutInboxQuery($private);
+        }
 
         return $constraints->applyTo($query);
     }

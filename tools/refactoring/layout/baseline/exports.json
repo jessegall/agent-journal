@@ -1387,7 +1387,7 @@
     "App\\Agents\\Data\\RuntimeLease",
     "App\\Data\\ScopedRead",
     "Domain\\Scripts\\Dtos\\ScriptContext",
-    "App\\Profiles\\Data\\ScriptDiff",
+    "Domain\\Profiles\\Data\\ScriptDiff",
     "App\\Agents\\Drivers\\Data\\ScriptGoal",
     "App\\Data\\ScriptParameter",
     "App\\Data\\ScriptProgress",

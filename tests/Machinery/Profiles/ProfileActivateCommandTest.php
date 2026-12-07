@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Machinery\Profiles;
 
 use App\Console\Commands\ProfileActivateCommand;
-use App\Profiles\Models\Profile;
-use App\Profiles\Models\ProfileRevision;
+use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Models\ProfileRevision;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;

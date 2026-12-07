@@ -31,7 +31,6 @@ use App\Mcp\Concerns\Linkable;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
 use App\Profiles\Data\ProfileAuthorization;
-use Domain\Scripts\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectSelection;
@@ -519,12 +518,6 @@ final class Agent extends JournalModel implements
         return $this->hasMany(self::class, 'parent_agent_id');
     }
 
-    /** @return HasMany<ScriptEditorBinding, $this> */
-    public function scriptEditorBindings(): HasMany
-    {
-        return $this->hasMany(ScriptEditorBinding::class);
-    }
-
     /**
      * The agent's restart that is not settled yet.
      *
@@ -857,6 +850,10 @@ final class Agent extends JournalModel implements
     #[Scope]
     protected function withoutScriptEditorBinding(Builder $query): void
     {
+        if ($this->relationResolver(self::class, 'scriptEditorBindings') === null) {
+            return;
+        }
+
         $query->doesntHave('scriptEditorBindings');
     }
 

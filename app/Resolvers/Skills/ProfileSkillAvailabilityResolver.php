@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Resolvers\Skills;
 
 use App\Profiles\ProfileKey;
-use App\Resolvers\Profiles\ProfileResolver;
-use App\Resolvers\Profiles\Scopes\ProfileKeyScope;
+use Domain\Profiles\Resolvers\ProfileResolver;
+use Domain\Profiles\Resolvers\Scopes\ProfileKeyScope;
 use App\Skills\Data\SkillAvailability;
 use App\Support\Resolver\AbstractResolver;
 use Illuminate\Container\Attributes\Scoped;

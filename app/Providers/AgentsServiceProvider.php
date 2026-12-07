@@ -28,6 +28,8 @@ use App\Agents\AgentVisibility;
 use App\Agents\Commands\WatchUnwatchedTurns\WatchUnwatchedTurnsCommand;
 use App\Agents\Enums\AccessType;
 use App\Agents\Models\Agent;
+use App\Agents\Contracts\EditorConversations;
+use App\Agents\NoEditorConversations;
 use App\Agents\Policies\ActivityPolicy;
 use App\Agents\Policies\AgentPolicy;
 use App\Agents\RequestSession;
@@ -181,6 +183,7 @@ final class AgentsServiceProvider extends ServiceProvider
         $this->app->alias(RequestSession::class, CurrentSession::class);
         $this->app->alias(RequestSession::class, AgentCallContext::class);
         $this->app->bindIf(DepartingInboxSource::class, KeptInboxParticipation::class);
+        $this->app->bindIf(EditorConversations::class, NoEditorConversations::class);
     }
 
     private function bindSessionAdmission(): void

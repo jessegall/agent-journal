@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Profiles;
 
-use App\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
-use App\Profiles\Dtos\DraftReplacement;
+use Domain\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
+use Domain\Profiles\Dtos\DraftReplacement;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\ProfileKey;
 use Domain\Scripts\Data\ScriptSource;

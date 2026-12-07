@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Profiles\Commands\ApplyProfileProposal;
+
+use App\Profiles\Data\ProfileActivation;
+use App\Profiles\Dtos\DraftExpectation;
+use App\Profiles\ProfileCommand;
+use App\Profiles\ProfileProposal;
+
+/**
+ * Makes each profile of a checked proposal its next revision, with the actor of the action as its author; only an
+ * activation or the install of the built-in profiles runs it.
+ *
+ * @extends ProfileCommand<ProfileActivation>
+ */
+final readonly class ApplyProfileProposalCommand extends ProfileCommand
+{
+    public function __construct(
+        public ProfileProposal $proposal,
+        public DraftExpectation $drafts = new DraftExpectation(),
+    ) {}
+}

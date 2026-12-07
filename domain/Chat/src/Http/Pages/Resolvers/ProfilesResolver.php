@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Pages\Resolvers;
 
 use App\Http\Pages\PageDataResolver;
-use App\Profiles\Models\Profile;
+use Domain\Profiles\Models\Profile;
 use App\Profiles\Resources\ProfileResource;
-use App\Resolvers\Profiles\ProfileResolver;
+use Domain\Profiles\Resolvers\ProfileResolver;
 use App\Sessions\Contracts\ProfileRepository;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Collection;

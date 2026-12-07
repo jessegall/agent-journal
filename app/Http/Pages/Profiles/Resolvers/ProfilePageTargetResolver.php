@@ -8,9 +8,9 @@ use App\Http\Pages\PageDataResolver;
 use App\Http\Pages\Profiles\Contracts\ProfileRuleSource;
 use App\Http\Requests\Profiles\ProfilesRequest;
 use App\Http\View\Profiles\ProfilePageTargetData;
-use App\Profiles\Models\Profile;
+use Domain\Profiles\Models\Profile;
 use App\Profiles\ProfileKey;
-use App\Resolvers\Profiles\ProfileResolver;
+use Domain\Profiles\Resolvers\ProfileResolver;
 use App\Sessions\Contracts\ProfileRepository;
 use Illuminate\Container\Attributes\Scoped;
 

@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Domain\Scripts\Providers;
 
 use App\Domains\ScriptClassRegistry;
+use App\Agents\Contracts\EditorConversations;
+use App\Agents\Models\Agent;
+use Domain\Scripts\Models\ScriptEditorBinding;
+use Domain\Scripts\ScriptEditorConversations;
 use App\Access\Contracts\GrantRegistry;
 use App\Agents\Policies\AgentPolicy;
 use Illuminate\Console\Scheduling\Schedule;
@@ -46,6 +50,7 @@ final class ScriptsServiceProvider extends ServiceProvider
         $this->app->bind(ScriptCompilationContract::class, ScriptCompilation::class);
         $this->app->bind(ScriptCheckerContract::class, ScriptChecker::class);
         $this->app->bind(ScriptMoments::class, ScriptMomentExecution::class);
+        $this->app->bind(EditorConversations::class, ScriptEditorConversations::class);
         $this->app->bindIf(SessionScripts::class, EmptySessionScripts::class);
         $this->app->bindIf(ScriptRevisionStatus::class, UnretiredScriptRevisions::class);
         $this->callAfterResolving(Schedule::class, $this->scheduleIdleEditors(...));
@@ -58,6 +63,7 @@ final class ScriptsServiceProvider extends ServiceProvider
         GrantRegistry $grants,
     ): void {
         $scriptClasses->exposeCoreClasses();
+        Agent::resolveRelationUsing('scriptEditorBindings', static fn (Agent $agent) => $agent->hasMany(ScriptEditorBinding::class));
         $grants->allowAccesses('idle script editor', AgentPolicy::class, AgentPolicy::AGENT_ACCESSES);
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
 

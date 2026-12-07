@@ -13,8 +13,7 @@ use App\Mcp\Support\ToolArgumentSet;
 use App\Messages\Contracts\MessageParticipant;
 use App\Messages\Message\MessageParticipantSource;
 use App\Messages\ShownMessage;
-use App\Resolvers\Messages\MessageResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Resolvers\Inboxes\InboxResolver;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -34,13 +33,6 @@ final class InboxHistoryTool extends JournalReadTool
     private const int LARGEST_LIMIT = 50;
 
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private readonly MessageResolver $message,
-
-        // ----------[ Dependencies ]----------
 
         private readonly CurrentActor $actors,
         private readonly ContinuationCodec $continuations,
@@ -109,8 +101,9 @@ final class InboxHistoryTool extends JournalReadTool
         $limit = $filters['limit'];
         $beforeNumber = $filters['before_number'];
 
-        $history = $this->message->historyFor($reader, $inboxId, $limit, $beforeNumber);
+        $inbox = InboxResolver::one($inboxId)->resolve();
+        $history = $inbox->messageHistoryOf($reader, $limit, $beforeNumber);
 
-        return [...$history->many()->resolve()->map(ShownMessage::of(...))];
+        return [...$history->map(ShownMessage::of(...))];
     }
 }

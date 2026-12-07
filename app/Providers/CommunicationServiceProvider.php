@@ -28,7 +28,6 @@ use App\Messages\Message\MessageParticipantSource;
 use App\Messages\MessageChangeReader;
 use App\Messages\MessageReaderPolicy;
 use App\Messages\Models\Message;
-use App\Messages\Policies\MessagePolicy;
 use App\Messages\ReaderWorkProfile;
 use App\Notifications\Contracts\NotificationDelivery as NotificationDeliveryContract;
 use App\Notifications\Contracts\NotificationService as NotificationServiceContract;
@@ -121,16 +120,15 @@ final class CommunicationServiceProvider extends ServiceProvider
     ): void {
         $routes->open('communication.');
         $changes->register(MessageChangeReader::class);
-        $grants->allowAccesses(GrantRegistry::INBOX_MEMBER, MessagePolicy::class, MessagePolicy::MEMBER_ACCESSES);
         $grants->allowAccesses(GrantRegistry::INBOX_MEMBER, InboxPolicy::class, InboxPolicy::MEMBER_ACCESSES);
         $grants->allowAccesses('inbox membership', InboxPolicy::class, [AccessType::Edit]);
-        $grants->allowAccesses('driver switch', MessagePolicy::class, MessagePolicy::MEMBER_ACCESSES);
-        $grants->allowAccesses('child stopped', MessagePolicy::class, MessagePolicy::MEMBER_ACCESSES);
+        $grants->allowAccesses('driver switch', InboxPolicy::class, InboxPolicy::MESSAGE_ACCESSES);
+        $grants->allowAccesses('child stopped', InboxPolicy::class, InboxPolicy::MESSAGE_ACCESSES);
     }
 
     private function declareMessageReads(ReadEntitlementRegistry $reads): void
     {
-        $readGrant = ReadEntitlement::grant(MessagePolicy::class);
+        $readGrant = ReadEntitlement::grant(InboxPolicy::class, AccessType::ReadMessages);
 
         $reads->declare('messages_read', $readGrant);
         $reads->declare('messages_read_unread', $readGrant);
@@ -141,13 +139,7 @@ final class CommunicationServiceProvider extends ServiceProvider
 
     private function registerMessagePolicies(PolicyCatalogue $policies): void
     {
-        $policies->register('Core', new PolicyDefinition(
-            MessagePolicy::class,
-            [...MessagePolicy::MEMBER_ACCESSES, AccessType::ReadAllMessages, AccessType::AdministerMessages],
-        ));
-
         $policies->register('Core', new PolicyDefinition(InboxPolicy::class, InboxPolicy::ACCESSES));
-
     }
 
     private function registerDestinations(DestinationRegistry $destinations, ActorTypeRegistry $actorTypes): void

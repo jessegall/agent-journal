@@ -8,7 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
-use App\Messages\Policies\MessagePolicy;
+use App\Inboxes\Policies\InboxPolicy;
 use App\Support\Data\RecordIdentity;
 use Domain\Chat\ChatCommand;
 
@@ -20,7 +20,7 @@ use Domain\Chat\ChatCommand;
  */
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
-#[Authorize(MessagePolicy::class, AccessType::Create)]
+#[Authorize(InboxPolicy::class, AccessType::SendMessages)]
 final readonly class ReactToMessageCommand extends ChatCommand
 {
     public function __construct(public string $messageId, public string $emoji) {}

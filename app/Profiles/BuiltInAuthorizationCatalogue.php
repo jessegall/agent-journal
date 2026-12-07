@@ -7,17 +7,17 @@ namespace App\Profiles;
 use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
+use App\Inboxes\Policies\InboxPolicy;
 use App\Mcp\Tools\MessageReadUnreadTool;
 use App\Mcp\Tools\MessageSendTool;
 use App\Mcp\Tools\OverviewReadTool;
 use App\Mcp\Tools\ScriptTool;
-use App\Messages\Policies\MessagePolicy;
 use App\Profiles\Data\PolicyGrant;
 use App\Profiles\Data\ProfileAuthorization;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Data\ScopedRead;
 use App\Profiles\Enums\AuthorizationType;
-use App\Profiles\Policies\ProfilePolicy;
+use Domain\Profiles\Policies\ProfilePolicy;
 
 /**
  * The grants of each built-in kind of profile: every pair a registered policy accepts, its definition's owner,
@@ -77,8 +77,8 @@ final class BuiltInAuthorizationCatalogue
     {
         $grants = [
             new PolicyGrant(AgentPolicy::class, AccessType::Edit),
-            new PolicyGrant(MessagePolicy::class, AccessType::Read),
-            new PolicyGrant(MessagePolicy::class, AccessType::Create),
+            new PolicyGrant(InboxPolicy::class, AccessType::ReadMessages),
+            new PolicyGrant(InboxPolicy::class, AccessType::SendMessages),
         ];
 
         foreach ($definitions as $definition) {

@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Profiles\Commands\CheckScriptDraft;
+
+use App\Agents\Enums\AccessType;
+use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\RetainedActorRequestKey;
+use Domain\Profiles\Data\ProfileDraftData;
+use Domain\Profiles\Policies\ProfilePolicy;
+use App\Profiles\ProfileCommand;
+use App\Profiles\ProfileKey;
+
+/**
+ * @extends ProfileCommand<ProfileDraftData>
+ */
+#[RetainedActorRequestKey]
+#[Authorize(ProfilePolicy::class, AccessType::Execute)]
+final readonly class CheckScriptDraftCommand extends ProfileCommand
+{
+    public function __construct(public ProfileKey $profile, public int $workingVersion) {}
+}

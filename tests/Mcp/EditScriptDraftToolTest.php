@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Mcp;
 
 use App\Mcp\Tools\EditScriptDraftTool;
-use App\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
-use App\Profiles\Data\ProfileDraftData;
+use Domain\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
+use Domain\Profiles\Data\ProfileDraftData;
 use App\Profiles\ProfileKey;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Dtos\ScriptCheck;

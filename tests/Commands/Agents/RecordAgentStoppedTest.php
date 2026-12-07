@@ -11,7 +11,6 @@ use App\Agents\Dtos\AgentText;
 use App\Messages\Commands\ReadUnreadMessages\ReadUnreadMessagesCommand;
 use App\Messages\Models\Message;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Messages\MessageResolver;
 use App\States\Data\StackTarget;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -58,7 +57,7 @@ final class RecordAgentStoppedTest extends TestCase
         $this->journal->runAs('Lead', new ReadUnreadMessagesCommand());
 
         $parent = ActorReference::of($this->journal->agentCalled('Lead'));
-        $this->assertNull(MessageResolver::one($this->parentNotices()[0]->id)->resolve()->handlingBy($parent)->getOrElse(null));
+        $this->assertNull(Message::query()->findOrFail($this->parentNotices()[0]->id)->handlingBy($parent)->getOrElse(null));
     }
 
     public function test_a_second_stop_notifies_the_parent_again(): void

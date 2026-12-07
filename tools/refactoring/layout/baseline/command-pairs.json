@@ -1598,8 +1598,8 @@
     [
         "Profiles",
         "SaveProfileDraft",
-        "App\\Profiles\\Commands\\SaveProfileDraft\\SaveProfileDraftCommand",
-        "App\\Profiles\\Commands\\SaveProfileDraft\\SaveProfileDraftHandler"
+        "Domain\\Profiles\\Commands\\SaveProfileDraft\\SaveProfileDraftCommand",
+        "Domain\\Profiles\\Commands\\SaveProfileDraft\\SaveProfileDraftHandler"
     ],
     [
         "Profiles",

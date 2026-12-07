@@ -49,6 +49,11 @@ final readonly class ScriptCatalogue
         return $owner === null || $this->availability->isEnabled($owner->name);
     }
 
+    public function offersFrom(string $owner): bool
+    {
+        return $this->availability->isEnabled($owner);
+    }
+
     /**
      * Whether a script may name the event group: core's, or one of an enabled domain.
      */

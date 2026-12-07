@@ -9,7 +9,7 @@ use App\Agents\Dtos\SelectedAccount;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Drivers\DriverKey;
-use App\Profiles\Policies\ProfilePolicy;
+use Domain\Profiles\Policies\ProfilePolicy;
 
 /**
  * The owner switches the driver of an agent that runs no session: nothing starts now, and the agent's next message

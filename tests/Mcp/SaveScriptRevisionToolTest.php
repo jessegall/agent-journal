@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Mcp;
 
 use App\Mcp\Tools\SaveScriptRevisionTool;
-use App\Profiles\Commands\SaveScriptRevision\SaveScriptRevisionCommand;
+use Domain\Profiles\Commands\SaveScriptRevision\SaveScriptRevisionCommand;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
 use Tests\Support\Entries\ToolCall;

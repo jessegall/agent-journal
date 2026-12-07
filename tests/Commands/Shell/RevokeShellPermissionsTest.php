@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Shell;
 
-use App\Resolvers\Profiles\PermissionRevocationResolver;
+use Domain\Profiles\Resolvers\PermissionRevocationResolver;
 use App\Sessions\Data\ProcessGrant;
 use App\Shell\Commands\RevokeShellPermissions\RevokeShellPermissionsCommand;
 use App\Shell\Data\ShellClassSet;

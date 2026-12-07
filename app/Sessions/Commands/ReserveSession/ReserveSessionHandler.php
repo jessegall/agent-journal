@@ -11,7 +11,7 @@ use App\Bus\AdvisoryLock;
 use App\Bus\Contracts\CommandHandler;
 use App\Profiles\StartProfilePin;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Profiles\ProfileResolver;
+use Domain\Profiles\Resolvers\ProfileResolver;
 use App\Sessions\Dtos\SessionOptions;
 use App\Sessions\Dtos\StartPolicy;
 use App\Sessions\Exceptions\AgentNotAvailable;

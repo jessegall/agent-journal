@@ -7,7 +7,7 @@ namespace Domain\Profiles\Commands\LoadScriptTemplate;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RetainedActorRequestKey;
-use App\Profiles\Data\ProfileDraftData;
+use Domain\Profiles\Data\ProfileDraftData;
 use App\Profiles\ProfileKey;
 use Domain\Scripts\Dtos\ScriptTemplateLoad;
 use Domain\Scripts\Policies\ScriptTemplatePolicy;

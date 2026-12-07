@@ -7,7 +7,7 @@ namespace App\Mcp\Tools;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\Command;
 use App\Mcp\Support\ToolArgumentSet;
-use App\Profiles\Commands\SaveScriptRevision\SaveScriptRevisionCommand;
+use Domain\Profiles\Commands\SaveScriptRevision\SaveScriptRevisionCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;

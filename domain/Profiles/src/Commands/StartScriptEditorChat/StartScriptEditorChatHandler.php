@@ -1,0 +1,134 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Profiles\Commands\StartScriptEditorChat;
+
+use App\Accounts\AccountList;
+use App\Actors\ActorReference;
+use App\Agents\Commands\StartAgent\StartAgentCommand;
+use App\Agents\Dtos\AgentStart;
+use App\Agents\Dtos\AgentStartConfiguration;
+use App\Bus\Attributes\Atomic;
+use App\Bus\Child;
+use App\Bus\Results\AfterCommit;
+use App\Drivers\DriverService;
+use App\Profiles\Data\ProfileBase;
+use App\Profiles\Exceptions\ProfileDraftRefused;
+use Domain\Scripts\Jobs\StopIdleScriptEditor;
+use Domain\Profiles\Models\Profile;
+use Domain\Scripts\Models\ScriptEditorBinding;
+use App\Profiles\ProfileKey;
+use Domain\Profiles\Resolvers\ProfileResolver;
+use Domain\Scripts\Resolvers\ScriptEditorBindingResolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
+use App\Support\Time\Contracts\ServerClock;
+use Domain\Chat\Commands\StartChat\StartChatCommand;
+use Domain\Chat\Commands\Support\ChatCommandHandler;
+use Generator;
+use PhpOption\Option;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(Profile::class, new PredicateScope('withKey', new Bind('profile')))]
+
+#[Scoped(ScriptEditorBinding::class, [
+    new PredicateScope('current'),
+    new PredicateScope('forProfile', new Bind('profile.key')),
+    new PredicateScope('ofOwner', new Bind('actor.id')),
+])]
+
+// ----------[ Attributes ]----------
+
+#[Atomic]
+
+final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
+{
+    /**
+     * @param  ScriptEditorBindingResolver<Option<ScriptEditorBinding>>  $binding
+     * @param  ProfileResolver<Profile>  $profile
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Optional, Lock]
+        private ScriptEditorBindingResolver $binding,
+
+        #[Lock]
+        private ProfileResolver $profile,
+
+        // ----------[ Dependencies ]----------
+
+        private AccountList $accounts,
+        private DriverService $drivers,
+        private ServerClock $clock,
+
+    ) {}
+
+    /**
+     * @return Generator<int, StartAgentCommand|StartChatCommand|AfterCommit, mixed, ScriptEditorBinding>
+     */
+    public function handle(StartScriptEditorChatCommand $command): Generator
+    {
+        $this->assertProfileActive();
+
+        $owner = $command->actor();
+
+        $found = $this->binding->resolve();
+
+        if ($found->isDefined()) {
+            return $found->get();
+        }
+
+        $profile = $command->profile;
+
+        $agent = yield from Child::result(new StartAgentCommand($this->startFor($profile)));
+        $inbox = yield from Child::result(new StartChatCommand([$owner, ActorReference::forAgent($agent->id)]));
+
+        $binding = ScriptEditorBinding::create($profile->key, $owner, $agent->id, $inbox->id, $this->clock->now());
+
+        yield AfterCommit::job(new StopIdleScriptEditor($binding->id, $binding->generation)->delay($binding->due_at));
+
+        return $binding;
+    }
+
+    private function startFor(ProfileKey $profile): AgentStart
+    {
+        $base = ProfileBase::scriptEditor();
+
+        foreach ($this->drivers->containerDrivers() as $driver) {
+            $account = $this->accounts->startAccountOf($driver->key());
+
+            if ($account === null) {
+                continue;
+            }
+
+            $name = mb_substr("Script editor for {$profile}", 0, AgentStart::NAME_CHARACTER_LIMIT);
+
+            return new AgentStart(
+                name: $name,
+                configuration: new AgentStartConfiguration(
+                    driver: $driver->key(),
+                    accountId: $account->id,
+                    model: $account->start_model ?? $driver->models()[0],
+                    effort: $account->start_effort ?? $driver->defaultEffort(),
+                ),
+                profileKey: $base->key,
+            );
+        }
+
+        throw ProfileDraftRefused::noScriptEditorAccount();
+    }
+
+    private function assertProfileActive(): void
+    {
+        if ($this->profile->resolve()->isRetired()) {
+            throw ProfileDraftRefused::scriptEditorNotBound();
+        }
+    }
+}

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Profiles;
 
-use App\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
-use App\Profiles\Commands\SaveScriptRevision\SaveScriptRevisionCommand;
-use App\Profiles\Dtos\DraftReplacement;
+use Domain\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
+use Domain\Profiles\Commands\SaveScriptRevision\SaveScriptRevisionCommand;
+use Domain\Profiles\Dtos\DraftReplacement;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\ProfileKey;
-use App\Resolvers\Profiles\ProfileDraftResolver;
+use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Scripts\Exceptions\InvalidScript;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;

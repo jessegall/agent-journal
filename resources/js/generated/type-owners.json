@@ -1938,7 +1938,7 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Profiles\\Data\\ProfileDraftData",
+        "class": "Domain\\Profiles\\Data\\ProfileDraftData",
         "owner": "scripts",
         "symbol": "ProfileDraftData",
         "module": "generated/types/scripts/index.ts"
@@ -1968,19 +1968,19 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Profiles\\Data\\ProfileLanguageData",
+        "class": "Domain\\Profiles\\Data\\ProfileLanguageData",
         "owner": "scripts",
         "symbol": "ProfileLanguageData",
         "module": "generated/types/scripts/index.ts"
     },
     {
-        "class": "App\\Profiles\\Data\\ProfileRunData",
+        "class": "Domain\\Profiles\\Data\\ProfileRunData",
         "owner": "scripts",
         "symbol": "ProfileRunData",
         "module": "generated/types/scripts/index.ts"
     },
     {
-        "class": "App\\Profiles\\Data\\ProfileScriptData",
+        "class": "Domain\\Profiles\\Data\\ProfileScriptData",
         "owner": "scripts",
         "symbol": "ProfileScriptData",
         "module": "generated/types/scripts/index.ts"

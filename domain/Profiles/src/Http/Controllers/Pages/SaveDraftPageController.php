@@ -8,8 +8,8 @@ use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponder;
 use Domain\Profiles\Processes\Readers\ProfileDraftReader;
-use App\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
-use App\Profiles\Dtos\SaveProfileDraftPayload;
+use Domain\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
+use Domain\Profiles\Dtos\SaveProfileDraftPayload;
 use Illuminate\Http\RedirectResponse;
 
 /**

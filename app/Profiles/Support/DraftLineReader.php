@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles\Support;
 
-use App\Profiles\Dtos\DraftReplacement;
+use Domain\Profiles\Dtos\DraftReplacement;
 
 final readonly class DraftLineReader
 {

@@ -8,7 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Profiles\Data\ProfileActivation;
 use App\Profiles\Dtos\DraftExpectation;
-use App\Profiles\Policies\ProfilePolicy;
+use Domain\Profiles\Policies\ProfilePolicy;
 use App\Profiles\ProfileCommand;
 use App\Profiles\ProfileProposal;
 

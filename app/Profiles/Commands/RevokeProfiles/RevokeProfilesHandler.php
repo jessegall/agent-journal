@@ -6,8 +6,8 @@ namespace App\Profiles\Commands\RevokeProfiles;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Profiles\Models\ProfileRevisionRetirement;
-use App\Resolvers\Profiles\ProfileResolver;
-use App\Resolvers\Profiles\Scopes\ProfileKeyScope;
+use Domain\Profiles\Resolvers\ProfileResolver;
+use Domain\Profiles\Resolvers\Scopes\ProfileKeyScope;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
 

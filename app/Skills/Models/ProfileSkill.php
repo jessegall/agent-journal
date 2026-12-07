@@ -6,7 +6,7 @@ namespace App\Skills\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
-use App\Profiles\Models\Profile;
+use Domain\Profiles\Models\Profile;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Events\ProfileSkillAccessChanged;

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Profiles\Models\Profile;
-use App\Profiles\Models\ProfileRevision;
+use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Models\ProfileRevision;
 use App\Profiles\ProfileKey;
-use App\Resolvers\Profiles\ProfileResolver;
+use Domain\Profiles\Resolvers\ProfileResolver;
 use App\Skills\Enums\SkillAccess;
 use Illuminate\Console\Command;
 

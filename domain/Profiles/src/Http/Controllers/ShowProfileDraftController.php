@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Http\Controllers;
 
 use Domain\Profiles\Processes\Readers\ProfileDraftReader;
-use App\Profiles\Data\ProfileDraftData;
+use Domain\Profiles\Data\ProfileDraftData;
 use App\Profiles\Dtos\ShowProfileDraftPayload;
 
 /**
