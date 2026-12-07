@@ -22,8 +22,10 @@ use Domain\Documents\Exceptions\UploadExpired;
 use Domain\Documents\Exceptions\UploadIncomplete;
 use Domain\Documents\Exceptions\UploadInvalid;
 use Domain\Documents\Models\Concerns\Api\TextUploadRelationApi;
+use Domain\Documents\Policies\UploadPolicy;
 use Domain\Documents\Resources\TextUploadResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -45,6 +47,7 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
+#[UsePolicy(UploadPolicy::class)]
 final class TextUpload extends JournalModel implements ProjectOwned, RootModel
 {
     use Linkable;

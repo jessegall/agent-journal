@@ -13,9 +13,11 @@ use Carbon\CarbonImmutable;
 use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Events\DockChanged;
 use Domain\Chat\Models\Concerns\BelongsToChat;
+use Domain\Chat\Policies\DockEntryPolicy;
 use Domain\Chat\Resources\DockEntryResource;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 
@@ -33,6 +35,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
+#[UsePolicy(DockEntryPolicy::class)]
 final class DockEntry extends JournalModel
 {
     use BelongsToChat;

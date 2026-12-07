@@ -13,8 +13,10 @@ use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Events\MessagePinRemoved;
 use Domain\Chat\Models\Concerns\BelongsToChat;
+use Domain\Chat\Policies\MessagePinPolicy;
 use Domain\Chat\Resources\MessagePinResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -29,6 +31,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @mixin \Eloquent
  */
+#[UsePolicy(MessagePinPolicy::class)]
 final class MessagePin extends JournalModel implements RootModel
 {
     use BelongsToChat;

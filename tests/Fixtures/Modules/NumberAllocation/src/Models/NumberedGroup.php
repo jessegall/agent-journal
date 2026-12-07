@@ -13,7 +13,9 @@ use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\Eloquent\HasUlidKey;
 use App\Support\Eloquent\JournalBuilder;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Model;
+use Tests\Fixtures\Modules\NumberAllocation\Policies\NumberAllocationPolicy;
 
 /**
  * A group, numbered across the journal like a task.
@@ -24,6 +26,7 @@ use Illuminate\Database\Eloquent\Model;
  * @method static JournalBuilder<self> query()
  */
 #[Fillable(['title'])]
+#[UsePolicy(NumberAllocationPolicy::class)]
 final class NumberedGroup extends Model implements Identifiable, LockingModel, Numbered
 {
     use BuildsJournalQueries;

@@ -8,12 +8,14 @@ use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Scripts\Data\ScriptSource;
 use App\Scripts\Events\ScriptTemplateChanged;
+use App\Scripts\Policies\ScriptTemplatePolicy;
 use App\Scripts\Resources\ScriptTemplateResource;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -22,6 +24,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $description
  * @property ScriptSource $script_source
  */
+#[UsePolicy(ScriptTemplatePolicy::class)]
 final class ScriptTemplate extends JournalModel implements RootModel
 {
     use BelongsToOneActor;

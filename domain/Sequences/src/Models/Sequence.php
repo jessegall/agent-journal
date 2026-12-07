@@ -16,8 +16,10 @@ use Domain\Sequences\Data\SequenceStepScriptPair;
 use Domain\Sequences\Events\SequenceChanged;
 use Domain\Sequences\Events\SequenceDefined;
 use Domain\Sequences\Models\Concerns\Api\SequenceRelationApi;
+use Domain\Sequences\Policies\SequencePolicy;
 use Domain\Sequences\Resources\SequenceResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -38,6 +40,7 @@ use Spatie\LaravelData\DataCollection;
  *
  * @mixin \Eloquent
  */
+#[UsePolicy(SequencePolicy::class)]
 final class Sequence extends JournalModel implements ProjectOwned, RootModel
 {
     use Linkable;

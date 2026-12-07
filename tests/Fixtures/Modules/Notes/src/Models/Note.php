@@ -20,8 +20,10 @@ use App\Support\Eloquent\HasUlidKey;
 use App\Support\Eloquent\JournalBuilder;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Tests\Fixtures\Modules\Notes\Policies\NotePolicy;
 
 /**
  * A note an agent writes while it works. Only the actor that wrote it reads it; a user reads every note.
@@ -38,6 +40,7 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable(['text'])]
 #[Table('module_notes')]
+#[UsePolicy(NotePolicy::class)]
 final class Note extends Model implements Assignable, Commentable, Numbered, Identifiable, LockingModel
 {
     use BuildsJournalQueries;

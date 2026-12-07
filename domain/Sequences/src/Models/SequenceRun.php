@@ -24,8 +24,10 @@ use Domain\Sequences\Events\SequenceStarted;
 use Domain\Sequences\Events\SequenceStepEnded;
 use Domain\Sequences\Events\SequenceStepReached;
 use Domain\Sequences\Exceptions\SequenceRunInvalid;
+use Domain\Sequences\Policies\SequenceRunPolicy;
 use Domain\Sequences\Resources\SequenceRunResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -51,6 +53,7 @@ use Spatie\LaravelData\DataCollection;
  *
  * @mixin \Eloquent
  */
+#[UsePolicy(SequenceRunPolicy::class)]
 final class SequenceRun extends JournalModel implements AuthoredModel, Numbered, RootModel
 {
     use BelongsToOneActor;

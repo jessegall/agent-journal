@@ -36,10 +36,9 @@ use App\Messages\Contracts\AdmittedAudience as AdmittedRecipientsContract;
 use App\Resolvers\Access\UserResolver;
 use App\States\Engine\Engine\EngineAccess;
 use App\Support\Reflection\Contracts\TypeReflector;
-use Illuminate\Auth\Access\Gate;
+use App\Support\Reflection\Reflector;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Auth\Access\Gate as GateContract;
-use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -65,7 +64,6 @@ class AccessServiceProvider extends ServiceProvider
         $this->app->scoped(AccessConfiguration::class, $this->lazyAccessSettings(...));
 
         $this->app->scoped(UserAssigneeProvider::class);
-        $this->app->singleton(GateContract::class, $this->gateOfActingActor(...));
     }
 
     /**
@@ -80,38 +78,8 @@ class AccessServiceProvider extends ServiceProvider
     ): void {
         $this->registerUserProviders($actors, $presentActors, $assignments, $policies);
         $gate->before($this->decideByGrant(...));
-        $this->app->booted(fn () => $this->registerPolicies($gate, $policies));
         $this->configureActions();
         $this->configureRateLimiting();
-    }
-
-    /**
-     * Laravel's Gate, whose user is whoever acts in this request, so every ability is asked for the acting actor.
-     */
-    private function gateOfActingActor(Application $app): Gate
-    {
-        return new Gate($app, fn (): ActorReference|null => $this->actingActor($app));
-    }
-
-    private function actingActor(Application $app): ActorReference|null
-    {
-        $actors = $app->make(CurrentActor::class);
-
-        if ($actors->hasActor()) {
-            return $actors->actor();
-        }
-
-        return null;
-    }
-
-    /**
-     * Every journal policy guards its model through the Gate.
-     */
-    private function registerPolicies(GateContract $gate, PolicyCatalogue $policies): void
-    {
-        foreach ($policies->definitions() as $definition) {
-            $gate->policy($definition->model(), $definition->policy);
-        }
     }
 
     /**
@@ -160,11 +128,7 @@ class AccessServiceProvider extends ServiceProvider
             return false;
         }
 
-        if (method_exists($policy, $access->ability())) {
-            return null;
-        }
-
-        return true;
+        return Reflector::of($policy)->hasMethod($access->ability()) ? null : true;
     }
 
     /**

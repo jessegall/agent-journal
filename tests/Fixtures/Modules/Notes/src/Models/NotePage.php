@@ -15,8 +15,10 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Text\Dtos\TextVersion;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
+use Tests\Fixtures\Modules\Notes\Policies\NoteWorkPolicy;
 
 /**
  * A page of notes with text in one version, which takes comments about the whole page or a place in its text. Its text
@@ -30,6 +32,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 #[Fillable(['text'])]
 #[Table('module_note_pages')]
+#[UsePolicy(NoteWorkPolicy::class)]
 final class NotePage extends Model implements Commentable, Numbered, TextContent, LockingModel
 {
     use BuildsJournalQueries;
