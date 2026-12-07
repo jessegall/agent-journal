@@ -380,17 +380,6 @@ final class Message extends JournalModel implements AuthoredModel
     }
 
     /**
-     * The messages that wake their readers, leaving out reactions.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function wakingReaders(Builder $query): void
-    {
-        $query->where('purpose', MessagePurpose::Message);
-    }
-
-    /**
      * Messages the reader has not read, sent by others into its inboxes since it joined them, in number order.
      *
      * @param  Builder<self>  $query
@@ -399,7 +388,6 @@ final class Message extends JournalModel implements AuthoredModel
     protected function unreadBy(Builder $query, MessageParticipant $reader): void
     {
         $query->sinceJoinedBy($reader)
-            ->wakingReaders()
             ->whereNotSender($reader)
             ->whereNotReadBy($reader)
             ->orderBy('messages.inbox_id')

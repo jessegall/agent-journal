@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware\Web;
 
+use App\Agents\Enums\AccessType;
 use App\Bus\Contracts\CommandBus;
-use App\Settings\Setting\SettingsAccessGate;
+use App\Records\Models\SettingsRecord;
 use App\Setups\Commands\EnterSetups\EnterSetupsCommand;
 use Closure;
+use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -17,14 +19,14 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final readonly class OpenSetupOnEntry
 {
-    public function __construct(private SettingsAccessGate $owners, private CommandBus $commands) {}
+    public function __construct(private Gate $gate, private CommandBus $commands) {}
 
     /**
      * @param  Closure(Request): Response  $next
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (! $this->owners->isAllowed()) {
+        if ($this->gate->denies(AccessType::Edit->ability(), SettingsRecord::class)) {
             return $next($request);
         }
 

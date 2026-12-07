@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Settings\Contracts;
 
 use App\Settings\Data\SettingsCatalogueData;
-use App\Settings\Exceptions\SettingsAccessRefused;
 use App\Settings\Exceptions\SettingsDocumentInvalid;
 use App\Settings\Exceptions\SettingsOwnerUnknown;
+use Illuminate\Auth\Access\AuthorizationException;
 
 /**
  * Everything one owner's settings hold, for whoever the access policy lets inspect and change settings: the revision,
@@ -16,7 +16,7 @@ use App\Settings\Exceptions\SettingsOwnerUnknown;
 interface SettingsCatalogue
 {
     /**
-     * @throws SettingsAccessRefused
+     * @throws AuthorizationException
      * @throws SettingsOwnerUnknown
      * @throws SettingsDocumentInvalid
      */
@@ -27,7 +27,7 @@ interface SettingsCatalogue
      *
      * @return list<SettingsCatalogueData>
      *
-     * @throws SettingsAccessRefused
+     * @throws AuthorizationException
      * @throws SettingsDocumentInvalid
      */
     public function everyOwner(): array;

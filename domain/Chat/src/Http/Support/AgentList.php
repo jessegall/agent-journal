@@ -6,11 +6,12 @@ namespace Domain\Chat\Http\Support;
 
 use App\Access\AccessConfiguration;
 use App\Actors\Contracts\CurrentActor;
+use App\Agents\Enums\AccessType;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentRestart;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Message\MessageParticipantSource;
-use App\Projects\ConnectionsOwnerAccess;
+use App\Projects\Models\Project;
 use App\Resolvers\Agents\AgentResolver;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\AgentOptionData;
@@ -25,6 +26,7 @@ use Domain\Chat\Support\ChatAgentReader;
 use Domain\Chat\Support\ViewerChatResolver;
 use Domain\Questions\Contracts\QuestionSummaryReader;
 use Domain\Questions\Support\ShownQuestion;
+use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
@@ -60,7 +62,7 @@ final readonly class AgentList
         private MessageParticipantSource $participants,
         private QuestionSummaryReader $questions,
         private AccessConfiguration $access,
-        private ConnectionsOwnerAccess $projectAccess,
+        private Gate $gate,
 
     ) {}
 
@@ -177,7 +179,7 @@ final readonly class AgentList
         $scratchFolder = self::SCRATCH_FOLDER;
         $isOwner = $this->access->isOwner($this->actors->actor());
         $restarts = $this->openRestartsOf(array_keys($byAgent));
-        $canEditProjects = $this->projectAccess->isGranted();
+        $canEditProjects = $this->gate->allows(AccessType::Create->ability(), Project::class);
 
         return array_map(function (ChatAgent $agent) use (
             $byAgent,

@@ -8,7 +8,6 @@ use App\Http\Middleware\Support\RecordRequest;
 use App\Http\Middleware\Web\FillChildPagePlaceholder;
 use App\Http\Middleware\Web\HandleInertiaRequest;
 use App\Http\Middleware\Web\ReadIdempotencyKey;
-use App\Http\Middleware\Web\RequireCheck;
 use App\Http\Middleware\Web\RequireDomain;
 use App\Http\Middleware\Web\SelectProject;
 use Illuminate\Foundation\Application;
@@ -46,7 +45,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToPriorityList(after: AuthenticateUser::class, append: SelectProject::class);
         $middleware->alias([
             'journal.user' => AuthenticateUser::class,
-            'journal.check' => RequireCheck::class,
             'journal.domain' => RequireDomain::class,
         ]);
         // A message body is kept exactly as typed, and a project file's text exactly as its host read it, its leading and

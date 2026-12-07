@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Declarations;
 
+use App\Agents\Enums\AccessType;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Navigation\Declarations\NavigationItem;
@@ -18,8 +19,8 @@ use App\Http\Requests\Services\Data\ServiceLogData;
 use App\Http\Requests\Services\Data\ServiceLogInput;
 use App\Http\Requests\Services\Data\ServicesPageData;
 use App\Http\Requests\Services\Enums\ServiceGroup;
-use App\Http\Settings\SettingsOwnerCheck;
 use App\Records\Contracts\TypeProvider;
+use App\Records\Models\SettingsRecord;
 use App\Settings\Data\BooleanValueData;
 use App\Settings\Data\DecimalConstraintsData;
 use App\Settings\Data\DecimalValueData;
@@ -57,7 +58,7 @@ final class SettingPageCatalogue implements NavigationProvider, TypeProvider
     {
         return [
             NavigationItem::link('settings', 'Settings', 'settings.settings', Icon::Settings, position: 90)
-                ->visibleWhen(SettingsOwnerCheck::class),
+                ->visibleWhen(AccessType::Edit, SettingsRecord::class),
         ];
     }
 

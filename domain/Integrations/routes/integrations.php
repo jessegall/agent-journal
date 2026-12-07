@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Http\Accounts\AccountOwnerCheck;
+use App\Accounts\Models\Account;
 use App\Http\Handover\OneTimeCode;
 use App\Http\Navigation\DeclaredPageCatalogue;
 use Domain\Integrations\Enums\IntegrationProvider;
@@ -23,46 +23,46 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Integrations'])->group(function (): void {
     Route::get('integrations', IntegrationsController::class)
         ->name('integrations.list')
-        ->middleware('journal.check:'.AccountOwnerCheck::class)
+        ->middleware('can:read,'.Account::class)
         ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
 
     Route::get('integrations/{integration}', IntegrationsController::class)
         ->whereIn('integration', array_column(IntegrationProvider::cases(), 'value'))
         ->name('integrations.integration')
-        ->middleware('journal.check:'.AccountOwnerCheck::class);
+        ->middleware('can:read,'.Account::class);
 
     Route::post('integrations/github/token', ConnectGithubTokenController::class)
         ->name('integrations.github-token')
-        ->middleware(['journal.check:'.AccountOwnerCheck::class, 'throttle:6,1']);
+        ->middleware(['can:read,'.Account::class, 'throttle:6,1']);
 
     Route::post('integrations/github/local-cli', ConnectLocalGithubController::class)
         ->name('integrations.github-local-cli')
-        ->middleware(['journal.check:'.AccountOwnerCheck::class, 'throttle:6,1']);
+        ->middleware(['can:read,'.Account::class, 'throttle:6,1']);
 
     Route::post('integrations/github/sign-in', StartGithubDeviceLoginController::class)
         ->name('integrations.github-sign-in')
-        ->middleware(['journal.check:'.AccountOwnerCheck::class, 'throttle:6,1'])->block();
+        ->middleware(['can:read,'.Account::class, 'throttle:6,1'])->block();
 
     Route::post('integrations/github/sign-in/check', CheckGithubDeviceLoginController::class)
         ->name('integrations.github-sign-in-check')
-        ->middleware(['journal.check:'.AccountOwnerCheck::class, 'throttle:30,1'])->block();
+        ->middleware(['can:read,'.Account::class, 'throttle:30,1'])->block();
 
     Route::post('integrations/github/handovers', IssueGithubHandoverController::class)
         ->name('integrations.github-handovers')
-        ->middleware(['journal.check:'.AccountOwnerCheck::class, 'throttle:10,1']);
+        ->middleware(['can:read,'.Account::class, 'throttle:10,1']);
 
     Route::post('integrations/github/imports', ImportGithubRepositoryController::class)
         ->name('integrations.github-imports')
-        ->middleware(['journal.check:'.AccountOwnerCheck::class, 'throttle:10,1']);
+        ->middleware(['can:read,'.Account::class, 'throttle:10,1']);
 
     Route::post('integrations/github/imports/{import}/cancel', CancelGithubCloneController::class)
         ->whereUlid('import')
         ->name('integrations.github-cancel-import')
-        ->middleware('journal.check:'.AccountOwnerCheck::class);
+        ->middleware('can:read,'.Account::class);
 
     Route::post('integrations/github/disconnect', DisconnectGithubController::class)
         ->name('integrations.github-disconnect')
-        ->middleware('journal.check:'.AccountOwnerCheck::class);
+        ->middleware('can:read,'.Account::class);
 });
 
 // A GitHub handover's one line fetches its script by its one-time code, the only name it is served under.

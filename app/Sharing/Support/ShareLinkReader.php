@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support;
 
-use App\Access\Contracts\SharePolicy;
 use App\Actors\Contracts\Actor;
+use App\Agents\Enums\AccessType;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Models\Share;
 use App\Support\Resolver\Attributes\Resolver;
+use Illuminate\Contracts\Auth\Access\Gate;
 use PhpOption\None;
 use PhpOption\Option;
 
@@ -28,7 +29,7 @@ final readonly class ShareLinkReader
 
         // ----------[ Dependencies ]----------
 
-        private SharePolicy $policy,
+        private Gate $gate,
 
     ) {}
 
@@ -37,7 +38,7 @@ final readonly class ShareLinkReader
      */
     public function linkFor(Actor $resolver, string $shareId): Option
     {
-        if (! $this->policy->canEdit($resolver)) {
+        if ($this->gate->forUser($resolver)->denies(AccessType::EditShares->ability(), Share::class)) {
             return None::create();
         }
 

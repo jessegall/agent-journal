@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Declarations;
 
-use App\Http\Accounts\AccountOwnerCheck;
+use App\Accounts\Models\Account;
+use App\Agents\Enums\AccessType;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Navigation\Declarations\NavigationItem;
@@ -36,7 +37,7 @@ final class ScriptPageCatalogue implements NavigationProvider, TypeProvider
     {
         return [
             NavigationItem::link('library', 'Scripts', 'scripts.templates', Icon::File, position: 52)
-                ->visibleWhen(AccountOwnerCheck::class),
+                ->visibleWhen(AccessType::Read, Account::class),
         ];
     }
 

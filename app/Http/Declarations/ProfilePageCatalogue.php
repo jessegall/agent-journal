@@ -27,7 +27,8 @@ use App\Accounts\Enums\SignInReceiptStatus;
 use App\Accounts\Enums\SignInStatus;
 use App\Accounts\Enums\SignInType;
 use App\Accounts\Enums\UsageWindowSlot;
-use App\Http\Accounts\AccountOwnerCheck;
+use App\Accounts\Models\Account;
+use App\Agents\Enums\AccessType;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Navigation\Declarations\NavigationItem;
@@ -49,11 +50,11 @@ final class ProfilePageCatalogue implements NavigationProvider, TypeProvider
     {
         return [
             NavigationItem::link('profiles', 'Profiles', 'accounts.profiles', Icon::Profiles, position: 50)
-                ->visibleWhen(AccountOwnerCheck::class),
+                ->visibleWhen(AccessType::Read, Account::class),
             NavigationItem::link('skills', 'Skills', 'accounts.skills', Icon::Skills, position: 55)
-                ->visibleWhen(AccountOwnerCheck::class),
+                ->visibleWhen(AccessType::Read, Account::class),
             NavigationItem::link('accounts', 'Accounts', 'accounts.accounts', Icon::Accounts, position: 60)
-                ->visibleWhen(AccountOwnerCheck::class),
+                ->visibleWhen(AccessType::Read, Account::class),
         ];
     }
 

@@ -22,50 +22,50 @@ use App\Http\Controllers\Terminal\TerminalBundleVersionController;
 use App\Http\Handover\OneTimeCode;
 use App\Http\Middleware\Terminal\AuthenticateHostMachineFolder;
 use App\Http\Navigation\DeclaredPageCatalogue;
-use App\Projects\ConnectionsOwnerCheck;
+use App\Projects\Models\Project;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
     Route::get('connections/projects', [ProjectsController::class, 'index'])
         ->name('connections.projects')
-        ->middleware('journal.check:'.ConnectionsOwnerCheck::class)
+        ->middleware('can:create,'.Project::class)
         ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
     Route::get('connections/projects/github-repositories', GithubRepositoriesController::class)
         ->name('connections.projects.github-repositories')
-        ->middleware('journal.check:'.ConnectionsOwnerCheck::class);
+        ->middleware('can:create,'.Project::class);
     Route::get('connections/projects/{project}', [ProjectsController::class, 'project'])
         ->name('connections.project')
         ->whereUlid('project')
-        ->middleware('journal.check:'.ConnectionsOwnerCheck::class)
+        ->middleware('can:create,'.Project::class)
         ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
     Route::post('connections/projects/folder-attempts', IssueProjectExportAttemptController::class)
         ->name('connections.projects.folder-attempts')
-        ->middleware(['journal.check:'.ConnectionsOwnerCheck::class, 'throttle:10,1']);
+        ->middleware(['can:create,'.Project::class, 'throttle:10,1']);
     Route::post('connections/projects/folder-attempts/{attempt}/confirm', ConfirmProjectExportAttemptController::class)
         ->name('connections.projects.folder-attempts.confirm')
-        ->middleware('journal.check:'.ConnectionsOwnerCheck::class);
+        ->middleware('can:create,'.Project::class);
     Route::post('connections/projects/folder-attempts/{attempt}/cancel', CancelProjectExportAttemptController::class)
         ->name('connections.projects.folder-attempts.cancel')
-        ->middleware('journal.check:'.ConnectionsOwnerCheck::class);
+        ->middleware('can:create,'.Project::class);
     Route::post('connections/projects/connect', ConnectProjectFolderController::class)
         ->name('connections.projects.connect')
-        ->middleware('journal.check:'.ConnectionsOwnerCheck::class);
+        ->middleware('can:create,'.Project::class);
     Route::post('connections/projects/{project}/agents/{agent}/choose', GiveProjectToAgentController::class)
         ->name('connections.projects.agents.choose')
-        ->middleware('journal.check:'.ConnectionsOwnerCheck::class);
+        ->middleware('can:create,'.Project::class);
     Route::post('connections/projects/{project}/agents/{agent}/leave', TakeProjectFromAgentController::class)
         ->whereUlid(['project', 'agent'])
         ->name('connections.projects.agents.leave')
-        ->middleware('journal.check:'.ConnectionsOwnerCheck::class);
+        ->middleware('can:create,'.Project::class);
     Route::delete('connections/projects/{project}', RemoveProjectController::class)
         ->name('connections.projects.remove')
-        ->middleware('journal.check:'.ConnectionsOwnerCheck::class);
+        ->middleware('can:create,'.Project::class);
     Route::post('connections/projects/{project}/reattach', ReattachProjectFolderController::class)
         ->name('connections.projects.reattach')
-        ->middleware('journal.check:'.ConnectionsOwnerCheck::class);
+        ->middleware('can:create,'.Project::class);
     Route::delete('connections/worktrees/{tree}', RemoveProjectWorktreeController::class)
         ->name('connections.worktrees.remove')
-        ->middleware('journal.check:'.ConnectionsOwnerCheck::class);
+        ->middleware('can:create,'.Project::class);
 });
 
 // A folder's one line fetches its script by its one-time code, the only name it is served under.

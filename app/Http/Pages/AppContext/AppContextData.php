@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\AppContext;
 
-use App\Access\Contracts\SharePolicy;
 use App\Access\Dtos\InboxMemberAuthority;
 use App\Accounts\AccountList;
 use App\Accounts\Data\EligibleAccountsData;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
+use App\Agents\Enums\AccessType;
 use App\Drivers\Data\DriverLookData;
 use App\Drivers\DriverService;
 use App\Http\Actors\CurrentUser;
@@ -37,6 +37,8 @@ use App\Projects\Data\ProjectData;
 use App\Projects\Enums\ProjectSelectionType;
 use App\Settings\Contracts\SettingsRepository;
 use App\Settings\CoreSettingCatalogue;
+use App\Sharing\Models\Share;
+use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Http\Request;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -119,8 +121,8 @@ final class AppContextData extends Data
         public readonly CurrentActor $actors,
         #[Hidden, FromContainer(NavigationBuilder::class)]
         public readonly NavigationBuilder $navigationRecords,
-        #[Hidden, FromContainer(SharePolicy::class)]
-        public readonly SharePolicy $sharing,
+        #[Hidden, FromContainer(Gate::class)]
+        public readonly Gate $gate,
         #[Hidden, FromContainer(AppContext::class)]
         public readonly AppContext $context,
         #[Hidden, FromContainer(InstallationUpdateReader::class)]
@@ -256,6 +258,16 @@ final class AppContextData extends Data
         return $this->notificationFeed->page($actor, null);
     }
 
+    /**
+     * Whether the signed-in user may create and change shares.
+     */
+    private function canShare(CurrentUser $signedIn): bool
+    {
+        $user = ActorReference::forUser($signedIn->id);
+
+        return $this->gate->forUser($user)->allows(AccessType::EditShares->ability(), Share::class);
+    }
+
     private function resolveViewer(): ViewerData
     {
         return ViewerData::from([
@@ -263,7 +275,7 @@ final class AppContextData extends Data
             'id' => $this->user->map(fn (CurrentUser $signedIn) => $signedIn->id)->getOrElse(Optional::create()),
             'name' => $this->user->map(fn (CurrentUser $signedIn) => $signedIn->name)->getOrElse(Optional::create()),
             'canShare' => $this->user
-                ->map(fn (CurrentUser $signedIn) => $this->sharing->canEdit(ActorReference::forUser($signedIn->id)))
+                ->map($this->canShare(...))
                 ->getOrElse(false),
         ]);
     }

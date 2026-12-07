@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 namespace App\Settings\Setting;
 
+use App\Agents\Enums\AccessType;
+use App\Records\Models\SettingsRecord;
 use App\Settings\Contracts\Setting;
 use App\Settings\Declarations\ToggleGroup;
 use App\Settings\Dtos\GroupReference;
 use App\Settings\Dtos\SettingReference;
 use App\Settings\Enums\SettingType;
-use App\Settings\Exceptions\SettingsAccessRefused;
 use App\Settings\Exceptions\SettingUnavailable;
 use App\Settings\Exceptions\SettingValueInvalid;
 use App\Support\Reflection\Contracts\ReflectorFactory;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Contracts\Auth\Access\Gate;
 
 /**
  * Turns the address a settings command carries into the registered declaration it names, after checking first that
@@ -23,7 +26,7 @@ use App\Support\Reflection\Contracts\ReflectorFactory;
 final readonly class SettingQuery
 {
     public function __construct(
-        private SettingsAccessGate $gate,
+        private Gate $gate,
         private SettingRegistry $registry,
         private ReflectorFactory $reflectors,
     ) {}
@@ -36,7 +39,7 @@ final readonly class SettingQuery
      * @param  class-string<TSetting>  $declaration
      * @return TSetting
      *
-     * @throws SettingsAccessRefused
+     * @throws AuthorizationException
      * @throws SettingUnavailable
      * @throws SettingValueInvalid
      */
@@ -54,12 +57,12 @@ final readonly class SettingQuery
     /**
      * The registered setting, whatever its declaration class.
      *
-     * @throws SettingsAccessRefused
+     * @throws AuthorizationException
      * @throws SettingUnavailable
      */
     public function anySetting(SettingReference $reference): Setting
     {
-        $this->gate->assertAllowed();
+        $this->gate->authorize(AccessType::Edit->ability(), SettingsRecord::class);
 
         return $this->registry->settingAt($reference->owner, $reference->key);
     }
@@ -67,13 +70,13 @@ final readonly class SettingQuery
     /**
      * The registered group that can be switched off; a plain group is refused.
      *
-     * @throws SettingsAccessRefused
+     * @throws AuthorizationException
      * @throws SettingUnavailable
      * @throws SettingValueInvalid
      */
     public function toggleGroup(GroupReference $reference): ToggleGroup
     {
-        $this->gate->assertAllowed();
+        $this->gate->authorize(AccessType::Edit->ability(), SettingsRecord::class);
         $group = $this->registry->groupAt($reference->owner, $reference->key);
 
         if ($group instanceof ToggleGroup) {

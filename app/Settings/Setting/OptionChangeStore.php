@@ -8,9 +8,9 @@ use App\Settings\Contracts\OptionSetting;
 use App\Settings\Data\SettingsChange;
 use App\Settings\Dtos\SettingReference;
 use App\Settings\Enums\SettingType;
-use App\Settings\Exceptions\SettingsAccessRefused;
 use App\Settings\Exceptions\SettingUnavailable;
 use App\Settings\Exceptions\SettingValueInvalid;
+use Illuminate\Auth\Access\AuthorizationException;
 
 /**
  * Stores the chosen option of a choice or backed enum setting after checking who asks, what it names and that the
@@ -25,7 +25,7 @@ final readonly class OptionChangeStore
     ) {}
 
     /**
-     * @throws SettingsAccessRefused
+     * @throws AuthorizationException
      * @throws SettingUnavailable
      * @throws SettingValueInvalid
      */
