@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Records\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Contracts\RootModel;
+use App\Models\Support\JournalModel;
 use App\Records\Exceptions\GlobalGroupMissing;
 use App\Records\Resources\GlobalGroupResource;
-use App\Support\Eloquent\Contracts\RootModel;
-use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;

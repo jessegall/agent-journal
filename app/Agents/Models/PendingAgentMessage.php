@@ -9,12 +9,12 @@ use App\Actors\AttentionOrigin;
 use App\Agents\Events\PendingAgentMessageDelivered;
 use App\Agents\Resources\PendingAgentMessageResource;
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Accessor;
+use App\Models\Support\BelongsToOneActor;
+use App\Models\Support\Contracts\RootModel;
+use App\Models\Support\JournalModel;
 use App\Support\Concerns\InsertsRecordSets;
 use App\Support\Concerns\OrdersByCreation;
-use App\Support\Eloquent\Accessor;
-use App\Support\Eloquent\BelongsToOneActor;
-use App\Support\Eloquent\Contracts\RootModel;
-use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 

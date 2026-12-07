@@ -6,10 +6,10 @@ namespace App\Skills\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Contracts\RootModel;
+use App\Models\Support\HasActorColumns;
+use App\Models\Support\JournalModel;
 use App\Skills\Resources\SkillRequestResource;
-use App\Support\Eloquent\Contracts\RootModel;
-use App\Support\Eloquent\HasActorColumns;
-use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;

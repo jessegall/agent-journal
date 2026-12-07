@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ModelWrites\Models\Accounts;
 
-use App\Support\Eloquent\Concerns\BuildsJournalQueries;
-use App\Support\Eloquent\Contracts\LockingModel;
-use App\Support\Eloquent\JournalBuilder;
+use App\Models\Support\Concerns\BuildsJournalQueries;
+use App\Models\Support\Contracts\LockingModel;
+use App\Models\Support\JournalBuilder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Model;
 final class Account extends Model implements LockingModel
 {
     use BuildsJournalQueries;
+
     public static function lockedForJournal(string $id): self
     {
         return self::locked()->whereKey($id)->firstOrFail();

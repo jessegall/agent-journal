@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\RelationQueries\Models;
 
-use App\Support\Eloquent\Contracts\RootModel;
+use App\Models\Support\Contracts\RootModel;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 

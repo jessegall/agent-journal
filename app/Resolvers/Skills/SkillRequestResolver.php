@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Resolvers\Skills;
 
 use App\Actors\ActorReference;
+use App\Models\Support\JournalBuilder;
 use App\Skills\Models\SkillRequest;
-use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;

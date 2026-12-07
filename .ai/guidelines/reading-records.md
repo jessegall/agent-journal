@@ -65,7 +65,7 @@ Then the class calls only three things on the property:
 ## Which models have a resolver
 
 - Only a root model has a resolver. A root model is marked by hand with the interface
-  `App\Support\Eloquent\Contracts\RootModel`. A model is a root when all three are true:
+  `App\Models\Support\Contracts\RootModel`. A model is a root when all three are true:
   1. It is addressed by itself: commands, routes, events and other records point at it by its own id, without naming
      anything above it.
   2. It has a life of its own: its own states and facts, and commands aimed at it.
@@ -79,7 +79,7 @@ Then the class calls only three things on the property:
 - A domain's records that belong to a core root hang on a root of that domain over the same table, because core may
   not name a domain. `Domain\Chat\Models\Chat` extends `Inbox` and is the same record: it holds the chat's marks and
   dock entries as relationships (`$chat->markOf($source)`, `$chat->dockEntryOf($source)`). Such a model uses the trait
-  `App\Support\Eloquent\Concerns\IsReadOnly`, which refuses a save or a delete, so the record changes only through
+  `App\Models\Support\Concerns\IsReadOnly`, which refuses a save or a delete, so the record changes only through
   the model that owns the table.
 - Why a child has no resolver:
   - A child is never looked for on its own. Whoever needs it already holds its root, so a second way to read it
@@ -177,7 +177,7 @@ domain's resolvers, such as `Domain\Questions\Resolvers\Scopes\QuestionScope` an
   claims due records.
 - A record remembers the lock it was read under. Whatever is read through its relationships takes that lock too, so a
   handler never writes a lock for a child.
-- No code outside `app/Support/Eloquent` writes a lock clause. `tests/Architecture/RawLockTest.php` fails on one.
+- No code outside `app/Models/Support` writes a lock clause. `tests/Architecture/RawLockTest.php` fails on one.
 
 ## Commands that act on a record
 

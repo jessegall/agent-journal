@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Sharing\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Contracts\RootModel;
+use App\Models\Support\JournalModel;
 use App\Sharing\Events\ShareInstallationHeld;
 use App\Sharing\Exceptions\GatewayRunStale;
 use App\Sharing\Resources\ShareInstallationResource;
-use App\Support\Eloquent\Contracts\RootModel;
-use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;

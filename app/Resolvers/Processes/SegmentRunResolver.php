@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Processes;
 
+use App\Models\Support\JournalBuilder;
 use App\Processes\Models\SegmentRun;
 use App\Shell\Models\EvidencePermit;
 use App\Shell\Models\ShellRequest;
-use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;

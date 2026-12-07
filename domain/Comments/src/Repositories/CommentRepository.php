@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Repositories;
 
+use App\Models\Support\Contracts\LockingModel;
 use App\Records\Contracts\Commentable;
 use App\Records\Contracts\RecordRepository;
 use App\Records\Exceptions\TargetHasNoText;
@@ -13,7 +14,6 @@ use App\Resolvers\Actors\ActorNameResolver;
 use App\Support\ActorNameRegistry;
 use App\Support\Data\RecordIdentity;
 use App\Support\Data\TextSelection;
-use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\IdListPage;
 use App\Support\MarkdownText;
 use App\Support\Resolver\Attributes\Resolver;

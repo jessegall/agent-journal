@@ -6,10 +6,10 @@ namespace Domain\Scripts\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\BelongsToOneActor;
+use App\Models\Support\Contracts\RootModel;
+use App\Models\Support\JournalModel;
 use App\Support\Data\RecordIdentity;
-use App\Support\Eloquent\BelongsToOneActor;
-use App\Support\Eloquent\Contracts\RootModel;
-use App\Support\Eloquent\JournalModel;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Events\ScriptTemplateChanged;
 use Domain\Scripts\Policies\ScriptTemplatePolicy;

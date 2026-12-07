@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Resolvers;
 
-use App\Support\Eloquent\JournalBuilder;
+use App\Models\Support\JournalBuilder;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;

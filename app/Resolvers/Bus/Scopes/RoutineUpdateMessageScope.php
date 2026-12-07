@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Bus\Scopes;
 
 use App\Bus\Routines\UpdateMessage;
-use App\Support\Eloquent\JournalBuilder;
+use App\Models\Support\JournalBuilder;
 use App\Support\Resolver\Contracts\SourcedScope;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\Scopes\Concerns\RestrictsBySourceValue;

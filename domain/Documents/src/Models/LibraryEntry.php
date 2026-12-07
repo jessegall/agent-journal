@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Documents\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\JournalModel;
 use App\Projects\Models\Project;
 use App\Records\Models\NumberGroup;
-use App\Support\Eloquent\JournalModel;
 use Domain\Documents\Resources\LibraryEntryResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;

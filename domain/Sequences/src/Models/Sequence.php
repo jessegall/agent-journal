@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Sequences\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Contracts\RootModel;
+use App\Models\Support\JournalModel;
+use App\Models\Support\Project\ProjectOrGlobalMembership;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
-use App\Support\Eloquent\Contracts\RootModel;
-use App\Support\Eloquent\JournalModel;
-use App\Support\Eloquent\Project\ProjectOrGlobalMembership;
 use Carbon\CarbonImmutable;
 use Domain\Sequences\Data\SequenceStepData;
 use Domain\Sequences\Data\SequenceStepScriptPair;

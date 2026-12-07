@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Support\Eloquent\JournalBuilder;
+use App\Models\Support\JournalBuilder;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;

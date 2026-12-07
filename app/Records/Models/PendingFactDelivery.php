@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Records\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Concerns\BuildsJournalQueries;
+use App\Models\Support\Contracts\Identifiable;
+use App\Models\Support\Contracts\LockingModel;
+use App\Models\Support\Contracts\RootModel;
+use App\Models\Support\HasUlidKey;
 use App\Records\Data\DeliveredFieldSet;
 use App\Records\Enums\FactDeliveryStatus;
-use App\Support\Eloquent\Concerns\BuildsJournalQueries;
-use App\Support\Eloquent\Contracts\Identifiable;
-use App\Support\Eloquent\Contracts\LockingModel;
-use App\Support\Eloquent\Contracts\RootModel;
-use App\Support\Eloquent\HasUlidKey;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;

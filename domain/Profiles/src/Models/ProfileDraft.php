@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Profiles\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Casts\StringValueCast;
+use App\Models\Support\Contracts\RootModel;
+use App\Models\Support\JournalModel;
 use App\Sessions\Support\StartProfileKey;
-use App\Support\Eloquent\Casts\StringValueCast;
-use App\Support\Eloquent\Contracts\RootModel;
-use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Profiles\Data\ProfileSettingsData;
 use Domain\Profiles\Dtos\DraftReplacement;

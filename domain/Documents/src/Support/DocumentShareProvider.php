@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Support;
 
+use App\Models\Support\JournalBuilder;
 use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\ShareBudget;
 use App\Records\Contracts\ShareRecordProvider;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Skills\Exceptions\ContentTooLarge;
 use App\Support\Data\RecordIdentity;
-use App\Support\Eloquent\JournalBuilder;
 use App\Support\MarkdownText;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\ShareContentRequest;

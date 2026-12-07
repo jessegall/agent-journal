@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Resolvers;
 
+use App\Models\Support\JournalBuilder;
 use App\Records\Contracts\Numbered;
 use App\Records\Exceptions\RecordUnavailable;
-use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;

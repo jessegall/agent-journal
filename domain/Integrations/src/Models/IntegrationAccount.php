@@ -6,9 +6,9 @@ namespace Domain\Integrations\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
-use App\Support\Eloquent\BelongsToOneActor;
-use App\Support\Eloquent\Contracts\RootModel;
-use App\Support\Eloquent\JournalModel;
+use App\Models\Support\BelongsToOneActor;
+use App\Models\Support\Contracts\RootModel;
+use App\Models\Support\JournalModel;
 use Domain\Integrations\Dtos\VerifiedCredential;
 use Domain\Integrations\Enums\CredentialSource;
 use Domain\Integrations\Enums\IntegrationProvider;

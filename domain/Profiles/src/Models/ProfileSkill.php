@@ -6,11 +6,11 @@ namespace Domain\Profiles\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\HasActorColumns;
+use App\Models\Support\JournalModel;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Resources\ProfileSkillResource;
-use App\Support\Eloquent\HasActorColumns;
-use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Profiles\Events\ProfileSkillAccessChanged;
 use Illuminate\Database\Eloquent\Attributes\Scope;

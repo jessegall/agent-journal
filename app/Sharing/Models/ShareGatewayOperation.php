@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Sharing\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Contracts\RootModel;
+use App\Models\Support\JournalModel;
 use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Enums\GatewayOutcome;
 use App\Sharing\Events\ShareGatewayLeaseReleased;
@@ -15,8 +17,6 @@ use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewayOperation;
 use App\Support\Concerns\InsertsRecordSets;
 use App\Support\Concerns\OrdersById;
-use App\Support\Eloquent\Contracts\RootModel;
-use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;

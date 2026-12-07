@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Records\Repositories;
 
+use App\Models\Support\Contracts\LockingModel;
 use App\Records\Contracts\RecordProvider;
 use App\Records\Contracts\RecordProviderRegistration;
 use App\Records\Contracts\RecordRepository as RecordRepositoryContract;
@@ -13,7 +14,6 @@ use App\Records\Models\Link;
 use App\Records\Pages\Data\RecordCard;
 use App\Resolvers\Records\LinkResolver;
 use App\Support\Data\RecordIdentity;
-use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\RecordReference;
 use App\Support\Reflection\Reflector;
 use App\Support\Registry;

@@ -6,6 +6,7 @@ namespace App\Skills;
 
 use App\Bus\ConsoleOwner;
 use App\Bus\Exceptions\ConsoleOwnerMissing;
+use App\Models\Support\JournalBuilder;
 use App\Resolvers\Skills\SkillResolver;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Data\SkillRevisionResult;
@@ -22,7 +23,6 @@ use App\Skills\Exceptions\SkillConditionInvalid;
 use App\Skills\Exceptions\SkillMissing;
 use App\Skills\Models\Skill;
 use App\Skills\Models\SkillRevision;
-use App\Support\Eloquent\JournalBuilder;
 use App\Support\MarkdownText;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Text\Data\Section;

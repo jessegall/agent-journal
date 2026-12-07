@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Documents\Support\Links;
 
 use App\Actors\Contracts\CurrentActor;
+use App\Models\Support\JournalBuilder;
 use App\Records\Concerns\ProvidesModelRecords;
 use App\Records\Contracts\RecordProvider;
 use App\Records\Pages\Data\RecordCard;
-use App\Support\Eloquent\JournalBuilder;
 use Domain\Documents\Models\Report;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Model;

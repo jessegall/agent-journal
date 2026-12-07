@@ -6,10 +6,10 @@ namespace App\Records\Numbers;
 
 use App\Bus\Contracts\CommandTransaction;
 use App\Bus\OutsideCommandAllowance;
+use App\Models\Support\Contracts\LockingModel;
 use App\Records\Contracts\Numbered;
 use App\Records\Exceptions\NumberHolderUnsaved;
 use App\Records\Models\NumberGroup;
-use App\Support\Eloquent\Contracts\LockingModel;
 use Illuminate\Database\Eloquent\Model;
 
 /**

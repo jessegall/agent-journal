@@ -6,12 +6,12 @@ namespace Domain\Problems\Support;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
+use App\Models\Support\JournalBuilder;
 use App\Records\Concerns\ProvidesModelRecords;
 use App\Records\Contracts\RecordProvider;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Records\Pages\Data\RecordCard;
 use App\Support\Data\RecordIdentity;
-use App\Support\Eloquent\JournalBuilder;
 use Domain\Problems\Models\Problem;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Model;

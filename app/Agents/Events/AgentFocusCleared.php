@@ -6,8 +6,8 @@ namespace App\Agents\Events;
 
 use App\Agents\Contracts\Work\AgentFocusEvent;
 use App\Bus\Results\DefersUntilCommit;
+use App\Models\Support\Contracts\Identifiable;
 use App\Support\Data\RecordIdentity;
-use App\Support\Eloquent\Contracts\Identifiable;
 
 /**
  * An agent's focus on the record named was taken away.

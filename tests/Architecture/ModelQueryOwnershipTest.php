@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Support\Eloquent\Concerns\BuildsJournalQueries;
-use App\Support\Eloquent\JournalBuilder;
+use App\Models\Support\Concerns\BuildsJournalQueries;
+use App\Models\Support\JournalBuilder;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Contracts\Resolver;
 use Illuminate\Database\Eloquent\Model;

@@ -6,7 +6,7 @@ namespace Tests\Fixtures\HandlerQueries;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\Models\Inbox;
-use App\Support\Eloquent\JournalBuilder;
+use App\Models\Support\JournalBuilder;
 
 /**
  * A handler that starts a query on a model itself, in both ways the check knows.

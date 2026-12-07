@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Projects\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\BelongsToOneActor;
+use App\Models\Support\JournalModel;
 use App\Projects\Events\HostMachineFolderConnected;
 use App\Projects\Events\HostMachineFolderRemoved;
 use App\Projects\Models\Concerns\Api\HostMachineFolderRelationApi;
 use App\Projects\Resources\HostMachineFolderResource;
-use App\Support\Eloquent\BelongsToOneActor;
-use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;

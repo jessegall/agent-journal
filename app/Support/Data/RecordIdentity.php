@@ -6,8 +6,8 @@ namespace App\Support\Data;
 
 use App\Actors\Concerns\ComparesTypeAndId;
 use App\Bus\Support\Validation\ValidationOnRead;
+use App\Models\Support\Contracts\Identifiable;
 use App\Sharing\Exceptions\InvalidRecordIdentity;
-use App\Support\Eloquent\Contracts\Identifiable;
 use Spatie\LaravelData\Attributes\Validation\Regex;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;

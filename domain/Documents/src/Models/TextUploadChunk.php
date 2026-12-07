@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Documents\Models;
 
 use App\Mcp\Concerns\Linkable;
-use App\Support\Eloquent\Accessor;
-use App\Support\Eloquent\JournalModel;
+use App\Models\Support\Accessor;
+use App\Models\Support\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Resources\TextUploadChunkResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;

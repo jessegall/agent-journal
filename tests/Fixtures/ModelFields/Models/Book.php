@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ModelFields\Models;
 
-use App\Support\Eloquent\JournalModel;
+use App\Models\Support\JournalModel;
 use Tests\Fixtures\ModelFields\Resources\BookResource;
 
 /**

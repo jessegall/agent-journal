@@ -6,7 +6,7 @@ namespace App\Agents\Models;
 
 use App\Agents\Resources\EngineFrameTimeResource;
 use App\Mcp\Concerns\Linkable;
-use App\Support\Eloquent\JournalModel;
+use App\Models\Support\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;

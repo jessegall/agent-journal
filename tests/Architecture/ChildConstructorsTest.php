@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Support\Eloquent\Contracts\RootModel;
+use App\Models\Support\Contracts\RootModel;
 use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use ReflectionMethod;

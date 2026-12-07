@@ -6,9 +6,9 @@ namespace Domain\Tasks\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Contracts\RootModel;
+use App\Models\Support\JournalModel;
 use App\Support\Concerns\OrdersById;
-use App\Support\Eloquent\Contracts\RootModel;
-use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Enums\TaskDependencyChange;
 use Domain\Tasks\Enums\TaskStatus;

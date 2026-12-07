@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Resolvers\Sharing;
 
 use App\Actors\ActorReference;
+use App\Models\Support\JournalBuilder;
 use App\Resolvers\Exceptions\ShareUnavailable;
 use App\Sharing\Exceptions\ShareProposalUnavailable;
 use App\Sharing\Models\Share;
 use App\Sharing\Support\ShareListSelection;
 use App\Support\Data\RecordIdentity;
-use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;

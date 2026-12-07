@@ -7,9 +7,9 @@ namespace App\Drivers\Hooks\Hook;
 use App\Agents\Models\AgentStackRecord;
 use App\Drivers\Hooks\PrunedHistory;
 use App\Drivers\Models\HookCall;
+use App\Models\Support\JournalBuilder;
 use App\Records\LinkRemoval;
 use App\Sessions\Models\StopConditionResult;
-use App\Support\Eloquent\JournalBuilder;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 

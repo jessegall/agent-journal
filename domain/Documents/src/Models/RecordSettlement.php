@@ -6,9 +6,9 @@ namespace Domain\Documents\Models;
 
 use App\Actors\Contracts\Actor;
 use App\Mcp\Concerns\Linkable;
-use App\Support\Eloquent\Accessor;
-use App\Support\Eloquent\Contracts\RootModel;
-use App\Support\Eloquent\JournalModel;
+use App\Models\Support\Accessor;
+use App\Models\Support\Contracts\RootModel;
+use App\Models\Support\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Data\SettlementCard;
 use Domain\Documents\Exceptions\RecordImmutable;

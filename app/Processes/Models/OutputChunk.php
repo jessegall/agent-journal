@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Processes\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\JournalModel;
 use App\Processes\Dtos\CapturedChunk;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Resources\OutputChunkResource;
-use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Attributes\Scope;

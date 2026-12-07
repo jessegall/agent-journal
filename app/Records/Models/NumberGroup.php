@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Records\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Contracts\RootModel;
+use App\Models\Support\JournalModel;
 use App\Records\Events\NumberGroupRetired;
 use App\Records\Events\NumberTaken;
 use App\Records\Exceptions\NumberLimitReached;
@@ -12,8 +14,6 @@ use App\Records\Models\Concerns\Api\NumberGroupRelationApi;
 use App\Records\Resources\NumberGroupResource;
 use App\Sharing\Models\Share;
 use App\Skills\Models\Skill;
-use App\Support\Eloquent\Contracts\RootModel;
-use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Records\Numbers;
 
+use App\Models\Support\Concerns\HasNumber;
 use App\Records\Contracts\Numbered;
 use App\Records\Exceptions\NumberedModelInvalid;
 use App\Records\Exceptions\NumberedModelUndeclared;
-use App\Support\Eloquent\Concerns\HasNumber;
 use App\Support\Reflection\Reflector;
 use App\Support\Registry;
 use Illuminate\Database\Eloquent\Relations\Relation;

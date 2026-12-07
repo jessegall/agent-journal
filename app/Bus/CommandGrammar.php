@@ -6,8 +6,8 @@ namespace App\Bus;
 
 use App\Bus\Contracts\Command;
 use App\Bus\Results\HandlerResult;
+use App\Models\Support\Contracts\Identifiable;
 use App\States\Engine\Enums\TypeShape;
-use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\ProjectCode;
 use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedMethod;

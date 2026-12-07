@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Agents\Scopes;
 
 use App\Agents\Models\AgentSession;
-use App\Support\Eloquent\JournalBuilder;
+use App\Models\Support\JournalBuilder;
 use App\Support\Resolver\Contracts\RecordScope;
 use Illuminate\Database\Eloquent\Model;
 

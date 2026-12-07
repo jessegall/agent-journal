@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Resolvers\Access;
 
 use App\Access\Models\PermissionRevocation;
+use App\Models\Support\JournalBuilder;
 use App\Shell\Dtos\ShellPermission;
-use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;

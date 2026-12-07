@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Modules\Notes\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Concerns\BuildsJournalQueries;
+use App\Models\Support\Concerns\HasNumber;
+use App\Models\Support\Contracts\LockingModel;
+use App\Models\Support\JournalBuilder;
 use App\Records\Contracts\Numbered;
 use App\Records\Reads\Contracts\TextContent;
-use App\Support\Eloquent\Concerns\BuildsJournalQueries;
-use App\Support\Eloquent\Concerns\HasNumber;
-use App\Support\Eloquent\Contracts\LockingModel;
-use App\Support\Eloquent\JournalBuilder;
 use App\Support\Text\Dtos\TextVersion;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -28,7 +28,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 #[Fillable(['text'])]
 #[Table('module_note_snapshots')]
-final class NoteSnapshot extends Model implements Numbered, TextContent, LockingModel
+final class NoteSnapshot extends Model implements LockingModel, Numbered, TextContent
 {
     use BuildsJournalQueries;
     use HasNumber;

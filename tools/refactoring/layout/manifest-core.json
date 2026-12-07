@@ -10591,10 +10591,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "d36970fb14ad007e0e8e9e0430605f97423662c9",
-        "old_path": "app/Support/Eloquent/Concerns/HasNumber.php",
-        "old_class": "App\\Support\\Eloquent\\Concerns\\HasNumber",
-        "final_path": "app/Support/Eloquent/Concerns/HasNumber.php",
-        "final_class": "App\\Support\\Eloquent\\Concerns\\HasNumber",
+        "old_path": "app/Models/Support/Concerns/HasNumber.php",
+        "old_class": "App\\Models\\Support\\Concerns\\HasNumber",
+        "final_path": "app/Models/Support/Concerns/HasNumber.php",
+        "final_class": "App\\Models\\Support\\Concerns\\HasNumber",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -39523,10 +39523,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "74c5a4e75642569408fdb6f79806004672df85a2",
-        "old_path": "app/Support/Eloquent/Exceptions/NumberChanged.php",
-        "old_class": "App\\Support\\Eloquent\\Exceptions\\NumberChanged",
-        "final_path": "app/Support/Eloquent/Exceptions/NumberChanged.php",
-        "final_class": "App\\Support\\Eloquent\\Exceptions\\NumberChanged",
+        "old_path": "app/Models/Support/Exceptions/NumberChanged.php",
+        "old_class": "App\\Models\\Support\\Exceptions\\NumberChanged",
+        "final_path": "app/Models/Support/Exceptions/NumberChanged.php",
+        "final_class": "App\\Models\\Support\\Exceptions\\NumberChanged",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -53387,10 +53387,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "7a95b755c21813b8477a195a93c1f17f92f7060a",
-        "old_path": "app/Support/Eloquent/ActorScope.php",
-        "old_class": "App\\Support\\Eloquent\\ActorScope",
-        "final_path": "app/Support/Eloquent/ActorScope.php",
-        "final_class": "App\\Support\\Eloquent\\ActorScope",
+        "old_path": "app/Models/Support/ActorScope.php",
+        "old_class": "App\\Models\\Support\\ActorScope",
+        "final_path": "app/Models/Support/ActorScope.php",
+        "final_class": "App\\Models\\Support\\ActorScope",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -53425,10 +53425,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "3d69ea0352f624560b22a00f8ca9c58b086359bf",
-        "old_path": "app/Support/Eloquent/AgentSessionScope.php",
-        "old_class": "App\\Support\\Eloquent\\AgentSessionScope",
-        "final_path": "app/Support/Eloquent/AgentSessionScope.php",
-        "final_class": "App\\Support\\Eloquent\\AgentSessionScope",
+        "old_path": "app/Models/Support/AgentSessionScope.php",
+        "old_class": "App\\Models\\Support\\AgentSessionScope",
+        "final_path": "app/Models/Support/AgentSessionScope.php",
+        "final_class": "App\\Models\\Support\\AgentSessionScope",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -53444,10 +53444,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "26eced5e67c68116109e105ce6eacdc6028f66b1",
-        "old_path": "app/Support/Eloquent/AssignableListing.php",
-        "old_class": "App\\Support\\Eloquent\\AssignableListing",
-        "final_path": "app/Support/Eloquent/AssignableListing.php",
-        "final_class": "App\\Support\\Eloquent\\AssignableListing",
+        "old_path": "app/Models/Support/AssignableListing.php",
+        "old_class": "App\\Models\\Support\\AssignableListing",
+        "final_path": "app/Models/Support/AssignableListing.php",
+        "final_class": "App\\Models\\Support\\AssignableListing",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -53463,10 +53463,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "e9a49959547f11c23022ba2f4f6a24c6e4f4ee9d",
-        "old_path": "app/Support/Eloquent/BelongsToOneActor.php",
-        "old_class": "App\\Support\\Eloquent\\BelongsToOneActor",
-        "final_path": "app/Support/Eloquent/BelongsToOneActor.php",
-        "final_class": "App\\Support\\Eloquent\\BelongsToOneActor",
+        "old_path": "app/Models/Support/BelongsToOneActor.php",
+        "old_class": "App\\Models\\Support\\BelongsToOneActor",
+        "final_path": "app/Models/Support/BelongsToOneActor.php",
+        "final_class": "App\\Models\\Support\\BelongsToOneActor",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -53520,10 +53520,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "05f1f38e7c5fdb5c73a223aae02793fdb5f7fb54",
-        "old_path": "app/Support/Eloquent/HasActorColumns.php",
-        "old_class": "App\\Support\\Eloquent\\HasActorColumns",
-        "final_path": "app/Support/Eloquent/HasActorColumns.php",
-        "final_class": "App\\Support\\Eloquent\\HasActorColumns",
+        "old_path": "app/Models/Support/HasActorColumns.php",
+        "old_class": "App\\Models\\Support\\HasActorColumns",
+        "final_path": "app/Models/Support/HasActorColumns.php",
+        "final_class": "App\\Models\\Support\\HasActorColumns",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -53615,10 +53615,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "a4d58a366fbc5ed354c333ec4fbb8b6b45494a6c",
-        "old_path": "app/Support/Eloquent/ReadsForActor.php",
-        "old_class": "App\\Support\\Eloquent\\ReadsForActor",
-        "final_path": "app/Support/Eloquent/ReadsForActor.php",
-        "final_class": "App\\Support\\Eloquent\\ReadsForActor",
+        "old_path": "app/Models/Support/ReadsForActor.php",
+        "old_class": "App\\Models\\Support\\ReadsForActor",
+        "final_path": "app/Models/Support/ReadsForActor.php",
+        "final_class": "App\\Models\\Support\\ReadsForActor",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -53634,10 +53634,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "2e8e3d9b06888fdcf41e355a7ee2557c93877538",
-        "old_path": "app/Records/Support/Eloquent/SignedInScope.php",
-        "old_class": "App\\Records\\Support\\Eloquent\\SignedInScope",
-        "final_path": "app/Records/Support/Eloquent/SignedInScope.php",
-        "final_class": "App\\Records\\Support\\Eloquent\\SignedInScope",
+        "old_path": "app/Records/Models/Support/SignedInScope.php",
+        "old_class": "App\\Records\\Models\\Support\\SignedInScope",
+        "final_path": "app/Records/Models/Support/SignedInScope.php",
+        "final_class": "App\\Records\\Models\\Support\\SignedInScope",
         "status": "stay",
         "kind": "class",
         "generator": {

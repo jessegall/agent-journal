@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Resolvers;
 
+use App\Models\Support\JournalBuilder;
 use App\Sessions\Support\StartProfileKey;
-use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;

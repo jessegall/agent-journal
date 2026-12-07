@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Wire\Installation;
 
-use App\Support\Eloquent\Attributes\ReadOnlyRelation;
+use App\Models\Support\Attributes\ReadOnlyRelation;
 use Illuminate\Support\Facades\File;
 use Symfony\Component\Process\Process;
 use Tests\Support\Entries\Attributes\OverTheWire;

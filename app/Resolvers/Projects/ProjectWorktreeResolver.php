@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Resolvers\Projects;
 
 use App\Agents\Models\Agent;
+use App\Models\Support\JournalBuilder;
 use App\Projects\Models\ProjectWorktree;
-use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;

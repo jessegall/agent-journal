@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Processes\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\JournalModel;
 use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Resources\RunResultConflictResource;
-use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;

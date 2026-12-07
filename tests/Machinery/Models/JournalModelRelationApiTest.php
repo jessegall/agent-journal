@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Machinery\Models;
 
 use App\Actors\ActorReference;
-use App\Support\Eloquent\JournalModel;
+use App\Models\Support\JournalModel;
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;

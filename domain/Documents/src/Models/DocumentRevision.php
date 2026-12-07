@@ -6,12 +6,12 @@ namespace Domain\Documents\Models;
 
 use App\Actors\Contracts\Actor;
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Accessor;
+use App\Models\Support\Concerns\HasNumber;
+use App\Models\Support\Contracts\LockingModel;
+use App\Models\Support\JournalModel;
 use App\Records\Contracts\Numbered;
 use App\Records\Models\NumberGroup;
-use App\Support\Eloquent\Accessor;
-use App\Support\Eloquent\Concerns\HasNumber;
-use App\Support\Eloquent\Contracts\LockingModel;
-use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Data\RevisionCard;
 use Domain\Documents\Data\RevisionView;

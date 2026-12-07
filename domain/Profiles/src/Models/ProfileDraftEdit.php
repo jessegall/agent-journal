@@ -6,8 +6,8 @@ namespace Domain\Profiles\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
-use App\Support\Eloquent\Accessor;
-use App\Support\Eloquent\JournalModel;
+use App\Models\Support\Accessor;
+use App\Models\Support\JournalModel;
 use Domain\Profiles\Dtos\DraftReplacement;
 use Domain\Profiles\Resources\ProfileDraftEditResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;

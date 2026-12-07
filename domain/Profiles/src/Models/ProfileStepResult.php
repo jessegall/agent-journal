@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Profiles\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Accessor;
+use App\Models\Support\JournalModel;
 use App\States\Engine\Dtos\StepOutcome;
 use App\States\Engine\Enums\StepStatus;
-use App\Support\Eloquent\Accessor;
-use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Profiles\Resources\ProfileStepResultResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;

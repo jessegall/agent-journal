@@ -17,7 +17,7 @@ final class LockReadsTest extends TestCase
     public function test_every_locking_read_starts_with_locked(): void
     {
         $folders = [app_path(), ...DomainFileReader::domainCode()];
-        $builder = [app_path('Support/Eloquent/JournalBuilder.php'), app_path('Support/Eloquent/Concerns/BuildsJournalQueries.php')];
+        $builder = [app_path('Models/Support/JournalBuilder.php'), app_path('Models/Support/Concerns/BuildsJournalQueries.php')];
         $files = array_values(array_diff(DomainFileReader::in($folders), $builder));
         $findings = ScanCache::findings(new LockReadScan(), $files);
 

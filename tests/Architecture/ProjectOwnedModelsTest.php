@@ -6,12 +6,12 @@ namespace Tests\Architecture;
 
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentProject;
+use App\Models\Support\Project\ProjectMembership;
+use App\Models\Support\Project\ProjectOrGlobalMembership;
 use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\ProjectFolder;
 use App\Projects\Models\ProjectWorktree;
 use App\Sessions\Models\SessionProject;
-use App\Support\Eloquent\Project\ProjectMembership;
-use App\Support\Eloquent\Project\ProjectOrGlobalMembership;
 use Domain\Documents\Models\LibraryEntry;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Schema;
@@ -52,7 +52,7 @@ final class ProjectOwnedModelsTest extends TestCase
      * The files that call acrossProjects(), each with its reason.
      */
     private const array ACROSS_PROJECTS_CALLERS = [
-        'app/Support/Eloquent/Project/ProjectMembership.php' => 'assignment cleanup reads the owners of known records',
+        'app/Models/Support/Project/ProjectMembership.php' => 'assignment cleanup reads the owners of known records',
         'app/Resolvers/Sharing/ShareResolver.php' => 'a token opens its share in any project; a public reader is in none',
         'app/Resolvers/Processes/ProcessOutputResolver.php' => 'an output number counts per actor across every project it ran in',
         'app/Resolvers/Processes/ProcessRunResolver.php' => 'the journal\'s own work on a run, its supervisor among it, runs with no project chosen',
@@ -61,7 +61,7 @@ final class ProjectOwnedModelsTest extends TestCase
     /**
      * The files the scope is lifted in by name.
      */
-    private const array SCOPE_LIFTERS = ['app/Support/Eloquent/Project/ProjectMembership.php'];
+    private const array SCOPE_LIFTERS = ['app/Models/Support/Project/ProjectMembership.php'];
 
     public function test_every_model_whose_table_names_a_project_reads_through_the_project_scope(): void
     {

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Notifications\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\JournalModel;
 use App\Notifications\Enums\NotificationMutationType;
 use App\Notifications\Resources\NotificationChangeResource;
 use App\Support\Concerns\OrdersByCreation;
-use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Attributes\Scope;

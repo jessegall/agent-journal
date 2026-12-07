@@ -6,10 +6,10 @@ namespace Domain\Reminders\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
-use App\Support\Eloquent\BelongsToOneActor;
-use App\Support\Eloquent\Concerns\FindsForUpdate;
-use App\Support\Eloquent\Contracts\RootModel;
-use App\Support\Eloquent\JournalModel;
+use App\Models\Support\BelongsToOneActor;
+use App\Models\Support\Concerns\FindsForUpdate;
+use App\Models\Support\Contracts\RootModel;
+use App\Models\Support\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Reminders\Enums\ReminderStatus;
 use Domain\Reminders\Events\ReminderFinished;

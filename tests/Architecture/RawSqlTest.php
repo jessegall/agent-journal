@@ -11,15 +11,15 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * Code reads and writes rows through Eloquent, never through SQL written by hand. Only the query machinery in
- * app/Support/Eloquent speaks SQL, for what Eloquent cannot say, such as a transaction's timeouts or an advisory lock.
+ * app/Models/Support speaks SQL, for what Eloquent cannot say, such as a transaction's timeouts or an advisory lock.
  */
 #[TimeLimit(seconds: 30, reason: 'It parses every PHP file of the app and the domains.')]
 final class RawSqlTest extends TestCase
 {
-    private const string QUERY_FOLDER = 'app/Support/Eloquent/';
+    private const string QUERY_FOLDER = 'app/Models/Support/';
 
     private const string FIX = 'Write the query with the builder, a named scope or a relation; SQL that Eloquent cannot '
-        .'say goes behind a method in app/Support/Eloquent:';
+        .'say goes behind a method in app/Models/Support:';
 
     public function test_sql_written_by_hand_is_found_and_a_builder_query_is_not(): void
     {

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Support\Resolver\Scopes;
 
+use App\Models\Support\JournalBuilder;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Models\Project;
-use App\Support\Eloquent\JournalBuilder;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Contracts\SourcedScope;
 use App\Support\Resolver\ResolverContext;

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Modules\Notes\Links;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Records\Pages\Data\RecordCard;
+use App\Models\Support\JournalBuilder;
 use App\Records\Concerns\ProvidesModelRecords;
 use App\Records\Contracts\RecordProvider;
-use App\Support\Eloquent\JournalBuilder;
+use App\Records\Pages\Data\RecordCard;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Model;
 use Tests\Fixtures\Modules\Notes\Models\Note;

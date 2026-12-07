@@ -6,8 +6,8 @@ namespace App\Resolvers\Notifications;
 
 use App\Access\Models\User;
 use App\Actors\ActorReference;
+use App\Models\Support\JournalBuilder;
 use App\Notifications\Models\NotificationScope;
-use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;

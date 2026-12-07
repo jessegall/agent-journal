@@ -16,7 +16,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 #[TimeLimit(seconds: 30, reason: 'It parses every PHP file of the app and the domains.')]
 final class RawLockTest extends TestCase
 {
-    private const string BUILDER_FOLDER = 'app/Support/Eloquent/';
+    private const string BUILDER_FOLDER = 'app/Models/Support/';
 
     public function test_a_raw_lock_clause_is_found_and_a_cache_lock_is_not(): void
     {

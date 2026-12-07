@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Records\Contracts;
 
-use App\Support\Eloquent\Contracts\LockingModel;
+use App\Models\Support\Contracts\LockingModel;
 use Illuminate\Database\Eloquent\Model;
 
 /**

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Commands\PostComment;
 
+use App\Models\Support\Contracts\LockingModel;
 use App\Records\Contracts\Commentable;
 use App\Records\Contracts\RecordRepository;
 use App\Records\Exceptions\TargetHasNoText;
 use App\Records\Reads\Contracts\TextContent;
-use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\MarkdownText;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;

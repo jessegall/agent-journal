@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Sharing\Scopes;
 
+use App\Models\Support\JournalBuilder;
 use App\Sharing\Exceptions\ShareGatewayUnavailable;
-use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\RefusingSourcedScope;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\Scopes\Concerns\RestrictsBySourceValue;

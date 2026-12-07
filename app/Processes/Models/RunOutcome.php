@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Processes\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\JournalModel;
 use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Enums\RunResultSource;
 use App\Processes\Events\RunOutcomeRecorded;
 use App\Processes\Resources\RunOutcomeResource;
-use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Search\Dtos;
 
+use App\Models\Support\JournalBuilder;
 use App\Search\Enums\ScoreTier;
-use App\Support\Eloquent\JournalBuilder;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\LaravelData\Dto;

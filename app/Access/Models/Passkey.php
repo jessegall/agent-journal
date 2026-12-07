@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Access\Models;
 
 use App\Mcp\Concerns\Linkable;
-use App\Support\Eloquent\Concerns\BuildsJournalQueries;
-use App\Support\Eloquent\Contracts\Identifiable;
-use App\Support\Eloquent\Contracts\LockingModel;
-use App\Support\Eloquent\HasUlidKey;
+use App\Models\Support\Concerns\BuildsJournalQueries;
+use App\Models\Support\Contracts\Identifiable;
+use App\Models\Support\Contracts\LockingModel;
+use App\Models\Support\HasUlidKey;
 use Carbon\CarbonImmutable;
 use Laravel\Passkeys\Passkey as PackagePasskey;
 

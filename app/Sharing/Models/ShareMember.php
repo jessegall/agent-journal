@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Sharing\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Accessor;
+use App\Models\Support\JournalModel;
 use App\Records\Models\Link;
 use App\Sharing\Resources\ShareMemberResource;
 use App\Sharing\Support\Share\ConsumedPreview;
@@ -12,8 +14,6 @@ use App\Sharing\Support\Share\Data\ShareSelectedTarget;
 use App\Support\Concerns\InsertsRecordSets;
 use App\Support\Concerns\OrdersById;
 use App\Support\Data\RecordIdentity;
-use App\Support\Eloquent\Accessor;
-use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;

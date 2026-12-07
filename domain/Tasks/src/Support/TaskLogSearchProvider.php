@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support;
 
+use App\Models\Support\JournalBuilder;
 use App\Processes\Contracts\StatementDeadlineRunner;
 use App\Search\Contracts\SearchProvider;
 use App\Search\Dtos\AdmittedConstraint;
@@ -14,7 +15,6 @@ use App\Search\Dtos\SearchResult;
 use App\Search\Dtos\SourcePosition;
 use App\Search\Enums\ScoreTier;
 use App\Support\Data\RecordIdentity;
-use App\Support\Eloquent\JournalBuilder;
 use App\Support\TextSearch;
 use Domain\Tasks\Dtos\TaskLogLocation;
 use Domain\Tasks\Models\Task;

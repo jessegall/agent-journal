@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Support\Eloquent\JournalModel;
+use App\Models\Support\JournalModel;
 use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\Reflector;
 use Illuminate\Support\Str;

@@ -6,6 +6,8 @@ namespace App\Shell\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\JournalModel;
+use App\Models\Support\Project\ProjectMembership;
 use App\Processes\Models\ProcessRun;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Models\Project;
@@ -16,8 +18,6 @@ use App\Shell\Events\EvidencePermitConsumed;
 use App\Shell\Events\EvidencePermitExpired;
 use App\Shell\Exceptions\EvidencePermitRefused;
 use App\Shell\Resources\EvidencePermitResource;
-use App\Support\Eloquent\JournalModel;
-use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;

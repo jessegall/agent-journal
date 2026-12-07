@@ -6,13 +6,13 @@ namespace App\Projects\Models;
 
 use App\Agents\Models\Agent;
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Contracts\RootModel;
+use App\Models\Support\JournalModel;
 use App\Projects\Data\WorktreeReceiptData;
 use App\Projects\Enums\ProjectWorktreeStatus;
 use App\Projects\Events\ProjectWorktreeChanged;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Resources\ProjectWorktreeResource;
-use App\Support\Eloquent\Contracts\RootModel;
-use App\Support\Eloquent\JournalModel;
 use App\Support\Files\Dtos\RelativeWorkspacePath;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;

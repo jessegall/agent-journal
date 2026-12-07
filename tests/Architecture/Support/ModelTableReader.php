@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Support\Eloquent\Concerns\IsReadOnly;
+use App\Models\Support\Concerns\IsReadOnly;
 use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use Tests\Support\ScanCache\ScanCache;

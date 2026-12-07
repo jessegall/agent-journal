@@ -6,8 +6,8 @@ namespace Domain\Scripts\Commands\StopScriptEditorBinding;
 
 use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandHandler;
+use App\Models\Support\JournalModel;
 use App\Resolvers\Agents\AgentResolver;
-use App\Support\Eloquent\JournalModel;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Carbon\CarbonImmutable;

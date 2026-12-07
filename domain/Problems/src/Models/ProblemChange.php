@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Problems\Models;
 
 use App\Mcp\Concerns\Linkable;
-use App\Support\Eloquent\Contracts\RootModel;
-use App\Support\Eloquent\JournalModel;
+use App\Models\Support\Contracts\RootModel;
+use App\Models\Support\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Problems\Dtos\ProblemTransition;
 use Domain\Problems\Enums\ProblemTransitionType;

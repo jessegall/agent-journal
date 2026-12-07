@@ -6,6 +6,8 @@ namespace App\Skills\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Accessor;
+use App\Models\Support\JournalModel;
 use App\Skills\ConditionTree;
 use App\Skills\Contracts\SkillCondition;
 use App\Skills\Data\Conditions\StoredConditionData;
@@ -14,8 +16,6 @@ use App\Skills\Dtos\SectionDraft;
 use App\Skills\Dtos\SkillDraft;
 use App\Skills\Exceptions\SkillRevisionImmutable;
 use App\Skills\Resources\SkillRevisionResource;
-use App\Support\Eloquent\Accessor;
-use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;

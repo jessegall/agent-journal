@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Resolvers\Scopes;
 
+use App\Models\Support\JournalBuilder;
 use App\Sessions\Exceptions\ProfileMissing;
 use App\Sessions\Support\StartProfileKey;
-use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\RefusingSourcedScope;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\Scopes\Concerns\RestrictsBySourceValue;

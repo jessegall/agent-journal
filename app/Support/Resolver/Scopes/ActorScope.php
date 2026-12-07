@@ -6,7 +6,7 @@ namespace App\Support\Resolver\Scopes;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
-use App\Support\Eloquent\JournalBuilder;
+use App\Models\Support\JournalBuilder;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Contracts\SourcedScope;
 use App\Support\Resolver\ResolverContext;

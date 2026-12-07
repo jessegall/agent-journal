@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Resolver\Scopes;
 
-use App\Support\Eloquent\JournalBuilder;
+use App\Models\Support\JournalBuilder;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Contracts\Scope;
 use App\Support\Resolver\ResolverContext;

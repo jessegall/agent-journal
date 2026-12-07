@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Resolver\Delegates;
 
-use App\Support\Eloquent\JournalBuilder;
+use App\Models\Support\JournalBuilder;
 use Illuminate\Database\Eloquent\Model;
 
 /**

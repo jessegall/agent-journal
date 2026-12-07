@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Processes\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Contracts\RootModel;
+use App\Models\Support\JournalModel;
+use App\Models\Support\Project\ProjectMembership;
 use App\Processes\Events\ProcessOutputMoved;
 use App\Processes\Events\ProcessOutputNumbered;
 use App\Processes\Resources\ProcessOutputResource;
 use App\Projects\Contracts\ProjectOwned;
-use App\Support\Eloquent\Contracts\RootModel;
-use App\Support\Eloquent\JournalModel;
-use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;

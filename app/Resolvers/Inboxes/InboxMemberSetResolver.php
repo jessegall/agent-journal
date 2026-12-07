@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Inboxes;
 
 use App\Inboxes\Models\InboxMemberSet;
-use App\Support\Eloquent\JournalBuilder;
+use App\Models\Support\JournalBuilder;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;

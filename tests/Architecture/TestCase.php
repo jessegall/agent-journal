@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Domains\DomainRegistry;
-use App\Support\Eloquent\JournalModel;
+use App\Models\Support\JournalModel;
 use App\Support\Reflection\Reflector;
 use Tests\Architecture\Support\ToolFileScan;
 use Tests\Support\ScanCache\DomainFileReader;

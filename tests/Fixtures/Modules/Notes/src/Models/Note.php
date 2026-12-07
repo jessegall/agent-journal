@@ -8,16 +8,16 @@ use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Assignments\Contracts\Assignable;
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\BelongsToOneActor;
+use App\Models\Support\Concerns\BuildsJournalQueries;
+use App\Models\Support\Concerns\HasNumber;
+use App\Models\Support\Contracts\Identifiable;
+use App\Models\Support\Contracts\LockingModel;
+use App\Models\Support\HasUlidKey;
+use App\Models\Support\JournalBuilder;
 use App\Records\Contracts\Commentable;
 use App\Records\Contracts\Numbered;
 use App\Support\Data\RecordIdentity;
-use App\Support\Eloquent\BelongsToOneActor;
-use App\Support\Eloquent\Concerns\BuildsJournalQueries;
-use App\Support\Eloquent\Concerns\HasNumber;
-use App\Support\Eloquent\Contracts\Identifiable;
-use App\Support\Eloquent\Contracts\LockingModel;
-use App\Support\Eloquent\HasUlidKey;
-use App\Support\Eloquent\JournalBuilder;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
@@ -41,10 +41,10 @@ use Tests\Fixtures\Modules\Notes\Policies\NotePolicy;
 #[Fillable(['text'])]
 #[Table('module_notes')]
 #[UsePolicy(NotePolicy::class)]
-final class Note extends Model implements Assignable, Commentable, Numbered, Identifiable, LockingModel
+final class Note extends Model implements Assignable, Commentable, Identifiable, LockingModel, Numbered
 {
-    use BuildsJournalQueries;
     use BelongsToOneActor;
+    use BuildsJournalQueries;
     use HasNumber;
     use HasUlidKey;
     use Linkable;

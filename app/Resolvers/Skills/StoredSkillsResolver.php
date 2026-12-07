@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Skills;
 
+use App\Models\Support\JournalBuilder;
 use App\Skills\Data\SkillRecipient;
 use App\Skills\Models\Skill;
 use App\Skills\StoredSkill;
-use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\DelegatingResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Collection;

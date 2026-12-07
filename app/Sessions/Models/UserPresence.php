@@ -6,9 +6,9 @@ namespace App\Sessions\Models;
 
 use App\Actors\PresenceWindow;
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\JournalModel;
 use App\Sessions\Events\UserPresenceConfirmed;
 use App\Sessions\Resources\UserPresenceResource;
-use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Attributes\Scope;

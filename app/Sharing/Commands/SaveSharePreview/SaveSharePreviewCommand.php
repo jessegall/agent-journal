@@ -7,11 +7,11 @@ namespace App\Sharing\Commands\SaveSharePreview;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\HandledBy;
+use App\Models\Support\Contracts\Identifiable;
 use App\Sharing\Policies\SharingPolicy;
 use App\Sharing\SharingCommand;
 use App\Sharing\Support\SavedSharePreview;
 use App\Support\Data\RecordIdentity;
-use App\Support\Eloquent\Contracts\Identifiable;
 use PhpOption\Option;
 
 /**

@@ -6,11 +6,11 @@ namespace App\Sessions\Models;
 
 use App\Agents\Models\AgentSession;
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\JournalModel;
 use App\Sessions\Events\SessionTokenIssued;
 use App\Sessions\Events\SessionTokenRevoked;
 use App\Sessions\Events\SessionTokenRotated;
 use App\Sessions\Resources\SessionTokenResource;
-use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use SensitiveParameter;

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Sessions;
 
+use App\Models\Support\AgentSessionScope;
+use App\Models\Support\JournalBuilder;
 use App\Sessions\Dtos\StopIdentity;
 use App\Sessions\Models\StopCheck;
-use App\Support\Eloquent\AgentSessionScope;
-use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;

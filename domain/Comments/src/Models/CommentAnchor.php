@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Comments\Models;
 
 use App\Mcp\Concerns\Linkable;
-use App\Support\Eloquent\Accessor;
-use App\Support\Eloquent\JournalModel;
+use App\Models\Support\Accessor;
+use App\Models\Support\JournalModel;
 use Domain\Comments\Data\TextAnchor;
 use Domain\Comments\Enums\TextAnchorType;
 use Domain\Comments\Exceptions\CommentAnchorCorrupt;

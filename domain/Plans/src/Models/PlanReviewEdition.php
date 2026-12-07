@@ -6,7 +6,7 @@ namespace Domain\Plans\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
-use App\Support\Eloquent\JournalModel;
+use App\Models\Support\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Plans\Enums\PlanReviewStatus;
 use Domain\Plans\Events\PlanReviewEditionApproved;

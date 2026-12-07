@@ -6,7 +6,7 @@ namespace App\Resolvers\Access;
 
 use App\Access\Models\User;
 use App\Actors\PresenceWindow;
-use App\Support\Eloquent\JournalBuilder;
+use App\Models\Support\JournalBuilder;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;

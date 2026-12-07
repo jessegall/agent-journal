@@ -5,7 +5,7 @@ declare(strict_types=1);
 use App\Bus\Attributes\Atomic;
 use App\Bus\Command;
 use App\Bus\Contracts\CommandHandler;
-use App\Support\Eloquent\Contracts\RootModel;
+use App\Models\Support\Contracts\RootModel;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Carbon\CarbonImmutable;

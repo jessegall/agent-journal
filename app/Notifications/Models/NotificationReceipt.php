@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Notifications\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\JournalModel;
 use App\Notifications\Events\NotificationReceiptHidden;
 use App\Notifications\Events\NotificationReceiptRead;
 use App\Notifications\Resources\NotificationReceiptResource;
-use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;

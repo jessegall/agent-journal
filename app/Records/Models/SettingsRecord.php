@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Records\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Contracts\RootModel;
+use App\Models\Support\JournalModel;
 use App\Records\Events\SettingsRevised;
 use App\Records\Resources\SettingsRecordResource;
 use App\Records\Support\Casts\SettingsDocumentCast;
 use App\Settings\Policies\SettingPolicy;
-use App\Support\Eloquent\Contracts\RootModel;
-use App\Support\Eloquent\JournalModel;
 use App\Support\Storage\SettingsDocument;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;

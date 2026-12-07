@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Memory\Support;
 
 use App\Actors\ActorReference;
+use App\Models\Support\JournalBuilder;
 use App\Search\Contracts\SearchProvider;
 use App\Search\Contracts\TieredSearch;
 use App\Search\Dtos\RefreshCandidateQuery;
@@ -14,7 +15,6 @@ use App\Search\Dtos\SearchResult;
 use App\Search\Dtos\TieredSearchSource;
 use App\Search\Enums\ScoreTier;
 use App\Support\Data\RecordIdentity;
-use App\Support\Eloquent\JournalBuilder;
 use Domain\Memory\Models\Memory;
 
 /**

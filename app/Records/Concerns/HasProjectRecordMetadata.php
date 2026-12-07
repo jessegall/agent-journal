@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Records\Concerns;
 
+use App\Models\Support\Accessor;
 use App\Records\ProjectRecordMetadata;
 use App\Records\RecordNumber;
-use App\Support\Eloquent\Accessor;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 
 trait HasProjectRecordMetadata

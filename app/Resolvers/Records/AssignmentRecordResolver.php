@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Records;
 
+use App\Models\Support\JournalBuilder;
 use App\Records\Models\AssignmentRecord;
-use App\Records\Support\Eloquent\SignedInScope;
+use App\Records\Models\Support\SignedInScope;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\Assignment;
 use App\Support\Data\RecordIdentity;
-use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;

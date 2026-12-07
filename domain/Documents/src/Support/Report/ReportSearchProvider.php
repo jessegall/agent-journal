@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Support\Report;
 
+use App\Models\Support\JournalBuilder;
 use App\Search\Contracts\SearchProvider;
 use App\Search\Contracts\TieredSearch;
 use App\Search\Dtos\AdmittedConstraint;
@@ -18,7 +19,6 @@ use App\Search\Dtos\SearchText;
 use App\Search\Dtos\TieredSearchSource;
 use App\Search\Enums\ScoreTier;
 use App\Support\Data\RecordIdentity;
-use App\Support\Eloquent\JournalBuilder;
 use Domain\Documents\Dtos\PublicationLocation;
 use Domain\Documents\Models\Report;
 

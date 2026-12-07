@@ -6,7 +6,7 @@ namespace Tests\Architecture;
 
 use App\Access\Contracts\Policy;
 use App\Bus\Contracts\CommandMiddleware;
-use App\Support\Eloquent\Contracts\RootModel;
+use App\Models\Support\Contracts\RootModel;
 use App\Support\Reflection\Reflector;
 use Tests\Architecture\Support\PermissionCheckScan;
 use Tests\Fixtures\PermissionChecks\AccessAskingHandler;

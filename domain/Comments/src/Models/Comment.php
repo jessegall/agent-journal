@@ -6,13 +6,13 @@ namespace Domain\Comments\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Accessor;
+use App\Models\Support\Contracts\RootModel;
+use App\Models\Support\JournalModel;
 use App\Records\Contracts\Commentable;
 use App\Records\Contracts\Shareable;
 use App\Records\Dtos\ShareRelationSet;
 use App\Support\Data\RecordIdentity;
-use App\Support\Eloquent\Accessor;
-use App\Support\Eloquent\Contracts\RootModel;
-use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Comments\Data\TextAnchor;
 use Domain\Comments\Dtos\Support\CommentCursor;

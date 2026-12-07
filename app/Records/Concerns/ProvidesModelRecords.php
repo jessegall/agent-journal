@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Records\Concerns;
 
+use App\Models\Support\Contracts\LockingModel;
+use App\Models\Support\JournalBuilder;
 use App\Records\Contracts\RecordProvider;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Records\Pages\Data\RecordCard;
 use App\Support\Data\RecordIdentity;
-use App\Support\Eloquent\Contracts\LockingModel;
-use App\Support\Eloquent\JournalBuilder;
 use Illuminate\Database\Eloquent\Model;
 
 /**

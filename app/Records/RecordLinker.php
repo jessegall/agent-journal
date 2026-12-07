@@ -6,13 +6,13 @@ namespace App\Records;
 
 use App\Bus\Contracts\CommandTransaction;
 use App\Bus\EventUnit;
+use App\Models\Support\Contracts\LockingModel;
 use App\Records\Contracts\RecordLinker as RecordLinkerContract;
 use App\Records\Contracts\RecordRepository;
 use App\Records\Models\Link;
 use App\Resolvers\Records\LinkResolver;
 use App\Support\ActiveEventUnitRegistry;
 use App\Support\Data\RecordIdentity;
-use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Eloquent\Model;

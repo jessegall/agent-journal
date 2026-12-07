@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\JournalModel;
 use App\Processes\Data\ReaderCheckpoint;
 use App\Processes\Enums\InterpretationStatus;
 use App\Processes\Enums\PositionPurpose;
@@ -12,7 +13,6 @@ use App\Processes\Events\ReaderPositionAdvanced;
 use App\Processes\Events\ReaderPositionFailed;
 use App\Processes\Events\ReaderPositionRewound;
 use App\Processes\Resources\ReaderPositionResource;
-use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;

@@ -8,6 +8,11 @@ use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Agents\Dtos\EvidenceRange;
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Accessor;
+use App\Models\Support\BelongsToOneActor;
+use App\Models\Support\Contracts\RootModel;
+use App\Models\Support\JournalModel;
+use App\Models\Support\Project\ProjectMembership;
 use App\Processes\Data\ExecutionPlan;
 use App\Processes\Dtos\RunAdmission;
 use App\Processes\Dtos\RunStatus;
@@ -43,11 +48,6 @@ use App\Records\Contracts\AuthoredModel;
 use App\Shell\Enums\WaitPolicy;
 use App\Shell\Models\EvidencePermit;
 use App\Shell\Models\EvidenceRead;
-use App\Support\Eloquent\Accessor;
-use App\Support\Eloquent\BelongsToOneActor;
-use App\Support\Eloquent\Contracts\RootModel;
-use App\Support\Eloquent\JournalModel;
-use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
@@ -778,7 +778,11 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
 
     private function reusedEventKey(string $digest, string $eventKey): string|null
     {
-        return $this->canReuseEventKey($digest) ? $eventKey : null;
+        if ($this->canReuseEventKey($digest)) {
+            return $eventKey;
+        }
+
+        return null;
     }
 
     private function beginConsumption(string $keyDigest, string $eventKey): void

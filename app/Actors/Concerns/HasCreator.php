@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Actors\Concerns;
 
 use App\Actors\ActorReference;
-use App\Support\Eloquent\Accessor;
+use App\Models\Support\Accessor;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 
 trait HasCreator

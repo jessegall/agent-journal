@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Sessions\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\JournalModel;
 use App\Sessions\Dtos\StopConditionResultLine;
 use App\Sessions\Enums\StopConditionResultType;
 use App\Sessions\Resources\StopConditionResultResource;
 use App\Support\Concerns\InsertsRecordSets;
-use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;

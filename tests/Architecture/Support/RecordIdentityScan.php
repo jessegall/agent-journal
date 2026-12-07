@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Bus\Contracts\Command;
+use App\Models\Support\Contracts\Identifiable;
 use App\States\Contracts\Events\Event;
-use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use PhpParser\Node\Expr\Variable;

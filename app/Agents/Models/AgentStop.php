@@ -7,7 +7,7 @@ namespace App\Agents\Models;
 use App\Agents\Events\AgentStopped;
 use App\Agents\Resources\AgentStopResource;
 use App\Mcp\Concerns\Linkable;
-use App\Support\Eloquent\JournalModel;
+use App\Models\Support\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;

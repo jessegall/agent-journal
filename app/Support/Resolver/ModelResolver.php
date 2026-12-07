@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support\Resolver;
 
+use App\Models\Support\JournalBuilder;
 use App\Projects\Exceptions\ModelMissing;
-use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\RecordScope;
 use App\Support\Resolver\Contracts\RecordsResolver;
 use App\Support\Resolver\Contracts\RefusingSourcedScope;
@@ -536,7 +536,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
         return $records->count() !== 1;
     }
 
-    /** @param  \App\Support\Eloquent\JournalBuilder<*>  $query */
+    /** @param  \App\Models\Support\JournalBuilder<*>  $query */
     private static function hasNoOrdering(JournalBuilder $query): bool
     {
         return $query->getQuery()->orders === null || $query->getQuery()->orders === [];

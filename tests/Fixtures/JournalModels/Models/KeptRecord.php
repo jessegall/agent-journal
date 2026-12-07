@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\JournalModels\Models;
 
-use App\Support\Eloquent\JournalModel;
+use App\Models\Support\JournalModel;
 use Tests\Fixtures\JournalModels\Resources\KeptRecordResource;
 
 /**

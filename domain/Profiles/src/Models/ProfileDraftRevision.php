@@ -6,9 +6,9 @@ namespace Domain\Profiles\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Casts\StringValueCast;
+use App\Models\Support\JournalModel;
 use App\Sessions\Support\StartProfileKey;
-use App\Support\Eloquent\Casts\StringValueCast;
-use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Profiles\Concerns\PreventsRevisionUpdates;
 use Domain\Profiles\Resources\ProfileDraftRevisionResource;

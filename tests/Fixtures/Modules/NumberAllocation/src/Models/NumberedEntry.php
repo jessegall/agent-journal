@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Modules\NumberAllocation\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Concerns\HasNumber;
+use App\Models\Support\Contracts\LockingModel;
 use App\Records\Contracts\Numbered;
-use App\Support\Eloquent\Concerns\HasNumber;
-use App\Support\Eloquent\Contracts\LockingModel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;

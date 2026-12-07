@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Resolvers;
 
-use App\Support\Eloquent\Exceptions\HandlerStartedQuery;
-use App\Support\Eloquent\HandlerQueryGuard;
-use App\Support\Eloquent\JournalBuilder;
+use App\Models\Support\Exceptions\HandlerStartedQuery;
+use App\Models\Support\HandlerQueryGuard;
+use App\Models\Support\JournalBuilder;
 use Tests\Fixtures\HandlerQueries\QueryingHandler;
 use Tests\Fixtures\HandlerQueries\QueryingReader;
 use Tests\Support\Entries\Attributes\TestsMachinery;

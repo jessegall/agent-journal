@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ModelWrites\Recording;
 
+use App\Models\Support\Contracts\EventSource;
 use App\Records\Concerns\RaisesEvents;
-use App\Support\Eloquent\Contracts\EventSource;
 use Illuminate\Database\Eloquent\Model;
 
 /**

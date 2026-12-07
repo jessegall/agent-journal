@@ -7,7 +7,7 @@ namespace App\Resolvers\Accounts;
 use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Models\SignInAttempt;
 use App\Drivers\DriverKey;
-use App\Support\Eloquent\JournalBuilder;
+use App\Models\Support\JournalBuilder;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;

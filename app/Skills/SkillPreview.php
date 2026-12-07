@@ -6,6 +6,7 @@ namespace App\Skills;
 
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
+use App\Models\Support\JournalBuilder;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Agents\VisibleAgentsResolver;
@@ -17,7 +18,6 @@ use App\Skills\Dtos\ExcludedSkill;
 use App\Skills\Dtos\SkillEntry;
 use App\Skills\Exceptions\SkillAgentHidden;
 use App\Skills\Exceptions\SkillRecipientUnavailable;
-use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Support\Collection;
 

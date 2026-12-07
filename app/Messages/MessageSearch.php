@@ -7,6 +7,7 @@ namespace App\Messages;
 use App\Actors\ActorReference;
 use App\Agents\Contracts\EditorInboxReader;
 use App\Messages\Models\Message;
+use App\Models\Support\JournalBuilder;
 use App\Search\Contracts\MessageSearch as MessageSearchContract;
 use App\Search\Dtos\AdmittedConstraint;
 use App\Search\Dtos\RefreshCandidateQuery;
@@ -18,7 +19,6 @@ use App\Search\Dtos\TieredSearchSource;
 use App\Search\Enums\ScoreTier;
 use App\Search\TieredSearch;
 use App\Support\Data\RecordIdentity;
-use App\Support\Eloquent\JournalBuilder;
 
 /**
  * Searches message bodies through the shared bounded tiered search. Every read goes through the Message model,

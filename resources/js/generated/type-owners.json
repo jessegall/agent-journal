@@ -3198,7 +3198,7 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Support\\Eloquent\\Enums\\ChildChange",
+        "class": "App\\Models\\Support\\Enums\\ChildChange",
         "owner": "core",
         "symbol": "ChildChange",
         "module": "generated/types/core/index.ts"

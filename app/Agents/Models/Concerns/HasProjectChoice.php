@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Models\Concerns;
 
 use App\Agents\Data\AgentProjectChoiceData;
-use App\Support\Eloquent\Accessor;
+use App\Models\Support\Accessor;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 
 trait HasProjectChoice

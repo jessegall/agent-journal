@@ -6,8 +6,8 @@ namespace Domain\Reporting\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
-use App\Support\Eloquent\Contracts\RootModel;
-use App\Support\Eloquent\JournalModel;
+use App\Models\Support\Contracts\RootModel;
+use App\Models\Support\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Reporting\Enums\ReporterRunStatus;
 use Domain\Reporting\Events\ReporterRunFiled;

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Agents\Scopes;
 
 use App\Agents\Exceptions\SessionSettingRefused;
-use App\Support\Eloquent\JournalBuilder;
+use App\Models\Support\JournalBuilder;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Contracts\RefusingSourcedScope;
 use App\Support\Resolver\Exceptions\EntryValueRefused;

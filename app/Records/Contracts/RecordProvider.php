@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Records\Contracts;
 
+use App\Models\Support\Contracts\LockingModel;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Records\Pages\Data\RecordCard;
 use App\Support\Data\RecordIdentity;
-use App\Support\Eloquent\Contracts\LockingModel;
 use Illuminate\Database\Eloquent\Model;
 
 /**

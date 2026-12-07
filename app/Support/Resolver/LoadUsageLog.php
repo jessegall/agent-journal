@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Resolver;
 
-use App\Support\Eloquent\JournalModel;
+use App\Models\Support\JournalModel;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permission;

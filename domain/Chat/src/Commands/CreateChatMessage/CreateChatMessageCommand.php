@@ -6,9 +6,9 @@ namespace Domain\Chat\Commands\CreateChatMessage;
 
 use App\Actors\ActorReference;
 use App\Bus\Attributes\HandledBy;
+use App\Models\Support\Contracts\Identifiable;
 use App\Records\Contracts\AuthoredModel;
 use App\Support\Data\RecordIdentity;
-use App\Support\Eloquent\Contracts\Identifiable;
 use Domain\Chat\ChatCommand;
 use Domain\Chat\Enums\ChatMessageType;
 

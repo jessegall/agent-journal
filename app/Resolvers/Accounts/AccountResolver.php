@@ -8,7 +8,7 @@ use App\Accounts\Eloquent\AccountOwnerScope;
 use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Models\Account;
 use App\Drivers\Contracts\TerminalDriver;
-use App\Support\Eloquent\JournalBuilder;
+use App\Models\Support\JournalBuilder;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;

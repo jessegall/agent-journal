@@ -10,7 +10,7 @@ use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Inboxes\Policies\InboxPolicy;
-use App\Support\Eloquent\Contracts\Identifiable;
+use App\Models\Support\Contracts\Identifiable;
 use Domain\Chat\ChatCommand;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Dtos\DockDefinition;
@@ -22,9 +22,9 @@ use Domain\Chat\Support\Cards\DockIdentity;
  *
  * @extends ChatCommand<DockResult>
  */
-#[HandledBy(DockSourceHandler::class)]
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
+#[HandledBy(DockSourceHandler::class)]
 #[Authorize(InboxPolicy::class, AccessType::ChangeDock)]
 final readonly class DockSourceCommand extends ChatCommand
 {

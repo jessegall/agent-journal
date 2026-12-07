@@ -8,9 +8,9 @@ declare(strict_types=1);
  * Usage: php tools/refactoring/relation-traits.php [--write | --check]
  */
 
-use App\Support\Eloquent\Attributes\ReadOnlyRelation;
-use App\Support\Eloquent\BelongsToOneActor;
-use App\Support\Eloquent\Contracts\RootModel;
+use App\Models\Support\Attributes\ReadOnlyRelation;
+use App\Models\Support\BelongsToOneActor;
+use App\Models\Support\Contracts\RootModel;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;

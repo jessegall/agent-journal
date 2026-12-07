@@ -6,6 +6,8 @@ namespace App\Processes\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\JournalModel;
+use App\Models\Support\Project\ProjectMembership;
 use App\Processes\Data\ProvenBranch;
 use App\Processes\Exceptions\RevisionImmutable;
 use App\Processes\Models\Concerns\HasReaderRequest;
@@ -13,8 +15,6 @@ use App\Processes\Resources\ReaderProofResource;
 use App\Projects\Contracts\ProjectOwned;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\ShellRequest;
-use App\Support\Eloquent\JournalModel;
-use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;

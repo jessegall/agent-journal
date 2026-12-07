@@ -6,7 +6,7 @@ namespace Domain\Tasks\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
-use App\Support\Eloquent\JournalModel;
+use App\Models\Support\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Enums\TaskDependencyChange;
 use Domain\Tasks\Resources\TaskDependencyHistoryResource;

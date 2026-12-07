@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Bus;
 
 use App\Bus\Exceptions\RaisedOutsideUnit;
+use App\Models\Support\Contracts\EventSource;
 use App\Support\ActiveEventUnitRegistry;
-use App\Support\Eloquent\Contracts\EventSource;
 use App\Support\Reads\Contracts\RecordCapture;
 use Illuminate\Database\Eloquent\Model;
 

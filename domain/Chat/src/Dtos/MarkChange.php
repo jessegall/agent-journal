@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Chat\Dtos;
 
 use App\Actors\ActorReference;
+use App\Models\Support\Contracts\Identifiable;
 use App\States\Data\ChangeOrigin;
 use App\States\Data\FactAddress;
 use App\Support\Data\RecordIdentity;
-use App\Support\Eloquent\Contracts\Identifiable;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\MarkSnapshot;
 use Domain\Chat\Enums\MarkPosition;

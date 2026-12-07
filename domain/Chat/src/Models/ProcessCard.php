@@ -6,12 +6,12 @@ namespace Domain\Chat\Models;
 
 use App\Inboxes\Models\Inbox;
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Contracts\RootModel;
+use App\Models\Support\JournalModel;
 use App\Processes\Models\ProcessRun;
 use App\States\Data\ChangeOrigin;
 use App\States\Data\FactAddress;
 use App\Support\Data\RecordIdentity;
-use App\Support\Eloquent\Contracts\RootModel;
-use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Enums\RunPresentation;
 use Domain\Chat\Events\RunPresentationChanged;

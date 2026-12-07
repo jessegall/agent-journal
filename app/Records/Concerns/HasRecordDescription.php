@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Records\Concerns;
 
+use App\Models\Support\Accessor;
 use App\Records\RecordDescription;
-use App\Support\Eloquent\Accessor;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 
 trait HasRecordDescription

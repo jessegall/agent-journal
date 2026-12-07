@@ -6,15 +6,15 @@ namespace App\Setups\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\BelongsToOneActor;
+use App\Models\Support\Contracts\RootModel;
+use App\Models\Support\JournalModel;
 use App\Setups\Dtos\Support\SetupStep;
 use App\Setups\Enums\SetupStatus;
 use App\Setups\Events\SetupChanged;
 use App\Setups\Exceptions\SetupRefused;
 use App\Setups\Policies\SetupsPolicy;
 use App\Setups\Resources\SetupRunResource;
-use App\Support\Eloquent\BelongsToOneActor;
-use App\Support\Eloquent\Contracts\RootModel;
-use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;

@@ -283,7 +283,7 @@ function accessorFaultsOf(string $source, string $class, Class_ $model): array
 
         if (isAccessor($method) && str_contains($body, 'withoutObjectCaching')) {
             $faults[] = "{$method->getStartLine()}\taccessor {$name} calls withoutObjectCaching, which "
-                .'App\\Support\\Eloquent\\Accessor already does';
+                .'App\\Models\\Support\\Accessor already does';
         }
 
         if (isAccessor($method) && readsRows($source, $class, $model, $method, [])) {
@@ -297,7 +297,7 @@ function accessorFaultsOf(string $source, string $class, Class_ $model): array
 
         if (isAccessor($method) && preg_match('/\bAttribute::(get|make|set)\(/', $body) === 1) {
             $faults[] = "{$method->getStartLine()}\taccessor {$name} is built with Laravel's Attribute: build it with "
-                .'App\\Support\\Eloquent\\Accessor';
+                .'App\\Models\\Support\\Accessor';
         }
 
         $isReply = isAccessor($method) || (sectionOf($method, $body) === 'Getters' && ! returnsScalar($method));

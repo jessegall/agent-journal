@@ -12,7 +12,7 @@ use App\Messages\Contracts\MessageSender;
 use App\Messages\Events\MessageRead;
 use App\Messages\Events\MessageReadAgain;
 use App\Messages\Resources\MessageReadEntryResource;
-use App\Support\Eloquent\JournalModel;
+use App\Models\Support\JournalModel;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Attributes\Scope;

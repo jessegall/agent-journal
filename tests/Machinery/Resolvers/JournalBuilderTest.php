@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Machinery\Resolvers;
 
 use App\Agents\Models\Agent;
+use App\Models\Support\JournalBuilder;
 use App\Resolvers\Agents\AgentResolver;
-use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Enums\ReadLock;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;

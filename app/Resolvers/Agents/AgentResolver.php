@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Resolvers\Agents;
 
 use App\Agents\Models\Agent;
+use App\Models\Support\JournalBuilder;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Models\Project;
 use App\Support\Data\RecordIdentity;
-use App\Support\Eloquent\JournalBuilder;
 use App\Support\IdListPage;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;

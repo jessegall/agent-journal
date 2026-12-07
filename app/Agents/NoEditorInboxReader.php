@@ -11,7 +11,7 @@ use App\Agents\Models\Agent;
 use App\Agents\Support\ClosingWordsAdmission;
 use App\Agents\Support\EditorInbox;
 use App\Messages\Models\Message;
-use App\Support\Eloquent\JournalBuilder;
+use App\Models\Support\JournalBuilder;
 use Closure;
 
 /** Uses no inbox when script editing is unavailable. */

@@ -9,7 +9,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Messages\Events\MessageHandlingDelivered;
 use App\Messages\Events\MessageHandlingGranted;
 use App\Messages\Resources\MessageHandlingResource;
-use App\Support\Eloquent\JournalModel;
+use App\Models\Support\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;

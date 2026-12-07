@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Skills\Scopes;
 
+use App\Models\Support\JournalBuilder;
 use App\Skills\Enums\GenerationStatus;
 use App\Skills\Models\SkillGeneration;
-use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\RecordScope;
 use Illuminate\Database\Eloquent\Model;
 

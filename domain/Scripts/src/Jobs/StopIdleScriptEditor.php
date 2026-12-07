@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Jobs;
 
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Support\Eloquent\JournalModel;
+use App\Models\Support\JournalModel;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Scripts\Commands\StopIdleScriptEditor\StopIdleScriptEditorCommand;
 use Domain\Scripts\Models\ScriptEditorBinding;

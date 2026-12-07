@@ -34,7 +34,7 @@ final readonly class ModelWriteScan implements FileScan
     /**
      * The contract and trait of a model that records the facts of its writes.
      */
-    public const string EVENT_SOURCE = 'App\Support\Eloquent\Contracts\EventSource';
+    public const string EVENT_SOURCE = 'App\Models\Support\Contracts\EventSource';
 
     public const string RAISES_EVENTS = 'App\Records\Concerns\RaisesEvents';
 

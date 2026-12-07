@@ -6,6 +6,8 @@ namespace App\Shell\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Accessor;
+use App\Models\Support\JournalModel;
 use App\Processes\Exceptions\RevisionImmutable;
 use App\Processes\Models\ReaderProof;
 use App\Shell\Data\RuleExample;
@@ -13,8 +15,6 @@ use App\Shell\Data\ShellRule;
 use App\Shell\Dtos\ProposedRule;
 use App\Shell\Models\Concerns\Api\RuleProposalRevisionRelationApi;
 use App\Shell\Resources\RuleProposalRevisionResource;
-use App\Support\Eloquent\Accessor;
-use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;

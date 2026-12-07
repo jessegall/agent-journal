@@ -6,8 +6,8 @@ namespace Domain\Problems\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
-use App\Support\Eloquent\HasActorColumns;
-use App\Support\Eloquent\JournalModel;
+use App\Models\Support\HasActorColumns;
+use App\Models\Support\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Problems\Events\ProblemPreferencesChanged;
 use Domain\Problems\Resources\ProblemIgnoreResource;

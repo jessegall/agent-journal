@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Sequences\Resolvers;
 
 use App\Actors\ActorReference;
-use App\Support\Eloquent\ActorScope;
-use App\Support\Eloquent\JournalBuilder;
+use App\Models\Support\ActorScope;
+use App\Models\Support\JournalBuilder;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;

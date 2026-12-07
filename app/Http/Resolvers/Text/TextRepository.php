@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resolvers\Text;
 
+use App\Models\Support\Contracts\LockingModel;
 use App\Records\Contracts\RecordRepository;
 use App\Records\Data\TextSectionPage;
 use App\Records\Data\TextVersionSummary;
@@ -13,7 +14,6 @@ use App\Records\Reads\Contracts\TextContent;
 use App\Support\Data\RecordIdentity;
 use App\Support\Data\TextExcerpt;
 use App\Support\Data\TextSelection;
-use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\MarkdownText;
 use App\Support\Reads\Dtos\PageSize;
 use App\Support\Text\Dtos\TextVersion;

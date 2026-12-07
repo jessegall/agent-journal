@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Shell;
 
+use App\Models\Support\JournalBuilder;
 use App\Projects\Models\Project;
 use App\Shell\Data\ShellRule;
 use App\Shell\Models\ClassificationRule;
-use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;

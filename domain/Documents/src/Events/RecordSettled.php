@@ -6,9 +6,9 @@ namespace Domain\Documents\Events;
 
 use App\Bus\Results\DefersUntilCommit;
 use App\Http\Navigation\Contracts\ClientUpdate;
+use App\Models\Support\Contracts\Identifiable;
 use App\Records\Contracts\RecordChanged;
 use App\Support\Data\RecordIdentity;
-use App\Support\Eloquent\Contracts\Identifiable;
 
 /**
  * A document or report was settled as needing no more attention. It carries ids only.

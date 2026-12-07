@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Records\Concerns;
 
+use App\Models\Support\Contracts\EventSource;
 use App\Records\Exceptions\RecordWriteRefused;
 use App\States\Contracts\Events\Event;
-use App\Support\Eloquent\Contracts\EventSource;
 use App\Support\Reads\Contracts\RecordCapture;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Model;

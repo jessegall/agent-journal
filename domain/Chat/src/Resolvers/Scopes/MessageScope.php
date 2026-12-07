@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Resolvers\Scopes;
 
 use App\Messages\Models\Message;
-use App\Support\Eloquent\JournalBuilder;
+use App\Models\Support\JournalBuilder;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Contracts\SourcedScope;
 use App\Support\Resolver\ResolverContext;

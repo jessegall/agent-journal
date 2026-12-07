@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Links;
 
 use App\Mcp\Concerns\Linkable;
-use App\Support\Eloquent\Concerns\BuildsJournalQueries;
-use App\Support\Eloquent\Contracts\LockingModel;
-use App\Support\Eloquent\JournalBuilder;
+use App\Models\Support\Concerns\BuildsJournalQueries;
+use App\Models\Support\Contracts\LockingModel;
+use App\Models\Support\JournalBuilder;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;

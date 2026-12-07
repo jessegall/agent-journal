@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Documents\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Accessor;
+use App\Models\Support\Contracts\RootModel;
+use App\Models\Support\JournalModel;
+use App\Models\Support\Project\ProjectMembership;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
-use App\Support\Eloquent\Accessor;
-use App\Support\Eloquent\Contracts\RootModel;
-use App\Support\Eloquent\JournalModel;
-use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Enums\UploadLimit;
 use Domain\Documents\Enums\UploadType;
