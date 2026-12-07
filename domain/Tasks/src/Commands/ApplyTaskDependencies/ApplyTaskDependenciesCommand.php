@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\ApplyTaskDependencies;
 
-use Domain\Tasks\Data\GraphVersion;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
+use Domain\Tasks\Data\GraphVersion;
 use Domain\Tasks\Dtos\TaskDependencyPair;
 use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\TaskCommand;

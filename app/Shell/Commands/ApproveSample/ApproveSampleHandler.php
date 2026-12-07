@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\ApproveSample;
 
-use App\Shell\Models\EvidencePermit;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\EvidenceRunIssuer;
 use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Exceptions\EvidencePermitRefused;
 use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\SampleRefused;
+use App\Shell\Models\EvidencePermit;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\ShellRequest;
 use App\Support\Resolver\Attributes\Bind;

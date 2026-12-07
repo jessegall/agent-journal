@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Routes\Comments;
 
-use App\Support\Data\RecordIdentity;
 use App\Records\Contracts\RecordRepository;
+use App\Support\Data\RecordIdentity;
 use App\Support\RecordReference;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use Domain\Comments\CommentsDomain;

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\IssueEvidencePermit;
 
-use App\Shell\Models\EvidencePermit;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\EvidenceRunIssuer;
 use App\Shell\Dtos\PermitLimit;
+use App\Shell\Models\EvidencePermit;
 
 final readonly class IssueEvidencePermitHandler implements CommandHandler
 {

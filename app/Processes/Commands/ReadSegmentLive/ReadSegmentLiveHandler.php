@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\ReadSegmentLive;
 
-use App\Processes\Data\SegmentText;
 use App\Bus\Contracts\CommandHandler;
+use App\Processes\Data\SegmentText;
 use App\Processes\LiveReader;
 use App\Processes\Models\SegmentRun;
 

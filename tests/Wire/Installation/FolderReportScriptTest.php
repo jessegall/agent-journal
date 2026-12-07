@@ -23,6 +23,7 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Sessions\Models\SessionToken;
 use App\Skills\Commands\RefreshSkills\RefreshSkillsCommand;
+use App\Support\Data\RecordIdentity;
 use Closure;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Sleep;
@@ -218,8 +219,9 @@ final class FolderReportScriptTest extends TestCase
         File::put($profile, $previousProfile);
 
         $terminal = $this->terminalAfter(function (string $attempt) use ($folder): void {
-            $linked = $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attempt))->get()->key;
-            $this->assertSame($folder->project_id, $linked);
+            $linked = $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attempt))->get();
+            $this->assertInstanceOf(RecordIdentity::class, $linked);
+            $this->assertSame($folder->project_id, $linked->id);
         });
 
         $this->assertSame(0, $terminal->getExitCode(), $terminal->getErrorOutput());

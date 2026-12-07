@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\OpenShellRequest;
 
-use App\Support\Data\RecordIdentity;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Processes\Policies\ProcessPolicy;
 use App\Shell\Enums\RequestPauseReason;
 use App\Shell\ShellCommand;
+use App\Support\Data\RecordIdentity;
 
 /**
  * An agent or a user opens the request that holds a command the journal will not run yet, or gets the open request

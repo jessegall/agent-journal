@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Projects\Commands\RequestManagedProjectExport;
 
-use App\Projects\Data\ExportKey;
 use App\Bus\Contracts\CommandHandler;
+use App\Projects\Data\ExportKey;
 use App\Projects\Project\ProjectExportCatalogue;
 
 final readonly class RequestManagedProjectExportHandler implements CommandHandler

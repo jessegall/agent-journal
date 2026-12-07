@@ -80,7 +80,7 @@ final readonly class SettleSampleHandler implements CommandHandler
     private function assertCaptureReady(ShellRequest $request): void
     {
         if ($request->status !== RequestStatus::CapturingSample) {
-            throw SampleRefused::notReady($request->nextStep->command);
+            throw SampleRefused::notReady($request->next_step->command);
         }
     }
 

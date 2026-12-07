@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\ApprovePlanReview;
 
-use Domain\Plans\Models\PlanReviewEdition;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Enums\PlanReviewStatus;
 use Domain\Plans\Exceptions\PlanReviewRefused;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Models\PlanReviewEdition;
 use Domain\Plans\Resolvers\PlanResolver;
 
 final readonly class ApprovePlanReviewHandler extends PlanCommandHandler

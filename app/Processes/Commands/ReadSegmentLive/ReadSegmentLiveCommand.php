@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\ReadSegmentLive;
 
-use App\Processes\Data\SegmentText;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Processes\Data\SegmentText;
 use App\Processes\Policies\ProcessPolicy;
 use App\Processes\ProcessCommand;
 

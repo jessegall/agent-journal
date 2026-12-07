@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\AssessSegmentOutput;
 
-use App\Processes\Data\SegmentText;
 use App\Bus\Contracts\CommandHandler;
+use App\Processes\Data\SegmentText;
 use App\Processes\Models\SegmentRun;
 use App\Processes\SegmentAssessor;
 

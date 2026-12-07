@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\BeginUpload;
 
-use App\Support\Data\RecordIdentity;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectTarget;
+use App\Support\Data\RecordIdentity;
 use Domain\Documents\DocumentCommand;
 use Domain\Documents\Enums\UploadLimit;
 use Domain\Documents\Enums\UploadType;

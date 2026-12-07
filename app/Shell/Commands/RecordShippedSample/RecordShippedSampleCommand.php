@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\RecordShippedSample;
 
-use App\Support\Data\RecordIdentity;
 use App\Shell\Dtos\ProofSample;
 use App\Shell\Dtos\ShippedReader;
 use App\Shell\ShellCommand;
+use App\Support\Data\RecordIdentity;
 
 /**
  * One stored sample of a shipped reader recorded as an approved sample run of its request, read in full and settled;

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\RequestPlanReview;
 
-use App\Support\Data\RecordIdentity;
 use App\Actors\ActorReference;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Support\Data\RecordIdentity;
 use Domain\Plans\PlanCommand;
 use Domain\Plans\Policies\PlanPolicy;
 

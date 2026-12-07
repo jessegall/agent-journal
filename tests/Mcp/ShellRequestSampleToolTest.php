@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Mcp;
 
-use App\Support\Data\RecordIdentity;
 use App\Mcp\Tools\ShellRequestSampleTool;
 use App\Shell\Commands\StartSample\StartSampleCommand;
+use App\Support\Data\RecordIdentity;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;

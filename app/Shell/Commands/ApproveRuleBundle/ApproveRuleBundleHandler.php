@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\ApproveRuleBundle;
 
-use App\Shell\Models\ModuleRuleBundle;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Projects\SelectedProject;
@@ -12,6 +11,7 @@ use App\Resolvers\Shell\ModuleRuleBundleResolver;
 use App\Shell\Dtos\RuleBundle;
 use App\Shell\Events\BundleActivated;
 use App\Shell\Exceptions\ApprovalRefused;
+use App\Shell\Models\ModuleRuleBundle;
 use App\Shell\ShellRuleRegistry;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;

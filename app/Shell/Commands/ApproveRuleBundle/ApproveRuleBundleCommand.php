@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\ApproveRuleBundle;
 
-use App\Support\Data\RecordIdentity;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Processes\Policies\ProcessPolicy;
 use App\Shell\ShellCommand;
+use App\Support\Data\RecordIdentity;
 
 /**
  * A project owner activates one installed module's rule bundle at the exact version and digest they reviewed.

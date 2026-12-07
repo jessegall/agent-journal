@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Accounts\Commands\StartSignIn;
 
-use App\Support\Data\RecordIdentity;
 use App\Accounts\AccountCommand;
 use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Policies\AccountPolicy;
@@ -12,6 +11,7 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\ReceiptCommand;
 use App\Drivers\DriverKey;
+use App\Support\Data\RecordIdentity;
 
 /**
  * The owner starts signing a new account of the driver in by the method; the answer is the sign-in.

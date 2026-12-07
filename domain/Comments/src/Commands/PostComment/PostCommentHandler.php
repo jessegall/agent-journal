@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Commands\PostComment;
 
-use Domain\Comments\Models\Comment;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use Domain\Comments\Commands\SubmitComment\SubmitCommentCommand;
 use Domain\Comments\Commands\Support\CommentCommandHandler;
 use Domain\Comments\Dtos\Support\CommentPosition;
+use Domain\Comments\Models\Comment;
 use Domain\Comments\Resolvers\CommentResolver;
 use Generator;
 

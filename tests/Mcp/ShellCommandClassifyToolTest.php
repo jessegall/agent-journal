@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Mcp;
 
-use App\Support\Data\RecordIdentity;
 use App\Mcp\Tools\ShellCommandClassifyTool;
 use App\Shell\Commands\ClassifyShellCommand\ClassifyShellCommandCommand;
 use App\Shell\Enums\ShellCommandGroup;
+use App\Support\Data\RecordIdentity;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
 use Tests\Support\Entries\ToolCall;

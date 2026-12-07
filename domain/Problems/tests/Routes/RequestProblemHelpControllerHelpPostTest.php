@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Tests\Routes;
 
-use Domain\Problems\Data\ProblemHelpAddress;
 use Domain\Problems\Commands\RequestProblemHelp\RequestProblemHelpCommand;
+use Domain\Problems\Data\ProblemHelpAddress;
 use Domain\Problems\ProblemsDomain;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;

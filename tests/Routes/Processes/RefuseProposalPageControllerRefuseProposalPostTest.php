@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Processes;
 
-use App\Support\Data\RecordIdentity;
 use App\Shell\Commands\RefuseRuleProposal\RefuseRuleProposalCommand;
 use App\Shell\Models\RuleProposal;
+use App\Support\Data\RecordIdentity;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;

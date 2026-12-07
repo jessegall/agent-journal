@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\AddTaskDependency;
 
-use App\Support\Data\RecordIdentity;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
+use App\Support\Data\RecordIdentity;
 use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\TaskCommand;
 

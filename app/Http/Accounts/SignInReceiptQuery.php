@@ -45,8 +45,8 @@ final readonly class SignInReceiptQuery
 
     private function started(ReceiptResult $receipt): SignInReceiptData
     {
-        $attemptId = $this->attemptId($receipt);
-        $found = SignInAttemptResolver::option($attemptId)->resolve();
+        $identity = RecordIdentity::from($receipt->fields);
+        $found = SignInAttemptResolver::option($identity->id)->resolve();
 
         if ($found->isEmpty()) {
             return SignInReceiptData::without(SignInReceiptStatus::Unknown);
@@ -63,16 +63,5 @@ final readonly class SignInReceiptQuery
             $attempt->status,
             null,
         );
-    }
-
-    private function attemptId(ReceiptResult $receipt): string
-    {
-        if ($receipt->fields === []) {
-            return $receipt->result;
-        }
-
-        $attempt = RecordIdentity::from($receipt->fields);
-
-        return $attempt->id;
     }
 }

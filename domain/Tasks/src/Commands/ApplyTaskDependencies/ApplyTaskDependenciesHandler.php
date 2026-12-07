@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\ApplyTaskDependencies;
 
-use Domain\Tasks\Data\GraphVersion;
 use App\Actors\ActorReference;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
+use Domain\Tasks\Data\GraphVersion;
 use Domain\Tasks\Dtos\TaskDependencyPair;
 use Domain\Tasks\Enums\TaskDependencyChange;
 use Domain\Tasks\Exceptions\TaskDependencyRefused;

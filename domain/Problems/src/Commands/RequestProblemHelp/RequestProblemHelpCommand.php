@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Commands\RequestProblemHelp;
 
-use Domain\Problems\Data\ProblemHelpAddress;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
+use Domain\Problems\Data\ProblemHelpAddress;
 use Domain\Problems\Dtos\ProblemHelpRecipient;
 use Domain\Problems\Dtos\ProblemVersion;
 use Domain\Problems\Policies\ProblemPolicy;

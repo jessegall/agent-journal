@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\CommitUpload;
 
-use App\Support\Data\RecordIdentity;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Support\Data\RecordIdentity;
 use Domain\Documents\DocumentCommand;
 use Domain\Documents\Policies\UploadPolicy;
 

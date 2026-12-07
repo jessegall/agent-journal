@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\RecordShippedSample;
 
-use App\Processes\Models\ProcessRun;
 use App\Agents\Dtos\EvidenceRange;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
@@ -12,6 +11,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Processes\Dtos\CapturedChunk;
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
+use App\Processes\Models\ProcessRun;
 use App\Processes\OutputRecorder;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Shell\ShellRequestResolver;

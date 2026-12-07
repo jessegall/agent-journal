@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\AddTaskDependency;
 
-use Domain\Tasks\Models\TaskDependency;
 use App\Actors\ActorReference;
 use App\Projects\Exceptions\CrossProjectEdge;
 use App\Support\Resolver\Attributes\Bind;
@@ -14,6 +13,7 @@ use Domain\Tasks\Enums\TaskDependencyChange;
 use Domain\Tasks\Exceptions\TaskDependencyRefused;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Models\TaskDependency;
 use Domain\Tasks\Resolvers\TaskResolver;
 use Domain\Tasks\Support\TaskDependencyGuard;
 use Domain\Tasks\Support\TaskGraphLock;

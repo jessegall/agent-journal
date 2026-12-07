@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Accounts\Commands\StartSignIn;
 
-use App\Accounts\Models\SignInAttempt;
 use App\Accounts\AccountSignInService;
+use App\Accounts\Models\SignInAttempt;
 use App\Bus\Contracts\CommandHandler;
 
 final readonly class StartSignInHandler implements CommandHandler

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Commands\RequestProblemHelp;
 
-use Domain\Problems\Data\ProblemHelpAddress;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Bus\Contracts\RequestKey;
@@ -17,6 +16,7 @@ use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Problems\Commands\Support\ProblemCommandHandler;
+use Domain\Problems\Data\ProblemHelpAddress;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Resolvers\ProblemResolver;
 use Domain\Problems\Support\ProblemHelp;

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\ProveReader;
 
-use App\Support\Data\RecordIdentity;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Processes\Policies\ProcessPolicy;
 use App\Shell\ShellCommand;
+use App\Support\Data\RecordIdentity;
 
 /**
  * An agent or a user asks the journal to prove a request's draft reader against the real sample runs it names; the

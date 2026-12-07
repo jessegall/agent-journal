@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\BeginUpload;
 
-use Domain\Documents\Models\TextUpload;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
+use Domain\Documents\Models\TextUpload;
 use Domain\Documents\Support\UploadStore;
 
 final readonly class BeginUploadHandler extends DocumentCommandHandler

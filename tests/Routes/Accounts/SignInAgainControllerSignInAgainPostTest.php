@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Accounts;
 
-use App\Support\Data\RecordIdentity;
 use App\Accounts\Commands\SignInAgain\SignInAgainCommand;
+use App\Support\Data\RecordIdentity;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\ClassifyShellCommand;
 
-use App\Support\Data\RecordIdentity;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Processes\Policies\ProcessPolicy;
 use App\Shell\Enums\ShellCommandGroup;
 use App\Shell\ShellCommand;
+use App\Support\Data\RecordIdentity;
 
 /**
  * An agent puts a program no rule knows, which it ran, into a group: a test, a build, a check or an ordinary tool.

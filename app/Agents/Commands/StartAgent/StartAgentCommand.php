@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\StartAgent;
 
-use App\Support\Data\RecordIdentity;
 use App\Agents\AgentCommand;
 use App\Agents\AgentCreationAccess;
 use App\Agents\Dtos\AgentStart;
@@ -12,6 +11,7 @@ use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\ReadsOneSnapshot;
+use App\Support\Data\RecordIdentity;
 
 /**
  * Starts a new agent on a driver and one of its accounts, with the model and effort chosen; its first run answers the

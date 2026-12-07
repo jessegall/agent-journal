@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\StartSample;
 
-use App\Processes\Models\ProcessRun;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\EvidenceRunIssuer;
+use App\Processes\Models\ProcessRun;
+use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Enums\RequestStatus;
 use App\Shell\Exceptions\EvidencePermitRefused;
 use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\SampleRefused;
-use App\Resolvers\Processes\ProcessRunResolver;
 use App\Shell\Models\EvidencePermit;
 use App\Shell\Models\ShellRequest;
 use App\Support\Resolver\Attributes\Bind;
@@ -59,7 +59,7 @@ final readonly class StartSampleHandler implements CommandHandler
         }
 
         if ($found->isEmpty() || $request->status !== RequestStatus::ReadyForSample) {
-            throw SampleRefused::notReady($request->nextStep->command);
+            throw SampleRefused::notReady($request->next_step->command);
         }
 
         return $this->startedSample($request, $found->get(), $command);

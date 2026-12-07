@@ -4,16 +4,17 @@ declare(strict_types=1);
 
 namespace App\Projects\Commands\ConfirmProjectExportAttempt;
 
-use App\Projects\Data\ExportKey;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Commands\RequestProjectExport\RequestProjectExportCommand;
+use App\Projects\Data\ExportKey;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectExportAttempt;
 use App\Projects\Project\ProjectExportCatalogue;
 use App\Resolvers\Projects\ProjectExportAttemptResolver;
+use App\Resolvers\Projects\ProjectResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
@@ -44,7 +45,7 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
     ) {}
 
     /**
-     * @return Generator<int, RequestProjectExportCommand, mixed, ExportKey>
+     * @return Generator<int, RequestProjectExportCommand, mixed, Project|ExportKey>
      *
      * @throws ProjectFolderRefused when the request ended or reported nothing
      */
@@ -72,7 +73,7 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
      *
      * @throws ProjectFolderRefused when nothing was reported, or the request ended
      */
-    private function linkFromHostMachine(ProjectExportAttempt $attempt): ExportKey
+    private function linkFromHostMachine(ProjectExportAttempt $attempt): Project
     {
         $attempt->confirmLink();
         $path = (string) $attempt->reported_path;
@@ -83,13 +84,13 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
             $folder = $found->get();
             $this->assertMatchesLink($attempt, $folder);
 
-            return ExportKey::from(['key' => $folder->project_id]);
+            return ProjectResolver::one($folder->project_id)->resolve();
         }
 
         $project = Project::create("host-machine-folder:{$attempt->id}", basename($path));
         $attempt->createHostMachineFolder($project);
 
-        return ExportKey::from(['key' => $project->id]);
+        return $project;
     }
 
     private function assertMatchesLink(ProjectExportAttempt $attempt, HostMachineFolder $folder): void
