@@ -10,7 +10,7 @@ use App\Access\Dtos\AccessDecision;
 use App\Access\ReadGrant;
 use App\Agents\Commands\RecordHeartbeat\RecordHeartbeatCommand;
 use App\Agents\Dtos\AgentText;
-use App\Assignments\Commands\AssignRecord\AssignRecordCommand;
+use App\Assignments\Commands\Assign\AssignCommand;
 use App\Bus\Middleware\CheckJobGrant;
 use App\Profiles\Enums\AccessRuleType;
 use App\Records\Models\AssignmentRecord;
@@ -65,7 +65,7 @@ final class CheckJobGrantTest extends TestCase
         $registry = $this->app->make(CommandRegistry::class);
 
         $this->assertSame(CommandEffectType::Recovery, $registry->effectOf(RecordHeartbeatCommand::class));
-        $this->assertSame(CommandEffectType::AssignmentChange, $registry->effectOf(AssignRecordCommand::class));
+        $this->assertSame(CommandEffectType::AssignmentChange, $registry->effectOf(AssignCommand::class));
         $this->assertSame(CommandEffectType::StateChange, $registry->effectOf(StartTaskCommand::class));
     }
 

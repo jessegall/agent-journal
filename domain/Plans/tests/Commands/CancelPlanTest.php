@@ -8,7 +8,7 @@ use App\Access\AccessConfiguration;
 use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActorSetter;
-use App\Assignments\Commands\AssignRecord\AssignRecordCommand;
+use App\Assignments\Commands\Assign\AssignCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandInputInvalid;
 use App\Bus\RequestKey;
@@ -77,7 +77,7 @@ final class CancelPlanTest extends TestCase
 
         $owner = new AssigneeIdentity(User::storedType(), $this->owner->id);
         $this->app->make(RequestKey::class)->set((string) Str::ulid());
-        $this->bus()->run(new AssignRecordCommand($plan->assignmentIdentity(), $owner));
+        $this->bus()->run(new AssignCommand($owner, $plan->assignmentIdentity()));
 
         $assignments = AssignmentRecord::query()->withoutGlobalScopes()->count();
 

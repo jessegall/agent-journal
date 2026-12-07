@@ -2,12 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Domain\Tasks\Tests\Commands\Assignments;
+namespace Domain\Plans\Tests\Commands\Assignments;
 
 use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Agents\Models\AgentSession;
-use App\Assignments\Commands\AssignRecord\AssignRecordCommand;
+use App\Assignments\AssignmentGroup;
+use App\Assignments\Commands\Assign\AssignCommand;
+use App\Assignments\Exceptions\AssignmentConflict;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\RequestKey;
 use App\Inboxes\Models\Inbox;
@@ -19,22 +21,24 @@ use App\Skills\Exceptions\RequestKeyConflict;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
+use Domain\Plans\Support\PlanAssignmentGroup;
+use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
+use Domain\Plans\Tests\Fixtures\TestPhase;
+use Domain\Plans\Tests\Fixtures\TestPlan;
+use Domain\Plans\Tests\TestCase;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\TasksDomain;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Illuminate\Support\Str;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Support\CommitsHookRecords;
-use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\TestCase;
 
 /**
  * A record given to an actor at main is held by main and names both, an actor in no forwarding inbox keeps it, an
  * agent of another project is refused, and a changed recipient under the same key conflicts.
  */
-#[TestsCommand(AssignRecordCommand::class)]
-final class AssignRecordTest extends TestCase
+#[TestsCommand(AssignCommand::class)]
+final class AssignTest extends TestCase
 {
     use CommitsHookRecords;
 
@@ -50,7 +54,14 @@ final class AssignRecordTest extends TestCase
         'session_tokens',
         'number_groups',
         'agent_stacks',
+        'plans',
+        'phases',
+        'phase_tasks',
     ];
+
+    private AssigneeIdentity $builder;
+
+    private RecordIdentity $phase;
 
     private const string KEY = '01JD8X0G9M3QZ6V4K2CLIKEY001';
 
@@ -73,14 +84,6 @@ final class AssignRecordTest extends TestCase
         $this->journal->owner();
     }
 
-    /**
-     * The domains this test uses beside core.
-     */
-    protected static function bootedDomains(): array
-    {
-        return DomainBoot::withRequirements(TasksDomain::class);
-    }
-
     public function test_a_task_given_to_the_actor_at_main_is_held_by_main_and_names_both(): void
     {
         $main = InboxResolver::named(Inbox::MAIN)->optional()->resolve()->get();
@@ -89,7 +92,7 @@ final class AssignRecordTest extends TestCase
         $task = Task::factory()->create()->assignmentIdentity();
 
         $this->app->make(RequestKey::class)->set((string) Str::ulid());
-        $result = $this->app->make(CommandBus::class)->run(new AssignRecordCommand($task, $agent->assigneeIdentity()))->get();
+        $result = $this->app->make(CommandBus::class)->run(new AssignCommand($agent->assigneeIdentity(), $task))->get();
 
         $held = AssignmentRecord::query()->forRecord($task)->sole()->toAssignment->holder();
         $this->assertTrue($held->isSameAs($main->assigneeIdentity()));
@@ -103,7 +106,7 @@ final class AssignRecordTest extends TestCase
         $task = Task::factory()->create()->assignmentIdentity();
 
         $this->app->make(RequestKey::class)->set((string) Str::ulid());
-        $this->app->make(CommandBus::class)->run(new AssignRecordCommand($task, $agent->assigneeIdentity()));
+        $this->app->make(CommandBus::class)->run(new AssignCommand($agent->assigneeIdentity(), $task));
 
         $held = AssignmentRecord::query()->forRecord($task)->sole()->toAssignment->holder();
         $this->assertTrue($held->isSameAs($agent->assigneeIdentity()));
@@ -119,7 +122,7 @@ final class AssignRecordTest extends TestCase
 
         $this->assertThrows(
             fn () => $this->app->make(CommandBus::class)->run(
-                new AssignRecordCommand($task, $agent->assigneeIdentity()),
+                new AssignCommand($agent->assigneeIdentity(), $task),
             ),
             CrossProjectEdge::class,
         );
@@ -134,12 +137,12 @@ final class AssignRecordTest extends TestCase
         $task = Task::factory()->create()->assignmentIdentity();
         $bus = $this->app->make(CommandBus::class);
         $this->app->make(RequestKey::class)->set('assign-once');
-        $bus->run(new AssignRecordCommand($task, $builder->assigneeIdentity()));
+        $bus->run(new AssignCommand($builder->assigneeIdentity(), $task));
 
         $this->app->make(RequestKey::class)->set('assign-once');
 
         $this->assertThrows(
-            fn () => $bus->run(new AssignRecordCommand($task, $reviewer->assigneeIdentity())),
+            fn () => $bus->run(new AssignCommand($reviewer->assigneeIdentity(), $task)),
             RequestKeyConflict::class,
         );
     }
@@ -152,8 +155,8 @@ final class AssignRecordTest extends TestCase
         $subagentTask = $this->tasks()->createTask('For an agent')->assignmentIdentity();
         $sessions = AgentSession::query()->withoutGlobalScopes()->count();
 
-        $this->journal->asOwner(new AssignRecordCommand($ownedTask, AssigneeIdentity::of($this->owner)));
-        $this->journal->asOwner(new AssignRecordCommand($subagentTask, AssigneeIdentity::of($this->subagent->agent)));
+        $this->journal->asOwner(new AssignCommand(AssigneeIdentity::of($this->owner), $ownedTask));
+        $this->journal->asOwner(new AssignCommand(AssigneeIdentity::of($this->subagent->agent), $subagentTask));
 
         $this->assertTrue($this->holderOf($ownedTask)->isSameAs(AssigneeIdentity::of($this->owner)));
         $this->assertTrue($this->holderOf($subagentTask)->isSameAs(AssigneeIdentity::of($this->subagent->agent)));
@@ -165,7 +168,7 @@ final class AssignRecordTest extends TestCase
         $this->journal->idleAgent('Test agent')->startSession('Test agent', 'Test agent');
         $this->start = $this->journal->testStartCalled('Test agent');
         $task = Task::factory()->create(['title' => 'Keyed']);
-        $command = new AssignRecordCommand($task->assignmentIdentity(), AssigneeIdentity::of($this->start->agent));
+        $command = new AssignCommand(AssigneeIdentity::of($this->start->agent), $task->assignmentIdentity());
 
         $this->journal->actAsAgentIds($this->start->agent->id, $this->start->session->id)->run($command, self::KEY);
 
@@ -180,5 +183,54 @@ final class AssignRecordTest extends TestCase
     private function holderOf(RecordIdentity $record): AssigneeIdentity
     {
         return AssignmentRecord::query()->forRecord($record)->sole()->toAssignment->holder();
+    }
+
+    public function test_the_root_and_its_records_go_to_the_holder_together(): void
+    {
+        $this->seedPhase();
+        $this->journal->run(new AssignCommand($this->builder, $this->group()));
+
+        $this->assertSame([$this->builder->id, $this->builder->id], $this->holderIds());
+    }
+
+    public function test_a_root_another_holder_has_is_refused(): void
+    {
+        $this->seedPhase();
+        $this->journal->run(new AssignCommand($this->builder, $this->group()));
+        $reviewer = AssigneeIdentity::of($this->journal->idleAgent('Reviewer', 'read-only-subagent')->agentCalled('Reviewer'));
+
+        $this->assertThrows(
+            fn () => $this->journal->run(new AssignCommand($reviewer, $this->group())),
+            AssignmentConflict::class,
+        );
+    }
+
+    /**
+     * A builder and a plan whose one phase holds an open task, for the group cases.
+     */
+    private function seedPhase(): void
+    {
+        $this->journal->idleAgent('Builder', 'read-only-subagent');
+        $this->builder = AssigneeIdentity::of($this->journal->agentCalled('Builder'));
+        $tasks = $this->journal->fixtures(TaskFixtureBuilder::class)->task('Open');
+        $open = $tasks->taskCalled('Open')->assignmentIdentity();
+        $plans = $this->journal->fixtures(PlanFixtureBuilder::class)
+            ->plan('Release')
+            ->withPlan('Release', fn (TestPlan $plan) => $plan->addPhase('Working'))
+            ->withPhase('Working', fn (TestPhase $phase) => $phase->withTasks($open));
+        $this->phase = $plans->phaseCalled('Working')->assignmentIdentity();
+    }
+
+    private function group(): AssignmentGroup
+    {
+        return $this->app->make(PlanAssignmentGroup::class)->for($this->phase);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function holderIds(): array
+    {
+        return array_values(AssignmentRecord::query()->pluck('holder_id')->all());
     }
 }

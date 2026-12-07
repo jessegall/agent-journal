@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Assignments\Commands\UnassignGroup;
+namespace App\Assignments\Commands\Unassign;
 
 use App\Agents\Enums\AccessType;
 use App\Assignments\AssignmentCommand;
@@ -10,20 +10,24 @@ use App\Assignments\AssignmentGroup;
 use App\Assignments\Policies\AssignmentPolicy;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\ReadsOneSnapshot;
+use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Support\Assign\AssignmentReference;
 use App\Support\AssignmentResult;
+use App\Support\Data\RecordIdentity;
 
 /**
- * Takes a group of records, held as the caller saw its root held, from its holder; only the unassigning of a plan's work runs it.
+ * Releases one record, or a group whose root is held as the caller saw it, from its holder, in one repeatable-read
+ * transaction.
  *
  * @extends AssignmentCommand<AssignmentResult>
  */
 #[ReadsOneSnapshot]
+#[RetainedActorRequestKey]
 #[Authorize(AssignmentPolicy::class, AccessType::Delete)]
-final readonly class UnassignGroupCommand extends AssignmentCommand
+final readonly class UnassignCommand extends AssignmentCommand
 {
     public function __construct(
-        public AssignmentReference $expectedRoot,
-        public AssignmentGroup $group,
+        public AssignmentReference $expected,
+        public RecordIdentity|AssignmentGroup $selection,
     ) {}
 }

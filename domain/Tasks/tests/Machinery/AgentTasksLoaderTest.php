@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Machinery;
 
-use App\Assignments\Commands\AssignRecord\AssignRecordCommand;
+use App\Assignments\Commands\Assign\AssignCommand;
 use App\Support\Data\RecordIdentity;
 use Domain\Tasks\Data\AgentTasksInput;
 use Domain\Tasks\Http\Loaders\AgentTasksLoader;
@@ -51,7 +51,7 @@ final class AgentTasksLoaderTest extends TestCase
     {
         $holder = $this->journal->agentCalled($agent)->assigneeIdentity();
 
-        $this->journal->asOwner(new AssignRecordCommand($task, $holder));
+        $this->journal->asOwner(new AssignCommand($holder, $task));
     }
 
     private function read(string $agent): TaskListView

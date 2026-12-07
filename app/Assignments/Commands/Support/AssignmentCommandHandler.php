@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace App\Assignments\Commands\Support;
 
-use App\Access\Contracts\CleanupAdmission;
 use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\ActorReference;
 use App\Assignments\AdmittedAssignment;
 use App\Assignments\AssignmentGroup;
 use App\Assignments\AssignmentOutcome;
-use App\Assignments\Commands\AssignRecordForCleanup\AssignRecordForCleanupCommand;
 use App\Assignments\Contracts\AssignmentProviderRegistry;
 use App\Assignments\Contracts\AssignmentTransaction;
 use App\Assignments\DestinationRegistry;
@@ -46,7 +44,6 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
      */
     public function __construct(
         private Gate $gate,
-        private CleanupAdmission $cleanup,
         private AssignmentProviderRegistry $providers,
         private DestinationRegistry $destinations,
         private ProjectJoinValidator $edges,
@@ -66,17 +63,6 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
         if ($this->gate->denies($access->ability(), AssignmentPolicy::model())) {
             throw ActorNotAllowed::to($access, 'assignment');
         }
-
-        return $this->holderFor($record, $requested);
-    }
-
-    /**
-     * The holder a cleanup may give the record to, with no policy check of the caller.
-     */
-    protected function admittedForCleanup(RecordIdentity $record, AssigneeIdentity $requested): AdmittedAssignment
-    {
-        $this->providers->assertRegistered($record->type);
-        $this->cleanup->assertCleanupGranted(AssignRecordForCleanupCommand::FILL_SCOPE);
 
         return $this->holderFor($record, $requested);
     }
