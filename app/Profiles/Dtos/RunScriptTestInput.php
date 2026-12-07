@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles\Dtos;
 
-use App\Scripts\Data\ScriptScenario;
+use Domain\Scripts\Data\ScriptScenario;
 use Spatie\LaravelData\Attributes\Validation\Min;
 use Spatie\LaravelData\Dto;
 

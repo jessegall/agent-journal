@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Profiles\Http\Controllers\Pages;
+
+use App\Bus\Attributes\DispatchesCommand;
+use App\Bus\Contracts\CommandBus;
+use Domain\Profiles\Http\Requests\Scripts\SaveScriptRevisionRequest;
+use App\Http\Responses\PageActionResponder;
+use App\Profiles\Commands\SaveScriptRevision\SaveScriptRevisionCommand;
+use App\Profiles\ProfileKey;
+use Illuminate\Http\RedirectResponse;
+
+final readonly class SaveScriptRevisionPageController
+{
+    #[DispatchesCommand(SaveScriptRevisionCommand::class)]
+    public function __invoke(
+        string $profile,
+        SaveScriptRevisionRequest $request,
+        CommandBus $commands,
+        PageActionResponder $responses,
+    ): RedirectResponse {
+        $key = ProfileKey::fromString($profile);
+        $input = $request->toData();
+        $revision = $commands->run(new SaveScriptRevisionCommand($key, $input->workingVersion, $input->savedRevision))->get();
+
+        return $responses->backWith('savedRevision', $revision);
+    }
+}

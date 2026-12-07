@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Scripts;
 
-use App\Scripts\Commands\RemoveScriptTemplate\RemoveScriptTemplateCommand;
-use App\Scripts\Data\ScriptSource;
-use App\Scripts\Models\ScriptTemplate;
+use Domain\Scripts\Commands\RemoveScriptTemplate\RemoveScriptTemplateCommand;
+use Domain\Scripts\Data\ScriptSource;
+use Domain\Scripts\Models\ScriptTemplate;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
 #[TestsCommand(RemoveScriptTemplateCommand::class)]

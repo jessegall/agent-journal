@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States\Engine\Dtos;
 
-use App\Scripts\Enums\StepStatus;
+use App\States\Engine\Enums\StepStatus;
 use Spatie\LaravelData\Dto;
 
 final class StepOutcome extends Dto

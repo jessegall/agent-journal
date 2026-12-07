@@ -1,0 +1,194 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Models;
+
+use App\Access\Data\AccessPolicy;
+use App\Actors\ActorReference;
+use App\Actors\Enums\ActorAbility;
+use App\Bus\Contracts\Command;
+use Domain\Scripts\Dtos\ScriptTestStart;
+use App\Mcp\Concerns\Linkable;
+use Domain\Scripts\Data\CompiledScript;
+use Domain\Scripts\Data\ScriptScenario;
+use Domain\Scripts\Data\ScriptSource;
+use Domain\Scripts\Data\ScriptTestFrame;
+use Domain\Scripts\Data\ScriptTestResult;
+use Domain\Scripts\Events\ScriptTestProgressed;
+use Domain\Scripts\Events\ScriptTestQueued;
+use Domain\Scripts\Models\Concerns\Api\ScriptTestRunRelationApi;
+use Domain\Scripts\Resources\ScriptTestRunResource;
+use App\Support\Eloquent\Contracts\RootModel;
+use App\Support\Eloquent\JournalModel;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use PhpOption\Option;
+
+/**
+ * @property string $id
+ * @property string $profile_key
+ * @property int $profile_revision
+ * @property int $working_version
+ * @property ScriptSource $script_source
+ * @property CompiledScript $compiled
+ * @property list<class-string<Command<mixed>>> $admitted_commands
+ * @property AccessPolicy $access
+ * @property ScriptScenario $scenario
+ * @property string $catalogue_digest
+ * @property string $author_type
+ * @property string $author_id
+ * @property bool $cancelled
+ * @property ScriptTestFrame $frame
+ * @property-read Collection<int, ScriptTestStep> $steps
+ */
+final class ScriptTestRun extends JournalModel implements RootModel
+{
+    use Linkable;
+    use ScriptTestRunRelationApi;
+
+    protected function casts(): array
+    {
+        return [
+            'profile_revision' => 'integer',
+            'working_version' => 'integer',
+            'script_source' => ScriptSource::class,
+            'compiled' => CompiledScript::class,
+            'admitted_commands' => 'array',
+            'access' => AccessPolicy::class,
+            'scenario' => ScriptScenario::class,
+            'cancelled' => 'boolean',
+            'frame' => ScriptTestFrame::class,
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    public static function create(ScriptTestStart $start): self
+    {
+        $run = new self();
+        $run->prepare($start);
+        $run->saveAndAssert();
+        $run->raise(new ScriptTestQueued($run->id));
+        $run->setRelation('steps', new Collection());
+
+        return $run;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Advances the run cursor past the step whose result was just saved.
+     */
+    public function advance(ScriptTestResult $result): void
+    {
+        $this->frame = $this->frame->after($result);
+        $this->saveAndAssert();
+        $this->raise(new ScriptTestProgressed($this->id));
+    }
+
+    /**
+     * Cancels a run with work remaining.
+     */
+    public function cancel(): void
+    {
+        if ($this->cancelled || $this->frame->nextOrdinal > count($this->scenario->steps)) {
+            return;
+        }
+
+        $this->cancelled = true;
+        $this->saveAndAssert();
+        $this->raise(new ScriptTestProgressed($this->id));
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the run's author edits through an editor binding and is no longer bound to the run's profile.
+     */
+    public function wasEditorRemoved(): bool
+    {
+        $author = ActorReference::fromStored($this->author_type, $this->author_id);
+        $binding = Option::fromValue($this->authorEditorBinding);
+        $runBinding = $binding->filter($this->isForRunProfile(...));
+
+        return ActorAbility::EditsScriptsThroughBinding->isHeldBy($author) && $runBinding->isEmpty();
+    }
+
+    // ----------[ Getters ]----------
+
+    public function asResource(string|null $cancelAddress = null): ScriptTestRunResource
+    {
+        $this->loadMissing('steps');
+
+        return ScriptTestRunResource::forRun($this, $cancelAddress);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return HasMany<ScriptTestStep, $this>
+     */
+    public function steps(): HasMany
+    {
+        return $this->hasMany(ScriptTestStep::class, 'run_id')->orderBy('ordinal');
+    }
+
+    /**
+     * The author's current script editor binding, while the author edits through one.
+     *
+     * @return HasOne<ScriptEditorBinding, $this>
+     */
+    public function authorEditorBinding(): HasOne
+    {
+        return $this->hasOne(ScriptEditorBinding::class, 'agent_id', 'author_id')->current();
+    }
+
+    // ----------[ Internals ]----------
+
+    private function isForRunProfile(ScriptEditorBinding $binding): bool
+    {
+        return $binding->profile_key === $this->profile_key;
+    }
+
+    private function prepare(ScriptTestStart $start): void
+    {
+        $this->profile_key = $start->sourceKey;
+        $this->profile_revision = $start->sourceRevision;
+        $this->working_version = $start->workingVersion;
+        $this->script_source = $start->source;
+        $this->compiled = $start->compiled;
+        $this->admitted_commands = $start->admittedCommands;
+        $this->access = $start->access;
+        $this->scenario = $start->scenario;
+        $this->catalogue_digest = $start->compiled->definitionDigest;
+        $this->author_type = $start->author->type;
+        $this->author_id = $start->author->id;
+        $this->cancelled = false;
+        $this->frame = ScriptTestFrame::begin();
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofSource(Builder $query, string $key): void
+    {
+        $query->where('profile_key', $key);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestFirst(Builder $query): void
+    {
+        $query->latest('id');
+    }
+
+}

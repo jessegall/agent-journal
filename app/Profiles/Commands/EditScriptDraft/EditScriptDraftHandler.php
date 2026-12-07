@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Profiles\Commands\EditScriptDraft;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Processes\Readers\ProfileDraftReader;
+use Domain\Profiles\Processes\Readers\ProfileDraftReader;
 use App\Profiles\Data\ProfileDraftData;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileDraft;

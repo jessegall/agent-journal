@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Http\Pages\ScriptTemplates;
+
+use App\Http\Attributes\Resolver;
+use Domain\Scripts\Http\Layouts\ScriptTemplates\ScriptTemplatesPageLayout;
+use App\Http\Pages\ListPage\Data\PageComponentData;
+use Domain\Scripts\Http\Requests\Scripts\ScriptTemplatePageRequest;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * One saved template beside the list of templates, at its own address.
+ */
+#[TypeScript]
+final class ScriptTemplateShowPage extends ScriptTemplatesPageLayout
+{
+    public const string ROUTE = 'scripts.template';
+
+    #[Resolver(ScriptTemplatePageTargetResolver::class)]
+    public ClosureLazy|ScriptTemplatePageTargetData $target;
+
+    #[Hidden, FromContainer(ScriptTemplatePageRequest::class)]
+    public ScriptTemplatePageRequest $templateRequest;
+
+    protected function selectedKey(): string
+    {
+        return $this->templateRequest->targetId();
+    }
+
+    protected function slotComponent(): PageComponentData
+    {
+        return new PageComponentData(null, 'pages/scripts/partials/ScriptTemplateReader');
+    }
+}

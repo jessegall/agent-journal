@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Data;
 
 use Domain\Scripts\Dtos\ObjectMember;
-use App\Scripts\Dtos\ObjectDefinition;
+use Domain\Scripts\Dtos\ObjectDefinition;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

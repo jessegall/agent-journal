@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Scripts;
 
-use App\Scripts\Commands\CancelScriptTest\CancelScriptTestCommand;
+use Domain\Profiles\Commands\CancelScriptTest\CancelScriptTestCommand;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;

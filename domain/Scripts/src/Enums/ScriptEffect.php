@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Enums;
 
-use App\Profiles\Dtos\OperationKey;
+use App\Access\Dtos\OperationKey;
 
 enum ScriptEffect: string
 {

@@ -13,7 +13,7 @@ use App\Agents\Models\AgentSession;
 use App\Profiles\Data\ProfileBase;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Messages\MessageResolver;
-use App\Resolvers\Profiles\ScriptEditorBindingResolver;
+use Domain\Scripts\Resolvers\ScriptEditorBindingResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Events\TurnWorkArrived;
 use App\Sessions\Models\TurnDispatch;
@@ -90,7 +90,7 @@ final readonly class ActorAttention implements ActorAttentionContract
         }
 
         $request = AgentText::of('core.scripts.owner_request', [
-            'profile' => $binding->profile_key->key,
+            'profile' => $binding->profile_key,
             'inbox' => $message->inbox_id,
             'number' => $message->number,
             'body' => $message->body,

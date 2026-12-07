@@ -6,7 +6,7 @@ namespace App\Profiles\Models;
 
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Resources\ProfileStepResultResource;
-use App\Scripts\Enums\StepStatus;
+use App\States\Engine\Enums\StepStatus;
 use App\States\Engine\Dtos\StepOutcome;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;

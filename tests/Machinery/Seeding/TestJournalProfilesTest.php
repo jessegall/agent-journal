@@ -7,7 +7,7 @@ namespace Tests\Machinery\Seeding;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Records\SettingsRecordResolver;
-use App\Scripts\Data\ScriptSource;
+use Domain\Scripts\Data\ScriptSource;
 use App\Settings\CoreSettingCatalogue;
 use App\Settings\Exceptions\SettingsDocumentInvalid;
 use App\Settings\Setting\SettingRegistry;

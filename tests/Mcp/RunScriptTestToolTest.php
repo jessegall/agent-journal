@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Mcp;
 
-use App\Mcp\Tools\RunScriptTestTool;
-use App\Scripts\Commands\RunScriptTest\RunScriptTestCommand;
-use App\Scripts\Data\ScriptTestRunReceipt;
+use Domain\Profiles\Mcp\Tools\RunScriptTestTool;
+use Domain\Profiles\Commands\RunScriptTest\RunScriptTestCommand;
+use Domain\Scripts\Data\ScriptTestRunReceipt;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;

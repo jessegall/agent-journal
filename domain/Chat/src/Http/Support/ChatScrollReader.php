@@ -7,7 +7,7 @@ namespace Domain\Chat\Http\Support;
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Contracts\LiveValueMarker;
 use App\Http\LiveEventList;
-use App\Http\Requests\Scripts\ProfileScriptRequest;
+use Domain\Profiles\Http\Requests\Scripts\ProfileScriptRequest;
 use App\Http\Responses\ScrolledList;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Resolver;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles\Models\Concerns\Api;
 
-use App\Profiles\Models\ScriptEditorBinding;
+use Domain\Scripts\Models\ScriptEditorBinding;
 use Illuminate\Database\Eloquent\Collection;
 
 /**

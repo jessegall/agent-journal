@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace App\Domains;
 
 use App\Bus\Contracts\Command;
+use App\Messages\Commands\SendMessage\SendMessageCommand;
+use App\Messages\Events\MessageRead;
+use App\Processes\Events\ProcessOutputNumbered;
+use App\Projects\Events\ProjectFolderPrepared;
 use App\States\Contracts\Events\Event;
 use Illuminate\Container\Attributes\Singleton;
 
@@ -14,6 +18,20 @@ final class ScriptClassRegistry
 {
     /** @var array<class-string, true> */
     private array $classes = [];
+
+    private bool $enabled = false;
+
+    public function exposeCoreClasses(): void
+    {
+        $this->enabled = true;
+
+        $this->register(
+            SendMessageCommand::class,
+            MessageRead::class,
+            ProcessOutputNumbered::class,
+            ProjectFolderPrepared::class,
+        );
+    }
 
     /** @param class-string<Command<mixed>|Event> ...$classes */
     public function register(string ...$classes): void
@@ -25,6 +43,6 @@ final class ScriptClassRegistry
 
     public function has(string $class): bool
     {
-        return isset($this->classes[$class]);
+        return $this->enabled && isset($this->classes[$class]);
     }
 }

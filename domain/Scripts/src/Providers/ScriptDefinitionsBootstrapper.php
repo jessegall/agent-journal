@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Providers;
+
+use App\Domains\Contracts\DomainBootstrapper;
+use App\Domains\DomainEntry;
+use Domain\Scripts\Contracts\ScriptKeywordProvider;
+use Domain\Scripts\Contracts\ScriptKeywordRegistry;
+use Domain\Scripts\Contracts\ScriptObjectProvider;
+use Domain\Scripts\Contracts\ScriptObjectRegistry;
+
+final readonly class ScriptDefinitionsBootstrapper implements DomainBootstrapper
+{
+    public function __construct(
+        private ScriptObjectRegistry $objects,
+        private ScriptKeywordRegistry $keywords,
+    ) {}
+
+    public function __invoke(DomainEntry $domain): void
+    {
+        $this->registerObjects($domain);
+        $this->registerKeywords($domain);
+    }
+
+    private function registerObjects(DomainEntry $domain): void
+    {
+        if (! $domain->domain instanceof ScriptObjectProvider) {
+            return;
+        }
+
+        foreach ($domain->domain->scriptObjects() as $class) {
+            $this->objects->registerOwned($domain->name, $class);
+        }
+    }
+
+    private function registerKeywords(DomainEntry $domain): void
+    {
+        if (! $domain->domain instanceof ScriptKeywordProvider) {
+            return;
+        }
+
+        foreach ($domain->domain->scriptKeywords() as $keyword) {
+            $this->keywords->registerOwned($domain->name, $keyword);
+        }
+    }
+}

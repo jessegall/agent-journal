@@ -8,7 +8,7 @@ use App\Processes\Contracts\StopEvidence as StopEvidenceContract;
 use App\Processes\Dtos\StopCheckResult;
 use App\Processes\Support\Exceptions\StopCheckMissing;
 use App\Resolvers\Sessions\StopCheckResolver;
-use App\Scripts\Dtos\StopCheckReference;
+use App\Sessions\Dtos\StopCheckReference;
 
 /**
  * Reads a stop attempt of the current session and its results from the records the host's command stored.

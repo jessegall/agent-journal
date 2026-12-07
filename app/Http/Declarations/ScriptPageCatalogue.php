@@ -9,9 +9,9 @@ use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Enums\Icon;
-use App\Profiles\Data\Flows\FlowEdgeData;
-use App\Profiles\Data\Flows\FlowGraphData;
-use App\Profiles\Data\Flows\FlowNodeData;
+use Domain\Scripts\Data\Flows\FlowEdgeData;
+use Domain\Scripts\Data\Flows\FlowGraphData;
+use Domain\Scripts\Data\Flows\FlowNodeData;
 use App\Profiles\Data\ProfileDraftData;
 use App\Profiles\Data\ProfileLanguageData;
 use App\Profiles\Data\ProfileRunData;
@@ -19,12 +19,12 @@ use App\Profiles\Data\ProfileScriptData;
 use Domain\Scripts\Data\ScriptKeywordData;
 use Domain\Scripts\Data\ScriptObjectData;
 use Domain\Scripts\Enums\DiagnosticCode;
-use App\Profiles\Enums\FlowNodeType;
+use Domain\Scripts\Enums\FlowNodeType;
 use Domain\Scripts\Enums\KeywordCategory;
 use App\Profiles\Enums\ProfileRunStatus;
 use Domain\Scripts\Enums\ScriptEffect;
 use App\Records\Contracts\TypeProvider;
-use App\Scripts\Enums\StepStatus;
+use App\States\Engine\Enums\StepStatus;
 use App\Shell\Enums\SyntaxForm;
 
 /**

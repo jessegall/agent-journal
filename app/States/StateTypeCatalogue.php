@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Agents\Events\StateTypesRequested;
-use App\Scripts\States\ProfileScriptState;
+use App\States\ScriptState;
 use App\Sessions\States\ProfileState;
 use App\States\Attributes\StateType;
 use App\States\Contracts\StateTypeCatalogue as StateTypeCatalogueContract;
@@ -29,7 +29,7 @@ final class StateTypeCatalogue implements StateTypeCatalogueContract
     private const array CORE_STATES = [
         RootState::class,
         ProfileState::class,
-        ProfileScriptState::class,
+        ScriptState::class,
         MessageRootState::class,
         ProjectRootState::class,
         ToolWorkRootState::class,

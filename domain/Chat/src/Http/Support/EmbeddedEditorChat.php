@@ -7,7 +7,7 @@ namespace Domain\Chat\Http\Support;
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Accounts\AccountOwnerCheck;
 use App\Profiles\Models\Profile;
-use App\Profiles\Models\ScriptEditorBinding;
+use Domain\Scripts\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Profiles\ProfileResolver;
 use Domain\Chat\Data\ScriptEditorChatData;

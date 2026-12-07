@@ -660,7 +660,7 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\Layouts\\ScriptTemplates\\ScriptTemplatesPageLayout",
+        "class": "Domain\\Scripts\\Http\\Layouts\\ScriptTemplates\\ScriptTemplatesPageLayout",
         "owner": "core",
         "symbol": "ScriptTemplatesPageLayout",
         "module": "generated/types/core/index.ts"
@@ -990,7 +990,7 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\Pages\\Profiles\\Script\\ProfileScriptPage",
+        "class": "Domain\\Profiles\\Http\\Pages\\Profiles\\Script\\ProfileScriptPage",
         "owner": "core",
         "symbol": "ProfileScriptPage",
         "module": "generated/types/core/index.ts"
@@ -1032,25 +1032,25 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\Pages\\ScriptTemplates\\ScriptExampleShowPage",
+        "class": "Domain\\Scripts\\Http\\Pages\\ScriptTemplates\\ScriptExampleShowPage",
         "owner": "core",
         "symbol": "ScriptExampleShowPage",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\Pages\\ScriptTemplates\\ScriptTemplatePageTargetData",
+        "class": "Domain\\Scripts\\Http\\Pages\\ScriptTemplates\\ScriptTemplatePageTargetData",
         "owner": "core",
         "symbol": "ScriptTemplatePageTargetData",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\Pages\\ScriptTemplates\\ScriptTemplateShowPage",
+        "class": "Domain\\Scripts\\Http\\Pages\\ScriptTemplates\\ScriptTemplateShowPage",
         "owner": "core",
         "symbol": "ScriptTemplateShowPage",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\Pages\\ScriptTemplates\\ScriptTemplatesIndexPage",
+        "class": "Domain\\Scripts\\Http\\Pages\\ScriptTemplates\\ScriptTemplatesIndexPage",
         "owner": "core",
         "symbol": "ScriptTemplatesIndexPage",
         "module": "generated/types/core/index.ts"
@@ -1908,19 +1908,19 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Profiles\\Data\\Flows\\FlowEdgeData",
+        "class": "Domain\\Scripts\\Data\\Flows\\FlowEdgeData",
         "owner": "scripts",
         "symbol": "FlowEdgeData",
         "module": "generated/types/scripts/index.ts"
     },
     {
-        "class": "App\\Profiles\\Data\\Flows\\FlowGraphData",
+        "class": "Domain\\Scripts\\Data\\Flows\\FlowGraphData",
         "owner": "scripts",
         "symbol": "FlowGraphData",
         "module": "generated/types/scripts/index.ts"
     },
     {
-        "class": "App\\Profiles\\Data\\Flows\\FlowNodeData",
+        "class": "Domain\\Scripts\\Data\\Flows\\FlowNodeData",
         "owner": "scripts",
         "symbol": "FlowNodeData",
         "module": "generated/types/scripts/index.ts"
@@ -2058,7 +2058,7 @@
         "module": "generated/types/accounts/index.ts"
     },
     {
-        "class": "App\\Profiles\\Enums\\CommandFolder",
+        "class": "Domain\\Scripts\\Enums\\CommandFolder",
         "owner": "accounts",
         "symbol": "CommandFolder",
         "module": "generated/types/accounts/index.ts"
@@ -2070,7 +2070,7 @@
         "module": "generated/types/scripts/index.ts"
     },
     {
-        "class": "App\\Profiles\\Enums\\FlowNodeType",
+        "class": "Domain\\Scripts\\Enums\\FlowNodeType",
         "owner": "scripts",
         "symbol": "FlowNodeType",
         "module": "generated/types/scripts/index.ts"
@@ -2382,115 +2382,115 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Scripts\\Data\\NamedCommand",
+        "class": "Domain\\Scripts\\Data\\NamedCommand",
         "owner": "core",
         "symbol": "NamedCommand",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Scripts\\Data\\ScriptExample",
+        "class": "Domain\\Scripts\\Data\\ScriptExample",
         "owner": "core",
         "symbol": "ScriptExample",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Scripts\\Data\\ScriptScenario",
+        "class": "Domain\\Scripts\\Data\\ScriptScenario",
         "owner": "core",
         "symbol": "ScriptScenario",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Scripts\\Data\\ScriptScenarioResponse",
+        "class": "Domain\\Scripts\\Data\\ScriptScenarioResponse",
         "owner": "core",
         "symbol": "ScriptScenarioResponse",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Scripts\\Data\\ScriptScenarioStep",
+        "class": "Domain\\Scripts\\Data\\ScriptScenarioStep",
         "owner": "core",
         "symbol": "ScriptScenarioStep",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Scripts\\Data\\ScriptStageEffect",
+        "class": "Domain\\Scripts\\Data\\ScriptStageEffect",
         "owner": "core",
         "symbol": "ScriptStageEffect",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Scripts\\Data\\ScriptTemplateChoice",
+        "class": "Domain\\Scripts\\Data\\ScriptTemplateChoice",
         "owner": "core",
         "symbol": "ScriptTemplateChoice",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Scripts\\Data\\ScriptTemplateChoiceList",
+        "class": "Domain\\Scripts\\Data\\ScriptTemplateChoiceList",
         "owner": "core",
         "symbol": "ScriptTemplateChoiceList",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Scripts\\Data\\ScriptTestPanelData",
+        "class": "Domain\\Scripts\\Data\\ScriptTestPanelData",
         "owner": "core",
         "symbol": "ScriptTestPanelData",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Scripts\\Data\\ScriptTestReceipt",
+        "class": "Domain\\Scripts\\Data\\ScriptTestReceipt",
         "owner": "core",
         "symbol": "ScriptTestReceipt",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Scripts\\Data\\ScriptTestResult",
+        "class": "Domain\\Scripts\\Data\\ScriptTestResult",
         "owner": "core",
         "symbol": "ScriptTestResult",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Scripts\\Data\\ScriptTraceStep",
+        "class": "Domain\\Scripts\\Data\\ScriptTraceStep",
         "owner": "core",
         "symbol": "ScriptTraceStep",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Scripts\\Enums\\ComparisonOperator",
+        "class": "Domain\\Scripts\\Enums\\ComparisonOperator",
         "owner": "core",
         "symbol": "ComparisonOperator",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Scripts\\Enums\\LogicOperator",
+        "class": "Domain\\Scripts\\Enums\\LogicOperator",
         "owner": "core",
         "symbol": "LogicOperator",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Scripts\\Enums\\ScriptEffectType",
+        "class": "Domain\\Scripts\\Enums\\ScriptEffectType",
         "owner": "core",
         "symbol": "ScriptEffectType",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Scripts\\Enums\\StepStatus",
+        "class": "App\\States\\Engine\\Enums\\StepStatus",
         "owner": "scripts",
         "symbol": "StepStatus",
         "module": "generated/types/scripts/index.ts"
     },
     {
-        "class": "App\\Scripts\\Enums\\TemplateInsertion",
+        "class": "Domain\\Scripts\\Enums\\TemplateInsertion",
         "owner": "core",
         "symbol": "TemplateInsertion",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Scripts\\Resources\\ScriptTemplateResource",
+        "class": "Domain\\Scripts\\Resources\\ScriptTemplateResource",
         "owner": "core",
         "symbol": "ScriptTemplateResource",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Scripts\\Resources\\ScriptTestRunResource",
+        "class": "Domain\\Scripts\\Resources\\ScriptTestRunResource",
         "owner": "core",
         "symbol": "ScriptTestRunResource",
         "module": "generated/types/core/index.ts"

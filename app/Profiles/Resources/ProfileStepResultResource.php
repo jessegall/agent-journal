@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles\Resources;
 
-use App\Scripts\Enums\StepStatus;
+use App\States\Engine\Enums\StepStatus;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;

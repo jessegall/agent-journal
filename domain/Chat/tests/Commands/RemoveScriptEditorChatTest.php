@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Commands;
 
 use App\Actors\ActorReference;
-use App\Profiles\Models\ScriptEditorBinding;
+use Domain\Scripts\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Inboxes\InboxResolver;
 use Domain\Chat\ChatDomain;

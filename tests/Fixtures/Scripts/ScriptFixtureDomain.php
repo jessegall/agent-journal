@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Scripts;
 
-use App\Scripts\Contracts\ScriptKeywordProvider;
-use App\Scripts\Contracts\ScriptObjectProvider;
+use Domain\Scripts\Contracts\ScriptKeywordProvider;
+use Domain\Scripts\Contracts\ScriptObjectProvider;
 use App\Domains\Domain;
 
 final class ScriptFixtureDomain extends Domain implements ScriptKeywordProvider, ScriptObjectProvider

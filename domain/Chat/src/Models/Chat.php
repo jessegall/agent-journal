@@ -9,7 +9,7 @@ use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Models\Message;
-use App\Profiles\Models\ScriptEditorBinding;
+use Domain\Scripts\Models\ScriptEditorBinding;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Concerns\IsReadOnly;
 use App\Support\Eloquent\Contracts\RootModel;

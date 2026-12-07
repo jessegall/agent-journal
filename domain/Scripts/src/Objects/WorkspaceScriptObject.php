@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Objects;
 
-use App\Scripts\Attributes\ScriptMember;
-use App\Scripts\Attributes\ScriptObject;
-use App\Scripts\Dtos\ScriptContext;
+use Domain\Scripts\Attributes\ScriptMember;
+use Domain\Scripts\Attributes\ScriptObject;
+use Domain\Scripts\Dtos\ScriptContext;
 use App\Support\Files\Contracts\WorkspaceReader;
 use App\Support\Files\Dtos\WorkspaceFact;
 

@@ -9,7 +9,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Profiles\Concerns\PreventsRevisionUpdates;
 use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ProfileDraftRevisionResource;
-use App\Scripts\Data\ScriptSource;
+use Domain\Scripts\Data\ScriptSource;
 use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;

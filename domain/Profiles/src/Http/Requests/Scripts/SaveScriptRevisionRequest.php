@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Profiles\Http\Requests\Scripts;
+
+use App\Http\Requests\DataFormRequest;
+use App\Profiles\Dtos\SaveScriptRevisionInput;
+use Illuminate\Container\Attributes\Scoped;
+
+/**
+ * @extends DataFormRequest<SaveScriptRevisionInput>
+ */
+#[Scoped]
+final class SaveScriptRevisionRequest extends DataFormRequest
+{
+    protected function dataClass(): string
+    {
+        return SaveScriptRevisionInput::class;
+    }
+}

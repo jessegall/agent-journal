@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Commands\Profiles;
 
 use App\Bus\Enums\CommandEntry;
-use App\Profiles\Commands\StopIdleScriptEditor\StopIdleScriptEditorCommand;
-use App\Profiles\Models\ScriptEditorBinding;
+use Domain\Scripts\Commands\StopIdleScriptEditor\StopIdleScriptEditorCommand;
+use Domain\Scripts\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;

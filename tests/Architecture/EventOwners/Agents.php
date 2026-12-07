@@ -228,7 +228,7 @@ return [
         'builders' => [
             'app/Actors/ActorAttention.php',
             'app/Agents/Commands/NotifyAgent/NotifyAgentHandler.php',
-            'app/Scripts/States/ProfileScriptState.php',
+            'app/States/ScriptState.php',
         ],
     ],
     StopHoldReleased::class => [

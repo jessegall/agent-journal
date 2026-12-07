@@ -7,7 +7,7 @@ namespace App\Profiles\Dtos;
 use App\Bus\Support\Validation\ValidationOnRead;
 use App\Data\Attributes\Rules\MaxByteCount;
 use App\Profiles\Exceptions\ProfileDraftRefused;
-use App\Scripts\Data\ScriptSource;
+use Domain\Scripts\Data\ScriptSource;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Min;
 use Spatie\LaravelData\Attributes\Validation\Present;

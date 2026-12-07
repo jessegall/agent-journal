@@ -10,7 +10,7 @@ use App\Profiles\Dtos\DraftReplacement;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Profiles\ProfileDraftResolver;
-use App\Scripts\Exceptions\InvalidScript;
+use Domain\Scripts\Exceptions\InvalidScript;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;

@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Profiles\Commands\RunScriptTest;
+
+use App\Agents\Enums\AccessType;
+use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\RetainedActorRequestKey;
+use App\Profiles\Policies\ProfilePolicy;
+use App\Profiles\ProfileKey;
+use Domain\Scripts\Data\ScriptScenario;
+use Domain\Scripts\Data\ScriptTestRunReceipt;
+use Domain\Scripts\ScriptCommand;
+
+/**
+ * @extends ScriptCommand<ScriptTestRunReceipt>
+ */
+#[RetainedActorRequestKey]
+#[Authorize(ProfilePolicy::class, AccessType::Test)]
+final readonly class RunScriptTestCommand extends ScriptCommand
+{
+    public function __construct(
+        public ProfileKey $profile,
+        public ScriptScenario $scenario,
+        public int $workingVersion,
+    ) {}
+}

@@ -9,7 +9,7 @@ use App\Drivers\DriverKey;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Dtos\RefusedGrant;
 use App\Profiles\Enums\ModelTier;
-use App\Scripts\Data\StopCondition;
+use App\Sessions\Data\StopCondition;
 
 /**
  * One profile as a proposal describes it, before its policy is resolved: its key, label, type, instructions, model

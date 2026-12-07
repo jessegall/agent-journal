@@ -17,7 +17,7 @@ use App\Inboxes\Models\InboxMember;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
-use App\Profiles\Models\ScriptEditorBinding;
+use Domain\Scripts\Models\ScriptEditorBinding;
 use App\Sessions\Models\UserPresence;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Concerns\ParticipatesInMessages;

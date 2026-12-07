@@ -15,12 +15,12 @@ use App\Bus\Results\AfterCommit;
 use App\Drivers\DriverService;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Exceptions\ProfileDraftRefused;
-use App\Profiles\Jobs\StopIdleScriptEditor;
+use Domain\Scripts\Jobs\StopIdleScriptEditor;
 use App\Profiles\Models\Profile;
-use App\Profiles\Models\ScriptEditorBinding;
+use Domain\Scripts\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Profiles\ProfileResolver;
-use App\Resolvers\Profiles\ScriptEditorBindingResolver;
+use Domain\Scripts\Resolvers\ScriptEditorBindingResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
@@ -38,7 +38,7 @@ use PhpOption\Option;
 
 #[Scoped(ScriptEditorBinding::class, [
     new PredicateScope('current'),
-    new PredicateScope('forProfile', new Bind('profile')),
+    new PredicateScope('forProfile', new Bind('profile.key')),
     new PredicateScope('ofOwner', new Bind('actor.id')),
 ])]
 
@@ -90,7 +90,7 @@ final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
         $agent = yield from Child::result(new StartAgentCommand($this->startFor($profile)));
         $inbox = yield from Child::result(new StartChatCommand([$owner, ActorReference::forAgent($agent->id)]));
 
-        $binding = ScriptEditorBinding::create($profile, $owner, $agent->id, $inbox->id, $this->clock->now());
+        $binding = ScriptEditorBinding::create($profile->key, $owner, $agent->id, $inbox->id, $this->clock->now());
 
         yield AfterCommit::job(new StopIdleScriptEditor($binding->id, $binding->generation)->delay($binding->due_at));
 

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Routes\Scripts;
 
 use App\Http\Responses\PageActionResponder;
-use App\Scripts\Commands\SaveScriptTemplate\SaveScriptTemplateCommand;
-use App\Scripts\Data\ScriptSource;
+use Domain\Scripts\Commands\SaveScriptTemplate\SaveScriptTemplateCommand;
+use Domain\Scripts\Data\ScriptSource;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\CommitsHookRecords;

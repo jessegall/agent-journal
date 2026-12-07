@@ -9,11 +9,11 @@ use App\Actors\Enums\ActorAbility;
 use App\Bus\Contracts\CommandHandler;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\ProfileDraft;
-use App\Profiles\Models\ScriptEditorBinding;
+use Domain\Scripts\Models\ScriptEditorBinding;
 use App\Resolvers\Profiles\ProfileDraftResolver;
 use App\Resolvers\Profiles\Scopes\ProfileDraftScope;
-use App\Resolvers\Profiles\ScriptEditorBindingResolver;
-use App\Scripts\Contracts\ScriptCompilation;
+use Domain\Scripts\Resolvers\ScriptEditorBindingResolver;
+use Domain\Scripts\Contracts\ScriptCompilation;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
@@ -24,7 +24,7 @@ use App\Support\Resolver\Scopes\PredicateScope;
 
 #[Scoped(ProfileDraft::class, new ProfileDraftScope())]
 
-#[Scoped(ScriptEditorBinding::class, new PredicateScope('boundTo', new Bind('profile'), new Bind('actor.id')))]
+#[Scoped(ScriptEditorBinding::class, new PredicateScope('boundTo', new Bind('profile.key'), new Bind('actor.id')))]
 
 final readonly class SaveProfileDraftHandler implements CommandHandler
 {

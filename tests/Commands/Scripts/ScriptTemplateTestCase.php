@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Scripts;
 
-use App\Scripts\Commands\SaveScriptTemplate\SaveScriptTemplateCommand;
-use App\Scripts\Data\ScriptSource;
+use Domain\Scripts\Commands\SaveScriptTemplate\SaveScriptTemplateCommand;
+use Domain\Scripts\Data\ScriptSource;
 use App\Support\Data\RecordIdentity;
 use Tests\Support\CommitsHookRecords;
 use Tests\TestCase;

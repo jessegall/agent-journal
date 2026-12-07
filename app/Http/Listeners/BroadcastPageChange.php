@@ -7,19 +7,17 @@ namespace App\Http\Listeners;
 use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Bus\Contracts\Events\Listener;
-use App\Http\Enums\PageData;
 use App\Http\Events\AgentActivityChanged;
 use App\Http\Events\LiveValueInvalidated;
 use App\Http\Events\PageChanged;
-use App\Http\Events\PageDataChanged;
 use App\Http\Events\RunOutputChanged;
 use App\Http\Navigation\Contracts\AgentActivityUpdate;
 use App\Http\Navigation\Contracts\ClientUpdate;
+use App\Http\Navigation\Contracts\LiveValueChanged;
 use App\Http\Navigation\Support\Contracts\Events\InboxScopedFact;
 use App\Messages\Contracts\AdmittedAudience;
 use App\Processes\Events\RunChanged;
 use App\Resolvers\Inboxes\InboxResolver;
-use App\Scripts\Events\ScriptTestProgressed;
 use Illuminate\Contracts\Events\Dispatcher;
 use Psr\Log\LoggerInterface;
 
@@ -48,7 +46,7 @@ final readonly class BroadcastPageChange implements Listener
             return;
         }
 
-        if ($fact instanceof PageDataChanged || $fact instanceof ScriptTestProgressed) {
+        if ($fact instanceof LiveValueChanged) {
             $this->invalidateLiveValue($fact, $userIds);
 
             return;
@@ -98,11 +96,9 @@ final readonly class BroadcastPageChange implements Listener
     }
 
     /** @param list<string> $userIds */
-    private function invalidateLiveValue(PageDataChanged|ScriptTestProgressed $fact, array $userIds): void
+    private function invalidateLiveValue(LiveValueChanged $fact, array $userIds): void
     {
-        $eventName = $fact instanceof PageDataChanged
-            ? $fact->eventName()
-            : PageData::ScriptTests->eventName();
+        $eventName = $fact->eventName();
 
         $this->events->dispatch(new LiveValueInvalidated($eventName, $userIds));
     }

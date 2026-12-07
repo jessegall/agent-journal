@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Scripts;
 
-use App\Scripts\Commands\RenameScriptTemplate\RenameScriptTemplateCommand;
-use App\Scripts\Data\ScriptSource;
-use App\Scripts\Models\ScriptTemplate;
+use Domain\Scripts\Commands\RenameScriptTemplate\RenameScriptTemplateCommand;
+use Domain\Scripts\Data\ScriptSource;
+use Domain\Scripts\Models\ScriptTemplate;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
 #[TestsCommand(RenameScriptTemplateCommand::class)]

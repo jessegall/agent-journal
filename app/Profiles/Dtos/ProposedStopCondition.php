@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Profiles\Dtos;
 
 use App\Agents\Enums\AccessType;
-use App\Scripts\Data\StopCondition;
+use App\Sessions\Data\StopCondition;
 use Spatie\LaravelData\Dto;
 
 final class ProposedStopCondition extends Dto

@@ -19,7 +19,7 @@ use App\Processes\Dtos\StopPreparationRequest;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\StopCheckResolver;
 use App\States\Contracts\ScriptMoments;
-use App\Scripts\States\ProfileScriptState;
+use App\States\ScriptState;
 use App\Sessions\Commands\CertifyStopCheck\CertifyStopCheckCommand;
 use App\Sessions\Commands\OpenStopCheck\OpenStopCheckCommand;
 use App\Sessions\Contracts\SessionFact;
@@ -99,7 +99,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
     public function initialChildren(): Generator
     {
         if ($this->scripts->hasMomentHandler($this->sessionId)) {
-            yield new ProfileScriptState(
+            yield new ScriptState(
                 new SessionStart(new StackTarget($this->agentId, $this->sessionId)),
                 $this->scripts,
             );

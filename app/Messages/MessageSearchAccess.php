@@ -6,7 +6,7 @@ namespace App\Messages;
 
 use App\Messages\Models\Message;
 use App\Resolvers\Messages\MessageResolver;
-use App\Resolvers\Profiles\ScriptEditorBindingResolver;
+use Domain\Scripts\Resolvers\ScriptEditorBindingResolver;
 use App\Search\Data\OpenAction;
 use App\Search\Data\RecordLocation;
 use App\Search\Dtos\SearchReader;

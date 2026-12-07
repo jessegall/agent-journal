@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Pages\Scripts\Resolvers;
 
 use App\Http\Pages\PageDataResolver;
-use App\Http\Requests\Scripts\ProfileScriptRequest;
+use Domain\Profiles\Http\Requests\Scripts\ProfileScriptRequest;
 use Domain\Chat\Data\ScriptEditorChatData;
 use Domain\Chat\Http\Support\ScriptEditorChat;
 use Illuminate\Container\Attributes\Scoped;

@@ -6,7 +6,7 @@ namespace App\Messages;
 
 use App\Actors\ActorReference;
 use App\Messages\Models\Message;
-use App\Resolvers\Profiles\ScriptEditorBindingResolver;
+use Domain\Scripts\Resolvers\ScriptEditorBindingResolver;
 use App\Search\Contracts\MessageSearch as MessageSearchContract;
 use App\Search\Dtos\AdmittedConstraint;
 use App\Search\Dtos\RefreshCandidateQuery;

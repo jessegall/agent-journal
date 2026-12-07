@@ -8,14 +8,18 @@ use Domain\Integrations\IntegrationsDomain;
 use Domain\Memory\MemoryDomain;
 use Domain\Plans\PlansDomain;
 use Domain\Problems\ProblemsDomain;
+use Domain\Profiles\ProfilesDomain;
 use Domain\Questions\QuestionsDomain;
 use Domain\Reminders\RemindersDomain;
 use Domain\Reporting\ReportingDomain;
 use Domain\Rules\RulesDomain;
+use Domain\Scripts\ScriptsDomain;
 use Domain\Sequences\SequencesDomain;
 use Domain\Tasks\TasksDomain;
 
 return [
+    ScriptsDomain::class,
+    ProfilesDomain::class,
     CommentsDomain::class,
     TasksDomain::class,
     PlansDomain::class,

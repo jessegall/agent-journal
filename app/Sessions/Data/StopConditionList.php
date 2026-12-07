@@ -7,7 +7,7 @@ namespace App\Sessions\Data;
 use App\Bus\Support\Validation\ValidationOnRead;
 use App\Data\Attributes\Rules\AtLeastSumOf;
 use App\Data\Attributes\Rules\DistinctList;
-use App\Scripts\Data\StopCondition;
+use App\Sessions\Data\StopCondition;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Attributes\Validation\Between;

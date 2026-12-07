@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Profiles\Data;
 
-use App\Profiles\Data\Flows\FlowGraphData;
+use Domain\Scripts\Data\Flows\FlowGraphData;
 use App\Profiles\ProfileKey;
-use App\Scripts\Data\NamedCommand;
-use App\Scripts\Data\ScriptSource;
-use App\Scripts\Dtos\ScriptCheck;
+use Domain\Scripts\Data\NamedCommand;
+use Domain\Scripts\Data\ScriptSource;
+use Domain\Scripts\Dtos\ScriptCheck;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

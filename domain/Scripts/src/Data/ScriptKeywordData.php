@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Data;
 
-use App\Scripts\Dtos\ScriptKeywordDefinition;
+use Domain\Scripts\Dtos\ScriptKeywordDefinition;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

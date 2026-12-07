@@ -7,7 +7,7 @@ namespace App\Profiles\Dtos;
 use App\Data\Casts\CallKeyCast;
 use App\Data\Transformers\CallKeyTransformer;
 use App\Profiles\ProfileKey;
-use App\Scripts\Data\ScriptSource;
+use Domain\Scripts\Data\ScriptSource;
 use App\Support\CallKey;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Attributes\Validation\Max;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Scripts;
 
-use App\Scripts\Attributes\ScriptMember;
-use App\Scripts\Attributes\ScriptObject;
-use App\Scripts\Dtos\ScriptContext;
+use Domain\Scripts\Attributes\ScriptMember;
+use Domain\Scripts\Attributes\ScriptObject;
+use Domain\Scripts\Dtos\ScriptContext;
 
 #[ScriptObject('invalid')]
 final readonly class InvalidScriptObject

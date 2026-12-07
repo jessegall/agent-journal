@@ -20,12 +20,12 @@ use App\Profiles\Events\ProfileRevisionUsed;
 use App\Profiles\Events\ProfileRunFinished;
 use App\Profiles\Events\ProfileRunStarted;
 use App\Profiles\Events\ProfileRunSuspended;
-use App\Profiles\Events\ScriptEditorBindingChanged;
+use Domain\Scripts\Events\ScriptEditorBindingChanged;
 use App\Profiles\ProfileKey;
-use App\Scripts\Events\ScriptTemplateChanged;
-use App\Scripts\Events\ScriptTestProgressed;
-use App\Scripts\Events\ScriptTestQueued;
-use App\Scripts\Models\ScriptTemplate;
+use Domain\Scripts\Events\ScriptTemplateChanged;
+use Domain\Scripts\Events\ScriptTestProgressed;
+use Domain\Scripts\Events\ScriptTestQueued;
+use Domain\Scripts\Models\ScriptTemplate;
 use App\Support\Data\RecordIdentity;
 use Tests\Architecture\Support\EventRole;
 

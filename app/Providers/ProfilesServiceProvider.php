@@ -24,18 +24,13 @@ use App\Bus\Contracts\CommandPermissionQuery as CommandPermissionResolverContrac
 use App\Http\Pages\Profiles\Contracts\ProfileRuleSource;
 use App\Http\Profiles\UnreadProfileRuleSource;
 use App\Profiles\BuiltInAuthorizationCatalogue;
-use App\Profiles\Jobs\StopIdleScriptEditor;
 use App\Profiles\OperationNameCatalogue;
 use App\Profiles\Policies\ProfilePolicy;
 use App\Profiles\Queries\CommandPermissionQuery;
 use App\Profiles\Repositories\ProfileRepository;
 use App\Providers\Concerns\LoadsCoreRoutes;
-use App\Scripts\Contracts\ProfileScriptReader;
-use App\Scripts\Contracts\SessionScripts;
-use App\Profiles\Scripts\ProfileSessionScripts;
 use App\Sessions\Contracts\ProfileRepository as ProfileRepositoryContract;
 use App\Support\AgentImage;
-use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -53,8 +48,6 @@ final class ProfilesServiceProvider extends ServiceProvider
     {
         $this->bindProfileAdmission();
         $this->bindProfileReads();
-        $this->callAfterResolving(Schedule::class, $this->scheduleIdleEditors(...));
-
         $this->app->singleton(AgentImage::class, fn () => AgentImage::fromConfig(
             $this->app->make('config')->string('journal.agents.agent_image'),
         ));
@@ -66,20 +59,12 @@ final class ProfilesServiceProvider extends ServiceProvider
         ReadEntitlementRegistry $reads,
         GrantRegistry $systemEntries,
     ): void {
-        $systemEntries->allowAccesses('idle script editor', AgentPolicy::class, AgentPolicy::AGENT_ACCESSES);
-        $systemEntries->allowAccesses('script rehearsal', ProfilePolicy::class, ProfilePolicy::OWNER_ACCESSES);
-
         $this->declareOrientationReads($reads);
 
         $this->registerProfilePolicies($policies, $systemEntries);
 
         $this->scopeAccountsToOwner($events);
         $this->loadCoreRoutes('profiles/web.php');
-    }
-
-    private function scheduleIdleEditors(Schedule $schedule): void
-    {
-        $schedule->call(StopIdleScriptEditor::recoverMissed(...))->everyMinute();
     }
 
     /**
@@ -107,8 +92,6 @@ final class ProfilesServiceProvider extends ServiceProvider
     {
         $this->app->bind(ProfileRepositoryContract::class, ProfileRepository::class);
         $this->app->bind(ProfileRuleSource::class, UnreadProfileRuleSource::class);
-        $this->app->bind(ProfileScriptReader::class, ProfileRepository::class);
-        $this->app->bind(SessionScripts::class, ProfileSessionScripts::class);
     }
 
     private function declareOrientationReads(ReadEntitlementRegistry $reads): void

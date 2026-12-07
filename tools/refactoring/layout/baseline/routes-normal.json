@@ -291,7 +291,7 @@
         ],
         "uri": "agent/profiles/draft/show",
         "name": "profiles.agent.draft.show",
-        "action": "App\\Http\\Controllers\\ShowProfileDraftController",
+        "action": "Domain\\Profiles\\Http\\Controllers\\ShowProfileDraftController",
         "middleware": [
             "journal.agent"
         ]
@@ -324,7 +324,7 @@
         ],
         "uri": "agent/profiles/language",
         "name": "profiles.agent.language",
-        "action": "App\\Http\\Controllers\\ReadProfileLanguageController",
+        "action": "Domain\\Profiles\\Http\\Controllers\\ReadProfileLanguageController",
         "middleware": [
             "journal.agent"
         ]
@@ -335,7 +335,7 @@
         ],
         "uri": "agent/profiles/runs/show",
         "name": "profiles.agent.runs.show",
-        "action": "App\\Http\\Controllers\\ShowProfileRunController",
+        "action": "Domain\\Profiles\\Http\\Controllers\\ShowProfileRunController",
         "middleware": [
             "journal.agent"
         ]
@@ -346,7 +346,7 @@
         ],
         "uri": "profiles/draft/show",
         "name": "scripts.draft.show",
-        "action": "App\\Http\\Controllers\\ShowProfileDraftController",
+        "action": "Domain\\Profiles\\Http\\Controllers\\ShowProfileDraftController",
         "middleware": [
             "web",
             "auth",
@@ -385,7 +385,7 @@
         ],
         "uri": "profiles/language",
         "name": "scripts.language",
-        "action": "App\\Http\\Controllers\\ReadProfileLanguageController",
+        "action": "Domain\\Profiles\\Http\\Controllers\\ReadProfileLanguageController",
         "middleware": [
             "web",
             "auth",
@@ -398,7 +398,7 @@
         ],
         "uri": "profiles/runs/show",
         "name": "scripts.runs.show",
-        "action": "App\\Http\\Controllers\\ShowProfileRunController",
+        "action": "Domain\\Profiles\\Http\\Controllers\\ShowProfileRunController",
         "middleware": [
             "web",
             "auth",
@@ -3468,7 +3468,7 @@
         ],
         "uri": "scripts/{profile}/draft/check",
         "name": "scripts.check-draft",
-        "action": "App\\Http\\Controllers\\Pages\\CheckDraftPageController",
+        "action": "Domain\\Profiles\\Http\\Controllers\\Pages\\CheckDraftPageController",
         "middleware": [
             "web",
             "auth",
@@ -3482,7 +3482,7 @@
         ],
         "uri": "scripts/{profile}/draft/save",
         "name": "scripts.save-draft",
-        "action": "App\\Http\\Controllers\\Pages\\SaveDraftPageController",
+        "action": "Domain\\Profiles\\Http\\Controllers\\Pages\\SaveDraftPageController",
         "middleware": [
             "web",
             "auth",

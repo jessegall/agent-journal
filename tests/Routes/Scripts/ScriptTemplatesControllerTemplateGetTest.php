@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Scripts;
 
-use App\Scripts\Commands\SaveScriptTemplate\SaveScriptTemplateCommand;
-use App\Scripts\Data\ScriptSource;
-use App\Scripts\Models\ScriptTemplate;
+use Domain\Scripts\Commands\SaveScriptTemplate\SaveScriptTemplateCommand;
+use Domain\Scripts\Data\ScriptSource;
+use Domain\Scripts\Models\ScriptTemplate;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\CommitsHookRecords;

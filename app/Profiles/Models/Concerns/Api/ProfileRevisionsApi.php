@@ -58,7 +58,7 @@ trait ProfileRevisionsApi
     /**
      * Makes a profile revision of the record through ProfileRevision::create.
      */
-    public function createProfileRevision(\App\Profiles\Dtos\ProfileDefinition $definition, \App\Actors\ActorReference $author, \App\Scripts\Data\ScriptSource $source, \App\Scripts\Data\CompiledScript|null $compiled, int $revision): ProfileRevision
+    public function createProfileRevision(\App\Profiles\Dtos\ProfileDefinition $definition, \App\Actors\ActorReference $author, \Domain\Scripts\Data\ScriptSource $source, \Domain\Scripts\Data\CompiledScript|null $compiled, int $revision): ProfileRevision
     {
         return ProfileRevision::create($this, $definition, $author, $source, $compiled, $revision);
     }

@@ -12,8 +12,8 @@ use App\Bus\ListenerOwnership;
 use App\Bus\ListenerRegistry;
 use App\Domains\DomainRegistry;
 use App\Domains\ScriptClassRegistry;
-use App\Scripts\ScriptEventCatalogue;
-use App\Scripts\States\ProfileScriptState;
+use App\States\ScriptEventCatalogue;
+use App\States\ScriptState;
 use App\States\Declarations\BehaviourTypeRegistry;
 use App\States\Declarations\StateEventDeclaration;
 use App\States\Declarations\StateEventRegistry;
@@ -166,11 +166,11 @@ final class DomainEventServiceProvider extends EventServiceProvider
         $snapshot = $this->app->make(StateTypeCatalogue::class)->registrationSnapshot();
 
         $native = $declarations->declarations($snapshot, $this->app->make(StateMethodRegistry::class));
-        $scripted = StateMethod::scripted(ProfileScriptState::class, 'handleFact');
+        $scripted = StateMethod::scripted(ScriptState::class, 'handleFact');
         $events = $this->app->make(ScriptEventCatalogue::class)->events;
 
         $classes = array_values($events);
-        $scriptType = StateTypeCatalogue::keyOf(ProfileScriptState::class);
+        $scriptType = StateTypeCatalogue::keyOf(ScriptState::class);
 
         $scriptDeclarations = array_map(
             fn (string $event) => new StateEventDeclaration($event, $scripted, ListenerOwnership::CORE, $scriptType),

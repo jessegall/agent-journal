@@ -11,7 +11,7 @@ use App\Processes\Data\ExecutionBudget;
 use App\Profiles\Enums\ModelTier;
 use App\Profiles\Exceptions\BuiltInProfileMissing;
 use App\Profiles\ProfileKey;
-use App\Scripts\Data\StopCondition;
+use App\Sessions\Data\StopCondition;
 use App\Sessions\Data\ProcessGrant;
 use App\Sessions\Enums\OfflineReplyMode;
 use Spatie\LaravelData\Data;

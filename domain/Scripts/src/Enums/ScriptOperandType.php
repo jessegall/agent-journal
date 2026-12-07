@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Enums;
 
-use App\Scripts\Data\BooleanOperand;
-use App\Scripts\Data\DispatchOperand;
-use App\Scripts\Data\LogicalOperand;
-use App\Scripts\Data\NamedCommand;
-use App\Scripts\Data\ScriptOperand;
-use App\Scripts\Data\TextOperand;
+use Domain\Scripts\Data\BooleanOperand;
+use Domain\Scripts\Data\DispatchOperand;
+use Domain\Scripts\Data\LogicalOperand;
+use Domain\Scripts\Data\NamedCommand;
+use Domain\Scripts\Data\ScriptOperand;
+use Domain\Scripts\Data\TextOperand;
 
 /**
  * What a script instruction acts on: a named command it runs, a condition it tests, or a text it says.

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Support;
 
-use App\Scripts\Data\ScriptSource;
-use App\Scripts\Models\ScriptTemplate;
+use Domain\Scripts\Data\ScriptSource;
+use Domain\Scripts\Models\ScriptTemplate;
 use Domain\Sequences\Data\SequenceStepData;
 use Domain\Sequences\Data\SequenceStepScriptPair;
 use Domain\Sequences\Exceptions\SequenceRunInvalid;

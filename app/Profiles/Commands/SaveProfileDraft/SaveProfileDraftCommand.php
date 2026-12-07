@@ -9,7 +9,7 @@ use App\Bus\Attributes\Authorize;
 use App\Profiles\Policies\ProfilePolicy;
 use App\Profiles\ProfileCommand;
 use App\Profiles\ProfileKey;
-use App\Scripts\Data\ScriptSource;
+use Domain\Scripts\Data\ScriptSource;
 
 /**
  * @extends ProfileCommand<int>

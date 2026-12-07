@@ -14,7 +14,7 @@ use App\Bus\FactCodecRegistry;
 use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Home\HomeSourceRegistry;
 use App\Http\Layouts\Agents\AgentShowPageLayout;
-use App\Http\Pages\Profiles\Script\ProfileScriptPage;
+use Domain\Profiles\Http\Pages\Profiles\Script\ProfileScriptPage;
 use App\Http\Sharing\ShellPropsRegistry;
 use App\Inboxes\Contracts\DepartingInboxSource;
 use App\Inboxes\Contracts\InboxMemberRouteRegistry;

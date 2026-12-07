@@ -58,7 +58,7 @@ trait ProfileDraftRevisionsApi
     /**
      * Makes a profile draft revision of the record through ProfileDraftRevision::create.
      */
-    public function createProfileDraftRevision(\App\Scripts\Data\ScriptSource $script, \App\Actors\ActorReference $author): ProfileDraftRevision
+    public function createProfileDraftRevision(\Domain\Scripts\Data\ScriptSource $script, \App\Actors\ActorReference $author): ProfileDraftRevision
     {
         return ProfileDraftRevision::create($this, $script, $author);
     }

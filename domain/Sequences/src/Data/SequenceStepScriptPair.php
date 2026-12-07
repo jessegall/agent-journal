@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Data;
 
-use App\Scripts\Data\ScriptSource;
+use Domain\Scripts\Data\ScriptSource;
 use Spatie\LaravelData\Data;
 
 final class SequenceStepScriptPair extends Data

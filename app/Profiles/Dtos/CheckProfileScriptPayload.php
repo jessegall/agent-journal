@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Profiles\Dtos;
 
 use App\Profiles\ProfileKey;
-use App\Scripts\Data\ScriptSource;
+use Domain\Scripts\Data\ScriptSource;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Sometimes;
 use Spatie\LaravelData\Dto;

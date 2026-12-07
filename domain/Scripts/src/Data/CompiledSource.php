@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Data;
 
-use App\Scripts\Data\CompiledScript;
-use App\Scripts\Data\ScriptSource;
+use Domain\Scripts\Data\CompiledScript;
+use Domain\Scripts\Data\ScriptSource;
 use Spatie\LaravelData\Dto;
 
 /**

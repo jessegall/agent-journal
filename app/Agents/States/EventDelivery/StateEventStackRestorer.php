@@ -8,7 +8,7 @@ use App\Access\StateEvents\StateEventDispatch;
 use App\Agents\Models\AgentStackRecord;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Agents\AgentStackRecordResolver;
-use App\Scripts\States\ProfileScriptState;
+use App\States\ScriptState;
 use App\States\AgentStack;
 use App\States\Contracts\Events\Event;
 use App\States\Contracts\StateTypeCatalogue;
@@ -68,7 +68,7 @@ final readonly class StateEventStackRestorer
 
     public function holdsScript(StackTarget $target): bool
     {
-        $type = StateTypeKeys::keyOf(ProfileScriptState::class);
+        $type = StateTypeKeys::keyOf(ScriptState::class);
 
         return AgentStackRecordResolver::activeFor($target)->resolve()
             ->map(fn (AgentStackRecord $record) => $record->frames->holdAnyOf([$type]))

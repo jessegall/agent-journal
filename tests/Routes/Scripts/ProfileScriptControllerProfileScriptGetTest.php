@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Scripts;
 
-use App\Http\Pages\Profiles\Script\ProfileScriptPage;
+use Domain\Profiles\Http\Pages\Profiles\Script\ProfileScriptPage;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;

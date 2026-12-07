@@ -10,9 +10,9 @@ use App\Bus\Attributes\Atomic;
 use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\Profile;
-use App\Profiles\Models\ScriptEditorBinding;
+use Domain\Scripts\Models\ScriptEditorBinding;
 use App\Resolvers\Profiles\ProfileResolver;
-use App\Resolvers\Profiles\ScriptEditorBindingResolver;
+use Domain\Scripts\Resolvers\ScriptEditorBindingResolver;
 use App\Support\AssignmentResult;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
@@ -30,7 +30,7 @@ use PhpOption\Option;
 
 #[Scoped(ScriptEditorBinding::class, [
     new PredicateScope('current'),
-    new PredicateScope('forProfile', new Bind('profile')),
+    new PredicateScope('forProfile', new Bind('profile.key')),
     new PredicateScope('ofOwner', new Bind('actor.id')),
 ])]
 

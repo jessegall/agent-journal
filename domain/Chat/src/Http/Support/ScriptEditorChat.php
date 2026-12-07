@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Support;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Profiles\Models\ScriptEditorBinding;
+use Domain\Scripts\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Inboxes\InboxResolver;
-use App\Resolvers\Profiles\ScriptEditorBindingResolver;
+use Domain\Scripts\Resolvers\ScriptEditorBindingResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Data\ChatData;
@@ -39,7 +39,7 @@ final readonly class ScriptEditorChat
     public function currentBinding(ProfileKey $profile): ScriptEditorBinding|null
     {
         $owner = $this->actors->actor();
-        $found = $this->binding->currentFor($profile, $owner->id)->optional()->resolve();
+        $found = $this->binding->currentFor($profile->key, $owner->id)->optional()->resolve();
 
         if ($found->isEmpty()) {
             return null;

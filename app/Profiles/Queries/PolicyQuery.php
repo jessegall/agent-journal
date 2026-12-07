@@ -23,7 +23,7 @@ use App\Profiles\ProfileKey;
 use App\Profiles\ProfileProposal;
 use App\Profiles\ProposedProfile;
 use App\Profiles\RootRule;
-use App\Scripts\Data\StopCondition;
+use App\Sessions\Data\StopCondition;
 use App\Sessions\Data\ExecutionPolicy;
 use App\Sessions\Data\StopConditionList;
 use App\Support\AgentImage;

@@ -12,9 +12,9 @@ use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Dtos\DraftExpectation;
 use App\Profiles\ProfileKey;
-use App\Scripts\Contracts\ScriptChecker;
-use App\Scripts\Data\ScriptSource;
-use App\Scripts\States\ProfileScriptState;
+use Domain\Scripts\Contracts\ScriptChecker;
+use Domain\Scripts\Data\ScriptSource;
+use App\States\ScriptState;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
 use Tests\Fixtures\Profiles\TestProposal;
@@ -25,7 +25,7 @@ use Tests\Support\Seeding\SessionHook;
 use Tests\Support\Seeding\StateHandle;
 use Tests\TestCase;
 
-#[TestsState(ProfileScriptState::class)]
+#[TestsState(ScriptState::class)]
 final class ProfileScriptStateTest extends TestCase
 {
     use CommitsHookRecords;
@@ -61,7 +61,7 @@ final class ProfileScriptStateTest extends TestCase
         $start = $this->journal->testStartCalled('Writer');
         $session = $this->journal->sessionCalled('Writer');
         $original = $this->journal->postMessage('Owner', $inbox, 'Review');
-        $script = $this->app->make(StateBuilder::class)->makeAs(ProfileScriptState::class, new SessionStart($session->target));
+        $script = $this->app->make(StateBuilder::class)->makeAs(ScriptState::class, new SessionStart($session->target));
 
         $this->journal->runAsStart($start, new ReadMessageCommand($original->id));
         $other = $this->journal->postMessage('Writer', $inbox, 'For the owner');

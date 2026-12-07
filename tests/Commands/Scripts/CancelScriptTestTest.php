@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Commands\Scripts;
 
 use App\Profiles\ProfileKey;
-use App\Scripts\Commands\CancelScriptTest\CancelScriptTestCommand;
-use App\Scripts\Commands\RunScriptTest\RunScriptTestCommand;
-use App\Scripts\Data\ScriptScenario;
-use App\Scripts\Data\ScriptScenarioStep;
-use App\Scripts\Jobs\AdvanceScriptTest;
-use App\Scripts\Models\ScriptTestRun;
+use Domain\Profiles\Commands\CancelScriptTest\CancelScriptTestCommand;
+use Domain\Profiles\Commands\RunScriptTest\RunScriptTestCommand;
+use Domain\Scripts\Data\ScriptScenario;
+use Domain\Scripts\Data\ScriptScenarioStep;
+use Domain\Scripts\Jobs\AdvanceScriptTest;
+use Domain\Scripts\Models\ScriptTestRun;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;

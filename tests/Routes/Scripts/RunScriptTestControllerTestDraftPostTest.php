@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Scripts;
 
-use App\Scripts\Commands\RunScriptTest\RunScriptTestCommand;
-use App\Scripts\Data\ScriptTestRunReceipt;
+use Domain\Profiles\Commands\RunScriptTest\RunScriptTestCommand;
+use Domain\Scripts\Data\ScriptTestRunReceipt;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;

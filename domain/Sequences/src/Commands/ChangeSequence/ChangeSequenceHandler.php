@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Commands\ChangeSequence;
 
-use App\Resolvers\Scripts\ScriptTemplateResolver;
-use App\Scripts\Models\ScriptTemplate;
+use Domain\Scripts\Resolvers\ScriptTemplateResolver;
+use Domain\Scripts\Models\ScriptTemplate;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolve;

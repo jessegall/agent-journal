@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Contracts;
 
 use App\Processes\Dtos\StopCheckResult;
-use App\Scripts\Dtos\StopCheckReference;
+use App\Sessions\Dtos\StopCheckReference;
 
 /**
  * What the host's results say about one stop attempt of the current session, as the ready bottoms read it; it never

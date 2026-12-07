@@ -24,7 +24,6 @@ use App\Providers\ProfilesServiceProvider;
 use App\Providers\ReadsServiceProvider;
 use App\Providers\RecordsServiceProvider;
 use App\Providers\ReflectionServiceProvider;
-use App\Providers\ScriptsServiceProvider;
 use App\Providers\SettingsServiceProvider;
 use App\Providers\SetupsServiceProvider;
 use App\Providers\SharingServiceProvider;
@@ -42,7 +41,6 @@ return [
     DomainEventServiceProvider::class,
     CoreServiceProvider::class,
     ProfilesServiceProvider::class,
-    ScriptsServiceProvider::class,
     SetupsServiceProvider::class,
     ActorsServiceProvider::class,
     AgentsServiceProvider::class,

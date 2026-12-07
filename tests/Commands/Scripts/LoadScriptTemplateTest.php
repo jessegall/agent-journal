@@ -7,10 +7,10 @@ namespace Tests\Commands\Scripts;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Profiles\ProfileDraftResolver;
-use App\Scripts\Commands\LoadScriptTemplate\LoadScriptTemplateCommand;
-use App\Scripts\Data\ScriptSource;
-use App\Scripts\Dtos\ScriptTemplateLoad;
-use App\Scripts\Enums\TemplateInsertion;
+use Domain\Profiles\Commands\LoadScriptTemplate\LoadScriptTemplateCommand;
+use Domain\Scripts\Data\ScriptSource;
+use Domain\Scripts\Dtos\ScriptTemplateLoad;
+use Domain\Scripts\Enums\TemplateInsertion;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
 #[TestsCommand(LoadScriptTemplateCommand::class)]
