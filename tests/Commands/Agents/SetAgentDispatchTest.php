@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
-use App\Access\Exceptions\ActorNotAllowed;
 use App\Agents\Commands\SetAgentDispatch\SetAgentDispatchCommand;
 use App\Agents\Enums\DispatchSetting;
 use App\Agents\Exceptions\DispatchSettingRefused;
 use App\Agents\Models\Agent;
+use App\Bus\Exceptions\CommandNotRegistered;
 use App\Profiles\Data\ProfileAuthorization;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Resolvers\Agents\AgentResolver;
@@ -67,13 +67,13 @@ final class SetAgentDispatchTest extends TestCase
 
     public function test_only_the_owner_sets_them_and_a_missing_agent_is_not_found(): void
     {
-        $this->journal->user('Member');
+        $this->journal->user('Member')->admitInboxMember('Member');
         $lead = $this->journal->agentCalled('Lead');
-        $byMember = fn () => $this->journal->runAs('Member', new SetAgentDispatchCommand($lead->id, DispatchSetting::Journal, false));
+        $byMember = fn () => $this->journal->actAsInboxMember('Member')->run(new SetAgentDispatchCommand($lead->id, DispatchSetting::Journal, false));
         $unknownId = Str::lower((string) Str::ulid());
         $ofUnknown = fn () => $this->journal->asOwner(new SetAgentDispatchCommand($unknownId, DispatchSetting::Journal, false));
 
-        $this->assertThrows($byMember, ActorNotAllowed::class);
+        $this->assertThrows($byMember, CommandNotRegistered::class);
         $this->assertThrows($ofUnknown, RecordUnavailable::class);
         $this->assertSame([true, false], $this->rightsOf('Lead'));
     }

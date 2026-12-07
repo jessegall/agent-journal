@@ -9,7 +9,6 @@
     "App\\Agents\\Commands\\RetireAgent\\RetireAgentHandler: access-checked",
     "App\\Agents\\Commands\\RetireAgent\\RetireAgentHandler: caller-asserted",
     "App\\Agents\\Commands\\RetireAgent\\RetireAgentHandler: caller-refused",
-    "App\\Agents\\Commands\\SetAgentDispatch\\SetAgentDispatchHandler: caller-refused",
     "App\\Assignments\\Commands\\Support\\AssignmentCommandHandler: access-checked",
     "App\\Http\\Accounts\\AccountOwnerCheck: access-checked",
     "App\\Http\\Pages\\Profiles\\Resolvers\\ProfileSettingsEditorResolver: access-checked",
