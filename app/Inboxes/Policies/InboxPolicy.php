@@ -66,15 +66,15 @@ final readonly class InboxPolicy implements Policy
             return Response::allow();
         }
 
-        if (array_any($members, $system->isSameAs(...))) {
+        if (self::hasMember($members, $system)) {
             return Response::deny('Only the journal opens an inbox it is in.');
         }
 
-        if (! array_any($members, $opener->isSameAs(...))) {
+        if (! self::hasMember($members, $opener)) {
             return Response::deny('The opener is not among the members.');
         }
 
-        if (array_any($members, $this->isBarredFromInboxes(...))) {
+        if ($this->hasBarredMember($members)) {
             return Response::deny('A member is not admitted to inboxes.');
         }
 
@@ -119,10 +119,27 @@ final readonly class InboxPolicy implements Policy
     {
         $reference = ActorReference::of($caller);
 
-        if ($reference->isSameAs(ActorReference::system()) || $inbox->hasActiveMember($reference)) {
+        if (self::isMemberOrJournal($reference, $inbox)) {
             return Response::allow();
         }
 
         return Response::deny('The actor is not in this inbox.');
+    }
+
+    /** @param list<ActorReference> $members */
+    private static function hasMember(array $members, ActorReference $actor): bool
+    {
+        return array_any($members, $actor->isSameAs(...));
+    }
+
+    /** @param list<ActorReference> $members */
+    private function hasBarredMember(array $members): bool
+    {
+        return array_any($members, $this->isBarredFromInboxes(...));
+    }
+
+    private static function isMemberOrJournal(ActorReference $actor, Inbox $inbox): bool
+    {
+        return $actor->isSameAs(ActorReference::system()) || $inbox->hasActiveMember($actor);
     }
 }

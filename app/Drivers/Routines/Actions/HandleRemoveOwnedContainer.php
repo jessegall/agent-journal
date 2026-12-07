@@ -71,7 +71,7 @@ final readonly class HandleRemoveOwnedContainer
     {
         $attempt = $this->signIn->read($input)->getOrElse(null);
 
-        if ($attempt?->container_id === $container->id) {
+        if ($this->isAttemptContainer($attempt, $container)) {
             return;
         }
 
@@ -125,7 +125,7 @@ final readonly class HandleRemoveOwnedContainer
             return null;
         }
 
-        if ($container->createdBy === null || $found->id !== $container->id || ! $this->ownership->isVerified()) {
+        if ($this->hasNoVerifiedCreator($container, $found)) {
             throw RoutineActionFailed::withCode('container_ownership_changed');
         }
 
@@ -135,10 +135,35 @@ final readonly class HandleRemoveOwnedContainer
 
         $matchesDescriptor = $found->hasLabel(ContainerDescriptor::LABEL, $digest);
 
-        if (! $this->routineOwnership->matches($found, $creator) || ! $matchesDescriptor) {
+        if ($this->hasMismatchedOwnership($found, $creator, $matchesDescriptor)) {
             throw RoutineActionFailed::withCode('container_ownership_changed');
         }
 
         return $found;
+    }
+
+    private function isAttemptContainer(
+        \App\Accounts\Models\SignInAttempt|null $attempt,
+        \App\Drivers\Routines\Data\ContainerReference $container,
+    ): bool
+    {
+        return $attempt?->container_id === $container->id;
+    }
+
+    private function hasNoVerifiedCreator(
+        \App\Drivers\Routines\Data\ContainerReference $container,
+        \App\Docker\Dtos\ContainerInspection $found,
+    ): bool
+    {
+        return $container->createdBy === null || $found->id !== $container->id || ! $this->ownership->isVerified();
+    }
+
+    private function hasMismatchedOwnership(
+        \App\Docker\Dtos\ContainerInspection $found,
+        \App\Bus\Routines\ActionIdentity $creator,
+        bool $matchesDescriptor,
+    ): bool
+    {
+        return ! $this->routineOwnership->matches($found, $creator) || ! $matchesDescriptor;
     }
 }

@@ -47,7 +47,7 @@ final readonly class EnumField implements ElementField
         $literals = array_map(fn (BackedEnum $case) => "'{$case->value}'", $this->enum::cases());
         $cases = implode(' | ', $literals);
 
-        if ($this->isOptional) {
+        if ($this->isOptional()) {
             return "{$cases} | null";
         }
 
@@ -58,10 +58,25 @@ final readonly class EnumField implements ElementField
     {
         $value = $element->{$this->name};
 
-        if ($value instanceof BackedEnum) {
+        if ($this->isBackedEnum($value)) {
             return $value->value;
         }
 
         return null;
+    }
+
+    /**
+     * @phpstan-assert-if-true BackedEnum $value
+     *
+     * @phpstan-assert-if-false !\BackedEnum $value
+     */
+    private function isBackedEnum(mixed $value): bool
+    {
+        return $value instanceof BackedEnum;
+    }
+
+    private function isOptional(): bool
+    {
+        return (bool) ($this->isOptional);
     }
 }

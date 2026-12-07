@@ -45,7 +45,7 @@ final readonly class TranslatorAgentTextRenderer implements AgentTextRenderer
         $line = $owner === 'core' ? "agent.{$name}" : "{$owner}::agent.{$name}";
         $registered = $this->translator->get($line);
 
-        if (is_string($registered) && $registered !== $line) {
+        if ($this->hasRegisteredTranslation($registered, $line)) {
             return $registered;
         }
 
@@ -54,7 +54,7 @@ final readonly class TranslatorAgentTextRenderer implements AgentTextRenderer
 
     private function renderedValue(AgentText|int|string $value): string
     {
-        if (! $value instanceof AgentText) {
+        if (! $this->isAgentText($value)) {
             return (string) $value;
         }
 
@@ -69,8 +69,29 @@ final readonly class TranslatorAgentTextRenderer implements AgentTextRenderer
         sort($declared);
         sort($given);
 
-        if ($declared !== $given) {
+        if ($this->hasDifferentFields($declared, $given)) {
             throw AgentTextValuesMismatch::forKey($text->key, $declared, $given);
         }
+    }
+
+    /** @phpstan-assert-if-true AgentText $value */
+    private function isAgentText(AgentText|int|string $value): bool
+    {
+        return $value instanceof AgentText;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $declared
+     * @param  array<array-key, mixed>  $given
+     */
+    private function hasDifferentFields(array $declared, array $given): bool
+    {
+        return $declared !== $given;
+    }
+
+    /** @phpstan-assert-if-true =string $registered */
+    private function hasRegisteredTranslation(mixed $registered, string $line): bool
+    {
+        return is_string($registered) && $registered !== $line;
     }
 }

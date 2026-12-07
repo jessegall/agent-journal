@@ -29,7 +29,7 @@ final readonly class DockHeader
         public CardWidth $width = CardWidth::Fitted,
         public string $value = '',
     ) {
-        if (trim($title) === '') {
+        if ($this->hasBlankTitle($title)) {
             throw DockCardInvalid::blankName();
         }
 
@@ -41,5 +41,10 @@ final readonly class DockHeader
         foreach ($repeatedKeys as $repeated) {
             throw DockCardInvalid::repeatedKey($repeated);
         }
+    }
+
+    private function hasBlankTitle(string $title): bool
+    {
+        return trim($title) === '';
     }
 }

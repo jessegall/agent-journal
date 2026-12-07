@@ -36,7 +36,7 @@ final readonly class Bind implements ScopeSource
      */
     public function orNamed(string $path): self
     {
-        if ($this->path === '') {
+        if (! $this->hasPath()) {
             return new self($path, $this->entry);
         }
 
@@ -57,5 +57,11 @@ final readonly class Bind implements ScopeSource
     private static function idNameOf(string $parameter): string
     {
         return $parameter.self::ID_SUFFIX;
+    }
+
+    /** @phpstan-assert-if-true !'' $this->path */
+    private function hasPath(): bool
+    {
+        return ! ($this->path === '');
     }
 }

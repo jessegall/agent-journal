@@ -86,8 +86,7 @@ final readonly class ScriptParser
 
         $trigger = $this->keywords->find($line->operand);
 
-        if ($trigger->isEmpty() || ! $trigger->get()->definition instanceof ScriptKeywordDefinition
-            || $trigger->get()->definition->category !== KeywordCategory::Trigger) {
+        if ($this->hasInvalidTrigger($trigger)) {
             throw ScriptSyntaxError::at(DiagnosticCode::UnknownTrigger, $line->operandSource, 'Unknown trigger.');
         }
 
@@ -148,7 +147,7 @@ final readonly class ScriptParser
      */
     private function typedInput(string $name): string|null
     {
-        if (str_starts_with($name, 'EVENT ')) {
+        if ($this->isEventName($name)) {
             return $this->catalogue->eventTriggers()[substr($name, 6)] ?? null;
         }
 
@@ -165,7 +164,7 @@ final readonly class ScriptParser
         $whenTrue = $this->body($cursor, $depth);
         $whenFalse = [];
 
-        if (! $cursor->isAtEnd() && $this->keyword($cursor->current())->form === SyntaxForm::ElseBlock) {
+        if ($this->hasElseBlock($cursor)) {
             self::assertNoOperand($cursor->current());
             $cursor->advance();
             $whenFalse = $this->body($cursor, $depth);
@@ -202,7 +201,7 @@ final readonly class ScriptParser
 
         $word = $entry->get();
 
-        if (! $word->definition instanceof ScriptKeywordDefinition || ! $this->keywords->isAvailable($word)) {
+        if ($this->hasUnavailableKeyword($word)) {
             throw ScriptSyntaxError::at(DiagnosticCode::UnavailableDefinition, $line->source, 'Keyword unavailable.');
         }
 
@@ -211,7 +210,7 @@ final readonly class ScriptParser
 
     private function command(ScriptLine $line): CommandOperand
     {
-        if (preg_match('/^[a-z][a-z0-9.-]*$/D', $line->operand) !== 1) {
+        if ($this->hasValidOperand($line)) {
             throw self::formError($line, 'command key');
         }
 
@@ -222,7 +221,7 @@ final readonly class ScriptParser
     {
         $literal = '~^"(?:[^"\\\\]|\\\\["\\\\])*"$~uD';
 
-        if (strlen($line->operand) > self::TEXT_LIMIT || preg_match($literal, $line->operand) !== 1) {
+        if ($this->hasInvalidOperand($line, $literal)) {
             throw self::formError($line, 'quoted text');
         }
 
@@ -231,7 +230,7 @@ final readonly class ScriptParser
 
     private static function assertNoOperand(ScriptLine $line): void
     {
-        if ($line->operand !== '') {
+        if (self::hasOperand($line)) {
             throw self::formError($line, $line->token);
         }
     }
@@ -249,8 +248,51 @@ final readonly class ScriptParser
     /** @param array<string, ParsedHandler> $handlers */
     private function assertAvailableTrigger(array $handlers, ParsedHandler $handler, ScriptLine $line): void
     {
-        if (isset($handlers[$handler->trigger->token])) {
+        if ($this->hasTriggerHandler($handlers, $handler)) {
             throw ScriptSyntaxError::at(DiagnosticCode::DuplicateHandler, $line->source, 'Duplicate handler.');
         }
+    }
+
+    private function isEventName(string $name): bool
+    {
+        return str_starts_with($name, 'EVENT ');
+    }
+
+    private static function hasOperand(ScriptLine $line): bool
+    {
+        return $line->operand !== '';
+    }
+
+    private function hasValidOperand(\Domain\Scripts\Dtos\ScriptLine $line): bool
+    {
+        return preg_match('/^[a-z][a-z0-9.-]*$/D', $line->operand) !== 1;
+    }
+
+    /** @param  array<array-key, mixed>  $handlers */
+    private function hasTriggerHandler(array $handlers, \Domain\Scripts\Dtos\ParsedHandler $handler): bool
+    {
+        return isset($handlers[$handler->trigger->token]);
+    }
+
+    /** @param  \PhpOption\Option<*>  $trigger */
+    private function hasInvalidTrigger(\PhpOption\Option $trigger): bool
+    {
+        return $trigger->isEmpty() || ! $trigger->get()->definition instanceof ScriptKeywordDefinition
+            || $trigger->get()->definition->category !== KeywordCategory::Trigger;
+    }
+
+    private function hasElseBlock(\Domain\Scripts\Support\ScriptCursor $cursor): bool
+    {
+        return ! $cursor->isAtEnd() && $this->keyword($cursor->current())->form === SyntaxForm::ElseBlock;
+    }
+
+    private function hasUnavailableKeyword(\Domain\Scripts\Dtos\RegisteredKeyword $word): bool
+    {
+        return ! $word->definition instanceof ScriptKeywordDefinition || ! $this->keywords->isAvailable($word);
+    }
+
+    private function hasInvalidOperand(\Domain\Scripts\Dtos\ScriptLine $line, string $literal): bool
+    {
+        return strlen($line->operand) > self::TEXT_LIMIT || preg_match($literal, $line->operand) !== 1;
     }
 }

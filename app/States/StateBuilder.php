@@ -31,11 +31,11 @@ final readonly class StateBuilder implements StateBuilderContract
     {
         $recipients = $this->recipientClasses($payload);
 
-        if ($recipients === []) {
+        if (! $this->hasRecipients($recipients)) {
             throw StartPayloadRefused::noRecipient($payload);
         }
 
-        if (count($recipients) > 1) {
+        if ($this->hasMultipleRecipients($recipients)) {
             throw StartPayloadRefused::sharedBy($payload, $recipients);
         }
 
@@ -142,5 +142,21 @@ final readonly class StateBuilder implements StateBuilderContract
         $stateClasses = array_unique($classes);
 
         return array_values($stateClasses);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $recipients
+     *
+     * @phpstan-assert-if-true !array{} $recipients
+     */
+    private function hasRecipients(array $recipients): bool
+    {
+        return ! ($recipients === []);
+    }
+
+    /** @param  array<array-key, mixed>  $recipients */
+    private function hasMultipleRecipients(array $recipients): bool
+    {
+        return count($recipients) > 1;
     }
 }

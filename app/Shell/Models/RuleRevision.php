@@ -165,11 +165,11 @@ final class RuleRevision extends JournalModel implements ProjectOwned
      */
     private static function assertReadersFit(ShellRule $rule, array $readers): void
     {
-        if ($rule->hasContract() && count($readers) !== 1) {
+        if (self::hasMissingOrExtraReaders($rule, $readers)) {
             throw RuleRevisionInvalid::readerMissing($rule->id);
         }
 
-        if (! $rule->hasContract() && $readers !== []) {
+        if (self::hasReadersWithoutContract($rule, $readers)) {
             throw RuleRevisionInvalid::readerWithoutContract($rule->id);
         }
     }
@@ -245,5 +245,20 @@ final class RuleRevision extends JournalModel implements ProjectOwned
     public function outputAssessments(): HasMany
     {
         return $this->hasMany(OutputAssessment::class, 'rule_revision_id');
+    }
+
+    /** @param  array<array-key, mixed>  $readers */
+    private static function hasMissingOrExtraReaders(\App\Shell\Data\ShellRule $rule, array $readers): bool
+    {
+        return $rule->hasContract() && count($readers) !== 1;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $readers
+     * @phpstan-assert-if-true !=array{} $readers
+     */
+    private static function hasReadersWithoutContract(\App\Shell\Data\ShellRule $rule, array $readers): bool
+    {
+        return ! $rule->hasContract() && $readers !== [];
     }
 }

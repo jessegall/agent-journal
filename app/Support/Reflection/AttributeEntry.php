@@ -64,10 +64,15 @@ final class AttributeEntry
      */
     private function typed(object $instance): object
     {
-        if (! $instance instanceof $this->type) {
+        if (! $this->hasRequestedType($instance)) {
             throw AttributeTypeUnexpected::for($this->name(), $this->type);
         }
 
         return $instance;
+    }
+
+    private function hasRequestedType(object $instance): bool
+    {
+        return $instance instanceof $this->type;
     }
 }

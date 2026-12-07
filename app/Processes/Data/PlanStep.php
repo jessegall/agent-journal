@@ -76,7 +76,7 @@ final class PlanStep extends Data
     {
         $inner = array_last($this->children);
 
-        if ($inner instanceof self) {
+        if ($this->isPlanStep($inner)) {
             return $inner;
         }
 
@@ -96,5 +96,11 @@ final class PlanStep extends Data
             ...array_merge(...$childSteps),
             $this,
         ];
+    }
+
+    /** @phpstan-assert-if-true self $inner */
+    private function isPlanStep(\App\Processes\Data\PlanStep|null $inner = null): bool
+    {
+        return $inner instanceof self;
     }
 }

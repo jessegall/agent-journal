@@ -80,12 +80,22 @@ class ShellCommandClassificationResolver extends ModelResolver
      */
     private static function readClassifiedAmong(JournalBuilder $query, array $programs): array
     {
-        if ($programs === []) {
+        if (! self::hasPrograms($programs)) {
             return [];
         }
 
         $classified = $query->ofPrograms($programs)->limit(count($programs))->pluck('program');
 
         return array_values($classified->all());
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $programs
+     *
+     * @phpstan-assert-if-true !array{} $programs
+     */
+    private static function hasPrograms(array $programs): bool
+    {
+        return ! ($programs === []);
     }
 }

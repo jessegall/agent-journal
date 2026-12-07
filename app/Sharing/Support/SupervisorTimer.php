@@ -26,11 +26,16 @@ final class SupervisorTimer
      */
     public function runIfDue(int $now): void
     {
-        if ($now < $this->dueAt) {
+        if ($this->isBeforeDeadline($now)) {
             return;
         }
 
         ($this->work)();
         $this->dueAt = $now + $this->intervalSeconds;
+    }
+
+    private function isBeforeDeadline(int $now): bool
+    {
+        return $now < $this->dueAt;
     }
 }

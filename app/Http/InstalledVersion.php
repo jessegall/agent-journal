@@ -69,7 +69,7 @@ final readonly class InstalledVersion implements InstalledVersionContract
      */
     private function labelOf(string $commit, string|null $branch = null, string|null $tag = null): string
     {
-        if ($branch === 'main' && $tag !== null && $tag !== '') {
+        if ($this->isTaggedMainBuild($branch, $tag)) {
             return $tag;
         }
 
@@ -89,5 +89,11 @@ final readonly class InstalledVersion implements InstalledVersionContract
         }
 
         return trim($git->output());
+    }
+
+    /** @phpstan-assert-if-true !=null $tag */
+    private function isTaggedMainBuild(string|null $branch = null, string|null $tag = null): bool
+    {
+        return $branch === 'main' && $tag !== null && $tag !== '';
     }
 }

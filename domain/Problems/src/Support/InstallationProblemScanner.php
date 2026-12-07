@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Problems\Support;
 
 use App\Installation\Dtos\InstallationFailure;
+use App\Installation\Dtos\InstallationProblemSnapshot;
 use App\Installation\Dtos\InstallationService;
 use App\Installation\Enums\InstallationFaultCode;
 use App\Support\Resolver\Attributes\Resolver;
@@ -58,7 +59,7 @@ final readonly class InstallationProblemScanner
         $active = $this->active($keys);
 
         foreach ($subjects as $subject) {
-            if (! in_array($subject->key(), $active, true)) {
+            if (! self::isAlreadyActive($subject, $active)) {
                 yield $subject;
             }
         }
@@ -74,7 +75,7 @@ final readonly class InstallationProblemScanner
         $snapshot = $scan->installation;
 
         // A subject the scan does not read, such as a browser error, stays as recorded; the owner may ignore it.
-        if (! $subject->type->isScanned() || ! $snapshot->isAvailable) {
+        if (! self::canReadSubject($subject, $snapshot)) {
             return ProblemCheck::unavailable();
         }
 
@@ -91,7 +92,7 @@ final readonly class InstallationProblemScanner
         }
 
         // A service the supervisor still tries keeps what was recorded: it opens nothing and closes nothing.
-        if (! $failure->isExhausted) {
+        if (! self::hasGivenUp($failure)) {
             return ProblemCheck::unavailable();
         }
 
@@ -154,10 +155,32 @@ final readonly class InstallationProblemScanner
      */
     private function active(array $keys): array
     {
-        if ($keys === []) {
+        if (! $this->hasSubjectKeys($keys)) {
             return [];
         }
 
         return $this->problem->activeKeysAmong($keys)->resolve();
+    }
+
+    /** @param  array<array-key, mixed>  $keys */
+    private function hasSubjectKeys(array $keys): bool
+    {
+        return ! ($keys === []);
+    }
+
+    /** @param array<mixed> $active */
+    private static function isAlreadyActive(ProblemSubject $subject, array $active): bool
+    {
+        return in_array($subject->key(), $active, true);
+    }
+
+    private static function canReadSubject(ProblemSubject $subject, InstallationProblemSnapshot $snapshot): bool
+    {
+        return $subject->type->isScanned() && $snapshot->isAvailable;
+    }
+
+    private static function hasGivenUp(InstallationFailure $failure): bool
+    {
+        return $failure->isExhausted;
     }
 }

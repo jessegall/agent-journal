@@ -31,7 +31,7 @@ final class FileChangeList extends Dto
     {
         preg_match_all(self::PATCH_FILE_LINE, $patch, $matches, PREG_SET_ORDER);
 
-        if ($matches === []) {
+        if (self::hasNoMatches($matches)) {
             throw UnreadablePayload::forValue('patch', 'without a file');
         }
 
@@ -73,7 +73,7 @@ final class FileChangeList extends Dto
     {
         $path = trim($match[2]);
 
-        if (in_array($path, $movedSources, true)) {
+        if (self::wasMoved($path, $movedSources)) {
             return new FileChange($path, FileOperation::Delete);
         }
 
@@ -100,5 +100,20 @@ final class FileChangeList extends Dto
     private static function destinationsOf(array $moves): array
     {
         return array_map(fn (array $move) => new FileChange(trim($move[2]), FileOperation::Write), $moves);
+    }
+
+    /** @param  array<array-key, mixed>  $movedSources */
+    private static function wasMoved(string $path, array $movedSources): bool
+    {
+        return in_array($path, $movedSources, true);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $matches
+     * @phpstan-assert-if-true array{} $matches
+     */
+    private static function hasNoMatches(array $matches): bool
+    {
+        return $matches === [];
     }
 }

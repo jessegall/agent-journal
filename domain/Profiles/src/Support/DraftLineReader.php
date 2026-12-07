@@ -32,7 +32,7 @@ final readonly class DraftLineReader
     {
         $before = substr($source, 0, $change->start);
 
-        if ($change->before === '' && $change->start > 0 && $source[$change->start - 1] === "\n") {
+        if (self::startsAtNewLine($change, $source)) {
             $before = substr($before, 0, -1);
         }
 
@@ -43,5 +43,10 @@ final readonly class DraftLineReader
         }
 
         return $previousBreak + 1;
+    }
+
+    private static function startsAtNewLine(\Domain\Profiles\Dtos\DraftReplacement $change, string $source): bool
+    {
+        return $change->before === '' && $change->start > 0 && $source[$change->start - 1] === "\n";
     }
 }

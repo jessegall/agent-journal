@@ -150,14 +150,13 @@ final class HooksServiceProvider extends ServiceProvider
      */
     private static function baseStateOf(mixed $entry): string
     {
-        if (! is_string($entry) || ! Reflector::exists($entry)) {
+        if (self::hasInvalidStopStateClass($entry)) {
             throw InvalidBaseState::for(self::entryName($entry));
         }
 
         $type = Reflector::of($entry);
 
-        if (! $type->isSubclassOf(AgentState::class)
-            || ! StateBuilder::startsFrom($type->name(), SessionStart::class)) {
+        if (self::hasInvalidStateType($type)) {
             throw InvalidBaseState::for($entry);
         }
 
@@ -174,7 +173,7 @@ final class HooksServiceProvider extends ServiceProvider
 
     private static function entryName(mixed $entry): string
     {
-        if (is_string($entry)) {
+        if (self::isEntryText($entry)) {
             return $entry;
         }
 
@@ -262,5 +261,24 @@ final class HooksServiceProvider extends ServiceProvider
     {
         $this->app->extend('events', self::stateEventDispatcher(...));
         Event::clearResolvedInstance('events');
+    }
+
+    /** @phpstan-assert-if-true string $entry */
+    private static function isEntryText(mixed $entry): bool
+    {
+        return is_string($entry);
+    }
+
+    /** @phpstan-assert-if-false =string $entry */
+    private static function hasInvalidStopStateClass(mixed $entry): bool
+    {
+        return ! is_string($entry) || ! Reflector::exists($entry);
+    }
+
+    /** @param  \App\Support\Reflection\Reflector<*>  $type */
+    private static function hasInvalidStateType(\App\Support\Reflection\Reflector $type): bool
+    {
+        return ! $type->isSubclassOf(AgentState::class)
+            || ! StateBuilder::startsFrom($type->name(), SessionStart::class);
     }
 }

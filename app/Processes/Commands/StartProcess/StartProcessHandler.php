@@ -65,7 +65,7 @@ final readonly class StartProcessHandler implements CommandHandler
 
         $program = $this->firstProgram($parsed);
 
-        if ($program !== null && $command->reader !== null) {
+        if ($this->hasRequestedProgramReader($program, $command)) {
             yield new ClassifyShellCommandCommand(program: $program, group: $command->group);
             yield new WriteShellCommandReaderCommand(program: $program, reader: $command->reader);
         }
@@ -85,7 +85,7 @@ final readonly class StartProcessHandler implements CommandHandler
      */
     private function noticeOf(WatchedLine $watched): string|null
     {
-        if (! $watched->hasDroppedPipe) {
+        if (! $this->hasDroppedPipe($watched)) {
             return null;
         }
 
@@ -123,7 +123,7 @@ final readonly class StartProcessHandler implements CommandHandler
     ): StartedProcess|ProcessRefusalData {
         $outcome = $result->outcome;
 
-        if ($outcome instanceof ProcessRefusalData) {
+        if ($this->isProcessRefusalData($outcome)) {
             return $outcome;
         }
 
@@ -133,5 +133,25 @@ final readonly class StartProcessHandler implements CommandHandler
         $output->moveOn(0);
 
         return new StartedProcess($output->number, $this->noticeOf($watched));
+    }
+
+    /** @phpstan-assert-if-true ProcessRefusalData $outcome */
+    private function isProcessRefusalData(mixed $outcome): bool
+    {
+        return $outcome instanceof ProcessRefusalData;
+    }
+
+    /** @phpstan-assert-if-true !=null $program */
+    private function hasRequestedProgramReader(
+        string|null $program,
+        \App\Processes\Commands\StartProcess\StartProcessCommand $command,
+    ): bool
+    {
+        return $program !== null && $command->reader !== null;
+    }
+
+    private function hasDroppedPipe(\App\Processes\Dtos\WatchedLine $watched): bool
+    {
+        return (bool) ($watched->hasDroppedPipe);
     }
 }

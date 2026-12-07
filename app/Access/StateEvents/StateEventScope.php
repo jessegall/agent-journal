@@ -84,7 +84,7 @@ final class StateEventScope
         $audience = $this->audiences[0] ?? null;
         $current = None::create();
 
-        if ($audience !== null && $this->isCurrent($audience)) {
+        if ($this->hasCurrentAudience($audience)) {
             $current = new Some($audience);
         }
 
@@ -103,7 +103,7 @@ final class StateEventScope
         $actor = $this->actors->actor();
         $context = $this->session->context();
 
-        if ($context->isEmpty() || ! $actor->isAgentOf($context->get()->agentId)) {
+        if ($this->hasNoMatchingAgent($context, $actor)) {
             return None::create();
         }
 
@@ -169,7 +169,7 @@ final class StateEventScope
      */
     private function audienceFor(array $targets, Option $grant): array
     {
-        if ($targets === [] || ! $this->actors->hasActor()) {
+        if ($this->hasNoDeliveryAudience($targets)) {
             return [];
         }
 
@@ -187,5 +187,26 @@ final class StateEventScope
         return $this->actors->hasActor()
             && $this->actors->actor() == $audience->actor
             && $this->actors->authority() === $audience->authority;
+    }
+
+    /** @phpstan-assert-if-true !=null $audience */
+    private function hasCurrentAudience(\App\Access\StateEvents\StateEventAudience|null $audience = null): bool
+    {
+        return $audience !== null && $this->isCurrent($audience);
+    }
+
+    /** @param  \PhpOption\Option<*>  $context */
+    private function hasNoMatchingAgent(\PhpOption\Option $context, \App\Actors\ActorReference $actor): bool
+    {
+        return $context->isEmpty() || ! $actor->isAgentOf($context->get()->agentId);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $targets
+     * @phpstan-assert-if-false !=array{} $targets
+     */
+    private function hasNoDeliveryAudience(array $targets): bool
+    {
+        return $targets === [] || ! $this->actors->hasActor();
     }
 }

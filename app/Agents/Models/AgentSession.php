@@ -221,11 +221,11 @@ final class AgentSession extends JournalModel implements RootModel
             return false;
         }
 
-        if ($this->work_container_id === $containerId) {
+        if ($this->hasSameContainer($containerId)) {
             return in_array($this->work_container_generation, [$generation, $generation + 1], true);
         }
 
-        if ($this->work_container_generation !== $generation) {
+        if ($this->hasDifferentContainerGeneration($generation)) {
             return false;
         }
 
@@ -988,5 +988,15 @@ final class AgentSession extends JournalModel implements RootModel
     public function skillReadEntries(): HasMany
     {
         return $this->hasMany(SkillReadEntry::class, 'session_id');
+    }
+
+    private function hasSameContainer(string $containerId): bool
+    {
+        return $this->work_container_id === $containerId;
+    }
+
+    private function hasDifferentContainerGeneration(int $generation): bool
+    {
+        return $this->work_container_generation !== $generation;
     }
 }

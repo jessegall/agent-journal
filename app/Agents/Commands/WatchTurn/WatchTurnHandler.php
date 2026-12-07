@@ -47,7 +47,7 @@ final readonly class WatchTurnHandler implements CommandHandler
 
         $turn = $found->get();
 
-        if ($turn->status !== SessionTurnStatus::Running || $turn->container_id === null) {
+        if ($this->hasNoRunningContainer($turn)) {
             return false;
         }
 
@@ -67,7 +67,7 @@ final readonly class WatchTurnHandler implements CommandHandler
         $turn->exit();
         $run = $exit->get();
 
-        if ($run->failure === null || $turn->wasKilled()) {
+        if ($this->hasNoUnexpectedFailure($run, $turn)) {
             $session->endTurn(true);
 
             return false;
@@ -76,5 +76,18 @@ final readonly class WatchTurnHandler implements CommandHandler
         $session->failTurn($run->failure);
 
         return false;
+    }
+
+    private function hasNoRunningContainer(\App\Sessions\Models\SessionTurn $turn): bool
+    {
+        return $turn->status !== SessionTurnStatus::Running || $turn->container_id === null;
+    }
+
+    private function hasNoUnexpectedFailure(
+        \App\Drivers\Dtos\RunExit $run,
+        \App\Sessions\Models\SessionTurn $turn,
+    ): bool
+    {
+        return $run->failure === null || $turn->wasKilled();
     }
 }

@@ -58,7 +58,7 @@ final readonly class ProjectCommandService
         $run = $this->gitRun($folder, $sessionProjectId);
         $receipt = $this->result($run);
 
-        if (! $receipt instanceof GitObservationReceiptData) {
+        if (! $this->isGitObservationReceiptData($receipt)) {
             throw ProjectFolderReceiptMissing::forOperation($run->subject_key);
         }
 
@@ -100,7 +100,7 @@ final readonly class ProjectCommandService
 
         $receipt = $this->result($run);
 
-        if (! $receipt instanceof ProjectCloneReceiptData) {
+        if (! $this->isProjectCloneReceiptData($receipt)) {
             throw ProjectFolderReceiptMissing::forOperation($operationId);
         }
 
@@ -112,7 +112,7 @@ final readonly class ProjectCommandService
         $reader = RoutineRecord::readerForId(ReadRoutineRun::class, $runId);
         $run = $reader->read()->getOrElse(null);
 
-        if ($run === null || ! $run->status->isRunnable()) {
+        if ($this->hasNoRunnableCommand($run)) {
             return false;
         }
 
@@ -125,7 +125,7 @@ final readonly class ProjectCommandService
     {
         $running = $this->started($run);
 
-        if ($running === null || $running->deadline()->lessThanOrEqualTo(CarbonImmutable::now())) {
+        if ($this->hasNoActiveCommand($running)) {
             return;
         }
 
@@ -141,7 +141,7 @@ final readonly class ProjectCommandService
         $reader = RoutineRecord::readerForId(ReadRoutineRun::class, $runId);
         $run = $reader->read()->getOrElse(null);
 
-        if ($run === null || ! $run->status->isRunnable()) {
+        if ($this->hasNoRunnableCommand($run)) {
             return;
         }
 
@@ -156,7 +156,7 @@ final readonly class ProjectCommandService
     {
         $result = $this->payload->recordedAt($run, self::START_POSITION, [RunningProjectCommand::class]);
 
-        if ($result instanceof RunningProjectCommand) {
+        if ($this->isRunningProjectCommand($result)) {
             return $result;
         }
 
@@ -171,10 +171,50 @@ final readonly class ProjectCommandService
 
         $result = $this->payload->completed($run, ProjectCloneRegistration::RECEIPTS);
 
-        if ($result instanceof ProjectCloneReceiptData || $result instanceof GitObservationReceiptData) {
+        if ($this->hasCommandReceipt($result)) {
             return $result;
         }
 
         throw ProjectFolderReceiptMissing::forOperation($run->subject_key);
+    }
+
+    /** @phpstan-assert-if-true GitObservationReceiptData $receipt */
+    private function isGitObservationReceiptData(
+        ProjectCloneReceiptData|GitObservationReceiptData $receipt,
+    ): bool {
+        return $receipt instanceof GitObservationReceiptData;
+    }
+
+    /** @phpstan-assert-if-true ProjectCloneReceiptData $receipt */
+    private function isProjectCloneReceiptData(
+        ProjectCloneReceiptData|GitObservationReceiptData $receipt,
+    ): bool {
+        return $receipt instanceof ProjectCloneReceiptData;
+    }
+
+    /** @phpstan-assert-if-true RunningProjectCommand $result */
+    private function isRunningProjectCommand(mixed $result): bool
+    {
+        return $result instanceof RunningProjectCommand;
+    }
+
+    /** @phpstan-assert-if-false !=null $run */
+    private function hasNoRunnableCommand(\App\Bus\Routines\Models\RoutineRun|null $run = null): bool
+    {
+        return $run === null || ! $run->status->isRunnable();
+    }
+
+    /** @phpstan-assert-if-false !=null $running */
+    private function hasNoActiveCommand(
+        \App\Projects\Project\Routines\Data\RunningProjectCommand|null $running = null,
+    ): bool
+    {
+        return $running === null || $running->deadline()->lessThanOrEqualTo(CarbonImmutable::now());
+    }
+
+    /** @phpstan-assert-if-false !=\App\Projects\Data\ProjectCloneReceiptData $result */
+    private function hasCommandReceipt(mixed $result): bool
+    {
+        return $result instanceof ProjectCloneReceiptData || $result instanceof GitObservationReceiptData;
     }
 }

@@ -57,7 +57,7 @@ final readonly class EvidenceValidator
             ...$read->problems,
         ];
 
-        if ($consumed->offsets != $segment->stream_offsets) {
+        if ($this->recordsDifferentOffsets($consumed, $segment)) {
             $problems[] = $this->problem(ProblemCode::OutputIncomplete, 'The reader left captured bytes unread.');
         }
 
@@ -78,7 +78,7 @@ final readonly class EvidenceValidator
         $segment = SegmentRunResolver::one($result->segment_run_id)->resolve();
         $run = $this->run->forAnyoneWithId($segment->process_run_id)->one()->resolve();
 
-        if (! $result->isValid() || $this->runProblems($run, $segment) !== []) {
+        if ($this->hasInvalidRunEvidence($result, $run, $segment)) {
             throw EvidenceRefused::notValid($result->id);
         }
 
@@ -100,7 +100,7 @@ final readonly class EvidenceValidator
             $problems[] = $this->problem(ProblemCode::NotNormalRun, 'An evidence sample never gives a result.');
         }
 
-        if ($segment->lifecycle !== LifecycleStatus::Ended || $segment->end_type !== SegmentEndType::Exited) {
+        if ($this->hasNotExited($segment)) {
             $problems[] = $this->problem(ProblemCode::ExitUnavailable, 'The segment did not end with its own exit.');
         }
 
@@ -143,14 +143,54 @@ final readonly class EvidenceValidator
 
         $empty = $read->records === [];
 
-        if ($empty && $contract->output->isEmptyRefused()) {
+        if ($this->hasRefusedEmptyOutput($empty, $contract)) {
             $problems[] = $this->problem(ProblemCode::OutputMissing, 'The contract does not allow an empty output.');
         }
 
-        if ($problems !== []) {
+        if ($this->hasProblems($problems)) {
             return new OutputValidation($problems, ResultOutcome::Unavailable);
         }
 
         return new OutputValidation([], $this->resultOutcome($empty, $outcome));
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $problems
+     *
+     * @phpstan-assert-if-true !array{} $problems
+     */
+    private function hasProblems(array $problems): bool
+    {
+        return $problems !== [];
+    }
+
+    private function recordsDifferentOffsets(
+        \App\Processes\Data\ReaderCheckpoint $consumed,
+        \App\Processes\Models\SegmentRun $segment,
+    ): bool
+    {
+        return $consumed->offsets != $segment->stream_offsets;
+    }
+
+    private function hasInvalidRunEvidence(
+        \App\Processes\Models\OutputAssessment $result,
+        \App\Processes\Models\ProcessRun $run,
+        \App\Processes\Models\SegmentRun $segment,
+    ): bool
+    {
+        return ! $result->isValid() || $this->runProblems($run, $segment) !== [];
+    }
+
+    private function hasNotExited(\App\Processes\Models\SegmentRun $segment): bool
+    {
+        return $segment->lifecycle !== LifecycleStatus::Ended || $segment->end_type !== SegmentEndType::Exited;
+    }
+
+    private function hasRefusedEmptyOutput(
+        bool $empty,
+        \App\Processes\Declarations\Data\VerificationContract $contract,
+    ): bool
+    {
+        return $empty && $contract->output->isEmptyRefused();
     }
 }

@@ -264,7 +264,7 @@ final readonly class ClientManifest
     private function assertMarkedArtifacts(array $artifacts, string $digest): void
     {
         foreach ($artifacts as $path => $content) {
-            if (trim($content) === '' || ! str_contains($content, $digest)) {
+            if ($this->hasInvalidManifest($content, $digest)) {
                 throw ClientManifestInvalid::emptyOrUnmarked($path);
             }
         }
@@ -277,5 +277,10 @@ final readonly class ClientManifest
         $hash = sha1((string) $encoded);
 
         return substr($hash, 0, 12);
+    }
+
+    private function hasInvalidManifest(string $content, string $digest): bool
+    {
+        return trim($content) === '' || ! str_contains($content, $digest);
     }
 }

@@ -40,7 +40,7 @@ final readonly class FailTurnHandler implements CommandHandler
 
         $reserved = $session->turnOf($command->turnId)->filter(static fn (SessionTurn $turn) => $turn->isReserved());
 
-        if ($reserved->isEmpty() || $session->isDeparting()) {
+        if ($this->hasNoTurnToFail($reserved, $session)) {
             return;
         }
 
@@ -50,5 +50,11 @@ final readonly class FailTurnHandler implements CommandHandler
 
         $turn->fail();
         $session->endTurn(false);
+    }
+
+    /** @param  \PhpOption\Option<*>  $reserved */
+    private function hasNoTurnToFail(\PhpOption\Option $reserved, \App\Agents\Models\AgentSession $session): bool
+    {
+        return $reserved->isEmpty() || $session->isDeparting();
     }
 }

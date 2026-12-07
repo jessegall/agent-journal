@@ -62,7 +62,7 @@ final class StateEventActivity
 
     public function assertNotReentered(StackTarget $target): void
     {
-        if (isset($this->evaluating[$target->description()])) {
+        if ($this->isEvaluatingTarget($target)) {
             throw StateEventReentry::duringEvaluation($target);
         }
     }
@@ -75,7 +75,7 @@ final class StateEventActivity
      */
     public function delivering(Closure $work): mixed
     {
-        if (count($this->deliveries) >= self::MAXIMUM_DEPTH) {
+        if ($this->hasReachedDeliveryDepth()) {
             throw StateEventReentry::depth(self::MAXIMUM_DEPTH);
         }
 
@@ -99,11 +99,23 @@ final class StateEventActivity
         $key = $target->description()."/{$frame}/{$event}";
 
         foreach ($this->deliveries as $active) {
-            if (isset($active[$key])) {
+            $isActive = isset($active[$key]);
+
+            if ($isActive) {
                 throw StateEventReentry::cycle($target, $frame, $event);
             }
         }
 
         $this->deliveries[$delivery][$key] = true;
+    }
+
+    private function isEvaluatingTarget(\App\States\Data\StackTarget $target): bool
+    {
+        return isset($this->evaluating[$target->description()]);
+    }
+
+    private function hasReachedDeliveryDepth(): bool
+    {
+        return count($this->deliveries) >= self::MAXIMUM_DEPTH;
     }
 }

@@ -116,7 +116,7 @@ final readonly class ApplyTaskDependenciesHandler extends TaskCommandHandler
     {
         $baseVersion = $command->baseVersion;
 
-        if ($this->version->current($command->taskIds) !== $baseVersion) {
+        if ($this->hasChangedGraph($command, $baseVersion)) {
             throw TaskGraphChanged::since($baseVersion);
         }
     }
@@ -151,5 +151,13 @@ final readonly class ApplyTaskDependenciesHandler extends TaskCommandHandler
             $wait = $dependent->createTaskDependency($prerequisite, $actor);
             $wait->createTaskDependencyHistory(TaskDependencyChange::Added, $actor, null, $batchId);
         }
+    }
+
+    private function hasChangedGraph(
+        \Domain\Tasks\Commands\ApplyTaskDependencies\ApplyTaskDependenciesCommand $command,
+        string $baseVersion,
+    ): bool
+    {
+        return $this->version->current($command->taskIds) !== $baseVersion;
     }
 }

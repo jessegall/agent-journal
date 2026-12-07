@@ -93,7 +93,7 @@ final readonly class FileMarkdownExcerptReader implements MarkdownExcerptReader
             ) !== '',
         );
 
-        if ($title === null || $title->level !== 1 || $textBeforeTitle !== []) {
+        if ($this->hasNoLeadingTitle($title, $textBeforeTitle)) {
             throw SkillSourceInvalid::missingTitle($file);
         }
 
@@ -103,7 +103,7 @@ final readonly class FileMarkdownExcerptReader implements MarkdownExcerptReader
             throw SkillSourceInvalid::secondTitle($file, $secondTitle->heading);
         }
 
-        if ($title->heading === $name) {
+        if ($this->matchesHeading($title, $name)) {
             return $title;
         }
 
@@ -156,7 +156,7 @@ final readonly class FileMarkdownExcerptReader implements MarkdownExcerptReader
         $underlined = $next <= $lastLine && preg_match('/^ {0,3}(=+|-+)\s*$/', $markdown->lines($next, $next)) === 1;
         $start = $underlined ? $next + 1 : $next;
 
-        if ($start > $lastLine) {
+        if ($this->startsAfterLastLine($start, $lastLine)) {
             return '';
         }
 
@@ -168,7 +168,7 @@ final readonly class FileMarkdownExcerptReader implements MarkdownExcerptReader
      */
     private function sections(string $purpose): array
     {
-        if ($purpose === '') {
+        if (! $this->hasPurpose($purpose)) {
             return [];
         }
 
@@ -193,7 +193,7 @@ final readonly class FileMarkdownExcerptReader implements MarkdownExcerptReader
         foreach ($headings as $heading) {
             $key = Str::slug($heading->heading);
 
-            if ($key === '') {
+            if ($this->hasNoSectionKey($key)) {
                 throw SkillSourceInvalid::headingWithoutKey($file, $heading->heading);
             }
 
@@ -207,5 +207,37 @@ final readonly class FileMarkdownExcerptReader implements MarkdownExcerptReader
         }
 
         return $sections;
+    }
+
+    /** @phpstan-assert-if-true !'' $purpose */
+    private function hasPurpose(string $purpose): bool
+    {
+        return ! ($purpose === '');
+    }
+
+    private function matchesHeading(\App\Support\Text\Data\Section $title, string $name): bool
+    {
+        return $title->heading === $name;
+    }
+
+    private function startsAfterLastLine(int $start, int $lastLine): bool
+    {
+        return $start > $lastLine;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $textBeforeTitle
+     * @phpstan-assert-if-false !=null $title
+     * @phpstan-assert-if-false =array{} $textBeforeTitle
+     */
+    private function hasNoLeadingTitle(\App\Support\Text\Data\Section|null $title, array $textBeforeTitle): bool
+    {
+        return $title === null || $title->level !== 1 || $textBeforeTitle !== [];
+    }
+
+    /** @phpstan-assert-if-true '' $key */
+    private function hasNoSectionKey(string $key): bool
+    {
+        return $key === '';
     }
 }

@@ -141,7 +141,7 @@ final readonly class ShellRuleRegistry
     {
         $rules = Option::fromArraysValue($this->active, $program->family)->getOrElse([]);
 
-        if ($rules === []) {
+        if (! $this->hasRules($rules)) {
             $problem = AgentText::of('core.shell.no_rule_for_program', ['program' => $program->family]);
 
             return new UnresolvedFact(UnresolvedType::UnknownProgram, $node, $problem);
@@ -260,7 +260,7 @@ final readonly class ShellRuleRegistry
     {
         foreach ($rules as $index => $rule) {
             foreach (array_slice($rules, $index + 1) as $other) {
-                if ($rule->coversSameCommand($other) && ! $rule->arguments->isDisjointFrom($other->arguments)) {
+                if (self::hasOverlappingArguments($rule, $other)) {
                     throw ShellRuleConflict::overlapping($rule, $other);
                 }
             }
@@ -296,7 +296,7 @@ final readonly class ShellRuleRegistry
         $held = [];
 
         foreach ($standing as $rule) {
-            if ($rule->scope->type->isActiveUnreviewed() || in_array($rule, $approved, true)) {
+            if (self::canUseRule($rule, $approved)) {
                 $active[$rule->program->family][] = $rule;
             } else {
                 $held[] = $rule;
@@ -319,17 +319,17 @@ final readonly class ShellRuleRegistry
         foreach ($this->bySubcommandLength($rules) as $rule) {
             $length = $rule->subcommandLength($words);
 
-            if ($length < 0) {
+            if ($this->hasInvalidLength($length)) {
                 continue;
             }
 
             $refusals = $rule->arguments->check(array_slice($words, $length), $node);
 
-            if ($refusals === []) {
+            if ($this->hasNoRefusals($refusals)) {
                 return $rule;
             }
 
-            if ($length > $closestLength) {
+            if ($this->isLongerMatch($length, $closestLength)) {
                 [$closest, $closestLength] = [
                     $refusals[0],
                     $length,
@@ -338,5 +338,44 @@ final readonly class ShellRuleRegistry
         }
 
         return $closest;
+    }
+
+    /** @phpstan-assert-if-true !array{} $rules */
+    private function hasRules(mixed $rules): bool
+    {
+        return ! ($rules === []);
+    }
+
+    private function isLongerMatch(int $length, int $closestLength): bool
+    {
+        return $length > $closestLength;
+    }
+
+    private static function hasOverlappingArguments(
+        \App\Shell\Data\ShellRule $rule,
+        \App\Shell\Data\ShellRule $other,
+    ): bool
+    {
+        return $rule->coversSameCommand($other) && ! $rule->arguments->isDisjointFrom($other->arguments);
+    }
+
+    /** @param  array<array-key, mixed>  $approved */
+    private static function canUseRule(\App\Shell\Data\ShellRule $rule, array $approved): bool
+    {
+        return $rule->scope->type->isActiveUnreviewed() || in_array($rule, $approved, true);
+    }
+
+    private function hasInvalidLength(int $length): bool
+    {
+        return $length < 0;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $refusals
+     * @phpstan-assert-if-true array{} $refusals
+     */
+    private function hasNoRefusals(array $refusals): bool
+    {
+        return $refusals === [];
     }
 }

@@ -25,7 +25,7 @@ final readonly class CallKey
     {
         $key = $suppliedKey ?? Str::ulid()->toString();
 
-        if (preg_match(self::PATTERN, $key) !== 1) {
+        if ($this->hasInvalidKey($key)) {
             throw CallKeyInvalid::for($key);
         }
 
@@ -41,5 +41,10 @@ final readonly class CallKey
     public static function fromOption(string|null $option = null): self
     {
         return new self($option);
+    }
+
+    private function hasInvalidKey(string $key): bool
+    {
+        return preg_match(self::PATTERN, $key) !== 1;
     }
 }

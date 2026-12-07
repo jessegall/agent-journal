@@ -45,10 +45,16 @@ abstract readonly class PublicationSearchAccess extends ReadToolSearchAccess
      */
     private static function excerptAt(RecordLocation|null $location = null): PublicationLocation|null
     {
-        if ($location === null || ! PublicationLocation::isId($location->id)) {
+        if (self::hasNoPublicationLocation($location)) {
             return null;
         }
 
         return PublicationLocation::fromId($location->id);
+    }
+
+    /** @phpstan-assert-if-false !=null $location */
+    private static function hasNoPublicationLocation(\App\Search\Data\RecordLocation|null $location = null): bool
+    {
+        return $location === null || ! PublicationLocation::isId($location->id);
     }
 }

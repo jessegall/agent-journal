@@ -38,13 +38,13 @@ final readonly class WaitDispatcher
         $ready = $this->isReady($wait, $expired);
         $provedInTime = $hasEvidence && $ready;
 
-        if ($expired && $wait->await !== null && ! $provedInTime) {
+        if ($this->hasExpiredWithoutProof($expired, $wait, $provedInTime)) {
             $this->history->expire($run, $entry);
 
             return RoutineOutcome::failed('timeout');
         }
 
-        if (! $ready || ($entry->wasRecentlyCreated && ! $provedInTime)) {
+        if ($this->shouldKeepWaiting($ready, $entry, $provedInTime)) {
             return RoutineOutcome::pending();
         }
 
@@ -61,5 +61,23 @@ final readonly class WaitDispatcher
         }
 
         return ($wait->await->ready)();
+    }
+
+    private function hasExpiredWithoutProof(
+        bool $expired,
+        \App\Bus\Routines\WaitDefinition $wait,
+        bool $provedInTime,
+    ): bool
+    {
+        return $expired && $wait->await !== null && ! $provedInTime;
+    }
+
+    private function shouldKeepWaiting(
+        bool $ready,
+        \App\Bus\Routines\Models\RoutineEntry $entry,
+        bool $provedInTime,
+    ): bool
+    {
+        return ! $ready || ($entry->wasRecentlyCreated && ! $provedInTime);
     }
 }

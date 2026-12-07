@@ -101,7 +101,7 @@ final class ReflectedParameter
      */
     public function type(): Option
     {
-        if (isset($this->type)) {
+        if ($this->hasReadType()) {
             return $this->type;
         }
 
@@ -113,5 +113,10 @@ final class ReflectedParameter
     private function declaredAttributes(): DeclarationAttributeList
     {
         return $this->declaredAttributes;
+    }
+
+    private function hasReadType(): bool
+    {
+        return isset($this->type);
     }
 }

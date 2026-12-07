@@ -93,7 +93,7 @@ final class CreateReaderState extends AgentState implements FinishingState, Subj
      */
     public function onShellCommandClassified(ShellCommandClassified $event): void
     {
-        if (! in_array($event->program, $this->programs, true)) {
+        if (! $this->isRequestedProgram($event->program)) {
             $this->programs = [
                 ...$this->programs,
                 $event->program,
@@ -115,5 +115,10 @@ final class CreateReaderState extends AgentState implements FinishingState, Subj
     private function reminderText(): AgentText
     {
         return AgentText::of('core.processes.write_reader', ['programs' => implode(', ', $this->programs)]);
+    }
+
+    private function isRequestedProgram(string $program): bool
+    {
+        return in_array($program, $this->programs, true);
     }
 }

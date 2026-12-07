@@ -52,13 +52,13 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
     {
         $this->actors->actor();
 
-        if (count($records) > self::LARGEST_BATCH) {
+        if ($this->exceedsBatchLimit($records)) {
             throw InvalidAssignmentPage::forRecordCount(count($records));
         }
 
         $visibleIdsByType = $this->visibleIdsByType($records);
 
-        if ($visibleIdsByType === []) {
+        if (! $this->hasVisibleIdsByType($visibleIdsByType)) {
             return new AssignmentSet([]);
         }
 
@@ -77,7 +77,7 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
             $heldIds = $this->record->heldOrSharedRecordIds($holder, $shared, $type, $examinedUpTo, $batch);
             $candidates = $heldIds->resolve();
 
-            if ($candidates === []) {
+            if ($this->hasNoCandidates($candidates)) {
                 return new RecordIdPage($ids);
             }
 
@@ -96,16 +96,18 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
             foreach ($candidates as $candidate) {
                 $examinedUpTo = $candidate;
 
-                if (in_array($candidate, $visible, true)) {
+                if ($this->isVisibleCandidate($candidate, $visible)) {
                     $ids[] = $candidate;
                 }
 
-                if (count($ids) === $page->limit) {
+                if ($this->fillsPage($ids, $page)) {
                     return new RecordIdPage($ids, $examinedUpTo);
                 }
             }
 
-            if (count($candidates) < self::LARGEST_BATCH) {
+            $candidateCount = count($candidates);
+
+            if ($candidateCount < self::LARGEST_BATCH) {
                 return new RecordIdPage($ids);
             }
         }
@@ -204,5 +206,42 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
         $held = $assignments->map(fn (AssignmentRecord $assignment) => $assignment->to_assignment)->all();
 
         return new AssignmentSet([...$held]);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $visibleIdsByType
+     *
+     * @phpstan-assert-if-true !array{} $visibleIdsByType
+     */
+    private function hasVisibleIdsByType(array $visibleIdsByType): bool
+    {
+        return ! ($visibleIdsByType === []);
+    }
+
+    /** @param  array<array-key, mixed>  $ids */
+    private function fillsPage(array $ids, \App\Support\IdListPage $page): bool
+    {
+        return count($ids) === $page->limit;
+    }
+
+    /** @param  array<array-key, mixed>  $records */
+    private function exceedsBatchLimit(array $records): bool
+    {
+        return count($records) > self::LARGEST_BATCH;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $candidates
+     * @phpstan-assert-if-true array{} $candidates
+     */
+    private function hasNoCandidates(array $candidates): bool
+    {
+        return $candidates === [];
+    }
+
+    /** @param  array<array-key, mixed>  $visible */
+    private function isVisibleCandidate(string $candidate, array $visible): bool
+    {
+        return in_array($candidate, $visible, true);
     }
 }

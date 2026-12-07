@@ -124,7 +124,7 @@ final readonly class ReadAdmission implements ReadAdmissionContract
 
     private static function holds(AllowedNameList $targets, ReadRequest $request): bool
     {
-        if ($request->isDiscovery) {
+        if (self::isDiscoveryRequest($request)) {
             return ! $targets->hasNoneAllowed();
         }
 
@@ -175,5 +175,10 @@ final readonly class ReadAdmission implements ReadAdmissionContract
         }
 
         return $this->scoped($request, $profile->authorization);
+    }
+
+    private static function isDiscoveryRequest(\App\Support\Reads\Data\ReadRequest $request): bool
+    {
+        return (bool) ($request->isDiscovery);
     }
 }

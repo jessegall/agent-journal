@@ -42,12 +42,18 @@ final readonly class UnassignHandler extends AssignmentCommandHandler
     {
         $selection = $command->selection;
 
-        if ($selection instanceof RecordIdentity) {
+        if ($this->isRecordIdentity($selection)) {
             return $this->taken($selection, $command->expected);
         }
 
         [$group, $finished] = $this->expectedGroup($selection, $command->expected);
 
         return $this->groupCleared($group, $finished);
+    }
+
+    /** @phpstan-assert-if-true RecordIdentity $selection */
+    private function isRecordIdentity(mixed $selection): bool
+    {
+        return $selection instanceof RecordIdentity;
     }
 }

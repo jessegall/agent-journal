@@ -123,10 +123,16 @@ final readonly class LogCommand implements CommandMiddleware
 
     private function outcome(Throwable $failure): string
     {
-        if ($failure instanceof CommandRefusal) {
+        if ($this->isCommandRefusal($failure)) {
             return 'refused: '.class_basename($failure);
         }
 
         return 'failed: '.class_basename($failure);
+    }
+
+    /** @phpstan-assert-if-true CommandRefusal $failure */
+    private function isCommandRefusal(Throwable $failure): bool
+    {
+        return $failure instanceof CommandRefusal;
     }
 }

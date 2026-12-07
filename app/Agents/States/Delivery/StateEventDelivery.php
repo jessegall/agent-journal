@@ -101,7 +101,7 @@ final readonly class StateEventDelivery
 
         $targets = $this->targetsFor($admitted);
 
-        if ($targets === []) {
+        if (! $this->hasDeliveryTargets($targets)) {
             $this->assertTargetAvailable($event);
 
             return;
@@ -117,7 +117,7 @@ final readonly class StateEventDelivery
     {
         $event = $dispatch->event;
 
-        if ($event instanceof PushesWork) {
+        if ($this->isPushesWork($event)) {
             $listening = $this->stacks->listeningTo($event);
 
             if ($this->hasTarget($listening, $event->target)) {
@@ -136,8 +136,7 @@ final readonly class StateEventDelivery
         if ($this->declarations->hasScriptListener($event)) {
             foreach ($dispatch->scriptAudience as $audience) {
                 foreach ($audience->targets as $target) {
-                    if ($this->stacks->holdsScript($target)
-                        && ! $this->hasTarget($targets, $target)) {
+                    if ($this->isNewScriptTarget($target, $targets)) {
                         $targets[] = $target;
                     }
                 }
@@ -185,7 +184,7 @@ final readonly class StateEventDelivery
         $event = $dispatch->event;
 
         if ($stack->isEmpty()) {
-            if ($event instanceof PushesWork) {
+            if ($this->isPushesWork($event)) {
                 throw StackTargetRefused::forTarget($target->description());
             }
 
@@ -199,8 +198,7 @@ final readonly class StateEventDelivery
         $before = $stackAfter->snapshot();
 
         foreach ($this->selector->forEvent($stackAfter, $dispatch->event) as $selection) {
-            if ($selection->receiver instanceof ScriptedMomentRunner
-                && ! $this->canScriptHear($dispatch, $target, $selection)) {
+            if ($this->isScriptListenerExcluded($dispatch, $target, $selection)) {
                 continue;
             }
 
@@ -217,7 +215,7 @@ final readonly class StateEventDelivery
                 }
             }
 
-            if ($result->work instanceof RecoveryOfferList) {
+            if ($this->hasRecoveryOffers($result)) {
                 $recovered = $this->recover($stackAfter, $result->work, $selection);
                 $stackAfter = $recovered->stack;
 
@@ -227,7 +225,7 @@ final readonly class StateEventDelivery
                 ];
             }
 
-            if (! $event instanceof PushesWork || ! $result->work instanceof WorkPush) {
+            if ($this->hasNoWorkPush($event, $result)) {
                 continue;
             }
 
@@ -236,7 +234,7 @@ final readonly class StateEventDelivery
             }
         }
 
-        if ($event instanceof PushesWork) {
+        if ($this->isPushesWork($event)) {
             if ($workPush === null) {
                 throw StackTargetRefused::forTarget($target->description());
             }
@@ -280,14 +278,14 @@ final readonly class StateEventDelivery
             $state = $offer instanceof RecoveryOffer ? $offer->state : $offer;
             $ready = $recovered->withoutExposedInactive();
 
-            if ($ready->hasCapacity() || $ready->holdsLive($state)) {
+            if ($this->canAcceptState($ready, $state)) {
                 $recovered = $ready->withStateOnTop($state);
             }
 
             $accepted = $recovered->holdsLive($state);
             $candidate->send($accepted);
 
-            if ($accepted && $offer instanceof RecoveryOffer) {
+            if ($this->acceptedRecoveryOffer($accepted, $offer)) {
                 $receipts[] = StateEventResult::fromSelection($selection, [$offer->whenAccepted]);
             }
 
@@ -303,7 +301,7 @@ final readonly class StateEventDelivery
 
     private function receiptFor(AgentStack $stack, AgentState $state): StateEventResult|null
     {
-        if (! $state instanceof RecordsWorkAcceptance) {
+        if (! $this->isRecordsWorkAcceptance($state)) {
             return null;
         }
 
@@ -323,11 +321,11 @@ final readonly class StateEventDelivery
         $state = $push->state;
         $held = $stack->holdsLive($state);
 
-        if ($push->mode === PushMode::Focus && ! $held) {
+        if ($this->needsFocusedWork($push, $held)) {
             throw FrameNotHeld::for($state, $target);
         }
 
-        if ($held && $push->mode !== PushMode::Activate) {
+        if ($this->shouldReuseWork($held, $push)) {
             return $stack->withLiveFrameLifted($state);
         }
 
@@ -365,8 +363,8 @@ final readonly class StateEventDelivery
 
         $reply = $selection->replyEvent($event);
 
-        if ($reply instanceof StackWork) {
-            if ($selection->receiver instanceof Behaviour) {
+        if ($this->isStackWork($reply)) {
+            if ($this->isBehaviourListener($selection)) {
                 throw StateReplyRefused::notAnEffect($selection->method->name, $reply);
             }
 
@@ -418,7 +416,7 @@ final readonly class StateEventDelivery
 
         // A failure after the commit is the state delivery's own listener failure: reported, never thrown to the producer.
         // One received at once, with no transaction around it, belongs to whoever dispatched the fact.
-        if (! $dispatch->isAfterCommit) {
+        if (! $this->isAfterCommit($dispatch)) {
             throw $failure;
         }
 
@@ -452,14 +450,14 @@ final readonly class StateEventDelivery
     {
         $event = $admitted->event;
 
-        if ($event instanceof PushesWork && ! $admitted->admits($event->target)) {
+        if ($this->refusesWorkTarget($admitted, $event)) {
             throw StackTargetRefused::forTarget($event->target->description());
         }
     }
 
     private function assertTargetAvailable(Event $event): void
     {
-        if ($event instanceof PushesWork) {
+        if ($this->isPushesWork($event)) {
             $this->stacks->assertOpen($event->target);
 
             throw StackTargetRefused::forTarget($event->target->description());
@@ -478,5 +476,103 @@ final readonly class StateEventDelivery
         } catch (Throwable $failure) {
             $this->notifyFailure($dispatch, $progress->stage, $failure);
         }
+    }
+
+    /** @phpstan-assert-if-true PushesWork $event */
+    private function isPushesWork(mixed $event): bool
+    {
+        return $event instanceof PushesWork;
+    }
+
+    private function isScriptListenerExcluded(
+        StateEventDispatch $dispatch,
+        StackTarget $target,
+        SelectedStateMethod $selection,
+    ): bool {
+        return $selection->receiver instanceof ScriptedMomentRunner
+            && ! $this->canScriptHear($dispatch, $target, $selection);
+    }
+
+    /** @phpstan-assert-if-true =PushesWork $event */
+    private function refusesWorkTarget(StateEventDispatch $admitted, Event $event): bool
+    {
+        return $event instanceof PushesWork && ! $admitted->admits($event->target);
+    }
+
+    /** @phpstan-assert-if-true RecordsWorkAcceptance $state */
+    private function isRecordsWorkAcceptance(AgentState $state): bool
+    {
+        return $state instanceof RecordsWorkAcceptance;
+    }
+
+    /** @phpstan-assert-if-true StackWork $reply */
+    private function isStackWork(mixed $reply): bool
+    {
+        return $reply instanceof StackWork;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $targets
+     *
+     * @phpstan-assert-if-true !array{} $targets
+     */
+    private function hasDeliveryTargets(array $targets): bool
+    {
+        return ! ($targets === []);
+    }
+
+    /** @param  array<array-key, mixed>  $targets */
+    private function isNewScriptTarget(\App\States\Data\StackTarget $target, array $targets): bool
+    {
+        return $this->stacks->holdsScript($target)
+            && ! $this->hasTarget($targets, $target);
+    }
+
+    private function hasRecoveryOffers(\App\Agents\States\EventDelivery\StateEventResult $result): bool
+    {
+        return $result->work instanceof RecoveryOfferList;
+    }
+
+    /** @phpstan-assert-if-false =\App\Agents\Contracts\Events\PushesWork $event */
+    private function hasNoWorkPush(
+        \App\States\Contracts\Events\Event $event,
+        \App\Agents\States\EventDelivery\StateEventResult $result,
+    ): bool
+    {
+        return ! $event instanceof PushesWork || ! $result->work instanceof WorkPush;
+    }
+
+    private function canAcceptState(\App\States\AgentStack $ready, \App\States\AgentState $state): bool
+    {
+        return $ready->hasCapacity() || $ready->holdsLive($state);
+    }
+
+    /** @phpstan-assert-if-true =\App\States\Decisions\RecoveryOffer $offer */
+    private function acceptedRecoveryOffer(
+        bool $accepted,
+        \App\States\AgentState|\App\States\Decisions\RecoveryOffer $offer,
+    ): bool
+    {
+        return $accepted && $offer instanceof RecoveryOffer;
+    }
+
+    private function needsFocusedWork(\App\States\Decisions\WorkPush $push, bool $held): bool
+    {
+        return $push->mode === PushMode::Focus && ! $held;
+    }
+
+    private function shouldReuseWork(bool $held, \App\States\Decisions\WorkPush $push): bool
+    {
+        return $held && $push->mode !== PushMode::Activate;
+    }
+
+    private function isBehaviourListener(\App\States\SelectedStateMethod $selection): bool
+    {
+        return $selection->receiver instanceof Behaviour;
+    }
+
+    private function isAfterCommit(\App\Access\StateEvents\StateEventDispatch $dispatch): bool
+    {
+        return (bool) ($dispatch->isAfterCommit);
     }
 }

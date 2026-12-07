@@ -46,10 +46,16 @@ final readonly class PredicateScope implements Scope
      */
     private static function valueOf(mixed $argument, ResolverContext $context): mixed
     {
-        if ($argument instanceof Bind) {
+        if (self::isBind($argument)) {
             return $context->value($argument);
         }
 
         return $argument;
+    }
+
+    /** @phpstan-assert-if-true Bind $argument */
+    private static function isBind(mixed $argument): bool
+    {
+        return $argument instanceof Bind;
     }
 }

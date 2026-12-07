@@ -60,7 +60,7 @@ final readonly class InstallShippedReaderHandler implements CommandHandler
 
         $core = $reader->coreRuleIn($this->coreRules);
 
-        if ($this->rules->approvedFor($core->operation()) !== []) {
+        if ($this->hasApprovedRule($core)) {
             return false;
         }
 
@@ -128,5 +128,10 @@ final readonly class InstallShippedReaderHandler implements CommandHandler
         $approval = new OwnerApproval(1, 0, [$approvedReader], 'Core ships this reader.');
 
         return new ApproveRuleProposalCommand($proposal->id, $approval);
+    }
+
+    private function hasApprovedRule(\App\Shell\Data\ShellRule $core): bool
+    {
+        return $this->rules->approvedFor($core->operation()) !== [];
     }
 }

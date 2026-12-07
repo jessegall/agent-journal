@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Settings\Setting;
 
 use App\Agents\Enums\AccessType;
+use App\Http\Navigation\Contracts\GroupDeclaration;
 use App\Records\Models\SettingsRecord;
 use App\Settings\Contracts\Setting;
 use App\Settings\Declarations\ToggleGroup;
@@ -79,7 +80,7 @@ final readonly class SettingQuery
         $this->gate->authorize(AccessType::Edit->ability(), SettingsRecord::class);
         $group = $this->registry->groupAt($reference->owner, $reference->key);
 
-        if ($group instanceof ToggleGroup) {
+        if ($this->isToggleGroup($group)) {
             return $group;
         }
 
@@ -87,5 +88,11 @@ final readonly class SettingQuery
             $reference->owner,
             $reference->key,
         );
+    }
+
+    /** @phpstan-assert-if-true ToggleGroup $group */
+    private function isToggleGroup(GroupDeclaration $group): bool
+    {
+        return $group instanceof ToggleGroup;
     }
 }

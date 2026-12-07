@@ -55,7 +55,7 @@ final readonly class ReadHereDocumentBody implements Pipe
         while ($cursor->position < $body->end) {
             $character = $cursor->source[$cursor->position];
 
-            if ($character === '\\') {
+            if ($this->isEscape($character)) {
                 $cursor->position += 2;
 
                 continue;
@@ -82,7 +82,7 @@ final readonly class ReadHereDocumentBody implements Pipe
      */
     private function substitutionAt(LexerCursor $cursor, string $character): WordSegment|null
     {
-        if ($character !== '`' && ($character !== '$' || $cursor->at($cursor->position + 1) !== '(')) {
+        if ($this->hasNoCommandSubstitution($character, $cursor)) {
             return null;
         }
 
@@ -129,7 +129,7 @@ final readonly class ReadHereDocumentBody implements Pipe
             $lineEnd = $lineEnd === false ? $length : $lineEnd;
             $line = substr($cursor->source, $lineStart, $lineEnd - $lineStart);
 
-            if (HereDocument::comparedLine($stripsTabs, $line) === $delimiter) {
+            if ($this->matchesEndDelimiter($stripsTabs, $line, $delimiter)) {
                 $found = true;
                 $bodyEnd = $lineStart;
                 $cursor->position = min($lineEnd + 1, $length);
@@ -137,7 +137,7 @@ final readonly class ReadHereDocumentBody implements Pipe
                 break;
             }
 
-            if ($lineEnd === $length) {
+            if ($this->endsAtSourceEnd($lineEnd, $length)) {
                 break;
             }
 
@@ -161,5 +161,28 @@ final readonly class ReadHereDocumentBody implements Pipe
             word: $word,
             hereDocument: new HereDocument($delimiter, $isQuoted, $stripsTabs, $body),
         ));
+    }
+
+    private function endsAtSourceEnd(int $lineEnd, int $length): bool
+    {
+        return $lineEnd === $length;
+    }
+
+    private function isEscape(string $character): bool
+    {
+        return $character === '\\';
+    }
+
+    private function hasNoCommandSubstitution(
+        string $character,
+        \App\Processes\Grammar\Syntax\LexerCursor $cursor,
+    ): bool
+    {
+        return $character !== '`' && ($character !== '$' || $cursor->at($cursor->position + 1) !== '(');
+    }
+
+    private function matchesEndDelimiter(bool $stripsTabs, string $line, string $delimiter): bool
+    {
+        return HereDocument::comparedLine($stripsTabs, $line) === $delimiter;
     }
 }

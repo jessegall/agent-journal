@@ -43,7 +43,7 @@ final readonly class SessionTokenSource implements SessionTokenSourceContract
         $isPrivate = in_array(parse_url($journalUrl, PHP_URL_HOST), self::LOOPBACK_HOSTS, true)
             || $journalUrl === rtrim($this->privateJournalUrl, '/');
 
-        if (parse_url($journalUrl, PHP_URL_SCHEME) !== 'https' && ! $isPrivate) {
+        if ($this->hasInsecureJournalUrl($journalUrl, $isPrivate)) {
             throw SessionTokenRefused::insecureUrl($journalUrl);
         }
 
@@ -61,7 +61,7 @@ final readonly class SessionTokenSource implements SessionTokenSourceContract
         $key = $this->usable(AgentClientConfiguration::PROFILE);
         $revision = $this->usable(AgentClientConfiguration::PROFILE_REVISION);
 
-        if (preg_match('/^[1-9][0-9]{0,8}$/', $revision) !== 1) {
+        if ($this->hasValidRevision($revision)) {
             throw SessionTokenRefused::placeholder(AgentClientConfiguration::PROFILE_REVISION);
         }
 
@@ -72,10 +72,25 @@ final readonly class SessionTokenSource implements SessionTokenSourceContract
     {
         $credential = $this->start->value($name);
 
-        if (trim($credential) === '' || str_contains($credential, '${') || str_contains($credential, '<')) {
+        if ($this->hasInvalidCredential($credential)) {
             throw SessionTokenRefused::placeholder($name);
         }
 
         return $credential;
+    }
+
+    private function hasValidRevision(string $revision): bool
+    {
+        return preg_match('/^[1-9][0-9]{0,8}$/', $revision) !== 1;
+    }
+
+    private function hasInsecureJournalUrl(string $journalUrl, bool $isPrivate): bool
+    {
+        return parse_url($journalUrl, PHP_URL_SCHEME) !== 'https' && ! $isPrivate;
+    }
+
+    private function hasInvalidCredential(string $credential): bool
+    {
+        return trim($credential) === '' || str_contains($credential, '${') || str_contains($credential, '<');
     }
 }

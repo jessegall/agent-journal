@@ -80,8 +80,13 @@ final readonly class RestoreShellRuleHandler implements CommandHandler
         $activeRevision = $rule->active_revision;
         $expectedRevision = $command->expectedRevision;
 
-        if ($activeRevision !== $expectedRevision) {
+        if (self::hasChangedRevision($activeRevision, $expectedRevision)) {
             throw ClassificationRuleRefused::stale($rule->rule_id, $expectedRevision, $activeRevision);
         }
+    }
+
+    private static function hasChangedRevision(int $activeRevision, int $expectedRevision): bool
+    {
+        return $activeRevision !== $expectedRevision;
     }
 }

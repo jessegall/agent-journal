@@ -98,7 +98,7 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
         $agentIds = $agents->map(self::idOf(...))->all();
 
         foreach ($agents as $agent) {
-            if (! in_array($agent->parent_agent_id, $agentIds, true)) {
+            if (! $this->hasParentInChat($agent, $agentIds)) {
                 continue;
             }
 
@@ -128,5 +128,11 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
     private static function idOf(Agent $agent): string
     {
         return $agent->id;
+    }
+
+    /** @param  array<array-key, mixed>  $agentIds */
+    private function hasParentInChat(\App\Agents\Models\Agent $agent, array $agentIds): bool
+    {
+        return in_array($agent->parent_agent_id, $agentIds, true);
     }
 }

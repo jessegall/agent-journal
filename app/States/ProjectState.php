@@ -141,7 +141,7 @@ final class ProjectState extends AgentState implements AcknowledgesContextLine, 
         $held = $this->admission;
         $isRetiringOlderWork = $held !== null && ($version->recordId !== $held->id || $version->revision <= $held->revision);
 
-        if (! $this->matches($version) || $isRetiringOlderWork) {
+        if ($this->shouldIgnoreProjectVersion($version, $isRetiringOlderWork)) {
             return;
         }
 
@@ -155,7 +155,7 @@ final class ProjectState extends AgentState implements AcknowledgesContextLine, 
         $held = $this->admission;
         $isSeen = $held !== null && $version->recordId === $held->id && $version->revision <= $held->revision;
 
-        if ($isSeen || ! $this->matches($version) || ! AgentSessionResolver::one($version->sessionId)->resolve()->holdsProjectVersion($version)) {
+        if ($this->hasSeenOrObsoleteProjectVersion($isSeen, $version)) {
             return;
         }
 
@@ -194,7 +194,7 @@ final class ProjectState extends AgentState implements AcknowledgesContextLine, 
      */
     private function arrival(): ContextLine|StateReplyDecision
     {
-        if ($this->lastNotifiedRevision === $this->revision()) {
+        if ($this->hasNotifiedCurrentRevision()) {
             return StateReplyDecision::delegate();
         }
 
@@ -211,5 +211,26 @@ final class ProjectState extends AgentState implements AcknowledgesContextLine, 
         }
 
         return $this->admission->revision;
+    }
+
+    private function hasNotifiedCurrentRevision(): bool
+    {
+        return $this->lastNotifiedRevision === $this->revision();
+    }
+
+    private function shouldIgnoreProjectVersion(
+        \App\Sessions\Data\SessionProjectVersion $version,
+        bool $isRetiringOlderWork,
+    ): bool
+    {
+        return ! $this->matches($version) || $isRetiringOlderWork;
+    }
+
+    private function hasSeenOrObsoleteProjectVersion(
+        bool $isSeen,
+        \App\Sessions\Data\SessionProjectVersion $version,
+    ): bool
+    {
+        return $isSeen || ! $this->matches($version) || ! AgentSessionResolver::one($version->sessionId)->resolve()->holdsProjectVersion($version);
     }
 }

@@ -65,7 +65,7 @@ final class ScriptTemplate extends JournalModel implements RootModel
      */
     public function rename(string $name): void
     {
-        if ($name === $this->name) {
+        if ($this->hasSameName($name)) {
             return;
         }
 
@@ -118,5 +118,10 @@ final class ScriptTemplate extends JournalModel implements RootModel
     protected function matchingName(Builder $query, string $words): void
     {
         $query->whereLike('name', '%'.$words.'%');
+    }
+
+    private function hasSameName(string $name): bool
+    {
+        return $name === $this->name;
     }
 }

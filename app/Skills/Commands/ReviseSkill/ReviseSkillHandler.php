@@ -52,7 +52,7 @@ final readonly class ReviseSkillHandler implements CommandHandler
      */
     private function inputDigest(ReviseSkillCommand $command): string
     {
-        if ($command->draft instanceof SkillDraft) {
+        if ($this->hasSkillDraft($command)) {
             return hash('sha256', "{$command->skill}|{$command->expectedRevision}|".$command->draft->digest());
         }
 
@@ -66,7 +66,7 @@ final readonly class ReviseSkillHandler implements CommandHandler
         $skill->assertWritableAt($skill->currentRevision, $command->expectedRevision);
         $author = $this->writes->author();
 
-        if ($command->draft instanceof SkillDraft) {
+        if ($this->hasSkillDraft($command)) {
             $condition = $this->writes->checkedCondition($skill->key, $command->draft);
 
             return $this->writes->appendRevision($skill, $command->draft, $condition, $author);
@@ -76,5 +76,10 @@ final readonly class ReviseSkillHandler implements CommandHandler
         $condition = $this->writes->checkedCondition($skill->key, $restored->draft);
 
         return $this->writes->restoreFrom($skill, $restored, $condition, $author);
+    }
+
+    private function hasSkillDraft(\App\Skills\Commands\ReviseSkill\ReviseSkillCommand $command): bool
+    {
+        return $command->draft instanceof SkillDraft;
     }
 }

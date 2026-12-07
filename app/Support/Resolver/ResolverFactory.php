@@ -106,7 +106,7 @@ final class ResolverFactory
             $reader = $readers[$parameter->name()] ?? null;
             $isOneRecord = self::delegateNamedBy($parameter) === ModelResolver::ONE;
 
-            if ($isOneRecord && $reader instanceof ModelResolver && ! $reader->exists()) {
+            if (self::hasMissingRecord($isOneRecord, $reader)) {
                 return Some::create($reader::modelClass());
             }
         }
@@ -130,7 +130,7 @@ final class ResolverFactory
             $target = self::readerTargetOf($parameter);
             $readsOne = self::delegateNamedBy($parameter) === ModelResolver::ONE;
 
-            if ($readsOne && $target->isDefined() && Reflector::matchesType($target->get()::modelClass(), $model)) {
+            if (self::readsSourceModel($readsOne, $target, $model)) {
                 return Some::create($parameter->name());
             }
         }
@@ -267,13 +267,13 @@ final class ResolverFactory
         $isMarked = $parameter->attributes(ResolverAttribute::class)->first()->isDefined();
         $type = $parameter->type();
 
-        if ($isMarked || $type->isEmpty()) {
+        if (self::shouldSkipProperty($isMarked, $type)) {
             return None::create();
         }
 
         $declared = $type->get();
 
-        if (! $declared->namesClass() || ! self::isTargetResolver($declared->name())) {
+        if (self::hasNoTargetResolver($declared)) {
             return None::create();
         }
 
@@ -300,7 +300,7 @@ final class ResolverFactory
             return PaginatorResolver::inScope(self::everyRecord(...))->onPage($page);
         }
 
-        if (! in_array($delegate, self::DELEGATES_BY_ID, true)) {
+        if (! self::usesIdBinding($delegate)) {
             return $delegate::inScope(self::everyRecord(...));
         }
 
@@ -408,5 +408,39 @@ final class ResolverFactory
         }
 
         return $readers;
+    }
+
+    private static function usesIdBinding(string $delegate): bool
+    {
+        return in_array($delegate, self::DELEGATES_BY_ID, true);
+    }
+
+    /**
+     * @param  \App\Support\Resolver\Contracts\Resolver<*>|null  $reader
+     * @phpstan-assert-if-true =\App\Support\Resolver\ModelResolver<*, *> $reader
+     */
+    private static function hasMissingRecord(
+        bool $isOneRecord,
+        \App\Support\Resolver\Contracts\Resolver|null $reader = null,
+    ): bool
+    {
+        return $isOneRecord && $reader instanceof ModelResolver && ! $reader->exists();
+    }
+
+    /** @param  \PhpOption\Option<*>  $target */
+    private static function readsSourceModel(bool $readsOne, \PhpOption\Option $target, string $model): bool
+    {
+        return $readsOne && $target->isDefined() && Reflector::matchesType($target->get()::modelClass(), $model);
+    }
+
+    /** @param  \PhpOption\Option<*>  $type */
+    private static function shouldSkipProperty(bool $isMarked, \PhpOption\Option $type): bool
+    {
+        return $isMarked || $type->isEmpty();
+    }
+
+    private static function hasNoTargetResolver(\App\Support\Reflection\DeclaredType $declared): bool
+    {
+        return ! $declared->namesClass() || ! self::isTargetResolver($declared->name());
     }
 }

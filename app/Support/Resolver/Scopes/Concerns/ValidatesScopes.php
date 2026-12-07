@@ -43,16 +43,24 @@ trait ValidatesScopes
      */
     private static function madeScope(Scope|string $scope): Scope
     {
-        if ($scope instanceof Scope) {
+        if (self::isScope($scope)) {
             return $scope;
         }
 
         $constructor = Reflector::of($scope)->constructor();
 
-        if ($constructor->isDefined() && $constructor->get()->requiredParameterCount() > 0) {
+        $needsArguments = $constructor->isDefined() && $constructor->get()->requiredParameterCount() > 0;
+
+        if ($needsArguments) {
             throw ScopeRefused::needsArguments($scope);
         }
 
         return new $scope();
+    }
+
+    /** @phpstan-assert-if-true Scope $scope */
+    private static function isScope(Scope|string $scope): bool
+    {
+        return $scope instanceof Scope;
     }
 }

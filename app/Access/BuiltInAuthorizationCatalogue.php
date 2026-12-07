@@ -92,7 +92,7 @@ final class BuiltInAuthorizationCatalogue
         ];
 
         foreach ($definitions as $definition) {
-            if (is_a($definition->policy, ScriptEditorPolicy::class, true)) {
+            if (self::isScriptEditorPolicy($definition)) {
                 foreach ($definition->policy::editorAccesses() as $access) {
                     $grants[] = new PolicyGrant($definition->policy, $access);
                 }
@@ -107,5 +107,10 @@ final class BuiltInAuthorizationCatalogue
             'reads' => $orientation,
             'tools' => self::SCRIPT_EDITOR_TOOLS,
         ]);
+    }
+
+    private static function isScriptEditorPolicy(\App\Access\Dtos\PolicyDefinition $definition): bool
+    {
+        return is_a($definition->policy, ScriptEditorPolicy::class, true);
     }
 }

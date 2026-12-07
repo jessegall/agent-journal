@@ -94,7 +94,7 @@ final class PlansServiceProvider extends ServiceProvider
     private function registerExceptionResponses(ExceptionHandler $exceptions): void
     {
         // A missing plan is not found; a refused start is a form error on the start button.
-        if ($exceptions instanceof Handler) {
+        if ($this->isHandler($exceptions)) {
             $exceptions->map(
                 PlanMissing::class,
                 fn (PlanMissing $missingPlan) => new NotFoundHttpException(previous: $missingPlan),
@@ -104,5 +104,11 @@ final class PlansServiceProvider extends ServiceProvider
                 ->back(303)
                 ->withErrors(['start' => $refused->getMessage()]));
         }
+    }
+
+    /** @phpstan-assert-if-true Handler $exceptions */
+    private function isHandler(ExceptionHandler $exceptions): bool
+    {
+        return $exceptions instanceof Handler;
     }
 }

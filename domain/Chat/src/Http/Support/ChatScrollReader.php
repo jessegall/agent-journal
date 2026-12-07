@@ -51,7 +51,7 @@ final readonly class ChatScrollReader
     {
         $slots = $this->request->slots();
 
-        if ($slots === []) {
+        if (! $this->hasSlots($slots)) {
             return ChatScrollScopesData::from(['registration' => $this->request->registration(), 'scopes' => []]);
         }
 
@@ -74,14 +74,14 @@ final readonly class ChatScrollReader
         $scopes = [];
 
         foreach ($slots as $position) {
-            if (isset($position['runId'])) {
+            if ($this->hasTerminalPosition($position)) {
                 continue;
             }
 
             $record = $position['record'] ?? null;
             $admitted = $this->positionSubject($subject, $record);
 
-            if ($admitted === null || $admitted->binding !== ($position['binding'] ?? null)) {
+            if ($this->hasUnmatchedBinding($admitted, $position)) {
                 continue;
             }
 
@@ -89,7 +89,7 @@ final readonly class ChatScrollReader
             $token = $position['token'] ?? null;
             $previous = $this->previousOccurrence($token);
 
-            if ($token !== null && $previous !== null && $previous->matches($current)) {
+            if ($this->hasMatchingPreviousPosition($token, $previous, $current)) {
                 $scopes[] = $previous->descriptor($token);
 
                 continue;
@@ -110,7 +110,7 @@ final readonly class ChatScrollReader
     {
         $record = $this->request->editorRecord();
 
-        if ($record === null || $this->subject() === null) {
+        if ($this->hasNoChatSubject($record)) {
             return null;
         }
 
@@ -123,8 +123,8 @@ final readonly class ChatScrollReader
         $props = [];
 
         foreach ($this->request->requestedScrollProps() as $property) {
-            if (str_starts_with($property, 'terminalStatus_')) {
-                if ($this->request->occurrence() !== '') {
+            if ($this->isTerminalStatusProperty($property)) {
+                if ($this->hasOccurrence()) {
                     $props[$property] = $this->live->on(fn () => $this->read($property), LiveEventList::RUN_OUTPUT);
                 }
 
@@ -143,7 +143,7 @@ final readonly class ChatScrollReader
      */
     private function read(string $property): ChatItemsPageData|ScrollReadFailureData|TerminalStatusData|ScrollProp
     {
-        if (str_starts_with($property, 'terminal')) {
+        if ($this->isTerminalProperty($property)) {
             return $this->terminals->read($property, $this->subject());
         }
 
@@ -164,15 +164,14 @@ final readonly class ChatScrollReader
 
         $position = $this->historyPosition($before);
 
-        if ($before !== null && $position === null) {
+        if ($this->hasUnreadableHistoryPosition($before, $position)) {
             return $this->failure(ScrollReadStatus::Expired);
         }
 
         $anchor = $this->request->cursor('chatAnchor');
         $boundary = $position->entryId ?? $anchor;
 
-        if ($boundary !== null
-            && ! ChatResolver::one($descriptor->inboxId)->resolve()->hasChatMessage($boundary)) {
+        if ($this->hasUnknownHistoryBoundary($boundary, $descriptor)) {
             return $this->failure(ScrollReadStatus::Expired);
         }
 
@@ -215,7 +214,7 @@ final readonly class ChatScrollReader
         $inbox = InboxResolver::one($scope->inboxId)->resolve();
         $token = $this->request->cursor($scope->dockAfter);
 
-        if ($token !== null && ! $this->dock->accepts($inbox, $token)) {
+        if ($this->hasUnacceptedDockToken($token, $inbox)) {
             return $this->failure(ScrollReadStatus::Expired);
         }
 
@@ -230,7 +229,7 @@ final readonly class ChatScrollReader
         $token = $this->request->occurrence();
         $occurrence = $this->tokens->read($token);
 
-        if ($occurrence === null || $occurrence->host !== $this->request->host()) {
+        if ($this->hasNoHostOccurrence($occurrence)) {
             return null;
         }
 
@@ -250,7 +249,7 @@ final readonly class ChatScrollReader
     /** @return list<TerminalScrollScopeData> */
     private function terminalScopes(ChatScrollSubject|null $subject = null): array
     {
-        if ($subject === null && ($this->chat->selectedInbox()->isDefined() || $this->request->editorKey() !== null)) {
+        if ($this->hasUnresolvedChatSelection($subject)) {
             return [];
         }
 
@@ -321,7 +320,7 @@ final readonly class ChatScrollReader
 
     private function positionSubject(ChatScrollSubject|null $host = null, string|null $record = null): ChatScrollSubject|null
     {
-        if ($host === null || $record === null) {
+        if ($this->hasNoHostedRecord($host, $record)) {
             return $host;
         }
 
@@ -339,5 +338,119 @@ final readonly class ChatScrollReader
             bin2hex(random_bytes(16)),
             $record,
         );
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $slots
+     *
+     * @phpstan-assert-if-true !array{} $slots
+     */
+    private function hasSlots(array $slots): bool
+    {
+        return ! ($slots === []);
+    }
+
+    private function hasOccurrence(): bool
+    {
+        return $this->request->occurrence() !== '';
+    }
+
+    private function isTerminalProperty(string $property): bool
+    {
+        return str_starts_with($property, 'terminal');
+    }
+
+    /** @param  array<array-key, mixed>  $position */
+    private function hasTerminalPosition(array $position): bool
+    {
+        return isset($position['runId']);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $position
+     * @phpstan-assert-if-false !=null $admitted
+     */
+    private function hasUnmatchedBinding(
+        \Domain\Chat\Http\Support\ChatScrollSubject|null $admitted,
+        array $position,
+    ): bool
+    {
+        return $admitted === null || $admitted->binding !== ($position['binding'] ?? null);
+    }
+
+    /**
+     * @phpstan-assert-if-true !=null $token
+     * @phpstan-assert-if-true !=null $previous
+     */
+    private function hasMatchingPreviousPosition(
+        string|null $token,
+        \Domain\Chat\Http\Support\ChatOccurrence|null $previous,
+        \Domain\Chat\Http\Support\ChatOccurrence $current,
+    ): bool
+    {
+        return $token !== null && $previous !== null && $previous->matches($current);
+    }
+
+    /** @phpstan-assert-if-false !=null $record */
+    private function hasNoChatSubject(string|null $record = null): bool
+    {
+        return $record === null || $this->subject() === null;
+    }
+
+    private function isTerminalStatusProperty(string $property): bool
+    {
+        return str_starts_with($property, 'terminalStatus_');
+    }
+
+    /**
+     * @phpstan-assert-if-true !=null $before
+     * @phpstan-assert-if-true =null $position
+     */
+    private function hasUnreadableHistoryPosition(
+        string|null $before = null,
+        \Domain\Chat\Http\Support\ChatHistoryPosition|null $position = null,
+    ): bool
+    {
+        return $before !== null && $position === null;
+    }
+
+    /** @phpstan-assert-if-true !=null $boundary */
+    private function hasUnknownHistoryBoundary(
+        string|null $boundary,
+        \Domain\Chat\Data\ChatScrollScopeData $descriptor,
+    ): bool
+    {
+        return $boundary !== null
+            && ! ChatResolver::one($descriptor->inboxId)->resolve()->hasChatMessage($boundary);
+    }
+
+    /** @phpstan-assert-if-true !=null $token */
+    private function hasUnacceptedDockToken(string|null $token, \App\Inboxes\Models\Inbox $inbox): bool
+    {
+        return $token !== null && ! $this->dock->accepts($inbox, $token);
+    }
+
+    /** @phpstan-assert-if-false !=null $occurrence */
+    private function hasNoHostOccurrence(\Domain\Chat\Http\Support\ChatOccurrence|null $occurrence = null): bool
+    {
+        return $occurrence === null || $occurrence->host !== $this->request->host();
+    }
+
+    /** @phpstan-assert-if-true =null $subject */
+    private function hasUnresolvedChatSelection(\Domain\Chat\Http\Support\ChatScrollSubject|null $subject = null): bool
+    {
+        return $subject === null && ($this->chat->selectedInbox()->isDefined() || $this->request->editorKey() !== null);
+    }
+
+    /**
+     * @phpstan-assert-if-false !=null $host
+     * @phpstan-assert-if-false !=null $record
+     */
+    private function hasNoHostedRecord(
+        \Domain\Chat\Http\Support\ChatScrollSubject|null $host = null,
+        string|null $record = null,
+    ): bool
+    {
+        return $host === null || $record === null;
     }
 }

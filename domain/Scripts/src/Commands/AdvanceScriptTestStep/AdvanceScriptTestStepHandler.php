@@ -37,7 +37,7 @@ final readonly class AdvanceScriptTestStepHandler implements CommandHandler
 
         $next = $run->frame->nextOrdinal - 1;
 
-        if ($run->cancelled || ! isset($run->scenario->steps[$next])) {
+        if ($this->hasNoNextStep($run, $next)) {
             return false;
         }
 
@@ -59,12 +59,22 @@ final readonly class AdvanceScriptTestStepHandler implements CommandHandler
 
     private function cancelIfUnavailable(ScriptTestRun $run): bool
     {
-        if ($run->wasEditorRemoved() || $this->revisions->isRetired($run->source_key, $run->source_revision)) {
+        if ($this->hasRetiredSource($run)) {
             $run->cancel();
 
             return true;
         }
 
         return false;
+    }
+
+    private function hasNoNextStep(\Domain\Scripts\Models\ScriptTestRun $run, int $next): bool
+    {
+        return $run->cancelled || ! isset($run->scenario->steps[$next]);
+    }
+
+    private function hasRetiredSource(\Domain\Scripts\Models\ScriptTestRun $run): bool
+    {
+        return $run->wasEditorRemoved() || $this->revisions->isRetired($run->source_key, $run->source_revision);
     }
 }

@@ -43,7 +43,7 @@ final readonly class HandleBindSignInContainer
         $id = $action->container->id;
         $found = $this->finder->inspect($id, $input);
 
-        if ($found === null || ($attempt->container_id !== null && $attempt->container_id !== $id)) {
+        if ($this->cannotBindContainer($found, $attempt, $id)) {
             throw RoutineActionFailed::withCode('sign_in_container_changed');
         }
 
@@ -53,5 +53,15 @@ final readonly class HandleBindSignInContainer
         if ($bound->getOrElse(false) !== true) {
             throw RoutineActionFailed::withCode('sign_in_ended');
         }
+    }
+
+    /** @phpstan-assert-if-false !=null $found */
+    private function cannotBindContainer(
+        \App\Docker\Dtos\ContainerInspection|null $found,
+        \App\Accounts\Models\SignInAttempt $attempt,
+        string $id,
+    ): bool
+    {
+        return $found === null || ($attempt->container_id !== null && $attempt->container_id !== $id);
     }
 }

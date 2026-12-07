@@ -171,7 +171,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
             );
         }
 
-        if ($classification->waitDecision()->isTimed() && ! $this->capacity->hasKnownCapacity()) {
+        if ($this->hasNoTimedCapacity($classification)) {
             return $this->refusal(
                 AdmissionRefusalCode::RunnerUnavailable,
                 $tree,
@@ -199,8 +199,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
     private function unknownRefusal(ShellTree $tree, Classification $classification): AccessAdmissionResultRefusal|null
     {
         foreach ($classification->segments as $segment) {
-            if ($segment->outputRequirement() === OutputRequirement::Full
-                && $this->currentProject->selection()->isForUnassignedAgent()) {
+            if ($this->needsAssignedProject($segment)) {
                 $reason = AgentText::of('core.shell.output_needs_project');
 
                 return $this->needsProject(AdmissionRefusalCode::CommandRefused, $tree, $segment, $reason);
@@ -290,7 +289,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         ExecutionContext $context,
     ): void {
         foreach ($classification->segments as $segment) {
-            if ($segment->outputRequirement() !== OutputRequirement::Full || $this->hasApprovedReader($segment)) {
+            if ($this->needsNoReaderApproval($segment)) {
                 continue;
             }
 
@@ -568,5 +567,21 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         }
 
         return $this->admitted($tree, $classification, $admitting, $actor, $requestKey);
+    }
+
+    private function hasNoTimedCapacity(\App\Shell\Dtos\Classification $classification): bool
+    {
+        return $classification->waitDecision()->isTimed() && ! $this->capacity->hasKnownCapacity();
+    }
+
+    private function needsAssignedProject(\App\Shell\Dtos\SegmentClassification $segment): bool
+    {
+        return $segment->outputRequirement() === OutputRequirement::Full
+            && $this->currentProject->selection()->isForUnassignedAgent();
+    }
+
+    private function needsNoReaderApproval(\App\Shell\Dtos\SegmentClassification $segment): bool
+    {
+        return $segment->outputRequirement() !== OutputRequirement::Full || $this->hasApprovedReader($segment);
     }
 }

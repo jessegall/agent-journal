@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications\Commands\MarkNotificationsRead;
 
+use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandHandler;
 use App\Notifications\Dtos\NotificationReceiptReference;
 use App\Notifications\Dtos\NotificationTarget;
@@ -30,17 +31,22 @@ final readonly class MarkNotificationsReadHandler implements CommandHandler
         $selection = $command->selection;
 
         $now = CarbonImmutable::now();
+        $actor = $command->actor();
 
-        if ($selection instanceof NotificationWatermark) {
-            return $this->receipts->markAllThrough($command->actor(), $selection->through, $now);
+        if ($this->isNotificationWatermark($selection)) {
+            return $this->receipts->markAllThrough($actor, $selection->through, $now);
         }
 
-        $find = fn (NotificationScope $scope): Option => $this->receiptIn($scope, $selection);
-        $receipt = $this->receipts->ownedBy($command->actor(), $find);
+        $receipt = $this->receiptFor($actor, $selection);
 
         $this->receipts->markRead($receipt, $now);
 
         return true;
+    }
+
+    private function receiptFor(ActorReference $actor, NotificationReceiptReference|NotificationTarget $selection): NotificationReceipt
+    {
+        return $this->receipts->ownedBy($actor, fn (NotificationScope $scope): Option => $this->receiptIn($scope, $selection));
     }
 
     /**
@@ -52,10 +58,23 @@ final readonly class MarkNotificationsReadHandler implements CommandHandler
         NotificationScope $scope,
         NotificationReceiptReference|NotificationTarget $selection,
     ): Option {
-        if ($selection instanceof NotificationReceiptReference) {
+        if ($this->isNotificationReceiptReference($selection)) {
             return $scope->receiptWithId($selection->receiptId);
         }
 
         return $scope->receiptForSubject($selection->key, $selection->id);
+    }
+
+    /** @phpstan-assert-if-true NotificationWatermark $selection */
+    private function isNotificationWatermark(mixed $selection): bool
+    {
+        return $selection instanceof NotificationWatermark;
+    }
+
+    /** @phpstan-assert-if-true NotificationReceiptReference $selection */
+    private function isNotificationReceiptReference(
+        NotificationReceiptReference|NotificationTarget $selection,
+    ): bool {
+        return $selection instanceof NotificationReceiptReference;
     }
 }

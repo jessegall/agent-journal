@@ -87,7 +87,7 @@ final class DockEntry extends JournalModel
      */
     public function presentationIn(DockDefinition $definition): string
     {
-        if (in_array($this->presentation, $definition->presentations, true)) {
+        if ($this->offersPresentation($definition)) {
             return $this->presentation;
         }
 
@@ -141,7 +141,7 @@ final class DockEntry extends JournalModel
     #[Scope]
     protected function olderThan(Builder $query, string|null $assignedAt = null, string|null $entryId = null): void
     {
-        if ($assignedAt === null || $entryId === null) {
+        if ($this->hasIncompleteDockPosition($assignedAt, $entryId)) {
             return;
         }
 
@@ -190,5 +190,19 @@ final class DockEntry extends JournalModel
         $query
             ->where('assigned_at', '<', $assignedAt)
             ->orWhere(fn (Builder $same) => $same->where('assigned_at', $assignedAt)->where('id', '<', $entryId));
+    }
+
+    private function offersPresentation(\Domain\Chat\Dtos\DockDefinition $definition): bool
+    {
+        return in_array($this->presentation, $definition->presentations, true);
+    }
+
+    /**
+     * @phpstan-assert-if-false !=null $assignedAt
+     * @phpstan-assert-if-false !=null $entryId
+     */
+    private function hasIncompleteDockPosition(string|null $assignedAt = null, string|null $entryId = null): bool
+    {
+        return $assignedAt === null || $entryId === null;
     }
 }

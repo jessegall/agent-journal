@@ -31,7 +31,9 @@ final readonly class SignedInScope implements Scope
      */
     public function apply(Builder $builder, Model $model): void
     {
-        if (! ($this->actors)()->hasActor()) {
+        $actors = ($this->actors)();
+
+        if (! $actors->hasActor()) {
             $builder->whereKey([]);
 
             return;

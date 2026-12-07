@@ -69,10 +69,7 @@ final readonly class OperationReadResult
                 $outcome,
             ];
 
-            if ($pageFields['outcomes'] !== [] && ! $this->budget->doesPayloadFit([
-                ...$pageFields,
-                'outcomes' => $page,
-            ])) {
+            if ($this->exceedsPageBudget($pageFields, $page)) {
                 break;
             }
 
@@ -101,7 +98,7 @@ final readonly class OperationReadResult
      */
     private function outcomes(array $receiptFields): array
     {
-        if (! is_array($receiptFields['outcomes'] ?? null)) {
+        if (! $this->hasOutcomeList($receiptFields)) {
             return [];
         }
 
@@ -114,7 +111,7 @@ final readonly class OperationReadResult
      */
     private function nextActions(int $next, array $outcomes, RecordedWrite $operation): array
     {
-        if ($next >= count($outcomes)) {
+        if ($this->isLastOutcomePage($next, $outcomes)) {
             return [];
         }
 
@@ -124,5 +121,29 @@ final readonly class OperationReadResult
                 new McpReadContinuation(self::TOOL, $operation->requestKey, [], $next),
             ),
         ])];
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $pageFields
+     * @param  array<array-key, mixed>  $page
+     */
+    private function exceedsPageBudget(array $pageFields, array $page): bool
+    {
+        return $pageFields['outcomes'] !== [] && ! $this->budget->doesPayloadFit([
+                ...$pageFields,
+                'outcomes' => $page,
+            ]);
+    }
+
+    /** @param  array<array-key, mixed>  $receiptFields */
+    private function hasOutcomeList(array $receiptFields): bool
+    {
+        return is_array($receiptFields['outcomes'] ?? null);
+    }
+
+    /** @param  array<array-key, mixed>  $outcomes */
+    private function isLastOutcomePage(int $next, array $outcomes): bool
+    {
+        return $next >= count($outcomes);
     }
 }

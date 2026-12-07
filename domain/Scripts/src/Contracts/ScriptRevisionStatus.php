@@ -7,5 +7,6 @@ namespace Domain\Scripts\Contracts;
 /** Reports when a fixed script revision can no longer be rehearsed. */
 interface ScriptRevisionStatus
 {
+    /** Whether the script revision has been retired. */
     public function isRetired(string $key, int $revision): bool;
 }

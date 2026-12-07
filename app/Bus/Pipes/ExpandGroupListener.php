@@ -31,7 +31,7 @@ final readonly class ExpandGroupListener implements Pipe
     private function expand(array $events, ListenerOwnership $ownership): array
     {
         foreach (array_keys($events) as $type) {
-            if (! Reflector::exists($type) || ! ListenerOwnership::isGroup($type)) {
+            if ($this->hasUnknownListenerGroup($type)) {
                 continue;
             }
 
@@ -61,5 +61,10 @@ final readonly class ExpandGroupListener implements Pipe
         }
 
         return $present;
+    }
+
+    private function hasUnknownListenerGroup(string $type): bool
+    {
+        return ! Reflector::exists($type) || ! ListenerOwnership::isGroup($type);
     }
 }

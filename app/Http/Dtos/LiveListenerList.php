@@ -55,13 +55,13 @@ final class LiveListenerList extends Dto
      */
     private static function eventName(string|PageData $event): string
     {
-        if ($event instanceof PageData) {
+        if (self::isPageData($event)) {
             return $event->eventName();
         }
 
         $name = $event.'::NAME';
 
-        if (defined($name)) {
+        if (self::hasDefinedEvent($name)) {
             return (string) constant($name);
         }
 
@@ -79,5 +79,16 @@ final class LiveListenerList extends Dto
     public function mark(SupportsLiveUpdates $value): SupportsLiveUpdates
     {
         return $value->live($this->events, $this->channel);
+    }
+
+    /** @phpstan-assert-if-true PageData $event */
+    private static function isPageData(string|PageData $event): bool
+    {
+        return $event instanceof PageData;
+    }
+
+    private static function hasDefinedEvent(string $name): bool
+    {
+        return (bool) (defined($name));
     }
 }

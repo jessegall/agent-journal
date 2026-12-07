@@ -31,7 +31,7 @@ final readonly class NotificationChangeCursor
     {
         $pieces = CursorText::piecesOf($text);
 
-        if (count($pieces) !== 3 || $pieces[0] !== $scopeId || ! ctype_digit($pieces[1]) || ! ctype_digit($pieces[2])) {
+        if (self::hasInvalidChangeCursor($pieces, $scopeId)) {
             throw NotificationCursorInvalid::create();
         }
 
@@ -49,5 +49,11 @@ final readonly class NotificationChangeCursor
     public function text(): string
     {
         return CursorText::of([$this->scopeId, $this->afterVersion, $this->upperVersion]);
+    }
+
+    /** @param  array<array-key, mixed>  $pieces */
+    private static function hasInvalidChangeCursor(array $pieces, string $scopeId): bool
+    {
+        return count($pieces) !== 3 || $pieces[0] !== $scopeId || ! ctype_digit($pieces[1]) || ! ctype_digit($pieces[2]);
     }
 }

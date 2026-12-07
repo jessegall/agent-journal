@@ -26,7 +26,7 @@ final class ProvisionOwnerCommand extends Command
         string|null $email,
         JournalCommandDispatcher $commands,
     ): int {
-        if ($email === null || $email === '') {
+        if ($this->hasNoOwnerEmail($email)) {
             $this->error('No owner email is set, so no owner account is made.');
 
             return self::FAILURE;
@@ -34,7 +34,7 @@ final class ProvisionOwnerCommand extends Command
 
         $password = $this->readPassword();
 
-        if ($password === '') {
+        if (! $this->hasPassword($password)) {
             $this->error('No password came in, so no owner account is made.');
 
             return self::FAILURE;
@@ -62,14 +62,36 @@ final class ProvisionOwnerCommand extends Command
             new EnsureInstallationOwnerCommand($email, $password, (string) $this->option('name')),
         )->get();
 
-        if ($provisioned->wasCreated) {
+        if ($this->wasOwnerCreated($provisioned)) {
             $this->info("Created the owner account {$email}.");
         }
 
-        if ($provisioned->hasChangedPassword) {
+        if ($this->hasChangedPassword($provisioned)) {
             $this->info("Set the password of the owner account {$email}.");
         }
 
         return self::SUCCESS;
+    }
+
+    /** @phpstan-assert-if-true !'' $password */
+    private function hasPassword(string $password): bool
+    {
+        return ! ($password === '');
+    }
+
+    /** @phpstan-assert-if-false !=null $email */
+    private function hasNoOwnerEmail(string|null $email = null): bool
+    {
+        return $email === null || $email === '';
+    }
+
+    private function wasOwnerCreated(\App\Access\Data\InstallationOwnerResult $provisioned): bool
+    {
+        return (bool) ($provisioned->wasCreated);
+    }
+
+    private function hasChangedPassword(\App\Access\Data\InstallationOwnerResult $provisioned): bool
+    {
+        return (bool) ($provisioned->hasChangedPassword);
     }
 }

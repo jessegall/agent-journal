@@ -43,7 +43,7 @@ final readonly class RecordReceipt implements CommandMiddleware
 
     public function handle(CommandCall $call, Closure $next): mixed
     {
-        if ($this->registry->requiresRequestKey($call->name()) && $this->key->isMissingForCurrentCommand()) {
+        if ($this->isMissingRequiredKey($call)) {
             throw RequestKeyMissing::for($call->name());
         }
 
@@ -90,5 +90,10 @@ final readonly class RecordReceipt implements CommandMiddleware
         $receipt->complete($commandReply);
 
         return $commandReply;
+    }
+
+    private function isMissingRequiredKey(\App\Bus\CommandCall $call): bool
+    {
+        return $this->registry->requiresRequestKey($call->name()) && $this->key->isMissingForCurrentCommand();
     }
 }

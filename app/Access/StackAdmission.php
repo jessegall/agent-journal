@@ -42,7 +42,7 @@ final class StackAdmission implements StackAdmissionContract
     {
         $connection = $this->databases->connection();
 
-        if (isset($this->admitted[$sessionId]) || $this->transaction->isOpen()) {
+        if ($this->hasOpenAdmission($sessionId)) {
             return $work();
         }
 
@@ -109,7 +109,7 @@ final class StackAdmission implements StackAdmissionContract
      */
     private function admittedInOrder(array $remaining, array $sessions, StackOperationDeadline $deadline, Closure $work): mixed
     {
-        if ($remaining === []) {
+        if (! $this->hasRemaining($remaining)) {
             return $this->withEventTargets($sessions, $work);
         }
 
@@ -130,5 +130,20 @@ final class StackAdmission implements StackAdmissionContract
         } finally {
             unset($this->admitted[$sessionId]);
         }
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $remaining
+     *
+     * @phpstan-assert-if-true !array{} $remaining
+     */
+    private function hasRemaining(array $remaining): bool
+    {
+        return ! ($remaining === []);
+    }
+
+    private function hasOpenAdmission(string $sessionId): bool
+    {
+        return isset($this->admitted[$sessionId]) || $this->transaction->isOpen();
     }
 }

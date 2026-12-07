@@ -130,7 +130,7 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
         $admitted = $this->admitted($root, $requested, $caller);
         $current = $this->store->lockCurrent($root);
 
-        if ($current->isDefined() && ! $current->get()->holder()->isSameAs($admitted->resolved)) {
+        if ($this->hasDifferentAssignee($current, $admitted)) {
             throw AssignmentConflict::heldByAnother($root);
         }
 
@@ -356,5 +356,14 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
         $outcome = new AssignmentOutcome($record, $current, AssignmentOutcomeType::SkippedFinished);
 
         return new AssignmentResult([$outcome], []);
+    }
+
+    /** @param  \PhpOption\Option<*>  $current */
+    private function hasDifferentAssignee(
+        \PhpOption\Option $current,
+        \App\Assignments\AdmittedAssignment $admitted,
+    ): bool
+    {
+        return $current->isDefined() && ! $current->get()->holder()->isSameAs($admitted->resolved);
     }
 }

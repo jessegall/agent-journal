@@ -72,7 +72,7 @@ final class AgentRunFactListResolver extends PageDataResolver
         $target = new StackTarget($session->agentId, $session->id);
         $hold = $this->states->of($target, StopHoldState::TYPE)->getOrElse(null)?->state;
 
-        if ($hold instanceof StopHoldState && $hold->holdId() !== '') {
+        if ($this->hasStopHoldId($hold)) {
             return $hold->holdId();
         }
 
@@ -103,5 +103,11 @@ final class AgentRunFactListResolver extends PageDataResolver
         $agent->loadMissing(['latestSession', 'project']);
 
         return $agent;
+    }
+
+    /** @phpstan-assert-if-true =\App\States\StopHoldState $hold */
+    private function hasStopHoldId(\App\States\AgentState|null $hold = null): bool
+    {
+        return $hold instanceof StopHoldState && $hold->holdId() !== '';
     }
 }

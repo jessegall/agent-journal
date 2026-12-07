@@ -118,7 +118,7 @@ final class SourceProgress
         foreach ($this->buffer as $held) {
             $match = $current->currentMatch($held->identity);
 
-            if ($match !== null && $match->score === $held->score) {
+            if ($this->hasSameScore($match, $held)) {
                 $kept[] = $held;
                 $fresh[$held->identity->key()] = $match;
             }
@@ -140,5 +140,11 @@ final class SourceProgress
         $this->isExhausted = $outcome->isLastBatch();
 
         return true;
+    }
+
+    /** @phpstan-assert-if-true !=null $match */
+    private function hasSameScore(\App\Search\Dtos\SearchResult|null $match, \App\Search\Dtos\BufferedHit $held): bool
+    {
+        return $match !== null && $match->score === $held->score;
     }
 }

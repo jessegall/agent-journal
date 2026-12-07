@@ -24,11 +24,19 @@ final readonly class ConvertPropertyValue implements Pipe
         foreach (StatePropertyAccess::dataProperties($arguments->type->stateClass) as $property) {
             $name = StatePropertyAccess::storedNameOf($property);
 
-            if (array_key_exists($name, $arguments->values)) {
+            if ($this->hasSuppliedProperty($name, $arguments)) {
                 $given[$property->name()] = $arguments->castValue($name, $property->type()->get());
             }
         }
 
         return $arguments->withPropertyValues($given);
+    }
+
+    private function hasSuppliedProperty(
+        string $name,
+        \App\States\Support\StateLoading\StateArgumentList $arguments,
+    ): bool
+    {
+        return array_key_exists($name, $arguments->values);
     }
 }

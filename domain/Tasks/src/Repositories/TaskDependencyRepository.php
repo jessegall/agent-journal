@@ -130,7 +130,7 @@ final readonly class TaskDependencyRepository implements TaskDependencyResolverC
 
     private static function skippedBy(TaskDependency $wait): ActorReference|null
     {
-        if ($wait->skipped_by_type === null || $wait->skipped_by_id === null) {
+        if (self::hasNoSkippingActor($wait)) {
             return null;
         }
 
@@ -194,5 +194,10 @@ final readonly class TaskDependencyRepository implements TaskDependencyResolverC
         ));
 
         return array_values($dependentLinks->all());
+    }
+
+    private static function hasNoSkippingActor(\Domain\Tasks\Models\TaskDependency $wait): bool
+    {
+        return $wait->skipped_by_type === null || $wait->skipped_by_id === null;
     }
 }

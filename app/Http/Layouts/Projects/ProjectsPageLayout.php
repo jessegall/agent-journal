@@ -155,7 +155,7 @@ abstract class ProjectsPageLayout extends ListPageLayout
         }
 
         foreach ($this->folderReader->resolve() as $folder) {
-            if (in_array($folder->projectId, $linked, true)) {
+            if ($this->hasLinkedFolder($folder, $linked)) {
                 continue;
             }
 
@@ -166,14 +166,14 @@ abstract class ProjectsPageLayout extends ListPageLayout
         }
 
         foreach ($projects as $project) {
-            if (! in_array($project->id, $linked, true)) {
+            if (! $this->hasLinkedProject($project, $linked)) {
                 $items[] = $this->projectItem($project->id, $project->label);
             }
         }
 
         $import = $this->accountReader->resolve()->latestImport;
 
-        if ($import instanceof RepositoryImportData && ! $import->hasEnded) {
+        if ($this->hasActiveImport($import)) {
             $items[] = ListPageItemData::from([
                 'key' => "import:{$import->id}",
                 'label' => $import->fullName,
@@ -192,5 +192,23 @@ abstract class ProjectsPageLayout extends ListPageLayout
         $href = route(ProjectShowPage::ROUTE, ['project' => $id], false);
 
         return ProjectListItemData::fromFolder($id, $label, $folderPath, $href);
+    }
+
+    /** @param  array<array-key, mixed>  $linked */
+    private function hasLinkedFolder(\App\Projects\Resources\HostMachineFolderResource $folder, array $linked): bool
+    {
+        return in_array($folder->projectId, $linked, true);
+    }
+
+    /** @param  array<array-key, mixed>  $linked */
+    private function hasLinkedProject(\App\Projects\Data\ProjectData $project, array $linked): bool
+    {
+        return in_array($project->id, $linked, true);
+    }
+
+    /** @phpstan-assert-if-true =\App\Projects\Data\RepositoryImportData $import */
+    private function hasActiveImport(\App\Projects\Data\RepositoryImportData|\Spatie\LaravelData\Optional $import): bool
+    {
+        return $import instanceof RepositoryImportData && ! $import->hasEnded;
     }
 }

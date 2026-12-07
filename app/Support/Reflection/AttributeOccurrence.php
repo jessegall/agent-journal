@@ -55,11 +55,11 @@ final class AttributeOccurrence
      */
     public function instance(): object
     {
-        if (isset($this->instance)) {
+        if ($this->hasBuiltAttribute()) {
             return $this->instance;
         }
 
-        if ($this->isBuilding) {
+        if ($this->isBuilding()) {
             throw AttributeBuiltRecursively::on($this->declaration, $this->name());
         }
 
@@ -78,5 +78,15 @@ final class AttributeOccurrence
     public function freshInstance(): object
     {
         return ($this->build)();
+    }
+
+    private function hasBuiltAttribute(): bool
+    {
+        return isset($this->instance);
+    }
+
+    private function isBuilding(): bool
+    {
+        return (bool) ($this->isBuilding);
     }
 }

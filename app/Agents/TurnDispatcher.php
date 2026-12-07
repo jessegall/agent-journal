@@ -84,7 +84,7 @@ final class TurnDispatcher
      */
     private function startNextDue(): bool
     {
-        if ($this->isStopping || count($this->children) >= $this->settings->mostStarting()) {
+        if ($this->cannotStartMoreTurns()) {
             return false;
         }
 
@@ -168,5 +168,10 @@ final class TurnDispatcher
     private function forget(string $requestId): void
     {
         unset($this->children[$requestId], $this->deadlines[$requestId]);
+    }
+
+    private function cannotStartMoreTurns(): bool
+    {
+        return $this->isStopping || count($this->children) >= $this->settings->mostStarting();
     }
 }

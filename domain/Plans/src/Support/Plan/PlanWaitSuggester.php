@@ -36,7 +36,7 @@ final readonly class PlanWaitSuggester
      */
     private function isKeptBackByPhase(TaskGraphEdge $edge, array $phaseOf): bool
     {
-        if (! isset($phaseOf[$edge->prerequisiteId], $phaseOf[$edge->dependentId])) {
+        if (! $this->hasPhasesForBothTasks($phaseOf, $edge)) {
             return false;
         }
 
@@ -57,15 +57,15 @@ final readonly class PlanWaitSuggester
             $next = [];
 
             foreach ($edges as $other) {
-                if ($other === $edge || ! in_array($other->prerequisiteId, $lastShown, true)) {
+                if ($this->isUnrelatedDependency($other, $edge, $lastShown)) {
                     continue;
                 }
 
-                if ($other->dependentId === $edge->dependentId) {
+                if ($this->hasSameDependent($other, $edge)) {
                     return true;
                 }
 
-                if (! isset($seen[$other->dependentId])) {
+                if (! $this->hasSeenDependent($seen, $other)) {
                     $seen[$other->dependentId] = true;
                     $next[] = $other->dependentId;
                 }
@@ -75,5 +75,35 @@ final readonly class PlanWaitSuggester
         }
 
         return false;
+    }
+
+    private function hasSameDependent(
+        \Domain\Tasks\Data\TaskGraphEdge $other,
+        \Domain\Tasks\Data\TaskGraphEdge $edge,
+    ): bool
+    {
+        return $other->dependentId === $edge->dependentId;
+    }
+
+    /** @param  array<array-key, mixed>  $phaseOf */
+    private function hasPhasesForBothTasks(array $phaseOf, \Domain\Tasks\Data\TaskGraphEdge $edge): bool
+    {
+        return isset($phaseOf[$edge->prerequisiteId], $phaseOf[$edge->dependentId]);
+    }
+
+    /** @param  array<array-key, mixed>  $lastShown */
+    private function isUnrelatedDependency(
+        \Domain\Tasks\Data\TaskGraphEdge $other,
+        \Domain\Tasks\Data\TaskGraphEdge $edge,
+        array $lastShown,
+    ): bool
+    {
+        return $other === $edge || ! in_array($other->prerequisiteId, $lastShown, true);
+    }
+
+    /** @param  array<array-key, mixed>  $seen */
+    private function hasSeenDependent(array $seen, \Domain\Tasks\Data\TaskGraphEdge $other): bool
+    {
+        return isset($seen[$other->dependentId]);
     }
 }

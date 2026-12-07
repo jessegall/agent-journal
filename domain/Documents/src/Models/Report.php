@@ -205,7 +205,7 @@ final class Report extends JournalModel implements
      */
     private function assertOnlyAttentionEdited(): void
     {
-        if (array_diff(array_keys($this->getDirty()), ['attention', 'updated_at']) !== []) {
+        if ($this->hasChangesBeyondAttention()) {
             throw RecordImmutable::for('report');
         }
     }
@@ -283,5 +283,10 @@ final class Report extends JournalModel implements
     public function numberGroup(): BelongsTo
     {
         return $this->belongsTo(NumberGroup::class, 'number_group_id');
+    }
+
+    private function hasChangesBeyondAttention(): bool
+    {
+        return array_diff(array_keys($this->getDirty()), ['attention', 'updated_at']) !== [];
     }
 }

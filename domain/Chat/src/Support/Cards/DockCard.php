@@ -68,7 +68,7 @@ final readonly class DockCard
         $count = 1;
 
         foreach ($element->children() as $child) {
-            if (isset($keys[$child->key()])) {
+            if (self::hasDuplicateElementKey($keys, $child)) {
                 throw DockCardInvalid::repeatedKey($child->key());
             }
 
@@ -77,5 +77,11 @@ final readonly class DockCard
         }
 
         return $count;
+    }
+
+    /** @param  array<array-key, mixed>  $keys */
+    private static function hasDuplicateElementKey(array $keys, \Domain\Chat\Contracts\Docking\DockElement $child): bool
+    {
+        return isset($keys[$child->key()]);
     }
 }

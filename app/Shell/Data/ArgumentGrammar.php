@@ -169,21 +169,21 @@ final class ArgumentGrammar extends Data
 
         $named = array_values($options);
 
-        if ($named !== []) {
+        if ($this->hasNamedArguments($named)) {
             return [$named[0]];
         }
 
-        if ($this->acceptsNumericOptions && preg_match('/^-[0-9]+$/', $text) === 1) {
+        if ($this->isAcceptedNumericOption($text)) {
             return [OptionGrammar::flag($text)];
         }
 
-        if (preg_match('/^-[A-Za-z0-9]{2,}$/', $text) !== 1) {
+        if ($this->isOptionBundle($text)) {
             return [];
         }
 
         $first = $this->shortOption($text[1]);
 
-        if ($first !== [] && $first[0]->takesValue()) {
+        if ($this->hasValueTakingOption($first)) {
             return $first;
         }
 
@@ -200,7 +200,7 @@ final class ArgumentGrammar extends Data
         foreach (str_split($letters) as $position => $letter) {
             $option = $this->shortOption($letter);
 
-            if ($option === [] || ($option[0]->takesValue() && $position < strlen($letters) - 1)) {
+            if ($this->hasInvalidCombinedOption($option, $position, $letters)) {
                 return [];
             }
 
@@ -276,16 +276,18 @@ final class ArgumentGrammar extends Data
         for ($index = 0; $index < count($words); $index++) {
             $text = $words[$index]->literal();
 
-            if ($this->endsOptionsAtDoubleDash && ! $afterDoubleDash && $text === '--') {
+            if ($this->endsOptionParsing($afterDoubleDash, $text)) {
                 $afterDoubleDash = true;
 
                 continue;
             }
 
-            if (! $afterDoubleDash && $this->isOptionWord($text)) {
+            if ($this->isOptionBeforeTerminator($afterDoubleDash, $text)) {
                 $options = $this->optionsIn((string) $text);
 
-                if ($options === []) {
+                $hasOptions = $options !== [];
+
+                if (! $hasOptions) {
                     $problem = AgentText::of('core.shell.option_undeclared', ['option' => $text]);
 
                     return [new UnresolvedFact(UnresolvedType::UnknownOption, $node, $problem)];
@@ -302,7 +304,7 @@ final class ArgumentGrammar extends Data
                 continue;
             }
 
-            if ($operandCount >= count($this->operands) && ! $this->hasRepeatingOperand()) {
+            if ($this->hasTooManyOperands($operandCount)) {
                 $problem = $this->problem($text);
 
                 return [new UnresolvedFact(UnresolvedType::UnknownSubcommand, $node, $problem)];
@@ -311,12 +313,66 @@ final class ArgumentGrammar extends Data
             $operandCount++;
         }
 
-        if ($operandCount < $this->minimumOperands) {
+        if ($this->hasTooFewOperands($operandCount)) {
             $problem = AgentText::of('core.shell.operands_required', ['count' => $this->minimumOperands]);
 
             return [new UnresolvedFact(UnresolvedType::UnknownSubcommand, $node, $problem)];
         }
 
         return $this->missingRequired($seen, $node);
+    }
+
+    /** @phpstan-assert-if-true !array{} $named */
+    private function hasNamedArguments(mixed $named): bool
+    {
+        return $named !== [];
+    }
+
+    private function isOptionBundle(string $text): bool
+    {
+        return preg_match('/^-[A-Za-z0-9]{2,}$/', $text) !== 1;
+    }
+
+    private function isAcceptedNumericOption(string $text): bool
+    {
+        return $this->acceptsNumericOptions && preg_match('/^-[0-9]+$/', $text) === 1;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $first
+     * @phpstan-assert-if-true !=array{} $first
+     */
+    private function hasValueTakingOption(array $first): bool
+    {
+        return $first !== [] && $first[0]->takesValue();
+    }
+
+    private function hasTooManyOperands(int $operandCount): bool
+    {
+        return $operandCount >= count($this->operands) && ! $this->hasRepeatingOperand();
+    }
+
+    /**
+     * @param list<OptionGrammar> $option
+     * @phpstan-assert-if-false =non-empty-list<OptionGrammar> $option
+     */
+    private function hasInvalidCombinedOption(array $option, int $position, string $letters): bool
+    {
+        return $option === [] || ($option[0]->takesValue() && $position < strlen($letters) - 1);
+    }
+
+    private function endsOptionParsing(bool $afterDoubleDash, string|null $text = null): bool
+    {
+        return $this->endsOptionsAtDoubleDash && ! $afterDoubleDash && $text === '--';
+    }
+
+    private function isOptionBeforeTerminator(bool $afterDoubleDash, string|null $text = null): bool
+    {
+        return ! $afterDoubleDash && $this->isOptionWord($text);
+    }
+
+    private function hasTooFewOperands(int $operandCount): bool
+    {
+        return $operandCount < $this->minimumOperands;
     }
 }

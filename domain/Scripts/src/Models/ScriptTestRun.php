@@ -97,7 +97,7 @@ final class ScriptTestRun extends JournalModel implements RootModel
      */
     public function cancel(): void
     {
-        if ($this->cancelled || $this->frame->nextOrdinal > count($this->scenario->steps)) {
+        if ($this->hasEnded()) {
             return;
         }
 
@@ -193,5 +193,10 @@ final class ScriptTestRun extends JournalModel implements RootModel
     protected function newestFirst(Builder $query): void
     {
         $query->latest('id');
+    }
+
+    private function hasEnded(): bool
+    {
+        return $this->cancelled || $this->frame->nextOrdinal > count($this->scenario->steps);
     }
 }

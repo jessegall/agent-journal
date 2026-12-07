@@ -60,7 +60,7 @@ final readonly class PlanReadResult
         $next = $this->nextPhases($plan, $position, $phaseOffset + count($page), count($phases));
         $inline = strlen(json_encode($text, JSON_THROW_ON_ERROR)) <= self::INLINE_TEXT_BYTES;
 
-        if ($next === null && ! $inline) {
+        if ($this->hasNoSeparatePage($next, $inline)) {
             $next = $this->fields->start(new McpReadContinuation(
                 self::TOOL,
                 $plan->id,
@@ -75,7 +75,7 @@ final readonly class PlanReadResult
             'phases' => array_map($this->phase(...), $page),
         ];
 
-        if ($inline && $position->offset === 0 && $phaseOffset === 0) {
+        if ($this->isFirstInlinePage($inline, $position, $phaseOffset)) {
             $fields = [
                 ...$fields,
                 ...$text,
@@ -173,7 +173,7 @@ final readonly class PlanReadResult
      */
     private function shownPhases(McpReadContinuation $position, PlanDetail $plan): array
     {
-        if ($position->offset === 0) {
+        if ($this->isFirstPage($position)) {
             return $plan->phases;
         }
 
@@ -215,5 +215,25 @@ final readonly class PlanReadResult
         }
 
         return $this->phases($plan, $position, $text);
+    }
+
+    /** @phpstan-assert-if-true =null $next */
+    private function hasNoSeparatePage(\App\Mcp\Support\McpReadContinuation|null $next, bool $inline): bool
+    {
+        return $next === null && ! $inline;
+    }
+
+    private function isFirstInlinePage(
+        bool $inline,
+        \App\Mcp\Support\McpReadContinuation $position,
+        int $phaseOffset,
+    ): bool
+    {
+        return $inline && $position->offset === 0 && $phaseOffset === 0;
+    }
+
+    private function isFirstPage(\App\Mcp\Support\McpReadContinuation $position): bool
+    {
+        return $position->offset === 0;
     }
 }

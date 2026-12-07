@@ -101,7 +101,7 @@ class TaskResolver extends ModelResolver
      */
     private static function readForIds(JournalBuilder $query, array $ids): array
     {
-        if ($ids === []) {
+        if (! self::hasRecordIds($ids)) {
             return [];
         }
 
@@ -289,5 +289,15 @@ class TaskResolver extends ModelResolver
     private static function readExistingIdsAmong(JournalBuilder $query, array $ids): array
     {
         return array_values(array_map(strval(...), $query->whereKey($ids)->pluck('id')->all()));
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $ids
+     *
+     * @phpstan-assert-if-true !array{} $ids
+     */
+    private static function hasRecordIds(array $ids): bool
+    {
+        return ! ($ids === []);
     }
 }

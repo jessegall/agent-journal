@@ -26,7 +26,7 @@ final class PendingFactWriter
 
     public function record(Event $event): void
     {
-        if (! $event instanceof RecordedChange) {
+        if (! $this->isRecordedChange($event)) {
             return;
         }
 
@@ -55,8 +55,19 @@ final class PendingFactWriter
         $occurrence = $event->origin->occurrenceId;
         $delivery = PendingFactDelivery::create($subscriber, $codec->key(), $codec->version(), $occurrence, $fields);
 
-        if ($delivery->wasRecentlyCreated) {
+        if ($this->wasCreated($delivery)) {
             $this->written[] = $delivery->id;
         }
+    }
+
+    /** @phpstan-assert-if-true RecordedChange $event */
+    private function isRecordedChange(Event $event): bool
+    {
+        return $event instanceof RecordedChange;
+    }
+
+    private function wasCreated(\App\Records\Models\PendingFactDelivery $delivery): bool
+    {
+        return (bool) ($delivery->wasRecentlyCreated);
     }
 }

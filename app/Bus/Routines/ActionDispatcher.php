@@ -52,11 +52,11 @@ final readonly class ActionDispatcher
     {
         $stored = $entry->result;
 
-        if ($entry->outcome_tag === OutcomeTag::Thrown && $entry->failure_code !== null) {
+        if ($this->hasRecordedFailure($entry)) {
             return RoutineOutcome::failed($entry->failure_code);
         }
 
-        if ($stored === null || $entry->outcome_tag !== OutcomeTag::Returned) {
+        if ($this->hasNoReturnedResult($stored, $entry)) {
             throw RoutinePayloadInvalid::forType($definition->type->key());
         }
 
@@ -140,10 +140,27 @@ final readonly class ActionDispatcher
 
         $result = $method->invokeOn($handler, ...$arguments);
 
-        if (! $result instanceof ActionResult) {
+        if (! $this->isActionResult($result)) {
             throw RoutinePayloadInvalid::forType($definition->type->key());
         }
 
         return $result;
+    }
+
+    /** @phpstan-assert-if-true ActionResult $result */
+    private function isActionResult(mixed $result): bool
+    {
+        return $result instanceof ActionResult;
+    }
+
+    private function hasRecordedFailure(\App\Bus\Routines\Models\RoutineEntry $entry): bool
+    {
+        return $entry->outcome_tag === OutcomeTag::Thrown && $entry->failure_code !== null;
+    }
+
+    /** @phpstan-assert-if-false !=null $stored */
+    private function hasNoReturnedResult(array|null $stored, \App\Bus\Routines\Models\RoutineEntry $entry): bool
+    {
+        return $stored === null || $entry->outcome_tag !== OutcomeTag::Returned;
     }
 }

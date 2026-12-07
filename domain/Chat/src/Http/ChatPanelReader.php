@@ -34,7 +34,7 @@ final readonly class ChatPanelReader implements SharedPageDataProvider
 
     public function props(): array
     {
-        if (! $this->reads->hasRequest() || ! $this->actors->hasActor()) {
+        if ($this->hasNoActingRequest()) {
             return [];
         }
 
@@ -49,5 +49,10 @@ final readonly class ChatPanelReader implements SharedPageDataProvider
         }
 
         return $props;
+    }
+
+    private function hasNoActingRequest(): bool
+    {
+        return ! $this->reads->hasRequest() || ! $this->actors->hasActor();
     }
 }

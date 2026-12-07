@@ -60,7 +60,7 @@ final class ScriptTrace
      */
     public function dispatch(string $node, Instruction $step, Command $command): void
     {
-        if ($command instanceof SendMessageCommand) {
+        if ($this->isSendMessageCommand($command)) {
             $effect = ScriptStageEffect::from([
                 'type' => ScriptEffectType::Message,
                 'text' => $command->body,
@@ -75,5 +75,15 @@ final class ScriptTrace
         $name = ScriptCatalogue::nameOf($command::class);
         $effect = ScriptStageEffect::from(['type' => ScriptEffectType::Command, 'text' => $name]);
         $this->take($node, $step, 'passed', [$effect]);
+    }
+
+    /**
+     * @param  Command<*>  $command
+     *
+     * @phpstan-assert-if-true SendMessageCommand $command
+     */
+    private function isSendMessageCommand(Command $command): bool
+    {
+        return $command instanceof SendMessageCommand;
     }
 }

@@ -19,16 +19,27 @@ final readonly class ReadModelComputedValue implements DataPipe
      */
     public function handle(mixed $payload, DataClass $class, array $properties, CreationContext $creationContext): array
     {
-        if (! $payload instanceof Model) {
+        if (! $this->isModel($payload)) {
             return $properties;
         }
 
         foreach ($class->properties as $field) {
-            if ($field->computed) {
+            if ($this->isComputedProperty($field)) {
                 unset($properties[$field->name], $properties[$field->inputMappedName ?? $field->name]);
             }
         }
 
         return $properties;
+    }
+
+    /** @phpstan-assert-if-true Model $payload */
+    private function isModel(mixed $payload): bool
+    {
+        return $payload instanceof Model;
+    }
+
+    private function isComputedProperty(\Spatie\LaravelData\Support\DataProperty $field): bool
+    {
+        return (bool) ($field->computed);
     }
 }

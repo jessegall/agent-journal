@@ -24,7 +24,7 @@ final readonly class ReadGrant implements ReadGrantContract
     {
         $decision = $this->admission->assess($request);
 
-        if (! $decision->isAllowed) {
+        if (! $this->isAllowed($decision)) {
             throw ReadGrantRefused::because($this->texts->render($decision->reason));
         }
     }
@@ -32,5 +32,10 @@ final readonly class ReadGrant implements ReadGrantContract
     public function allowedTargets(string $name): AllowedNameList
     {
         return $this->admission->allowedTargets($name);
+    }
+
+    private function isAllowed(\App\Access\Dtos\AccessDecision $decision): bool
+    {
+        return (bool) ($decision->isAllowed);
     }
 }

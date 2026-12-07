@@ -113,8 +113,7 @@ final readonly class DocumentSearchProvider implements SearchProvider
         $excerpt = $location->excerptOf($body);
         $current = $location->revision === (int) $document->getAttribute('revision');
 
-        if (! $current || $words->titleTier((string) $document->getAttribute('title')) !== null
-            || ! $words->isFoundIn($excerpt)) {
+        if (self::hasExcludedExcerpt($current, $words, $document, $excerpt)) {
             return null;
         }
 
@@ -126,5 +125,16 @@ final readonly class DocumentSearchProvider implements SearchProvider
             0,
             $location->line,
         ));
+    }
+
+    private static function hasExcludedExcerpt(
+        bool $current,
+        \App\Search\Dtos\SearchText $words,
+        \Domain\Documents\Models\Document $document,
+        string $excerpt,
+    ): bool
+    {
+        return ! $current || $words->titleTier((string) $document->getAttribute('title')) !== null
+            || ! $words->isFoundIn($excerpt);
     }
 }

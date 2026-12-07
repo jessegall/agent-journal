@@ -35,7 +35,7 @@ final readonly class CallerReceiptReader
         $caller = $this->callers->forCommand($command, $this->callers->current()->actor);
         $receipt = $this->receipt->forCallerRequest($caller, $command, $requestKey)->resolve();
 
-        if ($receipt === null || ! $receipt->isForTarget($target)) {
+        if ($this->hasNoMatchingReceipt($receipt, $target)) {
             return [];
         }
 
@@ -46,5 +46,11 @@ final readonly class CallerReceiptReader
             (string) $receipt->refusal_message,
             $receipt->isExpired(),
         )];
+    }
+
+    /** @phpstan-assert-if-false !=null $receipt */
+    private function hasNoMatchingReceipt(\App\Shell\Models\ShellReceipt|null $receipt, string $target): bool
+    {
+        return $receipt === null || ! $receipt->isForTarget($target);
     }
 }

@@ -86,7 +86,7 @@ final readonly class ChatAgentReader
     {
         $found = $this->visibleAmong([$agentId]);
 
-        if ($found === []) {
+        if (! $this->hasMatchingAgents($found)) {
             throw StackTargetRefused::forTarget("agent {$agentId}");
         }
 
@@ -266,5 +266,15 @@ final readonly class ChatAgentReader
         }
 
         return $choices;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $found
+     *
+     * @phpstan-assert-if-true !array{} $found
+     */
+    private function hasMatchingAgents(array $found): bool
+    {
+        return ! ($found === []);
     }
 }

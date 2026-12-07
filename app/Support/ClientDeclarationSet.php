@@ -134,7 +134,7 @@ final readonly class ClientDeclarationSet
     public function childrenOf(RegisteredNavigation $parent, array $navigationItems): array
     {
         foreach ($navigationItems as $navigationItem) {
-            if ($navigationItem->group !== null || $navigationItem->isAtBottom) {
+            if ($this->hasOwnPlacement($navigationItem)) {
                 throw InvalidNavigationDeclaration::rootOnlyOnChild($parent->key, $navigationItem->key);
             }
         }
@@ -175,7 +175,7 @@ final readonly class ClientDeclarationSet
     private static function assertUniqueKeys(DomainClient $owner, string $type, array $keys): void
     {
         foreach (array_count_values($keys) as $key => $count) {
-            if ($count > 1) {
+            if (self::hasRepeatedDeclaration($count)) {
                 throw ClientKeyRepeated::inDomain($owner->name, $type, (string) $key);
             }
         }
@@ -203,7 +203,7 @@ final readonly class ClientDeclarationSet
             foreach ($roots as $root) {
                 $group = $root->navigationItem->group;
 
-                if ($group !== null && ! array_key_exists($group, $sidebarGroups)) {
+                if (self::hasUnknownSidebarGroup($group, $sidebarGroups)) {
                     throw InvalidNavigationDeclaration::groupMissing($root->key, $group);
                 }
             }
@@ -264,5 +264,24 @@ final readonly class ClientDeclarationSet
         }
 
         return $menus;
+    }
+
+    private function hasOwnPlacement(\App\Http\Navigation\Declarations\NavigationItem $navigationItem): bool
+    {
+        return $navigationItem->group !== null || $navigationItem->isAtBottom;
+    }
+
+    private static function hasRepeatedDeclaration(int $count): bool
+    {
+        return $count > 1;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $sidebarGroups
+     * @phpstan-assert-if-true !=null $group
+     */
+    private static function hasUnknownSidebarGroup(string|null $group, array $sidebarGroups): bool
+    {
+        return $group !== null && ! array_key_exists($group, $sidebarGroups);
     }
 }

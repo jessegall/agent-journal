@@ -154,11 +154,17 @@ final class ShareRecordRegistry
         $names = [];
 
         foreach ($relations->relations as $relation) {
-            if (in_array($relation->name, $names, true)) {
+            if ($this->hasDuplicateRelation($relation, $names)) {
                 throw ShareRelationInvalid::repeated($alias, $relation->name);
             }
 
             $names[] = $relation->name;
         }
+    }
+
+    /** @param  array<array-key, mixed>  $names */
+    private function hasDuplicateRelation(\App\Records\Dtos\ShareRelation $relation, array $names): bool
+    {
+        return in_array($relation->name, $names, true);
     }
 }

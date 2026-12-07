@@ -29,10 +29,18 @@ final readonly class CancelScriptTestHandler implements CommandHandler
     {
         $run = $this->run->resolve();
 
-        if ($run->source_key !== $command->profile->key) {
+        if ($this->belongsToDifferentProfile($run, $command)) {
             throw ScriptInputRefused::invalidScenario();
         }
 
         $run->cancel();
+    }
+
+    private function belongsToDifferentProfile(
+        \Domain\Scripts\Models\ScriptTestRun $run,
+        \Domain\Profiles\Commands\CancelScriptTest\CancelScriptTestCommand $command,
+    ): bool
+    {
+        return $run->source_key !== $command->profile->key;
     }
 }

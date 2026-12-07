@@ -75,12 +75,18 @@ final class TaskDependencyActionsResolver extends PageDataResolver
      */
     private function choices(string $search, bool $hasEnded): array
     {
-        if ($search === '' || $hasEnded) {
+        if ($this->cannotSearchDependencies($search, $hasEnded)) {
             return [];
         }
 
         return $this->tasks->list(
             new TaskListSelection(search: $search, page: new NumberedPage(1, self::CHOICES)),
         )->cards;
+    }
+
+    /** @phpstan-assert-if-false !='' $search */
+    private function cannotSearchDependencies(string $search, bool $hasEnded): bool
+    {
+        return $search === '' || $hasEnded;
     }
 }

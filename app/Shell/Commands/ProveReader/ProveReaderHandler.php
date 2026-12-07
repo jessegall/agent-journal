@@ -160,7 +160,7 @@ final readonly class ProveReaderHandler implements CommandHandler
         $noContract = ReaderProposalRefused::noContract($request->id, $declarationRevision);
         $declaration = $request->proposalRevisionReplying($declarationRevision)->getOrThrow($noContract);
 
-        if ($declaration->payload->contracts === []) {
+        if ($this->hasNoReaderContracts($declaration)) {
             throw $noContract;
         }
 
@@ -170,5 +170,10 @@ final readonly class ProveReaderHandler implements CommandHandler
     private static function activeRevisionOf(ClassificationRule $classification): int
     {
         return $classification->active_revision;
+    }
+
+    private function hasNoReaderContracts(\App\Shell\Models\RuleProposalRevision $declaration): bool
+    {
+        return $declaration->payload->contracts === [];
     }
 }

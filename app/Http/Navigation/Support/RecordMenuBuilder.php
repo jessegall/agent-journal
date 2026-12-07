@@ -59,7 +59,7 @@ final readonly class RecordMenuBuilder implements RecordMenusContract
     {
         $menu = $this->declarations->findRecordMenu($target->key);
 
-        if ($menu === null || ! $this->opensFor($menu, $target)) {
+        if ($this->hasNoOpenMenu($menu, $target)) {
             throw new NotFoundHttpException();
         }
 
@@ -123,7 +123,7 @@ final readonly class RecordMenuBuilder implements RecordMenusContract
 
         $choice = $this->choiceOf($item, $record);
 
-        if ($choice === null || ! $this->isRouteOpen($choice)) {
+        if ($this->hasNoOpenChoice($choice)) {
             return [];
         }
 
@@ -142,13 +142,13 @@ final readonly class RecordMenuBuilder implements RecordMenusContract
             return new RecordMenuChoice(new NamedMenuRoute($declared->route, routeValues: $declared->routeValues));
         }
 
-        if ($record === null || $declared->choice === null) {
+        if ($this->hasIncompleteRecordChoice($record, $declared)) {
             return null;
         }
 
         $made = $this->container->make($declared->choice, ['subject' => $record])->resolve();
 
-        if ($made instanceof RecordMenuChoice) {
+        if ($this->isRecordMenuChoice($made)) {
             return $made;
         }
 
@@ -160,7 +160,7 @@ final readonly class RecordMenuBuilder implements RecordMenusContract
      */
     private function isRouteOpen(RecordMenuChoice $choice): bool
     {
-        if (! $choice->operation instanceof NamedMenuRoute || ! $this->isMember()) {
+        if ($this->usesDeclaredOperation($choice)) {
             return true;
         }
 
@@ -220,7 +220,7 @@ final readonly class RecordMenuBuilder implements RecordMenusContract
     ): MenuRouteData|MenuDialogData|MenuCopyData {
         $operation = $choice->operation;
 
-        if (! $operation instanceof NamedMenuRoute) {
+        if (! $this->isNamedMenuRoute($operation)) {
             return $operation;
         }
 
@@ -287,7 +287,7 @@ final readonly class RecordMenuBuilder implements RecordMenusContract
         $resolver = $this->container->make((string) $menu->subject?->resolver, ['target' => $target]);
         $record = $resolver->resolve();
 
-        if ($record instanceof MenuRecord) {
+        if ($this->isMenuRecord($record)) {
             return $record;
         }
 
@@ -299,10 +299,67 @@ final readonly class RecordMenuBuilder implements RecordMenusContract
      */
     private function urlWithQuery(array $query, string $url): string
     {
-        if ($query === []) {
+        if (! $this->hasMenuFilters($query)) {
             return $url;
         }
 
         return $url.'?'.http_build_query($query);
+    }
+
+    /** @phpstan-assert-if-true RecordMenuChoice $made */
+    private function isRecordMenuChoice(mixed $made): bool
+    {
+        return $made instanceof RecordMenuChoice;
+    }
+
+    /** @phpstan-assert-if-true NamedMenuRoute $operation */
+    private function isNamedMenuRoute(mixed $operation): bool
+    {
+        return $operation instanceof NamedMenuRoute;
+    }
+
+    /** @phpstan-assert-if-true MenuRecord $record */
+    private function isMenuRecord(mixed $record): bool
+    {
+        return $record instanceof MenuRecord;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $query
+     *
+     * @phpstan-assert-if-true !array{} $query
+     */
+    private function hasMenuFilters(array $query): bool
+    {
+        return ! ($query === []);
+    }
+
+    /** @phpstan-assert-if-false !=null $menu */
+    private function hasNoOpenMenu(
+        \App\Support\Declarations\RegisteredMenu|null $menu,
+        \App\Http\Navigation\Layout\Data\RecordMenuTargetData $target,
+    ): bool
+    {
+        return $menu === null || ! $this->opensFor($menu, $target);
+    }
+
+    /** @phpstan-assert-if-false !=null $choice */
+    private function hasNoOpenChoice(\App\Http\Navigation\Declarations\RecordMenuChoice|null $choice = null): bool
+    {
+        return $choice === null || ! $this->isRouteOpen($choice);
+    }
+
+    /** @phpstan-assert-if-false !=null $record */
+    private function hasIncompleteRecordChoice(
+        \App\Http\Navigation\Contracts\MenuRecord|null $record,
+        \App\Http\Navigation\Declarations\MenuItem $declared,
+    ): bool
+    {
+        return $record === null || $declared->choice === null;
+    }
+
+    private function usesDeclaredOperation(\App\Http\Navigation\Declarations\RecordMenuChoice $choice): bool
+    {
+        return ! $choice->operation instanceof NamedMenuRoute || ! $this->isMember();
     }
 }

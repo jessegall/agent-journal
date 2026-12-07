@@ -27,7 +27,7 @@ final readonly class AddressRouteMatcher implements AddressRoutesContract
         $request = Request::create($address);
         $matching = array_filter($this->routesInOrder(), fn (Route $route) => $route->matches($request));
 
-        if ($matching === []) {
+        if (! $this->hasMatchingRoutes($matching)) {
             return None::create();
         }
 
@@ -61,5 +61,11 @@ final readonly class AddressRouteMatcher implements AddressRoutesContract
         $copy->bind($request);
 
         return $copy;
+    }
+
+    /** @phpstan-assert-if-true !array{} $matching */
+    private function hasMatchingRoutes(mixed $matching): bool
+    {
+        return ! ($matching === []);
     }
 }

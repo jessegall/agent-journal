@@ -29,7 +29,7 @@ final readonly class SignInReceiptQuery
     {
         $replies = $this->receipts->resultFor($input->command(), $input->key, $input->target());
 
-        if ($replies === []) {
+        if (! $this->hasReplies($replies)) {
             return SignInReceiptData::without(SignInReceiptStatus::Unknown);
         }
 
@@ -48,7 +48,7 @@ final readonly class SignInReceiptQuery
     {
         $identity = $receipt->result;
 
-        if (! $identity instanceof RecordIdentity) {
+        if (! $this->isRecordIdentity($identity)) {
             throw new UnexpectedValueException('A completed sign-in receipt must hold a sign-in attempt identity.');
         }
 
@@ -68,5 +68,21 @@ final readonly class SignInReceiptQuery
             $attempt->method,
             $attempt->status,
         );
+    }
+
+    /** @phpstan-assert-if-true RecordIdentity $identity */
+    private function isRecordIdentity(mixed $identity): bool
+    {
+        return $identity instanceof RecordIdentity;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $replies
+     *
+     * @phpstan-assert-if-true !array{} $replies
+     */
+    private function hasReplies(array $replies): bool
+    {
+        return ! ($replies === []);
     }
 }

@@ -19,7 +19,7 @@ final readonly class HandleBuildProjectImage
     {
         $image = $this->folders->folderImage();
 
-        if ($image->name() !== $action->image) {
+        if ($this->hasDifferentImageName($image, $action)) {
             throw RoutineActionFailed::withCode('project_image_unavailable');
         }
 
@@ -30,5 +30,13 @@ final readonly class HandleBuildProjectImage
         }
 
         return ActionResult::returned(null);
+    }
+
+    private function hasDifferentImageName(
+        \App\Docker\Dtos\DockerfileImage $image,
+        \App\Projects\Project\Routines\Actions\Data\BuildProjectImage $action,
+    ): bool
+    {
+        return $image->name() !== $action->image;
     }
 }

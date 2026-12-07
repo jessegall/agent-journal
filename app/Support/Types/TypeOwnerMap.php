@@ -44,12 +44,12 @@ final readonly class TypeOwnerMap
 
     public function ownerOf(string $className): string
     {
-        if (array_key_exists($className, $this->claims)) {
+        if ($this->hasTypeOwner($className)) {
             return $this->claims[$className];
         }
 
         foreach ($this->owners as $prefix => $owner) {
-            if (str_starts_with($className, $prefix)) {
+            if ($this->hasNamespacePrefix($className, $prefix)) {
                 return $owner;
             }
         }
@@ -89,13 +89,13 @@ final readonly class TypeOwnerMap
             $symbols = [];
 
             foreach (array_unique($owner->types) as $className) {
-                if (array_key_exists($className, $claims)) {
+                if (self::hasExistingClaim($className, $claims)) {
                     throw TypeOwnerRepeated::forClass($className, $claims[$className], $owner->key);
                 }
 
                 $symbol = self::symbolOf($className);
 
-                if (in_array($symbol, $symbols, true)) {
+                if (self::hasClaimedSymbol($symbol, $symbols)) {
                     throw TypeOwnerRepeated::forSymbol($symbol, $owner->key);
                 }
 
@@ -107,11 +107,33 @@ final readonly class TypeOwnerMap
         return $claims;
     }
 
+    private function hasNamespacePrefix(string $className, string $prefix): bool
+    {
+        return str_starts_with($className, $prefix);
+    }
+
+    /** @param array<string, string> $claims */
+    private static function hasExistingClaim(string $className, array $claims): bool
+    {
+        return array_key_exists($className, $claims);
+    }
+
+    /** @param list<string> $symbols */
+    private static function hasClaimedSymbol(string $symbol, array $symbols): bool
+    {
+        return in_array($symbol, $symbols, true);
+    }
+
     /** @return list<string> */
     private function distinctKeys(): array
     {
         $unique = array_unique([...array_values($this->owners), ...array_values($this->claims), 'shared']);
 
         return array_values($unique);
+    }
+
+    private function hasTypeOwner(string $className): bool
+    {
+        return array_key_exists($className, $this->claims);
     }
 }

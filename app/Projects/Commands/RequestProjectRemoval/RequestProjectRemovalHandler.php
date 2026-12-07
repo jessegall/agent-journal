@@ -59,7 +59,7 @@ final readonly class RequestProjectRemovalHandler implements CommandHandler
 
         yield $request;
 
-        if (array_diff($expected, $request->repliedSessionIds()) !== []) {
+        if ($this->hasUnansweredSessions($expected, $request)) {
             throw ProjectOccupancyUncertain::forProject($projectId);
         }
 
@@ -73,7 +73,7 @@ final readonly class RequestProjectRemovalHandler implements CommandHandler
     {
         $blocking = $request->blockingAgentIds();
 
-        if ($blocking !== []) {
+        if ($this->hasBlockingRecords($blocking)) {
             $agents = AgentResolver::collection(...$blocking)->resolve()->sortBy('id');
             $names = [];
 
@@ -83,5 +83,17 @@ final readonly class RequestProjectRemovalHandler implements CommandHandler
 
             throw ProjectInUse::forAgents($request->projectId, $names);
         }
+    }
+
+    /** @phpstan-assert-if-true !array{} $blocking */
+    private function hasBlockingRecords(mixed $blocking): bool
+    {
+        return $blocking !== [];
+    }
+
+    /** @param  array<array-key, mixed>  $expected */
+    private function hasUnansweredSessions(array $expected, \App\Projects\Events\ProjectRemovalRequested $request): bool
+    {
+        return array_diff($expected, $request->repliedSessionIds()) !== [];
     }
 }

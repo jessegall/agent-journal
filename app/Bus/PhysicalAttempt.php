@@ -33,7 +33,7 @@ final class PhysicalAttempt
 
     public function open(): void
     {
-        if ($this->isOuter && $this->connection instanceof Connection && $this->transaction->depth() === 1) {
+        if ($this->isOutermostTransaction()) {
             $this->pdo = $this->connection->getPdo();
         }
     }
@@ -50,14 +50,14 @@ final class PhysicalAttempt
 
     public function observeCommit(Connection $connection): void
     {
-        if ($this->hasReachedCommit && $this->endedOn($connection)) {
+        if ($this->didEndAfterCommit($connection)) {
             $this->observed = EffectOutcome::Committed;
         }
     }
 
     public function observeRollback(Connection $connection): void
     {
-        if ($this->observed === EffectOutcome::Unknown && ! $this->hasReachedCommit && $this->endedOn($connection)) {
+        if ($this->didEndBeforeCommit($connection)) {
             $this->observed = EffectOutcome::RolledBack;
         }
     }
@@ -68,8 +68,7 @@ final class PhysicalAttempt
             return $this->observed;
         }
 
-        if ($this->hasReachedCommit && $this->connection instanceof Connection
-            && $this->endedOn($this->connection) && self::isCommitRejection($failure)) {
+        if ($this->hasRejectedCommit($failure)) {
             return EffectOutcome::RolledBack;
         }
 
@@ -83,14 +82,11 @@ final class PhysicalAttempt
 
     public function assertWritable(string $step): void
     {
-        if (! $this->connection instanceof Connection || $this->pdo === null
-            || $this->connection->getRawPdo() !== $this->pdo || $this->transaction->depth() !== 1
-            || ! $this->pdo->inTransaction()) {
+        if ($this->hasNoUsableTransaction()) {
             throw EffectRefused::for($step, 'the physical transaction is no longer open');
         }
 
-        if ($this->connection->getDriverName() === 'pgsql'
-            && $this->connection->scalar('SHOW transaction_read_only', [], false) !== 'off') {
+        if ($this->hasReadOnlyTransaction()) {
             throw EffectRefused::for($step, 'the transaction is read only');
         }
     }
@@ -98,7 +94,7 @@ final class PhysicalAttempt
     public static function isConflict(Throwable $failure): bool
     {
         for ($cause = $failure; $cause !== null; $cause = $cause->getPrevious()) {
-            if ($cause instanceof RetriedConflict || $cause instanceof DeadlockException || self::isDatabaseConflict($cause)) {
+            if (self::isConflictFailure($cause)) {
                 return true;
             }
         }
@@ -109,7 +105,7 @@ final class PhysicalAttempt
     private static function isDatabaseConflict(Throwable $failure): bool
     {
         for ($cause = $failure; $cause !== null; $cause = $cause->getPrevious()) {
-            if ($cause instanceof PDOException && in_array((string) $cause->getCode(), ['40001', '40P01'], true)) {
+            if (self::isPdoConflict($cause)) {
                 return true;
             }
 
@@ -121,8 +117,7 @@ final class PhysicalAttempt
     private static function isCommitRejection(Throwable $failure): bool
     {
         for ($cause = $failure; $cause !== null; $cause = $cause->getPrevious()) {
-            if ($cause instanceof PDOException && self::isDatabaseConflict($cause)
-                && array_any($cause->getTrace(), self::isPdoCommit(...))) {
+            if (self::wasRejectedByPdoCommit($cause)) {
                 return true;
             }
         }
@@ -141,5 +136,64 @@ final class PhysicalAttempt
         return $connection === $this->connection && $this->pdo !== null
             && $connection->getRawPdo() === $this->pdo && ! $this->transaction->isOpen()
             && ! $this->pdo->inTransaction();
+    }
+
+    /** @phpstan-assert-if-true =\Illuminate\Database\Connection $this->connection */
+    private function isOutermostTransaction(): bool
+    {
+        return $this->isOuter && $this->connection instanceof Connection && $this->transaction->depth() === 1;
+    }
+
+    private function didEndAfterCommit(\Illuminate\Database\Connection $connection): bool
+    {
+        return $this->hasReachedCommit && $this->endedOn($connection);
+    }
+
+    private function didEndBeforeCommit(\Illuminate\Database\Connection $connection): bool
+    {
+        return $this->observed === EffectOutcome::Unknown && ! $this->hasReachedCommit && $this->endedOn($connection);
+    }
+
+    /** @phpstan-assert-if-true =\Illuminate\Database\Connection $this->connection */
+    private function hasRejectedCommit(\Throwable $failure): bool
+    {
+        return $this->hasReachedCommit && $this->connection instanceof Connection
+            && $this->endedOn($this->connection) && self::isCommitRejection($failure);
+    }
+
+    /**
+     * @phpstan-assert-if-false =\Illuminate\Database\Connection $this->connection
+     * @phpstan-assert-if-false !=null $this->pdo
+     */
+    private function hasNoUsableTransaction(): bool
+    {
+        return ! $this->connection instanceof Connection || $this->pdo === null
+            || $this->connection->getRawPdo() !== $this->pdo || $this->transaction->depth() !== 1
+            || ! $this->pdo->inTransaction();
+    }
+
+    private function hasReadOnlyTransaction(): bool
+    {
+        return $this->connection->getDriverName() === 'pgsql'
+            && $this->connection->scalar('SHOW transaction_read_only', [], false) !== 'off';
+    }
+
+    /** @phpstan-assert-if-false !=\App\Bus\Contracts\RetriedConflict $cause */
+    private static function isConflictFailure(\Throwable $cause): bool
+    {
+        return $cause instanceof RetriedConflict || $cause instanceof DeadlockException || self::isDatabaseConflict($cause);
+    }
+
+    /** @phpstan-assert-if-true =\PDOException $cause */
+    private static function isPdoConflict(\Throwable $cause): bool
+    {
+        return $cause instanceof PDOException && in_array((string) $cause->getCode(), ['40001', '40P01'], true);
+    }
+
+    /** @phpstan-assert-if-true =\PDOException $cause */
+    private static function wasRejectedByPdoCommit(\Throwable $cause): bool
+    {
+        return $cause instanceof PDOException && self::isDatabaseConflict($cause)
+            && array_any($cause->getTrace(), self::isPdoCommit(...));
     }
 }

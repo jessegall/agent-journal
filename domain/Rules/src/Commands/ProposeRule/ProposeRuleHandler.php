@@ -33,7 +33,7 @@ final readonly class ProposeRuleHandler extends RuleCommandHandler
     {
         $replacesRuleId = $command->replacesRuleId;
 
-        if ($replacesRuleId !== null && ! $this->rule->exists()) {
+        if ($this->hasMissingPreviousRule($replacesRuleId)) {
             throw RuleMissing::withId($replacesRuleId);
         }
 
@@ -44,5 +44,11 @@ final readonly class ProposeRuleHandler extends RuleCommandHandler
             $command->actor(),
             $command->owner(),
         );
+    }
+
+    /** @phpstan-assert-if-true =string $ruleId */
+    private function hasMissingPreviousRule(string|null $ruleId = null): bool
+    {
+        return $ruleId !== null && ! $this->rule->exists();
     }
 }

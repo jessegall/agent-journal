@@ -39,13 +39,16 @@ final readonly class BroadcastPageChange implements Listener
     {
         $userIds = $this->userIds($fact);
 
-        $this->log->info('A page fact was committed.', ['fact' => $fact::class, 'users' => count($userIds)]);
+        $userCount = count($userIds);
+        $this->log->info('A page fact was committed.', ['fact' => $fact::class, 'users' => $userCount]);
 
-        if ($userIds === []) {
+        if (! self::hasAudience($userIds)) {
             return;
         }
 
-        yield from $this->pageFactsOf($fact, $userIds);
+        foreach ($this->pageFactsOf($fact, $userIds) as $pageFact) {
+            yield $pageFact;
+        }
     }
 
     /**
@@ -56,17 +59,19 @@ final readonly class BroadcastPageChange implements Listener
      */
     private function pageFactsOf(ClientUpdate $fact, array $userIds): array
     {
-        if ($fact instanceof LiveValueChanged) {
+        if ($this->isLiveValueChanged($fact)) {
             return [new LiveValueInvalidated($fact->eventName(), $userIds)];
         }
 
-        $runFacts = $fact instanceof RunChanged ? [new RunOutputChanged($fact->runId, $userIds)] : [];
-        $pageFact = $fact instanceof AgentActivityUpdate ? new AgentActivityChanged($userIds) : new PageChanged($userIds);
+        $facts = [];
 
-        return [
-            ...$runFacts,
-            $pageFact,
-        ];
+        if (self::isRunUpdate($fact)) {
+            $facts[] = new RunOutputChanged($fact->runId, $userIds);
+        }
+
+        $facts[] = self::pageFact($fact, $userIds);
+
+        return $facts;
     }
 
     /**
@@ -84,10 +89,49 @@ final readonly class BroadcastPageChange implements Listener
      */
     private function userIds(ClientUpdate $fact): array
     {
-        if (! $fact instanceof InboxScopedFact) {
+        if (! $this->isInboxScopedFact($fact)) {
             return $this->recipients->userIds();
         }
 
         return $this->inboxUserIds($fact);
+    }
+
+    /** @phpstan-assert-if-true LiveValueChanged $fact */
+    private function isLiveValueChanged(ClientUpdate $fact): bool
+    {
+        return $fact instanceof LiveValueChanged;
+    }
+
+    /** @phpstan-assert-if-true InboxScopedFact $fact */
+    private function isInboxScopedFact(ClientUpdate $fact): bool
+    {
+        return $fact instanceof InboxScopedFact;
+    }
+
+    /** @param list<string> $userIds */
+    private static function hasAudience(array $userIds): bool
+    {
+        return $userIds !== [];
+    }
+
+    /** @phpstan-assert-if-true RunChanged $fact */
+    private static function isRunUpdate(ClientUpdate $fact): bool
+    {
+        return $fact instanceof RunChanged;
+    }
+
+    /** @param list<string> $userIds */
+    private static function pageFact(ClientUpdate $fact, array $userIds): AgentActivityChanged|PageChanged
+    {
+        if (self::isActivityUpdate($fact)) {
+            return new AgentActivityChanged($userIds);
+        }
+
+        return new PageChanged($userIds);
+    }
+
+    private static function isActivityUpdate(ClientUpdate $fact): bool
+    {
+        return $fact instanceof AgentActivityUpdate;
     }
 }

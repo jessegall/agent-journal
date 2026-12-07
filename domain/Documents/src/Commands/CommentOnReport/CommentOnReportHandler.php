@@ -46,10 +46,16 @@ final readonly class CommentOnReportHandler extends DocumentCommandHandler
 
     private function id(int|string $reference): string
     {
-        if (! is_int($reference)) {
+        if (! $this->isReferenceInteger($reference)) {
             return $reference;
         }
 
         return $this->report->published($reference)->resolve()->id;
+    }
+
+    /** @phpstan-assert-if-true int $reference */
+    private function isReferenceInteger(int|string $reference): bool
+    {
+        return is_int($reference);
     }
 }

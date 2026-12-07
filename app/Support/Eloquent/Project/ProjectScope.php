@@ -51,7 +51,7 @@ final readonly class ProjectScope implements Scope
     /** @param Builder<covariant Model> $builder */
     private function applyNoSelectedProject(Builder $builder, string $column): void
     {
-        if ($this->showsGlobal) {
+        if ($this->showsGlobal()) {
             $builder->whereNull($column);
 
             return;
@@ -63,12 +63,17 @@ final readonly class ProjectScope implements Scope
     /** @param Builder<covariant Model> $builder */
     private function applySelectedProject(Builder $builder, string $column, ProjectSelection $selection): void
     {
-        if (! $this->showsGlobal) {
+        if (! $this->showsGlobal()) {
             $builder->where($column, $selection->projectId());
 
             return;
         }
 
         $builder->where(fn (Builder $query) => $query->where($column, $selection->projectId())->orWhereNull($column));
+    }
+
+    private function showsGlobal(): bool
+    {
+        return (bool) ($this->showsGlobal);
     }
 }

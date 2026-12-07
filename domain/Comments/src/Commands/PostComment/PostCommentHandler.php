@@ -8,6 +8,7 @@ use App\Records\Contracts\Commentable;
 use App\Records\Contracts\RecordRepository;
 use App\Records\Exceptions\TargetHasNoText;
 use App\Records\Reads\Contracts\TextContent;
+use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\MarkdownText;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
@@ -93,7 +94,7 @@ final readonly class PostCommentHandler extends CommentCommandHandler
 
         $target = $this->records->requireReadable($identity);
 
-        if (! $target instanceof Commentable) {
+        if (! $this->isCommentable($target)) {
             throw TargetNotCommentable::for($identity->type);
         }
 
@@ -111,12 +112,25 @@ final readonly class PostCommentHandler extends CommentCommandHandler
             return;
         }
 
-        if (! $target instanceof TextContent) {
+        if (! $this->isTextContent($target)) {
             throw TargetHasNoText::for($command->target->type);
         }
 
         $version = $target->textVersion($range->get()->version);
         $anchor = $comment->createCommentAnchor($range->get()->anchorIn($version));
         $comment->setRelation('anchor', $anchor);
+    }
+
+    /** @phpstan-assert-if-true Commentable $target */
+    private function isCommentable(
+        Model&LockingModel $target,
+    ): bool {
+        return $target instanceof Commentable;
+    }
+
+    /** @phpstan-assert-if-true TextContent $target */
+    private function isTextContent(Model $target): bool
+    {
+        return $target instanceof TextContent;
     }
 }

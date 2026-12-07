@@ -47,7 +47,7 @@ final readonly class PhaseTiming implements VerificationTiming
     public function forCaller(): TimingVerdict
     {
         // An actor that works in no session, such as the owner, runs its checks whenever it asks.
-        if ($this->stackSessions->sessionsAllowedToStart() === []) {
+        if (! $this->hasAvailableSessions()) {
             return TimingVerdict::allowed();
         }
 
@@ -75,15 +75,15 @@ final readonly class PhaseTiming implements VerificationTiming
                 $taskIds = $taskIdsByPhase[$phase->id];
                 $progress = $progressByPhase[$phase->id];
 
-                if ($progress->total !== count($taskIds)) {
+                if ($this->hasMissingTaskProgress($progress, $taskIds)) {
                     $this->tasks->requireAllVisible($taskIds);
                 }
 
-                if ($progress->unfinished() === 0) {
+                if ($this->hasNoUnfinishedTasks($progress)) {
                     continue;
                 }
 
-                if ($progress->unfinished() === $progress->blocked) {
+                if ($this->hasOnlyBlockedWork($progress)) {
                     return TimingVerdict::allowed();
                 }
 
@@ -106,7 +106,7 @@ final readonly class PhaseTiming implements VerificationTiming
             fn (TaskSummary $task) => $task->status->isHoldingChecks(),
         );
 
-        if ($holding === []) {
+        if (! $this->hasWaitingSessions($holding)) {
             return TimingVerdict::allowed();
         }
 
@@ -140,5 +140,32 @@ final readonly class PhaseTiming implements VerificationTiming
         } while ($afterId !== null);
 
         return TimingVerdict::allowed();
+    }
+
+    private function hasAvailableSessions(): bool
+    {
+        return ! ($this->stackSessions->sessionsAllowedToStart() === []);
+    }
+
+    /** @phpstan-assert-if-true !array{} $holding */
+    private function hasWaitingSessions(mixed $holding): bool
+    {
+        return ! ($holding === []);
+    }
+
+    private function hasOnlyBlockedWork(\Domain\Tasks\Dtos\TaskProgress $progress): bool
+    {
+        return $progress->unfinished() === $progress->blocked;
+    }
+
+    /** @param  array<array-key, mixed>  $taskIds */
+    private function hasMissingTaskProgress(\Domain\Tasks\Dtos\TaskProgress $progress, array $taskIds): bool
+    {
+        return $progress->total !== count($taskIds);
+    }
+
+    private function hasNoUnfinishedTasks(\Domain\Tasks\Dtos\TaskProgress $progress): bool
+    {
+        return $progress->unfinished() === 0;
     }
 }

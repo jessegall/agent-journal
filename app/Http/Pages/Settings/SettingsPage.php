@@ -183,7 +183,7 @@ final class SettingsPage extends ListPageLayout
 
     private function capacityForSection(): ClosureLazy|null
     {
-        if ($this->section !== 'system') {
+        if ($this->isOutsideSystemSection()) {
             return null;
         }
 
@@ -192,7 +192,7 @@ final class SettingsPage extends ListPageLayout
 
     private function factoryResetForSection(): ClosureLazy|null
     {
-        if ($this->section !== 'system') {
+        if ($this->isOutsideSystemSection()) {
             return null;
         }
 
@@ -244,7 +244,7 @@ final class SettingsPage extends ListPageLayout
         $listed = array_filter($groups, fn (SettingsGroupView $group) => $group->key !== ResourceLimitCatalogue::GROUP);
         $records = $this->listedGroups($listed, $descriptions);
 
-        if ($groups !== []) {
+        if ($this->hasGroups($groups)) {
             $requestLog = route('settings.request-log', absolute: false);
             $requestLogLine = 'The newest requests the journal served';
             $records[] = $this->item('request-log', 'Request log', $requestLogLine, 'Diagnostics', $requestLog);
@@ -266,7 +266,7 @@ final class SettingsPage extends ListPageLayout
     {
         $section = $this->section;
 
-        if ($section === '') {
+        if (! $this->hasSection($section)) {
             return $this->groupReader->resolve()[0]->key ?? null;
         }
 
@@ -275,7 +275,7 @@ final class SettingsPage extends ListPageLayout
 
     protected function emptyNotice(): PageNoticeData
     {
-        if ($this->isSetupRequired) {
+        if ($this->isSetupRequired()) {
             $line = 'They show here once the journal has set them up.';
 
             return new PageNoticeData(Icon::Settings, 'Settings are being set up', $line);
@@ -359,5 +359,27 @@ final class SettingsPage extends ListPageLayout
             'down' => 'down',
             'running' => 'All running',
         ]);
+    }
+
+    /** @phpstan-assert-if-true !array{} $groups */
+    private function hasGroups(mixed $groups): bool
+    {
+        return $groups !== [];
+    }
+
+    /** @phpstan-assert-if-true !'' $section */
+    private function hasSection(mixed $section): bool
+    {
+        return ! ($section === '');
+    }
+
+    private function isOutsideSystemSection(): bool
+    {
+        return $this->section !== 'system';
+    }
+
+    private function isSetupRequired(): bool
+    {
+        return (bool) ($this->isSetupRequired);
     }
 }

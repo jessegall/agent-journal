@@ -139,7 +139,7 @@ final readonly class SeparateTransactionListener implements Pipe
             }
         }
 
-        if (in_array($listener, $takenListeners, true)) {
+        if ($this->hasTakenListener($listener, $takenListeners)) {
             throw InvalidListener::twiceInTransaction($listener, $event);
         }
 
@@ -180,5 +180,11 @@ final readonly class SeparateTransactionListener implements Pipe
         sort($listeners);
 
         return $listeners;
+    }
+
+    /** @param  array<array-key, mixed>  $takenListeners */
+    private function hasTakenListener(string $listener, array $takenListeners): bool
+    {
+        return in_array($listener, $takenListeners, true);
     }
 }

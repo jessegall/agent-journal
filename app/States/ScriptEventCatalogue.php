@@ -26,8 +26,7 @@ final readonly class ScriptEventCatalogue
         $events = [];
 
         foreach ($ownership->eventClasses() as $event) {
-            if (! $classes->has($event)
-                || Reflector::extendsType($event, RepliedAtOnce::class)) {
+            if ($this->cannotExposeEvent($classes, $event)) {
                 continue;
             }
 
@@ -36,5 +35,11 @@ final readonly class ScriptEventCatalogue
 
         ksort($events);
         $this->events = $events;
+    }
+
+    private function cannotExposeEvent(\App\Domains\ScriptClassRegistry $classes, string $event): bool
+    {
+        return ! $classes->has($event)
+            || Reflector::extendsType($event, RepliedAtOnce::class);
     }
 }

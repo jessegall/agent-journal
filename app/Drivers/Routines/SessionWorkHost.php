@@ -73,7 +73,7 @@ final readonly class SessionWorkHost
 
         $found = $this->finder->find($input);
 
-        if ($found->isPublished && $found->isRunning) {
+        if ($this->hasPublishedRunningContainer($found)) {
             return $found->id;
         }
 
@@ -112,5 +112,10 @@ final readonly class SessionWorkHost
         $notice = WorkHostNotice::from(['session' => $input, 'generation' => $generation]);
         $type = SessionWorkContainerRoutine::noticeType();
         $this->writer->write(fn () => $this->updates->accept($run, $key, $type, $notice));
+    }
+
+    private function hasPublishedRunningContainer(\App\Drivers\Routines\Data\WorkHostObservation $found): bool
+    {
+        return $found->isPublished && $found->isRunning;
     }
 }

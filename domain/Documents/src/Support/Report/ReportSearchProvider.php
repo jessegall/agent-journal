@@ -105,7 +105,7 @@ final readonly class ReportSearchProvider implements SearchProvider
         $location = PublicationLocation::fromId($held->locationId);
         $excerpt = $location->excerptOf($body);
 
-        if ($words->titleTier($report->title) !== null || ! $words->isFoundIn($excerpt)) {
+        if (self::hasExcludedExcerpt($words, $report, $excerpt)) {
             return null;
         }
 
@@ -117,5 +117,14 @@ final readonly class ReportSearchProvider implements SearchProvider
             0,
             $location->line,
         ));
+    }
+
+    private static function hasExcludedExcerpt(
+        \App\Search\Dtos\SearchText $words,
+        \Domain\Documents\Models\Report $report,
+        string $excerpt,
+    ): bool
+    {
+        return $words->titleTier($report->title) !== null || ! $words->isFoundIn($excerpt);
     }
 }

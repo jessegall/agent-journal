@@ -127,7 +127,7 @@ final readonly class AccountLoginService
             $path = $folder->child($name);
             $staged = $this->files->readWhenPresent($path);
 
-            if ($staged->isEmpty() || ! hash_equals($staged->get(), $bytes)) {
+            if ($this->hasStagedCredentialsChanged($staged, $bytes)) {
                 throw SignInRefused::changedReply($attemptId);
             }
         }
@@ -139,5 +139,11 @@ final readonly class AccountLoginService
     public function remove(string $accountId): void
     {
         $this->files->deleteFolder(FilePath::in(RootFolder::Accounts, $accountId), Depth::levels(Depth::LEVEL_LIMIT));
+    }
+
+    /** @param  \PhpOption\Option<*>  $staged */
+    private function hasStagedCredentialsChanged(\PhpOption\Option $staged, string $bytes): bool
+    {
+        return $staged->isEmpty() || ! hash_equals($staged->get(), $bytes);
     }
 }

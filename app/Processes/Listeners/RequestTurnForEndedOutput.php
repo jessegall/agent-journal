@@ -61,8 +61,13 @@ final readonly class RequestTurnForEndedOutput implements Listener
         $run = $this->run->resolve();
         $actor = $run->owningActor();
 
-        if (ActorAbility::WorksInSessions->isHeldBy($actor) && $this->outputs->exists()) {
+        if ($this->hasExistingSessionOutput($actor)) {
             $this->attention->request($actor, AttentionOrigin::output($event->runId, $event->attemptId));
         }
+    }
+
+    private function hasExistingSessionOutput(\App\Actors\ActorReference $actor): bool
+    {
+        return ActorAbility::WorksInSessions->isHeldBy($actor) && $this->outputs->exists();
     }
 }

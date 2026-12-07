@@ -25,7 +25,7 @@ final readonly class DraftTokenFile
     {
         $held = $this->all()["doc {$documentNumber}"] ?? null;
 
-        if (is_array($held)) {
+        if ($this->isHeldArray($held)) {
             return [
                 'token' => (string) $held['token'],
                 'version' => (int) $held['version'],
@@ -69,5 +69,11 @@ final readonly class DraftTokenFile
     private function path(): FilePath
     {
         return FilePath::in(RootFolder::Temporary, self::FILE);
+    }
+
+    /** @phpstan-assert-if-true array<array-key, mixed> $held */
+    private function isHeldArray(mixed $held): bool
+    {
+        return is_array($held);
     }
 }

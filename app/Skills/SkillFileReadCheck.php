@@ -35,7 +35,7 @@ final readonly class SkillFileReadCheck
 
         $file = FilePath::in(RootFolder::SessionSkills, "{$sessionId}/{$skillKey}/SKILL.md");
 
-        if ($this->files->exists($file) && $this->hasPrintedWholeSkill($file, $printed)) {
+        if ($this->hasPrintedExistingSkill($file, $printed)) {
             return $skillKey;
         }
 
@@ -67,5 +67,10 @@ final readonly class SkillFileReadCheck
         $contents = rtrim($text, "\r\n");
 
         return $contents !== '' && str_contains($printed, $contents);
+    }
+
+    private function hasPrintedExistingSkill(\App\Support\Files\Dtos\FilePath $file, string $printed): bool
+    {
+        return $this->files->exists($file) && $this->hasPrintedWholeSkill($file, $printed);
     }
 }

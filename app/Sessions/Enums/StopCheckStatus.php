@@ -22,17 +22,26 @@ enum StopCheckStatus: string
      */
     public static function settledBy(array $stepOutcomes): self
     {
-        if (array_any($stepOutcomes, fn (StopConditionResultType $stepOutcome) => $stepOutcome->refusesStop())) {
+        if (self::hasRefusal($stepOutcomes)) {
             return self::Failed;
         }
 
-        if (array_all(
-            $stepOutcomes,
-            fn (StopConditionResultType $stepOutcome) => $stepOutcome === StopConditionResultType::Passed,
-        )) {
+        if (self::allPassed($stepOutcomes)) {
             return self::Passed;
         }
 
         return self::Unresolved;
+    }
+
+    /** @param list<StopConditionResultType> $stepOutcomes */
+    private static function hasRefusal(array $stepOutcomes): bool
+    {
+        return array_any($stepOutcomes, fn (StopConditionResultType $stepOutcome) => $stepOutcome->refusesStop());
+    }
+
+    /** @param list<StopConditionResultType> $stepOutcomes */
+    private static function allPassed(array $stepOutcomes): bool
+    {
+        return array_all($stepOutcomes, fn (StopConditionResultType $outcome) => $outcome === StopConditionResultType::Passed);
     }
 }

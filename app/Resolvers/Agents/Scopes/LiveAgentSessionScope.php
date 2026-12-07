@@ -37,7 +37,7 @@ final readonly class LiveAgentSessionScope implements RefusingSourcedScope
     {
         $sessionId = $context->value(new Bind('sessionId'));
 
-        if (! is_string($sessionId)) {
+        if (! $this->isSessionIdText($sessionId)) {
             throw EntryValueRefused::unusableValue('string', get_debug_type($sessionId));
         }
 
@@ -47,5 +47,11 @@ final readonly class LiveAgentSessionScope implements RefusingSourcedScope
     protected static function conventionalPath(): string
     {
         return 'agentId';
+    }
+
+    /** @phpstan-assert-if-true string $sessionId */
+    private function isSessionIdText(mixed $sessionId): bool
+    {
+        return is_string($sessionId);
     }
 }

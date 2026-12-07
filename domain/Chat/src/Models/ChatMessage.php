@@ -152,7 +152,7 @@ final class ChatMessage extends JournalModel
      */
     public function assertInInbox(string $inboxId): void
     {
-        if ($this->inbox_id !== $inboxId) {
+        if ($this->belongsToDifferentInbox($inboxId)) {
             throw InboxUnavailable::forId($inboxId);
         }
     }
@@ -192,7 +192,7 @@ final class ChatMessage extends JournalModel
 
         $latest = $latestEntry->get();
 
-        if ($latest->isSameAuthor($author) && $latest->isWithinGroupWindow($at)) {
+        if (self::belongsToPreviousGroup($latest, $author, $at)) {
             return $latest->group_number;
         }
 
@@ -430,5 +430,19 @@ final class ChatMessage extends JournalModel
     public function inbox(): BelongsTo
     {
         return $this->belongsTo(Inbox::class, 'inbox_id');
+    }
+
+    private function belongsToDifferentInbox(string $inboxId): bool
+    {
+        return $this->inbox_id !== $inboxId;
+    }
+
+    private static function belongsToPreviousGroup(
+        \Domain\Chat\Models\ChatMessage $latest,
+        \App\Actors\ActorReference $author,
+        \Carbon\CarbonImmutable $at,
+    ): bool
+    {
+        return $latest->isSameAuthor($author) && $latest->isWithinGroupWindow($at);
     }
 }

@@ -83,7 +83,7 @@ final readonly class DeliverClosingWordsHandler implements CommandHandler
     {
         $admission = $this->editors->admitClosingWords($reply->inboxId, $agent);
 
-        if (! $admission->isAllowed) {
+        if (! $this->isAllowed($admission)) {
             return null;
         }
 
@@ -96,5 +96,10 @@ final readonly class DeliverClosingWordsHandler implements CommandHandler
         $message = new SendMessageCommand($reply->inboxId, $reply->body, $reply->messageNumber);
 
         return new ClosingWordsReply($message, $admission);
+    }
+
+    private function isAllowed(\App\Agents\Support\ClosingWordsAdmission $admission): bool
+    {
+        return (bool) ($admission->isAllowed);
     }
 }

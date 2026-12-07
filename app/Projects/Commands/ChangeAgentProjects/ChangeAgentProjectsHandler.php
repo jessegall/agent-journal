@@ -59,8 +59,13 @@ final readonly class ChangeAgentProjectsHandler implements CommandHandler
 
     private function assertRevision(Agent $agent, int $readAtRevision): void
     {
-        if ($agent->project_revision !== $readAtRevision) {
+        if ($this->hasChangedProjectRevision($agent, $readAtRevision)) {
             throw AgentProjectsStale::readAgain();
         }
+    }
+
+    private function hasChangedProjectRevision(\App\Agents\Models\Agent $agent, int $readAtRevision): bool
+    {
+        return $agent->project_revision !== $readAtRevision;
     }
 }

@@ -24,11 +24,17 @@ final class HomeUnreadResolver extends PageDataResolver
     protected function resolveValue(): HomeUnreadData|Optional
     {
         foreach ($this->sources->all() as $source) {
-            if ($source instanceof HomeUnreadSource) {
+            if ($this->isUnreadSource($source)) {
                 return $source->unread();
             }
         }
 
         return Optional::create();
+    }
+
+    /** @phpstan-assert-if-true \App\Http\Pages\Home\Contracts\HomeUnreadSource $source */
+    private function isUnreadSource(\App\Http\Pages\Home\Contracts\HomeSource $source): bool
+    {
+        return $source instanceof HomeUnreadSource;
     }
 }

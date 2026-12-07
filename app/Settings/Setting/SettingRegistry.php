@@ -40,7 +40,7 @@ final readonly class SettingRegistry
      */
     public static function from(array $definitions): self
     {
-        if (array_key_first($definitions) !== self::CORE) {
+        if (self::hasNoFirstCoreDefinition($definitions)) {
             throw SettingDeclarationInvalid::coreNotFirst();
         }
 
@@ -72,7 +72,7 @@ final readonly class SettingRegistry
     {
         $owner = array_search($definition, $this->definitions, true);
 
-        if (is_string($owner)) {
+        if ($this->isOwnerText($owner)) {
             return $owner;
         }
 
@@ -108,7 +108,7 @@ final readonly class SettingRegistry
     {
         foreach ($this->groupsOf($owner) as $group) {
             foreach ($group->settings() as $setting) {
-                if ($setting->key() === $key) {
+                if ($this->hasSettingKey($setting, $key)) {
                     return $setting;
                 }
             }
@@ -125,7 +125,7 @@ final readonly class SettingRegistry
     public function groupAt(string $owner, string $key): GroupDeclaration
     {
         foreach ($this->groupsOf($owner) as $group) {
-            if ($group->key() === $key) {
+            if ($this->hasGroupKey($group, $key)) {
                 return $group;
             }
         }
@@ -150,7 +150,7 @@ final readonly class SettingRegistry
      */
     private function groupsOf(string $owner): array
     {
-        if (array_key_exists($owner, $this->definitions)) {
+        if ($this->isDeclaredOwner($owner)) {
             return $this->definitions[$owner]->groups();
         }
 
@@ -166,7 +166,9 @@ final readonly class SettingRegistry
     {
         $groups = $definition->groups();
 
-        if (count($groups) > self::GROUPS_PER_OWNER) {
+        $groupCount = count($groups);
+
+        if ($groupCount > self::GROUPS_PER_OWNER) {
             throw SettingDeclarationInvalid::tooManyGroups($owner, self::GROUPS_PER_OWNER);
         }
 
@@ -175,24 +177,30 @@ final readonly class SettingRegistry
         $settingKeys = [];
 
         foreach ($groups as $group) {
-            if (isset($groupKeys[$group->key()])) {
-                throw SettingDeclarationInvalid::groupTwice($owner, $group->key());
+            $groupKey = $group->key();
+            $hasGroupKey = isset($groupKeys[$groupKey]);
+
+            if ($hasGroupKey) {
+                throw SettingDeclarationInvalid::groupTwice($owner, $groupKey);
             }
 
-            $groupKeys[$group->key()] = true;
-            $addresses[spl_object_id($group)] = new SettingAddress($owner, $group->key());
+            $groupKeys[$groupKey] = true;
+            $addresses[spl_object_id($group)] = new SettingAddress($owner, $groupKey);
 
             foreach ($group->settings() as $setting) {
-                if (isset($settingKeys[$setting->key()])) {
-                    throw SettingDeclarationInvalid::settingTwice($owner, $setting->key());
+                $settingKey = $setting->key();
+                $hasSettingKey = isset($settingKeys[$settingKey]);
+
+                if ($hasSettingKey) {
+                    throw SettingDeclarationInvalid::settingTwice($owner, $settingKey);
                 }
 
-                $settingKeys[$setting->key()] = true;
-                $addresses[spl_object_id($setting)] = new SettingAddress($owner, $setting->key());
+                $settingKeys[$settingKey] = true;
+                $addresses[spl_object_id($setting)] = new SettingAddress($owner, $settingKey);
             }
         }
 
-        if (count($settingKeys) > self::SETTINGS_PER_OWNER) {
+        if (self::exceedsSettingLimit($settingKeys)) {
             throw SettingDeclarationInvalid::tooManySettings($owner, self::SETTINGS_PER_OWNER);
         }
 
@@ -208,13 +216,16 @@ final readonly class SettingRegistry
         $groups = [];
 
         foreach ($definitions as $owner => $definition) {
-            if (isset($ownerNames[strtolower($owner)])) {
+            $ownerKey = strtolower($owner);
+            $hasOwner = isset($ownerNames[$ownerKey]);
+
+            if ($hasOwner) {
                 throw SettingDeclarationInvalid::ownerTwice($owner);
             }
 
-            $ownerNames[strtolower($owner)] = true;
+            $ownerNames[$ownerKey] = true;
 
-            if (isset($definitionOwners[$definition::class]) && ! $definition instanceof EmptySettingsDefinition) {
+            if (self::hasSharedDefinition($definition, $definitionOwners)) {
                 throw SettingDeclarationInvalid::definitionTwice($owner, $definition::class);
             }
 
@@ -229,5 +240,44 @@ final readonly class SettingRegistry
         }
 
         return new self($definitions, $addresses, $groups);
+    }
+
+    /** @param array<class-string<SettingsDefinition>, string> $definitionOwners */
+    private static function hasSharedDefinition(SettingsDefinition $definition, array $definitionOwners): bool
+    {
+        return isset($definitionOwners[$definition::class]) && ! $definition instanceof EmptySettingsDefinition;
+    }
+
+    /** @phpstan-assert-if-true string $owner */
+    private function isOwnerText(mixed $owner): bool
+    {
+        return is_string($owner);
+    }
+
+    private function isDeclaredOwner(string $owner): bool
+    {
+        return array_key_exists($owner, $this->definitions);
+    }
+
+    private function hasSettingKey(\App\Settings\Contracts\Setting $setting, string $key): bool
+    {
+        return $setting->key() === $key;
+    }
+
+    private function hasGroupKey(\App\Http\Navigation\Contracts\GroupDeclaration $group, string $key): bool
+    {
+        return $group->key() === $key;
+    }
+
+    /** @param  array<array-key, mixed>  $definitions */
+    private static function hasNoFirstCoreDefinition(array $definitions): bool
+    {
+        return array_key_first($definitions) !== self::CORE;
+    }
+
+    /** @param  array<array-key, mixed>  $settingKeys */
+    private static function exceedsSettingLimit(array $settingKeys): bool
+    {
+        return count($settingKeys) > self::SETTINGS_PER_OWNER;
     }
 }

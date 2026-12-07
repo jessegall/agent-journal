@@ -79,7 +79,7 @@ final readonly class ResultFrameFactory
     {
         $returned = $work();
 
-        if (! $returned instanceof Generator) {
+        if (! $this->isGenerator($returned)) {
             return $returned;
         }
 
@@ -99,12 +99,27 @@ final readonly class ResultFrameFactory
     {
         // Seeding that writes outside a command, as the database seeder and a test's own seeding may, has no attempt
         // to hold the fact, so it goes out at once, as its rows are kept at once.
-        if ($this->units->activeFor($this->database)->isEmpty() && $this->outsideCommands->isAllowed()) {
+        if ($this->canRunOutsideUnit()) {
             $this->events->dispatch($fact);
 
             return;
         }
 
         $this->driveScoped(static fn (): Generator => yield $fact->afterCommit());
+    }
+
+    /**
+     * @phpstan-assert-if-true Generator $returned
+     *
+     * @phpstan-assert-if-false !\Generator $returned
+     */
+    private function isGenerator(mixed $returned): bool
+    {
+        return $returned instanceof Generator;
+    }
+
+    private function canRunOutsideUnit(): bool
+    {
+        return $this->units->activeFor($this->database)->isEmpty() && $this->outsideCommands->isAllowed();
     }
 }

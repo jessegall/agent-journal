@@ -35,7 +35,7 @@ final readonly class StackRestorer
         $rooted->assertBottom();
         $frameRecords = $rooted->all();
 
-        if (count($frameRecords) > AgentStack::DEPTH_LIMIT) {
+        if ($this->exceedsStackDepth($frameRecords)) {
             throw StackTooDeep::for('a stored stack', AgentStack::DEPTH_LIMIT);
         }
 
@@ -55,7 +55,7 @@ final readonly class StackRestorer
         foreach ($records as $record) {
             $type = $this->types->registry()->get($record->typeKey);
 
-            if ($record->schemaVersion !== $type->schemaVersion) {
+            if ($this->hasDifferentSchemaVersion($record, $type)) {
                 throw StateSchemaUnknown::for($record->description(), $type->schemaVersion);
             }
 
@@ -63,5 +63,19 @@ final readonly class StackRestorer
         }
 
         return $frames;
+    }
+
+    private function hasDifferentSchemaVersion(
+        \App\Support\Storage\FrameRecord $record,
+        \App\States\StateLoading\RegisteredStateType $type,
+    ): bool
+    {
+        return $record->schemaVersion !== $type->schemaVersion;
+    }
+
+    /** @param  array<array-key, mixed>  $frameRecords */
+    private function exceedsStackDepth(array $frameRecords): bool
+    {
+        return count($frameRecords) > AgentStack::DEPTH_LIMIT;
     }
 }

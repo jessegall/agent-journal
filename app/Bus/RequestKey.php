@@ -37,7 +37,7 @@ final class RequestKey implements RequestKeyContract
      */
     public function set(string $key): void
     {
-        if (strlen($key) > self::LONGEST || preg_match(self::FORM, $key) !== 1) {
+        if ($this->hasInvalidKeyForm($key)) {
             throw RequestKeyInvalid::for($key);
         }
 
@@ -156,7 +156,7 @@ final class RequestKey implements RequestKeyContract
      */
     public function keyOfCurrentCommand(): string|null
     {
-        if ($this->depth === 1) {
+        if ($this->isOuterKeyScope()) {
             return $this->key;
         }
 
@@ -175,5 +175,15 @@ final class RequestKey implements RequestKeyContract
     public function isMissingForCurrentCommand(): bool
     {
         return $this->depth === 1 && $this->key === null;
+    }
+
+    private function hasInvalidKeyForm(string $key): bool
+    {
+        return strlen($key) > self::LONGEST || preg_match(self::FORM, $key) !== 1;
+    }
+
+    private function isOuterKeyScope(): bool
+    {
+        return $this->depth === 1;
     }
 }

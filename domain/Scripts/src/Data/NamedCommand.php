@@ -31,8 +31,7 @@ final class NamedCommand extends ScriptOperand
 
     public static function fromDefinition(string $key, mixed $definition): self
     {
-        if (preg_match('/^[a-z][a-z0-9.-]{0,63}$/D', $key) !== 1 || ! is_array($definition)
-            || count($definition) !== 5) {
+        if (self::hasMalformedDefinition($key, $definition)) {
             throw ScriptInputRefused::invalidCommand($key);
         }
 
@@ -46,7 +45,7 @@ final class NamedCommand extends ScriptOperand
 
     private static function effectOf(string $key, mixed $effect): AccessType
     {
-        if (! is_string($effect)) {
+        if (! self::isEffectText($effect)) {
             throw ScriptInputRefused::invalidCommand($key);
         }
 
@@ -82,12 +81,7 @@ final class NamedCommand extends ScriptOperand
         $effects = $definition['effects'] ?? null;
         $timeout = $definition['timeout_seconds'] ?? null;
 
-        if (! is_string($executable) || ! str_starts_with($executable, '/') || str_contains($executable, "\0")
-            || ! is_array($arguments) || ! array_is_list($arguments) || count($arguments) > 128
-            || self::hasNonArgument($arguments)
-            || $folder !== CommandFolder::Workspace->value
-            || ! is_array($effects) || ! array_is_list($effects) || $effects === []
-            || ! is_int($timeout) || $timeout < 1 || $timeout > 3600) {
+        if (self::hasInvalidFields($executable, $arguments, $folder, $effects, $timeout)) {
             throw ScriptInputRefused::invalidCommand($key);
         }
 
@@ -101,5 +95,40 @@ final class NamedCommand extends ScriptOperand
             $commandEffects,
             $timeout,
         );
+    }
+
+    /** @phpstan-assert-if-true string $effect */
+    private static function isEffectText(mixed $effect): bool
+    {
+        return is_string($effect);
+    }
+
+    /** @phpstan-assert-if-false =array<array-key, mixed> $definition */
+    private static function hasMalformedDefinition(string $key, mixed $definition): bool
+    {
+        return preg_match('/^[a-z][a-z0-9.-]{0,63}$/D', $key) !== 1 || ! is_array($definition)
+            || count($definition) !== 5;
+    }
+
+    /**
+     * @phpstan-assert-if-false =string $executable
+     * @phpstan-assert-if-false =array<array-key, mixed> $arguments
+     * @phpstan-assert-if-false =array<array-key, mixed> $effects
+     * @phpstan-assert-if-false =int $timeout
+     */
+    private static function hasInvalidFields(
+        mixed $executable,
+        mixed $arguments,
+        mixed $folder,
+        mixed $effects,
+        mixed $timeout,
+    ): bool
+    {
+        return ! is_string($executable) || ! str_starts_with($executable, '/') || str_contains($executable, "\0")
+            || ! is_array($arguments) || ! array_is_list($arguments) || count($arguments) > 128
+            || self::hasNonArgument($arguments)
+            || $folder !== CommandFolder::Workspace->value
+            || ! is_array($effects) || ! array_is_list($effects) || $effects === []
+            || ! is_int($timeout) || $timeout < 1 || $timeout > 3600;
     }
 }

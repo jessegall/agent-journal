@@ -35,7 +35,7 @@ final class SettingsDocumentCast implements CastsAttributes
     {
         $owner = (string) $attributes['owner'];
 
-        if (! is_string($value)) {
+        if (! $this->isValueText($value)) {
             throw SettingsDocumentInvalid::wrongWrapper($owner);
         }
 
@@ -70,7 +70,7 @@ final class SettingsDocumentCast implements CastsAttributes
      */
     private function assertSizeWithinLimit(string $owner, string $json): void
     {
-        if (strlen($json) > SettingsDocument::MOST_BYTES) {
+        if ($this->exceedsDocumentSizeLimit($json)) {
             throw SettingsDocumentInvalid::tooLarge($owner, strlen($json), SettingsDocument::MOST_BYTES);
         }
     }
@@ -101,14 +101,11 @@ final class SettingsDocumentCast implements CastsAttributes
         $settingsByKey = [];
 
         foreach ($records as $position => $entry) {
-            if (! $entry instanceof stdClass
-                || ! $this->holdsExactly($entry, ['key', 'value'])
-                || ! is_string($entry->key)
-                || ! SettingKey::isValidKey($entry->key)) {
+            if ($this->hasInvalidSettingEntry($entry)) {
                 throw SettingsDocumentInvalid::malformedEntry($owner, $listName, $position);
             }
 
-            if (array_key_exists($entry->key, $settingsByKey)) {
+            if ($this->hasDuplicateSetting($entry, $settingsByKey)) {
                 throw SettingsDocumentInvalid::duplicateKey($owner, $listName, $position);
             }
 
@@ -158,5 +155,31 @@ final class SettingsDocumentCast implements CastsAttributes
             $settings,
             $toggles,
         );
+    }
+
+    /** @phpstan-assert-if-true string $value */
+    private function isValueText(mixed $value): bool
+    {
+        return is_string($value);
+    }
+
+    private function exceedsDocumentSizeLimit(string $json): bool
+    {
+        return strlen($json) > SettingsDocument::MOST_BYTES;
+    }
+
+    /** @phpstan-assert-if-false =\stdClass $entry */
+    private function hasInvalidSettingEntry(mixed $entry): bool
+    {
+        return ! $entry instanceof stdClass
+            || ! $this->holdsExactly($entry, ['key', 'value'])
+            || ! is_string($entry->key)
+            || ! SettingKey::isValidKey($entry->key);
+    }
+
+    /** @param  array<array-key, mixed>  $settingsByKey */
+    private function hasDuplicateSetting(stdClass $entry, array $settingsByKey): bool
+    {
+        return array_key_exists($entry->key, $settingsByKey);
     }
 }

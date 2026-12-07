@@ -41,7 +41,7 @@ final readonly class HandleFindWorkContainer
         $this->locks->assertHeld($input->sessionId);
         $found = $this->docker->findContainer($id);
 
-        if ($found !== null && ($found->id !== $id || ! $this->canUse($found, $input))) {
+        if ($this->hasUnexpectedContainer($found, $id, $input)) {
             throw RoutineActionFailed::withCode('work_container_ownership_changed');
         }
 
@@ -67,7 +67,7 @@ final readonly class HandleFindWorkContainer
         $name = AgentContainerService::workContainerName($session);
         $found = $this->docker->findContainer($name);
 
-        if ($found !== null && ! $this->canUse($found, $input)) {
+        if ($this->hasUnusableContainer($found, $input)) {
             throw RoutineActionFailed::withCode('work_container_ownership_changed');
         }
 
@@ -87,5 +87,24 @@ final readonly class HandleFindWorkContainer
             'isRunning' => $found?->isRunning() === true,
             'isPublished' => $found !== null && $session->work_container_id === $found->id,
         ]);
+    }
+
+    /** @phpstan-assert-if-true !=null $found */
+    private function hasUnexpectedContainer(
+        \App\Docker\Dtos\ContainerInspection|null $found,
+        string $id,
+        \App\Drivers\Routines\Data\SessionInput $input,
+    ): bool
+    {
+        return $found !== null && ($found->id !== $id || ! $this->canUse($found, $input));
+    }
+
+    /** @phpstan-assert-if-true !=null $found */
+    private function hasUnusableContainer(
+        \App\Docker\Dtos\ContainerInspection|null $found,
+        \App\Drivers\Routines\Data\SessionInput $input,
+    ): bool
+    {
+        return $found !== null && ! $this->canUse($found, $input);
     }
 }

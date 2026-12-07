@@ -20,10 +20,15 @@ final readonly class FileAccessPolicy implements FileAccessPolicyContract
 
     public function refusalFor(string $sessionId, FileAccess $access, string $path): Option
     {
-        if ($access === FileAccess::Write && basename($path) === self::SKILL_FILE) {
+        if ($this->isModifyingSkillFile($access, $path)) {
             return Some::create(AgentText::of('core.drivers.delivered_skill'));
         }
 
         return None::create();
+    }
+
+    private function isModifyingSkillFile(\App\Support\Files\Enums\FileAccess $access, string $path): bool
+    {
+        return $access === FileAccess::Write && basename($path) === self::SKILL_FILE;
     }
 }

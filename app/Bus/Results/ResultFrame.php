@@ -58,7 +58,7 @@ final readonly class ResultFrame
      */
     private function acceptResult(HandlerResult $handlerResult, ResultSlot $slot): mixed
     {
-        if ($slot !== ResultSlot::Returned || ! $this->origin->isCommand()) {
+        if ($this->hasNoReturnedCommandValue($slot)) {
             throw $this->refuse($handlerResult, 'only a command handler returns a business result');
         }
 
@@ -99,7 +99,7 @@ final readonly class ResultFrame
 
     private function acceptAfterCommit(AfterCommit $piece, ResultSlot $slot): null
     {
-        if ($piece->effect instanceof Event) {
+        if ($this->hasEventEffect($piece)) {
             return $this->acceptFact($piece->effect, $piece, $slot);
         }
 
@@ -115,7 +115,7 @@ final readonly class ResultFrame
     /** @param Command<mixed>|ShouldQueue $effect */
     private function deferredWork(Command|ShouldQueue $effect): ChildOperation|ShouldQueue
     {
-        if ($effect instanceof Command) {
+        if ($this->isCommand($effect)) {
             return $this->origin->child($effect);
         }
 
@@ -163,7 +163,7 @@ final readonly class ResultFrame
             return $this->origin->result($value);
         }
 
-        if ($value === null && $slot === ResultSlot::Yielded) {
+        if ($this->isEmptyYield($value, $slot)) {
             return null;
         }
 
@@ -182,5 +182,31 @@ final readonly class ResultFrame
         }
 
         return new ChildDispatchFailed($failure);
+    }
+
+    /**
+     * @param  Command<*>|ShouldQueue  $effect
+     *
+     * @phpstan-assert-if-true Command<mixed> $effect
+     */
+    private function isCommand(Command|ShouldQueue $effect): bool
+    {
+        return $effect instanceof Command;
+    }
+
+    private function hasNoReturnedCommandValue(\App\Bus\Enums\ResultSlot $slot): bool
+    {
+        return $slot !== ResultSlot::Returned || ! $this->origin->isCommand();
+    }
+
+    private function hasEventEffect(\App\Bus\Results\AfterCommit $piece): bool
+    {
+        return $piece->effect instanceof Event;
+    }
+
+    /** @phpstan-assert-if-true =null $value */
+    private function isEmptyYield(mixed $value, \App\Bus\Enums\ResultSlot $slot): bool
+    {
+        return $value === null && $slot === ResultSlot::Yielded;
     }
 }

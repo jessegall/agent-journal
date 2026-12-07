@@ -21,7 +21,7 @@ final readonly class SortWord implements Pipe
             return $toParse;
         }
 
-        if (! $toParse->isBeforeArguments || ! $toParse->word->isAssignment()) {
+        if ($this->isArgumentWord($toParse)) {
             return $toParse->withRole(WordRole::Argument);
         }
 
@@ -30,5 +30,10 @@ final readonly class SortWord implements Pipe
         $draft->setWords($assignment, [$toParse->word]);
 
         return $toParse->withRole(WordRole::Assignment);
+    }
+
+    private function isArgumentWord(\App\Processes\Grammar\Unparsed\UnparsedWord $toParse): bool
+    {
+        return ! $toParse->isBeforeArguments || ! $toParse->word->isAssignment();
     }
 }

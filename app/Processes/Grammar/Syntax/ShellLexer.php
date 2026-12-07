@@ -21,7 +21,7 @@ final readonly class ShellLexer
 
     public function lex(string $source, ShellDialect $dialect): LexedLine
     {
-        if (AnalysisLimit::SourceBytes->isPassedBy(strlen($source))) {
+        if ($this->exceedsSourceSizeLimit($source)) {
             return $this->sourceLimitExceeded();
         }
 
@@ -55,5 +55,10 @@ final readonly class ShellLexer
             [],
             $diagnostic,
         );
+    }
+
+    private function exceedsSourceSizeLimit(string $source): bool
+    {
+        return (bool) (AnalysisLimit::SourceBytes->isPassedBy(strlen($source)));
     }
 }

@@ -42,7 +42,7 @@ final class TextVersion extends Dto
      */
     public static function ofOnlyMarkdown(string|null $requestedVersion, string $label, string $text): self
     {
-        if ($requestedVersion !== null && $requestedVersion !== '1') {
+        if (self::hasDifferentVersion($requestedVersion)) {
             throw TextVersionUnavailable::named($requestedVersion);
         }
 
@@ -65,5 +65,11 @@ final class TextVersion extends Dto
     public function hasSection(int $number): bool
     {
         return $number >= 1 && $number <= count($this->sections);
+    }
+
+    /** @phpstan-assert-if-true !=null $requestedVersion */
+    private static function hasDifferentVersion(string|null $requestedVersion = null): bool
+    {
+        return $requestedVersion !== null && $requestedVersion !== '1';
     }
 }

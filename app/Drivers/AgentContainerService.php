@@ -128,7 +128,7 @@ final readonly class AgentContainerService
     {
         $found = $this->findOwnedTurn($turn);
 
-        if ($found !== null && $found->isRunning()) {
+        if ($this->isRunningContainer($found)) {
             $this->locks->assertHeld($turn->session_id);
             $this->docker->killContainer($found->id);
         }
@@ -138,7 +138,7 @@ final readonly class AgentContainerService
     {
         $found = $this->docker->findContainer($turn->container_id ?? $turn->container_name);
 
-        if ($found === null || ! AgentContainerLabel::belongsToTurn($found, $turn)) {
+        if ($this->hasNoTurnContainer($found, $turn)) {
             return null;
         }
 
@@ -175,7 +175,7 @@ final readonly class AgentContainerService
             AgentContainerLabel::SESSION_LABEL => $run->session,
         ];
 
-        if ($projects !== []) {
+        if ($this->hasProjects($projects)) {
             $placements = array_map(self::mountDigestOf(...), $projects);
             $labels['journal.placement'] = hash('sha256', implode(':', $placements));
         }
@@ -210,7 +210,7 @@ final readonly class AgentContainerService
      */
     private function workspaceMountsOf(array $projects, string $sessionId): array
     {
-        if ($projects === []) {
+        if (! $this->hasProjects($projects)) {
             return [$this->scratchOf($sessionId)];
         }
 
@@ -369,7 +369,7 @@ final readonly class AgentContainerService
     {
         $lines = array_values(array_filter(array_map(trim(...), explode("\n", $output)), fn (string $line) => $line !== ''));
 
-        if ($lines === []) {
+        if (! self::hasLogLines($lines)) {
             return 'The agent stopped without saying why.';
         }
 
@@ -392,7 +392,7 @@ final readonly class AgentContainerService
     /** @return Option<RunExit> */
     private function exitWithCode(string $containerId, int $code): Option
     {
-        if ($code === 0) {
+        if ($this->isSuccessExitCode($code)) {
             $clean = RunExit::clean();
 
             return Some::create($clean);
@@ -414,10 +414,46 @@ final readonly class AgentContainerService
             $turn = $starting->get();
             $found = $this->findOwnedTurn($turn);
 
-            if ($found !== null && $found->isRunning()) {
+            if ($this->isRunningContainer($found)) {
                 $this->locks->assertHeld($session->id);
                 $this->docker->stopContainer($found->id);
             }
         }
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $projects
+     *
+     * @phpstan-assert-if-true !array{} $projects
+     */
+    private function hasProjects(array $projects): bool
+    {
+        return $projects !== [];
+    }
+
+    /** @phpstan-assert-if-true !array{} $lines */
+    private static function hasLogLines(mixed $lines): bool
+    {
+        return ! ($lines === []);
+    }
+
+    /** @phpstan-assert-if-true !=null $found */
+    private function isRunningContainer(\App\Docker\Dtos\ContainerInspection|null $found = null): bool
+    {
+        return $found !== null && $found->isRunning();
+    }
+
+    /** @phpstan-assert-if-false !=null $found */
+    private function hasNoTurnContainer(
+        \App\Docker\Dtos\ContainerInspection|null $found,
+        \App\Sessions\Models\SessionTurn $turn,
+    ): bool
+    {
+        return $found === null || ! AgentContainerLabel::belongsToTurn($found, $turn);
+    }
+
+    private function isSuccessExitCode(int $code): bool
+    {
+        return $code === 0;
     }
 }

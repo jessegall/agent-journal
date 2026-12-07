@@ -35,11 +35,11 @@ final readonly class ScriptKeywordRegistry implements ScriptKeywordRegistryContr
 
     public function registerOwned(string $owner, ScriptKeywordDefinitionContract $keyword): void
     {
-        if ($owner === '' || strcasecmp($owner, 'Core') === 0) {
+        if ($this->isCoreOwner($owner)) {
             throw ScriptDefinitionRefused::invalidOwner($owner);
         }
 
-        if ($keyword instanceof ScriptKeywordDefinition && $keyword->category !== KeywordCategory::Statement) {
+        if ($this->hasNonStatementKeyword($keyword)) {
             throw ScriptDefinitionRefused::invalidKeyword($keyword->token());
         }
 
@@ -55,11 +55,11 @@ final readonly class ScriptKeywordRegistry implements ScriptKeywordRegistryContr
     {
         $token = $keyword->token();
 
-        if (preg_match('/^[A-Z][A-Z0-9_]*$/D', $token) !== 1) {
+        if ($this->hasInvalidToken($token)) {
             throw ScriptDefinitionRefused::invalidKeyword($token);
         }
 
-        if ($keyword instanceof ScriptKeywordDefinition) {
+        if ($this->isScriptKeywordDefinition($keyword)) {
             $this->validateDefinition($keyword);
         }
 
@@ -135,7 +135,7 @@ final readonly class ScriptKeywordRegistry implements ScriptKeywordRegistryContr
     {
         $definition = $this->get($token)->definition;
 
-        if (! $definition instanceof ScriptKeywordDefinition) {
+        if (! $this->isScriptKeyword($definition)) {
             throw ScriptDefinitionRefused::invalidKeyword($token);
         }
 
@@ -151,7 +151,7 @@ final readonly class ScriptKeywordRegistry implements ScriptKeywordRegistryContr
     {
         $ports = $this->statement($keyword)->flow()->ports;
 
-        if ($ports === [] || count(array_unique($ports)) !== count($ports)) {
+        if ($this->hasInvalidPorts($ports)) {
             throw ScriptDefinitionRefused::invalidKeyword($keyword->token);
         }
     }
@@ -168,7 +168,7 @@ final readonly class ScriptKeywordRegistry implements ScriptKeywordRegistryContr
      */
     private function implementationOf(ScriptKeywordDefinition $keyword, string $type): object
     {
-        if ($keyword->implementation === null || ! $this->reflectors->isSubclassOf($keyword->implementation, $type)) {
+        if ($this->hasInvalidImplementation($keyword, $type)) {
             throw ScriptDefinitionRefused::invalidKeyword($keyword->token);
         }
 
@@ -179,5 +179,48 @@ final readonly class ScriptKeywordRegistry implements ScriptKeywordRegistryContr
         }
 
         return $implementation;
+    }
+
+    /** @phpstan-assert-if-true ScriptKeywordDefinition $keyword */
+    private function isScriptKeywordDefinition(ScriptKeywordDefinitionContract $keyword): bool
+    {
+        return $keyword instanceof ScriptKeywordDefinition;
+    }
+
+    /** @phpstan-assert-if-false !='' $owner */
+    private function isCoreOwner(string $owner): bool
+    {
+        return $owner === '' || strcasecmp($owner, 'Core') === 0;
+    }
+
+    /** @phpstan-assert-if-true =\Domain\Scripts\Dtos\ScriptKeywordDefinition $keyword */
+    private function hasNonStatementKeyword(\Domain\Scripts\Contracts\ScriptKeywordDefinition $keyword): bool
+    {
+        return $keyword instanceof ScriptKeywordDefinition && $keyword->category !== KeywordCategory::Statement;
+    }
+
+    private function hasInvalidToken(string $token): bool
+    {
+        return preg_match('/^[A-Z][A-Z0-9_]*$/D', $token) !== 1;
+    }
+
+    /** @phpstan-assert-if-true \Domain\Scripts\Dtos\ScriptKeywordDefinition $definition */
+    private function isScriptKeyword(\Domain\Scripts\Contracts\ScriptKeywordDefinition $definition): bool
+    {
+        return $definition instanceof ScriptKeywordDefinition;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $ports
+     * @phpstan-assert-if-false !=array{} $ports
+     */
+    private function hasInvalidPorts(array $ports): bool
+    {
+        return $ports === [] || count(array_unique($ports)) !== count($ports);
+    }
+
+    private function hasInvalidImplementation(\Domain\Scripts\Dtos\ScriptKeywordDefinition $keyword, string $type): bool
+    {
+        return $keyword->implementation === null || ! $this->reflectors->isSubclassOf($keyword->implementation, $type);
     }
 }

@@ -34,7 +34,7 @@ final readonly class StatementDeadlineRunner implements StatementDeadlinesContra
     {
         $connection = $this->connections->connection();
 
-        if ($connection->getDriverName() !== 'pgsql') {
+        if ($this->hasNoStatementTimeout($connection)) {
             return $statements();
         }
 
@@ -47,5 +47,10 @@ final readonly class StatementDeadlineRunner implements StatementDeadlinesContra
 
             throw StatementTimedOut::after($milliseconds, $failure);
         }
+    }
+
+    private function hasNoStatementTimeout(\Illuminate\Database\Connection $connection): bool
+    {
+        return $connection->getDriverName() !== 'pgsql';
     }
 }

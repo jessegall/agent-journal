@@ -72,10 +72,7 @@ final class ContainerStart extends Dto
 
     public function assertMounts(Container $container, ContainerInspection $inspection): void
     {
-        $reported = $inspection->mounts;
-        $matches = array_all($this->mounts, fn (Mount $mount) => array_any($reported, $mount->isReportedAs(...)));
-
-        if (count($reported) !== count($this->mounts) || ! $matches) {
+        if (! $this->hasMatchingMounts($inspection)) {
             throw MountsRefused::forContainer($container->name);
         }
     }
@@ -107,5 +104,13 @@ final class ContainerStart extends Dto
     private static function joined(array $values, string $separator): array
     {
         return array_map(fn (string $name) => $name.$separator.$values[$name], array_keys($values));
+    }
+
+    private function hasMatchingMounts(ContainerInspection $inspection): bool
+    {
+        $reported = $inspection->mounts;
+        $matches = array_all($this->mounts, fn (Mount $mount) => array_any($reported, $mount->isReportedAs(...)));
+
+        return count($reported) === count($this->mounts) && $matches;
     }
 }

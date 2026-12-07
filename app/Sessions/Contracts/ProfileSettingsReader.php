@@ -12,8 +12,10 @@ use App\Skills\Support\ProfileSkillChoiceList;
 /** Reads the saved settings a domain may add to an agent's start profile. */
 interface ProfileSettingsReader
 {
+    /** The start profile key for the record id, if it is still known. */
     public function keyOf(string $recordId): string|null;
 
+    /** The reader action the profile revision specifies for messages. */
     public function messageWork(StartProfileKey $key, int $revision): ReaderAction;
 
     /** @return array<string, SkillAccess> */

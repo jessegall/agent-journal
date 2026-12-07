@@ -28,7 +28,7 @@ final class StringValueCast implements Cast
     ): StringValue|Uncastable {
         $class = $property->type->type->findAcceptedTypeForBaseType(StringValue::class);
 
-        if (! is_string($value) || $class === null) {
+        if ($this->hasInvalidStringValue($value, $class)) {
             return Uncastable::create();
         }
 
@@ -36,5 +36,14 @@ final class StringValueCast implements Cast
          * @var class-string<StringValue> $class
          */
         return $class::fromString($value);
+    }
+
+    /**
+     * @phpstan-assert-if-false =string $value
+     * @phpstan-assert-if-false !=null $class
+     */
+    private function hasInvalidStringValue(mixed $value, string|null $class = null): bool
+    {
+        return ! is_string($value) || $class === null;
     }
 }

@@ -159,7 +159,7 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel, Ro
 
     public function inverse(): RequestDescription|null
     {
-        if ($this->inverse_type === null || $this->inverse_version === null || $this->inverse_input === null) {
+        if ($this->hasIncompleteInverse()) {
             return null;
         }
 
@@ -323,5 +323,15 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel, Ro
     public function routineUpdates(): HasMany
     {
         return $this->hasMany(RoutineUpdate::class, 'suspended_entry_id');
+    }
+
+    /**
+     * @phpstan-assert-if-false !=null $this->inverse_type
+     * @phpstan-assert-if-false !=null $this->inverse_version
+     * @phpstan-assert-if-false !=null $this->inverse_input
+     */
+    private function hasIncompleteInverse(): bool
+    {
+        return $this->inverse_type === null || $this->inverse_version === null || $this->inverse_input === null;
     }
 }

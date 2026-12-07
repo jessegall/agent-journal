@@ -29,7 +29,7 @@ final class RelativeWorkspacePath extends Dto
     {
         $pieces = explode('/', $path);
 
-        if ($path === '' || str_starts_with($path, '/') || array_intersect($pieces, ['', '.', '..']) !== []) {
+        if (self::hasInvalidRelativePath($path, $pieces)) {
             throw WorkspacePathRefused::leaving($path);
         }
 
@@ -58,8 +58,22 @@ final class RelativeWorkspacePath extends Dto
 
     private static function assertId(string $id): void
     {
-        if (preg_match('/^[A-Za-z0-9]+$/', $id) !== 1) {
+        if (self::isPathIdentifier($id)) {
             throw WorkspacePathRefused::leaving($id);
         }
+    }
+
+    private static function isPathIdentifier(string $id): bool
+    {
+        return preg_match('/^[A-Za-z0-9]+$/', $id) !== 1;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $pieces
+     * @phpstan-assert-if-false !='' $path
+     */
+    private static function hasInvalidRelativePath(string $path, array $pieces): bool
+    {
+        return $path === '' || str_starts_with($path, '/') || array_intersect($pieces, ['', '.', '..']) !== [];
     }
 }

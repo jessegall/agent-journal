@@ -51,9 +51,7 @@ final readonly class SegmentAssessor
     {
         $approved = $this->rules->approvedFor($segment->operation);
 
-        if ($approved === []
-            || $approved[0]->payload->contracts === []
-            || $approved[0]->reader_approvals->items() === []) {
+        if ($this->hasNoReaderApproval($approved)) {
             return [];
         }
 
@@ -132,5 +130,16 @@ final readonly class SegmentAssessor
         $published = $this->publisher->publish($verified);
 
         return Some::create($published);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $approved
+     * @phpstan-assert-if-false !=array{} $approved
+     */
+    private function hasNoReaderApproval(array $approved): bool
+    {
+        return $approved === []
+            || $approved[0]->payload->contracts === []
+            || $approved[0]->reader_approvals->items() === [];
     }
 }

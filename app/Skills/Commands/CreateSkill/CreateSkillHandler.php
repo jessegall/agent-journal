@@ -60,7 +60,7 @@ final readonly class CreateSkillHandler implements CommandHandler
      */
     private function inputDigest(CreateSkillCommand $command, SkillKey $key): string
     {
-        if ($command->draft instanceof SkillDraft) {
+        if ($this->hasSkillDraft($command)) {
             return hash('sha256', $key->key.'|'.$command->draft->digest());
         }
 
@@ -79,7 +79,7 @@ final readonly class CreateSkillHandler implements CommandHandler
 
         $author = $this->writes->author();
 
-        if ($command->draft instanceof SkillDraft) {
+        if ($this->hasSkillDraft($command)) {
             $condition = $this->writes->checkedCondition($key->key, $command->draft);
             $skill = Skill::create($key, $author, SkillRecipient::ENVIRONMENT);
 
@@ -99,5 +99,10 @@ final readonly class CreateSkillHandler implements CommandHandler
             $source->key->key,
             $source->rendered->digest,
         );
+    }
+
+    private function hasSkillDraft(\App\Skills\Commands\CreateSkill\CreateSkillCommand $command): bool
+    {
+        return $command->draft instanceof SkillDraft;
     }
 }

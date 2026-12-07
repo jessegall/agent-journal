@@ -55,10 +55,19 @@ final class OwnerReview extends Dto
      */
     private function readers(): array
     {
-        if ($this->proof === null || $this->readerRevision === null) {
+        if ($this->hasIncompleteReaderProof()) {
             return [];
         }
 
         return [ReaderApproval::from(['reader_revision_id' => $this->readerRevision, 'proof_id' => $this->proof])];
+    }
+
+    /**
+     * @phpstan-assert-if-false !=null $this->proof
+     * @phpstan-assert-if-false !=null $this->readerRevision
+     */
+    private function hasIncompleteReaderProof(): bool
+    {
+        return $this->proof === null || $this->readerRevision === null;
     }
 }

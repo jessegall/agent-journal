@@ -109,7 +109,7 @@ final readonly class DeclaredCommand
         $requiresKey = $declaration->hasAttribute(RequiresRequestKey::class);
         $retainsKey = $declaration->hasAttribute(RetainedActorRequestKey::class);
 
-        if ($requiresKey && $retainsKey) {
+        if ($this->requiresAndRetainsKey($requiresKey, $retainsKey)) {
             $conflictingAttributes = 'it declares both RequiresRequestKey and RetainedActorRequestKey';
 
             throw CommandDeclarationInvalid::for($this->command, $conflictingAttributes);
@@ -147,5 +147,10 @@ final readonly class DeclaredCommand
     public function declaration(): Reflector
     {
         return $this->reflect($this->command);
+    }
+
+    private function requiresAndRetainsKey(bool $requiresKey, bool $retainsKey): bool
+    {
+        return $requiresKey && $retainsKey;
     }
 }

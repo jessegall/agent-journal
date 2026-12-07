@@ -25,10 +25,16 @@ final class LowercaseCast implements Cast
         array $properties,
         CreationContext $context,
     ): string|Uncastable {
-        if (is_string($value)) {
+        if ($this->isValueText($value)) {
             return strtolower($value);
         }
 
         return Uncastable::create();
+    }
+
+    /** @phpstan-assert-if-true string $value */
+    private function isValueText(mixed $value): bool
+    {
+        return is_string($value);
     }
 }

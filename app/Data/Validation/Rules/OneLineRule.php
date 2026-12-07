@@ -16,10 +16,16 @@ final readonly class OneLineRule implements ValidationRule
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        if (! is_string($value) || preg_match(self::BREAK_INSIDE_TEXT, $value) !== 1) {
+        if ($this->needsNoLineValidation($value)) {
             return;
         }
 
         $fail('The :attribute must be one line; remove its line breaks.');
+    }
+
+    /** @phpstan-assert-if-false =string $value */
+    private function needsNoLineValidation(mixed $value): bool
+    {
+        return ! is_string($value) || preg_match(self::BREAK_INSIDE_TEXT, $value) !== 1;
     }
 }

@@ -54,10 +54,15 @@ final readonly class RoutineOutcome
 
     private function exception(string $entryId): RoutineActionFailed|RoutineTimedOut
     {
-        if ($this->failureCode === 'timeout') {
+        if ($this->hasTimeoutFailure()) {
             return RoutineTimedOut::forEntry($entryId);
         }
 
         return RoutineActionFailed::withCode($this->failureCode ?? 'routine_failed');
+    }
+
+    private function hasTimeoutFailure(): bool
+    {
+        return $this->failureCode === 'timeout';
     }
 }

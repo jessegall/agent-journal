@@ -9,5 +9,6 @@ use Domain\Scripts\Data\CompiledScript;
 /** Reads the compiled script for a session, if its start supplied one. */
 interface SessionScriptReader
 {
+    /** The compiled script pinned to the given session. */
     public function compiledFor(string $sessionId): CompiledScript;
 }

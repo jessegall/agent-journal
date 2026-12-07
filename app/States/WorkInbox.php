@@ -51,10 +51,16 @@ final readonly class WorkInbox
         $states = array_map(fn (Frame $frame) => $frame->state, $frames);
         $inbox = array_find($states, fn (AgentState $state) => $state instanceof InboxWorkFrame);
 
-        if ($inbox instanceof InboxWorkFrame) {
+        if ($this->isInboxWorkFrame($inbox)) {
             return $inbox->inboxAddress();
         }
 
         return null;
+    }
+
+    /** @phpstan-assert-if-true InboxWorkFrame $inbox */
+    private function isInboxWorkFrame(mixed $inbox): bool
+    {
+        return $inbox instanceof InboxWorkFrame;
     }
 }

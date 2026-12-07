@@ -56,7 +56,7 @@ abstract class PlanCascadeTool extends JournalWriteTool
 
         $type = $root->text('type');
 
-        if (! in_array($type, self::ROOT_TYPES, true)) {
+        if (! $this->hasSupportedRootType($type)) {
             throw ToolArgumentInvalid::for('root.type', 'plans.plan or plans.phase');
         }
 
@@ -75,5 +75,10 @@ abstract class PlanCascadeTool extends JournalWriteTool
             'unchanged' => $assignmentResult->count(AssignmentOutcomeType::Unchanged),
             'skipped_finished' => $assignmentResult->count(AssignmentOutcomeType::SkippedFinished),
         ], [new NextAction('operations_read', ['request_key' => $this->key->requireFor(static::class)])]);
+    }
+
+    private function hasSupportedRootType(string $type): bool
+    {
+        return in_array($type, self::ROOT_TYPES, true);
     }
 }

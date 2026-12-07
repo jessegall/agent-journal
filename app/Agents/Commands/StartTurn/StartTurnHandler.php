@@ -61,7 +61,7 @@ final readonly class StartTurnHandler implements CommandHandler
         $isNewTurn = $session->turnOf($request->id)->isEmpty();
         $admission = $this->reserveTurn($request, $session);
 
-        if ($isNewTurn && $admission === TurnAdmission::Admitted) {
+        if ($this->hasNewAdmittedTurn($isNewTurn, $admission)) {
             yield new AdmitSessionProjectsCommand($session->id);
         }
 
@@ -75,7 +75,7 @@ final readonly class StartTurnHandler implements CommandHandler
      */
     private function refusalOf(AgentSession $session): Option
     {
-        if ($session->isDeparting() && $this->editors->currentFor($session->agent_id) !== null) {
+        if ($this->hasEditorToStop($session)) {
             return Some::create(TurnAdmission::Busy);
         }
 
@@ -122,5 +122,15 @@ final readonly class StartTurnHandler implements CommandHandler
         $session->assertPolicyFrozen();
 
         return SessionTurn::create($request);
+    }
+
+    private function hasNewAdmittedTurn(bool $isNewTurn, \App\Sessions\Enums\TurnAdmission $admission): bool
+    {
+        return $isNewTurn && $admission === TurnAdmission::Admitted;
+    }
+
+    private function hasEditorToStop(\App\Agents\Models\AgentSession $session): bool
+    {
+        return $session->isDeparting() && $this->editors->currentFor($session->agent_id) !== null;
     }
 }

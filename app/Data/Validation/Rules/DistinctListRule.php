@@ -16,7 +16,7 @@ final readonly class DistinctListRule implements ValidationRule
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        if (! is_array($value)) {
+        if (! $this->isValueArray($value)) {
             return;
         }
 
@@ -43,11 +43,23 @@ final readonly class DistinctListRule implements ValidationRule
         foreach ($compared as $index => $item) {
             $precedingValues = array_slice($compared, 0, $index);
 
-            if (in_array($item, $precedingValues)) {
+            if ($this->isDuplicateItem($item, $precedingValues)) {
                 return true;
             }
         }
 
         return false;
+    }
+
+    /** @phpstan-assert-if-true array<array-key, mixed> $value */
+    private function isValueArray(mixed $value): bool
+    {
+        return is_array($value);
+    }
+
+    /** @param  array<array-key, mixed>  $precedingValues */
+    private function isDuplicateItem(mixed $item, array $precedingValues): bool
+    {
+        return in_array($item, $precedingValues);
     }
 }

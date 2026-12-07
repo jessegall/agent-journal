@@ -118,7 +118,7 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
 
         $type = $operation->type;
 
-        if ($type === GatewayOperationType::Close && $running->isEmpty()) {
+        if ($this->hasNothingToClose($type, $running)) {
             $operation->finish(GatewayOutcome::Succeeded);
 
             return None::create();
@@ -145,5 +145,11 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
         $version = $configuration->next_endpoint_version;
 
         return $configuration->createShareGatewayEndpoint($version, $runId);
+    }
+
+    /** @param  \PhpOption\Option<*>  $running */
+    private function hasNothingToClose(\App\Sharing\Enums\GatewayOperationType $type, \PhpOption\Option $running): bool
+    {
+        return $type === GatewayOperationType::Close && $running->isEmpty();
     }
 }

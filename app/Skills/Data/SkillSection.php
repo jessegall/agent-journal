@@ -35,7 +35,7 @@ final class SkillSection extends Data
      */
     public function storedText(): string
     {
-        if (is_string($this->content)) {
+        if ($this->isContentText()) {
             return $this->content;
         }
 
@@ -47,10 +47,22 @@ final class SkillSection extends Data
      */
     public function body(MarkdownExcerptReader $pieces, SkillOwner $owner): string
     {
-        if ($this->content instanceof MarkdownExcerpt) {
+        if ($this->isMarkdownExcerpt()) {
             return $pieces->read($this->content, $owner);
         }
 
         return $this->content;
+    }
+
+    /** @phpstan-assert-if-true string $this->content */
+    private function isContentText(): bool
+    {
+        return is_string($this->content);
+    }
+
+    /** @phpstan-assert-if-true MarkdownExcerpt $this->content */
+    private function isMarkdownExcerpt(): bool
+    {
+        return $this->content instanceof MarkdownExcerpt;
     }
 }

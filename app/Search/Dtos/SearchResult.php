@@ -70,7 +70,7 @@ final class SearchResult extends Dto
     {
         $order = $this->score->compare($other->score);
 
-        if ($order !== 0) {
+        if ($this->hasDifferentOrder($order)) {
             return $order;
         }
 
@@ -95,10 +95,20 @@ final class SearchResult extends Dto
     {
         $plain = (string) preg_replace('/[\p{C}\s]+/u', ' ', trim($text));
 
-        if (mb_strlen($plain) <= $limit) {
+        if (self::fitsLengthLimit($plain, $limit)) {
             return $plain;
         }
 
         return mb_substr($plain, 0, $limit - 1).'…';
+    }
+
+    private static function fitsLengthLimit(string $plain, int $limit): bool
+    {
+        return mb_strlen($plain) <= $limit;
+    }
+
+    private function hasDifferentOrder(int $order): bool
+    {
+        return $order !== 0;
     }
 }

@@ -135,7 +135,7 @@ final readonly class StoredAgentProfileReader implements AgentProfileReader, Pro
     {
         $snapshot = $this->snapshotFor($profile->key);
 
-        if (! $snapshot->isAttachable() || $snapshot->base->isScriptEditor()) {
+        if ($this->cannotAttachProfile($snapshot)) {
             return null;
         }
 
@@ -164,5 +164,10 @@ final readonly class StoredAgentProfileReader implements AgentProfileReader, Pro
         }
 
         return $profile;
+    }
+
+    private function cannotAttachProfile(\App\Sessions\Data\ProfileSnapshot $snapshot): bool
+    {
+        return ! $snapshot->isAttachable() || $snapshot->base->isScriptEditor();
     }
 }

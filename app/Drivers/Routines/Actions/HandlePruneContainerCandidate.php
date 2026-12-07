@@ -38,7 +38,7 @@ final readonly class HandlePruneContainerCandidate
         $candidate = $request->container;
         $sessionId = $candidate->labels[AgentContainerLabel::SESSION_LABEL] ?? null;
 
-        if ($sessionId === null || $candidate->created > $request->cutoff) {
+        if ($this->isNotOldSessionContainer($sessionId, $candidate, $request)) {
             return;
         }
 
@@ -55,7 +55,7 @@ final readonly class HandlePruneContainerCandidate
     {
         $candidate = $request->container;
 
-        if ($request->hasVerifiedDaemon && $this->ownership->hasScope($candidate->labels)) {
+        if ($this->isVerifiedLocalCandidate($request, $candidate)) {
             $this->checkRoutine($candidate, $sessionId);
         }
     }
@@ -65,7 +65,7 @@ final readonly class HandlePruneContainerCandidate
         $candidate = $request->container;
 
         if ($this->ownership->hasScope($candidate->labels)) {
-            if ($request->hasVerifiedDaemon) {
+            if ($this->hasVerifiedDaemon($request)) {
                 $this->checkOwned($candidate, $sessionId);
             }
 
@@ -74,7 +74,7 @@ final readonly class HandlePruneContainerCandidate
 
         $isLocal = $this->ownership->hasLocalInstallation($candidate->labels);
 
-        if ($request->trigger === PruneTrigger::Periodic && ! $isLocal) {
+        if ($this->isForeignPeriodicCandidate($request, $isLocal)) {
             $this->removeUnderSessionLock(
                 $candidate,
                 $sessionId,
@@ -137,7 +137,13 @@ final readonly class HandlePruneContainerCandidate
         $this->remover->remove($sessionId, function () use ($candidate, $permitsRemoval): ContainerInspection|null {
             $found = $this->inspect($candidate);
 
-            if ($found === null || ! $permitsRemoval($found)) {
+            if ($found === null) {
+                return null;
+            }
+
+            $canRemove = $permitsRemoval($found);
+
+            if (! $canRemove) {
                 return null;
             }
 
@@ -149,7 +155,7 @@ final readonly class HandlePruneContainerCandidate
     {
         $labels = $found->config->labels;
 
-        if (! $this->ownership->hasScope($labels) || ! $found->isAsStarted() || ! $this->verify->run()) {
+        if ($this->cannotVerifyContainer($labels, $found)) {
             return false;
         }
 
@@ -167,7 +173,7 @@ final readonly class HandlePruneContainerCandidate
             return ! $reader->hasLiveSession();
         }
 
-        if (! $found->state->isCreatedOnly() || $reader->hasPendingDispatch() || $reader->hasBoundOwner()) {
+        if ($this->hasContainerWork($found, $reader)) {
             return false;
         }
 
@@ -203,7 +209,7 @@ final readonly class HandlePruneContainerCandidate
     {
         $found = $this->docker->findContainer($candidate->id);
 
-        if ($found === null || ! self::isSameContainer($found, $candidate)) {
+        if ($this->hasNoMatchingCandidate($found, $candidate)) {
             return null;
         }
 
@@ -215,5 +221,59 @@ final readonly class HandlePruneContainerCandidate
         $labelsMatch = array_all($candidate->labels, fn (string $value, string $key) => $found->hasLabel($key, $value));
 
         return $found->id === $candidate->id && $labelsMatch;
+    }
+
+    /** @phpstan-assert-if-false !=null $sessionId */
+    private function isNotOldSessionContainer(
+        string|null $sessionId,
+        \App\Docker\Dtos\ContainerSummary $candidate,
+        \App\Drivers\Routines\Actions\PruneContainerCandidate $request,
+    ): bool
+    {
+        return $sessionId === null || $candidate->created > $request->cutoff;
+    }
+
+    private function isVerifiedLocalCandidate(
+        \App\Drivers\Routines\Actions\PruneContainerCandidate $request,
+        \App\Docker\Dtos\ContainerSummary $candidate,
+    ): bool
+    {
+        return $request->hasVerifiedDaemon && $this->ownership->hasScope($candidate->labels);
+    }
+
+    private function hasVerifiedDaemon(\App\Drivers\Routines\Actions\PruneContainerCandidate $request): bool
+    {
+        return (bool) ($request->hasVerifiedDaemon);
+    }
+
+    private function isForeignPeriodicCandidate(
+        \App\Drivers\Routines\Actions\PruneContainerCandidate $request,
+        bool $isLocal,
+    ): bool
+    {
+        return $request->trigger === PruneTrigger::Periodic && ! $isLocal;
+    }
+
+    /** @param  array<array-key, mixed>  $labels */
+    private function cannotVerifyContainer(array $labels, \App\Docker\Dtos\ContainerInspection $found): bool
+    {
+        return ! $this->ownership->hasScope($labels) || ! $found->isAsStarted() || ! $this->verify->run();
+    }
+
+    private function hasContainerWork(
+        \App\Docker\Dtos\ContainerInspection $found,
+        \App\Drivers\Routines\PruneSessionOwnership $reader,
+    ): bool
+    {
+        return ! $found->state->isCreatedOnly() || $reader->hasPendingDispatch() || $reader->hasBoundOwner();
+    }
+
+    /** @phpstan-assert-if-false !=null $found */
+    private function hasNoMatchingCandidate(
+        \App\Docker\Dtos\ContainerInspection|null $found,
+        \App\Docker\Dtos\ContainerSummary $candidate,
+    ): bool
+    {
+        return $found === null || ! self::isSameContainer($found, $candidate);
     }
 }

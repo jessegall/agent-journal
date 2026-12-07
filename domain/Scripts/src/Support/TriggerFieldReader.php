@@ -19,16 +19,27 @@ final readonly class TriggerFieldReader
 
     public function read(BooleanOperand $field): ObjectRead
     {
-        if (! isset($this->fields[$field->member])) {
+        if (! $this->hasTriggerField($field)) {
             return ObjectRead::failed("The field {$field->member} no longer exists.");
         }
 
         $value = ScriptCatalogue::field($this->input, $field->member);
 
-        if ($value instanceof Optional) {
+        if ($this->isOptional($value)) {
             return ObjectRead::failed("The trigger supplies no value for {$field->member}.");
         }
 
         return ObjectRead::value($value);
+    }
+
+    /** @phpstan-assert-if-true Optional $value */
+    private function isOptional(mixed $value): bool
+    {
+        return $value instanceof Optional;
+    }
+
+    private function hasTriggerField(\Domain\Scripts\Data\BooleanOperand $field): bool
+    {
+        return isset($this->fields[$field->member]);
     }
 }

@@ -71,7 +71,7 @@ final class GrantRegistry implements GrantRegistryContract
     {
         $policies = Option::fromArraysValue($this->policies, $entry)->getOrElse([]);
 
-        if (array_key_exists($policy, $policies) && $policies[$policy] === null) {
+        if ($this->hasUnrestrictedPolicy($policy, $policies)) {
             return;
         }
 
@@ -84,12 +84,24 @@ final class GrantRegistry implements GrantRegistryContract
     {
         $policies = Option::fromArraysValue($this->policies, $entry)->getOrElse([]);
 
-        if (! array_key_exists($policy, $policies)) {
+        if (! $this->hasPolicy($policy, $policies)) {
             return false;
         }
 
         $accesses = $policies[$policy];
 
         return $accesses === null || in_array($access, $accesses, true);
+    }
+
+    /** @param  array<array-key, mixed>  $policies */
+    private function hasUnrestrictedPolicy(string $policy, array $policies): bool
+    {
+        return array_key_exists($policy, $policies) && $policies[$policy] === null;
+    }
+
+    /** @param  array<array-key, mixed>  $policies */
+    private function hasPolicy(string $policy, array $policies): bool
+    {
+        return array_key_exists($policy, $policies);
     }
 }

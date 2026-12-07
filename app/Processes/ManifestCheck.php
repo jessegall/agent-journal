@@ -47,11 +47,11 @@ final readonly class ManifestCheck
     {
         $stored = FilePath::in(RootFolder::ProcessOutput, $chunk->storage_path);
 
-        if ($chunk->offset !== $next || ! $this->files->exists($stored)) {
+        if ($this->hasMissingOrMisplacedChunk($chunk, $next, $stored)) {
             return self::incomplete($status);
         }
 
-        if ($this->files->digest($stored) !== $chunk->checksum) {
+        if ($this->hasCorruptChunk($stored, $chunk)) {
             return CaptureStatus::Corrupt;
         }
 
@@ -62,7 +62,7 @@ final readonly class ManifestCheck
     private function checkLengths(SegmentRun $segment, array $next, CaptureStatus $status): CaptureStatus
     {
         foreach ($segment->stream_offsets as $stream => $counted) {
-            if (Option::fromArraysValue($next, $stream)->getOrElse(0) !== $counted) {
+            if ($this->hasDifferentStreamLength($next, $stream, $counted)) {
                 return self::incomplete($status);
             }
         }
@@ -77,5 +77,28 @@ final readonly class ManifestCheck
         }
 
         return CaptureStatus::Incomplete;
+    }
+
+    private function hasMissingOrMisplacedChunk(
+        \App\Processes\Models\OutputChunk $chunk,
+        int $next,
+        \App\Support\Files\Dtos\FilePath $stored,
+    ): bool
+    {
+        return $chunk->offset !== $next || ! $this->files->exists($stored);
+    }
+
+    private function hasCorruptChunk(
+        \App\Support\Files\Dtos\FilePath $stored,
+        \App\Processes\Models\OutputChunk $chunk,
+    ): bool
+    {
+        return $this->files->digest($stored) !== $chunk->checksum;
+    }
+
+    /** @param  array<array-key, mixed>  $next */
+    private function hasDifferentStreamLength(array $next, string $stream, int $counted): bool
+    {
+        return Option::fromArraysValue($next, $stream)->getOrElse(0) !== $counted;
     }
 }

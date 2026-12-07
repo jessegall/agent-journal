@@ -18,7 +18,7 @@ final class TransactionObserver extends DatabaseTransactionsManager
     {
         $this->transactions->begin($connection, $level);
 
-        if ($level === 1) {
+        if ($this->isOutermostLevel($level)) {
             $this->observe($connection, true);
         }
     }
@@ -26,7 +26,7 @@ final class TransactionObserver extends DatabaseTransactionsManager
     /** @return array{} */
     public function commit($connection, $levelBeingCommitted, $newTransactionLevel)
     {
-        if ($levelBeingCommitted === 1 && $newTransactionLevel === 0) {
+        if ($this->completedOutermostCommit($levelBeingCommitted, $newTransactionLevel)) {
             $this->observe($connection, false);
         }
 
@@ -93,5 +93,15 @@ final class TransactionObserver extends DatabaseTransactionsManager
 
         $attempt->recordCommit($connection);
         $app->make(ActiveEventUnitRegistry::class)->markCommitted($connection);
+    }
+
+    private function isOutermostLevel(int $level): bool
+    {
+        return $level === 1;
+    }
+
+    private function completedOutermostCommit(int $levelBeingCommitted, int $newTransactionLevel): bool
+    {
+        return $levelBeingCommitted === 1 && $newTransactionLevel === 0;
     }
 }

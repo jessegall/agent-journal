@@ -49,9 +49,14 @@ final class EffectSettlement
                 $this->failures[] = EffectRefused::for($generator::class, 'the generator yielded twice');
             }
         } catch (Throwable $failure) {
-            if ($failure !== $signal) {
+            if ($this->hasDifferentFailure($failure, $signal)) {
                 $this->failures[] = $failure;
             }
         }
+    }
+
+    private function hasDifferentFailure(\Throwable $failure, \App\Bus\Effects\Exceptions\RolledBack $signal): bool
+    {
+        return $failure !== $signal;
     }
 }

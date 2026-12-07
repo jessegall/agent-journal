@@ -142,7 +142,13 @@ final class RunEventSink implements RunEventsContract
      */
     public function runFinished(int $rootStatus): void
     {
-        if (! $this->note(ProcessEventFact::runFinished($rootStatus)) || $this->run->refresh()->isStopped()) {
+        $finished = ProcessEventFact::runFinished($rootStatus);
+
+        if (! $this->note($finished)) {
+            return;
+        }
+
+        if ($this->run->refresh()->isStopped()) {
             return;
         }
 
@@ -216,11 +222,20 @@ final class RunEventSink implements RunEventsContract
             return true;
         }
 
-        if ($existing->get()->payload->toArray() !== $facts->toArray()) {
+        if ($this->hasDifferentRecordedPayload($existing, $facts)) {
             $next = $this->run->next_event_sequence;
             $this->run->createProcessEvent($next, ProcessEventFact::conflict($sequence, $facts));
         }
 
         return false;
+    }
+
+    /** @param  \PhpOption\Option<*>  $existing */
+    private function hasDifferentRecordedPayload(
+        \PhpOption\Option $existing,
+        \App\Processes\Data\ProcessEventFact $facts,
+    ): bool
+    {
+        return $existing->get()->payload->toArray() !== $facts->toArray();
     }
 }

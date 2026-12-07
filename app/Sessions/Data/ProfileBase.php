@@ -183,7 +183,7 @@ final class ProfileBase extends Data
         $keys = [];
 
         foreach (self::every() as $base) {
-            if ($base->isSystem) {
+            if (self::isSystemProfile($base)) {
                 $keys[] = $base->key;
             }
         }
@@ -380,5 +380,10 @@ final class ProfileBase extends Data
         }
 
         return ProcessGrant::readingOnly();
+    }
+
+    private static function isSystemProfile(\App\Sessions\Data\ProfileBase $base): bool
+    {
+        return (bool) ($base->isSystem);
     }
 }

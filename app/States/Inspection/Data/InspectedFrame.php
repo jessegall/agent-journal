@@ -65,7 +65,7 @@ final class InspectedFrame extends Data
     {
         $list = Option::fromArraysValue($this->values, $name)->getOrElse([]);
 
-        if (is_array($list)) {
+        if ($this->isListArray($list)) {
             $texts = array_filter($list, is_string(...));
 
             return array_values($texts);
@@ -76,10 +76,23 @@ final class InspectedFrame extends Data
 
     private static function inspectedSubject(NoSubject|SubjectReference $subject): InspectedSubject|null
     {
-        if (! $subject instanceof SubjectReference) {
+        if (! self::isSubjectReference($subject)) {
             return null;
         }
 
         return new InspectedSubject($subject->id, $subject->runNumber);
+    }
+
+    /** @phpstan-assert-if-true array<array-key, mixed> $list */
+    private function isListArray(mixed $list): bool
+    {
+        return is_array($list);
+    }
+
+    /** @phpstan-assert-if-true SubjectReference $subject */
+    private static function isSubjectReference(
+        NoSubject|SubjectReference $subject,
+    ): bool {
+        return $subject instanceof SubjectReference;
     }
 }

@@ -31,9 +31,15 @@ final class PlanRootState extends SessionRootState
      */
     public function onPlanReviewRequested(PlanReviewRequested $event): Generator
     {
-        if (array_any($event->reviewers, fn (ActorReference $reader) => $reader->isAgentOf($this->target->agentId))) {
+        if ($this->isReviewRequestedOfAgent($event->reviewers)) {
             yield $this->states->make(new PlanReviewStart($event->planId, $event->planNumber));
         }
+    }
+
+    /** @param list<ActorReference> $reviewers */
+    private function isReviewRequestedOfAgent(array $reviewers): bool
+    {
+        return array_any($reviewers, fn (ActorReference $reader) => $reader->isAgentOf($this->target->agentId));
     }
 
     public function onPlanWorkAccepted(PlanWorkAccepted $event): WorkPush

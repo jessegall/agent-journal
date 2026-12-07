@@ -81,7 +81,7 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
         $revision = $profile->currentRevision;
         $active = $revision->snapshot($amendment->profile);
 
-        if ($profile->isRetired() || $active->revision !== $amendment->expectedRevision) {
+        if ($this->hasStaleRevision($profile, $active, $amendment)) {
             throw ProfileDraftRefused::settingsChanged();
         }
 
@@ -120,7 +120,7 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
         ScriptDiff $diff,
         CompiledScript $script,
     ): ActivatedProfile {
-        if ($change === ProfileChangeType::Unchanged && ! $diff->isChange()) {
+        if ($this->hasNoChange($change, $diff)) {
             return $this->keptAsItIs($definition, $diff);
         }
 
@@ -153,8 +153,7 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
 
         $profile = $this->profile->withScope(new ProfileKeyScope($definition->key))->one()->resolve();
 
-        if ($profile->label !== $definition->label || (string) $profile->description !== $definition->description
-            || $definition->differsFrom($this->profiles->snapshotFor($definition->key))) {
+        if ($this->hasChangedDefinition($profile, $definition)) {
             return ProfileChangeType::Changed;
         }
 
@@ -295,5 +294,31 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
         $definitions = $this->grantableDefinitions($proposal, $digest);
 
         return $this->activateDefinitions($definitions, $sources, $keys, $actor, $digest);
+    }
+
+    private function hasStaleRevision(
+        \Domain\Profiles\Models\Profile $profile,
+        \App\Sessions\Data\ProfileSnapshot $active,
+        \Domain\Profiles\Dtos\ProfileSettingsAmendment $amendment,
+    ): bool
+    {
+        return $profile->isRetired() || $active->revision !== $amendment->expectedRevision;
+    }
+
+    private function hasNoChange(
+        \Domain\Profiles\Enums\ProfileChangeType $change,
+        \Domain\Profiles\Data\ScriptDiff $diff,
+    ): bool
+    {
+        return $change === ProfileChangeType::Unchanged && ! $diff->isChange();
+    }
+
+    private function hasChangedDefinition(
+        \Domain\Profiles\Models\Profile $profile,
+        \Domain\Profiles\Dtos\ProfileDefinition $definition,
+    ): bool
+    {
+        return $profile->label !== $definition->label || (string) $profile->description !== $definition->description
+            || $definition->differsFrom($this->profiles->snapshotFor($definition->key));
     }
 }

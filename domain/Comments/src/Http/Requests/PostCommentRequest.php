@@ -115,8 +115,7 @@ final class PostCommentRequest extends RecordTargetRequest
     public function after(): array
     {
         return [function (Validator $validator): void {
-            if ($this->givenAnchorFields() !== []
-                && ! in_array($this->givenAnchorFields(), self::FIELDS_OF_TYPE, true)) {
+            if ($this->hasIncompleteAnchor()) {
                 $validator->errors()->add(
                     'version',
                     'Point at the whole record (no place), or at one section, one span of lines, or one quote with its version.',
@@ -141,7 +140,7 @@ final class PostCommentRequest extends RecordTargetRequest
      */
     public function command(RecordIdentity $target): PostCommentCommand
     {
-        if ($this->givenAnchorFields() === []) {
+        if (! $this->hasAnchorFields()) {
             return new PostCommentCommand(
                 $target,
                 CommentPosition::wholeRecord(),
@@ -187,5 +186,16 @@ final class PostCommentRequest extends RecordTargetRequest
     private function givenAnchorFields(): array
     {
         return array_values(array_filter(self::ANCHOR_FIELDS, fn (string $field) => $this->filled($field)));
+    }
+
+    private function hasIncompleteAnchor(): bool
+    {
+        return $this->givenAnchorFields() !== []
+            && ! in_array($this->givenAnchorFields(), self::FIELDS_OF_TYPE, true);
+    }
+
+    private function hasAnchorFields(): bool
+    {
+        return ! ($this->givenAnchorFields() === []);
     }
 }

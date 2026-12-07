@@ -24,7 +24,7 @@ final readonly class ValidateCommand implements CommandMiddleware
     {
         $rules = $this->registry->rulesFor($call->name());
 
-        if ($rules === []) {
+        if (! $this->hasRules($rules)) {
             return $next($call);
         }
 
@@ -49,5 +49,15 @@ final readonly class ValidateCommand implements CommandMiddleware
         $ruledFields = array_intersect_key(get_object_vars($command), $rules);
 
         return array_filter($ruledFields, static fn (mixed $commandField) => $commandField !== null);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $rules
+     *
+     * @phpstan-assert-if-true !array{} $rules
+     */
+    private function hasRules(array $rules): bool
+    {
+        return ! ($rules === []);
     }
 }

@@ -58,7 +58,7 @@ final class ProblemIgnore extends JournalModel
      */
     public function accept(Problem $problem): void
     {
-        if ($this->fingerprint === $problem->fingerprint) {
+        if ($this->matchesFingerprint($problem)) {
             return;
         }
 
@@ -130,5 +130,10 @@ final class ProblemIgnore extends JournalModel
     public function problem(): BelongsTo
     {
         return $this->belongsTo(Problem::class, 'problem_id');
+    }
+
+    private function matchesFingerprint(Problem $problem): bool
+    {
+        return $this->fingerprint === $problem->fingerprint;
     }
 }

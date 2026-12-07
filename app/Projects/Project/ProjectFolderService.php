@@ -153,7 +153,9 @@ final readonly class ProjectFolderService
 
         $output = $this->containers->runTemporary($start, $this->readAfterExit(...));
 
-        if (preg_match('/RECEIPT (\{.*\})/', $output, $line) !== 1) {
+        $hasReceipt = preg_match('/RECEIPT (\{.*\})/', $output, $line) === 1;
+
+        if (! $hasReceipt) {
             throw ProjectFolderReceiptMissing::forOperation($operationId);
         }
 

@@ -82,7 +82,7 @@ final class SessionAuthorization extends Data
     public function without(array $refused): self
     {
         foreach ($refused as $grant) {
-            if (! array_any($this->grants, fn (PolicyGrant $held) => $grant->withholds($held))) {
+            if (! $this->hasWithheldGrant($grant)) {
                 throw GrantNotRefused::for($grant->policy, $grant->access);
             }
         }
@@ -131,11 +131,11 @@ final class SessionAuthorization extends Data
 
         $authorization = clone ($this, $settings);
 
-        if ($canDispatch === true && in_array(DispatchSubagentCommand::class, $this->refusedCommands, true)) {
+        if ($this->shouldRemoveDispatchRefusal($canDispatch)) {
             throw ProfilePolicyRefused::dispatchConflict($key);
         }
 
-        if ($canDispatchNative && ! $authorization->permitsJournalDispatch()) {
+        if ($this->cannotEnableNativeDispatch($canDispatchNative, $authorization)) {
             throw ProfilePolicyRefused::dispatchConflict($key);
         }
 
@@ -165,7 +165,7 @@ final class SessionAuthorization extends Data
      */
     public function admits(string $command, Authorize $authorization): AccessDecision
     {
-        if (in_array($command, $this->refusedCommands, true)) {
+        if ($this->refusesCommand($command)) {
             $agentText = AgentText::of('core.access.profile_denies', ['name' => $command]);
 
             return AccessDecision::refused(
@@ -209,12 +209,23 @@ final class SessionAuthorization extends Data
         $targets = [];
 
         foreach ($this->reads as $read) {
-            if ($read->name === $name && $read->target !== null) {
+            if ($this->hasNamedReadTarget($read, $name)) {
                 $targets[] = $read->target;
             }
         }
 
         return AllowedNameList::only($targets);
+    }
+
+    private function hasWithheldGrant(RefusedGrant $grant): bool
+    {
+        return array_any($this->grants, fn (PolicyGrant $held) => $grant->withholds($held));
+    }
+
+    /** @phpstan-assert-if-true !=null $read->target */
+    private function hasNamedReadTarget(ScopedRead $read, string $name): bool
+    {
+        return $read->name === $name && $read->target !== null;
     }
 
     /**
@@ -288,11 +299,11 @@ final class SessionAuthorization extends Data
      */
     private function dispatchesAsMuchAs(SessionAuthorization $other): bool
     {
-        if ($other->permitsJournalDispatch() && ! $this->permitsJournalDispatch()) {
+        if ($this->losesJournalDispatch($other)) {
             return false;
         }
 
-        if ($other->canDispatchNativeSubagents && ! $this->canDispatchNativeSubagents) {
+        if ($this->losesNativeDispatch($other)) {
             return false;
         }
 
@@ -337,5 +348,34 @@ final class SessionAuthorization extends Data
             $this->reads,
             fn (ScopedRead $held) => $held->name === $read->name && $held->target === null,
         );
+    }
+
+    private function refusesCommand(string $command): bool
+    {
+        return in_array($command, $this->refusedCommands, true);
+    }
+
+    /** @phpstan-assert-if-true =true $canDispatch */
+    private function shouldRemoveDispatchRefusal(null|bool $canDispatch = null): bool
+    {
+        return $canDispatch === true && in_array(DispatchSubagentCommand::class, $this->refusedCommands, true);
+    }
+
+    private function cannotEnableNativeDispatch(
+        bool $canDispatchNative,
+        \App\Access\Data\SessionAuthorization $authorization,
+    ): bool
+    {
+        return $canDispatchNative && ! $authorization->permitsJournalDispatch();
+    }
+
+    private function losesJournalDispatch(\App\Access\Data\SessionAuthorization $other): bool
+    {
+        return $other->permitsJournalDispatch() && ! $this->permitsJournalDispatch();
+    }
+
+    private function losesNativeDispatch(\App\Access\Data\SessionAuthorization $other): bool
+    {
+        return $other->canDispatchNativeSubagents && ! $this->canDispatchNativeSubagents;
     }
 }

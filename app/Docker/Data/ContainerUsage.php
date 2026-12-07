@@ -36,12 +36,18 @@ final class ContainerUsage extends Data
         $total = $report->integer('cpu_stats.system_cpu_usage') - $report->integer('precpu_stats.system_cpu_usage');
         $cores = $report->integer('cpu_stats.online_cpus', count($report->array('cpu_stats.cpu_usage.percpu_usage')));
 
-        if ($total <= 0 || $cores <= 0 || $report->integer('precpu_stats.system_cpu_usage') <= 0) {
+        if (! self::canMeasureCpu($report, $total, $cores)) {
             return null;
         }
 
         $used = $report->integer('cpu_stats.cpu_usage.total_usage') - $report->integer('precpu_stats.cpu_usage.total_usage');
 
         return max(0, $used) / $total * $cores * 100;
+    }
+
+    /** @param Fluent<string, mixed> $report */
+    private static function canMeasureCpu(Fluent $report, int $total, int $cores): bool
+    {
+        return $total > 0 && $cores > 0 && $report->integer('precpu_stats.system_cpu_usage') > 0;
     }
 }

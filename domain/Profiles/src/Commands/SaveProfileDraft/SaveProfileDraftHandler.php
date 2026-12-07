@@ -74,7 +74,7 @@ final readonly class SaveProfileDraftHandler implements CommandHandler
         $version = $command->expectedWorkingVersion ?? throw ScriptEditorRefused::savePermissionExpired();
         $binding = $this->agent->resolve()->currentScriptEditorBinding;
 
-        if (! $binding instanceof ScriptEditorBinding || $binding->source_key !== $command->profile->key) {
+        if ($this->hasUnrelatedEditor($binding, $command)) {
             throw ScriptEditorRefused::notBound();
         }
 
@@ -91,10 +91,10 @@ final readonly class SaveProfileDraftHandler implements CommandHandler
         if ($expectedWorkingVersion !== null) {
             $draft->assertWorkingVersion($expectedWorkingVersion);
 
-            if ($command->source->toArray() !== $working->toArray()) {
+            if ($this->hasDifferentWorkingScript($command, $working)) {
                 throw ProfileDraftRefused::changedText();
             }
-        } elseif ($saved->toArray() !== $working->toArray()) {
+        } elseif ($this->hasDifferentSavedScript($saved, $working)) {
             throw ProfileDraftRefused::changedText();
         }
     }
@@ -111,5 +111,30 @@ final readonly class SaveProfileDraftHandler implements CommandHandler
         $draft->keepRevision($revision);
 
         return $revision->revision;
+    }
+
+    private function hasDifferentWorkingScript(
+        \Domain\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand $command,
+        \Domain\Scripts\Data\ScriptSource $working,
+    ): bool
+    {
+        return $command->source->toArray() !== $working->toArray();
+    }
+
+    private function hasDifferentSavedScript(
+        \Domain\Scripts\Data\ScriptSource $saved,
+        \Domain\Scripts\Data\ScriptSource $working,
+    ): bool
+    {
+        return $saved->toArray() !== $working->toArray();
+    }
+
+    /** @phpstan-assert-if-false =\Domain\Scripts\Models\ScriptEditorBinding $binding */
+    private function hasUnrelatedEditor(
+        \App\Support\Eloquent\JournalModel|null $binding,
+        \Domain\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand $command,
+    ): bool
+    {
+        return ! $binding instanceof ScriptEditorBinding || $binding->source_key !== $command->profile->key;
     }
 }

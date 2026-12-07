@@ -48,7 +48,7 @@ final readonly class CheckCommandHandler implements Pipe
 
         $declaration = $this->reflectors->make($handler);
 
-        if (! $declaration->isFinal() || ! $declaration->isInstantiable()) {
+        if ($this->hasInvalidHandlerClass($declaration)) {
             throw CommandDeclarationInvalid::for($handler, 'a handler is a final class that can be built');
         }
 
@@ -210,5 +210,11 @@ final readonly class CheckCommandHandler implements Pipe
     private static function textOf(Option $type): string
     {
         return $type->map(fn (DeclaredType $declared) => $declared->text)->getOrElse('');
+    }
+
+    /** @param  \App\Support\Reflection\Reflector<*>  $declaration */
+    private function hasInvalidHandlerClass(\App\Support\Reflection\Reflector $declaration): bool
+    {
+        return ! $declaration->isFinal() || ! $declaration->isInstantiable();
     }
 }

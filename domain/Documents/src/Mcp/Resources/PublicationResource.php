@@ -53,7 +53,7 @@ abstract class PublicationResource extends JournalResource
     {
         $body = $page->responseFields['body'];
 
-        if ($page->nextActions === []) {
+        if (! $this->hasNextActions($page)) {
             return Response::text($body);
         }
 
@@ -72,10 +72,21 @@ abstract class PublicationResource extends JournalResource
      */
     private static function withoutQuery(mixed $value): mixed
     {
-        if (! is_string($value)) {
+        if (! self::isValueText($value)) {
             return $value;
         }
 
         return strtok($value, '?');
+    }
+
+    /** @phpstan-assert-if-true string $value */
+    private static function isValueText(mixed $value): bool
+    {
+        return is_string($value);
+    }
+
+    private function hasNextActions(ToolResult $page): bool
+    {
+        return ! ($page->nextActions === []);
     }
 }

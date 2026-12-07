@@ -17,16 +17,28 @@ final readonly class ChatOccurrenceTokenCodec
 
     public function read(string $token): ChatOccurrence|null
     {
-        if ($token === '') {
+        if (! $this->hasToken($token)) {
             return null;
         }
 
         $occurrence = $this->tokens->read($token);
 
-        if ($occurrence instanceof ChatOccurrence) {
+        if ($this->isChatOccurrence($occurrence)) {
             return $occurrence;
         }
 
         return null;
+    }
+
+    /** @phpstan-assert-if-true ChatOccurrence $occurrence */
+    private function isChatOccurrence(mixed $occurrence): bool
+    {
+        return $occurrence instanceof ChatOccurrence;
+    }
+
+    /** @phpstan-assert-if-true !'' $token */
+    private function hasToken(string $token): bool
+    {
+        return ! ($token === '');
     }
 }

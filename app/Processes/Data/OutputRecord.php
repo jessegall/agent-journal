@@ -35,7 +35,7 @@ final class OutputRecord extends Data
     {
         $capturedOutput = $this->captures[$field] ?? null;
 
-        if ($capturedOutput !== null && ctype_digit($capturedOutput)) {
+        if ($this->hasCapturedOutputNumber($capturedOutput)) {
             return (int) $capturedOutput;
         }
 
@@ -60,5 +60,11 @@ final class OutputRecord extends Data
     private function hasFilled(string $field): bool
     {
         return array_key_exists($field, $this->captures) && $this->captures[$field] !== '';
+    }
+
+    /** @phpstan-assert-if-true !=null $capturedOutput */
+    private function hasCapturedOutputNumber(string|null $capturedOutput = null): bool
+    {
+        return $capturedOutput !== null && ctype_digit($capturedOutput);
     }
 }

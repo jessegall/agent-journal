@@ -69,7 +69,7 @@ final readonly class TaskReadResult
         $task = $this->tasks->details($taskId, ReadView::Context);
         $text = $this->text($task);
 
-        if (! isset($text[TaskBriefLocation::FIELD])) {
+        if (! $this->hasBriefText($text)) {
             throw TaskLocationUnavailable::make();
         }
 
@@ -86,7 +86,7 @@ final readonly class TaskReadResult
      */
     private function text(TaskDetail $task): array
     {
-        if (! $task->text instanceof TaskText) {
+        if (! $this->hasTaskText($task)) {
             return [];
         }
 
@@ -120,7 +120,7 @@ final readonly class TaskReadResult
             return $this->fields->page($summary, $text, $position, 'task_id');
         }
 
-        if (strlen($encoded) <= self::INLINE_TEXT_BYTES) {
+        if ($this->fitsInlineText($encoded)) {
             return ToolResult::succeeded([...$summary, ...$text]);
         }
 
@@ -128,5 +128,21 @@ final readonly class TaskReadResult
         $position = $this->fields->start($read, $text);
 
         return $this->fields->page($summary, $text, $position, 'task_id');
+    }
+
+    /** @param  array<array-key, mixed>  $text */
+    private function hasBriefText(array $text): bool
+    {
+        return isset($text[TaskBriefLocation::FIELD]);
+    }
+
+    private function hasTaskText(\Domain\Tasks\Dtos\TaskDetail $task): bool
+    {
+        return $task->text instanceof TaskText;
+    }
+
+    private function fitsInlineText(string|false $encoded): bool
+    {
+        return strlen($encoded) <= self::INLINE_TEXT_BYTES;
     }
 }

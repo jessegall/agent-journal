@@ -24,10 +24,15 @@ final readonly class ProfileSessionScriptReader implements SessionScriptReader
 
         $policy = $frozen->get();
 
-        if ($policy->profileKey === null || $policy->profileRevision === null) {
+        if ($this->hasNoFrozenRevision($policy)) {
             return CompiledScript::none();
         }
 
         return $this->scripts->scriptAt($policy->profileKey, $policy->profileRevision)->compiled;
+    }
+
+    private function hasNoFrozenRevision(\App\Sessions\Dtos\StartPolicy $policy): bool
+    {
+        return $policy->profileKey === null || $policy->profileRevision === null;
     }
 }

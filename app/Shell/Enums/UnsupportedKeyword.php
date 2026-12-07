@@ -39,7 +39,7 @@ enum UnsupportedKeyword: string
     public static function at(TokenCursor $cursor): self
     {
         foreach (self::cases() as $keyword) {
-            if ($keyword->value === $cursor->currentLiteral()) {
+            if (self::matchesKeyword($keyword, $cursor)) {
                 return $keyword;
             }
         }
@@ -70,11 +70,21 @@ enum UnsupportedKeyword: string
         $keywords = [];
 
         foreach (self::cases() as $keyword) {
-            if ($keyword->closingKeyword() === $terminator) {
+            if (self::closesWith($keyword, $terminator)) {
                 $keywords[] = $keyword->value;
             }
         }
 
         return $keywords;
+    }
+
+    private static function matchesKeyword(mixed $keyword, \App\Support\Syntax\TokenCursor $cursor): bool
+    {
+        return $keyword->value === $cursor->currentLiteral();
+    }
+
+    private static function closesWith(mixed $keyword, string|null $terminator = null): bool
+    {
+        return $keyword->closingKeyword() === $terminator;
     }
 }

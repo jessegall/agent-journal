@@ -68,7 +68,7 @@ final readonly class DockRequestCheck
             throw ChatUnavailable::none();
         }
 
-        if ($joined->count() > 1) {
+        if ($this->hasAmbiguousDockSource($joined)) {
             throw ChatUnavailable::unnamed();
         }
 
@@ -101,7 +101,7 @@ final readonly class DockRequestCheck
             throw DockSourceUnavailable::unsupported($source->type, $presentation, $unknown);
         }
 
-        if (! in_array($presentation, $definition->presentations, true)) {
+        if (! $this->offersPresentation($presentation, $definition)) {
             throw DockSourceUnavailable::unsupported($source->type, $presentation);
         }
 
@@ -116,5 +116,16 @@ final readonly class DockRequestCheck
         $provider = $this->container->make($definition->provider);
 
         return $provider;
+    }
+
+    /** @param  \Illuminate\Support\Collection<*, *>  $joined */
+    private function hasAmbiguousDockSource(\Illuminate\Support\Collection $joined): bool
+    {
+        return $joined->count() > 1;
+    }
+
+    private function offersPresentation(string $presentation, \Domain\Chat\Dtos\DockDefinition $definition): bool
+    {
+        return in_array($presentation, $definition->presentations, true);
     }
 }

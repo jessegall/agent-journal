@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Support;
 
+use App\Access\Contracts\AuthoritySource;
 use App\Access\Contracts\ReadGrant;
 use App\Access\Dtos\StartProfileAuthority;
 use App\Actors\Contracts\CurrentActor;
@@ -29,7 +30,7 @@ final readonly class JobPermissionReader implements JobPermissionReaderContract
             return false;
         }
 
-        if ($tool instanceof JournalReadTool) {
+        if ($this->isJournalReadTool($tool)) {
             return $this->allowsRead($tool);
         }
 
@@ -74,12 +75,24 @@ final readonly class JobPermissionReader implements JobPermissionReaderContract
     {
         $authority = $this->actors->authority();
 
-        if (! $authority instanceof StartProfileAuthority) {
+        if (! $this->isStartProfileAuthority($authority)) {
             return $authority->canRunApplicationCommands();
         }
 
         $write = $tool->writeDeclaration();
 
         return $write->isDefined() && $this->allowsCommand($authority, $write->get());
+    }
+
+    /** @phpstan-assert-if-true JournalReadTool $tool */
+    private function isJournalReadTool(JournalTool $tool): bool
+    {
+        return $tool instanceof JournalReadTool;
+    }
+
+    /** @phpstan-assert-if-true StartProfileAuthority $authority */
+    private function isStartProfileAuthority(AuthoritySource $authority): bool
+    {
+        return $authority instanceof StartProfileAuthority;
     }
 }

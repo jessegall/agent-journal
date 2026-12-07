@@ -70,7 +70,7 @@ final readonly class TieredSearch implements TieredSearchContract
      */
     public function search(SearchQuery|RefreshCandidateQuery $query, TieredSearchSource $source): SearchBatch
     {
-        if ($query instanceof RefreshCandidateQuery) {
+        if ($this->isRefreshCandidateQuery($query)) {
             return $this->refresh($query, $source);
         }
 
@@ -78,7 +78,7 @@ final readonly class TieredSearch implements TieredSearchContract
             return $this->start($query, $source);
         }
 
-        if ($query->position->integer(self::TIER) === ScoreTier::BodyContains->value && $source->body !== null) {
+        if ($this->isBodySearch($query, $source)) {
             return $this->scanBodies($query, $query->position, $source, $source->body);
         }
 
@@ -108,7 +108,7 @@ final readonly class TieredSearch implements TieredSearchContract
             ->scopes(['numberedInJournal' => [$reference->number]])
             ->first($source->columns);
 
-        if ($model === null || ! $source->admitsOpen((string) $model->getKey())) {
+        if ($this->hasNoAdmittedModel($model, $source)) {
             return null;
         }
 
@@ -126,7 +126,7 @@ final readonly class TieredSearch implements TieredSearchContract
     {
         $highLimit = $source->records()->max($source->idColumn);
 
-        if (! is_string($highLimit)) {
+        if (! $this->isHighLimitText($highLimit)) {
             return SearchBatch::nothing();
         }
 
@@ -171,13 +171,19 @@ final readonly class TieredSearch implements TieredSearchContract
         $lastExamined = $after;
 
         foreach ($block as $model) {
-            if (count($hits) === $query->pageAllowance) {
+            if ($this->fillsPage($hits, $query)) {
                 break;
             }
 
             $lastExamined = (string) $model->getKey();
 
-            if ($lastExamined !== $referenceId && $query->words->titleTier($source->titleOf($model)) === $tier) {
+            $isReferenceHit = $lastExamined === $referenceId;
+
+            if ($isReferenceHit) {
+                continue;
+            }
+
+            if ($this->matchesTitleTier($query, $source, $model, $tier)) {
                 $hits[] = $source->hit($model, $tier);
             }
         }
@@ -229,7 +235,7 @@ final readonly class TieredSearch implements TieredSearchContract
         $overlap = max(0, mb_strlen($query->words->text) - 1);
 
         foreach ($models as $model) {
-            if (count($hits) === $query->pageAllowance) {
+            if ($this->fillsPage($hits, $query)) {
                 return self::batch($highLimit, $hits, self::bodyPosition($after, $highLimit, $referenceId));
             }
 
@@ -245,7 +251,7 @@ final readonly class TieredSearch implements TieredSearchContract
 
             $read = $start - 1 + self::SEGMENT_CHARACTER_LIMIT;
 
-            if ($read < (int) $model->getAttribute(self::LENGTH)) {
+            if ($this->hasUnreadBody($model, $read)) {
                 $next = self::bodyPosition($after, $highLimit, $referenceId, $id, $read + 1 - $overlap);
 
                 return self::batch($highLimit, $hits, $next);
@@ -254,7 +260,7 @@ final readonly class TieredSearch implements TieredSearchContract
             $after = $id;
         }
 
-        if ($record === '' && $models->count() < $recordLimit) {
+        if ($this->hasReachedEndOfRecords($record, $models, $recordLimit)) {
             return SearchBatch::exhausted($highLimit, $hits);
         }
 
@@ -279,7 +285,7 @@ final readonly class TieredSearch implements TieredSearchContract
         int $start,
         string $referenceId,
     ): SearchResult|null {
-        if ((string) $model->getKey() === $referenceId || $query->words->titleTier($source->titleOf($model)) !== null) {
+        if ($this->isReferenceOrTitleMatch($model, $referenceId, $query, $source)) {
             return null;
         }
 
@@ -364,7 +370,7 @@ final readonly class TieredSearch implements TieredSearchContract
         Model|null $model = null,
         SearchResult|null $reference = null,
     ): SearchResult|null {
-        if ($model === null || ! $source->admitsOpen($candidate->recordId)) {
+        if ($this->hasNoAdmittedCandidate($model, $source, $candidate)) {
             return null;
         }
 
@@ -374,7 +380,7 @@ final readonly class TieredSearch implements TieredSearchContract
             return $source->body?->excerpt($model, $text, $candidate, $query->words);
         }
 
-        if ($reference !== null && $reference->reference->id === $candidate->recordId) {
+        if ($this->matchesCandidateReference($reference, $candidate)) {
             return $reference;
         }
 
@@ -427,7 +433,7 @@ final readonly class TieredSearch implements TieredSearchContract
      */
     private static function batch(string $highLimit, array $hits, SourcePosition $next): SearchBatch
     {
-        if ($hits === []) {
+        if (! self::hasHits($hits)) {
             return SearchBatch::scanning($highLimit, $next);
         }
 
@@ -498,7 +504,7 @@ final readonly class TieredSearch implements TieredSearchContract
 
     private function recordLimit(string $record, SearchQuery $query): int
     {
-        if ($record !== '') {
+        if ($this->hasRecordFilter($record)) {
             return 1;
         }
 
@@ -507,7 +513,7 @@ final readonly class TieredSearch implements TieredSearchContract
 
     private function startPosition(string $record, SourcePosition $position): int
     {
-        if ($record === '') {
+        if (! $this->hasRecordFilter($record)) {
             return 1;
         }
 
@@ -568,5 +574,112 @@ final readonly class TieredSearch implements TieredSearchContract
             ->selectRaw("length({$body->column}) as ".self::LENGTH)
             ->selectRaw(self::linesBefore($body->column), [$start - 1, $start - 1])
             ->get();
+    }
+
+    /** @phpstan-assert-if-true RefreshCandidateQuery $query */
+    private function isRefreshCandidateQuery(
+        SearchQuery|RefreshCandidateQuery $query,
+    ): bool {
+        return $query instanceof RefreshCandidateQuery;
+    }
+
+    /** @phpstan-assert-if-true string $limit */
+    private function isHighLimitText(mixed $limit): bool
+    {
+        return is_string($limit);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $hits
+     *
+     * @phpstan-assert-if-true !array{} $hits
+     */
+    private static function hasHits(array $hits): bool
+    {
+        return ! ($hits === []);
+    }
+
+    /** @phpstan-assert-if-true !'' $record */
+    private function hasRecordFilter(string $record): bool
+    {
+        return $record !== '';
+    }
+
+    /** @param  array<array-key, mixed>  $hits */
+    private function fillsPage(array $hits, \App\Search\Dtos\SearchQuery $query): bool
+    {
+        return count($hits) === $query->pageAllowance;
+    }
+
+    /** @param  \App\Search\Dtos\TieredSearchSource<*>  $source */
+    /**
+     * @template TModel of Model
+     * @param TieredSearchSource<TModel> $source
+     * @param TModel $model
+     */
+    private function matchesTitleTier(SearchQuery $query, TieredSearchSource $source, Model $model, ScoreTier $tier): bool
+    {
+        return $query->words->titleTier($source->titleOf($model)) === $tier;
+    }
+
+    private function hasUnreadBody(Model $model, int $read): bool
+    {
+        return $read < (int) $model->getAttribute(self::LENGTH);
+    }
+
+    private function isBodySearch(
+        \App\Search\Dtos\SearchQuery $query,
+        \App\Search\Dtos\TieredSearchSource $source,
+    ): bool
+    {
+        return $query->position->integer(self::TIER) === ScoreTier::BodyContains->value && $source->body !== null;
+    }
+
+    /**
+     * @param  \App\Search\Dtos\TieredSearchSource<*>  $source
+     * @phpstan-assert-if-false !=null $model
+     */
+    private function hasNoAdmittedModel(mixed $model, \App\Search\Dtos\TieredSearchSource $source): bool
+    {
+        return $model === null || ! $source->admitsOpen((string) $model->getKey());
+    }
+
+    /** @phpstan-assert-if-true ='' $record */
+    private function hasReachedEndOfRecords(mixed $record, mixed $models, int $recordLimit): bool
+    {
+        return $record === '' && $models->count() < $recordLimit;
+    }
+
+    /** @param  \App\Search\Dtos\TieredSearchSource<*>  $source */
+    private function isReferenceOrTitleMatch(
+        \Illuminate\Database\Eloquent\Model $model,
+        string $referenceId,
+        \App\Search\Dtos\SearchQuery $query,
+        \App\Search\Dtos\TieredSearchSource $source,
+    ): bool
+    {
+        return (string) $model->getKey() === $referenceId || $query->words->titleTier($source->titleOf($model)) !== null;
+    }
+
+    /**
+     * @param  \App\Search\Dtos\TieredSearchSource<*>  $source
+     * @phpstan-assert-if-false !=null $model
+     */
+    private function hasNoAdmittedCandidate(
+        \Illuminate\Database\Eloquent\Model|null $model,
+        \App\Search\Dtos\TieredSearchSource $source,
+        \App\Search\Dtos\HitIdentity $candidate,
+    ): bool
+    {
+        return $model === null || ! $source->admitsOpen($candidate->recordId);
+    }
+
+    /** @phpstan-assert-if-true !=null $reference */
+    private function matchesCandidateReference(
+        \App\Search\Dtos\SearchResult|null $reference,
+        \App\Search\Dtos\HitIdentity $candidate,
+    ): bool
+    {
+        return $reference !== null && $reference->reference->id === $candidate->recordId;
     }
 }

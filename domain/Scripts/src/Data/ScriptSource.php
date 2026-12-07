@@ -66,7 +66,7 @@ final class ScriptSource extends Data
         $commands = $this->definitions();
 
         foreach ($template->commands as $command) {
-            if (isset($commands[$command->key]) && $commands[$command->key]->toArray() !== $command->toArray()) {
+            if ($this->hasConflictingCommand($commands, $command)) {
                 throw ScriptInputRefused::templateCommandConflict($command->key);
             }
 
@@ -86,5 +86,11 @@ final class ScriptSource extends Data
     public function digest(): string
     {
         return hash('sha256', $this->text);
+    }
+
+    /** @param  array<array-key, mixed>  $commands */
+    private function hasConflictingCommand(array $commands, \Domain\Scripts\Data\NamedCommand $command): bool
+    {
+        return isset($commands[$command->key]) && $commands[$command->key]->toArray() !== $command->toArray();
     }
 }

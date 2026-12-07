@@ -19,10 +19,15 @@ enum RecordChangeType: string
      */
     public static function within(DateTimeInterface $createdAt, DateTimeInterface $from): self
     {
-        if ($createdAt >= $from) {
+        if (self::wasCreatedDuringWindow($createdAt, $from)) {
             return self::Created;
         }
 
         return self::Changed;
+    }
+
+    private static function wasCreatedDuringWindow(\DateTimeInterface $createdAt, \DateTimeInterface $from): bool
+    {
+        return $createdAt >= $from;
     }
 }

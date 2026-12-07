@@ -201,7 +201,7 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
     {
         $kept = $this->listQuery();
 
-        if ($kept === []) {
+        if (! $this->hasVisibleItems($kept)) {
             return $href;
         }
 
@@ -261,7 +261,7 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
      */
     private function pageOf(Builder|ItemQuery $matching, int $page, int $total): LengthAwarePaginator
     {
-        if (! $matching instanceof ItemQuery) {
+        if (! $this->isItemQuery($matching)) {
             return $matching->paginate(self::PAGE_SIZE, pageName: self::PAGE_PARAMETER, page: $page, total: $total);
         }
 
@@ -285,7 +285,7 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
         $provider = $this->searchProvider();
         $filter = $this->selectedFilter();
 
-        if ($provider !== null && $words !== '') {
+        if ($this->hasSearchProviderAndWords($provider, $words)) {
             $this->searchIn($query, $provider, $words);
         }
 
@@ -302,11 +302,11 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
      */
     private function searchIn(Builder|ItemQuery $query, SearchProvider|ItemSearch $search, string $words): void
     {
-        if ($query instanceof ItemQuery && $search instanceof ItemSearch) {
+        if ($this->usesItemSearch($query, $search)) {
             $query->where(fn (mixed $item): bool => $search->matches($item, $words));
         }
 
-        if ($query instanceof Builder && $search instanceof SearchProvider) {
+        if ($this->usesModelSearch($query, $search)) {
             $search->searchFor($query, $words);
         }
     }
@@ -454,10 +454,77 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
     {
         $pieces = explode('\\', static::class);
 
-        if ($pieces[0] === 'Domain') {
+        if ($this->isDomainNamespace($pieces)) {
             return $pieces[1];
         }
 
         return null;
+    }
+
+    /**
+     * @param  Builder<*>|ItemQuery<*>  $matching
+     *
+     * @phpstan-assert-if-true ItemQuery<*> $matching
+     */
+    private function isItemQuery(Builder|ItemQuery $matching): bool
+    {
+        return $matching instanceof ItemQuery;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $kept
+     *
+     * @phpstan-assert-if-true !array{} $kept
+     */
+    private function hasVisibleItems(array $kept): bool
+    {
+        return ! ($kept === []);
+    }
+
+    /**
+     * @param  \App\Http\Pages\ListPage\Contracts\ItemSearch<*>|\App\Http\Pages\ListPage\Contracts\SearchProvider|null  $provider
+     * @phpstan-assert-if-true !=null $provider
+     * @phpstan-assert-if-true !='' $words
+     */
+    private function hasSearchProviderAndWords(
+        \App\Http\Pages\ListPage\Contracts\ItemSearch|\App\Http\Pages\ListPage\Contracts\SearchProvider|null $provider,
+        string $words,
+    ): bool
+    {
+        return $provider !== null && $words !== '';
+    }
+
+    /**
+     * @param  \App\Http\ListPage\ItemQuery<*>|\Illuminate\Database\Eloquent\Builder<*>  $query
+     * @param  \App\Http\Pages\ListPage\Contracts\ItemSearch<*>|\App\Http\Pages\ListPage\Contracts\SearchProvider  $search
+     * @phpstan-assert-if-true =\App\Http\ListPage\ItemQuery<*> $query
+     * @phpstan-assert-if-true =\App\Http\Pages\ListPage\Contracts\ItemSearch<*> $search
+     */
+    private function usesItemSearch(
+        \App\Http\ListPage\ItemQuery|\Illuminate\Database\Eloquent\Builder $query,
+        \App\Http\Pages\ListPage\Contracts\ItemSearch|\App\Http\Pages\ListPage\Contracts\SearchProvider $search,
+    ): bool
+    {
+        return $query instanceof ItemQuery && $search instanceof ItemSearch;
+    }
+
+    /**
+     * @param  \App\Http\ListPage\ItemQuery<*>|\Illuminate\Database\Eloquent\Builder<*>  $query
+     * @param  \App\Http\Pages\ListPage\Contracts\ItemSearch<*>|\App\Http\Pages\ListPage\Contracts\SearchProvider  $search
+     * @phpstan-assert-if-true =\Illuminate\Database\Eloquent\Builder<*> $query
+     * @phpstan-assert-if-true =\App\Http\Pages\ListPage\Contracts\SearchProvider $search
+     */
+    private function usesModelSearch(
+        \App\Http\ListPage\ItemQuery|\Illuminate\Database\Eloquent\Builder $query,
+        \App\Http\Pages\ListPage\Contracts\ItemSearch|\App\Http\Pages\ListPage\Contracts\SearchProvider $search,
+    ): bool
+    {
+        return $query instanceof Builder && $search instanceof SearchProvider;
+    }
+
+    /** @param  array<array-key, mixed>  $pieces */
+    private function isDomainNamespace(array $pieces): bool
+    {
+        return $pieces[0] === 'Domain';
     }
 }

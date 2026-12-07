@@ -36,14 +36,14 @@ final readonly class InspectTemporaryContainer
     {
         $entryId = $container->createdBy;
 
-        if ($entryId === null || ! $this->ownership->isVerified()) {
+        if ($this->hasNoVerifiedEntry($entryId)) {
             return null;
         }
 
         $found = $this->docker->findContainer($container->id);
         $creator = new ActionIdentity($entryId, ActionDirection::Forward);
 
-        if ($found === null || ! $this->matches($found, $container, $creator)) {
+        if ($this->hasNoMatchingTemporaryContainer($found, $container, $creator)) {
             return null;
         }
 
@@ -54,5 +54,21 @@ final readonly class InspectTemporaryContainer
     {
         return $found->id === $container->id && $this->routines->matches($found, $creator)
             && $found->matchesStart($container->digest());
+    }
+
+    /** @phpstan-assert-if-false !=null $entryId */
+    private function hasNoVerifiedEntry(string|null $entryId = null): bool
+    {
+        return $entryId === null || ! $this->ownership->isVerified();
+    }
+
+    /** @phpstan-assert-if-false !=null $found */
+    private function hasNoMatchingTemporaryContainer(
+        \App\Docker\Dtos\ContainerInspection|null $found,
+        \App\Drivers\Routines\Data\ContainerReference $container,
+        \App\Bus\Routines\ActionIdentity $creator,
+    ): bool
+    {
+        return $found === null || ! $this->matches($found, $container, $creator);
     }
 }

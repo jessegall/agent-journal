@@ -37,11 +37,11 @@ enum RefusalCode: string
      */
     public static function of(Throwable $refusal): self
     {
-        if ($refusal instanceof CodedRefusal) {
+        if (self::isCodedRefusal($refusal)) {
             return $refusal->refusalCode();
         }
 
-        if ($refusal instanceof ActorNotAllowed) {
+        if (self::isActorNotAllowed($refusal)) {
             return self::Forbidden;
         }
 
@@ -86,5 +86,17 @@ enum RefusalCode: string
     public function belongsToItsCalls(): bool
     {
         return $this === self::AdmissionRefused;
+    }
+
+    /** @phpstan-assert-if-true CodedRefusal $refusal */
+    private static function isCodedRefusal(Throwable $refusal): bool
+    {
+        return $refusal instanceof CodedRefusal;
+    }
+
+    /** @phpstan-assert-if-true ActorNotAllowed $refusal */
+    private static function isActorNotAllowed(Throwable $refusal): bool
+    {
+        return $refusal instanceof ActorNotAllowed;
     }
 }

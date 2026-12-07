@@ -24,10 +24,20 @@ final readonly class AssessSegmentOutputHandler implements CommandHandler
         $segment = SegmentRun::ownedForUpdate($command->segmentRunId);
         $pairs = $this->assessments->pairOf($segment);
 
-        if ($pairs === []) {
+        if (! $this->hasPairs($pairs)) {
             return None::create();
         }
 
         return $this->assessments->assess($segment, $pairs[0]);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $pairs
+     *
+     * @phpstan-assert-if-true !array{} $pairs
+     */
+    private function hasPairs(array $pairs): bool
+    {
+        return ! ($pairs === []);
     }
 }

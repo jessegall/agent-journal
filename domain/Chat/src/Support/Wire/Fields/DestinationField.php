@@ -35,10 +35,16 @@ final readonly class DestinationField implements ElementField
     {
         $value = $element->{$this->name};
 
-        if ($value instanceof DockDestination) {
+        if ($this->isDockDestination($value)) {
             return $destinations->encode($value);
         }
 
         return null;
+    }
+
+    /** @phpstan-assert-if-true DockDestination $value */
+    private function isDockDestination(mixed $value): bool
+    {
+        return $value instanceof DockDestination;
     }
 }

@@ -417,7 +417,7 @@ final class Task extends JournalModel implements
     protected function currentRun(): Attribute
     {
         return Accessor::get(function () {
-            if ($this->run_number === 0) {
+            if ($this->hasNeverStarted()) {
                 return None::create();
             }
 
@@ -786,5 +786,10 @@ final class Task extends JournalModel implements
     public function numberGroup(): BelongsTo
     {
         return $this->belongsTo(NumberGroup::class, 'number_group_id');
+    }
+
+    private function hasNeverStarted(): bool
+    {
+        return $this->run_number === 0;
     }
 }

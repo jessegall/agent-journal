@@ -71,13 +71,13 @@ final readonly class OutputSummaryWriter
         $found = $segment->currentAssessment();
 
         if ($found->isEmpty()) {
-            if ($this->assessments->pairOf($segment) !== []) {
+            if ($this->hasAssessment($segment)) {
                 return SegmentResult::reading();
             }
 
             $request = $this->request->openForOperation($segment->operation)->optional()->resolve();
 
-            if ($this->rules->registry()->needsReader($segment->operation) && $request->isDefined()) {
+            if ($this->hasUnapprovedReaderRequest($segment, $request)) {
                 return SegmentResult::noReader($request->get()->id);
             }
 
@@ -89,5 +89,19 @@ final readonly class OutputSummaryWriter
         $codes = array_map(fn (OutputProblem $problem) => $problem->code->value, $result->problems->items());
 
         return SegmentResult::unavailable($codes);
+    }
+
+    private function hasAssessment(\App\Processes\Models\SegmentRun $segment): bool
+    {
+        return $this->assessments->pairOf($segment) !== [];
+    }
+
+    /** @param  \PhpOption\Option<*>  $request */
+    private function hasUnapprovedReaderRequest(
+        \App\Processes\Models\SegmentRun $segment,
+        \PhpOption\Option $request,
+    ): bool
+    {
+        return $this->rules->registry()->needsReader($segment->operation) && $request->isDefined();
     }
 }

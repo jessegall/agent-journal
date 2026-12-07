@@ -61,7 +61,7 @@ final readonly class RetryProcessRunHandler implements CommandHandler
 
         $outcome = $result->outcome;
 
-        if ($outcome instanceof ProcessRefusalData) {
+        if ($this->isProcessRefusalData($outcome)) {
             return $outcome;
         }
 
@@ -74,8 +74,22 @@ final readonly class RetryProcessRunHandler implements CommandHandler
             throw RetryRefused::notLost($lost->id);
         }
 
-        if (! hash_equals($lost->source_digest, hash('sha256', $command->line))) {
+        if (! $this->hasMatchingSource($lost, $command)) {
             throw RetryRefused::otherLine($lost->id);
         }
+    }
+
+    /** @phpstan-assert-if-true ProcessRefusalData $outcome */
+    private function isProcessRefusalData(mixed $outcome): bool
+    {
+        return $outcome instanceof ProcessRefusalData;
+    }
+
+    private function hasMatchingSource(
+        \App\Processes\Models\ProcessRun $lost,
+        \App\Processes\Commands\RetryProcessRun\RetryProcessRunCommand $command,
+    ): bool
+    {
+        return (bool) (hash_equals($lost->source_digest, hash('sha256', $command->line)));
     }
 }

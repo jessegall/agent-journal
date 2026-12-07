@@ -46,7 +46,9 @@ final readonly class ConditionalStep extends Step
         object $carried,
         Closure $next,
     ): object {
-        if ($condition($carried)) {
+        $passes = $condition($carried);
+
+        if ($passes) {
             return $then($carried, $next);
         }
 

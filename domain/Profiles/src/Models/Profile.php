@@ -86,7 +86,7 @@ final class Profile extends JournalModel implements RootModel
     {
         $known = $this->skillAccessOf($key);
 
-        if ($known->isDefined() && $access === SkillAccess::Access) {
+        if ($this->isRemovingSkillOverride($known, $access)) {
             $this->deleteProfileSkill($known->get()->id);
         } elseif ($known->isDefined()) {
             $known->get()->changeAccess($access, $actor);
@@ -330,5 +330,11 @@ final class Profile extends JournalModel implements RootModel
     public function scriptEditorBindings(): HasMany
     {
         return $this->hasMany(ScriptEditorBinding::class, 'source_key', 'key');
+    }
+
+    /** @param  \PhpOption\Option<*>  $known */
+    private function isRemovingSkillOverride(\PhpOption\Option $known, \App\Skills\Enums\SkillAccess $access): bool
+    {
+        return $known->isDefined() && $access === SkillAccess::Access;
     }
 }

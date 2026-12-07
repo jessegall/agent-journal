@@ -89,7 +89,7 @@ final readonly class SequenceScriptRunner
         $script = $this->compiler->compile($action->get());
 
         foreach ($this->dispatches($script, $event, new ScriptTrace()) as $command) {
-            if ($this->admission->admits($command::class)->isAllowed) {
+            if ($this->isAdmitted($command)) {
                 yield from Child::run($command);
             }
         }
@@ -119,5 +119,11 @@ final readonly class SequenceScriptRunner
         }
 
         return yield from $this->execution->dispatches($script, $trigger, $event, $trace);
+    }
+
+    /** @param Command<mixed> $command */
+    private function isAdmitted(Command $command): bool
+    {
+        return $this->admission->admits($command::class)->isAllowed;
     }
 }

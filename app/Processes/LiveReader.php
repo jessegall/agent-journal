@@ -52,7 +52,7 @@ final readonly class LiveReader
     {
         $pairs = $this->assessments->pairOf($segment);
 
-        if ($pairs === []) {
+        if (! $this->hasPairs($pairs)) {
             return '';
         }
 
@@ -82,7 +82,7 @@ final readonly class LiveReader
                 $offset = $read->offsetOf($stream);
                 $bytes = $this->output->range($segment, $stream, $offset, self::SLICE_BYTE_LIMIT);
 
-                if ($bytes !== '') {
+                if ($this->hasOutputBytes($bytes)) {
                     $read = $reader->read($read, new OutputFrame($stream, $offset, $bytes));
                 }
             }
@@ -129,11 +129,16 @@ final readonly class LiveReader
         $position->advance($checkpoint);
         $this->updates->progressed($segment);
 
-        if (array_any($checkpoint->problems, fn (OutputProblem $problem) => $problem->code->isReaderFailure())) {
+        if ($this->hasReaderFailure($checkpoint)) {
             $position->markFailed();
         }
 
         return $position->interpretation->value;
+    }
+
+    private function hasReaderFailure(ReaderCheckpoint $checkpoint): bool
+    {
+        return array_any($checkpoint->problems, fn (OutputProblem $problem) => $problem->code->isReaderFailure());
     }
 
     private function livePosition(SegmentRun $segment, ApprovedPair $pair): ReaderPosition
@@ -143,5 +148,21 @@ final readonly class LiveReader
         $reader->createReaderPosition($segment, PositionPurpose::Live, new ReaderCheckpoint());
 
         return $segment->positionFor($reader, PositionPurpose::Live)->sole();
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $pairs
+     *
+     * @phpstan-assert-if-true !array{} $pairs
+     */
+    private function hasPairs(array $pairs): bool
+    {
+        return ! ($pairs === []);
+    }
+
+    /** @phpstan-assert-if-true !'' $bytes */
+    private function hasOutputBytes(string $bytes): bool
+    {
+        return $bytes !== '';
     }
 }

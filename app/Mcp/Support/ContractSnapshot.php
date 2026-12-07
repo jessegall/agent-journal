@@ -40,11 +40,11 @@ final readonly class ContractSnapshot
 
     private static function sorted(mixed $node): mixed
     {
-        if (! is_array($node)) {
+        if (! self::isNodeArray($node)) {
             return $node;
         }
 
-        if (! array_is_list($node)) {
+        if (! self::isList($node)) {
             ksort($node, SORT_STRING);
         }
 
@@ -70,5 +70,17 @@ final readonly class ContractSnapshot
         }
 
         return $profiles;
+    }
+
+    /** @phpstan-assert-if-true array<array-key, mixed> $node */
+    private static function isNodeArray(mixed $node): bool
+    {
+        return is_array($node);
+    }
+
+    /** @param  array<array-key, mixed>  $node */
+    private static function isList(array $node): bool
+    {
+        return (bool) (array_is_list($node));
     }
 }

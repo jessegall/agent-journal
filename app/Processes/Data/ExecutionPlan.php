@@ -97,7 +97,7 @@ final class ExecutionPlan extends Data
     {
         $actions = $this->actions();
 
-        if (count($actions) !== 1 || ! $actions[0]->isSimpleCommand()) {
+        if ($this->hasNoSingleSimpleCommand($actions)) {
             throw StartProcessRefused::notOneCommand();
         }
 
@@ -111,7 +111,7 @@ final class ExecutionPlan extends Data
      */
     private function actions(): array
     {
-        if (in_array($this->root->type, [StepType::Sequence, StepType::Group], true)) {
+        if ($this->hasListRoot()) {
             return $this->root->children;
         }
 
@@ -131,5 +131,16 @@ final class ExecutionPlan extends Data
     private static function textOf(PlanWord $word): string
     {
         return $word->textWith([]);
+    }
+
+    private function hasListRoot(): bool
+    {
+        return in_array($this->root->type, [StepType::Sequence, StepType::Group], true);
+    }
+
+    /** @param  array<array-key, mixed>  $actions */
+    private function hasNoSingleSimpleCommand(array $actions): bool
+    {
+        return count($actions) !== 1 || ! $actions[0]->isSimpleCommand();
     }
 }

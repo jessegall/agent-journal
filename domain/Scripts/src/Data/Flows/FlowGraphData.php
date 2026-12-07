@@ -147,7 +147,7 @@ final class FlowGraphData extends Data
             $fallthrough = $handler->policy->fallthrough;
             $returnToActor = $handler->policy->returnToActor;
 
-            if ($fallthrough === $returnToActor) {
+            if (self::returnsToActor($fallthrough, $returnToActor)) {
                 $nodes[$fallthrough] = new FlowNodeData($fallthrough, 'done', FlowNodeType::Terminal, null);
 
                 continue;
@@ -198,5 +198,10 @@ final class FlowGraphData extends Data
         }
 
         return new FlowGraphDraft($nodes, $edges);
+    }
+
+    private static function returnsToActor(string $fallthrough, string $returnToActor): bool
+    {
+        return $fallthrough === $returnToActor;
     }
 }

@@ -41,10 +41,10 @@ final readonly class CommandAdmissionService implements CommandAdmission
     {
         $authorize = $command->authorize;
 
-        if ($this->session->hasSession() && $authorize !== null) {
+        if ($this->hasSessionAuthorization($authorize)) {
             $decision = $this->admitsDeclared($command->command::class, $authorize);
 
-            if (! $decision->isAllowed) {
+            if (! $this->isAllowed($decision)) {
                 return CommandDecision::refuse(RefusalCode::Forbidden, $this->texts->render($decision->reason));
             }
         }
@@ -84,5 +84,16 @@ final readonly class CommandAdmissionService implements CommandAdmission
             AccessRuleType::ScopeGrant,
             AgentText::of('core.access.no_profile_limits_actor'),
         ));
+    }
+
+    /** @phpstan-assert-if-true !=null $authorize */
+    private function hasSessionAuthorization(\App\Bus\Attributes\Authorize|null $authorize = null): bool
+    {
+        return $this->session->hasSession() && $authorize !== null;
+    }
+
+    private function isAllowed(\App\Access\Dtos\AccessDecision $decision): bool
+    {
+        return (bool) ($decision->isAllowed);
     }
 }

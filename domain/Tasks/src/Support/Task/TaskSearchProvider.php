@@ -105,13 +105,13 @@ final readonly class TaskSearchProvider implements SearchProvider
         HitIdentity $held,
         SearchText $words,
     ): SearchResult|null {
-        if ($held->locationId === null || ! TaskBriefLocation::isId($held->locationId)) {
+        if (self::hasNoBriefLocation($held)) {
             return null;
         }
 
         $location = TaskBriefLocation::fromId($held->locationId);
 
-        if (! $location->isOpenIn($brief, $task->revision) || $words->titleTier($task->title) !== null) {
+        if (self::hasExcludedBriefMatch($location, $brief, $task, $words)) {
             return null;
         }
 
@@ -129,5 +129,20 @@ final readonly class TaskSearchProvider implements SearchProvider
             $location->characterOffset,
             1,
         ));
+    }
+
+    private static function hasNoBriefLocation(\App\Search\Dtos\HitIdentity $held): bool
+    {
+        return $held->locationId === null || ! TaskBriefLocation::isId($held->locationId);
+    }
+
+    private static function hasExcludedBriefMatch(
+        \Domain\Tasks\Dtos\TaskBriefLocation $location,
+        string $brief,
+        \Domain\Tasks\Models\Task $task,
+        \App\Search\Dtos\SearchText $words,
+    ): bool
+    {
+        return ! $location->isOpenIn($brief, $task->revision) || $words->titleTier($task->title) !== null;
     }
 }

@@ -64,14 +64,17 @@ final class CloneGithubRepository implements ShouldQueueAfterCommit
             return;
         }
 
-        if ($import->status === GithubImportStatus::Cloning && $import->clone_run_id !== null) {
+        if ($this->hasRunningClone($import)) {
             $this->finishLater($import, $completion, $jobs);
 
             return;
         }
 
-        if ($import->status === GithubImportStatus::Waiting
-            && $this->prepareClone($import, $checkouts, $repositories, $commands, $routines)) {
+        if ($import->status !== GithubImportStatus::Waiting) {
+            return;
+        }
+
+        if ($this->prepareClone($import, $checkouts, $repositories, $commands, $routines)) {
             $this->startRoutine($import, $credentials, $commands, $jobs);
         }
     }
@@ -146,7 +149,7 @@ final class CloneGithubRepository implements ShouldQueueAfterCommit
 
     private function waitForFolder(GithubImport $import, JournalCommandDispatcher $commands): void
     {
-        if ($this->attempts() >= $this->tries) {
+        if ($this->hasSpentAttempts()) {
             $this->settle($commands, new FailGithubCloneCommand($import->id, 'folder_not_bound'));
 
             return;
@@ -169,5 +172,15 @@ final class CloneGithubRepository implements ShouldQueueAfterCommit
         }
 
         return true;
+    }
+
+    private function hasSpentAttempts(): bool
+    {
+        return $this->attempts() >= $this->tries;
+    }
+
+    private function hasRunningClone(\Domain\Integrations\Models\GithubImport $import): bool
+    {
+        return $import->status === GithubImportStatus::Cloning && $import->clone_run_id !== null;
     }
 }

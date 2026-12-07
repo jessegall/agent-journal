@@ -45,7 +45,7 @@ final readonly class ChooseNextSessionOptionsHandler implements CommandHandler
         $model = $command->model;
 
         if ($found->isEmpty()) {
-            $agent->createAgentStartChoice($driver, $model, $account, null);
+            $agent->createAgentStartChoice($driver, $model, $account);
 
             return;
         }

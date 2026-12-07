@@ -102,8 +102,16 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
 
     private function assertMatchesLink(ProjectExportAttempt $attempt, HostMachineFolder $folder): void
     {
-        if (! $folder->owningActor()->isSameAs($attempt->actor()) || $folder->path !== $attempt->reported_path) {
+        if ($this->hasMismatchedExportFolder($folder, $attempt)) {
             throw ProjectFolderRefused::keyBelongsToAnotherFolder();
         }
+    }
+
+    private function hasMismatchedExportFolder(
+        \App\Projects\Models\HostMachineFolder $folder,
+        \App\Projects\Models\ProjectExportAttempt $attempt,
+    ): bool
+    {
+        return ! $folder->owningActor()->isSameAs($attempt->actor()) || $folder->path !== $attempt->reported_path;
     }
 }

@@ -50,7 +50,7 @@ final readonly class CountPhaseTaskState implements Listener
     {
         $enteredState = $event->enteredState();
 
-        if ($event->previousStatus === $enteredState) {
+        if ($this->keepsTaskState($event, $enteredState)) {
             return;
         }
 
@@ -70,5 +70,13 @@ final readonly class CountPhaseTaskState implements Listener
 
         $phase->recordProgress(PlanProgressCount::afterMove($phase->progress, $event->previousStatus, $enteredState));
         $plan->recordProgress(PlanProgressCount::afterMove($plan->progress, $event->previousStatus, $enteredState));
+    }
+
+    private function keepsTaskState(
+        \Domain\Tasks\Contracts\TaskStateEvent $event,
+        \Domain\Tasks\Enums\TaskStatus $enteredState,
+    ): bool
+    {
+        return $event->previousStatus === $enteredState;
     }
 }

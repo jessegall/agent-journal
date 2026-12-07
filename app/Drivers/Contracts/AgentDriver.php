@@ -69,8 +69,10 @@ interface AgentDriver
      */
     public function efforts(): array;
 
+    /** Refuses a model the driver does not offer. */
     public function assertOffersModel(string $model): void;
 
+    /** Refuses an effort the driver does not offer. */
     public function assertOffersEffort(string $effort): void;
 
     /**

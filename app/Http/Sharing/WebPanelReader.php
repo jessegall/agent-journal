@@ -32,11 +32,11 @@ final readonly class WebPanelReader implements SharedPageDataProvider
 
     public function props(): array
     {
-        if (! $this->reads->hasRequest() || ! $this->actors->hasActor()) {
+        if ($this->hasNoActingRequest()) {
             return [];
         }
 
-        if ($this->actors->authority() instanceof InboxMemberAuthority) {
+        if ($this->hasMemberAuthority()) {
             return [];
         }
 
@@ -46,5 +46,15 @@ final readonly class WebPanelReader implements SharedPageDataProvider
             'notificationPage' => $this->reads->portion(NotificationPageInput::class, $this->notificationPage->__invoke(...)),
             'notificationChanges' => $this->reads->portion(NotificationChangesInput::class, $this->notificationChanges->__invoke(...)),
         ];
+    }
+
+    private function hasNoActingRequest(): bool
+    {
+        return ! $this->reads->hasRequest() || ! $this->actors->hasActor();
+    }
+
+    private function hasMemberAuthority(): bool
+    {
+        return $this->actors->authority() instanceof InboxMemberAuthority;
     }
 }

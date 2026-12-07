@@ -26,7 +26,7 @@ trait Settles
     {
         $lastReason = $last->map(static fn (RecordSettlement $settlement) => $settlement->reason)->getOrElse('');
 
-        if ($this->attention === AttentionStatus::Settled && $lastReason === $reason) {
+        if ($this->wasSettledForSameReason($lastReason, $reason)) {
             return false;
         }
 
@@ -52,5 +52,10 @@ trait Settles
     {
         $this->attention = AttentionStatus::Settled;
         $this->saveAndAssert();
+    }
+
+    private function wasSettledForSameReason(mixed $lastReason, string $reason): bool
+    {
+        return $this->attention === AttentionStatus::Settled && $lastReason === $reason;
     }
 }

@@ -76,7 +76,7 @@ final class StateMethodRegistry
     {
         $events = $this->eventsOf($class);
 
-        if (array_key_exists($event::class, $events)) {
+        if ($this->knowsEvent($event, $events)) {
             return new Some($events[$event::class]);
         }
 
@@ -106,8 +106,7 @@ final class StateMethodRegistry
         $name = $method->name();
         $parameterClass = $this->argumentClass($method);
 
-        if ($name === 'handleFact' && $parameterClass === Event::class
-            && $method->declaringClass()->implements(ScriptedMomentRunner::class)) {
+        if ($this->isScriptFactListener($name, $parameterClass, $method)) {
             return null;
         }
 
@@ -129,7 +128,7 @@ final class StateMethodRegistry
 
     private function isHookReplyType(DeclaredType $type): bool
     {
-        if ($type->allowsNull) {
+        if ($this->allowsNullArgument($type)) {
             return false;
         }
 
@@ -143,7 +142,11 @@ final class StateMethodRegistry
             return true;
         }
 
-        if ($type->isBuiltin() || ! Reflector::exists($name)) {
+        if ($type->isBuiltin()) {
+            return false;
+        }
+
+        if (! Reflector::exists($name)) {
             return false;
         }
 
@@ -223,7 +226,9 @@ final class StateMethodRegistry
             ->map(fn (DeclaredType $type) => $this->namesArrayOrIterable($type))
             ->getOrElse(false);
 
-        if ($isStateMoment && $declaresMany) {
+        $hasManyMomentEffects = $isStateMoment && $declaresMany;
+
+        if ($hasManyMomentEffects) {
             throw InvalidStateMethod::for($method, 'must declare several answers as a Generator, never an array or an iterable.');
         }
     }
@@ -243,10 +248,7 @@ final class StateMethodRegistry
             return false;
         }
 
-        if ($method->name() !== $hook->name()
-            || ! $this->isPublicInstanceMethod($method)
-            || ! $this->hasRequiredArgument($method)
-            || $this->argumentClass($method) !== $this->argumentClass($hook)) {
+        if ($this->hasMismatchedHookSignature($method, $hook)) {
             throw InvalidStateMethod::for($method, 'must match the signature on '.HookHandler::class.'.');
         }
 
@@ -265,7 +267,7 @@ final class StateMethodRegistry
     {
         $parameters = $method->parameters();
 
-        if ($parameters === []) {
+        if (! $this->hasParameters($parameters)) {
             return false;
         }
 
@@ -300,23 +302,19 @@ final class StateMethodRegistry
     {
         $name = $method->name();
 
-        if ($parameterClass === null
-            || ! Reflector::extendsType($parameterClass, Event::class)
-            || ! $takesEvent
-            || ! $this->hasRequiredArgument($method)
-            || ! $this->isPublicInstanceMethod($method)) {
+        if ($this->hasInvalidEventSignature($parameterClass, $takesEvent, $method)) {
             throw InvalidStateMethod::for($method, 'must be a public instance method with one required Event.');
         }
 
         $event = Reflector::of($parameterClass);
 
-        if ($event->isEnum() || $parameterClass === StateTypesRequested::class) {
+        if ($this->cannotListenToEventType($event, $parameterClass)) {
             throw InvalidStateMethod::for($method, 'must receive an application event available to live states.');
         }
 
         $expected = 'on'.$event->shortName();
 
-        if ($name !== $expected) {
+        if ($this->hasWrongListenerName($name, $expected)) {
             throw InvalidStateMethod::for($method, "must be named {$expected}.");
         }
 
@@ -325,7 +323,7 @@ final class StateMethodRegistry
                 || $type->isNamedAs(RecoveryOfferList::class))
             ->getOrElse(false);
 
-        if (! $returnsStackWork && ! $this->repliesAsHooksDo($method)) {
+        if ($this->hasIncompatibleListenerReply($returnsStackWork, $method)) {
             throw InvalidStateMethod::for($method, 'must return void or what a hook returns: an AnswerPart, a Command, an Event, an AgentState to push or a Generator of them, never null, an array or an iterable.');
         }
 
@@ -338,20 +336,106 @@ final class StateMethodRegistry
         $takesEvent = $parameterClass !== null
             && Reflector::factory()->is($parameterClass, Event::class);
 
-        if (Reflector::of(AgentState::class)->hasMethod($name)
-            || Reflector::of(TickableState::class)->hasMethod($name)
-            || StackMoment::tryFrom($name) !== null) {
-            if ($takesEvent && $name !== self::LISTENS_TO) {
+        if ($this->isReservedStateMethod($name)) {
+            $usesReservedListenerName = $takesEvent && $name !== self::LISTENS_TO;
+
+            if ($usesReservedListenerName) {
                 throw InvalidStateMethod::for($method, 'uses a reserved state method name for an event listener.');
             }
 
             return null;
         }
 
-        if (! $this->hasEventMethodName($name) && ! $takesEvent) {
+        if ($this->isOrdinaryMethod($name, $takesEvent)) {
             return null;
         }
 
         return $this->listenerEvent($method, $parameterClass, $takesEvent);
+    }
+
+    /** @phpstan-assert-if-true !array{} $parameters */
+    private function hasParameters(mixed $parameters): bool
+    {
+        return ! ($parameters === []);
+    }
+
+    /** @param  array<array-key, mixed>  $events */
+    private function knowsEvent(\App\States\Contracts\Events\Event $event, array $events): bool
+    {
+        return array_key_exists($event::class, $events);
+    }
+
+    private function isScriptFactListener(
+        mixed $name,
+        ?string $parameterClass,
+        \App\Support\Reflection\ReflectedMethod $method,
+    ): bool
+    {
+        return $name === 'handleFact' && $parameterClass === Event::class
+            && $method->declaringClass()->implements(ScriptedMomentRunner::class);
+    }
+
+    private function allowsNullArgument(\App\Support\Reflection\DeclaredType $type): bool
+    {
+        return (bool) ($type->allowsNull);
+    }
+
+    private function hasMismatchedHookSignature(
+        \App\Support\Reflection\ReflectedMethod $method,
+        \App\Support\Reflection\ReflectedMethod $hook,
+    ): bool
+    {
+        return $method->name() !== $hook->name()
+            || ! $this->isPublicInstanceMethod($method)
+            || ! $this->hasRequiredArgument($method)
+            || $this->argumentClass($method) !== $this->argumentClass($hook);
+    }
+
+    /** @phpstan-assert-if-false !=null $parameterClass */
+    private function hasInvalidEventSignature(
+        string|null $parameterClass,
+        bool $takesEvent,
+        \App\Support\Reflection\ReflectedMethod $method,
+    ): bool
+    {
+        return $parameterClass === null
+            || ! Reflector::extendsType($parameterClass, Event::class)
+            || ! $takesEvent
+            || ! $this->hasRequiredArgument($method)
+            || ! $this->isPublicInstanceMethod($method);
+    }
+
+    /** @param  \App\Support\Reflection\Reflector<*>  $event */
+    private function cannotListenToEventType(
+        \App\Support\Reflection\Reflector $event,
+        string|null $parameterClass = null,
+    ): bool
+    {
+        return $event->isEnum() || $parameterClass === StateTypesRequested::class;
+    }
+
+    private function hasWrongListenerName(mixed $name, mixed $expected): bool
+    {
+        return $name !== $expected;
+    }
+
+    private function hasIncompatibleListenerReply(
+        mixed $returnsStackWork,
+        \App\Support\Reflection\ReflectedMethod $method,
+    ): bool
+    {
+        return ! $returnsStackWork && ! $this->repliesAsHooksDo($method);
+    }
+
+    private function isReservedStateMethod(string $name): bool
+    {
+        return Reflector::of(AgentState::class)->hasMethod($name)
+            || Reflector::of(TickableState::class)->hasMethod($name)
+            || StackMoment::tryFrom($name) !== null;
+    }
+
+    private function isOrdinaryMethod(string $name, mixed $takesEvent): bool
+    {
+        return ! $this->hasEventMethodName($name) && ! $takesEvent;
     }
 }

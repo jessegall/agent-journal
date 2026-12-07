@@ -28,7 +28,7 @@ final class BooleanOperand extends ScriptCondition
         $subject = "{$this->object}.{$this->member}";
         $label = $this->comparison === null ? $subject : $subject.' '.$this->comparison->label();
 
-        if ($this->isNegated) {
+        if ($this->isNegated()) {
             return LogicOperator::Not->value.' '.$label;
         }
 
@@ -71,5 +71,10 @@ final class BooleanOperand extends ScriptCondition
         }
 
         return $refusals->ofRead($this->object, $this->member);
+    }
+
+    private function isNegated(): bool
+    {
+        return (bool) ($this->isNegated);
     }
 }

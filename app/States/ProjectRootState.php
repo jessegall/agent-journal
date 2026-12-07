@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Sessions\Data\SessionProjectVersion;
 use App\Sessions\Events\SessionProjectAdmitted;
 use App\States\Attributes\StateType;
 use App\States\StartPayloads\ProjectStart;
@@ -18,7 +19,7 @@ final class ProjectRootState extends SessionRootState
      */
     public function onSessionProjectAdmitted(SessionProjectAdmitted $event): Generator
     {
-        if ($event->sessionId !== $this->target->sessionId || ! AgentSessionResolver::one($event->version->sessionId)->resolve()->holdsProjectVersion($event->version)) {
+        if (! $this->hasCurrentProject($event->sessionId, $event->version)) {
             return;
         }
 
@@ -31,5 +32,11 @@ final class ProjectRootState extends SessionRootState
             $version->revision,
             $version->recordId,
         ));
+    }
+
+    private function hasCurrentProject(string $sessionId, SessionProjectVersion $version): bool
+    {
+        return $sessionId === $this->target->sessionId
+            && AgentSessionResolver::one($version->sessionId)->resolve()->holdsProjectVersion($version);
     }
 }

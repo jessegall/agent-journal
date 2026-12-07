@@ -7,6 +7,7 @@ namespace App\Settings\Setting;
 use App\Bus\Contracts\CommandTransaction;
 use App\Bus\Exceptions\CommandTransactionMissing;
 use App\Bus\Results\ResultFrameFactory;
+use App\Http\Navigation\Contracts\GroupDeclaration;
 use App\Records\Models\SettingsRecord;
 use App\Resolvers\Records\SettingsRecordResolver;
 use App\Settings\Contracts\Setting;
@@ -175,7 +176,7 @@ final readonly class SettingsWriter
         SettingsRecord::create($owner);
         $record = $this->record->forOwner($owner)->locked()->resolve();
 
-        if ($record->revision !== $expectedRevision) {
+        if ($this->hasChangedRevision($record, $expectedRevision)) {
             throw SettingsConflict::for($owner, $key, $expectedRevision, $record->revision);
         }
 
@@ -192,7 +193,7 @@ final readonly class SettingsWriter
     {
         $group = $this->registry->groupOf($setting);
 
-        if (! $group instanceof ToggleGroup) {
+        if (! $this->isToggleGroup($group)) {
             return;
         }
 
@@ -204,7 +205,7 @@ final readonly class SettingsWriter
             $this->registry,
         );
 
-        if ($stored->group($group) instanceof DisabledSettingsGroup) {
+        if ($this->isDisabledGroup($stored, $group)) {
             throw SettingDisabled::for($record->owner, $setting->key(), $group->key);
         }
     }
@@ -232,5 +233,24 @@ final readonly class SettingsWriter
         $this->replies->afterCommit($changed);
 
         return new SettingsChange($recordResource->owner, $recordResource->revision, SettingsOutcome::Changed);
+    }
+
+    /** @phpstan-assert-if-true ToggleGroup $group */
+    private function isToggleGroup(GroupDeclaration $group): bool
+    {
+        return $group instanceof ToggleGroup;
+    }
+
+    private function hasChangedRevision(\App\Records\Models\SettingsRecord $record, int $expectedRevision): bool
+    {
+        return $record->revision !== $expectedRevision;
+    }
+
+    private function isDisabledGroup(
+        \App\Settings\StoredSettingSet $stored,
+        \App\Settings\Declarations\ToggleGroup $group,
+    ): bool
+    {
+        return $stored->group($group) instanceof DisabledSettingsGroup;
     }
 }

@@ -70,12 +70,18 @@ final class RuleReadTool extends JournalReadTool
             return $this->fields->page($card, $text, $position, 'rule_id');
         }
 
-        if (strlen(json_encode($text, JSON_THROW_ON_ERROR)) <= 4000) {
+        if (self::fitsSingleReply($text)) {
             return ToolResult::succeeded([...$card, ...$text]);
         }
 
         $position = $this->fields->start(new McpReadContinuation($this->name(), $rule->id, [], 1), $text);
 
         return $this->fields->page($card, $text, $position, 'rule_id');
+    }
+
+    /** @param array<string, string> $text */
+    private static function fitsSingleReply(array $text): bool
+    {
+        return strlen(json_encode($text, JSON_THROW_ON_ERROR)) <= 4000;
     }
 }

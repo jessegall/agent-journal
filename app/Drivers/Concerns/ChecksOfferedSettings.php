@@ -17,7 +17,7 @@ trait ChecksOfferedSettings
     /** @throws SessionSettingRefused */
     public function assertOffersModel(string $model): void
     {
-        if (! in_array($model, $this->models(), true)) {
+        if (! $this->offersModel($model)) {
             throw SessionSettingRefused::notOffered('model', $model, $this->label());
         }
     }
@@ -25,8 +25,18 @@ trait ChecksOfferedSettings
     /** @throws SessionSettingRefused */
     public function assertOffersEffort(string $effort): void
     {
-        if (! in_array($effort, $this->efforts(), true)) {
+        if (! $this->offersEffort($effort)) {
             throw SessionSettingRefused::notOffered('effort', $effort, $this->label());
         }
+    }
+
+    private function offersModel(string $model): bool
+    {
+        return in_array($model, $this->models(), true);
+    }
+
+    private function offersEffort(string $effort): bool
+    {
+        return in_array($effort, $this->efforts(), true);
     }
 }

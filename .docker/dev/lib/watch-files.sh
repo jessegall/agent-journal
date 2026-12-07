@@ -11,5 +11,4 @@ wait_for_quiet() {
         "$record" "$quiet"
         sleep "${QUIET_SECONDS:-10}"
     done
-
 }

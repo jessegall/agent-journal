@@ -196,7 +196,7 @@ final class SignInAttempt extends JournalModel implements EventSource, RootModel
      */
     public function acceptVolumeOwner(int $ownerId): void
     {
-        if ($this->status !== SignInStatus::Starting || $this->hasExpired(CarbonImmutable::now())) {
+        if ($this->hasClosedChallengeWindow()) {
             return;
         }
 
@@ -426,5 +426,10 @@ final class SignInAttempt extends JournalModel implements EventSource, RootModel
     public function uidProbeRun(): BelongsTo
     {
         return $this->belongsTo(RoutineRun::class, 'uid_probe_run_id');
+    }
+
+    private function hasClosedChallengeWindow(): bool
+    {
+        return $this->status !== SignInStatus::Starting || $this->hasExpired(CarbonImmutable::now());
     }
 }

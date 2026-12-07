@@ -34,7 +34,9 @@ final readonly class LockingNumberAllocator
         $this->types->assertNumbered($record->getMorphClass());
         $holder = $record->numberHolder();
 
-        if (! $holder->exists) {
+        $isSaved = $holder->exists;
+
+        if (! $isSaved) {
             throw NumberHolderUnsaved::for($record);
         }
 

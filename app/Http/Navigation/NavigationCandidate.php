@@ -75,14 +75,14 @@ final readonly class NavigationCandidate
      */
     public function withoutDropped(array $dropped): array
     {
-        if ($this->contribution !== null && array_key_exists($this->contribution, $dropped)) {
+        if ($this->hasDroppedContribution($dropped)) {
             return [];
         }
 
         $kept = array_map(fn (self $child) => $child->withoutDropped($dropped), $this->children);
         $children = array_merge([], ...$kept);
 
-        if ($this->navigation->routeName === null && $children === []) {
+        if ($this->hasNoDestination($children)) {
             return [];
         }
 
@@ -126,5 +126,23 @@ final readonly class NavigationCandidate
     public function isCounted(): bool
     {
         return $this->navigation->navigationItem->count !== null;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $dropped
+     * @phpstan-assert-if-true !=null $this->contribution
+     */
+    private function hasDroppedContribution(array $dropped): bool
+    {
+        return $this->contribution !== null && array_key_exists($this->contribution, $dropped);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $children
+     * @phpstan-assert-if-true =array{} $children
+     */
+    private function hasNoDestination(array $children): bool
+    {
+        return $this->navigation->routeName === null && $children === [];
     }
 }

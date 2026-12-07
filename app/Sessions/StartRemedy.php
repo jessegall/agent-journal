@@ -41,7 +41,7 @@ final readonly class StartRemedy
      */
     public function memberText(): string
     {
-        if (! $this->isForOperators) {
+        if (! $this->isForOperators()) {
             return $this->text;
         }
 

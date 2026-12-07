@@ -83,7 +83,7 @@ final class HiddenAwareDataTransformer extends DataClassTransformer
      */
     private function isListOfData(mixed $type, PhpPropertyNode $phpPropertyNode): bool
     {
-        if (! $type instanceof GenericTypeNode || ! in_array((string) $type->type, ['list', 'non-empty-list'], true)) {
+        if ($this->isNotGenericList($type)) {
             return false;
         }
 
@@ -100,5 +100,11 @@ final class HiddenAwareDataTransformer extends DataClassTransformer
             $phpClassNode,
             $property,
         ) || $this->attributes->carries($phpPropertyNode, DataHidden::class);
+    }
+
+    /** @phpstan-assert-if-false =\PHPStan\PhpDocParser\Ast\Type\GenericTypeNode $type */
+    private function isNotGenericList(mixed $type): bool
+    {
+        return ! $type instanceof GenericTypeNode || ! in_array((string) $type->type, ['list', 'non-empty-list'], true);
     }
 }

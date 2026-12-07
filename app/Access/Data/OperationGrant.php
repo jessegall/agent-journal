@@ -28,7 +28,7 @@ final class OperationGrant extends Data
 
     public function covers(AccessOperationDeclaration $operation): bool
     {
-        if ($operation->name !== $this->operation) {
+        if ($this->concernsOtherOperation($operation)) {
             return false;
         }
 
@@ -50,5 +50,10 @@ final class OperationGrant extends Data
             fn (ResourceRequest $granted) => $granted->type === $resource->type
                         && $granted->normalisedPath() === $resource->normalisedPath(),
         );
+    }
+
+    private function concernsOtherOperation(\App\Access\Dtos\AccessOperationDeclaration $operation): bool
+    {
+        return $operation->name !== $this->operation;
     }
 }

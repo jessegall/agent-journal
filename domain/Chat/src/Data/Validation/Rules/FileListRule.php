@@ -19,7 +19,7 @@ final readonly class FileListRule implements ValidationRule
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        if (is_array($value) && array_is_list($value) && array_all($value, $this->isAllowedFile(...))) {
+        if ($this->isAllowedFileList($value)) {
             return;
         }
 
@@ -31,5 +31,11 @@ final readonly class FileListRule implements ValidationRule
         $byteLimit = $this->kilobyteLimit * self::BYTES_IN_A_KILOBYTE;
 
         return $item instanceof UploadedFile && $item->isValid() && $item->getSize() <= $byteLimit;
+    }
+
+    /** @phpstan-assert-if-true =array<array-key, mixed> $value */
+    private function isAllowedFileList(mixed $value): bool
+    {
+        return is_array($value) && array_is_list($value) && array_all($value, $this->isAllowedFile(...));
     }
 }

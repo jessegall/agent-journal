@@ -96,7 +96,7 @@ class ShellReceiptResolver extends ModelResolver
      */
     private static function readReadableKeysFor(JournalBuilder $query, array $ids): array
     {
-        if ($ids === []) {
+        if (! self::hasRecordIds($ids)) {
             return [];
         }
 
@@ -165,5 +165,15 @@ class ShellReceiptResolver extends ModelResolver
     public static function withRequestKey(string $requestKey): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withRequestKey($requestKey));
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $ids
+     *
+     * @phpstan-assert-if-true !array{} $ids
+     */
+    private static function hasRecordIds(array $ids): bool
+    {
+        return ! ($ids === []);
     }
 }

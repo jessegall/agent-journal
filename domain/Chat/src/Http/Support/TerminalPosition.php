@@ -21,11 +21,19 @@ final readonly class TerminalPosition
     public function offsetOf(OutputStream $stream): int
     {
         foreach ($this->offsets as $offset) {
-            if ($offset->stream === $stream) {
+            if ($this->belongsToStream($offset, $stream)) {
                 return $offset->byte;
             }
         }
 
         return 0;
+    }
+
+    private function belongsToStream(
+        \Domain\Chat\Data\StreamPositionData $offset,
+        \App\Processes\Enums\OutputStream $stream,
+    ): bool
+    {
+        return $offset->stream === $stream;
     }
 }

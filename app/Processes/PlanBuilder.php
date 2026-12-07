@@ -62,14 +62,14 @@ final class PlanBuilder
         $node = $this->tree->node($nodeId);
         $runnable = $this->runnableChildren($node);
 
-        if ($node->type === NodeType::Sequence && count($runnable) === 1) {
+        if ($this->isSingleCommandSequence($node, $runnable)) {
             return $this->step($runnable[0]->id, $context);
         }
 
         if (StepType::isControl($node->type)) {
             // A redirect of a group or subshell would apply to every step inside it; until the runner scopes it so,
             // the line is refused rather than run with the redirect dropped.
-            if ($node->redirects !== []) {
+            if ($this->hasRedirects($node)) {
                 throw ExecutionPlanRefused::unsupportedNode('redirect of a compound command', $node->id);
             }
 
@@ -135,7 +135,7 @@ final class PlanBuilder
         $assignments = $this->assignments($node, $substitutions);
         $program = self::programOf($argv);
 
-        if ($program !== null && array_key_exists(basename($program), self::SHELLS)) {
+        if ($this->isShellProgram($program)) {
             return $this->shell($node, $context, $argv, $redirects, $children, self::SHELLS[basename($program)]);
         }
 
@@ -187,7 +187,7 @@ final class PlanBuilder
         $literals = array_map(fn (PlanWord $word) => $word->literal(), $argv);
         $source = $literals[2] ?? null;
 
-        if (array_search('-c', $literals, true) !== 1 || $source === null || in_array(null, $literals, true)) {
+        if ($this->hasInvalidShellArguments($literals, $source)) {
             throw ExecutionPlanRefused::unsupportedNode('shell without a literal -c source', $node->id);
         }
 
@@ -269,7 +269,7 @@ final class PlanBuilder
 
             $substitution = array_values($matching);
 
-            if ($substitution === []) {
+            if ($this->hasNoSubstitutions($substitution)) {
                 throw ExecutionPlanRefused::dynamicWord($node->id);
             }
 
@@ -287,7 +287,7 @@ final class PlanBuilder
     {
         $body = substr($this->tree->source, $document->body->start, $document->body->end - $document->body->start);
 
-        if (! $document->isQuoted && preg_match('/[$`]/', $body) === 1) {
+        if ($this->hasExpandableBody($document, $body)) {
             throw ExecutionPlanRefused::unsupportedNode('here-document that expands words', $node->id);
         }
 
@@ -346,7 +346,7 @@ final class PlanBuilder
      */
     private static function programOf(array $argv): string|null
     {
-        if ($argv === []) {
+        if (! self::hasCommandArguments($argv)) {
             return null;
         }
 
@@ -360,12 +360,67 @@ final class PlanBuilder
      */
     private function redirectTarget(Redirect $redirect, ShellNode $node, array $substitutions): PlanWord
     {
-        if ($redirect->target instanceof HereDocument) {
+        if ($this->hasHereDocument($redirect)) {
             $text = $this->hereDocumentText($redirect->target, $node);
 
             return new PlanWord([$text]);
         }
 
         return $this->planWord($redirect->target, $node, $substitutions);
+    }
+
+    private function hasRedirects(ShellNode $node): bool
+    {
+        return $node->redirects !== [];
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $argv
+     *
+     * @phpstan-assert-if-true !array{} $argv
+     */
+    private static function hasCommandArguments(array $argv): bool
+    {
+        return ! ($argv === []);
+    }
+
+    /** @param  array<array-key, mixed>  $runnable */
+    private function isSingleCommandSequence(\App\Access\Dtos\ShellNode $node, array $runnable): bool
+    {
+        return $node->type === NodeType::Sequence && count($runnable) === 1;
+    }
+
+    /** @phpstan-assert-if-true !=null $program */
+    private function isShellProgram(string|null $program = null): bool
+    {
+        return $program !== null && array_key_exists(basename($program), self::SHELLS);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $literals
+     * @phpstan-assert-if-false !=null $source
+     */
+    private function hasInvalidShellArguments(array $literals, string|null $source = null): bool
+    {
+        return array_search('-c', $literals, true) !== 1 || $source === null || in_array(null, $literals, true);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $substitution
+     * @phpstan-assert-if-true array{} $substitution
+     */
+    private function hasNoSubstitutions(array $substitution): bool
+    {
+        return $substitution === [];
+    }
+
+    private function hasExpandableBody(\App\Processes\Dtos\HereDocument $document, string $body): bool
+    {
+        return ! $document->isQuoted && preg_match('/[$`]/', $body) === 1;
+    }
+
+    private function hasHereDocument(\App\Http\Dtos\Redirect $redirect): bool
+    {
+        return $redirect->target instanceof HereDocument;
     }
 }

@@ -29,13 +29,12 @@ final class SourcePosition extends Dto
      */
     public static function of(array $fields): self
     {
-        if (count($fields) > self::FIELD_LIMIT) {
+        if (self::exceedsFieldLimit($fields)) {
             throw SearchValueInvalid::outOfRange('position field count', self::FIELD_LIMIT);
         }
 
         foreach ($fields as $name => $value) {
-            if (preg_match('/^[a-z][a-z_]*$/', $name) !== 1
-                || (is_string($value) && strlen($value) > self::TEXT_BYTE_LIMIT)) {
+            if (self::hasInvalidField($name, $value)) {
                 throw SearchValueInvalid::forPositionField($name);
             }
         }
@@ -49,7 +48,7 @@ final class SourcePosition extends Dto
     {
         $value = $this->fields[$name] ?? throw SearchValueInvalid::forPositionField($name);
 
-        if (! is_int($value)) {
+        if (! $this->isValueInteger($value)) {
             throw SearchValueInvalid::forPositionField($name);
         }
 
@@ -60,7 +59,7 @@ final class SourcePosition extends Dto
     {
         $value = $this->fields[$name] ?? throw SearchValueInvalid::forPositionField($name);
 
-        if (! is_string($value)) {
+        if (! $this->isValueText($value)) {
             throw SearchValueInvalid::forPositionField($name);
         }
 
@@ -70,5 +69,29 @@ final class SourcePosition extends Dto
     public function equals(self $other): bool
     {
         return $this->fields === $other->fields;
+    }
+
+    /** @phpstan-assert-if-true int $value */
+    private function isValueInteger(mixed $value): bool
+    {
+        return is_int($value);
+    }
+
+    /** @phpstan-assert-if-true string $value */
+    private function isValueText(mixed $value): bool
+    {
+        return is_string($value);
+    }
+
+    /** @param  array<array-key, mixed>  $fields */
+    private static function exceedsFieldLimit(array $fields): bool
+    {
+        return count($fields) > self::FIELD_LIMIT;
+    }
+
+    private static function hasInvalidField(string $name, int|string $value): bool
+    {
+        return preg_match('/^[a-z][a-z_]*$/', $name) !== 1
+            || (is_string($value) && strlen($value) > self::TEXT_BYTE_LIMIT);
     }
 }

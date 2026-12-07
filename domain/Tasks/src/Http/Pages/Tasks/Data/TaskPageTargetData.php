@@ -101,7 +101,7 @@ final class TaskPageTargetData extends Data
 
     private static function briefHtml(TaskDetail $details): string
     {
-        if (! $details->text instanceof TaskText) {
+        if (! self::hasTaskText($details)) {
             return '';
         }
 
@@ -110,10 +110,21 @@ final class TaskPageTargetData extends Data
 
     private static function runningNow(TaskExecution|null $execution = null): TaskRunnerData|null
     {
-        if ($execution === null || ! $execution->isRunningNow) {
+        if (self::hasNoRunningExecution($execution)) {
             return null;
         }
 
         return TaskRunnerData::from($execution->run);
+    }
+
+    private static function hasTaskText(\Domain\Tasks\Dtos\TaskDetail $details): bool
+    {
+        return $details->text instanceof TaskText;
+    }
+
+    /** @phpstan-assert-if-false !=null $execution */
+    private static function hasNoRunningExecution(\Domain\Tasks\Dtos\TaskExecution|null $execution = null): bool
+    {
+        return $execution === null || ! $execution->isRunningNow;
     }
 }

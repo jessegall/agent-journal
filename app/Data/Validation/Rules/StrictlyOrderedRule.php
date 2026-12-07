@@ -15,18 +15,30 @@ final readonly class StrictlyOrderedRule implements ValidationRule
 {
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        if (! is_array($value)) {
+        if (! $this->isValueArray($value)) {
             return;
         }
 
         $items = array_values($value);
 
         foreach (array_keys($items) as $index) {
-            if ($index > 0 && $items[$index - 1]->compare($items[$index]) >= 0) {
+            if ($this->hasUnorderedItem($index, $items)) {
                 $fail('The :attribute must be in order, each item once.');
 
                 return;
             }
         }
+    }
+
+    /** @phpstan-assert-if-true array<array-key, mixed> $value */
+    private function isValueArray(mixed $value): bool
+    {
+        return is_array($value);
+    }
+
+    /** @param  array<array-key, mixed>  $items */
+    private function hasUnorderedItem(int $index, array $items): bool
+    {
+        return $index > 0 && $items[$index - 1]->compare($items[$index]) >= 0;
     }
 }

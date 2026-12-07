@@ -25,13 +25,13 @@ final readonly class ShellExpansionScanner
     {
         $start = $cursor->position;
 
-        if ($cursor->source[$start] === '`') {
+        if ($this->startsBacktickExpansion($cursor, $start)) {
             return $this->readBackticks($cursor, $start);
         }
 
         $next = $cursor->at($start + 1);
 
-        if ($next === "'" && $cursor->dialect !== ShellDialect::Sh) {
+        if ($this->startsAnsiQuote($next, $cursor)) {
             return $this->readAnsiQuote($cursor, $start);
         }
 
@@ -75,28 +75,32 @@ final readonly class ShellExpansionScanner
             $cursor->assertWithinBudget();
             $character = $cursor->source[$index];
 
-            if ($character === '\\') {
+            if ($this->isEscape($character)) {
                 $index += 2;
 
                 continue;
             }
 
-            if ($character === "'" || $character === '"' || $character === '`') {
+            if ($this->startsQuote($character)) {
                 $index = $this->closingQuote($cursor, $character, $index + 1, $start, 'a parameter expansion') + 1;
 
                 continue;
             }
 
-            if ($character === '$' && $cursor->at($index + 1) === '(') {
+            if ($this->startsCommandExpansion($character, $cursor, $index)) {
                 $index = $this->endOfBalanced($cursor, $index);
 
                 continue;
             }
 
-            if ($character === '{') {
-                $depth++;
-            } elseif ($character === '}' && --$depth === 0) {
+            $closesExpansion = $character === '}' && --$depth === 0;
+
+            if ($closesExpansion) {
                 return $index;
+            }
+
+            if ($this->isOpenBrace($character)) {
+                $depth++;
             }
 
             $index++;
@@ -126,7 +130,7 @@ final readonly class ShellExpansionScanner
      */
     private function closingQuoteOf(LexerCursor $cursor, string $quote, int $index, int $start, string $what): int
     {
-        if ($quote === '"') {
+        if ($this->isDoubleQuote($quote)) {
             return $this->closingQuote($cursor, '"', $index + 1, $start, $what);
         }
 
@@ -178,7 +182,7 @@ final readonly class ShellExpansionScanner
         while ($position < $length) {
             $character = $cursor->source[$position];
 
-            if ($character === "'" || $character === '"') {
+            if ($this->startsStringQuote($character)) {
                 $position = $this->closingQuoteOf($cursor, $character, $position, $start, $what) + 1;
 
                 continue;
@@ -196,8 +200,11 @@ final readonly class ShellExpansionScanner
                 && in_array($cursor->at($position + 4), ['', ')', ' ', ';', "\n"], true)
                 && str_contains(" \t\n;", $cursor->source[$position - 1] ?? ' ');
 
-            if ($this->startsWord($cursor, $position, 'esac') || $isBareEsac) {
-                if (--$depth === 0) {
+            if ($this->endsCase($cursor, $position, $isBareEsac)) {
+                $depth--;
+                $isOutermostCase = $depth === 0;
+
+                if ($isOutermostCase) {
                     return $position + 4;
                 }
 
@@ -220,7 +227,7 @@ final readonly class ShellExpansionScanner
      */
     private function pastInputRedirect(LexerCursor $cursor, int $index, int $start, string $what): int
     {
-        if ($cursor->at($index + 2) === '<') {
+        if ($this->startsHereString($cursor, $index)) {
             return $index + 3;
         }
 
@@ -237,7 +244,7 @@ final readonly class ShellExpansionScanner
 
         $delimiter = str_replace(["'", '"', '\\'], '', substr($cursor->source, $delimiterStart, $delimiterLength));
 
-        if ($delimiter === '') {
+        if (! $this->hasDelimiter($delimiter)) {
             return $index + 2;
         }
 
@@ -255,11 +262,11 @@ final readonly class ShellExpansionScanner
             $next = $next === false ? $length : $next;
             $line = substr($cursor->source, $lineStart, $next - $lineStart);
 
-            if (HereDocument::comparedLine($stripsTabs, $line) === $delimiter) {
+            if ($this->matchesEndDelimiter($stripsTabs, $line, $delimiter)) {
                 return $next;
             }
 
-            if ($next === $length) {
+            if ($this->isAtSourceEnd($next, $length)) {
                 break;
             }
 
@@ -280,7 +287,7 @@ final readonly class ShellExpansionScanner
                 throw ShellLineUnreadable::unfinished('a backtick substitution', $start);
             }
 
-            if ($cursor->source[$close - 1] !== '\\') {
+            if ($this->hasUnescapedClose($cursor, $close)) {
                 break;
             }
 
@@ -318,7 +325,7 @@ final readonly class ShellExpansionScanner
 
         $isNameCharacter = $zshFlags || ctype_alnum($nameStart) || str_contains('_@*#?$!-', $nameStart);
 
-        if ($nameStart === '' || ! $isNameCharacter) {
+        if ($this->hasNoParameterName($nameStart, $isNameCharacter)) {
             throw ShellLineUnreadable::badSubstitution($start);
         }
 
@@ -340,11 +347,11 @@ final readonly class ShellExpansionScanner
             $start + 1,
         );
 
-        if ($nameLength === 0 && $next !== '' && str_contains('@*#?$!-0123456789', $next)) {
+        if ($this->hasSpecialParameter($nameLength, $next)) {
             $nameLength = 1;
         }
 
-        if ($nameLength === 0) {
+        if ($this->hasNoParameterNameLength($nameLength)) {
             return null;
         }
 
@@ -364,13 +371,13 @@ final readonly class ShellExpansionScanner
         $length = strlen($source);
 
         while ($position < $length) {
-            if ($source[$position] === '\\') {
+            if ($this->hasEscapeAt($source, $position)) {
                 $position += 2;
 
                 continue;
             }
 
-            if ($source[$position] === $quote) {
+            if ($this->hasMatchingQuoteAt($source, $position, $quote)) {
                 return $position;
             }
 
@@ -390,19 +397,19 @@ final readonly class ShellExpansionScanner
             $cursor->assertWithinBudget();
             $character = $cursor->source[$index];
 
-            if ($character === '\\') {
+            if ($this->isEscape($character)) {
                 $index += 2;
 
                 continue;
             }
 
-            if ($character === '$' && $cursor->at($index + 1) === "'") {
+            if ($this->startsDollarQuote($character, $cursor, $index)) {
                 $index = $this->closingQuote($cursor, "'", $index + 2, $start, $what) + 1;
 
                 continue;
             }
 
-            if ($character === "'") {
+            if ($this->isSingleQuote($character)) {
                 $close = strpos($cursor->source, "'", $index + 1);
 
                 if ($close === false) {
@@ -414,33 +421,177 @@ final readonly class ShellExpansionScanner
                 continue;
             }
 
-            if ($character === '"' || $character === '`') {
+            if ($this->startsExpandedQuote($character)) {
                 $index = $this->closingQuote($cursor, $character, $index + 1, $start, $what) + 1;
 
                 continue;
             }
 
-            if ($character === '<' && $cursor->at($index + 1) === '<') {
+            if ($this->startsHereDocument($character, $cursor, $index)) {
                 $index = $this->pastInputRedirect($cursor, $index, $start, $what);
 
                 continue;
             }
 
-            if ($character === 'c' && $this->startsWord($cursor, $index, 'case')) {
+            if ($this->startsCase($character, $cursor, $index)) {
                 $index = $this->pastNestedCase($cursor, $index, $start, $what);
 
                 continue;
             }
 
-            if ($character === '(') {
-                $depth++;
-            } elseif ($character === ')' && --$depth === 0) {
+            $closesExpansion = $character === ')' && --$depth === 0;
+
+            if ($closesExpansion) {
                 return $index;
+            }
+
+            if ($this->isOpenParenthesis($character)) {
+                $depth++;
             }
 
             $index++;
         }
 
         throw ShellLineUnreadable::unfinished($what, $start);
+    }
+
+    /** @phpstan-assert-if-true !'' $delimiter */
+    private function hasDelimiter(mixed $delimiter): bool
+    {
+        return ! ($delimiter === '');
+    }
+
+    private function isAtSourceEnd(int $next, int $length): bool
+    {
+        return $next === $length;
+    }
+
+    private function startsBacktickExpansion(\App\Processes\Grammar\Syntax\LexerCursor $cursor, int $start): bool
+    {
+        return $cursor->source[$start] === '`';
+    }
+
+    private function startsAnsiQuote(string $next, \App\Processes\Grammar\Syntax\LexerCursor $cursor): bool
+    {
+        return $next === "'" && $cursor->dialect !== ShellDialect::Sh;
+    }
+
+    private function isEscape(string $character): bool
+    {
+        return $character === '\\';
+    }
+
+    private function startsQuote(string $character): bool
+    {
+        return $character === "'" || $character === '"' || $character === '`';
+    }
+
+    private function startsCommandExpansion(
+        string $character,
+        \App\Processes\Grammar\Syntax\LexerCursor $cursor,
+        int $index,
+    ): bool
+    {
+        return $character === '$' && $cursor->at($index + 1) === '(';
+    }
+
+    private function isOpenBrace(string $character): bool
+    {
+        return $character === '{';
+    }
+
+    private function isDoubleQuote(string $quote): bool
+    {
+        return $quote === '"';
+    }
+
+    private function startsStringQuote(string $character): bool
+    {
+        return $character === "'" || $character === '"';
+    }
+
+    private function endsCase(\App\Processes\Grammar\Syntax\LexerCursor $cursor, int $position, bool $isBareEsac): bool
+    {
+        return $this->startsWord($cursor, $position, 'esac') || $isBareEsac;
+    }
+
+    private function startsHereString(\App\Processes\Grammar\Syntax\LexerCursor $cursor, int $index): bool
+    {
+        return $cursor->at($index + 2) === '<';
+    }
+
+    private function matchesEndDelimiter(bool $stripsTabs, string $line, string $delimiter): bool
+    {
+        return HereDocument::comparedLine($stripsTabs, $line) === $delimiter;
+    }
+
+    private function hasUnescapedClose(\App\Processes\Grammar\Syntax\LexerCursor $cursor, int $close): bool
+    {
+        return $cursor->source[$close - 1] !== '\\';
+    }
+
+    /** @phpstan-assert-if-false !='' $nameStart */
+    private function hasNoParameterName(string $nameStart, bool $isNameCharacter): bool
+    {
+        return $nameStart === '' || ! $isNameCharacter;
+    }
+
+    /** @phpstan-assert-if-true !='' $next */
+    private function hasSpecialParameter(int $nameLength, string $next): bool
+    {
+        return $nameLength === 0 && $next !== '' && str_contains('@*#?$!-0123456789', $next);
+    }
+
+    private function hasNoParameterNameLength(int $nameLength): bool
+    {
+        return $nameLength === 0;
+    }
+
+    private function hasEscapeAt(string $source, int $position): bool
+    {
+        return $source[$position] === '\\';
+    }
+
+    private function hasMatchingQuoteAt(string $source, int $position, string $quote): bool
+    {
+        return $source[$position] === $quote;
+    }
+
+    private function startsDollarQuote(
+        string $character,
+        \App\Processes\Grammar\Syntax\LexerCursor $cursor,
+        int $index,
+    ): bool
+    {
+        return $character === '$' && $cursor->at($index + 1) === "'";
+    }
+
+    private function isSingleQuote(string $character): bool
+    {
+        return $character === "'";
+    }
+
+    private function startsExpandedQuote(string $character): bool
+    {
+        return $character === '"' || $character === '`';
+    }
+
+    private function startsHereDocument(
+        string $character,
+        \App\Processes\Grammar\Syntax\LexerCursor $cursor,
+        int $index,
+    ): bool
+    {
+        return $character === '<' && $cursor->at($index + 1) === '<';
+    }
+
+    private function startsCase(string $character, \App\Processes\Grammar\Syntax\LexerCursor $cursor, int $index): bool
+    {
+        return $character === 'c' && $this->startsWord($cursor, $index, 'case');
+    }
+
+    private function isOpenParenthesis(string $character): bool
+    {
+        return $character === '(';
     }
 }

@@ -102,10 +102,16 @@ final readonly class RecordRunEventsHandler implements CommandHandler
     /** @param list<RunEvent> $batch */
     private function publishSettlement(ProcessRun $processRun, array $batch): void
     {
-        if (array_any($batch, fn (RunEvent $event) => $event->type->isTerminal())) {
+        if ($this->hasTerminalEvent($batch)) {
             foreach ($processRun->segmentsAtMost(ProcessRun::SEGMENT_LIMIT) as $segment) {
                 $this->updates->settled($segment);
             }
         }
+    }
+
+    /** @param list<RunEvent> $batch */
+    private function hasTerminalEvent(array $batch): bool
+    {
+        return array_any($batch, fn (RunEvent $event) => $event->type->isTerminal());
     }
 }

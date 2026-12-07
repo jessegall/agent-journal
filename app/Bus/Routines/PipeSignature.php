@@ -30,7 +30,7 @@ final readonly class PipeSignature
      */
     private function outputOfStep(string|Flow $step, RoutineTypeSet $input): RoutineTypeSet
     {
-        if ($step instanceof Flow) {
+        if ($this->isFlow($step)) {
             return $this->loopOutput($step, $input);
         }
 
@@ -50,20 +50,48 @@ final readonly class PipeSignature
         $parameters = $predicate->parameters;
         $return = $predicate->returnType->getOrElse(null);
 
-        if (count($parameters) !== 1 || $return === null || $return->allowsNull || ! $return->isNamedAs('bool')) {
+        if ($this->hasInvalidQuestionSignature($parameters, $return)) {
             throw RoutineSignatureInvalid::forMethod(Flow::class, 'repeatWhile');
         }
 
         $parameter = $parameters[0];
         $type = $parameter->type()->getOrElse(null);
 
-        if ($type === null || $type->allowsNull || ! RoutineTypeSet::from($type->names())->accepts($output)
-            || $parameter->isVariadic() || $parameter->isPassedByReference() || $parameter->isOptional()) {
+        if ($this->hasInvalidQuestionParameter($type, $output, $parameter)) {
             throw RoutineSignatureInvalid::forMethod(Flow::class, 'repeatWhile');
         }
 
         $this->outputOf($flow->body, $output);
 
         return $output;
+    }
+
+    /** @phpstan-assert-if-true Flow $step */
+    private function isFlow(string|Flow $step): bool
+    {
+        return $step instanceof Flow;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $parameters
+     * @phpstan-assert-if-false !=null $return
+     */
+    private function hasInvalidQuestionSignature(
+        array $parameters,
+        \App\Support\Reflection\DeclaredType|null $return = null,
+    ): bool
+    {
+        return count($parameters) !== 1 || $return === null || $return->allowsNull || ! $return->isNamedAs('bool');
+    }
+
+    /** @phpstan-assert-if-false !=null $type */
+    private function hasInvalidQuestionParameter(
+        \App\Support\Reflection\DeclaredType|null $type,
+        \App\Bus\Routines\RoutineTypeSet $output,
+        \App\Support\Reflection\ReflectedParameter $parameter,
+    ): bool
+    {
+        return $type === null || $type->allowsNull || ! RoutineTypeSet::from($type->names())->accepts($output)
+            || $parameter->isVariadic() || $parameter->isPassedByReference() || $parameter->isOptional();
     }
 }

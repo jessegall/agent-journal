@@ -89,7 +89,7 @@ final class KeptReplyOrigin implements ResultOrigin
      */
     public function recordControl(StateReplyDecision|ContextLine|MessageLine $control): void
     {
-        if ($control instanceof StateReplyDecision && $control->replyType() === ReplyType::Delegate) {
+        if ($this->isDelegatedDecision($control)) {
             return;
         }
 
@@ -137,7 +137,7 @@ final class KeptReplyOrigin implements ResultOrigin
     {
         $this->effects[] = $effect;
 
-        if (count($this->effects) > $this->mostEffects) {
+        if ($this->exceedsEffectLimit()) {
             throw StateReplyRefused::tooMany($this->method(), count($this->effects), $this->mostEffects);
         }
     }
@@ -150,5 +150,18 @@ final class KeptReplyOrigin implements ResultOrigin
         $this->keep($command);
 
         return null;
+    }
+
+    private function exceedsEffectLimit(): bool
+    {
+        return count($this->effects) > $this->mostEffects;
+    }
+
+    /** @phpstan-assert-if-true =\App\States\Decisions\StateReplyDecision $control */
+    private function isDelegatedDecision(
+        \App\States\Decisions\ContextLine|\App\States\Decisions\MessageLine|\App\States\Decisions\StateReplyDecision $control,
+    ): bool
+    {
+        return $control instanceof StateReplyDecision && $control->replyType() === ReplyType::Delegate;
     }
 }

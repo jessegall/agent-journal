@@ -75,7 +75,7 @@ final readonly class ScriptTestDriver implements HookResponder
         $hasMissingResponse = false;
         $trace = new ScriptTrace();
 
-        if (str_starts_with($step->trigger, 'EVENT ')) {
+        if ($this->hasEventTrigger($step)) {
             $event = $this->events->event($step);
             $trigger = $this->moments->eventTrigger($compiled, $event) ?? $step->trigger;
 
@@ -149,7 +149,7 @@ final readonly class ScriptTestDriver implements HookResponder
                 $stack = new AgentStack([], $this->frames, $target);
                 $decision = StateReplyDecision::allow();
 
-                if ($input instanceof StopRequested && $compiled->handles('STOP')) {
+                if ($this->handlesStopRequest($input, $compiled)) {
                     $trigger = 'STOP';
                     $execution = new RecordedScriptExecution($step, $access);
                     $result = $this->stops->prepare($compiled, $execution, $trace);
@@ -208,7 +208,7 @@ final readonly class ScriptTestDriver implements HookResponder
 
         $matches = ! $hasMissingResponse && $refused === [];
 
-        if ($step->expectsOutcome) {
+        if ($this->expectsOutcome($step)) {
             $matches = $matches && ! $unanswered && $stopped === $step->expectsRefusal
                 && $effects === $step->expectedCommands && $reply->exitCode === $step->expectedExit;
         }
@@ -226,5 +226,24 @@ final readonly class ScriptTestDriver implements HookResponder
             $receipts,
             $trace->steps,
         );
+    }
+
+    private function hasEventTrigger(ScriptScenarioStep $step): bool
+    {
+        return str_starts_with($step->trigger, 'EVENT ');
+    }
+
+    /** @phpstan-assert-if-true =\App\Agents\Inputs\StopRequested $input */
+    private function handlesStopRequest(
+        \App\Agents\Contracts\HookInput $input,
+        \Domain\Scripts\Data\CompiledScript $compiled,
+    ): bool
+    {
+        return $input instanceof StopRequested && $compiled->handles('STOP');
+    }
+
+    private function expectsOutcome(\Domain\Scripts\Data\ScriptScenarioStep $step): bool
+    {
+        return (bool) ($step->expectsOutcome);
     }
 }

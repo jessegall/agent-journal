@@ -49,9 +49,15 @@ final class StopIdleScriptEditor implements ShouldQueueAfterCommit
         foreach ($agents as $agent) {
             $binding = $agent->currentScriptEditorBinding;
 
-            if ($binding instanceof ScriptEditorBinding) {
+            if (self::hasEditorBinding($binding)) {
                 $jobs->dispatch(self::forBinding($binding));
             }
         }
+    }
+
+    /** @phpstan-assert-if-true \Domain\Scripts\Models\ScriptEditorBinding $binding */
+    private static function hasEditorBinding(\App\Support\Eloquent\JournalModel|null $binding = null): bool
+    {
+        return $binding instanceof ScriptEditorBinding;
     }
 }

@@ -183,7 +183,7 @@ final class RestartState extends AgentState implements AcknowledgesContextLine, 
      */
     public function onSessionTurnRecorded(SessionTurnRecorded $event): Generator
     {
-        if ($event->turnId !== $this->turnId || $event->status->isLive() || $this->applyRequestedAt !== null) {
+        if (! $this->shouldApplyAfterTurn($event->turnId, $event->status)) {
             return;
         }
 
@@ -209,7 +209,7 @@ final class RestartState extends AgentState implements AcknowledgesContextLine, 
      */
     public function onAgentSessionEnded(AgentSessionEnded $event): Generator
     {
-        if ($event->sessionId !== $this->sessionId || $this->applyRequestedAt !== null) {
+        if (! $this->shouldFailAfterSession($event->sessionId)) {
             return;
         }
 
@@ -217,6 +217,16 @@ final class RestartState extends AgentState implements AcknowledgesContextLine, 
     }
 
     // ----------[ Internals ]----------
+
+    private function shouldApplyAfterTurn(string $turnId, \App\Sessions\Enums\SessionTurnStatus $status): bool
+    {
+        return $turnId === $this->turnId && ! $status->isLive() && $this->applyRequestedAt === null;
+    }
+
+    private function shouldFailAfterSession(string $sessionId): bool
+    {
+        return $sessionId === $this->sessionId && $this->applyRequestedAt === null;
+    }
 
     private function toolsRemaining(): int
     {
@@ -227,11 +237,11 @@ final class RestartState extends AgentState implements AcknowledgesContextLine, 
     {
         $call = self::callOf($input->identity());
 
-        if (in_array($call, $this->passedCalls, true)) {
+        if ($this->hasPassedCall($call)) {
             return true;
         }
 
-        if ($this->toolsRemaining() > 0) {
+        if ($this->hasRemainingTools()) {
             $this->passedCalls[] = $call;
         }
 
@@ -242,7 +252,7 @@ final class RestartState extends AgentState implements AcknowledgesContextLine, 
     {
         $call = self::callOf($hook);
 
-        if (! in_array($call, $this->ranCalls, true)) {
+        if (! $this->hasRunCall($call)) {
             $this->ranCalls[] = $call;
         }
     }
@@ -260,7 +270,7 @@ final class RestartState extends AgentState implements AcknowledgesContextLine, 
      */
     private function requestToStop(): ContextLine|StateReplyDecision
     {
-        if ($this->isNotified) {
+        if ($this->isNotified()) {
             return StateReplyDecision::delegate();
         }
 
@@ -297,8 +307,33 @@ final class RestartState extends AgentState implements AcknowledgesContextLine, 
 
     private function leaveFor(string $restartId): void
     {
-        if ($restartId === $this->restartId) {
+        if ($this->matchesRestart($restartId)) {
             $this->isLeft = true;
         }
+    }
+
+    private function hasPassedCall(string $call): bool
+    {
+        return in_array($call, $this->passedCalls, true);
+    }
+
+    private function hasRunCall(string $call): bool
+    {
+        return in_array($call, $this->ranCalls, true);
+    }
+
+    private function hasRemainingTools(): bool
+    {
+        return $this->toolsRemaining() > 0;
+    }
+
+    private function isNotified(): bool
+    {
+        return (bool) ($this->isNotified);
+    }
+
+    private function matchesRestart(string $restartId): bool
+    {
+        return $restartId === $this->restartId;
     }
 }

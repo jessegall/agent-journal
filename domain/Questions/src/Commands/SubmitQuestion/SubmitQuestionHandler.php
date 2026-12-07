@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\SubmitQuestion;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorRepository;
 use App\Actors\Contracts\RecipientActor;
 use App\Bus\Attributes\Atomic;
@@ -76,7 +77,7 @@ final readonly class SubmitQuestionHandler extends QuestionCommandHandler
         $inbox = $this->inbox->resolve();
         $target = $command->target;
 
-        if (! $this->actors->get($target) instanceof RecipientActor) {
+        if (! $this->canReceiveAnswerRequest($target)) {
             throw QuestionRefused::targetCannotAnswer($target);
         }
 
@@ -90,21 +91,37 @@ final readonly class SubmitQuestionHandler extends QuestionCommandHandler
     {
         $options = array_map(trim(...), $command->options);
 
-        if ($command->type === QuestionType::Open && $options !== []) {
+        if (self::hasUnexpectedOptions($command->type, $options)) {
             throw QuestionRefused::openTakesNoOptions();
         }
 
-        $optionCount = count($options);
-        $uniqueOptions = array_unique($options);
-
-        $isEveryOptionUsable = $optionCount >= 2
-            && count($uniqueOptions) === $optionCount
-            && ! in_array('', $options, true);
-
-        if ($command->type === QuestionType::Choice && ! $isEveryOptionUsable) {
+        if (! self::hasRequiredOptions($command->type, $options)) {
             throw QuestionRefused::choiceNeedsOptions();
         }
 
         return $options;
+    }
+
+    private function canReceiveAnswerRequest(ActorReference $recipient): bool
+    {
+        return $this->actors->get($recipient) instanceof RecipientActor;
+    }
+
+    /** @param list<string> $options */
+    private static function hasUnexpectedOptions(QuestionType $type, array $options): bool
+    {
+        return $type === QuestionType::Open && $options !== [];
+    }
+
+    /** @param list<string> $options */
+    private static function hasRequiredOptions(QuestionType $type, array $options): bool
+    {
+        $optionCount = count($options);
+        $uniqueOptions = array_unique($options);
+        $isEveryOptionUsable = $optionCount >= 2
+            && count($uniqueOptions) === $optionCount
+            && ! in_array('', $options, true);
+
+        return $type !== QuestionType::Choice || $isEveryOptionUsable;
     }
 }

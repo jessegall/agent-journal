@@ -38,11 +38,11 @@ final class ProposedRule extends Dto
     {
         $missing = [];
 
-        if (trim($this->evidence) === '') {
+        if ($this->hasBlankEvidence()) {
             $missing[] = 'evidence';
         }
 
-        if (! array_any($this->examples, fn (RuleExample $example) => $example->isPositive())) {
+        if (! $this->hasPositiveExample()) {
             $missing[] = 'examples';
         }
 
@@ -70,11 +70,26 @@ final class ProposedRule extends Dto
         $missing = [];
 
         foreach ($this->rule->contracts as $index => $contract) {
-            if ($contract->exits->branches === []) {
+            if ($this->hasNoExitBranches($contract)) {
                 $missing[] = "contracts.{$index}.exits";
             }
         }
 
         return $missing;
+    }
+
+    private function hasPositiveExample(): bool
+    {
+        return array_any($this->examples, fn (RuleExample $example) => $example->isPositive());
+    }
+
+    private function hasBlankEvidence(): bool
+    {
+        return trim($this->evidence) === '';
+    }
+
+    private function hasNoExitBranches(\App\Processes\Declarations\Data\VerificationContract $contract): bool
+    {
+        return $contract->exits->branches === [];
     }
 }

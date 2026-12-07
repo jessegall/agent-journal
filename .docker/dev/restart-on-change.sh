@@ -4,7 +4,7 @@
 set -eu
 
 dev_scripts=$(dirname "$0")
-. "$dev_scripts/watch-files.sh"
+. "$dev_scripts/lib/watch-files.sh"
 
 main() {
     local stamp quiet child relations

@@ -142,13 +142,13 @@ final readonly class PolicyQuery
         foreach ($profile->stopConditions as $condition) {
             $same = array_filter($conditions, fn (StopCondition $kept) => $kept->key === $condition->key);
 
-            if ($same === []) {
+            if ($this->hasNoMatchingCondition($same)) {
                 $conditions[] = $condition;
 
                 continue;
             }
 
-            if ($same[array_key_first($same)] != $condition) {
+            if ($this->hasChangedCondition($same, $condition)) {
                 throw ProfilePolicyRefused::conflictingCondition($profile->key, $condition->key);
             }
         }
@@ -199,7 +199,7 @@ final readonly class PolicyQuery
                 throw ProfilePolicyRefused::protectedArea($profile->key);
             }
 
-            if ($rule->access->changesFiles() && ! $profile->base->canChangeWorkspaceFiles()) {
+            if ($this->hasUnsupportedFileAccess($rule, $profile)) {
                 throw ProfilePolicyRefused::readOnlyCeiling($profile->key);
             }
         }
@@ -289,5 +289,28 @@ final readonly class PolicyQuery
             $execution,
             $provenance,
         );
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $same
+     * @phpstan-assert-if-true array{} $same
+     */
+    private function hasNoMatchingCondition(array $same): bool
+    {
+        return $same === [];
+    }
+
+    /** @param  array<array-key, mixed>  $same */
+    private function hasChangedCondition(array $same, \App\Sessions\Data\StopCondition $condition): bool
+    {
+        return $same[array_key_first($same)] != $condition;
+    }
+
+    private function hasUnsupportedFileAccess(
+        \Domain\Profiles\Support\RootRule $rule,
+        \Domain\Profiles\Support\ProposedProfile $profile,
+    ): bool
+    {
+        return $rule->access->changesFiles() && ! $profile->base->canChangeWorkspaceFiles();
     }
 }

@@ -37,7 +37,7 @@ final readonly class StoredSearch
      */
     public function position(string $positionId): StoredSearchPosition
     {
-        if (! isset($this->positions[$positionId])) {
+        if (! $this->hasPosition($positionId)) {
             throw SearchRestartRequired::expired();
         }
 
@@ -73,5 +73,10 @@ final readonly class StoredSearch
         }
 
         return new self($this->ownerDigest, $order, $positions);
+    }
+
+    private function hasPosition(string $positionId): bool
+    {
+        return isset($this->positions[$positionId]);
     }
 }

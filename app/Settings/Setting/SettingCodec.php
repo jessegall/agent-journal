@@ -129,7 +129,7 @@ final readonly class SettingCodec
             throw $invalid;
         }
 
-        if ($decimal->text === $text) {
+        if ($this->hasCanonicalDecimalText($decimal, $text)) {
             return $decimal;
         }
 
@@ -188,5 +188,10 @@ final readonly class SettingCodec
     private function choiceValue(EncodedValue $input): Option
     {
         return $input->string()->orElse($input->integer());
+    }
+
+    private function hasCanonicalDecimalText(\App\Settings\Dtos\Decimal $decimal, string $text): bool
+    {
+        return $decimal->text === $text;
     }
 }

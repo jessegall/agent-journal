@@ -67,7 +67,7 @@ final readonly class ContinuationCodec implements ContinuationCodecContract
 
         $this->assertCursorMatchesRead($fields, $tool, $selector);
 
-        if ($fields->expires < CarbonImmutable::now()->getTimestamp()) {
+        if ($this->hasExpired($fields)) {
             throw ContinuationStale::expired();
         }
 
@@ -103,11 +103,11 @@ final readonly class ContinuationCodec implements ContinuationCodecContract
     {
         $pieces = explode('.', $cursor);
 
-        if (count($pieces) !== 2) {
+        if ($this->hasInvalidTokenParts($pieces)) {
             throw ContinuationInvalid::unreadable();
         }
 
-        if (! hash_equals($this->signatureOf($pieces[0]), $pieces[1])) {
+        if (! $this->hasValidSignature($pieces)) {
             throw ContinuationInvalid::changed();
         }
 
@@ -116,12 +116,43 @@ final readonly class ContinuationCodec implements ContinuationCodecContract
 
     private function assertCursorMatchesRead(ContinuationPayload $fields, string $tool, string $selector): void
     {
-        if ($fields->agent !== $this->agent->agentId || $fields->session !== $this->agent->sessionId) {
+        if ($this->belongsToAnotherSession($fields)) {
             throw ContinuationInvalid::foreign();
         }
 
-        if ($fields->tool !== $tool || $fields->selector !== $selector) {
+        if ($this->hasDifferentToolOrSelector($fields, $tool, $selector)) {
             throw ContinuationInvalid::otherRead($tool, $selector);
         }
+    }
+
+    /** @param  array<array-key, mixed>  $pieces */
+    private function hasInvalidTokenParts(array $pieces): bool
+    {
+        return count($pieces) !== 2;
+    }
+
+    private function hasExpired(\App\Mcp\Data\ContinuationPayload $fields): bool
+    {
+        return $fields->expires < CarbonImmutable::now()->getTimestamp();
+    }
+
+    /** @param  array<array-key, mixed>  $pieces */
+    private function hasValidSignature(array $pieces): bool
+    {
+        return (bool) (hash_equals($this->signatureOf($pieces[0]), $pieces[1]));
+    }
+
+    private function belongsToAnotherSession(\App\Mcp\Data\ContinuationPayload $fields): bool
+    {
+        return $fields->agent !== $this->agent->agentId || $fields->session !== $this->agent->sessionId;
+    }
+
+    private function hasDifferentToolOrSelector(
+        \App\Mcp\Data\ContinuationPayload $fields,
+        string $tool,
+        string $selector,
+    ): bool
+    {
+        return $fields->tool !== $tool || $fields->selector !== $selector;
     }
 }

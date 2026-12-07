@@ -61,7 +61,7 @@ final class InboxHistoryTool extends JournalReadTool
 
         $oldest = end($messages);
 
-        if ($oldest === false || count($messages) < $filters['limit']) {
+        if ($this->hasNoEarlierMessages($oldest, $messages, $filters)) {
             return ToolResult::succeeded(['messages' => $messages]);
         }
 
@@ -105,5 +105,19 @@ final class InboxHistoryTool extends JournalReadTool
         $history = $inbox->messageHistoryOf($reader, $limit, $beforeNumber);
 
         return [...$history->map(ShownMessage::of(...))];
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $messages
+     * @param  array<array-key, mixed>  $filters
+     * @phpstan-assert-if-false !=false $oldest
+     */
+    private function hasNoEarlierMessages(
+        \App\Messages\ShownMessage|false $oldest,
+        array $messages,
+        array $filters,
+    ): bool
+    {
+        return $oldest === false || count($messages) < $filters['limit'];
     }
 }

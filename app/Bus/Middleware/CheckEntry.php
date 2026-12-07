@@ -32,15 +32,14 @@ final readonly class CheckEntry implements CommandMiddleware
     {
         $entry = $this->registry->entryOf($call->name());
 
-        if ($entry === CommandEntry::Application && $this->entrance->current() === CommandEntry::EngineCleanup) {
+        if ($this->isApplicationInCleanup($entry)) {
             throw CommandNotRegistered::for($call->name());
         }
 
         $hasRefusedEntry = ! $this->entrance->admits($entry);
         $isNestedApplicationCall = $entry === CommandEntry::Application && $this->nesting->isNested();
 
-        if (! $isNestedApplicationCall
-            && ($hasRefusedEntry || ($entry === CommandEntry::Application && ! $this->canRunApplicationCommands()))) {
+        if ($this->refusesEntry($isNestedApplicationCall, $hasRefusedEntry, $entry)) {
             throw CommandNotRegistered::for($call->name());
         }
 
@@ -52,10 +51,30 @@ final readonly class CheckEntry implements CommandMiddleware
      */
     private function canRunApplicationCommands(): bool
     {
-        if ($this->entrance->isOpenedForApplication() || ! $this->actors->hasActor()) {
+        if ($this->hasApplicationEntryOrNoActor()) {
             return true;
         }
 
         return $this->actors->authority()->canRunApplicationCommands();
+    }
+
+    private function isApplicationInCleanup(\App\Bus\Enums\CommandEntry $entry): bool
+    {
+        return $entry === CommandEntry::Application && $this->entrance->current() === CommandEntry::EngineCleanup;
+    }
+
+    private function refusesEntry(
+        bool $isNestedApplicationCall,
+        bool $hasRefusedEntry,
+        \App\Bus\Enums\CommandEntry $entry,
+    ): bool
+    {
+        return ! $isNestedApplicationCall
+            && ($hasRefusedEntry || ($entry === CommandEntry::Application && ! $this->canRunApplicationCommands()));
+    }
+
+    private function hasApplicationEntryOrNoActor(): bool
+    {
+        return $this->entrance->isOpenedForApplication() || ! $this->actors->hasActor();
     }
 }

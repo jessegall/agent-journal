@@ -46,7 +46,7 @@ final class RuleScope extends Data
 
     public function name(): string
     {
-        if ($this->version === '') {
+        if (! $this->hasVersion()) {
             return $this->owner;
         }
 
@@ -56,5 +56,11 @@ final class RuleScope extends Data
     public function isSameOwner(self $other): bool
     {
         return $this->type === $other->type && $this->owner === $other->owner;
+    }
+
+    /** @phpstan-assert-if-true !'' $this->version */
+    private function hasVersion(): bool
+    {
+        return ! ($this->version === '');
     }
 }

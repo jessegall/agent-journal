@@ -39,8 +39,7 @@ final readonly class GithubCloneCompletion
         $import = ReadGithubClone::forId($requested->id);
         $run = $requested->clone_run_id;
 
-        if ($run === null || $import === null || $import->clone_run_id !== $run
-            || $import->status !== GithubImportStatus::Cloning) {
+        if ($this->hasNoCurrentClone($run, $import)) {
             return;
         }
 
@@ -61,5 +60,18 @@ final readonly class GithubCloneCompletion
         }
 
         return new FinishGithubCloneCommand($import->id);
+    }
+
+    /**
+     * @phpstan-assert-if-false !=null $run
+     * @phpstan-assert-if-false !=null $import
+     */
+    private function hasNoCurrentClone(
+        string|null $run = null,
+        \Domain\Integrations\Models\GithubImport|null $import = null,
+    ): bool
+    {
+        return $run === null || $import === null || $import->clone_run_id !== $run
+            || $import->status !== GithubImportStatus::Cloning;
     }
 }

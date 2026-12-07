@@ -23,7 +23,7 @@ final class DriverToolInput extends Data
     public function firstText(string ...$names): string
     {
         foreach ($names as $name) {
-            if (is_string($this->arguments[$name] ?? null)) {
+            if ($this->hasTextArgument($name)) {
                 return $this->arguments[$name];
             }
         }
@@ -38,7 +38,7 @@ final class DriverToolInput extends Data
     {
         $argument = $this->arguments[$name] ?? null;
 
-        if (is_string($argument)) {
+        if ($this->isArgumentText($argument)) {
             return $argument;
         }
 
@@ -77,5 +77,16 @@ final class DriverToolInput extends Data
     public function withCommand(string $command): array
     {
         return array_replace($this->arguments, ['command' => $command]);
+    }
+
+    /** @phpstan-assert-if-true string $argument */
+    private function isArgumentText(mixed $argument): bool
+    {
+        return is_string($argument);
+    }
+
+    private function hasTextArgument(string $name): bool
+    {
+        return is_string($this->arguments[$name] ?? null);
     }
 }

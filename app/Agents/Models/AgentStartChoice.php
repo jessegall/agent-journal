@@ -97,7 +97,7 @@ final class AgentStartChoice extends JournalModel
      */
     public function selectedAccount(): SelectedAccount|null
     {
-        if ($this->account_id === null || $this->account_revision === null) {
+        if ($this->hasNoAccountPin()) {
             return null;
         }
 
@@ -133,5 +133,14 @@ final class AgentStartChoice extends JournalModel
     protected function ofAgents(Builder $query, array $ids): void
     {
         $query->whereIn('agent_id', $ids);
+    }
+
+    /**
+     * @phpstan-assert-if-false !=null $this->account_id
+     * @phpstan-assert-if-false !=null $this->account_revision
+     */
+    private function hasNoAccountPin(): bool
+    {
+        return $this->account_id === null || $this->account_revision === null;
     }
 }

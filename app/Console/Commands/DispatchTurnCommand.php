@@ -22,12 +22,17 @@ final class DispatchTurnCommand extends Command
         $requestId = (string) $this->argument('request');
         $claim = (string) $this->argument('claim');
 
-        if (! Str::isUlid($requestId) || ! Str::isUuid($claim)) {
+        if ($this->hasInvalidDispatchIdentity($requestId, $claim)) {
             return self::INVALID;
         }
 
         $turns->dispatch($requestId, $claim);
 
         return self::SUCCESS;
+    }
+
+    private function hasInvalidDispatchIdentity(string $requestId, string $claim): bool
+    {
+        return ! Str::isUlid($requestId) || ! Str::isUuid($claim);
     }
 }

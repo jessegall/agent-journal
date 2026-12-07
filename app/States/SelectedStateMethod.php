@@ -35,7 +35,7 @@ final readonly class SelectedStateMethod
     {
         $state = $this->receiver;
 
-        if ($this->method->name === 'handleHook' && $state instanceof ScriptedMomentRunner) {
+        if ($this->hasScriptHook($state)) {
             return $state->handleHook($input, $observation);
         }
 
@@ -106,7 +106,7 @@ final readonly class SelectedStateMethod
         $effects = [];
 
         foreach ($kept->effects() as $effect) {
-            if ($effect instanceof AgentState) {
+            if ($this->isStateEffect($effect)) {
                 throw StateReplyRefused::notAnEffect($kept->method(), $effect);
             }
 
@@ -114,5 +114,22 @@ final readonly class SelectedStateMethod
         }
 
         return $effects;
+    }
+
+    /** @phpstan-assert-if-true =\App\States\Contracts\ScriptedMomentRunner $state */
+    private function hasScriptHook(\App\States\StateParticipant $state): bool
+    {
+        return $this->method->name === 'handleHook' && $state instanceof ScriptedMomentRunner;
+    }
+
+    /**
+     * @param  \App\Bus\Contracts\Command<*>|\App\States\AgentState|\App\States\Contracts\Events\Event  $effect
+     * @phpstan-assert-if-true \App\States\AgentState $effect
+     */
+    private function isStateEffect(
+        \App\Bus\Contracts\Command|\App\States\AgentState|\App\States\Contracts\Events\Event $effect,
+    ): bool
+    {
+        return $effect instanceof AgentState;
     }
 }

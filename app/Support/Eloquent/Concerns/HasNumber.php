@@ -64,7 +64,7 @@ trait HasNumber
     #[Scope]
     protected function withReference(Builder $query, int|string $reference): void
     {
-        if (is_int($reference)) {
+        if ($this->isReferenceInteger($reference)) {
             $query->numberedInJournal($reference);
 
             return;
@@ -77,5 +77,11 @@ trait HasNumber
     {
         $this->number_group_id = $groupId;
         $this->number = $number;
+    }
+
+    /** @phpstan-assert-if-true int $reference */
+    private function isReferenceInteger(int|string $reference): bool
+    {
+        return is_int($reference);
     }
 }

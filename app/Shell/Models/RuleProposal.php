@@ -208,7 +208,7 @@ final class RuleProposal extends JournalModel implements ProjectOwned, RootModel
      */
     public function assertRevisableAt(int $expectedRevision): void
     {
-        if ($expectedRevision !== $this->current_revision) {
+        if ($this->hasChangedRevision($expectedRevision)) {
             throw RuleProposalRefused::stale($this->id, $expectedRevision, $this->current_revision);
         }
     }
@@ -234,7 +234,7 @@ final class RuleProposal extends JournalModel implements ProjectOwned, RootModel
             throw RuleProposalRefused::notPending($this->id, $this->status);
         }
 
-        if ($expectedRevision !== $this->current_revision) {
+        if ($this->hasChangedRevision($expectedRevision)) {
             throw RuleProposalRefused::stale($this->id, $expectedRevision, $this->current_revision);
         }
     }
@@ -246,7 +246,7 @@ final class RuleProposal extends JournalModel implements ProjectOwned, RootModel
      */
     public function assertSameRequest(ProposedRule $proposed): void
     {
-        if ($this->payload_digest !== $proposed->digest()) {
+        if ($this->hasChangedPayload($proposed)) {
             throw RuleProposalRefused::requestReused($this->request_id);
         }
     }
@@ -329,5 +329,15 @@ final class RuleProposal extends JournalModel implements ProjectOwned, RootModel
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
+    }
+
+    private function hasChangedRevision(int $expectedRevision): bool
+    {
+        return $expectedRevision !== $this->current_revision;
+    }
+
+    private function hasChangedPayload(\App\Shell\Dtos\ProposedRule $proposed): bool
+    {
+        return $this->payload_digest !== $proposed->digest();
     }
 }

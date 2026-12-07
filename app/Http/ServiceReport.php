@@ -122,7 +122,7 @@ final readonly class ServiceReport
 
     private function usageOf(ContainerSummary $container): ContainerUsage|null
     {
-        if ($container->state !== 'running') {
+        if ($this->isContainerStopped($container)) {
             return null;
         }
 
@@ -140,10 +140,20 @@ final readonly class ServiceReport
      */
     private function purposeOf(ContainerSummary $container): string|null
     {
-        if (isset($container->labels[AgentContainerLabel::TURN_LABEL])) {
+        if ($this->hasTurnLabel($container)) {
             return self::TURN_PURPOSE;
         }
 
         return null;
+    }
+
+    private function hasTurnLabel(\App\Docker\Dtos\ContainerSummary $container): bool
+    {
+        return isset($container->labels[AgentContainerLabel::TURN_LABEL]);
+    }
+
+    private function isContainerStopped(\App\Docker\Dtos\ContainerSummary $container): bool
+    {
+        return $container->state !== 'running';
     }
 }

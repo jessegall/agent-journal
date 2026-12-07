@@ -18,10 +18,16 @@ final readonly class RootFolderSettingReader
     {
         $configured = $this->config->get($folder->rootSetting());
 
-        if (! is_string($configured) || $configured === '') {
+        if ($this->hasNoConfiguredFolder($configured)) {
             return null;
         }
 
         return $configured;
+    }
+
+    /** @phpstan-assert-if-false =string $configured */
+    private function hasNoConfiguredFolder(mixed $configured): bool
+    {
+        return ! is_string($configured) || $configured === '';
     }
 }

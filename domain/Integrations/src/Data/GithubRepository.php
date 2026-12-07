@@ -56,7 +56,7 @@ final class GithubRepository extends Data
         $keys = array_flip(['id', 'fullName', 'isPrivate', 'description', 'updatedAt']);
         $fields = array_intersect_key($properties, $keys);
 
-        if ($fields !== []) {
+        if (self::hasFields($fields)) {
             $properties['repository'] = $fields;
         }
 
@@ -68,7 +68,7 @@ final class GithubRepository extends Data
      */
     public function isNamedBy(string $words): bool
     {
-        if ($words === '') {
+        if (! $this->hasWords($words)) {
             return true;
         }
 
@@ -76,5 +76,17 @@ final class GithubRepository extends Data
         $term = mb_strtolower($words);
 
         return str_contains($name, $term);
+    }
+
+    /** @phpstan-assert-if-true !array{} $fields */
+    private static function hasFields(mixed $fields): bool
+    {
+        return $fields !== [];
+    }
+
+    /** @phpstan-assert-if-true !'' $words */
+    private function hasWords(string $words): bool
+    {
+        return ! ($words === '');
     }
 }

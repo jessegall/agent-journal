@@ -114,7 +114,7 @@ final class CurrentProject implements CurrentProjectContract
 
         $unknown = array_values($agentIds);
 
-        if ($unknown !== []) {
+        if ($this->hasUnknownProjects($unknown)) {
             $this->agentProjects = [
                 ...$this->agentProjects,
                 ...$this->agents->projectsOf($unknown),
@@ -155,10 +155,21 @@ final class CurrentProject implements CurrentProjectContract
 
     private function projectOf(string $agentId): ProjectOwner
     {
-        if (! array_key_exists($agentId, $this->agentProjects)) {
+        if (! $this->hasAgentProject($agentId)) {
             $this->agentProjects[$agentId] = $this->agents->projectOf($agentId);
         }
 
         return $this->agentProjects[$agentId];
+    }
+
+    /** @phpstan-assert-if-true !array{} $unknown */
+    private function hasUnknownProjects(mixed $unknown): bool
+    {
+        return $unknown !== [];
+    }
+
+    private function hasAgentProject(string $agentId): bool
+    {
+        return array_key_exists($agentId, $this->agentProjects);
     }
 }

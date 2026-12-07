@@ -43,7 +43,7 @@ final class SentValueTypeProcessor implements ClassPropertyProcessor
         TypeNode|null $annotation,
         TypeScriptProperty $property,
     ): TypeScriptProperty {
-        if (! $property->type instanceof TypeScriptUnion) {
+        if (! $this->isUnionProperty($property)) {
             return $property;
         }
 
@@ -59,7 +59,7 @@ final class SentValueTypeProcessor implements ClassPropertyProcessor
      */
     private static function typeOf(array $types): TypeScriptNode
     {
-        if (count($types) === 1) {
+        if (self::namesSingleType($types)) {
             return $types[0];
         }
 
@@ -69,14 +69,40 @@ final class SentValueTypeProcessor implements ClassPropertyProcessor
     private static function isValueType(TypeScriptNode $type): bool
     {
         // A generic prop type, such as a scroll prop of its page, is judged by the type it is generic over.
-        if ($type instanceof TypeScriptGeneric) {
+        if (self::isTypeScriptGeneric($type)) {
             return self::isValueType($type->type);
         }
 
-        if (! $type instanceof TypeScriptReference || ! $type->reference instanceof ClassStringReference) {
+        if (self::hasNoClassReference($type)) {
             return true;
         }
 
         return ! in_array($type->reference->classString, self::SENT_TYPES, true);
+    }
+
+    /** @phpstan-assert-if-true TypeScriptGeneric $type */
+    private static function isTypeScriptGeneric(
+        TypeScriptNode $type,
+    ): bool {
+        return $type instanceof TypeScriptGeneric;
+    }
+
+    /** @param  array<array-key, mixed>  $types */
+    private static function namesSingleType(array $types): bool
+    {
+        return count($types) === 1;
+    }
+
+    private function isUnionProperty(\Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptProperty $property): bool
+    {
+        return $property->type instanceof TypeScriptUnion;
+    }
+
+    /** @phpstan-assert-if-false =\Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptReference $type */
+    private static function hasNoClassReference(
+        \Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptNode $type,
+    ): bool
+    {
+        return ! $type instanceof TypeScriptReference || ! $type->reference instanceof ClassStringReference;
     }
 }

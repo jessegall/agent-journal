@@ -14,8 +14,13 @@ final class ElementKey
 {
     public static function assertGiven(string $key, ElementType $type): void
     {
-        if (trim($key) === '') {
+        if (self::hasBlankKey($key)) {
             throw DockCardInvalid::blankKey($type->value);
         }
+    }
+
+    private static function hasBlankKey(string $key): bool
+    {
+        return trim($key) === '';
     }
 }

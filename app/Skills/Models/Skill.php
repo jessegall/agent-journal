@@ -204,7 +204,7 @@ final class Skill extends JournalModel implements Numbered, RootModel
 
         $latest = $revision->revision;
 
-        if ($latest !== $expectedRevision) {
+        if ($this->hasChangedRevision($latest, $expectedRevision)) {
             throw SkillRevisionConflict::latest($this->key, $latest);
         }
     }
@@ -275,5 +275,10 @@ final class Skill extends JournalModel implements Numbered, RootModel
     public function requests(): HasMany
     {
         return $this->hasMany(SkillRequest::class, 'skill_id');
+    }
+
+    private function hasChangedRevision(int $latest, int $expectedRevision): bool
+    {
+        return $latest !== $expectedRevision;
     }
 }

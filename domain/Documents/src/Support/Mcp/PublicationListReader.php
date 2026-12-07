@@ -70,7 +70,7 @@ final readonly class PublicationListReader
 
         $search = $arguments->optionalString('search');
 
-        if ($search !== null && mb_strlen($search) > 200) {
+        if ($this->exceedsSearchLength($search)) {
             throw ToolArgumentInvalid::for('search', 'at most 200 characters');
         }
 
@@ -118,5 +118,11 @@ final readonly class PublicationListReader
                 $position->offset + 1,
             )),
         ])];
+    }
+
+    /** @phpstan-assert-if-true !=null $search */
+    private function exceedsSearchLength(string|null $search = null): bool
+    {
+        return $search !== null && mb_strlen($search) > 200;
     }
 }

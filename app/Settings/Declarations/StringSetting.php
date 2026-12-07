@@ -47,7 +47,7 @@ final readonly class StringSetting implements Setting
     ): self {
         SettingKey::assertValidDeclaration($key, $label);
 
-        if ($minimumLength < 0 || $maximumLength > self::LONGEST || $minimumLength > $maximumLength) {
+        if (self::hasInvalidLengthRange($minimumLength, $maximumLength)) {
             throw SettingDeclarationInvalid::badLengths($key, self::LONGEST);
         }
 
@@ -114,5 +114,10 @@ final readonly class StringSetting implements Setting
         return StringConstraintsData::from(
             ['minimumLength' => $this->minimumLength, 'maximumLength' => $this->maximumLength],
         );
+    }
+
+    private static function hasInvalidLengthRange(int $minimumLength, int $maximumLength): bool
+    {
+        return $minimumLength < 0 || $maximumLength > self::LONGEST || $minimumLength > $maximumLength;
     }
 }

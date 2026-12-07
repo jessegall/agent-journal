@@ -33,10 +33,15 @@ final class InboxMemberRouteRegistry implements InboxMemberRoutesContract
 
     public function admits(string $routeName): bool
     {
-        if (isset($this->exactNames[$routeName])) {
+        if ($this->isExactRoute($routeName)) {
             return true;
         }
 
         return array_any($this->namePrefixes, fn (string $prefix) => str_starts_with($routeName, $prefix));
+    }
+
+    private function isExactRoute(string $routeName): bool
+    {
+        return isset($this->exactNames[$routeName]);
     }
 }

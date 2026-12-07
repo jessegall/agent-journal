@@ -37,7 +37,7 @@ final class ImportProfileDraftCommand extends Command
             throw ProfileDraftRefused::unreadable($path, $failure);
         }
 
-        if (strlen($contents) > ScriptSource::BYTE_LIMIT) {
+        if (self::exceedsScriptSizeLimit($contents)) {
             throw ProfileDraftRefused::oversized();
         }
 
@@ -58,7 +58,7 @@ final class ImportProfileDraftCommand extends Command
             throw ProfileDraftRefused::unreadable($path, $failure);
         }
 
-        if (! is_array($contents)) {
+        if (! self::hasStructuredDraft($contents)) {
             throw ProfileDraftRefused::unreadable($path);
         }
 
@@ -84,5 +84,16 @@ final class ImportProfileDraftCommand extends Command
         $this->line("{$profile}: draft revision {$revision}");
 
         return self::SUCCESS;
+    }
+
+    private static function exceedsScriptSizeLimit(string $contents): bool
+    {
+        return strlen($contents) > ScriptSource::BYTE_LIMIT;
+    }
+
+    /** @phpstan-assert-if-true array<array-key, mixed> $contents */
+    private static function hasStructuredDraft(mixed $contents): bool
+    {
+        return is_array($contents);
     }
 }

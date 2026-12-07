@@ -49,7 +49,7 @@ final readonly class IntegerSetting implements Setting
     ): self {
         SettingKey::assertValidDeclaration($key, $label);
 
-        if ($minimum < self::SMALLEST || $maximum > self::LARGEST || $minimum > $maximum) {
+        if (self::hasInvalidIntegerRange($minimum, $maximum)) {
             throw SettingDeclarationInvalid::badBounds($key);
         }
 
@@ -111,5 +111,10 @@ final readonly class IntegerSetting implements Setting
     public function catalogueConstraints(): CatalogueConstraint|Optional
     {
         return IntegerConstraintsData::from(['minimum' => $this->minimum, 'maximum' => $this->maximum]);
+    }
+
+    private static function hasInvalidIntegerRange(int $minimum, int $maximum): bool
+    {
+        return $minimum < self::SMALLEST || $maximum > self::LARGEST || $minimum > $maximum;
     }
 }

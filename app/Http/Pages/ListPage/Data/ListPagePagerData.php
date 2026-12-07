@@ -50,10 +50,16 @@ final class ListPagePagerData extends Data
      */
     private static function urlOfPage(LengthAwarePaginator $pages, int $page): string|null
     {
-        if ($page === $pages->currentPage()) {
+        if (self::isCurrentPage($page, $pages)) {
             return null;
         }
 
         return $pages->url($page);
+    }
+
+    /** @param  \Illuminate\Contracts\Pagination\LengthAwarePaginator<*, *>  $pages */
+    private static function isCurrentPage(int $page, \Illuminate\Contracts\Pagination\LengthAwarePaginator $pages): bool
+    {
+        return $page === $pages->currentPage();
     }
 }

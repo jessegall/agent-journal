@@ -148,7 +148,7 @@ final readonly class StackTransaction implements StackTransactionContract, Stack
      */
     private function admittedThenRun(array $targets, Closure $work): mixed
     {
-        if ($targets === []) {
+        if (! $this->hasTargets($targets)) {
             return $this->run($work);
         }
 
@@ -175,11 +175,26 @@ final readonly class StackTransaction implements StackTransactionContract, Stack
                 $options,
             );
         } catch (QueryException $failure) {
-            if (in_array($failure->getCode(), [self::LOCK_NOT_AVAILABLE, self::QUERY_CANCELLED], true)) {
+            if ($this->isLockFailure($failure)) {
                 throw StackLockTimedOut::after($deadline->milliseconds, $failure);
             }
 
             throw $failure;
         }
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $targets
+     *
+     * @phpstan-assert-if-true !array{} $targets
+     */
+    private function hasTargets(array $targets): bool
+    {
+        return ! ($targets === []);
+    }
+
+    private function isLockFailure(\Illuminate\Database\QueryException $failure): bool
+    {
+        return in_array($failure->getCode(), [self::LOCK_NOT_AVAILABLE, self::QUERY_CANCELLED], true);
     }
 }

@@ -242,7 +242,7 @@ final class Agent extends JournalModel implements
      */
     public function restoreProjects(AgentProjectChangeData $change): bool
     {
-        if ($this->project_revision !== $change->revision) {
+        if ($this->hasChangedProjectRevision($change)) {
             return false;
         }
 
@@ -365,6 +365,12 @@ final class Agent extends JournalModel implements
     }
 
     // ----------[ Getters ]----------
+
+    /** The editor binding of this agent, if it still has the given binding. */
+    public function scriptEditorBinding(string $id): JournalModel|null
+    {
+        return $this->scriptEditorBindings()->find($id);
+    }
 
     /**
      * The agent's first recorded skill reads, at most this many.
@@ -617,7 +623,7 @@ final class Agent extends JournalModel implements
      */
     private function assertNativeDispatchAllowed(bool $isEnabled, SessionAuthorization $profile): void
     {
-        if ($isEnabled && ! $this->canDispatch($profile)) {
+        if ($this->hasUnavailableDispatchProfile($isEnabled, $profile)) {
             throw DispatchSettingRefused::journalRequired();
         }
     }
@@ -674,7 +680,7 @@ final class Agent extends JournalModel implements
      */
     private function nativeAfterJournalSet(bool $isEnabled, SessionAuthorization $profile): bool|null
     {
-        if (! $isEnabled || ! $this->canDispatch($profile)) {
+        if ($this->cannotEnableDispatch($isEnabled, $profile)) {
             return false;
         }
 
@@ -997,5 +1003,23 @@ final class Agent extends JournalModel implements
     public function activityEntries(): HasMany
     {
         return $this->hasMany(ActivityEntry::class, 'actor_id')->where('actor_type', self::storedType());
+    }
+
+    private function hasChangedProjectRevision(\App\Agents\Data\AgentProjectChangeData $change): bool
+    {
+        return $this->project_revision !== $change->revision;
+    }
+
+    private function hasUnavailableDispatchProfile(
+        bool $isEnabled,
+        \App\Access\Data\SessionAuthorization $profile,
+    ): bool
+    {
+        return $isEnabled && ! $this->canDispatch($profile);
+    }
+
+    private function cannotEnableDispatch(bool $isEnabled, \App\Access\Data\SessionAuthorization $profile): bool
+    {
+        return ! $isEnabled || ! $this->canDispatch($profile);
     }
 }

@@ -28,7 +28,7 @@ final readonly class SimpleCommandDraft
     {
         $cursor = $this->toParse->cursor();
 
-        if ($this->isArrayAssignment || $cursor->isAtEnd()) {
+        if ($this->hasNoFurtherWords($cursor)) {
             return false;
         }
 
@@ -56,5 +56,10 @@ final readonly class SimpleCommandDraft
     public function asArrayAssignment(): self
     {
         return clone ($this, ['isArrayAssignment' => true]);
+    }
+
+    private function hasNoFurtherWords(\App\Support\Syntax\TokenCursor $cursor): bool
+    {
+        return $this->isArrayAssignment || $cursor->isAtEnd();
     }
 }

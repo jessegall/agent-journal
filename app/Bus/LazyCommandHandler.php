@@ -88,11 +88,11 @@ final readonly class LazyCommandHandler
      */
     private static function resultOf(mixed $result): mixed
     {
-        if ($result instanceof Option) {
+        if (self::isOption($result)) {
             return $result->map(self::resultOf(...));
         }
 
-        if ($result instanceof Model && $result instanceof Identifiable) {
+        if (self::hasModelIdentity($result)) {
             return RecordIdentity::of($result);
         }
 
@@ -107,10 +107,28 @@ final readonly class LazyCommandHandler
      */
     private function missingRecordOf(object $handler, array $readers): Option
     {
-        if (! $handler instanceof ContinuesGracefully) {
+        if (! $this->isContinuesGracefully($handler)) {
             return None::create();
         }
 
         return ResolverFactory::missingRecordOf($this->handler, $readers);
+    }
+
+    /** @phpstan-assert-if-true Option<*> $result */
+    private static function isOption(mixed $result): bool
+    {
+        return $result instanceof Option;
+    }
+
+    /** @phpstan-assert-if-true ContinuesGracefully $handler */
+    private function isContinuesGracefully(object $handler): bool
+    {
+        return $handler instanceof ContinuesGracefully;
+    }
+
+    /** @phpstan-assert-if-true =\Illuminate\Database\Eloquent\Model $result */
+    private static function hasModelIdentity(mixed $result): bool
+    {
+        return $result instanceof Model && $result instanceof Identifiable;
     }
 }

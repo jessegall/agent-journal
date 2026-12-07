@@ -78,13 +78,13 @@ final class EngineLoop
         $next = $boundary + self::NANOSECONDS_PER_SECOND;
         $wait = $next - $this->clock->nanoseconds();
 
-        if ($wait > 0) {
+        if ($this->needsWait($wait)) {
             $this->sleeper->sleep($wait);
         }
 
         $missed = intdiv($this->clock->nanoseconds() - $next, self::NANOSECONDS_PER_SECOND);
 
-        if ($missed > 0) {
+        if ($this->hasMissedTicks($missed)) {
             $this->log->warning('Engine missed intervals', ['missed_intervals' => $missed]);
         }
 
@@ -135,7 +135,7 @@ final class EngineLoop
         while (true) {
             $boundary = $this->waitForBoundaryAfter($boundary);
 
-            if ($this->isStopping) {
+            if ($this->isStopping()) {
                 return self::STOPPED;
             }
 
@@ -148,5 +148,20 @@ final class EngineLoop
             $previousPassStart = $this->runPass($boundary, $previousPassStart);
             $this->heartbeat->record();
         }
+    }
+
+    private function needsWait(int $wait): bool
+    {
+        return $wait > 0;
+    }
+
+    private function hasMissedTicks(int $missed): bool
+    {
+        return $missed > 0;
+    }
+
+    private function isStopping(): bool
+    {
+        return (bool) ($this->isStopping);
     }
 }

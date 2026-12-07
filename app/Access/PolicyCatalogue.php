@@ -140,7 +140,7 @@ final class PolicyCatalogue implements PolicyCatalogueContract
             $other = $modelPolicy->get();
             [$pastOwner] = $this->byPolicy->get($other);
 
-            if ($pastOwner !== $owner) {
+            if ($this->hasDifferentPolicyOwner($pastOwner, $owner)) {
                 throw PolicyDefinitionConflict::forModel($model, $pastOwner, $owner);
             }
 
@@ -157,5 +157,10 @@ final class PolicyCatalogue implements PolicyCatalogueContract
         $definitions = array_map(fn (array $entry): PolicyDefinition => $entry[1], $entries);
 
         return array_values($definitions);
+    }
+
+    private function hasDifferentPolicyOwner(mixed $pastOwner, string $owner): bool
+    {
+        return $pastOwner !== $owner;
     }
 }

@@ -55,7 +55,7 @@ final readonly class CheckListenerPair implements Pipe
 
         $handler = $listenerType->filter(fn (Reflector $type) => $type->isClass() && $type->hasMethod($method));
 
-        if ($handler->isEmpty() || ! $this->doesFirstParameterAccept($handler->get()->method($method), $event)) {
+        if ($this->hasInvalidListenerArgument($handler, $method, $event)) {
             throw InvalidListener::staleCache($listener, $event);
         }
 
@@ -75,7 +75,7 @@ final readonly class CheckListenerPair implements Pipe
     {
         $parameters = $method->parameters();
 
-        if ($parameters === [] || $parameters[0]->type()->isEmpty()) {
+        if ($this->hasNoTypedParameter($parameters)) {
             return false;
         }
 
@@ -88,5 +88,20 @@ final readonly class CheckListenerPair implements Pipe
                 && Reflector::exists($arm->name())
                 && Reflector::factory()->is($event, $arm->name()),
         );
+    }
+
+    /** @param  \PhpOption\Option<*>  $handler */
+    private function hasInvalidListenerArgument(\PhpOption\Option $handler, string $method, string $event): bool
+    {
+        return $handler->isEmpty() || ! $this->doesFirstParameterAccept($handler->get()->method($method), $event);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $parameters
+     * @phpstan-assert-if-false !=array{} $parameters
+     */
+    private function hasNoTypedParameter(array $parameters): bool
+    {
+        return $parameters === [] || $parameters[0]->type()->isEmpty();
     }
 }

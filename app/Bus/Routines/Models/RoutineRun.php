@@ -74,7 +74,7 @@ final class RoutineRun extends Model implements Identifiable, LockingModel, Root
         $canonical = RoutinePayload::canonical($observed->toArray());
         $observation = ['digest' => hash('sha256', serialize($canonical))];
 
-        if ($this->last_observation === $observation) {
+        if ($this->hasAlreadyObserved($observation)) {
             return false;
         }
 
@@ -283,5 +283,11 @@ final class RoutineRun extends Model implements Identifiable, LockingModel, Root
     public function uidProbeRunSignInAttempts(): HasMany
     {
         return $this->hasMany(SignInAttempt::class, 'uid_probe_run_id');
+    }
+
+    /** @param  array<array-key, mixed>  $observation */
+    private function hasAlreadyObserved(array $observation): bool
+    {
+        return $this->last_observation === $observation;
     }
 }

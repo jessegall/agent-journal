@@ -6,6 +6,7 @@ namespace App\Http\Pages\Resolvers;
 
 use App\Access\Models\User;
 use App\Resolvers\Access\UserResolver;
+use App\Support\Reflection\Reflector;
 use App\Support\Resolver\AbstractResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Auth\Guard;
@@ -37,10 +38,13 @@ final class AuthenticatedUserResolver extends AbstractResolver
     {
         $signedIn = $this->guard->user();
 
-        if (! $signedIn instanceof User) {
+        if ($signedIn === null) {
             return None::create();
         }
 
-        return UserResolver::option($signedIn->id)->resolve();
+        $type = Reflector::of(User::class);
+        $user = $type->asInstance($signedIn);
+
+        return $user->flatMap(static fn (User $actor): Option => UserResolver::option($actor->id)->resolve());
     }
 }

@@ -67,10 +67,23 @@ final readonly class RoutineAdmission
     {
         $run = $this->find($type, $subjectKey);
 
-        if ($run !== null && ($run->version !== $type->version || RoutinePayload::canonical($run->input) !== $input)) {
+        if ($this->hasDifferentRunInput($run, $type, $input)) {
             throw RoutinePayloadInvalid::forType($type->key());
         }
 
         return $run;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $input
+     * @phpstan-assert-if-true !=null $run
+     */
+    private function hasDifferentRunInput(
+        \App\Bus\Routines\Models\RoutineRun|null $run,
+        \App\Bus\Routines\RoutineType $type,
+        array $input,
+    ): bool
+    {
+        return $run !== null && ($run->version !== $type->version || RoutinePayload::canonical($run->input) !== $input);
     }
 }

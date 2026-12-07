@@ -17,10 +17,16 @@ trait ReadsOptionalOption
     {
         $value = $this->option($name);
 
-        if (! is_string($value)) {
+        if (! $this->isValueText($value)) {
             return null;
         }
 
         return $value;
+    }
+
+    /** @phpstan-assert-if-true string $value */
+    private function isValueText(mixed $value): bool
+    {
+        return is_string($value);
     }
 }

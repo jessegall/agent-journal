@@ -50,7 +50,7 @@ final readonly class Transaction
     public function rollBackLeftOpen(): void
     {
         foreach ($this->databases->getConnections() as $connection) {
-            if ($connection->transactionLevel() > 0) {
+            if ($this->hasOpenTransaction($connection)) {
                 $connection->rollBack(0);
             }
         }
@@ -103,5 +103,10 @@ final readonly class Transaction
         $this->apply($connection, $options);
 
         return $work();
+    }
+
+    private function hasOpenTransaction(\Illuminate\Database\Connection $connection): bool
+    {
+        return $connection->transactionLevel() > 0;
     }
 }

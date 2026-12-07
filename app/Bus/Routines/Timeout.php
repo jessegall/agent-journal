@@ -14,7 +14,7 @@ final readonly class Timeout implements WaitRequest
     {
         $deadline = $context->deadline($this->seconds);
 
-        if ($this->request instanceof Action) {
+        if ($this->isAction()) {
             $action = $context->action($this->request);
 
             $input = [
@@ -33,5 +33,11 @@ final readonly class Timeout implements WaitRequest
         ];
 
         return $context->describe('timed-await', $input, $deadline, $this->request);
+    }
+
+    /** @phpstan-assert-if-true Action $this->request */
+    private function isAction(): bool
+    {
+        return $this->request instanceof Action;
     }
 }

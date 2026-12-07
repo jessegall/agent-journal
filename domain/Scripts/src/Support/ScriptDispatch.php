@@ -43,7 +43,9 @@ final readonly class ScriptDispatch
 
     public function parse(ScriptLine $line): DispatchOperand
     {
-        if (preg_match('/^([A-Za-z_][\w.]*)\((.*)\)$/D', $line->operand, $pieces) !== 1) {
+        $hasInvocation = preg_match('/^([A-Za-z_][\w.]*)\((.*)\)$/D', $line->operand, $pieces) === 1;
+
+        if (! $hasInvocation) {
             throw self::invalid($line->operandSource);
         }
 
@@ -71,7 +73,7 @@ final readonly class ScriptDispatch
         $supplied = $this->assertArguments($call, $parameters, $fields, $range);
 
         foreach ($parameters as $name => $parameter) {
-            if (! isset($supplied[$name]) && ! $parameter->isOptional()) {
+            if ($this->hasMissingRequiredArgument($supplied, $name, $parameter)) {
                 throw self::invalid($range);
             }
         }
@@ -125,7 +127,7 @@ final readonly class ScriptDispatch
 
         $type = $declared->get();
 
-        if ($type->accepts($value) || ($type->isNamedAs('float') && is_int($value))) {
+        if ($this->acceptsArgument($type, $value)) {
             return $value;
         }
 
@@ -138,17 +140,17 @@ final readonly class ScriptDispatch
 
             $declaration = $candidate->get();
 
-            if ($declaration->isEnum() && (is_string($value) || is_int($value))) {
+            if ($this->canReadEnumValue($declaration, $value)) {
                 foreach ($declaration->cases() as $case) {
                     $member = $case->value();
 
-                    if ($case->name() === $value || ($member instanceof BackedEnum && $member->value === $value)) {
+                    if ($this->matchesEnumCase($case, $value, $member)) {
                         return $member;
                     }
                 }
             }
 
-            if (is_array($value) && self::isValueClass($declaration)) {
+            if ($this->hasValueFields($value, $declaration)) {
                 return $class::from($value);
             }
         }
@@ -176,7 +178,7 @@ final readonly class ScriptDispatch
 
     private function isInputTypeAccepted(DeclaredType $type, string $given, bool $allowsNull): bool
     {
-        if ($allowsNull && ! $type->allowsNull) {
+        if ($this->hasUnexpectedNull($allowsNull, $type)) {
             return false;
         }
 
@@ -207,7 +209,7 @@ final readonly class ScriptDispatch
             $type = $parameter->type();
             $value = $argument->literal;
 
-            if ($argument->path === []) {
+            if ($this->hasLiteralArgument($argument)) {
                 $value = $this->literal($value, $type, $range);
             } else {
                 $value = ScriptCatalogue::field($input, implode('.', $argument->path));
@@ -226,14 +228,16 @@ final readonly class ScriptDispatch
         $cursor = 0;
 
         while ($cursor < strlen($body)) {
-            if (preg_match(self::ARGUMENT, $body, $match, PREG_UNMATCHED_AS_NULL, $cursor) !== 1) {
+            $hasArgument = preg_match(self::ARGUMENT, $body, $match, PREG_UNMATCHED_AS_NULL, $cursor) === 1;
+
+            if (! $hasArgument) {
                 throw self::invalid($range);
             }
 
             $cursor += strlen($match[0]);
             $name = $match[1];
 
-            if (isset($arguments[$name])) {
+            if ($this->hasDuplicateArgument($arguments, $name)) {
                 throw self::invalid($range);
             }
 
@@ -266,7 +270,7 @@ final readonly class ScriptDispatch
             $supplied[$argument->name] = true;
             $type = $parameter->type();
 
-            if ($argument->path === []) {
+            if ($this->hasLiteralArgument($argument)) {
                 $this->literal($argument->literal, $type, $range);
 
                 continue;
@@ -275,11 +279,72 @@ final readonly class ScriptDispatch
             $path = implode('.', $argument->path);
             $field = $fields[$path] ?? throw self::invalid($range);
 
-            if (! $field->isNamed() || ! $this->isInputAccepted($type, $field->name(), $field->allowsNull)) {
+            if ($this->hasIncompatibleInput($field, $type)) {
                 throw self::invalid($range);
             }
         }
 
         return $supplied;
+    }
+
+    /** @param  array<array-key, mixed>  $supplied */
+    private function hasMissingRequiredArgument(
+        array $supplied,
+        string $name,
+        \App\Support\Reflection\ReflectedParameter $parameter,
+    ): bool
+    {
+        return ! isset($supplied[$name]) && ! $parameter->isOptional();
+    }
+
+    private function acceptsArgument(\App\Support\Reflection\DeclaredType $type, mixed $value): bool
+    {
+        return $type->accepts($value) || ($type->isNamedAs('float') && is_int($value));
+    }
+
+    /** @param  \App\Support\Reflection\Reflector<*>  $declaration */
+    private function canReadEnumValue(\App\Support\Reflection\Reflector $declaration, mixed $value): bool
+    {
+        return $declaration->isEnum() && (is_string($value) || is_int($value));
+    }
+
+    private function matchesEnumCase(
+        \App\Support\Reflection\ReflectedEnumCase $case,
+        int|string $value,
+        \UnitEnum $member,
+    ): bool
+    {
+        return $case->name() === $value || ($member instanceof BackedEnum && $member->value === $value);
+    }
+
+    /**
+     * @param  \App\Support\Reflection\Reflector<*>  $declaration
+     * @phpstan-assert-if-true =array<array-key, mixed> $value
+     */
+    private function hasValueFields(mixed $value, \App\Support\Reflection\Reflector $declaration): bool
+    {
+        return is_array($value) && self::isValueClass($declaration);
+    }
+
+    private function hasUnexpectedNull(bool $allowsNull, \App\Support\Reflection\DeclaredType $type): bool
+    {
+        return $allowsNull && ! $type->allowsNull;
+    }
+
+    private function hasLiteralArgument(\Domain\Scripts\Data\DispatchArgument $argument): bool
+    {
+        return $argument->path === [];
+    }
+
+    /** @param  array<array-key, mixed>  $arguments */
+    private function hasDuplicateArgument(array $arguments, string|null $name = null): bool
+    {
+        return isset($arguments[$name]);
+    }
+
+    /** @param  \PhpOption\Option<*>  $type */
+    private function hasIncompatibleInput(\App\Support\Reflection\DeclaredType $field, \PhpOption\Option $type): bool
+    {
+        return ! $field->isNamed() || ! $this->isInputAccepted($type, $field->name(), $field->allowsNull);
     }
 }

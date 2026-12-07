@@ -34,7 +34,7 @@ final class AtLeastSumOfRule implements DataAwareRule, ValidationRule
     {
         $amounts = array_map($this->amountOf(...), $this->items());
 
-        if (! is_numeric($value) || $value >= array_sum($amounts)) {
+        if ($this->needsNoSumValidation($value, $amounts)) {
             return;
         }
 
@@ -48,7 +48,7 @@ final class AtLeastSumOfRule implements DataAwareRule, ValidationRule
     {
         $items = data_get($this->data, $this->list);
 
-        if (! is_array($items)) {
+        if (! $this->isItemsArray($items)) {
             return [];
         }
 
@@ -59,10 +59,27 @@ final class AtLeastSumOfRule implements DataAwareRule, ValidationRule
     {
         $amount = data_get($item, $this->field);
 
-        if (is_numeric($amount)) {
+        if ($this->isNumericAmount($amount)) {
             return $amount + 0;
         }
 
         return 0;
+    }
+
+    /** @phpstan-assert-if-true array<array-key, mixed> $items */
+    private function isItemsArray(mixed $items): bool
+    {
+        return is_array($items);
+    }
+
+    /** @param  array<array-key, mixed>  $amounts */
+    private function needsNoSumValidation(mixed $value, array $amounts): bool
+    {
+        return ! is_numeric($value) || $value >= array_sum($amounts);
+    }
+
+    private function isNumericAmount(mixed $amount): bool
+    {
+        return is_numeric($amount);
     }
 }

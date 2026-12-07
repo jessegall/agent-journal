@@ -78,7 +78,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
         $options = $this->startableOptions($command);
         $session = $this->changeableSession();
 
-        if ($session !== null && self::isModelChange($session, $options)) {
+        if ($this->isSessionModelChange($session, $options)) {
             yield new ChangeAgentRunSettingsCommand($session->agent_id, $session->id, $command->model);
 
             return;
@@ -182,5 +182,14 @@ final readonly class SwitchAgentHandler implements CommandHandler
         $this->assertChangeable($session);
 
         return $session;
+    }
+
+    /** @phpstan-assert-if-true !=null $session */
+    private function isSessionModelChange(
+        \App\Agents\Models\AgentSession|null $session,
+        \App\Sessions\Dtos\SessionOptions $options,
+    ): bool
+    {
+        return $session !== null && self::isModelChange($session, $options);
     }
 }

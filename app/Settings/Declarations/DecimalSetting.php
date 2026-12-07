@@ -59,15 +59,11 @@ final readonly class DecimalSetting implements Setting
     ): self {
         SettingKey::assertValidDeclaration($key, $label);
 
-        if ($precision < 1
-            || $precision > self::MOST_DIGITS
-            || $scale < 0
-            || $scale > self::MOST_FRACTIONAL_DIGITS
-            || $scale > $precision) {
+        if (self::hasInvalidPrecisionOrScale($precision, $scale)) {
             throw SettingDeclarationInvalid::badDigits($key, self::MOST_DIGITS, self::MOST_FRACTIONAL_DIGITS);
         }
 
-        if ($minimum !== null && $maximum !== null && $minimum->isGreaterThan($maximum)) {
+        if (self::hasReversedBounds($minimum, $maximum)) {
             throw SettingDeclarationInvalid::badBounds($key);
         }
 
@@ -111,14 +107,11 @@ final readonly class DecimalSetting implements Setting
     {
         $scaled = $input->toScale($this->scale);
 
-        if ($scaled->precision() > $this->precision) {
+        if ($this->exceedsPrecision($scaled)) {
             throw DecimalInvalid::tooManyDigits($this->precision);
         }
 
-        if ($this->minimum !== null
-            && $scaled->isLessThan($this->minimum)
-            || $this->maximum !== null
-            && $scaled->isGreaterThan($this->maximum)) {
+        if ($this->isOutsideBounds($scaled)) {
             throw DecimalInvalid::outOfBounds();
         }
 
@@ -159,5 +152,39 @@ final readonly class DecimalSetting implements Setting
         } catch (DecimalInvalid $cause) {
             throw SettingDeclarationInvalid::defaultOutOfBounds($this->key, previous: $cause);
         }
+    }
+
+    private function exceedsPrecision(\App\Settings\Dtos\Decimal $scaled): bool
+    {
+        return $scaled->precision() > $this->precision;
+    }
+
+    private static function hasInvalidPrecisionOrScale(int $precision, int $scale): bool
+    {
+        return $precision < 1
+            || $precision > self::MOST_DIGITS
+            || $scale < 0
+            || $scale > self::MOST_FRACTIONAL_DIGITS
+            || $scale > $precision;
+    }
+
+    /**
+     * @phpstan-assert-if-true !=null $minimum
+     * @phpstan-assert-if-true !=null $maximum
+     */
+    private static function hasReversedBounds(
+        \App\Settings\Dtos\Decimal|null $minimum = null,
+        \App\Settings\Dtos\Decimal|null $maximum = null,
+    ): bool
+    {
+        return $minimum !== null && $maximum !== null && $minimum->isGreaterThan($maximum);
+    }
+
+    private function isOutsideBounds(\App\Settings\Dtos\Decimal $scaled): bool
+    {
+        return $this->minimum !== null
+            && $scaled->isLessThan($this->minimum)
+            || $this->maximum !== null
+            && $scaled->isGreaterThan($this->maximum);
     }
 }

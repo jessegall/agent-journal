@@ -15,7 +15,7 @@ final readonly class UlidListRule implements ValidationRule
 {
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        if (is_array($value) && array_is_list($value) && array_all($value, self::isUlid(...))) {
+        if ($this->isUlidList($value)) {
             return;
         }
 
@@ -25,5 +25,11 @@ final readonly class UlidListRule implements ValidationRule
     private static function isUlid(mixed $item): bool
     {
         return is_string($item) && Str::isUlid($item);
+    }
+
+    /** @phpstan-assert-if-true =array<array-key, mixed> $value */
+    private function isUlidList(mixed $value): bool
+    {
+        return is_array($value) && array_is_list($value) && array_all($value, self::isUlid(...));
     }
 }

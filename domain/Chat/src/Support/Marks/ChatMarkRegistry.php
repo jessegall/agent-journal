@@ -73,7 +73,7 @@ final class ChatMarkRegistry
      */
     private function assertMarkable(string $event): void
     {
-        if (! $this->reflectors->find($event)->isDefined() || ! $this->reflectors->is($event, Event::class)) {
+        if ($this->hasInvalidEventClass($event)) {
             throw InvalidChatMarkRegistration::notEvent($event);
         }
     }
@@ -99,5 +99,10 @@ final class ChatMarkRegistry
     private function hasNearerThan(string $key, array $matching): bool
     {
         return array_any($matching, fn (string $other) => $this->reflectors->isSubclassOf($other, $key));
+    }
+
+    private function hasInvalidEventClass(string $event): bool
+    {
+        return ! $this->reflectors->find($event)->isDefined() || ! $this->reflectors->is($event, Event::class);
     }
 }

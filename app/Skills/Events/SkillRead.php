@@ -37,12 +37,17 @@ final readonly class SkillRead implements RecordedChange, SkillEvent, SkillSessi
     {
         $entry = $this->origin->permissionSubject;
 
-        if ($entry->type !== SkillReadEntry::linkType()) {
+        if ($this->hasWrongEntryType($entry)) {
             return false;
         }
 
         $agent = AgentResolver::option($recipient->actorId())->resolve();
 
         return $agent->filter(static fn (Agent $found) => $found->hasSkillRead($entry->id))->isDefined();
+    }
+
+    private function hasWrongEntryType(\App\Support\Data\RecordIdentity $entry): bool
+    {
+        return $entry->type !== SkillReadEntry::linkType();
     }
 }

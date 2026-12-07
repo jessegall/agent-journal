@@ -35,7 +35,7 @@ final readonly class HandleStartSignInContainer
         $found = $this->finder->inspect($action->container->id, $action->attempt);
         $current = $this->preparation->describe($attempt);
 
-        if ($found === null || ! $found->matchesStart($current->digest())) {
+        if ($this->hasNoMatchingContainer($found, $current)) {
             throw RoutineActionFailed::withCode('sign_in_container_changed');
         }
 
@@ -48,9 +48,24 @@ final readonly class HandleStartSignInContainer
         } catch (RequestException|ConnectionException $failure) {
             $after = $this->finder->inspect($found->id, $action->attempt);
 
-            if ($after === null || $after->state->isCreatedOnly()) {
+            if ($this->hasContainerFailedToStart($after)) {
                 throw RoutineActionFailed::withCode('sign_in_start_unavailable', $failure);
             }
         }
+    }
+
+    /** @phpstan-assert-if-false !=null $found */
+    private function hasNoMatchingContainer(
+        \App\Docker\Dtos\ContainerInspection|null $found,
+        \App\Docker\Dtos\ContainerStart $current,
+    ): bool
+    {
+        return $found === null || ! $found->matchesStart($current->digest());
+    }
+
+    /** @phpstan-assert-if-false !=null $after */
+    private function hasContainerFailedToStart(\App\Docker\Dtos\ContainerInspection|null $after = null): bool
+    {
+        return $after === null || $after->state->isCreatedOnly();
     }
 }

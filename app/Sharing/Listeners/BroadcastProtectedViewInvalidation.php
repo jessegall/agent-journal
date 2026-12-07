@@ -24,10 +24,20 @@ final readonly class BroadcastProtectedViewInvalidation implements Listener
     {
         $userIds = $this->recipients->userIds();
 
-        if ($userIds === []) {
+        if (! $this->hasUserIds($userIds)) {
             return;
         }
 
         yield new ProtectedViewInvalidated($userIds);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $userIds
+     *
+     * @phpstan-assert-if-true !array{} $userIds
+     */
+    private function hasUserIds(array $userIds): bool
+    {
+        return ! ($userIds === []);
     }
 }

@@ -78,7 +78,7 @@ final readonly class ActivityProjection
         $bytes = (string) $this->disks->disk(OutputRecorder::DISK)->get($chunk->storage_path);
         $lines = array_values(array_filter(explode("\n", $bytes), fn (string $line) => trim($line) !== ''));
 
-        if ($lines === []) {
+        if (! $this->hasActivityLines($lines)) {
             return '';
         }
 
@@ -101,5 +101,11 @@ final readonly class ActivityProjection
         }
 
         return $this->latestLineOf($newest);
+    }
+
+    /** @phpstan-assert-if-true !array{} $lines */
+    private function hasActivityLines(mixed $lines): bool
+    {
+        return ! ($lines === []);
     }
 }

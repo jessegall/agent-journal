@@ -109,7 +109,7 @@ final class ShareInstallation extends JournalModel implements RootModel
      */
     private function assertRunNotStale(string $runId): void
     {
-        if ($this->run_id !== null && strcmp($runId, $this->run_id) < 0) {
+        if ($this->hasNewerInstallationRun($runId)) {
             throw GatewayRunStale::for($runId);
         }
     }
@@ -134,5 +134,11 @@ final class ShareInstallation extends JournalModel implements RootModel
     protected function leasedNow(Builder $query): void
     {
         $query->whereNotNull('run_id')->where('run_lease_ends_at', '>', CarbonImmutable::now());
+    }
+
+    /** @phpstan-assert-if-true !=null $this->run_id */
+    private function hasNewerInstallationRun(string $runId): bool
+    {
+        return $this->run_id !== null && strcmp($runId, $this->run_id) < 0;
     }
 }

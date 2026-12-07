@@ -96,7 +96,7 @@ final readonly class StartTaskHandler extends TaskCommandHandler
 
         $unmet = array_values($waits);
 
-        if ($unmet === []) {
+        if (! $this->hasUnmetDependencies($unmet)) {
             return;
         }
 
@@ -124,5 +124,11 @@ final readonly class StartTaskHandler extends TaskCommandHandler
         $run = $this->currentRunOf($task, $actor);
 
         yield new TakeTaskCommand($task->id, $run->run_number);
+    }
+
+    /** @phpstan-assert-if-true !array{} $unmet */
+    private function hasUnmetDependencies(mixed $unmet): bool
+    {
+        return ! ($unmet === []);
     }
 }

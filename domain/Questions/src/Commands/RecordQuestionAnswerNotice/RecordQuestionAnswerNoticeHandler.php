@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\RecordQuestionAnswerNotice;
 
+use App\Actors\ActorReference;
 use App\Actors\Enums\ActorAbility;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Contracts\QuestionTargetHandler;
 use Domain\Questions\Models\Question;
+use Domain\Questions\Models\QuestionAnswerNotice;
 use Domain\Questions\Resolvers\QuestionResolver;
+use PhpOption\Option;
 
 /**
  * An answer to an agent's question keeps the agent's notice beside it, so the answer never stands without it; an
@@ -37,8 +40,14 @@ final readonly class RecordQuestionAnswerNoticeHandler extends QuestionCommandHa
         $sender = $question->sender;
         $written = $question->notice;
 
-        if (ActorAbility::WorksInSessions->isHeldBy($sender) && $written->isEmpty()) {
+        if (self::needsAnswerNotice($sender, $written)) {
             $question->createQuestionAnswerNotice($sender);
         }
+    }
+
+    /** @param Option<QuestionAnswerNotice> $written */
+    private static function needsAnswerNotice(ActorReference $sender, Option $written): bool
+    {
+        return ActorAbility::WorksInSessions->isHeldBy($sender) && $written->isEmpty();
     }
 }

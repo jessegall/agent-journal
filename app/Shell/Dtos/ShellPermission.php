@@ -48,8 +48,7 @@ final class ShellPermission extends Dto
      */
     public function admits(ShellClassSet $classes, array $argv): bool
     {
-        if ($this->isInvocationRefused($argv) || $classes->sharesAnyWith($this->grant->refused)
-            || ! $classes->missingFrom($this->grant->ceiling)->isEmpty()) {
+        if ($this->isOutsideGrant($argv, $classes)) {
             return false;
         }
 
@@ -62,5 +61,12 @@ final class ShellPermission extends Dto
     public function isInvocationRefused(array $argv): bool
     {
         return $this->grant->refusedPatterns->matchesAny($argv);
+    }
+
+    /** @param  array<array-key, mixed>  $argv */
+    private function isOutsideGrant(array $argv, \App\Shell\Data\ShellClassSet $classes): bool
+    {
+        return $this->isInvocationRefused($argv) || $classes->sharesAnyWith($this->grant->refused)
+            || ! $classes->missingFrom($this->grant->ceiling)->isEmpty();
     }
 }

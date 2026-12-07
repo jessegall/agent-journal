@@ -25,10 +25,15 @@ final class BufferedHit extends Dto
     {
         $order = $this->score->compare($other->score);
 
-        if ($order !== 0) {
+        if ($this->hasDifferentOrder($order)) {
             return $order;
         }
 
         return $this->identity->compare($other->identity);
+    }
+
+    private function hasDifferentOrder(int $order): bool
+    {
+        return $order !== 0;
     }
 }

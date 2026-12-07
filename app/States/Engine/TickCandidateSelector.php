@@ -103,7 +103,7 @@ final class TickCandidateSelector
 
         foreach ($stackRecords as $stackRecord) {
             foreach ($stackRecord->frames->all() as $position => $record) {
-                if (count($selected) === $limit) {
+                if ($this->fillsTick($selected, $limit)) {
                     $this->progress = $last;
 
                     return $selected;
@@ -146,13 +146,15 @@ final class TickCandidateSelector
                 continue;
             }
 
-            if ($frame->record->schemaVersion !== $type->schemaVersion) {
+            $hasDifferentSchema = $frame->record->schemaVersion !== $type->schemaVersion;
+
+            if ($hasDifferentSchema) {
                 throw StateSchemaUnknown::for($frame->record->description(), $type->schemaVersion);
             }
 
             $state = $this->builder->restore($type, $frame->record->values);
 
-            if (! $state instanceof FinishingState || ! $state->isFinished()) {
+            if (! $this->hasFinishedWork($state)) {
                 $candidates[] = $this->candidate($frame, $state);
             }
         }
@@ -162,7 +164,7 @@ final class TickCandidateSelector
 
     private function candidate(SelectedFrame $frame, AgentState $state): TickCandidate
     {
-        if (! $state instanceof TickableState) {
+        if (! $this->isTickableState($state)) {
             throw TickableStateMissing::forType($frame->typeKey(), $state::class);
         }
 
@@ -184,10 +186,14 @@ final class TickCandidateSelector
     private function refreshFrame(AgentStackRecord $stackRecord, TickCandidate $candidate): Option
     {
         foreach ($stackRecord->frames->all() as $position => $record) {
-            if ($record->id === $candidate->frameId) {
+            $isCandidateFrame = $record->id === $candidate->frameId;
+
+            if ($isCandidateFrame) {
                 $restored = $this->restore([new SelectedFrame($stackRecord, $record, $position)]);
 
-                if ($restored === []) {
+                $hasRestoredFrame = $restored !== [];
+
+                if (! $hasRestoredFrame) {
                     return None::create();
                 }
 
@@ -196,5 +202,22 @@ final class TickCandidateSelector
         }
 
         return None::create();
+    }
+
+    /** @phpstan-assert-if-true TickableState $state */
+    private function isTickableState(AgentState $state): bool
+    {
+        return $state instanceof TickableState;
+    }
+
+    private function hasFinishedWork(AgentState $state): bool
+    {
+        return $state instanceof FinishingState && $state->isFinished();
+    }
+
+    /** @param  array<array-key, mixed>  $selected */
+    private function fillsTick(array $selected, int $limit): bool
+    {
+        return count($selected) === $limit;
     }
 }

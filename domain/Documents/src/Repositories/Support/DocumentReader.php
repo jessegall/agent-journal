@@ -56,7 +56,7 @@ final readonly class DocumentReader implements DocumentReaderContract
 
         $position = $this->position($cursor, $id, $current, $arguments);
 
-        if (! $position->filters['explicit_revision']) {
+        if (! $this->hasExplicitRevision($position)) {
             $position->assertCurrentRevision($current->number);
         }
 
@@ -69,7 +69,7 @@ final readonly class DocumentReader implements DocumentReaderContract
     {
         $requestedRevision = $arguments->optionalWholeNumber('revision');
 
-        if ($requestedRevision === 0) {
+        if ($this->requestsInitialRevision($requestedRevision)) {
             throw ToolArgumentInvalid::for('revision', 'a positive revision number');
         }
 
@@ -132,7 +132,7 @@ final readonly class DocumentReader implements DocumentReaderContract
         DocumentRevision $current,
         Document $document,
     ): DocumentRevision {
-        if ($position->revision === $current->number) {
+        if ($this->namesCurrentRevision($position, $current)) {
             return $current;
         }
 
@@ -162,7 +162,7 @@ final readonly class DocumentReader implements DocumentReaderContract
         Collection $page,
         McpReadContinuation $position,
     ): array {
-        if ($last === null || $matching->count() <= $page->count()) {
+        if ($this->hasNoFurtherMatches($last, $matching, $page)) {
             return [];
         }
 
@@ -210,5 +210,37 @@ final readonly class DocumentReader implements DocumentReaderContract
                 $card,
             ),
         };
+    }
+
+    private function namesCurrentRevision(
+        \App\Mcp\Support\McpReadContinuation $position,
+        \Domain\Documents\Models\DocumentRevision $current,
+    ): bool
+    {
+        return $position->revision === $current->number;
+    }
+
+    private function hasExplicitRevision(\App\Mcp\Support\McpReadContinuation $position): bool
+    {
+        return (bool) ($position->filters['explicit_revision']);
+    }
+
+    private function requestsInitialRevision(int|null $requestedRevision = null): bool
+    {
+        return $requestedRevision === 0;
+    }
+
+    /**
+     * @param  \Illuminate\Database\Eloquent\Collection<*, *>  $matching
+     * @param  \Illuminate\Database\Eloquent\Collection<*, *>  $page
+     * @phpstan-assert-if-false !=null $last
+     */
+    private function hasNoFurtherMatches(
+        \Domain\Documents\Models\DocumentRevision|null $last,
+        \Illuminate\Database\Eloquent\Collection $matching,
+        \Illuminate\Database\Eloquent\Collection $page,
+    ): bool
+    {
+        return $last === null || $matching->count() <= $page->count();
     }
 }

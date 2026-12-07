@@ -82,12 +82,12 @@ final readonly class FrameRecord
      */
     private static function orderedValues(array $values): array
     {
-        if (! array_is_list($values)) {
+        if (! self::hasListValues($values)) {
             ksort($values, SORT_STRING);
         }
 
         foreach ($values as $key => $value) {
-            if (is_array($value)) {
+            if (self::isNestedValue($value)) {
                 $values[$key] = self::orderedValues($value);
             }
         }
@@ -101,5 +101,17 @@ final readonly class FrameRecord
     public function description(): string
     {
         return "The frame {$this->id} of {$this->typeKey} is stored in version {$this->schemaVersion}";
+    }
+
+    /** @param  array<array-key, mixed>  $values */
+    private static function hasListValues(array $values): bool
+    {
+        return (bool) (array_is_list($values));
+    }
+
+    /** @phpstan-assert-if-true array<array-key, mixed> $value */
+    private static function isNestedValue(mixed $value): bool
+    {
+        return is_array($value);
     }
 }

@@ -276,7 +276,7 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
      */
     public function assertAtRevision(int $expectedRevision): void
     {
-        if ($this->revision !== $expectedRevision) {
+        if ($this->hasChangedRevision($expectedRevision)) {
             throw PhaseRevisionChanged::for($this->number, $expectedRevision, $this->revision);
         }
     }
@@ -403,5 +403,10 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
     public function numberGroup(): BelongsTo
     {
         return $this->belongsTo(NumberGroup::class, 'number_group_id');
+    }
+
+    private function hasChangedRevision(int $expectedRevision): bool
+    {
+        return $this->revision !== $expectedRevision;
     }
 }

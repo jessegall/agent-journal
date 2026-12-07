@@ -52,7 +52,7 @@ final readonly class ServiceLogReader
         $log = FilePath::in(RootFolder::Project, "{$this->serviceLogs}/{$name}.log");
         $isListed = $this->faults->read(CarbonImmutable::now())->configures($name);
 
-        if (! $isListed || ! $this->files->exists($log)) {
+        if ($this->hasNoReadableLog($isListed, $log)) {
             return $this->noLog();
         }
 
@@ -86,11 +86,21 @@ final readonly class ServiceLogReader
     private function containerNamed(string $name): ContainerSummary|null
     {
         foreach ($this->docker->listContainers() as $container) {
-            if ($container->name() === $name) {
+            if ($this->hasContainerName($container, $name)) {
                 return $container;
             }
         }
 
         return null;
+    }
+
+    private function hasContainerName(\App\Docker\Dtos\ContainerSummary $container, string $name): bool
+    {
+        return $container->name() === $name;
+    }
+
+    private function hasNoReadableLog(bool $isListed, \App\Support\Files\Dtos\FilePath $log): bool
+    {
+        return ! $isListed || ! $this->files->exists($log);
     }
 }

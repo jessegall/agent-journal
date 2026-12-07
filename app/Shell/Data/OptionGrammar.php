@@ -51,7 +51,7 @@ final class OptionGrammar extends Data
      */
     public function matches(string $word): bool
     {
-        if (in_array($word, $this->names, true)) {
+        if ($this->isNamedOption($word)) {
             return true;
         }
 
@@ -85,5 +85,10 @@ final class OptionGrammar extends Data
             $this->names,
             fn (string $name) => str_starts_with($name, '--') && str_starts_with($word, "{$name}="),
         );
+    }
+
+    private function isNamedOption(string $word): bool
+    {
+        return in_array($word, $this->names, true);
     }
 }

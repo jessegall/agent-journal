@@ -30,7 +30,7 @@ final readonly class SettleProjectFolderHandler implements CommandHandler
 
         $folder = $this->folder->resolve();
 
-        if ($receipt->identity === null || ! $receipt->capabilities->allowsDirectRead) {
+        if ($this->hasNoReadableFolder($receipt)) {
             $folder->fail($receipt->operationId, $receipt->generation, $receipt->diagnostic ?? 'direct_read_refused');
 
             return;
@@ -50,5 +50,10 @@ final readonly class SettleProjectFolderHandler implements CommandHandler
             $writeDiagnostic,
             $worktreeDiagnostic,
         );
+    }
+
+    private function hasNoReadableFolder(\App\Projects\Data\ProjectFolderReceiptData $receipt): bool
+    {
+        return $receipt->identity === null || ! $receipt->capabilities->allowsDirectRead;
     }
 }

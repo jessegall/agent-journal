@@ -54,8 +54,13 @@ final class NumberedTypeRegistry
     /** @param class-string $model */
     private function assertHasNumber(string $model): void
     {
-        if (! in_array(HasNumber::class, class_uses_recursive($model), true)) {
+        if (! $this->hasNumbering($model)) {
             throw NumberedModelInvalid::notNumbered($model);
         }
+    }
+
+    private function hasNumbering(string $model): bool
+    {
+        return in_array(HasNumber::class, class_uses_recursive($model), true);
     }
 }

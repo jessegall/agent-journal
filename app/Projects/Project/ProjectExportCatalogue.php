@@ -61,7 +61,7 @@ final readonly class ProjectExportCatalogue
     public function find(string $id): Option
     {
         foreach ($this->all() as $export) {
-            if ($export->id === $id) {
+            if ($this->hasExportId($export, $id)) {
                 return Some::create($export);
             }
         }
@@ -99,12 +99,12 @@ final readonly class ProjectExportCatalogue
     {
         $requested = array_map(fn (ProjectExport $export) => $export->id, $this->exportsIn($this->requested));
 
-        if (in_array($id, $requested, true)) {
+        if ($this->isRequestedProject($id, $requested)) {
             throw ProjectFolderRefused::exportRequested($id);
         }
 
         foreach ($this->knownExports() as $known) {
-            if ($known->hostPath === $hostPath) {
+            if ($this->hasHostPath($known, $hostPath)) {
                 throw ProjectFolderRefused::folderLinked($known->id);
             }
         }
@@ -131,7 +131,7 @@ final readonly class ProjectExportCatalogue
      */
     public function requestManaged(string $id): void
     {
-        if (in_array($id, $this->managedIds(), true)) {
+        if ($this->isManagedProject($id)) {
             return;
         }
 
@@ -161,12 +161,19 @@ final readonly class ProjectExportCatalogue
         $exports = [];
 
         foreach ($lines as $line) {
-            if (preg_match('/^([a-z0-9][a-z0-9-]*) (\/.*)$/', trim($line), $pieces) === 1) {
+            $hasExport = preg_match('/^([a-z0-9][a-z0-9-]*) (\/.*)$/', trim($line), $pieces) === 1;
+
+            if ($hasExport) {
                 $exports[] = new ProjectExport($pieces[1], $pieces[2], "{$this->daemonRoot}/{$pieces[1]}");
             }
         }
 
         return $exports;
+    }
+
+    private function hasHostPath(ProjectExport $export, string $hostPath): bool
+    {
+        return $export->hostPath === $hostPath;
     }
 
     /** @return list<ProjectExport> */
@@ -192,5 +199,21 @@ final readonly class ProjectExportCatalogue
             ...$known,
             ...$managed,
         ];
+    }
+
+    /** @param  array<array-key, mixed>  $requested */
+    private function isRequestedProject(string $id, array $requested): bool
+    {
+        return in_array($id, $requested, true);
+    }
+
+    private function isManagedProject(string $id): bool
+    {
+        return in_array($id, $this->managedIds(), true);
+    }
+
+    private function hasExportId(\App\Projects\Dtos\ProjectExport $export, string $id): bool
+    {
+        return $export->id === $id;
     }
 }

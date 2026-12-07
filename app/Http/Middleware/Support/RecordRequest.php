@@ -65,7 +65,7 @@ final readonly class RecordRequest
         $startedAt = $request->attributes->get(self::STARTED_AT);
         $reads = $request->attributes->get(self::READS);
 
-        if (! is_int($startedAt) || ! $reads instanceof ReadCount) {
+        if ($this->hasMissingReadTiming($startedAt, $reads)) {
             return;
         }
 
@@ -99,5 +99,14 @@ final readonly class RecordRequest
         if (! RequestLogReading::isMarked($request)) {
             $this->events->dispatch(new PageDataChanged(PageData::RequestLog));
         }
+    }
+
+    /**
+     * @phpstan-assert-if-false =int $startedAt
+     * @phpstan-assert-if-false =\App\Support\Reads\Dtos\ReadCount $reads
+     */
+    private function hasMissingReadTiming(mixed $startedAt, mixed $reads): bool
+    {
+        return ! is_int($startedAt) || ! $reads instanceof ReadCount;
     }
 }

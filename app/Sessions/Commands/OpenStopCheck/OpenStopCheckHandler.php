@@ -50,9 +50,17 @@ final readonly class OpenStopCheckHandler implements CommandHandler
         $attempt = $this->check->resolve();
 
         // A stop with no conditions has nothing to wait on: it passes as it opens.
-        if ($policy->stopConditions->isEmpty() && ! $attempt->isSettled()) {
+        if ($this->needsEmptyStopCheckSettled($policy, $attempt)) {
             $attempt->settle(StopCheckStatus::Passed, self::NO_CONDITIONS_SUBMISSION, '');
             $attempt->certify();
         }
+    }
+
+    private function needsEmptyStopCheckSettled(
+        \App\Sessions\Dtos\StartPolicy $policy,
+        \App\Sessions\Models\StopCheck $attempt,
+    ): bool
+    {
+        return $policy->stopConditions->isEmpty() && ! $attempt->isSettled();
     }
 }

@@ -59,21 +59,33 @@ trait PublicationArguments
     {
         $sources = $arguments->optionalList('source_references');
 
-        if (count($sources) > 50) {
+        if ($this->exceedsSourceLimit($sources)) {
             throw ToolArgumentInvalid::for('source_references', 'at most 50 record references');
         }
 
         return array_map($this->source(...), $sources);
     }
 
+    /** @param list<string> $sources */
+    private function exceedsSourceLimit(array $sources): bool
+    {
+        return count($sources) > 50;
+    }
+
     private function source(string $reference): RecordIdentity
     {
         $pieces = explode(':', $reference, 2);
 
-        if (count($pieces) !== 2) {
+        if ($this->hasInvalidCursorParts($pieces)) {
             throw ToolArgumentInvalid::for('source_references', 'a list of record aliases and ids joined by a colon');
         }
 
         return RecordIdentity::read($pieces[0], strtolower($pieces[1]));
+    }
+
+    /** @param  array<array-key, mixed>  $pieces */
+    private function hasInvalidCursorParts(array $pieces): bool
+    {
+        return count($pieces) !== 2;
     }
 }

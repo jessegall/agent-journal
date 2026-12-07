@@ -150,10 +150,15 @@ final class WorkAllowance implements WorkAllowanceContract
      */
     private static function charged(string $work, int $spent, int $count, int $allowance): int
     {
-        if ($spent + $count > $allowance) {
+        if (self::exceedsAllowance($spent, $count, $allowance)) {
             throw WorkBudgetSpent::of($work, $allowance);
         }
 
         return $spent + $count;
+    }
+
+    private static function exceedsAllowance(int $spent, int $count, int $allowance): bool
+    {
+        return $spent + $count > $allowance;
     }
 }

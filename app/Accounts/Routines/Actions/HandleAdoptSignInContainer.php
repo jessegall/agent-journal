@@ -40,10 +40,19 @@ final readonly class HandleAdoptSignInContainer
 
         $found = $this->finder->inspect($container->id, $input);
 
-        if ($found === null || ! $found->matchesStart($container->digest())) {
+        if ($this->hasNoMatchingContainer($found, $container)) {
             throw RoutineActionFailed::withCode('sign_in_container_unavailable');
         }
 
         return $container;
+    }
+
+    /** @phpstan-assert-if-false !=null $found */
+    private function hasNoMatchingContainer(
+        \App\Docker\Dtos\ContainerInspection|null $found,
+        \App\Drivers\Routines\Data\ContainerReference $container,
+    ): bool
+    {
+        return $found === null || ! $found->matchesStart($container->digest());
     }
 }

@@ -40,7 +40,7 @@ final class InstallShippedReadersCommand extends Command
         $selection = ProjectSelection::of($this->project()->id);
         $installed = $projects->within($selection, fn () => $this->installMatching($readers, $commands));
 
-        if ($installed === []) {
+        if (! $this->hasInstalled($installed)) {
             $this->line('No installed tool matches a shipped reader.');
 
             return self::SUCCESS;
@@ -67,11 +67,21 @@ final class InstallShippedReadersCommand extends Command
                 continue;
             }
 
-            if ($commands->run(new InstallShippedReaderCommand($reader, base_path()))->get()) {
+            $root = base_path();
+            $command = new InstallShippedReaderCommand($reader, $root);
+            $installedReader = $commands->run($command)->get();
+
+            if ($installedReader) {
                 $done[] = $reader->tool;
             }
         }
 
         return $done;
+    }
+
+    /** @phpstan-assert-if-true !array{} $installed */
+    private function hasInstalled(mixed $installed): bool
+    {
+        return ! ($installed === []);
     }
 }

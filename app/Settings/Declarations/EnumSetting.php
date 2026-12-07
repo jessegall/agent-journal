@@ -158,7 +158,7 @@ final readonly class EnumSetting implements OptionSetting
 
     private static function caseLabel(BackedEnum $case): string
     {
-        if ($case instanceof ChoiceLabel) {
+        if (self::isChoiceLabel($case)) {
             return $case->label();
         }
 
@@ -178,10 +178,22 @@ final readonly class EnumSetting implements OptionSetting
             throw SettingDeclarationInvalid::defaultNotAnOption($key);
         }
 
-        if ($type->backingType()->get() === 'int') {
+        if (self::hasIntegerBacking($type)) {
             return SettingType::Integer;
         }
 
         return SettingType::String;
+    }
+
+    /** @phpstan-assert-if-true ChoiceLabel $case */
+    private static function isChoiceLabel(BackedEnum $case): bool
+    {
+        return $case instanceof ChoiceLabel;
+    }
+
+    /** @param  \App\Support\Reflection\Reflector<*>  $type */
+    private static function hasIntegerBacking(\App\Support\Reflection\Reflector $type): bool
+    {
+        return $type->backingType()->get() === 'int';
     }
 }

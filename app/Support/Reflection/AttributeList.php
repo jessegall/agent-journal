@@ -33,7 +33,7 @@ final class AttributeList implements Countable, IteratorAggregate
      */
     public function first(): Option
     {
-        if ($this->entries === []) {
+        if (! $this->hasEntries()) {
             return None::create();
         }
 
@@ -61,5 +61,11 @@ final class AttributeList implements Countable, IteratorAggregate
         foreach ($this->entries as $entry) {
             yield $entry->instance();
         }
+    }
+
+    /** @phpstan-assert-if-true !array{} $this->entries */
+    private function hasEntries(): bool
+    {
+        return ! ($this->entries === []);
     }
 }

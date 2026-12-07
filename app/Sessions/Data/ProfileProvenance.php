@@ -35,11 +35,16 @@ final class ProfileProvenance extends Data
     public function originOf(string $field): PolicyOriginType
     {
         foreach ($this->origins as $origin) {
-            if ($origin->field === $field) {
+            if ($this->hasField($origin, $field)) {
                 return $origin->origin;
             }
         }
 
         throw ProfileFieldUnknown::named($field);
+    }
+
+    private function hasField(\App\Sessions\Data\FieldOrigin $origin, string $field): bool
+    {
+        return $origin->field === $field;
     }
 }

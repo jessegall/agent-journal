@@ -61,7 +61,7 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
 
         $actor = $command->actor();
 
-        if ($turn->prompt_accepted_at !== null && ActorAbility::WorksInSessions->isHeldBy($actor)) {
+        if ($this->hasAcceptedAsSessionActor($turn, $actor)) {
             foreach ($this->acceptedEditorMessageIds($turn, $actor) as $messageId) {
                 yield new ReadMessageCommand($messageId);
             }
@@ -95,5 +95,13 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
         $accepted = $turn->receivedOrigins([...$origins->keys()->values()]);
 
         return array_map(static fn (string $key) => $origins[$key], $accepted);
+    }
+
+    private function hasAcceptedAsSessionActor(
+        \App\Sessions\Models\SessionTurn $turn,
+        \App\Actors\ActorReference $actor,
+    ): bool
+    {
+        return $turn->prompt_accepted_at !== null && ActorAbility::WorksInSessions->isHeldBy($actor);
     }
 }

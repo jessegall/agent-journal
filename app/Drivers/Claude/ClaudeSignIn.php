@@ -53,7 +53,9 @@ final readonly class ClaudeSignIn implements ContainerSignIn
 
     public function challengeFrom(string $output): SignInChallenge|null
     {
-        if (preg_match('~https://claude\.ai/oauth/authorize\?[^\s\x1b\x07]+~', $output, $match) !== 1) {
+        $hasAuthorizeUrl = preg_match('~https://claude\.ai/oauth/authorize\?[^\s\x1b\x07]+~', $output, $match) === 1;
+
+        if (! $hasAuthorizeUrl) {
             return null;
         }
 

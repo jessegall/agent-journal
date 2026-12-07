@@ -52,7 +52,7 @@ final readonly class UndockSourceHandler extends ChatCommandHandler implements A
 
         $docked = $this->readableEntry($chat, $command);
 
-        if ($docked->isEmpty() || $docked->get()->id !== $entryId) {
+        if ($this->hasDifferentDockEntry($docked, $entryId)) {
             return DockResult::unavailable();
         }
 
@@ -72,5 +72,11 @@ final readonly class UndockSourceHandler extends ChatCommandHandler implements A
         $this->requests->assertReadable($source);
 
         return $chat->dockEntryOf($source);
+    }
+
+    /** @param  \PhpOption\Option<*>  $docked */
+    private function hasDifferentDockEntry(\PhpOption\Option $docked, string $entryId): bool
+    {
+        return $docked->isEmpty() || $docked->get()->id !== $entryId;
     }
 }

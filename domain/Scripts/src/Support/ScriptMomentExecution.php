@@ -119,7 +119,7 @@ final readonly class ScriptMomentExecution implements ScriptMomentRunner
         $effects = $this->dispatches($script, $trigger, $input);
 
         foreach ($effects as $command) {
-            if ($this->admission->admits($command::class)->isAllowed) {
+            if ($this->isCommandAdmitted($command)) {
                 yield $command;
             }
         }
@@ -155,7 +155,7 @@ final readonly class ScriptMomentExecution implements ScriptMomentRunner
     {
         $condition = $instruction->condition();
 
-        if (isset($instruction->successors['passed'])) {
+        if ($this->hasPassedSuccessor($instruction)) {
             return $condition->check($reader->read(...));
         }
 
@@ -167,7 +167,7 @@ final readonly class ScriptMomentExecution implements ScriptMomentRunner
      */
     private function inputClass(string $trigger): string|null
     {
-        if (str_starts_with($trigger, 'EVENT ')) {
+        if ($this->isEventTrigger($trigger)) {
             $name = substr($trigger, 6);
 
             return $this->catalogue->eventTriggers()[$name] ?? null;
@@ -247,13 +247,13 @@ final readonly class ScriptMomentExecution implements ScriptMomentRunner
     /** @return class-string|null */
     private function acceptedInputClass(string $trigger, object $input): string|null
     {
-        if ($input instanceof Event && ! $this->catalogue->acceptsEvent($input)) {
+        if ($this->hasUnacceptedEvent($input)) {
             return null;
         }
 
         $declared = $this->inputClass($trigger);
 
-        if ($declared === null || ! $this->reflectors->make($declared)->isInstance($input)) {
+        if ($this->isUndeclaredInput($declared, $input)) {
             return null;
         }
 
@@ -269,5 +269,33 @@ final readonly class ScriptMomentExecution implements ScriptMomentRunner
         }
 
         return null;
+    }
+
+    private function isEventTrigger(string $trigger): bool
+    {
+        return str_starts_with($trigger, 'EVENT ');
+    }
+
+    private function hasPassedSuccessor(\Domain\Scripts\Data\Instruction $instruction): bool
+    {
+        return isset($instruction->successors['passed']);
+    }
+
+    /** @param  \App\Bus\Contracts\Command<*>  $command */
+    private function isCommandAdmitted(\App\Bus\Contracts\Command $command): bool
+    {
+        return (bool) ($this->admission->admits($command::class)->isAllowed);
+    }
+
+    /** @phpstan-assert-if-true =\App\States\Contracts\Events\Event $input */
+    private function hasUnacceptedEvent(object $input): bool
+    {
+        return $input instanceof Event && ! $this->catalogue->acceptsEvent($input);
+    }
+
+    /** @phpstan-assert-if-false !=null $declared */
+    private function isUndeclaredInput(?string $declared, object $input): bool
+    {
+        return $declared === null || ! $this->reflectors->make($declared)->isInstance($input);
     }
 }

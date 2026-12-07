@@ -57,7 +57,7 @@ final readonly class SessionProvenance implements SessionProvenanceContract
     {
         $origins = $this->links->linkedOfType($record, AgentSession::linkType());
 
-        if (count($origins) !== 1) {
+        if ($this->hasUnexpectedOriginCount($origins)) {
             return false;
         }
 
@@ -98,5 +98,11 @@ final readonly class SessionProvenance implements SessionProvenanceContract
     public function fromSession(Builder $records, string $sessionId): Builder
     {
         return $this->links->among($records, new RecordIdentity(AgentSession::linkType(), $sessionId));
+    }
+
+    /** @param  array<array-key, mixed>  $origins */
+    private function hasUnexpectedOriginCount(array $origins): bool
+    {
+        return count($origins) !== 1;
     }
 }

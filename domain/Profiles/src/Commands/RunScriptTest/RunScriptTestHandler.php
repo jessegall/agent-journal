@@ -97,7 +97,7 @@ final readonly class RunScriptTestHandler implements CommandHandler
         $scenario = $this->recordings->pin($command->scenario);
 
         foreach ($scenario->steps as $step) {
-            if (str_starts_with($step->trigger, 'EVENT ')) {
+            if ($this->hasEventTrigger($step)) {
                 $this->events->event($step);
             }
         }
@@ -121,5 +121,10 @@ final readonly class RunScriptTestHandler implements CommandHandler
         $resource = $run->asResource();
 
         return ScriptTestRunReceipt::from($resource);
+    }
+
+    private function hasEventTrigger(\Domain\Scripts\Data\ScriptScenarioStep $step): bool
+    {
+        return str_starts_with($step->trigger, 'EVENT ');
     }
 }

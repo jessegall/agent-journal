@@ -29,7 +29,7 @@ final readonly class RunOutcomeRecorder
 
     private function settle(RunOutcome $kept, RunLogicalResult $result, RunResultSource $source): RunOutcome
     {
-        if (! $source->isAuthoritative() || $kept->isResult($result)) {
+        if ($this->shouldKeepOutcome($source, $kept, $result)) {
             return $kept;
         }
 
@@ -42,5 +42,14 @@ final readonly class RunOutcomeRecorder
         RunResultConflict::create($kept, $result);
 
         return $kept;
+    }
+
+    private function shouldKeepOutcome(
+        \App\Processes\Enums\RunResultSource $source,
+        \App\Processes\Models\RunOutcome $kept,
+        \App\Processes\Enums\RunLogicalResult $result,
+    ): bool
+    {
+        return ! $source->isAuthoritative() || $kept->isResult($result);
     }
 }

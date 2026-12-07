@@ -126,7 +126,7 @@ final class SearchRequest extends Dto
             return self::DEFAULT_LIMIT;
         }
 
-        if ($limit < 1 || $limit > self::LIMIT_MAXIMUM) {
+        if (self::hasInvalidLimit($limit)) {
             throw SearchRequestInvalid::limitOutOfRange(1, self::LIMIT_MAXIMUM);
         }
 
@@ -176,12 +176,23 @@ final class SearchRequest extends Dto
             throw SearchRequestInvalid::withoutWords();
         }
 
-        if ($within !== null && trim($within) === '') {
+        if (self::hasBlankScope($within)) {
             throw SearchRequestInvalid::blankScope();
         }
 
         $scope = self::scope($within);
 
         return new self(SearchRequestType::Fresh, SearchText::fromInput($query), $scope, $checkedLimit);
+    }
+
+    private static function hasInvalidLimit(int $limit): bool
+    {
+        return $limit < 1 || $limit > self::LIMIT_MAXIMUM;
+    }
+
+    /** @phpstan-assert-if-true !=null $within */
+    private static function hasBlankScope(string|null $within = null): bool
+    {
+        return $within !== null && trim($within) === '';
     }
 }

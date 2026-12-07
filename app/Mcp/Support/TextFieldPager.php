@@ -61,7 +61,7 @@ final readonly class TextFieldPager implements TextFieldPagerContract
      */
     public function page(array $summary, array $text, McpReadContinuation $position, string $selectorName): ToolResult
     {
-        if ($position->filters['text_digest'] !== $this->digest($text)) {
+        if ($this->hasChangedText($position, $text)) {
             throw ContinuationStale::textChanged();
         }
 
@@ -98,7 +98,7 @@ final readonly class TextFieldPager implements TextFieldPagerContract
         int $total,
         string $selectorName,
     ): array {
-        if (! $chunk->hasMore && $field + 1 >= $total) {
+        if ($this->hasReachedLastChunk($chunk, $field, $total)) {
             return [];
         }
 
@@ -113,5 +113,16 @@ final readonly class TextFieldPager implements TextFieldPagerContract
             ),
             $selectorName,
         )];
+    }
+
+    /** @param  array<array-key, mixed>  $text */
+    private function hasChangedText(\App\Mcp\Support\McpReadContinuation $position, array $text): bool
+    {
+        return $position->filters['text_digest'] !== $this->digest($text);
+    }
+
+    private function hasReachedLastChunk(\App\Mcp\Support\TextChunk $chunk, int $field, int $total): bool
+    {
+        return ! $chunk->hasMore && $field + 1 >= $total;
     }
 }

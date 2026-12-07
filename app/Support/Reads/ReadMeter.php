@@ -143,10 +143,16 @@ final class ReadMeter implements ReadMeterContract
 
     private function innermost(): ReadTally
     {
-        if ($this->open === []) {
+        if (! $this->hasOpenEntries()) {
             return new ReadTally();
         }
 
         return $this->open[array_key_last($this->open)];
+    }
+
+    /** @phpstan-assert-if-true !array{} $this->open */
+    private function hasOpenEntries(): bool
+    {
+        return ! ($this->open === []);
     }
 }

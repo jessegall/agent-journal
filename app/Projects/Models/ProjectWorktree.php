@@ -101,11 +101,11 @@ final class ProjectWorktree extends JournalModel implements RootModel
      */
     public function settle(WorktreeReceiptData $receipt): void
     {
-        if ($this->status !== ProjectWorktreeStatus::Preparing || ! $receipt->replies($this->id, $this->operation_id)) {
+        if ($this->hasStalePreparationReceipt($receipt)) {
             return;
         }
 
-        if ($receipt->diagnostic !== null || $receipt->branch === null) {
+        if ($this->hasFailedPreparation($receipt)) {
             $this->recordSetupFailure($receipt);
 
             return;
@@ -119,7 +119,7 @@ final class ProjectWorktree extends JournalModel implements RootModel
      */
     public function startRemoving(): void
     {
-        if (in_array($this->status, [ProjectWorktreeStatus::Removing, ProjectWorktreeStatus::Removed], true)) {
+        if ($this->isRemovingOrRemoved()) {
             return;
         }
 
@@ -136,7 +136,7 @@ final class ProjectWorktree extends JournalModel implements RootModel
      */
     public function settleRemoval(string $operationId, bool $isRemoved, string|null $diagnostic = null): void
     {
-        if ($this->status !== ProjectWorktreeStatus::Removing || $operationId !== $this->operation_id) {
+        if ($this->hasStaleRemovalReceipt($operationId)) {
             return;
         }
 
@@ -309,5 +309,25 @@ final class ProjectWorktree extends JournalModel implements RootModel
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class, 'project_id');
+    }
+
+    private function isRemovingOrRemoved(): bool
+    {
+        return in_array($this->status, [ProjectWorktreeStatus::Removing, ProjectWorktreeStatus::Removed], true);
+    }
+
+    private function hasStalePreparationReceipt(\App\Projects\Data\WorktreeReceiptData $receipt): bool
+    {
+        return $this->status !== ProjectWorktreeStatus::Preparing || ! $receipt->replies($this->id, $this->operation_id);
+    }
+
+    private function hasFailedPreparation(\App\Projects\Data\WorktreeReceiptData $receipt): bool
+    {
+        return $receipt->diagnostic !== null || $receipt->branch === null;
+    }
+
+    private function hasStaleRemovalReceipt(string $operationId): bool
+    {
+        return $this->status !== ProjectWorktreeStatus::Removing || $operationId !== $this->operation_id;
     }
 }

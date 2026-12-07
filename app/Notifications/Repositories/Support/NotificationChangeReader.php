@@ -68,7 +68,7 @@ final readonly class NotificationChangeReader
 
     private function isOlderThanKept(NotificationScope $scope, int $afterVersion): bool
     {
-        if ($afterVersion >= $scope->mutation_version) {
+        if ($this->hasReachedLatestChange($afterVersion, $scope)) {
             return false;
         }
 
@@ -120,7 +120,7 @@ final readonly class NotificationChangeReader
      */
     private function last(array $examined, int $upper): int
     {
-        if ($examined === []) {
+        if (! $this->hasExaminedChanges($examined)) {
             return $upper;
         }
 
@@ -153,5 +153,20 @@ final readonly class NotificationChangeReader
             'cursor' => NotificationChangeCursor::at($scope->id, $after, $isDone ? $after : $upper)->text(),
             'changes' => $this->itemsOf($record, $examined),
         ]);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $examined
+     *
+     * @phpstan-assert-if-true !array{} $examined
+     */
+    private function hasExaminedChanges(array $examined): bool
+    {
+        return ! ($examined === []);
+    }
+
+    private function hasReachedLatestChange(int $afterVersion, \App\Notifications\Models\NotificationScope $scope): bool
+    {
+        return $afterVersion >= $scope->mutation_version;
     }
 }

@@ -40,26 +40,26 @@ final readonly class ScriptEventFactory
 
     private function field(string $class, mixed $value): mixed
     {
-        if (is_array($value) && $class === ActorReference::class) {
+        if ($this->hasActorReferenceFields($value, $class)) {
             $type = $value['type'] ?? null;
             $id = $value['id'] ?? null;
 
-            if (! is_string($type) || ! is_string($id)) {
+            if ($this->hasInvalidActorIdentity($type, $id)) {
                 throw ScriptInputRefused::invalidScenario();
             }
 
             return ActorReference::fromStored($type, $id);
         }
 
-        if (is_array($value) && ($this->reflectors->is($class, Data::class) || $this->reflectors->is($class, Dto::class))) {
+        if ($this->hasDataFields($value, $class)) {
             return $class::from($value);
         }
 
-        if (is_string($value) && ($class === DateTimeInterface::class || $class === DateTimeImmutable::class)) {
+        if ($this->hasDateTimeText($value, $class)) {
             return DateTimeImmutable::createFromFormat(DateTimeInterface::ATOM, $value);
         }
 
-        if ((is_string($value) || is_int($value)) && $this->reflectors->is($class, BackedEnum::class)) {
+        if ($this->hasEnumValue($value, $class)) {
             return $class::from($value);
         }
 
@@ -77,7 +77,7 @@ final readonly class ScriptEventFactory
             foreach ($constructor->parameters() as $parameter) {
                 $name = $parameter->name();
 
-                if (! array_key_exists($name, $arguments)) {
+                if (! $this->hasArgument($name, $arguments)) {
                     continue;
                 }
 
@@ -98,5 +98,43 @@ final readonly class ScriptEventFactory
         }
 
         return $arguments;
+    }
+
+    /** @phpstan-assert-if-true =array<array-key, mixed> $value */
+    private function hasActorReferenceFields(mixed $value, string $class): bool
+    {
+        return is_array($value) && $class === ActorReference::class;
+    }
+
+    /**
+     * @phpstan-assert-if-false =string $type
+     * @phpstan-assert-if-false =string $id
+     */
+    private function hasInvalidActorIdentity(mixed $type, mixed $id): bool
+    {
+        return ! is_string($type) || ! is_string($id);
+    }
+
+    /** @phpstan-assert-if-true =array<array-key, mixed> $value */
+    private function hasDataFields(mixed $value, string $class): bool
+    {
+        return is_array($value) && ($this->reflectors->is($class, Data::class) || $this->reflectors->is($class, Dto::class));
+    }
+
+    /** @phpstan-assert-if-true =string $value */
+    private function hasDateTimeText(mixed $value, string $class): bool
+    {
+        return is_string($value) && ($class === DateTimeInterface::class || $class === DateTimeImmutable::class);
+    }
+
+    private function hasEnumValue(mixed $value, string $class): bool
+    {
+        return (is_string($value) || is_int($value)) && $this->reflectors->is($class, BackedEnum::class);
+    }
+
+    /** @param  array<array-key, mixed>  $arguments */
+    private function hasArgument(string $name, array $arguments): bool
+    {
+        return array_key_exists($name, $arguments);
     }
 }

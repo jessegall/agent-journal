@@ -25,7 +25,9 @@ final class RefusesStop extends Behaviour
 
     public function onStopRequested(StopRequested $input): StateReplyDecision
     {
-        if (($this->releases)($input)) {
+        $isReleased = ($this->releases)($input);
+
+        if ($isReleased) {
             return StateReplyDecision::delegate();
         }
 

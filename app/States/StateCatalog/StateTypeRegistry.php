@@ -32,7 +32,7 @@ final class StateTypeRegistry implements StateRegistrationContract
 
     public function register(RegisteredStateType $type): void
     {
-        if ($this->isFrozen) {
+        if ($this->isFrozen()) {
             throw StateTypesFrozen::forKey($type->key);
         }
 
@@ -58,11 +58,11 @@ final class StateTypeRegistry implements StateRegistrationContract
 
         $types = array_values($matching);
 
-        if ($types === []) {
+        if (! $this->hasTypes($types)) {
             throw StateTypeUnknown::forClass($state::class);
         }
 
-        if (count($types) > 1) {
+        if ($this->hasConflictingTypes($types)) {
             $typeKeys = array_map(fn (RegisteredStateType $type) => $type->key, $types);
 
             throw StateTypeUnknown::sharedClass(
@@ -102,5 +102,22 @@ final class StateTypeRegistry implements StateRegistrationContract
     public function freeze(): void
     {
         $this->isFrozen = true;
+    }
+
+    /** @phpstan-assert-if-true !array{} $types */
+    private function hasTypes(mixed $types): bool
+    {
+        return ! ($types === []);
+    }
+
+    /** @param  array<array-key, mixed>  $types */
+    private function hasConflictingTypes(array $types): bool
+    {
+        return count($types) > 1;
+    }
+
+    private function isFrozen(): bool
+    {
+        return (bool) ($this->isFrozen);
     }
 }

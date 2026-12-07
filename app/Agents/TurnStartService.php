@@ -15,6 +15,7 @@ use App\Bus\AdvisoryLock;
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
 use App\Drivers\Commands\ReserveContainerStart\ReserveContainerStartCommand;
+use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\Contracts\RoutineContainerDriver;
 use App\Drivers\DriverService;
 use App\Drivers\Enums\AgentContainerAccess;
@@ -81,7 +82,7 @@ final readonly class TurnStartService
         $session = AgentSessionResolver::one($requested->session_id)->resolve();
         $driver = $this->drivers->get($session->driver_key);
 
-        if ($driver instanceof RoutineContainerDriver) {
+        if ($this->isRoutineContainerDriver($driver)) {
             $driver->queueTurn($session, $requested);
 
             return;
@@ -130,5 +131,11 @@ final readonly class TurnStartService
     {
         $failure = new FailTurnCommand($sessionId, $turnId);
         $this->commands->runAsJournal(CommandEntry::DriverWorker, 'turn failure', $failure);
+    }
+
+    /** @phpstan-assert-if-true RoutineContainerDriver $driver */
+    private function isRoutineContainerDriver(AgentDriver $driver): bool
+    {
+        return $driver instanceof RoutineContainerDriver;
     }
 }

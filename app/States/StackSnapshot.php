@@ -37,7 +37,7 @@ final readonly class StackSnapshot
 
         $top = $after->top();
 
-        if ($top->id !== $this->topId && in_array($top->id, $this->frameIds, true)) {
+        if ($this->hasLiftedFrame($top)) {
             $moments[] = new FrameMoment($top, StackMoment::Resume);
         }
 
@@ -67,17 +67,33 @@ final readonly class StackSnapshot
         $moments = [];
 
         foreach ($this->liveFrames as $id => $frame) {
-            if (! isset($liveAfter[$id])) {
+            if (! $this->hasLiveFrame($liveAfter, $id)) {
                 $moments[] = new FrameMoment($frame, StackMoment::Exit);
             }
         }
 
         foreach ($liveAfter as $id => $frame) {
-            if (! in_array($id, $this->frameIds, true)) {
+            if (! $this->hadFrame($id)) {
                 $moments[] = new FrameMoment($frame, StackMoment::Enter);
             }
         }
 
         return $moments;
+    }
+
+    private function hasLiftedFrame(\App\States\Frames\Frame $top): bool
+    {
+        return $top->id !== $this->topId && in_array($top->id, $this->frameIds, true);
+    }
+
+    /** @param  array<array-key, mixed>  $liveAfter */
+    private function hasLiveFrame(array $liveAfter, string $id): bool
+    {
+        return isset($liveAfter[$id]);
+    }
+
+    private function hadFrame(string $id): bool
+    {
+        return in_array($id, $this->frameIds, true);
     }
 }

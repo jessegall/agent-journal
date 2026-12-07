@@ -32,7 +32,7 @@ final readonly class Setup
     public function step(string $key): SetupStep
     {
         foreach ($this->steps as $step) {
-            if ($step->key === $key) {
+            if (self::isRequestedStep($step, $key)) {
                 return $step;
             }
         }
@@ -70,5 +70,10 @@ final readonly class Setup
         $stages = array_map(static fn (SetupStep $step): int => (int) $step->stage, $this->steps);
 
         return max($stages);
+    }
+
+    private static function isRequestedStep(SetupStep $step, string $key): bool
+    {
+        return $step->key === $key;
     }
 }

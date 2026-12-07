@@ -148,7 +148,7 @@ final class ChatScrollRequest extends FormRequest
     {
         $profile = $this->route('profile');
 
-        if (is_string($profile)) {
+        if ($this->isProfileText($profile)) {
             return $profile;
         }
 
@@ -237,5 +237,11 @@ final class ChatScrollRequest extends FormRequest
     private static function isScrolledList(string $property): bool
     {
         return preg_match('/\A(?:chatHistory|chatReview|dockCards|terminalOutput|terminalStatus)_[a-f0-9]{32}\z/', $property) === 1;
+    }
+
+    /** @phpstan-assert-if-true string $profile */
+    private function isProfileText(mixed $profile): bool
+    {
+        return is_string($profile);
     }
 }

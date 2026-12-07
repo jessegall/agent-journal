@@ -29,7 +29,7 @@ final readonly class ReceiptRetention
      */
     public static function declaredBy(string $command, RequiresRequestKey $declaration): self
     {
-        if ($declaration->retentionDays < 1 || $declaration->refusalDays < $declaration->retentionDays) {
+        if (self::hasInvalidRetention($declaration)) {
             throw CommandDeclarationInvalid::for($command, 'RequiresRequestKey keeps a receipt at least a day and its tombstone no shorter than the receipt');
         }
 
@@ -43,7 +43,7 @@ final readonly class ReceiptRetention
      */
     public static function retainedForActor(string $command, RetainedActorRequestKey $declaration): self
     {
-        if ($declaration->resultDays < 1) {
+        if (self::hasInvalidResultDays($declaration)) {
             throw CommandDeclarationInvalid::for($command, 'RetainedActorRequestKey answers for at least a day');
         }
 
@@ -65,5 +65,15 @@ final readonly class ReceiptRetention
         }
 
         return $taken->addDays($this->refusalDays);
+    }
+
+    private static function hasInvalidRetention(\App\Bus\Attributes\Commands\RequiresRequestKey $declaration): bool
+    {
+        return $declaration->retentionDays < 1 || $declaration->refusalDays < $declaration->retentionDays;
+    }
+
+    private static function hasInvalidResultDays(\App\Bus\Attributes\RetainedActorRequestKey $declaration): bool
+    {
+        return $declaration->resultDays < 1;
     }
 }

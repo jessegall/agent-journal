@@ -56,11 +56,11 @@ final readonly class TextChunk
             $rest = mb_substr($lines[$line - 1], $character, null, self::ENCODING);
             $capacity = $byteLimit - $bytes - (int) ($pieces !== []);
 
-            if ($capacity < 0) {
+            if (self::hasNegativeCapacity($capacity)) {
                 break;
             }
 
-            if (strlen($rest) > $capacity) {
+            if (self::exceedsChunkCapacity($rest, $capacity)) {
                 $piece = mb_strcut($rest, 0, $capacity, self::ENCODING);
                 $pieces[] = $piece;
 
@@ -84,5 +84,15 @@ final readonly class TextChunk
         }
 
         return new self(implode("\n", $pieces), $lineStart, $characterStart, $line, 0, $line <= count($lines));
+    }
+
+    private static function hasNegativeCapacity(int $capacity): bool
+    {
+        return $capacity < 0;
+    }
+
+    private static function exceedsChunkCapacity(string $rest, int $capacity): bool
+    {
+        return strlen($rest) > $capacity;
     }
 }

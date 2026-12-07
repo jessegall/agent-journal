@@ -40,7 +40,7 @@ final readonly class StateEventOriginGuard
         $result = $origin->listenerResult;
         $frame = array_find($stack->get()->frames(), fn (Frame $frame) => $frame->id === $result->frameId());
 
-        if ($frame === null || ! $result->isFromFrame($frame)) {
+        if ($this->hasChangedOrigin($frame, $result)) {
             return CommandOriginStatus::Stale;
         }
 
@@ -80,5 +80,14 @@ final readonly class StateEventOriginGuard
         }
 
         return CommandOriginStatus::Stale;
+    }
+
+    /** @phpstan-assert-if-false !=null $frame */
+    private function hasChangedOrigin(
+        \App\States\Frames\Frame|null $frame,
+        \App\Agents\States\EventDelivery\StateEventResult $result,
+    ): bool
+    {
+        return $frame === null || ! $result->isFromFrame($frame);
     }
 }

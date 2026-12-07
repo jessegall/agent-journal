@@ -34,6 +34,7 @@ interface AgentProfileReader
      */
     public function has(StartProfileKey $key): bool;
 
+    /** Whether the named profile revision has been retired. */
     public function isRevisionRetired(StartProfileKey $key, int $revision): bool;
 
     /** @return list<ProfileResource> */

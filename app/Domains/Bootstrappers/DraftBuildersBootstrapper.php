@@ -8,6 +8,7 @@ use App\Domains\Contracts\DomainBootstrapper;
 use App\Domains\DomainEntry;
 use App\Http\Navigation\Contracts\DraftBuilderProvider;
 use App\Http\Navigation\Support\DraftBuilderRegistry;
+use App\Support\Reflection\Reflector;
 
 /**
  * Registers the draft builders a domain declares, so its nouns offer guided creation; a noun claimed twice is refused.
@@ -18,11 +19,13 @@ final readonly class DraftBuildersBootstrapper implements DomainBootstrapper
 
     public function __invoke(DomainEntry $domain): void
     {
-        if (! $domain->domain instanceof DraftBuilderProvider) {
+        $provider = Reflector::of(DraftBuilderProvider::class)->asInstance($domain->domain);
+
+        if ($provider->isEmpty()) {
             return;
         }
 
-        foreach ($domain->domain->draftBuilders() as $noun => $class) {
+        foreach ($provider->get()->draftBuilders() as $noun => $class) {
             $this->builders->register($noun, $class);
         }
     }

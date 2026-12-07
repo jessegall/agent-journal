@@ -39,7 +39,7 @@ final class ProblemPage extends Dto
      */
     public static function fromCursor(string $list, string $cursor, ActorReference $viewer): self
     {
-        if ($cursor === '' || strlen($cursor) > self::CURSOR_MAXIMUM) {
+        if (! self::hasValidCursorLength($cursor)) {
             return self::first($list);
         }
 
@@ -64,7 +64,7 @@ final class ProblemPage extends Dto
      */
     public function previous(ActorReference $viewer): string|null
     {
-        if ($this->offset === 0) {
+        if ($this->isFirstPage()) {
             return null;
         }
 
@@ -80,10 +80,28 @@ final class ProblemPage extends Dto
 
     private static function matchingPage(string $list, ProblemCursorData $fields, ActorReference $viewer): self
     {
-        if ($fields->list === $list && $fields->viewer === $viewer->text() && $fields->offset >= 0) {
+        if (self::matchesCursor($fields, $list, $viewer)) {
             return new self($list, $fields->offset);
         }
 
         return self::first($list);
+    }
+
+    private static function hasValidCursorLength(string $cursor): bool
+    {
+        return ! ($cursor === '' || strlen($cursor) > self::CURSOR_MAXIMUM);
+    }
+
+    private function isFirstPage(): bool
+    {
+        return $this->offset === 0;
+    }
+
+    private static function matchesCursor(
+        ProblemCursorData $fields,
+        string $list,
+        ActorReference $viewer,
+    ): bool {
+        return $fields->list === $list && $fields->viewer === $viewer->text() && $fields->offset >= 0;
     }
 }

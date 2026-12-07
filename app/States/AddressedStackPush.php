@@ -45,8 +45,14 @@ final readonly class AddressedStackPush
     {
         $session = AgentSessionResolver::forAgentWithId($target->agentId, $target->sessionId)->optional()->resolve();
 
-        if ($session->isEmpty() || ! $session->get()->isActive()) {
+        if ($this->hasNoActiveSession($session)) {
             throw StackTargetRefused::forTarget($target->description());
         }
+    }
+
+    /** @param  \PhpOption\Option<*>  $session */
+    private function hasNoActiveSession(\PhpOption\Option $session): bool
+    {
+        return $session->isEmpty() || ! $session->get()->isActive();
     }
 }

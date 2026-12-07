@@ -20,7 +20,7 @@ final class IntegrationsRequest extends FormRequest
     {
         $selected = $this->route('integration');
 
-        if (! is_string($selected)) {
+        if (! $this->isSelectedText($selected)) {
             return null;
         }
 
@@ -35,5 +35,11 @@ final class IntegrationsRequest extends FormRequest
     public function searchWords(): string
     {
         return trim($this->string('q')->toString());
+    }
+
+    /** @phpstan-assert-if-true string $selected */
+    private function isSelectedText(mixed $selected): bool
+    {
+        return is_string($selected);
     }
 }

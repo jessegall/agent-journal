@@ -44,7 +44,7 @@ final class ProfileShowCommand extends Command
     {
         $keys = array_keys(array_filter($accesses, fn (SkillAccess $each) => $each === $access));
 
-        if ($keys === []) {
+        if (! $this->hasKeys($keys)) {
             return 'none';
         }
 
@@ -75,5 +75,11 @@ final class ProfileShowCommand extends Command
         $accesses = $profile->skillAccessByKey();
         $this->line('Mandatory skills: '.$this->keysWith($accesses, SkillAccess::Mandatory));
         $this->line('Skills it does not get: '.$this->keysWith($accesses, SkillAccess::None));
+    }
+
+    /** @phpstan-assert-if-true !array{} $keys */
+    private function hasKeys(mixed $keys): bool
+    {
+        return ! ($keys === []);
     }
 }

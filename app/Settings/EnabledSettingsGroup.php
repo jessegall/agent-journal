@@ -124,8 +124,13 @@ final readonly class EnabledSettingsGroup implements EnabledSettingsGroupContrac
     {
         $this->stored->assertSameSetting($setting);
 
-        if ($this->registry->groupOf($setting) !== $this->group) {
+        if ($this->hasDifferentGroup($setting)) {
             throw SettingUnavailable::for($this->owner, $setting->key());
         }
+    }
+
+    private function hasDifferentGroup(\App\Settings\Contracts\Setting $setting): bool
+    {
+        return $this->registry->groupOf($setting) !== $this->group;
     }
 }

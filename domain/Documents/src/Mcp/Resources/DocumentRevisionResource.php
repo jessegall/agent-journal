@@ -46,7 +46,7 @@ final class DocumentRevisionResource extends PublicationResource implements HasU
         $id = $arguments->recordReference('id');
         $revision = $arguments->recordReference('revision');
 
-        if (! is_int($revision)) {
+        if (! $this->isRevisionInteger($revision)) {
             throw ToolArgumentInvalid::for('revision', 'a positive revision number');
         }
 
@@ -58,5 +58,11 @@ final class DocumentRevisionResource extends PublicationResource implements HasU
             $page,
             $request,
         );
+    }
+
+    /** @phpstan-assert-if-true int $revision */
+    private function isRevisionInteger(mixed $revision): bool
+    {
+        return is_int($revision);
     }
 }

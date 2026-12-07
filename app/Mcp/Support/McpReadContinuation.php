@@ -44,8 +44,14 @@ final readonly class McpReadContinuation
      */
     public function assertCurrentRevision(int $current): void
     {
-        if ($this->revision !== null && $this->revision !== $current) {
+        if ($this->hasChangedRevision($current)) {
             throw ContinuationStale::revisionChanged($this->revision, $current);
         }
+    }
+
+    /** @phpstan-assert-if-true !=null $this->revision */
+    private function hasChangedRevision(int $current): bool
+    {
+        return $this->revision !== null && $this->revision !== $current;
     }
 }

@@ -38,7 +38,7 @@ final readonly class FrameRecordList
                 continue;
             }
 
-            if ($entered === null || $frame->enteredAt->lessThan($entered)) {
+            if ($this->hasEarlierEntryTime($entered, $frame)) {
                 $entered = $frame->enteredAt;
             }
         }
@@ -53,7 +53,7 @@ final readonly class FrameRecordList
     {
         $others = $other->all();
 
-        if (count($others) !== count($this->records)) {
+        if ($this->hasDifferentFrameCount($others)) {
             return false;
         }
 
@@ -121,18 +121,49 @@ final readonly class FrameRecordList
     {
         $first = $this->records[0] ?? null;
 
-        if ($first === null || ! $first->isBottom) {
+        if ($this->hasNoBottom($first)) {
             throw InvalidBottomState::missing();
         }
 
-        if ($first->typeKey !== StateTypeCatalogue::keyOf(RootState::class)) {
+        if ($this->hasWrongRootType($first)) {
             throw InvalidBottomState::ofAnotherType($first->typeKey);
         }
 
         foreach (array_slice($this->records, 1) as $record) {
-            if ($record->isBottom) {
+            if ($this->isBottomFrame($record)) {
                 throw InvalidBottomState::repeated($record->id);
             }
         }
+    }
+
+    /** @phpstan-assert-if-false !=null $entered */
+    private function hasEarlierEntryTime(
+        \Carbon\CarbonImmutable|null $entered,
+        \App\Support\Storage\FrameRecord $frame,
+    ): bool
+    {
+        return $entered === null || $frame->enteredAt->lessThan($entered);
+    }
+
+    /** @param  array<array-key, mixed>  $others */
+    private function hasDifferentFrameCount(array $others): bool
+    {
+        return count($others) !== count($this->records);
+    }
+
+    /** @phpstan-assert-if-false !=null $first */
+    private function hasNoBottom(\App\Support\Storage\FrameRecord|null $first = null): bool
+    {
+        return $first === null || ! $first->isBottom;
+    }
+
+    private function hasWrongRootType(\App\Support\Storage\FrameRecord $first): bool
+    {
+        return $first->typeKey !== StateTypeCatalogue::keyOf(RootState::class);
+    }
+
+    private function isBottomFrame(\App\Support\Storage\FrameRecord $record): bool
+    {
+        return (bool) ($record->isBottom);
     }
 }

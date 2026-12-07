@@ -195,7 +195,7 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
     {
         $bothOwned = $source instanceof ProjectOwned && $target instanceof ProjectOwned;
 
-        if ($bothOwned && ! $target->projectOwner()->isGlobal()) {
+        if (self::hasProjectBoundTarget($bothOwned, $target)) {
             $target->assertSameProjectAs($source);
         }
 
@@ -213,7 +213,7 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
      */
     private static function ownerOf(Model $record): ProjectOwner
     {
-        if ($record instanceof ProjectOwned) {
+        if (self::isProjectOwned($record)) {
             return $record->projectOwner();
         }
 
@@ -485,5 +485,16 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
         $query
             ->where(fn (Builder $source) => $source->where('source_type', $type)->where('source_id', $id))
             ->orWhere(fn (Builder $target) => $target->where('target_type', $type)->where('target_id', $id));
+    }
+
+    /** @phpstan-assert-if-true ProjectOwned $record */
+    private static function isProjectOwned(Model $record): bool
+    {
+        return $record instanceof ProjectOwned;
+    }
+
+    private static function hasProjectBoundTarget(bool $bothOwned, \Illuminate\Database\Eloquent\Model $target): bool
+    {
+        return $bothOwned && ! $target->projectOwner()->isGlobal();
     }
 }

@@ -52,7 +52,7 @@ final class CommandEntrance
      */
     public function admits(CommandEntry $entry): bool
     {
-        if ($this->entryStack === []) {
+        if (! $this->hasActiveEntry()) {
             return $entry === CommandEntry::Application;
         }
 
@@ -77,5 +77,11 @@ final class CommandEntrance
     public function current(): CommandEntry
     {
         return $this->entryStack[array_key_last($this->entryStack) ?? -1] ?? CommandEntry::Application;
+    }
+
+    /** @phpstan-assert-if-true !array{} $this->entryStack */
+    private function hasActiveEntry(): bool
+    {
+        return ! ($this->entryStack === []);
     }
 }

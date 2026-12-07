@@ -21,7 +21,7 @@ final readonly class Duration implements DockElement
     ) {
         ElementKey::assertGiven($key, ElementType::Duration);
 
-        if ($finishedAt !== null && $finishedAt < $startedAt) {
+        if ($this->endsBeforeStart($finishedAt, $startedAt)) {
             throw DockCardInvalid::finishedBeforeStart($key);
         }
     }
@@ -39,5 +39,11 @@ final readonly class Duration implements DockElement
     public function children(): array
     {
         return [];
+    }
+
+    /** @phpstan-assert-if-true !=null $finishedAt */
+    private function endsBeforeStart(\DateTimeImmutable|null $finishedAt, \DateTimeImmutable $startedAt): bool
+    {
+        return $finishedAt !== null && $finishedAt < $startedAt;
     }
 }

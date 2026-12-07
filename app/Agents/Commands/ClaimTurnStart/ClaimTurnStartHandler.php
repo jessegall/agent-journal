@@ -46,7 +46,7 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
 
         $reserved = $session->turnOf($command->turnId)->filter(static fn (SessionTurn $turn) => $turn->isReserved());
 
-        if ($reserved->isEmpty() || ! $session->isTakingTurns()) {
+        if ($this->cannotClaimTurn($reserved, $session)) {
             return false;
         }
 
@@ -66,5 +66,11 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
         $this->skills->hand($session);
         $account = AccountResolver::one($session->account_id)->resolve();
         $locked->claimStart($account->login_folder);
+    }
+
+    /** @param  \PhpOption\Option<*>  $reserved */
+    private function cannotClaimTurn(\PhpOption\Option $reserved, \App\Agents\Models\AgentSession $session): bool
+    {
+        return $reserved->isEmpty() || ! $session->isTakingTurns();
     }
 }

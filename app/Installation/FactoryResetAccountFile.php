@@ -29,7 +29,7 @@ final readonly class FactoryResetAccountFile
     {
         $guard = $this->auth;
 
-        if (! $guard instanceof SessionGuard) {
+        if (! $this->isSessionGuard($guard)) {
             throw new LogicException('A factory reset requires a browser session guard.');
         }
 
@@ -59,5 +59,11 @@ final readonly class FactoryResetAccountFile
     public function finishRestoration(): void
     {
         $this->files->delete($this->paths->restoration);
+    }
+
+    /** @phpstan-assert-if-true SessionGuard $guard */
+    private function isSessionGuard(mixed $guard): bool
+    {
+        return $guard instanceof SessionGuard;
     }
 }

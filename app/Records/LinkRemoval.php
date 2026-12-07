@@ -27,7 +27,7 @@ final readonly class LinkRemoval
      */
     public function forgetModels(array $models): void
     {
-        if ($models === []) {
+        if (! $this->hasModels($models)) {
             return;
         }
 
@@ -64,11 +64,31 @@ final readonly class LinkRemoval
      */
     private function announce(array $ids): void
     {
-        if ($ids === []) {
+        if (! $this->hasLinkedRecordIds($ids)) {
             return;
         }
 
         $this->replies->afterCommit(new LinksRemoved($ids));
         $this->facts->runTransactionListeners();
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $models
+     *
+     * @phpstan-assert-if-true !array{} $models
+     */
+    private function hasModels(array $models): bool
+    {
+        return ! ($models === []);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $ids
+     *
+     * @phpstan-assert-if-true !array{} $ids
+     */
+    private function hasLinkedRecordIds(array $ids): bool
+    {
+        return ! ($ids === []);
     }
 }

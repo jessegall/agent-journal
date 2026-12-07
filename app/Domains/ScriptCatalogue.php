@@ -150,7 +150,7 @@ final readonly class ScriptCatalogue
         $commands = [];
 
         foreach (array_keys($this->commands->handlerMap()) as $command) {
-            if ($this->isScriptCommand($command) && $this->isOfferedCommand($command)) {
+            if ($this->isOfferedScriptCommand($command)) {
                 $commands[self::nameOf($command)] = $command;
             }
         }
@@ -195,7 +195,7 @@ final readonly class ScriptCatalogue
     {
         $qualified = 'Core.'.substr($class, 4);
 
-        if (str_starts_with($class, 'Domain\\')) {
+        if (self::isDomainClass($class)) {
             $qualified = substr($class, 7);
         }
 
@@ -217,7 +217,7 @@ final readonly class ScriptCatalogue
      */
     public function fieldTypes(string $class, int $depth = self::FIELD_DEPTH_LIMIT): array
     {
-        if ($depth === 0) {
+        if ($this->isOutermostCommand($depth)) {
             return [];
         }
 
@@ -276,5 +276,20 @@ final readonly class ScriptCatalogue
         }
 
         return $fields;
+    }
+
+    private static function isDomainClass(string $class): bool
+    {
+        return str_starts_with($class, 'Domain\\');
+    }
+
+    private function isOfferedScriptCommand(string $command): bool
+    {
+        return $this->isScriptCommand($command) && $this->isOfferedCommand($command);
+    }
+
+    private function isOutermostCommand(int $depth): bool
+    {
+        return $depth === 0;
     }
 }

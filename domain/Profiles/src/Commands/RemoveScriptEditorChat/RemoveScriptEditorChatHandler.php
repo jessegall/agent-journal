@@ -85,10 +85,19 @@ final readonly class RemoveScriptEditorChatHandler implements CommandHandler
         $agent = $this->agent->resolve()->getOrElse(null);
         $binding = $agent?->currentScriptEditorBinding;
 
-        if (! $binding instanceof ScriptEditorBinding || $binding->id !== $command->position) {
+        if ($this->hasUnrelatedEditor($binding, $command)) {
             throw ProfileDraftRefused::scriptEditorNotBound();
         }
 
         return $binding;
+    }
+
+    /** @phpstan-assert-if-false =\Domain\Scripts\Models\ScriptEditorBinding $binding */
+    private function hasUnrelatedEditor(
+        \App\Support\Eloquent\JournalModel|null $binding,
+        \Domain\Profiles\Commands\RemoveScriptEditorChat\RemoveScriptEditorChatCommand $command,
+    ): bool
+    {
+        return ! $binding instanceof ScriptEditorBinding || $binding->id !== $command->position;
     }
 }

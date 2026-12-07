@@ -38,7 +38,7 @@ final readonly class HandlePublishWorkContainer
     {
         $found = $this->hosts->inspectOwned($action->host->id, $action->session);
 
-        if ($found === null || ! $found->isRunning()) {
+        if ($this->hasNoRunningContainer($found)) {
             throw RoutineActionFailed::withCode('work_container_changed');
         }
 
@@ -59,5 +59,11 @@ final readonly class HandlePublishWorkContainer
             'generation' => $session->work_container_generation,
             'createdBy' => $host->createdBy,
         ]);
+    }
+
+    /** @phpstan-assert-if-false !=null $found */
+    private function hasNoRunningContainer(\App\Docker\Dtos\ContainerInspection|null $found = null): bool
+    {
+        return $found === null || ! $found->isRunning();
     }
 }

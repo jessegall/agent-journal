@@ -39,10 +39,16 @@ final class CommentViewsCast implements Cast
      */
     private static function typeOf(mixed $view): CommentType
     {
-        if ($view instanceof CommentView) {
+        if (self::isCommentView($view)) {
             return $view->type;
         }
 
         return CommentType::from(data_get($view, 'type'));
+    }
+
+    /** @phpstan-assert-if-true CommentView $view */
+    private static function isCommentView(mixed $view): bool
+    {
+        return $view instanceof CommentView;
     }
 }

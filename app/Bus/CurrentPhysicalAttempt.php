@@ -33,7 +33,7 @@ final class CurrentPhysicalAttempt
 
     public function recordBegin(Connection $connection): void
     {
-        if ($this->attempt?->connection === $connection) {
+        if ($this->belongsToConnection($connection)) {
             $this->attempt->open();
         }
     }
@@ -46,5 +46,10 @@ final class CurrentPhysicalAttempt
     public function recordRollback(Connection $connection): void
     {
         $this->attempt?->observeRollback($connection);
+    }
+
+    private function belongsToConnection(\Illuminate\Database\Connection $connection): bool
+    {
+        return $this->attempt?->connection === $connection;
     }
 }

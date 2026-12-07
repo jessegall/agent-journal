@@ -40,8 +40,7 @@ final readonly class ListenerOwnership
     ): void {
         $owner = $this->eventDomain($event, $listener);
 
-        if ($domain === $owner || $this->listensThroughOpenGroup($event, $listener, $method)
-            || $owner === null) {
+        if ($this->canListenDirectly($domain, $owner, $event, $listener, $method)) {
             return;
         }
 
@@ -49,7 +48,7 @@ final readonly class ListenerOwnership
             throw InvalidListener::privateEvent($listener, $method, $event, $owner->name);
         }
 
-        if (! $domain->requiresDomain($owner) && $this->optionalEventOwner($event, $listener) !== $owner->className()) {
+        if ($this->hasUndeclaredEventDependency($domain, $owner, $event, $listener)) {
             throw InvalidListener::notRequired($listener, $event, $owner->name);
         }
     }
@@ -76,8 +75,7 @@ final readonly class ListenerOwnership
         foreach ($reflected->get()->attributes(DependsOn::class) as $dependency) {
             $prefix = Str::beforeLast($dependency->domain, '\\').'\\';
 
-            if ($owner !== null && in_array($dependency->domain, $owner->optionalRequires, true)
-                && str_starts_with($event, $prefix)) {
+            if ($this->hasMatchingOptionalDomain($owner, $dependency, $event, $prefix)) {
                 return $dependency->domain;
             }
         }
@@ -115,7 +113,7 @@ final readonly class ListenerOwnership
 
         $domain = array_find($this->registry->all(), fn (DomainEntry $entry) => $entry->holdsFile($file->get()));
 
-        if ($domain === null && ! str_starts_with($file->get(), $this->corePath.DIRECTORY_SEPARATOR)) {
+        if ($this->hasNoRegisteredOwner($domain, $file)) {
             throw InvalidListener::unknownOwner($listener, $event);
         }
 
@@ -139,7 +137,7 @@ final readonly class ListenerOwnership
             fn (string $folder) => str_starts_with($file, $folder.DIRECTORY_SEPARATOR),
         );
 
-        if ($domain === null && ! $isCoreListener) {
+        if ($this->hasUnknownListenerOwner($domain, $isCoreListener)) {
             throw InvalidListener::unknownOwner($listener, $event);
         }
 
@@ -155,7 +153,7 @@ final readonly class ListenerOwnership
     {
         $domain = array_find($this->registry->all(), fn (DomainEntry $entry) => $entry->ownsName($event));
 
-        if ($domain === null && stripos($event, 'App\\') !== 0) {
+        if ($this->hasUnknownEventOwner($domain, $event)) {
             throw InvalidListener::unknownOwner($listener, $event);
         }
 
@@ -232,8 +230,7 @@ final readonly class ListenerOwnership
         $handler = $this->reflectors->make($listenerClass)->method($method);
         $group = $handler->firstParameterClass()->getOrElse('');
 
-        if (! Reflector::exists($group) || ! self::isGroup($group)
-            || ! Reflector::exists($event) || ! in_array($group, $this->reflectors->make($event)->typeNames(), true)) {
+        if ($this->hasInvalidGroupEvent($group, $event)) {
             return false;
         }
 
@@ -250,5 +247,67 @@ final readonly class ListenerOwnership
         }
 
         return $domain->ownsName($class);
+    }
+
+    /** @phpstan-assert-if-false !=null $owner */
+    private function canListenDirectly(
+        \App\Domains\DomainEntry|null $domain,
+        \App\Domains\DomainEntry|null $owner,
+        string $event,
+        string $listener,
+        string $method,
+    ): bool
+    {
+        return $domain === $owner || $this->listensThroughOpenGroup($event, $listener, $method)
+            || $owner === null;
+    }
+
+    private function hasUndeclaredEventDependency(
+        \App\Domains\DomainEntry $domain,
+        \App\Domains\DomainEntry $owner,
+        string $event,
+        string $listener,
+    ): bool
+    {
+        return ! $domain->requiresDomain($owner) && $this->optionalEventOwner($event, $listener) !== $owner->className();
+    }
+
+    /** @phpstan-assert-if-true !=null $owner */
+    private function hasMatchingOptionalDomain(
+        \App\Domains\DomainEntry|null $owner,
+        \App\Domains\Attributes\DependsOn $dependency,
+        string $event,
+        string $prefix,
+    ): bool
+    {
+        return $owner !== null && in_array($dependency->domain, $owner->optionalRequires, true)
+            && str_starts_with($event, $prefix);
+    }
+
+    /**
+     * @param  \PhpOption\Option<*>  $file
+     * @phpstan-assert-if-true =null $domain
+     */
+    private function hasNoRegisteredOwner(\App\Domains\DomainEntry|null $domain, \PhpOption\Option $file): bool
+    {
+        return $domain === null && ! str_starts_with($file->get(), $this->corePath.DIRECTORY_SEPARATOR);
+    }
+
+    /** @phpstan-assert-if-true =null $domain */
+    private function hasUnknownListenerOwner(\App\Domains\DomainEntry|null $domain, bool $isCoreListener): bool
+    {
+        return $domain === null && ! $isCoreListener;
+    }
+
+    /** @phpstan-assert-if-true =null $domain */
+    private function hasUnknownEventOwner(\App\Domains\DomainEntry|null $domain, string $event): bool
+    {
+        return $domain === null && stripos($event, 'App\\') !== 0;
+    }
+
+    private function hasInvalidGroupEvent(string $group, string $event): bool
+    {
+        return ! Reflector::exists($group) || ! self::isGroup($group)
+            || ! Reflector::exists($event) || ! in_array($group, $this->reflectors->make($event)->typeNames(), true);
     }
 }

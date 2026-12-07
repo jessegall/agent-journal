@@ -54,7 +54,7 @@ final readonly class RecordRunChunkHandler implements CommandHandler
         $stored = $events->outputOffset($segment, $command->stream);
         $tail = $this->newBytes($command, $processRun, $stored);
 
-        if ($tail !== '') {
+        if ($this->hasBufferedOutput($tail)) {
             $events->output($segment, $command->stream, $tail);
         }
 
@@ -73,11 +73,22 @@ final readonly class RecordRunChunkHandler implements CommandHandler
 
         $offset = $command->offset;
 
-        if ($offset > $stored) {
+        if ($this->startsAfterStoredOutput($offset, $stored)) {
             throw ChunkRefused::gap($runId, $offset, $stored);
         }
 
         // A retry can overlap the output already held.
         return substr($bytes, $stored - $offset);
+    }
+
+    /** @phpstan-assert-if-true !'' $tail */
+    private function hasBufferedOutput(string $tail): bool
+    {
+        return $tail !== '';
+    }
+
+    private function startsAfterStoredOutput(int $offset, int $stored): bool
+    {
+        return $offset > $stored;
     }
 }

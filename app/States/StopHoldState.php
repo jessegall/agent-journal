@@ -64,7 +64,7 @@ final class StopHoldState extends AgentState implements FinishingState, SubjectS
      */
     public function onMessageSent(MessageSent $event): void
     {
-        if (ActorAbility::UsesInboxInBrowser->isHeldBy($event->sender) && $this->isInInbox($event->inboxId)) {
+        if ($this->wasWrittenByMember($event->sender, $event->inboxId)) {
             $this->isReleased = true;
         }
     }
@@ -74,7 +74,7 @@ final class StopHoldState extends AgentState implements FinishingState, SubjectS
      */
     public function onStopHoldReleased(StopHoldReleased $event): void
     {
-        if ($event->sessionId === $this->sessionId && $event->holdId === $this->holdId) {
+        if ($this->matchesHold($event->sessionId, $event->holdId)) {
             $this->isReleased = true;
         }
     }
@@ -89,5 +89,15 @@ final class StopHoldState extends AgentState implements FinishingState, SubjectS
             $resolveAttachedTo,
             fn (ActorReference $member) => $member->id === $this->agentId,
         );
+    }
+
+    private function wasWrittenByMember(ActorReference $sender, string $inboxId): bool
+    {
+        return ActorAbility::UsesInboxInBrowser->isHeldBy($sender) && $this->isInInbox($inboxId);
+    }
+
+    private function matchesHold(string $sessionId, string $holdId): bool
+    {
+        return $sessionId === $this->sessionId && $holdId === $this->holdId;
     }
 }

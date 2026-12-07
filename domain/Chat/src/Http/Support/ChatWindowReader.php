@@ -253,7 +253,7 @@ final readonly class ChatWindowReader
 
             $event = $events[$resource->id] ?? null;
 
-            if ($resource->type === ChatMessageType::Event && $event !== null) {
+            if ($this->isEventMessage($resource, $event)) {
                 $fields['event'] = $event;
             }
 
@@ -285,7 +285,7 @@ final readonly class ChatWindowReader
 
         $message = $record->source;
 
-        if (! $message instanceof Message) {
+        if (! $this->isMessage($message)) {
             return [];
         }
 
@@ -477,5 +477,20 @@ final readonly class ChatWindowReader
             'label' => $names->nameOf($member) ?? $member->text(),
             'driver' => $drivers[$member->text()] ?? null,
         ]), $members);
+    }
+
+    /** @phpstan-assert-if-true Message $message */
+    private function isMessage(mixed $message): bool
+    {
+        return $message instanceof Message;
+    }
+
+    /** @phpstan-assert-if-true !=null $event */
+    private function isEventMessage(
+        \Domain\Chat\Resources\ChatMessageResource $resource,
+        \Domain\Chat\Support\Wire\EncodedCard|null $event = null,
+    ): bool
+    {
+        return $resource->type === ChatMessageType::Event && $event !== null;
     }
 }

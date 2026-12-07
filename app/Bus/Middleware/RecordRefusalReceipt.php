@@ -87,12 +87,18 @@ final readonly class RecordRefusalReceipt implements CommandMiddleware
         try {
             return $next($call);
         } catch (Throwable $failure) {
-            if ($key !== null && $this->isFirstRefusal($failure)) {
+            if ($this->hasKeyedFirstRefusal($key, $failure)) {
                 // The command's transaction rolled back, so the refusal is kept in a transaction of its own.
                 $this->transaction->run(fn () => $this->recordRefusal($call, $key, $failure));
             }
 
             throw $failure;
         }
+    }
+
+    /** @phpstan-assert-if-true !=null $key */
+    private function hasKeyedFirstRefusal(string|null $key, \Throwable $failure): bool
+    {
+        return $key !== null && $this->isFirstRefusal($failure);
     }
 }

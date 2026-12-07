@@ -55,7 +55,7 @@ final readonly class StatePush
         $saved = $after->records();
         $this->runMoments($target, $before, $after);
 
-        if ($after->records() != $saved) {
+        if ($this->changedSavedRecords($after, $saved)) {
             $record->saveFrames($after->records(), $this->types->ticking());
         }
     }
@@ -65,7 +65,7 @@ final readonly class StatePush
      */
     public function persist(AgentStackRecord $record, AgentStack $before, AgentStack $after): void
     {
-        if ($after->records() == $before->records()) {
+        if ($this->hasSameRecords($after, $before)) {
             return;
         }
 
@@ -74,8 +74,26 @@ final readonly class StatePush
 
     private function runMoments(StackTarget $target, AgentStack $before, AgentStack $after): void
     {
-        if ($after->frameIds() !== $before->frameIds()) {
+        if ($this->hasDifferentFrames($after, $before)) {
             $this->moments->drive($target, $before->snapshot(), $after);
         }
+    }
+
+    private function changedSavedRecords(
+        \App\States\AgentStack $after,
+        \App\Support\Storage\FrameRecordList $saved,
+    ): bool
+    {
+        return $after->records() != $saved;
+    }
+
+    private function hasSameRecords(\App\States\AgentStack $after, \App\States\AgentStack $before): bool
+    {
+        return $after->records() == $before->records();
+    }
+
+    private function hasDifferentFrames(\App\States\AgentStack $after, \App\States\AgentStack $before): bool
+    {
+        return $after->frameIds() !== $before->frameIds();
     }
 }

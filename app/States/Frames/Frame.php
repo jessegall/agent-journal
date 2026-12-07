@@ -89,7 +89,7 @@ final readonly class Frame
      */
     public static function subjectOf(AgentState $state): SubjectReference|NoSubject
     {
-        if ($state instanceof SubjectState) {
+        if (self::isSubjectState($state)) {
             return $state->subject();
         }
 
@@ -110,11 +110,11 @@ final readonly class Frame
      */
     public function keepsOneFrameFor(self $pushed): bool
     {
-        if ($this->typeKey !== $pushed->typeKey) {
+        if ($this->hasDifferentStateType($pushed)) {
             return false;
         }
 
-        if ($this->state instanceof UniqueState) {
+        if ($this->isUniqueState()) {
             return true;
         }
 
@@ -166,14 +166,43 @@ final readonly class Frame
      */
     private function assertBehaviourList(array $behaviours): void
     {
-        if (! array_is_list($behaviours)) {
+        if (! $this->isBehaviourList($behaviours)) {
             throw InvalidBehaviourList::for($this->state::class);
         }
 
         foreach ($behaviours as $behaviour) {
-            if (! $behaviour instanceof Behaviour) {
+            if (! $this->isBehaviour($behaviour)) {
                 throw InvalidBehaviourList::for($this->state::class);
             }
         }
+    }
+
+    /** @phpstan-assert-if-true SubjectState $state */
+    private static function isSubjectState(AgentState $state): bool
+    {
+        return $state instanceof SubjectState;
+    }
+
+    /** @phpstan-assert-if-true UniqueState $this->state */
+    private function isUniqueState(): bool
+    {
+        return $this->state instanceof UniqueState;
+    }
+
+    private function hasDifferentStateType(\App\States\Frames\Frame $pushed): bool
+    {
+        return $this->typeKey !== $pushed->typeKey;
+    }
+
+    /** @param  array<array-key, mixed>  $behaviours */
+    private function isBehaviourList(array $behaviours): bool
+    {
+        return (bool) (array_is_list($behaviours));
+    }
+
+    /** @phpstan-assert-if-true \App\States\Behaviors\Behaviour $behaviour */
+    private function isBehaviour(mixed $behaviour): bool
+    {
+        return $behaviour instanceof Behaviour;
     }
 }

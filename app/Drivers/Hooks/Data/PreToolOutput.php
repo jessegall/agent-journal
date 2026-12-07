@@ -33,10 +33,20 @@ final class PreToolOutput extends Data
      */
     public static function contextText(array $context): string|Optional
     {
-        if ($context === []) {
+        if (! self::hasHookContext($context)) {
             return Optional::create();
         }
 
         return implode("\n", $context);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $context
+     *
+     * @phpstan-assert-if-true !array{} $context
+     */
+    private static function hasHookContext(array $context): bool
+    {
+        return ! ($context === []);
     }
 }

@@ -141,7 +141,7 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
      */
     public function onMessageSent(MessageSent $event): Generator
     {
-        if ($event->inboxId === $this->inboxId && ! $this->isSameAgent($event->sender)) {
+        if ($this->isIncomingMessage($event->inboxId, $event->sender)) {
             yield $this->readUnreadPage();
         }
     }
@@ -153,7 +153,7 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
      */
     public function onMessageRead(MessageRead $event): Generator
     {
-        if ($event->inboxId !== $this->inboxId || ! $this->isSameAgent($event->reader)) {
+        if (! $this->isAgentInInbox($event->inboxId, $event->reader)) {
             return;
         }
 
@@ -173,7 +173,7 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
      */
     public function onInboxLeft(InboxLeft $event): void
     {
-        if ($event->inboxId === $this->inboxId && $this->isSameAgent($event->actor)) {
+        if ($this->isAgentInInbox($event->inboxId, $event->actor)) {
             $this->unreadIds = [];
         }
     }
@@ -216,6 +216,16 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
     private function isSameAgent(ActorReference $actor): bool
     {
         return $actor->isAgentOf($this->agentId);
+    }
+
+    private function isIncomingMessage(string $inboxId, ActorReference $sender): bool
+    {
+        return $inboxId === $this->inboxId && ! $this->isSameAgent($sender);
+    }
+
+    private function isAgentInInbox(string $inboxId, ActorReference $actor): bool
+    {
+        return $inboxId === $this->inboxId && $this->isSameAgent($actor);
     }
 
     private function toolsRemaining(): int

@@ -31,8 +31,7 @@ final readonly class HandleRemoveWorkContainer
         $session = $this->preparation->read($action->session)->getOrElse(null);
         $host = $action->host;
 
-        if ($session === null || ! $session->hasEnded() || $session->work_container_id !== $host->id
-            || $session->work_container_generation !== $host->generation) {
+        if ($this->hasNoEndedContainerOwner($session, $host)) {
             return;
         }
 
@@ -44,5 +43,15 @@ final readonly class HandleRemoveWorkContainer
         if (! $removed) {
             throw RoutineActionFailed::withCode('work_container_stop_uncertain');
         }
+    }
+
+    /** @phpstan-assert-if-false !=null $session */
+    private function hasNoEndedContainerOwner(
+        \App\Agents\Models\AgentSession|null $session,
+        \App\Drivers\Routines\Data\WorkHost $host,
+    ): bool
+    {
+        return $session === null || ! $session->hasEnded() || $session->work_container_id !== $host->id
+            || $session->work_container_generation !== $host->generation;
     }
 }

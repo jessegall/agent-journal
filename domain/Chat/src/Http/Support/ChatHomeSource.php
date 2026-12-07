@@ -46,7 +46,7 @@ final readonly class ChatHomeSource implements HomeUnreadSource
         $reader = $this->participants->reader($this->actors->actor());
         $count = $reader->unreadMessageCount();
 
-        if ($count === 0) {
+        if ($this->hasNoUnreadChats($count)) {
             return Optional::create();
         }
 
@@ -61,5 +61,10 @@ final readonly class ChatHomeSource implements HomeUnreadSource
         $address = route('chat.show', ['chat' => $question->inboxId], false);
 
         return new HomeNeedData($question->firstLine, 'An agent waits on your answer', 'Answer', $address, Tone::Note);
+    }
+
+    private function hasNoUnreadChats(int $count): bool
+    {
+        return $count === 0;
     }
 }

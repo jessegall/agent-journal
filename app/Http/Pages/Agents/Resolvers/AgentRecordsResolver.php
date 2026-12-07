@@ -73,7 +73,7 @@ final class AgentRecordsResolver extends PageDataResolver implements ScrollPageR
         foreach ($this->children->childrenOf(AgentShowPageLayout::class) as $tab) {
             $reflector = $this->reflectors->make($tab);
 
-            if ($reflector->isSubclassOf(AgentRecordsPageLayout::class) && $this->request->routeIs($tab::route())) {
+            if ($this->matchesRecordsPage($reflector, $tab)) {
                 $layout = $reflector->name();
 
                 return $this->children->recordListOf($layout);
@@ -81,5 +81,11 @@ final class AgentRecordsResolver extends PageDataResolver implements ScrollPageR
         }
 
         throw new ItemNotFoundException();
+    }
+
+    /** @param  \App\Support\Reflection\Reflector<*>  $reflector */
+    private function matchesRecordsPage(\App\Support\Reflection\Reflector $reflector, string $tab): bool
+    {
+        return $reflector->isSubclassOf(AgentRecordsPageLayout::class) && $this->request->routeIs($tab::route());
     }
 }

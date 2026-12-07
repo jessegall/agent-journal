@@ -51,7 +51,7 @@ final readonly class UpdateReportHomeSource implements HomeSource
 
         $card = $this->reportCard($run);
 
-        if ($card === null || $card->attention !== AttentionStatus::Active) {
+        if (! self::needsAttention($card)) {
             return [];
         }
 
@@ -61,6 +61,12 @@ final readonly class UpdateReportHomeSource implements HomeSource
     public function figures(): array
     {
         return [];
+    }
+
+    /** @phpstan-assert-if-true =PublicationCard $card */
+    private static function needsAttention(PublicationCard|null $card = null): bool
+    {
+        return $card !== null && $card->attention === AttentionStatus::Active;
     }
 
     private function needOf(PublicationCard $card): HomeNeedData

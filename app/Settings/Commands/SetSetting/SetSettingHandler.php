@@ -44,11 +44,11 @@ final readonly class SetSettingHandler implements CommandHandler
         $value = $command->value;
         $revision = $command->expectedRevision;
 
-        if ($value instanceof InheritedSettingValue) {
+        if ($this->isInheritedSettingValue($value)) {
             return $this->writer->reset($this->targets->anySetting($address), $revision);
         }
 
-        if ($value instanceof IntegerChoiceValue || $value instanceof TextChoiceValue) {
+        if ($this->isChoiceValue($value)) {
             return $this->options->choose($address, $value->key, $revision);
         }
 
@@ -63,27 +63,27 @@ final readonly class SetSettingHandler implements CommandHandler
         SettingValue $value,
         int $revision,
     ): SettingsChange {
-        if ($value instanceof BooleanSettingValue) {
+        if ($this->isBooleanSettingValue($value)) {
             $setting = $this->targets->setting($address, BooleanSetting::class, SettingType::Boolean);
 
             return $this->writer->setValue($setting, $this->codec->encodeBoolean($value->isEnabled), $revision);
         }
 
-        if ($value instanceof DecimalSettingValue) {
+        if ($this->isDecimalSettingValue($value)) {
             $setting = $this->targets->setting($address, DecimalSetting::class, SettingType::Decimal);
             $encoded = $this->codec->encodeDecimal($address->owner, $setting, $value->decimal);
 
             return $this->writer->setValue($setting, $encoded, $revision);
         }
 
-        if ($value instanceof IntegerSettingValue) {
+        if ($this->isIntegerSettingValue($value)) {
             $setting = $this->targets->setting($address, IntegerSetting::class, SettingType::Integer);
             $encoded = $this->codec->encodeInteger($address->owner, $setting, $value->number);
 
             return $this->writer->setValue($setting, $encoded, $revision);
         }
 
-        if (! $value instanceof TextSettingValue) {
+        if (! $this->isTextSettingValue($value)) {
             throw new LogicException('A setting value of '.$value::class.' has no stored form.');
         }
 
@@ -91,5 +91,41 @@ final readonly class SetSettingHandler implements CommandHandler
         $encoded = $this->codec->encodeString($address->owner, $setting, $value->text);
 
         return $this->writer->setValue($setting, $encoded, $revision);
+    }
+
+    /** @phpstan-assert-if-true InheritedSettingValue $value */
+    private function isInheritedSettingValue(mixed $value): bool
+    {
+        return $value instanceof InheritedSettingValue;
+    }
+
+    /** @phpstan-assert-if-true BooleanSettingValue $value */
+    private function isBooleanSettingValue(SettingValue $value): bool
+    {
+        return $value instanceof BooleanSettingValue;
+    }
+
+    /** @phpstan-assert-if-true DecimalSettingValue $value */
+    private function isDecimalSettingValue(SettingValue $value): bool
+    {
+        return $value instanceof DecimalSettingValue;
+    }
+
+    /** @phpstan-assert-if-true IntegerSettingValue $value */
+    private function isIntegerSettingValue(SettingValue $value): bool
+    {
+        return $value instanceof IntegerSettingValue;
+    }
+
+    /** @phpstan-assert-if-true TextSettingValue $value */
+    private function isTextSettingValue(SettingValue $value): bool
+    {
+        return $value instanceof TextSettingValue;
+    }
+
+    /** @phpstan-assert-if-false !=\App\Settings\Dtos\IntegerChoiceValue $value */
+    private function isChoiceValue(\App\Settings\Contracts\SettingValue $value): bool
+    {
+        return $value instanceof IntegerChoiceValue || $value instanceof TextChoiceValue;
     }
 }

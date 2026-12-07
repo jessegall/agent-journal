@@ -69,7 +69,7 @@ final class StartSignInRequest extends FormRequest
     {
         $method = $this->enum('method', SignInMethod::class);
 
-        if ($validator->errors()->hasAny(['driver', 'method']) || $method === null) {
+        if ($this->cannotValidateSignInMethod($validator, $method)) {
             return;
         }
 
@@ -80,8 +80,23 @@ final class StartSignInRequest extends FormRequest
             $signInProtocols,
         );
 
-        if (! in_array($method, $methods, true)) {
+        if (! $this->offersSignInMethod($method, $methods)) {
             $validator->errors()->add('method', 'This driver has no such sign-in method here.');
         }
+    }
+
+    /** @phpstan-assert-if-false !=null $method */
+    private function cannotValidateSignInMethod(
+        \Illuminate\Validation\Validator $validator,
+        \App\Accounts\Enums\SignInMethod|null $method = null,
+    ): bool
+    {
+        return $validator->errors()->hasAny(['driver', 'method']) || $method === null;
+    }
+
+    /** @param  array<array-key, mixed>  $methods */
+    private function offersSignInMethod(\App\Accounts\Enums\SignInMethod $method, array $methods): bool
+    {
+        return in_array($method, $methods, true);
     }
 }

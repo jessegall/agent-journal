@@ -98,7 +98,7 @@ final class SkillGeneration extends JournalModel implements RootModel
     public function entry(string $key): GeneratedSkillData|null
     {
         foreach ($this->entries as $entry) {
-            if ($entry->key === $key) {
+            if ($this->hasSkillKey($entry, $key)) {
                 return $entry;
             }
         }
@@ -151,5 +151,10 @@ final class SkillGeneration extends JournalModel implements RootModel
     protected function inState(Builder $query, GenerationStatus $status): void
     {
         $query->where('status', $status->value);
+    }
+
+    private function hasSkillKey(mixed $entry, string $key): bool
+    {
+        return $entry->key === $key;
     }
 }

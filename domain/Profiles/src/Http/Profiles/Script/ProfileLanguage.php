@@ -69,7 +69,7 @@ final readonly class ProfileLanguage
     {
         $definition = $registered->definition;
 
-        if (! $definition instanceof ScriptKeywordDefinition) {
+        if (! $this->isScriptKeywordDefinition($definition)) {
             return null;
         }
 
@@ -86,5 +86,11 @@ final readonly class ProfileLanguage
     private function objectDataOf(ObjectDefinition $object): ScriptObjectData
     {
         return ScriptObjectData::fromDefinition($object, $this->objects->isAvailable($object));
+    }
+
+    /** @phpstan-assert-if-true ScriptKeywordDefinition $definition */
+    private function isScriptKeywordDefinition(mixed $definition): bool
+    {
+        return $definition instanceof ScriptKeywordDefinition;
     }
 }

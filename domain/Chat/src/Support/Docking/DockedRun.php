@@ -65,7 +65,7 @@ final readonly class DockedRun implements Dockable
      */
     private function stateOf(bool $hasEnded, bool $isStarting, SegmentRun|null $last = null): StateLabel
     {
-        if (! $hasEnded && $isStarting) {
+        if ($this->isStillStarting($hasEnded, $isStarting)) {
             return new StateLabel('state', 'Starting', Tone::Note, StateMark::Busy);
         }
 
@@ -73,7 +73,7 @@ final readonly class DockedRun implements Dockable
             return new StateLabel('state', 'Running', Tone::Note, StateMark::Busy);
         }
 
-        if ($last?->end_type === SegmentEndType::Exited && $last->end_code === 0) {
+        if ($this->hasSuccessfulExit($last)) {
             return new StateLabel('state', 'Finished', Tone::Good, StateMark::Done);
         }
 
@@ -109,11 +109,27 @@ final readonly class DockedRun implements Dockable
             $details[] = new Duration('duration', $startedAt, $hasEnded ? $last?->ended_at : null);
         }
 
-        if ($hasEnded && $last !== null) {
+        if ($this->hasFinalSegment($hasEnded, $last)) {
             $exit = $last->end_type === SegmentEndType::Exited ? "Exit {$last->end_code}" : 'Did not exit';
             $details[] = new Subtitle('exit', $exit);
         }
 
         return new DockHeader(self::TITLE, Icon::Terminal, $state, $details, CardWidth::Fitted, $description);
+    }
+
+    private function isStillStarting(bool $hasEnded, bool $isStarting): bool
+    {
+        return ! $hasEnded && $isStarting;
+    }
+
+    private function hasSuccessfulExit(\App\Processes\Models\SegmentRun|null $last = null): bool
+    {
+        return $last?->end_type === SegmentEndType::Exited && $last->end_code === 0;
+    }
+
+    /** @phpstan-assert-if-true !=null $last */
+    private function hasFinalSegment(bool $hasEnded, \App\Processes\Models\SegmentRun|null $last = null): bool
+    {
+        return $hasEnded && $last !== null;
     }
 }

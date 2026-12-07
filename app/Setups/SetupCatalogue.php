@@ -41,7 +41,7 @@ final readonly class SetupCatalogue
     public function find(string $key): Setup
     {
         foreach ($this->all() as $setup) {
-            if ($setup->key === $key) {
+            if (self::hasKey($setup, $key)) {
                 return $setup;
             }
         }
@@ -57,5 +57,10 @@ final readonly class SetupCatalogue
         $setupProvider = $this->container->make($provider);
 
         return $setupProvider->declare();
+    }
+
+    private static function hasKey(Setup $setup, string $key): bool
+    {
+        return $setup->key === $key;
     }
 }

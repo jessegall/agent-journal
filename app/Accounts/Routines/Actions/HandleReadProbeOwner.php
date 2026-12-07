@@ -19,7 +19,7 @@ final readonly class HandleReadProbeOwner
     {
         $found = $this->inspection->inspect($action->running->container);
 
-        if (! $found->state->hasExited() || $found->state->exitCode !== 0) {
+        if ($this->hasProbeFailed($found)) {
             throw RoutineActionFailed::withCode('probe_exit_unsuccessful');
         }
 
@@ -30,5 +30,10 @@ final readonly class HandleReadProbeOwner
         }
 
         return ActionResult::returned($this->files->stat($file)->ownerId);
+    }
+
+    private function hasProbeFailed(\App\Docker\Dtos\ContainerInspection $found): bool
+    {
+        return ! $found->state->hasExited() || $found->state->exitCode !== 0;
     }
 }

@@ -40,7 +40,7 @@ final readonly class DriverHookReply
         $adapter = $this->adapters->resolve();
         $hookInput = $this->request->toData();
 
-        if ($hookInput->isFromNativeChild() || $hookInput->callsAnyOf($adapter->nativeChildTools())) {
+        if ($this->isNativeChildCall($hookInput, $adapter)) {
             $reason = $this->texts->render('core.drivers.driver_subagents');
 
             return DriverReplyShape::denyTool($reason, []);
@@ -75,5 +75,13 @@ final readonly class DriverHookReply
         }
 
         return $this->machine->reply($observation, $capabilities, $this->deadline, static fn () => $reply);
+    }
+
+    private function isNativeChildCall(
+        \App\Drivers\Hooks\Dtos\HookPayload $hookInput,
+        \App\Drivers\Contracts\DriverAdapter $adapter,
+    ): bool
+    {
+        return $hookInput->isFromNativeChild() || $hookInput->callsAnyOf($adapter->nativeChildTools());
     }
 }

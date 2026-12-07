@@ -27,11 +27,11 @@ final readonly class CloseSimpleCommandNode implements Pipe
         $context = $command->toParse->context;
         $segments = $command->segments;
 
-        if ($command->isArrayAssignment) {
+        if ($this->isArrayAssignment($command)) {
             return $this->skipArrayAssignment($command);
         }
 
-        if ($segments->isEmpty() && ! $context->draft->hasChildren($segments->node)) {
+        if ($this->hasNoCommandContent($segments, $context)) {
             throw ShellGrammarStopped::invalid(AgentText::of('core.shell.command_missing'), $segments->start);
         }
 
@@ -51,5 +51,18 @@ final readonly class CloseSimpleCommandNode implements Pipe
         $node = $this->unsupported->skip($context, $reason);
 
         return new NodeRead($node);
+    }
+
+    private function isArrayAssignment(\App\Processes\Grammar\SimpleCommandDraft $command): bool
+    {
+        return (bool) ($command->isArrayAssignment);
+    }
+
+    private function hasNoCommandContent(
+        \App\Processes\Grammar\SimpleCommandProgress $segments,
+        \App\Processes\Grammar\Unparsed\GrammarContext $context,
+    ): bool
+    {
+        return $segments->isEmpty() && ! $context->draft->hasChildren($segments->node);
     }
 }

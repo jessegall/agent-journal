@@ -131,11 +131,11 @@ final readonly class StoredPolicyGrant
         $policy = $properties['policy'] ?? null;
         $access = $properties['access'] ?? null;
 
-        if ($access instanceof AccessType) {
+        if (self::isAccessType($access)) {
             $access = $access->value;
         }
 
-        if (! is_string($policy) || ! is_string($access)) {
+        if (self::hasInvalidStoredGrant($policy, $access)) {
             return $properties;
         }
 
@@ -146,5 +146,20 @@ final readonly class StoredPolicyGrant
             'policy' => $grant->policy,
             'access' => $grant->access,
         ];
+    }
+
+    /** @phpstan-assert-if-true AccessType $access */
+    private static function isAccessType(mixed $access): bool
+    {
+        return $access instanceof AccessType;
+    }
+
+    /**
+     * @phpstan-assert-if-false =string $policy
+     * @phpstan-assert-if-false =string $access
+     */
+    private static function hasInvalidStoredGrant(mixed $policy, mixed $access): bool
+    {
+        return ! is_string($policy) || ! is_string($access);
     }
 }

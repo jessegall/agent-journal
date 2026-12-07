@@ -35,7 +35,7 @@ final readonly class ProfileInstructionChecker implements InstructionRefusalChec
         $operation = new AccessOperationDeclaration('script', $name, $accesses, [ResourceRequest::path('.')], [], 1);
         $decision = $this->profile->start->decide($operation);
 
-        if ($decision->isAllowed) {
+        if ($this->hasAllowedInstruction($decision)) {
             return null;
         }
 
@@ -74,5 +74,10 @@ final readonly class ProfileInstructionChecker implements InstructionRefusalChec
         }
 
         return null;
+    }
+
+    private function hasAllowedInstruction(\App\Access\Dtos\AccessDecision $decision): bool
+    {
+        return (bool) ($decision->isAllowed);
     }
 }

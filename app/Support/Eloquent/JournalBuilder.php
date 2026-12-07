@@ -161,7 +161,7 @@ class JournalBuilder extends Builder
 
     private static function rememberLock(Model $model, ReadLock $lock): void
     {
-        if ($model instanceof LockingModel) {
+        if (self::isLockingModel($model)) {
             $model->rememberReadLock($lock);
         }
     }
@@ -175,5 +175,11 @@ class JournalBuilder extends Builder
         $base->lock = null;
 
         return $base;
+    }
+
+    /** @phpstan-assert-if-true LockingModel $model */
+    private static function isLockingModel(Model $model): bool
+    {
+        return $model instanceof LockingModel;
     }
 }

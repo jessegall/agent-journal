@@ -268,7 +268,7 @@ final readonly class ClaudeAdapter implements DriverAdapter
             );
         }
 
-        if ($tool->hasSeparateTaskList() || $tool->loadsSkill()) {
+        if ($this->isInternallyHandled($tool)) {
             return new UnguardedCall(DriverReplyShape::allowTool([], ToolAllowance::AllowDecision));
         }
 
@@ -305,7 +305,7 @@ final readonly class ClaudeAdapter implements DriverAdapter
     {
         $response = $hookInput->toolResponse;
 
-        if (! is_array($response)) {
+        if (! $this->isResponseArray($response)) {
             return ToolOutcome::Unknown;
         }
 
@@ -314,7 +314,7 @@ final readonly class ClaudeAdapter implements DriverAdapter
             'is_error',
             'interrupted',
         ] as $field) {
-            if (array_key_exists($field, $response) && ! is_bool($response[$field])) {
+            if ($this->hasInvalidBooleanField($field, $response)) {
                 return ToolOutcome::Unknown;
             }
         }
@@ -350,4 +350,21 @@ final readonly class ClaudeAdapter implements DriverAdapter
     /**
      * The tool call the journal guards, its reply drawn back as the driver's own shell or edit answer.
      */
+
+    /** @phpstan-assert-if-true array<array-key, mixed> $response */
+    private function isResponseArray(mixed $response): bool
+    {
+        return is_array($response);
+    }
+
+    private function isInternallyHandled(mixed $tool): bool
+    {
+        return $tool->hasSeparateTaskList() || $tool->loadsSkill();
+    }
+
+    /** @param  array<array-key, mixed>  $response */
+    private function hasInvalidBooleanField(string $field, array $response): bool
+    {
+        return array_key_exists($field, $response) && ! is_bool($response[$field]);
+    }
 }

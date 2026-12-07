@@ -63,7 +63,7 @@ final readonly class RoutineHistory
         $reader = RoutineRecord::readerForId(ReadRoutineEntryId::class, $discharge->entryId);
         $owned = $reader->read()->getOrElse(null);
 
-        if ($owned === null || $owned->workflow_id !== $cleanup->workflow_id) {
+        if ($this->hasNoOwnedCleanup($owned, $cleanup)) {
             throw RoutinePayloadInvalid::forType('routine discharge');
         }
 
@@ -114,7 +114,7 @@ final readonly class RoutineHistory
         $code = $tag === OutcomeTag::Thrown ? 'update_failed' : null;
 
         if ($update->status === UpdateStatus::Settled) {
-            if ($update->outcome_tag !== $tag || $update->reply !== $reply || $update->failure_code !== $code) {
+            if ($this->hasDifferentUpdate($update, $tag, $reply, $code)) {
                 $expected = new RequestDescription($update->update_type, ['tag' => $update->outcome_tag?->value]);
                 $actual = new RequestDescription($update->update_type, ['tag' => $tag->value]);
 
@@ -147,7 +147,7 @@ final readonly class RoutineHistory
 
     public function canSend(Action $action): bool
     {
-        if (! $action->input instanceof GuardedAction) {
+        if (! $this->hasGuardedInput($action)) {
             return true;
         }
 
@@ -171,7 +171,7 @@ final readonly class RoutineHistory
         $entry = $found->get();
         $expected = $entry->request;
 
-        if ($entry->position !== $position->position || $expected->fields() !== $request->fields()) {
+        if ($this->hasChangedRecordedRequest($entry, $position, $expected, $request)) {
             throw RoutineHistoryMismatch::at($position, $expected, $request);
         }
 
@@ -193,5 +193,39 @@ final readonly class RoutineHistory
     private function read(HistoryPosition $position): Option
     {
         return RoutineRecord::reader(ReadRoutineEntry::class, $position)->read();
+    }
+
+    /** @phpstan-assert-if-false !=null $owned */
+    private function hasNoOwnedCleanup(
+        \App\Bus\Routines\Models\RoutineEntry|null $owned,
+        \App\Bus\Routines\Models\RoutineEntry $cleanup,
+    ): bool
+    {
+        return $owned === null || $owned->workflow_id !== $cleanup->workflow_id;
+    }
+
+    private function hasDifferentUpdate(
+        \App\Bus\Routines\Models\RoutineUpdate $update,
+        mixed $tag,
+        array|null $reply = null,
+        string|null $code = null,
+    ): bool
+    {
+        return $update->outcome_tag !== $tag || $update->reply !== $reply || $update->failure_code !== $code;
+    }
+
+    private function hasGuardedInput(\App\Bus\Routines\Action $action): bool
+    {
+        return $action->input instanceof GuardedAction;
+    }
+
+    private function hasChangedRecordedRequest(
+        \App\Bus\Routines\Models\RoutineEntry $entry,
+        \App\Bus\Routines\HistoryPosition $position,
+        \App\Bus\Routines\RequestDescription $expected,
+        \App\Bus\Routines\RequestDescription $request,
+    ): bool
+    {
+        return $entry->position !== $position->position || $expected->fields() !== $request->fields();
     }
 }

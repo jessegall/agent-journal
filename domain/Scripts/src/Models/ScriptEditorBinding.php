@@ -139,7 +139,7 @@ final class ScriptEditorBinding extends JournalModel
 
     private function saveChange(): void
     {
-        if ($this->exists) {
+        if ($this->hasSavedBinding()) {
             $this->saveAndAssert();
         } else {
             $this->agent->createScriptEditorBinding($this);
@@ -183,7 +183,7 @@ final class ScriptEditorBinding extends JournalModel
         $liveTurn = Option::fromValue($this->agent->liveSession?->liveTurn);
         $turn = $liveTurn->filter(self::hasAcceptedPrompt(...));
 
-        if ($messageId === null || $turn->isEmpty()) {
+        if ($this->hasNoMessageTurn($messageId, $turn)) {
             return false;
         }
 
@@ -209,14 +209,14 @@ final class ScriptEditorBinding extends JournalModel
      */
     public function assertBoundTo(ActorReference $actor): void
     {
-        if ($this->removed_at !== null || ! $actor->isSameAs(ActorReference::forUser($this->owner_id))) {
+        if ($this->hasNoActiveOwner($actor)) {
             throw ScriptEditorRefused::notBound();
         }
     }
 
     private function assertSavePermission(int $workingVersion): void
     {
-        if ($this->save_message_id === null || $this->save_version !== $workingVersion || ! $this->hasSaveMessageReached()) {
+        if ($this->hasNoReachedSave($workingVersion)) {
             throw ScriptEditorRefused::savePermissionExpired();
         }
     }
@@ -341,5 +341,31 @@ final class ScriptEditorBinding extends JournalModel
     public function owner(): BelongsTo
     {
         return $this->belongsTo(User::class, 'owner_id');
+    }
+
+    private function hasSavedBinding(): bool
+    {
+        return (bool) ($this->exists);
+    }
+
+    /**
+     * @param  \PhpOption\Option<*>  $turn
+     * @phpstan-assert-if-false !=null $messageId
+     */
+    private function hasNoMessageTurn(string|null $messageId, \PhpOption\Option $turn): bool
+    {
+        return $messageId === null || $turn->isEmpty();
+    }
+
+    /** @phpstan-assert-if-false =null $this->removed_at */
+    private function hasNoActiveOwner(\App\Actors\ActorReference $actor): bool
+    {
+        return $this->removed_at !== null || ! $actor->isSameAs(ActorReference::forUser($this->owner_id));
+    }
+
+    /** @phpstan-assert-if-false !=null $this->save_message_id */
+    private function hasNoReachedSave(int $workingVersion): bool
+    {
+        return $this->save_message_id === null || $this->save_version !== $workingVersion || ! $this->hasSaveMessageReached();
     }
 }

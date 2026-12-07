@@ -47,7 +47,7 @@ final readonly class FolderWalker
     {
         $names = $this->names($pattern);
 
-        if (in_array('**', $names, true)) {
+        if ($this->hasRecursivePattern($names)) {
             throw FilePathInvalid::recursivePattern($pattern->relative);
         }
 
@@ -79,7 +79,9 @@ final readonly class FolderWalker
 
         $identity = "{$stat['dev']}:{$stat['ino']}";
 
-        if (isset($entered[$identity])) {
+        $wasEntered = isset($entered[$identity]);
+
+        if ($wasEntered) {
             throw FolderLoop::at($step->path->label());
         }
 
@@ -110,10 +112,10 @@ final readonly class FolderWalker
      */
     private function namesMatching(WalkStep $step, string $segment): array
     {
-        if (strpbrk($segment, '*?[') === false) {
+        if ($this->hasLiteralSegment($segment)) {
             $path = "{$step->realPath}/{$segment}";
 
-            if (file_exists($path) || is_link($path)) {
+            if ($this->hasFileOrLink($path)) {
                 return [$segment];
             }
 
@@ -144,7 +146,7 @@ final readonly class FolderWalker
      */
     private function names(FilePath $pattern): array
     {
-        if ($pattern->relative === '') {
+        if (! $this->hasRelativePath($pattern)) {
             return [];
         }
 
@@ -172,14 +174,14 @@ final readonly class FolderWalker
             $next = [];
 
             foreach ($found as $step) {
-                if (is_link($step->realPath) || ! is_dir($step->realPath)) {
+                if (! $this->isWalkableFolder($step)) {
                     continue;
                 }
 
                 foreach ($this->namesMatching($step, $segment) as $name) {
                     $path = $step->path->child($name);
 
-                    if (! in_array($path->relative, $closed, true)) {
+                    if (! $this->isClosedPath($path, $closed)) {
                         $next[] = new WalkStep($path, "{$step->realPath}/{$name}", $step->levels - 1);
                     }
                 }
@@ -208,20 +210,62 @@ final readonly class FolderWalker
             foreach ($this->namesIn($step->path, $step->realPath) as $name) {
                 $entry = $this->entry($step->path->child($name), "{$step->realPath}/{$name}");
 
-                if (in_array($entry->path->relative, $closed, true)) {
+                if ($this->isClosedPath($entry->path, $closed)) {
                     continue;
                 }
 
-                if (fnmatch($pattern, $name)) {
+                if ($this->matchesPattern($name, $pattern)) {
                     $entries[] = $entry;
                 }
 
-                if ($entry->isFolder() && $step->levels > 1) {
+                if ($this->canDescend($entry, $step)) {
                     $waiting[] = new WalkStep($entry->path, "{$step->realPath}/{$name}", $step->levels - 1);
                 }
             }
         }
 
         return $entries;
+    }
+
+    private function hasFileOrLink(string $path): bool
+    {
+        return file_exists($path) || is_link($path);
+    }
+
+    private function isWalkableFolder(WalkStep $step): bool
+    {
+        return ! is_link($step->realPath) && is_dir($step->realPath);
+    }
+
+    /** @param list<string> $closed */
+    private function isClosedPath(FilePath $path, array $closed): bool
+    {
+        return in_array($path->relative, $closed, true);
+    }
+
+    private function matchesPattern(string $name, string $pattern): bool
+    {
+        return fnmatch($pattern, $name);
+    }
+
+    private function canDescend(FolderEntry $entry, WalkStep $step): bool
+    {
+        return $entry->isFolder() && $step->levels > 1;
+    }
+
+    private function hasRelativePath(FilePath $pattern): bool
+    {
+        return ! ($pattern->relative === '');
+    }
+
+    /** @param  array<array-key, mixed>  $names */
+    private function hasRecursivePattern(array $names): bool
+    {
+        return in_array('**', $names, true);
+    }
+
+    private function hasLiteralSegment(string $segment): bool
+    {
+        return strpbrk($segment, '*?[') === false;
     }
 }

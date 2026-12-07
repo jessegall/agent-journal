@@ -44,7 +44,7 @@ final readonly class DeclarativeReader
         $deadline = hrtime(true) + $this->definition->millisecondBudget * 1_000_000;
 
         foreach ($frames as $frame) {
-            if (hrtime(true) > $deadline) {
+            if ($this->hasReachedDeadline($deadline)) {
                 $builder->problemOfWholeOutput(ProblemCode::ReaderFailed, 'The reader ran past its time budget.');
 
                 break;
@@ -91,7 +91,7 @@ final readonly class DeclarativeReader
 
     private function readFrame(CheckpointBuilder $builder, OutputFrame $frame): void
     {
-        if ($frame->stream === OutputStream::Merged && $this->contract->streams === StreamUse::Separate) {
+        if ($this->hasUnexpectedMergedStream($frame)) {
             $explanation = 'Merged output arrived although the contract keeps stdout and stderr apart.';
 
             $builder->problem(
@@ -107,11 +107,11 @@ final readonly class DeclarativeReader
 
         $expected = $builder->offsetOf($frame->stream);
 
-        if ($frame->end() <= $expected) {
+        if ($this->endsBeforeCheckpoint($frame, $expected)) {
             return;
         }
 
-        if ($frame->offset > $expected) {
+        if ($this->startsAfterCheckpoint($frame, $expected)) {
             $explanation = 'Bytes are missing between two committed chunks.';
             $builder->problem(ProblemCode::OutputIncomplete, $frame->stream, $expected, $frame->offset, $explanation);
             $expected = $frame->offset;
@@ -136,7 +136,7 @@ final readonly class DeclarativeReader
 
         $rest = substr($bytes, $lineStart);
 
-        if (strlen($rest) > $this->definition->maxRecordBytes) {
+        if ($this->hasOversizeRemainder($rest)) {
             $explanation = 'A record is longer than the reader allows.';
 
             $end = $start + strlen($bytes);
@@ -178,7 +178,7 @@ final readonly class DeclarativeReader
     {
         $end = $start + strlen($bytes);
 
-        if (strlen($bytes) > $this->definition->maxRecordBytes) {
+        if ($this->hasOversizeRecord($bytes)) {
             $builder->problem(
                 ProblemCode::RecordLimit,
                 $stream,
@@ -190,7 +190,7 @@ final readonly class DeclarativeReader
             return;
         }
 
-        if ($this->contract->encoding === OutputEncoding::Utf8 && ! mb_check_encoding($bytes, 'UTF-8')) {
+        if ($this->hasInvalidUtf8($bytes)) {
             $builder->problem(ProblemCode::OutputEncoding, $stream, $start, $end, 'The bytes are not valid UTF-8.');
 
             return;
@@ -198,7 +198,7 @@ final readonly class DeclarativeReader
 
         $line = $this->lineOf($this->normalizer->normalize($bytes));
 
-        if (trim($line) === '') {
+        if ($this->isBlankLine($line)) {
             return;
         }
 
@@ -243,7 +243,7 @@ final readonly class DeclarativeReader
 
         $fields = json_decode($line, true);
 
-        if (! is_array($fields)) {
+        if (! $this->isFieldsArray($fields)) {
             return "\x01".$line;
         }
 
@@ -261,13 +261,13 @@ final readonly class DeclarativeReader
      */
     private function checkSummaries(CheckpointBuilder $builder, array $summaries): void
     {
-        if ($summaries === [] && $this->contract->summary === SummaryRule::RequiredTerminalRecord) {
+        if ($this->isMissingRequiredSummary($summaries)) {
             $builder->problemOfWholeOutput(ProblemCode::SummaryMissing, 'The output has no terminal summary.');
         }
 
         $distinct = array_unique(array_map(fn (OutputRecord $summary) => serialize($summary->captures), $summaries));
 
-        if (count($distinct) > 1) {
+        if ($this->hasConflictingIdentities($distinct)) {
             $builder->problemOfWholeOutput(ProblemCode::SummaryConflict, 'The output has summaries that disagree.');
         }
     }
@@ -299,10 +299,14 @@ final readonly class DeclarativeReader
             }
         }
 
-        if ($total !== null && isset($counts[$total])) {
+        $hasTotal = $total !== null && isset($counts[$total]);
+
+        if ($hasTotal) {
             $segments = array_sum(array_intersect_key($counts, array_flip($this->definition->countFields)));
 
-            if ($segments !== $counts[$total]) {
+            $countsDisagree = $segments !== $counts[$total];
+
+            if ($countsDisagree) {
                 $builder->problemOfWholeOutput(
                     ProblemCode::CountsInvalid,
                     'The summary counts do not add up to its total.',
@@ -326,13 +330,15 @@ final readonly class DeclarativeReader
 
         $totalField = $this->definition->totalField;
 
-        if ($totalField === null || $summary === null || $progress->total === null) {
+        $hasNoComparableTotal = $totalField === null || $summary === null || $progress->total === null;
+
+        if ($hasNoComparableTotal) {
             return $progress;
         }
 
         $summaryTotal = $summary->count($totalField);
 
-        if ($summaryTotal !== null && $progress->total !== $summaryTotal) {
+        if ($this->hasMismatchedProgressTotal($progress, $summaryTotal)) {
             $builder->problemOfWholeOutput(
                 ProblemCode::ProgressTotalStale,
                 'The progress total differs from the summary.',
@@ -340,6 +346,11 @@ final readonly class DeclarativeReader
         }
 
         return $progress;
+    }
+
+    private function hasMismatchedProgressTotal(ReadProgress $progress, int|null $summaryTotal = null): bool
+    {
+        return $summaryTotal !== null && $progress->total !== $summaryTotal;
     }
 
     /**
@@ -356,11 +367,11 @@ final readonly class DeclarativeReader
             return $summaryClaim;
         }
 
-        if ($outcomes !== []) {
+        if ($this->hasOutcomes($outcomes)) {
             return $outcomes[array_key_last($outcomes)]->claimedOutcome();
         }
 
-        if ($isEmpty && $this->contract->allowsEmptySuccess()) {
+        if ($this->allowsEmptyResult($isEmpty)) {
             return ClaimedOutcome::Passed;
         }
 
@@ -374,7 +385,7 @@ final readonly class DeclarativeReader
     {
         $field = $this->definition->failureField;
 
-        if ($field === null || $summary === null) {
+        if ($this->hasNoSummaryField($field, $summary)) {
             return ClaimedOutcome::Unknown;
         }
 
@@ -384,7 +395,7 @@ final readonly class DeclarativeReader
             return ClaimedOutcome::Unknown;
         }
 
-        if ($failures === 0) {
+        if ($this->hasNoFailures($failures)) {
             return ClaimedOutcome::Passed;
         }
 
@@ -396,7 +407,7 @@ final readonly class DeclarativeReader
      */
     private function summary(array $summaries): OutputRecord|null
     {
-        if ($summaries === []) {
+        if (! $this->hasSummaries($summaries)) {
             return null;
         }
 
@@ -405,10 +416,115 @@ final readonly class DeclarativeReader
 
     private function fieldText(mixed $configuredField): string
     {
-        if (! is_scalar($configuredField)) {
+        if (! $this->isScalarField($configuredField)) {
             return 'object';
         }
 
         return var_export($configuredField, true);
+    }
+
+    /** @phpstan-assert-if-true array<array-key, mixed> $fields */
+    private function isFieldsArray(mixed $fields): bool
+    {
+        return is_array($fields);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $outcomes
+     *
+     * @phpstan-assert-if-true !array{} $outcomes
+     */
+    private function hasOutcomes(array $outcomes): bool
+    {
+        return $outcomes !== [];
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $summaries
+     *
+     * @phpstan-assert-if-true !array{} $summaries
+     */
+    private function hasSummaries(array $summaries): bool
+    {
+        return ! ($summaries === []);
+    }
+
+    private function hasOversizeRemainder(string $rest): bool
+    {
+        return strlen($rest) > $this->definition->maxRecordBytes;
+    }
+
+    private function hasOversizeRecord(string $bytes): bool
+    {
+        return strlen($bytes) > $this->definition->maxRecordBytes;
+    }
+
+    /** @param  array<array-key, mixed>  $distinct */
+    private function hasConflictingIdentities(array $distinct): bool
+    {
+        return count($distinct) > 1;
+    }
+
+    private function endsBeforeCheckpoint(\App\Processes\Dtos\OutputFrame $frame, int $expected): bool
+    {
+        return $frame->end() <= $expected;
+    }
+
+    private function startsAfterCheckpoint(\App\Processes\Dtos\OutputFrame $frame, int $expected): bool
+    {
+        return $frame->offset > $expected;
+    }
+
+    private function hasReachedDeadline(mixed $deadline): bool
+    {
+        return hrtime(true) > $deadline;
+    }
+
+    private function hasUnexpectedMergedStream(\App\Processes\Dtos\OutputFrame $frame): bool
+    {
+        return $frame->stream === OutputStream::Merged && $this->contract->streams === StreamUse::Separate;
+    }
+
+    private function hasInvalidUtf8(string $bytes): bool
+    {
+        return $this->contract->encoding === OutputEncoding::Utf8 && ! mb_check_encoding($bytes, 'UTF-8');
+    }
+
+    private function isBlankLine(string $line): bool
+    {
+        return trim($line) === '';
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $summaries
+     * @phpstan-assert-if-true =array{} $summaries
+     */
+    private function isMissingRequiredSummary(array $summaries): bool
+    {
+        return $summaries === [] && $this->contract->summary === SummaryRule::RequiredTerminalRecord;
+    }
+
+    private function allowsEmptyResult(bool $isEmpty): bool
+    {
+        return $isEmpty && $this->contract->allowsEmptySuccess();
+    }
+
+    /**
+     * @phpstan-assert-if-false !=null $field
+     * @phpstan-assert-if-false !=null $summary
+     */
+    private function hasNoSummaryField(mixed $field, \App\Processes\Data\OutputRecord|null $summary = null): bool
+    {
+        return $field === null || $summary === null;
+    }
+
+    private function hasNoFailures(mixed $failures): bool
+    {
+        return $failures === 0;
+    }
+
+    private function isScalarField(mixed $configuredField): bool
+    {
+        return is_scalar($configuredField);
     }
 }

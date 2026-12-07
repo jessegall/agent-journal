@@ -94,13 +94,13 @@ class AccessServiceProvider extends ServiceProvider
         $access = AccessType::ofAbility($ability);
         $subject = $arguments[0] ?? null;
 
-        if (! $caller instanceof Actor || $access->isEmpty() || $subject === null) {
+        if ($this->hasIncompleteAccessCheck($caller, $access, $subject)) {
             return null;
         }
 
         $policy = $this->app->make(GateContract::class)->getPolicyFor($subject);
 
-        if (! $policy instanceof Policy) {
+        if (! $this->isPolicy($policy)) {
             return null;
         }
 
@@ -118,7 +118,7 @@ class AccessServiceProvider extends ServiceProvider
             return false;
         }
 
-        if ($this->app->make(EngineAccess::class)->isGranted() || $authority->get()->isOwner()) {
+        if ($this->hasEngineOrOwnerAccess($authority)) {
             return true;
         }
 
@@ -196,7 +196,7 @@ class AccessServiceProvider extends ServiceProvider
 
     private function ownerId(mixed $email): string|null
     {
-        if (! is_string($email)) {
+        if (! $this->isEmailText($email)) {
             return null;
         }
 
@@ -242,5 +242,33 @@ class AccessServiceProvider extends ServiceProvider
 
         $actors->registerVisibility(User::class, UserVisibility::class);
         $presentActors->register(PresentUserCounter::class);
+    }
+
+    /** @phpstan-assert-if-true Policy $policy */
+    private function isPolicy(mixed $policy): bool
+    {
+        return $policy instanceof Policy;
+    }
+
+    /** @phpstan-assert-if-true string $email */
+    private function isEmailText(mixed $email): bool
+    {
+        return is_string($email);
+    }
+
+    /**
+     * @param  \PhpOption\Option<*>  $access
+     * @phpstan-assert-if-false =\App\Actors\Contracts\Actor $caller
+     * @phpstan-assert-if-false !=null $subject
+     */
+    private function hasIncompleteAccessCheck(mixed $caller, \PhpOption\Option $access, mixed $subject): bool
+    {
+        return ! $caller instanceof Actor || $access->isEmpty() || $subject === null;
+    }
+
+    /** @param  \PhpOption\Option<*>  $authority */
+    private function hasEngineOrOwnerAccess(\PhpOption\Option $authority): bool
+    {
+        return $this->app->make(EngineAccess::class)->isGranted() || $authority->get()->isOwner();
     }
 }

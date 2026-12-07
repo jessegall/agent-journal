@@ -9,6 +9,7 @@ use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Bus\Routines\RoutineRecord;
 use App\Docker\Dtos\ContainerStart;
 use App\Drivers\AgentContainerService;
+use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\DriverService;
 use App\Drivers\Routines\Data\ContainerCredential;
@@ -31,7 +32,7 @@ final readonly class TurnContainerPreparation
     {
         $driver = $this->drivers->get($session->driver_key);
 
-        if (! $driver instanceof ContainerDriver) {
+        if (! $this->isContainerDriver($driver)) {
             throw RoutineActionFailed::withCode('container_driver_unavailable');
         }
 
@@ -52,5 +53,11 @@ final readonly class TurnContainerPreparation
         ]);
 
         return StoredContainerStart::fromTransport($start, $credential);
+    }
+
+    /** @phpstan-assert-if-true ContainerDriver $driver */
+    private function isContainerDriver(AgentDriver $driver): bool
+    {
+        return $driver instanceof ContainerDriver;
     }
 }

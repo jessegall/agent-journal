@@ -108,7 +108,7 @@ final class ActivityMark extends JournalModel implements AuthoredModel, RootMode
      */
     public function show(MarkChange $change): bool
     {
-        if ($this->version !== null && $this->version >= $change->version) {
+        if ($this->hasNewerMark($change)) {
             return false;
         }
 
@@ -178,5 +178,11 @@ final class ActivityMark extends JournalModel implements AuthoredModel, RootMode
     protected function forSource(Builder $query, RecordIdentity $source): void
     {
         $query->where('source_type', $source->type)->where('source_id', $source->id);
+    }
+
+    /** @phpstan-assert-if-true !=null $this->version */
+    private function hasNewerMark(\Domain\Chat\Dtos\MarkChange $change): bool
+    {
+        return $this->version !== null && $this->version >= $change->version;
     }
 }

@@ -122,8 +122,14 @@ final readonly class PresentProcessCard implements Listener
         $run = $this->run->resolve();
         $visibleAt = $run->started_at?->addSeconds(self::QUICK_RUN_SECONDS_LIMIT);
 
-        if ($visibleAt !== null && $visibleAt->isPast()) {
+        if ($this->isVisibleNow($visibleAt)) {
             $card->present($run, RunPresentation::Running);
         }
+    }
+
+    /** @phpstan-assert-if-true !=null $visibleAt */
+    private function isVisibleNow(\Carbon\CarbonImmutable|null $visibleAt = null): bool
+    {
+        return $visibleAt !== null && $visibleAt->isPast();
     }
 }

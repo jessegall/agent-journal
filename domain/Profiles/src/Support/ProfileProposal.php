@@ -118,7 +118,7 @@ final readonly class ProfileProposal
     private static function profile(string $key, array $profile): ProposedProfile
     {
         foreach (self::UNSUPPORTED_FIELDS as $field) {
-            if (array_key_exists($field, $profile)) {
+            if (self::hasProfileField($field, $profile)) {
                 throw ProfileProposalRefused::unsupportedField($key, $field);
             }
         }
@@ -182,5 +182,11 @@ final readonly class ProfileProposal
         }
 
         return self::executionMode($fields->container);
+    }
+
+    /** @param  array<array-key, mixed>  $profile */
+    private static function hasProfileField(string $field, array $profile): bool
+    {
+        return array_key_exists($field, $profile);
     }
 }

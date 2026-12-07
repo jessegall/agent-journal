@@ -64,12 +64,18 @@ final readonly class ResumeAgentHandler implements CommandHandler
         $session = $this->session->resolve();
         $agent = $this->agent->resolve();
 
-        if ($session->isEmpty() || $agent->isRetired()) {
+        if ($this->cannotResumeSession($session, $agent)) {
             return $command->request;
         }
 
         $opened = yield from Child::result(new OpenSessionCommand($agent->id, $session->get()->options));
 
         return $command->request->inSession(AgentSessionResolver::one($opened->id)->resolve());
+    }
+
+    /** @param  \PhpOption\Option<*>  $session */
+    private function cannotResumeSession(\PhpOption\Option $session, \App\Agents\Models\Agent $agent): bool
+    {
+        return $session->isEmpty() || $agent->isRetired();
     }
 }

@@ -23,7 +23,7 @@ final readonly class PublishHookEffect implements Pipe
     public function handle(WalkedCall $walked): SettledCall
     {
         foreach ($walked->reply->effects as $effect) {
-            if (! $effect instanceof Command) {
+            if (! $this->isCommandEffect($effect)) {
                 $this->replies->afterCommit($effect);
 
                 continue;
@@ -38,5 +38,14 @@ final readonly class PublishHookEffect implements Pipe
         }
 
         return $walked->settled();
+    }
+
+    /**
+     * @param  \App\Bus\Contracts\Command<*>|\App\States\Contracts\Events\Event  $effect
+     * @phpstan-assert-if-true \App\Bus\Contracts\Command<*> $effect
+     */
+    private function isCommandEffect(\App\Bus\Contracts\Command|\App\States\Contracts\Events\Event $effect): bool
+    {
+        return $effect instanceof Command;
     }
 }

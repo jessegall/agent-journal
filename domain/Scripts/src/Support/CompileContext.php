@@ -83,7 +83,7 @@ final readonly class CompileContext
         $this->assertStopStatement($statement);
         $key = $statement->commandKey();
 
-        if (! isset($this->commands[$key])) {
+        if (! $this->hasCommand($key)) {
             throw ScriptSyntaxError::at(
                 DiagnosticCode::UnknownCommand,
                 $statement->operandSource,
@@ -104,7 +104,7 @@ final readonly class CompileContext
     {
         $condition = $statement->operand;
 
-        if (! $condition instanceof ScriptCondition) {
+        if (! $this->isScriptCondition($condition)) {
             throw self::invalidOperand($statement);
         }
 
@@ -120,7 +120,7 @@ final readonly class CompileContext
     {
         $block = $statement->operand;
 
-        if (! $block instanceof BlockOperand) {
+        if (! $this->isBlockOperand($block)) {
             throw self::invalidOperand($statement);
         }
 
@@ -137,7 +137,7 @@ final readonly class CompileContext
     {
         $operand = $statement->operand;
 
-        if ($this->input === null || ! $operand instanceof DispatchOperand) {
+        if ($this->hasNoDispatchInput($operand)) {
             throw self::invalidOperand($statement);
         }
 
@@ -158,7 +158,7 @@ final readonly class CompileContext
     {
         $operand = $statement->operand;
 
-        if (! $operand instanceof TextOperand) {
+        if (! $this->isTextOperand($operand)) {
             throw self::invalidOperand($statement);
         }
 
@@ -183,14 +183,14 @@ final readonly class CompileContext
     {
         $range = $statement->operandSource;
 
-        if ($read->object !== $this->inputName || ! isset($this->fields[$read->member])) {
+        if ($this->hasUnknownInputField($read)) {
             throw ScriptSyntaxError::at(DiagnosticCode::UnknownMember, $range, "Unknown field {$read->label()}.");
         }
 
         $type = $this->fields[$read->member];
 
         if ($read->comparison === null) {
-            if (! $type->isNamedAs('bool') || $type->allowsNull) {
+            if ($this->isNotRequiredBoolean($type)) {
                 throw ScriptSyntaxError::at(DiagnosticCode::NonBooleanMember, $range, 'Expected a boolean field.');
             }
         } elseif (! $type->accepts($read->comparison->literal)) {
@@ -215,7 +215,7 @@ final readonly class CompileContext
 
         $object = $found->get();
 
-        if (! isset($object->members[$condition->member])) {
+        if (! $this->hasMember($object, $condition)) {
             throw ScriptSyntaxError::at(DiagnosticCode::UnknownMember, $range, 'Unknown boolean member.');
         }
 
@@ -223,7 +223,7 @@ final readonly class CompileContext
             throw ScriptSyntaxError::at(DiagnosticCode::UnavailableDefinition, $range, 'Script object unavailable.');
         }
 
-        if ($condition->comparison !== null && ! is_bool($condition->comparison->literal)) {
+        if ($this->hasNonBooleanComparison($condition)) {
             throw ScriptSyntaxError::at(DiagnosticCode::TypeMismatch, $range, 'The object member expects a boolean.');
         }
 
@@ -260,5 +260,62 @@ final readonly class CompileContext
     private static function invalidOperand(ParsedStatement $statement): ScriptSyntaxError
     {
         return ScriptSyntaxError::at(DiagnosticCode::InvalidForm, $statement->operandSource, 'Invalid operand.');
+    }
+
+    /** @phpstan-assert-if-true ScriptCondition $condition */
+    private function isScriptCondition(mixed $condition): bool
+    {
+        return $condition instanceof ScriptCondition;
+    }
+
+    /** @phpstan-assert-if-true BlockOperand $block */
+    private function isBlockOperand(mixed $block): bool
+    {
+        return $block instanceof BlockOperand;
+    }
+
+    /** @phpstan-assert-if-true TextOperand $operand */
+    private function isTextOperand(mixed $operand): bool
+    {
+        return $operand instanceof TextOperand;
+    }
+
+    private function hasCommand(string $key): bool
+    {
+        return isset($this->commands[$key]);
+    }
+
+    /**
+     * @phpstan-assert-if-false !=null $this->input
+     * @phpstan-assert-if-false =\Domain\Scripts\Data\DispatchOperand $operand
+     */
+    private function hasNoDispatchInput(
+        \Domain\Scripts\Data\DispatchOperand|\Domain\Scripts\Data\ScriptCondition|\Domain\Scripts\Data\TextOperand|\Domain\Scripts\Dtos\BlockOperand|\Domain\Scripts\Dtos\CommandOperand $operand,
+    ): bool
+    {
+        return $this->input === null || ! $operand instanceof DispatchOperand;
+    }
+
+    private function hasUnknownInputField(\Domain\Scripts\Data\BooleanOperand $read): bool
+    {
+        return $read->object !== $this->inputName || ! isset($this->fields[$read->member]);
+    }
+
+    private function isNotRequiredBoolean(\App\Support\Reflection\DeclaredType $type): bool
+    {
+        return ! $type->isNamedAs('bool') || $type->allowsNull;
+    }
+
+    private function hasMember(
+        \Domain\Scripts\Dtos\ObjectDefinition $object,
+        \Domain\Scripts\Data\BooleanOperand $condition,
+    ): bool
+    {
+        return isset($object->members[$condition->member]);
+    }
+
+    private function hasNonBooleanComparison(\Domain\Scripts\Data\BooleanOperand $condition): bool
+    {
+        return $condition->comparison !== null && ! is_bool($condition->comparison->literal);
     }
 }

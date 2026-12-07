@@ -96,7 +96,7 @@ final class ChatHistoryResolver extends PageDataResolver implements ScrollPageRe
     {
         $first = $page->entries[0] ?? null;
 
-        if (! $page->hasOlder || $first === null) {
+        if ($this->hasNoOlderPage($page, $first)) {
             return null;
         }
 
@@ -113,5 +113,14 @@ final class ChatHistoryResolver extends PageDataResolver implements ScrollPageRe
         }
 
         return ChatHistoryPosition::later($latest);
+    }
+
+    /** @phpstan-assert-if-false !=null $first */
+    private function hasNoOlderPage(
+        \Domain\Chat\Data\ChatItemsPageData $page,
+        \Domain\Chat\Data\ChatEntryData|null $first = null,
+    ): bool
+    {
+        return ! $page->hasOlder || $first === null;
     }
 }

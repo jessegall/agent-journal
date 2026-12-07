@@ -30,7 +30,7 @@ final readonly class ChallengeProbe
     {
         $host = (string) parse_url($endpoint->publicOrigin, PHP_URL_HOST);
 
-        if (! str_starts_with($endpoint->publicOrigin, 'https://') || ! $this->addresses->isPublic($host)) {
+        if ($this->hasInsecureEndpoint($endpoint, $host)) {
             return new GatewayHealth(['The public origin is not a public HTTPS address.']);
         }
 
@@ -63,16 +63,26 @@ final readonly class ChallengeProbe
             return new GatewayHealth([self::REDIRECTED]);
         }
 
-        if ($response->ok() && substr(
-            $response->body(),
-            0,
-            64,
-        ) === $challenge) {
+        if ($this->matchesChallenge($response, $challenge)) {
             return GatewayHealth::healthy();
         }
 
         return new GatewayHealth(
             ['The public origin did not answer the probe with its challenge.'],
         );
+    }
+
+    private function hasInsecureEndpoint(\App\Sharing\Support\Gateways\GatewayEndpoint $endpoint, string $host): bool
+    {
+        return ! str_starts_with($endpoint->publicOrigin, 'https://') || ! $this->addresses->isPublic($host);
+    }
+
+    private function matchesChallenge(\Illuminate\Http\Client\Response $response, string $challenge): bool
+    {
+        return $response->ok() && substr(
+                $response->body(),
+                0,
+                64,
+            ) === $challenge;
     }
 }

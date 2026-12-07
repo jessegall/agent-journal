@@ -41,7 +41,7 @@ final readonly class StateEventStackRestorer
     {
         $typeKeys = $this->declarations->nativeTypesFor($event);
 
-        if ($typeKeys === []) {
+        if (! $this->hasStateTypes($typeKeys)) {
             return [];
         }
 
@@ -100,5 +100,15 @@ final readonly class StateEventStackRestorer
         return AgentStackRecordResolver::activeAuthorizedFor($target)->locked()->resolve()->map(
             fn (AgentStackRecord $record) => $this->restorer->restore($record->frames, $record->target),
         );
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $typeKeys
+     *
+     * @phpstan-assert-if-true !array{} $typeKeys
+     */
+    private function hasStateTypes(array $typeKeys): bool
+    {
+        return ! ($typeKeys === []);
     }
 }

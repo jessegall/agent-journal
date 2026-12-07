@@ -47,11 +47,11 @@ final readonly class HandleReconcileTurnStart
 
         $container = $action->container;
 
-        if ($container !== null && $turn->container_id === $container->id) {
+        if ($this->matchesBoundContainer($container, $turn)) {
             return $this->recover($turn, $container, $identity);
         }
 
-        if ($turn->prompt_accepted_at === null && $turn->container_id === null) {
+        if ($this->hasNoObservedStart($turn)) {
             $this->bus->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand($turn->session_id, $turn->id));
 
             return ActionResult::returned(null);
@@ -67,12 +67,11 @@ final readonly class HandleReconcileTurnStart
     ): ActionResult {
         $found = $this->docker->findContainer($container->id);
 
-        if ($found === null || $found->id !== $container->id || ! $found->hasLabel(AgentContainerLabel::TURN_LABEL, $turn->id)
-            || ! $found->hasLabel(AgentContainerLabel::SESSION_LABEL, $turn->session_id)) {
+        if ($this->hasNoMatchingTurnContainer($found, $container, $turn)) {
             throw RoutineReceiptUncertain::forAction($identity);
         }
 
-        if ($found->isRunning() || $found->state->hasExited() || $turn->prompt_accepted_at !== null) {
+        if ($this->hasStartedTurn($found, $turn)) {
             $confirm = new ConfirmTurnStartCommand($turn->session_id, $turn->id, $container->id);
             $this->commands->decide($confirm, $identity);
 
@@ -86,5 +85,38 @@ final readonly class HandleReconcileTurnStart
         $this->bus->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand($turn->session_id, $turn->id));
 
         throw RoutineActionFailed::withCode('turn_start_refused');
+    }
+
+    /** @phpstan-assert-if-true !=null $container */
+    private function matchesBoundContainer(
+        \App\Drivers\Routines\Data\ContainerReference|null $container,
+        \App\Sessions\Models\SessionTurn $turn,
+    ): bool
+    {
+        return $container !== null && $turn->container_id === $container->id;
+    }
+
+    private function hasNoObservedStart(\App\Sessions\Models\SessionTurn $turn): bool
+    {
+        return $turn->prompt_accepted_at === null && $turn->container_id === null;
+    }
+
+    /** @phpstan-assert-if-false !=null $found */
+    private function hasNoMatchingTurnContainer(
+        \App\Docker\Dtos\ContainerInspection|null $found,
+        \App\Drivers\Routines\Data\ContainerReference $container,
+        \App\Sessions\Models\SessionTurn $turn,
+    ): bool
+    {
+        return $found === null || $found->id !== $container->id || ! $found->hasLabel(AgentContainerLabel::TURN_LABEL, $turn->id)
+            || ! $found->hasLabel(AgentContainerLabel::SESSION_LABEL, $turn->session_id);
+    }
+
+    private function hasStartedTurn(
+        \App\Docker\Dtos\ContainerInspection $found,
+        \App\Sessions\Models\SessionTurn $turn,
+    ): bool
+    {
+        return $found->isRunning() || $found->state->hasExited() || $turn->prompt_accepted_at !== null;
     }
 }

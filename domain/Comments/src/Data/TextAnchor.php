@@ -104,10 +104,15 @@ final class TextAnchor extends Data
     {
         $location = "on version {$this->versionLabel}, lines {$this->firstLine}-{$this->lastLine}";
 
-        if ($this->quote === '') {
+        if (! $this->hasQuote()) {
             return $location;
         }
 
         return "{$location}: \"{$this->quote}\"";
+    }
+
+    private function hasQuote(): bool
+    {
+        return ! ($this->quote === '');
     }
 }

@@ -65,7 +65,7 @@ final readonly class ScriptRecordingStore
      */
     private function pinStep(ScriptScenarioStep $step, array $recordings): ScriptScenarioStep
     {
-        if (str_starts_with($step->trigger, 'EVENT ')) {
+        if ($this->hasEventTrigger($step)) {
             return $step;
         }
 
@@ -85,5 +85,10 @@ final readonly class ScriptRecordingStore
         $path = FilePath::in(RootFolder::Project, "domain/Scripts/resources/recordings/{$protocol}.json");
 
         return $this->files->readJson($path);
+    }
+
+    private function hasEventTrigger(ScriptScenarioStep $step): bool
+    {
+        return str_starts_with($step->trigger, 'EVENT ');
     }
 }

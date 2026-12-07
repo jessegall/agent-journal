@@ -49,7 +49,7 @@ final readonly class FinishTaskHandler extends TaskCommandHandler
 
         $expectedRevision = $command->expectedRevision;
 
-        if ($expectedRevision !== null && $expectedRevision !== $task->revision) {
+        if ($this->hasChangedRevision($expectedRevision, $task)) {
             throw TaskChangedSinceRead::now($task->number, $task->status, $task->run_number);
         }
 
@@ -70,5 +70,11 @@ final readonly class FinishTaskHandler extends TaskCommandHandler
         if ($run->isDefined()) {
             $run->get()->finish($note);
         }
+    }
+
+    /** @phpstan-assert-if-true !=null $expectedRevision */
+    private function hasChangedRevision(int|null $expectedRevision, \Domain\Tasks\Models\Task $task): bool
+    {
+        return $expectedRevision !== null && $expectedRevision !== $task->revision;
     }
 }

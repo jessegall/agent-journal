@@ -21,7 +21,7 @@ final class SourceRange extends Dto
      */
     public function shiftedBy(int $bytes): self
     {
-        if ($bytes === 0) {
+        if ($this->hasZeroLength($bytes)) {
             return $this;
         }
 
@@ -31,5 +31,10 @@ final class SourceRange extends Dto
     public function slice(string $source): string
     {
         return substr($source, $this->start, $this->end - $this->start);
+    }
+
+    private function hasZeroLength(int $bytes): bool
+    {
+        return $bytes === 0;
     }
 }

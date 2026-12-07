@@ -59,7 +59,7 @@ final readonly class GithubCloneAccess implements ProjectCloneAccess
     {
         $import = ReadGithubClone::forId($operationId);
 
-        if ($import === null || ! $import->isCloningWithGeneration($generation)) {
+        if ($this->hasNoCurrentClone($import, $generation)) {
             return null;
         }
 
@@ -69,5 +69,11 @@ final readonly class GithubCloneAccess implements ProjectCloneAccess
     private function credential(string $importId, string $generation): string
     {
         return hash_hmac('sha256', "github-clone/{$importId}/{$generation}", $this->encryption->getKey());
+    }
+
+    /** @phpstan-assert-if-false !=null $import */
+    private function hasNoCurrentClone(\Domain\Integrations\Models\GithubImport|null $import, string $generation): bool
+    {
+        return $import === null || ! $import->isCloningWithGeneration($generation);
     }
 }

@@ -65,7 +65,7 @@ final readonly class AgentStack implements HookResponder
     ): HookReply {
         $bottom = $this->frames[0] ?? null;
 
-        if ($bottom === null || ! $bottom->isBottom() || ! $bottom->isLive()) {
+        if ($this->hasNoLiveBottom($bottom)) {
             throw MissingBottomState::for($input->methodName());
         }
 
@@ -80,7 +80,7 @@ final readonly class AgentStack implements HookResponder
     public function isResting(): bool
     {
         foreach (array_reverse($this->frames) as $frame) {
-            if ($frame->isLive() && ! $frame->state instanceof PassiveState) {
+            if ($this->isActiveFrame($frame)) {
                 return $frame->isBottom() || $frame->state instanceof BaseState;
             }
         }
@@ -91,7 +91,7 @@ final readonly class AgentStack implements HookResponder
     public function hasWaitingTerminalWork(): bool
     {
         foreach ($this->frames as $frame) {
-            if ($frame->state instanceof TurnState && $frame->isLive()) {
+            if ($this->isLiveTurnFrame($frame)) {
                 return $frame->state->hasWaitingTerminalWork();
             }
         }
@@ -105,7 +105,7 @@ final readonly class AgentStack implements HookResponder
     public function acknowledgeContextLine(string $receiptKey): void
     {
         foreach ($this->frames as $frame) {
-            if ($frame->isLive() && $frame->state instanceof AcknowledgesContextLine) {
+            if ($this->canAcknowledgeContext($frame)) {
                 $frame->state->acknowledgeContextLine($receiptKey);
             }
         }
@@ -117,12 +117,17 @@ final readonly class AgentStack implements HookResponder
     public function isWaitingOnAgent(): bool
     {
         foreach ($this->frames as $frame) {
-            if ($frame->isLive() && $frame->state instanceof WaitingState && $frame->state->isWaitingOnAgent()) {
+            if ($this->isFrameWaitingOnAgent($frame)) {
                 return true;
             }
         }
 
         return false;
+    }
+
+    private function isFrameWaitingOnAgent(Frame $frame): bool
+    {
+        return $frame->isLive() && $frame->state instanceof WaitingState && $frame->state->isWaitingOnAgent();
     }
 
     /**
@@ -131,7 +136,7 @@ final readonly class AgentStack implements HookResponder
     public function isHeldFromWork(): bool
     {
         foreach ($this->frames as $frame) {
-            if ($frame->isLive() && $frame->state instanceof WorkHold) {
+            if ($this->isLiveHold($frame)) {
                 return true;
             }
         }
@@ -150,7 +155,7 @@ final readonly class AgentStack implements HookResponder
             $state = $frame->state;
             $isRequested = $frame->isLive() && $state instanceof WaitingState && $state->isWaitingOnAgent();
 
-            if ($isRequested && $state instanceof InstructingState) {
+            if ($this->hasRequestedInstructions($isRequested, $state)) {
                 return Some::create($state->instruction());
             }
         }
@@ -207,7 +212,7 @@ final readonly class AgentStack implements HookResponder
             fn (Frame $frame) => ! $frame->isBottom() && $frame->isLive() && $frame->isFor($sought),
         );
 
-        if ($lifted === null || $lifted->id === $this->top()->id) {
+        if ($this->canKeepCurrentTop($lifted)) {
             return $this;
         }
 
@@ -231,7 +236,7 @@ final readonly class AgentStack implements HookResponder
                 continue;
             }
 
-            if ($held->isBottom() || ! $held->isFinished()) {
+            if ($this->shouldKeepFrame($held)) {
                 return $this;
             }
 
@@ -272,7 +277,7 @@ final readonly class AgentStack implements HookResponder
         $frames = $this->frames;
 
         foreach (array_reverse($this->frames) as $frame) {
-            if ($frame->isBottom() || $frame->isLive()) {
+            if ($this->survivesCleanup($frame)) {
                 break;
             }
 
@@ -339,7 +344,7 @@ final readonly class AgentStack implements HookResponder
         $coverRemoved = ! in_array($previousTop->id, $this->frameIds(), true);
         $wasHeld = in_array($top->id, $previous->frameIds(), true);
 
-        if ($top->isBottom() || ! $wasHeld || $previousTop->id === $top->id || ! $coverRemoved) {
+        if ($this->hasNoUncoveredWork($top, $wasHeld, $previousTop, $coverRemoved)) {
             return null;
         }
 
@@ -428,7 +433,7 @@ final readonly class AgentStack implements HookResponder
                 foreach ($replied->lines() as $line) {
                     $words = $texts->render($line->text);
 
-                    if ($line instanceof ContextLine && $line->isOptional) {
+                    if ($this->isOptionalContext($line)) {
                         $optional[] = $words;
 
                         continue;
@@ -436,11 +441,11 @@ final readonly class AgentStack implements HookResponder
 
                     $context[] = $words;
 
-                    if ($line instanceof MessageLine) {
+                    if ($this->isMessageLine($line)) {
                         $messages[] = $words;
                     }
 
-                    if ($line instanceof ContextLine && $line->receiptKey !== null) {
+                    if ($this->hasReceiptContext($line)) {
                         $receipts[] = new ContextReceipt($words, $line->receiptKey);
                     }
                 }
@@ -471,5 +476,81 @@ final readonly class AgentStack implements HookResponder
             ...$effects,
             ...$stack->lifecycleEffectsSince($before),
         ], $receipts, $optional);
+    }
+
+    /** @phpstan-assert-if-false !=null $bottom */
+    private function hasNoLiveBottom(\App\States\Frames\Frame|null $bottom = null): bool
+    {
+        return $bottom === null || ! $bottom->isBottom() || ! $bottom->isLive();
+    }
+
+    private function isActiveFrame(\App\States\Frames\Frame $frame): bool
+    {
+        return $frame->isLive() && ! $frame->state instanceof PassiveState;
+    }
+
+    private function isLiveTurnFrame(\App\States\Frames\Frame $frame): bool
+    {
+        return $frame->state instanceof TurnState && $frame->isLive();
+    }
+
+    private function canAcknowledgeContext(\App\States\Frames\Frame $frame): bool
+    {
+        return $frame->isLive() && $frame->state instanceof AcknowledgesContextLine;
+    }
+
+    private function isLiveHold(\App\States\Frames\Frame $frame): bool
+    {
+        return $frame->isLive() && $frame->state instanceof WorkHold;
+    }
+
+    /** @phpstan-assert-if-true =\App\States\Contracts\Work\InstructingState $state */
+    private function hasRequestedInstructions(bool $isRequested, \App\States\AgentState $state): bool
+    {
+        return $isRequested && $state instanceof InstructingState;
+    }
+
+    /** @phpstan-assert-if-false !=null $lifted */
+    private function canKeepCurrentTop(\App\States\Frames\Frame|null $lifted = null): bool
+    {
+        return $lifted === null || $lifted->id === $this->top()->id;
+    }
+
+    private function shouldKeepFrame(\App\States\Frames\Frame $held): bool
+    {
+        return $held->isBottom() || ! $held->isFinished();
+    }
+
+    private function survivesCleanup(\App\States\Frames\Frame $frame): bool
+    {
+        return $frame->isBottom() || $frame->isLive();
+    }
+
+    private function hasNoUncoveredWork(
+        \App\States\Frames\Frame $top,
+        bool $wasHeld,
+        \App\States\Frames\Frame $previousTop,
+        bool $coverRemoved,
+    ): bool
+    {
+        return $top->isBottom() || ! $wasHeld || $previousTop->id === $top->id || ! $coverRemoved;
+    }
+
+    /** @phpstan-assert-if-true =\App\States\Decisions\ContextLine $line */
+    private function isOptionalContext(\App\States\Decisions\ContextLine|\App\States\Decisions\MessageLine $line): bool
+    {
+        return $line instanceof ContextLine && $line->isOptional;
+    }
+
+    /** @phpstan-assert-if-true \App\States\Decisions\MessageLine $line */
+    private function isMessageLine(\App\States\Decisions\ContextLine|\App\States\Decisions\MessageLine $line): bool
+    {
+        return $line instanceof MessageLine;
+    }
+
+    /** @phpstan-assert-if-true =\App\States\Decisions\ContextLine $line */
+    private function hasReceiptContext(\App\States\Decisions\ContextLine|\App\States\Decisions\MessageLine $line): bool
+    {
+        return $line instanceof ContextLine && $line->receiptKey !== null;
     }
 }

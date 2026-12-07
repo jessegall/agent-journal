@@ -26,7 +26,7 @@ final class Instruction extends Data
 
     public function command(): NamedCommand
     {
-        if (! $this->operand instanceof NamedCommand) {
+        if (! $this->isNamedCommand()) {
             throw $this->wrongOperand();
         }
 
@@ -35,7 +35,7 @@ final class Instruction extends Data
 
     public function condition(): ScriptCondition
     {
-        if (! $this->operand instanceof ScriptCondition) {
+        if (! $this->isScriptCondition()) {
             throw $this->wrongOperand();
         }
 
@@ -44,7 +44,7 @@ final class Instruction extends Data
 
     public function dispatchCall(): DispatchOperand
     {
-        if (! $this->operand instanceof DispatchOperand) {
+        if (! $this->isDispatchOperand()) {
             throw $this->wrongOperand();
         }
 
@@ -53,7 +53,7 @@ final class Instruction extends Data
 
     public function text(): string
     {
-        if (! $this->operand instanceof TextOperand) {
+        if (! $this->isTextOperand()) {
             throw $this->wrongOperand();
         }
 
@@ -70,7 +70,7 @@ final class Instruction extends Data
 
     public function seconds(): int
     {
-        if ($this->operand instanceof NamedCommand) {
+        if ($this->hasNamedCommand()) {
             return $this->operand->timeoutSeconds;
         }
 
@@ -80,5 +80,35 @@ final class Instruction extends Data
     private function wrongOperand(): ScriptSyntaxError
     {
         return ScriptSyntaxError::at(DiagnosticCode::InvalidForm, $this->source, 'Unexpected instruction operand.');
+    }
+
+    /** @phpstan-assert-if-true NamedCommand $this->operand */
+    private function isNamedCommand(): bool
+    {
+        return $this->operand instanceof NamedCommand;
+    }
+
+    /** @phpstan-assert-if-true ScriptCondition $this->operand */
+    private function isScriptCondition(): bool
+    {
+        return $this->operand instanceof ScriptCondition;
+    }
+
+    /** @phpstan-assert-if-true DispatchOperand $this->operand */
+    private function isDispatchOperand(): bool
+    {
+        return $this->operand instanceof DispatchOperand;
+    }
+
+    /** @phpstan-assert-if-true TextOperand $this->operand */
+    private function isTextOperand(): bool
+    {
+        return $this->operand instanceof TextOperand;
+    }
+
+    /** @phpstan-assert-if-true \Domain\Scripts\Data\NamedCommand $this->operand */
+    private function hasNamedCommand(): bool
+    {
+        return $this->operand instanceof NamedCommand;
     }
 }

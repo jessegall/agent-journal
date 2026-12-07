@@ -25,7 +25,7 @@ enum CredentialServiceRefusal: string
 
     public static function of(GithubTokenRefused|CredentialUnreadable $refusal): self
     {
-        if ($refusal instanceof CredentialUnreadable) {
+        if (self::isCredentialUnreadable($refusal)) {
             return self::Unreadable;
         }
 
@@ -43,5 +43,12 @@ enum CredentialServiceRefusal: string
             self::TokenUnanswered => $use->unchecked(),
             self::Unreadable => CredentialUnreadable::at($reference),
         };
+    }
+
+    /** @phpstan-assert-if-true CredentialUnreadable $refusal */
+    private static function isCredentialUnreadable(
+        GithubTokenRefused|CredentialUnreadable $refusal,
+    ): bool {
+        return $refusal instanceof CredentialUnreadable;
     }
 }

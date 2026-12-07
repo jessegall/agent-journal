@@ -98,7 +98,7 @@ trait SharesPublishedRecords
             return null;
         }
 
-        if (str_contains($body, $quote)) {
+        if (self::containsQuote($body, $quote)) {
             return $quote;
         }
 
@@ -128,7 +128,7 @@ trait SharesPublishedRecords
      */
     private function quotedBody(array $quoted, ShareRelationRequest $read, ShareBudget $budget): string
     {
-        if ($quoted === []) {
+        if (! $this->hasQuoted($quoted)) {
             return '';
         }
 
@@ -141,7 +141,7 @@ trait SharesPublishedRecords
      */
     private function cardsAmong(array $ids): array
     {
-        if ($ids === []) {
+        if (! $this->hasRecordIds($ids)) {
             return [];
         }
 
@@ -177,5 +177,30 @@ trait SharesPublishedRecords
         }
 
         return $cards;
+    }
+
+    private static function containsQuote(string $body, string $quote): bool
+    {
+        return str_contains($body, $quote);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $quoted
+     *
+     * @phpstan-assert-if-true !array{} $quoted
+     */
+    private function hasQuoted(array $quoted): bool
+    {
+        return ! ($quoted === []);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $ids
+     *
+     * @phpstan-assert-if-true !array{} $ids
+     */
+    private function hasRecordIds(array $ids): bool
+    {
+        return ! ($ids === []);
     }
 }

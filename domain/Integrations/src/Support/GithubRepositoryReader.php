@@ -67,7 +67,7 @@ final readonly class GithubRepositoryReader
     {
         $held = $this->heldOf($owner);
 
-        if (trim($words) === '') {
+        if ($this->hasBlankSearch($words)) {
             $listed = $this->credentials->repositories($held, $page, self::PAGE_SIZE);
 
             return $this->pageOf($listed->repositories, $page, $words, $listed->hasNextPage);
@@ -88,7 +88,7 @@ final readonly class GithubRepositoryReader
     {
         $repository = $this->credentials->verifyRepository($this->heldOf($owner), $fullName);
 
-        if ($repository->id !== $repositoryId) {
+        if ($this->hasDifferentRepositoryId($repository, $repositoryId)) {
             throw GithubTokenUse::Kept->refused();
         }
 
@@ -133,7 +133,7 @@ final readonly class GithubRepositoryReader
                 ...array_values($named),
             ];
 
-            if (! $listed->hasNextPage || count($matching) >= self::PAGE_SIZE) {
+            if ($this->hasEnoughRepositories($listed, $matching)) {
                 break;
             }
         }
@@ -171,5 +171,27 @@ final readonly class GithubRepositoryReader
     private function heldOf(ActorReference $owner): HeldCredentialData
     {
         return HeldCredentialData::ofAccount($this->connectedAccountOf($owner));
+    }
+
+    private function hasDifferentRepositoryId(
+        \Domain\Integrations\Data\GithubRepository $repository,
+        string $repositoryId,
+    ): bool
+    {
+        return $repository->id !== $repositoryId;
+    }
+
+    private function hasBlankSearch(string $words): bool
+    {
+        return trim($words) === '';
+    }
+
+    /** @param  array<array-key, mixed>  $matching */
+    private function hasEnoughRepositories(
+        \Domain\Integrations\Data\GithubRepositoryPage $listed,
+        array $matching,
+    ): bool
+    {
+        return ! $listed->hasNextPage || count($matching) >= self::PAGE_SIZE;
     }
 }

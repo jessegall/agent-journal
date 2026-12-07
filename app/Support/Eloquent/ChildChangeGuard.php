@@ -71,7 +71,7 @@ final class ChildChangeGuard
         $resolve = $parent->relationResolver($parent::class, $name);
         $relation = $resolve?->__invoke($parent);
 
-        if (! $relation instanceof HasMany || $relation->getRelated()::class !== $child::class) {
+        if ($this->hasDifferentRelationTarget($relation, $child)) {
             throw new LogicException("{$name} is not a registered child relationship of this record.");
         }
 
@@ -87,7 +87,7 @@ final class ChildChangeGuard
      */
     private function assertChangedByParent(JournalModel $child, ChildChange $change): void
     {
-        if (! $this->isEnabled || $child->isRoot() || $this->pointsAtNoParent($child)) {
+        if ($this->shouldSkipChildCheck($child)) {
             return;
         }
 
@@ -114,7 +114,7 @@ final class ChildChangeGuard
         $previous = [];
 
         foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, self::DEPTH) as $call) {
-            if (($call['class'] ?? null) === self::class && $call['function'] === 'createThroughRegisteredRelation') {
+            if ($this->isRegisteredRelationCreation($call)) {
                 return Some::create(self::class);
             }
 
@@ -160,7 +160,7 @@ final class ChildChangeGuard
         foreach (array_filter(Reflector::of($child)->methods(), self::isRelation(...)) as $method) {
             $relation = $method->invokeOn($child);
 
-            if ($relation instanceof BelongsTo && $this->isParent($relation->getRelated()::class, $child)) {
+            if ($this->hasRegisteredParent($relation, $child)) {
                 $keys[] = $relation->getForeignKeyName();
             }
         }
@@ -207,5 +207,27 @@ final class ChildChangeGuard
     private static function relatedOf(ReflectedMethod $relation, object $parent): string
     {
         return $relation->invokeOn($parent)->getRelated()::class;
+    }
+
+    /** @phpstan-assert-if-false =\Illuminate\Database\Eloquent\Relations\HasMany<*, *> $relation */
+    private function hasDifferentRelationTarget(mixed $relation, \App\Support\Eloquent\JournalModel $child): bool
+    {
+        return ! $relation instanceof HasMany || $relation->getRelated()::class !== $child::class;
+    }
+
+    private function shouldSkipChildCheck(\App\Support\Eloquent\JournalModel $child): bool
+    {
+        return ! $this->isEnabled || $child->isRoot() || $this->pointsAtNoParent($child);
+    }
+
+    private function isRegisteredRelationCreation(array|string $call): bool
+    {
+        return ($call['class'] ?? null) === self::class && $call['function'] === 'createThroughRegisteredRelation';
+    }
+
+    /** @phpstan-assert-if-true =\Illuminate\Database\Eloquent\Relations\BelongsTo<*, *> $relation */
+    private function hasRegisteredParent(mixed $relation, \App\Support\Eloquent\JournalModel $child): bool
+    {
+        return $relation instanceof BelongsTo && $this->isParent($relation->getRelated()::class, $child);
     }
 }

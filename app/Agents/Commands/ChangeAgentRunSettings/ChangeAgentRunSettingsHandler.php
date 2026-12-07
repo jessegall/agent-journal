@@ -62,7 +62,7 @@ final readonly class ChangeAgentRunSettingsHandler implements CommandHandler
         $effort = $command->effort ?? $session->effort;
         $changed = $this->changedSettings($session, $model, $effort);
 
-        if ($changed === []) {
+        if (! $this->hasChangedSettings($changed)) {
             return;
         }
 
@@ -94,14 +94,34 @@ final readonly class ChangeAgentRunSettingsHandler implements CommandHandler
     {
         $changed = [];
 
-        if ($model !== $session->model) {
+        if ($this->hasDifferentModel($model, $session)) {
             $changed[] = RestartSetting::Model;
         }
 
-        if ($effort !== $session->effort) {
+        if ($this->hasDifferentEffort($effort, $session)) {
             $changed[] = RestartSetting::Effort;
         }
 
         return $changed;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $changed
+     *
+     * @phpstan-assert-if-true !array{} $changed
+     */
+    private function hasChangedSettings(array $changed): bool
+    {
+        return ! ($changed === []);
+    }
+
+    private function hasDifferentModel(string $model, \App\Agents\Models\AgentSession $session): bool
+    {
+        return $model !== $session->model;
+    }
+
+    private function hasDifferentEffort(string $effort, \App\Agents\Models\AgentSession $session): bool
+    {
+        return $effort !== $session->effort;
     }
 }

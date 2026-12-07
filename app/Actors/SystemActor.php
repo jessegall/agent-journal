@@ -19,9 +19,11 @@ final readonly class SystemActor implements StoredActor
      */
     public const string ID = '00000000000000000000000000';
 
+    public const string TYPE = 'system';
+
     public static function storedType(): string
     {
-        return 'system';
+        return self::TYPE;
     }
 
     public function actorType(): string

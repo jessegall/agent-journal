@@ -110,7 +110,7 @@ final readonly class StateEventEffectRunner
 
     private function audience(StateEventOrigin $origin): StateEventAudience
     {
-        if ($origin->listenerResult->method->name === 'handleFact') {
+        if ($this->wasHandledAsFact($origin)) {
             return $origin->dispatch->scriptAudienceFor($origin->target)->get();
         }
 
@@ -126,7 +126,7 @@ final readonly class StateEventEffectRunner
      */
     private function guardedRun(Command $replied, StateEventOrigin $origin, int $position): CommandOriginStatus
     {
-        if ($origin->listenerResult->method->name === 'handleFact' && $this->commands->requiresRequestKey($replied::class)) {
+        if ($this->needsFactRequestKey($origin, $replied)) {
             $key = "script-{$origin->dispatch->id}-{$position}";
 
             return $this->requestKey->within($key, fn () => $this->runGuarded($replied, $origin));
@@ -170,5 +170,19 @@ final readonly class StateEventEffectRunner
     private function asApplicationCaller(StateEventAudience $audience, Closure $work): mixed
     {
         return $this->entrance->through(CommandEntry::Application, fn () => $this->inCallerSession($audience, $work));
+    }
+
+    private function wasHandledAsFact(\App\Agents\States\EventDelivery\StateEventOrigin $origin): bool
+    {
+        return $origin->listenerResult->method->name === 'handleFact';
+    }
+
+    /** @param  \App\Bus\Contracts\Command<*>  $replied */
+    private function needsFactRequestKey(
+        \App\Agents\States\EventDelivery\StateEventOrigin $origin,
+        \App\Bus\Contracts\Command $replied,
+    ): bool
+    {
+        return $origin->listenerResult->method->name === 'handleFact' && $this->commands->requiresRequestKey($replied::class);
     }
 }

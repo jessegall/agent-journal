@@ -38,7 +38,7 @@ final readonly class ResolvedPipe
      */
     public static function of(object $pipe): self
     {
-        if (! $pipe instanceof Pipe) {
+        if (! self::isPipe($pipe)) {
             throw NotAPipelineStep::named($pipe::class);
         }
 
@@ -64,7 +64,7 @@ final readonly class ResolvedPipe
      */
     public function handle(object $carried, Closure $next): object
     {
-        if ($this->takes !== null && $this->takes->not()->isInstance($carried)) {
+        if ($this->cannotCarry($carried)) {
             throw StepOutOfOrder::handing($this->pipe::class, $carried);
         }
 
@@ -74,7 +74,7 @@ final readonly class ResolvedPipe
             return $next($this->acquire($argument, $this->signature->yields));
         }
 
-        if ($this->signature->takesNext) {
+        if ($this->takesContinuation()) {
             $continuation = new EffectContinuation($next);
 
             return $this->pipe->handle($argument, $continuation->run(...));
@@ -112,7 +112,7 @@ final readonly class ResolvedPipe
 
     private function argument(object $carried): object
     {
-        if (! $this->signature->takesContext) {
+        if (! $this->takesContext()) {
             return $carried;
         }
 
@@ -126,5 +126,27 @@ final readonly class ResolvedPipe
         if ($owner !== null) {
             $owner->poison($failure);
         }
+    }
+
+    /** @phpstan-assert-if-true Pipe $pipe */
+    private static function isPipe(object $pipe): bool
+    {
+        return $pipe instanceof Pipe;
+    }
+
+    /** @phpstan-assert-if-true !=null $this->takes */
+    private function cannotCarry(object $carried): bool
+    {
+        return $this->takes !== null && $this->takes->not()->isInstance($carried);
+    }
+
+    private function takesContinuation(): bool
+    {
+        return (bool) ($this->signature->takesNext);
+    }
+
+    private function takesContext(): bool
+    {
+        return (bool) ($this->signature->takesContext);
     }
 }

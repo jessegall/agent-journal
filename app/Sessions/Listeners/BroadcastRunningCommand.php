@@ -24,7 +24,7 @@ final readonly class BroadcastRunningCommand implements Listener
     {
         $userIds = $this->watchingUserIds($change);
 
-        if ($userIds === []) {
+        if (! $this->hasUserIds($userIds)) {
             return;
         }
 
@@ -50,5 +50,15 @@ final readonly class BroadcastRunningCommand implements Listener
         }
 
         return array_keys($byId);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $userIds
+     *
+     * @phpstan-assert-if-true !array{} $userIds
+     */
+    private function hasUserIds(array $userIds): bool
+    {
+        return ! ($userIds === []);
     }
 }

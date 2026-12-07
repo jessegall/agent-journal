@@ -35,7 +35,7 @@ final readonly class DefaultAgentProfile implements AgentProfileReader
     {
         $base = ProfileBase::agent();
 
-        if (! $key->equals($base->key) || $revision !== self::REVISION) {
+        if ($this->hasDifferentBaseRevision($key, $base, $revision)) {
             throw ProfileMissing::for($key);
         }
 
@@ -83,5 +83,14 @@ final readonly class DefaultAgentProfile implements AgentProfileReader
     public function startableMainProfiles(): Collection
     {
         return new Collection($this->currentProfiles());
+    }
+
+    private function hasDifferentBaseRevision(
+        \App\Sessions\Support\StartProfileKey $key,
+        \App\Sessions\Data\ProfileBase $base,
+        int $revision,
+    ): bool
+    {
+        return ! $key->equals($base->key) || $revision !== self::REVISION;
     }
 }

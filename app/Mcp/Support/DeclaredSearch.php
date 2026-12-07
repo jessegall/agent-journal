@@ -43,7 +43,7 @@ final readonly class DeclaredSearch
     {
         $continuation = $arguments->optionalString('continuation');
 
-        if ($continuation !== null && self::isSignedCursor($continuation)) {
+        if ($this->hasSignedContinuation($continuation)) {
             return $this->signedCursor($continuation);
         }
 
@@ -111,15 +111,15 @@ final readonly class DeclaredSearch
             $fields['reason'] = $reply->reason;
         }
 
-        if ($reply->failedSources !== []) {
+        if ($this->hasFailedSources($reply)) {
             $fields['failed_sources'] = $reply->failedSources;
         }
 
-        if ($reply->sourceChoices !== []) {
+        if ($this->hasSourceChoices($reply)) {
             $fields['source_choices'] = $reply->sourceChoices;
         }
 
-        if ($reply->scope instanceof ScopeResolution) {
+        if ($this->hasResolvedScope($reply)) {
             $fields['alternatives'] = array_map(
                 fn (DeclaredSearchable $source) => self::sourceOf($source),
                 $reply->scope->sources,
@@ -192,5 +192,26 @@ final readonly class DeclaredSearch
             shouldDiscover: $shouldDiscover,
             prefix: $prefix,
         );
+    }
+
+    private function hasFailedSources(SearchOutput $reply): bool
+    {
+        return $reply->failedSources !== [];
+    }
+
+    private function hasSourceChoices(SearchOutput $reply): bool
+    {
+        return $reply->sourceChoices !== [];
+    }
+
+    /** @phpstan-assert-if-true !=null $continuation */
+    private function hasSignedContinuation(string|null $continuation = null): bool
+    {
+        return $continuation !== null && self::isSignedCursor($continuation);
+    }
+
+    private function hasResolvedScope(\App\Search\Dtos\SearchOutput $reply): bool
+    {
+        return $reply->scope instanceof ScopeResolution;
     }
 }

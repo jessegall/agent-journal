@@ -465,7 +465,7 @@ final class Document extends JournalModel implements
 
     private function matchingRevision(string $relation): DocumentRevision|null
     {
-        if ($relation !== 'revisions') {
+        if ($this->isNotRevisionRelation($relation)) {
             return $this->currentRevision;
         }
 
@@ -500,5 +500,10 @@ final class Document extends JournalModel implements
     public function retainedDrafts(): HasMany
     {
         return $this->hasMany(RetainedDraft::class, 'document_id');
+    }
+
+    private function isNotRevisionRelation(string $relation): bool
+    {
+        return $relation !== 'revisions';
     }
 }

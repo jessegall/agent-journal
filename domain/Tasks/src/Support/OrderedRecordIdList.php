@@ -22,18 +22,39 @@ final readonly class OrderedRecordIdList
     public function __construct(
         public array $ids,
     ) {
-        if (count($ids) > self::LARGEST) {
+        if ($this->exceedsRecordLimit($ids)) {
             throw InvalidRecordIdList::tooMany(count($ids), self::LARGEST);
         }
 
         $unique = array_unique($ids);
 
-        if (count($unique) !== count($ids)) {
+        if ($this->hasDuplicateIds($unique, $ids)) {
             throw InvalidRecordIdList::repeated();
         }
 
-        if (! array_all($ids, fn (string $id) => Str::isUlid($id))) {
+        if (! self::hasOnlyUlids($ids)) {
             throw InvalidRecordIdList::notUlids();
         }
+    }
+
+    /** @param list<string> $ids */
+    private static function hasOnlyUlids(array $ids): bool
+    {
+        return array_all($ids, fn (string $id) => Str::isUlid($id));
+    }
+
+    /** @param  array<array-key, mixed>  $ids */
+    private function exceedsRecordLimit(array $ids): bool
+    {
+        return count($ids) > self::LARGEST;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $unique
+     * @param  array<array-key, mixed>  $ids
+     */
+    private function hasDuplicateIds(array $unique, array $ids): bool
+    {
+        return count($unique) !== count($ids);
     }
 }

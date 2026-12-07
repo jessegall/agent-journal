@@ -98,11 +98,16 @@ final class StatePropertyAccess
 
         $type = $property->type()->get();
 
-        if (! $type->isBuiltin() && Reflector::find($type->name())->filter(
-            fn (Reflector $named) => $named->isSubclassOf(Data::class),
-        )->isDefined()) {
+        if (self::isDataClass($type)) {
             $property->writeTo($state, $type->name()::from([]));
         }
+    }
+
+    private static function isDataClass(DeclaredType $type): bool
+    {
+        return ! $type->isBuiltin() && Reflector::find($type->name())->filter(
+            fn (Reflector $named) => $named->isSubclassOf(Data::class),
+        )->isDefined();
     }
 
     /**
@@ -114,7 +119,7 @@ final class StatePropertyAccess
             return false;
         }
 
-        if ($type->isScalar() || $type->isNamedAs('array')) {
+        if (self::isScalarOrArray($type)) {
             return true;
         }
 
@@ -150,7 +155,7 @@ final class StatePropertyAccess
      */
     public static function cast(RegisteredStateType $type, string $name, DeclaredType $declared, mixed $value): mixed
     {
-        if ($value === null || $declared->isBuiltin() || ! self::isEnumOrData($declared->name())) {
+        if (self::needsNoObjectConversion($value, $declared)) {
             return $value;
         }
 
@@ -186,5 +191,16 @@ final class StatePropertyAccess
             && $property->type()->map(
                 fn (DeclaredType $type) => $type->namesClass() && ! $type->allowsNull && ! self::isData($type),
             )->getOrElse(false);
+    }
+
+    private static function isScalarOrArray(\App\Support\Reflection\DeclaredType $type): bool
+    {
+        return $type->isScalar() || $type->isNamedAs('array');
+    }
+
+    /** @phpstan-assert-if-false !=null $value */
+    private static function needsNoObjectConversion(mixed $value, \App\Support\Reflection\DeclaredType $declared): bool
+    {
+        return $value === null || $declared->isBuiltin() || ! self::isEnumOrData($declared->name());
     }
 }

@@ -49,7 +49,7 @@ final readonly class AssignHandler extends AssignmentCommandHandler
         AssigneeIdentity $recipient,
         ActorReference $actor,
     ): AssignmentResult {
-        if ($selection instanceof RecordIdentity) {
+        if ($this->isRecordIdentity($selection)) {
             $admitted = $this->admitted($selection, $recipient, $actor);
 
             return $this->given($admitted)->forRequest($admitted->request());
@@ -60,5 +60,12 @@ final readonly class AssignHandler extends AssignmentCommandHandler
         $change = $this->groupGiven($group, $finished, $admitted->resolved);
 
         return $change->forRequest($admitted->request());
+    }
+
+    /** @phpstan-assert-if-true RecordIdentity $selection */
+    private function isRecordIdentity(
+        RecordIdentity|AssignmentGroup $selection,
+    ): bool {
+        return $selection instanceof RecordIdentity;
     }
 }

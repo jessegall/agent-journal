@@ -46,8 +46,7 @@ final readonly class ObjectReflection
             ->filter(fn (DeclaredType $type) => $type->isNamedAs('bool') && ! $type->allowsNull)
             ->isDefined();
 
-        if (! $property->isPublic() || $property->isStatic() || ! $isPlainBool || $property->hasSetHook()
-            || ! $this->operations->has($member->read)) {
+        if ($this->hasUnsupportedProperty($property, $isPlainBool, $member)) {
             throw ScriptDefinitionRefused::invalidMember($class, $property->name());
         }
 
@@ -75,13 +74,12 @@ final readonly class ObjectReflection
                 continue;
             }
 
-            if (! $parameter->isOptional()
-                && ($named->isEmpty() || $named->get()->isBuiltin())) {
+            if ($this->needsUnsupportedParameter($parameter, $named)) {
                 throw ScriptDefinitionRefused::invalidObject($class->name());
             }
         }
 
-        if (count($contexts) !== 1) {
+        if ($this->hasUnexpectedContextCount($contexts)) {
             throw ScriptDefinitionRefused::invalidObject($class->name());
         }
 
@@ -111,7 +109,7 @@ final readonly class ObjectReflection
             $members[$member->name] = $member;
         }
 
-        if ($members === []) {
+        if (! $this->hasMembers($members)) {
             throw ScriptDefinitionRefused::invalidObject($class);
         }
 
@@ -134,5 +132,41 @@ final readonly class ObjectReflection
         }
 
         return $key;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $members
+     *
+     * @phpstan-assert-if-true !array{} $members
+     */
+    private function hasMembers(array $members): bool
+    {
+        return ! ($members === []);
+    }
+
+    /** @param  array<array-key, mixed>  $contexts */
+    private function hasUnexpectedContextCount(array $contexts): bool
+    {
+        return count($contexts) !== 1;
+    }
+
+    private function hasUnsupportedProperty(
+        \App\Support\Reflection\ReflectedProperty $property,
+        bool $isPlainBool,
+        \Domain\Scripts\Attributes\ScriptMember $member,
+    ): bool
+    {
+        return ! $property->isPublic() || $property->isStatic() || ! $isPlainBool || $property->hasSetHook()
+            || ! $this->operations->has($member->read);
+    }
+
+    /** @param  \PhpOption\Option<*>  $named */
+    private function needsUnsupportedParameter(
+        \App\Support\Reflection\ReflectedParameter $parameter,
+        \PhpOption\Option $named,
+    ): bool
+    {
+        return ! $parameter->isOptional()
+            && ($named->isEmpty() || $named->get()->isBuiltin());
     }
 }

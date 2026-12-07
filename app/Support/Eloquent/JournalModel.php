@@ -42,7 +42,7 @@ abstract class JournalModel extends Model implements EventSource, Identifiable, 
     #[Override]
     public function save(array $options = []): bool
     {
-        if (! $this->exists) {
+        if (! $this->isSaved()) {
             $this->childChanges()->assertCreatedByParent($this);
         }
 
@@ -125,5 +125,10 @@ abstract class JournalModel extends Model implements EventSource, Identifiable, 
         }
 
         return $this->asDateTime($time)->toImmutable();
+    }
+
+    private function isSaved(): bool
+    {
+        return (bool) ($this->exists);
     }
 }

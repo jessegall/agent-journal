@@ -25,7 +25,9 @@ abstract readonly class NumberedReferenceRecognizer implements ReferenceRecogniz
     {
         $pattern = '/^'.preg_quote($this->word(), '/').' ('.self::NUMBER_PATTERN.')$/';
 
-        if (preg_match($pattern, SearchText::fold(trim($input)), $match) !== 1) {
+        $matched = preg_match($pattern, SearchText::fold(trim($input)), $match) === 1;
+
+        if (! $matched) {
             return null;
         }
 
@@ -38,10 +40,15 @@ abstract readonly class NumberedReferenceRecognizer implements ReferenceRecogniz
     {
         $trimmed = trim($input);
 
-        if (preg_match('/^'.self::NUMBER_PATTERN.'$/', $trimmed) !== 1) {
+        if ($this->isRecordNumber($trimmed)) {
             return null;
         }
 
         return "Type {$this->word()} {$trimmed}";
+    }
+
+    private function isRecordNumber(string $trimmed): bool
+    {
+        return preg_match('/^'.self::NUMBER_PATTERN.'$/', $trimmed) !== 1;
     }
 }

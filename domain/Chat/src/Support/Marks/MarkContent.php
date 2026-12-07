@@ -38,7 +38,7 @@ final readonly class MarkContent
             return $this->skillElements($skill);
         }
 
-        if ($shown->detail === '') {
+        if (! $this->hasDetail($shown)) {
             return [];
         }
 
@@ -55,7 +55,7 @@ final readonly class MarkContent
         }
 
         foreach ($this->skills->all() as $skill) {
-            if ($skill->key->key === $subject->key) {
+            if ($this->matchesSkillKey($skill, $subject)) {
                 return $skill;
             }
         }
@@ -88,5 +88,15 @@ final readonly class MarkContent
         $argument = new DestinationArgument('skill', $skill->key->key);
 
         return new DockDestination(self::SKILL_PAGE, $argument);
+    }
+
+    private function hasDetail(MarkSnapshot $shown): bool
+    {
+        return ! ($shown->detail === '');
+    }
+
+    private function matchesSkillKey(\App\Skills\Dtos\SkillEntry $skill, \Domain\Chat\Data\MarkSubject $subject): bool
+    {
+        return $skill->key->key === $subject->key;
     }
 }

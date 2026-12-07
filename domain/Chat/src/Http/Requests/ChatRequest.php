@@ -41,10 +41,16 @@ final class ChatRequest extends FormRequest
     {
         $routed = $this->route($parameter);
 
-        if (! is_string($routed)) {
+        if (! $this->isRoutedText($routed)) {
             return None::create();
         }
 
         return new Some(strtolower($routed));
+    }
+
+    /** @phpstan-assert-if-true string $routed */
+    private function isRoutedText(mixed $routed): bool
+    {
+        return is_string($routed);
     }
 }

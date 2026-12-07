@@ -24,7 +24,7 @@ final class IncomingWorkRegistry implements IncomingWorkRegistryContract
 
     public function register(string $class): void
     {
-        if (in_array($class, $this->workClasses, true)) {
+        if ($this->isRegisteredWork($class)) {
             throw IncomingWorkRepeated::forWork($class);
         }
 
@@ -46,5 +46,10 @@ final class IncomingWorkRegistry implements IncomingWorkRegistryContract
                 throw IncomingWorkFailed::forWork($workClass, $cause);
             }
         }
+    }
+
+    private function isRegisteredWork(string $class): bool
+    {
+        return in_array($class, $this->workClasses, true);
     }
 }

@@ -66,7 +66,7 @@ final class MemoryState extends AgentState implements BaseState, SubjectState, U
     {
         $compaction = $input->identity()->hookId;
 
-        if ($compaction !== $this->fadedCompaction) {
+        if ($this->needsFadingFor($compaction)) {
             $this->fadedCompaction = $compaction;
 
             yield new FadeMemoriesCommand();
@@ -87,5 +87,10 @@ final class MemoryState extends AgentState implements BaseState, SubjectState, U
         foreach (MemoryResolver::textsFor(ActorReference::forAgent($this->agentId))->resolve() as $text) {
             yield new ContextLine(AgentText::of('memory.reminder', ['text' => $text]), isOptional: true);
         }
+    }
+
+    private function needsFadingFor(string|null $compaction = null): bool
+    {
+        return $compaction !== $this->fadedCompaction;
     }
 }

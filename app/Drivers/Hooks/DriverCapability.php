@@ -36,7 +36,7 @@ final readonly class DriverCapability implements HookResponder
      */
     public function finalReply(HookReply $reply, AgentStack $stackBefore): HookReply
     {
-        if ($this->rewrites->canRewrite() || ! $reply->isRewrite()) {
+        if ($this->canSendReply($reply)) {
             return $reply;
         }
 
@@ -56,5 +56,10 @@ final readonly class DriverCapability implements HookResponder
         if (! $this->supports($hookMethod)) {
             throw UnsupportedHook::for($this->driver, $hookMethod);
         }
+    }
+
+    private function canSendReply(\App\States\HookReply $reply): bool
+    {
+        return $this->rewrites->canRewrite() || ! $reply->isRewrite();
     }
 }

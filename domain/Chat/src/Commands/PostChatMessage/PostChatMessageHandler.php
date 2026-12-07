@@ -42,7 +42,7 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
 
         $message = yield from Child::result(new SendMessageCommand($command->inboxId, $command->body, $command->targetMessageNumber));
 
-        if ($uploadIds !== []) {
+        if ($this->hasUploadIds($uploadIds)) {
             yield new AttachUploadsCommand($message->id, $uploadIds);
         }
 
@@ -51,5 +51,15 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
         }
 
         return $message;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $uploadIds
+     *
+     * @phpstan-assert-if-true !array{} $uploadIds
+     */
+    private function hasUploadIds(array $uploadIds): bool
+    {
+        return $uploadIds !== [];
     }
 }

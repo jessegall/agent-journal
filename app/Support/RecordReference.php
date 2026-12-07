@@ -48,7 +48,9 @@ final readonly class RecordReference
      */
     public static function parse(string $text): self
     {
-        if (preg_match('/^([a-z][a-z-]*) (\S+)$/', $text, $pieces) !== 1) {
+        $hasRecordReference = preg_match('/^([a-z][a-z-]*) (\S+)$/', $text, $pieces) === 1;
+
+        if (! $hasRecordReference) {
             throw InvalidRecordReference::unreadable($text);
         }
 

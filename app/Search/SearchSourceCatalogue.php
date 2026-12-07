@@ -110,7 +110,7 @@ final readonly class SearchSourceCatalogue implements SearchSourceCatalogueContr
         $eligible = $this->eligible($reader);
 
         foreach ($eligible as $source) {
-            if ($source->qualifiedKey === $selected) {
+            if ($this->isSelectedSource($source, $selected)) {
                 return ScopeResolution::resolved($source);
             }
         }
@@ -118,11 +118,11 @@ final readonly class SearchSourceCatalogue implements SearchSourceCatalogueContr
         $withLabel = array_filter($eligible, fn (DeclaredSearchable $source) => $source->hasLabel($selected));
         $labelled = array_values($withLabel);
 
-        if (count($labelled) === 1) {
+        if ($this->hasSingleLabelledSource($labelled)) {
             return ScopeResolution::resolved($labelled[0]);
         }
 
-        if ($labelled !== []) {
+        if ($this->hasLabelledSources($labelled)) {
             return ScopeResolution::ambiguous($labelled);
         }
 
@@ -162,7 +162,7 @@ final readonly class SearchSourceCatalogue implements SearchSourceCatalogueContr
         int $size = DiscoveryPage::DEFAULT_SIZE,
         string|null $after = null,
     ): DiscoveryPage {
-        if ($size < 1 || $size > DiscoveryPage::SIZE_LIMIT) {
+        if ($this->hasInvalidPageSize($size)) {
             throw SearchValueInvalid::outOfRange('discovery page size', DiscoveryPage::SIZE_LIMIT);
         }
 
@@ -180,5 +180,27 @@ final readonly class SearchSourceCatalogue implements SearchSourceCatalogueContr
         $nextAfter = count($matching) > $size ? $page[$size - 1]->qualifiedKey : null;
 
         return new DiscoveryPage($prefix, $page, $nextAfter);
+    }
+
+    /** @phpstan-assert-if-true !array{} $labelled */
+    private function hasLabelledSources(mixed $labelled): bool
+    {
+        return $labelled !== [];
+    }
+
+    /** @param  array<array-key, mixed>  $labelled */
+    private function hasSingleLabelledSource(array $labelled): bool
+    {
+        return count($labelled) === 1;
+    }
+
+    private function isSelectedSource(\App\Search\Dtos\DeclaredSearchable $source, string $selected): bool
+    {
+        return $source->qualifiedKey === $selected;
+    }
+
+    private function hasInvalidPageSize(int $size): bool
+    {
+        return $size < 1 || $size > DiscoveryPage::SIZE_LIMIT;
     }
 }

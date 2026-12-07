@@ -31,7 +31,7 @@ final readonly class TickCommandList
      */
     public static function of(Command ...$commands): self
     {
-        if (count($commands) > self::MAXIMUM) {
+        if (self::exceedsCommandLimit($commands)) {
             throw TickCommandLimitExceeded::count(count($commands), self::MAXIMUM);
         }
 
@@ -49,5 +49,11 @@ final readonly class TickCommandList
     public function isEmpty(): bool
     {
         return $this->commands === [];
+    }
+
+    /** @param  array<array-key, Command<mixed>>  $commands */
+    private static function exceedsCommandLimit(array $commands): bool
+    {
+        return count($commands) > self::MAXIMUM;
     }
 }

@@ -78,7 +78,7 @@ final readonly class TerminalWake
                 return $this->take();
             }
 
-            if (hrtime(true) >= $until) {
+            if ($this->hasReachedDeadline($until)) {
                 return null;
             }
 
@@ -99,7 +99,7 @@ final readonly class TerminalWake
 
         $reply = $this->machine->reply($input, $capabilities, $this->deadline, $this->render(...));
 
-        if ($reply->exitCode === 2) {
+        if ($this->hasNoTerminal($reply)) {
             return $reply->stderr;
         }
 
@@ -115,5 +115,15 @@ final readonly class TerminalWake
         $work = $texts->render($reply->decision->refusalReason());
 
         return DriverReply::refusedOnStandardError($work);
+    }
+
+    private function hasReachedDeadline(mixed $until): bool
+    {
+        return hrtime(true) >= $until;
+    }
+
+    private function hasNoTerminal(\App\Drivers\Hooks\DriverReply $reply): bool
+    {
+        return $reply->exitCode === 2;
     }
 }

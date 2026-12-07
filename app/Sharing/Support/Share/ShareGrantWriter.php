@@ -113,7 +113,7 @@ final readonly class ShareGrantWriter
         $consumed = $this->consume($owner, $previewId, $previewDigest);
         $share = Share::ownedForUpdate($shareId);
 
-        if (! $share->status->isLive() || ! $share->expires_at->isFuture()) {
+        if ($this->hasEnded($share)) {
             throw ShareRefreshRefused::notLive($shareId, $share->status);
         }
 
@@ -158,7 +158,7 @@ final readonly class ShareGrantWriter
     {
         ShareMember::createMany($share, $consumed);
 
-        $share->createShareAudit($type, ActorReference::of($owner), null);
+        $share->createShareAudit($type, ActorReference::of($owner));
     }
 
     /**
@@ -198,5 +198,10 @@ final readonly class ShareGrantWriter
         $share->advanceScope();
 
         $this->publish($owner, $share, $consumed, ShareAuditType::ScopeRefreshed);
+    }
+
+    private function hasEnded(\App\Sharing\Models\Share $share): bool
+    {
+        return ! $share->status->isLive() || ! $share->expires_at->isFuture();
     }
 }

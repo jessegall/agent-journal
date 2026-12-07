@@ -2,11 +2,12 @@
 # Regenerates relation traits in the development app when a model's source changes.
 set -eu
 
-. "$(dirname "$0")/watch-files.sh"
+. "$(dirname "$0")/lib/watch-files.sh"
 
 QUIET_SECONDS=${RELATION_QUIET_SECONDS:-1}
 
 list_model_checksums() {
+    local folder
     for folder in app/*/Models domain/*/src/Models; do
         [ -d "$folder" ] || continue
         find "$folder" -type f -name '*.php' ! -path '*/Concerns/Api/*' -exec cksum {} +

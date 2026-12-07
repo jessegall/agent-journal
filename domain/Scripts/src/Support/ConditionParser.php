@@ -36,7 +36,7 @@ final class ConditionParser
     {
         $count = preg_match_all(self::TOKEN, $line->operand, $pieces);
 
-        if ($count === false || $count === 0 || $count > self::TOKEN_LIMIT) {
+        if (self::hasInvalidTokenCount($count)) {
             throw self::invalid($line);
         }
 
@@ -58,7 +58,7 @@ final class ConditionParser
             $terms[] = $this->both();
         }
 
-        if (count($terms) === 1) {
+        if ($this->hasSingleTerm($terms)) {
             return $terms[0];
         }
 
@@ -73,7 +73,7 @@ final class ConditionParser
             $terms[] = $this->term();
         }
 
-        if (count($terms) === 1) {
+        if ($this->hasSingleTerm($terms)) {
             return $terms[0];
         }
 
@@ -104,7 +104,9 @@ final class ConditionParser
         $field = $this->current();
         $path = '/^([A-Za-z][A-Za-z0-9_]*)\.([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)$/D';
 
-        if ($field === null || preg_match($path, $field, $pieces) !== 1) {
+        $hasFieldPath = $field !== null && preg_match($path, $field, $pieces) === 1;
+
+        if (! $hasFieldPath) {
             throw self::invalid($this->line);
         }
 
@@ -150,13 +152,13 @@ final class ConditionParser
     {
         $token = $this->current();
 
-        if ($token === null || preg_match(self::LITERAL, $token) !== 1 || ! json_validate($token)) {
+        if ($this->hasInvalidLiteral($token)) {
             throw self::invalid($this->line);
         }
 
         $value = json_decode($token, flags: JSON_THROW_ON_ERROR);
 
-        if (is_float($value) && ! is_finite($value)) {
+        if ($this->hasNonFiniteNumber($value)) {
             throw self::invalid($this->line);
         }
 
@@ -167,7 +169,7 @@ final class ConditionParser
 
     private function consume(string $token): bool
     {
-        if ($this->current() !== $token) {
+        if ($this->expectsDifferentToken($token)) {
             return false;
         }
 
@@ -188,5 +190,34 @@ final class ConditionParser
     private static function invalid(ScriptLine $line): ScriptSyntaxError
     {
         return ScriptSyntaxError::at(DiagnosticCode::InvalidForm, $line->operandSource, 'Invalid condition.');
+    }
+
+    /** @param  array<array-key, mixed>  $terms */
+    private function hasSingleTerm(array $terms): bool
+    {
+        return count($terms) === 1;
+    }
+
+    /** @phpstan-assert-if-false !=false $count */
+    private static function hasInvalidTokenCount(int|false $count): bool
+    {
+        return $count === false || $count === 0 || $count > self::TOKEN_LIMIT;
+    }
+
+    /** @phpstan-assert-if-false !=null $token */
+    private function hasInvalidLiteral(?string $token = null): bool
+    {
+        return $token === null || preg_match(self::LITERAL, $token) !== 1 || ! json_validate($token);
+    }
+
+    /** @phpstan-assert-if-true =float $value */
+    private function hasNonFiniteNumber(mixed $value): bool
+    {
+        return is_float($value) && ! is_finite($value);
+    }
+
+    private function expectsDifferentToken(string $token): bool
+    {
+        return $this->current() !== $token;
     }
 }

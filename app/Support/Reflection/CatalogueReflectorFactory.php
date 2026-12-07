@@ -24,7 +24,7 @@ final readonly class CatalogueReflectorFactory implements ReflectorFactory, Type
 
     public function make(string|object $type): Reflector
     {
-        if (is_object($type)) {
+        if ($this->isTypeObject($type)) {
             return $this->makeForInstance($type);
         }
 
@@ -58,7 +58,7 @@ final readonly class CatalogueReflectorFactory implements ReflectorFactory, Type
      */
     private function found(string|object $subject): Option
     {
-        if (is_object($subject)) {
+        if ($this->isSubjectObject($subject)) {
             return new Some(Reflector::of($subject));
         }
 
@@ -85,5 +85,17 @@ final readonly class CatalogueReflectorFactory implements ReflectorFactory, Type
     private function makeForInstance(object $value): Reflector
     {
         return Reflector::of($value);
+    }
+
+    /** @phpstan-assert-if-true object $type */
+    private function isTypeObject(string|object $type): bool
+    {
+        return is_object($type);
+    }
+
+    /** @phpstan-assert-if-true object $subject */
+    private function isSubjectObject(string|object $subject): bool
+    {
+        return is_object($subject);
     }
 }

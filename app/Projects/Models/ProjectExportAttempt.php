@@ -199,7 +199,7 @@ final class ProjectExportAttempt extends JournalModel implements RootModel
      */
     private function assertCanReport(): void
     {
-        if ($this->code_digest === null || ! $this->isLive() || $this->status !== ProjectExportAttemptStatus::Waiting) {
+        if ($this->cannotAcceptExportCode()) {
             throw FolderReportRefused::codeUnknown();
         }
     }
@@ -209,7 +209,7 @@ final class ProjectExportAttempt extends JournalModel implements RootModel
      */
     public function assertReported(): void
     {
-        if (! $this->isLive() || $this->status !== ProjectExportAttemptStatus::Reported) {
+        if ($this->cannotConfirmExport()) {
             throw ProjectFolderRefused::attemptEnded();
         }
     }
@@ -335,5 +335,16 @@ final class ProjectExportAttempt extends JournalModel implements RootModel
     protected function reportedWith(Builder $query, string $codeDigest): void
     {
         $query->where('report_status_digest', self::reportStatusDigestOf($codeDigest));
+    }
+
+    /** @phpstan-assert-if-false !=null $this->code_digest */
+    private function cannotAcceptExportCode(): bool
+    {
+        return $this->code_digest === null || ! $this->isLive() || $this->status !== ProjectExportAttemptStatus::Waiting;
+    }
+
+    private function cannotConfirmExport(): bool
+    {
+        return ! $this->isLive() || $this->status !== ProjectExportAttemptStatus::Reported;
     }
 }

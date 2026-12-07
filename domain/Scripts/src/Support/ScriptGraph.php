@@ -91,7 +91,7 @@ final class ScriptGraph
     {
         $actual = array_keys($instruction->successors);
 
-        if (array_diff($ports, $actual) !== [] || array_diff($actual, $ports) !== []) {
+        if ($this->hasMismatchedPorts($ports, $actual)) {
             throw ScriptSyntaxError::at(DiagnosticCode::InvalidForm, $instruction->source, 'Invalid flow ports.');
         }
     }
@@ -125,5 +125,14 @@ final class ScriptGraph
         }
 
         return $dispatches;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $ports
+     * @param  array<array-key, mixed>  $actual
+     */
+    private function hasMismatchedPorts(array $ports, array $actual): bool
+    {
+        return array_diff($ports, $actual) !== [] || array_diff($actual, $ports) !== [];
     }
 }

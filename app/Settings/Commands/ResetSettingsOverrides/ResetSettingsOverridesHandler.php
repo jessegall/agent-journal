@@ -53,7 +53,7 @@ final readonly class ResetSettingsOverridesHandler implements CommandHandler
         $changed = [];
 
         foreach ($this->catalogue->owner($command->owner)->groups as $group) {
-            if ($group->identity->key === $command->group) {
+            if ($this->isSelectedGroup($group, $command)) {
                 array_push($changed, ...array_filter($group->settings, $this->isOverridden(...)));
             }
         }
@@ -64,5 +64,13 @@ final readonly class ResetSettingsOverridesHandler implements CommandHandler
     private function isOverridden(SettingData $setting): bool
     {
         return $setting->source === SettingSource::Override;
+    }
+
+    private function isSelectedGroup(
+        \App\Settings\Data\SettingGroupData $group,
+        \App\Settings\Commands\ResetSettingsOverrides\ResetSettingsOverridesCommand $command,
+    ): bool
+    {
+        return $group->identity->key === $command->group;
     }
 }

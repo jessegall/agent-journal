@@ -82,7 +82,7 @@ final readonly class SkillCatalogue implements SkillRepository
                 $key = SkillKey::fromString($skill->key());
                 $owner->assertKey($key);
 
-                if (array_key_exists($key->key, $skillsByKey)) {
+                if (self::hasDuplicateSkillKey($key, $skillsByKey)) {
                     throw SkillConflict::between($key->key, $skillsByKey[$key->key]->owner, $owner->name);
                 }
 
@@ -124,7 +124,7 @@ final readonly class SkillCatalogue implements SkillRepository
         foreach ($stored->resolve() as $storedSkill) {
             $key = SkillKey::fromString($storedSkill->key());
 
-            if (array_key_exists($key->key, $byKey)) {
+            if (self::hasDuplicateSelectedKey($key, $byKey)) {
                 throw SkillConflict::between($key->key, $byKey[$key->key]->owner, $storedOwner->name);
             }
 
@@ -144,5 +144,17 @@ final readonly class SkillCatalogue implements SkillRepository
         }
 
         return $byKey;
+    }
+
+    /** @param  array<array-key, mixed>  $skillsByKey */
+    private static function hasDuplicateSkillKey(\App\Skills\Dtos\SkillKey $key, array $skillsByKey): bool
+    {
+        return array_key_exists($key->key, $skillsByKey);
+    }
+
+    /** @param  array<array-key, mixed>  $byKey */
+    private static function hasDuplicateSelectedKey(\App\Skills\Dtos\SkillKey $key, array $byKey): bool
+    {
+        return array_key_exists($key->key, $byKey);
     }
 }

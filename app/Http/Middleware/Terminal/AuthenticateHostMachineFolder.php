@@ -54,7 +54,7 @@ final readonly class AuthenticateHostMachineFolder
      */
     private function folderOf(#[SensitiveParameter] string $key): HostMachineFolder|null
     {
-        if ($key === '') {
+        if (! $this->hasKey($key)) {
             return null;
         }
 
@@ -62,5 +62,11 @@ final readonly class AuthenticateHostMachineFolder
         $project = ProjectResolver::holdingLinkedFolderKey($digest)->optional()->resolve();
 
         return $project->map(static fn (Project $linked) => $linked->linkedFolder)->getOrElse(null);
+    }
+
+    /** @phpstan-assert-if-true !'' $key */
+    private function hasKey(string $key): bool
+    {
+        return ! ($key === '');
     }
 }

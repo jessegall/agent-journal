@@ -82,7 +82,7 @@ final readonly class RuleDeclarationReader
     {
         $declared = $this->read($text);
 
-        if (count($declared) !== 1) {
+        if ($this->hasUnexpectedDeclarationCount($declared)) {
             throw DeclarationInvalid::fields([self::ONE_DECLARATION_REQUIRED]);
         }
 
@@ -125,18 +125,28 @@ final readonly class RuleDeclarationReader
         foreach ($declared as $index => $declaration) {
             $rule = $declaration->proposed->rule;
 
-            if ($rule->outputRequirement !== $rule->purpose->outputRequirement()) {
+            if ($this->hasMismatchedOutputRequirement($rule)) {
                 $wrong[] = "declarations.{$index}.rule.output_requirement: it does not match the purpose";
             }
 
-            if (count($rule->contracts) !== ($rule->hasContract() ? 1 : 0)) {
+            if ($this->hasWrongContractCount($rule)) {
                 $wrong[] = "declarations.{$index}.rule.contracts: one for a test, check or build, none otherwise";
             }
         }
 
-        if ($wrong !== []) {
+        if ($this->hasInvalidFields($wrong)) {
             throw DeclarationInvalid::fields($wrong);
         }
+    }
+
+    private function hasMismatchedOutputRequirement(\App\Shell\Data\ShellRule $rule): bool
+    {
+        return $rule->outputRequirement !== $rule->purpose->outputRequirement();
+    }
+
+    private function hasWrongContractCount(\App\Shell\Data\ShellRule $rule): bool
+    {
+        return count($rule->contracts) !== ($rule->hasContract() ? 1 : 0);
     }
 
     /**
@@ -478,5 +488,21 @@ final readonly class RuleDeclarationReader
                 'string',
             ],
         ];
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $wrong
+     *
+     * @phpstan-assert-if-true !array{} $wrong
+     */
+    private function hasInvalidFields(array $wrong): bool
+    {
+        return $wrong !== [];
+    }
+
+    /** @param  array<array-key, mixed>  $declared */
+    private function hasUnexpectedDeclarationCount(array $declared): bool
+    {
+        return count($declared) !== 1;
     }
 }

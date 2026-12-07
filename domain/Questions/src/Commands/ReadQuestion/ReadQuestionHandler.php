@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\ReadQuestion;
 
+use App\Actors\ActorReference;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
@@ -51,12 +52,17 @@ final readonly class ReadQuestionHandler extends QuestionCommandHandler implemen
         // Only the asker's own read of the answered question counts as the answer reaching it.
         $notice = $question->notice;
 
-        if ($question->sender->isSameAs($reader) && $question->answered_at !== null) {
+        if (self::hasAskerReadAnswer($question, $reader)) {
             $now = CarbonImmutable::now();
 
             $notice->forAll(static fn (QuestionAnswerNotice $answered) => $answered->markRead($now));
         }
 
         return $question->shown;
+    }
+
+    private static function hasAskerReadAnswer(Question $question, ActorReference $reader): bool
+    {
+        return $question->sender->isSameAs($reader) && $question->answered_at !== null;
     }
 }

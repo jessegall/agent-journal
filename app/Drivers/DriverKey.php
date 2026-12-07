@@ -26,7 +26,7 @@ final readonly class DriverKey implements StringValue
 
     public static function fromString(string $text): self
     {
-        if (strlen($text) > self::CHARACTER_LIMIT || preg_match(self::PATTERN, $text) !== 1) {
+        if (self::hasInvalidDriverKey($text)) {
             throw DriverKeyInvalid::for($text);
         }
 
@@ -58,5 +58,10 @@ final readonly class DriverKey implements StringValue
     public function __toString(): string
     {
         return $this->key;
+    }
+
+    private static function hasInvalidDriverKey(string $text): bool
+    {
+        return strlen($text) > self::CHARACTER_LIMIT || preg_match(self::PATTERN, $text) !== 1;
     }
 }

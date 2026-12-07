@@ -50,7 +50,7 @@ final readonly class SearchStateStore
         $this->cache = $caches->store();
         $store = $this->cache->getStore();
 
-        if (! $store instanceof LockProvider) {
+        if (! $this->isLockProvider($store)) {
             throw SearchStoreLocksMissing::for($store::class);
         }
 
@@ -203,13 +203,15 @@ final readonly class SearchStateStore
     {
         $pieces = explode('.', $handle);
 
-        if (count($pieces) !== 3) {
+        if ($this->hasInvalidStoredCursor($pieces)) {
             throw SearchHandleRefused::make();
         }
 
         [$searchId, $positionId, $signature] = $pieces;
 
-        if (! hash_equals($this->signatureOf($owner, $searchId, $positionId), $signature)) {
+        $expected = $this->signatureOf($owner, $searchId, $positionId);
+
+        if (! $this->matchesSignature($expected, $signature)) {
             throw SearchHandleRefused::make();
         }
 
@@ -226,7 +228,7 @@ final readonly class SearchStateStore
     {
         $stored = $this->cache->get(self::searchKey($searchId));
 
-        if (! $stored instanceof StoredSearch || ! $stored->isOwnedBy(self::ownerDigest($owner))) {
+        if ($this->hasNoOwnedSearch($stored, $owner)) {
             throw SearchRestartRequired::expired();
         }
 
@@ -250,12 +252,17 @@ final readonly class SearchStateStore
         return bin2hex(hash_hmac('sha256', $signed, $this->encrypter->getKey(), true));
     }
 
+    private function matchesSignature(string $expected, string $signature): bool
+    {
+        return hash_equals($expected, $signature);
+    }
+
     /**
      * @throws SearchStateFull
      */
     private static function assertFits(StoredSearch $stored): void
     {
-        if (strlen(serialize($stored)) > self::STATE_BYTE_LIMIT) {
+        if (self::exceedsStateSizeLimit($stored)) {
             throw SearchStateFull::over(self::STATE_BYTE_LIMIT);
         }
     }
@@ -288,5 +295,28 @@ final readonly class SearchStateStore
     {
         $this->admitActive($owner, $searchId);
         $this->cache->put(self::searchKey($searchId), $stored, self::LIFETIME_SECONDS);
+    }
+
+    /** @phpstan-assert-if-true LockProvider $store */
+    private function isLockProvider(mixed $store): bool
+    {
+        return $store instanceof LockProvider;
+    }
+
+    /** @param  array<array-key, mixed>  $pieces */
+    private function hasInvalidStoredCursor(array $pieces): bool
+    {
+        return count($pieces) !== 3;
+    }
+
+    /** @phpstan-assert-if-false =\App\Search\Stored\StoredSearch $stored */
+    private function hasNoOwnedSearch(mixed $stored, \App\Search\Dtos\SearchOwner $owner): bool
+    {
+        return ! $stored instanceof StoredSearch || ! $stored->isOwnedBy(self::ownerDigest($owner));
+    }
+
+    private static function exceedsStateSizeLimit(\App\Search\Stored\StoredSearch $stored): bool
+    {
+        return strlen(serialize($stored)) > self::STATE_BYTE_LIMIT;
     }
 }

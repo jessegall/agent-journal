@@ -23,10 +23,16 @@ final class ParsedStatement extends Dto
 
     public function commandKey(): string
     {
-        if (! $this->operand instanceof CommandOperand) {
+        if (! $this->isCommandOperand()) {
             throw ScriptSyntaxError::at(DiagnosticCode::InvalidForm, $this->source, 'Expected a command key.');
         }
 
         return $this->operand->key;
+    }
+
+    /** @phpstan-assert-if-true CommandOperand $this->operand */
+    private function isCommandOperand(): bool
+    {
+        return $this->operand instanceof CommandOperand;
     }
 }

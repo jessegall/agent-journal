@@ -44,7 +44,7 @@ final readonly class KillAgentRunHandler implements CommandHandler
         $restart = $agent->getAgentRestart($command->restartId);
         $live = $this->liveTurn($restart);
 
-        if (! $restart->stage->isOpen() || $live->isEmpty()) {
+        if ($this->hasNoOpenRun($restart, $live)) {
             return;
         }
 
@@ -66,5 +66,11 @@ final readonly class KillAgentRunHandler implements CommandHandler
         $turn = Option::fromValue($restart->turn);
 
         return $turn->filter(static fn (SessionTurn $turn) => $turn->status->isLive());
+    }
+
+    /** @param  \PhpOption\Option<*>  $live */
+    private function hasNoOpenRun(\App\Agents\Models\AgentRestart $restart, \PhpOption\Option $live): bool
+    {
+        return ! $restart->stage->isOpen() || $live->isEmpty();
     }
 }

@@ -75,10 +75,20 @@ final readonly class RoutineStream
     {
         $steps = $run($input);
 
-        if (! $steps instanceof Generator) {
+        if (! $this->isGenerator($steps)) {
             throw RoutineSignatureInvalid::forMethod($input::class, 'run');
         }
 
         return $steps;
+    }
+
+    /**
+     * @phpstan-assert-if-true Generator $steps
+     *
+     * @phpstan-assert-if-false !\Generator $steps
+     */
+    private function isGenerator(mixed $steps): bool
+    {
+        return $steps instanceof Generator;
     }
 }

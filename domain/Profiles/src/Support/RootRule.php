@@ -29,7 +29,7 @@ final readonly class RootRule
         $pieces = explode(':', $text, 2);
 
         try {
-            if (count($pieces) === 2 && $pieces[1] !== '') {
+            if (self::hasAccessSuffix($pieces)) {
                 return new self(AccessType::from($pieces[0]), $pieces[1]);
             }
 
@@ -55,5 +55,11 @@ final readonly class RootRule
             AccessPolicy::PROTECTED_PATHS,
             fn (string $protected) => $root === $protected || str_ends_with($root, '/'.$protected),
         );
+    }
+
+    /** @param  array<array-key, mixed>  $pieces */
+    private static function hasAccessSuffix(array $pieces): bool
+    {
+        return count($pieces) === 2 && $pieces[1] !== '';
     }
 }

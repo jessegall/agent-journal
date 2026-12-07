@@ -71,10 +71,15 @@ final readonly class ProposeShellRuleHandler implements CommandHandler
             $request,
         );
 
-        if ($proposal->wasRecentlyCreated) {
+        if ($this->wasJustCreated($proposal)) {
             $request->replyWith($proposal);
         }
 
         return ProposalReceipt::of($proposal, $proposed);
+    }
+
+    private function wasJustCreated(\App\Shell\Models\RuleProposal $proposal): bool
+    {
+        return (bool) ($proposal->wasRecentlyCreated);
     }
 }

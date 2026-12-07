@@ -125,10 +125,16 @@ final readonly class IntegrationCredentialStore
     {
         $keyBytes = base64_decode((string) $this->credentialsKey, true);
 
-        if ($keyBytes === false || strlen($keyBytes) !== SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_KEYBYTES) {
+        if ($this->hasInvalidEncryptionKey($keyBytes)) {
             throw new CredentialKeyMissing();
         }
 
         return $keyBytes;
+    }
+
+    /** @phpstan-assert-if-false !=false $keyBytes */
+    private function hasInvalidEncryptionKey(string|false $keyBytes): bool
+    {
+        return $keyBytes === false || strlen($keyBytes) !== SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_KEYBYTES;
     }
 }

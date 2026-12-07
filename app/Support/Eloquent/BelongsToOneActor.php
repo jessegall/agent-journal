@@ -51,7 +51,7 @@ trait BelongsToOneActor
      */
     public function author(): ActorReference
     {
-        if ($this->getAttribute('actor_type') === null || $this->getAttribute('actor_id') === null) {
+        if ($this->hasNoActorIdentity()) {
             return ActorReference::system();
         }
 
@@ -108,5 +108,10 @@ trait BelongsToOneActor
     protected static function ownerScope(): string
     {
         return ActorScope::class;
+    }
+
+    private function hasNoActorIdentity(): bool
+    {
+        return $this->getAttribute('actor_type') === null || $this->getAttribute('actor_id') === null;
     }
 }

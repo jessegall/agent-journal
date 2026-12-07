@@ -43,7 +43,7 @@ final class CommandTypesCommand extends Command
 
         $this->showDifferingCommands($differing);
 
-        if ($this->option('check') && $differing !== []) {
+        if ($this->hasOutdatedCommandTypes($differing)) {
             return self::FAILURE;
         }
 
@@ -62,13 +62,21 @@ final class CommandTypesCommand extends Command
         $source = $files->read($file);
         $types = array_map(self::leavingTypeOf(...), $this->resultTypesOf($files, $handler));
 
-        if ($types === [] || preg_match('/(@extends\s+\w*Command<)(.+)(>)/', $source, $tag) !== 1) {
+        $hasResultTypes = $types !== [];
+
+        if (! $hasResultTypes) {
+            return false;
+        }
+
+        $hasTypeDeclaration = preg_match('/(@extends\s+\w*Command<)(.+)(>)/', $source, $tag) === 1;
+
+        if (! $hasTypeDeclaration) {
             return false;
         }
 
         $written = implode('|', array_map(self::shortName(...), $types));
 
-        if ($written === $tag[2]) {
+        if ($this->hasCurrentTypeDeclaration($written, $tag)) {
             return false;
         }
 
@@ -131,13 +139,19 @@ final class CommandTypesCommand extends Command
         $declaration = Reflector::of($handler);
         $comment = $declaration->method('handle')->documentationComment();
 
-        if ($comment->isEmpty() || preg_match($pattern, $comment->get(), $match) !== 1) {
+        if ($comment->isEmpty()) {
+            return [];
+        }
+
+        $hasTypeAnnotation = preg_match($pattern, $comment->get(), $match) === 1;
+
+        if (! $hasTypeAnnotation) {
             return [];
         }
 
         $text = (string) preg_replace('/^Option<(.+)>$/', '$1', trim($match[1]));
 
-        if (str_contains($text, '<')) {
+        if ($this->hasGenericArguments($text)) {
             return [];
         }
 
@@ -152,11 +166,11 @@ final class CommandTypesCommand extends Command
      */
     private static function fullName(string $type, array $imports, string $namespace): string
     {
-        if (strtolower($type) === 'void') {
+        if (self::isVoidType($type)) {
             return 'null';
         }
 
-        if (in_array(strtolower($type), self::SCALARS, true)) {
+        if (self::isScalarType($type)) {
             return strtolower($type);
         }
 
@@ -180,7 +194,9 @@ final class CommandTypesCommand extends Command
             $isImported = str_contains($source, "use {$type};");
             $isLocal = $isClass && Reflector::of($type)->namespaceName() === $namespace;
 
-            if ($isClass && ! $isImported && ! $isLocal) {
+            $needsImport = $isClass && ! $isImported && ! $isLocal;
+
+            if ($needsImport) {
                 $source = (string) preg_replace('/(namespace [^;]+;\n\n)/', "$1use {$type};\n", $source, 1);
             }
         }
@@ -241,5 +257,35 @@ final class CommandTypesCommand extends Command
         }
 
         $this->info(count($differing).' command result types differ from their handlers.');
+    }
+
+    private function hasGenericArguments(string $text): bool
+    {
+        return str_contains($text, '<');
+    }
+
+    private static function isScalarType(string $type): bool
+    {
+        return in_array(strtolower($type), self::SCALARS, true);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $differing
+     * @phpstan-assert-if-true !=array{} $differing
+     */
+    private function hasOutdatedCommandTypes(array $differing): bool
+    {
+        return $this->option('check') && $differing !== [];
+    }
+
+    /** @param  array<array-key, mixed>  $tag */
+    private function hasCurrentTypeDeclaration(string $written, array $tag): bool
+    {
+        return $written === $tag[2];
+    }
+
+    private static function isVoidType(string $type): bool
+    {
+        return strtolower($type) === 'void';
     }
 }

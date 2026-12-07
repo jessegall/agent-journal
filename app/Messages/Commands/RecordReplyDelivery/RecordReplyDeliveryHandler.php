@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace App\Messages\Commands\RecordReplyDelivery;
 
+use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\Models\Inbox;
+use App\Messages\Models\Message;
 use App\Messages\Models\MessageHandling;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\MessageScope;
 use App\Support\Time\Contracts\ServerClock;
+use PhpOption\Option;
 
 // ----------[ Scopes ]----------
 
@@ -44,10 +47,16 @@ final readonly class RecordReplyDeliveryHandler implements CommandHandler
         $found = $message->handlingBy($command->reader);
         $undelivered = $found->filter(static fn (MessageHandling $handling) => $handling->delivered_at === null);
 
-        if ($undelivered->isEmpty() || ! $message->isAwaitingReplyFrom($command->reader)) {
+        if (! self::hasReplyToDeliver($message, $command->reader, $undelivered)) {
             return;
         }
 
         $undelivered->get()->markDelivered($this->clock->now());
+    }
+
+    /** @param Option<MessageHandling> $undelivered */
+    private static function hasReplyToDeliver(Message $message, ActorReference $reader, Option $undelivered): bool
+    {
+        return $undelivered->isDefined() && $message->isAwaitingReplyFrom($reader);
     }
 }

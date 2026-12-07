@@ -37,7 +37,7 @@ final class WatchedStop
         $group = $this->run->refresh()->process_group_id;
         $isWanted = $group !== null && $this->run->isStopRequested() && ! $this->isKilled;
 
-        if (! $isWanted || ! $this->docker->inspectExec($this->execId)->isRunning) {
+        if ($this->needsNoStopSignal($isWanted)) {
             return;
         }
 
@@ -59,9 +59,19 @@ final class WatchedStop
             return;
         }
 
-        if (hrtime(true) - $this->terminatedAt >= self::KILL_AFTER_SECONDS * 1_000_000_000) {
+        if ($this->shouldForceStop()) {
             $this->signal($group, GroupSignal::Kill);
             $this->isKilled = true;
         }
+    }
+
+    private function needsNoStopSignal(bool $isWanted): bool
+    {
+        return ! $isWanted || ! $this->docker->inspectExec($this->execId)->isRunning;
+    }
+
+    private function shouldForceStop(): bool
+    {
+        return hrtime(true) - $this->terminatedAt >= self::KILL_AFTER_SECONDS * 1_000_000_000;
     }
 }

@@ -155,7 +155,7 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
         CarbonImmutable $expiresAt,
         ShareProposal|ShareGrant $origin,
     ): self {
-        if ($origin instanceof ShareProposal) {
+        if (self::isShareProposal($origin)) {
             $share = self::forRoot($root, $rootOwner, ShareStatus::Proposed, $expiresAt);
             $share->recordProposal($origin);
             $share->raise(new ShareRequested($share->fact));
@@ -325,7 +325,7 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
      */
     public function ownerUrl(ShareGatewayConfiguration $configuration): Option
     {
-        if (! $this->isReadableNow() || $this->token_ciphertext === null) {
+        if ($this->hasNoReadableToken()) {
             return None::create();
         }
 
@@ -450,7 +450,7 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
      */
     private function assertEndsAs(ShareStatus $terminal): void
     {
-        if ($terminal !== ShareStatus::Revoked && $terminal !== ShareStatus::Expired) {
+        if ($this->hasInvalidEndStatus($terminal)) {
             throw ShareEndInvalid::for($this->id, $terminal);
         }
     }
@@ -808,5 +808,23 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
     public function audits(): HasMany
     {
         return $this->hasMany(ShareAudit::class, 'share_id');
+    }
+
+    /** @phpstan-assert-if-true ShareProposal $origin */
+    private static function isShareProposal(
+        ShareProposal|ShareGrant $origin,
+    ): bool {
+        return $origin instanceof ShareProposal;
+    }
+
+    /** @phpstan-assert-if-false !=null $this->token_ciphertext */
+    private function hasNoReadableToken(): bool
+    {
+        return ! $this->isReadableNow() || $this->token_ciphertext === null;
+    }
+
+    private function hasInvalidEndStatus(\App\Sharing\Enums\ShareStatus $terminal): bool
+    {
+        return $terminal !== ShareStatus::Revoked && $terminal !== ShareStatus::Expired;
     }
 }

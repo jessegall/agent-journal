@@ -69,7 +69,7 @@ final readonly class RootFolderPathReader
      */
     public function filePathOf(#[SensitiveParameter] string $absolutePath): FilePath
     {
-        if (str_contains($absolutePath, "\0")) {
+        if ($this->containsNullByte($absolutePath)) {
             throw FilePathInvalid::nulByte();
         }
 
@@ -114,7 +114,7 @@ final readonly class RootFolderPathReader
     {
         $holders = array_filter($this->available(), fn (RootFolder $rootFolder) => $this->isWithin($real, $rootFolder));
 
-        if ($holders === []) {
+        if (! $this->hasMatchingFolders($holders)) {
             throw FileOutsideRootFolder::given();
         }
 
@@ -135,7 +135,7 @@ final readonly class RootFolderPathReader
         while (realpath($existing) === false) {
             $name = basename($existing);
 
-            if ($name === '..' || $existing === dirname($existing)) {
+            if ($this->cannotResolveParent($name, $existing)) {
                 throw FileOutsideRootFolder::given();
             }
 
@@ -153,7 +153,13 @@ final readonly class RootFolderPathReader
     {
         $configured = $this->settings->configuredRoot($folder);
 
-        if ($configured === null || ! @mkdir($configured, $folder->folderMode(), true)) {
+        if ($configured === null) {
+            return null;
+        }
+
+        $created = @mkdir($configured, $folder->folderMode(), true);
+
+        if (! $created) {
             return null;
         }
 
@@ -180,10 +186,32 @@ final readonly class RootFolderPathReader
 
         $real = realpath($configured);
 
-        if ($real !== false && is_dir($real)) {
+        if ($this->isExistingDirectory($real)) {
             return $real;
         }
 
         return null;
+    }
+
+    private function containsNullByte(string $absolutePath): bool
+    {
+        return str_contains($absolutePath, "\0");
+    }
+
+    /** @phpstan-assert-if-true !array{} $holders */
+    private function hasMatchingFolders(mixed $holders): bool
+    {
+        return ! ($holders === []);
+    }
+
+    private function cannotResolveParent(string $name, string $existing): bool
+    {
+        return $name === '..' || $existing === dirname($existing);
+    }
+
+    /** @phpstan-assert-if-true !=false $real */
+    private function isExistingDirectory(string|false $real): bool
+    {
+        return $real !== false && is_dir($real);
     }
 }

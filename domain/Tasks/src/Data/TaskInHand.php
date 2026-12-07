@@ -78,7 +78,7 @@ final class TaskInHand extends Data implements HeldItem
      */
     public function releaseWhenEnded(array $assignmentIds): void
     {
-        if (in_array($this->assignmentId, $assignmentIds, true)) {
+        if ($this->hasCurrentAssignment($assignmentIds)) {
             $this->isHeld = false;
         }
     }
@@ -96,5 +96,11 @@ final class TaskInHand extends Data implements HeldItem
     public function restartLogCount(): void
     {
         $this->toolUsesSinceLog = 0;
+    }
+
+    /** @param  array<array-key, mixed>  $assignmentIds */
+    private function hasCurrentAssignment(array $assignmentIds): bool
+    {
+        return in_array($this->assignmentId, $assignmentIds, true);
     }
 }

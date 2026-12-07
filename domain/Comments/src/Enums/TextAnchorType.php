@@ -21,7 +21,7 @@ enum TextAnchorType: string
     public static function filling(array $fields): self|null
     {
         foreach (self::cases() as $type) {
-            if ($type->fields() === $fields) {
+            if ($type->matchesFields($fields)) {
                 return $type;
             }
         }
@@ -55,5 +55,11 @@ enum TextAnchorType: string
                 'endOffset',
             ],
         };
+    }
+
+    /** @param list<string> $fields */
+    private function matchesFields(array $fields): bool
+    {
+        return $this->fields() === $fields;
     }
 }

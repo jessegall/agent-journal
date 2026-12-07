@@ -34,7 +34,7 @@ final readonly class HandlerQueryGuard
      */
     public function check(Model $model): void
     {
-        if (! $this->isEnabled) {
+        if (! $this->isEnabled()) {
             return;
         }
 
@@ -56,7 +56,7 @@ final readonly class HandlerQueryGuard
         foreach ($calls as $position => $call) {
             $callerPosition = $position + 1;
 
-            if (self::startsQuery($call) && array_key_exists($callerPosition, $calls)) {
+            if (self::hasQueryCaller($call, $callerPosition, $calls)) {
                 return Option::fromArraysValue($calls[$callerPosition], 'class');
             }
         }
@@ -94,5 +94,19 @@ final readonly class HandlerQueryGuard
     private static function refuses(string $caller): bool
     {
         return Reflector::extendsType($caller, CommandHandler::class);
+    }
+
+    private function isEnabled(): bool
+    {
+        return (bool) ($this->isEnabled);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $call
+     * @param  array<array-key, mixed>  $calls
+     */
+    private static function hasQueryCaller(array $call, int $callerPosition, array $calls): bool
+    {
+        return self::startsQuery($call) && array_key_exists($callerPosition, $calls);
     }
 }

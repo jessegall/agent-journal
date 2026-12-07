@@ -95,7 +95,7 @@ final class ShareBudget implements ShareBudgetContract
      */
     public function run(callable $work): mixed
     {
-        if ($this->isRunning) {
+        if ($this->isRunning()) {
             return $work();
         }
 
@@ -139,7 +139,7 @@ final class ShareBudget implements ShareBudgetContract
     {
         $this->renderedBytes += $bytes;
 
-        if ($this->renderedBytes > $this->mostRenderedBytes) {
+        if ($this->exceedsRenderBudget()) {
             throw ShareBudgetExceeded::forBytes('rendered output', $this->mostRenderedBytes);
         }
     }
@@ -153,7 +153,7 @@ final class ShareBudget implements ShareBudgetContract
     {
         $this->records += $count;
 
-        if ($this->records > $this->mostRecords) {
+        if ($this->exceedsRecordBudget()) {
             throw ShareBudgetExceeded::forNodes($this->mostRecords);
         }
 
@@ -167,7 +167,7 @@ final class ShareBudget implements ShareBudgetContract
     {
         $this->links += $count;
 
-        if ($this->links > $this->mostLinks) {
+        if ($this->exceedsLinkBudget()) {
             throw ShareBudgetExceeded::forLinks($this->mostLinks);
         }
 
@@ -179,7 +179,7 @@ final class ShareBudget implements ShareBudgetContract
      */
     public function assertHopsWithinBudget(int $hops): void
     {
-        if ($hops > $this->mostHops) {
+        if ($this->exceedsHopBudget($hops)) {
             throw ShareBudgetExceeded::forHops($this->mostHops);
         }
     }
@@ -204,7 +204,7 @@ final class ShareBudget implements ShareBudgetContract
      */
     private function assertLoadedBytesWithinBudget(): void
     {
-        if ($this->textBytes + $this->metadataBytes > $this->mostLoadedBytes) {
+        if ($this->exceedsLoadedByteLimit()) {
             throw ShareBudgetExceeded::forBytes('loaded records', $this->mostLoadedBytes);
         }
     }
@@ -214,7 +214,7 @@ final class ShareBudget implements ShareBudgetContract
      */
     private function assertTimeWithinBudget(): void
     {
-        if ($this->startedAt->diffInMilliseconds(CarbonImmutable::now()) > $this->mostMilliseconds) {
+        if ($this->exceedsTimeLimit()) {
             throw ShareBudgetExceeded::forTime($this->mostMilliseconds);
         }
     }
@@ -223,10 +223,50 @@ final class ShareBudget implements ShareBudgetContract
     {
         $this->queries += $queries;
 
-        if ($this->queries > $this->mostQueries) {
+        if ($this->exceedsQueryBudget()) {
             throw ShareBudgetExceeded::forQueries($this->mostQueries);
         }
 
         $this->assertTimeWithinBudget();
+    }
+
+    private function exceedsRenderBudget(): bool
+    {
+        return $this->renderedBytes > $this->mostRenderedBytes;
+    }
+
+    private function exceedsRecordBudget(): bool
+    {
+        return $this->records > $this->mostRecords;
+    }
+
+    private function exceedsLinkBudget(): bool
+    {
+        return $this->links > $this->mostLinks;
+    }
+
+    private function exceedsHopBudget(int $hops): bool
+    {
+        return $hops > $this->mostHops;
+    }
+
+    private function exceedsQueryBudget(): bool
+    {
+        return $this->queries > $this->mostQueries;
+    }
+
+    private function isRunning(): bool
+    {
+        return (bool) ($this->isRunning);
+    }
+
+    private function exceedsLoadedByteLimit(): bool
+    {
+        return $this->textBytes + $this->metadataBytes > $this->mostLoadedBytes;
+    }
+
+    private function exceedsTimeLimit(): bool
+    {
+        return $this->startedAt->diffInMilliseconds(CarbonImmutable::now()) > $this->mostMilliseconds;
     }
 }

@@ -29,7 +29,7 @@ final readonly class RoutineUpdateDelivery
         $stored = $this->payload->freezeInput($input, $type->version);
         $update = $run->acceptRoutineUpdate($messageKey, $type, $stored);
 
-        if ($update->wasRecentlyCreated) {
+        if ($this->wasCreated($update)) {
             $this->queue->resume($run->id);
 
             return $update;
@@ -64,7 +64,7 @@ final readonly class RoutineUpdateDelivery
         $hasReplayed = $this->replayDelivered($run, $entry, $drive);
         $isNewUntimedWait = $entry->wasRecentlyCreated && $entry->deadline_at === null;
 
-        if ($entry->status !== EntryStatus::Pending || $isNewUntimedWait) {
+        if ($this->hasObservedOrUntimedWait($entry, $isNewUntimedWait)) {
             return $hasReplayed;
         }
 
@@ -137,5 +137,18 @@ final readonly class RoutineUpdateDelivery
     private function select(UpdateSelection $selection): Option
     {
         return RoutineRecord::reader(ReadRoutineUpdate::class, $selection)->read();
+    }
+
+    private function wasCreated(\App\Bus\Routines\Models\RoutineUpdate $update): bool
+    {
+        return (bool) ($update->wasRecentlyCreated);
+    }
+
+    private function hasObservedOrUntimedWait(
+        \App\Bus\Routines\Models\RoutineEntry $entry,
+        bool $isNewUntimedWait,
+    ): bool
+    {
+        return $entry->status !== EntryStatus::Pending || $isNewUntimedWait;
     }
 }

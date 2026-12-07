@@ -31,7 +31,7 @@ final class MessageParticipantSource
     {
         $model = $this->modelOf($actor);
 
-        if ($model instanceof MessageSender) {
+        if ($this->isMessageSender($model)) {
             return $model;
         }
 
@@ -45,7 +45,7 @@ final class MessageParticipantSource
     {
         $model = $this->modelOf($actor);
 
-        if ($model instanceof MessageSender && $model instanceof MessageReceiver) {
+        if (self::canReadMessages($model)) {
             return $model;
         }
 
@@ -57,5 +57,17 @@ final class MessageParticipantSource
         $reference = ActorReference::of($actor);
 
         return $this->models[$reference->text()] ??= $this->actors->get($reference);
+    }
+
+    /** @phpstan-assert-if-true MessageSender $model */
+    private function isMessageSender(Actor $model): bool
+    {
+        return $model instanceof MessageSender;
+    }
+
+    /** @phpstan-assert-if-true =MessageSender&MessageReceiver $model */
+    private static function canReadMessages(Actor $model): bool
+    {
+        return $model instanceof MessageSender && $model instanceof MessageReceiver;
     }
 }

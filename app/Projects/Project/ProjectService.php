@@ -118,7 +118,7 @@ final readonly class ProjectService
             return $winner;
         }
 
-        if ($winner->folder_id !== $folder->id) {
+        if ($this->namesDifferentFolder($winner, $folder)) {
             throw ProjectFolderRefused::notReady($record->project_id);
         }
 
@@ -149,5 +149,13 @@ final readonly class ProjectService
             $folder->allows_direct_write,
             folderGeneration: $folder->generation,
         );
+    }
+
+    private function namesDifferentFolder(
+        \App\Sessions\Models\SessionProject $winner,
+        \App\Projects\Models\ProjectFolder $folder,
+    ): bool
+    {
+        return $winner->folder_id !== $folder->id;
     }
 }

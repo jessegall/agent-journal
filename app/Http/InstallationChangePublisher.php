@@ -59,7 +59,7 @@ final readonly class InstallationChangePublisher
         $key = 'installation-observation:'.$data->value;
         $digest = hash('sha256', serialize($state));
 
-        if ($this->cache->get($key) === $digest) {
+        if ($this->hasSameSnapshot($key, $digest)) {
             return;
         }
 
@@ -86,5 +86,10 @@ final readonly class InstallationChangePublisher
         }
 
         return $serviceStates;
+    }
+
+    private function hasSameSnapshot(string $key, mixed $digest): bool
+    {
+        return $this->cache->get($key) === $digest;
     }
 }

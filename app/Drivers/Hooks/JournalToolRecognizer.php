@@ -26,7 +26,7 @@ final readonly class JournalToolRecognizer
 
     public function names(string $toolName): bool
     {
-        if (! str_starts_with($toolName, self::TOOL_PREFIX)) {
+        if (! $this->hasJournalToolPrefix($toolName)) {
             return false;
         }
 
@@ -47,8 +47,10 @@ final readonly class JournalToolRecognizer
         $server = self::argumentOr($arguments, 'server', self::SERVER);
         $uri = self::argumentOr($arguments, 'uri', self::RESOURCE_SCHEME);
 
-        if ($server !== self::SERVER || $uri === null || ! str_starts_with($uri, self::RESOURCE_SCHEME)) {
-            throw UnsupportedHook::forResource($driver, $hookInput->toolNameText());
+        if (! $this->isJournalResource($server, $uri)) {
+            $tool = $hookInput->toolNameText();
+
+            throw UnsupportedHook::forResource($driver, $tool);
         }
     }
 
@@ -62,5 +64,15 @@ final readonly class JournalToolRecognizer
         }
 
         return $arguments->textArgument($name);
+    }
+
+    private function hasJournalToolPrefix(string $toolName): bool
+    {
+        return str_starts_with($toolName, self::TOOL_PREFIX);
+    }
+
+    private function isJournalResource(string|null $server = null, string|null $uri = null): bool
+    {
+        return $server === self::SERVER && $uri !== null && str_starts_with($uri, self::RESOURCE_SCHEME);
     }
 }

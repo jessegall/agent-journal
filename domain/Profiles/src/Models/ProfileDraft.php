@@ -193,7 +193,7 @@ final class ProfileDraft extends JournalModel implements RootModel
         $this->assertWithinReach($change);
         $source = $this->workingSource()->text;
 
-        if ($change->version === $this->working_version) {
+        if ($this->hasWorkingVersion($change)) {
             $change->assertMatches($source);
 
             return $change;
@@ -254,7 +254,7 @@ final class ProfileDraft extends JournalModel implements RootModel
 
     private function assertSettingsVersion(int $version): void
     {
-        if ($this->settings_version !== $version) {
+        if ($this->hasChangedSettingsVersion($version)) {
             throw ProfileDraftRefused::settingsChanged();
         }
     }
@@ -268,7 +268,7 @@ final class ProfileDraft extends JournalModel implements RootModel
             throw ProfileDraftRefused::emptySettings();
         }
 
-        if ($this->base_active_revision !== $activeRevision) {
+        if ($this->hasDifferentBaseRevision($activeRevision)) {
             throw ProfileDraftRefused::settingsChanged();
         }
     }
@@ -280,14 +280,14 @@ final class ProfileDraft extends JournalModel implements RootModel
      */
     public function assertWorkingVersion(int $expected): void
     {
-        if ($this->working_version !== $expected) {
+        if ($this->hasChangedWorkingVersion($expected)) {
             throw ProfileDraftRefused::changedText();
         }
     }
 
     private function assertAtRevision(int $expected): void
     {
-        if ($expected !== $this->revision) {
+        if ($this->hasChangedDraftRevision($expected)) {
             throw ProfileDraftRefused::stale($this->profile_key, $expected, $this->revision);
         }
     }
@@ -301,7 +301,7 @@ final class ProfileDraft extends JournalModel implements RootModel
     {
         $pending = $this->working_version - $change->version;
 
-        if ($change->version < 0 || $pending < 0 || $pending > self::EDIT_LIMIT) {
+        if ($this->hasInvalidEditRange($change, $pending)) {
             throw ProfileDraftRefused::changedText();
         }
     }
@@ -309,7 +309,7 @@ final class ProfileDraft extends JournalModel implements RootModel
     /** @param list<int> $versions */
     private function assertEditsConsecutive(array $versions, int $previous): void
     {
-        if ($versions !== range($previous + 1, $this->working_version)) {
+        if ($this->hasMissingEditVersions($versions, $previous)) {
             throw ProfileDraftRefused::changedText();
         }
     }
@@ -392,7 +392,7 @@ final class ProfileDraft extends JournalModel implements RootModel
     {
         $working = $this->workingSource();
 
-        if ($source->toArray() !== $working->toArray()) {
+        if ($this->hasChangedScript($source, $working)) {
             $this->working_version++;
         }
     }
@@ -451,5 +451,49 @@ final class ProfileDraft extends JournalModel implements RootModel
     public function revisions(): HasMany
     {
         return $this->hasMany(ProfileDraftRevision::class, 'profile_key');
+    }
+
+    private function hasWorkingVersion(\Domain\Profiles\Dtos\DraftReplacement $change): bool
+    {
+        return $change->version === $this->working_version;
+    }
+
+    private function hasChangedSettingsVersion(int $version): bool
+    {
+        return $this->settings_version !== $version;
+    }
+
+    private function hasDifferentBaseRevision(int $activeRevision): bool
+    {
+        return $this->base_active_revision !== $activeRevision;
+    }
+
+    private function hasChangedWorkingVersion(int $expected): bool
+    {
+        return $this->working_version !== $expected;
+    }
+
+    private function hasChangedDraftRevision(int $expected): bool
+    {
+        return $expected !== $this->revision;
+    }
+
+    private function hasChangedScript(
+        \Domain\Scripts\Data\ScriptSource $source,
+        \Domain\Scripts\Data\ScriptSource $working,
+    ): bool
+    {
+        return $source->toArray() !== $working->toArray();
+    }
+
+    private function hasInvalidEditRange(\Domain\Profiles\Dtos\DraftReplacement $change, int $pending): bool
+    {
+        return $change->version < 0 || $pending < 0 || $pending > self::EDIT_LIMIT;
+    }
+
+    /** @param  array<array-key, mixed>  $versions */
+    private function hasMissingEditVersions(array $versions, int $previous): bool
+    {
+        return $versions !== range($previous + 1, $this->working_version);
     }
 }

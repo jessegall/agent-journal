@@ -80,7 +80,7 @@ final readonly class RemoveProjectHandler implements CommandHandler
 
         $projectId = $command->projectId;
 
-        if ($folder->isEmpty() && $linked->isEmpty()) {
+        if ($this->hasNoAttachedFolders($folder, $linked)) {
             throw ProjectFolderRefused::nothingToRemove($projectId);
         }
 
@@ -114,5 +114,14 @@ final readonly class RemoveProjectHandler implements CommandHandler
 
         $folder->forAll(static fn (ProjectFolder $removed) => $removed->remove());
         $linked->forAll(static fn (HostMachineFolder $removed) => $removed->remove());
+    }
+
+    /**
+     * @param  \PhpOption\Option<*>  $folder
+     * @param  \PhpOption\Option<*>  $linked
+     */
+    private function hasNoAttachedFolders(\PhpOption\Option $folder, \PhpOption\Option $linked): bool
+    {
+        return $folder->isEmpty() && $linked->isEmpty();
     }
 }

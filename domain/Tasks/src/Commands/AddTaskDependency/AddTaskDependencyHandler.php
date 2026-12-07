@@ -64,7 +64,7 @@ final readonly class AddTaskDependencyHandler extends TaskCommandHandler
 
     private function assertDistinctTasks(string $dependentTaskId, string $prerequisiteTaskId): void
     {
-        if ($dependentTaskId === $prerequisiteTaskId) {
+        if ($this->namesSameTask($dependentTaskId, $prerequisiteTaskId)) {
             throw TaskDependencyRefused::onItself($this->task->resolve()->number);
         }
     }
@@ -90,5 +90,10 @@ final readonly class AddTaskDependencyHandler extends TaskCommandHandler
         $wait->createTaskDependencyHistory(TaskDependencyChange::Added, $actor, null, null);
 
         return $wait;
+    }
+
+    private function namesSameTask(string $dependentTaskId, string $prerequisiteTaskId): bool
+    {
+        return $dependentTaskId === $prerequisiteTaskId;
     }
 }

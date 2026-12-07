@@ -78,7 +78,7 @@ final readonly class PropertyRuleReader
             $this->refuseRulesInsideValue($command, $property, []);
             $attributes = $property->attributesImplementing(ValidationRule::class);
 
-            if (count($attributes) === 0) {
+            if ($this->hasNoAttributes($attributes)) {
                 continue;
             }
 
@@ -98,7 +98,7 @@ final readonly class PropertyRuleReader
     {
         $name = $property->namedType()->getOrElse('');
 
-        if (Reflector::exists($name) && $this->reflectors->make($name)->isEnum()) {
+        if ($this->hasEnumType($name)) {
             $problem = sprintf(
                 '%s is the enum %s, whose cases already limit it; take its validation attributes off',
                 $property->name(),
@@ -108,7 +108,7 @@ final readonly class PropertyRuleReader
             throw CommandDeclarationInvalid::for($command->name(), $problem);
         }
 
-        if (! isset(self::TYPE_RULES[$name])) {
+        if (! $this->hasTypeRule($name)) {
             $problem = sprintf(
                 '%s holds the value %s, which checks itself in its factory; take its validation attributes off',
                 $property->name(),
@@ -145,7 +145,7 @@ final readonly class PropertyRuleReader
      */
     private function assertReadAllowed(Reflector $command, ReflectedProperty $property, string $attribute): void
     {
-        if (! in_array($attribute, self::READ_RULES, true)) {
+        if (! $this->isReadRule($attribute)) {
             return;
         }
 
@@ -192,12 +192,12 @@ final readonly class PropertyRuleReader
      */
     private function refuseUnknownFields(Reflector $command, ReflectedProperty $property, ValidationRule $rule): void
     {
-        if (! $rule instanceof StringValidationAttribute) {
+        if (! $this->isStringValidationAttribute($rule)) {
             return;
         }
 
         foreach (Arr::flatten($rule->parameters()) as $parameter) {
-            if (! $parameter instanceof FieldReference || $command->hasProperty($parameter->name)) {
+            if (! $this->hasUnknownField($command, $parameter)) {
                 continue;
             }
 
@@ -219,13 +219,13 @@ final readonly class PropertyRuleReader
         $names = $property->type()->map(fn (DeclaredType $type) => $type->classNames())->getOrElse([]);
 
         foreach ($names as $name) {
-            if (! Reflector::exists($name) || in_array($name, $seen, true)) {
+            if ($this->isUnknownOrSeenType($name, $seen)) {
                 continue;
             }
 
             $value = $this->reflectors->make($name);
 
-            if ($value->isClass() && ! $value->hasAttribute(ValidationOnRead::class)) {
+            if ($this->hasNoReadValidation($value)) {
                 $this->refuseRulesOnValueProperties($command, $property, $value, [...$seen, $name]);
             }
         }
@@ -245,7 +245,7 @@ final readonly class PropertyRuleReader
         $name = $value->name();
 
         foreach ($value->properties() as $inside) {
-            if (count($inside->attributesImplementing(ValidationRule::class)) > 0) {
+            if ($this->hasValidationRules($inside)) {
                 $problem = sprintf(
                     "%s holds %s, whose property %s has a validation attribute that is never read; check it in %s's factory",
                     $property->name(),
@@ -259,5 +259,58 @@ final readonly class PropertyRuleReader
 
             $this->refuseRulesInsideValue($command, $inside, $seen);
         }
+    }
+
+    /** @phpstan-assert-if-true StringValidationAttribute $rule */
+    private function isStringValidationAttribute(ValidationRule $rule): bool
+    {
+        return $rule instanceof StringValidationAttribute;
+    }
+
+    private function isReadRule(string $attribute): bool
+    {
+        return in_array($attribute, self::READ_RULES, true);
+    }
+
+    /** @param  \App\Support\Reflection\AttributeList<*>  $attributes */
+    private function hasNoAttributes(\App\Support\Reflection\AttributeList $attributes): bool
+    {
+        return count($attributes) === 0;
+    }
+
+    /**
+     * @param Reflector<object> $command
+     * @phpstan-assert-if-true =FieldReference $parameter
+     */
+    private function hasUnknownField(Reflector $command, mixed $parameter): bool
+    {
+        return $parameter instanceof FieldReference && ! $command->hasProperty($parameter->name);
+    }
+
+    /** @param list<string> $seen */
+    private function isUnknownOrSeenType(string $name, array $seen): bool
+    {
+        return ! Reflector::exists($name) || in_array($name, $seen, true);
+    }
+
+    /** @param Reflector<object> $value */
+    private function hasNoReadValidation(Reflector $value): bool
+    {
+        return $value->isClass() && ! $value->hasAttribute(ValidationOnRead::class);
+    }
+
+    private function hasValidationRules(ReflectedProperty $property): bool
+    {
+        return count($property->attributesImplementing(ValidationRule::class)) > 0;
+    }
+
+    private function hasEnumType(string $name): bool
+    {
+        return Reflector::exists($name) && $this->reflectors->make($name)->isEnum();
+    }
+
+    private function hasTypeRule(string $name): bool
+    {
+        return isset(self::TYPE_RULES[$name]);
     }
 }

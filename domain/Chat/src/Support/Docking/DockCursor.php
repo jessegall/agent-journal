@@ -64,7 +64,7 @@ final readonly class DockCursor
 
         $issuedHere = $location->viewer === $viewer && $location->conversation === $conversation;
 
-        if (! $issuedHere || $location->expires < CarbonImmutable::now()->getTimestamp()) {
+        if (self::hasInvalidLocation($issuedHere, $location)) {
             return None::create();
         }
 
@@ -91,5 +91,10 @@ final readonly class DockCursor
         ])->toJson();
 
         return $encrypter->encryptString($toJson);
+    }
+
+    private static function hasInvalidLocation(bool $issuedHere, \Domain\Chat\Data\DockCursorData $location): bool
+    {
+        return ! $issuedHere || $location->expires < CarbonImmutable::now()->getTimestamp();
     }
 }

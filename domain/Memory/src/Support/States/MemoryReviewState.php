@@ -165,7 +165,7 @@ final class MemoryReviewState extends AgentState implements BaseState, Instructi
     {
         $this->observe($input->identity());
 
-        if (! $this->isWaitingOnAgent() || $input->stop->isAfterRefusedStop) {
+        if (! $this->needsAgentToWeigh($input)) {
             return StateReplyDecision::delegate();
         }
 
@@ -212,7 +212,7 @@ final class MemoryReviewState extends AgentState implements BaseState, Instructi
         $this->percent = $hook->contextPercent;
         $crossed = $this->crossedMark();
 
-        if ($crossed <= max($this->weighedMark, $this->openMark) || ! $this->hasMemories()) {
+        if (! $this->needsReviewAt($crossed)) {
             return;
         }
 
@@ -239,7 +239,7 @@ final class MemoryReviewState extends AgentState implements BaseState, Instructi
         $crossed = 0;
 
         foreach (array_keys(self::TOOLS_AFTER_MARK) as $mark) {
-            if ($this->percent >= $mark) {
+            if ($this->hasCrossed($mark)) {
                 $crossed = $mark;
             }
         }
@@ -276,5 +276,20 @@ final class MemoryReviewState extends AgentState implements BaseState, Instructi
     private function actNowText(): AgentText
     {
         return AgentText::of('memory.review_now', ['percent' => $this->percent]);
+    }
+
+    private function needsAgentToWeigh(StopRequested $input): bool
+    {
+        return $this->isWaitingOnAgent() && ! $input->stop->isAfterRefusedStop;
+    }
+
+    private function needsReviewAt(int $mark): bool
+    {
+        return $mark > max($this->weighedMark, $this->openMark) && $this->hasMemories();
+    }
+
+    private function hasCrossed(int $mark): bool
+    {
+        return $this->percent >= $mark;
     }
 }

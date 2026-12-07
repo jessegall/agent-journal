@@ -77,10 +77,15 @@ final class AccessAdmissionResultRefusal extends Dto
         $text = (string) preg_replace('#://[^/\s:@]+:[^/\s@]+@#', '://***@', $text);
         $escaped = addcslashes($text, "\0..\37\177");
 
-        if (strlen($escaped) > self::EXCERPT_LENGTH) {
+        if (self::exceedsExcerptLength($escaped)) {
             return substr($escaped, 0, self::EXCERPT_LENGTH).'...';
         }
 
         return $escaped;
+    }
+
+    private static function exceedsExcerptLength(string $escaped): bool
+    {
+        return strlen($escaped) > self::EXCERPT_LENGTH;
     }
 }

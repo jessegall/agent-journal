@@ -36,10 +36,16 @@ final readonly class WalkStack implements Pipe
         $stack = $restored->stackBefore;
         $observation = $restored->call->observation;
 
-        if (! $input instanceof ShellCommandRequested) {
+        if (! $this->isShellCommandRequested($input)) {
             return $capabilities->finalReply($stack->reply($input, $this->texts, $observation), $stack);
         }
 
         return $capabilities->finalReply($this->rewrite->reply($stack, $input, $observation), $stack);
+    }
+
+    /** @phpstan-assert-if-true ShellCommandRequested $input */
+    private function isShellCommandRequested(mixed $input): bool
+    {
+        return $input instanceof ShellCommandRequested;
     }
 }

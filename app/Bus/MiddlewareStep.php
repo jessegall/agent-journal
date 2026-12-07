@@ -48,7 +48,7 @@ final readonly class MiddlewareStep
             fn (CommandCall $passed): mixed => $this->continueOnce($call, $passed, $next, $name, $record),
         );
 
-        if (! $record->wasCalled) {
+        if (! $this->wasCalled($record)) {
             throw MiddlewareSkippedCommand::by($name);
         }
 
@@ -56,7 +56,7 @@ final readonly class MiddlewareStep
             throw MiddlewareSwallowedFailure::by($name, $record->failure);
         }
 
-        if ($middlewareReply !== $record->continuationReply) {
+        if ($this->returnedDifferentReply($middlewareReply, $record)) {
             throw CommandResultChanged::by($name);
         }
 
@@ -65,11 +65,11 @@ final readonly class MiddlewareStep
 
     private function assertValidReplacement(CommandCall $call, CommandCall $passed, string $name): void
     {
-        if ($passed->command() === $call->command()) {
+        if ($this->keepsSameCommand($passed, $call)) {
             return;
         }
 
-        if ($passed->name() !== $call->name()) {
+        if ($this->changesCommandType($passed, $call)) {
             throw CommandReplacedWithOtherClass::for($call->name(), $passed->name());
         }
     }
@@ -84,7 +84,7 @@ final readonly class MiddlewareStep
         string $name,
         ContinuationRecord $record,
     ): mixed {
-        if ($record->wasCalled) {
+        if ($this->wasCalled($record)) {
             throw ContinuationCalledTwice::by($name);
         }
 
@@ -98,5 +98,25 @@ final readonly class MiddlewareStep
 
             throw $failure;
         }
+    }
+
+    private function returnedDifferentReply(mixed $middlewareReply, \App\Bus\ContinuationRecord $record): bool
+    {
+        return $middlewareReply !== $record->continuationReply;
+    }
+
+    private function keepsSameCommand(\App\Bus\CommandCall $passed, \App\Bus\CommandCall $call): bool
+    {
+        return $passed->command() === $call->command();
+    }
+
+    private function changesCommandType(\App\Bus\CommandCall $passed, \App\Bus\CommandCall $call): bool
+    {
+        return $passed->name() !== $call->name();
+    }
+
+    private function wasCalled(\App\Bus\ContinuationRecord $record): bool
+    {
+        return (bool) ($record->wasCalled);
     }
 }

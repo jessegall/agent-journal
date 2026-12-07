@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Access;
 
+use App\Access\Contracts\AuthoritySource;
 use App\Access\Dtos\StartProfileAuthority;
 use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\ActorReference;
@@ -49,7 +50,7 @@ final readonly class CommandPermissionQuery implements CommandPermissionResolver
     {
         $authority = $this->actors->authority();
 
-        if (! $authority instanceof StartProfileAuthority) {
+        if (! $this->isStartProfileAuthority($authority)) {
             return $this->revocation->afterRevocations(
                 ShellPermission::granted($authority->description(), ProcessGrant::everything()),
             )->resolve();
@@ -63,7 +64,7 @@ final readonly class CommandPermissionQuery implements CommandPermissionResolver
      */
     public function forActor(ActorReference $actor): ShellPermission
     {
-        if ($this->actors->hasActor() && $this->actors->actor()->isSameAs($actor)) {
+        if ($this->isCurrentActor($actor)) {
             return $this->forCurrentSession();
         }
 
@@ -102,5 +103,16 @@ final readonly class CommandPermissionQuery implements CommandPermissionResolver
         $granted = ShellPermission::granted($source, $profile->processGrants());
 
         return $this->revocation->afterRevocations($granted)->resolve();
+    }
+
+    /** @phpstan-assert-if-true StartProfileAuthority $authority */
+    private function isStartProfileAuthority(AuthoritySource $authority): bool
+    {
+        return $authority instanceof StartProfileAuthority;
+    }
+
+    private function isCurrentActor(\App\Actors\ActorReference $actor): bool
+    {
+        return $this->actors->hasActor() && $this->actors->actor()->isSameAs($actor);
     }
 }

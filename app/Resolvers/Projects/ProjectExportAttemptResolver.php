@@ -136,10 +136,16 @@ class ProjectExportAttemptResolver extends ModelResolver
     {
         $newest = $query->newestFirst()->first();
 
-        if ($newest !== null && $newest->isLive()) {
+        if (self::isLiveAttempt($newest)) {
             return $newest;
         }
 
         return null;
+    }
+
+    /** @phpstan-assert-if-true !=null $attempt */
+    private static function isLiveAttempt(ProjectExportAttempt|null $attempt = null): bool
+    {
+        return $attempt !== null && $attempt->isLive();
     }
 }

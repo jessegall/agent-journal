@@ -35,7 +35,7 @@ final readonly class GuardCommandProject implements CommandMiddleware
     {
         $command = $call->original();
 
-        if ($command instanceof ProjectTarget) {
+        if ($this->isProjectTarget($command)) {
             $this->assertWritable($this->projects->selection(), $command->owner());
         }
 
@@ -66,7 +66,7 @@ final readonly class GuardCommandProject implements CommandMiddleware
             return;
         }
 
-        if ($owner->projectId() !== $selection->projectId()) {
+        if ($this->namesDifferentProject($owner, $selection)) {
             throw CrossProjectWrite::forOwner();
         }
     }
@@ -76,7 +76,7 @@ final readonly class GuardCommandProject implements CommandMiddleware
      */
     private function assertUnassignedWrite(ProjectSelection $selection, ProjectOwner $owner): void
     {
-        if (! $selection->isForUnassignedAgent() || ! $owner->isGlobal() || ! $this->actors->hasActor()) {
+        if ($this->needsNoAgentProjectCheck($selection, $owner)) {
             throw CrossProjectWrite::forOwner();
         }
 
@@ -88,7 +88,7 @@ final readonly class GuardCommandProject implements CommandMiddleware
 
         $canUseAgentProject = $this->actors->authority()->canUseAgentProject();
 
-        if ($canUseAgentProject && $selection->isForUnassignedAgentId($actor->id)) {
+        if ($this->isUnassignedAgentProject($canUseAgentProject, $selection, $actor)) {
             return;
         }
 
@@ -107,5 +107,36 @@ final readonly class GuardCommandProject implements CommandMiddleware
         if (! $this->actors->authority()->isOwner()) {
             throw CrossProjectWrite::forOwner();
         }
+    }
+
+    /** @phpstan-assert-if-true ProjectTarget $command */
+    private function isProjectTarget(mixed $command): bool
+    {
+        return $command instanceof ProjectTarget;
+    }
+
+    private function namesDifferentProject(
+        \App\Projects\Dtos\ProjectOwner $owner,
+        \App\Projects\Dtos\ProjectSelection $selection,
+    ): bool
+    {
+        return $owner->projectId() !== $selection->projectId();
+    }
+
+    private function needsNoAgentProjectCheck(
+        \App\Projects\Dtos\ProjectSelection $selection,
+        \App\Projects\Dtos\ProjectOwner $owner,
+    ): bool
+    {
+        return ! $selection->isForUnassignedAgent() || ! $owner->isGlobal() || ! $this->actors->hasActor();
+    }
+
+    private function isUnassignedAgentProject(
+        bool $canUseAgentProject,
+        \App\Projects\Dtos\ProjectSelection $selection,
+        \App\Actors\ActorReference $actor,
+    ): bool
+    {
+        return $canUseAgentProject && $selection->isForUnassignedAgentId($actor->id);
     }
 }

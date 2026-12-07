@@ -62,10 +62,22 @@ final class ShareListCommand extends Command
 
         $last = $records->last();
 
-        if (count($found) > self::RECORDS && $last !== null) {
+        if ($this->hasAnotherSharePage($found, $last)) {
             $this->line('More: --after='.$last->id);
         }
 
         return self::SUCCESS;
+    }
+
+    /**
+     * @param  \Illuminate\Support\Collection<*, *>  $found
+     * @phpstan-assert-if-true !=null $last
+     */
+    private function hasAnotherSharePage(
+        \Illuminate\Support\Collection $found,
+        \App\Sharing\Models\Share|null $last = null,
+    ): bool
+    {
+        return count($found) > self::RECORDS && $last !== null;
     }
 }

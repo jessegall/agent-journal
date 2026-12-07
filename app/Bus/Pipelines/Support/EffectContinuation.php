@@ -23,7 +23,7 @@ final class EffectContinuation
         $effects = $container->make(CurrentEffectStack::class);
         $owner = $effects->owner();
 
-        if ($this->hasAcquiredEffects) {
+        if ($this->hasAcquiredEffects()) {
             $failure = EffectRefused::for('continuation', 'it already acquired effects');
             $owner?->poison($failure);
 
@@ -41,5 +41,10 @@ final class EffectContinuation
         } finally {
             $this->hasAcquiredEffects = $before !== $effects->acquisitions();
         }
+    }
+
+    private function hasAcquiredEffects(): bool
+    {
+        return (bool) ($this->hasAcquiredEffects);
     }
 }

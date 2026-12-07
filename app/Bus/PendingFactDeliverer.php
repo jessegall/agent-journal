@@ -53,7 +53,7 @@ final readonly class PendingFactDeliverer
      */
     public function deliver(array $ids): void
     {
-        if ($ids === []) {
+        if (! $this->hasRecordIds($ids)) {
             return;
         }
 
@@ -124,5 +124,15 @@ final readonly class PendingFactDeliverer
         foreach ($listener->handle($event) as $command) {
             $this->journal->runAsJournal(CommandEntry::Application, self::TRUSTED_ENTRY, $command);
         }
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $ids
+     *
+     * @phpstan-assert-if-true !array{} $ids
+     */
+    private function hasRecordIds(array $ids): bool
+    {
+        return ! ($ids === []);
     }
 }

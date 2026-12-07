@@ -71,10 +71,15 @@ final class ToolLine extends Dto
 
     private static function verb(FileChangeList $changes): string
     {
-        if ($changes->changes === []) {
+        if (! self::hasChanges($changes)) {
             return 'Edit';
         }
 
         return ucfirst($changes->changes[0]->operation->value);
+    }
+
+    private static function hasChanges(FileChangeList $changes): bool
+    {
+        return ! ($changes->changes === []);
     }
 }

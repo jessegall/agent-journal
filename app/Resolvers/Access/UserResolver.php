@@ -101,7 +101,7 @@ class UserResolver extends ModelResolver
     {
         $id = $query->withEmail($email)->value('id');
 
-        if (is_string($id)) {
+        if (self::isIdText($id)) {
             return $id;
         }
 
@@ -135,5 +135,11 @@ class UserResolver extends ModelResolver
     public static function byIdAmong(array $ids): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->byId());
+    }
+
+    /** @phpstan-assert-if-true string $id */
+    private static function isIdText(mixed $id): bool
+    {
+        return is_string($id);
     }
 }

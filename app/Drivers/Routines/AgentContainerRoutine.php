@@ -84,7 +84,7 @@ final class AgentContainerRoutine extends Routine
     {
         $container = $prepared->container;
 
-        if ($prepared->needsStart) {
+        if ($this->needsContainerStart($prepared)) {
             $started = yield self::execute(StartClaimedContainer::from(['turn' => $input, 'container' => $container]));
 
             if (! $started) {
@@ -113,5 +113,10 @@ final class AgentContainerRoutine extends Routine
         }
 
         return $resolved;
+    }
+
+    private function needsContainerStart(\App\Drivers\Routines\Dtos\PreparedAgentContainer $prepared): bool
+    {
+        return (bool) ($prepared->needsStart);
     }
 }

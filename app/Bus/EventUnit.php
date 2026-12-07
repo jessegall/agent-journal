@@ -111,7 +111,7 @@ final class EventUnit
     {
         $key = self::recordKey($model);
 
-        if (isset($this->insertedRecords[$key])) {
+        if ($this->hasInsertedRecord($key)) {
             $this->insertedRecords[$key] = $model;
         }
 
@@ -159,7 +159,7 @@ final class EventUnit
             $occurrence = new EventOccurrence($event, $this->cause, $this->staging?->stage($event));
             $this->pendingFacts?->record($event);
 
-            if (array_key_exists($this->openDepth, $this->held)) {
+            if ($this->holdsCurrentLevel()) {
                 $this->held[$this->openDepth][] = $occurrence;
             } else {
                 $this->pending[] = $occurrence;
@@ -220,7 +220,7 @@ final class EventUnit
     {
         $level = count($this->levels);
 
-        if (array_key_exists($level, $this->held)) {
+        if ($this->holdsLevel($level)) {
             return $work();
         }
 
@@ -282,7 +282,7 @@ final class EventUnit
      */
     public function runUnlessTakingFacts(callable $work): void
     {
-        if ($this->isTakingFacts) {
+        if ($this->isTakingFacts()) {
             return;
         }
 
@@ -369,7 +369,7 @@ final class EventUnit
      */
     public function markReady(): void
     {
-        if ($this->isReady) {
+        if ($this->isReady()) {
             throw EventUnitRefused::readyTwice();
         }
 
@@ -394,5 +394,25 @@ final class EventUnit
         $this->deferredWork = [];
         $this->insertedRecords = [];
         $this->deletedRecords = [];
+    }
+
+    private function hasInsertedRecord(string $key): bool
+    {
+        return isset($this->insertedRecords[$key]);
+    }
+
+    private function holdsCurrentLevel(): bool
+    {
+        return array_key_exists($this->openDepth, $this->held);
+    }
+
+    private function holdsLevel(int $level): bool
+    {
+        return array_key_exists($level, $this->held);
+    }
+
+    private function isTakingFacts(): bool
+    {
+        return (bool) ($this->isTakingFacts);
     }
 }

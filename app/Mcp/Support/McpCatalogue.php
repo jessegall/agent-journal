@@ -22,6 +22,7 @@ use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Reflection\Reflector;
 use Illuminate\Contracts\Container\Container;
 use Laravel\Mcp\Server\Attributes\Name;
+use PhpOption\Option;
 
 /**
  * Every MCP tool, resource and overview contribution class Core and the domains offer, checked as each is added: one
@@ -67,7 +68,7 @@ final class McpCatalogue implements JournalToolNameList, McpRegistration
 
         $name = $this->toolName($className);
 
-        if (array_key_exists($name, $this->tools)) {
+        if ($this->hasTool($name)) {
             throw McpToolNameTaken::for($name, $this->tools[$name], $className);
         }
 
@@ -88,7 +89,7 @@ final class McpCatalogue implements JournalToolNameList, McpRegistration
 
         $uri = $this->definitionOf($className)->uri();
 
-        if (array_key_exists($uri, $this->resources)) {
+        if ($this->hasResource($uri)) {
             throw McpResourceUriTaken::for($uri, $this->resources[$uri], $className);
         }
 
@@ -244,7 +245,7 @@ final class McpCatalogue implements JournalToolNameList, McpRegistration
 
         $name = $declaration->attribute(Name::class)->value;
 
-        if (preg_match(self::SNAKE_CASE, $name) !== 1) {
+        if (! $this->isToolName($name)) {
             throw McpToolNameInvalid::notSnakeCase($className, $name);
         }
 
@@ -339,12 +340,39 @@ final class McpCatalogue implements JournalToolNameList, McpRegistration
         $tool = $this->definitionOf($className);
         $write = $tool->writeDeclaration();
 
-        if ($tool instanceof JournalWriteTool && $write->isEmpty()) {
+        if ($this->hasNoWriteDeclaration($tool, $write)) {
             throw McpCommandMissing::undeclared($className);
         }
 
-        if ($write->isDefined() && ! $this->commands->has($write->get()->command)) {
+        if ($this->hasUnregisteredCommand($write)) {
             throw McpCommandMissing::for($className, $write->get()->command);
         }
+    }
+
+    private function hasTool(string $name): bool
+    {
+        return array_key_exists($name, $this->tools);
+    }
+
+    private function hasResource(string $uri): bool
+    {
+        return array_key_exists($uri, $this->resources);
+    }
+
+    private function isToolName(string $name): bool
+    {
+        return preg_match(self::SNAKE_CASE, $name) === 1;
+    }
+
+    /** @param Option<DispatchesCommand> $write */
+    private function hasNoWriteDeclaration(JournalTool $tool, Option $write): bool
+    {
+        return $tool instanceof JournalWriteTool && $write->isEmpty();
+    }
+
+    /** @param Option<DispatchesCommand> $write */
+    private function hasUnregisteredCommand(Option $write): bool
+    {
+        return $write->isDefined() && ! $this->commands->has($write->get()->command);
     }
 }

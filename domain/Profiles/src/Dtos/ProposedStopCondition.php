@@ -27,12 +27,18 @@ final class ProposedStopCondition extends Dto
             'guidance' => '',
         ];
 
-        if (isset($definition['key'])) {
+        if (self::hasConditionKey($definition)) {
             $definition['label'] ??= $definition['key'];
         }
 
         $definition['access_types'] = array_map(AccessType::from(...), $definition['access']);
 
         return new self(StopCondition::from($definition));
+    }
+
+    /** @param  array<array-key, mixed>  $definition */
+    private static function hasConditionKey(array $definition): bool
+    {
+        return isset($definition['key']);
     }
 }

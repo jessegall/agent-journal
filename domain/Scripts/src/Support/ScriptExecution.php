@@ -41,7 +41,7 @@ final readonly class ScriptExecution implements ScriptExecutionContract
     {
         $decision = $this->access->decide(self::operationFor($command));
 
-        if (! $decision->isAllowed) {
+        if (! $this->isAllowed($decision)) {
             return StepOutcome::failed("RUN {$command->key} is refused: {$this->texts->render($decision->reason)}");
         }
 
@@ -73,5 +73,10 @@ final readonly class ScriptExecution implements ScriptExecutionContract
     private function read(BooleanOperand $condition): ObjectRead
     {
         return $this->reader->member($condition->object, $condition->member, $this->context);
+    }
+
+    private function isAllowed(\App\Access\Dtos\AccessDecision $decision): bool
+    {
+        return (bool) ($decision->isAllowed);
     }
 }

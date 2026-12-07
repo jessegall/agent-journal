@@ -42,7 +42,7 @@ trait IncludesAgentStartConfiguration
         $keys = array_flip(['driver', 'accountId', 'account_id', 'model', 'effort']);
         $fields = array_intersect_key($properties, $keys);
 
-        if ($fields !== []) {
+        if (self::hasFields($fields)) {
             $properties['configuration'] = [
                 ...$fields,
                 'accountId' => $fields['accountId'] ?? $fields['account_id'] ?? null,
@@ -50,5 +50,11 @@ trait IncludesAgentStartConfiguration
         }
 
         return array_diff_key($properties, $fields);
+    }
+
+    /** @phpstan-assert-if-true !array{} $fields */
+    private static function hasFields(mixed $fields): bool
+    {
+        return $fields !== [];
     }
 }

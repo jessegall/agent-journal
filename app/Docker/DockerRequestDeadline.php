@@ -49,10 +49,15 @@ final class DockerRequestDeadline
 
         $remaining = ($this->endsAt - $this->clock->nanoseconds()) / self::NANOSECONDS_PER_SECOND;
 
-        if ($remaining <= 0) {
+        if (self::isSpent($remaining)) {
             throw DockerDeadlineSpent::forDispatch();
         }
 
         return min($seconds, $remaining);
+    }
+
+    private static function isSpent(float $remaining): bool
+    {
+        return $remaining <= 0;
     }
 }

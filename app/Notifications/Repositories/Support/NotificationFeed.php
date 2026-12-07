@@ -94,7 +94,7 @@ final readonly class NotificationFeed
         $resolver = $this->targets->resolverFor($occurrence->target_key);
         $link = Option::fromArraysValue(Option::fromArraysValue($links, $occurrence->target_key)->getOrElse([]), $occurrence->target_id);
 
-        if ($receipt->isHidden() || ($link->isEmpty() && ! $resolver->disclosesMissing())) {
+        if ($this->shouldHideReceipt($receipt, $link, $resolver)) {
             return None::create();
         }
 
@@ -147,7 +147,7 @@ final readonly class NotificationFeed
 
     private function nextCursor(bool $hasOlder, NotificationScope $scope, NotificationReceipt|false $last): string|null
     {
-        if (! $hasOlder || $last === false) {
+        if ($this->hasNoOlderPage($hasOlder, $last)) {
             return null;
         }
 
@@ -175,5 +175,21 @@ final readonly class NotificationFeed
         }
 
         return $links;
+    }
+
+    /** @param  \PhpOption\Option<*>  $link */
+    private function shouldHideReceipt(
+        \App\Notifications\Models\NotificationReceipt $receipt,
+        \PhpOption\Option $link,
+        \App\Notifications\Contracts\NotificationTargetQuery $resolver,
+    ): bool
+    {
+        return $receipt->isHidden() || ($link->isEmpty() && ! $resolver->disclosesMissing());
+    }
+
+    /** @phpstan-assert-if-false !=false $last */
+    private function hasNoOlderPage(bool $hasOlder, \App\Notifications\Models\NotificationReceipt|false $last): bool
+    {
+        return ! $hasOlder || $last === false;
     }
 }

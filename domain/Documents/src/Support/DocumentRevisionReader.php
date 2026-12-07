@@ -20,7 +20,7 @@ final readonly class DocumentRevisionReader
 
     public static function published(Document $document, string|null $version = null): DocumentRevision
     {
-        if ($version !== null && ! ctype_digit($version)) {
+        if (! self::isValidVersion($version)) {
             throw TextVersionUnavailable::named($version);
         }
 
@@ -38,5 +38,11 @@ final readonly class DocumentRevisionReader
         }
 
         return $document->publishedRevisionAt((int) $version);
+    }
+
+    /** @phpstan-assert-if-false !=null $version */
+    private static function isValidVersion(string|null $version = null): bool
+    {
+        return ! ($version !== null && ! ctype_digit($version));
     }
 }

@@ -126,7 +126,7 @@ abstract class ScriptTemplatesPageLayout extends ListPageLayout
      */
     protected function itemOf(ScriptTemplate|ScriptExample $script): ListPageItemData
     {
-        if ($script instanceof ScriptExample) {
+        if ($this->isScriptExample($script)) {
             $choice = ScriptTemplateChoice::ofExample($script);
 
             return $this->itemFor($choice);
@@ -159,5 +159,12 @@ abstract class ScriptTemplatesPageLayout extends ListPageLayout
         }
 
         return route(ScriptTemplateShowPage::ROUTE, ['template' => $choice->key], false);
+    }
+
+    /** @phpstan-assert-if-true ScriptExample $script */
+    private function isScriptExample(
+        ScriptTemplate|ScriptExample $script,
+    ): bool {
+        return $script instanceof ScriptExample;
     }
 }

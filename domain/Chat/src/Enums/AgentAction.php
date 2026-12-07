@@ -19,10 +19,15 @@ enum AgentAction: string
      */
     public static function offeredFor(bool $isRetired, bool $isLive): array
     {
-        if (! $isRetired && $isLive) {
+        if (self::isAvailableForLiveAgent($isRetired, $isLive)) {
             return [self::Stop];
         }
 
         return [];
+    }
+
+    private static function isAvailableForLiveAgent(bool $isRetired, bool $isLive): bool
+    {
+        return ! $isRetired && $isLive;
     }
 }

@@ -37,7 +37,7 @@ final readonly class ReceiptCallerFinder
     {
         $sessions = $this->stackSessions->sessionsAllowedToStart();
 
-        if ($sessions === []) {
+        if (! $this->hasSessions($sessions)) {
             return ReceiptCaller::withoutSession($actor);
         }
 
@@ -58,5 +58,15 @@ final readonly class ReceiptCallerFinder
         }
 
         return $this->of($actor);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $sessions
+     *
+     * @phpstan-assert-if-true !array{} $sessions
+     */
+    private function hasSessions(array $sessions): bool
+    {
+        return ! ($sessions === []);
     }
 }

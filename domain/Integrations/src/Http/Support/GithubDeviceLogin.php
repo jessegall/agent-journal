@@ -59,7 +59,7 @@ final readonly class GithubDeviceLogin
         $seconds = $report->integer('interval');
         $expires = $report->integer('expires_in');
 
-        if ($code === '' || $userCode === '' || $seconds < 1 || $expires < 1) {
+        if ($this->hasIncompleteDeviceCode($code, $userCode, $seconds, $expires)) {
             throw new ServiceUnavailableHttpException(null, 'GitHub did not issue a sign-in code.');
         }
 
@@ -86,14 +86,14 @@ final readonly class GithubDeviceLogin
     {
         $sealed = $this->session->get(self::SESSION_KEY);
 
-        if (! is_string($sealed) || ! $this->isAvailable()) {
+        if ($this->cannotPollDeviceLogin($sealed)) {
             return $this->finish('Start a new GitHub sign-in.');
         }
 
         $attempt = GithubDeviceAttempt::from($this->encryption->decrypt($sealed));
         $now = $this->clock->now()->getTimestamp();
 
-        if ($attempt->expiresAt <= $now) {
+        if ($this->hasExpired($attempt, $now)) {
             return $this->finish('Your GitHub code expired. Start a new sign-in.');
         }
 
@@ -109,7 +109,7 @@ final readonly class GithubDeviceLogin
     ): DeviceLoginCheck {
         $untilCheck = $attempt->checkAt - $now;
 
-        if ($untilCheck > 0) {
+        if ($this->mustWaitToPoll($untilCheck)) {
             return $this->waiting($untilCheck);
         }
 
@@ -131,10 +131,10 @@ final readonly class GithubDeviceLogin
     ): DeviceLoginCheck {
         $error = $report->string('error')->toString();
 
-        if ($error === 'authorization_pending' || $error === 'slow_down') {
+        if ($this->shouldPollAgain($error)) {
             $wait = $attempt->waitSeconds;
 
-            if ($error === 'slow_down') {
+            if ($this->shouldSlowPolling($error)) {
                 $wait = max($wait + 5, $report->integer('interval'));
             }
 
@@ -145,7 +145,7 @@ final readonly class GithubDeviceLogin
 
         $token = $report->string('access_token')->toString();
 
-        if ($token === '') {
+        if (! $this->hasToken($token)) {
             return $this->finish('GitHub did not complete the sign-in. Start a new sign-in.');
         }
 
@@ -194,5 +194,46 @@ final readonly class GithubDeviceLogin
         $this->session->forget(self::SESSION_KEY);
 
         return DeviceLoginCheck::from(['isConnected' => $error === null, 'waitSeconds' => 0, 'error' => $error]);
+    }
+
+    /** @phpstan-assert-if-true !'' $token */
+    private function hasToken(mixed $token): bool
+    {
+        return ! ($token === '');
+    }
+
+    private function hasExpired(\Domain\Integrations\Data\GithubDeviceAttempt $attempt, int $now): bool
+    {
+        return $attempt->expiresAt <= $now;
+    }
+
+    /**
+     * @phpstan-assert-if-false !='' $code
+     * @phpstan-assert-if-false !='' $userCode
+     */
+    private function hasIncompleteDeviceCode(string $code, string $userCode, int $seconds, int $expires): bool
+    {
+        return $code === '' || $userCode === '' || $seconds < 1 || $expires < 1;
+    }
+
+    /** @phpstan-assert-if-false =string $sealed */
+    private function cannotPollDeviceLogin(mixed $sealed): bool
+    {
+        return ! is_string($sealed) || ! $this->isAvailable();
+    }
+
+    private function mustWaitToPoll(int $untilCheck): bool
+    {
+        return $untilCheck > 0;
+    }
+
+    private function shouldPollAgain(string $error): bool
+    {
+        return $error === 'authorization_pending' || $error === 'slow_down';
+    }
+
+    private function shouldSlowPolling(string $error): bool
+    {
+        return $error === 'slow_down';
     }
 }

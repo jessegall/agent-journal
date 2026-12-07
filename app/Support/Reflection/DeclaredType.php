@@ -214,7 +214,7 @@ final readonly class DeclaredType
      */
     private function memberTypes(ReflectionType $type): array
     {
-        if (! $type instanceof ReflectionUnionType && ! $type instanceof ReflectionIntersectionType) {
+        if ($this->hasSingleType($type)) {
             return [];
         }
 
@@ -223,10 +223,16 @@ final readonly class DeclaredType
 
     private function acceptsValue(mixed $value): bool
     {
-        if (! $this->isBuiltin) {
+        if (! $this->isBuiltin()) {
             return $value instanceof $this->name;
         }
 
         return $this->isBuiltinMatch($value);
+    }
+
+    /** @phpstan-assert-if-true !=\ReflectionUnionType $type */
+    private function hasSingleType(\ReflectionType $type): bool
+    {
+        return ! $type instanceof ReflectionUnionType && ! $type instanceof ReflectionIntersectionType;
     }
 }

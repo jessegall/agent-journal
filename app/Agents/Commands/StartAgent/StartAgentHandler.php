@@ -75,7 +75,7 @@ final readonly class StartAgentHandler implements CommandHandler
         $refusal = StartRefused::notRunning($starter->id);
         $session = Option::fromValue($parent->liveSession)->getOrThrow($refusal);
 
-        if ($session->account_id !== $start->accountId || ! $session->driver_key->equals($driver->key())) {
+        if ($this->hasDifferentAccountOrDriver($session, $start, $driver)) {
             throw StartRefused::accountOfAnotherOwner($start->accountId);
         }
 
@@ -123,10 +123,28 @@ final readonly class StartAgentHandler implements CommandHandler
         $key = $start->profileKey;
         $profile = $this->profiles->snapshotFor($key);
 
-        if ($parent->isEmpty() && ! $profile->isAttachable()) {
+        if ($this->hasNoAttachableProfile($parent, $profile)) {
             throw StartRefused::profileOnlyForSubagents($start->profileKey);
         }
 
         return $profile;
+    }
+
+    private function hasDifferentAccountOrDriver(
+        \App\Agents\Models\AgentSession $session,
+        \App\Agents\Dtos\AgentStart $start,
+        \App\Drivers\Contracts\AgentDriver $driver,
+    ): bool
+    {
+        return $session->account_id !== $start->accountId || ! $session->driver_key->equals($driver->key());
+    }
+
+    /** @param  \PhpOption\Option<*>  $parent */
+    private function hasNoAttachableProfile(
+        \PhpOption\Option $parent,
+        \App\Sessions\Data\ProfileSnapshot $profile,
+    ): bool
+    {
+        return $parent->isEmpty() && ! $profile->isAttachable();
     }
 }

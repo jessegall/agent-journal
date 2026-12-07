@@ -24,7 +24,7 @@ final readonly class RoutineTypeSet
         $unique = array_unique($list);
         $names = array_values($unique);
 
-        if ($names === []) {
+        if (! self::hasNames($names)) {
             throw RoutineSignatureInvalid::forMethod(self::class, 'from');
         }
 
@@ -40,7 +40,7 @@ final readonly class RoutineTypeSet
     private static function assertNames(array $names): void
     {
         foreach ($names as $name) {
-            if (ScalarType::tryFrom($name) === null && ! Reflector::exists($name)) {
+            if (self::hasUnknownType($name)) {
                 throw RoutineSignatureInvalid::forMethod(self::class, 'from');
             }
         }
@@ -54,11 +54,27 @@ final readonly class RoutineTypeSet
     private function acceptsName(string $name): bool
     {
         foreach ($this->names as $declared) {
-            if ($name === $declared || Reflector::isTypeAssignableTo($name, $declared)) {
+            if ($this->acceptsDeclaredType($name, $declared)) {
                 return true;
             }
         }
 
         return false;
+    }
+
+    /** @phpstan-assert-if-true !array{} $names */
+    private static function hasNames(mixed $names): bool
+    {
+        return ! ($names === []);
+    }
+
+    private static function hasUnknownType(string $name): bool
+    {
+        return ScalarType::tryFrom($name) === null && ! Reflector::exists($name);
+    }
+
+    private function acceptsDeclaredType(string $name, string $declared): bool
+    {
+        return $name === $declared || Reflector::isTypeAssignableTo($name, $declared);
     }
 }

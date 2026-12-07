@@ -23,10 +23,15 @@ final class PackageFile extends Dto
      */
     public function linesOf(string $name): array
     {
-        if (! array_key_exists($name, $this->scripts)) {
+        if (! $this->hasScript($name)) {
             return [];
         }
 
         return array_map(strval(...), (array) $this->scripts[$name]);
+    }
+
+    private function hasScript(string $name): bool
+    {
+        return array_key_exists($name, $this->scripts);
     }
 }

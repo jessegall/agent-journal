@@ -45,7 +45,7 @@ final readonly class CheckCommandMiddleware implements Pipe
                     );
                 }
 
-                if (isset($seen[$key])) {
+                if ($this->hasSeenBinding($seen, $key)) {
                     throw MiddlewareListedTwice::for($class);
                 }
 
@@ -75,7 +75,7 @@ final readonly class CheckCommandMiddleware implements Pipe
     ): void {
         $scope = $declaration->scope;
 
-        if ($scope->type === CommandScopeType::Owner && ! in_array($scope->target, $ownerClasses, true)) {
+        if (self::hasForeignScopeOwner($scope, $ownerClasses)) {
             throw MiddlewareDeclarationInvalid::for(
                 $declaration->middleware,
                 "its scope names {$scope->target}, which is no installed owner",
@@ -97,11 +97,32 @@ final readonly class CheckCommandMiddleware implements Pipe
 
         $canName = $commandOwner->name === CommandOwner::CORE || $owner->requiresOwner($commandOwner->name);
 
-        if ($commandOwner !== $owner && ! $canName) {
+        if (self::cannotNameCommandOwner($commandOwner, $owner, $canName)) {
             throw MiddlewareDeclarationInvalid::for(
                 $declaration->middleware,
                 "its owner may not name {$scope->target}: it is neither its own nor of an owner it requires",
             );
         }
+    }
+
+    /** @param  array<array-key, mixed>  $seen */
+    private function hasSeenBinding(array $seen, string $key): bool
+    {
+        return isset($seen[$key]);
+    }
+
+    /** @param  array<array-key, mixed>  $ownerClasses */
+    private static function hasForeignScopeOwner(\App\Bus\CommandScope $scope, array $ownerClasses): bool
+    {
+        return $scope->type === CommandScopeType::Owner && ! in_array($scope->target, $ownerClasses, true);
+    }
+
+    private static function cannotNameCommandOwner(
+        \App\Bus\CommandOwner $commandOwner,
+        \App\Bus\CommandOwner $owner,
+        bool $canName,
+    ): bool
+    {
+        return $commandOwner !== $owner && ! $canName;
     }
 }

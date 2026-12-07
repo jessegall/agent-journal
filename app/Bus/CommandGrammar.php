@@ -60,11 +60,11 @@ final readonly class CommandGrammar
     public function problemWithProperties(string $class, array $seen = []): string|null
     {
         foreach (Reflector::of($class)->declaredProperties() as $property) {
-            if ($property->isMarkedWith(PropertyForMorph::class) || $property->isReadOnlyView()) {
+            if ($this->hasDeclaredReadOnlyView($property)) {
                 continue;
             }
 
-            if (! $property->isPublic() || ! $this->isConstructorValue($property)) {
+            if ($this->isNotPublicConstructorValue($property)) {
                 return "{$property->name()} is not a public constructor property";
             }
 
@@ -86,7 +86,7 @@ final readonly class CommandGrammar
 
         $owner = $property->declaringClass();
 
-        if (! $owner->implements(Command::class) || ! $this->isIdentity($property->type())) {
+        if ($this->hasNoCommandIdentity($owner, $property)) {
             return false;
         }
 
@@ -170,7 +170,7 @@ final readonly class CommandGrammar
 
         $declared = $type->get();
 
-        if ($property !== null && $declared->shape === TypeShape::Union) {
+        if ($this->hasUnionProperty($property, $declared)) {
             return $this->problemWithValueUnion($declared, $seen);
         }
 
@@ -180,11 +180,11 @@ final readonly class CommandGrammar
 
         $name = $declared->name();
 
-        if (in_array($name, self::SCALARS, true)) {
+        if ($this->isScalarName($name)) {
             return null;
         }
 
-        if ($name === 'array') {
+        if ($this->isArrayName($name)) {
             return $this->problemWithList($property, $seen);
         }
 
@@ -239,13 +239,19 @@ final readonly class CommandGrammar
             ->orElse($property->documentationComment())
             ->getOrElse('');
 
-        if (preg_match('/list<([A-Za-z\\\\]+)>(?:\|null)?\s+\$'.$property->name().'\b/', $documentation, $match) !== 1) {
+        $hasListType = preg_match(
+            '/list<([A-Za-z\\\\]+)>(?:\|null)?\s+\$'.$property->name().'\b/',
+            $documentation,
+            $match,
+        ) === 1;
+
+        if (! $hasListType) {
             return self::UNLISTED_ARRAY;
         }
 
         $elementType = ltrim($match[1], '\\');
 
-        if (in_array($elementType, ['int', 'string'], true)) {
+        if ($this->isBasicElementType($elementType)) {
             return null;
         }
 
@@ -286,7 +292,7 @@ final readonly class CommandGrammar
      */
     private function classNamed(string $elementType, ReflectedProperty $property): string
     {
-        if (str_contains($elementType, '\\')) {
+        if ($this->isQualifiedType($elementType)) {
             return $elementType;
         }
 
@@ -336,7 +342,7 @@ final readonly class CommandGrammar
 
     private function problemWithContract(string $name): string|null
     {
-        if (($this->canName)($name)) {
+        if ($this->mayName($name)) {
             return null;
         }
 
@@ -371,15 +377,15 @@ final readonly class CommandGrammar
 
         $declaration = $found->get();
 
-        if (! $this->isClosedValue($declaration) || ! $declaration->isImmutable()) {
+        if (! $this->isClosedImmutableValue($declaration)) {
             return "holds {$name}, which is not a final readonly value";
         }
 
-        if (! ($this->canName)($name)) {
+        if (! $this->mayName($name)) {
             return "holds {$name}, which the owner neither owns nor requires";
         }
 
-        if (in_array($name, $seen, true)) {
+        if ($this->hasSeenName($name, $seen)) {
             return null;
         }
 
@@ -406,5 +412,70 @@ final readonly class CommandGrammar
             $class,
             $seen,
         );
+    }
+
+    private function isQualifiedType(string $elementType): bool
+    {
+        return str_contains($elementType, '\\');
+    }
+
+    private function isBasicElementType(string $elementType): bool
+    {
+        return in_array($elementType, ['int', 'string'], true);
+    }
+
+    /** @param  array<array-key, mixed>  $seen */
+    private function hasSeenName(string $name, array $seen): bool
+    {
+        return in_array($name, $seen, true);
+    }
+
+    private function hasDeclaredReadOnlyView(\App\Support\Reflection\ReflectedProperty $property): bool
+    {
+        return $property->isMarkedWith(PropertyForMorph::class) || $property->isReadOnlyView();
+    }
+
+    private function isNotPublicConstructorValue(\App\Support\Reflection\ReflectedProperty $property): bool
+    {
+        return ! $property->isPublic() || ! $this->isConstructorValue($property);
+    }
+
+    /** @param  \App\Support\Reflection\Reflector<*>  $owner */
+    private function hasNoCommandIdentity(
+        \App\Support\Reflection\Reflector $owner,
+        \App\Support\Reflection\ReflectedProperty $property,
+    ): bool
+    {
+        return ! $owner->implements(Command::class) || ! $this->isIdentity($property->type());
+    }
+
+    /** @phpstan-assert-if-true !=null $property */
+    private function hasUnionProperty(
+        \App\Support\Reflection\ReflectedProperty|null $property,
+        \App\Support\Reflection\DeclaredType $declared,
+    ): bool
+    {
+        return $property !== null && $declared->shape === TypeShape::Union;
+    }
+
+    private function mayName(string $name): bool
+    {
+        return ($this->canName)($name);
+    }
+
+    /** @param Reflector<object> $declaration */
+    private function isClosedImmutableValue(Reflector $declaration): bool
+    {
+        return $this->isClosedValue($declaration) && $declaration->isImmutable();
+    }
+
+    private function isScalarName(string $name): bool
+    {
+        return in_array($name, self::SCALARS, true);
+    }
+
+    private function isArrayName(string $name): bool
+    {
+        return $name === 'array';
     }
 }

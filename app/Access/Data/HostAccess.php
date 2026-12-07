@@ -53,7 +53,7 @@ final class HostAccess extends Data
      */
     public function covers(ResourceRequest $resource): bool
     {
-        if ($resource->type !== $this->type) {
+        if ($this->hasDifferentResourceType($resource)) {
             return false;
         }
 
@@ -88,5 +88,10 @@ final class HostAccess extends Data
     private function hasFileChange(): bool
     {
         return array_any($this->accesses, fn (AccessType $access) => $access->changesFiles());
+    }
+
+    private function hasDifferentResourceType(\App\Access\Data\ResourceRequest $resource): bool
+    {
+        return $resource->type !== $this->type;
     }
 }

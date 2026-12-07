@@ -119,7 +119,7 @@ final class WaitForTaskStartState extends AgentState implements FinishingState, 
 
     public function onStartWaitReviewed(StartWaitReviewed $event): void
     {
-        if ($event->waitId !== $this->waitId || $event->version <= $this->version) {
+        if (! $this->isNewReview($event->waitId, $event->version)) {
             return;
         }
 
@@ -129,6 +129,11 @@ final class WaitForTaskStartState extends AgentState implements FinishingState, 
     }
 
     // ----------[ Internals ]----------
+
+    private function isNewReview(string $waitId, int $version): bool
+    {
+        return $waitId === $this->waitId && $version > $this->version;
+    }
 
     private function refresh(): RefreshTaskDependencyCommand
     {

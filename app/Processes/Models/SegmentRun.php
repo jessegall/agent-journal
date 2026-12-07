@@ -299,7 +299,7 @@ final class SegmentRun extends JournalModel implements RootModel
      */
     public function committedLengthOf(OutputStream $stream): int
     {
-        if (array_key_exists($stream->value, $this->stream_offsets)) {
+        if ($this->hasStreamOffset($stream)) {
             return $this->stream_offsets[$stream->value];
         }
 
@@ -475,7 +475,7 @@ final class SegmentRun extends JournalModel implements RootModel
      */
     private function assertEndReasonKept(): void
     {
-        if ($this->end_type === SegmentEndType::Unavailable && $this->end_reason === null) {
+        if ($this->hasNoReasonForMissingEnd()) {
             throw SegmentTransitionRefused::unavailableWithoutReason();
         }
     }
@@ -703,5 +703,16 @@ final class SegmentRun extends JournalModel implements RootModel
     public function resultReceipts(): HasMany
     {
         return $this->hasMany(ResultReceipt::class, 'segment_run_id');
+    }
+
+    private function hasStreamOffset(\App\Processes\Enums\OutputStream $stream): bool
+    {
+        return array_key_exists($stream->value, $this->stream_offsets);
+    }
+
+    /** @phpstan-assert-if-true =null $this->end_reason */
+    private function hasNoReasonForMissingEnd(): bool
+    {
+        return $this->end_type === SegmentEndType::Unavailable && $this->end_reason === null;
     }
 }

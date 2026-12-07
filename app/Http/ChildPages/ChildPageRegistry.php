@@ -104,7 +104,7 @@ final class ChildPageRegistry
             ];
         }
 
-        if ($actions === []) {
+        if (! $this->hasActions($actions)) {
             return new PageActionSetData();
         }
 
@@ -244,5 +244,15 @@ final class ChildPageRegistry
         $contribution = ($this->make)($source);
 
         return $contribution->actionsFor($targetId);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $actions
+     *
+     * @phpstan-assert-if-true !array{} $actions
+     */
+    private function hasActions(array $actions): bool
+    {
+        return ! ($actions === []);
     }
 }

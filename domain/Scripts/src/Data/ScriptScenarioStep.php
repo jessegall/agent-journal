@@ -47,7 +47,7 @@ final class ScriptScenarioStep extends Data
     {
         $payload = ltrim($this->payload);
 
-        if (! str_starts_with($payload, '{') || ! json_validate($this->payload)) {
+        if ($this->hasInvalidPayload($payload)) {
             throw ScriptInputRefused::invalidScenario();
         }
 
@@ -101,5 +101,10 @@ final class ScriptScenarioStep extends Data
         }
 
         return $fields;
+    }
+
+    private function hasInvalidPayload(string $payload): bool
+    {
+        return ! str_starts_with($payload, '{') || ! json_validate($this->payload);
     }
 }

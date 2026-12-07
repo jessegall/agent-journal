@@ -48,7 +48,7 @@ final readonly class ApproveSampleHandler implements CommandHandler
     {
         $request = $this->request->resolve();
 
-        if ($command->commandDigest !== $request->source_digest) {
+        if ($this->hasChangedSource($command, $request)) {
             throw SampleRefused::otherCommand($request->id);
         }
 
@@ -71,7 +71,7 @@ final readonly class ApproveSampleHandler implements CommandHandler
 
         $currentRevision = $proposal->current_revision;
 
-        if ($currentRevision !== $revision) {
+        if ($this->hasChangedRevision($currentRevision, $revision)) {
             throw SampleRefused::stale($requestId, $revision, $currentRevision);
         }
 
@@ -80,5 +80,18 @@ final readonly class ApproveSampleHandler implements CommandHandler
         }
 
         return $declaration;
+    }
+
+    private function hasChangedSource(
+        \App\Shell\Commands\ApproveSample\ApproveSampleCommand $command,
+        \App\Shell\Models\ShellRequest $request,
+    ): bool
+    {
+        return $command->commandDigest !== $request->source_digest;
+    }
+
+    private function hasChangedRevision(int $currentRevision, int $revision): bool
+    {
+        return $currentRevision !== $revision;
     }
 }

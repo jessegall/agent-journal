@@ -29,7 +29,7 @@ final readonly class AgentCreationAccess implements CommandCreationAccess
 
     public function admitsPastProfile(string $command): bool
     {
-        if (! $this->actors->startProfileAuthority()->isDefined() || ! $this->isDispatchStep($command)) {
+        if ($this->hasNoDispatchAuthority($command)) {
             return false;
         }
 
@@ -49,5 +49,10 @@ final readonly class AgentCreationAccess implements CommandCreationAccess
         }
 
         return $command === StartAgentCommand::class && $this->nesting->isChildOf(DispatchSubagentCommand::class);
+    }
+
+    private function hasNoDispatchAuthority(string $command): bool
+    {
+        return ! $this->actors->startProfileAuthority()->isDefined() || ! $this->isDispatchStep($command);
     }
 }

@@ -22,12 +22,18 @@ final readonly class SkillReadMark implements ChatMark
         $origin = $this->event->origin;
         $address = $origin->address;
 
-        if ($address === null || ! $this->event->isReadBy($address->recipient)) {
+        if ($this->hasNoReadingRecipient($address)) {
             return;
         }
 
         $snapshot = ActivityMarkType::SkillRead->snapshotOf($this->event->skillKey);
 
         yield MarkChange::occurrence($origin, $address, $snapshot);
+    }
+
+    /** @phpstan-assert-if-false !=null $address */
+    private function hasNoReadingRecipient(\App\States\Data\FactAddress|null $address = null): bool
+    {
+        return $address === null || ! $this->event->isReadBy($address->recipient);
     }
 }

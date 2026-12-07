@@ -97,7 +97,7 @@ final class ActiveEventUnitRegistry
     {
         $name = self::nameOf($connection);
 
-        if (isset($this->units[$name])) {
+        if ($this->hasActiveUnit($name)) {
             $this->committed[$name] = true;
         }
     }
@@ -110,7 +110,7 @@ final class ActiveEventUnitRegistry
      */
     private function registrationOf(string $name): Option
     {
-        if (! isset($this->units[$name])) {
+        if (! $this->hasUnit($name)) {
             return Option::fromValue(null);
         }
 
@@ -173,7 +173,7 @@ final class ActiveEventUnitRegistry
 
     private static function nameOf(ConnectionInterface $connection): string
     {
-        if ($connection instanceof Connection) {
+        if (self::isConnection($connection)) {
             return (string) $connection->getName();
         }
 
@@ -184,7 +184,7 @@ final class ActiveEventUnitRegistry
     {
         $open = array_keys(array_diff_key($this->units, $this->committed));
 
-        if ($open !== []) {
+        if ($this->hasOpenEntries($open)) {
             throw OverlappingTransactionOwner::on($name, $open[0]);
         }
     }
@@ -195,5 +195,27 @@ final class ActiveEventUnitRegistry
         $this->assertNoOverlappingOwner($name);
 
         return $this->registrationOf($name);
+    }
+
+    /** @phpstan-assert-if-true Connection $connection */
+    private static function isConnection(ConnectionInterface $connection): bool
+    {
+        return $connection instanceof Connection;
+    }
+
+    /** @phpstan-assert-if-true !array{} $open */
+    private function hasOpenEntries(mixed $open): bool
+    {
+        return $open !== [];
+    }
+
+    private function hasActiveUnit(string $name): bool
+    {
+        return isset($this->units[$name]);
+    }
+
+    private function hasUnit(string $name): bool
+    {
+        return isset($this->units[$name]);
     }
 }

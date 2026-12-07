@@ -35,7 +35,7 @@ final readonly class Scoped
     {
         $given = is_array($scopes) ? $scopes : [$scopes];
 
-        if (is_array($modelsOrScopes) && $given === []) {
+        if ($this->hasEmptyScopes($modelsOrScopes, $given)) {
             /** @var list<Scope | class-string<Scope>> $modelsOrScopes */
             $this->models = [];
             $this->scopes = $modelsOrScopes;
@@ -64,5 +64,15 @@ final readonly class Scoped
     public function scopes(): array
     {
         return $this->scopes;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $given
+     * @phpstan-assert-if-true =array<array-key, mixed> $modelsOrScopes
+     * @phpstan-assert-if-true =array{} $given
+     */
+    private function hasEmptyScopes(string|array $modelsOrScopes, array $given): bool
+    {
+        return is_array($modelsOrScopes) && $given === [];
     }
 }

@@ -22,7 +22,7 @@ final readonly class PageChangeBroadcastLog
 
     public function record(JobProcessing $reading): void
     {
-        if (! in_array($reading->job->resolveName(), [PageChanged::class, AgentActivityChanged::class], true)) {
+        if (! $this->isPageBroadcast($reading)) {
             return;
         }
 
@@ -33,5 +33,10 @@ final readonly class PageChangeBroadcastLog
             'queue' => $reading->job->getQueue(),
             'waited_seconds' => max(0, CarbonImmutable::now()->getTimestamp() - $queuedAt),
         ]);
+    }
+
+    private function isPageBroadcast(\Illuminate\Queue\Events\JobProcessing $reading): bool
+    {
+        return in_array($reading->job->resolveName(), [PageChanged::class, AgentActivityChanged::class], true);
     }
 }

@@ -55,7 +55,7 @@ final readonly class ProfileSettingsService
     {
         $active = $this->activeSnapshot($profile);
 
-        if ($profile->isRetired() || $active->revision !== $activeRevision) {
+        if ($this->hasStaleRevision($profile, $active, $activeRevision)) {
             throw ProfileDraftRefused::settingsChanged();
         }
 
@@ -64,7 +64,7 @@ final readonly class ProfileSettingsService
         $accesses = $profile->skillAccessByKey();
 
         foreach ($settings->skills as $change) {
-            if (($accesses[$change->skill] ?? SkillAccess::Access) !== $change->expected) {
+            if ($this->hasChangedSkillAccess($accesses, $change)) {
                 throw ProfileDraftRefused::settingsChanged();
             }
         }
@@ -87,7 +87,7 @@ final readonly class ProfileSettingsService
         $choices = BuiltInAuthorizationCatalogue::for($active->base, $this->policies->grantable())->grants;
 
         foreach ($active->authorization->grants as $grant) {
-            if (! array_any($choices, fn (PolicyGrant $choice) => $choice->isFor($grant->policy, $grant->access))) {
+            if (! $this->hasGrant($choices, $grant)) {
                 $choices[] = $grant;
             }
         }
@@ -154,7 +154,7 @@ final readonly class ProfileSettingsService
         $offered = $this->grantChoices($active);
 
         foreach ($settings->grants as $grant) {
-            if (! array_any($offered, fn (PolicyGrant $option) => $option->isFor($grant->policy, $grant->access))) {
+            if (! $this->hasGrant($offered, $grant)) {
                 throw ProfileDraftRefused::settingsChanged();
             }
         }
@@ -162,10 +162,39 @@ final readonly class ProfileSettingsService
         foreach ($settings->defaults->drivers as $defaults) {
             $driver = $this->drivers->containerDriver($defaults->driver);
 
-            if (($defaults->model !== null && ! in_array($defaults->model, $driver->models(), true))
-                || ($defaults->effort !== null && ! in_array($defaults->effort, $driver->efforts(), true))) {
+            if ($this->hasUnsupportedDriverDefaults($defaults, $driver)) {
                 throw ProfileDraftRefused::invalidDriverDefaults($driver->label());
             }
         }
+    }
+
+    /** @param list<PolicyGrant> $offered */
+    private function hasGrant(array $offered, PolicyGrant $grant): bool
+    {
+        return array_any($offered, fn (PolicyGrant $choice) => $choice->isFor($grant->policy, $grant->access));
+    }
+
+    private function hasStaleRevision(
+        \Domain\Profiles\Models\Profile $profile,
+        \App\Sessions\Data\ProfileSnapshot $active,
+        int $activeRevision,
+    ): bool
+    {
+        return $profile->isRetired() || $active->revision !== $activeRevision;
+    }
+
+    /** @param  array<array-key, mixed>  $accesses */
+    private function hasChangedSkillAccess(array $accesses, \Domain\Profiles\Data\ProfileSkillChange $change): bool
+    {
+        return ($accesses[$change->skill] ?? SkillAccess::Access) !== $change->expected;
+    }
+
+    private function hasUnsupportedDriverDefaults(
+        \App\Sessions\Data\ProfileDriverDefault $defaults,
+        \App\Drivers\Contracts\ContainerDriver $driver,
+    ): bool
+    {
+        return ($defaults->model !== null && ! in_array($defaults->model, $driver->models(), true))
+            || ($defaults->effort !== null && ! in_array($defaults->effort, $driver->efforts(), true));
     }
 }

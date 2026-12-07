@@ -130,12 +130,12 @@ final class SpawnedProcess
             return false;
         }
 
-        if (! posix_kill(-$this->pid, 0)) {
+        if (! $this->hasLiveProcessGroup()) {
             return true;
         }
 
         foreach (self::processStates() as [$group, $state]) {
-            if ($group === $this->pid && $state !== 'Z') {
+            if ($this->isLiveGroupMember($group, $state)) {
                 return false;
             }
         }
@@ -158,7 +158,7 @@ final class SpawnedProcess
             foreach (explode("\n", (string) shell_exec('cat /proc/[0-9]*/stat 2>/dev/null')) as $line) {
                 $fields = explode(' ', trim(substr($line, (int) strrpos($line, ')') + 1)));
 
-                if (count($fields) >= 3) {
+                if (self::hasProcessFields($fields)) {
                     $states[] = [
                         (int) $fields[2],
                         $fields[0],
@@ -217,7 +217,7 @@ final class SpawnedProcess
      */
     private static function emitted(array $gathered, int $descriptor, int $atLeast, callable $onOutput): array
     {
-        if ($gathered[$descriptor] === '' || strlen($gathered[$descriptor]) < $atLeast) {
+        if (self::needsMoreOutput($gathered, $descriptor, $atLeast)) {
             return $gathered;
         }
 
@@ -268,7 +268,7 @@ final class SpawnedProcess
             foreach ($streams as $descriptor => $stream) {
                 $gathered = self::readOutput($stream, $descriptor, $gathered, $ready, $onOutput);
 
-                if (feof($stream)) {
+                if ($this->isAtEndOfStream($stream)) {
                     fclose($stream);
                     unset($streams[$descriptor]);
                 }
@@ -276,7 +276,7 @@ final class SpawnedProcess
 
             $deadline ??= $this->endedDeadline($seconds);
 
-            if ($deadline !== null && $streams !== [] && microtime(true) > $deadline) {
+            if ($this->hasTimedOutWithOpenStreams($deadline, $streams)) {
                 array_map(fclose(...), $streams);
                 break;
             }
@@ -356,10 +356,10 @@ final class SpawnedProcess
             pcntl_signal(SIGPIPE, SIG_IGN);
         }
 
-        if (! is_resource($process)) {
+        if (! self::hasProcessResource($process)) {
             $error = self::lastWarning();
 
-            if ($error === '') {
+            if (self::hasNoStartError($error)) {
                 return "{$command[0]} could not be started";
             }
 
@@ -376,5 +376,54 @@ final class SpawnedProcess
         while (! $this->isGroupGone() && microtime(true) < $deadline) {
             usleep(20_000);
         }
+    }
+
+    private function hasLiveProcessGroup(): bool
+    {
+        return (bool) (posix_kill(-$this->pid, 0));
+    }
+
+    private function isLiveGroupMember(int $group, string $state): bool
+    {
+        return $group === $this->pid && $state !== 'Z';
+    }
+
+    /** @param  array<array-key, mixed>  $fields */
+    private static function hasProcessFields(array $fields): bool
+    {
+        return count($fields) >= 3;
+    }
+
+    /** @param  array<array-key, mixed>  $gathered */
+    private static function needsMoreOutput(array $gathered, int $descriptor, int $atLeast): bool
+    {
+        return $gathered[$descriptor] === '' || strlen($gathered[$descriptor]) < $atLeast;
+    }
+
+    private function isAtEndOfStream(resource $stream): bool
+    {
+        return (bool) (feof($stream));
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $streams
+     * @phpstan-assert-if-true !=null $deadline
+     * @phpstan-assert-if-true !=array{} $streams
+     */
+    private function hasTimedOutWithOpenStreams(float|null $deadline, array $streams): bool
+    {
+        return $deadline !== null && $streams !== [] && microtime(true) > $deadline;
+    }
+
+    /** @phpstan-assert-if-true resource $process */
+    private static function hasProcessResource(resource|false $process): bool
+    {
+        return is_resource($process);
+    }
+
+    /** @phpstan-assert-if-true '' $error */
+    private static function hasNoStartError(string $error): bool
+    {
+        return $error === '';
     }
 }

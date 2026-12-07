@@ -22,12 +22,18 @@ final class CheckPipelinesCommand extends Command
             $this->error($fault);
         }
 
-        if ($faults !== []) {
+        if ($this->hasFaults($faults)) {
             return self::FAILURE;
         }
 
         $this->line(count($pipelines).' pipelines chain from their input to their output.');
 
         return self::SUCCESS;
+    }
+
+    /** @phpstan-assert-if-true !array{} $faults */
+    private function hasFaults(mixed $faults): bool
+    {
+        return $faults !== [];
     }
 }

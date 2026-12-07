@@ -41,7 +41,7 @@ final class SuperviseSharingCommand extends Command
     ): int {
         $listener = $this->startListener($host, $port);
 
-        if (is_string($listener)) {
+        if ($this->isListenerText($listener)) {
             $this->error("The share-only listener could not start: {$listener}");
 
             return self::FAILURE;
@@ -119,7 +119,7 @@ final class SuperviseSharingCommand extends Command
         $supervisor->stopAll();
         $stopped = $listener->stopGroup(self::LISTENER_GRACE_SECONDS);
 
-        if ($isHealthy && $stopped) {
+        if ($this->hasHealthyStoppedGateway($isHealthy, $stopped)) {
             return self::SUCCESS;
         }
 
@@ -141,5 +141,16 @@ final class SuperviseSharingCommand extends Command
         $this->listenForStop();
         $supervisor->begin();
         $this->info("Sharing supervisor run {$supervisor->runId} on {$host}:{$port}.");
+    }
+
+    /** @phpstan-assert-if-true string $listener */
+    private function isListenerText(SpawnedProcess|string $listener): bool
+    {
+        return is_string($listener);
+    }
+
+    private function hasHealthyStoppedGateway(bool $isHealthy, bool $stopped): bool
+    {
+        return $isHealthy && $stopped;
     }
 }

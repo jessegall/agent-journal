@@ -8,6 +8,7 @@ use App\Access\Dtos\AccessDecision;
 use App\Access\Dtos\AccessOperationDeclaration;
 use App\Access\Enums\AccessRuleType;
 use App\Access\Enums\ResourceType;
+use App\Agents\Enums\AccessType;
 use App\Agents\Dtos\AgentText;
 use App\Sessions\Data\ProcessGrant;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -69,7 +70,7 @@ final class AccessPolicy extends Data
      */
     public function decide(AccessOperationDeclaration $operation): AccessDecision
     {
-        if (in_array($operation->name, $this->denials, true)) {
+        if ($this->deniesOperation($operation)) {
             $agentText = AgentText::of('core.access.policy_denies', ['operation' => $operation->name]);
 
             return AccessDecision::refused(
@@ -78,7 +79,7 @@ final class AccessPolicy extends Data
             );
         }
 
-        if (array_any($operation->resources, self::isProtected(...))) {
+        if ($this->hasProtectedResource($operation)) {
             $agentText = AgentText::of('core.access.protected_path', ['operation' => $operation->name]);
 
             return AccessDecision::refused(
@@ -87,7 +88,7 @@ final class AccessPolicy extends Data
             );
         }
 
-        if ($operation->accessTypes === [] || $this->hasUnknownResource($operation)) {
+        if ($this->hasIncompleteOperation($operation)) {
             $agentText = AgentText::of('core.access.unclassified', ['operation' => $operation->name]);
 
             return AccessDecision::refused(
@@ -96,7 +97,7 @@ final class AccessPolicy extends Data
             );
         }
 
-        if (array_any($this->operationGrants, fn (OperationGrant $grant) => $grant->covers($operation))) {
+        if ($this->hasMatchingGrant($operation)) {
             $agentText = AgentText::of('core.access.granted_by_name', ['operation' => $operation->name]);
 
             return AccessDecision::allowed(
@@ -205,7 +206,7 @@ final class AccessPolicy extends Data
             $scope = array_find($this->scopesFor($resource), fn (HostAccess $scope) => $scope->covers($resource));
 
             foreach ($operation->accessTypes as $access) {
-                if ($scope === null || ! $scope->permits($access)) {
+                if (! $this->hasPermittingScope($access, $scope)) {
                     $agentText = AgentText::of('core.access.scope_missing', [
                         'operation' => $operation->name,
                         'access' => $access->value,
@@ -226,5 +227,30 @@ final class AccessPolicy extends Data
             AccessRuleType::ScopeGrant,
             $agentText,
         );
+    }
+
+    private function deniesOperation(\App\Access\Dtos\AccessOperationDeclaration $operation): bool
+    {
+        return in_array($operation->name, $this->denials, true);
+    }
+
+    private function hasMatchingGrant(AccessOperationDeclaration $operation): bool
+    {
+        return array_any($this->operationGrants, fn (OperationGrant $grant) => $grant->covers($operation));
+    }
+
+    private function hasPermittingScope(AccessType $access, HostAccess|null $scope = null): bool
+    {
+        return $scope !== null && $scope->permits($access);
+    }
+
+    private function hasProtectedResource(\App\Access\Dtos\AccessOperationDeclaration $operation): bool
+    {
+        return (bool) (array_any($operation->resources, self::isProtected(...)));
+    }
+
+    private function hasIncompleteOperation(\App\Access\Dtos\AccessOperationDeclaration $operation): bool
+    {
+        return $operation->accessTypes === [] || $this->hasUnknownResource($operation);
     }
 }

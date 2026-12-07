@@ -28,7 +28,7 @@ final readonly class UnlinkDeletedRecord implements CommandMiddleware
     {
         $unit = $this->units->activeFor($this->database)->getOrElse(null);
 
-        if ($unit === null || $this->nesting->isNested()) {
+        if ($this->hasNoOuterEventUnit($unit)) {
             return $next($call);
         }
 
@@ -46,5 +46,11 @@ final readonly class UnlinkDeletedRecord implements CommandMiddleware
         $types = $this->records->types();
         $linkable = array_filter($deleted, fn (Model $record) => in_array($record->getMorphClass(), $types, true));
         $this->links->forgetModels(array_values($linkable));
+    }
+
+    /** @phpstan-assert-if-false !=null $unit */
+    private function hasNoOuterEventUnit(\App\Bus\EventUnit|null $unit = null): bool
+    {
+        return $unit === null || $this->nesting->isNested();
     }
 }

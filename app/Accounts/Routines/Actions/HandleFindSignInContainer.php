@@ -38,7 +38,7 @@ final readonly class HandleFindSignInContainer
     {
         $found = $this->docker->findContainer($containerId);
 
-        if ($found !== null && ($found->id !== $containerId || ! $this->owns($found, $input))) {
+        if ($this->hasUnexpectedContainer($found, $containerId, $input)) {
             throw RoutineActionFailed::withCode('sign_in_ownership_changed');
         }
 
@@ -65,13 +65,32 @@ final readonly class HandleFindSignInContainer
             return SignInHost::missing();
         }
 
-        if (($bound !== null && $bound !== $found->id) || ! $this->owns($found, $plan->attempt)
-            || ! $found->matchesStart($plan->start->digest())) {
+        if ($this->hasUnusableContainer($bound, $found, $plan)) {
             throw RoutineActionFailed::withCode('sign_in_ownership_changed');
         }
 
         $container = ContainerReference::adopted($found->id, $plan->start);
 
         return SignInHost::found($container, $found->state);
+    }
+
+    /** @phpstan-assert-if-true !=null $found */
+    private function hasUnexpectedContainer(
+        \App\Docker\Dtos\ContainerInspection|null $found,
+        string $containerId,
+        \App\Accounts\Routines\Data\SignInInput $input,
+    ): bool
+    {
+        return $found !== null && ($found->id !== $containerId || ! $this->owns($found, $input));
+    }
+
+    private function hasUnusableContainer(
+        string|null $bound,
+        \App\Docker\Dtos\ContainerInspection $found,
+        \App\Accounts\Routines\Data\SignInPlan $plan,
+    ): bool
+    {
+        return ($bound !== null && $bound !== $found->id) || ! $this->owns($found, $plan->attempt)
+            || ! $found->matchesStart($plan->start->digest());
     }
 }

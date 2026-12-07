@@ -41,13 +41,13 @@ final readonly class PackageScriptFinder
      */
     public function scriptOf(string $tool, array $words, string $workingFolder, string $projectRoot): array
     {
-        if (! isset(self::PACKAGE_FILES[$tool])) {
+        if (! $this->hasPackageFile($tool)) {
             return [];
         }
 
         $name = $this->scriptName($tool, $words);
 
-        if ($name === '') {
+        if (! $this->hasName($name)) {
             return [];
         }
 
@@ -67,7 +67,7 @@ final readonly class PackageScriptFinder
         $folder = rtrim($workingFolder, '/');
 
         while ($folder !== $root && str_starts_with($folder, "{$root}/")) {
-            if (is_file($folder.'/'.self::PACKAGE_FILES[$tool])) {
+            if ($this->hasPackageManifest($folder, $tool)) {
                 return $folder;
             }
 
@@ -87,7 +87,7 @@ final readonly class PackageScriptFinder
         $path = rtrim($projectRoot, '/')."/{$file}";
         $lines = $this->lines($path, $name);
 
-        if ($lines === []) {
+        if (! $this->hasLines($lines)) {
             return [];
         }
 
@@ -128,7 +128,7 @@ final readonly class PackageScriptFinder
     #[OutsideTheRootFolder(RootFolderExemption::CommandFileSystem)]
     private function lines(string $path, string $name): array
     {
-        if (! is_file($path)) {
+        if (! $this->hasScriptFile($path)) {
             return [];
         }
 
@@ -148,5 +148,36 @@ final readonly class PackageScriptFinder
             $tool === 'composer' => $first,
             default => '',
         };
+    }
+
+    /** @phpstan-assert-if-true !'' $name */
+    private function hasName(string $name): bool
+    {
+        return ! ($name === '');
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $lines
+     *
+     * @phpstan-assert-if-true !array{} $lines
+     */
+    private function hasLines(array $lines): bool
+    {
+        return ! ($lines === []);
+    }
+
+    private function hasPackageFile(string $tool): bool
+    {
+        return isset(self::PACKAGE_FILES[$tool]);
+    }
+
+    private function hasPackageManifest(string $folder, string $tool): bool
+    {
+        return is_file($folder.'/'.self::PACKAGE_FILES[$tool]);
+    }
+
+    private function hasScriptFile(string $path): bool
+    {
+        return is_file($path);
     }
 }

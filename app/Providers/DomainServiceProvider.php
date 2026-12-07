@@ -148,7 +148,7 @@ class DomainServiceProvider extends ServiceProvider
         $settings = $registry->settingDeclarations($core);
 
         foreach ($settings->definitions() as $definition) {
-            if (! $definition instanceof EmptySettingsDefinition) {
+            if (! $this->isEmptyDefinition($definition)) {
                 $this->app->instance($definition::class, $definition);
             }
         }
@@ -224,5 +224,11 @@ class DomainServiceProvider extends ServiceProvider
         $this->app->make(McpCatalogue::class);
         $this->app->make(SearchSourceRegistry::class);
         $this->app->forgetScopedInstances();
+    }
+
+    /** @phpstan-assert-if-true \App\Settings\EmptySettingsDefinition $definition */
+    private function isEmptyDefinition(\App\Settings\Contracts\SettingsDefinition $definition): bool
+    {
+        return $definition instanceof EmptySettingsDefinition;
     }
 }

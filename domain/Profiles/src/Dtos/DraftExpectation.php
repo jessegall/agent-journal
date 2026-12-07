@@ -29,7 +29,7 @@ final class DraftExpectation extends Dto
     public function revisionOf(StartProfileKey $profile): int
     {
         foreach ($this->revisions as $expected) {
-            if ($expected->profile->key === $profile->key) {
+            if ($this->namesRequestedProfile($expected, $profile)) {
                 return $expected->revision;
             }
         }
@@ -50,7 +50,7 @@ final class DraftExpectation extends Dto
             $key = StartProfileKey::fromString($pieces[0]);
             $revision = Option::fromArraysValue($pieces, 1)->getOrElse('');
 
-            if (! ctype_digit($revision) || array_key_exists($key->key, $revisions)) {
+            if (self::hasInvalidRevision($revision, $key, $revisions)) {
                 throw ProfileDraftRefused::invalidExpectation($option);
             }
 
@@ -58,5 +58,23 @@ final class DraftExpectation extends Dto
         }
 
         return array_values($revisions);
+    }
+
+    private function namesRequestedProfile(
+        \Domain\Profiles\Dtos\ExpectedDraftRevision $expected,
+        \App\Sessions\Support\StartProfileKey $profile,
+    ): bool
+    {
+        return $expected->profile->key === $profile->key;
+    }
+
+    /** @param  array<array-key, mixed>  $revisions */
+    private static function hasInvalidRevision(
+        string $revision,
+        \App\Sessions\Support\StartProfileKey $key,
+        array $revisions,
+    ): bool
+    {
+        return ! ctype_digit($revision) || array_key_exists($key->key, $revisions);
     }
 }

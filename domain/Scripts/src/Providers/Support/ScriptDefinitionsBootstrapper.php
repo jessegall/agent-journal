@@ -26,7 +26,7 @@ final readonly class ScriptDefinitionsBootstrapper implements DomainBootstrapper
 
     private function registerObjects(DomainEntry $domain): void
     {
-        if (! $domain->domain instanceof ScriptObjectProvider) {
+        if (! $this->providesScriptObjects($domain)) {
             return;
         }
 
@@ -37,12 +37,22 @@ final readonly class ScriptDefinitionsBootstrapper implements DomainBootstrapper
 
     private function registerKeywords(DomainEntry $domain): void
     {
-        if (! $domain->domain instanceof ScriptKeywordProvider) {
+        if (! $this->providesScriptKeywords($domain)) {
             return;
         }
 
         foreach ($domain->domain->scriptKeywords() as $keyword) {
             $this->keywords->registerOwned($domain->name, $keyword);
         }
+    }
+
+    private function providesScriptObjects(\App\Domains\DomainEntry $domain): bool
+    {
+        return $domain->domain instanceof ScriptObjectProvider;
+    }
+
+    private function providesScriptKeywords(\App\Domains\DomainEntry $domain): bool
+    {
+        return $domain->domain instanceof ScriptKeywordProvider;
     }
 }

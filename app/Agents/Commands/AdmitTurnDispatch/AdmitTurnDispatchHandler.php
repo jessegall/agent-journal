@@ -92,7 +92,7 @@ final readonly class AdmitTurnDispatchHandler implements CommandHandler
             return Some::create(true);
         }
 
-        if ($turn->isDefined() || $dispatch->request === null) {
+        if (self::needsNoTurnRequest($turn, $dispatch)) {
             $dispatch->finish();
 
             return Some::create(false);
@@ -116,5 +116,14 @@ final readonly class AdmitTurnDispatchHandler implements CommandHandler
         }
 
         return true;
+    }
+
+    /** @param  \PhpOption\Option<*>  $turn */
+    private static function needsNoTurnRequest(
+        \PhpOption\Option $turn,
+        \App\Sessions\Models\TurnDispatch $dispatch,
+    ): bool
+    {
+        return $turn->isDefined() || $dispatch->request === null;
     }
 }

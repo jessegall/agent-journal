@@ -18,8 +18,10 @@ interface MessageReceiver extends MessageParticipant
      */
     public function unreadMessages(int $limit): Collection;
 
+    /** The number of unread messages this actor can receive. */
     public function unreadMessageCount(): int;
 
+    /** Whether this actor still has the given message to read. */
     public function hasUnreadMessage(string $messageId): bool;
 
     /**

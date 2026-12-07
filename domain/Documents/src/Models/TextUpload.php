@@ -99,7 +99,7 @@ final class TextUpload extends JournalModel implements ProjectOwned, RootModel
     {
         self::assertChunkValid($text, $digest);
 
-        if ($position >= 0 && $position < $this->next_index) {
+        if ($this->isEarlierPosition($position)) {
             self::assertSameChunk($storedText, $text);
 
             return true;
@@ -212,7 +212,7 @@ final class TextUpload extends JournalModel implements ProjectOwned, RootModel
      */
     private static function assertDeclarationValid(int $bytes, string $digest): void
     {
-        if ($bytes < 1 || $bytes > UploadLimit::Total->value || ! self::isDigest($digest)) {
+        if (self::hasInvalidUploadMetadata($bytes, $digest)) {
             throw UploadInvalid::forDeclaration();
         }
     }
@@ -226,8 +226,7 @@ final class TextUpload extends JournalModel implements ProjectOwned, RootModel
     {
         $bytes = strlen($text);
 
-        if ($bytes < 1 || $bytes > UploadLimit::Chunk->value || ! mb_check_encoding($text, 'UTF-8')
-            || ! hash_equals(hash('sha256', $text), strtolower($digest))) {
+        if (self::hasInvalidChunk($bytes, $text, $digest)) {
             throw UploadInvalid::forChunk();
         }
     }
@@ -241,7 +240,7 @@ final class TextUpload extends JournalModel implements ProjectOwned, RootModel
      */
     private static function assertSameChunk(Option $storedText, string $text): void
     {
-        if ($storedText->isEmpty() || $storedText->get() !== $text) {
+        if (self::hasDifferentStoredText($storedText, $text)) {
             throw UploadChunkConflict::atPosition();
         }
     }
@@ -253,8 +252,7 @@ final class TextUpload extends JournalModel implements ProjectOwned, RootModel
      */
     private function assertNextChunk(int $position, int $bytes): void
     {
-        if ($position !== $this->next_index || $this->received_bytes + $bytes > $this->bytes
-            || $this->sealed_at !== null) {
+        if ($this->cannotAppendChunk($position, $bytes)) {
             throw UploadInvalid::forChunk();
         }
     }
@@ -266,7 +264,7 @@ final class TextUpload extends JournalModel implements ProjectOwned, RootModel
      */
     private function assertComplete(string $body): void
     {
-        if ($this->received_bytes !== $this->bytes || ! hash_equals($this->digest, hash('sha256', $body))) {
+        if ($this->hasIncompleteBody($body)) {
             throw UploadIncomplete::forUpload();
         }
     }
@@ -279,7 +277,7 @@ final class TextUpload extends JournalModel implements ProjectOwned, RootModel
      */
     private function assertConsumableAs(UploadType $type): void
     {
-        if ($this->type !== $type || $this->consumed_at !== null) {
+        if ($this->cannotConsumeAs($type)) {
             throw UploadExpired::forUpload();
         }
 
@@ -357,5 +355,45 @@ final class TextUpload extends JournalModel implements ProjectOwned, RootModel
     protected function expiredAt(Builder $query, CarbonImmutable $moment): void
     {
         $query->where('expires_at', '<=', $moment);
+    }
+
+    private function isEarlierPosition(int $position): bool
+    {
+        return $position >= 0 && $position < $this->next_index;
+    }
+
+    private static function hasInvalidUploadMetadata(int $bytes, string $digest): bool
+    {
+        return $bytes < 1 || $bytes > UploadLimit::Total->value || ! self::isDigest($digest);
+    }
+
+    private static function hasInvalidChunk(int $bytes, string $text, string $digest): bool
+    {
+        return $bytes < 1 || $bytes > UploadLimit::Chunk->value || ! mb_check_encoding($text, 'UTF-8')
+            || ! hash_equals(hash('sha256', $text), strtolower($digest));
+    }
+
+    /** @param  \PhpOption\Option<*>  $storedText */
+    private static function hasDifferentStoredText(\PhpOption\Option $storedText, string $text): bool
+    {
+        return $storedText->isEmpty() || $storedText->get() !== $text;
+    }
+
+    /** @phpstan-assert-if-false =null $this->sealed_at */
+    private function cannotAppendChunk(int $position, int $bytes): bool
+    {
+        return $position !== $this->next_index || $this->received_bytes + $bytes > $this->bytes
+            || $this->sealed_at !== null;
+    }
+
+    private function hasIncompleteBody(string $body): bool
+    {
+        return $this->received_bytes !== $this->bytes || ! hash_equals($this->digest, hash('sha256', $body));
+    }
+
+    /** @phpstan-assert-if-false =null $this->consumed_at */
+    private function cannotConsumeAs(\Domain\Documents\Enums\UploadType $type): bool
+    {
+        return $this->type !== $type || $this->consumed_at !== null;
     }
 }

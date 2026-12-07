@@ -53,7 +53,7 @@ final readonly class ReadCommandHandler implements Pipe
             foreach ($owner->commands as $command) {
                 $key = strtolower($command);
 
-                if (isset($commands[$key])) {
+                if ($this->hasClaimedCommand($commands, $key)) {
                     throw CommandListedTwice::for($command);
                 }
 
@@ -88,7 +88,7 @@ final readonly class ReadCommandHandler implements Pipe
             throw CommandDeclarationInvalid::for($command, "it is not in {$owner->name}'s Commands folder");
         }
 
-        if (! str_ends_with($command, 'Command')) {
+        if (! $this->hasCommandSuffix($command)) {
             throw CommandDeclarationInvalid::for($command, 'its name does not end in Command');
         }
 
@@ -98,7 +98,7 @@ final readonly class ReadCommandHandler implements Pipe
 
         $declaration = Reflector::of($command);
 
-        if (! $declaration->isFinal() || ! $declaration->isReadOnly()) {
+        if ($this->hasInvalidHandlerClass($declaration)) {
             throw CommandDeclarationInvalid::for($command, 'a command is a final readonly class');
         }
 
@@ -114,7 +114,7 @@ final readonly class ReadCommandHandler implements Pipe
         }
 
         foreach (self::SINGLE_ATTRIBUTES as $attribute) {
-            if (count($declaration->attributes($attribute)) > 1) {
+            if ($this->hasRepeatedAttribute($declaration, $attribute)) {
                 throw CommandDeclarationInvalid::for($command, 'it repeats '.class_basename($attribute));
             }
         }
@@ -141,5 +141,28 @@ final readonly class ReadCommandHandler implements Pipe
     private static function handlerNamedFor(string $command): string
     {
         return Str::beforeLast($command, 'Command').'Handler';
+    }
+
+    private function hasCommandSuffix(string $command): bool
+    {
+        return str_ends_with($command, 'Command');
+    }
+
+    /** @param  array<array-key, mixed>  $commands */
+    private function hasClaimedCommand(array $commands, mixed $key): bool
+    {
+        return isset($commands[$key]);
+    }
+
+    /** @param  \App\Support\Reflection\Reflector<*>  $declaration */
+    private function hasInvalidHandlerClass(\App\Support\Reflection\Reflector $declaration): bool
+    {
+        return ! $declaration->isFinal() || ! $declaration->isReadOnly();
+    }
+
+    /** @param  \App\Support\Reflection\Reflector<*>  $declaration */
+    private function hasRepeatedAttribute(\App\Support\Reflection\Reflector $declaration, string $attribute): bool
+    {
+        return count($declaration->attributes($attribute)) > 1;
     }
 }

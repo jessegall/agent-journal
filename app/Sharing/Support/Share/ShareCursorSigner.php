@@ -39,7 +39,7 @@ final readonly class ShareCursorSigner
     {
         [$encodedCursor, $signature] = explode('.', $text, 2) + [1 => ''];
 
-        if (! hash_equals($this->signatureOf($encodedCursor), $signature)) {
+        if (! $this->hasValidSignature($encodedCursor, $signature)) {
             throw ShareReadRefused::staleCursor();
         }
 
@@ -76,5 +76,10 @@ final readonly class ShareCursorSigner
         } catch (JsonException|CannotCreateData|TypeError $cause) {
             throw ShareReadRefused::staleCursor(previous: $cause);
         }
+    }
+
+    private function hasValidSignature(string $encodedCursor, string $signature): bool
+    {
+        return (bool) (hash_equals($this->signatureOf($encodedCursor), $signature));
     }
 }

@@ -22,12 +22,23 @@ final readonly class IdListPage
         public string|null $afterId = null,
         public int $limit = 20,
     ) {
-        if ($limit < 1 || $limit > self::LARGEST_LIMIT) {
+        if ($this->hasInvalidLimit($limit)) {
             throw InvalidAssignmentPage::forLimit($limit);
         }
 
-        if ($afterId !== null && ! Str::isUlid($afterId)) {
+        if ($this->hasInvalidCursor($afterId)) {
             throw InvalidAssignmentPage::forCursor($afterId);
         }
+    }
+
+    private function hasInvalidLimit(int $limit): bool
+    {
+        return $limit < 1 || $limit > self::LARGEST_LIMIT;
+    }
+
+    /** @phpstan-assert-if-true !=null $afterId */
+    private function hasInvalidCursor(string|null $afterId = null): bool
+    {
+        return $afterId !== null && ! Str::isUlid($afterId);
     }
 }

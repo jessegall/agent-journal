@@ -64,8 +64,7 @@ final class StateEventDispatcher extends Dispatcher
      */
     public function dispatch($event, $arguments = [], $halt = false)
     {
-        if (! $event instanceof Event || ! $this->deliversToStates($event::class)
-            || ($arguments instanceof StateEventPayload && $arguments->hasKey($this->payloadKey))) {
+        if ($this->shouldDispatchNormally($event, $arguments)) {
             return $this->send($event, $arguments, $halt);
         }
 
@@ -97,7 +96,7 @@ final class StateEventDispatcher extends Dispatcher
     {
         [$name, $arguments] = parent::parseEventAndPayload($event, $eventArguments);
 
-        if ($eventArguments instanceof StateEventPayload && $event === $eventArguments->dispatch->event) {
+        if ($this->matchesStateEventPayload($eventArguments, $event)) {
             $arguments[] = $this->awaitsCommit($eventArguments->dispatch->event)
                 ? $eventArguments->scheduledAfterCommit()
                 : $eventArguments;
@@ -114,14 +113,14 @@ final class StateEventDispatcher extends Dispatcher
      */
     protected function invokeListeners($event, $arguments, $halt = false): mixed
     {
-        if (! is_string($event) || ! $this->deliversToStates($event)) {
+        if ($this->isNotStateEventName($event)) {
             return parent::invokeListeners($event, $arguments, $halt);
         }
 
         $scope = ($this->scope)();
         $captured = $arguments[1] ?? null;
 
-        if (! $captured instanceof StateEventPayload || ! $captured->hasKey($this->payloadKey)) {
+        if ($this->hasInvalidPreparedPayload($captured)) {
             return $scope->deliverWithoutScope(fn () => parent::invokeListeners($event, $arguments, $halt));
         }
 
@@ -157,7 +156,7 @@ final class StateEventDispatcher extends Dispatcher
     {
         $registered = Option::fromArraysValue($this->listeners, $eventName)->getOrElse([]);
 
-        if (is_array($registered)) {
+        if ($this->isRegisteredArray($registered)) {
             return array_values($registered);
         }
 
@@ -171,12 +170,11 @@ final class StateEventDispatcher extends Dispatcher
     private function isolated(string $eventName, mixed $listener): mixed
     {
         // The state delivery reports its own after-commit failures and leaves a failure received at once to its caller.
-        if ($listener === StateEventDelivery::LISTENER || ! IsolatedListener::isolates($eventName)) {
+        if ($this->shouldShareListener($listener, $eventName)) {
             return $listener;
         }
 
-        if (is_string($listener) || $listener instanceof Closure || $listener instanceof AvailableListener
-            || self::isClassMethodPair($listener)) {
+        if ($this->canIsolateListener($listener)) {
             return new IsolatedListener($eventName, $listener);
         }
 
@@ -231,7 +229,7 @@ final class StateEventDispatcher extends Dispatcher
      */
     private function send(object|string $event, mixed $payload, bool $halt): mixed
     {
-        if (! $this->isHeldFact($event, $halt) || $event instanceof ShouldDispatchAfterCommit) {
+        if ($this->shouldDispatchWithoutStaging($event, $halt)) {
             return parent::dispatch($event, $payload, $halt);
         }
 
@@ -260,16 +258,77 @@ final class StateEventDispatcher extends Dispatcher
     {
         $listeners = Option::fromArraysValue($this->listeners, $event)->getOrElse([]);
 
-        if (! is_array($listeners)) {
+        if (! $this->isListenersArray($listeners)) {
             return null;
         }
 
         $position = array_search(StateEventDelivery::LISTENER, $listeners, true);
 
-        if (is_int($position)) {
+        if ($this->isPositionInteger($position)) {
             return $position;
         }
 
         return null;
+    }
+
+    /** @phpstan-assert-if-true array<array-key, mixed> $registered */
+    private function isRegisteredArray(mixed $registered): bool
+    {
+        return is_array($registered);
+    }
+
+    /** @phpstan-assert-if-true array<array-key, mixed> $listeners */
+    private function isListenersArray(mixed $listeners): bool
+    {
+        return is_array($listeners);
+    }
+
+    /** @phpstan-assert-if-true int $position */
+    private function isPositionInteger(mixed $position): bool
+    {
+        return is_int($position);
+    }
+
+    /** @phpstan-assert-if-false =\App\States\Contracts\Events\Event $event */
+    private function shouldDispatchNormally(object|string $event, mixed $arguments): bool
+    {
+        return ! $event instanceof Event || ! $this->deliversToStates($event::class)
+            || ($arguments instanceof StateEventPayload && $arguments->hasKey($this->payloadKey));
+    }
+
+    /** @phpstan-assert-if-true =\App\Agents\States\EventDelivery\StateEventPayload $eventArguments */
+    private function matchesStateEventPayload(mixed $eventArguments, mixed $event): bool
+    {
+        return $eventArguments instanceof StateEventPayload && $event === $eventArguments->dispatch->event;
+    }
+
+    /** @phpstan-assert-if-false =string $event */
+    private function isNotStateEventName(object|string $event): bool
+    {
+        return ! is_string($event) || ! $this->deliversToStates($event);
+    }
+
+    /** @phpstan-assert-if-false =\App\Agents\States\EventDelivery\StateEventPayload $captured */
+    private function hasInvalidPreparedPayload(mixed $captured): bool
+    {
+        return ! $captured instanceof StateEventPayload || ! $captured->hasKey($this->payloadKey);
+    }
+
+    private function shouldShareListener(mixed $listener, string $eventName): bool
+    {
+        return $listener === StateEventDelivery::LISTENER || ! IsolatedListener::isolates($eventName);
+    }
+
+    /** @phpstan-assert-if-false !=string $listener */
+    private function canIsolateListener(mixed $listener): bool
+    {
+        return is_string($listener) || $listener instanceof Closure || $listener instanceof AvailableListener
+            || self::isClassMethodPair($listener);
+    }
+
+    /** @phpstan-assert-if-false !=\Illuminate\Contracts\Events\ShouldDispatchAfterCommit $event */
+    private function shouldDispatchWithoutStaging(object|string $event, bool $halt): bool
+    {
+        return ! $this->isHeldFact($event, $halt) || $event instanceof ShouldDispatchAfterCommit;
     }
 }

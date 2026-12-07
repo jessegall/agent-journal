@@ -34,11 +34,17 @@ final class AgentText extends Dto
      */
     public static function fromString(self|string $text): self
     {
-        if ($text instanceof self) {
+        if (self::isAgentText($text)) {
             return $text;
         }
 
         return new self($text, []);
+    }
+
+    /** @phpstan-assert-if-true self $text */
+    private static function isAgentText(self|string $text): bool
+    {
+        return $text instanceof self;
     }
 
     /**
@@ -46,10 +52,16 @@ final class AgentText extends Dto
      */
     public static function ofKeyOrText(self|string $text): self
     {
-        if (is_string($text)) {
+        if (self::isTextText($text)) {
             return new self($text, []);
         }
 
         return $text;
+    }
+
+    /** @phpstan-assert-if-true string $text */
+    private static function isTextText(self|string $text): bool
+    {
+        return is_string($text);
     }
 }

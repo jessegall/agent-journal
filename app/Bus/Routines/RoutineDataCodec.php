@@ -15,7 +15,7 @@ final readonly class RoutineDataCodec extends PayloadCodec
 {
     public function encode(object $input): array
     {
-        if (! $input instanceof Data || ! $input instanceof RoutineData) {
+        if ($this->hasInvalidRoutineData($input)) {
             throw RoutinePayloadInvalid::forType($input::class);
         }
 
@@ -24,7 +24,7 @@ final readonly class RoutineDataCodec extends PayloadCodec
 
     public function decode(string $type, array $payload): object
     {
-        if (! Reflector::extendsType($type, Data::class) || ! Reflector::matchesType($type, RoutineData::class)) {
+        if ($this->hasInvalidRoutineDataType($type)) {
             throw RoutinePayloadInvalid::forType($type);
         }
 
@@ -34,10 +34,27 @@ final readonly class RoutineDataCodec extends PayloadCodec
             throw RoutinePayloadInvalid::forType($type, $failure);
         }
 
-        if (RoutinePayload::canonical($data->toArray()) !== RoutinePayload::canonical($payload)) {
+        if ($this->hasChangedPayload($data, $payload)) {
             throw RoutinePayloadInvalid::forType($type);
         }
 
         return $data;
+    }
+
+    /** @phpstan-assert-if-false =\Spatie\LaravelData\Data $input */
+    private function hasInvalidRoutineData(object $input): bool
+    {
+        return ! $input instanceof Data || ! $input instanceof RoutineData;
+    }
+
+    private function hasInvalidRoutineDataType(string $type): bool
+    {
+        return ! Reflector::extendsType($type, Data::class) || ! Reflector::matchesType($type, RoutineData::class);
+    }
+
+    /** @param  array<array-key, mixed>  $payload */
+    private function hasChangedPayload(\Spatie\LaravelData\Data $data, array $payload): bool
+    {
+        return RoutinePayload::canonical($data->toArray()) !== RoutinePayload::canonical($payload);
     }
 }

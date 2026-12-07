@@ -52,13 +52,13 @@ final readonly class StartSampleHandler implements CommandHandler
 
         $found = $request->lockedPermit($command->permitId);
 
-        if ($found->isDefined() && $found->get()->wasStartedBy($command->requestKey)) {
+        if ($this->hasExistingSample($found, $command)) {
             $runId = $found->get()->process_run_id;
 
             return ProcessRunResolver::one((string) $runId)->resolve();
         }
 
-        if ($found->isEmpty() || $request->status !== RequestStatus::ReadyForSample) {
+        if ($this->cannotStartSample($found, $request)) {
             throw SampleRefused::notReady($request->next_step->command);
         }
 
@@ -74,5 +74,20 @@ final readonly class StartSampleHandler implements CommandHandler
         $request->startSample();
 
         return $run;
+    }
+
+    /** @param  \PhpOption\Option<*>  $found */
+    private function hasExistingSample(
+        \PhpOption\Option $found,
+        \App\Shell\Commands\StartSample\StartSampleCommand $command,
+    ): bool
+    {
+        return $found->isDefined() && $found->get()->wasStartedBy($command->requestKey);
+    }
+
+    /** @param  \PhpOption\Option<*>  $found */
+    private function cannotStartSample(\PhpOption\Option $found, \App\Shell\Models\ShellRequest $request): bool
+    {
+        return $found->isEmpty() || $request->status !== RequestStatus::ReadyForSample;
     }
 }

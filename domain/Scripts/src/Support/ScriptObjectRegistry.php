@@ -40,7 +40,7 @@ final readonly class ScriptObjectRegistry implements ScriptObjectRegistryContrac
      */
     public function registerOwned(string $owner, string $class): void
     {
-        if ($owner === '' || strcasecmp($owner, 'Core') === 0) {
+        if ($this->isCoreOwner($owner)) {
             throw ScriptDefinitionRefused::invalidOwner($owner);
         }
 
@@ -87,5 +87,11 @@ final readonly class ScriptObjectRegistry implements ScriptObjectRegistryContrac
     private function store(ObjectDefinition $object): void
     {
         $this->objects->put($object->key, $object);
+    }
+
+    /** @phpstan-assert-if-false !='' $owner */
+    private function isCoreOwner(string $owner): bool
+    {
+        return $owner === '' || strcasecmp($owner, 'Core') === 0;
     }
 }

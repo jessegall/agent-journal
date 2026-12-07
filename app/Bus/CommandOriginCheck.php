@@ -26,7 +26,7 @@ final class CommandOriginCheck
      */
     public function permits(Command $command): bool
     {
-        if ($this->command !== $command) {
+        if ($this->isDifferentCommand($command)) {
             return true;
         }
 
@@ -38,5 +38,11 @@ final class CommandOriginCheck
     public function status(): CommandOriginStatus
     {
         return $this->status;
+    }
+
+    /** @param  \App\Bus\Contracts\Command<*>  $command */
+    private function isDifferentCommand(\App\Bus\Contracts\Command $command): bool
+    {
+        return $this->command !== $command;
     }
 }

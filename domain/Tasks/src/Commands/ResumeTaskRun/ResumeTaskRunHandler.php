@@ -90,10 +90,15 @@ final readonly class ResumeTaskRunHandler extends TaskCommandHandler
             throw TaskRunFinished::forRun($run->id);
         }
 
-        if ($task->status !== TaskStatus::Started || ! $task->isCurrentRun($run->run_number)) {
+        if ($this->hasNoCurrentRun($task, $run)) {
             throw TaskRunStale::forRun($task->number, $run->run_number);
         }
 
         return $run;
+    }
+
+    private function hasNoCurrentRun(\Domain\Tasks\Models\Task $task, \Domain\Tasks\Models\TaskRun $run): bool
+    {
+        return $task->status !== TaskStatus::Started || ! $task->isCurrentRun($run->run_number);
     }
 }

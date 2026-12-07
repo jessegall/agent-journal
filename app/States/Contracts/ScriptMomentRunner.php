@@ -14,8 +14,10 @@ use Generator;
 /** A session's optional instructions for hook moments and events. */
 interface ScriptMomentRunner
 {
+    /** Whether the session’s script handles the given trigger. */
     public function hasHandler(string $sessionId, string $trigger): bool;
 
+    /** Whether the session’s script handles any hook moment. */
     public function hasMomentHandler(string $sessionId): bool;
 
     /** @return Generator<int, Command<mixed>, mixed, string|null> */

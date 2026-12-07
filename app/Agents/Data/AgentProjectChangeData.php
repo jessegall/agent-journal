@@ -12,10 +12,16 @@ final class AgentProjectChangeData extends Data
 
     public function after(self|null $previous = null): self
     {
-        if ($previous === null || $previous->revision !== $this->revision - 1) {
+        if ($this->hasNoConsecutiveRevision($previous)) {
             return $this;
         }
 
         return self::from(['previous' => $previous->previous, 'revision' => $this->revision]);
+    }
+
+    /** @phpstan-assert-if-false !=null $previous */
+    private function hasNoConsecutiveRevision(\App\Agents\Data\AgentProjectChangeData|null $previous = null): bool
+    {
+        return $previous === null || $previous->revision !== $this->revision - 1;
     }
 }

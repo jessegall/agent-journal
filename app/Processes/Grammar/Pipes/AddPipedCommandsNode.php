@@ -34,7 +34,7 @@ final readonly class AddPipedCommandsNode implements Pipe
      */
     private function pipelineOf(TreeDraft $draft, array $commands): int
     {
-        if (count($commands) === 1) {
+        if ($this->hasSingleCommand($commands)) {
             return $commands[0];
         }
 
@@ -48,5 +48,11 @@ final readonly class AddPipedCommandsNode implements Pipe
         $draft->adopt($negation, $pipeline);
 
         return new NodeRead($negation);
+    }
+
+    /** @param  array<array-key, mixed>  $commands */
+    private function hasSingleCommand(array $commands): bool
+    {
+        return count($commands) === 1;
     }
 }

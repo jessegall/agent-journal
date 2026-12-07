@@ -79,7 +79,7 @@ final class AgentRunningTool extends JournalModel
      */
     public function finish(): void
     {
-        if (! $this->exists || $this->line === null || ! $this->is_running) {
+        if ($this->hasNoRunningLine()) {
             return;
         }
 
@@ -91,7 +91,7 @@ final class AgentRunningTool extends JournalModel
      */
     public function clear(): void
     {
-        if (! $this->exists || $this->line === null) {
+        if ($this->hasNoRecordedLine()) {
             return;
         }
 
@@ -148,5 +148,17 @@ final class AgentRunningTool extends JournalModel
     public function agent(): BelongsTo
     {
         return $this->belongsTo(Agent::class, 'agent_id');
+    }
+
+    /** @phpstan-assert-if-false !=null $this->line */
+    private function hasNoRunningLine(): bool
+    {
+        return ! $this->exists || $this->line === null || ! $this->is_running;
+    }
+
+    /** @phpstan-assert-if-false !=null $this->line */
+    private function hasNoRecordedLine(): bool
+    {
+        return ! $this->exists || $this->line === null;
     }
 }

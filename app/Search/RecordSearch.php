@@ -103,7 +103,7 @@ final readonly class RecordSearch implements RecordSearchContract
         $within = $scope->searchScope()->within;
         $sources = $this->sourcesFor($reader, $scope->searchScope());
 
-        if ($sources === [] || $request->words === null) {
+        if ($this->hasNoSearchableRequest($sources, $request)) {
             return SearchOutput::noSources();
         }
 
@@ -114,13 +114,13 @@ final readonly class RecordSearch implements RecordSearchContract
         $fresh = [];
         $recognizing = $this->recognizing($sources, $progress);
 
-        if (count($recognizing) > 1) {
+        if ($this->hasAmbiguousSource($recognizing)) {
             $output = new SearchOutput(SearchStatus::Pending, sourceChoices: array_keys($recognizing));
 
             return $this->started($owner, $output, $progress);
         }
 
-        if ($recognizing !== []) {
+        if ($this->hasRecognizingSources($recognizing)) {
             $source = reset($recognizing);
             $this->request($reader, $progress, $source, $deadline, $meter, $fresh);
             $direct = $this->directHit($reader, $progress->sources[$source->qualifiedKey], $source, $fresh);
@@ -175,7 +175,7 @@ final readonly class RecordSearch implements RecordSearchContract
             return SearchOutput::restart();
         }
 
-        if ($next->page !== $page) {
+        if ($this->hasChangedPage($next, $page)) {
             return $this->replay($reader, $stored, $sources, $next);
         }
 
@@ -208,7 +208,7 @@ final readonly class RecordSearch implements RecordSearchContract
             $requested = 0;
 
             foreach ($progress->sources as $key => $source) {
-                if (! $source->awaitsRefill() || $batches >= $batchLimit || ! self::hasTime($deadline)) {
+                if (! $this->canRefillSource($source, $batches, $batchLimit, $deadline)) {
                     continue;
                 }
 
@@ -234,7 +234,9 @@ final readonly class RecordSearch implements RecordSearchContract
             $this->markVisible($progress->sources, $visible);
             $bytesFull = $this->emit($reader, $progress, $sources, $fresh, $visible, $emitted);
 
-            if ($bytesFull && $emitted === []) {
+            $cannotFitFirstHit = $bytesFull && $emitted === [];
+
+            if ($cannotFitFirstHit) {
                 return SearchOutput::resultTooLarge();
             }
 
@@ -242,7 +244,9 @@ final readonly class RecordSearch implements RecordSearchContract
 
             $canRequestAgain = $progress->hasSourceToRefill() && $batches < $batchLimit;
 
-            if ($pageFull || ! $canRequestAgain || $timedOut || ! self::hasTime($deadline)) {
+            $shouldEndPage = $pageFull || ! $canRequestAgain || $timedOut || ! self::hasTime($deadline);
+
+            if ($shouldEndPage) {
                 break;
             }
         }
@@ -306,7 +310,7 @@ final readonly class RecordSearch implements RecordSearchContract
             return self::isNoted($meter, $declared, $started, $query, 'invalid_batch', true);
         }
 
-        if (hrtime(true) - $started > self::SOURCE_MILLISECONDS * 1_000_000) {
+        if ($this->hasExceededSourceTime($started)) {
             return self::isNoted($meter, $declared, $started, $query, 'timed_out', false);
         }
 
@@ -379,21 +383,24 @@ final readonly class RecordSearch implements RecordSearchContract
         array &$emitted,
     ): bool {
         while (count($emitted) < $progress->limit) {
-            if (array_any($progress->sources, fn (SourceProgress $source) => $source->awaitsRefill())) {
+            if ($progress->hasSourceToRefill()) {
                 return false;
             }
 
             $firstSource = $progress->firstSource();
             $head = $firstSource?->head();
 
-            if ($firstSource === null || $head === null) {
+            if ($firstSource === null) {
+                return false;
+            }
+
+            if ($head === null) {
                 return false;
             }
 
             $firstSource->dropHead();
 
-            if ($progress->wasDelivered($head->identity) || ! $progress->isAfterLastShown($head)
-                || ! isset($visible[self::recordKey($head->identity->recordType, $head->identity->recordId)])) {
+            if ($this->shouldSkipHead($progress, $head, $visible)) {
                 continue;
             }
 
@@ -445,7 +452,7 @@ final readonly class RecordSearch implements RecordSearchContract
      */
     private function shown(SearchReader $reader, DeclaredSearchable $source, SearchResult|null $result = null): EmittedHit|null
     {
-        if ($result === null || ! $this->eligibility->admits($reader, $source)) {
+        if ($this->hasNoEligibleResult($result, $reader, $source)) {
             return null;
         }
 
@@ -472,14 +479,14 @@ final readonly class RecordSearch implements RecordSearchContract
     ): EmittedHit|null {
         $head = $source->head();
 
-        if ($head === null || $head->score !== ScoreTier::Reference) {
+        if (! $this->isReferenceHead($head)) {
             return null;
         }
 
         $visible = [];
         $this->markVisible([$source], $visible);
 
-        if (! isset($visible[self::recordKey($head->identity->recordType, $head->identity->recordId)])) {
+        if (! $this->hasVisibleRecord($head, $visible)) {
             return null;
         }
 
@@ -497,7 +504,9 @@ final readonly class RecordSearch implements RecordSearchContract
         $fresh = [];
 
         foreach ($progress->sources as $key => $source) {
-            if ($source->buffer === []) {
+            $hasBuffer = $source->buffer !== [];
+
+            if (! $hasBuffer) {
                 continue;
             }
 
@@ -557,7 +566,9 @@ final readonly class RecordSearch implements RecordSearchContract
         $held = [];
 
         foreach ($pageHits as $hit) {
-            if (isset($sources[$hit->identity->sourceKey])) {
+            $hasSource = isset($sources[$hit->identity->sourceKey]);
+
+            if ($hasSource) {
                 $held[$hit->identity->sourceKey][] = $hit;
             }
         }
@@ -603,7 +614,7 @@ final readonly class RecordSearch implements RecordSearchContract
             return new SearchOutput(SearchStatus::Complete, $emitted);
         }
 
-        if ($emitted !== []) {
+        if ($this->hasEmittedRecords($emitted)) {
             $progress->idleCalls = 0;
 
             return new SearchOutput($isTimedOut ? SearchStatus::Retryable : SearchStatus::More, $emitted);
@@ -693,7 +704,9 @@ final readonly class RecordSearch implements RecordSearchContract
         $eligible = $this->sourcesFor($reader, self::scopeOf($progress));
 
         foreach (array_keys($progress->sources) as $key) {
-            if (! isset($eligible[$key])) {
+            $isEligible = isset($eligible[$key]);
+
+            if (! $isEligible) {
                 unset($progress->sources[$key]);
             }
         }
@@ -738,7 +751,7 @@ final readonly class RecordSearch implements RecordSearchContract
 
         foreach ($sources as $source) {
             foreach ($source->buffer as $hit) {
-                if (! isset($visible[self::recordKey($hit->identity->recordType, $hit->identity->recordId)])) {
+                if (! $this->hasVisibleRecord($hit, $visible)) {
                     $held[] = $hit;
                 }
             }
@@ -760,7 +773,7 @@ final readonly class RecordSearch implements RecordSearchContract
         $records = [];
 
         foreach ($held as $hit) {
-            if (! in_array($hit->identity->recordType, $known, true)) {
+            if (! $this->isKnownRecordType($hit, $known)) {
                 continue;
             }
 
@@ -768,7 +781,7 @@ final readonly class RecordSearch implements RecordSearchContract
             $records[$key] = new RecordIdentity($hit->identity->recordType, $hit->identity->recordId);
         }
 
-        if ($records === []) {
+        if (! $this->hasRecords($records)) {
             return [];
         }
 
@@ -789,6 +802,41 @@ final readonly class RecordSearch implements RecordSearchContract
     private static function pageOf(SearchOutput $output): string
     {
         return StoredSearchPage::from($output)->toJson();
+    }
+
+    private function hasChangedPage(SearchPosition $next, string $page): bool
+    {
+        return $next->page !== $page;
+    }
+
+    private function canRefillSource(SourceProgress $source, int $batches, int $batchLimit, int $deadline): bool
+    {
+        return $source->awaitsRefill() && $batches < $batchLimit && self::hasTime($deadline);
+    }
+
+    /** @param array<string, true> $visible */
+    private function shouldSkipHead(SearchProgress $progress, BufferedHit $head, array $visible): bool
+    {
+        return $progress->wasDelivered($head->identity) || ! $progress->isAfterLastShown($head)
+            || ! $this->hasVisibleRecord($head, $visible);
+    }
+
+    /** @phpstan-assert-if-true !=null $head */
+    private function isReferenceHead(BufferedHit|null $head = null): bool
+    {
+        return $head !== null && $head->score === ScoreTier::Reference;
+    }
+
+    /** @param array<string, true> $visible */
+    private function hasVisibleRecord(BufferedHit $hit, array $visible): bool
+    {
+        return isset($visible[self::recordKey($hit->identity->recordType, $hit->identity->recordId)]);
+    }
+
+    /** @param list<string> $known */
+    private function isKnownRecordType(BufferedHit $hit, array $known): bool
+    {
+        return in_array($hit->identity->recordType, $known, true);
     }
 
     private static function scopeOf(SearchProgress $progress): SearchScope
@@ -830,5 +878,65 @@ final readonly class RecordSearch implements RecordSearchContract
         }
 
         return $this->shown($reader, $sources[$key], $match);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $recognizing
+     *
+     * @phpstan-assert-if-true !array{} $recognizing
+     */
+    private function hasRecognizingSources(array $recognizing): bool
+    {
+        return $recognizing !== [];
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $emitted
+     *
+     * @phpstan-assert-if-true !array{} $emitted
+     */
+    private function hasEmittedRecords(array $emitted): bool
+    {
+        return $emitted !== [];
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $records
+     *
+     * @phpstan-assert-if-true !array{} $records
+     */
+    private function hasRecords(array $records): bool
+    {
+        return ! ($records === []);
+    }
+
+    /** @param  array<array-key, mixed>  $recognizing */
+    private function hasAmbiguousSource(array $recognizing): bool
+    {
+        return count($recognizing) > 1;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $sources
+     * @phpstan-assert-if-false !=array{} $sources
+     */
+    private function hasNoSearchableRequest(array $sources, \App\Search\Dtos\SearchRequest $request): bool
+    {
+        return $sources === [] || $request->words === null;
+    }
+
+    private function hasExceededSourceTime(array|int|float|false $started): bool
+    {
+        return hrtime(true) - $started > self::SOURCE_MILLISECONDS * 1_000_000;
+    }
+
+    /** @phpstan-assert-if-false !=null $result */
+    private function hasNoEligibleResult(
+        \App\Search\Dtos\SearchResult|null $result,
+        \App\Search\Dtos\SearchReader $reader,
+        \App\Search\Dtos\DeclaredSearchable $source,
+    ): bool
+    {
+        return $result === null || ! $this->eligibility->admits($reader, $source);
     }
 }

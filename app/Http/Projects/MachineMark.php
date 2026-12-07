@@ -40,7 +40,7 @@ final readonly class MachineMark
         $id = $this->files->readWhenPresent($idFile)->filter($this->isMachineId(...));
         $root = $this->files->readWhenPresent($rootFile)->filter($this->isPlainPath(...));
 
-        if ($id->isEmpty() || $root->isEmpty()) {
+        if ($this->hasIncompleteMark($id, $root)) {
             return ':;';
         }
 
@@ -60,5 +60,14 @@ final readonly class MachineMark
     private function isPlainPath(string $text): bool
     {
         return preg_match(self::PLAIN_PATH, $text) === 1;
+    }
+
+    /**
+     * @param  \PhpOption\Option<*>  $id
+     * @param  \PhpOption\Option<*>  $root
+     */
+    private function hasIncompleteMark(\PhpOption\Option $id, \PhpOption\Option $root): bool
+    {
+        return $id->isEmpty() || $root->isEmpty();
     }
 }

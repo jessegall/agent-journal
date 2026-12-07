@@ -116,7 +116,7 @@ final readonly class NotificationReceiptService
             $scope->createNotificationChange($receipt, NotificationMutationType::Update);
         }
 
-        if (count($batch) < self::MARK_ALL_BATCH) {
+        if ($this->isLastReceiptBatch($batch)) {
             $scope->finishMarkAll();
 
             return true;
@@ -142,7 +142,9 @@ final readonly class NotificationReceiptService
         $locked = $scope->getNotificationReceipt($receipt->id);
         $wasCounted = $locked->isCounted();
 
-        if (! $mutation($locked)) {
+        $changed = $mutation($locked);
+
+        if (! $changed) {
             return false;
         }
 
@@ -158,5 +160,11 @@ final readonly class NotificationReceiptService
             $locked->isHidden() ? NotificationMutationType::Remove : NotificationMutationType::Update);
 
         return true;
+    }
+
+    /** @param  array<array-key, mixed>  $batch */
+    private function isLastReceiptBatch(array $batch): bool
+    {
+        return count($batch) < self::MARK_ALL_BATCH;
     }
 }

@@ -58,10 +58,16 @@ final class WatchedLine extends Dto
         $commandNodes = array_filter($children, self::isCommand(...));
         $commands = array_values($commandNodes);
 
-        if (count($commands) !== 1 || in_array($commands[0]->type, self::LISTS, true)) {
+        if (self::hasMultipleCommands($commands)) {
             throw StartProcessRefused::notOneCommand();
         }
 
         return $commands[0];
+    }
+
+    /** @param  array<array-key, mixed>  $commands */
+    private static function hasMultipleCommands(array $commands): bool
+    {
+        return count($commands) !== 1 || in_array($commands[0]->type, self::LISTS, true);
     }
 }

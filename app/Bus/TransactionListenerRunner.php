@@ -51,7 +51,7 @@ final readonly class TransactionListenerRunner
     {
         // A domain's listener runs as its own class once its domain is on, so an answering one is driven too.
         foreach ($this->registry->availableListenersOf($event::class, ListenerLane::InCommandTransaction) as $listener) {
-            if (is_callable($listener)) {
+            if ($this->isCallableListener($listener)) {
                 $listener($event);
 
                 continue;
@@ -73,7 +73,7 @@ final readonly class TransactionListenerRunner
     {
         $owner = $this->container->makeWith($class, $this->readersOf($class, $context));
 
-        if ($owner instanceof TransactionResultListener) {
+        if ($this->isTransactionResultListener($owner)) {
             $this->runReplying($owner, $method, $event, $unit);
 
             return;
@@ -109,7 +109,7 @@ final readonly class TransactionListenerRunner
                 fn (ResultWork $work) => $work->chargeTurn('transaction listeners', $next->event),
             );
 
-            if (count($chain) > self::CAUSAL_DEPTH_LIMIT) {
+            if ($this->exceedsCausalDepth($chain)) {
                 throw CausalDepthExceeded::along($chain, self::CAUSAL_DEPTH_LIMIT);
             }
 
@@ -129,5 +129,22 @@ final readonly class TransactionListenerRunner
         }
 
         return ResolverFactory::readersFor($found->get()->name(), $context);
+    }
+
+    /** @phpstan-assert-if-true TransactionResultListener $owner */
+    private function isTransactionResultListener(mixed $owner): bool
+    {
+        return $owner instanceof TransactionResultListener;
+    }
+
+    private function isCallableListener(mixed $listener): bool
+    {
+        return is_callable($listener);
+    }
+
+    /** @param  array<array-key, mixed>  $chain */
+    private function exceedsCausalDepth(array $chain): bool
+    {
+        return count($chain) > self::CAUSAL_DEPTH_LIMIT;
     }
 }

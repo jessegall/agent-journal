@@ -110,7 +110,7 @@ final class NotificationScope extends JournalModel implements RootModel
      */
     public function beginMarkAll(int $through): void
     {
-        if ($this->mark_all_through !== null && $this->mark_all_through >= $through) {
+        if ($this->hasMarkedThrough($through)) {
             return;
         }
 
@@ -336,5 +336,11 @@ final class NotificationScope extends JournalModel implements RootModel
     protected function ofUsers(Builder $query): void
     {
         $query->where('recipient_type', User::storedType());
+    }
+
+    /** @phpstan-assert-if-true !=null $this->mark_all_through */
+    private function hasMarkedThrough(int $through): bool
+    {
+        return $this->mark_all_through !== null && $this->mark_all_through >= $through;
     }
 }

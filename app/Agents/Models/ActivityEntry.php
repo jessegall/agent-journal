@@ -190,10 +190,20 @@ final class ActivityEntry extends JournalModel implements ProjectOwned, RootMode
      */
     private static function foundSummary(array $found): array|null
     {
-        if ($found === []) {
+        if (! self::hasActivityEntries($found)) {
             return null;
         }
 
         return self::shortenedFound($found);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $found
+     *
+     * @phpstan-assert-if-true !array{} $found
+     */
+    private static function hasActivityEntries(array $found): bool
+    {
+        return ! ($found === []);
     }
 }

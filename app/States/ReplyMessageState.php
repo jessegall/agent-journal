@@ -158,7 +158,7 @@ final class ReplyMessageState extends AgentState implements DurableState, Finish
      */
     private function replyWhen(bool $isForAwaitedMessage, ActorReference $actor): void
     {
-        if ($isForAwaitedMessage && $this->isSameAgent($actor)) {
+        if ($this->wasReadByAwaitedAgent($isForAwaitedMessage, $actor)) {
             $this->isReplied = true;
         }
     }
@@ -199,5 +199,10 @@ final class ReplyMessageState extends AgentState implements DurableState, Finish
             'message' => $this->messageNumber,
             'inbox' => $this->inboxId,
         ]);
+    }
+
+    private function wasReadByAwaitedAgent(bool $isForAwaitedMessage, \App\Actors\ActorReference $actor): bool
+    {
+        return $isForAwaitedMessage && $this->isSameAgent($actor);
     }
 }

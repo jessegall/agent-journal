@@ -11,6 +11,7 @@ use App\Bus\Routines\RoutineRecord;
 use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\Mount;
 use App\Drivers\Contracts\ContainerSignIn;
+use App\Drivers\Contracts\SignInProtocol;
 use App\Drivers\DriverService;
 use Carbon\CarbonImmutable;
 use PhpOption\Option;
@@ -40,7 +41,7 @@ final readonly class SignInContainerPreparation
     {
         $attempt = $this->attempt($input);
 
-        if (! $attempt->isLive() || $attempt->hasExpired(CarbonImmutable::now())) {
+        if ($this->hasClosedAttempt($attempt)) {
             throw RoutineActionFailed::withCode('sign_in_ended');
         }
 
@@ -51,7 +52,7 @@ final readonly class SignInContainerPreparation
     {
         $protocol = $this->drivers->signInProtocolOf($attempt->driver, $attempt->method);
 
-        if (! $protocol instanceof ContainerSignIn) {
+        if (! $this->isContainerSignIn($protocol)) {
             throw RoutineActionFailed::withCode('sign_in_method_unavailable');
         }
 
@@ -94,5 +95,16 @@ final readonly class SignInContainerPreparation
     public static function nameOf(SignInAttempt $attempt): string
     {
         return 'journal-sign-in-'.strtolower($attempt->id);
+    }
+
+    /** @phpstan-assert-if-true ContainerSignIn $protocol */
+    private function isContainerSignIn(SignInProtocol $protocol): bool
+    {
+        return $protocol instanceof ContainerSignIn;
+    }
+
+    private function hasClosedAttempt(\App\Accounts\Models\SignInAttempt $attempt): bool
+    {
+        return ! $attempt->isLive() || $attempt->hasExpired(CarbonImmutable::now());
     }
 }

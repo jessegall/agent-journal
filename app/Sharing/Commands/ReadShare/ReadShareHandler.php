@@ -72,9 +72,7 @@ final readonly class ReadShareHandler extends SharingCommandHandler
 
         $root = $share->root;
 
-        if (! $share->isReadableNow()
-            || ! $share->isGrantedByOneOf($this->recipients->userIds())
-            || ! $this->records->provider($root->type)->canDisclose($root)) {
+        if ($this->cannotReadRoot($share, $root)) {
             return $this->deny($share, 'share');
         }
 
@@ -92,9 +90,7 @@ final readonly class ReadShareHandler extends SharingCommandHandler
         foreach ($path->hops as $hop) {
             $relation = $this->records->relation($from->type, $hop->relation);
 
-            if ($relation->type !== ShareRelationType::Linked
-                || ! $share->isApprovedOverLiveLink($from, $hop->target)
-                || ! $this->records->provider($hop->target->type)->canDisclose($hop->target)
+            if ($this->cannotFollowLink($relation, $share, $from, $hop)
             ) {
                 return false;
             }
@@ -185,7 +181,7 @@ final readonly class ReadShareHandler extends SharingCommandHandler
             $relations,
         );
 
-        if ($owned === []) {
+        if (! $this->hasVisibleRecords($owned)) {
             return [
                 [],
                 null,
@@ -254,7 +250,7 @@ final readonly class ReadShareHandler extends SharingCommandHandler
         ReadShareCommand $command,
     ): SharedPage {
         $page = $this->read($share, $path->target($root), $path, $command);
-        $share->createShareAudit(ShareAuditType::ReadAllowed, ActorReference::system(), null);
+        $share->createShareAudit(ShareAuditType::ReadAllowed, ActorReference::system());
 
         return $page;
     }
@@ -272,5 +268,30 @@ final readonly class ReadShareHandler extends SharingCommandHandler
         }
 
         return $this->readAndAudit($share, $root, $path, $command);
+    }
+
+    /** @phpstan-assert-if-true !array{} $owned */
+    private function hasVisibleRecords(mixed $owned): bool
+    {
+        return ! ($owned === []);
+    }
+
+    private function cannotReadRoot(\App\Sharing\Models\Share $share, \App\Support\Data\RecordIdentity $root): bool
+    {
+        return ! $share->isReadableNow()
+            || ! $share->isGrantedByOneOf($this->recipients->userIds())
+            || ! $this->records->provider($root->type)->canDisclose($root);
+    }
+
+    private function cannotFollowLink(
+        \App\Records\Dtos\ShareRelation $relation,
+        \App\Sharing\Models\Share $share,
+        \App\Support\Data\RecordIdentity $from,
+        \App\Sharing\Support\Share\ShareReadHop $hop,
+    ): bool
+    {
+        return $relation->type !== ShareRelationType::Linked
+            || ! $share->isApprovedOverLiveLink($from, $hop->target)
+            || ! $this->records->provider($hop->target->type)->canDisclose($hop->target);
     }
 }

@@ -36,7 +36,7 @@ final class ShareGatewayRegistry
      */
     public function register(string $key, string $class): void
     {
-        if (array_key_exists($key, $this->gatewayClasses)) {
+        if ($this->isRegisteredGateway($key)) {
             throw ShareGatewayInvalid::repeated($key);
         }
 
@@ -82,7 +82,7 @@ final class ShareGatewayRegistry
      */
     public function setupProblemsOf(ShareGatewayConfiguration $configuration): array
     {
-        if ($configuration->isDisabled() || ! $this->has($configuration->gateway_key)) {
+        if ($this->hasUnavailableGateway($configuration)) {
             return [];
         }
 
@@ -117,5 +117,15 @@ final class ShareGatewayRegistry
     public function keys(): array
     {
         return array_keys($this->gatewayClasses);
+    }
+
+    private function isRegisteredGateway(string $key): bool
+    {
+        return array_key_exists($key, $this->gatewayClasses);
+    }
+
+    private function hasUnavailableGateway(\App\Sharing\Models\ShareGatewayConfiguration $configuration): bool
+    {
+        return $configuration->isDisabled() || ! $this->has($configuration->gateway_key);
     }
 }

@@ -43,7 +43,7 @@ final readonly class ReassignHandler extends AssignmentCommandHandler
     {
         $selection = $command->selection;
 
-        if ($selection instanceof RecordIdentity) {
+        if ($this->isRecordIdentity($selection)) {
             $admitted = $this->admitted($selection, $command->recipient, $command->actor());
 
             return $this->replaced($admitted, $command->expected)->forRequest($admitted->request());
@@ -54,5 +54,11 @@ final readonly class ReassignHandler extends AssignmentCommandHandler
         $change = $this->groupGiven($group, $finished, $admitted->resolved);
 
         return $change->forRequest($admitted->request());
+    }
+
+    /** @phpstan-assert-if-true RecordIdentity $selection */
+    private function isRecordIdentity(mixed $selection): bool
+    {
+        return $selection instanceof RecordIdentity;
     }
 }

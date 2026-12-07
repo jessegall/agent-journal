@@ -208,7 +208,7 @@ final class FileService implements FilesContract
 
     public function link(FilePath $link, FilePath $target): void
     {
-        if ($target->rootFolder !== $link->rootFolder) {
+        if ($this->crossesRootFolder($target, $link)) {
             throw LinkLeavesRootFolder::from($link->label());
         }
 
@@ -314,7 +314,7 @@ final class FileService implements FilesContract
      */
     private function readOutsideRootFolders(string $path, int $limit): string
     {
-        if (! is_file($path)) {
+        if (! $this->hasFile($path)) {
             throw FileMissing::at($path);
         }
 
@@ -406,7 +406,7 @@ final class FileService implements FilesContract
             throw FileJsonInvalid::at($file->label(), $error->getMessage(), $error);
         }
 
-        if (! is_array($decoded)) {
+        if (! $this->isDecodedArray($decoded)) {
             throw FileJsonInvalid::at($file->label(), 'it holds a single '.get_debug_type($decoded));
         }
 
@@ -472,5 +472,24 @@ final class FileService implements FilesContract
         $stat = $this->stat($file);
 
         return $this->contents->fresh($stat, fn () => $this->loaded($file, $stat, $bytes));
+    }
+
+    private function crossesRootFolder(
+        \App\Support\Files\Dtos\FilePath $target,
+        \App\Support\Files\Dtos\FilePath $link,
+    ): bool
+    {
+        return $target->rootFolder !== $link->rootFolder;
+    }
+
+    private function hasFile(string $path): bool
+    {
+        return is_file($path);
+    }
+
+    /** @phpstan-assert-if-true array<array-key, mixed> $decoded */
+    private function isDecodedArray(mixed $decoded): bool
+    {
+        return is_array($decoded);
     }
 }

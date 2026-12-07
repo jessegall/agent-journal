@@ -83,7 +83,7 @@ final class NavigationItem
         string|null $group = null,
         int $position = 0,
     ): self {
-        if ($children === [] && $childrenResolver === null) {
+        if (self::hasNoChildren($children, $childrenResolver)) {
             throw InvalidNavigationDeclaration::nothingToOpen($key);
         }
 
@@ -145,7 +145,7 @@ final class NavigationItem
     private function withChildren(array $children, string|null $resolver = null): self
     {
         foreach ($children as $child) {
-            if ($child->group !== null || $child->isAtBottom) {
+            if ($this->hasChildPlacement($child)) {
                 throw InvalidNavigationDeclaration::rootOnlyOnChild($this->key, $child->key);
             }
         }
@@ -158,11 +158,32 @@ final class NavigationItem
      */
     private static function assertNoLooseValues(string $label, string $type, array $arguments): void
     {
-        if (! array_all(
-            $arguments,
-            fn (mixed $argument, int|string $name) => is_string($name) && is_string($argument),
-        )) {
+        if (! self::hasNamedTextArguments($arguments)) {
             throw InvalidNavigationDeclaration::valuesNotStrings($label, $type);
         }
+    }
+
+    /** @param array<mixed> $arguments */
+    private static function hasNamedTextArguments(array $arguments): bool
+    {
+        return array_all(
+            $arguments,
+            fn (mixed $argument, int|string $name) => is_string($name) && is_string($argument),
+        );
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $children
+     * @phpstan-assert-if-true =array{} $children
+     * @phpstan-assert-if-true =null $childrenResolver
+     */
+    private static function hasNoChildren(array $children, string|null $childrenResolver = null): bool
+    {
+        return $children === [] && $childrenResolver === null;
+    }
+
+    private function hasChildPlacement(\App\Http\Navigation\Declarations\NavigationItem $child): bool
+    {
+        return $child->group !== null || $child->isAtBottom;
     }
 }

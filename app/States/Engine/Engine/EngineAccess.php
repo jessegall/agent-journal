@@ -36,7 +36,7 @@ final class EngineAccess implements CleanupAdmission, EngineTargetAccess
 
     public function frameGrantFor(Actor $actor): Option
     {
-        if (! $this->grant instanceof FrameGrant) {
+        if (! $this->isFrameGrant()) {
             return None::create();
         }
 
@@ -107,7 +107,7 @@ final class EngineAccess implements CleanupAdmission, EngineTargetAccess
      */
     public function assertTargetOrCleanupGranted(StackTarget $target, string $capability): void
     {
-        if (! $this->grant->allowsTarget($target) && ! $this->allowsCleanup($capability)) {
+        if ($this->hasNoTargetOrCleanupAccess($target, $capability)) {
             throw EngineAccessRefused::forTarget($target, $this->grant->description());
         }
     }
@@ -143,5 +143,16 @@ final class EngineAccess implements CleanupAdmission, EngineTargetAccess
         } finally {
             $this->grant = $before;
         }
+    }
+
+    /** @phpstan-assert-if-true FrameGrant $this->grant */
+    private function isFrameGrant(): bool
+    {
+        return $this->grant instanceof FrameGrant;
+    }
+
+    private function hasNoTargetOrCleanupAccess(\App\States\Data\StackTarget $target, string $capability): bool
+    {
+        return ! $this->grant->allowsTarget($target) && ! $this->allowsCleanup($capability);
     }
 }

@@ -19,7 +19,7 @@ final readonly class ClosedFolderList
     public function assertNotClosed(FilePath $file): void
     {
         foreach ($this->closedIn($file->rootFolder) as $folder) {
-            if ($file->relative === $folder || str_starts_with($file->relative, "{$folder}/")) {
+            if ($this->isInClosedFolder($file, $folder)) {
                 throw FolderClosed::at($folder);
             }
         }
@@ -38,11 +38,26 @@ final readonly class ClosedFolderList
         foreach ($this->roots->available() as $other) {
             $otherRoot = $this->roots->root($other);
 
-            if ($other !== $rootFolder && $other->isPrivate() && str_starts_with($otherRoot, "{$root}/")) {
+            if ($this->isNestedPrivateFolder($other, $rootFolder, $otherRoot, $root)) {
                 $folders[] = substr($otherRoot, strlen($root) + 1);
             }
         }
 
         return $folders;
+    }
+
+    private function isInClosedFolder(\App\Support\Files\Dtos\FilePath $file, string $folder): bool
+    {
+        return $file->relative === $folder || str_starts_with($file->relative, "{$folder}/");
+    }
+
+    private function isNestedPrivateFolder(
+        \App\Support\Files\Enums\RootFolder $other,
+        \App\Support\Files\Enums\RootFolder $rootFolder,
+        string $otherRoot,
+        string $root,
+    ): bool
+    {
+        return $other !== $rootFolder && $other->isPrivate() && str_starts_with($otherRoot, "{$root}/");
     }
 }

@@ -11,10 +11,15 @@ final class TextPreview
 {
     public static function within(string $text, int $bytes): string
     {
-        if (strlen($text) <= $bytes) {
+        if (self::fitsByteLimit($text, $bytes)) {
             return $text;
         }
 
         return mb_strcut($text, 0, $bytes - strlen('…')).'…';
+    }
+
+    private static function fitsByteLimit(string $text, int $bytes): bool
+    {
+        return strlen($text) <= $bytes;
     }
 }

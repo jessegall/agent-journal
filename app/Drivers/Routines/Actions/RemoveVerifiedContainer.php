@@ -60,7 +60,7 @@ final readonly class RemoveVerifiedContainer
             return true;
         }
 
-        if ($after->id !== $found->id || $after->isRunning()) {
+        if ($this->hasChangedAfterStop($after, $found)) {
             return false;
         }
 
@@ -68,5 +68,13 @@ final readonly class RemoveVerifiedContainer
         $this->docker->removeStopped($after->id);
 
         return true;
+    }
+
+    private function hasChangedAfterStop(
+        \App\Docker\Dtos\ContainerInspection $after,
+        \App\Docker\Dtos\ContainerInspection $found,
+    ): bool
+    {
+        return $after->id !== $found->id || $after->isRunning();
     }
 }

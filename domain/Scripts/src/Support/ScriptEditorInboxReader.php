@@ -39,7 +39,7 @@ final readonly class ScriptEditorInboxReader implements EditorInboxReader
     {
         $binding = $agent?->currentScriptEditorBinding;
 
-        if (! $binding instanceof ScriptEditorBinding) {
+        if (! $this->isScriptEditorBinding($binding)) {
             return null;
         }
 
@@ -51,12 +51,12 @@ final readonly class ScriptEditorInboxReader implements EditorInboxReader
     {
         $binding = $this->bindingOfInbox($inboxId);
 
-        if (! $binding instanceof ScriptEditorBinding) {
+        if (! $this->isScriptEditorBinding($binding)) {
             return None::create();
         }
 
         $agent = AgentResolver::one($binding->actor_id)->locked()->resolve();
-        $held = $agent->scriptEditorBindings()->find($binding->id);
+        $held = $agent->scriptEditorBinding($binding->id);
 
         return Option::fromValue($held instanceof ScriptEditorBinding ? $held : null);
     }
@@ -125,7 +125,7 @@ final readonly class ScriptEditorInboxReader implements EditorInboxReader
 
     private function admissionOf(ScriptEditorBinding $binding, Agent $agent): ClosingWordsAdmission
     {
-        if (! $binding->isOwnedBy(ActorReference::of($agent)) || $binding->removed_at !== null) {
+        if (! self::allowsClosingWords($binding, $agent)) {
             return new ClosingWordsAdmission(false);
         }
 
@@ -157,5 +157,16 @@ final readonly class ScriptEditorInboxReader implements EditorInboxReader
         $binding = $inbox?->scriptEditor;
 
         return $binding instanceof ScriptEditorBinding ? $binding : null;
+    }
+
+    /** @phpstan-assert-if-true ScriptEditorBinding $binding */
+    private function isScriptEditorBinding(mixed $binding): bool
+    {
+        return $binding instanceof ScriptEditorBinding;
+    }
+
+    private static function allowsClosingWords(ScriptEditorBinding $binding, Agent $agent): bool
+    {
+        return $binding->isOwnedBy(ActorReference::of($agent)) && $binding->removed_at === null;
     }
 }

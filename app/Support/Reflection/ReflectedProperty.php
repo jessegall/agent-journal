@@ -111,7 +111,7 @@ final class ReflectedProperty
 
     public function isReadOnlyView(): bool
     {
-        if (! $this->isVirtual() || $this->hasSetHook()) {
+        if ($this->canFillProperty()) {
             return false;
         }
 
@@ -223,5 +223,10 @@ final class ReflectedProperty
     private function declaredAttributes(): DeclarationAttributeList
     {
         return $this->declaredAttributes;
+    }
+
+    private function canFillProperty(): bool
+    {
+        return ! $this->isVirtual() || $this->hasSetHook();
     }
 }

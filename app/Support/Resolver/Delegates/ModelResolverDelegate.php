@@ -154,7 +154,7 @@ abstract class ModelResolverDelegate extends AbstractResolver
 
         $scope = $this->scope->get();
 
-        if ($scope instanceof RefusingScope) {
+        if ($this->isRefusingScope($scope)) {
             return $scope->missing();
         }
 
@@ -193,5 +193,11 @@ abstract class ModelResolverDelegate extends AbstractResolver
     private static function keyOf(Model $record): string
     {
         return (string) $record->getKey();
+    }
+
+    /** @phpstan-assert-if-true RefusingScope<*> $scope */
+    private function isRefusingScope(mixed $scope): bool
+    {
+        return $scope instanceof RefusingScope;
     }
 }

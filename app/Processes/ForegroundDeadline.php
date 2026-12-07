@@ -27,10 +27,15 @@ final readonly class ForegroundDeadline
      */
     public function seconds(): int
     {
-        if ($this->seconds < self::FEWEST_SECONDS || $this->seconds > self::MOST_SECONDS) {
+        if ($this->isOutsideForegroundLimits()) {
             throw ForegroundSecondsInvalid::outOfRange($this->seconds, self::FEWEST_SECONDS, self::MOST_SECONDS);
         }
 
         return $this->seconds;
+    }
+
+    private function isOutsideForegroundLimits(): bool
+    {
+        return $this->seconds < self::FEWEST_SECONDS || $this->seconds > self::MOST_SECONDS;
     }
 }

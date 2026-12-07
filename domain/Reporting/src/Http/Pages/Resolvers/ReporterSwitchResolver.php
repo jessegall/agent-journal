@@ -43,10 +43,16 @@ final class ReporterSwitchResolver extends PageDataResolver
      */
     private function intervalOf(EnabledSettingsGroup|DisabledSettingsGroup $group): int|Optional
     {
-        if ($group instanceof DisabledSettingsGroup) {
+        if (self::isReporterDisabled($group)) {
             return Optional::create();
         }
 
         return (int) $group->choice($this->settings->intervalHours);
+    }
+
+    /** @phpstan-assert-if-true DisabledSettingsGroup $group */
+    private static function isReporterDisabled(EnabledSettingsGroup|DisabledSettingsGroup $group): bool
+    {
+        return $group instanceof DisabledSettingsGroup;
     }
 }

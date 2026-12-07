@@ -148,7 +148,7 @@ final class Project extends JournalModel implements RootModel
         $slug = Str::slug($label);
         $name = $slug === '' ? self::UNNAMED_FOLDER_NAME : $slug;
 
-        if (in_array($name, self::RESERVED_FOLDER_NAMES, true) || self::query()->withFolderName($name)->exists()) {
+        if (self::isFolderNameTaken($name)) {
             return $name.'-'.strtolower(substr($id, -6));
         }
 
@@ -476,5 +476,10 @@ final class Project extends JournalModel implements RootModel
     public function projectLinks(): HasMany
     {
         return $this->hasMany(Link::class, 'project_id');
+    }
+
+    private static function isFolderNameTaken(string $name): bool
+    {
+        return in_array($name, self::RESERVED_FOLDER_NAMES, true) || self::query()->withFolderName($name)->exists();
     }
 }

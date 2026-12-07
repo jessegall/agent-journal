@@ -57,7 +57,7 @@ final readonly class NgrokGateway implements ShareGateway
     #[OutsideTheRootFolder(RootFolderExemption::GatewayBinary)]
     public function setupCheck(GatewayConfiguration $configuration): GatewaySetupCheck
     {
-        if (! is_file($this->binary) || ! is_executable($this->binary)) {
+        if ($this->hasNoExecutableBinary()) {
             return new GatewaySetupCheck(['The ngrok program is not installed at its pinned path.']);
         }
 
@@ -75,7 +75,7 @@ final readonly class NgrokGateway implements ShareGateway
         $settings = $configuration->settings;
         $reference = $this->authtokenReference($configuration);
 
-        if ($reference === null || ! $this->origins->accepts($settings->publicOrigin, $settings->publicOrigin)) {
+        if ($this->hasNoAcceptedTunnelOrigin($reference, $settings)) {
             throw GatewayOpenFailed::notReady(self::KEY);
         }
 
@@ -109,11 +109,11 @@ final readonly class NgrokGateway implements ShareGateway
             $forwardsHere = self::isUpstream(Arr::string($tunnel, 'config.addr'), $upstream);
             $claimsOrigin = $this->origins->accepts(Arr::string($tunnel, 'public_url'), $publicOrigin);
 
-            if (! $forwardsHere && ! $claimsOrigin) {
+            if ($this->isUnrelatedTunnel($forwardsHere, $claimsOrigin)) {
                 continue;
             }
 
-            if ($forwardsHere && $claimsOrigin) {
+            if ($this->isMatchingTunnel($forwardsHere, $claimsOrigin)) {
                 return GatewayAddressCheck::Confirmed;
             }
 
@@ -210,8 +210,7 @@ final readonly class NgrokGateway implements ShareGateway
         $settings = $configuration->settings;
         $problems = [];
 
-        if (! str_starts_with($settings->publicOrigin, 'https://')
-            || ! $this->origins->accepts($settings->publicOrigin, $settings->publicOrigin)) {
+        if ($this->hasInvalidPublicOrigin($settings)) {
             $problems[] = self::NO_FIXED_ADDRESS;
         }
 
@@ -228,5 +227,35 @@ final readonly class NgrokGateway implements ShareGateway
         }
 
         return $problems;
+    }
+
+    private function hasNoExecutableBinary(): bool
+    {
+        return ! is_file($this->binary) || ! is_executable($this->binary);
+    }
+
+    /** @phpstan-assert-if-false !=null $reference */
+    private function hasNoAcceptedTunnelOrigin(
+        string|null $reference,
+        \App\Sharing\Support\Gateways\Data\GatewayConfigurationPin $settings,
+    ): bool
+    {
+        return $reference === null || ! $this->origins->accepts($settings->publicOrigin, $settings->publicOrigin);
+    }
+
+    private function isUnrelatedTunnel(bool $forwardsHere, bool $claimsOrigin): bool
+    {
+        return ! $forwardsHere && ! $claimsOrigin;
+    }
+
+    private function isMatchingTunnel(bool $forwardsHere, bool $claimsOrigin): bool
+    {
+        return $forwardsHere && $claimsOrigin;
+    }
+
+    private function hasInvalidPublicOrigin(\App\Sharing\Support\Gateways\Data\GatewayConfigurationPin $settings): bool
+    {
+        return ! str_starts_with($settings->publicOrigin, 'https://')
+            || ! $this->origins->accepts($settings->publicOrigin, $settings->publicOrigin);
     }
 }

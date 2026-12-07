@@ -29,7 +29,7 @@ final readonly class RegisteredMenuItem
     {
         $key = $owner->fullKey('menu item', $item->key);
 
-        if (! array_key_exists($item->menu, $menus)) {
+        if (! self::isRegisteredMenu($item, $menus)) {
             throw InvalidMenuDeclaration::menuMissing($owner->name, $key, $item->menu);
         }
 
@@ -66,5 +66,11 @@ final readonly class RegisteredMenuItem
     public function visibilityChecks(): array
     {
         return array_filter([$this->menuItem->visibility]);
+    }
+
+    /** @param  array<array-key, mixed>  $menus */
+    private static function isRegisteredMenu(\App\Http\Navigation\Declarations\MenuItem $item, array $menus): bool
+    {
+        return array_key_exists($item->menu, $menus);
     }
 }

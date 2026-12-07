@@ -120,7 +120,7 @@ class PendingAgentMessageResolver extends ModelResolver
      */
     private static function readForReceipt(JournalBuilder $query, string $receiptKey): PendingAgentMessage|null
     {
-        if (! str_starts_with($receiptKey, PendingAgentMessage::RECEIPT_PREFIX)) {
+        if (! self::hasReceiptPrefix($receiptKey)) {
             return null;
         }
 
@@ -128,5 +128,10 @@ class PendingAgentMessageResolver extends ModelResolver
         $id = substr($receiptKey, $prefixLength);
 
         return $query->whereKey($id)->first();
+    }
+
+    private static function hasReceiptPrefix(string $receiptKey): bool
+    {
+        return str_starts_with($receiptKey, PendingAgentMessage::RECEIPT_PREFIX);
     }
 }

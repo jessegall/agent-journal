@@ -28,12 +28,18 @@ final class PolicyNameCast implements Cast
         array $properties,
         CreationContext $context,
     ): string|Uncastable {
-        if (! is_string($value)) {
+        if (! $this->isValueText($value)) {
             return Uncastable::create();
         }
 
         $name = class_basename($value);
 
         return Container::getInstance()->make(PolicyCatalogue::class)->policyNamed($name);
+    }
+
+    /** @phpstan-assert-if-true string $value */
+    private function isValueText(mixed $value): bool
+    {
+        return is_string($value);
     }
 }

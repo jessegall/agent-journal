@@ -90,7 +90,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
      */
     public function cardsOf(array $ids, string $words): array
     {
-        if ($words === '') {
+        if (! $this->hasWords($words)) {
             $documents = $this->document->amongWithRevisionCards($ids)->many()->resolve();
 
             return $documents->mapWithKeys(fn (Document $document) => [$document->id => $document->card])->all();
@@ -150,7 +150,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
         $document = $this->document->published($number)->resolve();
         $current = DocumentRevisionReader::current($document)->number;
 
-        if ($expectedRevision !== null && $expectedRevision !== $current) {
+        if ($this->hasChangedRevision($expectedRevision, $current)) {
             throw StaleRead::revision($expectedRevision, $current);
         }
 
@@ -291,5 +291,17 @@ final readonly class DocumentRepository implements DocumentResolverContract
         $closes = DocumentResolver::one($documentId)->resolve()->closesLastFirst;
 
         return [...$closes->map(static fn (DocumentClose $close) => $close->card)];
+    }
+
+    /** @phpstan-assert-if-true !'' $words */
+    private function hasWords(string $words): bool
+    {
+        return ! ($words === '');
+    }
+
+    /** @phpstan-assert-if-true !=null $expectedRevision */
+    private function hasChangedRevision(int|null $expectedRevision, int $current): bool
+    {
+        return $expectedRevision !== null && $expectedRevision !== $current;
     }
 }

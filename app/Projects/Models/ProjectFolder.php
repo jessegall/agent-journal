@@ -104,7 +104,7 @@ final class ProjectFolder extends JournalModel implements RootModel
             return;
         }
 
-        if ($this->source_identity !== null && $this->source_identity !== $identity) {
+        if ($this->hasDifferentSourceIdentity($identity)) {
             $this->fail($operation, $generation, 'source_identity_changed');
 
             return;
@@ -163,7 +163,7 @@ final class ProjectFolder extends JournalModel implements RootModel
      */
     private function prepareAgainFrom(ProjectFolderStatus $status): void
     {
-        if ($this->status !== $status) {
+        if ($this->hasDifferentStatus($status)) {
             return;
         }
 
@@ -260,7 +260,7 @@ final class ProjectFolder extends JournalModel implements RootModel
             throw ProjectFolderRefused::notReady($this->project_id);
         }
 
-        if ($mode === WorkspaceMode::Worktree && ! $this->allows_worktrees) {
+        if ($this->refusesWorktreeMode($mode)) {
             throw ProjectFolderRefused::worktreesNotOffered((string) $this->worktree_diagnostic);
         }
     }
@@ -369,5 +369,21 @@ final class ProjectFolder extends JournalModel implements RootModel
     protected function ofExport(Builder $query, string $export): void
     {
         $query->where('export_id', $export);
+    }
+
+    private function hasDifferentStatus(\App\Projects\Enums\ProjectFolderStatus $status): bool
+    {
+        return $this->status !== $status;
+    }
+
+    /** @phpstan-assert-if-true !=null $this->source_identity */
+    private function hasDifferentSourceIdentity(string $identity): bool
+    {
+        return $this->source_identity !== null && $this->source_identity !== $identity;
+    }
+
+    private function refusesWorktreeMode(\App\Projects\Enums\WorkspaceMode $mode): bool
+    {
+        return $mode === WorkspaceMode::Worktree && ! $this->allows_worktrees;
     }
 }

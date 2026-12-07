@@ -223,7 +223,7 @@ final readonly class HookReply
         $omitted = 0;
 
         foreach ($this->optionalContext as $line) {
-            if (mb_strlen($line) > $left) {
+            if ($this->exceedsRemainingContext($line, $left)) {
                 $omitted++;
 
                 continue;
@@ -233,10 +233,20 @@ final readonly class HookReply
             $left -= mb_strlen($line);
         }
 
-        if ($omitted > 0) {
+        if ($this->hasOmittedContext($omitted)) {
             $given[] = $texts->render(AgentText::of('core.reminders.more', ['count' => $omitted]));
         }
 
         return $given;
+    }
+
+    private function exceedsRemainingContext(string $line, int $left): bool
+    {
+        return mb_strlen($line) > $left;
+    }
+
+    private function hasOmittedContext(int $omitted): bool
+    {
+        return $omitted > 0;
     }
 }

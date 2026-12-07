@@ -48,7 +48,7 @@ final readonly class HandlerResult
      */
     public static function drive(ResultFrame $frame, mixed $returned): mixed
     {
-        if ($returned instanceof Generator) {
+        if (self::isGenerator($returned)) {
             while ($returned->valid()) {
                 try {
                     $reply = $frame->accept($returned->current(), ResultSlot::Yielded);
@@ -65,5 +65,15 @@ final readonly class HandlerResult
         }
 
         return $frame->finish($frame->accept($returned, ResultSlot::Returned));
+    }
+
+    /**
+     * @phpstan-assert-if-true Generator $returned
+     *
+     * @phpstan-assert-if-false !\Generator $returned
+     */
+    private static function isGenerator(mixed $returned): bool
+    {
+        return $returned instanceof Generator;
     }
 }

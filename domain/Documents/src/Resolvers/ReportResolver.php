@@ -85,7 +85,7 @@ class ReportResolver extends ModelResolver
     {
         $reports = $query->sharedPublished();
 
-        if (is_int($reference)) {
+        if (self::isReferenceInteger($reference)) {
             return $reports->where('number', $reference)->firstOr(ReportMissing::throwing()->numbered($reference));
         }
 
@@ -206,5 +206,11 @@ class ReportResolver extends ModelResolver
     private static function readCountOpen(JournalBuilder $query): int
     {
         return $query->sharedPublished()->inAttention(AttentionStatus::Active)->count();
+    }
+
+    /** @phpstan-assert-if-true int $reference */
+    private static function isReferenceInteger(int|string $reference): bool
+    {
+        return is_int($reference);
     }
 }

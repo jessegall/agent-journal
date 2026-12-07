@@ -46,9 +46,7 @@ final readonly class StopIdleScriptEditorHandler implements CommandHandler
         $now = $this->clock->now();
         $binding = $agent->currentScriptEditorBinding;
 
-        if (! $binding instanceof ScriptEditorBinding
-            || $binding->id !== $command->bindingId
-            || ! $binding->isDue($command->generation, $now)) {
+        if ($this->hasNoDueEditorBinding($binding, $command, $now)) {
             return;
         }
 
@@ -57,5 +55,17 @@ final readonly class StopIdleScriptEditorHandler implements CommandHandler
         }
 
         $binding->stop($now);
+    }
+
+    /** @phpstan-assert-if-false =\Domain\Scripts\Models\ScriptEditorBinding $binding */
+    private function hasNoDueEditorBinding(
+        \App\Support\Eloquent\JournalModel|null $binding,
+        \Domain\Scripts\Commands\StopIdleScriptEditor\StopIdleScriptEditorCommand $command,
+        \Carbon\CarbonImmutable $now,
+    ): bool
+    {
+        return ! $binding instanceof ScriptEditorBinding
+            || $binding->id !== $command->bindingId
+            || ! $binding->isDue($command->generation, $now);
     }
 }

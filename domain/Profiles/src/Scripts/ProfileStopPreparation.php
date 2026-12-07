@@ -130,7 +130,7 @@ final readonly class ProfileStopPreparation implements StopPlanner
             $next = $instruction->successors[(string) $outcome->port];
         }
 
-        if ($next === $handler->policy->fallthrough) {
+        if ($this->reachedFallthrough($next, $handler)) {
             $run->finish(ProfileRunStatus::FinalChecks, '', 0);
 
             return StopPreparation::finalChecks();
@@ -224,5 +224,10 @@ final readonly class ProfileStopPreparation implements StopPlanner
         }
 
         return $this->go($run, $driver->get(), $request);
+    }
+
+    private function reachedFallthrough(string $next, \Domain\Scripts\Data\ScriptHandler $handler): bool
+    {
+        return $next === $handler->policy->fallthrough;
     }
 }

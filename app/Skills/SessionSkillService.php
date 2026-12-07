@@ -78,7 +78,7 @@ final readonly class SessionSkillService
     {
         $keys = $this->selectedKeys($session, $generation);
 
-        if ($session->skill_generation_id !== $generation->id || $session->skill_keys !== $keys) {
+        if ($this->hasSelectionChanged($session, $generation, $keys)) {
             $session->handSkills($generation, $keys, $this->mandatoryAmong($keys, $session));
         }
 
@@ -140,5 +140,15 @@ final readonly class SessionSkillService
             $this->files->makeFolder($file->parent(), Permission::Shared);
             $this->files->write($file, $bytes);
         }
+    }
+
+    /** @param  array<array-key, mixed>  $keys */
+    private function hasSelectionChanged(
+        \App\Agents\Models\AgentSession $session,
+        \App\Skills\Models\SkillGeneration $generation,
+        array $keys,
+    ): bool
+    {
+        return $session->skill_generation_id !== $generation->id || $session->skill_keys !== $keys;
     }
 }

@@ -24,10 +24,16 @@ final class SequenceRunItemResolver extends PageDataResolver
     {
         $run = $this->requested->resolve();
 
-        if ($run instanceof SequenceRun) {
+        if ($this->isSequenceRun($run)) {
             return SequenceRunItem::from($run);
         }
 
         return Optional::create();
+    }
+
+    /** @phpstan-assert-if-true SequenceRun $run */
+    private function isSequenceRun(mixed $run): bool
+    {
+        return $run instanceof SequenceRun;
     }
 }

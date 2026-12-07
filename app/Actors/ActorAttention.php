@@ -11,6 +11,8 @@ use App\Agents\Contracts\EditorInboxReader;
 use App\Agents\Dtos\AgentText;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
+use App\Agents\Support\EditorInbox;
+use App\Messages\Models\Message;
 use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Events\TurnWorkArrived;
@@ -85,7 +87,7 @@ final readonly class ActorAttention implements ActorAttentionContract
 
         $message = $session->agent->getInboxMessage($origin->id);
 
-        if ($editor->inboxId !== $message->inbox_id) {
+        if (! self::isForEditorInbox($editor, $message)) {
             return $this->texts->render('core.messages.attention');
         }
 
@@ -119,5 +121,10 @@ final readonly class ActorAttention implements ActorAttentionContract
     private static function liveOrLatestSessionOf(Agent $agent): Option
     {
         return Option::fromValue($agent->liveSession ?? $agent->latestSession);
+    }
+
+    private static function isForEditorInbox(EditorInbox $editor, Message $message): bool
+    {
+        return $editor->inboxId === $message->inbox_id;
     }
 }

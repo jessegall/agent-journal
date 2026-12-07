@@ -28,7 +28,7 @@ final readonly class LinkCreatedRecord implements CommandMiddleware
     {
         $unit = $this->units->activeFor($this->database)->getOrElse(null);
 
-        if ($unit === null || $this->nesting->isNested()) {
+        if ($this->hasNoOuterEventUnit($unit)) {
             return $next($call);
         }
 
@@ -46,7 +46,7 @@ final readonly class LinkCreatedRecord implements CommandMiddleware
         $types = $this->records->types();
         $records = array_filter($created, fn (Model $record) => in_array($record->getMorphClass(), $types, true));
 
-        if (count($records) < 2) {
+        if ($this->hasTooFewRecords($records)) {
             return;
         }
 
@@ -57,7 +57,13 @@ final readonly class LinkCreatedRecord implements CommandMiddleware
             unset($records[$first]);
 
             foreach ($records as $second => $target) {
-                if (! isset($linked[$first][$second]) && Link::canLink($source, $target)) {
+                $alreadyLinked = isset($linked[$first][$second]);
+
+                if ($alreadyLinked) {
+                    continue;
+                }
+
+                if (Link::canLink($source, $target)) {
                     Link::createForModels($source, $target);
                 }
             }
@@ -81,5 +87,17 @@ final readonly class LinkCreatedRecord implements CommandMiddleware
         }
 
         return $linked;
+    }
+
+    /** @param  array<array-key, mixed>  $records */
+    private function hasTooFewRecords(array $records): bool
+    {
+        return count($records) < 2;
+    }
+
+    /** @phpstan-assert-if-false !=null $unit */
+    private function hasNoOuterEventUnit(\App\Bus\EventUnit|null $unit = null): bool
+    {
+        return $unit === null || $this->nesting->isNested();
     }
 }
