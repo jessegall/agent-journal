@@ -31,7 +31,7 @@ trait AgentStartChoiceApi
     /**
      * Makes a agent start choice of the record through AgentStartChoice::create.
      */
-    public function createAgentStartChoice(\App\Drivers\DriverKey $driver, string $model, \App\Agents\Dtos\SelectedAccount|null $account, string|null $effort): AgentStartChoice
+    public function createAgentStartChoice(\App\Drivers\DriverKey $driver, string $model, \App\Agents\Dtos\SelectedAccount|null $account = null, string|null $effort = null): AgentStartChoice
     {
         return AgentStartChoice::create($this->getKey(), $driver, $model, $account, $effort);
     }

@@ -15,7 +15,7 @@ trait TaskDependencyHistoryApi
     /**
      * Makes a task dependency history of the record through TaskDependencyHistory::create.
      */
-    public function createTaskDependencyHistory(\Domain\Tasks\Enums\TaskDependencyChange $change, \App\Actors\ActorReference $actor, string|null $reason, string|null $batchId): TaskDependencyHistory
+    public function createTaskDependencyHistory(\Domain\Tasks\Enums\TaskDependencyChange $change, \App\Actors\ActorReference $actor, string|null $reason = null, string|null $batchId = null): TaskDependencyHistory
     {
         return TaskDependencyHistory::create($this, $change, $actor, $reason, $batchId);
     }

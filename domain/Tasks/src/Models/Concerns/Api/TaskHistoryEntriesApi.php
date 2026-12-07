@@ -58,7 +58,7 @@ trait TaskHistoryEntriesApi
     /**
      * Makes a task history entry of the record through TaskHistoryEntry::create.
      */
-    public function createTaskHistoryEntry(string $id, \Domain\Tasks\Models\TaskRun|null $run, \App\Actors\ActorReference $actor, \Domain\Tasks\Enums\TaskStatus $fromStatus, string|null $text): TaskHistoryEntry
+    public function createTaskHistoryEntry(string $id, \Domain\Tasks\Models\TaskRun|null $run, \App\Actors\ActorReference $actor, \Domain\Tasks\Enums\TaskStatus $fromStatus, string|null $text = null): TaskHistoryEntry
     {
         return TaskHistoryEntry::create($id, $this, $run, $actor, $fromStatus, $text);
     }

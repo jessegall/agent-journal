@@ -49,6 +49,7 @@ final class JournalReferenceTest extends TestCase
                 && ! str_starts_with($path, 'tests/Fixtures/JournalReferences/')
                 && ! str_starts_with($path, 'tests/Architecture/FrozenModelWrites/')
                 && ! str_contains($path, '/testdata/')
+                && is_file(base_path($path))
                 && array_any(self::SOURCE_ENDINGS, fn (string $ending) => str_ends_with($path, $ending)),
         ));
     }

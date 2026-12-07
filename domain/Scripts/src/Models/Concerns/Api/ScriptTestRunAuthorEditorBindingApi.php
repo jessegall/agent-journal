@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Models\Concerns\Api;
 
+use App\Actors\ActorReference;
 use Domain\Scripts\Models\ScriptEditorBinding;
 use Illuminate\Database\Eloquent\Collection;
 

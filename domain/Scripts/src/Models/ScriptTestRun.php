@@ -10,6 +10,7 @@ use App\Actors\ActorReference;
 use App\Actors\Enums\ActorAbility;
 use App\Agents\Models\Agent;
 use App\Mcp\Concerns\Linkable;
+use App\Support\Eloquent\Attributes\ReadOnlyRelation;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Domain\Scripts\Data\CompiledScript;
@@ -143,6 +144,7 @@ final class ScriptTestRun extends JournalModel implements RootModel
      *
      * @return HasOne<ScriptEditorBinding, $this>
      */
+    #[ReadOnlyRelation]
     public function authorEditorBinding(): HasOne
     {
         return $this->hasOne(ScriptEditorBinding::class, 'actor_id', 'author_id')

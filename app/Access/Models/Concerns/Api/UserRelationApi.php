@@ -9,11 +9,11 @@ namespace App\Access\Models\Concerns\Api;
  */
 trait UserRelationApi
 {
+    use UserPresenceApi;
     use UserActivityEntriesApi;
-    use UserInboxActiveInboxMembersApi;
-    use UserInboxApi;
-    use UserInboxInboxMembersApi;
     use UserInboxMembershipsApi;
     use UserInboxMessagesApi;
-    use UserPresenceApi;
+    use UserInboxApi;
+    use UserInboxInboxMembersApi;
+    use UserInboxActiveInboxMembersApi;
 }

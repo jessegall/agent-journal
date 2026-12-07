@@ -14,6 +14,7 @@ use App\Sessions\Support\StartProfileKey;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Enums\SkillAccess;
 use App\Support\Eloquent\Accessor;
+use App\Support\Eloquent\Attributes\ReadOnlyRelation;
 use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
@@ -325,6 +326,7 @@ final class Profile extends JournalModel implements RootModel
     }
 
     /** @return HasMany<ScriptEditorBinding, $this> */
+    #[ReadOnlyRelation]
     public function scriptEditorBindings(): HasMany
     {
         return $this->hasMany(ScriptEditorBinding::class, 'source_key', 'key');
