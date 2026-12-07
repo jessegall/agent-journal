@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Notifications;
 
-use App\Notifications\Commands\ContinueNotificationRead\ContinueNotificationReadCommand;
+use App\Notifications\Commands\ContinueMarkingNotificationsRead\ContinueMarkingNotificationsReadCommand;
 use App\Notifications\Commands\MarkAllNotificationsRead\MarkAllNotificationsReadCommand;
 use App\Notifications\NotificationReceiptService;
 use Illuminate\Support\Facades\Queue;
@@ -12,8 +12,8 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
-#[TestsCommand(ContinueNotificationReadCommand::class)]
-final class ContinueNotificationReadTest extends TestCase
+#[TestsCommand(ContinueMarkingNotificationsReadCommand::class)]
+final class ContinueMarkingNotificationsReadTest extends TestCase
 {
     use RefreshHookDatabase;
 
@@ -32,7 +32,7 @@ final class ContinueNotificationReadTest extends TestCase
             ->assertNotificationUnread($firstPending)
             ->assertUnreadNotifications('Owner', 2);
 
-        $command = new ContinueNotificationReadCommand($through->scope_id);
+        $command = new ContinueMarkingNotificationsReadCommand($through->scope_id);
 
         $this->journal->assertResult(true, $this->journal->asSystem($command)->get())
             ->assertNotificationRead($firstPending)

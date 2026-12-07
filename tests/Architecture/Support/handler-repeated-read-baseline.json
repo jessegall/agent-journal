@@ -127,7 +127,7 @@
     "domain/Chat/src/Commands/PinMessage/PinMessageHandler.php: handle() $command->actor()": 2,
     "domain/Chat/src/Commands/PinMessage/PinMessageHandler.php: handle() $command->messageId": 2,
     "domain/Chat/src/Commands/PostChatMessage/PostChatMessageHandler.php: admit() $command->editorSaveVersion": 1,
-    "domain/Chat/src/Commands/React/ReactHandler.php: handle() $command->emoji": 1,
+    "domain/Chat/src/Commands/React/ReactToMessageHandler.php: handle() $command->emoji": 1,
     "domain/Chat/src/Commands/ReplaceScriptEditorChat/ReplaceScriptEditorChatHandler.php: handle() $command->profile": 1,
     "domain/Chat/src/Commands/StartAgentChat/StartAgentChatHandler.php: handle() $command->start": 1,
     "domain/Chat/src/Commands/StartChat/StartChatHandler.php: handle() $command->firstMessage": 1,

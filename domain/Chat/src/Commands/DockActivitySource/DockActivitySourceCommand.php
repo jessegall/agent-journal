@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Commands\AutoDockSource;
+namespace Domain\Chat\Commands\DockActivitySource;
 
 use App\Actors\ActorReference;
 use App\Support\Data\RecordIdentity;
@@ -15,7 +15,7 @@ use Domain\Chat\Support\Cards\DockIdentity;
  *
  * @extends ChatCommand<RecordIdentity>
  */
-final readonly class AutoDockSourceCommand extends ChatCommand
+final readonly class DockActivitySourceCommand extends ChatCommand
 {
     public function __construct(
         public string $inboxId,

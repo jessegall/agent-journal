@@ -8,7 +8,7 @@ use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Models\Message;
 use App\Support\Data\RecordIdentity;
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Commands\React\ReactCommand;
+use Domain\Chat\Commands\ReactToMessage\ReactToMessageCommand;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
@@ -43,7 +43,7 @@ final class ReactControllerReactPostTest extends GuardedRouteEntryTestCase
             '01JPAGEREQUESTINBOX0000000' => $inbox->id,
             '01JPAGEREQUESTMESSAGE00000' => $messageId,
         ])
-            ->reply(ReactCommand::class, RecordIdentity::read(new Message()->getMorphClass(), strtolower((string) Str::ulid())))
-            ->expects(ReactCommand::class, ['messageId' => $messageId, 'emoji' => '👍']);
+            ->reply(ReactToMessageCommand::class, RecordIdentity::read(new Message()->getMorphClass(), strtolower((string) Str::ulid())))
+            ->expects(ReactToMessageCommand::class, ['messageId' => $messageId, 'emoji' => '👍']);
     }
 }

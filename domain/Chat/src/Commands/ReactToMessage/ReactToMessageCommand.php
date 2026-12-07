@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Commands\React;
+namespace Domain\Chat\Commands\ReactToMessage;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
@@ -21,7 +21,7 @@ use Domain\Chat\ChatCommand;
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
 #[Authorize(MessagePolicy::class, AccessType::Create)]
-final readonly class ReactCommand extends ChatCommand
+final readonly class ReactToMessageCommand extends ChatCommand
 {
     public function __construct(public string $messageId, public string $emoji) {}
 }

@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace App\Notifications\Commands\ContinueNotificationRead;
+namespace App\Notifications\Commands\ContinueMarkingNotificationsRead;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Notifications\NotificationReceiptService;
 use Carbon\CarbonImmutable;
 
-final readonly class ContinueNotificationReadHandler implements CommandHandler
+final readonly class ContinueMarkingNotificationsReadHandler implements CommandHandler
 {
     public function __construct(private NotificationReceiptService $receipts) {}
 
-    public function handle(ContinueNotificationReadCommand $command): bool
+    public function handle(ContinueMarkingNotificationsReadCommand $command): bool
     {
         return $this->receipts->continueMarkAll($command->scopeId, CarbonImmutable::now());
     }

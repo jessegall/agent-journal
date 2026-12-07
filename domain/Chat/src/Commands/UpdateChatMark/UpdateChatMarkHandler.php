@@ -10,8 +10,8 @@ use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use Domain\Chat\Commands\AutoDockSource\AutoDockSourceCommand;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
+use Domain\Chat\Commands\DockActivitySource\DockActivitySourceCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Contracts\ActiveChatHandler;
 use Domain\Chat\Dtos\MarkChange;
@@ -63,7 +63,7 @@ final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements
     ) {}
 
     /**
-     * @return Generator<int, AutoDockSourceCommand|CreateChatMessageCommand, mixed, Option<RecordIdentity>>
+     * @return Generator<int, DockActivitySourceCommand|CreateChatMessageCommand, mixed, Option<RecordIdentity>>
      */
     public function handle(UpdateChatMarkCommand $command): Generator
     {
@@ -82,7 +82,7 @@ final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements
         }
 
         if ($change->docksSource() && ! $this->refreshes($change)) {
-            yield new AutoDockSourceCommand($change->chatId(), DockIdentity::of($change->source), $change->recipient());
+            yield new DockActivitySourceCommand($change->chatId(), DockIdentity::of($change->source), $change->recipient());
             yield new CreateChatMessageCommand(
                 $change->chatId(),
                 $change->source,

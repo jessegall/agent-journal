@@ -8,7 +8,7 @@ use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\MessageWriteTool;
 use App\Support\Data\RecordIdentity;
-use Domain\Chat\Commands\React\ReactCommand;
+use Domain\Chat\Commands\ReactToMessage\ReactToMessageCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -18,7 +18,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[Name(self::NAME)]
 #[IsIdempotent(false)]
 #[IsDestructive(false)]
-#[DispatchesCommand(ReactCommand::class)]
+#[DispatchesCommand(ReactToMessageCommand::class)]
 #[Description('React to a message with one emoji: a reply to it whose whole body is that emoji.')]
 final class MessageReactionTool extends MessageWriteTool
 {
@@ -37,9 +37,9 @@ final class MessageReactionTool extends MessageWriteTool
         ];
     }
 
-    protected function command(ToolArgumentSet $arguments): ReactCommand
+    protected function command(ToolArgumentSet $arguments): ReactToMessageCommand
     {
-        return new ReactCommand($arguments->ulid('message_id'), $arguments->text('emoji'));
+        return new ReactToMessageCommand($arguments->ulid('message_id'), $arguments->text('emoji'));
     }
 
     /**

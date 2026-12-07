@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Commands\React;
+namespace Domain\Chat\Commands\ReactToMessage;
 
 use App\Bus\Child;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
@@ -16,7 +16,7 @@ use Domain\Chat\Exceptions\ReactionRefused;
 use Domain\Chat\Support\Emoji;
 use Generator;
 
-final readonly class ReactHandler extends ChatCommandHandler
+final readonly class ReactToMessageHandler extends ChatCommandHandler
 {
     /**
      * @param  MessageResolver<Message>  $message
@@ -35,7 +35,7 @@ final readonly class ReactHandler extends ChatCommandHandler
      *
      * @throws ReactionRefused
      */
-    public function handle(ReactCommand $command): Generator
+    public function handle(ReactToMessageCommand $command): Generator
     {
         if (! Emoji::isOne($command->emoji)) {
             throw ReactionRefused::notOneEmoji();

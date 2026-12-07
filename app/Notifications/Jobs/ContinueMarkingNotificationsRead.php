@@ -6,14 +6,14 @@ namespace App\Notifications\Jobs;
 
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
-use App\Notifications\Commands\ContinueNotificationRead\ContinueNotificationReadCommand;
+use App\Notifications\Commands\ContinueMarkingNotificationsRead\ContinueMarkingNotificationsReadCommand;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Foundation\Queue\Queueable;
 
 /**
  * Marks one batch from the recipient's saved watermark.
  */
-final class ContinueNotificationRead implements ShouldQueueAfterCommit
+final class ContinueMarkingNotificationsRead implements ShouldQueueAfterCommit
 {
     use Queueable;
 
@@ -24,7 +24,7 @@ final class ContinueNotificationRead implements ShouldQueueAfterCommit
         $commands->runAsJournal(
             CommandEntry::EngineCleanup,
             'continue marking notifications read',
-            new ContinueNotificationReadCommand($this->scopeId),
+            new ContinueMarkingNotificationsReadCommand($this->scopeId),
         );
     }
 }

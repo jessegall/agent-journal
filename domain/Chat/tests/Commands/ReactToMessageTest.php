@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Commands;
 
 use App\Messages\Models\Message;
-use Domain\Chat\Commands\React\ReactCommand;
+use Domain\Chat\Commands\ReactToMessage\ReactToMessageCommand;
 use Domain\Chat\Exceptions\ReactionRefused;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Domain\Chat\Tests\TestCase;
@@ -16,8 +16,8 @@ use Tests\Support\Entries\Attributes\TestsCommand;
  * A member reacts to a message with one emoji, sent as a reply to it in its inbox; anything but one emoji is refused
  * and sends nothing.
  */
-#[TestsCommand(ReactCommand::class)]
-final class ReactTest extends TestCase
+#[TestsCommand(ReactToMessageCommand::class)]
+final class ReactToMessageTest extends TestCase
 {
     use CommitsHookRecords;
 
@@ -41,7 +41,7 @@ final class ReactTest extends TestCase
 
     public function test_a_reaction_is_one_emoji_sent_as_a_reply_to_the_message(): void
     {
-        $replyId = $this->journal->run(new ReactCommand($this->message->id, '👍'))->get()->id;
+        $replyId = $this->journal->run(new ReactToMessageCommand($this->message->id, '👍'))->get()->id;
 
         $reply = Message::query()->findOrFail($replyId);
 
@@ -53,7 +53,7 @@ final class ReactTest extends TestCase
         $chatId = $this->message->inbox_id;
         $planner = $this->journal->agentCalled('Planner');
 
-        $this->journal->runAs('Owner', new ReactCommand($this->message->id, '👍'));
+        $this->journal->runAs('Owner', new ReactToMessageCommand($this->message->id, '👍'));
 
         $this->assertSame(0, Message::query()->inInbox($chatId)->unreadBy($planner)->count());
     }
@@ -66,7 +66,7 @@ final class ReactTest extends TestCase
             '',
         ] as $emoji) {
             $this->assertThrows(
-                fn () => $this->journal->run(new ReactCommand($this->message->id, $emoji)),
+                fn () => $this->journal->run(new ReactToMessageCommand($this->message->id, $emoji)),
                 ReactionRefused::class,
             );
         }
