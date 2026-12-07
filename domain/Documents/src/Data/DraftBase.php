@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Data;
 
-final readonly class DraftBase
+use Spatie\LaravelData\Data;
+
+final class DraftBase extends Data
 {
     public function __construct(
-        public string $documentId,
-        public int $baseRevisionNumber,
+        public readonly string $documentId,
+        public readonly int $baseRevisionNumber,
     ) {}
 }

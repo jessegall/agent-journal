@@ -11,9 +11,8 @@ use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * Every concrete class declared in a Data or a Values namespace, with its full name and the folder word it sits under,
- * so a test can ask whether it is a Spatie data class; a builder named for the Data it fills (*DataFields) and the
- * Laravel Data support in a Data folder's Casts, Transformers, Validation, Normalizers or Mappers folder are left out.
+ * Every concrete class of a Data or Values namespace, with the folder word it sits under, so a test can ask whether
+ * it is a Spatie data class; *DataFields builders and the Laravel Data support folders (SUPPORT_FOLDERS) are left out.
  *
  * @implements FileScan<array{line: int, class: string, folder: string}>
  */
@@ -21,11 +20,11 @@ final readonly class DataClassScan implements FileScan
 {
     private const array FOLDERS = ['Data', 'Values'];
 
-    private const array SUPPORT_FOLDERS = ['Attributes', 'Casts', 'Transformers', 'Validation', 'Normalizers', 'Mappers'];
+    private const array SUPPORT_FOLDERS = ['Attributes', 'Casts', 'Transformers', 'Validation', 'Normalizers', 'Mappers', 'Pipes'];
 
     public function key(): string
     {
-        return 'data-classes-2';
+        return 'data-classes-3';
     }
 
     public function resultsIn(ParsedFile $file): array

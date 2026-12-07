@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Processes\Data;
 
-final readonly class ReaderRequest
+use Spatie\LaravelData\Data;
+
+final class ReaderRequest extends Data
 {
     public function __construct(
-        public string $projectId,
-        public string $shellRequestId,
+        public readonly string $projectId,
+        public readonly string $shellRequestId,
     ) {}
 }

@@ -6,14 +6,15 @@ namespace Domain\Documents\Data;
 
 use App\Actors\ActorReference;
 use Domain\Documents\Enums\AttentionStatus;
+use Spatie\LaravelData\Data;
 
-final readonly class Publication
+final class Publication extends Data
 {
     public function __construct(
-        public string $id,
-        public string $number,
-        public PublicationText $publicationText,
-        public ActorReference $creator,
-        public AttentionStatus $attention,
+        public readonly string $id,
+        public readonly string $number,
+        public readonly PublicationText $publicationText,
+        public readonly ActorReference $creator,
+        public readonly AttentionStatus $attention,
     ) {}
 }

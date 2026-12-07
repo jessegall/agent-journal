@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Data;
 
-final readonly class PublicationText
+use Spatie\LaravelData\Data;
+
+final class PublicationText extends Data
 {
     public function __construct(
-        public string $title,
-        public string $abstract,
-        public string $body,
+        public readonly string $title,
+        public readonly string $abstract,
+        public readonly string $body,
     ) {}
 }
