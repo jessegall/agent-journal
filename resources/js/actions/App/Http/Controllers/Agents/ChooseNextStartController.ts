@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Agents\ChooseNextStartController::__invoke
-* @see app/Http/Controllers/Agents/ChooseNextStartController.php:17
+* @see Http/Controllers/Agents/ChooseNextStartController.php:17
 * @route '/agents/{agent}/next-start'
 */
 const ChooseNextStartController = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ChooseNextStartController.definition = {
 
 /**
 * @see \App\Http\Controllers\Agents\ChooseNextStartController::__invoke
-* @see app/Http/Controllers/Agents/ChooseNextStartController.php:17
+* @see Http/Controllers/Agents/ChooseNextStartController.php:17
 * @route '/agents/{agent}/next-start'
 */
 ChooseNextStartController.url = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ ChooseNextStartController.url = (args: { agent: string | number } | [agent: stri
 
 /**
 * @see \App\Http\Controllers\Agents\ChooseNextStartController::__invoke
-* @see app/Http/Controllers/Agents/ChooseNextStartController.php:17
+* @see Http/Controllers/Agents/ChooseNextStartController.php:17
 * @route '/agents/{agent}/next-start'
 */
 ChooseNextStartController.post = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ ChooseNextStartController.post = (args: { agent: string | number } | [agent: str
 
 /**
 * @see \App\Http\Controllers\Agents\ChooseNextStartController::__invoke
-* @see app/Http/Controllers/Agents/ChooseNextStartController.php:17
+* @see Http/Controllers/Agents/ChooseNextStartController.php:17
 * @route '/agents/{agent}/next-start'
 */
 const ChooseNextStartControllerForm = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const ChooseNextStartControllerForm = (args: { agent: string | number } | [agent
 
 /**
 * @see \App\Http\Controllers\Agents\ChooseNextStartController::__invoke
-* @see app/Http/Controllers/Agents/ChooseNextStartController.php:17
+* @see Http/Controllers/Agents/ChooseNextStartController.php:17
 * @route '/agents/{agent}/next-start'
 */
 ChooseNextStartControllerForm.post = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

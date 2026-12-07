@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
@@ -37,7 +38,7 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class ShellCommandClassification extends JournalModel implements EventSource, ProjectOwned
+final class ShellCommandClassification extends JournalModel implements EventSource, ProjectOwned, RootModel
 {
     use Linkable;
     use ProjectMembership;

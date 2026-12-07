@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Data\ResultSource;
 use App\Processes\Dtos\PublishedResult;
@@ -38,7 +39,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class ResultReceipt extends JournalModel implements ProjectOwned
+final class ResultReceipt extends JournalModel implements ProjectOwned, RootModel
 {
     use Linkable;
     use ProjectMembership;

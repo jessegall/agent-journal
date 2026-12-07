@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\ReplayResultPageController::__invoke
-* @see app/Http/Controllers/ReplayResultPageController.php:16
+* @see Http/Controllers/ReplayResultPageController.php:16
 * @route '/processes/segments/{segment}/result/replay'
 */
 const ReplayResultPageController = (args: { segment: string | number } | [segment: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ReplayResultPageController.definition = {
 
 /**
 * @see \App\Http\Controllers\ReplayResultPageController::__invoke
-* @see app/Http/Controllers/ReplayResultPageController.php:16
+* @see Http/Controllers/ReplayResultPageController.php:16
 * @route '/processes/segments/{segment}/result/replay'
 */
 ReplayResultPageController.url = (args: { segment: string | number } | [segment: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ ReplayResultPageController.url = (args: { segment: string | number } | [segment:
 
 /**
 * @see \App\Http\Controllers\ReplayResultPageController::__invoke
-* @see app/Http/Controllers/ReplayResultPageController.php:16
+* @see Http/Controllers/ReplayResultPageController.php:16
 * @route '/processes/segments/{segment}/result/replay'
 */
 ReplayResultPageController.post = (args: { segment: string | number } | [segment: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ ReplayResultPageController.post = (args: { segment: string | number } | [segment
 
 /**
 * @see \App\Http\Controllers\ReplayResultPageController::__invoke
-* @see app/Http/Controllers/ReplayResultPageController.php:16
+* @see Http/Controllers/ReplayResultPageController.php:16
 * @route '/processes/segments/{segment}/result/replay'
 */
 const ReplayResultPageControllerForm = (args: { segment: string | number } | [segment: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const ReplayResultPageControllerForm = (args: { segment: string | number } | [se
 
 /**
 * @see \App\Http\Controllers\ReplayResultPageController::__invoke
-* @see app/Http/Controllers/ReplayResultPageController.php:16
+* @see Http/Controllers/ReplayResultPageController.php:16
 * @route '/processes/segments/{segment}/result/replay'
 */
 ReplayResultPageControllerForm.post = (args: { segment: string | number } | [segment: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
