@@ -31,13 +31,13 @@ final class IssueProjectExportAttemptTest extends TestCase
         );
     }
 
-    public function test_a_new_request_ends_the_earlier_one(): void
+    public function test_a_new_request_ends_the_open_one(): void
     {
-        $earlier = $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand('digest-1', null))->get()->id;
+        $firstAttempt = $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand('digest-1', null))->get()->id;
 
         $this->journal->asOwner(new IssueProjectExportAttemptCommand('digest-2', null));
 
-        $ended = ProjectExportAttempt::query()->acrossActors()->findOrFail($earlier);
+        $ended = ProjectExportAttempt::query()->acrossActors()->findOrFail($firstAttempt);
         $this->assertSame([ProjectExportAttemptStatus::Cancelled, null], [$ended->status, $ended->code_digest]);
     }
 }

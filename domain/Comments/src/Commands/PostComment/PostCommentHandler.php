@@ -8,7 +8,7 @@ use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use Domain\Comments\Commands\SubmitComment\SubmitCommentCommand;
 use Domain\Comments\Commands\Support\CommentCommandHandler;
-use Domain\Comments\Dtos\Support\CommentPlace;
+use Domain\Comments\Dtos\Support\CommentPosition;
 use Generator;
 
 /**
@@ -25,7 +25,7 @@ final readonly class PostCommentHandler extends CommentCommandHandler
         return yield from Child::result(new SubmitCommentCommand(
             $command->target,
             body: $command->body,
-            place: CommentPlace::wholeRecord(),
+            position: CommentPosition::wholeRecord(),
             submissionKey: $command->submissionKey,
         ));
     }

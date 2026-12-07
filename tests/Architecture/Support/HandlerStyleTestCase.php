@@ -21,7 +21,7 @@ abstract class HandlerStyleTestCase extends TestCase
 
     public function test_the_fixture_names_the_findings_for_this_rule(): void
     {
-        $counts = HandlerStyleFindings::in([base_path(self::FIXTURE)]);
+        $counts = HandlerStyleReport::in([base_path(self::FIXTURE)]);
 
         $this->assertSame(static::FINDINGS, $counts[static::RULE] ?? []);
     }
@@ -29,7 +29,7 @@ abstract class HandlerStyleTestCase extends TestCase
     #[TimeLimit(seconds: 30, reason: 'Reads every application and domain handler through the scan cache.')]
     public function test_the_handler_findings_match_the_baseline(): void
     {
-        $counts = HandlerStyleFindings::in([app_path(), ...DomainFileReader::domainCode()]);
+        $counts = HandlerStyleReport::in([app_path(), ...DomainFileReader::domainCode()]);
         $found = $counts[static::RULE] ?? [];
         $allowed = self::baselineAt($this->baseline());
 

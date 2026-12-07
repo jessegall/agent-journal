@@ -23,7 +23,7 @@ final class HandlerQueryGuardTest extends TestCase
         $this->assertThrows($handler->startByStaticCall(...), HandlerStartedQuery::class);
     }
 
-    public function test_a_class_that_is_no_handler_may_start_a_query(): void
+    public function test_a_class_that_is_no_handler_starts_a_query(): void
     {
         $this->assertInstanceOf(JournalBuilder::class, new QueryingReader()->startByQuery());
     }

@@ -11,6 +11,7 @@ namespace Domain\Documents\Models\Concerns\Api;
  */
 trait DocumentRelationApi
 {
+    use DocumentClosesLastFirstApi;
     use DocumentDraftApi;
     use DocumentRevisionsApi;
     use DocumentClosesApi;

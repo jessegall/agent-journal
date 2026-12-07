@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\HandlerStringAnswerScan;
+use Tests\Architecture\Support\HandlerStringResultScan;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -15,13 +15,13 @@ use Tests\Support\TimeLimits\TimeLimit;
  * shrinks.
  */
 #[TimeLimit(seconds: 30, reason: 'It parses every PHP file of the app and the domains.')]
-final class HandlerRecordAnswerTest extends TestCase
+final class HandlerRecordResultTest extends TestCase
 {
-    private const string FIXTURES = 'tests/Fixtures/HandlerRecordAnswers';
+    private const string FIXTURES = 'tests/Fixtures/HandlerRecordResults';
 
-    private const string BASELINE = 'tests/Architecture/Support/handler-string-answer-baseline.json';
+    private const string BASELINE = 'tests/Architecture/Support/handler-string-result-baseline.json';
 
-    public function test_a_string_answer_is_found_and_a_record_answer_passes(): void
+    public function test_a_string_result_is_found_and_a_record_result_passes(): void
     {
         $found = array_keys(self::findingsIn([base_path(self::FIXTURES)]));
 
@@ -31,7 +31,7 @@ final class HandlerRecordAnswerTest extends TestCase
         ], $found);
     }
 
-    public function test_only_the_handlers_in_the_baseline_answer_with_a_string(): void
+    public function test_only_the_handlers_in_the_baseline_return_a_string(): void
     {
         $folders = [app_path(), ...DomainFileReader::domainCode()];
 
@@ -53,7 +53,7 @@ final class HandlerRecordAnswerTest extends TestCase
     {
         $found = [];
 
-        foreach (ScanCache::findingsInFolders(new HandlerStringAnswerScan(), $folders) as $path => $faults) {
+        foreach (ScanCache::findingsInFolders(new HandlerStringResultScan(), $folders) as $path => $faults) {
             foreach ($faults as $fault) {
                 $key = self::relativeOf($path).': '.$fault;
                 $found[$key] = ($found[$key] ?? 0) + 1;
@@ -74,6 +74,6 @@ final class HandlerRecordAnswerTest extends TestCase
 
     private static function fixtureFinding(string $file): string
     {
-        return self::FIXTURES."/{$file}: ".HandlerStringAnswerScan::FAULT;
+        return self::FIXTURES."/{$file}: ".HandlerStringResultScan::FAULT;
     }
 }

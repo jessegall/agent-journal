@@ -68,7 +68,7 @@ final class TerminalOutputResolver extends PageDataResolver implements ScrollPag
         $fragments = [];
         $starts = [];
         $ends = [];
-        $hasEarlier = false;
+        $hasOlder = false;
 
         foreach ($this->occurrence->streams() as $stream) {
             $available = $this->availableOf($stream);
@@ -77,7 +77,7 @@ final class TerminalOutputResolver extends PageDataResolver implements ScrollPag
             $fragment = $this->fragment($stream, $start, $end);
             $ends[] = new StreamPositionData($stream, $fragment->endByte ?? $start);
             $starts[] = new StreamPositionData($stream, $start);
-            $hasEarlier = $hasEarlier || $start > 0;
+            $hasOlder = $hasOlder || $start > 0;
 
             if ($fragment !== null) {
                 $fragments[] = $fragment;
@@ -92,7 +92,7 @@ final class TerminalOutputResolver extends PageDataResolver implements ScrollPag
             'fragments' => $fragments,
             'starts' => $starts,
             'ends' => $ends,
-            'earlier' => $this->earlierToken($hasEarlier, $starts),
+            'older' => $this->olderToken($hasOlder, $starts),
             'later' => $this->positionToken(TerminalDirection::Later, $ends),
         ]);
     }
@@ -104,7 +104,7 @@ final class TerminalOutputResolver extends PageDataResolver implements ScrollPag
 
     public function pagesAround(mixed $page): ScrollMetadata
     {
-        return new ScrollMetadata($this->scope->position, $page->earlier, $page->later, $this->token ?? 1);
+        return new ScrollMetadata($this->scope->position, $page->older, $page->later, $this->token ?? 1);
     }
 
     private function availableOf(OutputStream $stream): int
@@ -119,13 +119,13 @@ final class TerminalOutputResolver extends PageDataResolver implements ScrollPag
     /**
      * @param  list<StreamPositionData>  $starts
      */
-    private function earlierToken(bool $hasEarlier, array $starts): string|null
+    private function olderToken(bool $hasOlder, array $starts): string|null
     {
-        if (! $hasEarlier) {
+        if (! $hasOlder) {
             return null;
         }
 
-        return $this->positionToken(TerminalDirection::Earlier, $starts);
+        return $this->positionToken(TerminalDirection::Older, $starts);
     }
 
     private function anchoredEnd(OutputStream $stream, int $available): int
@@ -148,7 +148,7 @@ final class TerminalOutputResolver extends PageDataResolver implements ScrollPag
         $offset = min($this->position->offsetOf($stream), $available);
 
         return match ($this->position->direction) {
-            TerminalDirection::Earlier => self::aligned(max(0, $offset - 1)),
+            TerminalDirection::Older => self::aligned(max(0, $offset - 1)),
             TerminalDirection::Later => self::aligned($offset),
         };
     }
@@ -164,7 +164,7 @@ final class TerminalOutputResolver extends PageDataResolver implements ScrollPag
             return null;
         }
 
-        if ($this->position?->direction === TerminalDirection::Earlier && $this->position->offsetOf($stream) === 0) {
+        if ($this->position?->direction === TerminalDirection::Older && $this->position->offsetOf($stream) === 0) {
             return null;
         }
 

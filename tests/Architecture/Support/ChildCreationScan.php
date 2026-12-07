@@ -18,7 +18,7 @@ use Tests\Support\ScanCache\ParsedFile;
  *
  * @implements FileScan<string>
  */
-final readonly class ChildConstructionScan implements FileScan
+final readonly class ChildCreationScan implements FileScan
 {
     public function key(): string
     {

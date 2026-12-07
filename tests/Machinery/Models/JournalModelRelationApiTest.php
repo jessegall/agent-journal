@@ -77,7 +77,7 @@ final class JournalModelRelationApiTest extends TestCase
         }
 
         try {
-            $answer = DB::transaction(static fn () => $method->invokeOn($record, ...self::argumentsOf($method)));
+            $result = DB::transaction(static fn () => $method->invokeOn($record, ...self::argumentsOf($method)));
         } catch (ModelNotFoundException) {
             return self::refuses($method) ? '' : 'refused';
         } catch (MissingAttributeException $missing) {
@@ -88,9 +88,9 @@ final class JournalModelRelationApiTest extends TestCase
 
         return match (true) {
             self::refuses($method) => 'did not refuse',
-            str_starts_with($name, 'has') => $answer === false ? '' : 'did not answer no',
-            str_starts_with($name, 'count') => $answer === 0 ? '' : 'did not count zero',
-            default => $answer instanceof Collection && $answer->isEmpty() ? '' : 'did not give an empty collection',
+            str_starts_with($name, 'has') => $result === false ? '' : 'did not answer no',
+            str_starts_with($name, 'count') => $result === 0 ? '' : 'did not count zero',
+            default => $result instanceof Collection && $result->isEmpty() ? '' : 'did not give an empty collection',
         };
     }
 

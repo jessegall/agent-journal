@@ -63,12 +63,12 @@ final readonly class StoredSkillWriter
         $found = $this->request->forActorRequest($author, $requestId)->optional()->resolve();
 
         if ($found->isDefined()) {
-            $earlier = $found->get();
+            $repeatedRequest = $found->get();
 
-            if ($earlier->hasInputDigest($inputDigest)) {
-                $earlierRevision = $earlier->revision()->firstOrFail();
+            if ($repeatedRequest->hasInputDigest($inputDigest)) {
+                $repeatedRevision = $repeatedRequest->revision()->firstOrFail();
 
-                return $this->resultOf($earlierRevision, $requestId);
+                return $this->resultOf($repeatedRevision, $requestId);
             }
 
             throw SkillRequestReused::for($requestId);
@@ -103,17 +103,17 @@ final readonly class StoredSkillWriter
      */
     public function restoreFrom(
         Skill $skill,
-        SkillRevision $earlier,
+        SkillRevision $repeatedRequest,
         SkillCondition $condition,
         ActorReference $author,
     ): SkillRevision {
         return $this->appendRevision(
             $skill,
-            $earlier->draft,
+            $repeatedRequest->draft,
             $condition,
             $author,
-            $earlier->source_key,
-            $earlier->source_digest,
+            $repeatedRequest->source_key,
+            $repeatedRequest->source_digest,
         );
     }
 

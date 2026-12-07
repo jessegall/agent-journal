@@ -58,14 +58,14 @@ final readonly class SeparateTransactionListener implements Pipe
                     continue;
                 }
 
-                $earlier = Option::fromArraysValue($inTransaction, $event)->getOrElse([]);
+                $takenListeners = Option::fromArraysValue($inTransaction, $event)->getOrElse([]);
 
                 $this->assertTransactionListener(
                     $declarations,
                     $event,
                     $listener,
                     $transactionClass,
-                    $earlier,
+                    $takenListeners,
                 );
 
                 $inTransaction[$event][] = $listener;
@@ -122,7 +122,7 @@ final readonly class SeparateTransactionListener implements Pipe
 
     /**
      * @param  Reflector<object>  $class
-     * @param  list<string>  $earlier  the event's transaction listeners already taken
+     * @param  list<string>  $takenListeners  the event's transaction listeners already taken
      *
      * @throws InvalidListener
      */
@@ -131,7 +131,7 @@ final readonly class SeparateTransactionListener implements Pipe
         string $event,
         string $listener,
         Reflector $class,
-        array $earlier,
+        array $takenListeners,
     ): void {
         foreach (self::DEFERRING_INTERFACES as $interface) {
             if ($class->implements($interface)) {
@@ -139,7 +139,7 @@ final readonly class SeparateTransactionListener implements Pipe
             }
         }
 
-        if (in_array($listener, $earlier, true)) {
+        if (in_array($listener, $takenListeners, true)) {
             throw InvalidListener::twiceInTransaction($listener, $event);
         }
 

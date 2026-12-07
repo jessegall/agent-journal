@@ -53,12 +53,12 @@ final class ModelReadTest extends TestCase
      */
     public static function findingsIn(array $folders): array
     {
-        $facts = ScanCache::findingsInFolders(new ModelReadScan(), $folders);
-        $roots = self::rootsIn($facts);
+        $factsByFile = ScanCache::findingsInFolders(new ModelReadScan(), $folders);
+        $roots = self::rootsIn($factsByFile);
         $found = [];
 
-        foreach ($facts as $path => $said) {
-            foreach ($said as $fact) {
+        foreach ($factsByFile as $path => $facts) {
+            foreach ($facts as $fact) {
                 [$type, $subject] = explode(':', $fact, 2);
                 $finding = self::findingOf($type, $subject, $roots);
 
@@ -86,15 +86,15 @@ final class ModelReadTest extends TestCase
     }
 
     /**
-     * @param  array<string, list<string>>  $facts
+     * @param  array<string, list<string>>  $factsByFile
      * @return array<string, true>
      */
-    private static function rootsIn(array $facts): array
+    private static function rootsIn(array $factsByFile): array
     {
         $roots = [];
 
-        foreach ($facts as $said) {
-            foreach ($said as $fact) {
+        foreach ($factsByFile as $facts) {
+            foreach ($facts as $fact) {
                 if (str_starts_with($fact, 'root:')) {
                     $roots[substr($fact, 5)] = true;
                 }

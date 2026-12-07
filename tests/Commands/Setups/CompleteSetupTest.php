@@ -33,7 +33,7 @@ final class CompleteSetupTest extends TestCase
         $this->assertNotNull($run->completed_at);
     }
 
-    public function test_finishing_from_an_earlier_step_is_refused(): void
+    public function test_finishing_from_a_previous_step_is_refused(): void
     {
         $run = $this->offeredRun();
 

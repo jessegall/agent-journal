@@ -8,7 +8,7 @@ use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use Domain\Comments\Commands\SubmitComment\SubmitCommentCommand;
 use Domain\Comments\Commands\Support\CommentCommandHandler;
-use Domain\Comments\Dtos\Support\CommentPlace;
+use Domain\Comments\Dtos\Support\CommentPosition;
 use Generator;
 
 /**
@@ -22,12 +22,12 @@ final readonly class PostTextCommentHandler extends CommentCommandHandler
      */
     public function handle(PostTextCommentCommand $command): Generator
     {
-        $position = CommentPlace::inText($command->range);
+        $position = CommentPosition::inText($command->range);
 
         return yield from Child::result(new SubmitCommentCommand(
             $command->target,
             body: $command->body,
-            place: $position,
+            position: $position,
             submissionKey: $command->submissionKey,
         ));
     }

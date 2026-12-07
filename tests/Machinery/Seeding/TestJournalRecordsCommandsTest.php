@@ -221,7 +221,7 @@ final class TestJournalRecordsCommandsTest extends TestCase
         );
     }
 
-    public function test_an_identity_reply_to_a_command_that_answers_with_a_record_comes_back_as_that_identity(): void
+    public function test_an_identity_reply_to_a_command_that_returns_a_record_comes_back_as_that_identity(): void
     {
         $this->journal->owner()->agent('Ada')->sharedInbox('Owner', 'Ada')->recordCommands();
         $inbox = RecordIdentity::read(new Inbox()->getMorphClass(), strtolower((string) Str::ulid()));

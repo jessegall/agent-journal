@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
-use App\Agents\Models\Concerns\Api\EngineDiagnosticsRelationApi;
-use App\Agents\Resources\EngineDiagnosticsResource;
+use App\Agents\Models\Concerns\Api\StackMeasurementLogRelationApi;
+use App\Agents\Resources\StackMeasurementLogResource;
 use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\Contracts\RootModel;
@@ -28,9 +28,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @mixin \Eloquent
  */
 #[Table('engine_diagnostics')]
-final class EngineDiagnostics extends JournalModel implements RootModel
+final class StackMeasurementLog extends JournalModel implements RootModel
 {
-    use EngineDiagnosticsRelationApi;
+    use StackMeasurementLogRelationApi;
     use InsertsAbsentRecords;
     use Linkable;
 
@@ -61,9 +61,9 @@ final class EngineDiagnostics extends JournalModel implements RootModel
     /**
      * The row as its one Resource, the value it is sent out as.
      */
-    public function asResource(): EngineDiagnosticsResource
+    public function asResource(): StackMeasurementLogResource
     {
-        return EngineDiagnosticsResource::from($this);
+        return StackMeasurementLogResource::from($this);
     }
 
     // ----------[ Relations ]----------

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Tests\Fixtures\HandlerRecordAnswers;
+namespace Tests\Fixtures\HandlerRecordResults;
 
 /**
  * Answers with the id of what it made, which the check refuses.
  */
-final class StringAnswerHandler
+final class StringResultHandler
 {
     public function handle(): string
     {

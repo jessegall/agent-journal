@@ -21,7 +21,7 @@ final class RelationQueryTest extends TestCase
 
     private const string BASELINE = 'tests/Architecture/Support/relation-query-baseline.json';
 
-    public function test_a_query_on_a_relation_outside_its_model_is_found_and_the_models_own_query_is_not(): void
+    public function test_a_query_on_a_relation_outside_its_model_is_found_and_the_query_inside_the_model_is_not(): void
     {
         $expected = ['tests/Fixtures/RelationQueries/Readers/NoteReader.php: queries the relation lines'];
 
@@ -50,12 +50,12 @@ final class RelationQueryTest extends TestCase
      */
     public static function findingsIn(array $folders): array
     {
-        $facts = ScanCache::findingsInFolders(new RelationQueryScan(), $folders);
-        $relations = self::relationsIn($facts);
+        $factsByFile = ScanCache::findingsInFolders(new RelationQueryScan(), $folders);
+        $relations = self::relationsIn($factsByFile);
         $found = [];
 
-        foreach ($facts as $path => $said) {
-            foreach ($said as $fact) {
+        foreach ($factsByFile as $path => $facts) {
+            foreach ($facts as $fact) {
                 [$type, $name] = explode(':', $fact, 2);
 
                 if ($type === 'query' && isset($relations[$name])) {
@@ -70,15 +70,15 @@ final class RelationQueryTest extends TestCase
     }
 
     /**
-     * @param  array<string, list<string>>  $facts
+     * @param  array<string, list<string>>  $factsByFile
      * @return array<string, true>
      */
-    private static function relationsIn(array $facts): array
+    private static function relationsIn(array $factsByFile): array
     {
         $relations = [];
 
-        foreach ($facts as $said) {
-            foreach ($said as $fact) {
+        foreach ($factsByFile as $facts) {
+            foreach ($facts as $fact) {
                 if (str_starts_with($fact, 'relation:')) {
                     $relations[substr($fact, strlen('relation:'))] = true;
                 }

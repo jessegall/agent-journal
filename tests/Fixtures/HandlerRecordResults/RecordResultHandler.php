@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Tests\Fixtures\HandlerRecordAnswers;
+namespace Tests\Fixtures\HandlerRecordResults;
 
 use App\Inboxes\Models\Inbox;
 
 /**
  * Answers with the record itself, which passes.
  */
-final class RecordAnswerHandler
+final class RecordResultHandler
 {
     public function handle(Inbox $inbox): Inbox
     {

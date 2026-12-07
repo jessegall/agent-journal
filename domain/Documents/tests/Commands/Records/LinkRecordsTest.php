@@ -58,7 +58,7 @@ final class LinkRecordsTest extends TestCase
         $this->assertTrue(Link::query()->withSourceKey(Report::linkType(), $report->id)->exists());
     }
 
-    public function test_a_report_an_earlier_action_made_is_no_source(): void
+    public function test_a_report_a_previous_action_made_is_no_source(): void
     {
         $this->journal->owner();
         $localId = TestProjectFactory::local()->id;

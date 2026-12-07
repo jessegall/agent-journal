@@ -134,13 +134,13 @@ final class CurrentProject implements CurrentProjectContract
      */
     public function within(ProjectSelection $selection, Closure $work): mixed
     {
-        $earlier = $this->pinned;
+        $previousPinned = $this->pinned;
         $this->pinned = new Some($selection);
 
         try {
             return $work();
         } finally {
-            $this->pinned = $earlier;
+            $this->pinned = $previousPinned;
         }
     }
 

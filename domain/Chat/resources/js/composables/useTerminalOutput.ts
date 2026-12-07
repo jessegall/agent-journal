@@ -192,7 +192,7 @@ export function useTerminalOutput(
         }
     }
 
-    function earlier(): void {
+    function older(): void {
         if (hasHiddenLines.value) {
             shownLimit.value += initialLineLimit;
             return;
@@ -250,5 +250,5 @@ export function useTerminalOutput(
         router.replaceProp(scope.status, undefined);
     });
 
-    return { current, lines, run, parameters, refused, failed, hasHiddenLines, earlier, retry, wake, restore, keepPosition };
+    return { current, lines, run, parameters, refused, failed, hasHiddenLines, older, retry, wake, restore, keepPosition };
 }

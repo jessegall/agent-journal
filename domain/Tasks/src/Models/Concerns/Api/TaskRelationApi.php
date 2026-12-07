@@ -16,6 +16,7 @@ trait TaskRelationApi
     use TaskLogEntriesApi;
     use TaskHistoryEntriesApi;
     use TaskWaitsApi;
+    use TaskDependentWaitsApi;
     use TaskStartWaitsApi;
     use TaskOpenStartWaitsApi;
 }

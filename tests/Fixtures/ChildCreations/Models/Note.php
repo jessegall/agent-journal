@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Fixtures\ChildConstructions\Models;
+namespace Tests\Fixtures\ChildCreations\Models;
 
 /**
  * A child that only its notebook makes; its own file may build itself.

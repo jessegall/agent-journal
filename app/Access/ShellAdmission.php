@@ -123,10 +123,10 @@ final readonly class ShellAdmission implements ShellAdmissionContract
 
         $actor = $this->actors->actor();
         // A request key answers once for its own actor in the selected project; another's same key is its own.
-        $earlier = $this->run->forAdmission($actor, $requestKey)->optional()->resolve();
+        $previousRun = $this->run->forAdmission($actor, $requestKey)->optional()->resolve();
 
-        if ($earlier->isDefined()) {
-            return $this->repeated($earlier->get(), $tree, $line, $admitting, $actor);
+        if ($previousRun->isDefined()) {
+            return $this->repeated($previousRun->get(), $tree, $line, $admitting, $actor);
         }
 
         return $this->classifyAndAdmit($tree, $admitting, $actor, $requestKey);
@@ -415,9 +415,9 @@ final readonly class ShellAdmission implements ShellAdmissionContract
                 fn () => $this->createdRun($actor, $requestKey, $tree, $classification, $context, $plan, $policy),
             );
         } catch (UniqueConstraintViolationException) {
-            $earlier = $this->run->forAdmission($actor, $requestKey)->one()->resolve();
+            $previousRun = $this->run->forAdmission($actor, $requestKey)->one()->resolve();
 
-            return $this->repeated($earlier, $tree, $tree->source, $context, $actor);
+            return $this->repeated($previousRun, $tree, $tree->source, $context, $actor);
         }
 
         $run = $this->runOf($stored, $plan, $tree, $actor, array_values(array_unique($references)));
@@ -430,15 +430,15 @@ final readonly class ShellAdmission implements ShellAdmissionContract
      * in differs, or the run went stale.
      */
     private function repeated(
-        ProcessRun $earlier,
+        ProcessRun $previousRun,
         ShellTree $tree,
         string $line,
         ExecutionContext $context,
         ActorReference $actor,
     ): AccessAdmissionResult {
-        $isSameCall = hash_equals($earlier->source_digest, hash('sha256', $line))
-            && $earlier->dialect === $tree->dialect
-            && $earlier->working_folder === $context->workingFolder;
+        $isSameCall = hash_equals($previousRun->source_digest, hash('sha256', $line))
+            && $previousRun->dialect === $tree->dialect
+            && $previousRun->working_folder === $context->workingFolder;
 
         if (! $isSameCall) {
             $reason = AgentText::of('core.shell.key_reused');
@@ -446,8 +446,8 @@ final readonly class ShellAdmission implements ShellAdmissionContract
             return $this->refused(AdmissionRefusalCode::RuleRevisionChanged, $tree, $reason, $this->newKey());
         }
 
-        if ($earlier->isStale()) {
-            $agentText = AgentText::of('core.shell.run_stale', ['reason' => $earlier->stale_reason]);
+        if ($previousRun->isStale()) {
+            $agentText = AgentText::of('core.shell.run_stale', ['reason' => $previousRun->stale_reason]);
 
             return $this->refused(
                 AdmissionRefusalCode::RuleRevisionChanged,
@@ -457,9 +457,9 @@ final readonly class ShellAdmission implements ShellAdmissionContract
             );
         }
 
-        $run = $this->runOf($earlier, $earlier->plan, $tree, $actor, []);
+        $run = $this->runOf($previousRun, $previousRun->plan, $tree, $actor, []);
 
-        return AccessAdmissionResult::allowed($run, $earlier->id);
+        return AccessAdmissionResult::allowed($run, $previousRun->id);
     }
 
     /**

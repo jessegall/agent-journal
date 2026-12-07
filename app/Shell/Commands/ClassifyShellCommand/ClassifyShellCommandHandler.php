@@ -39,10 +39,10 @@ final readonly class ClassifyShellCommandHandler implements CommandHandler
         $found = $this->classification->forProgram($program)->optional()->resolve();
 
         if ($found->isDefined()) {
-            $earlier = $found->get();
-            $earlier->moveTo($group, $dispatcher);
+            $existing = $found->get();
+            $existing->moveTo($group, $dispatcher);
 
-            return $earlier->id;
+            return $existing->id;
         }
 
         if ($this->projects->selection()->isForUnassignedAgent()) {

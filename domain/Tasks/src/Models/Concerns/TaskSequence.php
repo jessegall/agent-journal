@@ -31,7 +31,7 @@ trait TaskSequence
     #[Scope]
     protected function before(Builder $query, int|null $sequence): void
     {
-        $query->when($sequence !== null, fn (Builder $earlier) => $earlier->where('sequence', '<', $sequence));
+        $query->when($sequence !== null, fn (Builder $preceding) => $preceding->where('sequence', '<', $sequence));
     }
 
     /**

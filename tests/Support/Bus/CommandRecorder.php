@@ -108,10 +108,10 @@ final class CommandRecorder implements CommandEnd
             return $reply;
         }
 
-        $answersWithRecord = $type->isNamed() && Reflector::extendsType($type->name(), Model::class);
+        $returnsRecord = $type->isNamed() && Reflector::extendsType($type->name(), Model::class);
         $isIdentityOrId = $reply instanceof RecordIdentity || is_string($reply) || $reply instanceof Stringable;
 
-        if ($answersWithRecord && $isIdentityOrId) {
+        if ($returnsRecord && $isIdentityOrId) {
             return self::identityOf($type->name(), $reply);
         }
 

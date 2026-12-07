@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Support\Reflection\Reflector;
-use Tests\Architecture\Support\ChildConstructionScan;
+use Tests\Architecture\Support\ChildCreationScan;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -15,13 +15,13 @@ use Tests\Support\TimeLimits\TimeLimit;
  * a constructor that API calls is called nowhere else, apart from the record's own class.
  */
 #[TimeLimit(seconds: 60, reason: 'It parses every PHP file of the app and the domains.')]
-final class ChildConstructionTest extends TestCase
+final class ChildCreationTest extends TestCase
 {
-    private const string FIXTURES = 'tests/Fixtures/ChildConstructions';
+    private const string FIXTURES = 'tests/Fixtures/ChildCreations';
 
     public function test_a_child_made_outside_its_parents_api_is_found_and_a_constructor_the_api_never_calls_is_not(): void
     {
-        $expected = [self::FIXTURES.'/Handlers/NoteWriter.php: makes Tests\Fixtures\ChildConstructions\Models\Note::write'];
+        $expected = [self::FIXTURES.'/Handlers/NoteWriter.php: makes Tests\Fixtures\ChildCreations\Models\Note::write'];
 
         $this->assertSame($expected, array_keys(self::findingsIn([base_path(self::FIXTURES)])));
     }
@@ -42,9 +42,9 @@ final class ChildConstructionTest extends TestCase
      */
     public static function findingsIn(array $folders): array
     {
-        $scan = new ChildConstructionScan();
+        $scan = new ChildCreationScan();
         $generated = ScanCache::findingsByFile($scan, DomainFileReader::generatedIn($folders));
-        $constructors = array_filter(self::callsIn($generated), self::isOwnConstructor(...), ARRAY_FILTER_USE_BOTH);
+        $constructors = array_filter(self::callsIn($generated), self::isDeclaredConstructor(...), ARRAY_FILTER_USE_BOTH);
         $found = [];
 
         foreach (ScanCache::findingsInFolders($scan, $folders) as $path => $facts) {
@@ -63,15 +63,15 @@ final class ChildConstructionTest extends TestCase
     /**
      * The static calls the files make, as "Class::name" to its class.
      *
-     * @param  array<array-key, list<string>>  $facts
+     * @param  array<array-key, list<string>>  $factsByFile
      * @return array<string, string>
      */
-    private static function callsIn(array $facts): array
+    private static function callsIn(array $factsByFile): array
     {
         $calls = [];
 
-        foreach ($facts as $said) {
-            foreach ($said as $fact) {
+        foreach ($factsByFile as $facts) {
+            foreach ($facts as $fact) {
                 if (str_starts_with($fact, 'call:')) {
                     $call = substr($fact, strlen('call:'));
                     $calls[$call] = explode('::', $call)[0];
@@ -85,7 +85,7 @@ final class ChildConstructionTest extends TestCase
     /**
      * Whether the call is to a constructor the record's own class declares, not one it inherits, such as query().
      */
-    private static function isOwnConstructor(string $class, string $call): bool
+    private static function isDeclaredConstructor(string $class, string $call): bool
     {
         $method = explode('::', $call)[1];
 

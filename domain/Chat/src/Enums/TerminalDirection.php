@@ -6,6 +6,6 @@ namespace Domain\Chat\Enums;
 
 enum TerminalDirection: string
 {
-    case Earlier = 'earlier';
+    case Older = 'older';
     case Later = 'later';
 }

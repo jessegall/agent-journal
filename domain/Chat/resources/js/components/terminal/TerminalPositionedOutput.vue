@@ -3,7 +3,7 @@ import { InfiniteScroll } from "@inertiajs/vue3";
 import type { InfiniteScrollRef } from "@inertiajs/core";
 import type { TerminalScrollScopeData } from "@generated/types/chat";
 import { nextTick, onBeforeUnmount, useTemplateRef, watch } from "vue";
-import EarlierLinesButton from "./EarlierLinesButton.vue";
+import OlderLinesButton from "./OlderLinesButton.vue";
 import type { TerminalLine } from "../../composables/terminalLines";
 import { useTerminalOutput } from "../../composables/useTerminalOutput";
 
@@ -50,7 +50,7 @@ watch(output.restore, (anchor) => {
 
 function previous(): void {
     rememberPosition();
-    output.earlier();
+    output.older();
 }
 
 defineSlots<{ default(props: { lines: TerminalLine[] }): unknown }>();
@@ -70,7 +70,7 @@ watch(() => props.running, output.wake);
         >
             <template #previous="{ hasMore, loading }">
                 <template v-if="hasMore || output.hasHiddenLines.value">
-                    <EarlierLinesButton :is-reading="loading" :has-failed="output.failed.value" @read="previous" />
+                    <OlderLinesButton :is-reading="loading" :has-failed="output.failed.value" @read="previous" />
                 </template>
             </template>
             <div ref="element" @scroll.capture.passive="rememberPosition"><slot :lines="output.lines.value" /></div>
@@ -86,6 +86,6 @@ watch(() => props.running, output.wake);
         <p class="text-small text-term-dim">Reading the output…</p>
     </template>
     <template v-if="output.failed.value">
-        <EarlierLinesButton :is-reading="false" :has-failed="true" @read="output.retry" />
+        <OlderLinesButton :is-reading="false" :has-failed="true" @read="output.retry" />
     </template>
 </template>

@@ -128,7 +128,7 @@ final class CurrentProjectTest extends TestCase
         $this->assertEquals(ProjectSelection::of(self::PROJECT_A), $store->selection());
     }
 
-    public function test_the_earlier_selection_comes_back_when_the_pinned_work_throws(): void
+    public function test_the_previous_selection_comes_back_when_the_pinned_work_throws(): void
     {
         $store = $this->store();
         $this->actors->set(ActorReference::system(), new TrustedEntryAuthority('engine'));

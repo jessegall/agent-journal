@@ -332,14 +332,14 @@ final readonly class AgentStack implements HookResponder
      * so it comes back on top; none for ready, a new frame, a top that did not change, or a top only finished or
      * switched-off frames covered, since it already answered first.
      */
-    public function topResumedSince(self $earlier): Frame|null
+    public function topResumedSince(self $previous): Frame|null
     {
         $top = $this->top();
-        $earlierTop = $earlier->top();
-        $coverRemoved = ! in_array($earlierTop->id, $this->frameIds(), true);
-        $wasHeld = in_array($top->id, $earlier->frameIds(), true);
+        $previousTop = $previous->top();
+        $coverRemoved = ! in_array($previousTop->id, $this->frameIds(), true);
+        $wasHeld = in_array($top->id, $previous->frameIds(), true);
 
-        if ($top->isBottom() || ! $wasHeld || $earlierTop->id === $top->id || ! $coverRemoved) {
+        if ($top->isBottom() || ! $wasHeld || $previousTop->id === $top->id || ! $coverRemoved) {
             return null;
         }
 

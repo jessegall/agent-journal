@@ -69,9 +69,9 @@ final readonly class DomainRegistry
                 throw DomainListedTwice::for($entry->name);
             }
 
-            foreach ($domainsByName as $earlier) {
-                if ($earlier->overlaps($entry)) {
-                    throw AmbiguousDomainRoot::between($earlier->name, $entry->name);
+            foreach ($domainsByName as $listedDomain) {
+                if ($listedDomain->overlaps($entry)) {
+                    throw AmbiguousDomainRoot::between($listedDomain->name, $entry->name);
                 }
             }
 

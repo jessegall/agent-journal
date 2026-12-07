@@ -24,9 +24,9 @@ final readonly class DistinctListRule implements ValidationRule
         $compared = array_map($this->comparedValueOf(...), $values);
 
         foreach ($compared as $index => $item) {
-            $earlier = array_slice($compared, 0, $index);
+            $precedingValues = array_slice($compared, 0, $index);
 
-            if (in_array($item, $earlier)) {
+            if (in_array($item, $precedingValues)) {
                 $fail('The :attribute holds the same item twice.');
 
                 return;

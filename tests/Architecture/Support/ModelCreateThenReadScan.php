@@ -80,11 +80,11 @@ final readonly class ModelCreateThenReadScan implements FileScan
 
         foreach ($statements as $statement) {
             foreach ($finder->findInstanceOf([$statement], StaticCall::class) as $call) {
-                if (self::statementOf($call) !== $statement || ! ModelCalls::isRead($call)) {
+                if (self::statementOf($call) !== $statement || ! ModelCallList::isRead($call)) {
                     continue;
                 }
 
-                $model = ModelCalls::modelOf($call);
+                $model = ModelCallList::modelOf($call);
 
                 if ($model !== null && isset($created[$model])) {
                     foreach ($created[$model] as $creation) {
@@ -97,9 +97,9 @@ final readonly class ModelCreateThenReadScan implements FileScan
 
             if ($statement instanceof Expression && $statement->expr instanceof StaticCall) {
                 $call = $statement->expr;
-                $model = ModelCalls::modelOf($call);
+                $model = ModelCallList::modelOf($call);
 
-                if ($model !== null && ModelCalls::isConstructor($call)) {
+                if ($model !== null && ModelCallList::isConstructor($call)) {
                     $created[$model][] = $call;
                 }
             }

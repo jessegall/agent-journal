@@ -30,7 +30,7 @@ final class TerminalLinesPageData extends Data
         public readonly array $starts,
         #[DataCollectionOf(StreamPositionData::class)]
         public readonly array $ends,
-        public readonly string|null $earlier,
+        public readonly string|null $older,
         public readonly string|null $later,
     ) {}
 }

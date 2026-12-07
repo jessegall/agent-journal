@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Tests\Fixtures\HandlerRecordAnswers;
+namespace Tests\Fixtures\HandlerRecordResults;
 
 use Generator;
 
 /**
  * Answers with an id after yielding, which the check refuses.
  */
-final class YieldedStringAnswerHandler
+final class YieldedStringResultHandler
 {
     /**
      * @return Generator<int, object, mixed, string>

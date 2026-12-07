@@ -10,7 +10,7 @@ final readonly class ChatHistoryPosition
 {
     private const string LATER = 'later:';
 
-    private const string EARLIER = 'earlier:';
+    private const string OLDER = 'older:';
 
     private function __construct(public string $entryId, public bool $isLater) {}
 
@@ -22,8 +22,8 @@ final readonly class ChatHistoryPosition
             return self::of($entryId, true);
         }
 
-        if (str_starts_with($token, self::EARLIER)) {
-            $entryId = Str::after($token, self::EARLIER);
+        if (str_starts_with($token, self::OLDER)) {
+            $entryId = Str::after($token, self::OLDER);
 
             return self::of($entryId, false);
         }
@@ -40,9 +40,9 @@ final readonly class ChatHistoryPosition
         return new self($entryId, $isLater);
     }
 
-    public static function earlier(string $entryId): string
+    public static function older(string $entryId): string
     {
-        return self::EARLIER.$entryId;
+        return self::OLDER.$entryId;
     }
 
     public static function later(string $entryId): string

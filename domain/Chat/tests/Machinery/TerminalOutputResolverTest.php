@@ -35,12 +35,12 @@ final class TerminalOutputResolverTest extends TestCase
         $this->assertSame(OutputStream::Stderr, $seed->fragments[1]->stream);
     }
 
-    public function test_an_earlier_page_uses_the_block_before_the_tail(): void
+    public function test_an_older_page_uses_the_block_before_the_tail(): void
     {
         $run = $this->runWithOutput();
         $this->print($run, OutputStream::Stdout, 2, str_repeat('a', 8192));
         $tail = $this->read($run, null);
-        $before = $this->read($run, $tail->earlier);
+        $before = $this->read($run, $tail->older);
 
         $this->assertSame(8192, $tail->fragments[0]->startByte);
         $this->assertSame(4096, $before->fragments[0]->startByte);

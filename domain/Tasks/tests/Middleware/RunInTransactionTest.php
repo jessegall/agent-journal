@@ -332,7 +332,7 @@ final class RunInTransactionTest extends TestCase
         $this->assertSame(['failing', 'next'], $received);
     }
 
-    public function test_a_commands_failure_survives_a_recorder_failing_on_an_earlier_listener(): void
+    public function test_a_commands_failure_survives_a_recorder_failing_on_a_listener_before_it(): void
     {
         $this->preparePublication();
         $recorder = $this->keptFailures(failingReports: 1);
@@ -626,15 +626,15 @@ final class RunInTransactionTest extends TestCase
     {
         $this->prepareEventUnit();
         $unit = new EventUnit();
-        $earlier = new RaisingRecord();
-        $watched = WeakReference::create($earlier);
-        $unit->openSlot($earlier);
+        $firstRecord = new RaisingRecord();
+        $watched = WeakReference::create($firstRecord);
+        $unit->openSlot($firstRecord);
 
         for ($save = 0; $save < 10_000; $save++) {
             $unit->openSlot(new RaisingRecord());
         }
 
-        unset($earlier);
+        unset($firstRecord);
         $unit->closeSlot();
 
         $this->assertNull($watched->get());

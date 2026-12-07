@@ -15,7 +15,7 @@ use PhpParser\Node\Stmt\Class_;
 /**
  * The model and role of a static model call.
  */
-final class ModelCalls
+final class ModelCallList
 {
     private const array CONSTRUCTORS = ['create', 'forceCreate', 'firstOrCreate', 'updateOrCreate', 'createQuietly'];
 

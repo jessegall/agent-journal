@@ -77,9 +77,9 @@ final class TranscriptWatcherScriptTest extends TestCase
         $transcript = "{$this->folder}/config/sessions/2026/12/01";
         File::ensureDirectoryExists($transcript);
         $sample = implode("\n", $fixture)."\n";
-        $earlierCommentary = str_replace('Checking the output.', 'An earlier comment.', $sample);
+        $previousCommentary = str_replace('Checking the output.', 'An earlier comment.', $sample);
         $unrelatedRecords = str_repeat($fixture[0]."\n", 105);
-        File::put("{$transcript}/rollout-recorded.jsonl", $earlierCommentary.$unrelatedRecords.$sample);
+        File::put("{$transcript}/rollout-recorded.jsonl", $previousCommentary.$unrelatedRecords.$sample);
 
         $this->watch('codex')->mustRun();
 

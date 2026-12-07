@@ -104,13 +104,13 @@ final class Task extends JournalModel implements
     use AssignableListing;
     use FindsChangedRecords;
     use HasCreator;
-
     /**
      * @use HasFactory<TaskFactory>
      */
     use HasFactory;
 
     use HasNumber;
+
     use HasProjectRecordMetadata;
     use HasRecordDescription;
     use Linkable;
@@ -478,7 +478,7 @@ final class Task extends JournalModel implements
     /**
      * @return HasMany<TaskDependency, $this>
      */
-    public function waitsOnThisTask(): HasMany
+    public function dependentWaits(): HasMany
     {
         return $this->hasMany(TaskDependency::class, 'prerequisite_task_id');
     }

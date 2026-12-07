@@ -4,41 +4,41 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Agents;
 
-use App\Agents\Models\EngineDiagnostics;
+use App\Agents\Models\StackMeasurementLog;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 
 /**
- * The EngineDiagnostics records a caller may read: every method reads within them. Its own makers go here; the
+ * The StackMeasurementLog records a caller may read: every method reads within them. Its own makers go here; the
  * standard ones stand on ModelResolver.
  *
  * @template T = mixed
  *
- * @extends ModelResolver<T, EngineDiagnostics>
+ * @extends ModelResolver<T, StackMeasurementLog>
  *
- * @method EngineDiagnosticsResolver one(string $id)
- * @method EngineDiagnosticsResolver option(string $id)
- * @method EngineDiagnosticsResolver collection(string ...$ids)
- * @method EngineDiagnosticsResolver paginator(RecordPage $page, string ...$ids)
+ * @method StackMeasurementLogResolver one(string $id)
+ * @method StackMeasurementLogResolver option(string $id)
+ * @method StackMeasurementLogResolver collection(string ...$ids)
+ * @method StackMeasurementLogResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection ofStacks(list $stackIds)
  */
-class EngineDiagnosticsResolver extends ModelResolver
+class StackMeasurementLogResolver extends ModelResolver
 {
     /**
-     * @return class-string<EngineDiagnostics>
+     * @return class-string<StackMeasurementLog>
      */
     public static function modelClass(): string
     {
-        return EngineDiagnostics::class;
+        return StackMeasurementLog::class;
     }
 
     /**
      * The diagnostics of these stacks, with their frame times.
      *
      * @param  list<string>  $ids
-     * @return ScopedRecordSelection<EngineDiagnostics>
+     * @return ScopedRecordSelection<StackMeasurementLog>
      */
     protected static function scopeOfStacks(array $ids): ScopedRecordSelection
     {

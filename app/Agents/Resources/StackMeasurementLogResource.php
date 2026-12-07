@@ -13,7 +13,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * An agent stack's engine diagnostics as they are sent out: the one value the model gives through asResource().
  */
 #[TypeScript]
-final class EngineDiagnosticsResource extends Resource
+final class StackMeasurementLogResource extends Resource
 {
     public function __construct(
         #[Ulid]

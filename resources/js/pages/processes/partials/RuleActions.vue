@@ -16,7 +16,7 @@ import { computed, ref } from "vue";
 const props = defineProps<{ data: RequestWindowData; ruleId: string }>();
 
 const reason = ref("");
-const earlierRevisions = computed(() => Array.from({ length: props.data.activeRevision - 1 }, (_, index) => index + 1));
+const previousRevisions = computed(() => Array.from({ length: props.data.activeRevision - 1 }, (_, index) => index + 1));
 
 function post(path: string, body: RequestPayload): void {
     router.post(path, body, {
@@ -51,7 +51,7 @@ function restore(revision: number): void {
             <Button variant="bordered" type="submit" :disabled="reason === ''">
                 Retire revision {{ data.activeRevision }}
             </Button>
-            <template v-for="revision in earlierRevisions" :key="revision">
+            <template v-for="revision in previousRevisions" :key="revision">
                 <Button variant="bordered" @click="restore(revision)"> Restore revision {{ revision }} </Button>
             </template>
         </div>

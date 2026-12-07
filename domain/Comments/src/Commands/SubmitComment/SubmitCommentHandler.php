@@ -48,7 +48,7 @@ final readonly class SubmitCommentHandler extends CommentCommandHandler
 
     public function handle(SubmitCommentCommand $command): string
     {
-        $submission = new CommentSubmission($command->target, $command->place, MarkdownText::comment($command->body));
+        $submission = new CommentSubmission($command->target, $command->position, MarkdownText::comment($command->body));
         $submitted = $this->comment->resolve();
 
         if ($submitted->isDefined()) {
@@ -84,7 +84,7 @@ final readonly class SubmitCommentHandler extends CommentCommandHandler
      */
     private function anchor(Comment $comment, Model $target, SubmitCommentCommand $command): void
     {
-        $range = $command->place->textRange();
+        $range = $command->position->textRange();
 
         if ($range->isEmpty()) {
             return;

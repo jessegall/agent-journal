@@ -114,7 +114,7 @@ final readonly class HandlerStyleScan implements FileScan
                 continue;
             }
 
-            if ($read instanceof StaticCall && ModelCalls::isConstructor($read)) {
+            if ($read instanceof StaticCall && ModelCallList::isConstructor($read)) {
                 array_push($findings, ...self::defaultsIn($read, $name));
 
                 continue;
@@ -125,7 +125,7 @@ final readonly class HandlerStyleScan implements FileScan
                 continue;
             }
 
-            if ($read->var instanceof StaticCall && ModelCalls::isNamedConstructor($read->var)) {
+            if ($read->var instanceof StaticCall && ModelCallList::isNamedConstructor($read->var)) {
                 $findings[] = self::finding(self::CONSTRUCTOR_READ, $name, self::callName($read->var));
 
                 continue;
@@ -209,7 +209,7 @@ final readonly class HandlerStyleScan implements FileScan
         }
 
         if ($expression instanceof StaticCall) {
-            return ModelCalls::isConstructor($expression);
+            return ModelCallList::isConstructor($expression);
         }
 
         if (! $expression instanceof MethodCall || ! $expression->name instanceof Identifier) {
@@ -253,18 +253,18 @@ final readonly class HandlerStyleScan implements FileScan
             return null;
         }
 
-        $parts = [];
+        $propertyNames = [];
 
         while (($read instanceof PropertyFetch || $read instanceof NullsafePropertyFetch)
             && $read->name instanceof Identifier) {
-            $parts[] = $read->name->toString();
+            $propertyNames[] = $read->name->toString();
             $read = $read->var;
         }
 
         $variable = self::variableOf($read);
 
-        return $parts !== [] && $variable !== null && isset($roots[$variable])
-            ? '$'.$variable.'->'.implode('->', array_reverse($parts))
+        return $propertyNames !== [] && $variable !== null && isset($roots[$variable])
+            ? '$'.$variable.'->'.implode('->', array_reverse($propertyNames))
             : null;
     }
 
@@ -293,7 +293,7 @@ final readonly class HandlerStyleScan implements FileScan
 
     private static function callName(StaticCall $call): string
     {
-        $class = $call->class instanceof Name ? ModelCalls::classOf($call, $call->class) : null;
+        $class = $call->class instanceof Name ? ModelCallList::classOf($call, $call->class) : null;
 
         return class_basename($class ?? '').'::'.($call->name instanceof Identifier ? $call->name->toString() : '');
     }

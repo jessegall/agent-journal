@@ -14,7 +14,7 @@ final readonly class CommentSubmission
 {
     public function __construct(
         public RecordIdentity $target,
-        public CommentPlace $place,
+        public CommentPosition $position,
         public string $body,
     ) {}
 
@@ -22,7 +22,7 @@ final readonly class CommentSubmission
     {
         $fields = [
             'comment',
-            $this->place->digestFields(),
+            $this->position->digestFields(),
             $this->target->type,
             $this->target->id,
             $this->body,

@@ -464,7 +464,7 @@ readonly isRunning: boolean,
 readonly exitCode: number | null,
 readonly startedAt: string | null,
 };
-export type TerminalDirection = 'earlier' | 'later';
+export type TerminalDirection = 'older' | 'later';
 export type TerminalFragmentData = {
 readonly fragmentKey: string,
 readonly stream: OutputStream,
@@ -480,7 +480,7 @@ readonly segmentId: string | null,
 readonly fragments: TerminalFragmentData[],
 readonly starts: StreamPositionData[],
 readonly ends: StreamPositionData[],
-readonly earlier: string | null,
+readonly older: string | null,
 readonly later: string | null,
 };
 export type TerminalScrollScopeData = {

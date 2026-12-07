@@ -41,9 +41,9 @@ final readonly class ShellRuleProposalService
         ProposedRule $proposed,
         ShellRequest|null $replies,
     ): RuleProposal {
-        $earlier = $this->proposal->requestedBy($project, $author, $requestId)->optional()->resolve();
-        $earlier->forAll(fn (RuleProposal $proposal) => $proposal->assertSameRequest($proposed));
-        $proposal = $earlier->getOrCall(fn (): RuleProposal => $project->createRuleProposal($author, $requestId, $proposed, $replies));
+        $existingProposal = $this->proposal->requestedBy($project, $author, $requestId)->optional()->resolve();
+        $existingProposal->forAll(fn (RuleProposal $proposal) => $proposal->assertSameRequest($proposed));
+        $proposal = $existingProposal->getOrCall(fn (): RuleProposal => $project->createRuleProposal($author, $requestId, $proposed, $replies));
 
         if ($proposal->current_revision === 0) {
             $this->record($proposal, $proposed, $author);

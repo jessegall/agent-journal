@@ -48,7 +48,7 @@ final readonly class TaskDependencyRepository implements TaskDependencyResolverC
         $this->visibility->requireVisible($taskId);
         $self = TaskResolver::one($taskId)->resolve();
         $waits = $self->waits()->oldestFirst()->limit(self::MOST_WAITS_SHOWN)->get();
-        $holds = $self->waitsOnThisTask()->oldestFirst()->limit(self::MOST_WAITS_SHOWN)->get();
+        $holds = $self->dependentWaits()->oldestFirst()->limit(self::MOST_WAITS_SHOWN)->get();
 
         $others = $this->relatedTasks($waits, $holds);
 

@@ -1025,7 +1025,7 @@
     "app/States/Engine/TickCandidateSelector.php: shape 6: AgentStackRecordResolver->authorizedFor() is a maker": 1,
     "app/States/Engine/TickCandidateSelector.php: shape 6: AgentStackRecordResolver->optional() is a maker": 1,
     "app/States/Engine/TickCandidateSelector.php: shape 8: AgentStackRecordResolver::tickingOpenFrom()": 1,
-    "app/States/Engine/TickDelivery.php: shape 8: EngineDiagnosticsResolver::ofStacks()": 1,
+    "app/States/Engine/TickDelivery.php: shape 8: StackMeasurementLogResolver::ofStacks()": 1,
     "app/States/Listeners/RunStateCommand.php: shape 8: AgentStackRecordResolver::activeFor()": 1,
     "app/States/MessageRootState.php: shape 8: MessageResolver::grantedUnansweredAfter()": 1,
     "app/States/MessageRootState.php: shape 8: MessageResolver::grantedUnansweredInInboxWithId()": 1,

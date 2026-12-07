@@ -9,7 +9,7 @@ use Tests\Support\ScanCache\ScanCache;
 /**
  * Counts each handler finding under its project path, independently of its line number.
  */
-final class HandlerStyleFindings
+final class HandlerStyleReport
 {
     /**
      * @param  list<string>  $folders

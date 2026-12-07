@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Agents\Support;
 
 use App\Agents\Dtos\FrameSettlement;
-use App\Agents\Models\EngineDiagnostics;
 use App\Agents\Models\EngineFrameTime;
+use App\Agents\Models\StackMeasurementLog;
 use Illuminate\Support\Str;
 
 /**
@@ -26,7 +26,7 @@ final readonly class FrameTimeWriter
         $stackIds = array_unique($allStackIds);
 
         foreach ($stackIds as $stackId) {
-            EngineDiagnostics::create($stackId);
+            StackMeasurementLog::create($stackId);
         }
 
         $records = array_map(self::recordOf(...), $settlements);

@@ -10,7 +10,7 @@ use PhpOption\Option;
 /**
  * What a comment is about: the whole record, or one range in a version of its text.
  */
-final readonly class CommentPlace
+final readonly class CommentPosition
 {
     private function __construct(public TextRange|null $range) {}
 

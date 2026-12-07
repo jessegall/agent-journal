@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Tests\Fixtures\ChildConstructions\Models;
+namespace Tests\Fixtures\ChildCreations\Models;
 
-use Tests\Fixtures\ChildConstructions\Models\Concerns\Api\NotebookNoteApi;
+use Tests\Fixtures\ChildCreations\Models\Concerns\Api\NotebookNoteApi;
 
 /**
  * The parent that makes its notes through its generated API.

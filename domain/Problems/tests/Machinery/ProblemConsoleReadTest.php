@@ -101,7 +101,7 @@ final class ProblemConsoleReadTest extends TestCase
         $this->assertNull($elsewhere->previous);
     }
 
-    public function test_fixed_for_you_splits_today_from_earlier_fixes_in_the_browsers_zone(): void
+    public function test_fixed_for_you_splits_today_from_older_fixes_in_the_browsers_zone(): void
     {
         $now = CarbonImmutable::parse('2026-11-28 12:00:00');
         $this->journal->travelTo($now);

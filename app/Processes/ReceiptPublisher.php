@@ -36,9 +36,9 @@ final readonly class ReceiptPublisher
         $stored = $verified->segment->assessments()->findOrFail($verified->result->id);
         $checked = $this->validator->verify($stored);
 
-        $earlier = $this->receipt->currentForSegment($checked->segment->id)->optional()->resolve();
+        $currentReceipt = $this->receipt->currentForSegment($checked->segment->id)->optional()->resolve();
         $receipt = ResultReceipt::create($checked, $this->exitPolicyDigest($checked));
-        $earlier->forAll(static fn (ResultReceipt $superseded) => $superseded->supersedeBy($receipt));
+        $currentReceipt->forAll(static fn (ResultReceipt $superseded) => $superseded->supersedeBy($receipt));
 
         return $receipt;
     }

@@ -29,7 +29,7 @@ const run = computed(() =>
     runId.value === null ? props.panel.runs[0] : props.panel.runs.find((run) => run.id === runId.value),
 );
 const say = (key: string, fields: Record<string, number> = {}) => fillText(props.texts[key], fields);
-const earlierRuns = computed(() =>
+const previousRuns = computed(() =>
     props.panel.runs.map((run, index) => ({
         value: run.id,
         label: say(index === 0 ? "runNewest" : "runOption", { run: props.panel.runs.length - index }),
@@ -110,7 +110,7 @@ function receiptStatus(admitted: boolean, response: boolean | null): string {
                 <template v-if="run">
                     <Select
                         :model-value="run.id"
-                        :options="earlierRuns"
+                        :options="previousRuns"
                         :aria-label="texts.testRun"
                         @update:model-value="runId = $event"
                     />

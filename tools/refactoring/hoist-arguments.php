@@ -236,14 +236,14 @@ function hoistIn(string $file, string $code, array $chosenNames = []): array
 
         $statement = statementOf($argument);
         $function = $statement === null ? null : functionOf($statement);
-        [$reason, $earlier] = $statement === null || $function === null
+        [$reason, $previous] = $statement === null || $function === null
             ? [
                 'not in a statement of a function',
                 [],
             ]
             : unsafeReason($argument, $statement, $byStatement);
         $names = $reason === null ? namesFor([
-            ...$earlier,
+            ...$previous,
             $argument,
         ], $function, $taken, chosenFor($file, $chosenNames)) : null;
 
@@ -256,7 +256,7 @@ function hoistIn(string $file, string $code, array $chosenNames = []): array
         }
 
         foreach ([
-            ...$earlier,
+            ...$previous,
             $argument,
         ] as $index => $moving) {
             $taken[spl_object_id($function)][$names[$index]] = true;
@@ -335,7 +335,7 @@ function functionOf(Node $node): FunctionLike|null
 function unsafeReason(Arg $argument, Stmt $statement, array $byStatement): array
 {
     $moved = array_map(fn (array $move) => $move['argument'], $byStatement[spl_object_id($statement)]['moves'] ?? []);
-    $earlierLevels = [];
+    $previousLevels = [];
     $child = $argument;
     $node = $argument->getAttribute('parent');
 
@@ -351,22 +351,22 @@ function unsafeReason(Arg $argument, Stmt $statement, array $byStatement): array
 
         $level = [];
 
-        foreach (evaluatedBefore($node, $child) as $earlier) {
-            if (isPure($earlier) || in_array($earlier, $moved, true)) {
+        foreach (evaluatedBefore($node, $child) as $previous) {
+            if (isPure($previous) || in_array($previous, $moved, true)) {
                 continue;
             }
 
-            if (! $earlier instanceof Arg) {
+            if (! $previous instanceof Arg) {
                 return [
                     'after something that may act',
                     [],
                 ];
             }
 
-            $level[] = $earlier;
+            $level[] = $previous;
         }
 
-        $earlierLevels[] = $level;
+        $previousLevels[] = $level;
         $child = $node;
         $node = $node->getAttribute('parent');
     }
@@ -374,7 +374,7 @@ function unsafeReason(Arg $argument, Stmt $statement, array $byStatement): array
     // The outer arguments run before the inner ones, so they move first.
     return [
         null,
-        array_merge(...array_reverse($earlierLevels)),
+        array_merge(...array_reverse($previousLevels)),
     ];
 }
 

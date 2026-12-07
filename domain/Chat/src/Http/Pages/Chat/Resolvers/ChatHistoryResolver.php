@@ -86,13 +86,13 @@ final class ChatHistoryResolver extends PageDataResolver implements ScrollPageRe
 
     public function pagesAround(mixed $page): ScrollMetadata
     {
-        $earlier = $this->earlierPage($page);
+        $older = $this->olderPage($page);
         $later = $this->laterPage($page);
 
-        return new ScrollMetadata($this->pageName, $earlier, $later, $this->token ?? 1);
+        return new ScrollMetadata($this->pageName, $older, $later, $this->token ?? 1);
     }
 
-    private function earlierPage(ChatItemsPageData $page): string|null
+    private function olderPage(ChatItemsPageData $page): string|null
     {
         $first = $page->entries[0] ?? null;
 
@@ -100,7 +100,7 @@ final class ChatHistoryResolver extends PageDataResolver implements ScrollPageRe
             return null;
         }
 
-        return ChatHistoryPosition::earlier($first->id);
+        return ChatHistoryPosition::older($first->id);
     }
 
     private function laterPage(ChatItemsPageData $page): string|null

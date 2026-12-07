@@ -18,11 +18,11 @@ use Tests\Support\ScanCache\ParsedFile;
  *
  * @implements FileScan<string>
  */
-final readonly class HandlerStringAnswerScan implements FileScan
+final readonly class HandlerStringResultScan implements FileScan
 {
     public const string FAULT = 'handle() answers with a string: return the record it made or resolved';
 
-    private const string GENERATOR_ANSWER = '/@return\s+Generator<.*,\s*string>\s*$/m';
+    private const string GENERATOR_RESULT = '/@return\s+Generator<.*,\s*string>\s*$/m';
 
     public function key(): string
     {
@@ -40,7 +40,7 @@ final readonly class HandlerStringAnswerScan implements FileScan
             $handle = $class->getMethod('handle');
             $name = $class->name?->toString() ?? '';
 
-            if (str_ends_with($name, 'Handler') && $handle instanceof ClassMethod && self::answersWithString($handle)) {
+            if (str_ends_with($name, 'Handler') && $handle instanceof ClassMethod && self::returnsString($handle)) {
                 $found[] = self::FAULT;
             }
         }
@@ -48,7 +48,7 @@ final readonly class HandlerStringAnswerScan implements FileScan
         return $found;
     }
 
-    private static function answersWithString(ClassMethod $handle): bool
+    private static function returnsString(ClassMethod $handle): bool
     {
         $type = $handle->returnType;
 
@@ -58,6 +58,6 @@ final readonly class HandlerStringAnswerScan implements FileScan
 
         $comment = $handle->getDocComment()?->getText() ?? '';
 
-        return $type instanceof Name && $type->getLast() === 'Generator' && preg_match(self::GENERATOR_ANSWER, $comment) === 1;
+        return $type instanceof Name && $type->getLast() === 'Generator' && preg_match(self::GENERATOR_RESULT, $comment) === 1;
     }
 }

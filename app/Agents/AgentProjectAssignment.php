@@ -86,9 +86,9 @@ final readonly class AgentProjectAssignment
         }
 
         foreach ($projects->projects as $choice) {
-            $earlier = $this->choiceFor($before, $choice->projectId);
+            $previousChoice = $this->choiceFor($before, $choice->projectId);
 
-            if ($earlier === null || $earlier->mode !== $choice->mode) {
+            if ($previousChoice === null || $previousChoice->mode !== $choice->mode) {
                 $this->assertUsable($choice);
             }
         }

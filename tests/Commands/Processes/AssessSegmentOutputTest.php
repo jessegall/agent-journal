@@ -99,7 +99,7 @@ final class AssessSegmentOutputTest extends TestCase
         $this->assertSame(0, ResultReceipt::query()->count());
     }
 
-    public function test_a_replay_appends_an_result_and_supersedes_the_earlier_receipt(): void
+    public function test_a_replay_appends_an_result_and_supersedes_the_previous_receipt(): void
     {
         $segment = $this->normalRun(0, self::PASSED_OUTPUT);
         $first = $this->journal->actAsAgentIds(
