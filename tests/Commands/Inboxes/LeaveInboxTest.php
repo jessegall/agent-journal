@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Inboxes;
 
+use App\Resolvers\Inboxes\InboxResolver;
 use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
-use App\Resolvers\Inboxes\InboxMemberResolver;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
@@ -36,8 +36,8 @@ final class LeaveInboxTest extends TestCase
 
         $this->journal->run(new LeaveInboxCommand($inboxId, [$planner, $this->journal->actorCalled('Stranger')]));
 
-        $this->assertFalse(InboxMemberResolver::isAttached($inboxId, $planner)->resolve());
-        $this->assertTrue(InboxMemberResolver::isAttached($inboxId, $this->journal->actorCalled('Owner'))->resolve());
+        $this->assertFalse(InboxResolver::one($inboxId)->resolve()->hasActiveMember($planner));
+        $this->assertTrue(InboxResolver::one($inboxId)->resolve()->hasActiveMember($this->journal->actorCalled('Owner')));
     }
 
     public function test_a_leave_moves_the_address_to_the_members_left(): void
@@ -69,7 +69,7 @@ final class LeaveInboxTest extends TestCase
         $this->leave($inboxId, 'Reviewer');
         $this->open(['Owner', 'Planner']);
 
-        $this->assertFalse(InboxMemberResolver::isAttached($inboxId, $reviewer)->resolve());
+        $this->assertFalse(InboxResolver::one($inboxId)->resolve()->hasActiveMember($reviewer));
     }
 
     private function leave(string $inboxId, string $name): void

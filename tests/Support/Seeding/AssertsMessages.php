@@ -14,7 +14,6 @@ use App\Notifications\Models\NotificationScope;
 use App\Notifications\NotificationDelivery;
 use App\Notifications\NotificationScopeKeyFactory;
 use App\Processes\Queries\RunNotificationTargetQuery;
-use App\Resolvers\Notifications\NotificationReceiptResolver;
 use App\Resolvers\Notifications\NotificationScopeResolver;
 use PHPUnit\Framework\Assert;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
@@ -60,7 +59,7 @@ trait AssertsMessages
     ): self {
         $actor = $this->actorCalled($recipient);
         $this->app->make(NotificationDelivery::class)->deliver($occurrenceKey, $source, $target, [$actor]);
-        $receipt = NotificationReceiptResolver::forTarget($this->scopeOf($actor)->id, $target->key, $target->id)->optional()->resolve()->get();
+        $receipt = $this->scopeOf($actor)->receiptAbout($target->key, $target->id)->get();
 
         return $this->rememberNotification($name, $receipt);
     }

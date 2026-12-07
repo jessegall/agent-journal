@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
+use App\Sessions\Models\SessionTurn;
 use App\Agents\Commands\CloseTerminalTurn\CloseTerminalTurnCommand;
 use App\Agents\Commands\OpenObservedTurn\OpenObservedTurnCommand;
-use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -29,7 +29,7 @@ final class CloseTerminalTurnTest extends TestCase
 
         $this->journal->asOwner(new CloseTerminalTurnCommand($session->agent_id, $session->id, $request->id));
 
-        $this->assertSame(SessionTurnStatus::Exited, SessionTurnResolver::option($request->id)->resolve()->getOrElse(null)?->status);
+        $this->assertSame(SessionTurnStatus::Exited, SessionTurn::query()->find($request->id)?->status);
     }
 
     public function test_a_turn_of_another_session_is_left_alone(): void
@@ -41,6 +41,6 @@ final class CloseTerminalTurnTest extends TestCase
 
         $this->journal->asOwner(new CloseTerminalTurnCommand($other->agent_id, $other->id, $request->id));
 
-        $this->assertSame(SessionTurnStatus::Running, SessionTurnResolver::option($request->id)->resolve()->getOrElse(null)?->status);
+        $this->assertSame(SessionTurnStatus::Running, SessionTurn::query()->find($request->id)?->status);
     }
 }

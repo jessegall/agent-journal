@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
+use App\Sessions\Models\SessionTurn;
 use App\Agents\Commands\BindAgentContainer\BindAgentContainerCommand;
 use App\Agents\Commands\ClaimContainerStart\ClaimContainerStartCommand;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Bus\Enums\CommandEntry;
 use App\Drivers\Commands\ReserveContainerStart\ReserveContainerStartCommand;
-use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -28,7 +28,7 @@ final class ClaimContainerStartTest extends TestCase
         $this->journal->asSystem(new StartTurnCommand($request));
         $this->journal->withSessionDriverLock($session, fn () => $this->claim($request));
 
-        $turn = SessionTurnResolver::one($request->id)->resolve();
+        $turn = SessionTurn::query()->findOrFail($request->id);
         $this->assertNotNull($turn->start_claimed_at);
         $this->assertSame(SessionTurnStatus::Reserved, $turn->status);
     }

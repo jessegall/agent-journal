@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Fixtures;
 
+use App\Resolvers\Agents\AgentResolver;
 use App\Actors\Contracts\Actor;
 use App\Agents\Models\AgentFocus;
-use App\Resolvers\Agents\AgentFocusResolver;
 use App\Support\Data\RecordIdentity;
 use Closure;
 use Domain\Tasks\Commands\AddTaskDependency\AddTaskDependencyCommand;
@@ -43,7 +43,7 @@ final class TaskFixtureBuilder
     public function focusOf(string $agent): Option
     {
         $actor = $this->journal->actorCalled($agent);
-        $focus = AgentFocusResolver::forAgent($actor->id)->optional()->resolve();
+        $focus = Option::fromValue(AgentResolver::one($actor->id)->resolve()->focus);
 
         return $focus->map(static fn (AgentFocus $held) => $held->record);
     }

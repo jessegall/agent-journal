@@ -8,7 +8,6 @@ use App\Access\AccessConfiguration;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandAdmissionRefused;
-use App\Resolvers\Skills\SkillRevisionResolver;
 use App\Skills\Commands\CreateSkill\CreateSkillCommand;
 use App\Skills\Commands\ReviseSkill\ReviseSkillCommand;
 use App\Skills\Data\SkillRevisionResult;
@@ -69,10 +68,7 @@ final class ReviseSkillTest extends TestCase
         $this->assertTrue($revised->isPublicationPending);
         $this->assertSame(
             'First.',
-            SkillRevisionResolver::numbered(
-                Skill::query()->whereKey($created->skillId)->firstOrFail(),
-                1,
-            )->resolve()->sections[0]->content,
+            Skill::query()->whereKey($created->skillId)->firstOrFail()->revisionNumbered(1)->sections[0]->content,
         );
     }
 

@@ -17,7 +17,6 @@ use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\OutputRecorder;
 use App\Records\Enums\RecordRole;
-use App\Resolvers\Processes\RunOutcomeResolver;
 use App\Shell\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
 use App\Shell\Commands\ApproveSample\ApproveSampleCommand;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
@@ -144,7 +143,7 @@ trait RunsAcmeRequests
         $this->journal->actAsAgentIds($this->start->agent->id, $this->start->session->id);
         $segments = ProcessRun::query()->withoutGlobalScopes()->findOrFail($runId)->segments()->pluck('id');
         $envelopes = array_values($segments->map(EvidenceRange::message(...))->all());
-        $shown = RunOutcomeResolver::versionFor($runId)->resolve();
+        $shown = ProcessRun::query()->acrossActors()->findOrFail($runId)->outcomeVersion();
         $this->journal->runAsStart($this->start, new RecordEvidenceReadsCommand($runId, $envelopes, $shown));
         $this->journal->runAsStart(
             $this->start,

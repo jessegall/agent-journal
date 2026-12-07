@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Skills;
 
-use App\Resolvers\Skills\SkillReadEntryResolver;
+use App\Resolvers\Agents\AgentResolver;
 use App\Skills\Enums\ReadEvidence;
 use App\Skills\Events\SkillRead;
 use App\Skills\Models\SkillReadEntry;
@@ -51,7 +51,7 @@ final class SkillReadEntryTest extends TestCase
         $second = SkillReadEntry::create($session, 'journal', ReadEvidence::ClaudeSkillTool, null);
 
         $sessionReads = new NewestSessionReadsScope($session->id, 10);
-        $entries = array_values(SkillReadEntryResolver::withScope($sessionReads)->many()->resolve()->all());
+        $entries = array_values(SkillReadEntry::query()->tap($sessionReads)->get()->all());
         $this->assertCount(2, $entries);
         $this->assertSame($second->id, $entries[0]->id);
     }
@@ -66,17 +66,15 @@ final class SkillReadEntryTest extends TestCase
         SkillReadEntry::create($reader, 'journal', ReadEvidence::FullFileRead, null);
 
         $agentId = $writer->agent_id;
-        $agentReads = SkillReadEntryResolver::withScope(fn (JournalBuilder $query) => $query->ofAgent($agentId))
-            ->many()
-            ->resolve();
+        $agentReads = AgentResolver::one($agentId)->resolve()->skillReads;
 
         foreach ($agentReads as $entry) {
             $entry->forget();
         }
 
         $writerReads = new NewestSessionReadsScope($writer->id, 10);
-        $this->assertSame([], array_values(SkillReadEntryResolver::withScope($writerReads)->many()->resolve()->all()));
+        $this->assertSame([], array_values(SkillReadEntry::query()->tap($writerReads)->get()->all()));
         $readerReads = new NewestSessionReadsScope($reader->id, 10);
-        $this->assertCount(1, array_values(SkillReadEntryResolver::withScope($readerReads)->many()->resolve()->all()));
+        $this->assertCount(1, array_values(SkillReadEntry::query()->tap($readerReads)->get()->all()));
     }
 }

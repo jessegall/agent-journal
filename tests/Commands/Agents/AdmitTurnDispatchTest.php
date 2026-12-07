@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
+use App\Sessions\Models\SessionTurn;
 use App\Agents\Commands\AdmitTurnDispatch\AdmitTurnDispatchCommand;
 use App\Agents\Commands\ClaimTurnDispatch\ClaimTurnDispatchCommand;
 use App\Agents\Data\TurnDispatchClaim;
 use App\Agents\Models\AgentSession;
 use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\TurnDispatch;
@@ -38,7 +38,7 @@ final class AdmitTurnDispatchTest extends TestCase
 
         $waiting = TurnDispatch::query()->findOrFail($second->id);
         $this->assertSame([true, false], [$isFirstAdmitted, $isSecondAdmitted]);
-        $this->assertSame(SessionTurnStatus::Reserved, SessionTurnResolver::option($first->id)->resolve()->getOrElse(null)?->status);
+        $this->assertSame(SessionTurnStatus::Reserved, SessionTurn::query()->find($first->id)?->status);
         $this->assertSame([null, true], [$waiting->claim, $waiting->due_at?->isFuture()]);
     }
 
@@ -50,7 +50,7 @@ final class AdmitTurnDispatchTest extends TestCase
         $isAdmitted = $this->admit(new TurnDispatchClaim($request->id, '00000000-0000-4000-8000-000000000000'));
 
         $this->assertFalse($isAdmitted);
-        $this->assertNull(SessionTurnResolver::option($request->id)->resolve()->getOrElse(null));
+        $this->assertNull(SessionTurn::query()->find($request->id));
     }
 
     private function sessionOfMain(): AgentSession

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Projects;
 
+use App\Resolvers\Agents\AgentResolver;
 use App\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentCommand;
 use App\Projects\Commands\RemoveProject\RemoveProjectCommand;
 use App\Projects\Enums\ProjectFolderStatus;
@@ -11,7 +12,6 @@ use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectInUse;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
-use App\Resolvers\Agents\AgentProjectResolver;
 use App\Resolvers\Projects\ProjectResolver;
 use App\States\Data\StackTarget;
 use App\States\ProjectState;
@@ -57,7 +57,7 @@ final class RemoveProjectTest extends TestCase
 
         $this->assertSame(ProjectFolderStatus::Removed, $this->folder->refresh()->status);
         $this->assertNull($reader->refresh()->project_id);
-        $this->assertSame([], array_values(AgentProjectResolver::forAgent($reader->id)->many()->resolve()->all()));
+        $this->assertSame([], array_values(AgentResolver::one($reader->id)->resolve()->projectRecords->all()));
         $this->assertTrue(Project::query()->whereKey($projectId)->exists());
     }
 

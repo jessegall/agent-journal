@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
+use App\Sessions\Models\SessionTurn;
 use App\Agents\Commands\OpenObservedTurn\OpenObservedTurnCommand;
-use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -28,7 +28,7 @@ final class OpenObservedTurnTest extends TestCase
 
         $this->journal->asOwner(new OpenObservedTurnCommand($request));
 
-        $turn = SessionTurnResolver::option($request->id)->resolve()->getOrElse(null);
+        $turn = SessionTurn::query()->find($request->id);
         $this->assertSame(SessionTurnStatus::Running, $turn?->status);
         $this->assertNotNull($turn->prompt_accepted_at);
     }
@@ -41,6 +41,6 @@ final class OpenObservedTurnTest extends TestCase
 
         $this->journal->asOwner(new OpenObservedTurnCommand($second));
 
-        $this->assertNull(SessionTurnResolver::option($second->id)->resolve()->getOrElse(null));
+        $this->assertNull(SessionTurn::query()->find($second->id));
     }
 }

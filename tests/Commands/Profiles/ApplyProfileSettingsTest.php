@@ -15,7 +15,6 @@ use App\Profiles\Enums\ModelTier;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Profiles\ProfileDraftResolver;
 use App\Resolvers\Profiles\ProfileResolver;
-use App\Resolvers\Profiles\ProfileRevisionResolver;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -29,9 +28,7 @@ final class ApplyProfileSettingsTest extends TestCase
     {
         $this->journal->owner()->installProfiles();
         $key = ProfileKey::fromString('agent');
-        $current = ProfileRevisionResolver::currentFor(
-            ProfileResolver::byKey($key)->one()->resolve(),
-        )->one()->resolve();
+        $current = ProfileResolver::byKey($key)->one()->resolve()->revision();
         $working = 'CHECK-NOT-A-VALID-SCRIPT';
         $this->journal->asOwner(new EditScriptDraftCommand($key, new DraftReplacement(0, 0, '', $working)));
         $settings = ProfileSettingsData::from([
@@ -51,7 +48,7 @@ final class ApplyProfileSettingsTest extends TestCase
 
         $profile = ProfileResolver::byKey($key)->one()->resolve();
         $this->assertSame('Writer', $profile->label);
-        $active = ProfileRevisionResolver::currentFor($profile)->one()->resolve();
+        $active = $profile->revision();
         $this->assertEquals($current->script_source, $active->script_source);
         $snapshot = $active->snapshot($key);
         $this->assertSame(ModelTier::Exceptional, $snapshot->preferredTier);

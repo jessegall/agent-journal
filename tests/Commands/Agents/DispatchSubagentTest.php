@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
+use App\Resolvers\Inboxes\InboxResolver;
 use App\Actors\ActorReference;
 use App\Agents\Commands\DispatchSubagent\DispatchSubagentCommand;
 use App\Agents\Commands\SetAgentDispatch\SetAgentDispatchCommand;
@@ -21,7 +22,6 @@ use App\Profiles\Data\ProfileBase;
 use App\Profiles\Dtos\RefusedGrant;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Inboxes\InboxMemberResolver;
 use Tests\Fixtures\Profiles\TestProposal;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -59,8 +59,8 @@ final class DispatchSubagentTest extends TestCase
 
         $this->assertInstanceOf(DispatchedAgentData::class, $dispatched);
         $this->assertSame($lead->id, $child->parent_agent_id);
-        $this->assertTrue(InboxMemberResolver::isAttached($dispatched->inboxId, ActorReference::of($lead))->resolve());
-        $this->assertTrue(InboxMemberResolver::isAttached($dispatched->inboxId, ActorReference::of($child))->resolve());
+        $this->assertTrue(InboxResolver::one($dispatched->inboxId)->resolve()->hasActiveMember(ActorReference::of($lead)));
+        $this->assertTrue(InboxResolver::one($dispatched->inboxId)->resolve()->hasActiveMember(ActorReference::of($child)));
         $this->assertSame(self::BRIEF, Message::query()->findOrFail($dispatched->messageId)->body);
     }
 

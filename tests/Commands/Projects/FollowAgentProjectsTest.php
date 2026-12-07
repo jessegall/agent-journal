@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Projects;
 
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Projects\Commands\FollowAgentProjects\FollowAgentProjectsCommand;
 use App\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentCommand;
 use App\Projects\Enums\WorkspaceMode;
 use App\Records\Exceptions\RecordUnavailable;
-use App\Resolvers\Sessions\SessionProjectResolver;
 use Illuminate\Support\Str;
 use Tests\Fixtures\Projects\SessionProjectFixture;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -29,7 +29,7 @@ final class FollowAgentProjectsTest extends TestCase
 
         $this->journal->asSystem(new FollowAgentProjectsCommand($original->session_id));
 
-        $projects = SessionProjectResolver::forSession($original->session_id)->many()->resolve();
+        $projects = AgentSessionResolver::one($original->session_id)->resolve()->projects;
         $this->assertSame([$original->project_id, $new->project_id], $projects->pluck('project_id')->values()->all());
         $this->assertSame($original->id, $projects->firstOrFail()->id);
     }

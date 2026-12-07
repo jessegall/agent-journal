@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Projects;
 
+use App\Resolvers\Agents\AgentResolver;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Agents\Enums\RestartSetting;
 use App\Agents\Events\AgentProjectKept;
 use App\Agents\Events\AgentProjectsChanged;
@@ -12,8 +14,6 @@ use App\Agents\Models\AgentRestart;
 use App\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentCommand;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectFolderRefused;
-use App\Resolvers\Agents\AgentProjectResolver;
-use App\Resolvers\Sessions\SessionProjectResolver;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -48,7 +48,7 @@ final class GiveProjectToAgentTest extends TestCase
         $this->journal->asOwner(new GiveProjectToAgentCommand($this->projectId, $reader->id, WorkspaceMode::Worktree));
 
         $reader->refresh();
-        $records = array_values(AgentProjectResolver::forAgent($reader->id)->many()->resolve()->all());
+        $records = array_values(AgentResolver::one($reader->id)->resolve()->projectRecords->all());
         $this->assertSame($this->projectId, $reader->project_id);
         $this->assertSame([[$this->projectId, WorkspaceMode::Worktree, true]], array_map(self::recordOf(...), $records));
         $this->assertSame($revision + 1, $reader->project_revision);
@@ -68,7 +68,7 @@ final class GiveProjectToAgentTest extends TestCase
             count: 2,
         );
 
-        $records = array_values(AgentProjectResolver::forAgent($reader->id)->many()->resolve()->all());
+        $records = array_values(AgentResolver::one($reader->id)->resolve()->projectRecords->all());
         $this->assertSame(
             [[$this->projectId, WorkspaceMode::Direct, true], [$plain->project_id, WorkspaceMode::Direct, false]],
             array_map(self::recordOf(...), $records),
@@ -94,7 +94,7 @@ final class GiveProjectToAgentTest extends TestCase
         $this->journal->asOwner(new GiveProjectToAgentCommand($this->projectId, $writer->id, WorkspaceMode::Direct));
 
         $restart = AgentRestart::query()->sole();
-        $sessionProjects = array_values(SessionProjectResolver::forSession($restart->session_id)->many()->resolve()->all());
+        $sessionProjects = array_values(AgentSessionResolver::one($restart->session_id)->resolve()->projects->all());
         $this->assertEquals([RestartSetting::Projects], $restart->settings->all());
         $this->assertSame([$this->projectId], array_column($sessionProjects, 'project_id'));
     }

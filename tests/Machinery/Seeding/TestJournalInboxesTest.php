@@ -8,7 +8,6 @@ use App\Actors\ActorReference;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Notifications\Commands\MarkNotificationRead\MarkNotificationReadCommand;
-use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use PHPUnit\Framework\AssertionFailedError;
 use Tests\Support\CommitsHookRecords;
@@ -96,7 +95,7 @@ final class TestJournalInboxesTest extends TestCase
 
         $mainInboxId = InboxResolver::named(Inbox::MAIN)->optional()->resolve()->get()->id;
 
-        $this->assertTrue(InboxMemberResolver::activeFor($mainInboxId, ActorReference::of($agent))->optional()->resolve()->isDefined());
+        $this->assertTrue(InboxResolver::one($mainInboxId)->resolve()->activeMemberOf(ActorReference::of($agent))->isDefined());
     }
 
     public function test_an_actors_inbox_is_made_once_and_found_again(): void
@@ -106,7 +105,7 @@ final class TestJournalInboxesTest extends TestCase
         $inbox = $this->journal->inboxes()->defaultOf($owner);
 
         $this->assertSame($inbox->id, $this->journal->inboxes()->defaultOf($owner)->id);
-        $this->assertTrue(InboxMemberResolver::isAttached($inbox->id, $owner)->resolve());
+        $this->assertTrue(InboxResolver::one($inbox->id)->resolve()->hasActiveMember($owner));
     }
 
     public function test_run_outcome_notifications_stay_unread_until_their_recipient_reads_one(): void

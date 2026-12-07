@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Sessions;
 
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Agents\Exceptions\StartRefused;
 use App\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
 use App\Profiles\ProfileKey;
 use App\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentCommand;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectFolderRefused;
-use App\Resolvers\Profiles\ProfileRevisionResolver;
-use App\Resolvers\Sessions\SessionProjectResolver;
 use App\Sessions\Commands\OpenSession\OpenSessionCommand;
 use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\Models\SessionProject;
@@ -32,7 +31,7 @@ final class OpenSessionTest extends TestCase
     public function test_a_start_freezes_its_profile_revisions_policy(): void
     {
         $session = $this->journal->owner()->createAgent('Main')->latestSession()->sole();
-        $current = ProfileRevisionResolver::currentFor($this->journal->profileCalled(ProfileKey::fromString('agent')))->one()->resolve()->revision;
+        $current = $this->journal->profileCalled(ProfileKey::fromString('agent'))->revision()->revision;
 
         $policy = $this->app->make(SessionPolicyReader::class)->policyFor($session->id);
 
@@ -50,7 +49,7 @@ final class OpenSessionTest extends TestCase
 
         $this->journal->openSession('Main', 'First');
 
-        $records = array_values(SessionProjectResolver::forSession($this->journal->sessionOf('Main')->id)->many()->resolve()->all());
+        $records = array_values(AgentSessionResolver::one($this->journal->sessionOf('Main')->id)->resolve()->projects->all());
         $this->assertSame(
             [[$orchard, WorkspaceMode::Direct, true, false], [$books, WorkspaceMode::Worktree, false, true]],
             array_map(fn (SessionProject $record) => [$record->project_id, $record->mode, $record->is_main, $record->worktree !== null], $records),

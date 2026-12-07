@@ -13,7 +13,6 @@ use App\Profiles\Models\ProfileRevision;
 use App\Profiles\ProfileKey;
 use App\Profiles\ProfileProposal;
 use App\Resolvers\Profiles\ProfileResolver;
-use App\Resolvers\Profiles\ProfileRevisionResolver;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -86,6 +85,6 @@ final class ApplyProfileProposalTest extends TestCase
     {
         $profile = ProfileResolver::byKey($key)->one()->resolve();
 
-        return ProfileRevisionResolver::currentFor($profile)->one()->resolve()->authorization;
+        return $profile->revision()->authorization;
     }
 }

@@ -11,7 +11,6 @@ use App\Bus\Enums\CommandEntry;
 use App\Inboxes\Commands\JoinInbox\JoinInboxCommand;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Inboxes\Models\Inbox;
-use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -39,7 +38,7 @@ final class ProvisionActorInboxTest extends TestCase
         $actor = $this->provision('Ada');
 
         $inbox = InboxResolver::one($this->defaultInboxOf($actor))->resolve();
-        $this->assertTrue(InboxMemberResolver::isAttached($inbox->id, $actor)->resolve());
+        $this->assertTrue(InboxResolver::one($inbox->id)->resolve()->hasActiveMember($actor));
         $this->assertSame('Ada', $inbox->label);
     }
 

@@ -40,7 +40,6 @@ use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Sessions\Commands\ReplaceSessionToken\ReplaceSessionTokenCommand;
 use App\Sessions\Commands\ReserveSession\ReserveSessionCommand;
@@ -321,7 +320,7 @@ final class TestJournal
         $mainId = InboxResolver::named(Inbox::MAIN)->one()->resolve()->id;
         $actor = ActorReference::of($agent);
 
-        if (! InboxMemberResolver::isAttached($mainId, $actor)->resolve()) {
+        if (! InboxResolver::one($mainId)->resolve()->hasActiveMember($actor)) {
             InboxMember::create($mainId, $actor, CarbonImmutable::now());
         }
 

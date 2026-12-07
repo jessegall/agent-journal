@@ -9,7 +9,6 @@ use App\Actors\Contracts\CurrentActorSetter;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Domains\DomainRegistry;
-use App\Resolvers\Skills\SkillRevisionResolver;
 use App\Skills\Commands\CreateSkill\CreateSkillCommand;
 use App\Skills\Commands\RetireSkill\RetireSkillCommand;
 use App\Skills\Data\SkillRevisionResult;
@@ -65,7 +64,7 @@ final class RetireSkillTest extends TestCase
             'user-review-notes',
             array_column(json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR), 'key'),
         );
-        $this->assertCount(1, array_values(SkillRevisionResolver::historyFor(Skill::query()->whereKey($created->skillId)->firstOrFail(), 10)->many()->resolve()->all()));
+        $this->assertCount(1, array_values(Skill::query()->whereKey($created->skillId)->firstOrFail()->newestRevisions(10)->all()));
     }
 
     public function test_another_owner_cannot_retire_it(): void

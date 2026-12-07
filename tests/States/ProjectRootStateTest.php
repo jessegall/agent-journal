@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\States;
 
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentCommand;
 use App\Projects\Enums\WorkspaceMode;
 use App\Resolvers\Projects\ProjectResolver;
-use App\Resolvers\Sessions\SessionProjectResolver;
 use App\Sessions\Events\SessionProjectAdmitted;
 use App\Sessions\Events\SessionProjectReleased;
 use App\States\ProjectRootState;
@@ -35,7 +35,7 @@ final class ProjectRootStateTest extends TestCase
         $this->journal->asOwner(new GiveProjectToAgentCommand($folder->project_id, $writer->id, WorkspaceMode::Direct));
         $this->journal->startSession('Writer', 'Writer');
         $session = $this->journal->sessionOf('Writer');
-        $record = array_values(SessionProjectResolver::forSession($session->id)->many()->resolve()->all())[0];
+        $record = array_values(AgentSessionResolver::one($session->id)->resolve()->projects->all())[0];
         $path = ProjectResolver::one($record->project_id)->resolve()->container_folder;
 
         $record->admit($path);

@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
+use App\Sessions\Models\SessionTurn;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentSession;
 use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Sessions\SessionPolicyResolver;
-use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\TurnAdmission;
 use App\Sessions\Enums\TurnStatus;
@@ -38,7 +37,7 @@ final class StartTurnTest extends TestCase
         $first = $this->admit($request);
         $again = $this->admit($request);
 
-        $turn = SessionTurnResolver::option($request->id)->resolve()->getOrElse(null) ?? $this->fail('No turn was reserved.');
+        $turn = SessionTurn::query()->find($request->id) ?? $this->fail('No turn was reserved.');
         $this->assertSame([TurnAdmission::Admitted, TurnAdmission::Admitted], [$first, $again]);
         $this->assertSame(['message:1'], TurnOriginReceipt::query()->where('turn_id', $turn->id)->orderBy('id')->pluck('origin_key')->all());
         $this->assertSame(TurnStatus::Starting, $session->refresh()->turn_status);
@@ -64,7 +63,7 @@ final class StartTurnTest extends TestCase
     public function test_a_session_without_a_frozen_policy_takes_no_turn(): void
     {
         $session = $this->sessionOf($this->journal->owner()->createAgent('Main')->id);
-        SessionPolicyResolver::forSession($session->id)->one()->resolve()->delete();
+        AgentSessionResolver::one($session->id)->resolve()->frozenPolicy()->delete();
 
         $this->expectException(StartRefused::class);
 

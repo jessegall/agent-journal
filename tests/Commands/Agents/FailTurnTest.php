@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
+use App\Sessions\Models\SessionTurn;
 use App\Agents\Commands\FailTurn\FailTurnCommand;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\TurnStatus;
@@ -33,9 +33,9 @@ final class FailTurnTest extends TestCase
 
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand($request->id));
 
-        $this->assertSame(SessionTurnStatus::Failed, SessionTurnResolver::option($request->id)->resolve()->getOrElse(null)?->status);
+        $this->assertSame(SessionTurnStatus::Failed, SessionTurn::query()->find($request->id)?->status);
         $this->assertSame(TurnStatus::Failed, $session->refresh()->turn_status);
-        $this->assertNull(SessionTurnResolver::liveFor($session->id)->optional()->resolve()->getOrElse(null));
+        $this->assertNull(AgentSessionResolver::one($session->id)->resolve()->liveTurn);
     }
 
     public function test_a_request_never_reserved_fails_nothing(): void

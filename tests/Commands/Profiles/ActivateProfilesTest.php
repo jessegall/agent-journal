@@ -12,7 +12,6 @@ use App\Profiles\Models\ProfileRevision;
 use App\Profiles\ProfileKey;
 use App\Profiles\ProfileProposal;
 use App\Resolvers\Profiles\ProfileResolver;
-use App\Resolvers\Profiles\ProfileRevisionResolver;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -40,7 +39,7 @@ final class ActivateProfilesTest extends TestCase
 
         $scribe = ProfileResolver::byKey(ProfileKey::fromString('scribe'))->one()->resolve();
         $this->assertNotSame('', $activation->configurationDigest);
-        $this->assertSame(1, ProfileRevisionResolver::currentFor($scribe)->one()->resolve()->revision);
+        $this->assertSame(1, $scribe->revision()->revision);
     }
 
     public function test_a_proposal_with_a_refused_profile_changes_nothing(): void

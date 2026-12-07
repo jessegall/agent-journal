@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Drivers;
 
+use App\Sessions\Models\SessionTurn;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Agents\Exceptions\StartRefused;
 use App\Bus\Enums\CommandEntry;
 use App\Drivers\Commands\ReserveContainerStart\ReserveContainerStartCommand;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Data\TurnRequest;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -32,7 +32,7 @@ final class ReserveContainerStartTest extends TestCase
             $this->journal->runAsJournal(CommandEntry::DriverWorker, 'container start reservation', $command);
         });
 
-        $turn = SessionTurnResolver::option($request->id)->resolve()->getOrElse(null) ?? $this->fail('No turn was reserved.');
+        $turn = SessionTurn::query()->find($request->id) ?? $this->fail('No turn was reserved.');
         $digest = $turn->container_start_digest;
         $this->assertIsString($digest);
         $this->assertSame(64, strlen($digest));

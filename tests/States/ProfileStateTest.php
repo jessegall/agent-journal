@@ -7,7 +7,6 @@ namespace Tests\States;
 use App\Accounts\Events\ProfileRevisionRevoked;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\Profiles\ProfileKey;
-use App\Resolvers\Profiles\ProfileRevisionResolver;
 use App\Sessions\States\ProfileState;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
@@ -49,7 +48,7 @@ final class ProfileStateTest extends TestCase
 
     public function test_a_retired_revision_refuses_every_tool(): void
     {
-        $revision = ProfileRevisionResolver::currentFor($this->journal->profileCalled(ProfileKey::fromString('agent')))->one()->resolve();
+        $revision = $this->journal->profileCalled(ProfileKey::fromString('agent'))->revision();
         $revoked = new ProfileRevisionRevoked(ProfileKey::fromString('agent'), $revision->revision, $revision->id);
 
         $this->journal->stateOn('Writer', $this->profileState(), fn (StateHandle $profile) => $profile

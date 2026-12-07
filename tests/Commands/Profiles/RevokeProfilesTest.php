@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Profiles;
 
+use App\Resolvers\Profiles\ProfileResolver;
 use App\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
 use App\Profiles\Models\ProfileRevisionRetirement;
 use App\Profiles\ProfileKey;
-use App\Resolvers\Profiles\ProfileRevisionResolver;
-use App\Resolvers\Profiles\ProfileRevisionRetirementResolver;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -26,7 +25,7 @@ final class RevokeProfilesTest extends TestCase
     {
         $key = ProfileKey::fromString('agent');
         $this->journal->owner()->installProfiles();
-        $current = ProfileRevisionResolver::currentFor($this->journal->profileCalled($key))->one()->resolve()->revision;
+        $current = $this->journal->profileCalled($key)->revision()->revision;
 
         $this->journal->asOwner(new RevokeProfilesCommand([$key]));
 
@@ -34,8 +33,8 @@ final class RevokeProfilesTest extends TestCase
         $this->assertSame(
             [true, false],
             [
-                ProfileRevisionRetirementResolver::isRetired(ProfileKey::fromString('agent'), $current)->resolve(),
-                ProfileRevisionRetirementResolver::isRetired(ProfileKey::fromString('agent'), $current - 1)->resolve(),
+                ProfileResolver::byKey(ProfileKey::fromString('agent'))->one()->resolve()->isRevisionRetired($current),
+                ProfileResolver::byKey(ProfileKey::fromString('agent'))->one()->resolve()->isRevisionRetired($current - 1),
             ],
         );
     }

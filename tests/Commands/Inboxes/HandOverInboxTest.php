@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Inboxes;
 
+use App\Resolvers\Inboxes\InboxResolver;
 use App\Inboxes\Commands\HandOverInbox\HandOverInboxCommand;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
-use App\Resolvers\Inboxes\InboxMemberResolver;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
@@ -32,7 +32,7 @@ final class HandOverInboxTest extends TestCase
 
         $this->assertSame(
             [false, true],
-            [InboxMemberResolver::isAttached($inboxId, $planner)->resolve(), InboxMemberResolver::isAttached($inboxId, $builder)->resolve()],
+            [InboxResolver::one($inboxId)->resolve()->hasActiveMember($planner), InboxResolver::one($inboxId)->resolve()->hasActiveMember($builder)],
         );
     }
 }

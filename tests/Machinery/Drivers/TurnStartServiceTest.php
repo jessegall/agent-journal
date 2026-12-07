@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Drivers;
 
+use App\Sessions\Models\SessionTurn;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Agents\TurnStartService;
 use App\Bus\Routines\Jobs\ResumeRoutine;
 use App\Bus\Routines\RoutineRunner;
-use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Support\Files\Enums\RootFolder;
@@ -56,7 +56,7 @@ final class TurnStartServiceTest extends TestCase
         $this->start($request);
         $this->start($request);
 
-        $turn = SessionTurnResolver::one($request->id)->resolve();
+        $turn = SessionTurn::query()->findOrFail($request->id);
         $this->assertSame(SessionTurnStatus::Running, $turn->status);
         $this->assertSame(AgentContainerRecording::CONTAINER, $turn->container_id);
         $this->assertSame(1, $recording->creates);
@@ -73,7 +73,7 @@ final class TurnStartServiceTest extends TestCase
 
         $this->start($request);
 
-        $turn = SessionTurnResolver::one($request->id)->resolve();
+        $turn = SessionTurn::query()->findOrFail($request->id);
         $this->assertSame(SessionTurnStatus::Failed, $turn->status);
         $this->assertSame(1, $recording->creates);
         $this->assertSame(0, $recording->starts);
@@ -100,7 +100,7 @@ final class TurnStartServiceTest extends TestCase
 
     private function assertClaimed(TurnRequest $request): void
     {
-        $turn = SessionTurnResolver::one($request->id)->resolve();
+        $turn = SessionTurn::query()->findOrFail($request->id);
         $this->assertSame(SessionTurnStatus::Reserved, $turn->status);
         $this->assertSame(AgentContainerRecording::CONTAINER, $turn->container_id);
         $this->assertNotNull($turn->start_claimed_at);

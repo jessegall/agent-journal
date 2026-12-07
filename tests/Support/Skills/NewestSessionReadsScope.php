@@ -26,6 +26,11 @@ final readonly class NewestSessionReadsScope implements RecordScope
     /**
      * @param  JournalBuilder<SkillReadEntry>  $query
      */
+    public function __invoke(JournalBuilder $query): void
+    {
+        $this->apply($query);
+    }
+
     public function apply(JournalBuilder $query): void
     {
         $query->ofSession($this->sessionId)->newestFirst()->limit($this->mostReads);

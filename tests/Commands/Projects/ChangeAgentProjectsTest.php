@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Projects;
 
+use App\Resolvers\Agents\AgentResolver;
 use App\Agents\Commands\FailAgentRestart\FailAgentRestartCommand;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Agents\Data\AgentProjectChoiceData;
@@ -14,7 +15,6 @@ use App\Bus\Enums\CommandEntry;
 use App\Projects\Commands\ChangeAgentProjects\ChangeAgentProjectsCommand;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\AgentProjectsStale;
-use App\Resolvers\Agents\AgentProjectResolver;
 use App\Sessions\Data\TurnRequest;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -44,11 +44,11 @@ final class ChangeAgentProjectsTest extends TestCase
 
         $restart = AgentRestart::query()->sole();
         $this->assertSame(RestartStage::Waiting, $restart->stage);
-        $this->assertCount(1, array_values(AgentProjectResolver::forAgent($writer->id)->many()->resolve()->all()));
+        $this->assertCount(1, array_values(AgentResolver::one($writer->id)->resolve()->projectRecords->all()));
 
         $this->journal->asOwner(new FailAgentRestartCommand($writer->id, $restart->id, 'The turn was lost.'));
 
-        $this->assertSame([], array_values(AgentProjectResolver::forAgent($writer->id)->many()->resolve()->all()));
+        $this->assertSame([], array_values(AgentResolver::one($writer->id)->resolve()->projectRecords->all()));
         $this->assertTrue($restart->refresh()->projects_restored);
     }
 
@@ -70,7 +70,7 @@ final class ChangeAgentProjectsTest extends TestCase
         $this->assertThrows(fn () => $this->journal->asOwner($stale), AgentProjectsStale::class);
         $this->assertSame(
             [$folder->project_id],
-            array_column(array_values(AgentProjectResolver::forAgent($writer->id)->many()->resolve()->all()), 'project_id'),
+            array_column(array_values(AgentResolver::one($writer->id)->resolve()->projectRecords->all()), 'project_id'),
         );
     }
 }

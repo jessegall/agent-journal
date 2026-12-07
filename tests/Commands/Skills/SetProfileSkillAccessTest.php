@@ -8,7 +8,6 @@ use App\Profiles\Exceptions\ProfileMissing;
 use App\Profiles\Models\Profile;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Profiles\ProfileResolver;
-use App\Resolvers\Skills\ProfileSkillResolver;
 use App\Skills\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Exceptions\SkillAlwaysOn;
@@ -89,8 +88,6 @@ final class SetProfileSkillAccessTest extends TestCase
      */
     private function accessesOfMainAgent(): array
     {
-        return ProfileSkillResolver::accessesFor(
-            ProfileResolver::byKey(ProfileKey::fromString('agent'))->one()->resolve()->id,
-        )->resolve();
+        return ProfileResolver::byKey(ProfileKey::fromString('agent'))->one()->resolve()->skillAccessByKey();
     }
 }

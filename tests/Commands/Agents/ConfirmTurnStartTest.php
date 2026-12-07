@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
+use App\Sessions\Models\SessionTurn;
 use App\Agents\Commands\BindAgentContainer\BindAgentContainerCommand;
 use App\Agents\Commands\ConfirmTurnStart\ConfirmTurnStartCommand;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Agents\Jobs\WatchTurn;
 use App\Bus\Enums\CommandEntry;
 use App\Drivers\Commands\ReserveContainerStart\ReserveContainerStartCommand;
-use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
 use Illuminate\Support\Facades\Queue;
@@ -43,7 +43,7 @@ final class ConfirmTurnStartTest extends TestCase
             $this->assertTrue($same->get());
         });
 
-        $turn = SessionTurnResolver::one($request->id)->resolve();
+        $turn = SessionTurn::query()->findOrFail($request->id);
         $this->assertSame(SessionTurnStatus::Running, $turn->status);
         $this->assertSame('verified-container', $turn->container_id);
         $this->assertSame('verified-container', $session->refresh()->container_id);

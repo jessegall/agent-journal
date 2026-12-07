@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
+use App\Sessions\Models\SessionTurn;
 use App\Agents\Commands\ClaimTurnStart\ClaimTurnStartCommand;
 use App\Agents\Commands\FailTurn\FailTurnCommand;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
@@ -14,7 +15,6 @@ use App\Drivers\Exceptions\TerminalStartRefused;
 use App\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -40,7 +40,7 @@ final class ClaimTurnStartTest extends TestCase
             $claimed = $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new ClaimTurnStartCommand($request->id))->get();
             $this->assertFalse($claimed);
         });
-        $this->assertNotSame(SessionTurnStatus::Running, SessionTurnResolver::option($request->id)->resolve()->getOrElse(null)?->status);
+        $this->assertNotSame(SessionTurnStatus::Running, SessionTurn::query()->find($request->id)?->status);
     }
 
     public function test_the_journal_claims_a_reserved_turn_under_its_entry_and_keeps_the_accounts_login_folder(): void
@@ -53,7 +53,7 @@ final class ClaimTurnStartTest extends TestCase
             $this->assertTrue($claimed->get());
         });
 
-        $turn = SessionTurnResolver::option($request->id)->resolve()->getOrElse(null) ?? $this->fail('No turn.');
+        $turn = SessionTurn::query()->find($request->id) ?? $this->fail('No turn.');
         $this->assertNotNull($turn->launch_claimed_at);
         $this->assertNotSame('', (string) $turn->credential_folder);
     }
@@ -67,7 +67,7 @@ final class ClaimTurnStartTest extends TestCase
             $this->assertFalse($this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new ClaimTurnStartCommand($request->id))->get());
         });
 
-        $this->assertSame(SessionTurnStatus::Failed, SessionTurnResolver::option($request->id)->resolve()->getOrElse(null)?->status);
+        $this->assertSame(SessionTurnStatus::Failed, SessionTurn::query()->find($request->id)?->status);
     }
 
     public function test_the_journal_runs_no_turn_of_a_terminal_chat(): void
