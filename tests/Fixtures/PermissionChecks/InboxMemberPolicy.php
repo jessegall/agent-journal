@@ -10,7 +10,7 @@ use App\Inboxes\Models\InboxMember;
 /**
  * A policy on an inbox's member, a child model, which its root's policy covers: found.
  */
-final readonly class MemberRowPolicy implements Policy
+final readonly class InboxMemberPolicy implements Policy
 {
     public static function model(): string
     {

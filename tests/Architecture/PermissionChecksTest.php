@@ -18,7 +18,7 @@ use Tests\Fixtures\PermissionChecks\CallerAssertingHandler;
 use Tests\Fixtures\PermissionChecks\CallerRefusingHandler;
 use Tests\Fixtures\PermissionChecks\InboxAdmission;
 use Tests\Fixtures\PermissionChecks\MemberPolicy;
-use Tests\Fixtures\PermissionChecks\MemberRowPolicy;
+use Tests\Fixtures\PermissionChecks\InboxMemberPolicy;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -65,7 +65,7 @@ final class PermissionChecksTest extends TestCase
 
     public function test_a_policy_on_a_child_model_is_found_and_one_on_a_root_is_not(): void
     {
-        $this->assertSame([MemberRowPolicy::class], self::childPoliciesAmong([MemberPolicy::class, MemberRowPolicy::class]));
+        $this->assertSame([InboxMemberPolicy::class], self::childPoliciesAmong([MemberPolicy::class, InboxMemberPolicy::class]));
     }
 
     public function test_every_policy_guards_a_root_model(): void
