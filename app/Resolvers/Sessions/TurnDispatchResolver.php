@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace App\Resolvers\Sessions;
 
 use App\Sessions\Models\TurnDispatch;
-use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -24,7 +22,6 @@ use PhpOption\Option;
  * @method TurnDispatchResolver option(string $id)
  * @method TurnDispatchResolver collection(string ...$ids)
  * @method TurnDispatchResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection claimed(int $limit)
  */
 class TurnDispatchResolver extends ModelResolver
 {
@@ -34,15 +31,5 @@ class TurnDispatchResolver extends ModelResolver
     public static function modelClass(): string
     {
         return TurnDispatch::class;
-    }
-
-    /**
-     * The dispatches a claim still holds, locked, at most the most a dispatcher holds at once.
-     *
-     * @return ScopedRecordSelection<TurnDispatch>
-     */
-    protected static function scopeClaimed(int $limit): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->claimed()->limit($limit));
     }
 }

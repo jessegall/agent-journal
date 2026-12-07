@@ -66,7 +66,7 @@ final class TurnDispatcher
         $this->commands->runAsJournal(
             CommandEntry::DriverWorker,
             'turn dispatch claims release',
-            new ReleaseTurnDispatchClaimsCommand(),
+            new ReleaseTurnDispatchClaimsCommand($this->settings->mostStarting()),
         );
 
         while (! $this->isStopping || $this->children !== []) {

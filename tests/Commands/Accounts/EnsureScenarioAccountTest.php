@@ -7,9 +7,7 @@ namespace Tests\Commands\Accounts;
 use App\Accounts\Commands\EnsureScenarioAccount\EnsureScenarioAccountCommand;
 use App\Accounts\Models\Account;
 use App\Bus\Enums\CommandEntry;
-use App\Drivers\DriverKey;
 use App\Drivers\Scenario\ScenarioDriver;
-use App\Resolvers\Accounts\AccountResolver;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -37,7 +35,7 @@ final class EnsureScenarioAccountTest extends TestCase
         $this->journal->runAsJournal(CommandEntry::HostControl, 'scenario account', new EnsureScenarioAccountCommand());
         $this->journal->runAsJournal(CommandEntry::HostControl, 'scenario account', new EnsureScenarioAccountCommand());
 
-        $this->assertTrue(AccountResolver::hasAnyFor(DriverKey::fromString(ScenarioDriver::KEY))->resolve());
+        $this->assertDatabaseHas('accounts', ['driver' => ScenarioDriver::KEY]);
         $this->assertDatabaseCount('accounts', 1);
     }
 }

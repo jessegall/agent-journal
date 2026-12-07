@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Accounts\Models;
 
 use App\Accounts\AccountLoginService;
+use App\Accounts\Eloquent\AccountOwnerScope;
 use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Events\AccountAdded;
 use App\Accounts\Events\AccountRemoved;
@@ -186,6 +187,17 @@ final class Account extends JournalModel implements EventSource, RootModel
     protected function ofDriver(Builder $query, DriverKey $driver): void
     {
         $query->where('driver', $driver->key);
+    }
+
+    /**
+     * The accounts of the driver with this key, whoever owns them.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofDriverAcrossOwners(Builder $query, string $driver): void
+    {
+        $query->withoutGlobalScope(AccountOwnerScope::class)->where('driver', $driver);
     }
 
     /**

@@ -7,16 +7,30 @@ namespace App\Accounts\Commands\EnsureScenarioAccount;
 use App\Accounts\Commands\StartSignIn\StartSignInCommand;
 use App\Accounts\Commands\SubmitSignInCode\SubmitSignInCodeCommand;
 use App\Accounts\Enums\SignInMethod;
+use App\Accounts\Models\Account;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverKey;
 use App\Drivers\Scenario\ScenarioDriver;
 use App\Resolvers\Accounts\AccountResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
+use Illuminate\Support\Collection;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(Account::class, new PredicateScope('ofDriverAcrossOwners', ScenarioDriver::KEY))]
+
+// ----------[ Attributes ]----------
 
 #[Atomic]
+
+/**
+ * Signs the scenario driver in once, so a replay has an account to start on.
+ */
 final readonly class EnsureScenarioAccountHandler implements CommandHandler
 {
     /**
@@ -24,12 +38,15 @@ final readonly class EnsureScenarioAccountHandler implements CommandHandler
      */
     private const string PASTED_WORD = 'scenario';
 
+    /**
+     * @param  AccountResolver<Collection<int, Account>>  $accounts
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private AccountResolver $account,
+        #[Resolve(Resolve::COLLECTION)]
+        private AccountResolver $accounts,
 
     ) {}
 
@@ -38,11 +55,11 @@ final readonly class EnsureScenarioAccountHandler implements CommandHandler
      */
     public function handle(EnsureScenarioAccountCommand $command): Generator
     {
-        $scenarioDriver = DriverKey::fromString(ScenarioDriver::KEY);
-
-        if ($this->account->hasAnyFor($scenarioDriver)->resolve()) {
+        if ($this->accounts->exists()) {
             return;
         }
+
+        $scenarioDriver = DriverKey::fromString(ScenarioDriver::KEY);
 
         $attemptId = yield from Child::result(new StartSignInCommand($scenarioDriver, SignInMethod::ApiKey));
         yield new SubmitSignInCodeCommand($attemptId, self::PASTED_WORD);

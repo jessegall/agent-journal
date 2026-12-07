@@ -15,4 +15,9 @@ use App\Bus\Enums\CommandEntry;
  * @extends AgentCommand<null>
  */
 #[CommandEntryAttribute(CommandEntry::DriverWorker)]
-final readonly class ReleaseTurnDispatchClaimsCommand extends AgentCommand {}
+final readonly class ReleaseTurnDispatchClaimsCommand extends AgentCommand
+{
+    public function __construct(
+        public int $limit,
+    ) {}
+}

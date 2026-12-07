@@ -179,4 +179,15 @@ final class TurnDispatch extends JournalModel implements RootModel
     {
         $query->whereNotNull('claim');
     }
+
+    /**
+     * The dispatches a claim still holds, at most the most a dispatcher holds at once.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function claimedBatch(Builder $query, int $limit): void
+    {
+        $query->claimed()->limit($limit);
+    }
 }

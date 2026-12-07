@@ -30,7 +30,7 @@ final class ReleaseTurnDispatchClaimsTest extends TestCase
         TurnDispatch::create($request);
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn dispatch claim', new ClaimTurnDispatchCommand());
 
-        $release = new ReleaseTurnDispatchClaimsCommand();
+        $release = new ReleaseTurnDispatchClaimsCommand(16);
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn dispatch claims release', $release);
 
         $dispatch = TurnDispatch::query()->findOrFail($request->id);

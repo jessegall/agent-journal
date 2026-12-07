@@ -8,7 +8,6 @@ use App\Accounts\Eloquent\AccountOwnerScope;
 use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Models\Account;
 use App\Drivers\Contracts\TerminalDriver;
-use App\Drivers\DriverKey;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
@@ -33,7 +32,6 @@ use PhpOption\Option;
  * @method AccountResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection listed()
  * @method AccountResolver listedPage(int $page, int $size)
- * @method AccountResolver hasAnyFor(DriverKey $driver)
  * @method AccountResolver hasAny()
  * @method AccountResolver isKept(string $accountId)
  * @method AccountResolver terminal(TerminalDriver $driver, string $hostMachineName)
@@ -83,24 +81,6 @@ class AccountResolver extends ModelResolver
     private static function readListedPage(JournalBuilder $query, int $page, int $size): LengthAwarePaginator
     {
         return $query->byLabel()->paginate($size, ['*'], 'page', $page);
-    }
-
-    /**
-     * Whether the driver has an account, asked by the journal's own seeding, which acts for nobody.
-     *
-     * @return AccountResolver<bool>
-     */
-    protected static function scopeHasAnyFor(DriverKey $driver): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readHasAnyFor($query, $driver));
-    }
-
-    /**
-     * @param  JournalBuilder<Account>  $query
-     */
-    private static function readHasAnyFor(JournalBuilder $query, DriverKey $driver): bool
-    {
-        return $query->withoutGlobalScope(AccountOwnerScope::class)->ofDriver($driver)->exists();
     }
 
     /**
