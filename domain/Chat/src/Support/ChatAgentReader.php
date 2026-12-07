@@ -14,7 +14,6 @@ use App\Profiles\Data\ProfileAuthorization;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Agents\AgentStartChoiceResolver;
 use App\Sessions\Contracts\AgentCatalogue;
 use App\Sessions\Contracts\ProfileRepository;
 use App\Sessions\Enums\SessionActivityStatus;
@@ -44,8 +43,6 @@ final readonly class ChatAgentReader
         #[Resolver]
         private AgentSessionResolver $session,
 
-        #[Resolver]
-        private AgentStartChoiceResolver $choice,
 
         // ----------[ Dependencies ]----------
 
@@ -139,7 +136,7 @@ final readonly class ChatAgentReader
     {
         $ids = $agents->modelKeys();
         $latestSessions = $this->session->latestForAgents($ids)->resolve();
-        $choices = $this->choice->forAgents($ids)->resolve();
+        $choices = $agents->load('startChoice')->filter(static fn (Agent $agent) => $agent->startChoice !== null)->mapWithKeys(static fn (Agent $agent) => [$agent->id => $agent->startChoice])->all();
 
         $latest = array_map(fn (AgentSession $session) => [
             $session->model,

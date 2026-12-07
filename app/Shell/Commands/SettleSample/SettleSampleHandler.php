@@ -7,7 +7,6 @@ namespace App\Shell\Commands\SettleSample;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Processes\SegmentRunResolver;
-use App\Resolvers\Shell\EvidencePermitResolver;
 use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Data\SampleOutcome;
 use App\Shell\Enums\RequestStatus;
@@ -36,8 +35,6 @@ final readonly class SettleSampleHandler implements CommandHandler
         #[Resolver]
         private SegmentRunResolver $segment,
 
-        #[Resolver]
-        private EvidencePermitResolver $permit,
 
     ) {}
 
@@ -53,7 +50,7 @@ final readonly class SettleSampleHandler implements CommandHandler
             throw SampleRefused::notReady($request->nextStep->command);
         }
 
-        $permit = $this->permit->newestConsumedSampling($request)->one()->resolve();
+        $permit = $request->newestConsumedSamplingPermit();
 
         $run = $this->run->ownedWithId($request->actor(), $permit->process_run_id)->one()->resolve();
 

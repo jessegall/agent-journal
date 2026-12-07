@@ -232,6 +232,26 @@ final class Message extends JournalModel implements AuthoredModel, RootModel
     }
 
     /**
+     * The reader's read entry for the message, none while the reader has not read it.
+     *
+     * @return Option<MessageReadEntry>
+     */
+    public function readEntryOf(MessageParticipant $reader): Option
+    {
+        return Option::fromValue($this->reads()->ofReader($reader)->first());
+    }
+
+    /**
+     * The reader's handling of the message, none while the reader has not handled it.
+     *
+     * @return Option<MessageHandling>
+     */
+    public function handlingBy(ActorReference $reader): Option
+    {
+        return Option::fromValue(MessageHandling::query()->ofMessage($this->id)->ofReader($reader)->first());
+    }
+
+    /**
      * Every read of the message.
      *
      * @return HasMany<MessageReadEntry, $this>

@@ -8,7 +8,6 @@ use App\Actors\ActorReference;
 use App\Messages\Enums\ReaderAction;
 use App\Messages\Models\Message;
 use App\Messages\Models\MessageHandling;
-use App\Resolvers\Messages\MessageHandlingResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
@@ -23,8 +22,6 @@ final readonly class MessageWork
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private MessageHandlingResolver $handling,
 
         // ----------[ Dependencies ]----------
 
@@ -44,7 +41,7 @@ final readonly class MessageWork
             return false;
         }
 
-        if ($this->handling->forMessageAndReader($message->id, $reader)->optional()->resolve()->isDefined()) {
+        if ($message->handlingBy($reader)->isDefined()) {
             return true;
         }
 

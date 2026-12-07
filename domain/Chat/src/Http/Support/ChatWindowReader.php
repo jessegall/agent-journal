@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Support;
 
+use App\Resolvers\Agents\AgentResolver;
 use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorBatchLabelProvider;
@@ -18,7 +19,6 @@ use App\Messages\Contracts\MessageParticipant;
 use App\Messages\Enums\InboxPermission;
 use App\Messages\Message\MessageParticipantSource;
 use App\Messages\Models\Message;
-use App\Resolvers\Agents\AgentRunningToolResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Support\MarkdownText;
 use App\Support\Resolver\Attributes\Resolver;
@@ -58,8 +58,6 @@ final readonly class ChatWindowReader
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private AgentRunningToolResolver $tool,
 
         #[Resolver]
         private MessageResolver $message,
@@ -109,7 +107,7 @@ final readonly class ChatWindowReader
      */
     private function runningCommandOf(ChatAgent $agent): RunningCommandData|Optional
     {
-        return $this->tool->shownFor($agent->agentId)->optional()->resolve()
+        return Option::fromValue(AgentResolver::one($agent->agentId)->resolve()->runningTool)
             ->map(function (AgentRunningTool $tool) {
                 $toolResource = $tool->asResource();
 

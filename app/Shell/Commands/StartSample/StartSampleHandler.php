@@ -6,7 +6,6 @@ namespace App\Shell\Commands\StartSample;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\EvidenceRunIssuer;
-use App\Resolvers\Shell\EvidencePermitResolver;
 use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Enums\RequestStatus;
 use App\Shell\Exceptions\EvidencePermitRefused;
@@ -33,8 +32,6 @@ final readonly class StartSampleHandler implements CommandHandler
         #[Lock]
         private ShellRequestResolver $request,
 
-        #[Resolver]
-        private EvidencePermitResolver $permit,
 
         // ----------[ Dependencies ]----------
 
@@ -51,8 +48,7 @@ final readonly class StartSampleHandler implements CommandHandler
     {
         $request = $this->request->withIdAndProject($command->shellRequestId)->one()->resolve();
 
-        $requestPermit = $this->permit->forRequestWithId($command->permitId, $request->id);
-        $found = $requestPermit->locked()->optional()->resolve();
+        $found = $request->lockedPermit($command->permitId);
 
         if ($found->isDefined() && $found->get()->wasStartedBy($command->requestKey)) {
             return (string) $found->get()->process_run_id;

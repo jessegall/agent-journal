@@ -242,6 +242,42 @@ final class Document extends JournalModel implements
     // ----------[ Relations ]----------
 
     /**
+     * The closes of the document, the last first.
+     *
+     * @return Collection<int, DocumentClose>
+     */
+    public function closesLastFirst(): Collection
+    {
+        return DocumentClose::query()->ofDocument($this->id)->lastClosedFirst()->get();
+    }
+
+    /**
+     * The close of the draft that held this token, none when no such draft was closed.
+     *
+     * @return Option<DocumentClose>
+     */
+    public function closeWithToken(string $token): Option
+    {
+        return Option::fromValue(DocumentClose::query()->ofDocument($this->id)->withToken($token)->first());
+    }
+
+    /**
+     * The size of the current revision's body in bytes.
+     */
+    public function currentBodyBytes(): int
+    {
+        return (int) DocumentRevision::query()->whereKey($this->current_revision_id)->withBodyBytes()->value('body_bytes');
+    }
+
+    /**
+     * The current revision's body.
+     */
+    public function currentBody(): string
+    {
+        return (string) DocumentRevision::query()->whereKey($this->current_revision_id)->value('body');
+    }
+
+    /**
      * The open draft, none while nobody edits the document.
      *
      * @return Option<DocumentDraft>

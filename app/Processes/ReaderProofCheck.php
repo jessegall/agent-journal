@@ -12,7 +12,6 @@ use App\Processes\Models\ReaderRevision;
 use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Processes\SegmentRunResolver;
-use App\Resolvers\Shell\EvidenceReadResolver;
 use App\Shell\Data\ExitBranch;
 use App\Shell\Exceptions\ReaderProofFailed;
 use App\Shell\Models\ShellRequest;
@@ -113,7 +112,7 @@ final readonly class ReaderProofCheck
             return ['its captured output is not complete'];
         }
 
-        $reads = EvidenceReadResolver::forRunReadBy($run, $request->actor(), 1_000)->many()->resolve();
+        $reads = $run->readsBy($request->actor(), 1_000);
         $segments = SegmentRunResolver::forRunAtMost($run->id, ProcessRun::SEGMENT_LIMIT)->many()->resolve();
 
         if (! $request->hasReadEvidence($reads, $segments)) {

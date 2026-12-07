@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
+use App\Support\Data\RecordIdentity;
 use App\Skills\Models\SkillReadEntry;
 use App\Actors\ActorReference;
 use App\Projects\Exceptions\ModelMissing;
@@ -365,6 +366,30 @@ final class Agent extends JournalModel implements
     }
 
     /**
+     * @return HasOne<AgentStartChoice, $this>
+     */
+    public function startChoice(): HasOne
+    {
+        return $this->hasOne(AgentStartChoice::class);
+    }
+
+    /**
+     * @return HasOne<AgentRunningTool, $this>
+     */
+    public function runningTool(): HasOne
+    {
+        return $this->hasOne(AgentRunningTool::class);
+    }
+
+    /**
+     * @return HasOne<AgentFocus, $this>
+     */
+    public function focus(): HasOne
+    {
+        return $this->hasOne(AgentFocus::class);
+    }
+
+    /**
      * The row as its one Resource, the value it is sent out as.
      */
     public function asResource(): AgentResource
@@ -530,6 +555,18 @@ final class Agent extends JournalModel implements
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * The agents whose focus is on any of these records.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<RecordIdentity>  $records
+     */
+    #[Scope]
+    protected function focusedOnAnyOf(Builder $query, array $records): void
+    {
+        $query->whereHas('focus', static fn (Builder $focus) => $focus->onRecords($records));
+    }
 
     /**
      * The agent that holds the restart.

@@ -19,7 +19,6 @@ use Domain\Comments\Contracts\PublicCommentRepository;
 use Domain\Documents\Concerns\SharesPublishedRecords;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Resolvers\DocumentResolver;
-use Domain\Documents\Resolvers\DocumentRevisionResolver;
 
 /**
  * Documents for a public share: a document discloses only its last closed revision, never a draft, and its body is
@@ -33,8 +32,6 @@ final readonly class DocumentShareProvider implements ShareRecordProvider
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private DocumentRevisionResolver $revision,
 
         #[Resolver]
         private DocumentResolver $document,
@@ -70,8 +67,7 @@ final readonly class DocumentShareProvider implements ShareRecordProvider
             RecordUnavailable::throwing()->forActor($read->record),
         );
 
-        $revisionId = (string) $document->current_revision_id;
-        $bytes = $this->revision->bodyBytesFor($revisionId)->resolve();
+        $bytes = $document->currentBodyBytes();
 
         if ($bytes > MarkdownText::BODY_BYTES) {
             throw ContentTooLarge::field("body of doc {$document->number}", '1 MiB');
@@ -80,7 +76,7 @@ final readonly class DocumentShareProvider implements ShareRecordProvider
         $budget->chargeText($bytes);
 
         $card = $document->share_card;
-        $revisionBody = $this->revision->bodyFor($revisionId)->resolve();
+        $revisionBody = $document->currentBody();
 
         return new SharedContent(
             $card,

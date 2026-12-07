@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\ChooseNextStart;
 
+use PhpOption\Option;
+use App\Resolvers\Agents\AgentResolver;
 use App\Agents\Models\AgentStartChoice;
 use App\Bus\Contracts\CommandHandler;
-use App\Resolvers\Agents\AgentStartChoiceResolver;
 use App\Support\Resolver\Attributes\Resolver;
 
 /**
@@ -18,14 +19,12 @@ final readonly class ChooseNextStartHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private AgentStartChoiceResolver $choice,
 
     ) {}
 
     public function handle(ChooseNextStartCommand $command): void
     {
-        $found = $this->choice->for($command->agentId)->optional()->resolve();
+        $found = Option::fromValue(AgentResolver::one($command->agentId)->resolve()->startChoice);
 
         if ($found->isEmpty()) {
             AgentStartChoice::create($command->agentId, $command->driver, $command->model, $command->account, null);

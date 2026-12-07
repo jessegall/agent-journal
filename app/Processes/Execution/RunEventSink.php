@@ -18,7 +18,6 @@ use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\RunOutcomeRecorder;
 use App\Processes\Support\Reads\Contracts\OutputRecorder;
-use App\Resolvers\Processes\ProcessEventResolver;
 use App\Resolvers\Processes\SegmentRunResolver;
 use Carbon\CarbonImmutable;
 use PhpOption\Option;
@@ -210,7 +209,7 @@ final class RunEventSink implements RunEventsContract
     private function note(ProcessEventFact $facts): bool
     {
         $sequence = ++$this->sequence;
-        $existing = ProcessEventResolver::atSequenceFor($this->run, $sequence)->resolve();
+        $existing = $this->run->eventAt($sequence);
 
         if ($existing->isEmpty()) {
             ProcessEvent::create($this->run, $sequence, $facts);
@@ -219,7 +218,7 @@ final class RunEventSink implements RunEventsContract
         }
 
         if ($existing->get()->payload->toArray() !== $facts->toArray()) {
-            $next = ProcessEventResolver::nextSequenceFor($this->run)->resolve();
+            $next = $this->run->nextEventSequence();
             ProcessEvent::create($this->run, $next, ProcessEventFact::conflict($sequence, $facts));
         }
 

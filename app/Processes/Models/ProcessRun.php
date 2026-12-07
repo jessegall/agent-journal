@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Models;
 
+use App\Shell\Models\EvidenceRead;
 use PhpOption\Option;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use App\Access\Models\User;
@@ -579,6 +580,34 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     }
 
     // ----------[ Relations ]----------
+
+    /**
+     * The run's event at this sequence, none before it is noted.
+     *
+     * @return Option<ProcessEvent>
+     */
+    public function eventAt(int $sequence): Option
+    {
+        return Option::fromValue($this->events()->atSequence($sequence)->first());
+    }
+
+    /**
+     * The sequence the run's next event takes.
+     */
+    public function nextEventSequence(): int
+    {
+        return (int) $this->events()->max('sequence') + 1;
+    }
+
+    /**
+     * What the reader read of the run's output, at most this many reads.
+     *
+     * @return Collection<int, EvidenceRead>
+     */
+    public function readsBy(ActorReference $reader, int $limit): Collection
+    {
+        return EvidenceRead::query()->ofRunReadBy($this, $reader)->limit($limit)->get();
+    }
 
     /**
      * The logical result recorded for the run's attempt, none before one is recorded.

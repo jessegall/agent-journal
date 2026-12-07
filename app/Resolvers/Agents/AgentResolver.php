@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Agents;
 
+use App\Support\Data\RecordIdentity;
 use App\Agents\Models\Agent;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Models\Project;
@@ -84,6 +85,17 @@ class AgentResolver extends ModelResolver
     protected static function scopeHoldingRestarts(array $restartIds): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->holdingRestarts($restartIds)->with('restarts'));
+    }
+
+    /**
+     * The agents whose focus is on any of these records, with their focus.
+     *
+     * @param  list<RecordIdentity>  $records
+     * @return ScopedRecordSelection<Agent>
+     */
+    protected static function scopeFocusedOnAnyOf(array $records): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->focusedOnAnyOf($records)->with('focus'));
     }
 
     /**

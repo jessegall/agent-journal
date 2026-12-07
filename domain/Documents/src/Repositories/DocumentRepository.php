@@ -24,7 +24,6 @@ use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentClose;
 use Domain\Documents\Models\DocumentRevision;
 use Domain\Documents\Models\RecordSettlement;
-use Domain\Documents\Resolvers\DocumentCloseResolver;
 use Domain\Documents\Resolvers\DocumentResolver;
 use Domain\Documents\Resolvers\RecordSettlementResolver;
 use Domain\Documents\Support\DocumentRevisionReader;
@@ -289,7 +288,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
      */
     private static function closeCardsOf(string $documentId): array
     {
-        $closes = DocumentCloseResolver::lastClosedFirstFor($documentId)->many()->resolve();
+        $closes = DocumentResolver::one($documentId)->resolve()->closesLastFirst();
 
         return [...$closes->map(static fn (DocumentClose $close) => $close->card)];
     }

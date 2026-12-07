@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles\Models;
 
+use Illuminate\Database\Eloquent\Collection;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Data\ProfileSettingsData;
@@ -171,6 +172,16 @@ final class ProfileDraft extends JournalModel implements RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The edits after this version, oldest first, at most this many.
+     *
+     * @return Collection<int, ProfileDraftEdit>
+     */
+    public function editsAfter(int $version, int $limit): Collection
+    {
+        return ProfileDraftEdit::query()->afterVersion($this, $version)->limit($limit)->get();
+    }
 
     /**
      * The row as its one Resource, the value it is sent out as.

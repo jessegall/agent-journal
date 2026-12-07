@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Agents;
 
+use PhpOption\Option;
+use App\Resolvers\Agents\AgentResolver;
 use App\Agents\Contracts\RunningToolTracker as RunningToolsContract;
 use App\Agents\Dtos\ToolLine;
 use App\Agents\Models\AgentRunningTool;
-use App\Resolvers\Agents\AgentRunningToolResolver;
 use App\States\Data\StackTarget;
 use App\Support\Resolver\Attributes\Lock;
 
@@ -17,20 +18,17 @@ use App\Support\Resolver\Attributes\Lock;
 final readonly class RunningToolTracker implements RunningToolsContract
 {
     /**
-     * @param  AgentRunningToolResolver<AgentRunningTool>  $tool
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
-        private AgentRunningToolResolver $tool,
 
     ) {}
 
     public function started(StackTarget $target, ToolLine $line): void
     {
-        $found = $this->tool->shownFor($target->agentId)->optional()->resolve();
+        $found = Option::fromValue(AgentResolver::one($target->agentId)->resolve()->runningTool);
 
         if ($found->isEmpty()) {
             AgentRunningTool::create($target->agentId, $line);
@@ -45,13 +43,13 @@ final readonly class RunningToolTracker implements RunningToolsContract
 
     public function finished(StackTarget $target): void
     {
-        $tool = $this->tool->shownFor($target->agentId)->optional()->resolve();
+        $tool = Option::fromValue(AgentResolver::one($target->agentId)->resolve()->runningTool);
         $tool->forAll(static fn (AgentRunningTool $running) => $running->finish());
     }
 
     public function cleared(StackTarget $target): void
     {
-        $tool = $this->tool->shownFor($target->agentId)->optional()->resolve();
+        $tool = Option::fromValue(AgentResolver::one($target->agentId)->resolve()->runningTool);
         $tool->forAll(static fn (AgentRunningTool $running) => $running->clear());
     }
 }

@@ -8,8 +8,6 @@ use App\Profiles\Dtos\DraftReplacement;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\ProfileDraft;
 use App\Profiles\Models\ProfileDraftEdit;
-use App\Resolvers\Profiles\ProfileDraftEditResolver;
-use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class DraftHistory
@@ -20,8 +18,6 @@ final readonly class DraftHistory
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private ProfileDraftEditResolver $edit,
 
     ) {}
 
@@ -51,9 +47,7 @@ final readonly class DraftHistory
     {
         $since = $change->version;
 
-        $found = $this->edit->withScope(fn (JournalBuilder $query) => $this->after($query, $draft, $since))
-            ->many()
-            ->resolve();
+        $found = $draft->editsAfter($since, self::EDIT_LIMIT);
 
         $versions = $found->map(fn (ProfileDraftEdit $edit) => $edit->version)->all();
 
@@ -94,11 +88,4 @@ final readonly class DraftHistory
         return $rebased;
     }
 
-    /**
-     * @param  JournalBuilder<ProfileDraftEdit>  $query
-     */
-    private function after(JournalBuilder $query, ProfileDraft $draft, int $version): void
-    {
-        $query->afterVersion($draft, $version)->limit(self::EDIT_LIMIT);
-    }
 }

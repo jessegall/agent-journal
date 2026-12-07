@@ -243,6 +243,24 @@ final class ShellRequest extends JournalModel implements ProjectOwned, RootModel
     // ----------[ Getters ]----------
 
     /**
+     * The request's permit with this id, locked, none when the request has no such permit.
+     *
+     * @return Option<EvidencePermit>
+     */
+    public function lockedPermit(string $permitId): Option
+    {
+        return Option::fromValue(EvidencePermit::query()->whereKey($permitId)->ofShellRequest($this->id)->lockForUpdate()->first());
+    }
+
+    /**
+     * The permit of the newest sample that was taken.
+     */
+    public function newestConsumedSamplingPermit(): EvidencePermit
+    {
+        return EvidencePermit::query()->sampling($this)->newestConsumedFirst()->firstOrFail();
+    }
+
+    /**
      * The proposal revision that replies to this revision of the request, none when no proposal replies to it.
      *
      * @return Option<RuleProposalRevision>
