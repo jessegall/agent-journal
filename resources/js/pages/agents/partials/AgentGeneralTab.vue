@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import AgentRunSettings from "@components/agents/AgentRunSettings.vue";
+import { Form } from "@inertiajs/vue3";
+import Button from "@components/button/Button.vue";
+import FormErrors from "@components/form/FormErrors.vue";
+import { releaseStopHold } from "@generated/routes/agents";
 import SettingGroup from "@components/display/SettingGroup.vue";
 import SettingItem from "@components/display/SettingItem.vue";
 import type { AgentRunFactList } from "@/generated/types/core";
@@ -16,6 +20,11 @@ defineProps<{ facts: AgentRunFactList }>();
     <SettingGroup label="Runs on">
         <SettingItem title="Driver">{{ facts.sessionDriverLabel ?? "Not started" }}</SettingItem>
         <AgentRunSettings :agent="facts" />
+        <Form v-if="facts.stopHoldId" v-bind="releaseStopHold.form({ agent: facts.id, hold: facts.stopHoldId })"
+            v-slot="{ processing, errors }">
+            <Button type="submit" variant="bordered" :pending="processing">Release stop hold</Button>
+            <FormErrors :errors="errors" />
+        </Form>
     </SettingGroup>
     <SettingGroup label="Agent">
         <SettingItem title="Project">{{ facts.project }}</SettingItem>

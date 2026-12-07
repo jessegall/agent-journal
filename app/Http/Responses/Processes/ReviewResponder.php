@@ -7,8 +7,8 @@ namespace App\Http\Responses\Processes;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommandRefusal;
+use App\Http\Responses\PageActionResponder;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
 
 /**
  * Runs an owner's review action from a page and goes back to it; a refusal, such as a stale revision, is shown on the
@@ -16,7 +16,7 @@ use Illuminate\Routing\Redirector;
  */
 final readonly class ReviewResponder
 {
-    public function __construct(private CommandBus $commands, private Redirector $redirect) {}
+    public function __construct(private CommandBus $commands, private PageActionResponder $responses) {}
 
     /**
      * @param  Command<mixed>  $command
@@ -26,9 +26,9 @@ final readonly class ReviewResponder
         try {
             $this->commands->run($command);
         } catch (CommandRefusal $refusal) {
-            return $this->redirect->back(303)->withErrors(['review' => $refusal->getMessage()]);
+            return $this->responses->back()->withErrors(['review' => $refusal->getMessage()]);
         }
 
-        return $this->redirect->back(303);
+        return $this->responses->back();
     }
 }

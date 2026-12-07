@@ -4,6 +4,7 @@ import { provideHostKey } from "@shared/hostKey";
 import type { ShellRequestsPage } from "@shared/CoreTypes";
 import BundleApprovals from "./partials/BundleApprovals.vue";
 import RequestTable from "./partials/RequestTable.vue";
+import ShellReviewTools from "./partials/ShellReviewTools.vue";
 
 /**
  * The project owner's review of command classification: the requests by state, the project's own rules and the module
@@ -42,6 +43,7 @@ provideHostKey("bundles");
                 </ul>
             </template>
         </TitledSection>
+        <ShellReviewTools />
         <BundleApprovals v-bind="bundles" />
     </main>
 </template>

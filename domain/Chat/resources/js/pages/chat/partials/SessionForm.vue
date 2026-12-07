@@ -5,6 +5,7 @@ import Button from "@components/button/Button.vue";
 import Dialog from "@components/dialog/Dialog.vue";
 import { useKeyedForm } from "@shared/keyedPost";
 import { newRequestId } from "@shared/requestId";
+import { nextStart } from "@generated/routes/agents";
 import { switchAgent } from "@shared/sessionStarts";
 import { computed, ref, watch } from "vue";
 import type { AgentOptionData } from "@generated/types/chat";
@@ -98,6 +99,32 @@ function submit(): void {
         },
     );
 }
+
+function saveNextStart(): void {
+    const choice = picker.choice.value;
+
+    if (choice === null || switchForm.processing) {
+        return;
+    }
+
+    refusal.value = null;
+    send(
+        nextStart.url(props.agent.id),
+        {
+            driver: choice.family,
+            accountId: choice.accountId,
+            accountRevision: choice.accountRevision,
+            model: choice.model,
+        },
+        newRequestId(),
+        {
+            onAccepted: () => (noteAfterChoice.value = "Saved for the next start"),
+            onRefused: (reason) => (refusal.value = reason),
+            onUncertain: () => (refusal.value = "The next-start choice could not be confirmed."),
+        },
+    );
+}
+
 </script>
 
 <template>
@@ -137,6 +164,9 @@ function submit(): void {
         </form>
         <template #footer>
             <Button variant="ghost" @click="emit('close')">Cancel</Button>
+            <Button variant="bordered" :disabled="!differs || switchForm.processing" @click="saveNextStart">
+                Use on next start
+            </Button>
             <Button
                 variant="primary"
                 :disabled="(!differs && !uncertain) || switchForm.processing"

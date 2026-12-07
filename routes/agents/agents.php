@@ -6,7 +6,9 @@ use App\Http\Accounts\AccountOwnerCheck;
 use App\Http\Controllers\Agents\AgentsController;
 use App\Http\Controllers\Agents\ChangeAgentEffortController;
 use App\Http\Controllers\Agents\ChangeAgentModelController;
+use App\Http\Controllers\Agents\ChooseNextStartController;
 use App\Http\Controllers\Agents\DeleteAgentController;
+use App\Http\Controllers\Agents\ReleaseStopHoldController;
 use App\Http\Controllers\Agents\RenameAgentController;
 use App\Http\Controllers\Agents\RetireAgentController;
 use App\Http\Controllers\Agents\StopAgentController;
@@ -48,4 +50,8 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
     Route::post('/agents/{agent}/model', ChangeAgentModelController::class)->whereUlid('agent')->name('agents.model');
     Route::post('/agents/{agent}/effort', ChangeAgentEffortController::class)->whereUlid('agent')->name('agents.effort');
     Route::post('/agents/{agent}/switch', SwitchAgentController::class)->whereUlid('agent')->name('agents.switch');
+    Route::post('/agents/{agent}/next-start', ChooseNextStartController::class)
+        ->whereUlid('agent')->name('agents.next-start');
+    Route::post('/agents/{agent}/stop-holds/{hold}/release', ReleaseStopHoldController::class)
+        ->whereUlid(['agent', 'hold'])->name('agents.release-stop-hold');
 });
