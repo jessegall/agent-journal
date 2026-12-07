@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
+use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\ActorReference;
 use App\Agents\Commands\DeliverClosingWords\DeliverClosingWordsCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
-use App\Messages\Exceptions\InboxUnavailable;
 use App\Messages\Models\Message;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxResolver;
@@ -87,7 +87,7 @@ final class DeliverClosingWordsTest extends TestCase
     {
         $inboxId = $this->journal->inboxCalled('Owner')->id;
 
-        $this->expectException(InboxUnavailable::class);
+        $this->expectException(ActorNotAllowed::class);
 
         $this->journal->runAs('Reader', $this->sharing('Reader', "[reply:{$inboxId}:1] Done."));
     }

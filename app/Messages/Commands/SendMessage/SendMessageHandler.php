@@ -23,18 +23,11 @@ use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
-use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
 use PhpOption\Option;
 
-// ----------[ Scopes ]----------
-
-#[Scoped(Inbox::class, new PredicateScope('writableBy', new Bind('actor')))]
-
 /**
- * Sends the message as the actor in hand, who must be attached to the inbox unless it is the journal itself; a target
- * must be a message of the same inbox. Waiting readers receive the fact before they are asked for attention.
+ * Sends the message as the actor in hand, whom the inbox's policy admits; a target must be a message of the same inbox. Waiting readers receive the fact before they are asked for attention.
  */
 final readonly class SendMessageHandler implements CommandHandler
 {

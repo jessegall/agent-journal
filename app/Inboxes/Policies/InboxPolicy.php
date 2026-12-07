@@ -107,6 +107,14 @@ final readonly class InboxPolicy implements Policy
         return $this->membership($caller, $inbox);
     }
 
+    /**
+     * Writing in an inbox, such as sending a message or asking a question, needs the caller in it, or the journal.
+     */
+    public function sendMessages(Actor $caller, Inbox $inbox): Response
+    {
+        return $this->membership($caller, $inbox);
+    }
+
     private function membership(Actor $caller, Inbox $inbox): Response
     {
         $reference = ActorReference::of($caller);

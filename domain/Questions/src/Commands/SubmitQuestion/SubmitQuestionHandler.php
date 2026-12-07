@@ -75,11 +75,6 @@ final readonly class SubmitQuestionHandler extends QuestionCommandHandler
     private function assertParticipants(SubmitQuestionCommand $command): void
     {
         $inbox = $this->inbox->resolve();
-
-        if (! $inbox->hasActiveMember($command->actor())) {
-            throw InboxUnavailable::forActor($command->inboxId);
-        }
-
         $target = $command->target;
 
         if (! $this->actors->get($target) instanceof RecipientActor) {

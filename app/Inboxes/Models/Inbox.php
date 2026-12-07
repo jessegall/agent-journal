@@ -370,19 +370,6 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
     }
 
     /**
-     * The inboxes the actor may write in: every inbox for the journal, else the ones the actor is in.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function writableBy(Builder $query, ActorReference $writer): void
-    {
-        $isJournal = $writer->isSameAs(ActorReference::system());
-
-        $query->unless($isJournal, fn (Builder $inboxes) => $inboxes->attachedTo($writer));
-    }
-
-    /**
      * The inbox of that name.
      *
      * @param  Builder<self>  $query
