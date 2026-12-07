@@ -114,7 +114,7 @@ final readonly class NotificationService implements NotificationServiceContract
      */
     private function receiptsInScope(NotificationScope $scope, NotificationTarget $target): array
     {
-        $receipts = $scope->receiptsAbout($target->key, $target->id, self::RECEIPTS_PER_TARGET_LIMIT);
+        $receipts = $scope->receiptsForSubject($target->key, $target->id, self::RECEIPTS_PER_TARGET_LIMIT);
 
         return array_values($receipts->all());
     }

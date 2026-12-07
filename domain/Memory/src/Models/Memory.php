@@ -110,6 +110,9 @@ final class Memory extends JournalModel implements Numbered, RootModel
         $this->revise(null, $this->weight - 1);
     }
 
+    /**
+     * Saves the memory as the actor's own.
+     */
     public function saveFor(ActorReference $actor): void
     {
         $this->belongTo($actor);

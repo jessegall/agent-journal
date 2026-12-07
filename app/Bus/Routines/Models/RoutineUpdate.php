@@ -68,6 +68,9 @@ final class RoutineUpdate extends Model implements Identifiable, LockingModel, R
 
     // ----------[ Mutations ]----------
 
+    /**
+     * Starts delivering the update to the suspended step at this place in the run.
+     */
     public function deliver(RoutineEntry $suspension, int $sequence): void
     {
         $this->suspended_entry_id = $suspension->id;
@@ -77,6 +80,8 @@ final class RoutineUpdate extends Model implements Identifiable, LockingModel, R
     }
 
     /**
+     * Settles the update with how it ended, its reply or its failure code.
+     *
      * @param  array<string, mixed>|null  $reply
      */
     public function settle(OutcomeTag $tag, array|null $reply, string|null $code): void

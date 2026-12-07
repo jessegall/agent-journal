@@ -22,6 +22,6 @@ final readonly class AgentProjectsChanged implements AgentProjectEvent
         public string $agentId,
         public string|null $mainProjectId,
         public array $projectIds,
-        public string $earlierOwnerKey,
+        public string $previousOwnerKey,
     ) {}
 }

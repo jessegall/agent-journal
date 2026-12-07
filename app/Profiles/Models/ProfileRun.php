@@ -181,7 +181,7 @@ final class ProfileRun extends JournalModel implements RootModel
     {
         $profileRun = self::query()->acrossActors()
             ->ofSameRunnerAndWorkAs($this)
-            ->earlierInSequenceThan($this->sequence)
+            ->beforeInSequence($this->sequence)
             ->finished()
             ->newestSequenceFirst()
             ->first();
@@ -309,7 +309,7 @@ final class ProfileRun extends JournalModel implements RootModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function earlierInSequenceThan(Builder $query, int $sequence): void
+    protected function beforeInSequence(Builder $query, int $sequence): void
     {
         $query->where('sequence', '<', $sequence);
     }

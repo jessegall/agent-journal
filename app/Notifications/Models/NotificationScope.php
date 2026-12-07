@@ -189,9 +189,9 @@ final class NotificationScope extends JournalModel implements RootModel
      *
      * @return Collection<int, NotificationReceipt>
      */
-    public function receiptsAbout(string $targetKey, string $targetId, int $limit): Collection
+    public function receiptsForSubject(string $targetKey, string $targetId, int $limit): Collection
     {
-        return $this->receipts()->aboutSubject($targetKey, $targetId)->limit($limit)->get();
+        return $this->receipts()->forSubject($targetKey, $targetId)->limit($limit)->get();
     }
 
     /**
@@ -199,9 +199,9 @@ final class NotificationScope extends JournalModel implements RootModel
      *
      * @return Option<NotificationReceipt>
      */
-    public function receiptAbout(string $targetKey, string $targetId): Option
+    public function receiptForSubject(string $targetKey, string $targetId): Option
     {
-        return Option::fromValue($this->receiptsAbout($targetKey, $targetId, 1)->first());
+        return Option::fromValue($this->receiptsForSubject($targetKey, $targetId, 1)->first());
     }
 
     /**

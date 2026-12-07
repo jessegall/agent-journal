@@ -54,6 +54,9 @@ final class RoutineAttempt extends Model implements Identifiable, LockingModel, 
 
     // ----------[ Mutations ]----------
 
+    /**
+     * Claims the attempt for sending.
+     */
     public function claim(): void
     {
         $this->dispatch_state = AttemptStatus::Claimed;
@@ -61,12 +64,18 @@ final class RoutineAttempt extends Model implements Identifiable, LockingModel, 
         $this->save();
     }
 
+    /**
+     * Revokes the attempt, so it is never sent.
+     */
     public function revoke(): void
     {
         $this->dispatch_state = AttemptStatus::Revoked;
         $this->save();
     }
 
+    /**
+     * Settles the attempt as confirmed after its send was reconciled.
+     */
     public function reconcile(): void
     {
         $this->dispatch_state = AttemptStatus::Settled;

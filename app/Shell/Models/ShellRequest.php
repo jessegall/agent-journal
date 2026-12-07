@@ -95,6 +95,8 @@ final class ShellRequest extends JournalModel implements ProjectOwned, RootModel
     // ----------[ Mutations ]----------
 
     /**
+     * The collected declaration goes to the owner, who approves its first sample.
+     *
      * @throws RequestTransitionRefused
      */
     public function propose(): void
@@ -113,6 +115,8 @@ final class ShellRequest extends JournalModel implements ProjectOwned, RootModel
     }
 
     /**
+     * The approved sample starts running.
+     *
      * @throws RequestTransitionRefused
      */
     public function startSample(): void
@@ -141,6 +145,8 @@ final class ShellRequest extends JournalModel implements ProjectOwned, RootModel
     }
 
     /**
+     * A reader proved itself on the samples, so the owner may approve the request.
+     *
      * @throws RequestTransitionRefused
      */
     public function prove(): void
@@ -197,6 +203,8 @@ final class ShellRequest extends JournalModel implements ProjectOwned, RootModel
     }
 
     /**
+     * The owner refused the request.
+     *
      * @throws RequestTransitionRefused
      */
     public function markRefused(): void
@@ -205,6 +213,8 @@ final class ShellRequest extends JournalModel implements ProjectOwned, RootModel
     }
 
     /**
+     * The request's author cancelled it.
+     *
      * @throws RequestTransitionRefused
      */
     public function cancelEdition(): void

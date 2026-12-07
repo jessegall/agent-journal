@@ -59,7 +59,7 @@ trait AssertsMessages
     ): self {
         $actor = $this->actorCalled($recipient);
         $this->app->make(NotificationDelivery::class)->deliver($occurrenceKey, $source, $target, [$actor]);
-        $receipt = $this->scopeOf($actor)->receiptAbout($target->key, $target->id)->get();
+        $receipt = $this->scopeOf($actor)->receiptForSubject($target->key, $target->id)->get();
 
         return $this->rememberNotification($name, $receipt);
     }

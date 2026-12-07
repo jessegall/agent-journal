@@ -179,13 +179,13 @@ final class Agent extends JournalModel implements
      * Works in this set of projects from its next start, as the assignment decided, its records owned by the main one;
      * an empty set leaves it in scratch.
      */
-    public function workIn(AgentProjectSetData $projects, string $earlierOwnerKey): void
+    public function workIn(AgentProjectSetData $projects, string $previousOwnerKey): void
     {
         $this->project_id = $projects->mainProjectId;
         $this->saveProjectRevision();
 
         $projectIds = array_map(fn (AgentProjectChoiceData $choice) => $choice->projectId, $projects->projects);
-        $this->raise(new AgentProjectsChanged($this->id, $projects->mainProjectId, $projectIds, $earlierOwnerKey));
+        $this->raise(new AgentProjectsChanged($this->id, $projects->mainProjectId, $projectIds, $previousOwnerKey));
     }
 
     /** Changes the name shown for this agent. */

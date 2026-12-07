@@ -117,8 +117,8 @@ final readonly class AgentProjectAssignment
     private function applyProjects(Agent $agent, AgentProjectSetData $projects): void
     {
         $this->writeRecords($agent, $projects);
-        $earlierOwnerKey = $agent->projectOwner()->key();
-        $agent->workIn($projects, $earlierOwnerKey);
+        $previousOwnerKey = $agent->projectOwner()->key();
+        $agent->workIn($projects, $previousOwnerKey);
     }
 
     /**

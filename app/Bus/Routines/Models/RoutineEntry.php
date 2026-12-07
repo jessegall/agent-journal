@@ -81,6 +81,8 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel, Ro
     // ----------[ Mutations ]----------
 
     /**
+     * Records the step's response at this place in the run, with the step that undoes it when there is one.
+     *
      * @param  array<string, mixed>  $response
      */
     public function complete(array $response, int $sequence, RequestDescription|null $inverse): void
@@ -97,6 +99,9 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel, Ro
         $this->save();
     }
 
+    /**
+     * Records that the step failed with this code at this place in the run.
+     */
     public function recordFailure(string $code, int $sequence): void
     {
         $this->status = EntryStatus::Completed;
@@ -106,18 +111,27 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel, Ro
         $this->save();
     }
 
+    /**
+     * Keeps the step that undoes this one.
+     */
     public function rememberInverse(RequestDescription $inverse): void
     {
         $this->setInverse($inverse);
         $this->save();
     }
 
+    /**
+     * Records that the step undoing this one ran.
+     */
     public function completeInverse(): void
     {
         $this->inverse_status = EntryStatus::Completed;
         $this->save();
     }
 
+    /**
+     * Records that the cleanup entry made undoing this step unnecessary.
+     */
     public function dischargeBy(self $cleanup): void
     {
         $this->inverse_status = EntryStatus::Discharged;
@@ -125,6 +139,9 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel, Ro
         $this->save();
     }
 
+    /**
+     * Holds back undoing this step until it can run.
+     */
     public function deferInverse(): void
     {
         $this->inverse_status = EntryStatus::Blocked;

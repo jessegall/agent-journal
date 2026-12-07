@@ -164,7 +164,7 @@ final class NotificationReceipt extends JournalModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function aboutSubject(Builder $query, string $targetKey, string $targetId): void
+    protected function forSubject(Builder $query, string $targetKey, string $targetId): void
     {
         $query->whereHas('occurrence', static fn (Builder $occurrence) => $occurrence->subjectTarget($targetKey, $targetId));
     }

@@ -74,6 +74,11 @@ final class SessionSwitch extends JournalModel implements SessionRecord
         $this->raise(new SessionSwitchRemembered($this->session_id));
     }
 
+    // ----------[ Getters ]----------
+
+    /**
+     * The record as its one Resource, the value it is sent out as.
+     */
     public function asResource(): SessionSwitchResource
     {
         return SessionSwitchResource::from($this);

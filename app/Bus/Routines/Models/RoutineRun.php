@@ -84,26 +84,41 @@ final class RoutineRun extends Model implements Identifiable, LockingModel, Root
         return true;
     }
 
+    /**
+     * Claims the run, which is now running.
+     */
     public function claim(): void
     {
         $this->setStatus(RoutineStatus::Running);
     }
 
+    /**
+     * Parks the run until what it waits for arrives.
+     */
     public function wait(): void
     {
         $this->setStatus(RoutineStatus::Waiting);
     }
 
+    /**
+     * Starts undoing the run's steps after it failed with this code.
+     */
     public function beginUndo(string $code): void
     {
         $this->settle(RoutineStatus::Undoing, null, ['code' => $code]);
     }
 
+    /**
+     * Marks the run failed once its steps are undone.
+     */
     public function finishUndo(): void
     {
         $this->setStatus(RoutineStatus::Failed);
     }
 
+    /**
+     * Takes the run's next place in its order of steps and moves the counter on.
+     */
     public function takeSequence(): int
     {
         $sequence = $this->next_sequence;
@@ -114,6 +129,8 @@ final class RoutineRun extends Model implements Identifiable, LockingModel, Root
     }
 
     /**
+     * Ends the run with its result.
+     *
      * @param  array<string, mixed>  $result
      */
     public function complete(array $result): void
@@ -121,12 +138,17 @@ final class RoutineRun extends Model implements Identifiable, LockingModel, Root
         $this->settle(RoutineStatus::Completed, $result, null);
     }
 
+    /**
+     * Ends the run as failed with this code.
+     */
     public function fail(string $code): void
     {
         $this->settle(RoutineStatus::Failed, null, ['code' => $code]);
     }
 
     /**
+     * Stops the run as blocked by this failure, until someone acts on it.
+     *
      * @param  array<string, mixed>  $failure
      */
     public function block(array $failure): void
