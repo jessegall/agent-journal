@@ -7,8 +7,8 @@ namespace Domain\Chat\Commands\UnpinMessage;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RetainedActorRequestKey;
+use App\Inboxes\Policies\InboxPolicy;
 use Domain\Chat\ChatCommand;
-use Domain\Chat\Policies\MessagePinPolicy;
 
 /**
  * Removes the asker's pin of one message of a conversation.
@@ -16,7 +16,7 @@ use Domain\Chat\Policies\MessagePinPolicy;
  * @extends ChatCommand<null>
  */
 #[RetainedActorRequestKey]
-#[Authorize(MessagePinPolicy::class, AccessType::Edit)]
+#[Authorize(InboxPolicy::class, AccessType::PinMessages)]
 final readonly class UnpinMessageCommand extends ChatCommand
 {
     public function __construct(

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Sessions\Commands\RecordUserHeartbeat;
 
+use App\Access\Policies\UserAccountPolicy;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Sessions\Policies\PresencePolicy;
 use App\Sessions\SessionCommand;
 
 /**
@@ -14,5 +14,5 @@ use App\Sessions\SessionCommand;
  *
  * @extends SessionCommand<null>
  */
-#[Authorize(PresencePolicy::class, AccessType::Edit)]
+#[Authorize(UserAccountPolicy::class, AccessType::RecordPresence)]
 final readonly class RecordUserHeartbeatCommand extends SessionCommand {}

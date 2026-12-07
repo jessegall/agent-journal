@@ -31,7 +31,6 @@ use Domain\Tasks\Mcp\Resources\TaskResource;
 use Domain\Tasks\Middleware\RememberRefusedTaskStart;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Policies\TaskPolicy;
-use Domain\Tasks\Policies\TaskStartWaitPolicy;
 use Domain\Tasks\Repositories\Support\TaskAssignmentProvider;
 use Domain\Tasks\Repositories\Support\TaskRecordProvider;
 use Domain\Tasks\Support\Mcp\HeldTasksOverview;
@@ -98,9 +97,9 @@ final class TasksDomain extends Domain implements
                     AccessType::Admin,
                     AccessType::StartTaskRun,
                     AccessType::ChangeTaskRun,
+                    AccessType::ChangeStartWaits,
                 ],
             ),
-            new PolicyDefinition(TaskStartWaitPolicy::class, [AccessType::Edit]),
         ];
     }
 

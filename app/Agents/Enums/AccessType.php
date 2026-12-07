@@ -39,6 +39,10 @@ enum AccessType: string
     case ReadMessages = 'read_messages';
     case SendMessages = 'send_messages';
     case MarkMessagesRead = 'mark_messages_read';
+    case PinMessages = 'pin_messages';
+    case ChangeDock = 'change_dock';
+    case RecordPresence = 'record_presence';
+    case ChangeStartWaits = 'change_start_waits';
     case ReadAllMessages = 'read_all_messages';
     case AdministerMessages = 'administer_messages';
     case ConfigureAgentStart = 'configure_agent_start';
@@ -101,6 +105,10 @@ enum AccessType: string
             return ProfileAudience::Owner;
         }
 
+        if ($this === self::ChangeDock) {
+            return ProfileAudience::Writable;
+        }
+
         return match ($this->baseAccess()) {
             self::Read, self::Search, self::Create, self::Edit,
             self::Execute, self::Network, self::Publish => ProfileAudience::Anyone,
@@ -131,6 +139,10 @@ enum AccessType: string
             self::ConfigureAgentDispatch,
             self::AdministerDocuments,
             self::MarkMessagesRead,
+            self::PinMessages,
+            self::ChangeDock,
+            self::RecordPresence,
+            self::ChangeStartWaits,
             self::AdministerMessages,
             self::AdministerProfiles,
             self::EditShares,
@@ -153,6 +165,7 @@ enum AccessType: string
             self::ControlAgentTerminal,
             self::ConfigureAgentDispatch,
             self::AdministerDocuments,
+            self::RecordPresence,
             self::ReadAllMessages,
             self::AdministerMessages,
             self::ConfigureAgentStart,

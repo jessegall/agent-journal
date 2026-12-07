@@ -8,11 +8,11 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
+use App\Inboxes\Policies\InboxPolicy;
 use App\Support\Eloquent\Contracts\Identifiable;
 use Domain\Chat\ChatCommand;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Dtos\DockDefinition;
-use Domain\Chat\Policies\DockEntryPolicy;
 use Domain\Chat\Support\Cards\DockIdentity;
 
 /**
@@ -23,7 +23,7 @@ use Domain\Chat\Support\Cards\DockIdentity;
  */
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
-#[Authorize(DockEntryPolicy::class, AccessType::Edit)]
+#[Authorize(InboxPolicy::class, AccessType::ChangeDock)]
 final readonly class DockSourceCommand extends ChatCommand
 {
     public DockIdentity $source;

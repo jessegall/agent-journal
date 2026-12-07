@@ -7,8 +7,8 @@ namespace Domain\Chat\Commands\PinMessage;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RetainedActorRequestKey;
+use App\Inboxes\Policies\InboxPolicy;
 use Domain\Chat\ChatCommand;
-use Domain\Chat\Policies\MessagePinPolicy;
 
 /**
  * Pins one readable message of a conversation for the user or agent asking.
@@ -16,7 +16,7 @@ use Domain\Chat\Policies\MessagePinPolicy;
  * @extends ChatCommand<null>
  */
 #[RetainedActorRequestKey]
-#[Authorize(MessagePinPolicy::class, AccessType::Edit)]
+#[Authorize(InboxPolicy::class, AccessType::PinMessages)]
 final readonly class PinMessageCommand extends ChatCommand
 {
     public function __construct(

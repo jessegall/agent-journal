@@ -35,6 +35,8 @@ final readonly class InboxPolicy implements Policy
         AccessType::Edit,
         AccessType::Delete,
         ...self::MESSAGE_ACCESSES,
+        AccessType::PinMessages,
+        AccessType::ChangeDock,
         AccessType::ReadAllMessages,
         AccessType::AdministerMessages,
     ];

@@ -9,6 +9,7 @@ use Domain\Chat\Events\DockChanged;
 use App\Access\Contracts\GrantRegistry;
 use App\Access\Contracts\ReadEntitlementRegistry;
 use App\Access\Dtos\ReadEntitlement;
+use App\Agents\Enums\AccessType;
 use App\Agents\Models\AgentRestart;
 use App\Bus\FactCodecRegistry;
 use App\Http\ChildPages\ChildPageRegistry;
@@ -18,6 +19,7 @@ use App\Http\Sharing\ShellPropsRegistry;
 use App\Inboxes\Contracts\DepartingInboxSource;
 use App\Inboxes\Contracts\InboxMemberRouteRegistry;
 use App\Inboxes\Contracts\ProblemHandoff;
+use App\Inboxes\Policies\InboxPolicy;
 use App\Notifications\Contracts\NotificationTargetRegistry as NotificationTargetRegistryContract;
 use App\Processes\Models\ProcessRun;
 use App\Support\ProjectCode;
@@ -41,7 +43,6 @@ use Domain\Chat\Http\Support\ChatOfAgent;
 use Domain\Chat\Http\Support\ScriptEditorChatPanel;
 use Domain\Chat\Listeners\RecordChatMark;
 use Domain\Chat\Models\ActivityMark;
-use Domain\Chat\Policies\MessagePinPolicy;
 use Domain\Chat\Queries\QuestionNotificationTargetQuery;
 use Domain\Chat\Support\ChatDepartureService;
 use Domain\Chat\Support\ChatProblemHandoff;
@@ -143,7 +144,7 @@ final class ChatServiceProvider extends ServiceProvider
         InboxMemberRouteRegistry $routes,
         NotificationTargetRegistryContract $notificationTargets,
     ): void {
-        $members->allow(GrantRegistry::INBOX_MEMBER, MessagePinPolicy::class);
+        $members->allowAccesses(GrantRegistry::INBOX_MEMBER, InboxPolicy::class, [AccessType::PinMessages]);
         $routes->open('chat.');
         $notificationTargets->register(QuestionNotificationKey::target(), QuestionNotificationTargetQuery::class);
     }

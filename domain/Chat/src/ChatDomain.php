@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat;
 
 use App\Access\Contracts\PolicyProvider;
-use App\Access\Dtos\PolicyDefinition;
-use App\Agents\Enums\AccessType;
 use App\Domains\Domain;
 use App\Http\Navigation\Contracts\MenuProvider;
 use App\Http\Navigation\Contracts\NavigationProvider;
@@ -20,8 +18,6 @@ use App\Messages\Models\Message;
 use App\Search\Contracts\MessageSearch;
 use App\Skills\Contracts\SkillProvider;
 use App\Support\SearchSource;
-use Domain\Chat\Policies\DockEntryPolicy;
-use Domain\Chat\Policies\MessagePinPolicy;
 use Domain\Chat\Support\Menus\ChatMenuSubject;
 use Domain\Chat\Support\Menus\ChatMenuSubjectResolver;
 use Domain\Chat\Support\Menus\MessageCopyChoiceResolver;
@@ -96,14 +92,6 @@ final class ChatDomain extends Domain implements
     public function policies(): array
     {
         return [
-            new PolicyDefinition(
-                MessagePinPolicy::class,
-                [AccessType::Edit],
-            ),
-            new PolicyDefinition(
-                DockEntryPolicy::class,
-                [AccessType::Edit],
-            ),
         ];
     }
 
