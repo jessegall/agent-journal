@@ -7,7 +7,7 @@ namespace App\Messages\Commands\ReadUnreadMessages;
 use App\Actors\ActorReference;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
-use App\Messages\Commands\AssignFirstReadWork\AssignFirstReadWorkCommand;
+use App\Messages\Commands\GrantMessageWork\GrantMessageWorkCommand;
 use App\Messages\Message\MessageParticipantSource;
 use App\Messages\Models\Message;
 use App\Messages\Models\MessageReadEntry;
@@ -32,7 +32,7 @@ final readonly class ReadUnreadMessagesHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, AssignFirstReadWorkCommand, null, ShownMessageList>
+     * @return Generator<int, GrantMessageWorkCommand, null, ShownMessageList>
      */
     public function handle(ReadUnreadMessagesCommand $command): Generator
     {
@@ -46,7 +46,7 @@ final readonly class ReadUnreadMessagesHandler implements CommandHandler
 
         foreach ($readable as $message) {
             if (MessageReadEntry::create($message, $reader, $at)) {
-                yield new AssignFirstReadWorkCommand($message->id);
+                yield new GrantMessageWorkCommand($message->id);
             }
         }
 

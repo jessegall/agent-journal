@@ -47,8 +47,14 @@ final readonly class GrantMessageWorkHandler implements CommandHandler
 
     public function handle(GrantMessageWorkCommand $command): bool
     {
-        $message = $this->inbox->resolve()->getMessage($command->messageId);
         $reader = $command->actor();
+
+        // The reader's policy is asked first, so a reader that only reads never locks the inbox.
+        if ($this->policy->actionFor($reader) !== ReaderAction::Participate) {
+            return false;
+        }
+
+        $message = $this->inbox->resolve()->getMessage($command->messageId);
 
         if (! $this->canParticipate($message, $reader)) {
             return false;
@@ -60,8 +66,8 @@ final readonly class GrantMessageWorkHandler implements CommandHandler
     }
 
     /**
-     * Whether the reader may take part: the message expects a reply, the reader is attached to its inbox now, it read
-     * the message, and its reader policy answers taking part.
+     * Whether the reader may take part in the message: it expects a reply, the reader is attached to its inbox now and
+     * read it.
      */
     private function canParticipate(Message $message, ActorReference $reader): bool
     {
@@ -69,8 +75,7 @@ final readonly class GrantMessageWorkHandler implements CommandHandler
 
         return $message->expectsReply()
             && $message->inbox->hasActiveMember($reader)
-            && $message->readEntryOf($entry)->isDefined()
-            && $this->policy->actionFor($reader) === ReaderAction::Participate;
+            && $message->readEntryOf($entry)->isDefined();
     }
 
     /**

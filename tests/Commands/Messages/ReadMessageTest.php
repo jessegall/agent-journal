@@ -10,6 +10,7 @@ use App\Inboxes\Models\Inbox;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use App\Messages\Events\MessageRead;
 use App\Messages\Exceptions\InboxUnavailable;
+use App\Messages\Models\MessageHandling;
 use App\Messages\Models\MessageReadEntry;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Event;
@@ -27,7 +28,7 @@ final class ReadMessageTest extends TestCase
 {
     use CommitsHookRecords;
 
-    private const array TABLES = ['messages', 'message_reads'];
+    private const array TABLES = ['messages', 'message_reads', 'message_handlings'];
 
     protected function setUp(): void
     {
@@ -106,5 +107,25 @@ final class ReadMessageTest extends TestCase
             InboxUnavailable::class,
         );
         $this->assertSame(0, MessageReadEntry::query()->count());
+    }
+
+    public function test_a_user_reads_and_no_work_starts(): void
+    {
+        $message = $this->journal->postMessage('Planner', $this->journal->sharedInboxOf('Owner', 'Planner'), 'Look.');
+
+        $this->journal->actAs('Owner')->run(new ReadMessageCommand($message->id));
+
+        $this->assertSame(0, MessageHandling::query()->count());
+    }
+
+    public function test_a_replying_agent_joins_and_its_grant_is_delivered_once(): void
+    {
+        $message = $this->journal->postMessage('Owner', $this->journal->sharedInboxOf('Owner', 'Planner'), 'Build it.');
+
+        $this->journal->actAs('Planner')->run(new ReadMessageCommand($message->id));
+        $this->journal->actAs('Planner')->run(new ReadMessageCommand($message->id));
+
+        $grant = MessageHandling::query()->sole();
+        $this->assertNotNull($grant->delivered_at);
     }
 }
