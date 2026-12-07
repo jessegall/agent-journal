@@ -25,22 +25,17 @@ use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\Project;
 use App\Resolvers\Accounts\AccountResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Projects\HostMachineFolderResolver;
+use App\Projects\Models\Project;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
+use PhpOption\Option;
 use App\Resolvers\Projects\ProjectResolver;
 use App\Sessions\Commands\OpenSession\OpenSessionCommand;
 use App\Sessions\Dtos\SessionOptions;
 use App\Sessions\Models\SessionToken;
 use App\Skills\SessionSkillService;
 use App\Support\Resolver\Attributes\Resolver;
-use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(HostMachineFolder::class, [new PredicateScope('linkedOfAnyActor')])]
-
-// ----------[ Attributes ]----------
 
 #[Atomic]
 
@@ -50,13 +45,14 @@ use Generator;
 final readonly class RegisterTerminalSessionHandler implements CommandHandler
 {
     /**
-     * @param  HostMachineFolderResolver<HostMachineFolder>  $folder
+     * @param  ProjectResolver<Project>  $project
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        private HostMachineFolderResolver $folder,
+        #[Bind, Load('linkedFolder')]
+        private ProjectResolver $project,
 
         #[Resolver]
         private AccountResolver $account,
@@ -81,11 +77,12 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
      */
     public function handle(RegisterTerminalSessionCommand $command): Generator
     {
-        $folder = $this->linkedFolder();
+        $project = $this->project->resolve();
+        $folder = $this->linkedFolderOf($project);
 
         $driver = $this->offeredDriver($command);
         $account = $this->terminalAccountOf($driver, $folder->host_machine_name);
-        $agent = $this->agentForFolder($command->agentName, $folder);
+        $agent = Agent::create($command->agentName, ProfileBase::agent()->key, $project);
 
         $agentActor = ActorReference::of($agent);
 
@@ -118,13 +115,9 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
     /**
      * @throws ProjectFolderRefused
      */
-    private function linkedFolder(): HostMachineFolder
+    private function linkedFolderOf(Project $project): HostMachineFolder
     {
-        if (! $this->folder->exists()) {
-            throw ProjectFolderRefused::folderUnlinked();
-        }
-
-        return $this->folder->resolve();
+        return Option::fromValue($project->linkedFolder)->getOrThrow(ProjectFolderRefused::folderUnlinked());
     }
 
     private function offeredDriver(RegisterTerminalSessionCommand $command): TerminalDriver
@@ -133,13 +126,6 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
         $this->assertOffered($driver, $command);
 
         return $driver;
-    }
-
-    private function agentForFolder(string $name, HostMachineFolder $folder): Agent
-    {
-        $project = ProjectResolver::one($folder->project_id)->resolve();
-
-        return Agent::create($name, ProfileBase::agent()->key, $project);
     }
 
     /**

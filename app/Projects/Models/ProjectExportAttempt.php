@@ -20,6 +20,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * The owner's request to add a folder by its one-line script: it waits for the script to report the folder's real
@@ -153,6 +154,16 @@ final class ProjectExportAttempt extends JournalModel implements RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The linked folder, of any actor, whose folder key this attempt reported.
+     *
+     * @return HasOne<HostMachineFolder, $this>
+     */
+    public function linkedFolder(): HasOne
+    {
+        return $this->hasOne(HostMachineFolder::class, 'key_digest', 'folder_key_digest')->acrossActors()->linked();
+    }
 
     /**
      * The row as its one Resource, the value it is sent out as.

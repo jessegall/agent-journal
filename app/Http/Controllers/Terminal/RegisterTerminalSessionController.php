@@ -20,7 +20,7 @@ final readonly class RegisterTerminalSessionController
     public function __invoke(RegisterTerminalSessionRequest $request, JournalCommandDispatcher $commands): JsonResponse
     {
         $registration = new RegisterTerminalSessionCommand(
-            $request->hostMachineFolder()->id,
+            $request->hostMachineFolder()->project_id,
             $request->hostCommand(),
             $request->agentName(),
             $request->terminalName(),

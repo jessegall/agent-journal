@@ -12,19 +12,12 @@ use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectExportAttempt;
 use App\Projects\Project\ProjectExportCatalogue;
-use App\Resolvers\Projects\HostMachineFolderResolver;
 use App\Resolvers\Projects\ProjectExportAttemptResolver;
-use App\Resolvers\Projects\Scopes\LinkedKeyDigestScope;
 use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(HostMachineFolder::class, [new LinkedKeyDigestScope('attemptId')])]
 
 // ----------[ Attributes ]----------
 
@@ -37,17 +30,13 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
 {
     /**
      * @param  ProjectExportAttemptResolver<ProjectExportAttempt>  $attempt
-     * @param  HostMachineFolderResolver<Option<HostMachineFolder>>  $folder
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Bind, Lock, Load('linkedFolder')]
         private ProjectExportAttemptResolver $attempt,
-
-        #[Optional]
-        private HostMachineFolderResolver $folder,
 
         // ----------[ Dependencies ]----------
 
@@ -89,7 +78,7 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
         $attempt->confirmLink();
         $path = (string) $attempt->reported_path;
 
-        $found = $this->folder->resolve();
+        $found = Option::fromValue($attempt->linkedFolder);
 
         if ($found->isDefined()) {
             $folder = $found->get();

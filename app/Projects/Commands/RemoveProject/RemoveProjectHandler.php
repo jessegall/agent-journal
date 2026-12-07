@@ -12,9 +12,13 @@ use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\ProjectFolder;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Projects\HostMachineFolderResolver;
+use App\Resolvers\Projects\ProjectResolver;
+use App\Projects\Models\Project;
+use PhpOption\Option;
 use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Resolvers\Projects\ProjectWorktreeResolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 
@@ -23,7 +27,7 @@ final readonly class RemoveProjectHandler implements CommandHandler
 {
     /**
      * @param  ProjectFolderResolver<ProjectFolder>  $folder
-     * @param  HostMachineFolderResolver<HostMachineFolder>  $machine
+     * @param  ProjectResolver<Project>  $project
      */
     public function __construct(
 
@@ -32,8 +36,8 @@ final readonly class RemoveProjectHandler implements CommandHandler
         #[Lock]
         private ProjectFolderResolver $folder,
 
-        #[Lock]
-        private HostMachineFolderResolver $machine,
+        #[Bind, Lock, Load('linkedFolder')]
+        private ProjectResolver $project,
 
         #[Resolver]
         private ProjectWorktreeResolver $worktree,
@@ -53,7 +57,7 @@ final readonly class RemoveProjectHandler implements CommandHandler
     public function handle(RemoveProjectCommand $command): \Generator
     {
         $folder = $this->folder->forProject($command->projectId)->optional()->resolve();
-        $linked = $this->machine->linkedForProject($command->projectId)->optional()->resolve();
+        $linked = Option::fromValue($this->project->resolve()->linkedFolder);
 
         if ($folder->isEmpty() && $linked->isEmpty()) {
             throw ProjectFolderRefused::nothingToRemove($command->projectId);

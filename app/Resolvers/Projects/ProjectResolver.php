@@ -62,6 +62,26 @@ class ProjectResolver extends ModelResolver
     }
 
     /**
+     * The projects linked from a folder on another machine, newest first, with their folders.
+     *
+     * @return ScopedRecordSelection<Project>
+     */
+    protected static function scopeLinkedFromHostMachines(): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->withLinkedFolder()->with('linkedFolder')->limit(100));
+    }
+
+    /**
+     * The project whose linked folder's key has the digest, with that folder.
+     *
+     * @return ScopedRecordSelection<Project>
+     */
+    protected static function scopeHoldingLinkedFolderKey(string $digest): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->holdingLinkedFolderKey($digest)->with('linkedFolder'));
+    }
+
+    /**
      * The project under the key; none before it is made.
      *
      * @return ScopedRecordSelection<Project>

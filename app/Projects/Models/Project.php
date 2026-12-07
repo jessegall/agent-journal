@@ -15,6 +15,7 @@ use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
 /**
@@ -121,7 +122,42 @@ final class Project extends JournalModel implements RootModel
         return Container::getInstance()->make('config')->string('journal.processes.project_key');
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * The folder on another machine the project was linked from, while it stays linked, whoever linked it.
+     *
+     * @return HasOne<HostMachineFolder, $this>
+     */
+    public function linkedFolder(): HasOne
+    {
+        return $this->hasOne(HostMachineFolder::class)->acrossActors()->linked();
+    }
+
     // ----------[ Scopes ]----------
+
+    /**
+     * The projects linked from a folder on another machine.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withLinkedFolder(Builder $query): void
+    {
+        $query->has('linkedFolder')->latest();
+    }
+
+    /**
+     * The project whose linked folder's key has the digest.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function holdingLinkedFolderKey(Builder $query, string $digest): void
+    {
+        $query->whereHas('linkedFolder', static fn (Builder $folder) => $folder->withKeyDigest($digest));
+    }
+
 
     /**
      * @param  Builder<self>  $query

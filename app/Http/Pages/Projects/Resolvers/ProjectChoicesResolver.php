@@ -9,7 +9,7 @@ use App\Projects\Data\ProjectChoiceData;
 use App\Projects\Data\ProjectData;
 use App\Projects\Models\ProjectFolder;
 use App\Projects\Project\ProjectExportCatalogue;
-use App\Resolvers\Projects\HostMachineFolderResolver;
+use App\Resolvers\Projects\ProjectResolver;
 use App\Resolvers\Projects\ProjectFolderResolver;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -75,8 +75,8 @@ final class ProjectChoicesResolver extends PageDataResolver
     {
         $paths = [];
 
-        foreach (HostMachineFolderResolver::linked()->many()->resolve()->values() as $folder) {
-            $linked = $folder->asResource();
+        foreach (ProjectResolver::linkedFromHostMachines()->many()->resolve() as $project) {
+            $linked = $project->linkedFolder->asResource();
             $paths[$linked->projectId] = "{$linked->hostMachineName}: {$linked->path}";
         }
 

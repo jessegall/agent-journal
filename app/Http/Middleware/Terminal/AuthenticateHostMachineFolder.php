@@ -6,8 +6,8 @@ namespace App\Http\Middleware\Terminal;
 
 use App\Http\Handover\OneTimeCode;
 use App\Projects\Models\HostMachineFolder;
-use App\Resolvers\Projects\HostMachineFolderResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Projects\Models\Project;
+use App\Resolvers\Projects\ProjectResolver;
 use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -26,11 +26,6 @@ final readonly class AuthenticateHostMachineFolder
     public const string FOLDER = 'host_machine_folder';
 
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private HostMachineFolderResolver $folder,
 
         // ----------[ Dependencies ]----------
 
@@ -63,6 +58,9 @@ final readonly class AuthenticateHostMachineFolder
             return null;
         }
 
-        return $this->folder->linkedByKeyDigest($this->codes->digestOf($key))->optional()->resolve()->getOrElse(null);
+        $digest = $this->codes->digestOf($key);
+        $project = ProjectResolver::holdingLinkedFolderKey($digest)->optional()->resolve();
+
+        return $project->map(static fn (Project $linked) => $linked->linkedFolder)->getOrElse(null);
     }
 }

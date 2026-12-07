@@ -45,6 +45,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Projects\Models\HostMachineFolder;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
@@ -490,6 +491,16 @@ final class AgentSession extends JournalModel implements RootModel
     public function liveTurn(): HasOne
     {
         return $this->hasOne(SessionTurn::class, 'session_id')->whereNotNull('live_session_claim');
+    }
+
+    /**
+     * The linked folder on another machine a terminal session runs in, while it stays linked.
+     *
+     * @return BelongsTo<HostMachineFolder, $this>
+     */
+    public function hostMachineFolder(): BelongsTo
+    {
+        return $this->belongsTo(HostMachineFolder::class)->acrossActors()->linked();
     }
 
     /**

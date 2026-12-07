@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Pages\Projects\Resolvers;
 
 use App\Http\Pages\PageDataResolver;
-use App\Projects\Models\HostMachineFolder;
+use App\Projects\Models\Project;
 use App\Projects\Resources\HostMachineFolderResource;
-use App\Resolvers\Projects\HostMachineFolderResolver;
+use App\Resolvers\Projects\ProjectResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -24,7 +24,8 @@ final class MachineFoldersResolver extends PageDataResolver
      */
     protected function resolveValue(): array
     {
-        return [...HostMachineFolderResolver::linked()->many()->resolve()
-            ->map(fn (HostMachineFolder $folder) => $folder->asResource())];
+        $projects = ProjectResolver::linkedFromHostMachines()->many()->resolve();
+
+        return array_values($projects->map(static fn (Project $project) => $project->linkedFolder->asResource())->all());
     }
 }

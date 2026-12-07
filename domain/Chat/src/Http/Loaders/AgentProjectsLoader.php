@@ -7,10 +7,8 @@ namespace Domain\Chat\Http\Loaders;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentProject;
 use App\Http\Pages\Projects\Resolvers\ProjectChoicesResolver;
-use App\Resolvers\Agents\AgentProjectResolver;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Projects\HostMachineFolderResolver;
 use App\Sessions\Contracts\AgentCatalogue;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Data\AgentInput;
@@ -32,11 +30,6 @@ final readonly class AgentProjectsLoader
         #[Resolver]
         private AgentSessionResolver $session,
 
-        #[Resolver]
-        private AgentProjectResolver $project,
-
-        #[Resolver]
-        private HostMachineFolderResolver $folder,
 
         // ----------[ Dependencies ]----------
 
@@ -51,12 +44,8 @@ final readonly class AgentProjectsLoader
         $agent = $this->agent->one($input->agentId)->resolve();
         $session = $this->session->latestFor($agent->id)->optional()->resolve()->getOrElse(null);
         $folderId = $session?->host_machine_folder_id;
-        $assigned = $this->project->forAgent($agent->id)->many()->resolve();
-        $folder = null;
-
-        if ($folderId !== null) {
-            $folder = $this->folder->linkedWithId($folderId)->optional()->resolve()->getOrElse(null);
-        }
+        $assigned = $agent->projectRecords;
+        $folder = $session?->hostMachineFolder;
 
         return AgentProjectsData::from([
             'agentId' => $agent->id,

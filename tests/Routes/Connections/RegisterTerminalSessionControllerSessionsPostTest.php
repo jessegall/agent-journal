@@ -35,7 +35,7 @@ final class RegisterTerminalSessionControllerSessionsPostTest extends RouteEntry
             ->payload($this->payload('claude'))
             ->reply(RegisterTerminalSessionCommand::class, new TerminalRegistration('session-1', []))
             ->expects(RegisterTerminalSessionCommand::class, [
-                'hostMachineFolderId' => $this->folder->id,
+                'projectId' => $this->folder->project_id,
                 'hostCommand' => 'claude',
                 'agentName' => 'Shop chat',
                 'terminalName' => 'tty-a1b2',

@@ -21,7 +21,7 @@ use App\Bus\Enums\CommandEntry;
 final readonly class RegisterTerminalSessionCommand extends AgentCommand
 {
     public function __construct(
-        public string $hostMachineFolderId,
+        public string $projectId,
         public string $hostCommand,
         public string $agentName,
         public string $terminalName,

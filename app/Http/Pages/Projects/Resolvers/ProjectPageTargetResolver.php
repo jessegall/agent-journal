@@ -15,7 +15,6 @@ use App\Projects\Enums\ProjectFolderDiagnostic;
 use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\Project;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Projects\HostMachineFolderResolver;
 use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Resolvers\Projects\ProjectWorktreeResolver;
 use Illuminate\Container\Attributes\Scoped;
@@ -48,7 +47,7 @@ final class ProjectPageTargetResolver extends PageDataResolver
         $worktreesPage = ProjectWorktreeResolver::pageForProject($project->id, $this->request->worktreePage())->resolve();
         $worktrees = $worktreesPage->setPageName(ProjectsRequest::WORKTREE_PAGE)->appends($query);
         $folder = ProjectFolderResolver::readyForProject($project->id)->optional()->resolve()->getOrElse(null);
-        $linked = HostMachineFolderResolver::linkedForProject($project->id)->optional()->resolve()->getOrElse(null);
+        $linked = $project->linkedFolder;
 
         return ProjectPageTargetData::from([
             'project' => $project,
