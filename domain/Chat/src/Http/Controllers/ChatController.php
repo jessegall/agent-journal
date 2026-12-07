@@ -9,8 +9,9 @@ use Domain\Chat\Http\Pages\Chat\ChatActivityPage;
 use Domain\Chat\Http\Pages\Chat\ChatPage;
 use Domain\Chat\Http\Pages\Chat\ChatTerminalPage;
 use Domain\Chat\Http\Pages\NewChat\NewChatPage;
-use Domain\Chat\Http\Support\ChatHome;
+use Domain\Chat\Support\ChatCatalogue;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Routing\Redirector;
 use Inertia\Response;
 
 /**
@@ -19,9 +20,15 @@ use Inertia\Response;
  */
 final readonly class ChatController extends JournalController
 {
-    public function index(ChatHome $home): RedirectResponse
+    public function index(ChatCatalogue $chats, Redirector $redirect): RedirectResponse
     {
-        return $home->redirect();
+        $newest = $chats->joined()->reorder()->newestFirst()->first();
+
+        if ($newest === null) {
+            return $redirect->route('chat.new-chat');
+        }
+
+        return $redirect->route('chat.show', ['chat' => $newest->id]);
     }
 
     public function new(): Response

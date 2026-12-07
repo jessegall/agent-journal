@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Pages\Login\Resolvers;
 
 use App\Http\Data\LoginInput;
-use App\Http\LoginPrefill;
 use App\Http\Pages\PageDataResolver;
+use Illuminate\Container\Attributes\Config;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Contracts\Foundation\Application;
 
 /**
  * The sign-in form's starting values: filled in on a local installation, blank elsewhere.
@@ -17,10 +18,20 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final class LoginFormResolver extends PageDataResolver
 {
-    public function __construct(private readonly LoginPrefill $prefill) {}
+    public function __construct(
+        private readonly Application $app,
+        #[Config('journal.web.local_sign_in.email')]
+        private readonly string $localEmail,
+        #[Config('journal.web.local_sign_in.password')]
+        private readonly string $localPassword,
+    ) {}
 
     protected function resolveValue(): LoginInput
     {
-        return $this->prefill->current();
+        if ($this->app->isLocal()) {
+            return LoginInput::filledWith($this->localEmail, $this->localPassword);
+        }
+
+        return LoginInput::blank();
     }
 }
