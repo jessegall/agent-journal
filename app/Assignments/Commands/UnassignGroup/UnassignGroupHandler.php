@@ -23,7 +23,6 @@ final readonly class UnassignGroupHandler extends AssignmentCommandHandler
     public function handle(UnassignGroupCommand $command): Generator
     {
         $this->transaction->assertOpen();
-        $this->assertCanUnassign();
         $actor = $command->actor();
         [$group, $finished] = $this->expectedGroup($command->group, $command->expectedRoot);
         $change = $this->groupCleared($group, $finished);

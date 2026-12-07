@@ -7,7 +7,6 @@ namespace App\Assignments\Commands\Support;
 use App\Access\Contracts\CleanupAdmission;
 use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\ActorReference;
-use App\Agents\Enums\AccessType;
 use App\Assignments\AdmittedAssignment;
 use App\Assignments\AssignmentGroup;
 use App\Assignments\AssignmentOutcome;
@@ -150,16 +149,6 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
         }
 
         return $admitted;
-    }
-
-    /**
-     * Authorizes the caller to take assignments away.
-     */
-    protected function assertCanUnassign(): void
-    {
-        if ($this->gate->denies(AccessType::Delete->ability(), AssignmentPolicy::model())) {
-            throw ActorNotAllowed::to(AccessType::Delete, 'assignment');
-        }
     }
 
     /**
