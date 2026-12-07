@@ -9,7 +9,6 @@ use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandHandler;
 use App\Notifications\Contracts\NotificationService as NotificationServiceContract;
 use App\Notifications\Dtos\NotificationTarget;
-use App\Processes\Exceptions\RunOutcomeAccessRefused;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Queries\RunNotificationTargetQuery;
 use App\Resolvers\Processes\ProcessRunResolver;
@@ -40,16 +39,9 @@ final readonly class RevokeRunOutcomeAccessHandler implements CommandHandler
 
     ) {}
 
-    /**
-     * @throws RunOutcomeAccessRefused
-     */
     public function handle(RevokeRunOutcomeAccessCommand $command): void
     {
         $run = $this->run->resolve();
-
-        if (! $run->isByActor($command->actor())) {
-            throw RunOutcomeAccessRefused::ofAnotherActor($run->id);
-        }
 
         if ($run->outcome_user_id === null) {
             return;

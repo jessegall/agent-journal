@@ -18,11 +18,6 @@ final class MoveRefused extends RuntimeException implements CodedRefusal, Comman
 {
     use RendersRefusal;
 
-    public static function ofAnotherActor(string $runId): self
-    {
-        return new self("Run {$runId} is another actor's; only the actor who runs it moves it on.");
-    }
-
     public static function foreground(string $runId): self
     {
         return new self("Run {$runId} was admitted to wait in the foreground until it ends.");
