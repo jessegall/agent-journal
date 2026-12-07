@@ -18,8 +18,9 @@ use App\Profiles\Models\ScriptEditorBinding;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\InboxScope;
+use App\Support\Resolver\Scopes\PredicateScope;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Generator;
@@ -27,7 +28,7 @@ use PhpOption\Option;
 
 // ----------[ Scopes ]----------
 
-#[Scoped(ScriptEditorBinding::class, new InboxScope())]
+#[Scoped(Agent::class, new PredicateScope('editsScriptInInbox', new Bind('inboxId')))]
 
 // ----------[ Attributes ]----------
 
