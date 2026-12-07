@@ -79,7 +79,6 @@
     "app/Mcp/Support/TextChunk.php of": 1,
     "app/Messages/Commands/ReadMessage/ReadMessageHandler.php handle": 1,
     "app/Messages/Commands/ReadUnreadMessages/ReadUnreadMessagesHandler.php handle": 1,
-    "app/Messages/Commands/RecordReplyDelivery/RecordReplyDeliveryHandler.php handle": 1,
     "app/Messages/MessageChangeReader.php changesBetween": 1,
     "app/Notifications/NotificationDelivery.php deliver": 1,
     "app/Notifications/NotificationService.php cancelTargets": 1,

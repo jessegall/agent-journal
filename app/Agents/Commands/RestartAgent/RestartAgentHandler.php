@@ -12,28 +12,47 @@ use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 
+// ----------[ Scopes ]----------
+
+#[Scoped(AgentSession::class, [
+    new PredicateScope('runningFor', new Bind('agentId')),
+    new PredicateScope('newestFirst'),
+])]
+
+// ----------[ Attributes ]----------
+
 #[Atomic]
+
+/**
+ * Restarts the agent's live session with new settings: an open restart is widened, else a new one is applied at once
+ * when no turn is live, or when the live turn ends. An agent with no live session is not restarted.
+ */
 final readonly class RestartAgentHandler implements CommandHandler
 {
     /**
      * @param  AgentResolver<Agent>  $agent
+     * @param  AgentSessionResolver<Option<AgentSession>>  $liveSession
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock, Load('openRestart')]
         private AgentResolver $agent,
 
-        #[Resolver]
-        private AgentSessionResolver $session,
+        #[Optional]
+        private AgentSessionResolver $liveSession,
 
     ) {}
 
@@ -42,54 +61,49 @@ final readonly class RestartAgentHandler implements CommandHandler
      */
     public function handle(RestartAgentCommand $command): Generator
     {
-        $live = $this->lockedLiveSession($command->agentId);
+        $agent = $this->agent->resolve();
+        $live = $this->liveSession->resolve();
 
         if ($live->isEmpty()) {
             return None::create();
         }
 
-        $open = Option::fromValue($this->agent->one($command->agentId)->resolve()->openRestart);
+        $session = $live->get();
+        $restart = self::restartOf($agent, $session, $command);
 
-        if ($open->isDefined()) {
-            return Some::create($this->widened($open->get(), $command));
-        }
-
-        $restartId = yield from $this->restart($live->get(), $command);
-
-        return Some::create($restartId);
-    }
-
-    private function widened(AgentRestart $open, RestartAgentCommand $command): string
-    {
-        $open->widen($command->projectChange, ...$command->settings);
-
-        return $open->id;
-    }
-
-    /**
-     * A new restart of the session, applied at once when no turn is live, else when the live turn ends.
-     *
-     * @return Generator<int, ApplyAgentRestartCommand, mixed, string>
-     */
-    private function restart(AgentSession $session, RestartAgentCommand $command): Generator
-    {
-        $turn = Option::fromValue($session->liveTurn);
-        $restart = $session->createAgentRestart($turn, $command->projectChange, ...$command->settings);
-
-        if ($turn->isEmpty()) {
+        if (self::isAppliedAtOnce($agent, $session)) {
             yield new ApplyAgentRestartCommand($session->agent_id, $restart->id);
         }
 
-        return $restart->id;
+        return Some::create($restart->id);
     }
 
     /**
-     * @return Option<AgentSession>
+     * The agent's open restart widened with the command's settings, or else a new restart of the session, waiting on
+     * its live turn when one runs.
      */
-    private function lockedLiveSession(string $agentId): Option
+    private static function restartOf(Agent $agent, AgentSession $session, RestartAgentCommand $command): AgentRestart
     {
-        $this->agent->one($agentId)->resolve();
+        $open = $agent->openRestart;
+        $projectChange = $command->projectChange;
+        $settings = $command->settings;
 
-        return $this->session->liveFor($agentId)->optional()->resolve();
+        if ($open !== null) {
+            $open->widen($projectChange, ...$settings);
+
+            return $open;
+        }
+
+        $turn = Option::fromValue($session->liveTurn);
+
+        return $session->createAgentRestart($turn, $projectChange, ...$settings);
+    }
+
+    /**
+     * Whether the restart applies now: it is a new one and no turn of the session is live.
+     */
+    private static function isAppliedAtOnce(Agent $agent, AgentSession $session): bool
+    {
+        return $agent->openRestart === null && $session->liveTurn === null;
     }
 }

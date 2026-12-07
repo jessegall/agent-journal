@@ -47,8 +47,7 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
     {
         $this->assertCurrentGatewayRun(ShareInstallation::create(), $command->runId);
         $claimed = $this->operation->resolve();
-        $configurationId = $claimed->share_gateway_configuration_id;
-        $configuration = ShareGatewayConfigurationResolver::locking()->one($configurationId)->resolve();
+        $configuration = self::lockedConfigurationOf($claimed);
 
         $endpoint = self::startedEndpoint($configuration, $command);
 
@@ -57,6 +56,16 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
         $operation = $configuration->shareGatewayOperations()->findOrFail($command->operationId);
 
         $this->applyOutcome($command, $operation, $endpoint, $configuration, $shares, $opens);
+    }
+
+    /**
+     * The configuration the operation runs under, locked before its shares and the operation itself.
+     */
+    private static function lockedConfigurationOf(ShareGatewayOperation $operation): ShareGatewayConfiguration
+    {
+        $configurationId = $operation->share_gateway_configuration_id;
+
+        return ShareGatewayConfigurationResolver::locking()->one($configurationId)->resolve();
     }
 
     /**

@@ -59,19 +59,30 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
      */
     public function handle(ClaimGatewayOperationCommand $command): Option
     {
-        $this->runs->hold($command->runId);
+        $runId = $command->runId;
+        $this->runs->hold($runId);
         $found = $this->operationOf($command);
 
         if ($found->isEmpty()) {
             return None::create();
         }
 
-        $configurationId = $found->get()->share_gateway_configuration_id;
-        $configuration = ShareGatewayConfigurationResolver::locking()->one($configurationId)->resolve();
-        $running = $configuration->runningEndpointOf($command->runId);
-        $operation = $configuration->shareGatewayOperations()->findOrFail($found->get()->id);
+        return $this->claimLocked($found->get(), $runId);
+    }
 
-        return $this->claim($operation, $running, $configuration, $command->runId);
+    /**
+     * Claims the operation with its configuration locked first, then the operation through it.
+     *
+     * @return Option<ClaimedGatewayOperation>
+     */
+    private function claimLocked(ShareGatewayOperation $found, string $runId): Option
+    {
+        $configurationId = $found->share_gateway_configuration_id;
+        $configuration = ShareGatewayConfigurationResolver::locking()->one($configurationId)->resolve();
+        $running = $configuration->runningEndpointOf($runId);
+        $operation = $configuration->shareGatewayOperations()->findOrFail($found->id);
+
+        return $this->claim($operation, $running, $configuration, $runId);
     }
 
     /**
