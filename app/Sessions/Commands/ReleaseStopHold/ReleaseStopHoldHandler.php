@@ -6,25 +6,38 @@ namespace App\Sessions\Commands\ReleaseStopHold;
 
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Events\StopHoldReleased;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
+use PhpOption\Option;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(AgentSession::class, new PredicateScope('liveForAgent', new Bind('agentId')))]
 
 final readonly class ReleaseStopHoldHandler implements CommandHandler
 {
+    /**
+     * @param  AgentResolver<Agent>  $agent
+     * @param  AgentSessionResolver<Option<AgentSession>>  $session
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private AgentSessionResolver $session,
-
-        #[Resolver]
+        #[Bind]
         private AgentResolver $agent,
+
+        #[Optional]
+        private AgentSessionResolver $session,
 
     ) {}
 
@@ -35,16 +48,13 @@ final readonly class ReleaseStopHoldHandler implements CommandHandler
      */
     public function handle(ReleaseStopHoldCommand $command): Generator
     {
-        $live = $this->session->liveFor($command->agentId)->optional()->resolve();
-        $session = $live->getOrCall(fn () => $this->refuseNotRunning($command->agentId));
+        $session = $this->session->resolve()->getOrCall($this->refuseNotRunning(...));
 
         yield new StopHoldReleased($command->agentId, $session->id, $command->holdId)->afterCommit();
     }
 
-    private function refuseNotRunning(string $agentId): never
+    private function refuseNotRunning(): never
     {
-        $name = $this->agent->namesFor([$agentId])->resolve()[0];
-
-        throw StartRefused::notRunning($name);
+        throw StartRefused::notRunning($this->agent->resolve()->nameWithId());
     }
 }

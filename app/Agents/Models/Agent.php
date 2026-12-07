@@ -327,6 +327,14 @@ final class Agent extends JournalModel implements
     }
 
     /**
+     * The agent's name followed by its id, as refusals name it.
+     */
+    public function nameWithId(): string
+    {
+        return "{$this->name} ({$this->id})";
+    }
+
+    /**
      * The mode the agent works in this project in, from its loaded project rows; none when it does not work there.
      */
     public function modeIn(string $projectId): WorkspaceMode|null

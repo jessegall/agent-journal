@@ -29,7 +29,6 @@ use App\Sharing\Support\SharedPage;
 use App\Sharing\Support\SharedPageItem;
 use App\Support\Data\RecordIdentity;
 use App\Support\Reads\Contracts\ReadMeter;
-use App\Support\Resolver\Attributes\Resolver;
 use App\Support\ShareContentRequest;
 use App\Support\ShareRecordEligibility;
 use App\Support\ShareRelationRequest;
@@ -45,11 +44,6 @@ final readonly class ReadShareHandler extends SharingCommandHandler
     private const int CHILDREN_PAGE = 50;
 
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ShareResolver $share,
 
         // ----------[ Dependencies ]----------
 
@@ -73,7 +67,7 @@ final readonly class ReadShareHandler extends SharingCommandHandler
         }
 
         $permit = $this->permits->take($command->permitReference);
-        $share = $this->share->ofId($permit->shareId)->locked()->one()->resolve();
+        $share = ShareResolver::locking()->one($permit->shareId)->resolve();
         $root = $share->root;
 
         if (! $share->isReadableNow()

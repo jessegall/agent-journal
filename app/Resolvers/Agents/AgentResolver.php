@@ -293,7 +293,7 @@ class AgentResolver extends ModelResolver
             return $id;
         }
 
-        return "{$agent->name} ({$id})";
+        return $agent->nameWithId();
     }
 
     /**
