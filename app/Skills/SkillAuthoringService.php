@@ -242,9 +242,7 @@ final readonly class SkillAuthoringService
      */
     public function revisionView(Skill $skill, int $number): SkillRevisionView
     {
-        $revision = $this->revision->withScope(new NumberedSkillRevisionScope($skill, $number))
-            ->one()
-            ->resolve();
+        $revision = $skill->revisionNumbered($number);
 
         return SkillRevisionView::from([
             'revision' => $revision->revision,
@@ -269,9 +267,7 @@ final readonly class SkillAuthoringService
      */
     public function historyRecords(Skill $skill, int $limit): array
     {
-        $history = $this->revision->withScope(fn (JournalBuilder $query) => $this->newest($query, $skill, $limit))
-            ->many()
-            ->resolve();
+        $history = $skill->newestRevisions($limit);
 
         return $history->map(self::recordOf(...))->values()->all();
     }
@@ -323,11 +319,4 @@ final readonly class SkillAuthoringService
         return array_values($drafts);
     }
 
-    /**
-     * @param  JournalBuilder<SkillRevision>  $query
-     */
-    private function newest(JournalBuilder $query, Skill $skill, int $limit): void
-    {
-        $query->ofSkill($skill)->newestRevisionFirst()->limit($limit);
-    }
 }
