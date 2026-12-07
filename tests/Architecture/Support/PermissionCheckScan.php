@@ -234,10 +234,10 @@ final readonly class PermissionCheckScan implements FileScan
             return false;
         }
 
-        $asked = $node instanceof StaticCall ? [] : [$node->var];
+        $receiver = $node instanceof StaticCall ? [] : [$node->var];
         $given = array_map(static fn (Arg $argument) => $argument->value, $node->getArgs());
 
-        return array_any([...$asked, ...$given], static fn (Node $value) => self::mentionsCaller($value, $callers));
+        return array_any([...$receiver, ...$given], static fn (Node $value) => self::mentionsCaller($value, $callers));
     }
 
     /**
