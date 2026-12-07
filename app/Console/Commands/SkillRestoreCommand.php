@@ -7,7 +7,7 @@ namespace App\Console\Commands;
 use App\Bus\Contracts\CommandBus;
 use App\Console\Concerns\NamesStoredSkill;
 use App\Console\Concerns\PrintsSkillRefusals;
-use App\Skills\Commands\RestoreSkill\RestoreSkillCommand;
+use App\Skills\Commands\ReviseSkill\ReviseSkillCommand;
 use App\Skills\SkillAuthoringService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
@@ -37,11 +37,12 @@ final class SkillRestoreCommand extends Command
         $skill = $console->storedSkill($this->skillNumber());
 
         $revision = $commands->run(
-            new RestoreSkillCommand(
-                skill: $skill->id,
-                revision: (int) $this->option('revision'),
-                expectedRevision: (int) $this->option('expected-revision'),
-                requestId: $requestId,
+            new ReviseSkillCommand(
+                $requestId,
+                $skill->id,
+                (int) $this->option('expected-revision'),
+                null,
+                (int) $this->option('revision'),
             ),
         )->get();
 

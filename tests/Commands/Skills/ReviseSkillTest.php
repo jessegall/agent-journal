@@ -24,8 +24,8 @@ use Tests\TestCase;
 use Throwable;
 
 /**
- * A revise gives the next revision and keeps the first readable; a revise against an old revision is refused naming
- * the latest.
+ * A revise gives the next revision and keeps the first readable, a restore appends an earlier revision's content as
+ * the next one, and a revise against an old revision is refused naming the latest.
  */
 #[TestsCommand(ReviseSkillCommand::class)]
 final class ReviseSkillTest extends TestCase
@@ -60,7 +60,7 @@ final class ReviseSkillTest extends TestCase
             new CreateSkillCommand(key: 'user-review-notes', requestId: 'create-1', draft: $this->draft('First.')),
         );
         $revised = $this->runCommand(
-            new ReviseSkillCommand(skill: $created->skillId, expectedRevision: 1, requestId: 'revise-1', draft: $this->draft('Second.')),
+            new ReviseSkillCommand('revise-1', $created->skillId, 1, $this->draft('Second.')),
         );
 
         $this->assertSame(1, $created->revision);
@@ -68,7 +68,9 @@ final class ReviseSkillTest extends TestCase
         $this->assertTrue($revised->isPublicationPending);
         $this->assertSame(
             'First.',
-            Skill::query()->whereKey($created->skillId)->firstOrFail()->revisions()->atRevision(1)->firstOrFail()->sections[0]->content,
+            Skill::query()->whereKey(
+                $created->skillId,
+            )->firstOrFail()->revisions()->atRevision(1)->firstOrFail()->sections[0]->content,
         );
     }
 
@@ -78,17 +80,12 @@ final class ReviseSkillTest extends TestCase
             new CreateSkillCommand(key: 'user-review-notes', requestId: 'create-1', draft: $this->draft('First.')),
         );
         $this->runCommand(
-            new ReviseSkillCommand(skill: $created->skillId, expectedRevision: 1, requestId: 'revise-1', draft: $this->draft('Second.')),
+            new ReviseSkillCommand('revise-1', $created->skillId, 1, $this->draft('Second.')),
         );
 
         $this->assertRefused(
             SkillRevisionConflict::class,
-            new ReviseSkillCommand(
-                skill: $created->skillId,
-                expectedRevision: 1,
-                requestId: 'revise-2',
-                draft: $this->draft('Third.'),
-            ),
+            new ReviseSkillCommand('revise-2', $created->skillId, 1, $this->draft('Third.')),
             self::REVISION_CONFLICT,
         );
     }
@@ -106,14 +103,31 @@ final class ReviseSkillTest extends TestCase
             ),
         )->get();
 
-        $this->journal->assertRefused(CommandAdmissionRefused::class, fn () => $this->journal->runAsStart($start, new ReviseSkillCommand(
-            skill: $created->skillId,
-            expectedRevision: 1,
-            requestId: 'revise-1',
-            draft: new SkillDraft('Review notes', 'Read.', [new SectionDraft('notes', 'Notes', 'Other.')], ''),
-        )));
+        $draft = new SkillDraft('Review notes', 'Read.', [new SectionDraft('notes', 'Notes', 'Other.')], '');
+        $this->journal->assertRefused(
+            CommandAdmissionRefused::class,
+            fn () => $this->journal->runAsStart($start, new ReviseSkillCommand('revise-1', $created->skillId, 1, $draft)),
+        );
 
         $this->assertSame(1, SkillRevision::query()->count());
+    }
+
+    public function test_restore_appends_the_old_content_as_a_new_revision(): void
+    {
+        $created = $this->runCommand(
+            new CreateSkillCommand(key: 'user-review-notes', requestId: 'create-1', draft: $this->draft('First.')),
+        );
+        $this->runCommand(
+            new ReviseSkillCommand('revise-1', $created->skillId, 1, $this->draft('Second.')),
+        );
+        $restored = $this->runCommand(
+            new ReviseSkillCommand('restore-1', $created->skillId, 2, null, 1),
+        );
+        $skill = Skill::query()->whereKey($created->skillId)->firstOrFail();
+
+        $this->assertSame(3, $restored->revision);
+        $this->assertSame('First.', $skill->currentRevision()->firstOrFail()->sections[0]->content);
+        $this->assertSame('Second.', $skill->revisions()->atRevision(2)->firstOrFail()->sections[0]->content);
     }
 
     private function draft(string $text): SkillDraft

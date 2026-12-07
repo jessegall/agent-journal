@@ -93,8 +93,10 @@ final class CommandMergeFixer extends RefactoringTool
         $imports = [];
 
         foreach ($usedMerges as $retired => $merge) {
-            $edits = [...$edits, ...$this->unusedImportEdits($file, $retired, $replaced)];
-            $edits = [...$edits, ...$this->docCommentEdits($file, $retired, $merge['replacement'])];
+            if ($retired !== $merge['replacement']) {
+                $edits = [...$edits, ...$this->unusedImportEdits($file, $retired, $replaced)];
+                $edits = [...$edits, ...$this->docCommentEdits($file, $retired, $merge['replacement'])];
+            }
             $imports = [...$imports, $merge['replacement'], ...$merge['imports']];
         }
 
@@ -113,7 +115,11 @@ final class CommandMergeFixer extends RefactoringTool
         $namespace = new NodeFinder()->findFirstInstanceOf($file->statements, Namespace_::class);
         $fileNamespace = $namespace?->name?->toString();
 
-        foreach (array_keys($this->merges) as $retired) {
+        foreach ($this->merges as $retired => $merge) {
+            if ($retired === $merge['replacement']) {
+                continue;
+            }
+
             if (substr($retired, 0, (int) strrpos($retired, '\\')) === $fileNamespace) {
                 return true;
             }
@@ -172,9 +178,11 @@ final class CommandMergeFixer extends RefactoringTool
             return null;
         }
 
-        $arguments = array_map(fn (Arg $argument) => $this->codeOf($file, $argument), $use->getArgs());
-        $placeholders = array_map(static fn (int $index) => '{'.$index.'}', array_keys($arguments));
-        $mapped = str_replace($placeholders, $arguments, $merge['template']);
+        $mapped = $this->mappedArguments($file, $use, $merge['template']);
+
+        if (str_contains($mapped, '{')) {
+            return null;
+        }
 
         return SourceEdit::replacing($use, "new {$shortName}({$mapped})");
     }
@@ -220,10 +228,42 @@ final class CommandMergeFixer extends RefactoringTool
         return substr($class, (int) strrpos($class, '\\') + 1);
     }
 
+    /**
+     * The template with each placeholder filled: {n} is the call's n-th argument, {name} the argument the old
+     * command's constructor names so, given by place or by name. A placeholder left means the call lacks it.
+     */
+    private function mappedArguments(ParsedFile $file, New_ $call, string $template): string
+    {
+        $parameters = $this->parameterNamesOf($call);
+        $values = [];
+
+        foreach ($call->getArgs() as $index => $argument) {
+            $code = $this->codeOf($file, $argument->value);
+            $name = $argument->name?->toString() ?? $parameters[$index] ?? (string) $index;
+            $values['{'.$index.'}'] = $code;
+            $values['{'.$name.'}'] = $code;
+        }
+
+        return strtr($template, $values);
+    }
+
+    /**
+     * The old command's constructor parameter names, in order.
+     *
+     * @return list<string>
+     */
+    private function parameterNamesOf(New_ $call): array
+    {
+        $class = $call->class instanceof Name ? $call->class->toString() : '';
+        $constructor = class_exists($class) ? new ReflectionClass($class)->getConstructor() : null;
+
+        return array_map(static fn (ReflectionParameter $parameter) => $parameter->getName(), $constructor?->getParameters() ?? []);
+    }
+
     private function hasPlainArguments(New_ $call): bool
     {
         foreach ($call->args as $argument) {
-            if (! $argument instanceof Arg || $argument->name !== null || $argument->unpack) {
+            if (! $argument instanceof Arg || $argument->unpack) {
                 return false;
             }
         }
