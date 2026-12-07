@@ -14,6 +14,8 @@ use Domain\Scripts\Data\ScriptCondition;
 use Domain\Scripts\Data\TextOperand;
 use Domain\Scripts\Data\TriggerPolicy;
 use Domain\Scripts\Dtos\BlockOperand;
+use Domain\Scripts\Dtos\CommandOperand;
+use Domain\Scripts\Dtos\ObjectDefinition;
 use Domain\Scripts\Dtos\ParsedStatement;
 use Domain\Scripts\Enums\DiagnosticCode;
 use Domain\Scripts\Exceptions\ScriptSyntaxError;
@@ -290,31 +292,29 @@ final readonly class CompileContext
      * @phpstan-assert-if-false =\Domain\Scripts\Data\DispatchOperand $operand
      */
     private function hasNoDispatchInput(
-        \Domain\Scripts\Data\DispatchOperand|\Domain\Scripts\Data\ScriptCondition|\Domain\Scripts\Data\TextOperand|\Domain\Scripts\Dtos\BlockOperand|\Domain\Scripts\Dtos\CommandOperand $operand,
-    ): bool
-    {
+        DispatchOperand|ScriptCondition|TextOperand|BlockOperand|CommandOperand $operand,
+    ): bool {
         return $this->input === null || ! $operand instanceof DispatchOperand;
     }
 
-    private function hasUnknownInputField(\Domain\Scripts\Data\BooleanOperand $read): bool
+    private function hasUnknownInputField(BooleanOperand $read): bool
     {
         return $read->object !== $this->inputName || ! isset($this->fields[$read->member]);
     }
 
-    private function isNotRequiredBoolean(\App\Support\Reflection\DeclaredType $type): bool
+    private function isNotRequiredBoolean(DeclaredType $type): bool
     {
         return ! $type->isNamedAs('bool') || $type->allowsNull;
     }
 
     private function hasMember(
-        \Domain\Scripts\Dtos\ObjectDefinition $object,
-        \Domain\Scripts\Data\BooleanOperand $condition,
-    ): bool
-    {
+        ObjectDefinition $object,
+        BooleanOperand $condition,
+    ): bool {
         return isset($object->members[$condition->member]);
     }
 
-    private function hasNonBooleanComparison(\Domain\Scripts\Data\BooleanOperand $condition): bool
+    private function hasNonBooleanComparison(BooleanOperand $condition): bool
     {
         return $condition->comparison !== null && ! is_bool($condition->comparison->literal);
     }

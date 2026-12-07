@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Bus\CurrentTransaction;
 use App\Messages\Contracts\AdmittedAudience;
 use App\Records\Contracts\ShareBudget as ShareBudgetContract;
+use App\Records\Dtos\ShareRelation;
 use App\Records\Enums\ShareRelationType;
 use App\Records\Exceptions\ShareBudgetExceeded;
 use App\Resolvers\Sharing\ShareResolver;
@@ -23,6 +24,7 @@ use App\Sharing\Support\Share\ShareBudget;
 use App\Sharing\Support\Share\ShareCursor;
 use App\Sharing\Support\Share\ShareCursorSigner;
 use App\Sharing\Support\Share\ShareLocation;
+use App\Sharing\Support\Share\ShareReadHop;
 use App\Sharing\Support\Share\ShareReadPath;
 use App\Sharing\Support\Share\ShareRecordRegistry;
 use App\Sharing\Support\SharedPage;
@@ -72,7 +74,7 @@ final readonly class ReadShareHandler extends SharingCommandHandler
 
         $root = $share->root;
 
-        if ($this->cannotReadRoot($share, $root)) {
+        if ($this->hasUnreadableRoot($share, $root)) {
             return $this->deny($share, 'share');
         }
 
@@ -90,7 +92,7 @@ final readonly class ReadShareHandler extends SharingCommandHandler
         foreach ($path->hops as $hop) {
             $relation = $this->records->relation($from->type, $hop->relation);
 
-            if ($this->cannotFollowLink($relation, $share, $from, $hop)
+            if ($this->hasUnreadableLink($relation, $share, $from, $hop)
             ) {
                 return false;
             }
@@ -273,23 +275,22 @@ final readonly class ReadShareHandler extends SharingCommandHandler
     /** @phpstan-assert-if-true !array{} $owned */
     private function hasVisibleRecords(mixed $owned): bool
     {
-        return ! ($owned === []);
+        return $owned !== [];
     }
 
-    private function cannotReadRoot(\App\Sharing\Models\Share $share, \App\Support\Data\RecordIdentity $root): bool
+    private function hasUnreadableRoot(Share $share, RecordIdentity $root): bool
     {
         return ! $share->isReadableNow()
             || ! $share->isGrantedByOneOf($this->recipients->userIds())
             || ! $this->records->provider($root->type)->canDisclose($root);
     }
 
-    private function cannotFollowLink(
-        \App\Records\Dtos\ShareRelation $relation,
-        \App\Sharing\Models\Share $share,
-        \App\Support\Data\RecordIdentity $from,
-        \App\Sharing\Support\Share\ShareReadHop $hop,
-    ): bool
-    {
+    private function hasUnreadableLink(
+        ShareRelation $relation,
+        Share $share,
+        RecordIdentity $from,
+        ShareReadHop $hop,
+    ): bool {
         return $relation->type !== ShareRelationType::Linked
             || ! $share->isApprovedOverLiveLink($from, $hop->target)
             || ! $this->records->provider($hop->target->type)->canDisclose($hop->target);

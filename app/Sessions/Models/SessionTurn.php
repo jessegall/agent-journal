@@ -136,7 +136,7 @@ final class SessionTurn extends JournalModel implements SessionRecord
      */
     public function claimContainerStart(string $containerId): bool
     {
-        if ($this->cannotClaimContainerStart($containerId)) {
+        if ($this->hasUnclaimableContainerStart($containerId)) {
             return false;
         }
 
@@ -192,7 +192,7 @@ final class SessionTurn extends JournalModel implements SessionRecord
      */
     public function acceptPrompt(string $submitted): void
     {
-        if ($this->cannotAcceptSubmittedPrompt($submitted)) {
+        if ($this->hasUnacceptablePrompt($submitted)) {
             return;
         }
 
@@ -443,13 +443,13 @@ final class SessionTurn extends JournalModel implements SessionRecord
     }
 
     /** @phpstan-assert-if-false =null $this->start_claimed_at */
-    private function cannotClaimContainerStart(string $containerId): bool
+    private function hasUnclaimableContainerStart(string $containerId): bool
     {
         return ! $this->canStartBoundContainer($containerId) || $this->start_claimed_at !== null;
     }
 
     /** @phpstan-assert-if-false =null $this->prompt_accepted_at */
-    private function cannotAcceptSubmittedPrompt(string $submitted): bool
+    private function hasUnacceptablePrompt(string $submitted): bool
     {
         return $this->prompt_accepted_at !== null || $this->prompt_digest !== self::digestOf($submitted);
     }

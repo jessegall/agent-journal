@@ -57,7 +57,7 @@ final readonly class ReadOutputLive implements Listener
         $this->commands->run(new ReadSegmentLiveCommand($segment->id));
     }
 
-    private function hasNoAssessment(\App\Processes\Models\SegmentRun $segment): bool
+    private function hasNoAssessment(SegmentRun $segment): bool
     {
         return $this->assessments->pairOf($segment) === [];
     }

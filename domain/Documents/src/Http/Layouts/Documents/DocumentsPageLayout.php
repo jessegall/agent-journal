@@ -246,7 +246,7 @@ abstract class DocumentsPageLayout extends ListPageLayout
         return $this->projectLabels->lineFor($owner, '');
     }
 
-    private function hasSearchExcerpt(\Domain\Documents\Data\PublicationCard $card): bool
+    private function hasSearchExcerpt(PublicationCard $card): bool
     {
         return ! $card->excerpt instanceof Optional && ! $card->foundIn instanceof Optional;
     }

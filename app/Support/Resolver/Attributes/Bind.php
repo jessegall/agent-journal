@@ -62,6 +62,6 @@ final readonly class Bind implements ScopeSource
     /** @phpstan-assert-if-true !'' $this->path */
     private function hasPath(): bool
     {
-        return ! ($this->path === '');
+        return $this->path !== '';
     }
 }

@@ -9,10 +9,12 @@ use App\Agents\Models\Agent;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
+use App\Support\Eloquent\JournalModel;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Time\Contracts\ServerClock;
+use Carbon\CarbonImmutable;
 use Domain\Scripts\Models\ScriptEditorBinding;
 use Generator;
 
@@ -59,11 +61,10 @@ final readonly class StopIdleScriptEditorHandler implements CommandHandler
 
     /** @phpstan-assert-if-false =\Domain\Scripts\Models\ScriptEditorBinding $binding */
     private function hasNoDueEditorBinding(
-        \App\Support\Eloquent\JournalModel|null $binding,
-        \Domain\Scripts\Commands\StopIdleScriptEditor\StopIdleScriptEditorCommand $command,
-        \Carbon\CarbonImmutable $now,
-    ): bool
-    {
+        JournalModel|null $binding,
+        StopIdleScriptEditorCommand $command,
+        CarbonImmutable $now,
+    ): bool {
         return ! $binding instanceof ScriptEditorBinding
             || $binding->id !== $command->bindingId
             || ! $binding->isDue($command->generation, $now);

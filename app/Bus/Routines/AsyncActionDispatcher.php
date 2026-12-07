@@ -223,7 +223,7 @@ final readonly class AsyncActionDispatcher
         return $result instanceof RoutineActionFailed;
     }
 
-    private function hasDurableInput(\App\Bus\Routines\Action $action): bool
+    private function hasDurableInput(Action $action): bool
     {
         return $action->input instanceof DurableAction;
     }
@@ -234,12 +234,11 @@ final readonly class AsyncActionDispatcher
      * @phpstan-assert-if-false !=null $attempt
      */
     private function hasNoReadyDispatch(
-        \App\Bus\Routines\Models\RoutineRun|null $run,
-        \App\Bus\Routines\Models\RoutineEntry|null $entry,
+        RoutineRun|null $run,
+        RoutineEntry|null $entry,
         string $runId,
-        \App\Bus\Routines\Models\RoutineAttempt|null $attempt = null,
-    ): bool
-    {
+        RoutineAttempt|null $attempt = null,
+    ): bool {
         return $run === null || $entry === null || $entry->workflow_id !== $runId || $attempt === null
             || $attempt->dispatch_state !== AttemptStatus::Ready || $entry->status !== EntryStatus::Pending
             || ! $run->status->isRunnable();
@@ -258,24 +257,22 @@ final readonly class AsyncActionDispatcher
      * @phpstan-assert-if-false !=null $attempt
      */
     private function hasNoSendingAttempt(
-        \App\Bus\Routines\Models\RoutineEntry|null $entry = null,
-        \App\Bus\Routines\Models\RoutineRun|null $run = null,
-        \App\Bus\Routines\Models\RoutineAttempt|null $attempt = null,
-    ): bool
-    {
+        RoutineEntry|null $entry = null,
+        RoutineRun|null $run = null,
+        RoutineAttempt|null $attempt = null,
+    ): bool {
         return $entry === null || $run === null || $attempt === null || $attempt->send_state !== SendStatus::Sending;
     }
 
-    private function hasExpiredPendingEntry(\App\Bus\Routines\Models\RoutineEntry $entry): bool
+    private function hasExpiredPendingEntry(RoutineEntry $entry): bool
     {
         return $entry->status === EntryStatus::Pending && $this->hasExpired($entry);
     }
 
     /** @phpstan-assert-if-true =\App\Bus\Routines\ActionResult $result */
     private function hasInverseAction(
-        \App\Bus\Routines\ActionResult|\App\Bus\Routines\Exceptions\RoutineActionFailed $result,
-    ): bool
-    {
+        ActionResult|RoutineActionFailed $result,
+    ): bool {
         return $result instanceof ActionResult && $result->inverse !== null;
     }
 }

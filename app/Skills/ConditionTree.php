@@ -28,6 +28,7 @@ use App\Skills\Contracts\SkillCondition;
 use App\Skills\Data\ProviderKey;
 use App\Skills\Dtos\AccessRequirement;
 use App\Skills\Dtos\ConditionNode;
+use App\Skills\Dtos\SkillConditionDefinition;
 use App\Skills\Exceptions\SkillConditionInvalid;
 use App\Support\Reads\ReadOnlyRange;
 use App\Support\Text\StableKey;
@@ -466,10 +467,9 @@ final readonly class ConditionTree
     }
 
     private function hasDifferentDefinitionVersion(
-        \App\Skills\Dtos\ConditionNode $node,
-        \App\Skills\Dtos\SkillConditionDefinition $definition,
-    ): bool
-    {
+        ConditionNode $node,
+        SkillConditionDefinition $definition,
+    ): bool {
         return $node->version !== $definition->version;
     }
 
@@ -484,10 +484,9 @@ final readonly class ConditionTree
      * @phpstan-assert-if-false !=null $accessType
      */
     private function hasUnknownAccessCondition(
-        \App\Access\Dtos\PolicyDefinition|null $definition = null,
-        \App\Agents\Enums\AccessType|null $accessType = null,
-    ): bool
-    {
+        PolicyDefinition|null $definition = null,
+        AccessType|null $accessType = null,
+    ): bool {
         return $definition === null || $accessType === null;
     }
 
@@ -515,7 +514,7 @@ final readonly class ConditionTree
         return ! is_string($key) || preg_match(self::NAMED_KEY, $key) !== 1;
     }
 
-    private function hasInvalidVersion(\App\Skills\Dtos\ConditionNode $node): bool
+    private function hasInvalidVersion(ConditionNode $node): bool
     {
         return $node->version < 1;
     }

@@ -109,20 +109,19 @@ final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements
     }
 
     private function hasNewUndockedMark(
-        \Domain\Chat\Dtos\MarkChange $change,
-        \Domain\Chat\Models\ActivityMark $mark,
-    ): bool
-    {
+        MarkChange $change,
+        ActivityMark $mark,
+    ): bool {
         return ! $change->docksSource() && $mark->wasRecentlyCreated;
     }
 
-    private function needsNewDockEntry(\Domain\Chat\Dtos\MarkChange $change): bool
+    private function needsNewDockEntry(MarkChange $change): bool
     {
         return $change->docksSource() && ! $this->refreshes($change);
     }
 
     /** @param  \PhpOption\Option<*>  $entry */
-    private function hasEntryInChat(\PhpOption\Option $entry, \Domain\Chat\Dtos\MarkChange $change): bool
+    private function hasEntryInChat(Option $entry, MarkChange $change): bool
     {
         return $entry->isDefined() && $entry->get()->inbox_id === $change->chatId();
     }

@@ -6,6 +6,7 @@ namespace App\Projects\Project\Routines\Actions;
 
 use App\Bus\Routines\ActionResult;
 use App\Projects\Contracts\ProjectCloneAccess;
+use App\Projects\Data\CloneProgressData;
 use App\Projects\Project\Routines\Actions\Data\RecordProjectProgress;
 use App\Projects\Project\Routines\Data\ProjectProgress;
 use App\Projects\Project\Routines\Data\RunningProjectCommand;
@@ -40,9 +41,8 @@ final readonly class HandleRecordProjectProgress
      */
     private function hasProgressToRecord(
         string|null $generation = null,
-        \App\Projects\Data\CloneProgressData|null $progress = null,
-    ): bool
-    {
+        CloneProgressData|null $progress = null,
+    ): bool {
         return $generation !== null && $progress !== null;
     }
 }

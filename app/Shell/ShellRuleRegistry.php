@@ -343,7 +343,7 @@ final readonly class ShellRuleRegistry
     /** @phpstan-assert-if-true !array{} $rules */
     private function hasRules(mixed $rules): bool
     {
-        return ! ($rules === []);
+        return $rules !== [];
     }
 
     private function isLongerMatch(int $length, int $closestLength): bool
@@ -352,15 +352,14 @@ final readonly class ShellRuleRegistry
     }
 
     private static function hasOverlappingArguments(
-        \App\Shell\Data\ShellRule $rule,
-        \App\Shell\Data\ShellRule $other,
-    ): bool
-    {
+        ShellRule $rule,
+        ShellRule $other,
+    ): bool {
         return $rule->coversSameCommand($other) && ! $rule->arguments->isDisjointFrom($other->arguments);
     }
 
     /** @param  array<array-key, mixed>  $approved */
-    private static function canUseRule(\App\Shell\Data\ShellRule $rule, array $approved): bool
+    private static function canUseRule(ShellRule $rule, array $approved): bool
     {
         return $rule->scope->type->isActiveUnreviewed() || in_array($rule, $approved, true);
     }
@@ -372,6 +371,7 @@ final readonly class ShellRuleRegistry
 
     /**
      * @param  array<array-key, mixed>  $refusals
+     *
      * @phpstan-assert-if-true array{} $refusals
      */
     private function hasNoRefusals(array $refusals): bool

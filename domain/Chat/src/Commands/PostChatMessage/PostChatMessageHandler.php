@@ -54,12 +54,12 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
     }
 
     /**
-     * @param  array<array-key, mixed>  $uploadIds
+     * @param  array<array-key, mixed>  $ids
      *
-     * @phpstan-assert-if-true !array{} $uploadIds
+     * @phpstan-assert-if-true !array{} $ids
      */
-    private function hasUploadIds(array $uploadIds): bool
+    private function hasUploadIds(array $ids): bool
     {
-        return $uploadIds !== [];
+        return $ids !== [];
     }
 }

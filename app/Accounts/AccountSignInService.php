@@ -22,6 +22,7 @@ use App\Drivers\Contracts\PastedSignIn;
 use App\Drivers\Contracts\SignInProtocol;
 use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
+use App\Drivers\Dtos\SignInChallenge;
 use App\Resolvers\Accounts\AccountResolver;
 use App\Resolvers\Accounts\SignInAttemptResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
@@ -390,7 +391,7 @@ final readonly class AccountSignInService
 
         $owner = $attempt->volume_uid;
 
-        if ($this->cannotPruneLogin($isClean, $owner, $login)) {
+        if ($this->isLoginPruningBlocked($isClean, $owner, $login)) {
             $this->end($attempt, SignInStatus::Failed, 'The provider sign-in did not finish.');
 
             return;
@@ -474,32 +475,30 @@ final readonly class AccountSignInService
     }
 
     private function usesDifferentSignInMethod(
-        \App\Accounts\Models\SignInAttempt $running,
-        \App\Accounts\Enums\SignInMethod $method,
-    ): bool
-    {
+        SignInAttempt $running,
+        SignInMethod $method,
+    ): bool {
         return $running->method !== $method;
     }
 
     private function comesFromDifferentContainer(
-        \App\Accounts\Models\SignInAttempt $attempt,
-        \App\Accounts\Routines\SignInObservation $observation,
-    ): bool
-    {
+        SignInAttempt $attempt,
+        SignInObservation $observation,
+    ): bool {
         return $attempt->container_id !== $observation->containerId;
     }
 
-    private function needsContainerRoutine(\App\Accounts\Models\SignInAttempt $attempt): bool
+    private function needsContainerRoutine(SignInAttempt $attempt): bool
     {
         return ! $attempt->method->isSecret() && $attempt->volume_uid !== null && $attempt->container_run_id === null;
     }
 
-    private function hasClosedAttempt(\App\Accounts\Models\SignInAttempt $attempt): bool
+    private function hasClosedAttempt(SignInAttempt $attempt): bool
     {
         return ! $attempt->isLive() || $attempt->hasExpired(CarbonImmutable::now());
     }
 
-    private function shouldKeepCredentials(\App\Accounts\Models\SignInAttempt $attempt): bool
+    private function shouldKeepCredentials(SignInAttempt $attempt): bool
     {
         return $attempt->credentials_pruned_at !== null || $this->holdsCredentials($attempt);
     }
@@ -507,23 +506,21 @@ final readonly class AccountSignInService
     /** @phpstan-assert-if-true !=null $startedContainer */
     private function needsContainerBinding(
         string|null $startedContainer,
-        \App\Accounts\Models\SignInAttempt $attempt,
-    ): bool
-    {
+        SignInAttempt $attempt,
+    ): bool {
         return $startedContainer !== null && $attempt->container_id === null;
     }
 
     /** @phpstan-assert-if-true !=null $challenge */
     private function hasInitialChallenge(
-        \App\Accounts\Models\SignInAttempt $attempt,
-        \App\Drivers\Dtos\SignInChallenge|null $challenge = null,
-    ): bool
-    {
+        SignInAttempt $attempt,
+        SignInChallenge|null $challenge = null,
+    ): bool {
         return $attempt->status === SignInStatus::Starting && $challenge !== null;
     }
 
     /** @phpstan-assert-if-false !=null $owner */
-    private function cannotPruneLogin(bool $isClean, int|null $owner, \App\Support\Files\Dtos\FilePath $login): bool
+    private function isLoginPruningBlocked(bool $isClean, int|null $owner, FilePath $login): bool
     {
         return ! $isClean || $owner === null || ! $this->files->exists($login);
     }

@@ -26,7 +26,7 @@ final class DefaultValueRuleBuilder implements RuleInferrer
         return $rules;
     }
 
-    private function hasDefaultValue(\Spatie\LaravelData\Support\DataProperty $property): bool
+    private function hasDefaultValue(DataProperty $property): bool
     {
         return (bool) ($property->hasDefaultValue);
     }

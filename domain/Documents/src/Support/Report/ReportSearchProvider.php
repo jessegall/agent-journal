@@ -120,11 +120,10 @@ final readonly class ReportSearchProvider implements SearchProvider
     }
 
     private static function hasExcludedExcerpt(
-        \App\Search\Dtos\SearchText $words,
-        \Domain\Documents\Models\Report $report,
+        SearchText $words,
+        Report $report,
         string $excerpt,
-    ): bool
-    {
+    ): bool {
         return $words->titleTier($report->title) !== null || ! $words->isFoundIn($excerpt);
     }
 }

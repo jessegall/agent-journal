@@ -269,6 +269,6 @@ final class OutputAssessment extends JournalModel implements ProjectOwned
      */
     private static function hasProblems(array $problems): bool
     {
-        return ! ($problems === []);
+        return $problems !== [];
     }
 }

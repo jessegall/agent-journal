@@ -64,7 +64,7 @@ final class ShellPermission extends Dto
     }
 
     /** @param  array<array-key, mixed>  $argv */
-    private function isOutsideGrant(array $argv, \App\Shell\Data\ShellClassSet $classes): bool
+    private function isOutsideGrant(array $argv, ShellClassSet $classes): bool
     {
         return $this->isInvocationRefused($argv) || $classes->sharesAnyWith($this->grant->refused)
             || ! $classes->missingFrom($this->grant->ceiling)->isEmpty();

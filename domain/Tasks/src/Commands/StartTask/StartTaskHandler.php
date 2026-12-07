@@ -129,6 +129,6 @@ final readonly class StartTaskHandler extends TaskCommandHandler
     /** @phpstan-assert-if-true !array{} $unmet */
     private function hasUnmetDependencies(mixed $unmet): bool
     {
-        return ! ($unmet === []);
+        return $unmet !== [];
     }
 }

@@ -419,7 +419,7 @@ final readonly class AgentList
      */
     private function hasRecordIds(array $ids): bool
     {
-        return ! ($ids === []);
+        return $ids !== [];
     }
 
     /**
@@ -429,7 +429,7 @@ final readonly class AgentList
      */
     private function hasMissingAgents(array $missing): bool
     {
-        return ! ($missing === []);
+        return $missing !== [];
     }
 
     /** @param  array<array-key, mixed>  $read */

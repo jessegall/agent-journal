@@ -67,6 +67,6 @@ final readonly class AuthenticateHostMachineFolder
     /** @phpstan-assert-if-true !'' $key */
     private function hasKey(string $key): bool
     {
-        return ! ($key === '');
+        return $key !== '';
     }
 }

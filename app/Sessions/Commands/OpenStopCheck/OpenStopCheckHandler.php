@@ -8,6 +8,7 @@ use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\StopCheckResolver;
+use App\Sessions\Dtos\StartPolicy;
 use App\Sessions\Enums\StopCheckStatus;
 use App\Sessions\Models\StopCheck;
 use App\Support\Resolver\Attributes\Bind;
@@ -57,10 +58,9 @@ final readonly class OpenStopCheckHandler implements CommandHandler
     }
 
     private function needsEmptyStopCheckSettled(
-        \App\Sessions\Dtos\StartPolicy $policy,
-        \App\Sessions\Models\StopCheck $attempt,
-    ): bool
-    {
+        StartPolicy $policy,
+        StopCheck $attempt,
+    ): bool {
         return $policy->stopConditions->isEmpty() && ! $attempt->isSettled();
     }
 }

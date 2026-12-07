@@ -56,7 +56,7 @@ final readonly class MiddlewareStep
             throw MiddlewareSwallowedFailure::by($name, $record->failure);
         }
 
-        if ($this->returnedDifferentReply($middlewareReply, $record)) {
+        if ($this->hasDifferentReply($middlewareReply, $record)) {
             throw CommandResultChanged::by($name);
         }
 
@@ -100,22 +100,22 @@ final readonly class MiddlewareStep
         }
     }
 
-    private function returnedDifferentReply(mixed $middlewareReply, \App\Bus\ContinuationRecord $record): bool
+    private function hasDifferentReply(mixed $reply, ContinuationRecord $record): bool
     {
-        return $middlewareReply !== $record->continuationReply;
+        return $reply !== $record->continuationReply;
     }
 
-    private function keepsSameCommand(\App\Bus\CommandCall $passed, \App\Bus\CommandCall $call): bool
+    private function keepsSameCommand(CommandCall $passed, CommandCall $call): bool
     {
         return $passed->command() === $call->command();
     }
 
-    private function changesCommandType(\App\Bus\CommandCall $passed, \App\Bus\CommandCall $call): bool
+    private function changesCommandType(CommandCall $passed, CommandCall $call): bool
     {
         return $passed->name() !== $call->name();
     }
 
-    private function wasCalled(\App\Bus\ContinuationRecord $record): bool
+    private function wasCalled(ContinuationRecord $record): bool
     {
         return (bool) ($record->wasCalled);
     }

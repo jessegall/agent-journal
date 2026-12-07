@@ -76,7 +76,7 @@ final readonly class StartTransaction implements Pipe
         }
     }
 
-    private function hasTimeoutCode(\Illuminate\Database\QueryException $failure): bool
+    private function hasTimeoutCode(QueryException $failure): bool
     {
         return in_array($failure->getCode(), self::TIMED_OUT_CODES, true);
     }

@@ -42,7 +42,7 @@ final class PackageScriptFinderTest extends TestCase
         $this->assertTrue($classification->isKnown());
         $this->assertTrue($classification->requiredClasses()->contains(ShellClass::Verification));
         $this->assertTrue($classification->requiredClasses()->contains(ShellClass::Delete));
-        $this->assertCount(6, $classification->segments[0]->contracts);
+        $this->assertCount(7, $classification->segments[0]->contracts);
         $this->assertStringContainsString(
             'script:composer.json#test:inside@',
             $classification->facts()[0]->origin->reference(),

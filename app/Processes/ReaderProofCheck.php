@@ -7,6 +7,7 @@ namespace App\Processes;
 use App\Processes\Data\OutputProblem;
 use App\Processes\Data\ProvenBranch;
 use App\Processes\Declarations\Data\VerificationContract;
+use App\Processes\Dtos\ReaderResult;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\ReaderRevision;
 use App\Processes\Models\SegmentRun;
@@ -201,33 +202,33 @@ final readonly class ReaderProofCheck
     }
 
     private function hasIncompleteExitEvidence(
-        \App\Processes\Models\ProcessRun $run,
-        \App\Processes\Models\SegmentRun $segment,
-    ): bool
-    {
+        ProcessRun $run,
+        SegmentRun $segment,
+    ): bool {
         return ! $run->hasEnded() || ! $segment->end->hasStatus();
     }
 
     private function hasRefusedEmptyOutput(
-        \App\Processes\Dtos\ReaderResult $result,
-        \App\Processes\Declarations\Data\VerificationContract $contract,
-    ): bool
-    {
+        ReaderResult $result,
+        VerificationContract $contract,
+    ): bool {
         return $result->records === [] && $contract->output->isEmptyRefused();
     }
 
     /**
-     * @param  array<array-key, mixed>  $runFailures
-     * @phpstan-assert-if-true array{} $runFailures
+     * @param  array<array-key, mixed>  $failures
+     *
+     * @phpstan-assert-if-true array{} $failures
      */
-    private function hasNoRunFailures(array $runFailures): bool
+    private function hasNoRunFailures(array $failures): bool
     {
-        return $runFailures === [];
+        return $failures === [];
     }
 
     /**
      * @param  array<array-key, mixed>  $failures
      * @param  array<array-key, mixed>  $unproven
+     *
      * @phpstan-assert-if-false =array{} $failures
      * @phpstan-assert-if-false =array{} $unproven
      */

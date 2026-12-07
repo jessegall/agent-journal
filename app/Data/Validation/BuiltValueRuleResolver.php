@@ -83,17 +83,16 @@ final class BuiltValueRuleResolver extends DataValidationRulesResolver
 
     /** @param  array<array-key, mixed>  $fullPayload */
     private function isBuiltNestedValue(
-        \Spatie\LaravelData\Support\Validation\ValidationPath $path,
+        ValidationPath $path,
         string $class,
         array $fullPayload,
-    ): bool
-    {
+    ): bool {
         return ! $path->isRoot() && self::isBuilt($class, Arr::get($fullPayload, (string) $path->get()));
     }
 
-    /** @phpstan-assert-if-true !=null $valueClass */
-    private function hasBuiltValue(string|null $valueClass, mixed $value): bool
+    /** @phpstan-assert-if-true !=null $class */
+    private function hasBuiltValue(string|null $class, mixed $value): bool
     {
-        return $valueClass !== null && self::isBuilt($valueClass, $value);
+        return $class !== null && self::isBuilt($class, $value);
     }
 }

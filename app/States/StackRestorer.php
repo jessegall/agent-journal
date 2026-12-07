@@ -11,6 +11,7 @@ use App\States\Declarations\StateMethodRegistry;
 use App\States\Exceptions\StackTooDeep;
 use App\States\Exceptions\StateSchemaUnknown;
 use App\States\Frames\Frame;
+use App\States\StateLoading\RegisteredStateType;
 use App\States\Support\StateLoading\StateBuilder;
 use App\Support\Storage\FrameRecord;
 use App\Support\Storage\FrameRecordList;
@@ -66,10 +67,9 @@ final readonly class StackRestorer
     }
 
     private function hasDifferentSchemaVersion(
-        \App\Support\Storage\FrameRecord $record,
-        \App\States\StateLoading\RegisteredStateType $type,
-    ): bool
-    {
+        FrameRecord $record,
+        RegisteredStateType $type,
+    ): bool {
         return $record->schemaVersion !== $type->schemaVersion;
     }
 

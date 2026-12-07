@@ -6,6 +6,7 @@ namespace App\Http\Accounts;
 
 use App\Bus\Dtos\ReceiptResult;
 use App\Resolvers\Shell\ShellReceiptResolver;
+use App\Shell\Models\ShellReceipt;
 use App\Shell\ReceiptCallerFinder;
 use App\Support\Resolver\Attributes\Resolver;
 
@@ -49,7 +50,7 @@ final readonly class CallerReceiptReader
     }
 
     /** @phpstan-assert-if-false !=null $receipt */
-    private function hasNoMatchingReceipt(\App\Shell\Models\ShellReceipt|null $receipt, string $target): bool
+    private function hasNoMatchingReceipt(ShellReceipt|null $receipt, string $target): bool
     {
         return $receipt === null || ! $receipt->isForTarget($target);
     }

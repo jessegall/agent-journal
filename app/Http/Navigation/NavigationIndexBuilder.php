@@ -134,8 +134,8 @@ final readonly class NavigationIndexBuilder
     }
 
     /**
-     * @param list<int|null> $contributions
-     * @param array<string, true> $declaredKeys
+     * @param  list<int|null>  $contributions
+     * @param  array<string, true>  $declaredKeys
      */
     private function hasUncontestedKey(string $key, array $contributions, array $declaredKeys): bool
     {
@@ -245,10 +245,9 @@ final readonly class NavigationIndexBuilder
 
     /** @param  array<array-key, mixed>  $above */
     private function isNavigationAncestor(
-        \App\Support\Declarations\RegisteredNavigation $navigation,
+        RegisteredNavigation $navigation,
         array $above,
-    ): bool
-    {
+    ): bool {
         return in_array($navigation->key, $above, true);
     }
 }

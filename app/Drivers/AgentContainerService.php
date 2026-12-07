@@ -434,21 +434,20 @@ final readonly class AgentContainerService
     /** @phpstan-assert-if-true !array{} $lines */
     private static function hasLogLines(mixed $lines): bool
     {
-        return ! ($lines === []);
+        return $lines !== [];
     }
 
     /** @phpstan-assert-if-true !=null $found */
-    private function isRunningContainer(\App\Docker\Dtos\ContainerInspection|null $found = null): bool
+    private function isRunningContainer(ContainerInspection|null $found = null): bool
     {
         return $found !== null && $found->isRunning();
     }
 
     /** @phpstan-assert-if-false !=null $found */
     private function hasNoTurnContainer(
-        \App\Docker\Dtos\ContainerInspection|null $found,
-        \App\Sessions\Models\SessionTurn $turn,
-    ): bool
-    {
+        ContainerInspection|null $found,
+        SessionTurn $turn,
+    ): bool {
         return $found === null || ! AgentContainerLabel::belongsToTurn($found, $turn);
     }
 

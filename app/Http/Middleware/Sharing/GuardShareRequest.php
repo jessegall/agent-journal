@@ -38,7 +38,7 @@ final readonly class GuardShareRequest
         return $next($request);
     }
 
-    private function isAllowedMethod(\Illuminate\Http\Request $request): bool
+    private function isAllowedMethod(Request $request): bool
     {
         return in_array($request->getMethod(), self::METHODS, true);
     }

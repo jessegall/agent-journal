@@ -87,12 +87,12 @@ final readonly class CommandAdmissionService implements CommandAdmission
     }
 
     /** @phpstan-assert-if-true !=null $authorize */
-    private function hasSessionAuthorization(\App\Bus\Attributes\Authorize|null $authorize = null): bool
+    private function hasSessionAuthorization(Authorize|null $authorize = null): bool
     {
         return $this->session->hasSession() && $authorize !== null;
     }
 
-    private function isAllowed(\App\Access\Dtos\AccessDecision $decision): bool
+    private function isAllowed(AccessDecision $decision): bool
     {
         return (bool) ($decision->isAllowed);
     }

@@ -6,6 +6,7 @@ namespace App\Bus;
 
 use App\Bus\Dtos\TrustedChild;
 use App\Bus\Dtos\TrustedChildEdge;
+use App\Bus\Enums\CommandEntry;
 use App\Bus\Exceptions\TrustedChildInvalid;
 use App\Support\CommandRegistry;
 
@@ -59,15 +60,14 @@ final readonly class TrustedChildren
     }
 
     private static function hasDifferentRegisteredEntry(
-        \App\Bus\Enums\CommandEntry $registered,
-        \App\Bus\Dtos\TrustedChildEdge $edge,
-    ): bool
-    {
+        CommandEntry $registered,
+        TrustedChildEdge $edge,
+    ): bool {
         return $registered !== $edge->trusted->entry;
     }
 
     /** @param  array<array-key, mixed>  $keyed */
-    private static function hasDuplicateEdge(\App\Bus\Dtos\TrustedChildEdge $edge, array $keyed): bool
+    private static function hasDuplicateEdge(TrustedChildEdge $edge, array $keyed): bool
     {
         return array_key_exists($edge->key(), $keyed);
     }

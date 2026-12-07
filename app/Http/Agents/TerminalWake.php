@@ -122,7 +122,7 @@ final readonly class TerminalWake
         return hrtime(true) >= $until;
     }
 
-    private function hasNoTerminal(\App\Drivers\Hooks\DriverReply $reply): bool
+    private function hasNoTerminal(DriverReply $reply): bool
     {
         return $reply->exitCode === 2;
     }

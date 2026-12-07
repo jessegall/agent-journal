@@ -73,7 +73,7 @@ final readonly class StackSnapshot
         }
 
         foreach ($liveAfter as $id => $frame) {
-            if (! $this->hadFrame($id)) {
+            if (! $this->hasPreviousFrame($id)) {
                 $moments[] = new FrameMoment($frame, StackMoment::Enter);
             }
         }
@@ -81,18 +81,18 @@ final readonly class StackSnapshot
         return $moments;
     }
 
-    private function hasLiftedFrame(\App\States\Frames\Frame $top): bool
+    private function hasLiftedFrame(Frame $top): bool
     {
         return $top->id !== $this->topId && in_array($top->id, $this->frameIds, true);
     }
 
-    /** @param  array<array-key, mixed>  $liveAfter */
-    private function hasLiveFrame(array $liveAfter, string $id): bool
+    /** @param  array<array-key, mixed>  $after */
+    private function hasLiveFrame(array $after, string $id): bool
     {
-        return isset($liveAfter[$id]);
+        return isset($after[$id]);
     }
 
-    private function hadFrame(string $id): bool
+    private function hasPreviousFrame(string $id): bool
     {
         return in_array($id, $this->frameIds, true);
     }

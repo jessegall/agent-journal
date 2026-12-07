@@ -128,13 +128,12 @@ final readonly class DocumentSearchProvider implements SearchProvider
     }
 
     private static function hasExcludedExcerpt(
-        bool $current,
-        \App\Search\Dtos\SearchText $words,
-        \Domain\Documents\Models\Document $document,
+        bool $isCurrent,
+        SearchText $words,
+        Document $document,
         string $excerpt,
-    ): bool
-    {
-        return ! $current || $words->titleTier((string) $document->getAttribute('title')) !== null
+    ): bool {
+        return ! $isCurrent || $words->titleTier((string) $document->getAttribute('title')) !== null
             || ! $words->isFoundIn($excerpt);
     }
 }

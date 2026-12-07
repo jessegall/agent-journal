@@ -458,7 +458,7 @@ final readonly class ShellExpansionScanner
     /** @phpstan-assert-if-true !'' $delimiter */
     private function hasDelimiter(mixed $delimiter): bool
     {
-        return ! ($delimiter === '');
+        return $delimiter !== '';
     }
 
     private function isAtSourceEnd(int $next, int $length): bool
@@ -466,12 +466,12 @@ final readonly class ShellExpansionScanner
         return $next === $length;
     }
 
-    private function startsBacktickExpansion(\App\Processes\Grammar\Syntax\LexerCursor $cursor, int $start): bool
+    private function startsBacktickExpansion(LexerCursor $cursor, int $start): bool
     {
         return $cursor->source[$start] === '`';
     }
 
-    private function startsAnsiQuote(string $next, \App\Processes\Grammar\Syntax\LexerCursor $cursor): bool
+    private function startsAnsiQuote(string $next, LexerCursor $cursor): bool
     {
         return $next === "'" && $cursor->dialect !== ShellDialect::Sh;
     }
@@ -488,10 +488,9 @@ final readonly class ShellExpansionScanner
 
     private function startsCommandExpansion(
         string $character,
-        \App\Processes\Grammar\Syntax\LexerCursor $cursor,
+        LexerCursor $cursor,
         int $index,
-    ): bool
-    {
+    ): bool {
         return $character === '$' && $cursor->at($index + 1) === '(';
     }
 
@@ -510,12 +509,12 @@ final readonly class ShellExpansionScanner
         return $character === "'" || $character === '"';
     }
 
-    private function endsCase(\App\Processes\Grammar\Syntax\LexerCursor $cursor, int $position, bool $isBareEsac): bool
+    private function endsCase(LexerCursor $cursor, int $position, bool $isBareEsac): bool
     {
         return $this->startsWord($cursor, $position, 'esac') || $isBareEsac;
     }
 
-    private function startsHereString(\App\Processes\Grammar\Syntax\LexerCursor $cursor, int $index): bool
+    private function startsHereString(LexerCursor $cursor, int $index): bool
     {
         return $cursor->at($index + 2) === '<';
     }
@@ -525,15 +524,15 @@ final readonly class ShellExpansionScanner
         return HereDocument::comparedLine($stripsTabs, $line) === $delimiter;
     }
 
-    private function hasUnescapedClose(\App\Processes\Grammar\Syntax\LexerCursor $cursor, int $close): bool
+    private function hasUnescapedClose(LexerCursor $cursor, int $close): bool
     {
         return $cursor->source[$close - 1] !== '\\';
     }
 
-    /** @phpstan-assert-if-false !='' $nameStart */
-    private function hasNoParameterName(string $nameStart, bool $isNameCharacter): bool
+    /** @phpstan-assert-if-false !='' $start */
+    private function hasNoParameterName(string $start, bool $isNameCharacter): bool
     {
-        return $nameStart === '' || ! $isNameCharacter;
+        return $start === '' || ! $isNameCharacter;
     }
 
     /** @phpstan-assert-if-true !='' $next */
@@ -542,9 +541,9 @@ final readonly class ShellExpansionScanner
         return $nameLength === 0 && $next !== '' && str_contains('@*#?$!-0123456789', $next);
     }
 
-    private function hasNoParameterNameLength(int $nameLength): bool
+    private function hasNoParameterNameLength(int $length): bool
     {
-        return $nameLength === 0;
+        return $length === 0;
     }
 
     private function hasEscapeAt(string $source, int $position): bool
@@ -559,10 +558,9 @@ final readonly class ShellExpansionScanner
 
     private function startsDollarQuote(
         string $character,
-        \App\Processes\Grammar\Syntax\LexerCursor $cursor,
+        LexerCursor $cursor,
         int $index,
-    ): bool
-    {
+    ): bool {
         return $character === '$' && $cursor->at($index + 1) === "'";
     }
 
@@ -578,14 +576,13 @@ final readonly class ShellExpansionScanner
 
     private function startsHereDocument(
         string $character,
-        \App\Processes\Grammar\Syntax\LexerCursor $cursor,
+        LexerCursor $cursor,
         int $index,
-    ): bool
-    {
+    ): bool {
         return $character === '<' && $cursor->at($index + 1) === '<';
     }
 
-    private function startsCase(string $character, \App\Processes\Grammar\Syntax\LexerCursor $cursor, int $index): bool
+    private function startsCase(string $character, LexerCursor $cursor, int $index): bool
     {
         return $character === 'c' && $this->startsWord($cursor, $index, 'case');
     }

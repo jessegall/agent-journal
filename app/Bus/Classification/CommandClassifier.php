@@ -913,17 +913,17 @@ final readonly class CommandClassifier implements CommandClassifierContract
 
     private function hasWords(ShellNode $node): bool
     {
-        return ! ($node->words === []);
+        return $node->words !== [];
     }
 
     /**
-     * @param  array<array-key, mixed>  $programClassifiers
+     * @param  array<array-key, mixed>  $classifiers
      *
-     * @phpstan-assert-if-true !array{} $programClassifiers
+     * @phpstan-assert-if-true !array{} $classifiers
      */
-    private function hasProgramClassifiers(array $programClassifiers): bool
+    private function hasProgramClassifiers(array $classifiers): bool
     {
-        return $programClassifiers !== [];
+        return $classifiers !== [];
     }
 
     /**
@@ -939,13 +939,13 @@ final readonly class CommandClassifier implements CommandClassifierContract
     /** @phpstan-assert-if-true !array{} $child */
     private function hasChild(mixed $child): bool
     {
-        return ! ($child === []);
+        return $child !== [];
     }
 
     /** @phpstan-assert-if-true !array{} $special */
     private function hasSpecial(mixed $special): bool
     {
-        return ! ($special === []);
+        return $special !== [];
     }
 
     private function isAnnotationLine(string $line): bool
@@ -968,8 +968,8 @@ final readonly class CommandClassifier implements CommandClassifierContract
         return in_array($first, ['php', 'composer'], true);
     }
 
-    /** @phpstan-assert-if-true \App\Shell\Dtos\UnresolvedFact $rule */
-    private function isUnresolvedRule(\App\Shell\Data\ShellRule|\App\Shell\Dtos\UnresolvedFact $rule): bool
+    /** @phpstan-assert-if-true UnresolvedFact $rule */
+    private function isUnresolvedRule(ShellRule|UnresolvedFact $rule): bool
     {
         return $rule instanceof UnresolvedFact;
     }
@@ -982,10 +982,10 @@ final readonly class CommandClassifier implements CommandClassifierContract
     private function isGitFlag(string $option): bool
     {
         return in_array(
-                $option,
-                ['--no-pager', '--no-optional-locks', '--bare', '--literal-pathspecs', '-P'],
-                true,
-            )
+            $option,
+            ['--no-pager', '--no-optional-locks', '--bare', '--literal-pathspecs', '-P'],
+            true,
+        )
                 || preg_match('/^--(git-dir|work-tree|namespace)=/', $option) === 1;
     }
 
@@ -995,12 +995,12 @@ final readonly class CommandClassifier implements CommandClassifierContract
     }
 
     /** @param  array<array-key, mixed>  $child */
-    private function isXargsShellInvocation(\App\Bus\Dtos\WrapperRule $wrapper, array $child): bool
+    private function isXargsShellInvocation(WrapperRule $wrapper, array $child): bool
     {
         return $wrapper->family === 'xargs' && array_key_exists((string) $child[0]->literal(), self::SHELL_DIALECTS);
     }
 
-    private function isNotXargsWrapper(\App\Bus\Dtos\WrapperRule $wrapper): bool
+    private function isNotXargsWrapper(WrapperRule $wrapper): bool
     {
         return $wrapper->family !== 'xargs';
     }

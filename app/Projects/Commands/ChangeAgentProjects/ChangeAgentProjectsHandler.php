@@ -64,7 +64,7 @@ final readonly class ChangeAgentProjectsHandler implements CommandHandler
         }
     }
 
-    private function hasChangedProjectRevision(\App\Agents\Models\Agent $agent, int $readAtRevision): bool
+    private function hasChangedProjectRevision(Agent $agent, int $readAtRevision): bool
     {
         return $agent->project_revision !== $readAtRevision;
     }

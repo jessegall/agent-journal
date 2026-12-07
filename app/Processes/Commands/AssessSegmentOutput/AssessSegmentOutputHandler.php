@@ -38,7 +38,6 @@ final readonly class AssessSegmentOutputHandler implements CommandHandler
      */
     private function hasPairs(array $pairs): bool
     {
-        return ! ($pairs === []);
+        return $pairs !== [];
     }
-
 }

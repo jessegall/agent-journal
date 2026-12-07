@@ -340,6 +340,7 @@ final class ArgumentGrammar extends Data
 
     /**
      * @param  array<array-key, mixed>  $first
+     *
      * @phpstan-assert-if-true !=array{} $first
      */
     private function hasValueTakingOption(array $first): bool
@@ -347,13 +348,14 @@ final class ArgumentGrammar extends Data
         return $first !== [] && $first[0]->takesValue();
     }
 
-    private function hasTooManyOperands(int $operandCount): bool
+    private function hasTooManyOperands(int $count): bool
     {
-        return $operandCount >= count($this->operands) && ! $this->hasRepeatingOperand();
+        return $count >= count($this->operands) && ! $this->hasRepeatingOperand();
     }
 
     /**
-     * @param list<OptionGrammar> $option
+     * @param  list<OptionGrammar>  $option
+     *
      * @phpstan-assert-if-false =non-empty-list<OptionGrammar> $option
      */
     private function hasInvalidCombinedOption(array $option, int $position, string $letters): bool
@@ -361,18 +363,18 @@ final class ArgumentGrammar extends Data
         return $option === [] || ($option[0]->takesValue() && $position < strlen($letters) - 1);
     }
 
-    private function endsOptionParsing(bool $afterDoubleDash, string|null $text = null): bool
+    private function endsOptionParsing(bool $isAfterDoubleDash, string|null $text = null): bool
     {
-        return $this->endsOptionsAtDoubleDash && ! $afterDoubleDash && $text === '--';
+        return $this->endsOptionsAtDoubleDash && ! $isAfterDoubleDash && $text === '--';
     }
 
-    private function isOptionBeforeTerminator(bool $afterDoubleDash, string|null $text = null): bool
+    private function isOptionBeforeTerminator(bool $isAfterDoubleDash, string|null $text = null): bool
     {
-        return ! $afterDoubleDash && $this->isOptionWord($text);
+        return ! $isAfterDoubleDash && $this->isOptionWord($text);
     }
 
-    private function hasTooFewOperands(int $operandCount): bool
+    private function hasTooFewOperands(int $count): bool
     {
-        return $operandCount < $this->minimumOperands;
+        return $count < $this->minimumOperands;
     }
 }

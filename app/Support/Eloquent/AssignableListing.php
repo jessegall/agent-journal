@@ -68,6 +68,6 @@ trait AssignableListing
      */
     private function hasStates(array $states): bool
     {
-        return ! ($states === []);
+        return $states !== [];
     }
 }

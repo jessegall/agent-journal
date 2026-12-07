@@ -130,9 +130,9 @@ final class UnsupportedConstruct
         return in_array($literal, $this->openers, true);
     }
 
-    private function changesGroupDepth(int $groupChange): bool
+    private function changesGroupDepth(int $change): bool
     {
-        return $groupChange !== 0;
+        return $change !== 0;
     }
 
     private function hasDifferentTerminator(string $literal): bool

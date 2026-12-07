@@ -8,6 +8,7 @@ use App\Bus\Routines\Enums\OutcomeTag;
 use App\Bus\Routines\Enums\RoutineStatus;
 use App\Bus\Routines\Enums\ScalarType;
 use App\Bus\Routines\Exceptions\RoutinePayloadInvalid;
+use App\Bus\Routines\Models\RoutineEntry;
 use App\Bus\Routines\Models\RoutineRun;
 use Illuminate\Contracts\Container\Container;
 use Spatie\LaravelData\Data;
@@ -254,19 +255,19 @@ final readonly class RoutinePayload
         return is_array($value);
     }
 
-    private function hasNoCompletedResult(\App\Bus\Routines\Models\RoutineRun $run): bool
+    private function hasNoCompletedResult(RoutineRun $run): bool
     {
         return $run->status !== RoutineStatus::Completed || $run->result === null;
     }
 
     /** @phpstan-assert-if-false !=null $entry */
-    private function hasNoReturnedResult(\App\Bus\Routines\Models\RoutineEntry|null $entry = null): bool
+    private function hasNoReturnedResult(RoutineEntry|null $entry = null): bool
     {
         return $entry === null || $entry->outcome_tag !== OutcomeTag::Returned || $entry->result === null;
     }
 
     /** @phpstan-assert-if-true !=null $scalar */
-    private function hasAcceptedScalar(\App\Bus\Routines\Enums\ScalarType|null $scalar, mixed $result): bool
+    private function hasAcceptedScalar(ScalarType|null $scalar, mixed $result): bool
     {
         return $scalar !== null && $scalar->accepts($result);
     }
@@ -279,6 +280,7 @@ final readonly class RoutinePayload
 
     /**
      * @param  array<array-key, mixed>  $output
+     *
      * @phpstan-assert-if-false =string $name
      */
     private function hasInvalidOutputName(mixed $name, array $output): bool

@@ -154,7 +154,7 @@ final readonly class DecimalSetting implements Setting
         }
     }
 
-    private function exceedsPrecision(\App\Settings\Dtos\Decimal $scaled): bool
+    private function exceedsPrecision(Decimal $scaled): bool
     {
         return $scaled->precision() > $this->precision;
     }
@@ -173,14 +173,13 @@ final readonly class DecimalSetting implements Setting
      * @phpstan-assert-if-true !=null $maximum
      */
     private static function hasReversedBounds(
-        \App\Settings\Dtos\Decimal|null $minimum = null,
-        \App\Settings\Dtos\Decimal|null $maximum = null,
-    ): bool
-    {
+        Decimal|null $minimum = null,
+        Decimal|null $maximum = null,
+    ): bool {
         return $minimum !== null && $maximum !== null && $minimum->isGreaterThan($maximum);
     }
 
-    private function isOutsideBounds(\App\Settings\Dtos\Decimal $scaled): bool
+    private function isOutsideBounds(Decimal $scaled): bool
     {
         return $this->minimum !== null
             && $scaled->isLessThan($this->minimum)

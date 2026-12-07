@@ -106,7 +106,14 @@ final readonly class FileWriter
         }
 
         $handle = $this->opened($real, $openMode, $mode, $label);
+        $this->lockOrClose($handle, $operation, $label);
 
+        return $handle;
+    }
+
+    /** @param resource $handle */
+    private function lockOrClose(mixed $handle, int $operation, string $label): void
+    {
         $isLocked = flock($handle, $operation);
 
         if (! $isLocked) {
@@ -115,7 +122,6 @@ final readonly class FileWriter
             throw FileUnwritable::at($label);
         }
 
-        return $handle;
     }
 
     /**
@@ -164,7 +170,7 @@ final readonly class FileWriter
      */
     public function makeFolder(#[SensitiveParameter] string $real, int $mode, string $label): void
     {
-        if ($this->isDirectory($real)) {
+        if ($this->isFolder($real)) {
             return;
         }
 
@@ -174,7 +180,7 @@ final readonly class FileWriter
             return;
         }
 
-        if (! $this->isDirectory($real)) {
+        if (! $this->isFolder($real)) {
             throw FileUnwritable::at($label);
         }
     }
@@ -201,7 +207,7 @@ final readonly class FileWriter
      */
     public function removeFolder(#[SensitiveParameter] string $path, int $levels, string $label): void
     {
-        if ($this->hasNoRealDirectory($path)) {
+        if ($this->hasNoRealFolder($path)) {
             return;
         }
 
@@ -322,7 +328,7 @@ final readonly class FileWriter
 
     private function isRemoved(SplFileInfo $entry): bool
     {
-        if ($this->isRealDirectory($entry)) {
+        if ($this->isRealFolder($entry)) {
             return @rmdir($entry->getPathname());
         }
 
@@ -427,7 +433,7 @@ final readonly class FileWriter
         return $operation === LOCK_SH && file_exists($real);
     }
 
-    private function isDirectory(string $real): bool
+    private function isFolder(string $real): bool
     {
         return is_dir($real);
     }
@@ -437,12 +443,12 @@ final readonly class FileWriter
         return ! is_file($path) && ! is_link($path);
     }
 
-    private function hasNoRealDirectory(string $path): bool
+    private function hasNoRealFolder(string $path): bool
     {
         return ! is_dir($path) || is_link($path);
     }
 
-    private function isRealDirectory(\SplFileInfo $entry): bool
+    private function isRealFolder(SplFileInfo $entry): bool
     {
         return $entry->isDir() && ! $entry->isLink();
     }
@@ -457,7 +463,7 @@ final readonly class FileWriter
         return $mode === 'xb' && file_exists($real);
     }
 
-    private function exceedsWalkDepth(\RecursiveIteratorIterator $entries, int $levels): bool
+    private function exceedsWalkDepth(RecursiveIteratorIterator $entries, int $levels): bool
     {
         return $entries->getDepth() + 1 > $levels;
     }

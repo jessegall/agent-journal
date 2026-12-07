@@ -17,6 +17,7 @@ use Domain\Chat\Http\Support\AttachedChatResolver;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Illuminate\Container\Container;
+use Illuminate\Support\Collection;
 
 /**
  * What a dock or an undock checks before it touches the dock: the chat the actor is a member of, named by its inbox,
@@ -119,12 +120,12 @@ final readonly class DockRequestCheck
     }
 
     /** @param  \Illuminate\Support\Collection<*, *>  $joined */
-    private function hasAmbiguousDockSource(\Illuminate\Support\Collection $joined): bool
+    private function hasAmbiguousDockSource(Collection $joined): bool
     {
         return $joined->count() > 1;
     }
 
-    private function offersPresentation(string $presentation, \Domain\Chat\Dtos\DockDefinition $definition): bool
+    private function offersPresentation(string $presentation, DockDefinition $definition): bool
     {
         return in_array($presentation, $definition->presentations, true);
     }

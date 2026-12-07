@@ -73,10 +73,9 @@ final readonly class CountPhaseTaskState implements Listener
     }
 
     private function keepsTaskState(
-        \Domain\Tasks\Contracts\TaskStateEvent $event,
-        \Domain\Tasks\Enums\TaskStatus $enteredState,
-    ): bool
-    {
+        TaskStateEvent $event,
+        TaskStatus $enteredState,
+    ): bool {
         return $event->previousStatus === $enteredState;
     }
 }

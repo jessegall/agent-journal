@@ -19,6 +19,7 @@ use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Profiles\Resolvers\Scopes\ProfileDraftScope;
 use Domain\Scripts\Contracts\ScriptChecker;
+use Domain\Scripts\Data\ScriptScenarioStep;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Data\ScriptTestRunReceipt;
 use Domain\Scripts\Drivers\ScriptTest\ScriptRecordingStore;
@@ -124,7 +125,7 @@ final readonly class RunScriptTestHandler implements CommandHandler
         return ScriptTestRunReceipt::from($resource);
     }
 
-    private function hasEventTrigger(\Domain\Scripts\Data\ScriptScenarioStep $step): bool
+    private function hasEventTrigger(ScriptScenarioStep $step): bool
     {
         return str_starts_with($step->trigger, 'EVENT ');
     }

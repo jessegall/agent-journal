@@ -70,7 +70,7 @@ final readonly class ReserveContainerStartHandler implements CommandHandler
 
     private function reserve(SessionTurn $turn, string $digest): bool
     {
-        if ($this->cannotReserveStart($turn)) {
+        if ($this->hasNoReservableStart($turn)) {
             return false;
         }
 
@@ -79,7 +79,7 @@ final readonly class ReserveContainerStartHandler implements CommandHandler
         return true;
     }
 
-    private function cannotReserveStart(\App\Sessions\Models\SessionTurn $turn): bool
+    private function hasNoReservableStart(SessionTurn $turn): bool
     {
         return $turn->status !== SessionTurnStatus::Reserved || $turn->container_start_digest !== null;
     }

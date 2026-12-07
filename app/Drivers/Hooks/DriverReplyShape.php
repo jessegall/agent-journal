@@ -202,11 +202,10 @@ final class DriverReplyShape
     }
 
     private static function hasNoReadableContext(
-        \App\States\HookReply $reply,
-        \App\Actors\Contracts\AgentTextRenderer $texts,
-        \App\Drivers\Hooks\Enums\HookEvent $event,
-    ): bool
-    {
+        HookReply $reply,
+        AgentTextRenderer $texts,
+        HookEvent $event,
+    ): bool {
         return $reply->shownContext($texts) === [] || ! $event->hasReaderAfterIt();
     }
 }

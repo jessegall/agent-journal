@@ -763,15 +763,15 @@ final readonly class DomainEntry
         return $both !== [];
     }
 
-    private static function namesRequiredDomain(string $requiredClass, string $className): bool
+    private static function namesRequiredDomain(string $class, string $className): bool
     {
-        return $requiredClass === $className;
+        return $class === $className;
     }
 
     /** @param  array<array-key, mixed>  $seen */
-    private static function hasSeenRequiredClass(string $requiredClass, array $seen): bool
+    private static function hasSeenRequiredClass(string $class, array $seen): bool
     {
-        return in_array($requiredClass, $seen, true);
+        return in_array($class, $seen, true);
     }
 
     private static function hasInvalidDeclarationClass(string $class): bool

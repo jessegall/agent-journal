@@ -66,6 +66,6 @@ final readonly class AddressRouteMatcher implements AddressRoutesContract
     /** @phpstan-assert-if-true !array{} $matching */
     private function hasMatchingRoutes(mixed $matching): bool
     {
-        return ! ($matching === []);
+        return $matching !== [];
     }
 }

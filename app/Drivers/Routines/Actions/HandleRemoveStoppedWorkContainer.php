@@ -46,11 +46,10 @@ final readonly class HandleRemoveStoppedWorkContainer
     }
 
     private function hasChangedWorkContainer(
-        \App\Drivers\Routines\Data\WorkHostObservation $current,
+        WorkHostObservation $current,
         string $id,
-        \App\Drivers\Routines\Data\WorkHostObservation $previous,
-    ): bool
-    {
+        WorkHostObservation $previous,
+    ): bool {
         return $current->isRunning || $id !== $previous->id || $current->generation !== $previous->generation;
     }
 }

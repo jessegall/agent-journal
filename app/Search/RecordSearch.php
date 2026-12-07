@@ -907,7 +907,7 @@ final readonly class RecordSearch implements RecordSearchContract
      */
     private function hasRecords(array $records): bool
     {
-        return ! ($records === []);
+        return $records !== [];
     }
 
     /** @param  array<array-key, mixed>  $recognizing */
@@ -918,9 +918,10 @@ final readonly class RecordSearch implements RecordSearchContract
 
     /**
      * @param  array<array-key, mixed>  $sources
+     *
      * @phpstan-assert-if-false !=array{} $sources
      */
-    private function hasNoSearchableRequest(array $sources, \App\Search\Dtos\SearchRequest $request): bool
+    private function hasNoSearchableRequest(array $sources, SearchRequest $request): bool
     {
         return $sources === [] || $request->words === null;
     }
@@ -932,11 +933,10 @@ final readonly class RecordSearch implements RecordSearchContract
 
     /** @phpstan-assert-if-false !=null $result */
     private function hasNoEligibleResult(
-        \App\Search\Dtos\SearchResult|null $result,
-        \App\Search\Dtos\SearchReader $reader,
-        \App\Search\Dtos\DeclaredSearchable $source,
-    ): bool
-    {
+        SearchResult|null $result,
+        SearchReader $reader,
+        DeclaredSearchable $source,
+    ): bool {
         return $result === null || ! $this->eligibility->admits($reader, $source);
     }
 }

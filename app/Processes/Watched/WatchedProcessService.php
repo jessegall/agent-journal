@@ -294,7 +294,7 @@ final readonly class WatchedProcessService
     }
 
     /** @phpstan-assert-if-false !=null $containerId */
-    private function shouldSkipContainer(string|null $containerId, \App\Processes\Models\ProcessRun $run): bool
+    private function shouldSkipContainer(string|null $containerId, ProcessRun $run): bool
     {
         return $containerId === null || $run->refresh()->isStopRequested();
     }

@@ -7,6 +7,7 @@ namespace App\Agents\Commands\WatchTurn;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverService;
+use App\Drivers\Dtos\RunExit;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
@@ -78,16 +79,15 @@ final readonly class WatchTurnHandler implements CommandHandler
         return false;
     }
 
-    private function hasNoRunningContainer(\App\Sessions\Models\SessionTurn $turn): bool
+    private function hasNoRunningContainer(SessionTurn $turn): bool
     {
         return $turn->status !== SessionTurnStatus::Running || $turn->container_id === null;
     }
 
     private function hasNoUnexpectedFailure(
-        \App\Drivers\Dtos\RunExit $run,
-        \App\Sessions\Models\SessionTurn $turn,
-    ): bool
-    {
+        RunExit $run,
+        SessionTurn $turn,
+    ): bool {
         return $run->failure === null || $turn->wasKilled();
     }
 }

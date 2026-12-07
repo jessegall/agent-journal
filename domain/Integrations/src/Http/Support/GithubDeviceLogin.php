@@ -86,7 +86,7 @@ final readonly class GithubDeviceLogin
     {
         $sealed = $this->session->get(self::SESSION_KEY);
 
-        if ($this->cannotPollDeviceLogin($sealed)) {
+        if ($this->hasUnavailableDeviceLogin($sealed)) {
             return $this->finish('Start a new GitHub sign-in.');
         }
 
@@ -199,10 +199,10 @@ final readonly class GithubDeviceLogin
     /** @phpstan-assert-if-true !'' $token */
     private function hasToken(mixed $token): bool
     {
-        return ! ($token === '');
+        return $token !== '';
     }
 
-    private function hasExpired(\Domain\Integrations\Data\GithubDeviceAttempt $attempt, int $now): bool
+    private function hasExpired(GithubDeviceAttempt $attempt, int $now): bool
     {
         return $attempt->expiresAt <= $now;
     }
@@ -217,7 +217,7 @@ final readonly class GithubDeviceLogin
     }
 
     /** @phpstan-assert-if-false =string $sealed */
-    private function cannotPollDeviceLogin(mixed $sealed): bool
+    private function hasUnavailableDeviceLogin(mixed $sealed): bool
     {
         return ! is_string($sealed) || ! $this->isAvailable();
     }

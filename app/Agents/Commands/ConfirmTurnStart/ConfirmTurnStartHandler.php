@@ -68,7 +68,7 @@ final readonly class ConfirmTurnStartHandler implements CommandHandler
         return $confirmed instanceof WatchTurn;
     }
 
-    private function hasDifferentContainer(\App\Sessions\Models\SessionTurn $turn, string $containerId): bool
+    private function hasDifferentContainer(SessionTurn $turn, string $containerId): bool
     {
         return $turn->container_id !== $containerId;
     }

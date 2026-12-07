@@ -163,7 +163,7 @@ final readonly class HandleCreateContainer
 
     private function recover(ContainerInspection $found, ContainerStart $marked): string
     {
-        if ($this->cannotAdoptContainer($found, $marked)) {
+        if ($this->hasUnadoptableContainer($found, $marked)) {
             throw RoutineActionFailed::withCode('container_ownership_changed');
         }
 
@@ -171,18 +171,16 @@ final readonly class HandleCreateContainer
     }
 
     private function hasChangedStart(
-        \App\Docker\Dtos\ContainerStart $start,
-        \App\Drivers\Routines\Data\StoredContainerStart $stored,
-    ): bool
-    {
+        ContainerStart $start,
+        StoredContainerStart $stored,
+    ): bool {
         return $start->digest() !== $stored->digest();
     }
 
-    private function cannotAdoptContainer(
-        \App\Docker\Dtos\ContainerInspection $found,
-        \App\Docker\Dtos\ContainerStart $marked,
-    ): bool
-    {
+    private function hasUnadoptableContainer(
+        ContainerInspection $found,
+        ContainerStart $marked,
+    ): bool {
         return ! $this->ownership->wasCreatedBy($found, $marked) || ! $found->isAsStarted();
     }
 }

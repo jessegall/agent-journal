@@ -336,7 +336,7 @@ final class RuleProposal extends JournalModel implements ProjectOwned, RootModel
         return $expectedRevision !== $this->current_revision;
     }
 
-    private function hasChangedPayload(\App\Shell\Dtos\ProposedRule $proposed): bool
+    private function hasChangedPayload(ProposedRule $proposed): bool
     {
         return $this->payload_digest !== $proposed->digest();
     }

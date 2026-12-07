@@ -92,10 +92,10 @@ final readonly class MarkContent
 
     private function hasDetail(MarkSnapshot $shown): bool
     {
-        return ! ($shown->detail === '');
+        return $shown->detail !== '';
     }
 
-    private function matchesSkillKey(\App\Skills\Dtos\SkillEntry $skill, \Domain\Chat\Data\MarkSubject $subject): bool
+    private function matchesSkillKey(SkillEntry $skill, MarkSubject $subject): bool
     {
         return $skill->key->key === $subject->key;
     }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Resolver;
 
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
@@ -417,29 +418,29 @@ final class ResolverFactory
 
     /**
      * @param  \App\Support\Resolver\Contracts\Resolver<*>|null  $reader
+     *
      * @phpstan-assert-if-true =\App\Support\Resolver\ModelResolver<*, *> $reader
      */
     private static function hasMissingRecord(
         bool $isOneRecord,
-        \App\Support\Resolver\Contracts\Resolver|null $reader = null,
-    ): bool
-    {
+        Resolver|null $reader = null,
+    ): bool {
         return $isOneRecord && $reader instanceof ModelResolver && ! $reader->exists();
     }
 
     /** @param  \PhpOption\Option<*>  $target */
-    private static function readsSourceModel(bool $readsOne, \PhpOption\Option $target, string $model): bool
+    private static function readsSourceModel(bool $one, Option $target, string $model): bool
     {
-        return $readsOne && $target->isDefined() && Reflector::matchesType($target->get()::modelClass(), $model);
+        return $one && $target->isDefined() && Reflector::matchesType($target->get()::modelClass(), $model);
     }
 
     /** @param  \PhpOption\Option<*>  $type */
-    private static function shouldSkipProperty(bool $isMarked, \PhpOption\Option $type): bool
+    private static function shouldSkipProperty(bool $isMarked, Option $type): bool
     {
         return $isMarked || $type->isEmpty();
     }
 
-    private static function hasNoTargetResolver(\App\Support\Reflection\DeclaredType $declared): bool
+    private static function hasNoTargetResolver(DeclaredType $declared): bool
     {
         return ! $declared->namesClass() || ! self::isTargetResolver($declared->name());
     }

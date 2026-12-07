@@ -46,7 +46,7 @@ final class RoutineCommandScope
     }
 
     /** @phpstan-assert-if-true !=null $key */
-    private function hasMatchingCommandKey(\App\Bus\Routines\ReceiptKey|null $key, object $command): bool
+    private function hasMatchingCommandKey(ReceiptKey|null $key, object $command): bool
     {
         return $key !== null && $key->command->name === $command::class;
     }

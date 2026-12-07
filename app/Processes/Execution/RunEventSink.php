@@ -152,7 +152,11 @@ final class RunEventSink implements RunEventsContract
             return;
         }
 
-        // A stop asked of the run is its intent: the run that then ends, whatever its root's status, ended stopped.
+        $this->recordRunEnd($rootStatus);
+    }
+
+    private function recordRunEnd(int $rootStatus): void
+    {
         if ($this->run->isStopRequested()) {
             $this->run->markStopped((string) $this->run->stop_reason);
             $this->outcomes->record($this->run, RunLogicalResult::Stopped, RunResultSource::Signed);
@@ -161,7 +165,8 @@ final class RunEventSink implements RunEventsContract
         }
 
         $this->run->markEnded();
-        $this->outcomes->record($this->run, RunLogicalResult::ofRootStatus($rootStatus), RunResultSource::Signed);
+        $result = RunLogicalResult::ofRootStatus($rootStatus);
+        $this->outcomes->record($this->run, $result, RunResultSource::Signed);
     }
 
     /**
@@ -232,10 +237,9 @@ final class RunEventSink implements RunEventsContract
 
     /** @param  \PhpOption\Option<*>  $existing */
     private function hasDifferentRecordedPayload(
-        \PhpOption\Option $existing,
-        \App\Processes\Data\ProcessEventFact $facts,
-    ): bool
-    {
+        Option $existing,
+        ProcessEventFact $facts,
+    ): bool {
         return $existing->get()->payload->toArray() !== $facts->toArray();
     }
 }

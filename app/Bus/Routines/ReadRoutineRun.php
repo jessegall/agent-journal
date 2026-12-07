@@ -51,11 +51,10 @@ final readonly class ReadRoutineRun
 
     /** @phpstan-assert-if-false !=null $run */
     private static function hasNoMatchingRun(
-        \App\Bus\Routines\Models\RoutineRun|null $run,
+        RoutineRun|null $run,
         string $subjectKey,
-        \App\Bus\Routines\RoutineType $type,
-    ): bool
-    {
+        RoutineType $type,
+    ): bool {
         return $run === null || $run->subject_key !== $subjectKey || $run->routine_type->key() !== $type->key();
     }
 }

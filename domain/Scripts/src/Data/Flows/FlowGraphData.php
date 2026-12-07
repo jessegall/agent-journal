@@ -200,8 +200,8 @@ final class FlowGraphData extends Data
         return new FlowGraphDraft($nodes, $edges);
     }
 
-    private static function returnsToActor(string $fallthrough, string $returnToActor): bool
+    private static function returnsToActor(string $fallthrough, string $toActor): bool
     {
-        return $fallthrough === $returnToActor;
+        return $fallthrough === $toActor;
     }
 }

@@ -79,7 +79,7 @@ final readonly class LinkRemoval
      */
     private function hasModels(array $models): bool
     {
-        return ! ($models === []);
+        return $models !== [];
     }
 
     /**
@@ -89,6 +89,6 @@ final readonly class LinkRemoval
      */
     private function hasLinkedRecordIds(array $ids): bool
     {
-        return ! ($ids === []);
+        return $ids !== [];
     }
 }

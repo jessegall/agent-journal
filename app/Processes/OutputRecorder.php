@@ -80,7 +80,7 @@ final readonly class OutputRecorder implements OutputRecorderContract
         }
     }
 
-    private function hasDifferentChunk(\App\Support\Files\Dtos\FilePath $chunk, string $bytes): bool
+    private function hasDifferentChunk(FilePath $chunk, string $bytes): bool
     {
         return $this->files->read($chunk) !== $bytes;
     }

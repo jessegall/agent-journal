@@ -180,12 +180,12 @@ final class PipelineChain
         return $type->members !== [];
     }
 
-    private function takesPipeContext(\App\Bus\Pipelines\Support\PipeSignature $signature): bool
+    private function takesPipeContext(PipeSignature $signature): bool
     {
         return (bool) ($signature->takesContext);
     }
 
-    private function takesContinuation(\App\Bus\Pipelines\Support\PipeSignature $signature): bool
+    private function takesContinuation(PipeSignature $signature): bool
     {
         return (bool) ($signature->takesNext);
     }

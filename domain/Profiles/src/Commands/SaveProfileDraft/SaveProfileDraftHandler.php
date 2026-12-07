@@ -9,6 +9,7 @@ use App\Actors\Enums\ActorAbility;
 use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
+use App\Support\Eloquent\JournalModel;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
@@ -18,6 +19,7 @@ use Domain\Profiles\Models\ProfileDraft;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Profiles\Resolvers\Scopes\ProfileDraftScope;
 use Domain\Scripts\Contracts\ScriptCompilation;
+use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Exceptions\ScriptEditorRefused;
 use Domain\Scripts\Models\ScriptEditorBinding;
 
@@ -114,27 +116,24 @@ final readonly class SaveProfileDraftHandler implements CommandHandler
     }
 
     private function hasDifferentWorkingScript(
-        \Domain\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand $command,
-        \Domain\Scripts\Data\ScriptSource $working,
-    ): bool
-    {
+        SaveProfileDraftCommand $command,
+        ScriptSource $working,
+    ): bool {
         return $command->source->toArray() !== $working->toArray();
     }
 
     private function hasDifferentSavedScript(
-        \Domain\Scripts\Data\ScriptSource $saved,
-        \Domain\Scripts\Data\ScriptSource $working,
-    ): bool
-    {
+        ScriptSource $saved,
+        ScriptSource $working,
+    ): bool {
         return $saved->toArray() !== $working->toArray();
     }
 
     /** @phpstan-assert-if-false =\Domain\Scripts\Models\ScriptEditorBinding $binding */
     private function hasUnrelatedEditor(
-        \App\Support\Eloquent\JournalModel|null $binding,
-        \Domain\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand $command,
-    ): bool
-    {
+        JournalModel|null $binding,
+        SaveProfileDraftCommand $command,
+    ): bool {
         return ! $binding instanceof ScriptEditorBinding || $binding->source_key !== $command->profile->key;
     }
 }

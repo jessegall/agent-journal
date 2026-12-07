@@ -342,7 +342,7 @@ final readonly class CommandGrammar
 
     private function problemWithContract(string $name): string|null
     {
-        if ($this->mayName($name)) {
+        if ($this->isDeclaredNameAllowed($name)) {
             return null;
         }
 
@@ -381,7 +381,7 @@ final readonly class CommandGrammar
             return "holds {$name}, which is not a final readonly value";
         }
 
-        if (! $this->mayName($name)) {
+        if (! $this->isDeclaredNameAllowed($name)) {
             return "holds {$name}, which the owner neither owns nor requires";
         }
 
@@ -430,35 +430,33 @@ final readonly class CommandGrammar
         return in_array($name, $seen, true);
     }
 
-    private function hasDeclaredReadOnlyView(\App\Support\Reflection\ReflectedProperty $property): bool
+    private function hasDeclaredReadOnlyView(ReflectedProperty $property): bool
     {
         return $property->isMarkedWith(PropertyForMorph::class) || $property->isReadOnlyView();
     }
 
-    private function isNotPublicConstructorValue(\App\Support\Reflection\ReflectedProperty $property): bool
+    private function isNotPublicConstructorValue(ReflectedProperty $property): bool
     {
         return ! $property->isPublic() || ! $this->isConstructorValue($property);
     }
 
     /** @param  \App\Support\Reflection\Reflector<*>  $owner */
     private function hasNoCommandIdentity(
-        \App\Support\Reflection\Reflector $owner,
-        \App\Support\Reflection\ReflectedProperty $property,
-    ): bool
-    {
+        Reflector $owner,
+        ReflectedProperty $property,
+    ): bool {
         return ! $owner->implements(Command::class) || ! $this->isIdentity($property->type());
     }
 
     /** @phpstan-assert-if-true !=null $property */
     private function hasUnionProperty(
-        \App\Support\Reflection\ReflectedProperty|null $property,
-        \App\Support\Reflection\DeclaredType $declared,
-    ): bool
-    {
+        ReflectedProperty|null $property,
+        DeclaredType $declared,
+    ): bool {
         return $property !== null && $declared->shape === TypeShape::Union;
     }
 
-    private function mayName(string $name): bool
+    private function isDeclaredNameAllowed(string $name): bool
     {
         return ($this->canName)($name);
     }

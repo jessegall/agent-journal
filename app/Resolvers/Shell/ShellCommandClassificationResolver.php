@@ -96,6 +96,6 @@ class ShellCommandClassificationResolver extends ModelResolver
      */
     private static function hasPrograms(array $programs): bool
     {
-        return ! ($programs === []);
+        return $programs !== [];
     }
 }

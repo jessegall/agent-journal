@@ -89,7 +89,7 @@ final class ProblemPage extends Dto
 
     private static function hasValidCursorLength(string $cursor): bool
     {
-        return ! ($cursor === '' || strlen($cursor) > self::CURSOR_MAXIMUM);
+        return $cursor !== '' && strlen($cursor) > self::CURSOR_MAXIMUM === false;
     }
 
     private function isFirstPage(): bool

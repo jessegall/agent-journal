@@ -333,6 +333,7 @@ final class Resolver extends ResolverBase implements InjectsPropertyValue
 
     /**
      * @param  array<array-key, mixed>  $events
+     *
      * @phpstan-assert-if-true =array{} $events
      */
     private function needsSubjectEvents(array $events, string $valueType): bool
@@ -342,6 +343,7 @@ final class Resolver extends ResolverBase implements InjectsPropertyValue
 
     /**
      * @param  array<array-key, mixed>  $events
+     *
      * @phpstan-assert-if-false !=array{} $events
      * @phpstan-assert-if-false =\Inertia\SupportsLiveUpdates $inertiaValue
      */
@@ -350,7 +352,7 @@ final class Resolver extends ResolverBase implements InjectsPropertyValue
         return $events === [] || ! $inertiaValue instanceof SupportsLiveUpdates;
     }
 
-    private function isDeferredScroll(string $valueType, \Spatie\LaravelData\Support\DataProperty $dataProperty): bool
+    private function isDeferredScroll(string $valueType, DataProperty $dataProperty): bool
     {
         return $valueType === ScrollProp::class && $this->declares($dataProperty, DeferProp::class);
     }

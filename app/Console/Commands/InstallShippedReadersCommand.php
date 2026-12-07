@@ -82,6 +82,6 @@ final class InstallShippedReadersCommand extends Command
     /** @phpstan-assert-if-true !array{} $installed */
     private function hasInstalled(mixed $installed): bool
     {
-        return ! ($installed === []);
+        return $installed !== [];
     }
 }

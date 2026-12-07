@@ -13,6 +13,7 @@ use App\Bus\Routines\ActionResult;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Bus\Routines\Exceptions\RoutineReceiptUncertain;
 use App\Docker\Contracts\DockerApi;
+use App\Docker\Dtos\ContainerInspection;
 use App\Drivers\AgentContainerLabel;
 use App\Drivers\Routines\Actions\Data\ReconcileTurnStart;
 use App\Drivers\Routines\Data\ContainerReference;
@@ -89,34 +90,31 @@ final readonly class HandleReconcileTurnStart
 
     /** @phpstan-assert-if-true !=null $container */
     private function matchesBoundContainer(
-        \App\Drivers\Routines\Data\ContainerReference|null $container,
-        \App\Sessions\Models\SessionTurn $turn,
-    ): bool
-    {
+        ContainerReference|null $container,
+        SessionTurn $turn,
+    ): bool {
         return $container !== null && $turn->container_id === $container->id;
     }
 
-    private function hasNoObservedStart(\App\Sessions\Models\SessionTurn $turn): bool
+    private function hasNoObservedStart(SessionTurn $turn): bool
     {
         return $turn->prompt_accepted_at === null && $turn->container_id === null;
     }
 
     /** @phpstan-assert-if-false !=null $found */
     private function hasNoMatchingTurnContainer(
-        \App\Docker\Dtos\ContainerInspection|null $found,
-        \App\Drivers\Routines\Data\ContainerReference $container,
-        \App\Sessions\Models\SessionTurn $turn,
-    ): bool
-    {
+        ContainerInspection|null $found,
+        ContainerReference $container,
+        SessionTurn $turn,
+    ): bool {
         return $found === null || $found->id !== $container->id || ! $found->hasLabel(AgentContainerLabel::TURN_LABEL, $turn->id)
             || ! $found->hasLabel(AgentContainerLabel::SESSION_LABEL, $turn->session_id);
     }
 
     private function hasStartedTurn(
-        \App\Docker\Dtos\ContainerInspection $found,
-        \App\Sessions\Models\SessionTurn $turn,
-    ): bool
-    {
+        ContainerInspection $found,
+        SessionTurn $turn,
+    ): bool {
         return $found->isRunning() || $found->state->hasExited() || $turn->prompt_accepted_at !== null;
     }
 }

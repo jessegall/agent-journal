@@ -73,7 +73,7 @@ final readonly class FinishTaskHandler extends TaskCommandHandler
     }
 
     /** @phpstan-assert-if-true !=null $expectedRevision */
-    private function hasChangedRevision(int|null $expectedRevision, \Domain\Tasks\Models\Task $task): bool
+    private function hasChangedRevision(int|null $expectedRevision, Task $task): bool
     {
         return $expectedRevision !== null && $expectedRevision !== $task->revision;
     }

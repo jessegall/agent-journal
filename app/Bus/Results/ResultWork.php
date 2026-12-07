@@ -122,7 +122,7 @@ final class ResultWork
     {
         $this->effects->assertHealthy();
 
-        if ($this->cannotKeepMorePieces($unit)) {
+        if ($this->hasNoCapacityForPiece($unit)) {
             throw EventUnitRefused::failedBeforeCommit('the attempt');
         }
     }
@@ -262,7 +262,7 @@ final class ResultWork
         return $event instanceof RepliedAtOnce;
     }
 
-    private function cannotKeepMorePieces(\App\Bus\EventUnit $unit): bool
+    private function hasNoCapacityForPiece(EventUnit $unit): bool
     {
         return $this->pieces > self::PIECES_PER_ATTEMPT_LIMIT || $unit->hasFailed();
     }

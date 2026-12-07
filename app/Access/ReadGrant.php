@@ -6,6 +6,7 @@ namespace App\Access;
 
 use App\Access\Contracts\ReadAdmission;
 use App\Access\Contracts\ReadGrant as ReadGrantContract;
+use App\Access\Dtos\AccessDecision;
 use App\Access\Exceptions\ReadGrantRefused;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Shell\Dtos\AllowedNameList;
@@ -34,7 +35,7 @@ final readonly class ReadGrant implements ReadGrantContract
         return $this->admission->allowedTargets($name);
     }
 
-    private function isAllowed(\App\Access\Dtos\AccessDecision $decision): bool
+    private function isAllowed(AccessDecision $decision): bool
     {
         return (bool) ($decision->isAllowed);
     }

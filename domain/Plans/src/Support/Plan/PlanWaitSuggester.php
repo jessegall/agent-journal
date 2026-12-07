@@ -78,31 +78,29 @@ final readonly class PlanWaitSuggester
     }
 
     private function hasSameDependent(
-        \Domain\Tasks\Data\TaskGraphEdge $other,
-        \Domain\Tasks\Data\TaskGraphEdge $edge,
-    ): bool
-    {
+        TaskGraphEdge $other,
+        TaskGraphEdge $edge,
+    ): bool {
         return $other->dependentId === $edge->dependentId;
     }
 
     /** @param  array<array-key, mixed>  $phaseOf */
-    private function hasPhasesForBothTasks(array $phaseOf, \Domain\Tasks\Data\TaskGraphEdge $edge): bool
+    private function hasPhasesForBothTasks(array $phaseOf, TaskGraphEdge $edge): bool
     {
         return isset($phaseOf[$edge->prerequisiteId], $phaseOf[$edge->dependentId]);
     }
 
     /** @param  array<array-key, mixed>  $lastShown */
     private function isUnrelatedDependency(
-        \Domain\Tasks\Data\TaskGraphEdge $other,
-        \Domain\Tasks\Data\TaskGraphEdge $edge,
+        TaskGraphEdge $other,
+        TaskGraphEdge $edge,
         array $lastShown,
-    ): bool
-    {
+    ): bool {
         return $other === $edge || ! in_array($other->prerequisiteId, $lastShown, true);
     }
 
     /** @param  array<array-key, mixed>  $seen */
-    private function hasSeenDependent(array $seen, \Domain\Tasks\Data\TaskGraphEdge $other): bool
+    private function hasSeenDependent(array $seen, TaskGraphEdge $other): bool
     {
         return isset($seen[$other->dependentId]);
     }

@@ -176,7 +176,7 @@ final class WebServiceProvider extends ServiceProvider
             Throwable $failure,
             Request $request,
         ) use ($responses): JsonResponse|RedirectResponse|Response|null {
-            if ($this->cannotRenderCommandRefusal($failure)) {
+            if ($this->hasNoRenderableCommandRefusal($failure)) {
                 return null;
             }
 
@@ -200,7 +200,7 @@ final class WebServiceProvider extends ServiceProvider
         // A coded refusal of a read, such as a page cursor that no longer fits, answers with its own status, so a
         // partial reload receives why its read was refused.
         $exceptions->renderable(function (Throwable $refused, Request $request): JsonResponse|Response|null {
-            if ($this->cannotRenderCodedRefusal($refused, $request)) {
+            if ($this->hasNoRenderableCodedRefusal($refused, $request)) {
                 return null;
             }
 
@@ -346,13 +346,13 @@ final class WebServiceProvider extends ServiceProvider
     }
 
     /** @phpstan-assert-if-false =\App\Bus\Contracts\CommandRefusal $failure */
-    private function cannotRenderCommandRefusal(\Throwable $failure): bool
+    private function hasNoRenderableCommandRefusal(Throwable $failure): bool
     {
         return ! $failure instanceof CommandRefusal || $failure instanceof ValidationException;
     }
 
     /** @phpstan-assert-if-false =\App\Sharing\Contracts\Refusals\CodedRefusal $refused */
-    private function cannotRenderCodedRefusal(\Throwable $refused, \Illuminate\Http\Request $request): bool
+    private function hasNoRenderableCodedRefusal(Throwable $refused, Request $request): bool
     {
         return ! $refused instanceof CodedRefusal || ! $request->hasSession() || $refused instanceof CommandRefusal;
     }

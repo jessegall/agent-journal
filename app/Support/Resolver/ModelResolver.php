@@ -537,13 +537,13 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     }
 
     /** @param  \App\Support\Eloquent\JournalBuilder<*>  $query */
-    private static function hasNoOrdering(\App\Support\Eloquent\JournalBuilder $query): bool
+    private static function hasNoOrdering(JournalBuilder $query): bool
     {
         return $query->getQuery()->orders === null || $query->getQuery()->orders === [];
     }
 
-    /** @phpstan-assert-if-true \App\Support\Resolver\Contracts\RefusingSourcedScope $scope */
-    private function isRefusingScope(\App\Support\Resolver\Contracts\Scope $scope): bool
+    /** @phpstan-assert-if-true RefusingSourcedScope $scope */
+    private function isRefusingScope(Scope $scope): bool
     {
         return $scope instanceof RefusingSourcedScope;
     }

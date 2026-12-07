@@ -235,14 +235,13 @@ final readonly class ScriptTestDriver implements HookResponder
 
     /** @phpstan-assert-if-true =\App\Agents\Inputs\StopRequested $input */
     private function handlesStopRequest(
-        \App\Agents\Contracts\HookInput $input,
-        \Domain\Scripts\Data\CompiledScript $compiled,
-    ): bool
-    {
+        HookInput $input,
+        CompiledScript $compiled,
+    ): bool {
         return $input instanceof StopRequested && $compiled->handles('STOP');
     }
 
-    private function expectsOutcome(\Domain\Scripts\Data\ScriptScenarioStep $step): bool
+    private function expectsOutcome(ScriptScenarioStep $step): bool
     {
         return (bool) ($step->expectsOutcome);
     }

@@ -75,7 +75,7 @@ final readonly class UndockSourceHandler extends ChatCommandHandler implements A
     }
 
     /** @param  \PhpOption\Option<*>  $docked */
-    private function hasDifferentDockEntry(\PhpOption\Option $docked, string $entryId): bool
+    private function hasDifferentDockEntry(Option $docked, string $entryId): bool
     {
         return $docked->isEmpty() || $docked->get()->id !== $entryId;
     }

@@ -371,7 +371,7 @@ final class ProjectFolder extends JournalModel implements RootModel
         $query->where('export_id', $export);
     }
 
-    private function hasDifferentStatus(\App\Projects\Enums\ProjectFolderStatus $status): bool
+    private function hasDifferentStatus(ProjectFolderStatus $status): bool
     {
         return $this->status !== $status;
     }
@@ -382,7 +382,7 @@ final class ProjectFolder extends JournalModel implements RootModel
         return $this->source_identity !== null && $this->source_identity !== $identity;
     }
 
-    private function refusesWorktreeMode(\App\Projects\Enums\WorkspaceMode $mode): bool
+    private function refusesWorktreeMode(WorkspaceMode $mode): bool
     {
         return $mode === WorkspaceMode::Worktree && ! $this->allows_worktrees;
     }

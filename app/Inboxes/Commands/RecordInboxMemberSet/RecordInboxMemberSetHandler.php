@@ -53,6 +53,6 @@ final readonly class RecordInboxMemberSetHandler implements CommandHandler
     /** @phpstan-assert-if-true !array{} $actors */
     private function hasActors(mixed $actors): bool
     {
-        return ! ($actors === []);
+        return $actors !== [];
     }
 }

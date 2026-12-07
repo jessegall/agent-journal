@@ -47,10 +47,9 @@ final class ReaderResult extends Dto
     }
 
     private function hasProblemCode(
-        \App\Processes\Data\OutputProblem $problem,
-        \App\Processes\Enums\ProblemCode $code,
-    ): bool
-    {
+        OutputProblem $problem,
+        ProblemCode $code,
+    ): bool {
         return $problem->code === $code;
     }
 }

@@ -170,6 +170,6 @@ class TaskDependencyResolver extends ModelResolver
      */
     private static function hasRecordIds(array $ids): bool
     {
-        return ! ($ids === []);
+        return $ids !== [];
     }
 }

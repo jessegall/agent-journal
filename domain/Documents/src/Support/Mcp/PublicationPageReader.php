@@ -122,7 +122,7 @@ final readonly class PublicationPageReader
             $excerpt = TextPreview::within($heading, 70);
             $length += strlen(json_encode($excerpt, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)) + 1;
 
-            if ($this->cannotFitAnotherEntry($entries, $length)) {
+            if ($this->exceedsRemainingEntryBudget($entries, $length)) {
                 break;
             }
 
@@ -139,16 +139,17 @@ final readonly class PublicationPageReader
     }
 
     /** @phpstan-assert-if-false !=null $nextAfter */
-    private function canReturnCommentPage(\App\Mcp\Data\ToolResult $commentPage, string|null $nextAfter = null): bool
+    private function canReturnCommentPage(ToolResult $page, string|null $nextAfter = null): bool
     {
-        return $commentPage->nextActions !== [] || $nextAfter === null;
+        return $page->nextActions !== [] || $nextAfter === null;
     }
 
     /**
      * @param  array<array-key, mixed>  $entries
+     *
      * @phpstan-assert-if-true !=array{} $entries
      */
-    private function cannotFitAnotherEntry(array $entries, int $length): bool
+    private function exceedsRemainingEntryBudget(array $entries, int $length): bool
     {
         return $entries !== [] && $length > 6200;
     }

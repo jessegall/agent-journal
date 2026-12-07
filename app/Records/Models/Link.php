@@ -493,8 +493,8 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
         return $record instanceof ProjectOwned;
     }
 
-    private static function hasProjectBoundTarget(bool $bothOwned, \Illuminate\Database\Eloquent\Model $target): bool
+    private static function hasProjectBoundTarget(bool $areBothOwned, Model $target): bool
     {
-        return $bothOwned && ! $target->projectOwner()->isGlobal();
+        return $areBothOwned && ! $target->projectOwner()->isGlobal();
     }
 }

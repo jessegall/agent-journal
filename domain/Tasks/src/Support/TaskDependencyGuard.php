@@ -150,16 +150,15 @@ final readonly class TaskDependencyGuard
     }
 
     /** @param  array<array-key, mixed>  $next */
-    private function listsDependent(\Domain\Tasks\Models\Task $dependent, array $next): bool
+    private function listsDependent(Task $dependent, array $next): bool
     {
         return in_array($dependent->id, $next, true);
     }
 
     private function concernsSameTask(
-        \Domain\Tasks\Models\Task $dependent,
-        \Domain\Tasks\Models\Task $prerequisite,
-    ): bool
-    {
+        Task $dependent,
+        Task $prerequisite,
+    ): bool {
         return $dependent->id === $prerequisite->id;
     }
 

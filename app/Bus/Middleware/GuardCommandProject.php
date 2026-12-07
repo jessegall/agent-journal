@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Middleware;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\CommandCall;
 use App\Bus\Contracts\CommandMiddleware;
@@ -116,27 +117,24 @@ final readonly class GuardCommandProject implements CommandMiddleware
     }
 
     private function namesDifferentProject(
-        \App\Projects\Dtos\ProjectOwner $owner,
-        \App\Projects\Dtos\ProjectSelection $selection,
-    ): bool
-    {
+        ProjectOwner $owner,
+        ProjectSelection $selection,
+    ): bool {
         return $owner->projectId() !== $selection->projectId();
     }
 
     private function needsNoAgentProjectCheck(
-        \App\Projects\Dtos\ProjectSelection $selection,
-        \App\Projects\Dtos\ProjectOwner $owner,
-    ): bool
-    {
+        ProjectSelection $selection,
+        ProjectOwner $owner,
+    ): bool {
         return ! $selection->isForUnassignedAgent() || ! $owner->isGlobal() || ! $this->actors->hasActor();
     }
 
     private function isUnassignedAgentProject(
         bool $canUseAgentProject,
-        \App\Projects\Dtos\ProjectSelection $selection,
-        \App\Actors\ActorReference $actor,
-    ): bool
-    {
+        ProjectSelection $selection,
+        ActorReference $actor,
+    ): bool {
         return $canUseAgentProject && $selection->isForUnassignedAgentId($actor->id);
     }
 }

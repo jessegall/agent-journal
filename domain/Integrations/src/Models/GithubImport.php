@@ -275,7 +275,7 @@ final class GithubImport extends JournalModel implements RootModel
         return $this->belongsTo(RoutineRun::class, 'clone_run_id');
     }
 
-    private function hasNewProgress(\App\Projects\Data\CloneProgressData $progress): bool
+    private function hasNewProgress(CloneProgressData $progress): bool
     {
         return $this->progress_percent !== $progress->percent || $this->progress_received !== $progress->received;
     }

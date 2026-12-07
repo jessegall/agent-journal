@@ -124,15 +124,15 @@ final readonly class OperationReadResult
     }
 
     /**
-     * @param  array<array-key, mixed>  $pageFields
+     * @param  array<array-key, mixed>  $fields
      * @param  array<array-key, mixed>  $page
      */
-    private function exceedsPageBudget(array $pageFields, array $page): bool
+    private function exceedsPageBudget(array $fields, array $page): bool
     {
-        return $pageFields['outcomes'] !== [] && ! $this->budget->doesPayloadFit([
-                ...$pageFields,
-                'outcomes' => $page,
-            ]);
+        return $fields['outcomes'] !== [] && ! $this->budget->doesPayloadFit([
+            ...$fields,
+            'outcomes' => $page,
+        ]);
     }
 
     /** @param  array<array-key, mixed>  $receiptFields */

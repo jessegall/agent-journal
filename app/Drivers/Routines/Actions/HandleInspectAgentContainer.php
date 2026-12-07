@@ -44,7 +44,7 @@ final readonly class HandleInspectAgentContainer
         $found = $this->docker->findContainer($recordedId ?? $plan->start->name);
 
         if ($found === null) {
-            if ($this->cannotCreateContainer($recordedId, $plan)) {
+            if ($this->hasNoCreatableContainer($recordedId, $plan)) {
                 throw RoutineActionFailed::withCode('bound_container_unavailable');
             }
 
@@ -79,20 +79,18 @@ final readonly class HandleInspectAgentContainer
     }
 
     /** @phpstan-assert-if-false =null $recordedId */
-    private function cannotCreateContainer(
+    private function hasNoCreatableContainer(
         string|null $recordedId,
-        \App\Drivers\Routines\Data\AgentStartPlan $plan,
-    ): bool
-    {
+        AgentStartPlan $plan,
+    ): bool {
         return $recordedId !== null || ! $plan->canCreate;
     }
 
     /** @phpstan-assert-if-true !=null $recordedId */
     private function hasDifferentRecordedContainer(
         string|null $recordedId,
-        \App\Docker\Dtos\ContainerInspection $found,
-    ): bool
-    {
+        ContainerInspection $found,
+    ): bool {
         return $recordedId !== null && $found->id !== $recordedId;
     }
 }

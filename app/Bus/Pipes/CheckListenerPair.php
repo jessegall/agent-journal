@@ -14,6 +14,7 @@ use App\States\Engine\Enums\TypeShape;
 use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\Reflector;
+use PhpOption\Option;
 
 /**
  * Checks each listener declaration against its callable, concrete event and owner.
@@ -91,13 +92,14 @@ final readonly class CheckListenerPair implements Pipe
     }
 
     /** @param  \PhpOption\Option<*>  $handler */
-    private function hasInvalidListenerArgument(\PhpOption\Option $handler, string $method, string $event): bool
+    private function hasInvalidListenerArgument(Option $handler, string $method, string $event): bool
     {
         return $handler->isEmpty() || ! $this->doesFirstParameterAccept($handler->get()->method($method), $event);
     }
 
     /**
      * @param  array<array-key, mixed>  $parameters
+     *
      * @phpstan-assert-if-false !=array{} $parameters
      */
     private function hasNoTypedParameter(array $parameters): bool

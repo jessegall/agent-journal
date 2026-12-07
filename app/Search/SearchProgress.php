@@ -105,7 +105,7 @@ final class SearchProgress
                 continue;
             }
 
-            if ($this->isEarlierSource($firstSource, $source)) {
+            if ($this->isBeforeCurrentSource($firstSource, $source)) {
                 $firstSource = $source;
             }
         }
@@ -147,11 +147,10 @@ final class SearchProgress
     }
 
     /** @phpstan-assert-if-false !=null $firstSource */
-    private function isEarlierSource(
-        \App\Search\SourceProgress|null $firstSource,
-        \App\Search\SourceProgress $source,
-    ): bool
-    {
+    private function isBeforeCurrentSource(
+        SourceProgress|null $firstSource,
+        SourceProgress $source,
+    ): bool {
         return $firstSource === null || $source->comesBefore($firstSource);
     }
 }

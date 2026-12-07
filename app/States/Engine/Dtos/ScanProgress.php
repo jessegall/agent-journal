@@ -88,8 +88,8 @@ final class ScanProgress extends Dto
         return $stackId !== $this->stackId;
     }
 
-    private function hasDifferentStackVersion(int $stackVersion): bool
+    private function hasDifferentStackVersion(int $version): bool
     {
-        return $stackVersion !== $this->stackVersion;
+        return $version !== $this->stackVersion;
     }
 }

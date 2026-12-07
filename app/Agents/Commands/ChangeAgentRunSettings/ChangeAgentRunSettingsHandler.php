@@ -112,15 +112,15 @@ final readonly class ChangeAgentRunSettingsHandler implements CommandHandler
      */
     private function hasChangedSettings(array $changed): bool
     {
-        return ! ($changed === []);
+        return $changed !== [];
     }
 
-    private function hasDifferentModel(string $model, \App\Agents\Models\AgentSession $session): bool
+    private function hasDifferentModel(string $model, AgentSession $session): bool
     {
         return $model !== $session->model;
     }
 
-    private function hasDifferentEffort(string $effort, \App\Agents\Models\AgentSession $session): bool
+    private function hasDifferentEffort(string $effort, AgentSession $session): bool
     {
         return $effort !== $session->effort;
     }

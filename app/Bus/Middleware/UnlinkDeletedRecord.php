@@ -7,6 +7,7 @@ namespace App\Bus\Middleware;
 use App\Bus\CommandCall;
 use App\Bus\CommandNesting;
 use App\Bus\Contracts\CommandMiddleware;
+use App\Bus\EventUnit;
 use App\Records\Contracts\RecordRepository;
 use App\Records\LinkRemoval;
 use App\Support\ActiveEventUnitRegistry;
@@ -49,7 +50,7 @@ final readonly class UnlinkDeletedRecord implements CommandMiddleware
     }
 
     /** @phpstan-assert-if-false !=null $unit */
-    private function hasNoOuterEventUnit(\App\Bus\EventUnit|null $unit = null): bool
+    private function hasNoOuterEventUnit(EventUnit|null $unit = null): bool
     {
         return $unit === null || $this->nesting->isNested();
     }

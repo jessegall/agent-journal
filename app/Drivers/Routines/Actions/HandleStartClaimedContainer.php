@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Routines\Actions;
 
 use App\Agents\Commands\ClaimContainerStart\ClaimContainerStartCommand;
+use App\Agents\Models\AgentSession;
 use App\Bus\Routines\ActionIdentity;
 use App\Bus\Routines\ActionResult;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
@@ -19,6 +20,7 @@ use App\Drivers\Routines\TurnContainerCredential;
 use App\Drivers\Routines\TurnContainerPreparation;
 use App\Drivers\Routines\TurnStartCommandBus;
 use App\Projects\Exceptions\ProjectFolderRefused;
+use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionDriverLock;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
@@ -105,7 +107,7 @@ final readonly class HandleStartClaimedContainer
         $current = $this->preparation->start($session, $turn);
         $digest = $current->digest();
 
-        if ($this->cannotVerifyStart($turn, $digest)) {
+        if ($this->hasUnverifiedStart($turn, $digest)) {
             return false;
         }
 
@@ -126,11 +128,10 @@ final readonly class HandleStartClaimedContainer
 
     /** @phpstan-assert-if-false !=null $reported */
     private function hasNoStartedMatch(
-        \App\Docker\Dtos\ContainerInspection|null $reported,
-        \App\Drivers\Routines\Actions\Data\StartClaimedContainer $action,
+        ContainerInspection|null $reported,
+        StartClaimedContainer $action,
         string $digest,
-    ): bool
-    {
+    ): bool {
         return $reported === null || ! $this->matches($reported, $action, $digest) || $reported->state->isCreatedOnly();
     }
 
@@ -139,16 +140,15 @@ final readonly class HandleStartClaimedContainer
      * @phpstan-assert-if-false !=null $turn
      */
     private function hasNoStartableTurn(
-        \App\Agents\Models\AgentSession|null $session,
-        \App\Sessions\Models\SessionTurn|null $turn,
-        \App\Drivers\Routines\Actions\Data\StartClaimedContainer $action,
-    ): bool
-    {
+        AgentSession|null $session,
+        SessionTurn|null $turn,
+        StartClaimedContainer $action,
+    ): bool {
         return $session === null || ! $session->isTakingTurns() || $turn === null
             || ! $turn->canStartBoundContainer($action->container->id);
     }
 
-    private function cannotVerifyStart(\App\Sessions\Models\SessionTurn $turn, string $digest): bool
+    private function hasUnverifiedStart(SessionTurn $turn, string $digest): bool
     {
         return $turn->container_start_digest !== $digest || ! $this->ownership->isVerified();
     }

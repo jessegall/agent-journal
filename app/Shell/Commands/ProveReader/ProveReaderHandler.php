@@ -172,7 +172,7 @@ final readonly class ProveReaderHandler implements CommandHandler
         return $classification->active_revision;
     }
 
-    private function hasNoReaderContracts(\App\Shell\Models\RuleProposalRevision $declaration): bool
+    private function hasNoReaderContracts(RuleProposalRevision $declaration): bool
     {
         return $declaration->payload->contracts === [];
     }

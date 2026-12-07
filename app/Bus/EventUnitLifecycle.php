@@ -23,6 +23,7 @@ use App\Support\ActiveEventUnitRegistry;
 use Closure;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\ConnectionInterface;
+use PhpOption\Option;
 use Throwable;
 
 /**
@@ -408,7 +409,7 @@ final readonly class EventUnitLifecycle implements CommandFactCollector, UnitOfW
         return $result;
     }
 
-    private function hasDifferentRootFailure(\Throwable $root, \Throwable $failure): bool
+    private function hasDifferentRootFailure(Throwable $root, Throwable $failure): bool
     {
         return $root !== $failure;
     }
@@ -417,22 +418,21 @@ final readonly class EventUnitLifecycle implements CommandFactCollector, UnitOfW
      * @param  \PhpOption\Option<*>  $unit
      * @param  \PhpOption\Option<*>  $work
      */
-    private function hasUnitAndWork(\PhpOption\Option $unit, \PhpOption\Option $work): bool
+    private function hasUnitAndWork(Option $unit, Option $work): bool
     {
         return $unit->isDefined() && $work->isDefined();
     }
 
-    private function canRetryConflict(bool $safe, \App\Bus\Enums\EffectOutcome $outcome, \Throwable $root): bool
+    private function canRetryConflict(bool $isSafe, EffectOutcome $outcome, Throwable $root): bool
     {
-        return $safe && $outcome === EffectOutcome::RolledBack && PhysicalAttempt::isConflict($root);
+        return $isSafe && $outcome === EffectOutcome::RolledBack && PhysicalAttempt::isConflict($root);
     }
 
     /** @phpstan-assert-if-true !=null $attempt */
     private function hasUncertainOuterOutcome(
-        \App\Bus\PhysicalAttempt|null $attempt,
-        \App\Bus\Enums\EffectOutcome $outcome,
-    ): bool
-    {
+        PhysicalAttempt|null $attempt,
+        EffectOutcome $outcome,
+    ): bool {
         return $attempt !== null && $attempt->isOuter && $outcome !== EffectOutcome::RolledBack;
     }
 
@@ -441,10 +441,9 @@ final readonly class EventUnitLifecycle implements CommandFactCollector, UnitOfW
      * @phpstan-assert-if-false !=null $attempt
      */
     private function hasNoAttemptOptions(
-        \App\Bus\Dtos\TransactionSetup|null $options = null,
-        \App\Bus\PhysicalAttempt|null $attempt = null,
-    ): bool
-    {
+        TransactionSetup|null $options = null,
+        PhysicalAttempt|null $attempt = null,
+    ): bool {
         return $options === null || $attempt === null;
     }
 
@@ -453,10 +452,9 @@ final readonly class EventUnitLifecycle implements CommandFactCollector, UnitOfW
      * @phpstan-assert-if-true =null $logical
      */
     private function hasNoOpenAttempt(
-        \App\Bus\PhysicalAttempt|null $attempt = null,
-        \App\Bus\Enums\EffectOutcome|null $logical = null,
-    ): bool
-    {
+        PhysicalAttempt|null $attempt = null,
+        EffectOutcome|null $logical = null,
+    ): bool {
         return $attempt === null && $logical === null;
     }
 }

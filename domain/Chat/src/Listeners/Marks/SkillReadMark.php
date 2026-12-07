@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Listeners\Marks;
 
 use App\Skills\Events\SkillRead;
+use App\States\Data\FactAddress;
 use Domain\Chat\Contracts\Marks\ChatMark;
 use Domain\Chat\Dtos\MarkChange;
 use Domain\Chat\Enums\ActivityMarkType;
@@ -32,7 +33,7 @@ final readonly class SkillReadMark implements ChatMark
     }
 
     /** @phpstan-assert-if-false !=null $address */
-    private function hasNoReadingRecipient(\App\States\Data\FactAddress|null $address = null): bool
+    private function hasNoReadingRecipient(FactAddress|null $address = null): bool
     {
         return $address === null || ! $this->event->isReadBy($address->recipient);
     }

@@ -275,7 +275,7 @@ final readonly class PlanRepository implements PlanResolverContract
         return new AssignedPlanList($this->cardsOf($plans, $focused), $filters->page, $total);
     }
 
-    private function hasNoSelectedPlan(\Domain\Plans\Dtos\PlanListSelection $filters): bool
+    private function hasNoSelectedPlan(PlanListSelection $filters): bool
     {
         return $filters->selectedPlanId === null && $filters->selectedPlanNumber === null;
     }

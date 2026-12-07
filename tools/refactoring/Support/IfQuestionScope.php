@@ -406,5 +406,4 @@ final readonly class IfQuestionScope
 
         return function_exists($fallback) ? strtolower($fallback) : null;
     }
-
 }

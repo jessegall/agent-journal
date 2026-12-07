@@ -52,7 +52,7 @@ final class OperationGrant extends Data
         );
     }
 
-    private function concernsOtherOperation(\App\Access\Dtos\AccessOperationDeclaration $operation): bool
+    private function concernsOtherOperation(AccessOperationDeclaration $operation): bool
     {
         return $operation->name !== $this->operation;
     }

@@ -275,6 +275,6 @@ final readonly class ChatAgentReader
      */
     private function hasMatchingAgents(array $found): bool
     {
-        return ! ($found === []);
+        return $found !== [];
     }
 }

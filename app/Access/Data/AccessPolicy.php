@@ -8,8 +8,8 @@ use App\Access\Dtos\AccessDecision;
 use App\Access\Dtos\AccessOperationDeclaration;
 use App\Access\Enums\AccessRuleType;
 use App\Access\Enums\ResourceType;
-use App\Agents\Enums\AccessType;
 use App\Agents\Dtos\AgentText;
+use App\Agents\Enums\AccessType;
 use App\Sessions\Data\ProcessGrant;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
@@ -229,7 +229,7 @@ final class AccessPolicy extends Data
         );
     }
 
-    private function deniesOperation(\App\Access\Dtos\AccessOperationDeclaration $operation): bool
+    private function deniesOperation(AccessOperationDeclaration $operation): bool
     {
         return in_array($operation->name, $this->denials, true);
     }
@@ -244,12 +244,12 @@ final class AccessPolicy extends Data
         return $scope !== null && $scope->permits($access);
     }
 
-    private function hasProtectedResource(\App\Access\Dtos\AccessOperationDeclaration $operation): bool
+    private function hasProtectedResource(AccessOperationDeclaration $operation): bool
     {
         return (bool) (array_any($operation->resources, self::isProtected(...)));
     }
 
-    private function hasIncompleteOperation(\App\Access\Dtos\AccessOperationDeclaration $operation): bool
+    private function hasIncompleteOperation(AccessOperationDeclaration $operation): bool
     {
         return $operation->accessTypes === [] || $this->hasUnknownResource($operation);
     }

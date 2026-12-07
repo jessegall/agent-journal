@@ -67,6 +67,6 @@ final readonly class ReceiptCallerFinder
      */
     private function hasSessions(array $sessions): bool
     {
-        return ! ($sessions === []);
+        return $sessions !== [];
     }
 }

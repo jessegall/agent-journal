@@ -99,19 +99,17 @@ final readonly class HandleCleanSignInAttempt
     }
 
     private function shouldCloseAttempt(
-        \App\Bus\Routines\Enums\ActionDirection $direction,
-        \App\Accounts\Models\SignInAttempt $attempt,
-    ): bool
-    {
+        ActionDirection $direction,
+        SignInAttempt $attempt,
+    ): bool {
         return $direction === ActionDirection::Undo && $attempt->isLive();
     }
 
     /** @phpstan-assert-if-true !=null $found */
     private function hasForeignContainer(
-        \App\Docker\Dtos\ContainerInspection|null $found,
-        \App\Accounts\Routines\Data\SignInInput $input,
-    ): bool
-    {
+        ContainerInspection|null $found,
+        SignInInput $input,
+    ): bool {
         return $found !== null && ! $this->finder->owns($found, $input);
     }
 }

@@ -47,7 +47,7 @@ final class ReaderPageResolver extends PageDataResolver
         return [PageActionData::visit('Current text', $url)];
     }
 
-    private function isHistoricalRevision(\Domain\Documents\Data\RevisionView $revision): bool
+    private function isHistoricalRevision(RevisionView $revision): bool
     {
         return (bool) ($revision->isHistorical);
     }

@@ -38,7 +38,7 @@ final readonly class TriggerFieldReader
         return $value instanceof Optional;
     }
 
-    private function hasTriggerField(\Domain\Scripts\Data\BooleanOperand $field): bool
+    private function hasTriggerField(BooleanOperand $field): bool
     {
         return isset($this->fields[$field->member]);
     }

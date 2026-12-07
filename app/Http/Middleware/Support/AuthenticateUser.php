@@ -63,7 +63,7 @@ final readonly class AuthenticateUser
             return new OwnerAuthority('the web sign-in');
         }
 
-        if ($this->cannotUseMemberRoute($user, $request)) {
+        if ($this->hasUnavailableMemberRoute($user, $request)) {
             throw JournalAccessRefused::forUser();
         }
 
@@ -87,7 +87,7 @@ final readonly class AuthenticateUser
         return $user instanceof Actor;
     }
 
-    private function cannotUseMemberRoute(\App\Actors\Contracts\Actor $user, \Illuminate\Http\Request $request): bool
+    private function hasUnavailableMemberRoute(Actor $user, Request $request): bool
     {
         return ! $this->gate->forUser($user)->allows('useInboxes', User::class) || ! $this->isMemberRoute($request);
     }

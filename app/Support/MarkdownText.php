@@ -490,9 +490,9 @@ final readonly class MarkdownText
         $markerLine = 0;
 
         foreach ($lines as $index => $line) {
-            $hasCodeFence = preg_match('/^ {0,3}(`{3,}|~{3,})(.*)$/', $line, $marker) === 1;
+            $hasCodeBlockMarker = preg_match('/^ {0,3}(`{3,}|~{3,})(.*)$/', $line, $marker) === 1;
 
-            if ($hasCodeFence) {
+            if ($hasCodeBlockMarker) {
                 if ($codeBlockMarker === null) {
                     $codeBlockMarker = $marker[1];
                     $markerLine = $index + 1;
@@ -536,7 +536,7 @@ final readonly class MarkdownText
             }
         }
 
-        if (self::hasFencedCodeBlock($isClosedCodeBlock, $codeBlockMarker)) {
+        if (self::hasOpenCodeBlock($isClosedCodeBlock, $codeBlockMarker)) {
             throw MarkdownInvalid::unclosedCodeBlock($markerLine);
         }
 
@@ -694,9 +694,9 @@ final readonly class MarkdownText
         return $found;
     }
 
-    private static function exceedsByteLimit(string $normalised, int $byteLimit): bool
+    private static function exceedsByteLimit(string $normalised, int $limit): bool
     {
-        return strlen($normalised) > $byteLimit;
+        return strlen($normalised) > $limit;
     }
 
     private static function closesCodeBlock(string $marker, string $remainder, string $opening): bool
@@ -705,8 +705,8 @@ final readonly class MarkdownText
     }
 
     /**
-     * @param list<Section> $open
-     * @param list<string> $path
+     * @param  list<Section>  $open
+     * @param  list<string>  $path
      */
     private static function matchesSectionPath(array $open, array $path): bool
     {
@@ -723,9 +723,9 @@ final readonly class MarkdownText
         return trim($normalised) === '';
     }
 
-    private function isSectionNumber(string $numberOrHeading): bool
+    private function isSectionNumber(string $orHeading): bool
     {
-        return ctype_digit($numberOrHeading);
+        return ctype_digit($orHeading);
     }
 
     /** @phpstan-assert-if-false !='' $old */
@@ -734,23 +734,23 @@ final readonly class MarkdownText
         return $old === '' || $count !== 1;
     }
 
-    /** @phpstan-assert-if-true !=null $codeBlockMarker */
-    private static function hasFencedCodeBlock(bool $isClosedCodeBlock, mixed $codeBlockMarker): bool
+    /** @phpstan-assert-if-true !=null $blockMarker */
+    private static function hasOpenCodeBlock(bool $isClosedCodeBlock, mixed $blockMarker): bool
     {
-        return $isClosedCodeBlock && $codeBlockMarker !== null;
+        return $isClosedCodeBlock && $blockMarker !== null;
     }
 
-    private static function hasHeading(\App\Support\Text\Data\Section $section): bool
+    private static function hasHeading(Section $section): bool
     {
         return $section->level > 0;
     }
 
-    private static function hasNoNewHeading(int $newLevel): bool
+    private static function hasNoNewHeading(int $level): bool
     {
-        return $newLevel === 0;
+        return $level === 0;
     }
 
-    private static function hasChangedHeadingLevel(int $newLevel, \App\Support\Text\Data\Section $section): bool
+    private static function hasChangedHeadingLevel(int $newLevel, Section $section): bool
     {
         return $newLevel > 0 && $newLevel !== $section->level;
     }

@@ -78,10 +78,9 @@ final readonly class DriverHookReply
     }
 
     private function isNativeChildCall(
-        \App\Drivers\Hooks\Dtos\HookPayload $hookInput,
-        \App\Drivers\Contracts\DriverAdapter $adapter,
-    ): bool
-    {
-        return $hookInput->isFromNativeChild() || $hookInput->callsAnyOf($adapter->nativeChildTools());
+        HookPayload $input,
+        DriverAdapter $adapter,
+    ): bool {
+        return $input->isFromNativeChild() || $input->callsAnyOf($adapter->nativeChildTools());
     }
 }

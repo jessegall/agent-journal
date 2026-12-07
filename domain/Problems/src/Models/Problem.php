@@ -461,12 +461,12 @@ final class Problem extends JournalModel implements RootModel
      */
     private function hasRecipient(): bool
     {
-        return ! ($this->recipient_type === null || $this->recipient_id === null);
+        return $this->recipient_type !== null && $this->recipient_id !== null;
     }
 
     /** @phpstan-assert-if-true !=null $this->active_key */
     private function acceptsVersion(int $version): bool
     {
-        return ! ($this->active_key === null || $this->version !== $version);
+        return $this->active_key !== null && $this->version === $version;
     }
 }

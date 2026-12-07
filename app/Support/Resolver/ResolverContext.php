@@ -156,11 +156,10 @@ final readonly class ResolverContext
 
     /** @param  \App\Support\Reflection\Reflector<*>  $declaration */
     private static function hasUnreadableProperty(
-        \App\Support\Reflection\Reflector $declaration,
+        Reflector $declaration,
         string $word,
         object $holder,
-    ): bool
-    {
+    ): bool {
         return ! $declaration->hasProperty($word) || ! isset($holder->{$word});
     }
 }

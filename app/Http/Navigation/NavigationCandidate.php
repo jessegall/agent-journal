@@ -130,6 +130,7 @@ final readonly class NavigationCandidate
 
     /**
      * @param  array<array-key, mixed>  $dropped
+     *
      * @phpstan-assert-if-true !=null $this->contribution
      */
     private function hasDroppedContribution(array $dropped): bool
@@ -139,6 +140,7 @@ final readonly class NavigationCandidate
 
     /**
      * @param  array<array-key, mixed>  $children
+     *
      * @phpstan-assert-if-true =array{} $children
      */
     private function hasNoDestination(array $children): bool

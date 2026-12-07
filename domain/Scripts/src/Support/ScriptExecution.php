@@ -6,6 +6,7 @@ namespace Domain\Scripts\Support;
 
 use App\Access\Data\AccessPolicy;
 use App\Access\Data\ResourceRequest;
+use App\Access\Dtos\AccessDecision;
 use App\Access\Dtos\AccessOperationDeclaration;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\States\Engine\Dtos\StepOutcome;
@@ -75,7 +76,7 @@ final readonly class ScriptExecution implements ScriptExecutionContract
         return $this->reader->member($condition->object, $condition->member, $this->context);
     }
 
-    private function isAllowed(\App\Access\Dtos\AccessDecision $decision): bool
+    private function isAllowed(AccessDecision $decision): bool
     {
         return (bool) ($decision->isAllowed);
     }

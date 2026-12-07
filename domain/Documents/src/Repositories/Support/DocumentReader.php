@@ -213,14 +213,13 @@ final readonly class DocumentReader implements DocumentReaderContract
     }
 
     private function namesCurrentRevision(
-        \App\Mcp\Support\McpReadContinuation $position,
-        \Domain\Documents\Models\DocumentRevision $current,
-    ): bool
-    {
+        McpReadContinuation $position,
+        DocumentRevision $current,
+    ): bool {
         return $position->revision === $current->number;
     }
 
-    private function hasExplicitRevision(\App\Mcp\Support\McpReadContinuation $position): bool
+    private function hasExplicitRevision(McpReadContinuation $position): bool
     {
         return (bool) ($position->filters['explicit_revision']);
     }
@@ -233,14 +232,14 @@ final readonly class DocumentReader implements DocumentReaderContract
     /**
      * @param  \Illuminate\Database\Eloquent\Collection<*, *>  $matching
      * @param  \Illuminate\Database\Eloquent\Collection<*, *>  $page
+     *
      * @phpstan-assert-if-false !=null $last
      */
     private function hasNoFurtherMatches(
-        \Domain\Documents\Models\DocumentRevision|null $last,
-        \Illuminate\Database\Eloquent\Collection $matching,
-        \Illuminate\Database\Eloquent\Collection $page,
-    ): bool
-    {
+        DocumentRevision|null $last,
+        Collection $matching,
+        Collection $page,
+    ): bool {
         return $last === null || $matching->count() <= $page->count();
     }
 }

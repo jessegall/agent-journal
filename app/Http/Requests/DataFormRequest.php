@@ -156,8 +156,8 @@ abstract class DataFormRequest extends FormRequest
         return $this->container->make(DataConfig::class);
     }
 
-    /** @phpstan-assert-if-true \App\Http\Attributes\FromEncodedHeader $header */
-    private function isEncodedHeader(\App\Http\Attributes\FromEncodedHeader|null $header = null): bool
+    /** @phpstan-assert-if-true FromEncodedHeader $header */
+    private function isEncodedHeader(FromEncodedHeader|null $header = null): bool
     {
         return $header instanceof FromEncodedHeader;
     }

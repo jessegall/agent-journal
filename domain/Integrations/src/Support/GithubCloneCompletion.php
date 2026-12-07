@@ -68,9 +68,8 @@ final readonly class GithubCloneCompletion
      */
     private function hasNoCurrentClone(
         string|null $run = null,
-        \Domain\Integrations\Models\GithubImport|null $import = null,
-    ): bool
-    {
+        GithubImport|null $import = null,
+    ): bool {
         return $run === null || $import === null || $import->clone_run_id !== $run
             || $import->status !== GithubImportStatus::Cloning;
     }

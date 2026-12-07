@@ -278,7 +278,7 @@ final readonly class ScriptMomentExecution implements ScriptMomentRunner
     /** @param class-string $group */
     private function handlesEventGroup(CompiledScript $script, string $trigger, Event $event, string $group): bool
     {
-        return $script->handles($trigger) && $event instanceof $group;
+        return $script->handles($trigger) && $this->reflectors->is($event, $group);
     }
 
     private function isEventTrigger(string $trigger): bool
@@ -286,13 +286,13 @@ final readonly class ScriptMomentExecution implements ScriptMomentRunner
         return str_starts_with($trigger, 'EVENT ');
     }
 
-    private function hasPassedSuccessor(\Domain\Scripts\Data\Instruction $instruction): bool
+    private function hasPassedSuccessor(Instruction $instruction): bool
     {
         return isset($instruction->successors['passed']);
     }
 
     /** @param  \App\Bus\Contracts\Command<*>  $command */
-    private function isCommandAdmitted(\App\Bus\Contracts\Command $command): bool
+    private function isCommandAdmitted(Command $command): bool
     {
         return (bool) ($this->admission->admits($command::class)->isAllowed);
     }
@@ -304,7 +304,7 @@ final readonly class ScriptMomentExecution implements ScriptMomentRunner
     }
 
     /** @phpstan-assert-if-false !=null $declared */
-    private function isUndeclaredInput(?string $declared, object $input): bool
+    private function isUndeclaredInput(string|null $declared, object $input): bool
     {
         return $declared === null || ! $this->reflectors->make($declared)->isInstance($input);
     }

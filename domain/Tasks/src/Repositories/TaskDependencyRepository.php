@@ -196,7 +196,7 @@ final readonly class TaskDependencyRepository implements TaskDependencyResolverC
         return array_values($dependentLinks->all());
     }
 
-    private static function hasNoSkippingActor(\Domain\Tasks\Models\TaskDependency $wait): bool
+    private static function hasNoSkippingActor(TaskDependency $wait): bool
     {
         return $wait->skipped_by_type === null || $wait->skipped_by_id === null;
     }

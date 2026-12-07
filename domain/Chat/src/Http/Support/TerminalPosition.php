@@ -30,10 +30,9 @@ final readonly class TerminalPosition
     }
 
     private function belongsToStream(
-        \Domain\Chat\Data\StreamPositionData $offset,
-        \App\Processes\Enums\OutputStream $stream,
-    ): bool
-    {
+        StreamPositionData $offset,
+        OutputStream $stream,
+    ): bool {
         return $offset->stream === $stream;
     }
 }

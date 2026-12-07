@@ -673,7 +673,7 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
         return $this->revision !== $expectedRevision;
     }
 
-    private function hasDifferentStatus(\Domain\Plans\Enums\PlanStatus $expected): bool
+    private function hasDifferentStatus(PlanStatus $expected): bool
     {
         return $this->status !== $expected;
     }

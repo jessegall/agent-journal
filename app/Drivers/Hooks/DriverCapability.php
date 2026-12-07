@@ -58,7 +58,7 @@ final readonly class DriverCapability implements HookResponder
         }
     }
 
-    private function canSendReply(\App\States\HookReply $reply): bool
+    private function canSendReply(HookReply $reply): bool
     {
         return $this->rewrites->canRewrite() || ! $reply->isRewrite();
     }

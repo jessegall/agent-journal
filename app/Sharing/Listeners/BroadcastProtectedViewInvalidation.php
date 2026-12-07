@@ -32,12 +32,12 @@ final readonly class BroadcastProtectedViewInvalidation implements Listener
     }
 
     /**
-     * @param  array<array-key, mixed>  $userIds
+     * @param  array<array-key, mixed>  $ids
      *
-     * @phpstan-assert-if-true !array{} $userIds
+     * @phpstan-assert-if-true !array{} $ids
      */
-    private function hasUserIds(array $userIds): bool
+    private function hasUserIds(array $ids): bool
     {
-        return ! ($userIds === []);
+        return $ids !== [];
     }
 }

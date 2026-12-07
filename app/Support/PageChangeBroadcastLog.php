@@ -35,7 +35,7 @@ final readonly class PageChangeBroadcastLog
         ]);
     }
 
-    private function isPageBroadcast(\Illuminate\Queue\Events\JobProcessing $reading): bool
+    private function isPageBroadcast(JobProcessing $reading): bool
     {
         return in_array($reading->job->resolveName(), [PageChanged::class, AgentActivityChanged::class], true);
     }

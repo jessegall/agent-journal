@@ -13,6 +13,7 @@ use App\Skills\Enums\ReadEvidence;
 use App\Skills\Models\SkillReadEntry;
 use App\States\Contracts\Events\RecordedChange;
 use App\States\Data\ChangeOrigin;
+use App\Support\Data\RecordIdentity;
 
 /**
  * A session's agent read a whole skill its start handed it, the evidence that proved it, and where the read came from:
@@ -46,7 +47,7 @@ final readonly class SkillRead implements RecordedChange, SkillEvent, SkillSessi
         return $agent->filter(static fn (Agent $found) => $found->hasSkillRead($entry->id))->isDefined();
     }
 
-    private function hasWrongEntryType(\App\Support\Data\RecordIdentity $entry): bool
+    private function hasWrongEntryType(RecordIdentity $entry): bool
     {
         return $entry->type !== SkillReadEntry::linkType();
     }

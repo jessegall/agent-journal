@@ -251,56 +251,54 @@ final readonly class ListenerOwnership
 
     /** @phpstan-assert-if-false !=null $owner */
     private function canListenDirectly(
-        \App\Domains\DomainEntry|null $domain,
-        \App\Domains\DomainEntry|null $owner,
+        DomainEntry|null $domain,
+        DomainEntry|null $owner,
         string $event,
         string $listener,
         string $method,
-    ): bool
-    {
+    ): bool {
         return $domain === $owner || $this->listensThroughOpenGroup($event, $listener, $method)
             || $owner === null;
     }
 
     private function hasUndeclaredEventDependency(
-        \App\Domains\DomainEntry $domain,
-        \App\Domains\DomainEntry $owner,
+        DomainEntry $domain,
+        DomainEntry $owner,
         string $event,
         string $listener,
-    ): bool
-    {
+    ): bool {
         return ! $domain->requiresDomain($owner) && $this->optionalEventOwner($event, $listener) !== $owner->className();
     }
 
     /** @phpstan-assert-if-true !=null $owner */
     private function hasMatchingOptionalDomain(
-        \App\Domains\DomainEntry|null $owner,
-        \App\Domains\Attributes\DependsOn $dependency,
+        DomainEntry|null $owner,
+        DependsOn $dependency,
         string $event,
         string $prefix,
-    ): bool
-    {
+    ): bool {
         return $owner !== null && in_array($dependency->domain, $owner->optionalRequires, true)
             && str_starts_with($event, $prefix);
     }
 
     /**
      * @param  \PhpOption\Option<*>  $file
+     *
      * @phpstan-assert-if-true =null $domain
      */
-    private function hasNoRegisteredOwner(\App\Domains\DomainEntry|null $domain, \PhpOption\Option $file): bool
+    private function hasNoRegisteredOwner(DomainEntry|null $domain, Option $file): bool
     {
         return $domain === null && ! str_starts_with($file->get(), $this->corePath.DIRECTORY_SEPARATOR);
     }
 
     /** @phpstan-assert-if-true =null $domain */
-    private function hasUnknownListenerOwner(\App\Domains\DomainEntry|null $domain, bool $isCoreListener): bool
+    private function hasUnknownListenerOwner(DomainEntry|null $domain, bool $isCoreListener): bool
     {
         return $domain === null && ! $isCoreListener;
     }
 
     /** @phpstan-assert-if-true =null $domain */
-    private function hasUnknownEventOwner(\App\Domains\DomainEntry|null $domain, string $event): bool
+    private function hasUnknownEventOwner(DomainEntry|null $domain, string $event): bool
     {
         return $domain === null && stripos($event, 'App\\') !== 0;
     }

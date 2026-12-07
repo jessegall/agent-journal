@@ -120,7 +120,7 @@ final readonly class CurrentState implements CurrentStateContract
         return None::create();
     }
 
-    private function hasNoLiveWork(\App\States\Frames\Frame $frame): bool
+    private function hasNoLiveWork(Frame $frame): bool
     {
         return ! $frame->isLive() || ! $frame->state instanceof WorkState;
     }

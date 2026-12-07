@@ -303,10 +303,10 @@ final readonly class SkillAuthoringService
         }
     }
 
-    /** @param list<string> $audienceMembers */
-    private function hasBlankAudienceMember(array $audienceMembers): bool
+    /** @param list<string> $members */
+    private function hasBlankAudienceMember(array $members): bool
     {
-        return in_array('', $audienceMembers, true);
+        return in_array('', $members, true);
     }
 
     /** @param array<string, list<string>> $named */
@@ -346,7 +346,7 @@ final readonly class SkillAuthoringService
     /** @phpstan-assert-if-true !array{} $headings */
     private function hasHeadings(mixed $headings): bool
     {
-        return ! ($headings === []);
+        return $headings !== [];
     }
 
     /**
@@ -356,16 +356,17 @@ final readonly class SkillAuthoringService
      */
     private function hasChildren(array $children): bool
     {
-        return ! ($children === []);
+        return $children !== [];
     }
 
-    private function isSkillNumber(string $numberOrKey): bool
+    private function isSkillNumber(string $orKey): bool
     {
-        return ctype_digit($numberOrKey);
+        return ctype_digit($orKey);
     }
 
     /**
      * @param  array<array-key, mixed>  $named
+     *
      * @phpstan-assert-if-true !=null $conditions
      * @phpstan-assert-if-true !=array{} $named
      */
@@ -379,7 +380,7 @@ final readonly class SkillAuthoringService
         return $body === '-';
     }
 
-    private static function hasEmptySection(\App\Support\Text\Data\Section $section): bool
+    private static function hasEmptySection(Section $section): bool
     {
         return $section->lastLine <= $section->firstLine;
     }

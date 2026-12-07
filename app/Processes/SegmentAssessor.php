@@ -136,6 +136,7 @@ final readonly class SegmentAssessor
 
     /**
      * @param  array<array-key, mixed>  $approved
+     *
      * @phpstan-assert-if-false !=array{} $approved
      */
     private function hasNoReaderApproval(array $approved): bool

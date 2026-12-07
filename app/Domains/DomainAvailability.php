@@ -80,7 +80,7 @@ final readonly class DomainAvailability implements DomainAvailabilityContract
         return new DomainStatus($domain->name, $switchedOn, $switchedOn && $unavailable === [], $unavailable);
     }
 
-    private function isRequirementAvailable(\App\Domains\Bootstrap\Domain\DomainStatus $required): bool
+    private function isRequirementAvailable(DomainStatus $required): bool
     {
         return (bool) ($required->isAvailable);
     }

@@ -8,6 +8,7 @@ use App\Bus\Contracts\Command;
 use App\Domains\ScriptCatalogue;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Reflection\DeclaredType;
+use App\Support\Reflection\ReflectedEnumCase;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
 use BackedEnum;
@@ -291,47 +292,46 @@ final readonly class ScriptDispatch
     private function hasMissingRequiredArgument(
         array $supplied,
         string $name,
-        \App\Support\Reflection\ReflectedParameter $parameter,
-    ): bool
-    {
+        ReflectedParameter $parameter,
+    ): bool {
         return ! isset($supplied[$name]) && ! $parameter->isOptional();
     }
 
-    private function acceptsArgument(\App\Support\Reflection\DeclaredType $type, mixed $value): bool
+    private function acceptsArgument(DeclaredType $type, mixed $value): bool
     {
         return $type->accepts($value) || ($type->isNamedAs('float') && is_int($value));
     }
 
     /** @param  \App\Support\Reflection\Reflector<*>  $declaration */
-    private function canReadEnumValue(\App\Support\Reflection\Reflector $declaration, mixed $value): bool
+    private function canReadEnumValue(Reflector $declaration, mixed $value): bool
     {
         return $declaration->isEnum() && (is_string($value) || is_int($value));
     }
 
     private function matchesEnumCase(
-        \App\Support\Reflection\ReflectedEnumCase $case,
+        ReflectedEnumCase $case,
         int|string $value,
         \UnitEnum $member,
-    ): bool
-    {
+    ): bool {
         return $case->name() === $value || ($member instanceof BackedEnum && $member->value === $value);
     }
 
     /**
      * @param  \App\Support\Reflection\Reflector<*>  $declaration
+     *
      * @phpstan-assert-if-true =array<array-key, mixed> $value
      */
-    private function hasValueFields(mixed $value, \App\Support\Reflection\Reflector $declaration): bool
+    private function hasValueFields(mixed $value, Reflector $declaration): bool
     {
         return is_array($value) && self::isValueClass($declaration);
     }
 
-    private function hasUnexpectedNull(bool $allowsNull, \App\Support\Reflection\DeclaredType $type): bool
+    private function hasUnexpectedNull(bool $allowsNull, DeclaredType $type): bool
     {
         return $allowsNull && ! $type->allowsNull;
     }
 
-    private function hasLiteralArgument(\Domain\Scripts\Data\DispatchArgument $argument): bool
+    private function hasLiteralArgument(DispatchArgument $argument): bool
     {
         return $argument->path === [];
     }
@@ -343,7 +343,7 @@ final readonly class ScriptDispatch
     }
 
     /** @param  \PhpOption\Option<*>  $type */
-    private function hasIncompatibleInput(\App\Support\Reflection\DeclaredType $field, \PhpOption\Option $type): bool
+    private function hasIncompatibleInput(DeclaredType $field, Option $type): bool
     {
         return ! $field->isNamed() || ! $this->isInputAccepted($type, $field->name(), $field->allowsNull);
     }

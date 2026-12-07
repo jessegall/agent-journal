@@ -52,7 +52,7 @@ final readonly class StringValueCast implements CastsAttributes
     }
 
     /** @phpstan-assert-if-true !=\App\Support\Values\Contracts\StringValue $value */
-    private function hasInvalidStringValue(\App\Support\Values\Contracts\StringValue|string|null $value = null): bool
+    private function hasInvalidStringValue(StringValue|string|null $value = null): bool
     {
         return ! $value instanceof StringValue && ! is_string($value);
     }

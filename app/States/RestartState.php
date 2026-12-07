@@ -18,6 +18,7 @@ use App\Agents\Inputs\ShellCommandRequested;
 use App\Agents\Inputs\SkillLoaded;
 use App\Agents\Inputs\ToolFinished;
 use App\Agents\Inputs\ToolRequested;
+use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Events\AgentSessionEnded;
 use App\Sessions\Events\SessionTurnRecorded;
 use App\States\Attributes\StateTickGuard;
@@ -218,7 +219,7 @@ final class RestartState extends AgentState implements AcknowledgesContextLine, 
 
     // ----------[ Internals ]----------
 
-    private function shouldApplyAfterTurn(string $turnId, \App\Sessions\Enums\SessionTurnStatus $status): bool
+    private function shouldApplyAfterTurn(string $turnId, SessionTurnStatus $status): bool
     {
         return $turnId === $this->turnId && ! $status->isLive() && $this->applyRequestedAt === null;
     }

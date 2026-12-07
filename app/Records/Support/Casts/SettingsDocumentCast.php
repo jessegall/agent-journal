@@ -177,9 +177,9 @@ final class SettingsDocumentCast implements CastsAttributes
             || ! SettingKey::isValidKey($entry->key);
     }
 
-    /** @param  array<array-key, mixed>  $settingsByKey */
-    private function hasDuplicateSetting(stdClass $entry, array $settingsByKey): bool
+    /** @param  array<array-key, mixed>  $byKey */
+    private function hasDuplicateSetting(stdClass $entry, array $byKey): bool
     {
-        return array_key_exists($entry->key, $settingsByKey);
+        return array_key_exists($entry->key, $byKey);
     }
 }

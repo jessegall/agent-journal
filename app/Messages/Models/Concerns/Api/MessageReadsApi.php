@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Messages\Models\Concerns\Api;
 
+use App\Messages\Contracts\MessageReceiver;
+use App\Messages\Contracts\MessageSender;
 use App\Messages\Models\MessageReadEntry;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -58,7 +61,7 @@ trait MessageReadsApi
     /**
      * Makes a message read entry of the record through MessageReadEntry::create.
      */
-    public function createMessageReadEntry(\App\Messages\Contracts\MessageSender&\App\Messages\Contracts\MessageReceiver $reader, \Carbon\CarbonImmutable $at): bool
+    public function createMessageReadEntry(MessageSender&MessageReceiver $reader, CarbonImmutable $at): bool
     {
         return MessageReadEntry::create($this, $reader, $at);
     }

@@ -296,7 +296,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
     /** @phpstan-assert-if-true !'' $words */
     private function hasWords(string $words): bool
     {
-        return ! ($words === '');
+        return $words !== '';
     }
 
     /** @phpstan-assert-if-true !=null $expectedRevision */

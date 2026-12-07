@@ -43,7 +43,7 @@ final class PlanInHand extends Data implements HeldItem
         $this->countedAtMicroseconds = $event->countedAtMicroseconds;
     }
 
-    private function isOlderCount(\Domain\Plans\Events\PlanProgressChanged $event): bool
+    private function isOlderCount(PlanProgressChanged $event): bool
     {
         return $event->countedAtMicroseconds < $this->countedAtMicroseconds;
     }

@@ -76,7 +76,7 @@ final class ExitPolicy extends Data
     /** @phpstan-assert-if-true !array{} $branch */
     private function hasBranch(mixed $branch): bool
     {
-        return ! ($branch === []);
+        return $branch !== [];
     }
 
     /**

@@ -116,12 +116,12 @@ final readonly class TextFieldPager implements TextFieldPagerContract
     }
 
     /** @param  array<array-key, mixed>  $text */
-    private function hasChangedText(\App\Mcp\Support\McpReadContinuation $position, array $text): bool
+    private function hasChangedText(McpReadContinuation $position, array $text): bool
     {
         return $position->filters['text_digest'] !== $this->digest($text);
     }
 
-    private function hasReachedLastChunk(\App\Mcp\Support\TextChunk $chunk, int $field, int $total): bool
+    private function hasReachedLastChunk(TextChunk $chunk, int $field, int $total): bool
     {
         return ! $chunk->hasMore && $field + 1 >= $total;
     }

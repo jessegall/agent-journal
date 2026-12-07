@@ -64,11 +64,10 @@ final readonly class InspectTemporaryContainer
 
     /** @phpstan-assert-if-false !=null $found */
     private function hasNoMatchingTemporaryContainer(
-        \App\Docker\Dtos\ContainerInspection|null $found,
-        \App\Drivers\Routines\Data\ContainerReference $container,
-        \App\Bus\Routines\ActionIdentity $creator,
-    ): bool
-    {
+        ContainerInspection|null $found,
+        ContainerReference $container,
+        ActionIdentity $creator,
+    ): bool {
         return $found === null || ! $this->matches($found, $container, $creator);
     }
 }

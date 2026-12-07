@@ -40,7 +40,7 @@ final readonly class ProcessRunPolicy implements Policy
         return $this->gate->forUser($caller)->allows(AccessType::AdministerProcesses->ability(), ShellRequest::class);
     }
 
-    private function canReadRun(\App\Processes\Models\ProcessRun $run, \App\Actors\Contracts\Actor $caller): bool
+    private function canReadRun(ProcessRun $run, Actor $caller): bool
     {
         return $run->isByActor(ActorReference::of($caller)) || $this->administersProcesses($caller);
     }

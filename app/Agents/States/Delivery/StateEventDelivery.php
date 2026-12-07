@@ -285,7 +285,7 @@ final readonly class StateEventDelivery
             $accepted = $recovered->holdsLive($state);
             $candidate->send($accepted);
 
-            if ($this->acceptedRecoveryOffer($accepted, $offer)) {
+            if ($this->hasAcceptedRecoveryOffer($accepted, $offer)) {
                 $receipts[] = StateEventResult::fromSelection($selection, [$offer->whenAccepted]);
             }
 
@@ -518,60 +518,58 @@ final readonly class StateEventDelivery
      */
     private function hasDeliveryTargets(array $targets): bool
     {
-        return ! ($targets === []);
+        return $targets !== [];
     }
 
     /** @param  array<array-key, mixed>  $targets */
-    private function isNewScriptTarget(\App\States\Data\StackTarget $target, array $targets): bool
+    private function isNewScriptTarget(StackTarget $target, array $targets): bool
     {
         return $this->stacks->holdsScript($target)
             && ! $this->hasTarget($targets, $target);
     }
 
-    private function hasRecoveryOffers(\App\Agents\States\EventDelivery\StateEventResult $result): bool
+    private function hasRecoveryOffers(StateEventResult $result): bool
     {
         return $result->work instanceof RecoveryOfferList;
     }
 
     /** @phpstan-assert-if-false =\App\Agents\Contracts\Events\PushesWork $event */
     private function hasNoWorkPush(
-        \App\States\Contracts\Events\Event $event,
-        \App\Agents\States\EventDelivery\StateEventResult $result,
-    ): bool
-    {
+        Event $event,
+        StateEventResult $result,
+    ): bool {
         return ! $event instanceof PushesWork || ! $result->work instanceof WorkPush;
     }
 
-    private function canAcceptState(\App\States\AgentStack $ready, \App\States\AgentState $state): bool
+    private function canAcceptState(AgentStack $ready, AgentState $state): bool
     {
         return $ready->hasCapacity() || $ready->holdsLive($state);
     }
 
     /** @phpstan-assert-if-true =\App\States\Decisions\RecoveryOffer $offer */
-    private function acceptedRecoveryOffer(
-        bool $accepted,
-        \App\States\AgentState|\App\States\Decisions\RecoveryOffer $offer,
-    ): bool
-    {
-        return $accepted && $offer instanceof RecoveryOffer;
+    private function hasAcceptedRecoveryOffer(
+        bool $isAccepted,
+        AgentState|RecoveryOffer $offer,
+    ): bool {
+        return $isAccepted && $offer instanceof RecoveryOffer;
     }
 
-    private function needsFocusedWork(\App\States\Decisions\WorkPush $push, bool $held): bool
+    private function needsFocusedWork(WorkPush $push, bool $isOnStack): bool
     {
-        return $push->mode === PushMode::Focus && ! $held;
+        return $push->mode === PushMode::Focus && ! $isOnStack;
     }
 
-    private function shouldReuseWork(bool $held, \App\States\Decisions\WorkPush $push): bool
+    private function shouldReuseWork(bool $isOnStack, WorkPush $push): bool
     {
-        return $held && $push->mode !== PushMode::Activate;
+        return $isOnStack && $push->mode !== PushMode::Activate;
     }
 
-    private function isBehaviourListener(\App\States\SelectedStateMethod $selection): bool
+    private function isBehaviourListener(SelectedStateMethod $selection): bool
     {
         return $selection->receiver instanceof Behaviour;
     }
 
-    private function isAfterCommit(\App\Access\StateEvents\StateEventDispatch $dispatch): bool
+    private function isAfterCommit(StateEventDispatch $dispatch): bool
     {
         return (bool) ($dispatch->isAfterCommit);
     }

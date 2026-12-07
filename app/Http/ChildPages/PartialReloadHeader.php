@@ -100,6 +100,6 @@ final readonly class PartialReloadHeader
     /** @phpstan-assert-if-true !array{} $props */
     private function hasProperties(mixed $props): bool
     {
-        return ! ($props === []);
+        return $props !== [];
     }
 }

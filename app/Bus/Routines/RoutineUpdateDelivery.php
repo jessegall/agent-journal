@@ -139,16 +139,15 @@ final readonly class RoutineUpdateDelivery
         return RoutineRecord::reader(ReadRoutineUpdate::class, $selection)->read();
     }
 
-    private function wasCreated(\App\Bus\Routines\Models\RoutineUpdate $update): bool
+    private function wasCreated(RoutineUpdate $update): bool
     {
         return (bool) ($update->wasRecentlyCreated);
     }
 
     private function hasObservedOrUntimedWait(
-        \App\Bus\Routines\Models\RoutineEntry $entry,
+        RoutineEntry $entry,
         bool $isNewUntimedWait,
-    ): bool
-    {
+    ): bool {
         return $entry->status !== EntryStatus::Pending || $isNewUntimedWait;
     }
 }

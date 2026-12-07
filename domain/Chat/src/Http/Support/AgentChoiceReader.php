@@ -74,19 +74,17 @@ final readonly class AgentChoiceReader
      */
     private function hasUnreadableCursor(
         string|null $token = null,
-        \Domain\Chat\Data\AgentPageCursorData|null $after = null,
-    ): bool
-    {
+        AgentPageCursorData|null $after = null,
+    ): bool {
         return $token !== null && $after === null;
     }
 
     /** @phpstan-assert-if-false =\Domain\Chat\Http\Support\AgentChoiceCursor $cursor */
     private function hasUnmatchedCursor(
         mixed $cursor,
-        \Domain\Chat\Data\AgentChoiceScopeData $scope,
+        AgentChoiceScopeData $scope,
         int $requestId,
-    ): bool
-    {
+    ): bool {
         return ! $cursor instanceof AgentChoiceCursor || ! $cursor->matches($scope, $requestId);
     }
 }

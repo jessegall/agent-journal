@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Projects\Commands\SettleProjectFolder;
 
 use App\Bus\Contracts\CommandHandler;
+use App\Projects\Data\ProjectFolderReceiptData;
 use App\Projects\Models\ProjectFolder;
 use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Support\Resolver\Attributes\Bind;
@@ -52,7 +53,7 @@ final readonly class SettleProjectFolderHandler implements CommandHandler
         );
     }
 
-    private function hasNoReadableFolder(\App\Projects\Data\ProjectFolderReceiptData $receipt): bool
+    private function hasNoReadableFolder(ProjectFolderReceiptData $receipt): bool
     {
         return $receipt->identity === null || ! $receipt->capabilities->allowsDirectRead;
     }

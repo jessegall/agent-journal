@@ -46,9 +46,7 @@ final readonly class BroadcastPageChange implements Listener
             return;
         }
 
-        foreach ($this->pageFactsOf($fact, $userIds) as $pageFact) {
-            yield $pageFact;
-        }
+        yield from $this->pageFactsOf($fact, $userIds);
     }
 
     /**

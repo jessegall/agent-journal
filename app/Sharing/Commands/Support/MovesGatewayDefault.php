@@ -41,7 +41,7 @@ trait MovesGatewayDefault
         $configuration->makeDefault();
     }
 
-    private function isDefaultGateway(\App\Sharing\Models\ShareGatewayConfiguration $configuration): bool
+    private function isDefaultGateway(ShareGatewayConfiguration $configuration): bool
     {
         return (bool) ($configuration->is_default);
     }

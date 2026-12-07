@@ -33,6 +33,7 @@ use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -195,19 +196,19 @@ abstract class ProjectsPageLayout extends ListPageLayout
     }
 
     /** @param  array<array-key, mixed>  $linked */
-    private function hasLinkedFolder(\App\Projects\Resources\HostMachineFolderResource $folder, array $linked): bool
+    private function hasLinkedFolder(HostMachineFolderResource $folder, array $linked): bool
     {
         return in_array($folder->projectId, $linked, true);
     }
 
     /** @param  array<array-key, mixed>  $linked */
-    private function hasLinkedProject(\App\Projects\Data\ProjectData $project, array $linked): bool
+    private function hasLinkedProject(ProjectData $project, array $linked): bool
     {
         return in_array($project->id, $linked, true);
     }
 
     /** @phpstan-assert-if-true =\App\Projects\Data\RepositoryImportData $import */
-    private function hasActiveImport(\App\Projects\Data\RepositoryImportData|\Spatie\LaravelData\Optional $import): bool
+    private function hasActiveImport(RepositoryImportData|Optional $import): bool
     {
         return $import instanceof RepositoryImportData && ! $import->hasEnded;
     }

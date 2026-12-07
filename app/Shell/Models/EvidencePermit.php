@@ -242,12 +242,12 @@ final class EvidencePermit extends JournalModel implements ProjectOwned
         return $this->belongsTo(ShellRequest::class, 'shell_request_id');
     }
 
-    private function hasChangedClassification(string $classificationDigest): bool
+    private function hasChangedClassification(string $digest): bool
     {
-        return $this->classification_digest !== $classificationDigest;
+        return $this->classification_digest !== $digest;
     }
 
-    private function hasDifferentRunner(\App\Actors\ActorReference $runner): bool
+    private function hasDifferentRunner(ActorReference $runner): bool
     {
         return $this->runner_type !== $runner->type || $this->runner_id !== $runner->id;
     }

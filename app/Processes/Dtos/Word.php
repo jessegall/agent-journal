@@ -151,7 +151,7 @@ final class Word extends Dto
      */
     private function hasPositionalWords(array $positional): bool
     {
-        return ! ($positional === []);
+        return $positional !== [];
     }
 
     private function hasSingleSegment(): bool

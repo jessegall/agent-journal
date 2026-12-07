@@ -103,7 +103,7 @@ final readonly class ContinuationCodec implements ContinuationCodecContract
     {
         $pieces = explode('.', $cursor);
 
-        if ($this->hasInvalidTokenParts($pieces)) {
+        if ($this->hasMalformedToken($pieces)) {
             throw ContinuationInvalid::unreadable();
         }
 
@@ -126,12 +126,12 @@ final readonly class ContinuationCodec implements ContinuationCodecContract
     }
 
     /** @param  array<array-key, mixed>  $pieces */
-    private function hasInvalidTokenParts(array $pieces): bool
+    private function hasMalformedToken(array $pieces): bool
     {
         return count($pieces) !== 2;
     }
 
-    private function hasExpired(\App\Mcp\Data\ContinuationPayload $fields): bool
+    private function hasExpired(ContinuationPayload $fields): bool
     {
         return $fields->expires < CarbonImmutable::now()->getTimestamp();
     }
@@ -142,17 +142,16 @@ final readonly class ContinuationCodec implements ContinuationCodecContract
         return (bool) (hash_equals($this->signatureOf($pieces[0]), $pieces[1]));
     }
 
-    private function belongsToAnotherSession(\App\Mcp\Data\ContinuationPayload $fields): bool
+    private function belongsToAnotherSession(ContinuationPayload $fields): bool
     {
         return $fields->agent !== $this->agent->agentId || $fields->session !== $this->agent->sessionId;
     }
 
     private function hasDifferentToolOrSelector(
-        \App\Mcp\Data\ContinuationPayload $fields,
+        ContinuationPayload $fields,
         string $tool,
         string $selector,
-    ): bool
-    {
+    ): bool {
         return $fields->tool !== $tool || $fields->selector !== $selector;
     }
 }

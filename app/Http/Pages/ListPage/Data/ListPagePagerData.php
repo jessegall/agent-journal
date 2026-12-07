@@ -58,7 +58,7 @@ final class ListPagePagerData extends Data
     }
 
     /** @param  \Illuminate\Contracts\Pagination\LengthAwarePaginator<*, *>  $pages */
-    private static function isCurrentPage(int $page, \Illuminate\Contracts\Pagination\LengthAwarePaginator $pages): bool
+    private static function isCurrentPage(int $page, LengthAwarePaginator $pages): bool
     {
         return $page === $pages->currentPage();
     }

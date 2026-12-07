@@ -19,6 +19,7 @@ use App\Drivers\Routines\Data\TurnInput;
 use App\Drivers\Routines\TurnContainerPreparation;
 use App\Drivers\Routines\TurnStartCommandBus;
 use App\Projects\Exceptions\ProjectFolderRefused;
+use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionDriverLock;
 
 final readonly class HandleReserveAgentStart
@@ -81,10 +82,9 @@ final readonly class HandleReserveAgentStart
 
     private function hasChangedReservedStart(
         bool $canCreate,
-        \App\Sessions\Models\SessionTurn $turn,
+        SessionTurn $turn,
         string $digest,
-    ): bool
-    {
+    ): bool {
         return ! $canCreate && $turn->container_start_digest !== $digest;
     }
 }

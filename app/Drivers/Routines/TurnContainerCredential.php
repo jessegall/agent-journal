@@ -8,6 +8,7 @@ use App\Agents\Models\AgentSession;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Docker\Dtos\ContainerStart;
 use App\Drivers\AgentContainerAddress;
+use App\Drivers\Routines\Data\ContainerCredential;
 use App\Drivers\Routines\Data\StoredContainerStart;
 use App\Drivers\Routines\Data\TurnInput;
 use App\Sessions\Models\SessionToken;
@@ -85,32 +86,30 @@ final readonly class TurnContainerCredential
     }
 
     /** @phpstan-assert-if-false !=null $credential */
-    private function hasNoTurnCredential(\App\Drivers\Routines\Data\ContainerCredential|null $credential = null): bool
+    private function hasNoTurnCredential(ContainerCredential|null $credential = null): bool
     {
         return $credential === null || $credential->purpose !== TurnContainerPreparation::TOKEN_PURPOSE;
     }
 
     private function hasChangedContainerStart(
-        \App\Sessions\Models\SessionTurn $turn,
+        SessionTurn $turn,
         string $digest,
-        \App\Docker\Dtos\ContainerStart $current,
-    ): bool
-    {
+        ContainerStart $current,
+    ): bool {
         return $turn->container_id !== null || $turn->container_start_digest !== $digest || $current->digest() !== $digest;
     }
 
     /** @phpstan-assert-if-false !=null $credential */
     private function hasNoLiveCredential(
-        \App\Agents\Models\AgentSession $session,
-        \App\Sessions\Models\SessionTurn $turn,
-        \App\Sessions\Models\SessionToken|null $credential = null,
-    ): bool
-    {
+        AgentSession $session,
+        SessionTurn $turn,
+        SessionToken|null $credential = null,
+    ): bool {
         return ! $session->isTakingTurns() || $turn->session_id !== $session->id || $credential === null
             || $credential->isRevoked();
     }
 
-    private function hasMatchingToken(\App\Sessions\Models\SessionToken $credential, string $token): bool
+    private function hasMatchingToken(SessionToken $credential, string $token): bool
     {
         return (bool) (hash_equals($credential->token_hash, SessionToken::digestOf($token)));
     }

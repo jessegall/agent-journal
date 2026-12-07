@@ -190,7 +190,7 @@ final readonly class SettingCodec
         return $input->string()->orElse($input->integer());
     }
 
-    private function hasCanonicalDecimalText(\App\Settings\Dtos\Decimal $decimal, string $text): bool
+    private function hasCanonicalDecimalText(Decimal $decimal, string $text): bool
     {
         return $decimal->text === $text;
     }

@@ -151,7 +151,7 @@ final class AgentFocus extends JournalModel
         }
     }
 
-    private function isFocusingOn(\App\Support\Data\RecordIdentity $record): bool
+    private function isFocusingOn(RecordIdentity $record): bool
     {
         return $this->exists && $this->holds($record);
     }

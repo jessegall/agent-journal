@@ -705,7 +705,7 @@ final class SegmentRun extends JournalModel implements RootModel
         return $this->hasMany(ResultReceipt::class, 'segment_run_id');
     }
 
-    private function hasStreamOffset(\App\Processes\Enums\OutputStream $stream): bool
+    private function hasStreamOffset(OutputStream $stream): bool
     {
         return array_key_exists($stream->value, $this->stream_offsets);
     }

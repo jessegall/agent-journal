@@ -823,7 +823,7 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
         return ! $this->isReadableNow() || $this->token_ciphertext === null;
     }
 
-    private function hasInvalidEndStatus(\App\Sharing\Enums\ShareStatus $terminal): bool
+    private function hasInvalidEndStatus(ShareStatus $terminal): bool
     {
         return $terminal !== ShareStatus::Revoked && $terminal !== ShareStatus::Expired;
     }

@@ -233,7 +233,7 @@ final class Classification extends Dto
     /** @phpstan-assert-if-true !array{} $this->segments */
     private function hasSegments(): bool
     {
-        return ! ($this->segments === []);
+        return $this->segments !== [];
     }
 
     /**
@@ -243,10 +243,10 @@ final class Classification extends Dto
      */
     private function hasBlockedSegments(array $holds): bool
     {
-        return ! ($holds === []);
+        return $holds !== [];
     }
 
-    private function hasContracts(\App\Shell\Dtos\SegmentClassification $segment): bool
+    private function hasContracts(SegmentClassification $segment): bool
     {
         return $segment->contracts !== [];
     }

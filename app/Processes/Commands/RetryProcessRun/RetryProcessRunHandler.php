@@ -88,10 +88,9 @@ final readonly class RetryProcessRunHandler implements CommandHandler
     }
 
     private function hasMatchingSource(
-        \App\Processes\Models\ProcessRun $lost,
-        \App\Processes\Commands\RetryProcessRun\RetryProcessRunCommand $command,
-    ): bool
-    {
+        ProcessRun $lost,
+        RetryProcessRunCommand $command,
+    ): bool {
         return (bool) (hash_equals($lost->source_digest, hash('sha256', $command->line)));
     }
 }

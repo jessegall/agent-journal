@@ -54,7 +54,7 @@ final class Psr4ClassNameReader
                 continue;
             }
 
-            if (self::isDirectoryName($name)) {
+            if (self::isFolderName($name)) {
                 $names[] = $name;
             }
         }
@@ -101,7 +101,7 @@ final class Psr4ClassNameReader
     }
 
     /** @phpstan-assert-if-true !='' $name */
-    private static function isDirectoryName(string $name): bool
+    private static function isFolderName(string $name): bool
     {
         return $name !== '' && $name !== '.';
     }

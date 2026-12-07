@@ -175,9 +175,8 @@ final readonly class ReadHereDocumentBody implements Pipe
 
     private function hasNoCommandSubstitution(
         string $character,
-        \App\Processes\Grammar\Syntax\LexerCursor $cursor,
-    ): bool
-    {
+        LexerCursor $cursor,
+    ): bool {
         return $character !== '`' && ($character !== '$' || $cursor->at($cursor->position + 1) !== '(');
     }
 

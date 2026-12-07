@@ -196,6 +196,6 @@ final class PostCommentRequest extends RecordTargetRequest
 
     private function hasAnchorFields(): bool
     {
-        return ! ($this->givenAnchorFields() === []);
+        return $this->givenAnchorFields() !== [];
     }
 }

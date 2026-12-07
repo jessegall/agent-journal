@@ -17,6 +17,7 @@ use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Tasks\Contracts\TaskProgressCounter;
 use Domain\Tasks\Contracts\TaskVisibility;
+use Domain\Tasks\Dtos\TaskProgress;
 use Domain\Tasks\Dtos\TaskSummary;
 
 /**
@@ -144,27 +145,27 @@ final readonly class PhaseTiming implements VerificationTiming
 
     private function hasAvailableSessions(): bool
     {
-        return ! ($this->stackSessions->sessionsAllowedToStart() === []);
+        return $this->stackSessions->sessionsAllowedToStart() !== [];
     }
 
     /** @phpstan-assert-if-true !array{} $holding */
     private function hasWaitingSessions(mixed $holding): bool
     {
-        return ! ($holding === []);
+        return $holding !== [];
     }
 
-    private function hasOnlyBlockedWork(\Domain\Tasks\Dtos\TaskProgress $progress): bool
+    private function hasOnlyBlockedWork(TaskProgress $progress): bool
     {
         return $progress->unfinished() === $progress->blocked;
     }
 
-    /** @param  array<array-key, mixed>  $taskIds */
-    private function hasMissingTaskProgress(\Domain\Tasks\Dtos\TaskProgress $progress, array $taskIds): bool
+    /** @param  array<array-key, mixed>  $ids */
+    private function hasMissingTaskProgress(TaskProgress $progress, array $ids): bool
     {
-        return $progress->total !== count($taskIds);
+        return $progress->total !== count($ids);
     }
 
-    private function hasNoUnfinishedTasks(\Domain\Tasks\Dtos\TaskProgress $progress): bool
+    private function hasNoUnfinishedTasks(TaskProgress $progress): bool
     {
         return $progress->unfinished() === 0;
     }

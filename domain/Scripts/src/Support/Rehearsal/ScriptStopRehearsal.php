@@ -8,6 +8,7 @@ use App\States\Engine\Dtos\StepOutcome;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\NamedCommand;
 use Domain\Scripts\Data\ScriptHandler;
+use Domain\Scripts\Data\ScriptOperand;
 use Domain\Scripts\Data\ScriptStageEffect;
 use Domain\Scripts\Dtos\RunContext;
 use Domain\Scripts\Enums\ScriptEffectType;
@@ -44,7 +45,7 @@ final readonly class ScriptStopRehearsal
         $context = new RunContext($execution);
 
         for ($count = 0; $count < self::STEP_LIMIT; $count++) {
-            if ($this->reachedFallthrough($next, $handler)) {
+            if ($this->hasReachedScriptEnd($next, $handler)) {
                 return $passed;
             }
 
@@ -76,18 +77,18 @@ final readonly class ScriptStopRehearsal
         return StepOutcome::uncertain('The rehearsal reached its step limit.');
     }
 
-    private function reachedFallthrough(string $next, \Domain\Scripts\Data\ScriptHandler $handler): bool
+    private function hasReachedScriptEnd(string $next, ScriptHandler $handler): bool
     {
         return $next === $handler->policy->fallthrough;
     }
 
-    private function hasReturnedEvidence(\App\States\Engine\Dtos\StepOutcome $outcome): bool
+    private function hasReturnedEvidence(StepOutcome $outcome): bool
     {
         return $outcome->port === 'returned' && $outcome->evidence !== null;
     }
 
-    /** @phpstan-assert-if-true \Domain\Scripts\Data\NamedCommand $operand */
-    private function isNamedCommand(\Domain\Scripts\Data\ScriptOperand $operand): bool
+    /** @phpstan-assert-if-true NamedCommand $operand */
+    private function isNamedCommand(ScriptOperand $operand): bool
     {
         return $operand instanceof NamedCommand;
     }

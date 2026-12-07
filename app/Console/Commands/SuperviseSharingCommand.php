@@ -149,8 +149,8 @@ final class SuperviseSharingCommand extends Command
         return is_string($listener);
     }
 
-    private function hasHealthyStoppedGateway(bool $isHealthy, bool $stopped): bool
+    private function hasHealthyStoppedGateway(bool $isHealthy, bool $hasStopped): bool
     {
-        return $isHealthy && $stopped;
+        return $isHealthy && $hasStopped;
     }
 }

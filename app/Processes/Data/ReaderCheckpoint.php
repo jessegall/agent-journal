@@ -95,6 +95,6 @@ final class ReaderCheckpoint extends Data
      */
     private function hasCheckpointRecords(array $records): bool
     {
-        return ! ($records === []);
+        return $records !== [];
     }
 }

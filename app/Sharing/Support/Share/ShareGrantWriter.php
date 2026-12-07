@@ -200,7 +200,7 @@ final readonly class ShareGrantWriter
         $this->publish($owner, $share, $consumed, ShareAuditType::ScopeRefreshed);
     }
 
-    private function hasEnded(\App\Sharing\Models\Share $share): bool
+    private function hasEnded(Share $share): bool
     {
         return ! $share->status->isLive() || ! $share->expires_at->isFuture();
     }

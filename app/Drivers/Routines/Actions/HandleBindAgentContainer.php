@@ -35,8 +35,8 @@ final readonly class HandleBindAgentContainer
     }
 
     /** @phpstan-assert-if-true !=null $creator */
-    private function hasBoundCreator(bool $bound, string|null $creator = null): bool
+    private function hasBoundCreator(bool $isBound, string|null $creator = null): bool
     {
-        return $bound && $creator !== null;
+        return $isBound && $creator !== null;
     }
 }

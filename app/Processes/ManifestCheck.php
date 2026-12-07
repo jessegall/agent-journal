@@ -80,19 +80,17 @@ final readonly class ManifestCheck
     }
 
     private function hasMissingOrMisplacedChunk(
-        \App\Processes\Models\OutputChunk $chunk,
+        OutputChunk $chunk,
         int $next,
-        \App\Support\Files\Dtos\FilePath $stored,
-    ): bool
-    {
+        FilePath $stored,
+    ): bool {
         return $chunk->offset !== $next || ! $this->files->exists($stored);
     }
 
     private function hasCorruptChunk(
-        \App\Support\Files\Dtos\FilePath $stored,
-        \App\Processes\Models\OutputChunk $chunk,
-    ): bool
-    {
+        FilePath $stored,
+        OutputChunk $chunk,
+    ): bool {
         return $this->files->digest($stored) !== $chunk->checksum;
     }
 

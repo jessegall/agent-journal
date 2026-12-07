@@ -248,16 +248,17 @@ final class RuleRevision extends JournalModel implements ProjectOwned
     }
 
     /** @param  array<array-key, mixed>  $readers */
-    private static function hasMissingOrExtraReaders(\App\Shell\Data\ShellRule $rule, array $readers): bool
+    private static function hasMissingOrExtraReaders(ShellRule $rule, array $readers): bool
     {
         return $rule->hasContract() && count($readers) !== 1;
     }
 
     /**
      * @param  array<array-key, mixed>  $readers
+     *
      * @phpstan-assert-if-true !=array{} $readers
      */
-    private static function hasReadersWithoutContract(\App\Shell\Data\ShellRule $rule, array $readers): bool
+    private static function hasReadersWithoutContract(ShellRule $rule, array $readers): bool
     {
         return ! $rule->hasContract() && $readers !== [];
     }

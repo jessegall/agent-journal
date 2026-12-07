@@ -93,16 +93,15 @@ final class SentValueTypeProcessor implements ClassPropertyProcessor
         return count($types) === 1;
     }
 
-    private function isUnionProperty(\Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptProperty $property): bool
+    private function isUnionProperty(TypeScriptProperty $property): bool
     {
         return $property->type instanceof TypeScriptUnion;
     }
 
     /** @phpstan-assert-if-false =\Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptReference $type */
     private static function hasNoClassReference(
-        \Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptNode $type,
-    ): bool
-    {
+        TypeScriptNode $type,
+    ): bool {
         return ! $type instanceof TypeScriptReference || ! $type->reference instanceof ClassStringReference;
     }
 }

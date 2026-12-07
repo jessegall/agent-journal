@@ -72,17 +72,17 @@ final readonly class ChallengeProbe
         );
     }
 
-    private function hasInsecureEndpoint(\App\Sharing\Support\Gateways\GatewayEndpoint $endpoint, string $host): bool
+    private function hasInsecureEndpoint(GatewayEndpoint $endpoint, string $host): bool
     {
         return ! str_starts_with($endpoint->publicOrigin, 'https://') || ! $this->addresses->isPublic($host);
     }
 
-    private function matchesChallenge(\Illuminate\Http\Client\Response $response, string $challenge): bool
+    private function matchesChallenge(Response $response, string $challenge): bool
     {
         return $response->ok() && substr(
-                $response->body(),
-                0,
-                64,
-            ) === $challenge;
+            $response->body(),
+            0,
+            64,
+        ) === $challenge;
     }
 }

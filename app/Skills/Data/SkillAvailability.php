@@ -85,12 +85,12 @@ final class SkillAvailability extends Data
         return $this->accesses[$key] ?? SkillAccess::Access;
     }
 
-    private function isDisabledKey(\App\Skills\Dtos\SkillKey $key): bool
+    private function isDisabledKey(SkillKey $key): bool
     {
         return in_array($key->key, $this->disabledKeys, true);
     }
 
-    private function isJournalSkill(\App\Skills\Dtos\SkillKey $key): bool
+    private function isJournalSkill(SkillKey $key): bool
     {
         return $key->key === new JournalSkill()->key();
     }

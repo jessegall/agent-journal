@@ -137,6 +137,6 @@ final class SearchBatch extends Dto
      */
     private static function hasHits(array $hits): bool
     {
-        return ! ($hits === []);
+        return $hits !== [];
     }
 }

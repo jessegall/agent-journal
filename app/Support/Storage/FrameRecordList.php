@@ -38,7 +38,7 @@ final readonly class FrameRecordList
                 continue;
             }
 
-            if ($this->hasEarlierEntryTime($entered, $frame)) {
+            if ($this->isBeforeRecordedEntry($entered, $frame)) {
                 $entered = $frame->enteredAt;
             }
         }
@@ -137,11 +137,10 @@ final readonly class FrameRecordList
     }
 
     /** @phpstan-assert-if-false !=null $entered */
-    private function hasEarlierEntryTime(
-        \Carbon\CarbonImmutable|null $entered,
-        \App\Support\Storage\FrameRecord $frame,
-    ): bool
-    {
+    private function isBeforeRecordedEntry(
+        CarbonImmutable|null $entered,
+        FrameRecord $frame,
+    ): bool {
         return $entered === null || $frame->enteredAt->lessThan($entered);
     }
 
@@ -152,17 +151,17 @@ final readonly class FrameRecordList
     }
 
     /** @phpstan-assert-if-false !=null $first */
-    private function hasNoBottom(\App\Support\Storage\FrameRecord|null $first = null): bool
+    private function hasNoBottom(FrameRecord|null $first = null): bool
     {
         return $first === null || ! $first->isBottom;
     }
 
-    private function hasWrongRootType(\App\Support\Storage\FrameRecord $first): bool
+    private function hasWrongRootType(FrameRecord $first): bool
     {
         return $first->typeKey !== StateTypeCatalogue::keyOf(RootState::class);
     }
 
-    private function isBottomFrame(\App\Support\Storage\FrameRecord $record): bool
+    private function isBottomFrame(FrameRecord $record): bool
     {
         return (bool) ($record->isBottom);
     }

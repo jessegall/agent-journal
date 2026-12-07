@@ -125,15 +125,15 @@ final readonly class RoutineContainerOwnership
     }
 
     /** @phpstan-assert-if-false !=null $entry */
-    private function hasNoResolvedEntryForRun(\App\Bus\Routines\Models\RoutineEntry|null $entry, string $runId): bool
+    private function hasNoResolvedEntryForRun(RoutineEntry|null $entry, string $runId): bool
     {
         return $entry === null || $entry->workflow_id !== $runId || $this->hasUnresolvedAttempt($entry);
     }
 
-    /** @param  array<array-key, mixed>  $operationSegments */
-    private function hasInvalidOperationPath(array $operationSegments): bool
+    /** @param  array<array-key, mixed>  $segments */
+    private function hasInvalidOperationPath(array $segments): bool
     {
-        return count($operationSegments) !== 3 || $operationSegments[0] !== 'routine' || ! Str::isUlid($operationSegments[1])
-            || ActionDirection::tryFrom($operationSegments[2]) !== ActionDirection::Forward;
+        return count($segments) !== 3 || $segments[0] !== 'routine' || ! Str::isUlid($segments[1])
+            || ActionDirection::tryFrom($segments[2]) !== ActionDirection::Forward;
     }
 }

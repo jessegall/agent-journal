@@ -48,6 +48,6 @@ trait InsertsRecordSets
      */
     private static function hasRecords(array $records): bool
     {
-        return ! ($records === []);
+        return $records !== [];
     }
 }

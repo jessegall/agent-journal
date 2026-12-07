@@ -181,7 +181,7 @@ final class ActivityMark extends JournalModel implements AuthoredModel, RootMode
     }
 
     /** @phpstan-assert-if-true !=null $this->version */
-    private function hasNewerMark(\Domain\Chat\Dtos\MarkChange $change): bool
+    private function hasNewerMark(MarkChange $change): bool
     {
         return $this->version !== null && $this->version >= $change->version;
     }

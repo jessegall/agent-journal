@@ -39,7 +39,7 @@ final readonly class NotifySignInReceipt implements Listener
         }
     }
 
-    private function isSignInReceipt(\App\States\Engine\Contracts\Work\CommandReceiptEvent $receipt): bool
+    private function isSignInReceipt(CommandReceiptEvent $receipt): bool
     {
         return in_array($receipt->command, [StartSignInCommand::class, SignInAgainCommand::class], true);
     }

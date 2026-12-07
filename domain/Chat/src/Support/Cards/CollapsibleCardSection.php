@@ -42,7 +42,7 @@ final readonly class CollapsibleCardSection implements DockElement
         return [$this->body];
     }
 
-    private function hasMissingTitleOrBody(string $title, \Domain\Chat\Contracts\Docking\DockElement $body): bool
+    private function hasMissingTitleOrBody(string $title, DockElement $body): bool
     {
         return trim($title) === '' || ($body->type()->isContainer() && $body->children() === []);
     }

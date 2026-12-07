@@ -134,7 +134,7 @@ final readonly class ClientDeclarationSet
     public function childrenOf(RegisteredNavigation $parent, array $navigationItems): array
     {
         foreach ($navigationItems as $navigationItem) {
-            if ($this->hasOwnPlacement($navigationItem)) {
+            if ($this->hasRootPosition($navigationItem)) {
                 throw InvalidNavigationDeclaration::rootOnlyOnChild($parent->key, $navigationItem->key);
             }
         }
@@ -266,7 +266,7 @@ final readonly class ClientDeclarationSet
         return $menus;
     }
 
-    private function hasOwnPlacement(\App\Http\Navigation\Declarations\NavigationItem $navigationItem): bool
+    private function hasRootPosition(NavigationItem $navigationItem): bool
     {
         return $navigationItem->group !== null || $navigationItem->isAtBottom;
     }
@@ -277,11 +277,12 @@ final readonly class ClientDeclarationSet
     }
 
     /**
-     * @param  array<array-key, mixed>  $sidebarGroups
+     * @param  array<array-key, mixed>  $groups
+     *
      * @phpstan-assert-if-true !=null $group
      */
-    private static function hasUnknownSidebarGroup(string|null $group, array $sidebarGroups): bool
+    private static function hasUnknownSidebarGroup(string|null $group, array $groups): bool
     {
-        return $group !== null && ! array_key_exists($group, $sidebarGroups);
+        return $group !== null && ! array_key_exists($group, $groups);
     }
 }

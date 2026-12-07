@@ -8,6 +8,7 @@ use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Container\Attributes\Config;
+use PhpOption\Option;
 
 /**
  * The mark the updater leaves on the journal's machine: a random id in the installation folder, and that folder's
@@ -66,7 +67,7 @@ final readonly class MachineMark
      * @param  \PhpOption\Option<*>  $id
      * @param  \PhpOption\Option<*>  $root
      */
-    private function hasIncompleteMark(\PhpOption\Option $id, \PhpOption\Option $root): bool
+    private function hasIncompleteMark(Option $id, Option $root): bool
     {
         return $id->isEmpty() || $root->isEmpty();
     }

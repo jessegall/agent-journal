@@ -68,7 +68,7 @@ final class PhysicalAttempt
             return $this->observed;
         }
 
-        if ($this->hasRejectedCommit($failure)) {
+        if ($this->hasRefusedCommit($failure)) {
             return EffectOutcome::RolledBack;
         }
 
@@ -117,7 +117,7 @@ final class PhysicalAttempt
     private static function isCommitRejection(Throwable $failure): bool
     {
         for ($cause = $failure; $cause !== null; $cause = $cause->getPrevious()) {
-            if (self::wasRejectedByPdoCommit($cause)) {
+            if (self::hasPdoCommitRefusal($cause)) {
                 return true;
             }
         }
@@ -144,18 +144,18 @@ final class PhysicalAttempt
         return $this->isOuter && $this->connection instanceof Connection && $this->transaction->depth() === 1;
     }
 
-    private function didEndAfterCommit(\Illuminate\Database\Connection $connection): bool
+    private function didEndAfterCommit(Connection $connection): bool
     {
         return $this->hasReachedCommit && $this->endedOn($connection);
     }
 
-    private function didEndBeforeCommit(\Illuminate\Database\Connection $connection): bool
+    private function didEndBeforeCommit(Connection $connection): bool
     {
         return $this->observed === EffectOutcome::Unknown && ! $this->hasReachedCommit && $this->endedOn($connection);
     }
 
     /** @phpstan-assert-if-true =\Illuminate\Database\Connection $this->connection */
-    private function hasRejectedCommit(\Throwable $failure): bool
+    private function hasRefusedCommit(Throwable $failure): bool
     {
         return $this->hasReachedCommit && $this->connection instanceof Connection
             && $this->endedOn($this->connection) && self::isCommitRejection($failure);
@@ -179,19 +179,19 @@ final class PhysicalAttempt
     }
 
     /** @phpstan-assert-if-false !=\App\Bus\Contracts\RetriedConflict $cause */
-    private static function isConflictFailure(\Throwable $cause): bool
+    private static function isConflictFailure(Throwable $cause): bool
     {
         return $cause instanceof RetriedConflict || $cause instanceof DeadlockException || self::isDatabaseConflict($cause);
     }
 
     /** @phpstan-assert-if-true =\PDOException $cause */
-    private static function isPdoConflict(\Throwable $cause): bool
+    private static function isPdoConflict(Throwable $cause): bool
     {
         return $cause instanceof PDOException && in_array((string) $cause->getCode(), ['40001', '40P01'], true);
     }
 
     /** @phpstan-assert-if-true =\PDOException $cause */
-    private static function wasRejectedByPdoCommit(\Throwable $cause): bool
+    private static function hasPdoCommitRefusal(Throwable $cause): bool
     {
         return $cause instanceof PDOException && self::isDatabaseConflict($cause)
             && array_any($cause->getTrace(), self::isPdoCommit(...));

@@ -124,7 +124,7 @@ final class ShareGatewayRegistry
         return array_key_exists($key, $this->gatewayClasses);
     }
 
-    private function hasUnavailableGateway(\App\Sharing\Models\ShareGatewayConfiguration $configuration): bool
+    private function hasUnavailableGateway(ShareGatewayConfiguration $configuration): bool
     {
         return $configuration->isDisabled() || ! $this->has($configuration->gateway_key);
     }

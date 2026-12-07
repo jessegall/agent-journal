@@ -80,6 +80,6 @@ final class ToolLine extends Dto
 
     private static function hasChanges(FileChangeList $changes): bool
     {
-        return ! ($changes->changes === []);
+        return $changes->changes !== [];
     }
 }

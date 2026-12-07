@@ -90,7 +90,7 @@ final readonly class MoveOutputHandler implements CommandHandler
         $foregroundSeconds = $run->foreground_seconds;
         $startedAt = $run->started_at;
 
-        if ($this->cannotExtendForeground($startedAt, $foregroundSeconds)) {
+        if ($this->hasRemainingForegroundTime($startedAt, $foregroundSeconds)) {
             throw MoveRefused::beforeDeadline($runId, $foregroundSeconds);
         }
     }
@@ -104,9 +104,9 @@ final readonly class MoveOutputHandler implements CommandHandler
     }
 
     /** @phpstan-assert-if-false !=null $startedAt */
-    private function cannotExtendForeground(\Carbon\CarbonImmutable|null $startedAt, int $foregroundSeconds): bool
+    private function hasRemainingForegroundTime(CarbonImmutable|null $startedAt, int $seconds): bool
     {
         return $startedAt === null
-            || $startedAt->addSeconds($foregroundSeconds)->isAfter(CarbonImmutable::now());
+            || $startedAt->addSeconds($seconds)->isAfter(CarbonImmutable::now());
     }
 }

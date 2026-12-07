@@ -69,7 +69,7 @@ final readonly class RegisteredMenuItem
     }
 
     /** @param  array<array-key, mixed>  $menus */
-    private static function isRegisteredMenu(\App\Http\Navigation\Declarations\MenuItem $item, array $menus): bool
+    private static function isRegisteredMenu(MenuItem $item, array $menus): bool
     {
         return array_key_exists($item->menu, $menus);
     }

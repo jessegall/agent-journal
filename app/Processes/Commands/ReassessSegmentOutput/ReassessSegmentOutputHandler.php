@@ -103,14 +103,15 @@ final readonly class ReassessSegmentOutputHandler implements CommandHandler
      */
     private function hasPairs(array $pairs): bool
     {
-        return ! ($pairs === []);
+        return $pairs !== [];
     }
 
     /**
      * @param  array<array-key, mixed>  $assessedUnder
+     *
      * @phpstan-assert-if-false !=array{} $assessedUnder
      */
-    private function hasDifferentAssessmentContract(array $assessedUnder, \App\Processes\Dtos\ApprovedPair $pair): bool
+    private function hasDifferentAssessmentContract(array $assessedUnder, ApprovedPair $pair): bool
     {
         return $assessedUnder === [] || $assessedUnder[0]->digest() !== $pair->contract->digest();
     }

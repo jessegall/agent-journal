@@ -53,7 +53,7 @@ final readonly class RoutineDataCodec extends PayloadCodec
     }
 
     /** @param  array<array-key, mixed>  $payload */
-    private function hasChangedPayload(\Spatie\LaravelData\Data $data, array $payload): bool
+    private function hasChangedPayload(Data $data, array $payload): bool
     {
         return RoutinePayload::canonical($data->toArray()) !== RoutinePayload::canonical($payload);
     }

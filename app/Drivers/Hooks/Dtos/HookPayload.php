@@ -294,9 +294,9 @@ final class HookPayload extends Dto
         return $this->toolInput instanceof Optional;
     }
 
-    /** @phpstan-assert-if-true \Spatie\LaravelData\Optional $hookField */
-    private function isOptionalField(\Spatie\LaravelData\Optional|string $hookField): bool
+    /** @phpstan-assert-if-true Optional $field */
+    private function isOptionalField(Optional|string $field): bool
     {
-        return $hookField instanceof Optional;
+        return $field instanceof Optional;
     }
 }

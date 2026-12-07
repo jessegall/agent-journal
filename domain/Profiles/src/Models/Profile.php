@@ -333,7 +333,7 @@ final class Profile extends JournalModel implements RootModel
     }
 
     /** @param  \PhpOption\Option<*>  $known */
-    private function isRemovingSkillOverride(\PhpOption\Option $known, \App\Skills\Enums\SkillAccess $access): bool
+    private function isRemovingSkillOverride(Option $known, SkillAccess $access): bool
     {
         return $known->isDefined() && $access === SkillAccess::Access;
     }

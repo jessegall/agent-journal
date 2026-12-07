@@ -30,7 +30,7 @@ final readonly class CommandTransaction implements CommandTransactionContract
         }
     }
 
-    private function hasNoCurrentTransaction(\Illuminate\Database\Connection $connection): bool
+    private function hasNoCurrentTransaction(Connection $connection): bool
     {
         return ! $this->currentTransaction->isActive()
             || $connection !== $this->database

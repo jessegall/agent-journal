@@ -7,6 +7,7 @@ namespace App\Drivers\Routines\Actions;
 use App\Bus\Routines\ActionResult;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Docker\Contracts\DockerApi;
+use App\Docker\Dtos\ContainerInspection;
 use App\Drivers\AgentContainerService;
 use App\Drivers\Routines\Actions\Data\StartContainer;
 use App\Drivers\Routines\Data\ContainerReference;
@@ -72,13 +73,13 @@ final readonly class HandleStartContainer
     }
 
     /** @phpstan-assert-if-false !=null $reported */
-    private function hasNoMatchingContainer(\App\Docker\Dtos\ContainerInspection|null $reported, string $digest): bool
+    private function hasNoMatchingContainer(ContainerInspection|null $reported, string $digest): bool
     {
         return $reported === null || ! $reported->matchesStart($digest);
     }
 
     /** @phpstan-assert-if-false !=null $after */
-    private function hasNoRunningMatch(\App\Docker\Dtos\ContainerInspection|null $after, string $digest): bool
+    private function hasNoRunningMatch(ContainerInspection|null $after, string $digest): bool
     {
         return $after === null || ! $after->isRunning() || ! $after->matchesStart($digest);
     }

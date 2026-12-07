@@ -59,7 +59,7 @@ final readonly class RecordGatewayHealthHandler extends SharingCommandHandler
         $installation->pauseFor($runId);
     }
 
-    private function isHealthy(\App\Sharing\Commands\RecordGatewayHealth\RecordGatewayHealthCommand $command): bool
+    private function isHealthy(RecordGatewayHealthCommand $command): bool
     {
         return (bool) ($command->isHealthy);
     }

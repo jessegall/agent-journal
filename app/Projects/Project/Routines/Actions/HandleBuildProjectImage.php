@@ -7,6 +7,7 @@ namespace App\Projects\Project\Routines\Actions;
 use App\Bus\Routines\ActionResult;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Docker\Contracts\DockerApi;
+use App\Docker\Dtos\DockerfileImage;
 use App\Docker\Exceptions\ImageBuildFailed;
 use App\Projects\Project\ProjectFolderService;
 use App\Projects\Project\Routines\Actions\Data\BuildProjectImage;
@@ -33,10 +34,9 @@ final readonly class HandleBuildProjectImage
     }
 
     private function hasDifferentImageName(
-        \App\Docker\Dtos\DockerfileImage $image,
-        \App\Projects\Project\Routines\Actions\Data\BuildProjectImage $action,
-    ): bool
-    {
+        DockerfileImage $image,
+        BuildProjectImage $action,
+    ): bool {
         return $image->name() !== $action->image;
     }
 }

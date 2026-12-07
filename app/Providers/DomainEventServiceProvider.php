@@ -264,16 +264,16 @@ final class DomainEventServiceProvider extends EventServiceProvider
         ];
     }
 
-    /** @phpstan-assert-if-true !array{} $stateEventEntries */
-    private function hasStateEventEntries(mixed $stateEventEntries): bool
+    /** @phpstan-assert-if-true !array{} $eventEntries */
+    private function hasStateEventEntries(mixed $eventEntries): bool
     {
-        return ! ($stateEventEntries === []);
+        return $eventEntries !== [];
     }
 
     /** @param  array<array-key, mixed>  $events */
-    private function hasStaleStateEvents(array $events, \App\States\Declarations\StateEventRegistry $states): bool
+    private function hasStaleStateEvents(array $events, StateEventRegistry $states): bool
     {
-        return (Option::fromArraysValue($events, self::STATE_EVENTS)->getOrElse([])) !== $states->cacheEntries();
+        return Option::fromArraysValue($events, self::STATE_EVENTS)->getOrElse([]) !== $states->cacheEntries();
     }
 
     /** @phpstan-assert-if-false =array<array-key, mixed> $cache */

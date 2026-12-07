@@ -119,7 +119,7 @@ abstract class SkillsPageLayout extends ListPageLayout
         };
     }
 
-    private function isSkillOn(\App\Http\View\Skills\SkillItem $item): bool
+    private function isSkillOn(SkillItem $item): bool
     {
         return (bool) ($item->isOn);
     }

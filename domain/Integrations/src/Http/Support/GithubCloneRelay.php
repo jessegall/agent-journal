@@ -106,17 +106,17 @@ final readonly class GithubCloneRelay
         return $import;
     }
 
-    private function hasDifferentImportId(\Domain\Integrations\Models\GithubImport $import, string $importId): bool
+    private function hasDifferentImportId(GithubImport $import, string $importId): bool
     {
         return $import->id !== $importId;
     }
 
-    private function hasUnknownGitService(\Illuminate\Http\Request $request): bool
+    private function hasUnknownGitService(Request $request): bool
     {
         return $request->string('service')->toString() !== 'git-upload-pack';
     }
 
-    private function exceedsRequestSizeLimit(\Illuminate\Http\Request $request): bool
+    private function exceedsRequestSizeLimit(Request $request): bool
     {
         return strlen($request->getContent()) > self::BODY_LIMIT;
     }

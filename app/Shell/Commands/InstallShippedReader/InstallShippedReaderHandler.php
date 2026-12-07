@@ -132,7 +132,7 @@ final readonly class InstallShippedReaderHandler implements CommandHandler
         return new ApproveRuleProposalCommand($proposal->id, $approval);
     }
 
-    private function hasApprovedRule(\App\Shell\Data\ShellRule $core): bool
+    private function hasApprovedRule(ShellRule $core): bool
     {
         return $this->rules->approvedFor($core->operation()) !== [];
     }

@@ -6,6 +6,7 @@ namespace Domain\Profiles\Scripts;
 
 use App\Access\Contracts\ReadEntitlementRegistry;
 use App\Access\Data\ResourceRequest;
+use App\Access\Dtos\AccessDecision;
 use App\Access\Dtos\AccessOperationDeclaration;
 use App\Access\Enums\ReadEntitlementType;
 use App\Actors\Contracts\AgentTextRenderer;
@@ -76,7 +77,7 @@ final readonly class ProfileInstructionChecker implements InstructionRefusalChec
         return null;
     }
 
-    private function hasAllowedInstruction(\App\Access\Dtos\AccessDecision $decision): bool
+    private function hasAllowedInstruction(AccessDecision $decision): bool
     {
         return (bool) ($decision->isAllowed);
     }

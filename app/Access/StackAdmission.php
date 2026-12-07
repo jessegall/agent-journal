@@ -139,7 +139,7 @@ final class StackAdmission implements StackAdmissionContract
      */
     private function hasRemaining(array $remaining): bool
     {
-        return ! ($remaining === []);
+        return $remaining !== [];
     }
 
     private function hasOpenAdmission(string $sessionId): bool

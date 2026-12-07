@@ -14,6 +14,7 @@ use App\Http\Requests\Agents\AgentsRequest;
 use App\Http\View\Agents\AgentListItemData;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\States\AgentState;
 use App\States\Contracts\Work\CurrentState;
 use App\States\Data\StackTarget;
 use App\States\StopHoldState;
@@ -106,7 +107,7 @@ final class AgentRunFactListResolver extends PageDataResolver
     }
 
     /** @phpstan-assert-if-true =\App\States\StopHoldState $hold */
-    private function hasStopHoldId(\App\States\AgentState|null $hold = null): bool
+    private function hasStopHoldId(AgentState|null $hold = null): bool
     {
         return $hold instanceof StopHoldState && $hold->holdId() !== '';
     }

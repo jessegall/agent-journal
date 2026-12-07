@@ -133,6 +133,6 @@ final readonly class PendingFactDeliverer
      */
     private function hasRecordIds(array $ids): bool
     {
-        return ! ($ids === []);
+        return $ids !== [];
     }
 }

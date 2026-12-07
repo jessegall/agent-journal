@@ -69,7 +69,7 @@ final readonly class QuestionNotificationTargetQuery implements NotificationTarg
     }
 
     /** @param  array<array-key, mixed>  $attached */
-    private function isAttachedInbox(\Domain\Questions\Dtos\QuestionSummary $question, array $attached): bool
+    private function isAttachedInbox(QuestionSummary $question, array $attached): bool
     {
         return in_array($question->inboxId, $attached, true);
     }

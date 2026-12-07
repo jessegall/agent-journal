@@ -33,7 +33,7 @@ final readonly class DockIdentity implements Identifiable
     }
 
     /** @phpstan-assert-if-true self $source */
-    private static function isDockIdentity(\App\Support\Eloquent\Contracts\Identifiable $source): bool
+    private static function isDockIdentity(Identifiable $source): bool
     {
         return $source instanceof self;
     }

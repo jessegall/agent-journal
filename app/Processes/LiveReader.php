@@ -157,7 +157,7 @@ final readonly class LiveReader
      */
     private function hasPairs(array $pairs): bool
     {
-        return ! ($pairs === []);
+        return $pairs !== [];
     }
 
     /** @phpstan-assert-if-true !'' $bytes */

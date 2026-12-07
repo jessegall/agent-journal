@@ -20,7 +20,7 @@ final class AgentProjectChangeData extends Data
     }
 
     /** @phpstan-assert-if-false !=null $previous */
-    private function hasNoConsecutiveRevision(\App\Agents\Data\AgentProjectChangeData|null $previous = null): bool
+    private function hasNoConsecutiveRevision(AgentProjectChangeData|null $previous = null): bool
     {
         return $previous === null || $previous->revision !== $this->revision - 1;
     }

@@ -185,22 +185,21 @@ final readonly class CommandAuthorizer
     }
 
     private function canAuthorizeWithoutRecord(
-        \App\Bus\Attributes\Authorize $authorize,
-        \App\Bus\CommandCall $call,
-    ): bool
-    {
+        Authorize $authorize,
+        CommandCall $call,
+    ): bool {
         return ! self::needsRecord($authorize) && $this->isChecked($call->name(), $authorize);
     }
 
     /**
      * @param  \App\Bus\Contracts\Command<*>  $command
+     *
      * @phpstan-assert-if-false !=null $authorize
      */
     private function needsNoRecordAuthorization(
-        \App\Bus\Attributes\Authorize|null $authorize,
-        \App\Bus\Contracts\Command $command,
-    ): bool
-    {
+        Authorize|null $authorize,
+        Command $command,
+    ): bool {
         return $authorize === null || ! self::needsRecord($authorize) || ! $this->isChecked($command::class, $authorize);
     }
 }

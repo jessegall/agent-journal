@@ -111,7 +111,7 @@ final readonly class CommandPermissionQuery implements CommandPermissionResolver
         return $authority instanceof StartProfileAuthority;
     }
 
-    private function isCurrentActor(\App\Actors\ActorReference $actor): bool
+    private function isCurrentActor(ActorReference $actor): bool
     {
         return $this->actors->hasActor() && $this->actors->actor()->isSameAs($actor);
     }

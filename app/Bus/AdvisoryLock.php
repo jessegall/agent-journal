@@ -189,6 +189,6 @@ final readonly class AdvisoryLock
      */
     private function hasNames(array $names): bool
     {
-        return ! ($names === []);
+        return $names !== [];
     }
 }

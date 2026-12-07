@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Drivers\Routines\Actions;
 
+use App\Agents\Models\AgentSession;
 use App\Bus\Routines\ActionResult;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Drivers\Routines\Actions\Data\RemoveWorkContainer;
+use App\Drivers\Routines\Data\WorkHost;
 use App\Drivers\Routines\WorkContainerPreparation;
 use App\Sessions\SessionDriverLock;
 
@@ -47,10 +49,9 @@ final readonly class HandleRemoveWorkContainer
 
     /** @phpstan-assert-if-false !=null $session */
     private function hasNoEndedContainerOwner(
-        \App\Agents\Models\AgentSession|null $session,
-        \App\Drivers\Routines\Data\WorkHost $host,
-    ): bool
-    {
+        AgentSession|null $session,
+        WorkHost $host,
+    ): bool {
         return $session === null || ! $session->hasEnded() || $session->work_container_id !== $host->id
             || $session->work_container_generation !== $host->generation;
     }

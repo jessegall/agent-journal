@@ -205,7 +205,7 @@ final class ConditionParser
     }
 
     /** @phpstan-assert-if-false !=null $token */
-    private function hasInvalidLiteral(?string $token = null): bool
+    private function hasInvalidLiteral(string|null $token = null): bool
     {
         return $token === null || preg_match(self::LITERAL, $token) !== 1 || ! json_validate($token);
     }

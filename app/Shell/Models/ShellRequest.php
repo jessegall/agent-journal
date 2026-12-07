@@ -494,7 +494,7 @@ final class ShellRequest extends JournalModel implements ProjectOwned, RootModel
         return $this->hasManyThrough(RuleProposalRevision::class, RuleProposal::class, 'shell_request_id', 'rule_proposal_id');
     }
 
-    private function hasPendingDeclaration(\App\Shell\Models\RuleProposal $proposal): bool
+    private function hasPendingDeclaration(RuleProposal $proposal): bool
     {
         return $this->status === RequestStatus::CollectingDeclaration && $proposal->status === ProposalStatus::Pending;
     }

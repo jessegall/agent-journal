@@ -32,7 +32,7 @@ final readonly class ProposalCheck
         }
     }
 
-    private function requiresContract(\App\Shell\Data\ShellRule $rule, bool $isHeldForReader): bool
+    private function requiresContract(ShellRule $rule, bool $isHeldForReader): bool
     {
         return ! $rule->hasContract() && ($isHeldForReader || $this->rules->coversAsCheck($rule));
     }

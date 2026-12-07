@@ -113,6 +113,6 @@ final class TextAnchor extends Data
 
     private function hasQuote(): bool
     {
-        return ! ($this->quote === '');
+        return $this->quote !== '';
     }
 }

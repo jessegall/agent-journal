@@ -276,7 +276,7 @@ final class HooksServiceProvider extends ServiceProvider
     }
 
     /** @param  \App\Support\Reflection\Reflector<*>  $type */
-    private static function hasInvalidStateType(\App\Support\Reflection\Reflector $type): bool
+    private static function hasInvalidStateType(Reflector $type): bool
     {
         return ! $type->isSubclassOf(AgentState::class)
             || ! StateBuilder::startsFrom($type->name(), SessionStart::class);

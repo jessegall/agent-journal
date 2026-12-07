@@ -87,6 +87,6 @@ abstract class PublicationResource extends JournalResource
 
     private function hasNextActions(ToolResult $page): bool
     {
-        return ! ($page->nextActions === []);
+        return $page->nextActions !== [];
     }
 }

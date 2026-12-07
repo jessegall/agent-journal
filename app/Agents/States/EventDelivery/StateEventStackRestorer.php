@@ -103,12 +103,12 @@ final readonly class StateEventStackRestorer
     }
 
     /**
-     * @param  array<array-key, mixed>  $typeKeys
+     * @param  array<array-key, mixed>  $keys
      *
-     * @phpstan-assert-if-true !array{} $typeKeys
+     * @phpstan-assert-if-true !array{} $keys
      */
-    private function hasStateTypes(array $typeKeys): bool
+    private function hasStateTypes(array $keys): bool
     {
-        return ! ($typeKeys === []);
+        return $keys !== [];
     }
 }

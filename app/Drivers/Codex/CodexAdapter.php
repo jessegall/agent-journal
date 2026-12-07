@@ -41,6 +41,7 @@ use App\States\HookReply;
 use App\Support\Files\Enums\FileAccess;
 use App\Support\Inputs\Data\DriverToolInput;
 use App\Support\Inputs\Data\HookIdentity;
+use Spatie\LaravelData\Optional;
 
 /**
  * Reads Codex's hook payloads into the journal's inputs and renders its answers as Codex replies. Codex takes a
@@ -328,11 +329,10 @@ final readonly class CodexAdapter implements DriverAdapter
 
     /** @phpstan-assert-if-false =string $printed */
     private function hasNoSuccessfulShellOutput(
-        \App\Drivers\Codex\Enums\CodexTool|null $tool,
-        array|\Spatie\LaravelData\Optional|string|null $printed,
-        \App\Drivers\Hooks\Enums\ToolOutcome $outcome,
-    ): bool
-    {
+        CodexTool|null $tool,
+        array|Optional|string|null $printed,
+        ToolOutcome $outcome,
+    ): bool {
         return $tool?->isShell() !== true || ! is_string($printed) || $outcome === ToolOutcome::Failed;
     }
 
@@ -342,7 +342,7 @@ final readonly class CodexAdapter implements DriverAdapter
         return (int) $exit[1] === 0;
     }
 
-    private function isJournalToolCall(\App\Drivers\Hooks\Dtos\HookPayload $hookInput): bool
+    private function isJournalToolCall(HookPayload $hookInput): bool
     {
         return $this->journalTools->names($hookInput->toolNameText()) || $this->isBoostSearch($hookInput);
     }

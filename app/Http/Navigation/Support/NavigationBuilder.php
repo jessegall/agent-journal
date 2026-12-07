@@ -17,6 +17,7 @@ use App\Support\Declarations\RegisteredNavigation;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Route;
 use PhpOption\Option;
 use Psr\Log\LoggerInterface;
 use Spatie\LaravelData\Optional;
@@ -245,7 +246,7 @@ final readonly class NavigationBuilder implements NavigationRecordsContract
     /** @phpstan-assert-if-true !array{} $query */
     private function hasQuery(mixed $query): bool
     {
-        return ! ($query === []);
+        return $query !== [];
     }
 
     /**
@@ -255,7 +256,7 @@ final readonly class NavigationBuilder implements NavigationRecordsContract
      */
     private function hasBestMatch(array $best): bool
     {
-        return ! ($best === []);
+        return $best !== [];
     }
 
     private function hasNoMatch(int $score): bool
@@ -265,6 +266,7 @@ final readonly class NavigationBuilder implements NavigationRecordsContract
 
     /**
      * @param  array<array-key, mixed>  $rank
+     *
      * @phpstan-assert-if-false !=null $bestRank
      */
     private function hasBetterRank(array|null $bestRank, array $rank): bool
@@ -274,10 +276,9 @@ final readonly class NavigationBuilder implements NavigationRecordsContract
 
     /** @phpstan-assert-if-false !=null $route */
     private function hasDifferentRoute(
-        \App\Support\Declarations\RegisteredNavigation $navigation,
-        \Illuminate\Routing\Route|null $route = null,
-    ): bool
-    {
+        RegisteredNavigation $navigation,
+        Route|null $route = null,
+    ): bool {
         return $navigation->routeName === null || $route === null || $route->getName() !== $navigation->routeName;
     }
 

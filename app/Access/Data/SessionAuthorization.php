@@ -82,7 +82,7 @@ final class SessionAuthorization extends Data
     public function without(array $refused): self
     {
         foreach ($refused as $grant) {
-            if (! $this->hasWithheldGrant($grant)) {
+            if (! $this->hasRefusedGrant($grant)) {
                 throw GrantNotRefused::for($grant->policy, $grant->access);
             }
         }
@@ -135,7 +135,7 @@ final class SessionAuthorization extends Data
             throw ProfilePolicyRefused::dispatchConflict($key);
         }
 
-        if ($this->cannotEnableNativeDispatch($canDispatchNative, $authorization)) {
+        if ($this->hasNativeDispatchWithoutJournal($canDispatchNative, $authorization)) {
             throw ProfilePolicyRefused::dispatchConflict($key);
         }
 
@@ -217,7 +217,7 @@ final class SessionAuthorization extends Data
         return AllowedNameList::only($targets);
     }
 
-    private function hasWithheldGrant(RefusedGrant $grant): bool
+    private function hasRefusedGrant(RefusedGrant $grant): bool
     {
         return array_any($this->grants, fn (PolicyGrant $held) => $grant->withholds($held));
     }
@@ -356,25 +356,24 @@ final class SessionAuthorization extends Data
     }
 
     /** @phpstan-assert-if-true =true $canDispatch */
-    private function shouldRemoveDispatchRefusal(null|bool $canDispatch = null): bool
+    private function shouldRemoveDispatchRefusal(bool|null $canDispatch = null): bool
     {
         return $canDispatch === true && in_array(DispatchSubagentCommand::class, $this->refusedCommands, true);
     }
 
-    private function cannotEnableNativeDispatch(
+    private function hasNativeDispatchWithoutJournal(
         bool $canDispatchNative,
-        \App\Access\Data\SessionAuthorization $authorization,
-    ): bool
-    {
+        SessionAuthorization $authorization,
+    ): bool {
         return $canDispatchNative && ! $authorization->permitsJournalDispatch();
     }
 
-    private function losesJournalDispatch(\App\Access\Data\SessionAuthorization $other): bool
+    private function losesJournalDispatch(SessionAuthorization $other): bool
     {
         return $other->permitsJournalDispatch() && ! $this->permitsJournalDispatch();
     }
 
-    private function losesNativeDispatch(\App\Access\Data\SessionAuthorization $other): bool
+    private function losesNativeDispatch(SessionAuthorization $other): bool
     {
         return $other->canDispatchNativeSubagents && ! $this->canDispatchNativeSubagents;
     }

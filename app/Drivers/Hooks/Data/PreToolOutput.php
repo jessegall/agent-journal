@@ -47,6 +47,6 @@ final class PreToolOutput extends Data
      */
     private static function hasHookContext(array $context): bool
     {
-        return ! ($context === []);
+        return $context !== [];
     }
 }

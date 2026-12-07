@@ -136,7 +136,7 @@ final class RecordedRequest extends Dto
     /** @phpstan-assert-if-true !array{} $fields */
     private static function hasFields(mixed $fields): bool
     {
-        return ! ($fields === []);
+        return $fields !== [];
     }
 
     /** @phpstan-assert-if-false !=null $contentType */

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Access\StateEvents;
 
 use App\Access\Dtos\FrameGrant;
+use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\AgentContext;
 use App\Sessions\Contracts\AgentCallContext;
@@ -190,19 +191,20 @@ final class StateEventScope
     }
 
     /** @phpstan-assert-if-true !=null $audience */
-    private function hasCurrentAudience(\App\Access\StateEvents\StateEventAudience|null $audience = null): bool
+    private function hasCurrentAudience(StateEventAudience|null $audience = null): bool
     {
         return $audience !== null && $this->isCurrent($audience);
     }
 
     /** @param  \PhpOption\Option<*>  $context */
-    private function hasNoMatchingAgent(\PhpOption\Option $context, \App\Actors\ActorReference $actor): bool
+    private function hasNoMatchingAgent(Option $context, ActorReference $actor): bool
     {
         return $context->isEmpty() || ! $actor->isAgentOf($context->get()->agentId);
     }
 
     /**
      * @param  array<array-key, mixed>  $targets
+     *
      * @phpstan-assert-if-false !=array{} $targets
      */
     private function hasNoDeliveryAudience(array $targets): bool

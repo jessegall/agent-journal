@@ -8,6 +8,8 @@ use App\Bus\Routines\ActionResult;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Docker\Contracts\DockerApi;
 use App\Docker\Dtos\Container;
+use App\Docker\Dtos\ContainerInspection;
+use App\Docker\Dtos\ContainerStart;
 use App\Docker\Exceptions\MountsRefused;
 use App\Drivers\Routines\Actions\Data\CheckMount;
 use App\Drivers\Routines\Data\ContainerReference;
@@ -41,11 +43,10 @@ final readonly class HandleCheckMount
 
     /** @phpstan-assert-if-false !=null $reported */
     private function hasNoMatchingContainer(
-        \App\Docker\Dtos\ContainerInspection|null $reported,
-        \App\Drivers\Routines\Data\ContainerReference $container,
-        \App\Docker\Dtos\ContainerStart $start,
-    ): bool
-    {
+        ContainerInspection|null $reported,
+        ContainerReference $container,
+        ContainerStart $start,
+    ): bool {
         return $reported === null || $reported->id !== $container->id || ! $reported->matchesStart($start->digest());
     }
 }

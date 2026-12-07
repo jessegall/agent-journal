@@ -62,7 +62,7 @@ final readonly class SelectProject
     {
         $isGuest = $this->actors->hasActor() && $this->actors->authority() instanceof InboxMemberAuthority;
 
-        if ($this->cannotSelectProject($isGuest, $projectId)) {
+        if ($this->hasUnavailableProject($isGuest, $projectId)) {
             throw ProjectUnavailable::forChoice();
         }
     }
@@ -81,7 +81,7 @@ final readonly class SelectProject
         return array_any($this->projects->resolve(), static fn (ProjectData $project) => $project->id === $projectId);
     }
 
-    private function cannotSelectProject(bool $isGuest, string $projectId): bool
+    private function hasUnavailableProject(bool $isGuest, string $projectId): bool
     {
         return $isGuest || ! Str::isUlid($projectId) || ! $this->isListed($projectId);
     }

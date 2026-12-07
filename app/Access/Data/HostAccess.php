@@ -90,7 +90,7 @@ final class HostAccess extends Data
         return array_any($this->accesses, fn (AccessType $access) => $access->changesFiles());
     }
 
-    private function hasDifferentResourceType(\App\Access\Data\ResourceRequest $resource): bool
+    private function hasDifferentResourceType(ResourceRequest $resource): bool
     {
         return $resource->type !== $this->type;
     }

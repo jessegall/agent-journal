@@ -93,10 +93,9 @@ final class ProjectCloneRoutine extends Routine implements PipelineRoutine
 
     /** @phpstan-assert-if-false !=null $notice */
     private function hasNoProgressChange(
-        \App\Projects\Project\Routines\Data\ProjectProgress|null $notice,
-        \App\Projects\Project\Routines\Data\RunningProjectCommand $running,
-    ): bool
-    {
+        ProjectProgress|null $notice,
+        RunningProjectCommand $running,
+    ): bool {
         return $notice === null || ! $running->hasChanged($notice);
     }
 }

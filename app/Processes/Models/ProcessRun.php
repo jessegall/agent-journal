@@ -1014,7 +1014,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
         return $admission->unclassifiedPrograms !== [];
     }
 
-    private function isAudienceActor(\App\Actors\ActorReference $member, \App\Actors\ActorReference $actor): bool
+    private function isAudienceActor(ActorReference $member, ActorReference $actor): bool
     {
         return $member->type === $actor->type && $member->id === $actor->id;
     }
@@ -1030,6 +1030,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
 
     /**
      * @param  array<array-key, mixed>  $audience
+     *
      * @phpstan-assert-if-true !=array{} $audience
      * @phpstan-assert-if-true !=null $this->outcome_user_id
      */

@@ -83,7 +83,7 @@ final readonly class ShellRuleProposalService
         return $revision;
     }
 
-    private function hasNoRevision(\App\Shell\Models\RuleProposal $proposal): bool
+    private function hasNoRevision(RuleProposal $proposal): bool
     {
         return $proposal->current_revision === 0;
     }

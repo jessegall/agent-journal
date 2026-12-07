@@ -38,6 +38,6 @@ final class ServiceLogResolver extends PageDataResolver
     /** @phpstan-assert-if-true !'' $service */
     private function hasService(string $service): bool
     {
-        return ! ($service === '');
+        return $service !== '';
     }
 }

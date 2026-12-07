@@ -68,6 +68,7 @@ final readonly class Scoped
 
     /**
      * @param  array<array-key, mixed>  $given
+     *
      * @phpstan-assert-if-true =array<array-key, mixed> $modelsOrScopes
      * @phpstan-assert-if-true =array{} $given
      */

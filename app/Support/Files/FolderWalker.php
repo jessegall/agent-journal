@@ -255,7 +255,7 @@ final readonly class FolderWalker
 
     private function hasRelativePath(FilePath $pattern): bool
     {
-        return ! ($pattern->relative === '');
+        return $pattern->relative !== '';
     }
 
     /** @param  array<array-key, mixed>  $names */

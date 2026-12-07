@@ -112,7 +112,7 @@ final class IntegrationAccount extends JournalModel implements RootModel
         $query->where('provider', $provider->value);
     }
 
-    private function hasDifferentRemoteAccount(\Domain\Integrations\Dtos\VerifiedCredential $credential): bool
+    private function hasDifferentRemoteAccount(VerifiedCredential $credential): bool
     {
         return $this->exists && $this->remote_id !== $credential->remoteId;
     }

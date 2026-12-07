@@ -124,7 +124,7 @@ final readonly class SetSettingHandler implements CommandHandler
     }
 
     /** @phpstan-assert-if-false !=\App\Settings\Dtos\IntegerChoiceValue $value */
-    private function isChoiceValue(\App\Settings\Contracts\SettingValue $value): bool
+    private function isChoiceValue(SettingValue $value): bool
     {
         return $value instanceof IntegerChoiceValue || $value instanceof TextChoiceValue;
     }

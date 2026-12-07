@@ -159,9 +159,8 @@ final class KeptReplyOrigin implements ResultOrigin
 
     /** @phpstan-assert-if-true =\App\States\Decisions\StateReplyDecision $control */
     private function isDelegatedDecision(
-        \App\States\Decisions\ContextLine|\App\States\Decisions\MessageLine|\App\States\Decisions\StateReplyDecision $control,
-    ): bool
-    {
+        ContextLine|MessageLine|StateReplyDecision $control,
+    ): bool {
         return $control instanceof StateReplyDecision && $control->replyType() === ReplyType::Delegate;
     }
 }

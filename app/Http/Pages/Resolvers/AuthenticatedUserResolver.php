@@ -6,7 +6,6 @@ namespace App\Http\Pages\Resolvers;
 
 use App\Access\Models\User;
 use App\Resolvers\Access\UserResolver;
-use App\Support\Reflection\Reflector;
 use App\Support\Resolver\AbstractResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Auth\Guard;
@@ -38,13 +37,16 @@ final class AuthenticatedUserResolver extends AbstractResolver
     {
         $signedIn = $this->guard->user();
 
-        if ($signedIn === null) {
+        if (! $this->isSignedInUser($signedIn)) {
             return None::create();
         }
 
-        $type = Reflector::of(User::class);
-        $user = $type->asInstance($signedIn);
+        return UserResolver::option($signedIn->id)->resolve();
+    }
 
-        return $user->flatMap(static fn (User $actor): Option => UserResolver::option($actor->id)->resolve());
+    /** @phpstan-assert-if-true User $signedIn */
+    private function isSignedInUser(mixed $signedIn): bool
+    {
+        return $signedIn instanceof User;
     }
 }

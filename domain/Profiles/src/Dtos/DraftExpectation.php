@@ -61,20 +61,18 @@ final class DraftExpectation extends Dto
     }
 
     private function namesRequestedProfile(
-        \Domain\Profiles\Dtos\ExpectedDraftRevision $expected,
-        \App\Sessions\Support\StartProfileKey $profile,
-    ): bool
-    {
+        ExpectedDraftRevision $expected,
+        StartProfileKey $profile,
+    ): bool {
         return $expected->profile->key === $profile->key;
     }
 
     /** @param  array<array-key, mixed>  $revisions */
     private static function hasInvalidRevision(
         string $revision,
-        \App\Sessions\Support\StartProfileKey $key,
+        StartProfileKey $key,
         array $revisions,
-    ): bool
-    {
+    ): bool {
         return ! ctype_digit($revision) || array_key_exists($key->key, $revisions);
     }
 }

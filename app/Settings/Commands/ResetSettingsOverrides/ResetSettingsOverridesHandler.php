@@ -9,6 +9,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Settings\Commands\SetSetting\SetSettingCommand;
 use App\Settings\Contracts\SettingsCatalogue;
 use App\Settings\Data\SettingData;
+use App\Settings\Data\SettingGroupData;
 use App\Settings\Data\SettingsChange;
 use App\Settings\Dtos\InheritedSettingValue;
 use App\Settings\Dtos\SettingReference;
@@ -67,10 +68,9 @@ final readonly class ResetSettingsOverridesHandler implements CommandHandler
     }
 
     private function isSelectedGroup(
-        \App\Settings\Data\SettingGroupData $group,
-        \App\Settings\Commands\ResetSettingsOverrides\ResetSettingsOverridesCommand $command,
-    ): bool
-    {
+        SettingGroupData $group,
+        ResetSettingsOverridesCommand $command,
+    ): bool {
         return $group->identity->key === $command->group;
     }
 }

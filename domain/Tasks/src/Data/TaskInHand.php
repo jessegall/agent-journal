@@ -98,9 +98,9 @@ final class TaskInHand extends Data implements HeldItem
         $this->toolUsesSinceLog = 0;
     }
 
-    /** @param  array<array-key, mixed>  $assignmentIds */
-    private function hasCurrentAssignment(array $assignmentIds): bool
+    /** @param  array<array-key, mixed>  $ids */
+    private function hasCurrentAssignment(array $ids): bool
     {
-        return in_array($this->assignmentId, $assignmentIds, true);
+        return in_array($this->assignmentId, $ids, true);
     }
 }

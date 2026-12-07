@@ -479,77 +479,76 @@ final readonly class AgentStack implements HookResponder
     }
 
     /** @phpstan-assert-if-false !=null $bottom */
-    private function hasNoLiveBottom(\App\States\Frames\Frame|null $bottom = null): bool
+    private function hasNoLiveBottom(Frame|null $bottom = null): bool
     {
         return $bottom === null || ! $bottom->isBottom() || ! $bottom->isLive();
     }
 
-    private function isActiveFrame(\App\States\Frames\Frame $frame): bool
+    private function isActiveFrame(Frame $frame): bool
     {
         return $frame->isLive() && ! $frame->state instanceof PassiveState;
     }
 
-    private function isLiveTurnFrame(\App\States\Frames\Frame $frame): bool
+    private function isLiveTurnFrame(Frame $frame): bool
     {
         return $frame->state instanceof TurnState && $frame->isLive();
     }
 
-    private function canAcknowledgeContext(\App\States\Frames\Frame $frame): bool
+    private function canAcknowledgeContext(Frame $frame): bool
     {
         return $frame->isLive() && $frame->state instanceof AcknowledgesContextLine;
     }
 
-    private function isLiveHold(\App\States\Frames\Frame $frame): bool
+    private function isLiveHold(Frame $frame): bool
     {
         return $frame->isLive() && $frame->state instanceof WorkHold;
     }
 
     /** @phpstan-assert-if-true =\App\States\Contracts\Work\InstructingState $state */
-    private function hasRequestedInstructions(bool $isRequested, \App\States\AgentState $state): bool
+    private function hasRequestedInstructions(bool $isRequested, AgentState $state): bool
     {
         return $isRequested && $state instanceof InstructingState;
     }
 
     /** @phpstan-assert-if-false !=null $lifted */
-    private function canKeepCurrentTop(\App\States\Frames\Frame|null $lifted = null): bool
+    private function canKeepCurrentTop(Frame|null $lifted = null): bool
     {
         return $lifted === null || $lifted->id === $this->top()->id;
     }
 
-    private function shouldKeepFrame(\App\States\Frames\Frame $held): bool
+    private function shouldKeepFrame(Frame $held): bool
     {
         return $held->isBottom() || ! $held->isFinished();
     }
 
-    private function survivesCleanup(\App\States\Frames\Frame $frame): bool
+    private function survivesCleanup(Frame $frame): bool
     {
         return $frame->isBottom() || $frame->isLive();
     }
 
     private function hasNoUncoveredWork(
-        \App\States\Frames\Frame $top,
+        Frame $top,
         bool $wasHeld,
-        \App\States\Frames\Frame $previousTop,
-        bool $coverRemoved,
-    ): bool
-    {
-        return $top->isBottom() || ! $wasHeld || $previousTop->id === $top->id || ! $coverRemoved;
+        Frame $previousTop,
+        bool $wasCoverRemoved,
+    ): bool {
+        return $top->isBottom() || ! $wasHeld || $previousTop->id === $top->id || ! $wasCoverRemoved;
     }
 
     /** @phpstan-assert-if-true =\App\States\Decisions\ContextLine $line */
-    private function isOptionalContext(\App\States\Decisions\ContextLine|\App\States\Decisions\MessageLine $line): bool
+    private function isOptionalContext(ContextLine|MessageLine $line): bool
     {
         return $line instanceof ContextLine && $line->isOptional;
     }
 
-    /** @phpstan-assert-if-true \App\States\Decisions\MessageLine $line */
-    private function isMessageLine(\App\States\Decisions\ContextLine|\App\States\Decisions\MessageLine $line): bool
+    /** @phpstan-assert-if-true MessageLine $line */
+    private function isMessageLine(ContextLine|MessageLine $line): bool
     {
         return $line instanceof MessageLine;
     }
 
     /** @phpstan-assert-if-true =\App\States\Decisions\ContextLine $line */
-    private function hasReceiptContext(\App\States\Decisions\ContextLine|\App\States\Decisions\MessageLine $line): bool
+    private function hasReceiptContext(ContextLine|MessageLine $line): bool
     {
         return $line instanceof ContextLine && $line->receiptKey !== null;
     }

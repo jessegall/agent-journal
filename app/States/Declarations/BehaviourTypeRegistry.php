@@ -104,15 +104,14 @@ final class BehaviourTypeRegistry
     }
 
     private function isDeclaredBehavioursMethod(
-        \PhpParser\Node\Stmt\ClassMethod $candidate,
-        \App\Support\Reflection\ReflectedMethod $method,
-    ): bool
-    {
+        ClassMethod $candidate,
+        ReflectedMethod $method,
+    ): bool {
         return $candidate->name->toString() === 'behaviours'
             && $candidate->name->getStartLine() === $method->startLine();
     }
 
-    private function hasNamedBehaviourType(\PhpParser\Node\Expr\New_ $instantiation): bool
+    private function hasNamedBehaviourType(New_ $instantiation): bool
     {
         return $instantiation->class instanceof Name;
     }

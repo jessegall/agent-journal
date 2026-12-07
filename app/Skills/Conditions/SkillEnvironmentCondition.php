@@ -42,12 +42,12 @@ final readonly class SkillEnvironmentCondition implements SkillCondition
         ];
     }
 
-    private function matchesEnvironment(\App\Skills\Data\SkillRecipient $recipient): bool
+    private function matchesEnvironment(SkillRecipient $recipient): bool
     {
         return in_array(
-                $recipient->environment,
-                $this->keys,
-                true,
-            );
+            $recipient->environment,
+            $this->keys,
+            true,
+        );
     }
 }

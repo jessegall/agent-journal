@@ -67,10 +67,9 @@ final readonly class ConditionRegistry
 
     /** @param  array<array-key, mixed>  $definitions */
     private static function hasDuplicateConditionKey(
-        \App\Skills\Dtos\SkillConditionDefinition $definition,
+        SkillConditionDefinition $definition,
         array $definitions,
-    ): bool
-    {
+    ): bool {
         return array_key_exists($definition->key, $definitions);
     }
 }

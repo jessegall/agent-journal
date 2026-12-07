@@ -83,6 +83,6 @@ final readonly class SignInReceiptQuery
      */
     private function hasReplies(array $replies): bool
     {
-        return ! ($replies === []);
+        return $replies !== [];
     }
 }

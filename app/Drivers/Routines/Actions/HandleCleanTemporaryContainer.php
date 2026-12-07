@@ -10,6 +10,7 @@ use App\Bus\Routines\Enums\ActionDirection;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Drivers\Routines\Actions\Data\CleanTemporaryContainer;
 use App\Drivers\Routines\Actions\Data\RemoveOwnedContainer;
+use App\Drivers\Routines\Data\ContainerReference;
 
 final readonly class HandleCleanTemporaryContainer
 {
@@ -34,9 +35,8 @@ final readonly class HandleCleanTemporaryContainer
     /** @phpstan-assert-if-false !=null $entryId */
     private function hasNoTemporaryEntry(
         string|null $entryId,
-        \App\Drivers\Routines\Data\ContainerReference $container,
-    ): bool
-    {
+        ContainerReference $container,
+    ): bool {
         return $entryId === null || $container->start->isBoundToSession();
     }
 }

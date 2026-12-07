@@ -8,6 +8,7 @@ use App\Access\Contracts\OperationNameCatalogue;
 use App\Access\Dtos\OperationKey;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Reflection\DeclaredType;
+use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\ReflectedProperty;
 use App\Support\Reflection\Reflector;
 use Domain\Scripts\Attributes\ScriptMember;
@@ -16,6 +17,7 @@ use Domain\Scripts\Dtos\ObjectDefinition;
 use Domain\Scripts\Dtos\ObjectMember;
 use Domain\Scripts\Dtos\ScriptContext;
 use Domain\Scripts\Exceptions\ScriptDefinitionRefused;
+use PhpOption\Option;
 
 final readonly class ObjectReflection
 {
@@ -144,8 +146,8 @@ final readonly class ObjectReflection
         return $key;
     }
 
-    /** @param \PhpOption\Option<DeclaredType> $named */
-    private function acceptsScriptContext(\PhpOption\Option $named): bool
+    /** @param Option<DeclaredType> $named */
+    private function acceptsScriptContext(Option $named): bool
     {
         return $named->filter(fn (DeclaredType $type) => $type->isNamedAs(ScriptContext::class) && ! $type->allowsNull)
             ->isDefined();
@@ -163,7 +165,7 @@ final readonly class ObjectReflection
      */
     private function hasMembers(array $members): bool
     {
-        return ! ($members === []);
+        return $members !== [];
     }
 
     /** @param  array<array-key, mixed>  $contexts */
@@ -173,21 +175,19 @@ final readonly class ObjectReflection
     }
 
     private function hasUnsupportedProperty(
-        \App\Support\Reflection\ReflectedProperty $property,
+        ReflectedProperty $property,
         bool $isPlainBool,
-        \Domain\Scripts\Attributes\ScriptMember $member,
-    ): bool
-    {
+        ScriptMember $member,
+    ): bool {
         return ! $property->isPublic() || $property->isStatic() || ! $isPlainBool || $property->hasSetHook()
             || ! $this->operations->has($member->read);
     }
 
     /** @param  \PhpOption\Option<*>  $named */
     private function needsUnsupportedParameter(
-        \App\Support\Reflection\ReflectedParameter $parameter,
-        \PhpOption\Option $named,
-    ): bool
-    {
+        ReflectedParameter $parameter,
+        Option $named,
+    ): bool {
         return ! $parameter->isOptional()
             && ($named->isEmpty() || $named->get()->isBuiltin());
     }

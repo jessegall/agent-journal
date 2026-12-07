@@ -9,6 +9,7 @@ use Spatie\LaravelData\Contracts\BaseData;
 use Spatie\LaravelData\DataPipes\DataPipe;
 use Spatie\LaravelData\Support\Creation\CreationContext;
 use Spatie\LaravelData\Support\DataClass;
+use Spatie\LaravelData\Support\DataProperty;
 
 final readonly class ReadModelComputedValue implements DataPipe
 {
@@ -38,7 +39,7 @@ final readonly class ReadModelComputedValue implements DataPipe
         return $payload instanceof Model;
     }
 
-    private function isComputedProperty(\Spatie\LaravelData\Support\DataProperty $field): bool
+    private function isComputedProperty(DataProperty $field): bool
     {
         return (bool) ($field->computed);
     }

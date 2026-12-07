@@ -7,6 +7,7 @@ namespace App\Sharing\Support\Gateways;
 use App\Sharing\Contracts\ShareGateway;
 use App\Sharing\Enums\GatewayAddressCheck;
 use App\Sharing\Exceptions\GatewayOpenFailed;
+use App\Sharing\Support\Gateways\Data\GatewayConfigurationPin;
 use App\Shell\Attributes\OutsideTheRootFolder;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Enums\Permission;
@@ -54,7 +55,6 @@ final readonly class NgrokGateway implements ShareGateway
         private FileService $files,
     ) {}
 
-    #[OutsideTheRootFolder(RootFolderExemption::GatewayBinary)]
     public function setupCheck(GatewayConfiguration $configuration): GatewaySetupCheck
     {
         if ($this->hasNoExecutableBinary()) {
@@ -229,6 +229,7 @@ final readonly class NgrokGateway implements ShareGateway
         return $problems;
     }
 
+    #[OutsideTheRootFolder(RootFolderExemption::GatewayBinary)]
     private function hasNoExecutableBinary(): bool
     {
         return ! is_file($this->binary) || ! is_executable($this->binary);
@@ -237,9 +238,8 @@ final readonly class NgrokGateway implements ShareGateway
     /** @phpstan-assert-if-false !=null $reference */
     private function hasNoAcceptedTunnelOrigin(
         string|null $reference,
-        \App\Sharing\Support\Gateways\Data\GatewayConfigurationPin $settings,
-    ): bool
-    {
+        GatewayConfigurationPin $settings,
+    ): bool {
         return $reference === null || ! $this->origins->accepts($settings->publicOrigin, $settings->publicOrigin);
     }
 
@@ -253,7 +253,7 @@ final readonly class NgrokGateway implements ShareGateway
         return $forwardsHere && $claimsOrigin;
     }
 
-    private function hasInvalidPublicOrigin(\App\Sharing\Support\Gateways\Data\GatewayConfigurationPin $settings): bool
+    private function hasInvalidPublicOrigin(GatewayConfigurationPin $settings): bool
     {
         return ! str_starts_with($settings->publicOrigin, 'https://')
             || ! $this->origins->accepts($settings->publicOrigin, $settings->publicOrigin);

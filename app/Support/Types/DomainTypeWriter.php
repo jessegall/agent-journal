@@ -200,19 +200,19 @@ final readonly class DomainTypeWriter implements Writer
 
     /**
      * @param  array<array-key, mixed>  $names
+     *
      * @phpstan-assert-if-true =\Spatie\TypeScriptTransformer\References\ClassStringReference $reference
      */
     private function hasExistingClassName(
         array $names,
         string $name,
-        \Spatie\TypeScriptTransformer\References\Reference $reference,
-    ): bool
-    {
+        Reference $reference,
+    ): bool {
         return isset($names[$name]) && $reference instanceof ClassStringReference;
     }
 
-    /** @phpstan-assert-if-true \Spatie\TypeScriptTransformer\References\ClassStringReference $reference */
-    private function isClassReference(\Spatie\TypeScriptTransformer\References\Reference $reference): bool
+    /** @phpstan-assert-if-true ClassStringReference $reference */
+    private function isClassReference(Reference $reference): bool
     {
         return $reference instanceof ClassStringReference;
     }

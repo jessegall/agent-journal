@@ -6,6 +6,7 @@ namespace Domain\Scripts\Jobs;
 
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
+use App\Support\Eloquent\JournalModel;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Scripts\Commands\StopIdleScriptEditor\StopIdleScriptEditorCommand;
 use Domain\Scripts\Models\ScriptEditorBinding;
@@ -55,8 +56,8 @@ final class StopIdleScriptEditor implements ShouldQueueAfterCommit
         }
     }
 
-    /** @phpstan-assert-if-true \Domain\Scripts\Models\ScriptEditorBinding $binding */
-    private static function hasEditorBinding(\App\Support\Eloquent\JournalModel|null $binding = null): bool
+    /** @phpstan-assert-if-true ScriptEditorBinding $binding */
+    private static function hasEditorBinding(JournalModel|null $binding = null): bool
     {
         return $binding instanceof ScriptEditorBinding;
     }

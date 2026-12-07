@@ -53,11 +53,10 @@ final readonly class WorkContainerPreparation
     }
 
     private function hasUnusableStart(
-        \App\Agents\Models\AgentSession $session,
-        \App\Drivers\Routines\Data\StoredContainerStart $stored,
-        \App\Docker\Dtos\ContainerStart $current,
-    ): bool
-    {
+        AgentSession $session,
+        StoredContainerStart $stored,
+        ContainerStart $current,
+    ): bool {
         return ! $session->isTakingTurns() || $stored->digest() !== $current->digest();
     }
 }

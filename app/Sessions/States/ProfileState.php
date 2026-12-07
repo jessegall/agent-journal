@@ -336,7 +336,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
         return $policy->profileKey?->equals($key) === true && $policy->profileRevision === $revision;
     }
 
-    private function hasNoFrozenProfileRevision(\App\Sessions\Dtos\StartPolicy $policy): bool
+    private function hasNoFrozenProfileRevision(StartPolicy $policy): bool
     {
         return $policy->profileKey === null || $policy->profileRevision === null;
     }

@@ -231,7 +231,7 @@ final readonly class DeclaredType
     }
 
     /** @phpstan-assert-if-true !=\ReflectionUnionType $type */
-    private function hasSingleType(\ReflectionType $type): bool
+    private function hasSingleType(ReflectionType $type): bool
     {
         return ! $type instanceof ReflectionUnionType && ! $type instanceof ReflectionIntersectionType;
     }

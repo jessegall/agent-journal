@@ -10,6 +10,7 @@ use App\Access\Exceptions\ProfilePolicyRefused;
 use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandHandler;
 use App\Sessions\Contracts\AgentProfileReader;
+use App\Sessions\Data\ProfileSnapshot;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Profiles\Data\ActivatedProfile;
 use Domain\Profiles\Data\ProfileActivation;
@@ -297,27 +298,24 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
     }
 
     private function hasStaleRevision(
-        \Domain\Profiles\Models\Profile $profile,
-        \App\Sessions\Data\ProfileSnapshot $active,
-        \Domain\Profiles\Dtos\ProfileSettingsAmendment $amendment,
-    ): bool
-    {
+        Profile $profile,
+        ProfileSnapshot $active,
+        ProfileSettingsAmendment $amendment,
+    ): bool {
         return $profile->isRetired() || $active->revision !== $amendment->expectedRevision;
     }
 
     private function hasNoChange(
-        \Domain\Profiles\Enums\ProfileChangeType $change,
-        \Domain\Profiles\Data\ScriptDiff $diff,
-    ): bool
-    {
+        ProfileChangeType $change,
+        ScriptDiff $diff,
+    ): bool {
         return $change === ProfileChangeType::Unchanged && ! $diff->isChange();
     }
 
     private function hasChangedDefinition(
-        \Domain\Profiles\Models\Profile $profile,
-        \Domain\Profiles\Dtos\ProfileDefinition $definition,
-    ): bool
-    {
+        Profile $profile,
+        ProfileDefinition $definition,
+    ): bool {
         return $profile->label !== $definition->label || (string) $profile->description !== $definition->description
             || $definition->differsFrom($this->profiles->snapshotFor($definition->key));
     }

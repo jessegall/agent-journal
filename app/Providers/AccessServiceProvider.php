@@ -258,16 +258,17 @@ class AccessServiceProvider extends ServiceProvider
 
     /**
      * @param  \PhpOption\Option<*>  $access
+     *
      * @phpstan-assert-if-false =\App\Actors\Contracts\Actor $caller
      * @phpstan-assert-if-false !=null $subject
      */
-    private function hasIncompleteAccessCheck(mixed $caller, \PhpOption\Option $access, mixed $subject): bool
+    private function hasIncompleteAccessCheck(mixed $caller, Option $access, mixed $subject): bool
     {
         return ! $caller instanceof Actor || $access->isEmpty() || $subject === null;
     }
 
     /** @param  \PhpOption\Option<*>  $authority */
-    private function hasEngineOrOwnerAccess(\PhpOption\Option $authority): bool
+    private function hasEngineOrOwnerAccess(Option $authority): bool
     {
         return $this->app->make(EngineAccess::class)->isGranted() || $authority->get()->isOwner();
     }

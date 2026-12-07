@@ -177,7 +177,7 @@ final readonly class ReadAdmission implements ReadAdmissionContract
         return $this->scoped($request, $profile->authorization);
     }
 
-    private static function isDiscoveryRequest(\App\Support\Reads\Data\ReadRequest $request): bool
+    private static function isDiscoveryRequest(ReadRequest $request): bool
     {
         return (bool) ($request->isDiscovery);
     }

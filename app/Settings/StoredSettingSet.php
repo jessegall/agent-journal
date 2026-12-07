@@ -185,12 +185,12 @@ final readonly class StoredSettingSet
             ->getOrElse($setting->defaultValue);
     }
 
-    private function hasDifferentSettingOwner(\App\Settings\Contracts\Setting $setting): bool
+    private function hasDifferentSettingOwner(Setting $setting): bool
     {
         return $this->registry->ownerOf($setting)->owner !== $this->owner;
     }
 
-    private function hasDifferentGroupOwner(\App\Settings\Declarations\ToggleGroup $group): bool
+    private function hasDifferentGroupOwner(ToggleGroup $group): bool
     {
         return $this->registry->ownerOf($group)->owner !== $this->owner;
     }

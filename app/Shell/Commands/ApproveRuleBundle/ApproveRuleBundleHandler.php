@@ -83,6 +83,6 @@ final readonly class ApproveRuleBundleHandler implements CommandHandler
     /** @phpstan-assert-if-true !array{} $installed */
     private function hasInstalled(mixed $installed): bool
     {
-        return ! ($installed === []);
+        return $installed !== [];
     }
 }

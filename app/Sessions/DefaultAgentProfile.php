@@ -86,11 +86,10 @@ final readonly class DefaultAgentProfile implements AgentProfileReader
     }
 
     private function hasDifferentBaseRevision(
-        \App\Sessions\Support\StartProfileKey $key,
-        \App\Sessions\Data\ProfileBase $base,
+        StartProfileKey $key,
+        ProfileBase $base,
         int $revision,
-    ): bool
-    {
+    ): bool {
         return ! $key->equals($base->key) || $revision !== self::REVISION;
     }
 }

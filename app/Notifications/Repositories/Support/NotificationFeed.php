@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Notifications\Repositories\Support;
 
 use App\Actors\ActorReference;
+use App\Notifications\Contracts\NotificationTargetQuery;
 use App\Notifications\Data\NotificationDestination;
 use App\Notifications\Data\NotificationItem;
 use App\Notifications\Data\NotificationPage;
@@ -179,16 +180,15 @@ final readonly class NotificationFeed
 
     /** @param  \PhpOption\Option<*>  $link */
     private function shouldHideReceipt(
-        \App\Notifications\Models\NotificationReceipt $receipt,
-        \PhpOption\Option $link,
-        \App\Notifications\Contracts\NotificationTargetQuery $resolver,
-    ): bool
-    {
+        NotificationReceipt $receipt,
+        Option $link,
+        NotificationTargetQuery $resolver,
+    ): bool {
         return $receipt->isHidden() || ($link->isEmpty() && ! $resolver->disclosesMissing());
     }
 
     /** @phpstan-assert-if-false !=false $last */
-    private function hasNoOlderPage(bool $hasOlder, \App\Notifications\Models\NotificationReceipt|false $last): bool
+    private function hasNoOlderPage(bool $hasOlder, NotificationReceipt|false $last): bool
     {
         return ! $hasOlder || $last === false;
     }

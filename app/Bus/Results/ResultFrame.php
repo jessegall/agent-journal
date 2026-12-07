@@ -194,18 +194,18 @@ final readonly class ResultFrame
         return $effect instanceof Command;
     }
 
-    private function hasNoReturnedCommandValue(\App\Bus\Enums\ResultSlot $slot): bool
+    private function hasNoReturnedCommandValue(ResultSlot $slot): bool
     {
         return $slot !== ResultSlot::Returned || ! $this->origin->isCommand();
     }
 
-    private function hasEventEffect(\App\Bus\Results\AfterCommit $piece): bool
+    private function hasEventEffect(AfterCommit $piece): bool
     {
         return $piece->effect instanceof Event;
     }
 
     /** @phpstan-assert-if-true =null $value */
-    private function isEmptyYield(mixed $value, \App\Bus\Enums\ResultSlot $slot): bool
+    private function isEmptyYield(mixed $value, ResultSlot $slot): bool
     {
         return $value === null && $slot === ResultSlot::Yielded;
     }

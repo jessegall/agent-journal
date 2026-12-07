@@ -174,7 +174,7 @@ final readonly class PaletteSearch
         return $route.$path;
     }
 
-    private function hasShortInitialSearch(\App\Http\Palette\Data\SearchInput $input, string $term): bool
+    private function hasShortInitialSearch(SearchInput $input, string $term): bool
     {
         return $input->continuation === null && mb_strlen($term) < SearchText::CHARACTER_MINIMUM;
     }

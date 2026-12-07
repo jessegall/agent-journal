@@ -370,7 +370,7 @@ final class SettingsPage extends ListPageLayout
     /** @phpstan-assert-if-true !'' $section */
     private function hasSection(mixed $section): bool
     {
-        return ! ($section === '');
+        return $section !== '';
     }
 
     private function isOutsideSystemSection(): bool

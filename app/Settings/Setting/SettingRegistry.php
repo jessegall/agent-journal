@@ -242,10 +242,10 @@ final readonly class SettingRegistry
         return new self($definitions, $addresses, $groups);
     }
 
-    /** @param array<class-string<SettingsDefinition>, string> $definitionOwners */
-    private static function hasSharedDefinition(SettingsDefinition $definition, array $definitionOwners): bool
+    /** @param array<class-string<SettingsDefinition>, string> $owners */
+    private static function hasSharedDefinition(SettingsDefinition $definition, array $owners): bool
     {
-        return isset($definitionOwners[$definition::class]) && ! $definition instanceof EmptySettingsDefinition;
+        return isset($owners[$definition::class]) && ! $definition instanceof EmptySettingsDefinition;
     }
 
     /** @phpstan-assert-if-true string $owner */
@@ -259,12 +259,12 @@ final readonly class SettingRegistry
         return array_key_exists($owner, $this->definitions);
     }
 
-    private function hasSettingKey(\App\Settings\Contracts\Setting $setting, string $key): bool
+    private function hasSettingKey(Setting $setting, string $key): bool
     {
         return $setting->key() === $key;
     }
 
-    private function hasGroupKey(\App\Http\Navigation\Contracts\GroupDeclaration $group, string $key): bool
+    private function hasGroupKey(GroupDeclaration $group, string $key): bool
     {
         return $group->key() === $key;
     }
@@ -275,9 +275,9 @@ final readonly class SettingRegistry
         return array_key_first($definitions) !== self::CORE;
     }
 
-    /** @param  array<array-key, mixed>  $settingKeys */
-    private static function exceedsSettingLimit(array $settingKeys): bool
+    /** @param  array<array-key, mixed>  $keys */
+    private static function exceedsSettingLimit(array $keys): bool
     {
-        return count($settingKeys) > self::SETTINGS_PER_OWNER;
+        return count($keys) > self::SETTINGS_PER_OWNER;
     }
 }

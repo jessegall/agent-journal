@@ -16,6 +16,7 @@ use App\Sessions\SessionDriverLock;
 use App\Skills\SessionSkillService;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use PhpOption\Option;
 
 final readonly class ClaimTurnStartHandler implements CommandHandler
 {
@@ -46,7 +47,7 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
 
         $reserved = $session->turnOf($command->turnId)->filter(static fn (SessionTurn $turn) => $turn->isReserved());
 
-        if ($this->cannotClaimTurn($reserved, $session)) {
+        if ($this->hasNoClaimableTurn($reserved, $session)) {
             return false;
         }
 
@@ -69,7 +70,7 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
     }
 
     /** @param  \PhpOption\Option<*>  $reserved */
-    private function cannotClaimTurn(\PhpOption\Option $reserved, \App\Agents\Models\AgentSession $session): bool
+    private function hasNoClaimableTurn(Option $reserved, AgentSession $session): bool
     {
         return $reserved->isEmpty() || ! $session->isTakingTurns();
     }

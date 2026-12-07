@@ -71,10 +71,9 @@ final readonly class RestoreState implements Pipe
     }
 
     private function hasStoredProperty(
-        \App\Support\Reflection\ReflectedProperty $property,
-        \App\States\Support\StateLoading\StateArgumentList $arguments,
-    ): bool
-    {
+        ReflectedProperty $property,
+        StateArgumentList $arguments,
+    ): bool {
         return array_key_exists($property->name(), $arguments->propertyValues);
     }
 }

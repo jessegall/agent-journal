@@ -57,6 +57,6 @@ final class OlderLogsResolver extends PageDataResolver implements ScrollPageReso
     /** @phpstan-assert-if-true !'' $before */
     private function hasCursor(string $before): bool
     {
-        return ! ($before === '');
+        return $before !== '';
     }
 }

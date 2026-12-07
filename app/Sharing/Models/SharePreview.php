@@ -166,7 +166,7 @@ final class SharePreview extends JournalModel implements RootModel
         array $selection,
         ShareGatewayConfiguration $configuration,
     ): void {
-        if ($this->hasMismatchedPreviewChecksum($digest, $ownerUserId, $selection, $configuration)) {
+        if ($this->hasMismatchedPreviewDigest($digest, $ownerUserId, $selection, $configuration)) {
             throw SharePreviewRefused::changed($this->id);
         }
     }
@@ -249,19 +249,18 @@ final class SharePreview extends JournalModel implements RootModel
         return $this->belongsTo(ShareGatewayConfiguration::class, 'share_gateway_configuration_id');
     }
 
-    private function hasDifferentOwner(string $ownerUserId): bool
+    private function hasDifferentOwner(string $userId): bool
     {
-        return $this->owner_user_id !== $ownerUserId;
+        return $this->owner_user_id !== $userId;
     }
 
     /** @param  array<array-key, mixed>  $selection */
-    private function hasMismatchedPreviewChecksum(
+    private function hasMismatchedPreviewDigest(
         string $digest,
         string $ownerUserId,
         array $selection,
-        \App\Sharing\Models\ShareGatewayConfiguration $configuration,
-    ): bool
-    {
+        ShareGatewayConfiguration $configuration,
+    ): bool {
         return $digest !== $this->checksum
             || self::digestOf($ownerUserId, $this->root, $selection, $configuration) !== $this->checksum;
     }

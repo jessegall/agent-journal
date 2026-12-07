@@ -54,7 +54,8 @@ final readonly class StateEventResult
     }
 
     /**
-     * @param Command<mixed>|AgentState|Event $piece
+     * @param  Command<mixed>|AgentState|Event  $piece
+     *
      * @phpstan-assert-if-true AgentState $piece
      */
     private static function isState(Command|AgentState|Event $piece): bool

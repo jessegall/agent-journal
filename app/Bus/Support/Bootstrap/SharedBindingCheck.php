@@ -29,7 +29,7 @@ final readonly class SharedBindingCheck
     }
 
     /** @param  \App\Support\Reflection\Reflector<*>  $declaration */
-    private static function hasSharedBinding(\App\Support\Reflection\Reflector $declaration, string $class): bool
+    private static function hasSharedBinding(Reflector $declaration, string $class): bool
     {
         return $declaration->hasAttribute(Singleton::class)
             || $declaration->hasAttribute(Scoped::class)

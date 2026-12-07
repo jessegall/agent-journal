@@ -8,6 +8,7 @@ use App\Bus\Routines\ActionResult;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Drivers\Routines\Actions\Data\AdoptWorkContainer;
 use App\Drivers\Routines\Data\WorkHost;
+use App\Drivers\Routines\Data\WorkHostObservation;
 
 final readonly class HandleAdoptWorkContainer
 {
@@ -27,10 +28,9 @@ final readonly class HandleAdoptWorkContainer
     }
 
     private function hasChangedContainer(
-        \App\Drivers\Routines\Data\WorkHostObservation $current,
-        \App\Drivers\Routines\Actions\Data\AdoptWorkContainer $action,
-    ): bool
-    {
+        WorkHostObservation $current,
+        AdoptWorkContainer $action,
+    ): bool {
         return ! $current->isRunning || $current->id !== $action->observed->id
             || $current->generation !== $action->observed->generation;
     }

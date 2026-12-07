@@ -76,20 +76,18 @@ final readonly class HandleFindSignInContainer
 
     /** @phpstan-assert-if-true !=null $found */
     private function hasUnexpectedContainer(
-        \App\Docker\Dtos\ContainerInspection|null $found,
+        ContainerInspection|null $found,
         string $containerId,
-        \App\Accounts\Routines\Data\SignInInput $input,
-    ): bool
-    {
+        SignInInput $input,
+    ): bool {
         return $found !== null && ($found->id !== $containerId || ! $this->owns($found, $input));
     }
 
     private function hasUnusableContainer(
         string|null $bound,
-        \App\Docker\Dtos\ContainerInspection $found,
-        \App\Accounts\Routines\Data\SignInPlan $plan,
-    ): bool
-    {
+        ContainerInspection $found,
+        SignInPlan $plan,
+    ): bool {
         return ($bound !== null && $bound !== $found->id) || ! $this->owns($found, $plan->attempt)
             || ! $found->matchesStart($plan->start->digest());
     }

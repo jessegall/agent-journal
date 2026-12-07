@@ -18,6 +18,7 @@ use App\Bus\Routines\RoutinePayload;
 use App\Bus\Routines\RoutineQueue;
 use App\Bus\Routines\RoutineUpdateDelivery;
 use App\Bus\Routines\RoutineWriter;
+use App\Docker\Dtos\ContainerInspection;
 use App\Drivers\Routines\Actions\InspectTemporaryContainer;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Bus\Dispatcher;
@@ -167,19 +168,19 @@ final readonly class AgentUserPreparation
     }
 
     /** @phpstan-assert-if-false !=null $running */
-    private function hasNoActiveProbe(\App\Accounts\Routines\Data\RunningProbe|null $running = null): bool
+    private function hasNoActiveProbe(RunningProbe|null $running = null): bool
     {
         return $running === null || $running->deadline()->lessThanOrEqualTo(CarbonImmutable::now());
     }
 
     /** @phpstan-assert-if-false !=null $found */
-    private function hasNoExitedProbe(\App\Docker\Dtos\ContainerInspection|null $found = null): bool
+    private function hasNoExitedProbe(ContainerInspection|null $found = null): bool
     {
         return $found === null || ! $found->state->hasExited();
     }
 
     /** @phpstan-assert-if-false !=null $run */
-    private function isRoutineStillPending(\App\Bus\Routines\Models\RoutineRun|null $run = null): bool
+    private function isRoutineStillPending(RoutineRun|null $run = null): bool
     {
         return $run === null || $run->status->isRunnable();
     }

@@ -13,6 +13,7 @@ use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
+use PhpOption\Option;
 
 #[Atomic]
 final readonly class FailTurnHandler implements CommandHandler
@@ -53,7 +54,7 @@ final readonly class FailTurnHandler implements CommandHandler
     }
 
     /** @param  \PhpOption\Option<*>  $reserved */
-    private function hasNoTurnToFail(\PhpOption\Option $reserved, \App\Agents\Models\AgentSession $session): bool
+    private function hasNoTurnToFail(Option $reserved, AgentSession $session): bool
     {
         return $reserved->isEmpty() || $session->isDeparting();
     }

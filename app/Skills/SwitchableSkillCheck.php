@@ -28,7 +28,7 @@ final readonly class SwitchableSkillCheck
         return $key;
     }
 
-    private static function isJournalSkill(\App\Skills\Dtos\SkillKey $key): bool
+    private static function isJournalSkill(SkillKey $key): bool
     {
         return $key->key === new JournalSkill()->key();
     }

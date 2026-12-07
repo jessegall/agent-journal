@@ -53,7 +53,7 @@ abstract readonly class PublicationSearchAccess extends ReadToolSearchAccess
     }
 
     /** @phpstan-assert-if-false !=null $location */
-    private static function hasNoPublicationLocation(\App\Search\Data\RecordLocation|null $location = null): bool
+    private static function hasNoPublicationLocation(RecordLocation|null $location = null): bool
     {
         return $location === null || ! PublicationLocation::isId($location->id);
     }

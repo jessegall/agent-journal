@@ -101,10 +101,9 @@ final readonly class DurableSubscriberRegistry
 
     /** @phpstan-assert-if-true !=null $listener */
     private function hasAcceptingListener(
-        \App\Bus\Contracts\Events\DurableListener|null $listener,
-        \App\States\Contracts\Events\RecordedChange $event,
-    ): bool
-    {
+        DurableListener|null $listener,
+        RecordedChange $event,
+    ): bool {
         return $listener !== null && $listener->accepts($event);
     }
 }

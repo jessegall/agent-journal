@@ -6,6 +6,7 @@ namespace Domain\Chat\Http\Pages\Chat\Resolvers;
 
 use App\Http\Contracts\ScrollPageResolver;
 use App\Http\Pages\PageDataResolver;
+use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Data\ChatItemsPageData;
 use Domain\Chat\Enums\ScrollReadStatus;
 use Domain\Chat\Http\Support\ChatHistoryPosition;
@@ -117,10 +118,9 @@ final class ChatHistoryResolver extends PageDataResolver implements ScrollPageRe
 
     /** @phpstan-assert-if-false !=null $first */
     private function hasNoOlderPage(
-        \Domain\Chat\Data\ChatItemsPageData $page,
-        \Domain\Chat\Data\ChatEntryData|null $first = null,
-    ): bool
-    {
+        ChatItemsPageData $page,
+        ChatEntryData|null $first = null,
+    ): bool {
         return ! $page->hasOlder || $first === null;
     }
 }

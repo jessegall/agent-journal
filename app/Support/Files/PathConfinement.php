@@ -56,7 +56,7 @@ final readonly class PathConfinement
     {
         $real = $this->existingRealPath($folder) ?? throw $this->missing($folder, FolderMissing::at($folder->label()));
 
-        if (! $this->isDirectory($real)) {
+        if (! $this->isFolder($real)) {
             throw FolderMissing::at($folder->label());
         }
 
@@ -296,7 +296,7 @@ final readonly class PathConfinement
 
     private function hasRelativePath(FilePath $file): bool
     {
-        return ! ($file->relative === '');
+        return $file->relative !== '';
     }
 
     /**
@@ -306,10 +306,10 @@ final readonly class PathConfinement
      */
     private function hasMissingFolders(array $missing): bool
     {
-        return ! ($missing === []);
+        return $missing !== [];
     }
 
-    private function isDirectory(string $real): bool
+    private function isFolder(string $real): bool
     {
         return is_dir($real);
     }
@@ -347,6 +347,7 @@ final readonly class PathConfinement
 
     /**
      * @param  array<array-key, mixed>  $checked
+     *
      * @phpstan-assert-if-false !=false $opened
      */
     private function hasChangedOpenedFile(array|false $opened, array $checked): bool

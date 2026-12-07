@@ -7,6 +7,7 @@ namespace App\Agents\Commands\DeliverClosingWords;
 use App\Agents\Contracts\EditorInboxReader;
 use App\Agents\Dtos\TaggedReply;
 use App\Agents\Models\Agent;
+use App\Agents\Support\ClosingWordsAdmission;
 use App\Agents\Support\ClosingWordsReply;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
@@ -60,10 +61,10 @@ final readonly class DeliverClosingWordsHandler implements CommandHandler
         }
     }
 
-    private function closingReply(Agent $agent, string $closingWords): ClosingWordsReply|null
+    private function closingReply(Agent $agent, string $words): ClosingWordsReply|null
     {
-        if (TaggedReply::isWrittenIn($closingWords)) {
-            $reply = TaggedReply::readFrom($closingWords);
+        if (TaggedReply::isWrittenIn($words)) {
+            $reply = TaggedReply::readFrom($words);
 
             return $this->replyInInbox($agent, $reply);
         }
@@ -74,7 +75,7 @@ final readonly class DeliverClosingWordsHandler implements CommandHandler
             return null;
         }
 
-        $message = new SendMessageCommand($inbox->get()->id, $closingWords);
+        $message = new SendMessageCommand($inbox->get()->id, $words);
 
         return new ClosingWordsReply($message);
     }
@@ -98,7 +99,7 @@ final readonly class DeliverClosingWordsHandler implements CommandHandler
         return new ClosingWordsReply($message, $admission);
     }
 
-    private function isAllowed(\App\Agents\Support\ClosingWordsAdmission $admission): bool
+    private function isAllowed(ClosingWordsAdmission $admission): bool
     {
         return (bool) ($admission->isAllowed);
     }

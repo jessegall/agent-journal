@@ -233,10 +233,9 @@ final readonly class RuleProposalApprover
     }
 
     private function isProofOfRevision(
-        \App\Processes\Models\ReaderProof $proof,
-        \App\Shell\Models\RuleProposalRevision $declaration,
-    ): bool
-    {
+        ReaderProof $proof,
+        RuleProposalRevision $declaration,
+    ): bool {
         return $proof->rule_proposal_revision_id === $declaration->id;
     }
 }

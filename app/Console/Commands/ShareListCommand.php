@@ -11,6 +11,7 @@ use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Models\Share;
 use App\Sharing\Support\ShareListSelection;
 use Illuminate\Console\Command;
+use Illuminate\Support\Collection;
 
 /**
  * Lists the journal's shares and proposals for the owner, newest first: number, state, record and deadline, never an
@@ -71,13 +72,13 @@ final class ShareListCommand extends Command
 
     /**
      * @param  \Illuminate\Support\Collection<*, *>  $found
+     *
      * @phpstan-assert-if-true !=null $last
      */
     private function hasAnotherSharePage(
-        \Illuminate\Support\Collection $found,
-        \App\Sharing\Models\Share|null $last = null,
-    ): bool
-    {
+        Collection $found,
+        Share|null $last = null,
+    ): bool {
         return count($found) > self::RECORDS && $last !== null;
     }
 }

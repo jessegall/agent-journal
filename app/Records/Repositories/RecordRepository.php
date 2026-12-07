@@ -123,10 +123,9 @@ final class RecordRepository implements RecordProviderRegistration, RecordReposi
     }
 
     private function acceptsReferenceType(
-        \App\Records\Contracts\RecordProvider $provider,
-        \App\Support\RecordReference $reference,
-    ): bool
-    {
+        RecordProvider $provider,
+        RecordReference $reference,
+    ): bool {
         return $provider->referenceWord() === $reference->type;
     }
 }

@@ -13,6 +13,7 @@ use App\Processes\Run\SegmentResult;
 use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\ActiveRuleSet;
 use App\Support\Resolver\Attributes\Resolver;
+use PhpOption\Option;
 
 /**
  * Describes each segment of a run: how it ended and its result as the one receipt gate answers it, never a pass read
@@ -91,17 +92,16 @@ final readonly class OutputSummaryWriter
         return SegmentResult::unavailable($codes);
     }
 
-    private function hasAssessment(\App\Processes\Models\SegmentRun $segment): bool
+    private function hasAssessment(SegmentRun $segment): bool
     {
         return $this->assessments->pairOf($segment) !== [];
     }
 
     /** @param  \PhpOption\Option<*>  $request */
     private function hasUnapprovedReaderRequest(
-        \App\Processes\Models\SegmentRun $segment,
-        \PhpOption\Option $request,
-    ): bool
-    {
+        SegmentRun $segment,
+        Option $request,
+    ): bool {
         return $this->rules->registry()->needsReader($segment->operation) && $request->isDefined();
     }
 }

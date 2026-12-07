@@ -131,7 +131,7 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
     }
 
     /** @param  array<array-key, mixed>  $agentIds */
-    private function hasParentInChat(\App\Agents\Models\Agent $agent, array $agentIds): bool
+    private function hasParentInChat(Agent $agent, array $agentIds): bool
     {
         return in_array($agent->parent_agent_id, $agentIds, true);
     }

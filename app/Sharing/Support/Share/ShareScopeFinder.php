@@ -209,6 +209,7 @@ final readonly class ShareScopeFinder
 
     /**
      * @param  array<array-key, mixed>  $capabilities
+     *
      * @phpstan-assert-if-true array{} $capabilities
      */
     private function hasNoCapabilities(array $capabilities): bool
@@ -221,20 +222,19 @@ final readonly class ShareScopeFinder
      * @param  array<array-key, mixed>  $capabilities
      */
     private function isNewSupportedTarget(
-        \App\Support\Data\RecordIdentity $target,
+        RecordIdentity $target,
         array $seen,
         string $type,
         array $capabilities,
-    ): bool
-    {
+    ): bool {
         return ! in_array($this->key($target), $seen, true)
             && $this->records->has($type)
             && $this->records->get($type)->advertisesAnyOf($capabilities);
     }
 
-    /** @param  array<array-key, mixed>  $linkOfId */
-    private function hasMatchingLink(\App\Support\ShareRecordCard $card, string $type, array $linkOfId): bool
+    /** @param  array<array-key, mixed>  $ofId */
+    private function hasMatchingLink(ShareRecordCard $card, string $type, array $ofId): bool
     {
-        return $card->record->type === $type && array_key_exists($card->record->id, $linkOfId);
+        return $card->record->type === $type && array_key_exists($card->record->id, $ofId);
     }
 }

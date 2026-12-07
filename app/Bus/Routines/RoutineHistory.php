@@ -197,35 +197,32 @@ final readonly class RoutineHistory
 
     /** @phpstan-assert-if-false !=null $owned */
     private function hasNoOwnedCleanup(
-        \App\Bus\Routines\Models\RoutineEntry|null $owned,
-        \App\Bus\Routines\Models\RoutineEntry $cleanup,
-    ): bool
-    {
+        RoutineEntry|null $owned,
+        RoutineEntry $cleanup,
+    ): bool {
         return $owned === null || $owned->workflow_id !== $cleanup->workflow_id;
     }
 
     private function hasDifferentUpdate(
-        \App\Bus\Routines\Models\RoutineUpdate $update,
+        RoutineUpdate $update,
         mixed $tag,
         array|null $reply = null,
         string|null $code = null,
-    ): bool
-    {
+    ): bool {
         return $update->outcome_tag !== $tag || $update->reply !== $reply || $update->failure_code !== $code;
     }
 
-    private function hasGuardedInput(\App\Bus\Routines\Action $action): bool
+    private function hasGuardedInput(Action $action): bool
     {
         return $action->input instanceof GuardedAction;
     }
 
     private function hasChangedRecordedRequest(
-        \App\Bus\Routines\Models\RoutineEntry $entry,
-        \App\Bus\Routines\HistoryPosition $position,
-        \App\Bus\Routines\RequestDescription $expected,
-        \App\Bus\Routines\RequestDescription $request,
-    ): bool
-    {
+        RoutineEntry $entry,
+        HistoryPosition $position,
+        RequestDescription $expected,
+        RequestDescription $request,
+    ): bool {
         return $entry->position !== $position->position || $expected->fields() !== $request->fields();
     }
 }

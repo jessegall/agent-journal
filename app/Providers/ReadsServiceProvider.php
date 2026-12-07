@@ -167,7 +167,7 @@ final class ReadsServiceProvider extends ServiceProvider
         );
     }
 
-    private function isCountingConnection(\Illuminate\Database\Connection $connection): bool
+    private function isCountingConnection(Connection $connection): bool
     {
         return isset($this->countedConnections[$connection]);
     }

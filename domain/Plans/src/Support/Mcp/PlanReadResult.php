@@ -218,21 +218,20 @@ final readonly class PlanReadResult
     }
 
     /** @phpstan-assert-if-true =null $next */
-    private function hasNoSeparatePage(\App\Mcp\Support\McpReadContinuation|null $next, bool $inline): bool
+    private function hasNoSeparatePage(McpReadContinuation|null $next, bool $isInline): bool
     {
-        return $next === null && ! $inline;
+        return $next === null && ! $isInline;
     }
 
     private function isFirstInlinePage(
-        bool $inline,
-        \App\Mcp\Support\McpReadContinuation $position,
+        bool $isInline,
+        McpReadContinuation $position,
         int $phaseOffset,
-    ): bool
-    {
-        return $inline && $position->offset === 0 && $phaseOffset === 0;
+    ): bool {
+        return $isInline && $position->offset === 0 && $phaseOffset === 0;
     }
 
-    private function isFirstPage(\App\Mcp\Support\McpReadContinuation $position): bool
+    private function isFirstPage(McpReadContinuation $position): bool
     {
         return $position->offset === 0;
     }

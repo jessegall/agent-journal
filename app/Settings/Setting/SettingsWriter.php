@@ -241,16 +241,15 @@ final readonly class SettingsWriter
         return $group instanceof ToggleGroup;
     }
 
-    private function hasChangedRevision(\App\Records\Models\SettingsRecord $record, int $expectedRevision): bool
+    private function hasChangedRevision(SettingsRecord $record, int $expectedRevision): bool
     {
         return $record->revision !== $expectedRevision;
     }
 
     private function isDisabledGroup(
-        \App\Settings\StoredSettingSet $stored,
-        \App\Settings\Declarations\ToggleGroup $group,
-    ): bool
-    {
+        StoredSettingSet $stored,
+        ToggleGroup $group,
+    ): bool {
         return $stored->group($group) instanceof DisabledSettingsGroup;
     }
 }

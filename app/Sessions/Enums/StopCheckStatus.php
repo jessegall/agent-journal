@@ -26,7 +26,7 @@ enum StopCheckStatus: string
             return self::Failed;
         }
 
-        if (self::allPassed($stepOutcomes)) {
+        if (self::hasAllPassingSteps($stepOutcomes)) {
             return self::Passed;
         }
 
@@ -39,9 +39,9 @@ enum StopCheckStatus: string
         return array_any($stepOutcomes, fn (StopConditionResultType $stepOutcome) => $stepOutcome->refusesStop());
     }
 
-    /** @param list<StopConditionResultType> $stepOutcomes */
-    private static function allPassed(array $stepOutcomes): bool
+    /** @param list<StopConditionResultType> $outcomes */
+    private static function hasAllPassingSteps(array $outcomes): bool
     {
-        return array_all($stepOutcomes, fn (StopConditionResultType $outcome) => $outcome === StopConditionResultType::Passed);
+        return array_all($outcomes, fn (StopConditionResultType $outcome) => $outcome === StopConditionResultType::Passed);
     }
 }

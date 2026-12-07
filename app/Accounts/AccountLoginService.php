@@ -11,6 +11,7 @@ use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permission;
 use App\Support\Files\Enums\RootFolder;
+use PhpOption\Option;
 use SensitiveParameter;
 
 /**
@@ -142,7 +143,7 @@ final readonly class AccountLoginService
     }
 
     /** @param  \PhpOption\Option<*>  $staged */
-    private function hasStagedCredentialsChanged(\PhpOption\Option $staged, string $bytes): bool
+    private function hasStagedCredentialsChanged(Option $staged, string $bytes): bool
     {
         return $staged->isEmpty() || ! hash_equals($staged->get(), $bytes);
     }

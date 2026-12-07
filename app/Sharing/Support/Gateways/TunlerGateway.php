@@ -50,7 +50,6 @@ final readonly class TunlerGateway implements ShareGateway
         private FileService $files,
     ) {}
 
-    #[OutsideTheRootFolder(RootFolderExemption::GatewayBinary)]
     public function setupCheck(GatewayConfiguration $configuration): GatewaySetupCheck
     {
         if ($this->hasNoExecutableBinary()) {
@@ -239,19 +238,19 @@ final readonly class TunlerGateway implements ShareGateway
     }
 
     private function hasDifferentHost(
-        \App\Sharing\Support\Gateways\TunlerStatus $status,
-        \App\Sharing\Support\Gateways\GatewayConfiguration $configuration,
-    ): bool
-    {
+        TunlerStatus $status,
+        GatewayConfiguration $configuration,
+    ): bool {
         return $status->host !== $configuration->settings->providerHost;
     }
 
+    #[OutsideTheRootFolder(RootFolderExemption::GatewayBinary)]
     private function hasNoExecutableBinary(): bool
     {
         return ! is_file($this->binary) || ! is_executable($this->binary);
     }
 
-    private function isLoggedIn(\App\Sharing\Support\Gateways\TunlerStatus $status): bool
+    private function isLoggedIn(TunlerStatus $status): bool
     {
         return (bool) ($status->isLoggedIn);
     }

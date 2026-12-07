@@ -42,7 +42,7 @@ final readonly class Duration implements DockElement
     }
 
     /** @phpstan-assert-if-true !=null $finishedAt */
-    private function endsBeforeStart(\DateTimeImmutable|null $finishedAt, \DateTimeImmutable $startedAt): bool
+    private function endsBeforeStart(DateTimeImmutable|null $finishedAt, DateTimeImmutable $startedAt): bool
     {
         return $finishedAt !== null && $finishedAt < $startedAt;
     }

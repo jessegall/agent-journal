@@ -400,26 +400,26 @@ final readonly class DomainRegistry
         return is_string($named);
     }
 
-    private function belongsToDomain(string $className, \App\Domains\DomainEntry $entry): bool
+    private function belongsToDomain(string $className, DomainEntry $entry): bool
     {
         return str_starts_with($className, $entry->namespace.'\\');
     }
 
     /** @param  array<array-key, mixed>  $definitions */
-    private function hasDuplicateDefinition(array $definitions, \App\Domains\DomainEntry $entry): bool
+    private function hasDuplicateDefinition(array $definitions, DomainEntry $entry): bool
     {
         return isset($definitions[$entry->name]);
     }
 
     /** @param  array<array-key, mixed>  $domainsByName */
-    private static function hasDuplicateDomainName(\App\Domains\DomainEntry $entry, array $domainsByName): bool
+    private static function hasDuplicateDomainName(DomainEntry $entry, array $domainsByName): bool
     {
         return array_key_exists($entry->name, $domainsByName);
     }
 
     /** @param  array<array-key, mixed>  $listedClasses */
-    private static function listsRequiredClass(string $requiredClass, array $listedClasses): bool
+    private static function listsRequiredClass(string $class, array $listedClasses): bool
     {
-        return in_array($requiredClass, $listedClasses, true);
+        return in_array($class, $listedClasses, true);
     }
 }

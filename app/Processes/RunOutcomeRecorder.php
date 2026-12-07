@@ -44,11 +44,10 @@ final readonly class RunOutcomeRecorder
     }
 
     private function shouldKeepOutcome(
-        \App\Processes\Enums\RunResultSource $source,
-        \App\Processes\Models\RunOutcome $kept,
-        \App\Processes\Enums\RunLogicalResult $result,
-    ): bool
-    {
+        RunResultSource $source,
+        RunOutcome $kept,
+        RunLogicalResult $result,
+    ): bool {
         return ! $source->isAuthoritative() || $kept->isResult($result);
     }
 }

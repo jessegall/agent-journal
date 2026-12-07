@@ -155,13 +155,13 @@ final readonly class ReadCommandHandler implements Pipe
     }
 
     /** @param  \App\Support\Reflection\Reflector<*>  $declaration */
-    private function hasInvalidHandlerClass(\App\Support\Reflection\Reflector $declaration): bool
+    private function hasInvalidHandlerClass(Reflector $declaration): bool
     {
         return ! $declaration->isFinal() || ! $declaration->isReadOnly();
     }
 
     /** @param  \App\Support\Reflection\Reflector<*>  $declaration */
-    private function hasRepeatedAttribute(\App\Support\Reflection\Reflector $declaration, string $attribute): bool
+    private function hasRepeatedAttribute(Reflector $declaration, string $attribute): bool
     {
         return count($declaration->attributes($attribute)) > 1;
     }

@@ -106,6 +106,6 @@ final readonly class ActivityProjection
     /** @phpstan-assert-if-true !array{} $lines */
     private function hasActivityLines(mixed $lines): bool
     {
-        return ! ($lines === []);
+        return $lines !== [];
     }
 }

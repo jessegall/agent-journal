@@ -66,6 +66,6 @@ final class AttributeList implements Countable, IteratorAggregate
     /** @phpstan-assert-if-true !array{} $this->entries */
     private function hasEntries(): bool
     {
-        return ! ($this->entries === []);
+        return $this->entries !== [];
     }
 }

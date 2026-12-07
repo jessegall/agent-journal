@@ -77,7 +77,7 @@ final readonly class RunCommandTransactionPipeline implements PipelineDefinition
         return $failure instanceof RolledBackConflict;
     }
 
-    private function hasNoMoreAttempts(\App\Bus\Dtos\CommandTransactionRun $run): bool
+    private function hasNoMoreAttempts(CommandTransactionRun $run): bool
     {
         return $run->attempt === self::ATTEMPTS || $this->deadline->hasRunOut();
     }

@@ -569,18 +569,18 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         return $this->admitted($tree, $classification, $admitting, $actor, $requestKey);
     }
 
-    private function hasNoTimedCapacity(\App\Shell\Dtos\Classification $classification): bool
+    private function hasNoTimedCapacity(Classification $classification): bool
     {
         return $classification->waitDecision()->isTimed() && ! $this->capacity->hasKnownCapacity();
     }
 
-    private function needsAssignedProject(\App\Shell\Dtos\SegmentClassification $segment): bool
+    private function needsAssignedProject(SegmentClassification $segment): bool
     {
         return $segment->outputRequirement() === OutputRequirement::Full
             && $this->currentProject->selection()->isForUnassignedAgent();
     }
 
-    private function needsNoReaderApproval(\App\Shell\Dtos\SegmentClassification $segment): bool
+    private function needsNoReaderApproval(SegmentClassification $segment): bool
     {
         return $segment->outputRequirement() !== OutputRequirement::Full || $this->hasApprovedReader($segment);
     }

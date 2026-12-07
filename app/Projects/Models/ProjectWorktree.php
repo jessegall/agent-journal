@@ -316,12 +316,12 @@ final class ProjectWorktree extends JournalModel implements RootModel
         return in_array($this->status, [ProjectWorktreeStatus::Removing, ProjectWorktreeStatus::Removed], true);
     }
 
-    private function hasStalePreparationReceipt(\App\Projects\Data\WorktreeReceiptData $receipt): bool
+    private function hasStalePreparationReceipt(WorktreeReceiptData $receipt): bool
     {
         return $this->status !== ProjectWorktreeStatus::Preparing || ! $receipt->replies($this->id, $this->operation_id);
     }
 
-    private function hasFailedPreparation(\App\Projects\Data\WorktreeReceiptData $receipt): bool
+    private function hasFailedPreparation(WorktreeReceiptData $receipt): bool
     {
         return $receipt->diagnostic !== null || $receipt->branch === null;
     }

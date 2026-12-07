@@ -14,6 +14,7 @@ use App\Bus\Routines\RoutineWriter;
 use App\Drivers\Routines\Actions\HandleFindWorkContainer;
 use App\Drivers\Routines\Data\SessionInput;
 use App\Drivers\Routines\Data\WorkHostNotice;
+use App\Drivers\Routines\Data\WorkHostObservation;
 use App\Sessions\SessionDriverLock;
 
 final readonly class SessionWorkHost
@@ -114,7 +115,7 @@ final readonly class SessionWorkHost
         $this->writer->write(fn () => $this->updates->accept($run, $key, $type, $notice));
     }
 
-    private function hasPublishedRunningContainer(\App\Drivers\Routines\Data\WorkHostObservation $found): bool
+    private function hasPublishedRunningContainer(WorkHostObservation $found): bool
     {
         return $found->isPublished && $found->isRunning;
     }

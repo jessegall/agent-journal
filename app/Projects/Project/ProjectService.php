@@ -152,10 +152,9 @@ final readonly class ProjectService
     }
 
     private function namesDifferentFolder(
-        \App\Sessions\Models\SessionProject $winner,
-        \App\Projects\Models\ProjectFolder $folder,
-    ): bool
-    {
+        SessionProject $winner,
+        ProjectFolder $folder,
+    ): bool {
         return $winner->folder_id !== $folder->id;
     }
 }

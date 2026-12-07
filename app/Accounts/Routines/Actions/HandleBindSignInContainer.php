@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Accounts\Routines\Actions;
 
 use App\Accounts\Commands\WatchSignIn\WatchSignInCommand;
+use App\Accounts\Models\SignInAttempt;
 use App\Accounts\Routines\Actions\Data\BindSignInContainer;
 use App\Accounts\Routines\SignInContainerPreparation;
 use App\Accounts\SignInAttemptLock;
@@ -14,6 +15,7 @@ use App\Bus\Routines\ActionIdentity;
 use App\Bus\Routines\ActionResult;
 use App\Bus\Routines\Enums\ActionDirection;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
+use App\Docker\Dtos\ContainerInspection;
 
 final readonly class HandleBindSignInContainer
 {
@@ -43,7 +45,7 @@ final readonly class HandleBindSignInContainer
         $id = $action->container->id;
         $found = $this->finder->inspect($id, $input);
 
-        if ($this->cannotBindContainer($found, $attempt, $id)) {
+        if ($this->hasUnbindableContainer($found, $attempt, $id)) {
             throw RoutineActionFailed::withCode('sign_in_container_changed');
         }
 
@@ -56,12 +58,11 @@ final readonly class HandleBindSignInContainer
     }
 
     /** @phpstan-assert-if-false !=null $found */
-    private function cannotBindContainer(
-        \App\Docker\Dtos\ContainerInspection|null $found,
-        \App\Accounts\Models\SignInAttempt $attempt,
+    private function hasUnbindableContainer(
+        ContainerInspection|null $found,
+        SignInAttempt $attempt,
         string $id,
-    ): bool
-    {
+    ): bool {
         return $found === null || ($attempt->container_id !== null && $attempt->container_id !== $id);
     }
 }

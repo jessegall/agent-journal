@@ -680,7 +680,7 @@ final class Agent extends JournalModel implements
      */
     private function nativeAfterJournalSet(bool $isEnabled, SessionAuthorization $profile): bool|null
     {
-        if ($this->cannotEnableDispatch($isEnabled, $profile)) {
+        if ($this->isDispatchUnavailable($isEnabled, $profile)) {
             return false;
         }
 
@@ -1005,20 +1005,19 @@ final class Agent extends JournalModel implements
         return $this->hasMany(ActivityEntry::class, 'actor_id')->where('actor_type', self::storedType());
     }
 
-    private function hasChangedProjectRevision(\App\Agents\Data\AgentProjectChangeData $change): bool
+    private function hasChangedProjectRevision(AgentProjectChangeData $change): bool
     {
         return $this->project_revision !== $change->revision;
     }
 
     private function hasUnavailableDispatchProfile(
         bool $isEnabled,
-        \App\Access\Data\SessionAuthorization $profile,
-    ): bool
-    {
+        SessionAuthorization $profile,
+    ): bool {
         return $isEnabled && ! $this->canDispatch($profile);
     }
 
-    private function cannotEnableDispatch(bool $isEnabled, \App\Access\Data\SessionAuthorization $profile): bool
+    private function isDispatchUnavailable(bool $isEnabled, SessionAuthorization $profile): bool
     {
         return ! $isEnabled || ! $this->canDispatch($profile);
     }

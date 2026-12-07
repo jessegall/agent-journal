@@ -360,10 +360,9 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
 
     /** @param  \PhpOption\Option<*>  $current */
     private function hasDifferentAssignee(
-        \PhpOption\Option $current,
-        \App\Assignments\AdmittedAssignment $admitted,
-    ): bool
-    {
+        Option $current,
+        AdmittedAssignment $admitted,
+    ): bool {
         return $current->isDefined() && ! $current->get()->holder()->isSameAs($admitted->resolved);
     }
 }

@@ -44,7 +44,7 @@ final readonly class VisibleRunQuery
         $visible = [];
 
         foreach ($runs as $run) {
-            if ($this->alreadyIncludesRun($run, $ownedRunIds, $seenAgentIds)) {
+            if ($this->includesRun($run, $ownedRunIds, $seenAgentIds)) {
                 $visible[] = $run;
             }
         }
@@ -68,12 +68,11 @@ final readonly class VisibleRunQuery
      * @param  array<array-key, mixed>  $ownedRunIds
      * @param  array<array-key, mixed>  $seenAgentIds
      */
-    private function alreadyIncludesRun(
-        \App\Processes\Models\ProcessRun $run,
+    private function includesRun(
+        ProcessRun $run,
         array $ownedRunIds,
         array $seenAgentIds,
-    ): bool
-    {
+    ): bool {
         return in_array($run->id, $ownedRunIds, true) || in_array($run->actor_id, $seenAgentIds, true);
     }
 }

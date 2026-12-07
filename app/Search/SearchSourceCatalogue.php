@@ -194,7 +194,7 @@ final readonly class SearchSourceCatalogue implements SearchSourceCatalogueContr
         return count($labelled) === 1;
     }
 
-    private function isSelectedSource(\App\Search\Dtos\DeclaredSearchable $source, string $selected): bool
+    private function isSelectedSource(DeclaredSearchable $source, string $selected): bool
     {
         return $source->qualifiedKey === $selected;
     }

@@ -55,7 +55,7 @@ final class EffectSettlement
         }
     }
 
-    private function hasDifferentFailure(\Throwable $failure, \App\Bus\Effects\Exceptions\RolledBack $signal): bool
+    private function hasDifferentFailure(Throwable $failure, RolledBack $signal): bool
     {
         return $failure !== $signal;
     }

@@ -75,7 +75,7 @@ final class TaskDependencyActionsResolver extends PageDataResolver
      */
     private function choices(string $search, bool $hasEnded): array
     {
-        if ($this->cannotSearchDependencies($search, $hasEnded)) {
+        if ($this->hasNoDependencySearch($search, $hasEnded)) {
             return [];
         }
 
@@ -85,7 +85,7 @@ final class TaskDependencyActionsResolver extends PageDataResolver
     }
 
     /** @phpstan-assert-if-false !='' $search */
-    private function cannotSearchDependencies(string $search, bool $hasEnded): bool
+    private function hasNoDependencySearch(string $search, bool $hasEnded): bool
     {
         return $search === '' || $hasEnded;
     }

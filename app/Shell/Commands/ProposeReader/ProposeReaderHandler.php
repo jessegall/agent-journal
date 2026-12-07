@@ -85,15 +85,14 @@ final readonly class ProposeReaderHandler implements CommandHandler
     /** @phpstan-assert-if-true !array{} $contracts */
     private function hasContracts(mixed $contracts): bool
     {
-        return ! ($contracts === []);
+        return $contracts !== [];
     }
 
     /** @param  array<array-key, mixed>  $contracts */
     private function needsSummaryRole(
         array $contracts,
-        \App\Shell\Commands\ProposeReader\ProposeReaderCommand $command,
-    ): bool
-    {
+        ProposeReaderCommand $command,
+    ): bool {
         return $contracts[0]->output->isSummaryRequired() && ! $command->definition->hasRole(RecordRole::Summary);
     }
 }

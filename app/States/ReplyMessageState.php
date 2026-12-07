@@ -201,7 +201,7 @@ final class ReplyMessageState extends AgentState implements DurableState, Finish
         ]);
     }
 
-    private function wasReadByAwaitedAgent(bool $isForAwaitedMessage, \App\Actors\ActorReference $actor): bool
+    private function wasReadByAwaitedAgent(bool $isForAwaitedMessage, ActorReference $actor): bool
     {
         return $isForAwaitedMessage && $this->isSameAgent($actor);
     }

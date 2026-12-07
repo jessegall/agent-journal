@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 use App\Support\Reflection\Reflector;
 use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\BinaryOp;
 use PhpParser\Node\Expr\BooleanNot;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassLike;
+use PhpParser\PrettyPrinter\Standard;
 use Tests\Architecture\Support\NamedIfScan;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\IfQuestionAssertion;
@@ -158,11 +160,12 @@ final class IfQuestionFixer extends RefactoringTool
         $defaults = self::nullableDefaults($scope->parameters);
 
         foreach ($scope->parameters as $variable => $type) {
-            $parameter = $type.' $'.$variable.($defaults[$variable] ?? '');
+            $native = self::nativeParameterType($type);
+            $parameter = $native.' $'.$variable.($defaults[$variable] ?? '');
             $parameters[] = $parameter;
             $documented = IfQuestionAssertion::documentedType($type);
 
-            if ($documented !== $type) {
+            if ($documented !== $native) {
                 $parameterTags[] = '@param  '.$documented.'  $'.$variable;
             }
         }
@@ -177,7 +180,7 @@ final class IfQuestionFixer extends RefactoringTool
         $expression = oneLevel(textOf($file->code, $question));
         $inverse = $entry['negated'] && ! $condition instanceof BooleanNot;
         $resultCode = match (true) {
-            $inverse => "! ({$expression})",
+            $inverse => oneLevel(new Standard()->prettyPrintExpr(self::oppositeOf($question))),
             self::returnsBoolean($question) => $expression,
             default => "(bool) ({$expression})",
         };
@@ -190,6 +193,33 @@ final class IfQuestionFixer extends RefactoringTool
         };
 
         return "\n{$declaration}{$signature}\n    {\n        return {$resultCode};\n    }\n";
+    }
+
+    private static function nativeParameterType(string $type): string
+    {
+        return in_array('resource', explode('|', ltrim($type, '?')), true) ? 'mixed' : $type;
+    }
+
+    public static function oppositeOf(Expr $expression): Expr
+    {
+        return match (true) {
+            $expression instanceof BooleanNot => $expression->expr,
+            $expression instanceof BinaryOp\Identical => new BinaryOp\NotIdentical($expression->left, $expression->right),
+            $expression instanceof BinaryOp\NotIdentical => new BinaryOp\Identical($expression->left, $expression->right),
+            $expression instanceof BinaryOp\Equal => new BinaryOp\NotEqual($expression->left, $expression->right),
+            $expression instanceof BinaryOp\NotEqual => new BinaryOp\Equal($expression->left, $expression->right),
+            $expression instanceof BinaryOp\Smaller, $expression instanceof BinaryOp\SmallerOrEqual,
+            $expression instanceof BinaryOp\Greater, $expression instanceof BinaryOp\GreaterOrEqual => new BinaryOp\Identical($expression, new Expr\ConstFetch(new Name('false'))),
+            $expression instanceof BinaryOp\BooleanAnd => new BinaryOp\BooleanOr(
+                self::oppositeOf($expression->left),
+                self::oppositeOf($expression->right),
+            ),
+            $expression instanceof BinaryOp\BooleanOr => new BinaryOp\BooleanAnd(
+                self::oppositeOf($expression->left),
+                self::oppositeOf($expression->right),
+            ),
+            default => new BooleanNot($expression),
+        };
     }
 
     /**
@@ -213,7 +243,7 @@ final class IfQuestionFixer extends RefactoringTool
 
     private static function returnsBoolean(Expr $expression): bool
     {
-        if ($expression instanceof Expr\BinaryOp) {
+        if ($expression instanceof BinaryOp) {
             return in_array($expression->getOperatorSigil(), ['===', '!==', '==', '!=', '<', '>', '<=', '>=',
                 '&&', '||', 'and', 'or', 'xor'], true);
         }

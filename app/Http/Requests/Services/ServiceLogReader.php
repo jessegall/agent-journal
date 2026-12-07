@@ -94,12 +94,12 @@ final readonly class ServiceLogReader
         return null;
     }
 
-    private function hasContainerName(\App\Docker\Dtos\ContainerSummary $container, string $name): bool
+    private function hasContainerName(ContainerSummary $container, string $name): bool
     {
         return $container->name() === $name;
     }
 
-    private function hasNoReadableLog(bool $isListed, \App\Support\Files\Dtos\FilePath $log): bool
+    private function hasNoReadableLog(bool $isListed, FilePath $log): bool
     {
         return ! $isListed || ! $this->files->exists($log);
     }

@@ -148,11 +148,10 @@ final readonly class ShellCommandParser implements ShellCommandParserContract
 
     /** @phpstan-assert-if-true !=null $join */
     private function hasFollowingJoinedCommand(
-        \App\Processes\Enums\SegmentJoin|null $join,
-        \App\Access\Dtos\ShellNode $parent,
-        \App\Access\Dtos\ShellNode $current,
-    ): bool
-    {
+        SegmentJoin|null $join,
+        ShellNode $parent,
+        ShellNode $current,
+    ): bool {
         return $join !== null && ! $this->isLastChild($parent, $current);
     }
 }

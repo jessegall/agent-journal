@@ -87,6 +87,6 @@ final class GithubRepository extends Data
     /** @phpstan-assert-if-true !'' $words */
     private function hasWords(string $words): bool
     {
-        return ! ($words === '');
+        return $words !== '';
     }
 }

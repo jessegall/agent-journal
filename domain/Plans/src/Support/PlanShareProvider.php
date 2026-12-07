@@ -130,7 +130,7 @@ final readonly class PlanShareProvider implements ShareRecordProvider
         return [...$plans->map(fn (Plan $plan) => $plan->share_card)];
     }
 
-    private function hasWrongPlanType(\App\Support\Data\RecordIdentity $record): bool
+    private function hasWrongPlanType(RecordIdentity $record): bool
     {
         return $record->type !== Plan::linkType();
     }

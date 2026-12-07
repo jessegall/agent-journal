@@ -108,10 +108,9 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
     }
 
     private function hasMismatchedExportFolder(
-        \App\Projects\Models\HostMachineFolder $folder,
-        \App\Projects\Models\ProjectExportAttempt $attempt,
-    ): bool
-    {
+        HostMachineFolder $folder,
+        ProjectExportAttempt $attempt,
+    ): bool {
         return ! $folder->owningActor()->isSameAs($attempt->actor()) || $folder->path !== $attempt->reported_path;
     }
 }

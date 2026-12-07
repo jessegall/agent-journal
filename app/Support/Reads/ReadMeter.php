@@ -153,6 +153,6 @@ final class ReadMeter implements ReadMeterContract
     /** @phpstan-assert-if-true !array{} $this->open */
     private function hasOpenEntries(): bool
     {
-        return ! ($this->open === []);
+        return $this->open !== [];
     }
 }

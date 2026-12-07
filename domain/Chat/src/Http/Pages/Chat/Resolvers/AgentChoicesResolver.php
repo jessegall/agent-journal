@@ -101,7 +101,7 @@ final class AgentChoicesResolver extends PageDataResolver implements ScrollPageR
         ));
     }
 
-    private function hasNextAgentPage(\Domain\Chat\Data\AgentPageData $page): bool
+    private function hasNextAgentPage(AgentPageData $page): bool
     {
         return $page->next instanceof AgentPageCursorData;
     }

@@ -86,7 +86,7 @@ final class RequestLogFilter extends Dto implements Filter
         return trim($input->search);
     }
 
-    private static function hasNoSearch(\App\Http\Requests\Log\Data\RequestLogPageInput $input): bool
+    private static function hasNoSearch(RequestLogPageInput $input): bool
     {
         return $input->search === null || trim($input->search) === '';
     }

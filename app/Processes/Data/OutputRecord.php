@@ -62,9 +62,9 @@ final class OutputRecord extends Data
         return array_key_exists($field, $this->captures) && $this->captures[$field] !== '';
     }
 
-    /** @phpstan-assert-if-true !=null $capturedOutput */
-    private function hasCapturedOutputNumber(string|null $capturedOutput = null): bool
+    /** @phpstan-assert-if-true !=null $output */
+    private function hasCapturedOutputNumber(string|null $output = null): bool
     {
-        return $capturedOutput !== null && ctype_digit($capturedOutput);
+        return $output !== null && ctype_digit($output);
     }
 }

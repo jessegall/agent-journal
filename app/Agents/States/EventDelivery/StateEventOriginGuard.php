@@ -84,10 +84,9 @@ final readonly class StateEventOriginGuard
 
     /** @phpstan-assert-if-false !=null $frame */
     private function hasChangedOrigin(
-        \App\States\Frames\Frame|null $frame,
-        \App\Agents\States\EventDelivery\StateEventResult $result,
-    ): bool
-    {
+        Frame|null $frame,
+        StateEventResult $result,
+    ): bool {
         return $frame === null || ! $result->isFromFrame($frame);
     }
 }

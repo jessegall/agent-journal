@@ -97,7 +97,7 @@ final readonly class SignInWorkflow
         return ReadRoutineRun::forSubject($attempt->container_run_id, $type, $attempt->id);
     }
 
-    private function hasChangedObservation(string $digest, \App\Accounts\Models\SignInAttempt $attempt): bool
+    private function hasChangedObservation(string $digest, SignInAttempt $attempt): bool
     {
         return $digest !== $attempt->observation_digest;
     }
@@ -107,15 +107,14 @@ final readonly class SignInWorkflow
      * @phpstan-assert-if-false !=null $id
      */
     private function hasNoRunnableAttempt(
-        \App\Bus\Routines\Models\RoutineRun|null $run = null,
+        RoutineRun|null $run = null,
         string|null $id = null,
-    ): bool
-    {
+    ): bool {
         return $run === null || $id === null || ! $run->status->isRunnable();
     }
 
     /** @phpstan-assert-if-false !=null $run */
-    private function hasNoRunnableSignIn(\App\Bus\Routines\Models\RoutineRun|null $run = null): bool
+    private function hasNoRunnableSignIn(RoutineRun|null $run = null): bool
     {
         return $run === null || ! $run->status->isRunnable();
     }

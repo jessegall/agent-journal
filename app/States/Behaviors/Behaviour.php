@@ -32,10 +32,9 @@ abstract class Behaviour extends StateParticipant
      * @phpstan-assert-if-true =\App\States\AgentState $effect
      */
     private static function isBranchStateEffect(
-        \App\States\StateParticipant $receiver,
-        \App\States\AgentState|\App\States\Contracts\Events\Event $effect,
-    ): bool
-    {
+        StateParticipant $receiver,
+        AgentState|Event $effect,
+    ): bool {
         return $receiver instanceof self && $effect instanceof AgentState;
     }
 }

@@ -204,6 +204,6 @@ final class ActivityEntry extends JournalModel implements ProjectOwned, RootMode
      */
     private static function hasActivityEntries(array $found): bool
     {
-        return ! ($found === []);
+        return $found !== [];
     }
 }

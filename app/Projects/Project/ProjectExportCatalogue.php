@@ -171,9 +171,9 @@ final readonly class ProjectExportCatalogue
         return $exports;
     }
 
-    private function hasHostPath(ProjectExport $export, string $hostPath): bool
+    private function hasHostPath(ProjectExport $export, string $path): bool
     {
-        return $export->hostPath === $hostPath;
+        return $export->hostPath === $path;
     }
 
     /** @return list<ProjectExport> */
@@ -212,7 +212,7 @@ final readonly class ProjectExportCatalogue
         return in_array($id, $this->managedIds(), true);
     }
 
-    private function hasExportId(\App\Projects\Dtos\ProjectExport $export, string $id): bool
+    private function hasExportId(ProjectExport $export, string $id): bool
     {
         return $export->id === $id;
     }

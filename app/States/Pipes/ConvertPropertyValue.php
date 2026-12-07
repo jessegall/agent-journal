@@ -34,9 +34,8 @@ final readonly class ConvertPropertyValue implements Pipe
 
     private function hasSuppliedProperty(
         string $name,
-        \App\States\Support\StateLoading\StateArgumentList $arguments,
-    ): bool
-    {
+        StateArgumentList $arguments,
+    ): bool {
         return array_key_exists($name, $arguments->values);
     }
 }

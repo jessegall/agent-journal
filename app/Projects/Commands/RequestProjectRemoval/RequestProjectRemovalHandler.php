@@ -92,7 +92,7 @@ final readonly class RequestProjectRemovalHandler implements CommandHandler
     }
 
     /** @param  array<array-key, mixed>  $expected */
-    private function hasUnansweredSessions(array $expected, \App\Projects\Events\ProjectRemovalRequested $request): bool
+    private function hasUnansweredSessions(array $expected, ProjectRemovalRequested $request): bool
     {
         return array_diff($expected, $request->repliedSessionIds()) !== [];
     }

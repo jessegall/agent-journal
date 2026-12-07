@@ -253,6 +253,6 @@ final class ChildPageRegistry
      */
     private function hasActions(array $actions): bool
     {
-        return ! ($actions === []);
+        return $actions !== [];
     }
 }

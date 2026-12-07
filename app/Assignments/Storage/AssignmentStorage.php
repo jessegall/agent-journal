@@ -184,10 +184,9 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
 
     /** @param  \PhpOption\Option<*>  $current */
     private function hasUnexpectedAssignment(
-        \PhpOption\Option $current,
-        \App\Support\Assign\AssignmentReference $expected,
-    ): bool
-    {
+        Option $current,
+        AssignmentReference $expected,
+    ): bool {
         return $current->isEmpty() || ! $current->get()->reference->isSameAs($expected);
     }
 }

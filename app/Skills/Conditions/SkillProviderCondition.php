@@ -56,12 +56,12 @@ final readonly class SkillProviderCondition implements SkillCondition
         return array_map(fn (ProviderKey $key) => $key->key, $this->keys);
     }
 
-    private function matchesProvider(\App\Skills\Data\SkillRecipient $recipient): bool
+    private function matchesProvider(SkillRecipient $recipient): bool
     {
         return in_array(
-                $recipient->provider->key,
-                $this->keyTexts(),
-                true,
-            );
+            $recipient->provider->key,
+            $this->keyTexts(),
+            true,
+        );
     }
 }

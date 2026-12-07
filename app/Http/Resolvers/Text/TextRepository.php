@@ -91,7 +91,7 @@ final readonly class TextRepository
         return $record instanceof TextContent;
     }
 
-    private function readsWholeText(\App\Support\Data\TextSelection $selection): bool
+    private function readsWholeText(TextSelection $selection): bool
     {
         return (bool) ($selection->isWholeText);
     }

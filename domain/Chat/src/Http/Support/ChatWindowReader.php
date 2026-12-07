@@ -39,8 +39,10 @@ use Domain\Chat\Http\Resolvers\AgentDriversResolver;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Resolvers\ChatResolver;
+use Domain\Chat\Resources\ChatMessageResource;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\Docking\DockPageReader;
+use Domain\Chat\Support\Wire\EncodedCard;
 use Domain\Questions\Contracts\QuestionSummaryReader;
 use Domain\Questions\Support\ShownQuestion;
 use Illuminate\Database\Eloquent\Collection as ModelCollection;
@@ -487,10 +489,9 @@ final readonly class ChatWindowReader
 
     /** @phpstan-assert-if-true !=null $event */
     private function isEventMessage(
-        \Domain\Chat\Resources\ChatMessageResource $resource,
-        \Domain\Chat\Support\Wire\EncodedCard|null $event = null,
-    ): bool
-    {
+        ChatMessageResource $resource,
+        EncodedCard|null $event = null,
+    ): bool {
         return $resource->type === ChatMessageType::Event && $event !== null;
     }
 }

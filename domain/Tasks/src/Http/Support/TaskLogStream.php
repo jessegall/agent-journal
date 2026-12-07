@@ -233,7 +233,7 @@ final readonly class TaskLogStream
      */
     private static function hasShownEntries(array $shown): bool
     {
-        return ! ($shown === []);
+        return $shown !== [];
     }
 
     private static function hasCursorForTask(string $before, string $taskId): bool

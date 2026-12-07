@@ -70,6 +70,7 @@ final class RelativeWorkspacePath extends Dto
 
     /**
      * @param  array<array-key, mixed>  $pieces
+     *
      * @phpstan-assert-if-false !='' $path
      */
     private static function hasInvalidRelativePath(string $path, array $pieces): bool

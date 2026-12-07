@@ -151,7 +151,7 @@ final readonly class StateBuilder implements StateBuilderContract
      */
     private function hasRecipients(array $recipients): bool
     {
-        return ! ($recipients === []);
+        return $recipients !== [];
     }
 
     /** @param  array<array-key, mixed>  $recipients */

@@ -76,14 +76,14 @@ final readonly class RoutineAdmission
 
     /**
      * @param  array<array-key, mixed>  $input
+     *
      * @phpstan-assert-if-true !=null $run
      */
     private function hasDifferentRunInput(
-        \App\Bus\Routines\Models\RoutineRun|null $run,
-        \App\Bus\Routines\RoutineType $type,
+        RoutineRun|null $run,
+        RoutineType $type,
         array $input,
-    ): bool
-    {
+    ): bool {
         return $run !== null && ($run->version !== $type->version || RoutinePayload::canonical($run->input) !== $input);
     }
 }

@@ -82,6 +82,6 @@ final class CommandEntrance
     /** @phpstan-assert-if-true !array{} $this->entryStack */
     private function hasActiveEntry(): bool
     {
-        return ! ($this->entryStack === []);
+        return $this->entryStack !== [];
     }
 }

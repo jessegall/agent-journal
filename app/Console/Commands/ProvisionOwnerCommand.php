@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Access\Commands\EnsureInstallationOwner\EnsureInstallationOwnerCommand;
+use App\Access\Data\InstallationOwnerResult;
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
 use Illuminate\Console\Command;
@@ -76,7 +77,7 @@ final class ProvisionOwnerCommand extends Command
     /** @phpstan-assert-if-true !'' $password */
     private function hasPassword(string $password): bool
     {
-        return ! ($password === '');
+        return $password !== '';
     }
 
     /** @phpstan-assert-if-false !=null $email */
@@ -85,12 +86,12 @@ final class ProvisionOwnerCommand extends Command
         return $email === null || $email === '';
     }
 
-    private function wasOwnerCreated(\App\Access\Data\InstallationOwnerResult $provisioned): bool
+    private function wasOwnerCreated(InstallationOwnerResult $provisioned): bool
     {
         return (bool) ($provisioned->wasCreated);
     }
 
-    private function hasChangedPassword(\App\Access\Data\InstallationOwnerResult $provisioned): bool
+    private function hasChangedPassword(InstallationOwnerResult $provisioned): bool
     {
         return (bool) ($provisioned->hasChangedPassword);
     }

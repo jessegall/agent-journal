@@ -179,7 +179,7 @@ final class CloneGithubRepository implements ShouldQueueAfterCommit
         return $this->attempts() >= $this->tries;
     }
 
-    private function hasRunningClone(\Domain\Integrations\Models\GithubImport $import): bool
+    private function hasRunningClone(GithubImport $import): bool
     {
         return $import->status === GithubImportStatus::Cloning && $import->clone_run_id !== null;
     }

@@ -131,18 +131,17 @@ final readonly class TaskSearchProvider implements SearchProvider
         ));
     }
 
-    private static function hasNoBriefLocation(\App\Search\Dtos\HitIdentity $held): bool
+    private static function hasNoBriefLocation(HitIdentity $held): bool
     {
         return $held->locationId === null || ! TaskBriefLocation::isId($held->locationId);
     }
 
     private static function hasExcludedBriefMatch(
-        \Domain\Tasks\Dtos\TaskBriefLocation $location,
+        TaskBriefLocation $location,
         string $brief,
-        \Domain\Tasks\Models\Task $task,
-        \App\Search\Dtos\SearchText $words,
-    ): bool
-    {
+        Task $task,
+        SearchText $words,
+    ): bool {
         return ! $location->isOpenIn($brief, $task->revision) || $words->titleTier($task->title) !== null;
     }
 }

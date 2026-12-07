@@ -69,7 +69,7 @@ final class StartSignInRequest extends FormRequest
     {
         $method = $this->enum('method', SignInMethod::class);
 
-        if ($this->cannotValidateSignInMethod($validator, $method)) {
+        if ($this->hasUnvalidatedDriverOrMethod($validator, $method)) {
             return;
         }
 
@@ -86,16 +86,15 @@ final class StartSignInRequest extends FormRequest
     }
 
     /** @phpstan-assert-if-false !=null $method */
-    private function cannotValidateSignInMethod(
-        \Illuminate\Validation\Validator $validator,
-        \App\Accounts\Enums\SignInMethod|null $method = null,
-    ): bool
-    {
+    private function hasUnvalidatedDriverOrMethod(
+        Validator $validator,
+        SignInMethod|null $method = null,
+    ): bool {
         return $validator->errors()->hasAny(['driver', 'method']) || $method === null;
     }
 
     /** @param  array<array-key, mixed>  $methods */
-    private function offersSignInMethod(\App\Accounts\Enums\SignInMethod $method, array $methods): bool
+    private function offersSignInMethod(SignInMethod $method, array $methods): bool
     {
         return in_array($method, $methods, true);
     }

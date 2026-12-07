@@ -65,7 +65,7 @@ final readonly class RoutineTypeSet
     /** @phpstan-assert-if-true !array{} $names */
     private static function hasNames(mixed $names): bool
     {
-        return ! ($names === []);
+        return $names !== [];
     }
 
     private static function hasUnknownType(string $name): bool

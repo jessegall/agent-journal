@@ -67,12 +67,12 @@ final readonly class ReceiptRetention
         return $taken->addDays($this->refusalDays);
     }
 
-    private static function hasInvalidRetention(\App\Bus\Attributes\Commands\RequiresRequestKey $declaration): bool
+    private static function hasInvalidRetention(RequiresRequestKey $declaration): bool
     {
         return $declaration->retentionDays < 1 || $declaration->refusalDays < $declaration->retentionDays;
     }
 
-    private static function hasInvalidResultDays(\App\Bus\Attributes\RetainedActorRequestKey $declaration): bool
+    private static function hasInvalidResultDays(RetainedActorRequestKey $declaration): bool
     {
         return $declaration->resultDays < 1;
     }

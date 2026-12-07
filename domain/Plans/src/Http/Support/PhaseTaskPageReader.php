@@ -32,7 +32,7 @@ final readonly class PhaseTaskPageReader
         return [$key => new ScrolledList(new PhaseTaskScroll($page), 'number')];
     }
 
-    private function hasRevisionChanged(\Domain\Plans\Data\PhaseTaskPageData $page): bool
+    private function hasRevisionChanged(PhaseTaskPageData $page): bool
     {
         return (bool) ($page->isRevisionChanged);
     }

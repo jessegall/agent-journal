@@ -163,7 +163,7 @@ final class ShareRecordRegistry
     }
 
     /** @param  array<array-key, mixed>  $names */
-    private function hasDuplicateRelation(\App\Records\Dtos\ShareRelation $relation, array $names): bool
+    private function hasDuplicateRelation(ShareRelation $relation, array $names): bool
     {
         return in_array($relation->name, $names, true);
     }

@@ -55,9 +55,9 @@ final class MarkdownCheck
                 continue;
             }
 
-            $hasCodeFence = preg_match('/^ {0,3}(`{3,}|~{3,})/', $line, $marker) === 1;
+            $hasCodeBlockMarker = preg_match('/^ {0,3}(`{3,}|~{3,})/', $line, $marker) === 1;
 
-            if ($hasCodeFence) {
+            if ($hasCodeBlockMarker) {
                 $codeBlockMarker = $marker[1];
                 $columns = 0;
 
@@ -156,10 +156,10 @@ final class MarkdownCheck
         return $problems !== [];
     }
 
-    /** @phpstan-assert-if-true !'' $codeBlockMarker */
-    private static function hasCodeBlockMarker(string $codeBlockMarker): bool
+    /** @phpstan-assert-if-true !'' $blockMarker */
+    private static function hasCodeBlockMarker(string $blockMarker): bool
     {
-        return $codeBlockMarker !== '';
+        return $blockMarker !== '';
     }
 
     private static function hasTableSeparator(string $line): bool
@@ -167,9 +167,9 @@ final class MarkdownCheck
         return str_contains($line, '|');
     }
 
-    private static function closesCodeBlock(string $line, string $codeBlockMarker): bool
+    private static function closesCodeBlock(string $line, string $blockMarker): bool
     {
-        return str_starts_with(ltrim($line), $codeBlockMarker) && trim($line, " `~\t") === '';
+        return str_starts_with(ltrim($line), $blockMarker) && trim($line, " `~\t") === '';
     }
 
     private static function hasUnmatchedInlineCode(string $line): bool

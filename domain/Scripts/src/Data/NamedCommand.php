@@ -122,8 +122,7 @@ final class NamedCommand extends ScriptOperand
         mixed $folder,
         mixed $effects,
         mixed $timeout,
-    ): bool
-    {
+    ): bool {
         return ! is_string($executable) || ! str_starts_with($executable, '/') || str_contains($executable, "\0")
             || ! is_array($arguments) || ! array_is_list($arguments) || count($arguments) > 128
             || self::hasNonArgument($arguments)

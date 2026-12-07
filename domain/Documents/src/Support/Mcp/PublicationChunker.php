@@ -137,36 +137,35 @@ final readonly class PublicationChunker
         return $position->lines($selected->firstLine, $selected->lastLine, 0);
     }
 
-    private function fitsReply(\App\Mcp\Support\TextChunk $chunk): bool
+    private function fitsReply(TextChunk $chunk): bool
     {
         return strlen(json_encode($chunk->text, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)) <= 5000;
     }
 
     /** @param  array<array-key, mixed>  $lines */
     private function hasInvalidLineOffset(
-        \App\Mcp\Support\McpReadContinuation $position,
+        McpReadContinuation $position,
         mixed $lastLine,
         array $lines,
-    ): bool
-    {
+    ): bool {
         return $position->offset < 1 || $lastLine < $position->offset || ! isset($lines[$position->offset - 1]);
     }
 
     /** @param  array<array-key, mixed>  $lines */
-    private function hasInvalidCharacterOffset(\App\Mcp\Support\McpReadContinuation $position, array $lines): bool
+    private function hasInvalidCharacterOffset(McpReadContinuation $position, array $lines): bool
     {
         return $position->characterOffset > mb_strlen($lines[$position->offset - 1]);
     }
 
-    private function hasMoreText(\App\Mcp\Support\TextChunk $chunk): bool
+    private function hasMoreText(TextChunk $chunk): bool
     {
         return (bool) ($chunk->hasMore);
     }
 
     /** @param  array<array-key, mixed>  $lines */
-    private function extendsToLastLine(mixed $lastLine, array $lines): bool
+    private function extendsToLastLine(mixed $line, array $lines): bool
     {
-        return $lastLine >= count($lines);
+        return $line >= count($lines);
     }
 
     /** @phpstan-assert-if-true !=null $section */
@@ -175,8 +174,7 @@ final readonly class PublicationChunker
         int|null $firstLine = null,
         int|null $lastLine = null,
         int|null $offset = null,
-    ): bool
-    {
+    ): bool {
         return $section !== null && ($firstLine !== null || $lastLine !== null || $offset !== null);
     }
 
@@ -185,8 +183,7 @@ final readonly class PublicationChunker
         int|null $offset = null,
         int|null $firstLine = null,
         int|null $lastLine = null,
-    ): bool
-    {
+    ): bool {
         return $offset !== null && ($firstLine === null || ($lastLine !== null && $lastLine !== $firstLine));
     }
 }

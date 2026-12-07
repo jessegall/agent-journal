@@ -9,6 +9,7 @@ use App\Projects\Data\RepositoryPageData;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Integrations\Contracts\GithubCredentialClient;
 use Domain\Integrations\Data\GithubRepository;
+use Domain\Integrations\Data\GithubRepositoryPage;
 use Domain\Integrations\Data\HeldCredentialData;
 use Domain\Integrations\Enums\GitBodyEncoding;
 use Domain\Integrations\Enums\GithubTokenUse;
@@ -174,10 +175,9 @@ final readonly class GithubRepositoryReader
     }
 
     private function hasDifferentRepositoryId(
-        \Domain\Integrations\Data\GithubRepository $repository,
+        GithubRepository $repository,
         string $repositoryId,
-    ): bool
-    {
+    ): bool {
         return $repository->id !== $repositoryId;
     }
 
@@ -188,10 +188,9 @@ final readonly class GithubRepositoryReader
 
     /** @param  array<array-key, mixed>  $matching */
     private function hasEnoughRepositories(
-        \Domain\Integrations\Data\GithubRepositoryPage $listed,
+        GithubRepositoryPage $listed,
         array $matching,
-    ): bool
-    {
+    ): bool {
         return ! $listed->hasNextPage || count($matching) >= self::PAGE_SIZE;
     }
 }

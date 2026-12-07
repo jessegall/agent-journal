@@ -69,14 +69,13 @@ final readonly class ResourceLimitForm
     /** @phpstan-assert-if-true !array{} $limits */
     private function hasLimits(mixed $limits): bool
     {
-        return ! ($limits === []);
+        return $limits !== [];
     }
 
     private function needsNoLimitValidation(
-        \Illuminate\Validation\Validator $validation,
-        \App\Http\Requests\Settings\SaveSettingsRequest $request,
-    ): bool
-    {
+        Validator $validation,
+        SaveSettingsRequest $request,
+    ): bool {
         return $validation->errors()->isNotEmpty() || $request->owner() !== SettingRegistry::CORE;
     }
 

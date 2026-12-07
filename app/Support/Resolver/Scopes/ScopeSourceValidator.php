@@ -8,6 +8,7 @@ use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Contracts\Scope;
+use App\Support\Resolver\Contracts\ScopeSource;
 use App\Support\Resolver\Contracts\ScopeValidator;
 use App\Support\Resolver\Contracts\SourcedScope;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
@@ -145,10 +146,9 @@ final readonly class ScopeSourceValidator implements ScopeValidator
 
     /** @phpstan-assert-if-false =\App\Support\Resolver\ModelResolver<*, *> $source */
     private function hasIncompatibleSource(
-        \App\Support\Resolver\Contracts\ScopeSource $source,
-        \App\Support\Resolver\Contracts\SourcedScope $scope,
-    ): bool
-    {
+        ScopeSource $source,
+        SourcedScope $scope,
+    ): bool {
         return ! $source instanceof ModelResolver || ! $scope->acceptsSourceOf($source::modelClass());
     }
 }

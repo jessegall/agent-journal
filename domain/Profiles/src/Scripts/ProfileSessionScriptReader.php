@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Scripts;
 
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Sessions\Dtos\StartPolicy;
 use Domain\Profiles\Contracts\ProfileScriptReader;
 use Domain\Scripts\Contracts\SessionScriptReader;
 use Domain\Scripts\Data\CompiledScript;
@@ -31,7 +32,7 @@ final readonly class ProfileSessionScriptReader implements SessionScriptReader
         return $this->scripts->scriptAt($policy->profileKey, $policy->profileRevision)->compiled;
     }
 
-    private function hasNoFrozenRevision(\App\Sessions\Dtos\StartPolicy $policy): bool
+    private function hasNoFrozenRevision(StartPolicy $policy): bool
     {
         return $policy->profileKey === null || $policy->profileRevision === null;
     }

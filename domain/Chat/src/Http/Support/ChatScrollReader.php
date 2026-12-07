@@ -8,6 +8,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Http\Contracts\LiveValueMarker;
 use App\Http\LiveEventList;
 use App\Http\Responses\ScrolledList;
+use App\Inboxes\Models\Inbox;
 use App\Resolvers\Inboxes\InboxResolver;
 use Domain\Chat\Data\ChatItemsPageData;
 use Domain\Chat\Data\ChatScrollScopeData;
@@ -347,7 +348,7 @@ final readonly class ChatScrollReader
      */
     private function hasSlots(array $slots): bool
     {
-        return ! ($slots === []);
+        return $slots !== [];
     }
 
     private function hasOccurrence(): bool
@@ -368,13 +369,13 @@ final readonly class ChatScrollReader
 
     /**
      * @param  array<array-key, mixed>  $position
+     *
      * @phpstan-assert-if-false !=null $admitted
      */
     private function hasUnmatchedBinding(
-        \Domain\Chat\Http\Support\ChatScrollSubject|null $admitted,
+        ChatScrollSubject|null $admitted,
         array $position,
-    ): bool
-    {
+    ): bool {
         return $admitted === null || $admitted->binding !== ($position['binding'] ?? null);
     }
 
@@ -384,10 +385,9 @@ final readonly class ChatScrollReader
      */
     private function hasMatchingPreviousPosition(
         string|null $token,
-        \Domain\Chat\Http\Support\ChatOccurrence|null $previous,
-        \Domain\Chat\Http\Support\ChatOccurrence $current,
-    ): bool
-    {
+        ChatOccurrence|null $previous,
+        ChatOccurrence $current,
+    ): bool {
         return $token !== null && $previous !== null && $previous->matches($current);
     }
 
@@ -408,36 +408,34 @@ final readonly class ChatScrollReader
      */
     private function hasUnreadableHistoryPosition(
         string|null $before = null,
-        \Domain\Chat\Http\Support\ChatHistoryPosition|null $position = null,
-    ): bool
-    {
+        ChatHistoryPosition|null $position = null,
+    ): bool {
         return $before !== null && $position === null;
     }
 
     /** @phpstan-assert-if-true !=null $boundary */
     private function hasUnknownHistoryBoundary(
         string|null $boundary,
-        \Domain\Chat\Data\ChatScrollScopeData $descriptor,
-    ): bool
-    {
+        ChatScrollScopeData $descriptor,
+    ): bool {
         return $boundary !== null
             && ! ChatResolver::one($descriptor->inboxId)->resolve()->hasChatMessage($boundary);
     }
 
     /** @phpstan-assert-if-true !=null $token */
-    private function hasUnacceptedDockToken(string|null $token, \App\Inboxes\Models\Inbox $inbox): bool
+    private function hasUnacceptedDockToken(string|null $token, Inbox $inbox): bool
     {
         return $token !== null && ! $this->dock->accepts($inbox, $token);
     }
 
     /** @phpstan-assert-if-false !=null $occurrence */
-    private function hasNoHostOccurrence(\Domain\Chat\Http\Support\ChatOccurrence|null $occurrence = null): bool
+    private function hasNoHostOccurrence(ChatOccurrence|null $occurrence = null): bool
     {
         return $occurrence === null || $occurrence->host !== $this->request->host();
     }
 
     /** @phpstan-assert-if-true =null $subject */
-    private function hasUnresolvedChatSelection(\Domain\Chat\Http\Support\ChatScrollSubject|null $subject = null): bool
+    private function hasUnresolvedChatSelection(ChatScrollSubject|null $subject = null): bool
     {
         return $subject === null && ($this->chat->selectedInbox()->isDefined() || $this->request->editorKey() !== null);
     }
@@ -447,10 +445,9 @@ final readonly class ChatScrollReader
      * @phpstan-assert-if-false !=null $record
      */
     private function hasNoHostedRecord(
-        \Domain\Chat\Http\Support\ChatScrollSubject|null $host = null,
+        ChatScrollSubject|null $host = null,
         string|null $record = null,
-    ): bool
-    {
+    ): bool {
         return $host === null || $record === null;
     }
 }

@@ -100,7 +100,7 @@ final readonly class CardEncoder implements CardEncoderContract
     }
 
     /** @param  array<array-key, mixed>  $root */
-    private function exceedsCardBudget(\Domain\Chat\Support\Cards\DockCard $card, array $root): bool
+    private function exceedsCardBudget(DockCard $card, array $root): bool
     {
         return $card->isOverBudget || strlen((string) json_encode($root)) > DockCard::BYTE_LIMIT;
     }

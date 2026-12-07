@@ -151,7 +151,7 @@ final class EngineAccess implements CleanupAdmission, EngineTargetAccess
         return $this->grant instanceof FrameGrant;
     }
 
-    private function hasNoTargetOrCleanupAccess(\App\States\Data\StackTarget $target, string $capability): bool
+    private function hasNoTargetOrCleanupAccess(StackTarget $target, string $capability): bool
     {
         return ! $this->grant->allowsTarget($target) && ! $this->allowsCleanup($capability);
     }

@@ -162,10 +162,10 @@ final readonly class NotificationChangeReader
      */
     private function hasExaminedChanges(array $examined): bool
     {
-        return ! ($examined === []);
+        return $examined !== [];
     }
 
-    private function hasReachedLatestChange(int $afterVersion, \App\Notifications\Models\NotificationScope $scope): bool
+    private function hasReachedLatestChange(int $afterVersion, NotificationScope $scope): bool
     {
         return $afterVersion >= $scope->mutation_version;
     }

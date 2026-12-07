@@ -58,7 +58,7 @@ final readonly class CheckEntry implements CommandMiddleware
         return $this->actors->authority()->canRunApplicationCommands();
     }
 
-    private function isApplicationInCleanup(\App\Bus\Enums\CommandEntry $entry): bool
+    private function isApplicationInCleanup(CommandEntry $entry): bool
     {
         return $entry === CommandEntry::Application && $this->entrance->current() === CommandEntry::EngineCleanup;
     }
@@ -66,9 +66,8 @@ final readonly class CheckEntry implements CommandMiddleware
     private function refusesEntry(
         bool $isNestedApplicationCall,
         bool $hasRefusedEntry,
-        \App\Bus\Enums\CommandEntry $entry,
-    ): bool
-    {
+        CommandEntry $entry,
+    ): bool {
         return ! $isNestedApplicationCall
             && ($hasRefusedEntry || ($entry === CommandEntry::Application && ! $this->canRunApplicationCommands()));
     }

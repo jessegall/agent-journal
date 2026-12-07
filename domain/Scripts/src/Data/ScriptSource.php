@@ -89,7 +89,7 @@ final class ScriptSource extends Data
     }
 
     /** @param  array<array-key, mixed>  $commands */
-    private function hasConflictingCommand(array $commands, \Domain\Scripts\Data\NamedCommand $command): bool
+    private function hasConflictingCommand(array $commands, NamedCommand $command): bool
     {
         return isset($commands[$command->key]) && $commands[$command->key]->toArray() !== $command->toArray();
     }

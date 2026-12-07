@@ -102,9 +102,9 @@ final readonly class TaskVisibility implements TaskVisibilityContract
         }
     }
 
-    /** @phpstan-assert-if-true !array{} $unavailableTaskIds */
-    private function hasUnavailableTaskIds(mixed $unavailableTaskIds): bool
+    /** @phpstan-assert-if-true !array{} $taskIds */
+    private function hasUnavailableTaskIds(mixed $taskIds): bool
     {
-        return $unavailableTaskIds !== [];
+        return $taskIds !== [];
     }
 }

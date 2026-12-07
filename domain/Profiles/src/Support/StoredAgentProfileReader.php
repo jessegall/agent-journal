@@ -135,7 +135,7 @@ final readonly class StoredAgentProfileReader implements AgentProfileReader, Pro
     {
         $snapshot = $this->snapshotFor($profile->key);
 
-        if ($this->cannotAttachProfile($snapshot)) {
+        if ($this->hasUnavailableProfile($snapshot)) {
             return null;
         }
 
@@ -166,7 +166,7 @@ final readonly class StoredAgentProfileReader implements AgentProfileReader, Pro
         return $profile;
     }
 
-    private function cannotAttachProfile(\App\Sessions\Data\ProfileSnapshot $snapshot): bool
+    private function hasUnavailableProfile(ProfileSnapshot $snapshot): bool
     {
         return ! $snapshot->isAttachable() || $snapshot->base->isScriptEditor();
     }

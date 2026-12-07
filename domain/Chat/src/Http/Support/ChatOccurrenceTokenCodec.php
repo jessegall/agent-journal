@@ -39,6 +39,6 @@ final readonly class ChatOccurrenceTokenCodec
     /** @phpstan-assert-if-true !'' $token */
     private function hasToken(string $token): bool
     {
-        return ! ($token === '');
+        return $token !== '';
     }
 }

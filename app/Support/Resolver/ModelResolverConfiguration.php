@@ -103,14 +103,14 @@ final readonly class ModelResolverConfiguration
         return $page instanceof RecordPage;
     }
 
-    /** @phpstan-assert-if-true \App\Support\Resolver\Scopes\IdScope $scope */
-    private function isIdScope(\App\Support\Resolver\Contracts\Scope $scope): bool
+    /** @phpstan-assert-if-true IdScope $scope */
+    private function isIdScope(Scope $scope): bool
     {
         return $scope instanceof IdScope;
     }
 
     /** @phpstan-assert-if-true =\App\Support\Resolver\Scopes\PageScope $scope */
-    private function isBoundPageScope(\App\Support\Resolver\Contracts\Scope $scope): bool
+    private function isBoundPageScope(Scope $scope): bool
     {
         return $scope instanceof PageScope && $scope->source instanceof Bind;
     }

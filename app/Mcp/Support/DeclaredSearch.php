@@ -210,7 +210,7 @@ final readonly class DeclaredSearch
         return $continuation !== null && self::isSignedCursor($continuation);
     }
 
-    private function hasResolvedScope(\App\Search\Dtos\SearchOutput $reply): bool
+    private function hasResolvedScope(SearchOutput $reply): bool
     {
         return $reply->scope instanceof ScopeResolution;
     }

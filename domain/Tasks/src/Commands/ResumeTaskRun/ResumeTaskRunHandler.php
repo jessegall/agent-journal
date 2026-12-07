@@ -97,7 +97,7 @@ final readonly class ResumeTaskRunHandler extends TaskCommandHandler
         return $run;
     }
 
-    private function hasNoCurrentRun(\Domain\Tasks\Models\Task $task, \Domain\Tasks\Models\TaskRun $run): bool
+    private function hasNoCurrentRun(Task $task, TaskRun $run): bool
     {
         return $task->status !== TaskStatus::Started || ! $task->isCurrentRun($run->run_number);
     }

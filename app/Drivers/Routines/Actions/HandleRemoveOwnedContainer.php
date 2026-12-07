@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Routines\Actions;
 
+use App\Accounts\Models\SignInAttempt;
 use App\Accounts\Routines\Data\SignInInput;
 use App\Accounts\Routines\SignInContainerPreparation;
 use App\Accounts\SignInAttemptLock;
@@ -143,27 +144,24 @@ final readonly class HandleRemoveOwnedContainer
     }
 
     private function isAttemptContainer(
-        \App\Accounts\Models\SignInAttempt|null $attempt,
-        \App\Drivers\Routines\Data\ContainerReference $container,
-    ): bool
-    {
+        SignInAttempt|null $attempt,
+        ContainerReference $container,
+    ): bool {
         return $attempt?->container_id === $container->id;
     }
 
     private function hasNoVerifiedCreator(
-        \App\Drivers\Routines\Data\ContainerReference $container,
-        \App\Docker\Dtos\ContainerInspection $found,
-    ): bool
-    {
+        ContainerReference $container,
+        ContainerInspection $found,
+    ): bool {
         return $container->createdBy === null || $found->id !== $container->id || ! $this->ownership->isVerified();
     }
 
     private function hasMismatchedOwnership(
-        \App\Docker\Dtos\ContainerInspection $found,
-        \App\Bus\Routines\ActionIdentity $creator,
+        ContainerInspection $found,
+        ActionIdentity $creator,
         bool $matchesDescriptor,
-    ): bool
-    {
+    ): bool {
         return ! $this->routineOwnership->matches($found, $creator) || ! $matchesDescriptor;
     }
 }

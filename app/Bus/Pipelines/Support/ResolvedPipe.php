@@ -64,7 +64,7 @@ final readonly class ResolvedPipe
      */
     public function handle(object $carried, Closure $next): object
     {
-        if ($this->cannotCarry($carried)) {
+        if ($this->hasIncompatibleValue($carried)) {
             throw StepOutOfOrder::handing($this->pipe::class, $carried);
         }
 
@@ -135,7 +135,7 @@ final readonly class ResolvedPipe
     }
 
     /** @phpstan-assert-if-true !=null $this->takes */
-    private function cannotCarry(object $carried): bool
+    private function hasIncompatibleValue(object $carried): bool
     {
         return $this->takes !== null && $this->takes->not()->isInstance($carried);
     }

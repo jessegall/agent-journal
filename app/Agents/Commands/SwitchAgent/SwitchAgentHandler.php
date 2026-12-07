@@ -186,10 +186,9 @@ final readonly class SwitchAgentHandler implements CommandHandler
 
     /** @phpstan-assert-if-true !=null $session */
     private function isSessionModelChange(
-        \App\Agents\Models\AgentSession|null $session,
-        \App\Sessions\Dtos\SessionOptions $options,
-    ): bool
-    {
+        AgentSession|null $session,
+        SessionOptions $options,
+    ): bool {
         return $session !== null && self::isModelChange($session, $options);
     }
 }

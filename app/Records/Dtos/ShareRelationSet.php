@@ -86,7 +86,7 @@ final class ShareRelationSet extends Dto
         return array_values($unique);
     }
 
-    private function hasRelationName(\App\Records\Dtos\ShareRelation $relation, string $name): bool
+    private function hasRelationName(ShareRelation $relation, string $name): bool
     {
         return $relation->name === $name;
     }

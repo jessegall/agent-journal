@@ -84,17 +84,16 @@ final readonly class RoutineReceiptStore
         }
     }
 
-    private function hasRecordedFailure(\App\Bus\Routines\Models\RoutineCommandReceipt $receipt): bool
+    private function hasRecordedFailure(RoutineCommandReceipt $receipt): bool
     {
         return $receipt->outcome_tag === OutcomeTag::Thrown && $receipt->failure_code !== null;
     }
 
     /** @phpstan-assert-if-false !=null $receipt */
     private function hasNoMatchingReceipt(
-        \App\Bus\Routines\Models\RoutineCommandReceipt|null $receipt,
-        \App\Bus\Routines\ReceiptKey $key,
-    ): bool
-    {
+        RoutineCommandReceipt|null $receipt,
+        ReceiptKey $key,
+    ): bool {
         return $receipt === null || $receipt->command_type !== $key->command->name
             || $receipt->command_version !== $key->command->version;
     }

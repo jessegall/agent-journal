@@ -102,14 +102,15 @@ final class FileChangeList extends Dto
         return array_map(fn (array $move) => new FileChange(trim($move[2]), FileOperation::Write), $moves);
     }
 
-    /** @param  array<array-key, mixed>  $movedSources */
-    private static function wasMoved(string $path, array $movedSources): bool
+    /** @param  array<array-key, mixed>  $sources */
+    private static function wasMoved(string $path, array $sources): bool
     {
-        return in_array($path, $movedSources, true);
+        return in_array($path, $sources, true);
     }
 
     /**
      * @param  array<array-key, mixed>  $matches
+     *
      * @phpstan-assert-if-true array{} $matches
      */
     private static function hasNoMatches(array $matches): bool

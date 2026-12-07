@@ -11,12 +11,14 @@ use Domain\Scripts\Dtos\BlockOperand;
 use Domain\Scripts\Dtos\CommandOperand;
 use Domain\Scripts\Dtos\ParsedHandler;
 use Domain\Scripts\Dtos\ParsedStatement;
+use Domain\Scripts\Dtos\RegisteredKeyword;
 use Domain\Scripts\Dtos\ScriptKeywordDefinition;
 use Domain\Scripts\Dtos\ScriptLine;
 use Domain\Scripts\Enums\DiagnosticCode;
 use Domain\Scripts\Enums\KeywordCategory;
 use Domain\Scripts\Exceptions\ScriptSyntaxError;
 use Domain\Scripts\Support\Keywords\ScriptTrigger;
+use PhpOption\Option;
 
 final readonly class ScriptParser
 {
@@ -263,35 +265,35 @@ final readonly class ScriptParser
         return $line->operand !== '';
     }
 
-    private function hasValidOperand(\Domain\Scripts\Dtos\ScriptLine $line): bool
+    private function hasValidOperand(ScriptLine $line): bool
     {
         return preg_match('/^[a-z][a-z0-9.-]*$/D', $line->operand) !== 1;
     }
 
     /** @param  array<array-key, mixed>  $handlers */
-    private function hasTriggerHandler(array $handlers, \Domain\Scripts\Dtos\ParsedHandler $handler): bool
+    private function hasTriggerHandler(array $handlers, ParsedHandler $handler): bool
     {
         return isset($handlers[$handler->trigger->token]);
     }
 
     /** @param  \PhpOption\Option<*>  $trigger */
-    private function hasInvalidTrigger(\PhpOption\Option $trigger): bool
+    private function hasInvalidTrigger(Option $trigger): bool
     {
         return $trigger->isEmpty() || ! $trigger->get()->definition instanceof ScriptKeywordDefinition
             || $trigger->get()->definition->category !== KeywordCategory::Trigger;
     }
 
-    private function hasElseBlock(\Domain\Scripts\Support\ScriptCursor $cursor): bool
+    private function hasElseBlock(ScriptCursor $cursor): bool
     {
         return ! $cursor->isAtEnd() && $this->keyword($cursor->current())->form === SyntaxForm::ElseBlock;
     }
 
-    private function hasUnavailableKeyword(\Domain\Scripts\Dtos\RegisteredKeyword $word): bool
+    private function hasUnavailableKeyword(RegisteredKeyword $word): bool
     {
         return ! $word->definition instanceof ScriptKeywordDefinition || ! $this->keywords->isAvailable($word);
     }
 
-    private function hasInvalidOperand(\Domain\Scripts\Dtos\ScriptLine $line, string $literal): bool
+    private function hasInvalidOperand(ScriptLine $line, string $literal): bool
     {
         return strlen($line->operand) > self::TEXT_LIMIT || preg_match($literal, $line->operand) !== 1;
     }

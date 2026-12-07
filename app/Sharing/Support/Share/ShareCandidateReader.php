@@ -68,10 +68,9 @@ final readonly class ShareCandidateReader
     }
 
     private function isRequestedLink(
-        \App\Sharing\Support\Share\ShareLinkedCandidate $candidate,
-        \App\Sharing\Support\Share\Data\ShareSelectedTarget $target,
-    ): bool
-    {
+        ShareLinkedCandidate $candidate,
+        ShareSelectedTarget $target,
+    ): bool {
         return $candidate->linkId === $target->linkId;
     }
 }

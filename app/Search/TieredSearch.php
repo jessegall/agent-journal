@@ -596,7 +596,7 @@ final readonly class TieredSearch implements TieredSearchContract
      */
     private static function hasHits(array $hits): bool
     {
-        return ! ($hits === []);
+        return $hits !== [];
     }
 
     /** @phpstan-assert-if-true !'' $record */
@@ -606,7 +606,7 @@ final readonly class TieredSearch implements TieredSearchContract
     }
 
     /** @param  array<array-key, mixed>  $hits */
-    private function fillsPage(array $hits, \App\Search\Dtos\SearchQuery $query): bool
+    private function fillsPage(array $hits, SearchQuery $query): bool
     {
         return count($hits) === $query->pageAllowance;
     }
@@ -614,8 +614,9 @@ final readonly class TieredSearch implements TieredSearchContract
     /** @param  \App\Search\Dtos\TieredSearchSource<*>  $source */
     /**
      * @template TModel of Model
-     * @param TieredSearchSource<TModel> $source
-     * @param TModel $model
+     *
+     * @param  TieredSearchSource<TModel>  $source
+     * @param  TModel  $model
      */
     private function matchesTitleTier(SearchQuery $query, TieredSearchSource $source, Model $model, ScoreTier $tier): bool
     {
@@ -628,58 +629,56 @@ final readonly class TieredSearch implements TieredSearchContract
     }
 
     private function isBodySearch(
-        \App\Search\Dtos\SearchQuery $query,
-        \App\Search\Dtos\TieredSearchSource $source,
-    ): bool
-    {
+        SearchQuery $query,
+        TieredSearchSource $source,
+    ): bool {
         return $query->position->integer(self::TIER) === ScoreTier::BodyContains->value && $source->body !== null;
     }
 
     /**
      * @param  \App\Search\Dtos\TieredSearchSource<*>  $source
+     *
      * @phpstan-assert-if-false !=null $model
      */
-    private function hasNoAdmittedModel(mixed $model, \App\Search\Dtos\TieredSearchSource $source): bool
+    private function hasNoAdmittedModel(mixed $model, TieredSearchSource $source): bool
     {
         return $model === null || ! $source->admitsOpen((string) $model->getKey());
     }
 
     /** @phpstan-assert-if-true ='' $record */
-    private function hasReachedEndOfRecords(mixed $record, mixed $models, int $recordLimit): bool
+    private function hasReachedEndOfRecords(mixed $record, mixed $models, int $limit): bool
     {
-        return $record === '' && $models->count() < $recordLimit;
+        return $record === '' && $models->count() < $limit;
     }
 
     /** @param  \App\Search\Dtos\TieredSearchSource<*>  $source */
     private function isReferenceOrTitleMatch(
-        \Illuminate\Database\Eloquent\Model $model,
+        Model $model,
         string $referenceId,
-        \App\Search\Dtos\SearchQuery $query,
-        \App\Search\Dtos\TieredSearchSource $source,
-    ): bool
-    {
+        SearchQuery $query,
+        TieredSearchSource $source,
+    ): bool {
         return (string) $model->getKey() === $referenceId || $query->words->titleTier($source->titleOf($model)) !== null;
     }
 
     /**
      * @param  \App\Search\Dtos\TieredSearchSource<*>  $source
+     *
      * @phpstan-assert-if-false !=null $model
      */
     private function hasNoAdmittedCandidate(
-        \Illuminate\Database\Eloquent\Model|null $model,
-        \App\Search\Dtos\TieredSearchSource $source,
-        \App\Search\Dtos\HitIdentity $candidate,
-    ): bool
-    {
+        Model|null $model,
+        TieredSearchSource $source,
+        HitIdentity $candidate,
+    ): bool {
         return $model === null || ! $source->admitsOpen($candidate->recordId);
     }
 
     /** @phpstan-assert-if-true !=null $reference */
     private function matchesCandidateReference(
-        \App\Search\Dtos\SearchResult|null $reference,
-        \App\Search\Dtos\HitIdentity $candidate,
-    ): bool
-    {
+        SearchResult|null $reference,
+        HitIdentity $candidate,
+    ): bool {
         return $reference !== null && $reference->reference->id === $candidate->recordId;
     }
 }

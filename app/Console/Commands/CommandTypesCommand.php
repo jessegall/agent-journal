@@ -271,6 +271,7 @@ final class CommandTypesCommand extends Command
 
     /**
      * @param  array<array-key, mixed>  $differing
+     *
      * @phpstan-assert-if-true !=array{} $differing
      */
     private function hasOutdatedCommandTypes(array $differing): bool

@@ -124,12 +124,12 @@ final readonly class StartTurnHandler implements CommandHandler
         return $session->createSessionTurn($request);
     }
 
-    private function hasNewAdmittedTurn(bool $isNewTurn, \App\Sessions\Enums\TurnAdmission $admission): bool
+    private function hasNewAdmittedTurn(bool $isNewTurn, TurnAdmission $admission): bool
     {
         return $isNewTurn && $admission === TurnAdmission::Admitted;
     }
 
-    private function hasEditorToStop(\App\Agents\Models\AgentSession $session): bool
+    private function hasEditorToStop(AgentSession $session): bool
     {
         return $session->isDeparting() && $this->editors->currentFor($session->agent_id) !== null;
     }

@@ -199,16 +199,15 @@ final readonly class ProjectCommandService
     }
 
     /** @phpstan-assert-if-false !=null $run */
-    private function hasNoRunnableCommand(\App\Bus\Routines\Models\RoutineRun|null $run = null): bool
+    private function hasNoRunnableCommand(RoutineRun|null $run = null): bool
     {
         return $run === null || ! $run->status->isRunnable();
     }
 
     /** @phpstan-assert-if-false !=null $running */
     private function hasNoActiveCommand(
-        \App\Projects\Project\Routines\Data\RunningProjectCommand|null $running = null,
-    ): bool
-    {
+        RunningProjectCommand|null $running = null,
+    ): bool {
         return $running === null || $running->deadline()->lessThanOrEqualTo(CarbonImmutable::now());
     }
 

@@ -274,7 +274,7 @@ final readonly class TickDelivery
      */
     private function hasSettled(array $settled): bool
     {
-        return ! ($settled === []);
+        return $settled !== [];
     }
 
     private function hasNegativeDelay(int $microseconds): bool

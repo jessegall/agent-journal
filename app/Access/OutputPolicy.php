@@ -119,13 +119,14 @@ final readonly class OutputPolicy
         return $commands !== [] && $commands[array_key_last($commands)]->id !== $command->id;
     }
 
-    private function isOutputDescriptor(\App\Http\Dtos\Redirect $redirect): bool
+    private function isOutputDescriptor(Redirect $redirect): bool
     {
         return in_array($redirect->descriptor, [1, 2], true);
     }
 
     /**
      * @param  array<array-key, mixed>  $lost
+     *
      * @phpstan-assert-if-true !array{} $lost
      */
     private function losesOutput(array $lost): bool
@@ -133,17 +134,16 @@ final readonly class OutputPolicy
         return $lost !== [];
     }
 
-    private function isRootNode(\App\Access\Dtos\ShellNode $node): bool
+    private function isRootNode(ShellNode $node): bool
     {
         return (bool) ($node->isRoot);
     }
 
     private function isUpstreamPipelineCommand(
-        \App\Access\Dtos\ShellNode $parent,
-        \App\Processes\Dtos\ShellTree $tree,
-        \App\Access\Dtos\ShellNode $node,
-    ): bool
-    {
+        ShellNode $parent,
+        ShellTree $tree,
+        ShellNode $node,
+    ): bool {
         return $parent->type === NodeType::Pipeline && $this->isBeforeTheLastCommand($tree, $parent, $node);
     }
 }

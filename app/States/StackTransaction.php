@@ -190,10 +190,10 @@ final readonly class StackTransaction implements StackTransactionContract, Stack
      */
     private function hasTargets(array $targets): bool
     {
-        return ! ($targets === []);
+        return $targets !== [];
     }
 
-    private function isLockFailure(\Illuminate\Database\QueryException $failure): bool
+    private function isLockFailure(QueryException $failure): bool
     {
         return in_array($failure->getCode(), [self::LOCK_NOT_AVAILABLE, self::QUERY_CANCELLED], true);
     }

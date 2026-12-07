@@ -274,7 +274,7 @@ final class ClassificationRule extends JournalModel implements ProjectOwned, Roo
         return $revision !== $this->active_revision;
     }
 
-    private function isRevisionAlreadyActive(\App\Shell\Models\RuleRevision $revision): bool
+    private function isRevisionAlreadyActive(RuleRevision $revision): bool
     {
         return $revision->revision <= $this->active_revision;
     }

@@ -165,7 +165,7 @@ final readonly class InstallationProblemScanner
     /** @param  array<array-key, mixed>  $keys */
     private function hasSubjectKeys(array $keys): bool
     {
-        return ! ($keys === []);
+        return $keys !== [];
     }
 
     /** @param array<mixed> $active */

@@ -66,7 +66,7 @@ final readonly class ResumeAgentHandler implements CommandHandler
         $session = $this->session->resolve();
         $agent = $this->agent->resolve();
 
-        if ($this->cannotResumeSession($session, $agent)) {
+        if ($this->hasNoResumableSession($session, $agent)) {
             return $request;
         }
 
@@ -76,7 +76,7 @@ final readonly class ResumeAgentHandler implements CommandHandler
     }
 
     /** @param  \PhpOption\Option<*>  $session */
-    private function cannotResumeSession(\PhpOption\Option $session, \App\Agents\Models\Agent $agent): bool
+    private function hasNoResumableSession(Option $session, Agent $agent): bool
     {
         return $session->isEmpty() || $agent->isRetired();
     }

@@ -89,7 +89,7 @@ final class PhaseReadTool extends JournalReadTool
         return [$this->continuations->link($position, 'phase_id')];
     }
 
-    private function hasNoMoreTasks(int $next, \Domain\Plans\Dtos\PhaseDetail $phase): bool
+    private function hasNoMoreTasks(int $next, PhaseDetail $phase): bool
     {
         return $next >= count($phase->taskIds);
     }

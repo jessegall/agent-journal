@@ -39,6 +39,6 @@ final readonly class UserPresenceCounter implements UserPresencesContract
      */
     private function hasUserIds(array $ids): bool
     {
-        return ! ($ids === []);
+        return $ids !== [];
     }
 }

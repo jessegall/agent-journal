@@ -453,7 +453,7 @@ final class ProfileDraft extends JournalModel implements RootModel
         return $this->hasMany(ProfileDraftRevision::class, 'profile_key');
     }
 
-    private function hasWorkingVersion(\Domain\Profiles\Dtos\DraftReplacement $change): bool
+    private function hasWorkingVersion(DraftReplacement $change): bool
     {
         return $change->version === $this->working_version;
     }
@@ -479,14 +479,13 @@ final class ProfileDraft extends JournalModel implements RootModel
     }
 
     private function hasChangedScript(
-        \Domain\Scripts\Data\ScriptSource $source,
-        \Domain\Scripts\Data\ScriptSource $working,
-    ): bool
-    {
+        ScriptSource $source,
+        ScriptSource $working,
+    ): bool {
         return $source->toArray() !== $working->toArray();
     }
 
-    private function hasInvalidEditRange(\Domain\Profiles\Dtos\DraftReplacement $change, int $pending): bool
+    private function hasInvalidEditRange(DraftReplacement $change, int $pending): bool
     {
         return $change->version < 0 || $pending < 0 || $pending > self::EDIT_LIMIT;
     }

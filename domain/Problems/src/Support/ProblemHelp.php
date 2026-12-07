@@ -180,11 +180,11 @@ final readonly class ProblemHelp
     /** @param  array<array-key, mixed>  $matching */
     private function hasAnotherPage(array $matching, ProblemPicker $picker): bool
     {
-        return ! (count($matching) <= $picker->page->offset + ProblemPage::SIZE);
+        return count($matching) <= $picker->page->offset + ProblemPage::SIZE === false;
     }
 
     private function hasNoteText(string $note): bool
     {
-        return ! (trim($note) === '');
+        return trim($note) !== '';
     }
 }

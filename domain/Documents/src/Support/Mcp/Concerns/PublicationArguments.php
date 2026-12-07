@@ -76,7 +76,7 @@ trait PublicationArguments
     {
         $pieces = explode(':', $reference, 2);
 
-        if ($this->hasInvalidCursorParts($pieces)) {
+        if ($this->hasMalformedReference($pieces)) {
             throw ToolArgumentInvalid::for('source_references', 'a list of record aliases and ids joined by a colon');
         }
 
@@ -84,7 +84,7 @@ trait PublicationArguments
     }
 
     /** @param  array<array-key, mixed>  $pieces */
-    private function hasInvalidCursorParts(array $pieces): bool
+    private function hasMalformedReference(array $pieces): bool
     {
         return count($pieces) !== 2;
     }

@@ -7,6 +7,7 @@ namespace App\Bus;
 use App\Bus\Exceptions\CommandDeclarationInvalid;
 use App\Bus\Support\Validation\ValidationOnRead;
 use App\Support\Reflection\AttributeEntry;
+use App\Support\Reflection\AttributeList;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedProperty;
@@ -273,13 +274,14 @@ final readonly class PropertyRuleReader
     }
 
     /** @param  \App\Support\Reflection\AttributeList<*>  $attributes */
-    private function hasNoAttributes(\App\Support\Reflection\AttributeList $attributes): bool
+    private function hasNoAttributes(AttributeList $attributes): bool
     {
         return count($attributes) === 0;
     }
 
     /**
-     * @param Reflector<object> $command
+     * @param  Reflector<object>  $command
+     *
      * @phpstan-assert-if-true =FieldReference $parameter
      */
     private function hasUnknownField(Reflector $command, mixed $parameter): bool

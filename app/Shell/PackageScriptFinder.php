@@ -60,7 +60,6 @@ final readonly class PackageScriptFinder
      * The nearest folder from the working folder up to the project root that holds the manager's package file, as
      * the manager itself finds it; the project root when none on the way does.
      */
-    #[OutsideTheRootFolder(RootFolderExemption::CommandFileSystem)]
     private function packageFolderOf(string $tool, string $workingFolder, string $projectRoot): string
     {
         $root = rtrim($projectRoot, '/');
@@ -153,7 +152,7 @@ final readonly class PackageScriptFinder
     /** @phpstan-assert-if-true !'' $name */
     private function hasName(string $name): bool
     {
-        return ! ($name === '');
+        return $name !== '';
     }
 
     /**
@@ -163,7 +162,7 @@ final readonly class PackageScriptFinder
      */
     private function hasLines(array $lines): bool
     {
-        return ! ($lines === []);
+        return $lines !== [];
     }
 
     private function hasPackageFile(string $tool): bool
@@ -173,9 +172,10 @@ final readonly class PackageScriptFinder
 
     private function hasPackageManifest(string $folder, string $tool): bool
     {
-        return is_file($folder.'/'.self::PACKAGE_FILES[$tool]);
+        return $this->hasScriptFile($folder.'/'.self::PACKAGE_FILES[$tool]);
     }
 
+    #[OutsideTheRootFolder(RootFolderExemption::CommandFileSystem)]
     private function hasScriptFile(string $path): bool
     {
         return is_file($path);

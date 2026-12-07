@@ -70,7 +70,7 @@ final class PolicyDefinition extends Dto
         return true;
     }
 
-    private function doesNotAdmitAgent(\App\Agents\Enums\AccessType $access, bool $isMain, bool $isReadOnly): bool
+    private function doesNotAdmitAgent(AccessType $access, bool $isMain, bool $isReadOnly): bool
     {
         return ! $access->audience()->admitsAgent($isMain, $isReadOnly)
             || ($isReadOnly

@@ -11,6 +11,7 @@ use App\States\Data\StackTarget;
 use App\States\MomentReplyDriver;
 use App\States\StackRestorer;
 use App\States\StateTypeCatalogue;
+use App\Support\Storage\FrameRecordList;
 
 /**
  * The one way a state is pushed onto a stack, for every caller that has already authorized and locked it: finished
@@ -80,19 +81,18 @@ final readonly class StatePush
     }
 
     private function changedSavedRecords(
-        \App\States\AgentStack $after,
-        \App\Support\Storage\FrameRecordList $saved,
-    ): bool
-    {
+        AgentStack $after,
+        FrameRecordList $saved,
+    ): bool {
         return $after->records() != $saved;
     }
 
-    private function hasSameRecords(\App\States\AgentStack $after, \App\States\AgentStack $before): bool
+    private function hasSameRecords(AgentStack $after, AgentStack $before): bool
     {
         return $after->records() == $before->records();
     }
 
-    private function hasDifferentFrames(\App\States\AgentStack $after, \App\States\AgentStack $before): bool
+    private function hasDifferentFrames(AgentStack $after, AgentStack $before): bool
     {
         return $after->frameIds() !== $before->frameIds();
     }

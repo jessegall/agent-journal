@@ -61,6 +61,6 @@ final class RuleScope extends Data
     /** @phpstan-assert-if-true !'' $this->version */
     private function hasVersion(): bool
     {
-        return ! ($this->version === '');
+        return $this->version !== '';
     }
 }

@@ -106,7 +106,7 @@ final readonly class CheckCommandHandler implements Pipe
         }
 
         $ability = $authorize->access->ability();
-        $declaration = Reflector::of($policy);
+        $declaration = $this->reflectors->make($policy);
 
         $decidesOnRecord = $declaration->hasPublicInstanceMethod($ability)
             && $declaration->method($ability)->requiredParameterCount() > 1;
@@ -213,7 +213,7 @@ final readonly class CheckCommandHandler implements Pipe
     }
 
     /** @param  \App\Support\Reflection\Reflector<*>  $declaration */
-    private function hasInvalidHandlerClass(\App\Support\Reflection\Reflector $declaration): bool
+    private function hasInvalidHandlerClass(Reflector $declaration): bool
     {
         return ! $declaration->isFinal() || ! $declaration->isInstantiable();
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Declarations;
 
+use App\Shell\Data\ShellRule;
 use App\Shell\Declarations\Data\DeclarationFileText;
 use App\Shell\Declarations\Data\RuleDeclarationFile;
 use App\Shell\Dtos\DeclaredProposal;
@@ -139,12 +140,12 @@ final readonly class RuleDeclarationReader
         }
     }
 
-    private function hasMismatchedOutputRequirement(\App\Shell\Data\ShellRule $rule): bool
+    private function hasMismatchedOutputRequirement(ShellRule $rule): bool
     {
         return $rule->outputRequirement !== $rule->purpose->outputRequirement();
     }
 
-    private function hasWrongContractCount(\App\Shell\Data\ShellRule $rule): bool
+    private function hasWrongContractCount(ShellRule $rule): bool
     {
         return count($rule->contracts) !== ($rule->hasContract() ? 1 : 0);
     }

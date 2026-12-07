@@ -83,10 +83,9 @@ final readonly class ApproveSampleHandler implements CommandHandler
     }
 
     private function hasChangedSource(
-        \App\Shell\Commands\ApproveSample\ApproveSampleCommand $command,
-        \App\Shell\Models\ShellRequest $request,
-    ): bool
-    {
+        ApproveSampleCommand $command,
+        ShellRequest $request,
+    ): bool {
         return $command->commandDigest !== $request->source_digest;
     }
 

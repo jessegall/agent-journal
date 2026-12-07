@@ -18,6 +18,7 @@ use Domain\Scripts\Contracts\ScriptChecker as ScriptCheckerContract;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\CompiledSource;
 use Domain\Scripts\Data\Instruction;
+use Domain\Scripts\Data\ScriptHandler;
 use Domain\Scripts\Dtos\RunContext;
 use Domain\Scripts\Dtos\ScriptContext;
 use Domain\Scripts\Support\ObjectReader;
@@ -130,7 +131,7 @@ final readonly class ProfileStopPreparation implements StopPlanner
             $next = $instruction->successors[(string) $outcome->port];
         }
 
-        if ($this->reachedFallthrough($next, $handler)) {
+        if ($this->hasReachedScriptEnd($next, $handler)) {
             $run->finish(ProfileRunStatus::FinalChecks, '', 0);
 
             return StopPreparation::finalChecks();
@@ -226,7 +227,7 @@ final readonly class ProfileStopPreparation implements StopPlanner
         return $this->go($run, $driver->get(), $request);
     }
 
-    private function reachedFallthrough(string $next, \Domain\Scripts\Data\ScriptHandler $handler): bool
+    private function hasReachedScriptEnd(string $next, ScriptHandler $handler): bool
     {
         return $next === $handler->policy->fallthrough;
     }

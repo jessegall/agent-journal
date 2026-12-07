@@ -99,7 +99,7 @@ final class PlanStep extends Data
     }
 
     /** @phpstan-assert-if-true self $inner */
-    private function isPlanStep(\App\Processes\Data\PlanStep|null $inner = null): bool
+    private function isPlanStep(PlanStep|null $inner = null): bool
     {
         return $inner instanceof self;
     }

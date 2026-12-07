@@ -7,6 +7,7 @@ namespace App\Processes\Grammar\Pipes;
 use App\Agents\Dtos\AgentText;
 use App\Bus\Contracts\Pipe;
 use App\Processes\Exceptions\ShellGrammarStopped;
+use App\Processes\Grammar\Dtos\WordSegment;
 use App\Processes\Grammar\Lines\ShellSource;
 use App\Processes\Grammar\PendingSegment;
 use App\Processes\Grammar\SubstitutionQueue;
@@ -171,7 +172,7 @@ final readonly class FindNextSubstitution implements Pipe
         return substr($line, $start, 3) === '$((';
     }
 
-    private function hasEscapedBacktick(bool $isBacktick, \App\Processes\Grammar\Dtos\WordSegment $segment): bool
+    private function hasEscapedBacktick(bool $isBacktick, WordSegment $segment): bool
     {
         return $isBacktick && str_contains($segment->text, '\\`');
     }

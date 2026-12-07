@@ -69,7 +69,7 @@ final readonly class KillAgentRunHandler implements CommandHandler
     }
 
     /** @param  \PhpOption\Option<*>  $live */
-    private function hasNoOpenRun(\App\Agents\Models\AgentRestart $restart, \PhpOption\Option $live): bool
+    private function hasNoOpenRun(AgentRestart $restart, Option $live): bool
     {
         return ! $restart->stage->isOpen() || $live->isEmpty();
     }

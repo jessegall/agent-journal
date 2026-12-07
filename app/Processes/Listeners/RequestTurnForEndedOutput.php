@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Listeners;
 
+use App\Actors\ActorReference;
 use App\Actors\AttentionOrigin;
 use App\Actors\Contracts\ActorAttention;
 use App\Actors\Enums\ActorAbility;
@@ -66,7 +67,7 @@ final readonly class RequestTurnForEndedOutput implements Listener
         }
     }
 
-    private function hasExistingSessionOutput(\App\Actors\ActorReference $actor): bool
+    private function hasExistingSessionOutput(ActorReference $actor): bool
     {
         return ActorAbility::WorksInSessions->isHeldBy($actor) && $this->outputs->exists();
     }

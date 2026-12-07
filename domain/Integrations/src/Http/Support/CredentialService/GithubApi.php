@@ -196,7 +196,7 @@ final readonly class GithubApi
         return $response;
     }
 
-    private function hasExpiredCredentials(\Illuminate\Http\Client\Response $response): bool
+    private function hasExpiredCredentials(Response $response): bool
     {
         return $response->status() === 401;
     }

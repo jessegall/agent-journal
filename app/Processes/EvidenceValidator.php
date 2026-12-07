@@ -165,32 +165,29 @@ final readonly class EvidenceValidator
     }
 
     private function recordsDifferentOffsets(
-        \App\Processes\Data\ReaderCheckpoint $consumed,
-        \App\Processes\Models\SegmentRun $segment,
-    ): bool
-    {
+        ReaderCheckpoint $consumed,
+        SegmentRun $segment,
+    ): bool {
         return $consumed->offsets != $segment->stream_offsets;
     }
 
     private function hasInvalidRunEvidence(
-        \App\Processes\Models\OutputAssessment $result,
-        \App\Processes\Models\ProcessRun $run,
-        \App\Processes\Models\SegmentRun $segment,
-    ): bool
-    {
+        OutputAssessment $result,
+        ProcessRun $run,
+        SegmentRun $segment,
+    ): bool {
         return ! $result->isValid() || $this->runProblems($run, $segment) !== [];
     }
 
-    private function hasNotExited(\App\Processes\Models\SegmentRun $segment): bool
+    private function hasNotExited(SegmentRun $segment): bool
     {
         return $segment->lifecycle !== LifecycleStatus::Ended || $segment->end_type !== SegmentEndType::Exited;
     }
 
     private function hasRefusedEmptyOutput(
-        bool $empty,
-        \App\Processes\Declarations\Data\VerificationContract $contract,
-    ): bool
-    {
-        return $empty && $contract->output->isEmptyRefused();
+        bool $isEmpty,
+        VerificationContract $contract,
+    ): bool {
+        return $isEmpty && $contract->output->isEmptyRefused();
     }
 }

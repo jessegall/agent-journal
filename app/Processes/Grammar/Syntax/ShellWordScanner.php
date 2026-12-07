@@ -319,12 +319,12 @@ final readonly class ShellWordScanner
         return $text !== '';
     }
 
-    private function hasReachedWordEnd(\App\Processes\Grammar\Syntax\LexerCursor $cursor, int $length): bool
+    private function hasReachedWordEnd(LexerCursor $cursor, int $length): bool
     {
         return $cursor->position >= $length;
     }
 
-    private function startsExtendedTest(\App\Processes\Grammar\Syntax\LexerCursor $cursor, int $start): bool
+    private function startsExtendedTest(LexerCursor $cursor, int $start): bool
     {
         return substr($cursor->source, $start, 3) === '[[ '
             && $cursor->dialect !== ShellDialect::Sh
@@ -332,13 +332,12 @@ final readonly class ShellWordScanner
     }
 
     private function startsProcessSubstitution(
-        bool $extended,
+        bool $isExtended,
         string $character,
-        \App\Processes\Grammar\Syntax\LexerCursor $cursor,
+        LexerCursor $cursor,
         int $start,
-    ): bool
-    {
-        return $extended
+    ): bool {
+        return $isExtended
             && ($character === '<' || $character === '>')
             && $cursor->at($cursor->position + 1) === '('
             && $cursor->position === $start;
@@ -349,7 +348,7 @@ final readonly class ShellWordScanner
         return str_contains(self::WORD_ENDS, $character);
     }
 
-    private function hasEscapedNewline(\App\Processes\Grammar\Syntax\LexerCursor $cursor): bool
+    private function hasEscapedNewline(LexerCursor $cursor): bool
     {
         return $cursor->at($cursor->position + 1) === "\n";
     }
@@ -386,6 +385,7 @@ final readonly class ShellWordScanner
 
     /**
      * @param  array<array-key, mixed>  $segments
+     *
      * @phpstan-assert-if-false ='' $text
      * @phpstan-assert-if-false !=array{} $segments
      */

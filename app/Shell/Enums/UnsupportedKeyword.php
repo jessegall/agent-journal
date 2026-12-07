@@ -78,7 +78,7 @@ enum UnsupportedKeyword: string
         return $keywords;
     }
 
-    private static function matchesKeyword(mixed $keyword, \App\Support\Syntax\TokenCursor $cursor): bool
+    private static function matchesKeyword(mixed $keyword, TokenCursor $cursor): bool
     {
         return $keyword->value === $cursor->currentLiteral();
     }

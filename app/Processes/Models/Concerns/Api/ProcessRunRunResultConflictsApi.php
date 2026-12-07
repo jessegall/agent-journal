@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Processes\Models\Concerns\Api;
 
+use App\Processes\Enums\RunLogicalResult;
+use App\Processes\Models\RunOutcome;
 use App\Processes\Models\RunResultConflict;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -58,7 +60,7 @@ trait ProcessRunRunResultConflictsApi
     /**
      * Makes a run result conflict of the record through RunResultConflict::create.
      */
-    public function createRunResultConflict(\App\Processes\Models\RunOutcome $kept, \App\Processes\Enums\RunLogicalResult $offered): RunResultConflict
+    public function createRunResultConflict(RunOutcome $kept, RunLogicalResult $offered): RunResultConflict
     {
         return RunResultConflict::create($this, $kept, $offered);
     }

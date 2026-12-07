@@ -122,6 +122,7 @@ final readonly class CanonicalRenderer
 
     /**
      * @param  array<array-key, mixed>  $sections
+     *
      * @phpstan-assert-if-false !=array{} $sections
      */
     private function hasInvalidSectionCount(array $sections): bool
@@ -130,7 +131,7 @@ final readonly class CanonicalRenderer
     }
 
     /** @param  array<array-key, mixed>  $seen */
-    private function hasDuplicateSection(\App\Skills\Data\SkillSection $section, array $seen): bool
+    private function hasDuplicateSection(SkillSection $section, array $seen): bool
     {
         return in_array($section->key, $seen, true);
     }

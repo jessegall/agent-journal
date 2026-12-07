@@ -72,7 +72,7 @@ final readonly class GithubCloneAccess implements ProjectCloneAccess
     }
 
     /** @phpstan-assert-if-false !=null $import */
-    private function hasNoCurrentClone(\Domain\Integrations\Models\GithubImport|null $import, string $generation): bool
+    private function hasNoCurrentClone(GithubImport|null $import, string $generation): bool
     {
         return $import === null || ! $import->isCloningWithGeneration($generation);
     }

@@ -617,7 +617,8 @@ final readonly class ToolArgumentSet implements Arrayable
     }
 
     /**
-     * @param list<string> $values
+     * @param  list<string>  $values
+     *
      * @phpstan-assert-if-true =string $argument
      */
     private function isAllowedChoice(mixed $argument, array $values): bool
@@ -644,7 +645,7 @@ final readonly class ToolArgumentSet implements Arrayable
      */
     private function hasRecordIds(array $ids): bool
     {
-        return ! ($ids === []);
+        return $ids !== [];
     }
 
     private function hasArgument(string $name): bool
@@ -654,6 +655,7 @@ final readonly class ToolArgumentSet implements Arrayable
 
     /**
      * @param  array<array-key, mixed>  $fields
+     *
      * @phpstan-assert-if-false =string $name
      */
     private static function hasUnrecognizedField(mixed $name, array $fields): bool

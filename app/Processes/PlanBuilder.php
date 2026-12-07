@@ -381,11 +381,11 @@ final class PlanBuilder
      */
     private static function hasCommandArguments(array $argv): bool
     {
-        return ! ($argv === []);
+        return $argv !== [];
     }
 
     /** @param  array<array-key, mixed>  $runnable */
-    private function isSingleCommandSequence(\App\Access\Dtos\ShellNode $node, array $runnable): bool
+    private function isSingleCommandSequence(ShellNode $node, array $runnable): bool
     {
         return $node->type === NodeType::Sequence && count($runnable) === 1;
     }
@@ -398,6 +398,7 @@ final class PlanBuilder
 
     /**
      * @param  array<array-key, mixed>  $literals
+     *
      * @phpstan-assert-if-false !=null $source
      */
     private function hasInvalidShellArguments(array $literals, string|null $source = null): bool
@@ -407,6 +408,7 @@ final class PlanBuilder
 
     /**
      * @param  array<array-key, mixed>  $substitution
+     *
      * @phpstan-assert-if-true array{} $substitution
      */
     private function hasNoSubstitutions(array $substitution): bool
@@ -414,12 +416,12 @@ final class PlanBuilder
         return $substitution === [];
     }
 
-    private function hasExpandableBody(\App\Processes\Dtos\HereDocument $document, string $body): bool
+    private function hasExpandableBody(HereDocument $document, string $body): bool
     {
         return ! $document->isQuoted && preg_match('/[$`]/', $body) === 1;
     }
 
-    private function hasHereDocument(\App\Http\Dtos\Redirect $redirect): bool
+    private function hasHereDocument(Redirect $redirect): bool
     {
         return $redirect->target instanceof HereDocument;
     }

@@ -80,6 +80,6 @@ final class ProfileShowCommand extends Command
     /** @phpstan-assert-if-true !array{} $keys */
     private function hasKeys(mixed $keys): bool
     {
-        return ! ($keys === []);
+        return $keys !== [];
     }
 }

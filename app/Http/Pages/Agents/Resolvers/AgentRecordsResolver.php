@@ -13,6 +13,7 @@ use App\Http\Layouts\Agents\AgentShowPageLayout;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Agents\AgentsRequest;
 use App\Support\Reflection\Contracts\ReflectorFactory;
+use App\Support\Reflection\Reflector;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\ItemNotFoundException;
 use Inertia\ScrollMetadata;
@@ -84,7 +85,7 @@ final class AgentRecordsResolver extends PageDataResolver implements ScrollPageR
     }
 
     /** @param  \App\Support\Reflection\Reflector<*>  $reflector */
-    private function matchesRecordsPage(\App\Support\Reflection\Reflector $reflector, string $tab): bool
+    private function matchesRecordsPage(Reflector $reflector, string $tab): bool
     {
         return $reflector->isSubclassOf(AgentRecordsPageLayout::class) && $this->request->routeIs($tab::route());
     }

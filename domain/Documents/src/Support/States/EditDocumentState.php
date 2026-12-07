@@ -113,7 +113,7 @@ final class EditDocumentState extends AgentState implements FinishingState, Inst
         return AgentText::of('documents.close_draft', ['number' => $this->number, 'version' => $this->version]);
     }
 
-    private function followsRefusedStop(\App\Agents\Inputs\StopRequested $input): bool
+    private function followsRefusedStop(StopRequested $input): bool
     {
         return (bool) ($input->stop->isAfterRefusedStop);
     }

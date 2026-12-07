@@ -350,15 +350,16 @@ final class ScriptEditorBinding extends JournalModel
 
     /**
      * @param  \PhpOption\Option<*>  $turn
+     *
      * @phpstan-assert-if-false !=null $messageId
      */
-    private function hasNoMessageTurn(string|null $messageId, \PhpOption\Option $turn): bool
+    private function hasNoMessageTurn(string|null $messageId, Option $turn): bool
     {
         return $messageId === null || $turn->isEmpty();
     }
 
     /** @phpstan-assert-if-false =null $this->removed_at */
-    private function hasNoActiveOwner(\App\Actors\ActorReference $actor): bool
+    private function hasNoActiveOwner(ActorReference $actor): bool
     {
         return $this->removed_at !== null || ! $actor->isSameAs(ActorReference::forUser($this->owner_id));
     }

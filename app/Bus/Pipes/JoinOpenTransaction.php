@@ -113,7 +113,7 @@ final readonly class JoinOpenTransaction implements Pipe
         return $next($joined);
     }
 
-    private function needsDifferentIsolation(string $open, \App\Bus\Dtos\CommandTransactionRun $run): bool
+    private function needsDifferentIsolation(string $open, CommandTransactionRun $run): bool
     {
         return $open !== $run->isolation->value;
     }
@@ -123,7 +123,7 @@ final readonly class JoinOpenTransaction implements Pipe
         return ! $this->currentTransaction->isActive() && ! $this->transaction->hasLimits();
     }
 
-    private function hasIncompatibleIsolation(\App\Bus\Dtos\CommandTransactionRun $run, string $open): bool
+    private function hasIncompatibleIsolation(CommandTransactionRun $run, string $open): bool
     {
         return $this->currentTransaction->isActive()
             && $run->isolation === TransactionIsolation::ReadCommitted

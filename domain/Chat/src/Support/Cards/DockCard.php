@@ -80,7 +80,7 @@ final readonly class DockCard
     }
 
     /** @param  array<array-key, mixed>  $keys */
-    private static function hasDuplicateElementKey(array $keys, \Domain\Chat\Contracts\Docking\DockElement $child): bool
+    private static function hasDuplicateElementKey(array $keys, DockElement $child): bool
     {
         return isset($keys[$child->key()]);
     }

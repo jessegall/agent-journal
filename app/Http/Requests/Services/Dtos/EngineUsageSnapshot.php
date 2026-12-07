@@ -69,7 +69,7 @@ final class EngineUsageSnapshot extends Dto
      */
     private function hasSamples(array $samples): bool
     {
-        return ! ($samples === []);
+        return $samples !== [];
     }
 
     private function hasNoServiceUsage(string $name): bool

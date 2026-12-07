@@ -84,7 +84,7 @@ final class FilePath extends Dto
     /** @phpstan-assert-if-true !'' $this->relative */
     private function hasRelativePath(): bool
     {
-        return ! ($this->relative === '');
+        return $this->relative !== '';
     }
 
     /** @param  array<array-key, mixed>  $segments */

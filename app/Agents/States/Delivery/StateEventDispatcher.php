@@ -296,10 +296,10 @@ final class StateEventDispatcher extends Dispatcher
             || ($arguments instanceof StateEventPayload && $arguments->hasKey($this->payloadKey));
     }
 
-    /** @phpstan-assert-if-true =\App\Agents\States\EventDelivery\StateEventPayload $eventArguments */
-    private function matchesStateEventPayload(mixed $eventArguments, mixed $event): bool
+    /** @phpstan-assert-if-true =\App\Agents\States\EventDelivery\StateEventPayload $arguments */
+    private function matchesStateEventPayload(mixed $arguments, mixed $event): bool
     {
-        return $eventArguments instanceof StateEventPayload && $event === $eventArguments->dispatch->event;
+        return $arguments instanceof StateEventPayload && $event === $arguments->dispatch->event;
     }
 
     /** @phpstan-assert-if-false =string $event */

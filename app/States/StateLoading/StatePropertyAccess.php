@@ -193,13 +193,13 @@ final class StatePropertyAccess
             )->getOrElse(false);
     }
 
-    private static function isScalarOrArray(\App\Support\Reflection\DeclaredType $type): bool
+    private static function isScalarOrArray(DeclaredType $type): bool
     {
         return $type->isScalar() || $type->isNamedAs('array');
     }
 
     /** @phpstan-assert-if-false !=null $value */
-    private static function needsNoObjectConversion(mixed $value, \App\Support\Reflection\DeclaredType $declared): bool
+    private static function needsNoObjectConversion(mixed $value, DeclaredType $declared): bool
     {
         return $value === null || $declared->isBuiltin() || ! self::isEnumOrData($declared->name());
     }

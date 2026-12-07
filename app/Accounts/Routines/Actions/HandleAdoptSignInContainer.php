@@ -9,6 +9,7 @@ use App\Accounts\Routines\SignInContainerPreparation;
 use App\Accounts\SignInAttemptLock;
 use App\Bus\Routines\ActionResult;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
+use App\Docker\Dtos\ContainerInspection;
 use App\Drivers\Routines\Data\ContainerReference;
 
 final readonly class HandleAdoptSignInContainer
@@ -49,10 +50,9 @@ final readonly class HandleAdoptSignInContainer
 
     /** @phpstan-assert-if-false !=null $found */
     private function hasNoMatchingContainer(
-        \App\Docker\Dtos\ContainerInspection|null $found,
-        \App\Drivers\Routines\Data\ContainerReference $container,
-    ): bool
-    {
+        ContainerInspection|null $found,
+        ContainerReference $container,
+    ): bool {
         return $found === null || ! $found->matchesStart($container->digest());
     }
 }

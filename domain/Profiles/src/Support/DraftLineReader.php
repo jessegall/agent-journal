@@ -45,7 +45,7 @@ final readonly class DraftLineReader
         return $previousBreak + 1;
     }
 
-    private static function startsAtNewLine(\Domain\Profiles\Dtos\DraftReplacement $change, string $source): bool
+    private static function startsAtNewLine(DraftReplacement $change, string $source): bool
     {
         return $change->before === '' && $change->start > 0 && $source[$change->start - 1] === "\n";
     }

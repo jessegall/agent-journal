@@ -97,7 +97,7 @@ final readonly class RecordRefusalReceipt implements CommandMiddleware
     }
 
     /** @phpstan-assert-if-true !=null $key */
-    private function hasKeyedFirstRefusal(string|null $key, \Throwable $failure): bool
+    private function hasKeyedFirstRefusal(string|null $key, Throwable $failure): bool
     {
         return $key !== null && $this->isFirstRefusal($failure);
     }

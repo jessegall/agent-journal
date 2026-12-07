@@ -46,12 +46,12 @@ final readonly class ScriptDefinitionsBootstrapper implements DomainBootstrapper
         }
     }
 
-    private function providesScriptObjects(\App\Domains\DomainEntry $domain): bool
+    private function providesScriptObjects(DomainEntry $domain): bool
     {
         return $domain->domain instanceof ScriptObjectProvider;
     }
 
-    private function providesScriptKeywords(\App\Domains\DomainEntry $domain): bool
+    private function providesScriptKeywords(DomainEntry $domain): bool
     {
         return $domain->domain instanceof ScriptKeywordProvider;
     }

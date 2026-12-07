@@ -103,7 +103,7 @@ final readonly class SignInContainerPreparation
         return $protocol instanceof ContainerSignIn;
     }
 
-    private function hasClosedAttempt(\App\Accounts\Models\SignInAttempt $attempt): bool
+    private function hasClosedAttempt(SignInAttempt $attempt): bool
     {
         return ! $attempt->isLive() || $attempt->hasExpired(CarbonImmutable::now());
     }

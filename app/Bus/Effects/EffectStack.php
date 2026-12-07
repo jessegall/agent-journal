@@ -99,7 +99,7 @@ final class EffectStack
         return (bool) ($this->isSealed);
     }
 
-    private function hasSeenGenerator(\Generator $generator): bool
+    private function hasSeenGenerator(Generator $generator): bool
     {
         return isset($this->seen[$generator]);
     }

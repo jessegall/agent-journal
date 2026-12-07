@@ -9,14 +9,17 @@ use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Data\PolicyGrant;
 use App\Agents\Enums\ModelTier;
 use App\Agents\Resources\ProfileResource;
+use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\DriverService;
 use App\Http\Pages\ListPage\Data\FormData;
+use App\Sessions\Data\ProfileDriverDefault;
 use App\Sessions\Data\ProfileSnapshot;
 use App\Sessions\Support\StartProfileKey;
 use App\Skills\Enums\SkillAccess;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Profiles\Data\ProfileSettingsData;
 use Domain\Profiles\Data\ProfileSettingsEditorData;
+use Domain\Profiles\Data\ProfileSkillChange;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
@@ -175,25 +178,23 @@ final readonly class ProfileSettingsService
     }
 
     private function hasStaleRevision(
-        \Domain\Profiles\Models\Profile $profile,
-        \App\Sessions\Data\ProfileSnapshot $active,
+        Profile $profile,
+        ProfileSnapshot $active,
         int $activeRevision,
-    ): bool
-    {
+    ): bool {
         return $profile->isRetired() || $active->revision !== $activeRevision;
     }
 
     /** @param  array<array-key, mixed>  $accesses */
-    private function hasChangedSkillAccess(array $accesses, \Domain\Profiles\Data\ProfileSkillChange $change): bool
+    private function hasChangedSkillAccess(array $accesses, ProfileSkillChange $change): bool
     {
         return ($accesses[$change->skill] ?? SkillAccess::Access) !== $change->expected;
     }
 
     private function hasUnsupportedDriverDefaults(
-        \App\Sessions\Data\ProfileDriverDefault $defaults,
-        \App\Drivers\Contracts\ContainerDriver $driver,
-    ): bool
-    {
+        ProfileDriverDefault $defaults,
+        ContainerDriver $driver,
+    ): bool {
         return ($defaults->model !== null && ! in_array($defaults->model, $driver->models(), true))
             || ($defaults->effort !== null && ! in_array($defaults->effort, $driver->efforts(), true));
     }

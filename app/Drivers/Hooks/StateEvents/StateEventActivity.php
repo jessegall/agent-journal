@@ -109,7 +109,7 @@ final class StateEventActivity
         $this->deliveries[$delivery][$key] = true;
     }
 
-    private function isEvaluatingTarget(\App\States\Data\StackTarget $target): bool
+    private function isEvaluatingTarget(StackTarget $target): bool
     {
         return isset($this->evaluating[$target->description()]);
     }

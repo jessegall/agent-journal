@@ -30,6 +30,6 @@ final readonly class TypedSecret
     /** @phpstan-assert-if-true !'' $this->secretText */
     private function hasSecret(): bool
     {
-        return ! ($this->secretText === '');
+        return $this->secretText !== '';
     }
 }

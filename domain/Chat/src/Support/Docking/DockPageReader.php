@@ -233,7 +233,7 @@ final readonly class DockPageReader
 
                 $encoded = $this->encoder->encode($card->get(), $entry->id, $entry->source);
 
-                if ($this->cannotFitFirstCard($encoded, $bytes, $cards)) {
+                if ($this->exceedsFirstCardBudget($encoded, $bytes, $cards)) {
                     $encoded = OversizedDockCardData::from(['entryId' => $entry->id]);
                 }
 
@@ -268,26 +268,25 @@ final readonly class DockPageReader
 
     /** @phpstan-assert-if-false !=null $inbox */
     private function hasNoDockPage(
-        \App\Inboxes\Models\Inbox|null $inbox,
-        \Domain\Chat\Support\Docking\DockCursor $start,
-    ): bool
-    {
+        Inbox|null $inbox,
+        DockCursor $start,
+    ): bool {
         return $inbox === null || $start->hasEnded;
     }
 
-    /** @phpstan-assert-if-true \Domain\Chat\Support\Wire\EncodedCard $card */
+    /** @phpstan-assert-if-true EncodedCard $card */
     private function isEncodedCard(
-        \Domain\Chat\Data\OversizedDockCardData|\Domain\Chat\Support\Wire\EncodedCard $card,
-    ): bool
-    {
+        OversizedDockCardData|EncodedCard $card,
+    ): bool {
         return $card instanceof EncodedCard;
     }
 
     /**
      * @param  array<array-key, mixed>  $cards
+     *
      * @phpstan-assert-if-true =array{} $cards
      */
-    private function cannotFitFirstCard(\Domain\Chat\Support\Wire\EncodedCard $encoded, int $bytes, array $cards): bool
+    private function exceedsFirstCardBudget(EncodedCard $encoded, int $bytes, array $cards): bool
     {
         return strlen(json_encode($encoded, JSON_THROW_ON_ERROR)) + $bytes > self::BYTE_LIMIT
             && $cards === [];

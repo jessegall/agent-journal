@@ -172,7 +172,7 @@ final class Publication
     /** @phpstan-assert-if-true !array{} $written */
     private function hasWritten(mixed $written): bool
     {
-        return ! ($written === []);
+        return $written !== [];
     }
 
     private function isReleasing(): bool

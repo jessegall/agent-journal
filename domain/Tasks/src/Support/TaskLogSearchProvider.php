@@ -259,11 +259,11 @@ final readonly class TaskLogSearchProvider implements SearchProvider
      */
     private function hasHits(array $hits): bool
     {
-        return ! ($hits === []);
+        return $hits !== [];
     }
 
     /** @param  array<array-key, mixed>  $hits */
-    private function fillsPage(array $hits, \App\Search\Dtos\SearchQuery $query): bool
+    private function fillsPage(array $hits, SearchQuery $query): bool
     {
         return count($hits) === $query->pageAllowance;
     }

@@ -153,13 +153,13 @@ final readonly class ActionDispatcher
         return $result instanceof ActionResult;
     }
 
-    private function hasRecordedFailure(\App\Bus\Routines\Models\RoutineEntry $entry): bool
+    private function hasRecordedFailure(RoutineEntry $entry): bool
     {
         return $entry->outcome_tag === OutcomeTag::Thrown && $entry->failure_code !== null;
     }
 
     /** @phpstan-assert-if-false !=null $stored */
-    private function hasNoReturnedResult(array|null $stored, \App\Bus\Routines\Models\RoutineEntry $entry): bool
+    private function hasNoReturnedResult(array|null $stored, RoutineEntry $entry): bool
     {
         return $stored === null || $entry->outcome_tag !== OutcomeTag::Returned;
     }

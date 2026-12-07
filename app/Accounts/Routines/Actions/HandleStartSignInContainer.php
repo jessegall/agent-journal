@@ -10,6 +10,8 @@ use App\Accounts\SignInAttemptLock;
 use App\Bus\Routines\ActionResult;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Docker\Contracts\DockerApi;
+use App\Docker\Dtos\ContainerInspection;
+use App\Docker\Dtos\ContainerStart;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 
@@ -56,15 +58,14 @@ final readonly class HandleStartSignInContainer
 
     /** @phpstan-assert-if-false !=null $found */
     private function hasNoMatchingContainer(
-        \App\Docker\Dtos\ContainerInspection|null $found,
-        \App\Docker\Dtos\ContainerStart $current,
-    ): bool
-    {
+        ContainerInspection|null $found,
+        ContainerStart $current,
+    ): bool {
         return $found === null || ! $found->matchesStart($current->digest());
     }
 
     /** @phpstan-assert-if-false !=null $after */
-    private function hasContainerFailedToStart(\App\Docker\Dtos\ContainerInspection|null $after = null): bool
+    private function hasContainerFailedToStart(ContainerInspection|null $after = null): bool
     {
         return $after === null || $after->state->isCreatedOnly();
     }

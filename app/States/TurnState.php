@@ -19,8 +19,8 @@ use App\Agents\Events\AgentRestartFailed;
 use App\Agents\Events\AgentRestartRequested;
 use App\Agents\Inputs\PromptSubmitted;
 use App\Agents\Inputs\StopRequested;
-use App\Drivers\Inputs\Dtos\StopDetail;
 use App\Agents\Inputs\TerminalWorkRequested;
+use App\Drivers\Inputs\Dtos\StopDetail;
 use App\Messages\Events\MessageRead;
 use App\Sessions\Contracts\SessionFact;
 use App\Sessions\Data\TurnRequest;
@@ -346,7 +346,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
      */
     private function claim(): QueueTurnCommand|null
     {
-        if ($this->cannotClaimPendingTurn()) {
+        if ($this->hasNoClaimablePendingTurn()) {
             return null;
         }
 
@@ -430,7 +430,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
     /** @phpstan-assert-if-true !array{} $this->pending */
     private function hasPendingActions(): bool
     {
-        return ! ($this->pending === []);
+        return $this->pending !== [];
     }
 
     private function hasDifferentSession(string $sessionId): bool
@@ -492,7 +492,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
      * @phpstan-assert-if-false =null $this->claimed
      * @phpstan-assert-if-false !=array{} $this->pending
      */
-    private function cannotClaimPendingTurn(): bool
+    private function hasNoClaimablePendingTurn(): bool
     {
         return $this->claimed !== null || $this->pending === [] || $this->isHeldForRestart || $this->isTerminalSession;
     }

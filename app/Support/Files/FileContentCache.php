@@ -194,7 +194,7 @@ final class FileContentCache
 
         $isSettled = $file->stat->isSettled(CarbonImmutable::now()->getTimestamp());
 
-        if ($this->cannotCacheFile($file, $isSettled)) {
+        if ($this->isUncacheableFile($file, $isSettled)) {
             return;
         }
 
@@ -213,14 +213,13 @@ final class FileContentCache
 
     /** @phpstan-assert-if-true !=null $kept */
     private function hasMatchingCacheEntry(
-        \App\Support\Files\Dtos\KeptDigest|null $kept,
-        \App\Support\Files\Dtos\FileStat $stat,
-    ): bool
-    {
+        KeptDigest|null $kept,
+        FileStat $stat,
+    ): bool {
         return $kept !== null && $kept->stat->key() === $stat->key();
     }
 
-    private function cannotCacheFile(\App\Support\Files\Dtos\KeptFile $file, mixed $isSettled): bool
+    private function isUncacheableFile(KeptFile $file, mixed $isSettled): bool
     {
         return $file->size() > $this->fileByteLimit || ! $isSettled;
     }

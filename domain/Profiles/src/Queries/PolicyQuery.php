@@ -293,6 +293,7 @@ final readonly class PolicyQuery
 
     /**
      * @param  array<array-key, mixed>  $same
+     *
      * @phpstan-assert-if-true array{} $same
      */
     private function hasNoMatchingCondition(array $same): bool
@@ -301,16 +302,15 @@ final readonly class PolicyQuery
     }
 
     /** @param  array<array-key, mixed>  $same */
-    private function hasChangedCondition(array $same, \App\Sessions\Data\StopCondition $condition): bool
+    private function hasChangedCondition(array $same, StopCondition $condition): bool
     {
         return $same[array_key_first($same)] != $condition;
     }
 
     private function hasUnsupportedFileAccess(
-        \Domain\Profiles\Support\RootRule $rule,
-        \Domain\Profiles\Support\ProposedProfile $profile,
-    ): bool
-    {
+        RootRule $rule,
+        ProposedProfile $profile,
+    ): bool {
         return $rule->access->changesFiles() && ! $profile->base->canChangeWorkspaceFiles();
     }
 }

@@ -55,6 +55,6 @@ final readonly class NotifyRunOutcome implements Listener
     /** @phpstan-assert-if-true !array{} $recipients */
     private function hasRecipients(mixed $recipients): bool
     {
-        return ! ($recipients === []);
+        return $recipients !== [];
     }
 }

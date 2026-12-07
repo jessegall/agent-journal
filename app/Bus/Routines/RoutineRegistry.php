@@ -11,9 +11,11 @@ use App\Bus\Routines\Exceptions\RoutineRunMissing;
 use App\Bus\Routines\Exceptions\RoutineSignatureInvalid;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Reflection\ReflectedMethod;
+use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
 use App\Support\Registry;
 use Generator;
+use PhpOption\Option;
 use Spatie\LaravelData\Data;
 
 final class RoutineRegistry
@@ -345,13 +347,13 @@ final class RoutineRegistry
         return $types;
     }
 
-    private function hasInheritedRunMethod(\App\Support\Reflection\ReflectedMethod $run, string $routine): bool
+    private function hasInheritedRunMethod(ReflectedMethod $run, string $routine): bool
     {
         return $run->declaringClass()->name() !== $routine;
     }
 
     /** @param  \App\Support\Reflection\Reflector<*>  $class */
-    private function hasUnavailableMethod(\App\Support\Reflection\Reflector $class, string $name): bool
+    private function hasUnavailableMethod(Reflector $class, string $name): bool
     {
         return ! $class->isInstantiable() || ! $class->hasMethod($name);
     }
@@ -362,13 +364,12 @@ final class RoutineRegistry
      * @param  array<array-key, mixed>  $inputs
      */
     private static function hasInvalidRoutineSignature(
-        \App\Support\Reflection\ReflectedMethod $method,
-        \PhpOption\Option $return,
+        ReflectedMethod $method,
+        Option $return,
         string $output,
         array $parameters,
         array $inputs,
-    ): bool
-    {
+    ): bool {
         return ! $method->isPublicInstance() || $method->isAbstract()
             || $return->isEmpty() || $return->get()->allowsNull || ! $return->get()->isNamedAs($output)
             || count($parameters) !== count($inputs);
@@ -376,11 +377,10 @@ final class RoutineRegistry
 
     /** @param  \PhpOption\Option<*>  $type */
     private static function hasInvalidRoutineParameter(
-        \PhpOption\Option $type,
-        \App\Bus\Routines\RoutineTypeSet $expected,
-        \App\Support\Reflection\ReflectedParameter $parameter,
-    ): bool
-    {
+        Option $type,
+        RoutineTypeSet $expected,
+        ReflectedParameter $parameter,
+    ): bool {
         return $type->isEmpty() || $type->get()->allowsNull
             || RoutineTypeSet::from($type->get()->names())->names !== $expected->names || $parameter->isOptional()
             || $parameter->isPassedByReference() || $parameter->isVariadic();

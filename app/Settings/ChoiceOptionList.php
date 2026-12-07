@@ -127,13 +127,14 @@ final readonly class ChoiceOptionList
     }
 
     /** @param  \App\Settings\Dtos\Choice<*>  $option */
-    private function hasRequestedKey(\App\Settings\Dtos\Choice $option, int|string $optionKey): bool
+    private function hasRequestedKey(Choice $option, int|string $optionKey): bool
     {
         return $option->optionKey === $optionKey;
     }
 
     /**
      * @param  array<array-key, mixed>  $options
+     *
      * @phpstan-assert-if-false !=array{} $options
      */
     private static function hasInvalidOptionCount(array $options): bool
@@ -148,13 +149,13 @@ final readonly class ChoiceOptionList
     }
 
     /** @param  \App\Settings\Dtos\Choice<*>  $option */
-    private static function hasDifferentKeyTypeFromDefault(\App\Settings\Dtos\Choice $option, int|string $default): bool
+    private static function hasDifferentKeyTypeFromDefault(Choice $option, int|string $default): bool
     {
         return get_debug_type($option->optionKey) !== get_debug_type($default);
     }
 
     /** @param  \App\Settings\Dtos\Choice<*>  $option */
-    private static function hasKeyOutsideIntegerRange(\App\Settings\Dtos\Choice $option): bool
+    private static function hasKeyOutsideIntegerRange(Choice $option): bool
     {
         return is_int($option->optionKey)
             && ($option->optionKey < IntegerSetting::SMALLEST || $option->optionKey > IntegerSetting::LARGEST);
@@ -162,10 +163,10 @@ final readonly class ChoiceOptionList
 
     /**
      * @param  \App\Settings\Dtos\Choice<*>  $option
-     * @param  array<array-key, mixed>  $optionCatalogue
+     * @param  array<array-key, mixed>  $catalogue
      */
-    private static function hasDuplicateOption(\App\Settings\Dtos\Choice $option, array $optionCatalogue): bool
+    private static function hasDuplicateOption(Choice $option, array $catalogue): bool
     {
-        return in_array($option->optionKey, $optionCatalogue, true);
+        return in_array($option->optionKey, $catalogue, true);
     }
 }

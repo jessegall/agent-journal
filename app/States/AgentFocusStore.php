@@ -73,6 +73,6 @@ final readonly class AgentFocusStore implements AgentFocusStoreContract
      */
     private function hasRecords(array $records): bool
     {
-        return ! ($records === []);
+        return $records !== [];
     }
 }

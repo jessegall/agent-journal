@@ -11,6 +11,7 @@ use App\Agents\Commands\SetAgentProjects\SetAgentProjectsCommand;
 use App\Agents\Dtos\AgentStart;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
 use App\Agents\Support\AgentProfileProvider;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
@@ -131,20 +132,18 @@ final readonly class StartAgentHandler implements CommandHandler
     }
 
     private function hasDifferentAccountOrDriver(
-        \App\Agents\Models\AgentSession $session,
-        \App\Agents\Dtos\AgentStart $start,
-        \App\Drivers\Contracts\AgentDriver $driver,
-    ): bool
-    {
+        AgentSession $session,
+        AgentStart $start,
+        AgentDriver $driver,
+    ): bool {
         return $session->account_id !== $start->accountId || ! $session->driver_key->equals($driver->key());
     }
 
     /** @param  \PhpOption\Option<*>  $parent */
     private function hasNoAttachableProfile(
-        \PhpOption\Option $parent,
-        \App\Sessions\Data\ProfileSnapshot $profile,
-    ): bool
-    {
+        Option $parent,
+        ProfileSnapshot $profile,
+    ): bool {
         return $parent->isEmpty() && ! $profile->isAttachable();
     }
 }

@@ -154,10 +154,9 @@ final readonly class ApplyTaskDependenciesHandler extends TaskCommandHandler
     }
 
     private function hasChangedGraph(
-        \Domain\Tasks\Commands\ApplyTaskDependencies\ApplyTaskDependenciesCommand $command,
+        ApplyTaskDependenciesCommand $command,
         string $baseVersion,
-    ): bool
-    {
+    ): bool {
         return $this->version->current($command->taskIds) !== $baseVersion;
     }
 }

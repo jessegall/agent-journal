@@ -120,10 +120,9 @@ final readonly class AdmitTurnDispatchHandler implements CommandHandler
 
     /** @param  \PhpOption\Option<*>  $turn */
     private static function needsNoTurnRequest(
-        \PhpOption\Option $turn,
-        \App\Sessions\Models\TurnDispatch $dispatch,
-    ): bool
-    {
+        Option $turn,
+        TurnDispatch $dispatch,
+    ): bool {
         return $turn->isDefined() || $dispatch->request === null;
     }
 }

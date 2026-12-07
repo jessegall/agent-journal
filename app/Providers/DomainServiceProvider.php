@@ -16,6 +16,7 @@ use App\Domains\DomainRegistry;
 use App\Mcp\Support\McpCatalogue;
 use App\Search\SearchDiagnosticWriter;
 use App\Search\SearchSourceRegistry;
+use App\Settings\Contracts\SettingsDefinition;
 use App\Settings\CoreSettingCatalogue;
 use App\Settings\EmptySettingsDefinition;
 use App\Settings\Setting\SettingRegistry;
@@ -226,8 +227,8 @@ class DomainServiceProvider extends ServiceProvider
         $this->app->forgetScopedInstances();
     }
 
-    /** @phpstan-assert-if-true \App\Settings\EmptySettingsDefinition $definition */
-    private function isEmptyDefinition(\App\Settings\Contracts\SettingsDefinition $definition): bool
+    /** @phpstan-assert-if-true EmptySettingsDefinition $definition */
+    private function isEmptyDefinition(SettingsDefinition $definition): bool
     {
         return $definition instanceof EmptySettingsDefinition;
     }

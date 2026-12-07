@@ -91,20 +91,18 @@ final readonly class HandleFindWorkContainer
 
     /** @phpstan-assert-if-true !=null $found */
     private function hasUnexpectedContainer(
-        \App\Docker\Dtos\ContainerInspection|null $found,
+        ContainerInspection|null $found,
         string $id,
-        \App\Drivers\Routines\Data\SessionInput $input,
-    ): bool
-    {
+        SessionInput $input,
+    ): bool {
         return $found !== null && ($found->id !== $id || ! $this->canUse($found, $input));
     }
 
     /** @phpstan-assert-if-true !=null $found */
     private function hasUnusableContainer(
-        \App\Docker\Dtos\ContainerInspection|null $found,
-        \App\Drivers\Routines\Data\SessionInput $input,
-    ): bool
-    {
+        ContainerInspection|null $found,
+        SessionInput $input,
+    ): bool {
         return $found !== null && ! $this->canUse($found, $input);
     }
 }

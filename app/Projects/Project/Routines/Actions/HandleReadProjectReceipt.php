@@ -68,10 +68,9 @@ final readonly class HandleReadProjectReceipt
     }
 
     private function namesDifferentOperation(
-        \App\Projects\Data\GitObservationReceiptData|\App\Projects\Data\ProjectCloneReceiptData $receipt,
-        \App\Projects\Project\Routines\Data\ProjectCommandInput $command,
-    ): bool
-    {
+        GitObservationReceiptData|ProjectCloneReceiptData $receipt,
+        ProjectCommandInput $command,
+    ): bool {
         return $receipt->operationId !== $command->operationId;
     }
 }

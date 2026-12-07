@@ -148,9 +148,9 @@ final readonly class ChildPageVisit
         return $destination instanceof Route;
     }
 
-    /** @param  \PhpOption\Option<*>  $shownRoute */
-    private function hasDifferentShownRecord(\PhpOption\Option $shownRoute, \Illuminate\Http\Request $request): bool
+    /** @param  \PhpOption\Option<*>  $route */
+    private function hasDifferentShownRecord(Option $route, Request $request): bool
     {
-        return $shownRoute->isEmpty() || ! $this->showsSameRecord($request, $shownRoute->get());
+        return $route->isEmpty() || ! $this->showsSameRecord($request, $route->get());
     }
 }

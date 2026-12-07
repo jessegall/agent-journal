@@ -11,6 +11,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
 use App\Resolvers\Agents\AgentResolver;
 use App\Support\AssignmentResult;
+use App\Support\Eloquent\JournalModel;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
@@ -94,10 +95,9 @@ final readonly class RemoveScriptEditorChatHandler implements CommandHandler
 
     /** @phpstan-assert-if-false =\Domain\Scripts\Models\ScriptEditorBinding $binding */
     private function hasUnrelatedEditor(
-        \App\Support\Eloquent\JournalModel|null $binding,
-        \Domain\Profiles\Commands\RemoveScriptEditorChat\RemoveScriptEditorChatCommand $command,
-    ): bool
-    {
+        JournalModel|null $binding,
+        RemoveScriptEditorChatCommand $command,
+    ): bool {
         return ! $binding instanceof ScriptEditorBinding || $binding->id !== $command->position;
     }
 }

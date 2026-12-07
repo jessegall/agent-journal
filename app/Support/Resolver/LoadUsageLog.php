@@ -207,7 +207,7 @@ final readonly class LoadUsageLog
      */
     private function hasLoggedReads(array $lines): bool
     {
-        return ! ($lines === []);
+        return $lines !== [];
     }
 
     /**
@@ -217,14 +217,14 @@ final readonly class LoadUsageLog
      */
     private static function hasRecords(array $records): bool
     {
-        return ! ($records === []);
+        return $records !== [];
     }
 
     /**
      * @param  \PhpOption\Option<*>  $load
      * @param  array<array-key, mixed>  $readers
      */
-    private static function hasLoadReader(\PhpOption\Option $load, string $name, array $readers): bool
+    private static function hasLoadReader(Option $load, string $name, array $readers): bool
     {
         return $load->isDefined() && array_key_exists($name, $readers);
     }

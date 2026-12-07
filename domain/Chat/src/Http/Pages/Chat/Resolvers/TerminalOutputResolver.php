@@ -194,7 +194,7 @@ final class TerminalOutputResolver extends PageDataResolver implements ScrollPag
         ));
     }
 
-    private function hasDifferentAnchorStream(\App\Processes\Enums\OutputStream $stream): bool
+    private function hasDifferentAnchorStream(OutputStream $stream): bool
     {
         return $this->anchor?->stream !== $stream;
     }
@@ -205,7 +205,7 @@ final class TerminalOutputResolver extends PageDataResolver implements ScrollPag
         return $this->segment === null || $end <= $start;
     }
 
-    private function isAtStartOfOlderOutput(\App\Processes\Enums\OutputStream $stream): bool
+    private function isAtStartOfOlderOutput(OutputStream $stream): bool
     {
         return $this->position?->direction === TerminalDirection::Older && $this->position->offsetOf($stream) === 0;
     }

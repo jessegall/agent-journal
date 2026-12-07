@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Bus\ListenerOwnership;
+use App\Domains\DomainEntry;
 use App\States\Contracts\Events\Event;
 use App\States\Declarations\BehaviourTypeRegistry;
 use App\States\Declarations\StateEventDeclaration;
@@ -102,27 +103,24 @@ final readonly class StateListenerDeclarationCollector
     }
 
     private function isDeclaredOutsideListenerDomain(
-        \App\Domains\DomainEntry|null $declaring = null,
-        \App\Domains\DomainEntry|null $listenerDomain = null,
-    ): bool
-    {
-        return $declaring !== $listenerDomain;
+        DomainEntry|null $declaring = null,
+        DomainEntry|null $domain = null,
+    ): bool {
+        return $declaring !== $domain;
     }
 
     private function listensAcrossDomains(
-        \App\Domains\DomainEntry|null $stateDomain = null,
-        \App\Domains\DomainEntry|null $listenerDomain = null,
-    ): bool
-    {
+        DomainEntry|null $stateDomain = null,
+        DomainEntry|null $listenerDomain = null,
+    ): bool {
         return $stateDomain !== $listenerDomain;
     }
 
     private function hasDifferentListenerDomain(
-        \App\Domains\DomainEntry|null $source = null,
-        \App\Domains\DomainEntry|null $listenerDomain = null,
-        \App\Domains\DomainEntry|null $declaring = null,
-    ): bool
-    {
-        return $source !== $listenerDomain && $source !== $declaring;
+        DomainEntry|null $source = null,
+        DomainEntry|null $domain = null,
+        DomainEntry|null $declaring = null,
+    ): bool {
+        return $source !== $domain && $source !== $declaring;
     }
 }

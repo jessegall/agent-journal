@@ -37,10 +37,9 @@ final readonly class CancelScriptTestHandler implements CommandHandler
     }
 
     private function belongsToDifferentProfile(
-        \Domain\Scripts\Models\ScriptTestRun $run,
-        \Domain\Profiles\Commands\CancelScriptTest\CancelScriptTestCommand $command,
-    ): bool
-    {
+        ScriptTestRun $run,
+        CancelScriptTestCommand $command,
+    ): bool {
         return $run->source_key !== $command->profile->key;
     }
 }

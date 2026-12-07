@@ -61,12 +61,12 @@ final class ReaderProofFailed extends RuntimeException implements CodedRefusal, 
     }
 
     /**
-     * @param  array<array-key, mixed>  $unprovenStatuses
+     * @param  array<array-key, mixed>  $statuses
      *
-     * @phpstan-assert-if-true !array{} $unprovenStatuses
+     * @phpstan-assert-if-true !array{} $statuses
      */
-    private static function hasUnprovenStatuses(array $unprovenStatuses): bool
+    private static function hasUnprovenStatuses(array $statuses): bool
     {
-        return $unprovenStatuses !== [];
+        return $statuses !== [];
     }
 }

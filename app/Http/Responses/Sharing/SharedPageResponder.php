@@ -72,7 +72,7 @@ final readonly class SharedPageResponder
         return new Response($html, $status);
     }
 
-    private function isAllowed(\App\Sharing\Support\SharedPage $page): bool
+    private function isAllowed(SharedPage $page): bool
     {
         return (bool) ($page->isAllowed);
     }

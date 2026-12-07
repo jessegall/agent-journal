@@ -66,7 +66,7 @@ final class PendingFactWriter
         return $event instanceof RecordedChange;
     }
 
-    private function wasCreated(\App\Records\Models\PendingFactDelivery $delivery): bool
+    private function wasCreated(PendingFactDelivery $delivery): bool
     {
         return (bool) ($delivery->wasRecentlyCreated);
     }

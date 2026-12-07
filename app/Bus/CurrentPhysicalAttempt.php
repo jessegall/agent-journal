@@ -48,7 +48,7 @@ final class CurrentPhysicalAttempt
         $this->attempt?->observeRollback($connection);
     }
 
-    private function belongsToConnection(\Illuminate\Database\Connection $connection): bool
+    private function belongsToConnection(Connection $connection): bool
     {
         return $this->attempt?->connection === $connection;
     }

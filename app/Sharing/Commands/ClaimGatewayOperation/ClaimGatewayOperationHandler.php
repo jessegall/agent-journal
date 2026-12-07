@@ -148,7 +148,7 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
     }
 
     /** @param  \PhpOption\Option<*>  $running */
-    private function hasNothingToClose(\App\Sharing\Enums\GatewayOperationType $type, \PhpOption\Option $running): bool
+    private function hasNothingToClose(GatewayOperationType $type, Option $running): bool
     {
         return $type === GatewayOperationType::Close && $running->isEmpty();
     }

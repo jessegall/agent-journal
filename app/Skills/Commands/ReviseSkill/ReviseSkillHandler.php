@@ -72,7 +72,7 @@ final readonly class ReviseSkillHandler implements CommandHandler
         $skill = $this->skill->resolve();
         $skillKey = $skill->key;
         $draft = $command->draft;
-        $skill->assertCurrentRevisionExists();
+        $skill->assertHasRevision();
         $skill->assertWritableAt($skill->currentRevision, $command->expectedRevision);
         $author = $this->writes->author();
 

@@ -323,6 +323,6 @@ final readonly class ProblemConsoleRead
     /** @param  array<array-key, mixed>  $messages */
     private function hasMessages(array $messages): bool
     {
-        return ! ($messages === []);
+        return $messages !== [];
     }
 }

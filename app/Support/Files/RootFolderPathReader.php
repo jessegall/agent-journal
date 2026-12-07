@@ -135,7 +135,7 @@ final readonly class RootFolderPathReader
         while (realpath($existing) === false) {
             $name = basename($existing);
 
-            if ($this->cannotResolveParent($name, $existing)) {
+            if ($this->hasNoResolvableParent($name, $existing)) {
                 throw FileOutsideRootFolder::given();
             }
 
@@ -186,7 +186,7 @@ final readonly class RootFolderPathReader
 
         $real = realpath($configured);
 
-        if ($this->isExistingDirectory($real)) {
+        if ($this->isExistingFolder($real)) {
             return $real;
         }
 
@@ -201,16 +201,16 @@ final readonly class RootFolderPathReader
     /** @phpstan-assert-if-true !array{} $holders */
     private function hasMatchingFolders(mixed $holders): bool
     {
-        return ! ($holders === []);
+        return $holders !== [];
     }
 
-    private function cannotResolveParent(string $name, string $existing): bool
+    private function hasNoResolvableParent(string $name, string $existing): bool
     {
         return $name === '..' || $existing === dirname($existing);
     }
 
     /** @phpstan-assert-if-true !=false $real */
-    private function isExistingDirectory(string|false $real): bool
+    private function isExistingFolder(string|false $real): bool
     {
         return $real !== false && is_dir($real);
     }

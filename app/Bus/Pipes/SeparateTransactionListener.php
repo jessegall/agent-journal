@@ -182,9 +182,9 @@ final readonly class SeparateTransactionListener implements Pipe
         return $listeners;
     }
 
-    /** @param  array<array-key, mixed>  $takenListeners */
-    private function hasTakenListener(string $listener, array $takenListeners): bool
+    /** @param  array<array-key, mixed>  $listeners */
+    private function hasTakenListener(string $listener, array $listeners): bool
     {
-        return in_array($listener, $takenListeners, true);
+        return in_array($listener, $listeners, true);
     }
 }

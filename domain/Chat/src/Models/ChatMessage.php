@@ -174,7 +174,7 @@ final class ChatMessage extends JournalModel
      */
     private function setGroup(Option $latest, ActorReference $author, CarbonImmutable $at): void
     {
-        $this->group_number = self::groupAfter($latest, $author, $at);
+        $this->group_number = $this->groupAfter($latest, $author, $at);
         $this->author_type = $author->type;
         $this->author_id = $author->id;
     }
@@ -184,7 +184,7 @@ final class ChatMessage extends JournalModel
      *
      * @param  Option<self>  $latestEntry
      */
-    private static function groupAfter(Option $latestEntry, ActorReference $author, CarbonImmutable $at): int
+    private function groupAfter(Option $latestEntry, ActorReference $author, CarbonImmutable $at): int
     {
         if ($latestEntry->isEmpty()) {
             return 1;
@@ -438,11 +438,10 @@ final class ChatMessage extends JournalModel
     }
 
     private static function belongsToPreviousGroup(
-        \Domain\Chat\Models\ChatMessage $latest,
-        \App\Actors\ActorReference $author,
-        \Carbon\CarbonImmutable $at,
-    ): bool
-    {
+        ChatMessage $latest,
+        ActorReference $author,
+        CarbonImmutable $at,
+    ): bool {
         return $latest->isSameAuthor($author) && $latest->isWithinGroupWindow($at);
     }
 }

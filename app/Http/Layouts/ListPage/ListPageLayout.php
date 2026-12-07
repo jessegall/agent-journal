@@ -478,47 +478,47 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
      */
     private function hasVisibleItems(array $kept): bool
     {
-        return ! ($kept === []);
+        return $kept !== [];
     }
 
     /**
      * @param  \App\Http\Pages\ListPage\Contracts\ItemSearch<*>|\App\Http\Pages\ListPage\Contracts\SearchProvider|null  $provider
+     *
      * @phpstan-assert-if-true !=null $provider
      * @phpstan-assert-if-true !='' $words
      */
     private function hasSearchProviderAndWords(
-        \App\Http\Pages\ListPage\Contracts\ItemSearch|\App\Http\Pages\ListPage\Contracts\SearchProvider|null $provider,
+        ItemSearch|SearchProvider|null $provider,
         string $words,
-    ): bool
-    {
+    ): bool {
         return $provider !== null && $words !== '';
     }
 
     /**
      * @param  \App\Http\ListPage\ItemQuery<*>|\Illuminate\Database\Eloquent\Builder<*>  $query
      * @param  \App\Http\Pages\ListPage\Contracts\ItemSearch<*>|\App\Http\Pages\ListPage\Contracts\SearchProvider  $search
+     *
      * @phpstan-assert-if-true =\App\Http\ListPage\ItemQuery<*> $query
      * @phpstan-assert-if-true =\App\Http\Pages\ListPage\Contracts\ItemSearch<*> $search
      */
     private function usesItemSearch(
-        \App\Http\ListPage\ItemQuery|\Illuminate\Database\Eloquent\Builder $query,
-        \App\Http\Pages\ListPage\Contracts\ItemSearch|\App\Http\Pages\ListPage\Contracts\SearchProvider $search,
-    ): bool
-    {
+        ItemQuery|Builder $query,
+        ItemSearch|SearchProvider $search,
+    ): bool {
         return $query instanceof ItemQuery && $search instanceof ItemSearch;
     }
 
     /**
      * @param  \App\Http\ListPage\ItemQuery<*>|\Illuminate\Database\Eloquent\Builder<*>  $query
      * @param  \App\Http\Pages\ListPage\Contracts\ItemSearch<*>|\App\Http\Pages\ListPage\Contracts\SearchProvider  $search
+     *
      * @phpstan-assert-if-true =\Illuminate\Database\Eloquent\Builder<*> $query
      * @phpstan-assert-if-true =\App\Http\Pages\ListPage\Contracts\SearchProvider $search
      */
     private function usesModelSearch(
-        \App\Http\ListPage\ItemQuery|\Illuminate\Database\Eloquent\Builder $query,
-        \App\Http\Pages\ListPage\Contracts\ItemSearch|\App\Http\Pages\ListPage\Contracts\SearchProvider $search,
-    ): bool
-    {
+        ItemQuery|Builder $query,
+        ItemSearch|SearchProvider $search,
+    ): bool {
         return $query instanceof Builder && $search instanceof SearchProvider;
     }
 

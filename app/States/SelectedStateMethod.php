@@ -117,19 +117,19 @@ final readonly class SelectedStateMethod
     }
 
     /** @phpstan-assert-if-true =\App\States\Contracts\ScriptedMomentRunner $state */
-    private function hasScriptHook(\App\States\StateParticipant $state): bool
+    private function hasScriptHook(StateParticipant $state): bool
     {
         return $this->method->name === 'handleHook' && $state instanceof ScriptedMomentRunner;
     }
 
     /**
      * @param  \App\Bus\Contracts\Command<*>|\App\States\AgentState|\App\States\Contracts\Events\Event  $effect
-     * @phpstan-assert-if-true \App\States\AgentState $effect
+     *
+     * @phpstan-assert-if-true AgentState $effect
      */
     private function isStateEffect(
-        \App\Bus\Contracts\Command|\App\States\AgentState|\App\States\Contracts\Events\Event $effect,
-    ): bool
-    {
+        Command|AgentState|Event $effect,
+    ): bool {
         return $effect instanceof AgentState;
     }
 }

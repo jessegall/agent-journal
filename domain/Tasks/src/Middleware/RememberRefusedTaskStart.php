@@ -6,6 +6,7 @@ namespace Domain\Tasks\Middleware;
 
 use App\Actors\Enums\ActorAbility;
 use App\Bus\CommandCall;
+use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommandMiddleware;
 use Closure;
@@ -39,9 +40,10 @@ final readonly class RememberRefusedTaskStart implements CommandMiddleware
 
     /**
      * @param  \App\Bus\Contracts\Command<*>  $command
+     *
      * @phpstan-assert-if-true =\Domain\Tasks\Commands\StartTask\StartTaskCommand $command
      */
-    private function shouldRememberStartRefusal(\App\Bus\Contracts\Command $command, \App\Bus\CommandCall $call): bool
+    private function shouldRememberStartRefusal(Command $command, CommandCall $call): bool
     {
         return $command instanceof StartTaskCommand && ActorAbility::WorksInSessions->isHeldBy($call->actor());
     }

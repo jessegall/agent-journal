@@ -18,6 +18,7 @@ use App\Mcp\Tools\MessageSendTool;
 use App\Mcp\Tools\OverviewReadTool;
 use App\Mcp\Tools\ScriptTool;
 use App\Sessions\Data\ProfileBase;
+use App\Support\Reflection\Reflector;
 
 /**
  * The grants of each built-in kind of profile: every pair a registered policy accepts, its definition's owner,
@@ -109,8 +110,8 @@ final class BuiltInAuthorizationCatalogue
         ]);
     }
 
-    private static function isScriptEditorPolicy(\App\Access\Dtos\PolicyDefinition $definition): bool
+    private static function isScriptEditorPolicy(PolicyDefinition $definition): bool
     {
-        return is_a($definition->policy, ScriptEditorPolicy::class, true);
+        return Reflector::matchesType($definition->policy, ScriptEditorPolicy::class);
     }
 }

@@ -46,18 +46,17 @@ final readonly class ClosedFolderList
         return $folders;
     }
 
-    private function isInClosedFolder(\App\Support\Files\Dtos\FilePath $file, string $folder): bool
+    private function isInClosedFolder(FilePath $file, string $folder): bool
     {
         return $file->relative === $folder || str_starts_with($file->relative, "{$folder}/");
     }
 
     private function isNestedPrivateFolder(
-        \App\Support\Files\Enums\RootFolder $other,
-        \App\Support\Files\Enums\RootFolder $rootFolder,
+        RootFolder $other,
+        RootFolder $rootFolder,
         string $otherRoot,
         string $root,
-    ): bool
-    {
+    ): bool {
         return $other !== $rootFolder && $other->isPrivate() && str_starts_with($otherRoot, "{$root}/");
     }
 }

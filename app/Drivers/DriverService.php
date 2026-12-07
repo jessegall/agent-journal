@@ -138,16 +138,15 @@ final readonly class DriverService
         throw SignInRefused::methodUnavailable($driver->label(), $method);
     }
 
-    private function usesHostCommand(\App\Drivers\Contracts\TerminalDriver $driver, string $command): bool
+    private function usesHostCommand(TerminalDriver $driver, string $command): bool
     {
         return $driver->hostCommand() === $command;
     }
 
     private function usesSignInMethod(
-        \App\Drivers\Contracts\SignInProtocol $protocol,
-        \App\Accounts\Enums\SignInMethod $method,
-    ): bool
-    {
+        SignInProtocol $protocol,
+        SignInMethod $method,
+    ): bool {
         return $protocol->method() === $method;
     }
 }

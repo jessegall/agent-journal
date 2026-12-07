@@ -194,7 +194,7 @@ final readonly class ScriptKeywordRegistry implements ScriptKeywordRegistryContr
     }
 
     /** @phpstan-assert-if-true =\Domain\Scripts\Dtos\ScriptKeywordDefinition $keyword */
-    private function hasNonStatementKeyword(\Domain\Scripts\Contracts\ScriptKeywordDefinition $keyword): bool
+    private function hasNonStatementKeyword(ScriptKeywordDefinitionContract $keyword): bool
     {
         return $keyword instanceof ScriptKeywordDefinition && $keyword->category !== KeywordCategory::Statement;
     }
@@ -204,14 +204,15 @@ final readonly class ScriptKeywordRegistry implements ScriptKeywordRegistryContr
         return preg_match('/^[A-Z][A-Z0-9_]*$/D', $token) !== 1;
     }
 
-    /** @phpstan-assert-if-true \Domain\Scripts\Dtos\ScriptKeywordDefinition $definition */
-    private function isScriptKeyword(\Domain\Scripts\Contracts\ScriptKeywordDefinition $definition): bool
+    /** @phpstan-assert-if-true ScriptKeywordDefinition $definition */
+    private function isScriptKeyword(ScriptKeywordDefinitionContract $definition): bool
     {
         return $definition instanceof ScriptKeywordDefinition;
     }
 
     /**
      * @param  array<array-key, mixed>  $ports
+     *
      * @phpstan-assert-if-false !=array{} $ports
      */
     private function hasInvalidPorts(array $ports): bool
@@ -219,7 +220,7 @@ final readonly class ScriptKeywordRegistry implements ScriptKeywordRegistryContr
         return $ports === [] || count(array_unique($ports)) !== count($ports);
     }
 
-    private function hasInvalidImplementation(\Domain\Scripts\Dtos\ScriptKeywordDefinition $keyword, string $type): bool
+    private function hasInvalidImplementation(ScriptKeywordDefinition $keyword, string $type): bool
     {
         return $keyword->implementation === null || ! $this->reflectors->isSubclassOf($keyword->implementation, $type);
     }

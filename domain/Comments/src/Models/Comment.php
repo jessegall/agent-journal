@@ -271,6 +271,6 @@ final class Comment extends JournalModel implements RootModel, Shareable
 
     private function matchesSubmission(CommentSubmission $submission): bool
     {
-        return ! ($this->submission_hash !== $submission->digest());
+        return $this->submission_hash === $submission->digest();
     }
 }

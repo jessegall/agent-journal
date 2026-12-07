@@ -475,10 +475,9 @@ final class FileService implements FilesContract
     }
 
     private function crossesRootFolder(
-        \App\Support\Files\Dtos\FilePath $target,
-        \App\Support\Files\Dtos\FilePath $link,
-    ): bool
-    {
+        FilePath $target,
+        FilePath $link,
+    ): bool {
         return $target->rootFolder !== $link->rootFolder;
     }
 

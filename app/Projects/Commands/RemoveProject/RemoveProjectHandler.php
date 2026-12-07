@@ -120,7 +120,7 @@ final readonly class RemoveProjectHandler implements CommandHandler
      * @param  \PhpOption\Option<*>  $folder
      * @param  \PhpOption\Option<*>  $linked
      */
-    private function hasNoAttachedFolders(\PhpOption\Option $folder, \PhpOption\Option $linked): bool
+    private function hasNoAttachedFolders(Option $folder, Option $linked): bool
     {
         return $folder->isEmpty() && $linked->isEmpty();
     }

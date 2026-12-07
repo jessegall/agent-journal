@@ -32,7 +32,7 @@ final readonly class SortWord implements Pipe
         return $toParse->withRole(WordRole::Assignment);
     }
 
-    private function isArgumentWord(\App\Processes\Grammar\Unparsed\UnparsedWord $toParse): bool
+    private function isArgumentWord(UnparsedWord $toParse): bool
     {
         return ! $toParse->isBeforeArguments || ! $toParse->word->isAssignment();
     }

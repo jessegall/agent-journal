@@ -400,13 +400,15 @@ final class SpawnedProcess
         return $gathered[$descriptor] === '' || strlen($gathered[$descriptor]) < $atLeast;
     }
 
-    private function isAtEndOfStream(resource $stream): bool
+    /** @param resource $stream */
+    private function isAtEndOfStream(mixed $stream): bool
     {
         return (bool) (feof($stream));
     }
 
     /**
      * @param  array<array-key, mixed>  $streams
+     *
      * @phpstan-assert-if-true !=null $deadline
      * @phpstan-assert-if-true !=array{} $streams
      */
@@ -415,8 +417,12 @@ final class SpawnedProcess
         return $deadline !== null && $streams !== [] && microtime(true) > $deadline;
     }
 
-    /** @phpstan-assert-if-true resource $process */
-    private static function hasProcessResource(resource|false $process): bool
+    /**
+     * @param  resource|false  $process
+     *
+     * @phpstan-assert-if-true resource $process
+     */
+    private static function hasProcessResource(mixed $process): bool
     {
         return is_resource($process);
     }

@@ -129,7 +129,7 @@ final readonly class EnabledSettingsGroup implements EnabledSettingsGroupContrac
         }
     }
 
-    private function hasDifferentGroup(\App\Settings\Contracts\Setting $setting): bool
+    private function hasDifferentGroup(Setting $setting): bool
     {
         return $this->registry->groupOf($setting) !== $this->group;
     }

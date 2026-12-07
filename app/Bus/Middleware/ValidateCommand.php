@@ -58,6 +58,6 @@ final readonly class ValidateCommand implements CommandMiddleware
      */
     private function hasRules(array $rules): bool
     {
-        return ! ($rules === []);
+        return $rules !== [];
     }
 }

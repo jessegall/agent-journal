@@ -229,12 +229,12 @@ final readonly class RoutineRunner
     }
 
     /** @phpstan-assert-if-true =\App\Bus\Routines\Timeout $request */
-    private function hasTimedAction(\App\Bus\Routines\Contracts\WaitRequest $request): bool
+    private function hasTimedAction(WaitRequest $request): bool
     {
         return $request instanceof Timeout && $request->request instanceof Action;
     }
 
-    /** @phpstan-assert-if-true \App\Bus\Routines\Action $request */
+    /** @phpstan-assert-if-true Action $request */
     private function isActionRequest(mixed $request): bool
     {
         return $request instanceof Action;

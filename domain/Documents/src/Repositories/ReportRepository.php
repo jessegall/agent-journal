@@ -167,6 +167,6 @@ final readonly class ReportRepository implements ReportResolverContract
     /** @phpstan-assert-if-true !'' $words */
     private function hasWords(string $words): bool
     {
-        return ! ($words === '');
+        return $words !== '';
     }
 }

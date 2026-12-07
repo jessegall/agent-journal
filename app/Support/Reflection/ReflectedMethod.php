@@ -220,7 +220,7 @@ final class ReflectedMethod
      */
     private function hasParameters(array $parameters): bool
     {
-        return ! ($parameters === []);
+        return $parameters !== [];
     }
 
     private function hasReadReturnType(): bool

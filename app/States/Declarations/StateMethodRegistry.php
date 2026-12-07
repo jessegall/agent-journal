@@ -308,7 +308,7 @@ final class StateMethodRegistry
 
         $event = Reflector::of($parameterClass);
 
-        if ($this->cannotListenToEventType($event, $parameterClass)) {
+        if ($this->hasUnsupportedEventType($event, $parameterClass)) {
             throw InvalidStateMethod::for($method, 'must receive an application event available to live states.');
         }
 
@@ -356,35 +356,33 @@ final class StateMethodRegistry
     /** @phpstan-assert-if-true !array{} $parameters */
     private function hasParameters(mixed $parameters): bool
     {
-        return ! ($parameters === []);
+        return $parameters !== [];
     }
 
     /** @param  array<array-key, mixed>  $events */
-    private function knowsEvent(\App\States\Contracts\Events\Event $event, array $events): bool
+    private function knowsEvent(Event $event, array $events): bool
     {
         return array_key_exists($event::class, $events);
     }
 
     private function isScriptFactListener(
         mixed $name,
-        ?string $parameterClass,
-        \App\Support\Reflection\ReflectedMethod $method,
-    ): bool
-    {
+        string|null $parameterClass,
+        ReflectedMethod $method,
+    ): bool {
         return $name === 'handleFact' && $parameterClass === Event::class
             && $method->declaringClass()->implements(ScriptedMomentRunner::class);
     }
 
-    private function allowsNullArgument(\App\Support\Reflection\DeclaredType $type): bool
+    private function allowsNullArgument(DeclaredType $type): bool
     {
         return (bool) ($type->allowsNull);
     }
 
     private function hasMismatchedHookSignature(
-        \App\Support\Reflection\ReflectedMethod $method,
-        \App\Support\Reflection\ReflectedMethod $hook,
-    ): bool
-    {
+        ReflectedMethod $method,
+        ReflectedMethod $hook,
+    ): bool {
         return $method->name() !== $hook->name()
             || ! $this->isPublicInstanceMethod($method)
             || ! $this->hasRequiredArgument($method)
@@ -395,9 +393,8 @@ final class StateMethodRegistry
     private function hasInvalidEventSignature(
         string|null $parameterClass,
         bool $takesEvent,
-        \App\Support\Reflection\ReflectedMethod $method,
-    ): bool
-    {
+        ReflectedMethod $method,
+    ): bool {
         return $parameterClass === null
             || ! Reflector::extendsType($parameterClass, Event::class)
             || ! $takesEvent
@@ -406,11 +403,10 @@ final class StateMethodRegistry
     }
 
     /** @param  \App\Support\Reflection\Reflector<*>  $event */
-    private function cannotListenToEventType(
-        \App\Support\Reflection\Reflector $event,
+    private function hasUnsupportedEventType(
+        Reflector $event,
         string|null $parameterClass = null,
-    ): bool
-    {
+    ): bool {
         return $event->isEnum() || $parameterClass === StateTypesRequested::class;
     }
 
@@ -421,9 +417,8 @@ final class StateMethodRegistry
 
     private function hasIncompatibleListenerReply(
         mixed $returnsStackWork,
-        \App\Support\Reflection\ReflectedMethod $method,
-    ): bool
-    {
+        ReflectedMethod $method,
+    ): bool {
         return ! $returnsStackWork && ! $this->repliesAsHooksDo($method);
     }
 

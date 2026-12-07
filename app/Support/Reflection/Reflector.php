@@ -734,7 +734,7 @@ final class Reflector implements ReflectorContract
         $class = $this->name();
 
         foreach ($this->type->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
-            if (! $this->isOwnInstanceMethod($method, $class)) {
+            if (! $this->isDeclaredInstanceMethod($method, $class)) {
                 continue;
             }
 
@@ -1085,8 +1085,7 @@ final class Reflector implements ReflectorContract
         return $property->isPromoted() || $property->isStatic();
     }
 
-    /** @param ReflectionMethod $method */
-    private function isOwnInstanceMethod(ReflectionMethod $method, string $class): bool
+    private function isDeclaredInstanceMethod(ReflectionMethod $method, string $class): bool
     {
         return ! $method->isStatic() && ! $method->isConstructor() && $method->getDeclaringClass()->getName() === $class;
     }

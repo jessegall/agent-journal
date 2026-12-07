@@ -156,7 +156,7 @@ final readonly class RedirectFact
     }
 
     /** @phpstan-assert-if-true =null $endpoint */
-    private function hasUnknownFileTarget(string|null $endpoint, \App\Http\Dtos\Redirect $redirect): bool
+    private function hasUnknownFileTarget(string|null $endpoint, Redirect $redirect): bool
     {
         return $endpoint === null && $this->touchesFiles($redirect);
     }
@@ -168,7 +168,7 @@ final readonly class RedirectFact
     }
 
     /** @phpstan-assert-if-false !=null $endpoint */
-    private function needsNoFileFact(string|null $endpoint, \App\Http\Dtos\Redirect $redirect): bool
+    private function needsNoFileFact(string|null $endpoint, Redirect $redirect): bool
     {
         return $endpoint === null
             || ! $this->touchesFiles($redirect)
@@ -181,7 +181,7 @@ final readonly class RedirectFact
         return str_starts_with($endpoint, '/dev/tcp/') || str_starts_with($endpoint, '/dev/udp/');
     }
 
-    private function hasHereDocument(\App\Http\Dtos\Redirect $redirect): bool
+    private function hasHereDocument(Redirect $redirect): bool
     {
         return $redirect->target instanceof HereDocument;
     }

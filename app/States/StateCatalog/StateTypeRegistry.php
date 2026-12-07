@@ -107,7 +107,7 @@ final class StateTypeRegistry implements StateRegistrationContract
     /** @phpstan-assert-if-true !array{} $types */
     private function hasTypes(mixed $types): bool
     {
-        return ! ($types === []);
+        return $types !== [];
     }
 
     /** @param  array<array-key, mixed>  $types */

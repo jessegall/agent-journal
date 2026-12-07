@@ -446,7 +446,7 @@ final readonly class DeclarativeReader
      */
     private function hasSummaries(array $summaries): bool
     {
-        return ! ($summaries === []);
+        return $summaries !== [];
     }
 
     private function hasOversizeRemainder(string $rest): bool
@@ -465,12 +465,12 @@ final readonly class DeclarativeReader
         return count($distinct) > 1;
     }
 
-    private function endsBeforeCheckpoint(\App\Processes\Dtos\OutputFrame $frame, int $expected): bool
+    private function endsBeforeCheckpoint(OutputFrame $frame, int $expected): bool
     {
         return $frame->end() <= $expected;
     }
 
-    private function startsAfterCheckpoint(\App\Processes\Dtos\OutputFrame $frame, int $expected): bool
+    private function startsAfterCheckpoint(OutputFrame $frame, int $expected): bool
     {
         return $frame->offset > $expected;
     }
@@ -480,7 +480,7 @@ final readonly class DeclarativeReader
         return hrtime(true) > $deadline;
     }
 
-    private function hasUnexpectedMergedStream(\App\Processes\Dtos\OutputFrame $frame): bool
+    private function hasUnexpectedMergedStream(OutputFrame $frame): bool
     {
         return $frame->stream === OutputStream::Merged && $this->contract->streams === StreamUse::Separate;
     }
@@ -497,6 +497,7 @@ final readonly class DeclarativeReader
 
     /**
      * @param  array<array-key, mixed>  $summaries
+     *
      * @phpstan-assert-if-true =array{} $summaries
      */
     private function isMissingRequiredSummary(array $summaries): bool
@@ -513,7 +514,7 @@ final readonly class DeclarativeReader
      * @phpstan-assert-if-false !=null $field
      * @phpstan-assert-if-false !=null $summary
      */
-    private function hasNoSummaryField(mixed $field, \App\Processes\Data\OutputRecord|null $summary = null): bool
+    private function hasNoSummaryField(mixed $field, OutputRecord|null $summary = null): bool
     {
         return $field === null || $summary === null;
     }

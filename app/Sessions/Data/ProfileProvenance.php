@@ -43,7 +43,7 @@ final class ProfileProvenance extends Data
         throw ProfileFieldUnknown::named($field);
     }
 
-    private function hasField(\App\Sessions\Data\FieldOrigin $origin, string $field): bool
+    private function hasField(FieldOrigin $origin, string $field): bool
     {
         return $origin->field === $field;
     }

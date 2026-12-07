@@ -84,9 +84,9 @@ final readonly class SessionTokenSource implements SessionTokenSourceContract
         return preg_match('/^[1-9][0-9]{0,8}$/', $revision) !== 1;
     }
 
-    private function hasInsecureJournalUrl(string $journalUrl, bool $isPrivate): bool
+    private function hasInsecureJournalUrl(string $url, bool $isPrivate): bool
     {
-        return parse_url($journalUrl, PHP_URL_SCHEME) !== 'https' && ! $isPrivate;
+        return parse_url($url, PHP_URL_SCHEME) !== 'https' && ! $isPrivate;
     }
 
     private function hasInvalidCredential(string $credential): bool

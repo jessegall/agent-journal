@@ -115,7 +115,7 @@ final class AgentContainerRoutine extends Routine
         return $resolved;
     }
 
-    private function needsContainerStart(\App\Drivers\Routines\Dtos\PreparedAgentContainer $prepared): bool
+    private function needsContainerStart(PreparedAgentContainer $prepared): bool
     {
         return (bool) ($prepared->needsStart);
     }

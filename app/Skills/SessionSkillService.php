@@ -144,11 +144,10 @@ final readonly class SessionSkillService
 
     /** @param  array<array-key, mixed>  $keys */
     private function hasSelectionChanged(
-        \App\Agents\Models\AgentSession $session,
-        \App\Skills\Models\SkillGeneration $generation,
+        AgentSession $session,
+        SkillGeneration $generation,
         array $keys,
-    ): bool
-    {
+    ): bool {
         return $session->skill_generation_id !== $generation->id || $session->skill_keys !== $keys;
     }
 }

@@ -382,7 +382,7 @@ final class ProfileBase extends Data
         return ProcessGrant::readingOnly();
     }
 
-    private static function isSystemProfile(\App\Sessions\Data\ProfileBase $base): bool
+    private static function isSystemProfile(ProfileBase $base): bool
     {
         return (bool) ($base->isSystem);
     }

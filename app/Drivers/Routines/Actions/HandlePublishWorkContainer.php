@@ -9,6 +9,7 @@ use App\Bus\Routines\ActionResult;
 use App\Bus\Routines\Enums\ActionDirection;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Bus\Routines\RoutineWriter;
+use App\Docker\Dtos\ContainerInspection;
 use App\Drivers\Routines\Actions\Data\PublishWorkContainer;
 use App\Drivers\Routines\Data\WorkHost;
 use App\Drivers\Routines\WorkContainerPreparation;
@@ -62,7 +63,7 @@ final readonly class HandlePublishWorkContainer
     }
 
     /** @phpstan-assert-if-false !=null $found */
-    private function hasNoRunningContainer(\App\Docker\Dtos\ContainerInspection|null $found = null): bool
+    private function hasNoRunningContainer(ContainerInspection|null $found = null): bool
     {
         return $found === null || ! $found->isRunning();
     }

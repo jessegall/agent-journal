@@ -152,7 +152,7 @@ final readonly class GithubRepositoryAccountSource implements RepositoryAccountS
         return $this->importView($resource);
     }
 
-    private function hasCloneProgress(\Domain\Integrations\Resources\GithubImportResource $import): bool
+    private function hasCloneProgress(GithubImportResource $import): bool
     {
         return $import->progressPercent !== null && $import->progressReceived !== null;
     }

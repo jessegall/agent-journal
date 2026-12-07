@@ -37,6 +37,6 @@ final readonly class SaveFrameTimesHandler implements CommandHandler
     /** @phpstan-assert-if-true !array{} $settlements */
     private function hasSettlements(mixed $settlements): bool
     {
-        return ! ($settlements === []);
+        return $settlements !== [];
     }
 }

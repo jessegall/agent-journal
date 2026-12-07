@@ -155,7 +155,7 @@ final class ProjectState extends AgentState implements AcknowledgesContextLine, 
         $held = $this->admission;
         $isSeen = $held !== null && $version->recordId === $held->id && $version->revision <= $held->revision;
 
-        if ($this->hasSeenOrObsoleteProjectVersion($isSeen, $version)) {
+        if ($this->hasSeenOrSupersededProjectVersion($isSeen, $version)) {
             return;
         }
 
@@ -219,18 +219,16 @@ final class ProjectState extends AgentState implements AcknowledgesContextLine, 
     }
 
     private function shouldIgnoreProjectVersion(
-        \App\Sessions\Data\SessionProjectVersion $version,
+        SessionProjectVersion $version,
         bool $isRetiringOlderWork,
-    ): bool
-    {
+    ): bool {
         return ! $this->matches($version) || $isRetiringOlderWork;
     }
 
-    private function hasSeenOrObsoleteProjectVersion(
+    private function hasSeenOrSupersededProjectVersion(
         bool $isSeen,
-        \App\Sessions\Data\SessionProjectVersion $version,
-    ): bool
-    {
+        SessionProjectVersion $version,
+    ): bool {
         return $isSeen || ! $this->matches($version) || ! AgentSessionResolver::one($version->sessionId)->resolve()->holdsProjectVersion($version);
     }
 }

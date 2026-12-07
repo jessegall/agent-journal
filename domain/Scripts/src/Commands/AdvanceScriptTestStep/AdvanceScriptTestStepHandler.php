@@ -68,12 +68,12 @@ final readonly class AdvanceScriptTestStepHandler implements CommandHandler
         return false;
     }
 
-    private function hasNoNextStep(\Domain\Scripts\Models\ScriptTestRun $run, int $next): bool
+    private function hasNoNextStep(ScriptTestRun $run, int $next): bool
     {
         return $run->cancelled || ! isset($run->scenario->steps[$next]);
     }
 
-    private function hasRetiredSource(\Domain\Scripts\Models\ScriptTestRun $run): bool
+    private function hasRetiredSource(ScriptTestRun $run): bool
     {
         return $run->wasEditorRemoved() || $this->revisions->isRetired($run->source_key, $run->source_revision);
     }

@@ -8,6 +8,7 @@ use App\Accounts\Routines\Actions\Data\ReadProbeOwner;
 use App\Accounts\Routines\ProbeFolder;
 use App\Bus\Routines\ActionResult;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
+use App\Docker\Dtos\ContainerInspection;
 use App\Drivers\Routines\Actions\InspectTemporaryContainer;
 use App\Support\Files\Contracts\FileService;
 
@@ -32,7 +33,7 @@ final readonly class HandleReadProbeOwner
         return ActionResult::returned($this->files->stat($file)->ownerId);
     }
 
-    private function hasProbeFailed(\App\Docker\Dtos\ContainerInspection $found): bool
+    private function hasProbeFailed(ContainerInspection $found): bool
     {
         return ! $found->state->hasExited() || $found->state->exitCode !== 0;
     }

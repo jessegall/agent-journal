@@ -191,7 +191,7 @@ trait SharesPublishedRecords
      */
     private function hasQuoted(array $quoted): bool
     {
-        return ! ($quoted === []);
+        return $quoted !== [];
     }
 
     /**
@@ -201,6 +201,6 @@ trait SharesPublishedRecords
      */
     private function hasRecordIds(array $ids): bool
     {
-        return ! ($ids === []);
+        return $ids !== [];
     }
 }

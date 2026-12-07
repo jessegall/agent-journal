@@ -105,9 +105,7 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
                 }
             }
 
-            $candidateCount = count($candidates);
-
-            if ($candidateCount < self::LARGEST_BATCH) {
+            if ($this->isLastCandidateBatch($candidates)) {
                 return new RecordIdPage($ids);
             }
         }
@@ -209,17 +207,17 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
     }
 
     /**
-     * @param  array<array-key, mixed>  $visibleIdsByType
+     * @param  array<array-key, mixed>  $idsByType
      *
-     * @phpstan-assert-if-true !array{} $visibleIdsByType
+     * @phpstan-assert-if-true !array{} $idsByType
      */
-    private function hasVisibleIdsByType(array $visibleIdsByType): bool
+    private function hasVisibleIdsByType(array $idsByType): bool
     {
-        return ! ($visibleIdsByType === []);
+        return $idsByType !== [];
     }
 
     /** @param  array<array-key, mixed>  $ids */
-    private function fillsPage(array $ids, \App\Support\IdListPage $page): bool
+    private function fillsPage(array $ids, IdListPage $page): bool
     {
         return count($ids) === $page->limit;
     }
@@ -232,11 +230,18 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
 
     /**
      * @param  array<array-key, mixed>  $candidates
+     *
      * @phpstan-assert-if-true array{} $candidates
      */
     private function hasNoCandidates(array $candidates): bool
     {
         return $candidates === [];
+    }
+
+    /** @param list<string> $candidates */
+    private function isLastCandidateBatch(array $candidates): bool
+    {
+        return count($candidates) < self::LARGEST_BATCH;
     }
 
     /** @param  array<array-key, mixed>  $visible */

@@ -141,6 +141,6 @@ final class MarkSnapshot extends Data
     /** @phpstan-assert-if-true !'' $this->detail */
     private function hasDetail(): bool
     {
-        return ! ($this->detail === '');
+        return $this->detail !== '';
     }
 }

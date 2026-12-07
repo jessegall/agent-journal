@@ -71,10 +71,9 @@ final readonly class RemoveVerifiedContainer
     }
 
     private function hasChangedAfterStop(
-        \App\Docker\Dtos\ContainerInspection $after,
-        \App\Docker\Dtos\ContainerInspection $found,
-    ): bool
-    {
+        ContainerInspection $after,
+        ContainerInspection $found,
+    ): bool {
         return $after->id !== $found->id || $after->isRunning();
     }
 }

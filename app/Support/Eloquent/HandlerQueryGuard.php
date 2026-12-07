@@ -105,8 +105,8 @@ final readonly class HandlerQueryGuard
      * @param  array<array-key, mixed>  $call
      * @param  array<array-key, mixed>  $calls
      */
-    private static function hasQueryCaller(array $call, int $callerPosition, array $calls): bool
+    private static function hasQueryCaller(array $call, int $position, array $calls): bool
     {
-        return self::startsQuery($call) && array_key_exists($callerPosition, $calls);
+        return self::startsQuery($call) && array_key_exists($position, $calls);
     }
 }

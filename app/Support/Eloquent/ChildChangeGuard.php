@@ -238,12 +238,12 @@ final class ChildChangeGuard
     }
 
     /** @phpstan-assert-if-false =\Illuminate\Database\Eloquent\Relations\HasMany<*, *> $relation */
-    private function hasDifferentRelationTarget(mixed $relation, \App\Support\Eloquent\JournalModel $child): bool
+    private function hasDifferentRelationTarget(mixed $relation, JournalModel $child): bool
     {
         return ! $relation instanceof HasMany || $relation->getRelated()::class !== $child::class;
     }
 
-    private function shouldSkipChildCheck(\App\Support\Eloquent\JournalModel $child): bool
+    private function shouldSkipChildCheck(JournalModel $child): bool
     {
         return ! $this->isEnabled || $child->isRoot() || $this->pointsAtNoParent($child);
     }
@@ -254,7 +254,7 @@ final class ChildChangeGuard
     }
 
     /** @phpstan-assert-if-true =\Illuminate\Database\Eloquent\Relations\BelongsTo<*, *> $relation */
-    private function hasRegisteredParent(mixed $relation, \App\Support\Eloquent\JournalModel $child): bool
+    private function hasRegisteredParent(mixed $relation, JournalModel $child): bool
     {
         return $relation instanceof BelongsTo && $this->isParent($relation->getRelated()::class, $child);
     }

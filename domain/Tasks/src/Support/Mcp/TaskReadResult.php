@@ -136,7 +136,7 @@ final readonly class TaskReadResult
         return isset($text[TaskBriefLocation::FIELD]);
     }
 
-    private function hasTaskText(\Domain\Tasks\Dtos\TaskDetail $task): bool
+    private function hasTaskText(TaskDetail $task): bool
     {
         return $task->text instanceof TaskText;
     }

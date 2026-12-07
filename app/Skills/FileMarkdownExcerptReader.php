@@ -212,25 +212,26 @@ final readonly class FileMarkdownExcerptReader implements MarkdownExcerptReader
     /** @phpstan-assert-if-true !'' $purpose */
     private function hasPurpose(string $purpose): bool
     {
-        return ! ($purpose === '');
+        return $purpose !== '';
     }
 
-    private function matchesHeading(\App\Support\Text\Data\Section $title, string $name): bool
+    private function matchesHeading(Section $title, string $name): bool
     {
         return $title->heading === $name;
     }
 
-    private function startsAfterLastLine(int $start, int $lastLine): bool
+    private function startsAfterLastLine(int $start, int $line): bool
     {
-        return $start > $lastLine;
+        return $start > $line;
     }
 
     /**
      * @param  array<array-key, mixed>  $textBeforeTitle
+     *
      * @phpstan-assert-if-false !=null $title
      * @phpstan-assert-if-false =array{} $textBeforeTitle
      */
-    private function hasNoLeadingTitle(\App\Support\Text\Data\Section|null $title, array $textBeforeTitle): bool
+    private function hasNoLeadingTitle(Section|null $title, array $textBeforeTitle): bool
     {
         return $title === null || $title->level !== 1 || $textBeforeTitle !== [];
     }

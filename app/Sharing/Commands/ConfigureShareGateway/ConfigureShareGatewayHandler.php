@@ -110,9 +110,8 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
     }
 
     private function shouldSetDefault(
-        \App\Sharing\Commands\ConfigureShareGateway\ConfigureShareGatewayCommand $command,
-    ): bool
-    {
+        ConfigureShareGatewayCommand $command,
+    ): bool {
         return (bool) ($command->makesDefault);
     }
 }

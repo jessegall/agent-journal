@@ -63,6 +63,6 @@ trait ReadsOptionalInput
     /** @phpstan-assert-if-true !'' $text */
     private function hasText(mixed $text): bool
     {
-        return ! ($text === '');
+        return $text !== '';
     }
 }

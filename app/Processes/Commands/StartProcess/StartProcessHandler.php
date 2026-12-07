@@ -144,13 +144,12 @@ final readonly class StartProcessHandler implements CommandHandler
     /** @phpstan-assert-if-true !=null $program */
     private function hasRequestedProgramReader(
         string|null $program,
-        \App\Processes\Commands\StartProcess\StartProcessCommand $command,
-    ): bool
-    {
+        StartProcessCommand $command,
+    ): bool {
         return $program !== null && $command->reader !== null;
     }
 
-    private function hasDroppedPipe(\App\Processes\Dtos\WatchedLine $watched): bool
+    private function hasDroppedPipe(WatchedLine $watched): bool
     {
         return (bool) ($watched->hasDroppedPipe);
     }

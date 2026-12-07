@@ -8,6 +8,7 @@ use App\Access\Dtos\InboxMemberAuthority;
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Navigation\Contracts\MenuRecord;
 use App\Http\Navigation\Contracts\RecordMenuBuilder as RecordMenusContract;
+use App\Http\Navigation\Declarations\MenuItem;
 use App\Http\Navigation\Declarations\NamedMenuRoute;
 use App\Http\Navigation\Declarations\RecordMenuChoice;
 use App\Http\Navigation\Layout\Data\LayoutMenuData;
@@ -331,34 +332,32 @@ final readonly class RecordMenuBuilder implements RecordMenusContract
      */
     private function hasMenuFilters(array $query): bool
     {
-        return ! ($query === []);
+        return $query !== [];
     }
 
     /** @phpstan-assert-if-false !=null $menu */
     private function hasNoOpenMenu(
-        \App\Support\Declarations\RegisteredMenu|null $menu,
-        \App\Http\Navigation\Layout\Data\RecordMenuTargetData $target,
-    ): bool
-    {
+        RegisteredMenu|null $menu,
+        RecordMenuTargetData $target,
+    ): bool {
         return $menu === null || ! $this->opensFor($menu, $target);
     }
 
     /** @phpstan-assert-if-false !=null $choice */
-    private function hasNoOpenChoice(\App\Http\Navigation\Declarations\RecordMenuChoice|null $choice = null): bool
+    private function hasNoOpenChoice(RecordMenuChoice|null $choice = null): bool
     {
         return $choice === null || ! $this->isRouteOpen($choice);
     }
 
     /** @phpstan-assert-if-false !=null $record */
     private function hasIncompleteRecordChoice(
-        \App\Http\Navigation\Contracts\MenuRecord|null $record,
-        \App\Http\Navigation\Declarations\MenuItem $declared,
-    ): bool
-    {
+        MenuRecord|null $record,
+        MenuItem $declared,
+    ): bool {
         return $record === null || $declared->choice === null;
     }
 
-    private function usesDeclaredOperation(\App\Http\Navigation\Declarations\RecordMenuChoice $choice): bool
+    private function usesDeclaredOperation(RecordMenuChoice $choice): bool
     {
         return ! $choice->operation instanceof NamedMenuRoute || ! $this->isMember();
     }

@@ -120,13 +120,13 @@ final readonly class ShareReadPath
     /** @phpstan-assert-if-true !array{} $this->hops */
     private function hasScopeChanges(): bool
     {
-        return ! ($this->hops === []);
+        return $this->hops !== [];
     }
 
     /** @phpstan-assert-if-true !'' $text */
     private static function hasText(string $text): bool
     {
-        return ! ($text === '');
+        return $text !== '';
     }
 
     /** @param  array<array-key, mixed>  $segments */

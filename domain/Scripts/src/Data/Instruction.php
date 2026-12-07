@@ -106,7 +106,7 @@ final class Instruction extends Data
         return $this->operand instanceof TextOperand;
     }
 
-    /** @phpstan-assert-if-true \Domain\Scripts\Data\NamedCommand $this->operand */
+    /** @phpstan-assert-if-true NamedCommand $this->operand */
     private function hasNamedCommand(): bool
     {
         return $this->operand instanceof NamedCommand;

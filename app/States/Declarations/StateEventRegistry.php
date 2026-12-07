@@ -111,7 +111,7 @@ final readonly class StateEventRegistry
         return $eventCacheEntries;
     }
 
-    private function isConcreteEventMethod(\App\States\Declarations\StateEventDeclaration $listener): bool
+    private function isConcreteEventMethod(StateEventDeclaration $listener): bool
     {
         return $listener->method->name !== 'handleFact';
     }

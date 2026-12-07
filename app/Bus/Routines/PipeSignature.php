@@ -6,6 +6,8 @@ namespace App\Bus\Routines;
 
 use App\Bus\Routines\Exceptions\RoutineSignatureInvalid;
 use App\Support\Reflection\Contracts\ReflectorFactory;
+use App\Support\Reflection\DeclaredType;
+use App\Support\Reflection\ReflectedParameter;
 
 final readonly class PipeSignature
 {
@@ -74,23 +76,22 @@ final readonly class PipeSignature
 
     /**
      * @param  array<array-key, mixed>  $parameters
+     *
      * @phpstan-assert-if-false !=null $return
      */
     private function hasInvalidQuestionSignature(
         array $parameters,
-        \App\Support\Reflection\DeclaredType|null $return = null,
-    ): bool
-    {
+        DeclaredType|null $return = null,
+    ): bool {
         return count($parameters) !== 1 || $return === null || $return->allowsNull || ! $return->isNamedAs('bool');
     }
 
     /** @phpstan-assert-if-false !=null $type */
     private function hasInvalidQuestionParameter(
-        \App\Support\Reflection\DeclaredType|null $type,
-        \App\Bus\Routines\RoutineTypeSet $output,
-        \App\Support\Reflection\ReflectedParameter $parameter,
-    ): bool
-    {
+        DeclaredType|null $type,
+        RoutineTypeSet $output,
+        ReflectedParameter $parameter,
+    ): bool {
         return $type === null || $type->allowsNull || ! RoutineTypeSet::from($type->names())->accepts($output)
             || $parameter->isVariadic() || $parameter->isPassedByReference() || $parameter->isOptional();
     }

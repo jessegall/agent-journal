@@ -93,8 +93,8 @@ final readonly class DockCursor
         return $encrypter->encryptString($toJson);
     }
 
-    private static function hasInvalidLocation(bool $issuedHere, \Domain\Chat\Data\DockCursorData $location): bool
+    private static function hasInvalidLocation(bool $wasIssuedHere, DockCursorData $location): bool
     {
-        return ! $issuedHere || $location->expires < CarbonImmutable::now()->getTimestamp();
+        return ! $wasIssuedHere || $location->expires < CarbonImmutable::now()->getTimestamp();
     }
 }

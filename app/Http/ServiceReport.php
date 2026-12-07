@@ -147,12 +147,12 @@ final readonly class ServiceReport
         return null;
     }
 
-    private function hasTurnLabel(\App\Docker\Dtos\ContainerSummary $container): bool
+    private function hasTurnLabel(ContainerSummary $container): bool
     {
         return isset($container->labels[AgentContainerLabel::TURN_LABEL]);
     }
 
-    private function isContainerStopped(\App\Docker\Dtos\ContainerSummary $container): bool
+    private function isContainerStopped(ContainerSummary $container): bool
     {
         return $container->state !== 'running';
     }

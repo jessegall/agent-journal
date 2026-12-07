@@ -27,7 +27,7 @@ final readonly class FileAccessPolicy implements FileAccessPolicyContract
         return None::create();
     }
 
-    private function isModifyingSkillFile(\App\Support\Files\Enums\FileAccess $access, string $path): bool
+    private function isModifyingSkillFile(FileAccess $access, string $path): bool
     {
         return $access === FileAccess::Write && basename($path) === self::SKILL_FILE;
     }

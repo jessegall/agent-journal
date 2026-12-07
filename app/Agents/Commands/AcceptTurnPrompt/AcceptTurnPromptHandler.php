@@ -98,10 +98,9 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
     }
 
     private function hasAcceptedAsSessionActor(
-        \App\Sessions\Models\SessionTurn $turn,
-        \App\Actors\ActorReference $actor,
-    ): bool
-    {
+        SessionTurn $turn,
+        ActorReference $actor,
+    ): bool {
         return $turn->prompt_accepted_at !== null && ActorAbility::WorksInSessions->isHeldBy($actor);
     }
 }

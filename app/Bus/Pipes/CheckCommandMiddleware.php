@@ -6,6 +6,7 @@ namespace App\Bus\Pipes;
 
 use App\Bus\CommandDeclarationSet;
 use App\Bus\CommandOwner;
+use App\Bus\CommandScope;
 use App\Bus\Contracts\CommandMiddleware;
 use App\Bus\Contracts\Pipe;
 use App\Bus\MiddlewareDeclaration;
@@ -97,7 +98,7 @@ final readonly class CheckCommandMiddleware implements Pipe
 
         $canName = $commandOwner->name === CommandOwner::CORE || $owner->requiresOwner($commandOwner->name);
 
-        if (self::cannotNameCommandOwner($commandOwner, $owner, $canName)) {
+        if (self::hasInaccessibleCommandOwner($commandOwner, $owner, $canName)) {
             throw MiddlewareDeclarationInvalid::for(
                 $declaration->middleware,
                 "its owner may not name {$scope->target}: it is neither its own nor of an owner it requires",
@@ -111,18 +112,17 @@ final readonly class CheckCommandMiddleware implements Pipe
         return isset($seen[$key]);
     }
 
-    /** @param  array<array-key, mixed>  $ownerClasses */
-    private static function hasForeignScopeOwner(\App\Bus\CommandScope $scope, array $ownerClasses): bool
+    /** @param  array<array-key, mixed>  $classes */
+    private static function hasForeignScopeOwner(CommandScope $scope, array $classes): bool
     {
-        return $scope->type === CommandScopeType::Owner && ! in_array($scope->target, $ownerClasses, true);
+        return $scope->type === CommandScopeType::Owner && ! in_array($scope->target, $classes, true);
     }
 
-    private static function cannotNameCommandOwner(
-        \App\Bus\CommandOwner $commandOwner,
-        \App\Bus\CommandOwner $owner,
+    private static function hasInaccessibleCommandOwner(
+        CommandOwner $commandOwner,
+        CommandOwner $owner,
         bool $canName,
-    ): bool
-    {
+    ): bool {
         return $commandOwner !== $owner && ! $canName;
     }
 }

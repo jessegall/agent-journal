@@ -77,7 +77,7 @@ final readonly class AssignmentTransaction implements AssignmentTransactionContr
         }
     }
 
-    private function isRetryable(\Illuminate\Database\QueryException $failure): bool
+    private function isRetryable(QueryException $failure): bool
     {
         return in_array($failure->getCode(), self::RETRYABLE_STATES, true);
     }

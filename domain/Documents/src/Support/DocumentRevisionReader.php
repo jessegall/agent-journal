@@ -43,6 +43,6 @@ final readonly class DocumentRevisionReader
     /** @phpstan-assert-if-false !=null $version */
     private static function isValidVersion(string|null $version = null): bool
     {
-        return ! ($version !== null && ! ctype_digit($version));
+        return $version === null || ctype_digit($version);
     }
 }

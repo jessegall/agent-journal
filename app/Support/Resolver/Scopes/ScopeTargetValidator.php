@@ -79,6 +79,6 @@ final readonly class ScopeTargetValidator implements ScopeValidator
     /** @phpstan-assert-if-true !'' $predicate */
     private static function hasPredicate(mixed $predicate): bool
     {
-        return ! ($predicate === '');
+        return $predicate !== '';
     }
 }

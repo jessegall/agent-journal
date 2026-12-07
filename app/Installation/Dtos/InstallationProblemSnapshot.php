@@ -255,7 +255,7 @@ final class InstallationProblemSnapshot extends Dto
         return is_array($record);
     }
 
-    private function hasServiceName(\App\Installation\Dtos\InstallationService $service, string $name): bool
+    private function hasServiceName(InstallationService $service, string $name): bool
     {
         return $service->name === $name;
     }
@@ -269,9 +269,8 @@ final class InstallationProblemSnapshot extends Dto
     /** @param  array<array-key, mixed>  $services */
     private static function hasDuplicateService(
         array $services,
-        \App\Installation\Dtos\InstallationService $service,
-    ): bool
-    {
+        InstallationService $service,
+    ): bool {
         return isset($services[$service->name]);
     }
 
@@ -281,9 +280,8 @@ final class InstallationProblemSnapshot extends Dto
      */
     private static function hasInvalidServiceIdentity(
         mixed $name,
-        \App\Installation\Enums\InstallationServiceType|null $type = null,
-    ): bool
-    {
+        InstallationServiceType|null $type = null,
+    ): bool {
         return ! is_string($name) || preg_match(self::SAFE_NAME, $name) !== 1 || $type === null;
     }
 
@@ -293,18 +291,17 @@ final class InstallationProblemSnapshot extends Dto
      * @phpstan-assert-if-false =bool $isExhausted
      */
     private static function hasInvalidFaultDetails(
-        \App\Installation\Enums\InstallationFaultCode|null $code,
+        InstallationFaultCode|null $code,
         mixed $attempts,
         mixed $isExhausted,
-    ): bool
-    {
+    ): bool {
         return $code === null || ! is_int($attempts) || $attempts < 0 || ! is_bool($isExhausted);
     }
 
-    /** @phpstan-assert-if-true !=null $exitStatus */
-    private static function hasInvalidExitStatus(mixed $exitStatus): bool
+    /** @phpstan-assert-if-true !=null $status */
+    private static function hasInvalidExitStatus(mixed $status): bool
     {
-        return $exitStatus !== null && ! is_int($exitStatus);
+        return $status !== null && ! is_int($status);
     }
 
     /** @phpstan-assert-if-false =string $text */
@@ -314,7 +311,7 @@ final class InstallationProblemSnapshot extends Dto
     }
 
     /** @phpstan-assert-if-false =\Carbon\CarbonImmutable $time */
-    private static function hasUnrepresentableUtcTime(\Carbon\CarbonImmutable|null $time, string $clock): bool
+    private static function hasUnrepresentableUtcTime(CarbonImmutable|null $time, string $clock): bool
     {
         return ! $time instanceof CarbonImmutable || $time->format('Y-m-d\TH:i:s') !== $clock;
     }

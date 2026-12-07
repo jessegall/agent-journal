@@ -55,6 +55,6 @@ final class ReadOnlyRange
     /** @phpstan-assert-if-true !array{} $this->readers */
     private function hasReaders(): bool
     {
-        return ! ($this->readers === []);
+        return $this->readers !== [];
     }
 }

@@ -55,12 +55,12 @@ final readonly class SkillDriverCondition implements SkillCondition
         return array_map(fn (DriverKey $key) => $key->key, $this->keys);
     }
 
-    private function matchesDriver(\App\Skills\Data\SkillRecipient $recipient): bool
+    private function matchesDriver(SkillRecipient $recipient): bool
     {
         return in_array(
-                $recipient->driver->key,
-                $this->keyTexts(),
-                true,
-            );
+            $recipient->driver->key,
+            $this->keyTexts(),
+            true,
+        );
     }
 }

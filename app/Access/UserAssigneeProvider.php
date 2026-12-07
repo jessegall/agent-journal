@@ -154,6 +154,7 @@ final readonly class UserAssigneeProvider implements AssigneeProvider
 
     /**
      * @param  array<array-key, mixed>  $shownIds
+     *
      * @phpstan-assert-if-false !=array{} $shownIds
      */
     private function hasNoNextAssigneePage(bool $hasMore, array $shownIds): bool

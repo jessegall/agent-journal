@@ -189,7 +189,7 @@ final readonly class Frame
         return $this->state instanceof UniqueState;
     }
 
-    private function hasDifferentStateType(\App\States\Frames\Frame $pushed): bool
+    private function hasDifferentStateType(Frame $pushed): bool
     {
         return $this->typeKey !== $pushed->typeKey;
     }
@@ -200,7 +200,7 @@ final readonly class Frame
         return (bool) (array_is_list($behaviours));
     }
 
-    /** @phpstan-assert-if-true \App\States\Behaviors\Behaviour $behaviour */
+    /** @phpstan-assert-if-true Behaviour $behaviour */
     private function isBehaviour(mixed $behaviour): bool
     {
         return $behaviour instanceof Behaviour;

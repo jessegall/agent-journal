@@ -128,7 +128,7 @@ final class RecordIdentity extends Data implements Identifiable
     }
 
     /** @phpstan-assert-if-true self $record */
-    private static function isRecordIdentity(\App\Support\Eloquent\Contracts\Identifiable $record): bool
+    private static function isRecordIdentity(Identifiable $record): bool
     {
         return $record instanceof self;
     }

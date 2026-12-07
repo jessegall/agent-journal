@@ -82,7 +82,7 @@ final readonly class WorkOccurrence
         return $this->subject instanceof SubjectReference;
     }
 
-    /** @phpstan-assert-if-true \App\States\References\SubjectReference $this->subject */
+    /** @phpstan-assert-if-true SubjectReference $this->subject */
     private function hasSubjectReference(): bool
     {
         return $this->subject instanceof SubjectReference;

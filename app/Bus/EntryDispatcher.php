@@ -42,7 +42,7 @@ final readonly class EntryDispatcher
     }
 
     /** @param  \App\Bus\Contracts\Command<*>  $command */
-    private function hasWrongEntry(\App\Bus\Contracts\Command $command): bool
+    private function hasWrongEntry(Command $command): bool
     {
         return ! $this->registry->has($command::class) || $this->registry->entryOf($command::class) !== $this->entry;
     }

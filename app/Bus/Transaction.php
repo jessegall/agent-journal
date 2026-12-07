@@ -7,6 +7,7 @@ namespace App\Bus;
 use App\Bus\Dtos\TransactionSetup;
 use App\Bus\Enums\TransactionIsolation;
 use Closure;
+use Illuminate\Database\Connection;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\DatabaseManager;
 
@@ -105,7 +106,7 @@ final readonly class Transaction
         return $work();
     }
 
-    private function hasOpenTransaction(\Illuminate\Database\Connection $connection): bool
+    private function hasOpenTransaction(Connection $connection): bool
     {
         return $connection->transactionLevel() > 0;
     }

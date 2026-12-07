@@ -92,7 +92,7 @@ final readonly class RecordReceipt implements CommandMiddleware
         return $commandReply;
     }
 
-    private function isMissingRequiredKey(\App\Bus\CommandCall $call): bool
+    private function isMissingRequiredKey(CommandCall $call): bool
     {
         return $this->registry->requiresRequestKey($call->name()) && $this->key->isMissingForCurrentCommand();
     }

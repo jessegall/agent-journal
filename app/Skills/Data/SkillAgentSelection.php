@@ -46,6 +46,6 @@ final class SkillAgentSelection extends Data
     /** @phpstan-assert-if-true !array{} $this->selection */
     private function hasSelection(): bool
     {
-        return ! ($this->selection === []);
+        return $this->selection !== [];
     }
 }

@@ -71,7 +71,7 @@ final class HitIdentity extends Dto
         return strcmp($this->locationId, $other->locationId) <=> 0;
     }
 
-    private function sharesLocation(\App\Search\Dtos\HitIdentity $other): bool
+    private function sharesLocation(HitIdentity $other): bool
     {
         return $this->locationId === $other->locationId;
     }

@@ -310,12 +310,12 @@ final readonly class SearchStateStore
     }
 
     /** @phpstan-assert-if-false =\App\Search\Stored\StoredSearch $stored */
-    private function hasNoOwnedSearch(mixed $stored, \App\Search\Dtos\SearchOwner $owner): bool
+    private function hasNoOwnedSearch(mixed $stored, SearchOwner $owner): bool
     {
         return ! $stored instanceof StoredSearch || ! $stored->isOwnedBy(self::ownerDigest($owner));
     }
 
-    private static function exceedsStateSizeLimit(\App\Search\Stored\StoredSearch $stored): bool
+    private static function exceedsStateSizeLimit(StoredSearch $stored): bool
     {
         return strlen(serialize($stored)) > self::STATE_BYTE_LIMIT;
     }

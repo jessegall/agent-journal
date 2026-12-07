@@ -117,13 +117,13 @@ final class TaskPageTargetData extends Data
         return TaskRunnerData::from($execution->run);
     }
 
-    private static function hasTaskText(\Domain\Tasks\Dtos\TaskDetail $details): bool
+    private static function hasTaskText(TaskDetail $details): bool
     {
         return $details->text instanceof TaskText;
     }
 
     /** @phpstan-assert-if-false !=null $execution */
-    private static function hasNoRunningExecution(\Domain\Tasks\Dtos\TaskExecution|null $execution = null): bool
+    private static function hasNoRunningExecution(TaskExecution|null $execution = null): bool
     {
         return $execution === null || ! $execution->isRunningNow;
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Dtos;
 
+use App\Processes\Declarations\Data\VerificationContract;
 use App\Shell\Data\RuleExample;
 use App\Shell\Data\ShellRule;
 use Spatie\LaravelData\Dto;
@@ -88,7 +89,7 @@ final class ProposedRule extends Dto
         return trim($this->evidence) === '';
     }
 
-    private function hasNoExitBranches(\App\Processes\Declarations\Data\VerificationContract $contract): bool
+    private function hasNoExitBranches(VerificationContract $contract): bool
     {
         return $contract->exits->branches === [];
     }

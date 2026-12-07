@@ -143,7 +143,7 @@ final class SourceProgress
     }
 
     /** @phpstan-assert-if-true !=null $match */
-    private function hasSameScore(\App\Search\Dtos\SearchResult|null $match, \App\Search\Dtos\BufferedHit $held): bool
+    private function hasSameScore(SearchResult|null $match, BufferedHit $held): bool
     {
         return $match !== null && $match->score === $held->score;
     }

@@ -122,13 +122,13 @@ final readonly class DockedRun implements Dockable
         return ! $hasEnded && $isStarting;
     }
 
-    private function hasSuccessfulExit(\App\Processes\Models\SegmentRun|null $last = null): bool
+    private function hasSuccessfulExit(SegmentRun|null $last = null): bool
     {
         return $last?->end_type === SegmentEndType::Exited && $last->end_code === 0;
     }
 
     /** @phpstan-assert-if-true !=null $last */
-    private function hasFinalSegment(bool $hasEnded, \App\Processes\Models\SegmentRun|null $last = null): bool
+    private function hasFinalSegment(bool $hasEnded, SegmentRun|null $last = null): bool
     {
         return $hasEnded && $last !== null;
     }

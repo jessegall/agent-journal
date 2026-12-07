@@ -26,7 +26,7 @@ enum RecordChangeType: string
         return self::Changed;
     }
 
-    private static function wasCreatedDuringWindow(\DateTimeInterface $createdAt, \DateTimeInterface $from): bool
+    private static function wasCreatedDuringWindow(DateTimeInterface $createdAt, DateTimeInterface $from): bool
     {
         return $createdAt >= $from;
     }

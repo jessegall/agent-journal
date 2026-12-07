@@ -41,7 +41,7 @@ final class CommandOriginCheck
     }
 
     /** @param  \App\Bus\Contracts\Command<*>  $command */
-    private function isDifferentCommand(\App\Bus\Contracts\Command $command): bool
+    private function isDifferentCommand(Command $command): bool
     {
         return $this->command !== $command;
     }

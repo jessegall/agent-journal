@@ -8,7 +8,9 @@ use App\Bus\Attributes\Yields;
 use App\Bus\Contracts\GeneratorPipe;
 use App\Bus\Contracts\PipelineContext;
 use App\Bus\Effects\Exceptions\EffectRefused;
+use App\Support\Reflection\AttributeList;
 use App\Support\Reflection\DeclaredType;
+use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
 use Generator;
@@ -120,7 +122,7 @@ final readonly class PipeSignature
      */
     private static function hasParameters(array $parameters): bool
     {
-        return ! ($parameters === []);
+        return $parameters !== [];
     }
 
     /**
@@ -130,11 +132,10 @@ final readonly class PipeSignature
      */
     private static function hasInvalidHandleSignature(
         array $parameters,
-        \PhpOption\Option $takes,
-        \App\Support\Reflection\ReflectedMethod $handle,
-        \App\Support\Reflection\AttributeList $yields,
-    ): bool
-    {
+        Option $takes,
+        ReflectedMethod $handle,
+        AttributeList $yields,
+    ): bool {
         return count($parameters) !== 1 || $parameters[0]->isVariadic() || $parameters[0]->isPassedByReference()
             || $takes->filter(self::isObjectType(...))->isEmpty()
             || $handle->returnType()->filter(self::isGeneratorType(...))->isEmpty() || count($yields) !== 1

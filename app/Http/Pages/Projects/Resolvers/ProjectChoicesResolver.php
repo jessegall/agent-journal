@@ -96,6 +96,6 @@ final class ProjectChoicesResolver extends PageDataResolver
     /** @phpstan-assert-if-true !array{} $projects */
     private function hasProjects(mixed $projects): bool
     {
-        return ! ($projects === []);
+        return $projects !== [];
     }
 }

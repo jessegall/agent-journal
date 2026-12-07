@@ -192,7 +192,7 @@ final class DockEntry extends JournalModel
             ->orWhere(fn (Builder $same) => $same->where('assigned_at', $assignedAt)->where('id', '<', $entryId));
     }
 
-    private function offersPresentation(\Domain\Chat\Dtos\DockDefinition $definition): bool
+    private function offersPresentation(DockDefinition $definition): bool
     {
         return in_array($this->presentation, $definition->presentations, true);
     }

@@ -64,20 +64,18 @@ final readonly class WaitDispatcher
     }
 
     private function hasExpiredWithoutProof(
-        bool $expired,
-        \App\Bus\Routines\WaitDefinition $wait,
-        bool $provedInTime,
-    ): bool
-    {
-        return $expired && $wait->await !== null && ! $provedInTime;
+        bool $hasExpired,
+        WaitDefinition $wait,
+        bool $wasProvedInTime,
+    ): bool {
+        return $hasExpired && $wait->await !== null && ! $wasProvedInTime;
     }
 
     private function shouldKeepWaiting(
-        bool $ready,
-        \App\Bus\Routines\Models\RoutineEntry $entry,
-        bool $provedInTime,
-    ): bool
-    {
-        return ! $ready || ($entry->wasRecentlyCreated && ! $provedInTime);
+        bool $isReady,
+        RoutineEntry $entry,
+        bool $wasProvedInTime,
+    ): bool {
+        return ! $isReady || ($entry->wasRecentlyCreated && ! $wasProvedInTime);
     }
 }

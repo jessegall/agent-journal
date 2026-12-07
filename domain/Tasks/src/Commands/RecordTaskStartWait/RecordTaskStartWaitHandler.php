@@ -62,9 +62,10 @@ final readonly class RecordTaskStartWaitHandler extends TaskCommandHandler
 
     /**
      * @param  array<array-key, mixed>  $unmet
+     *
      * @phpstan-assert-if-false !=array{} $unmet
      */
-    private function needsNoWait(\Domain\Tasks\Enums\TaskStatus $status, array $unmet): bool
+    private function needsNoWait(TaskStatus $status, array $unmet): bool
     {
         return $status === TaskStatus::Started || $status->hasEnded() || $unmet === [];
     }

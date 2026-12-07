@@ -172,17 +172,16 @@ final readonly class StateEventEffectRunner
         return $this->entrance->through(CommandEntry::Application, fn () => $this->inCallerSession($audience, $work));
     }
 
-    private function wasHandledAsFact(\App\Agents\States\EventDelivery\StateEventOrigin $origin): bool
+    private function wasHandledAsFact(StateEventOrigin $origin): bool
     {
         return $origin->listenerResult->method->name === 'handleFact';
     }
 
     /** @param  \App\Bus\Contracts\Command<*>  $replied */
     private function needsFactRequestKey(
-        \App\Agents\States\EventDelivery\StateEventOrigin $origin,
-        \App\Bus\Contracts\Command $replied,
-    ): bool
-    {
+        StateEventOrigin $origin,
+        Command $replied,
+    ): bool {
         return $origin->listenerResult->method->name === 'handleFact' && $this->commands->requiresRequestKey($replied::class);
     }
 }

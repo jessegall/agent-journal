@@ -99,7 +99,7 @@ final readonly class StateEventDispatch
         }
     }
 
-    private function hasNoInterestedTarget(\App\States\Data\StackTarget $target, bool $listens): bool
+    private function hasNoInterestedTarget(StackTarget $target, bool $listens): bool
     {
         return ! $this->admits($target) && ! $listens;
     }

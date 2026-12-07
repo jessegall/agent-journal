@@ -139,7 +139,7 @@ trait RestrictsBySourceValue
     }
 
     /** @param  \PhpOption\Option<*>  $value */
-    private function hasDifferentValueType(\PhpOption\Option $value, string $type): bool
+    private function hasDifferentValueType(Option $value, string $type): bool
     {
         return $value->isDefined() && get_debug_type($value->get()) !== $type && ! self::isInstanceOf($value->get(), $type);
     }

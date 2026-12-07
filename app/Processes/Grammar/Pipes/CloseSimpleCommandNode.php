@@ -9,7 +9,9 @@ use App\Bus\Contracts\Pipe;
 use App\Processes\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\NodeRead;
 use App\Processes\Grammar\SimpleCommandDraft;
+use App\Processes\Grammar\SimpleCommandProgress;
 use App\Processes\Grammar\Syntax\UnsupportedConstructRefusal;
+use App\Processes\Grammar\Unparsed\GrammarContext;
 
 /**
  * Finishes a simple command's node with its range, arguments and redirects; a command turned into an array assignment
@@ -53,16 +55,15 @@ final readonly class CloseSimpleCommandNode implements Pipe
         return new NodeRead($node);
     }
 
-    private function isArrayAssignment(\App\Processes\Grammar\SimpleCommandDraft $command): bool
+    private function isArrayAssignment(SimpleCommandDraft $command): bool
     {
         return (bool) ($command->isArrayAssignment);
     }
 
     private function hasNoCommandContent(
-        \App\Processes\Grammar\SimpleCommandProgress $segments,
-        \App\Processes\Grammar\Unparsed\GrammarContext $context,
-    ): bool
-    {
+        SimpleCommandProgress $segments,
+        GrammarContext $context,
+    ): bool {
         return $segments->isEmpty() && ! $context->draft->hasChildren($segments->node);
     }
 }

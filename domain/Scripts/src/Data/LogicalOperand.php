@@ -82,7 +82,7 @@ final class LogicalOperand extends ScriptCondition
         return ObjectRead::value(! $isOr);
     }
 
-    private function hasDecidedResult(\Domain\Scripts\Dtos\ObjectRead $result, bool $isOr): bool
+    private function hasDecidedResult(ObjectRead $result, bool $isOr): bool
     {
         return $result->value === $isOr;
     }

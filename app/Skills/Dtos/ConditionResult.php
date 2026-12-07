@@ -54,10 +54,9 @@ final class ConditionResult extends Dto
     }
 
     private static function hasOutcome(
-        \App\Skills\Dtos\ConditionResult $evaluation,
-        \App\Skills\Enums\ConditionOutcome $outcome,
-    ): bool
-    {
+        ConditionResult $evaluation,
+        ConditionOutcome $outcome,
+    ): bool {
         return $evaluation->outcome === $outcome;
     }
 }

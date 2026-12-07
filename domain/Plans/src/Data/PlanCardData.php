@@ -100,7 +100,7 @@ final class PlanCardData extends Data
         return StartPlanData::from(['planId' => (string) $card->id, 'planNumber' => (string) $card->number]);
     }
 
-    private static function canStartPlan(\Domain\Plans\Dtos\PlanCard $card): bool
+    private static function canStartPlan(PlanCard $card): bool
     {
         return (bool) ($card->canStart);
     }

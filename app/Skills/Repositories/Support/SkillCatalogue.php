@@ -147,13 +147,13 @@ final readonly class SkillCatalogue implements SkillRepository
     }
 
     /** @param  array<array-key, mixed>  $skillsByKey */
-    private static function hasDuplicateSkillKey(\App\Skills\Dtos\SkillKey $key, array $skillsByKey): bool
+    private static function hasDuplicateSkillKey(SkillKey $key, array $skillsByKey): bool
     {
         return array_key_exists($key->key, $skillsByKey);
     }
 
     /** @param  array<array-key, mixed>  $byKey */
-    private static function hasDuplicateSelectedKey(\App\Skills\Dtos\SkillKey $key, array $byKey): bool
+    private static function hasDuplicateSelectedKey(SkillKey $key, array $byKey): bool
     {
         return array_key_exists($key->key, $byKey);
     }

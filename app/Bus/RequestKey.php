@@ -42,6 +42,7 @@ final class RequestKey implements RequestKeyContract
         }
 
         $this->key = $key;
+        $this->isReceiptTaken = false;
     }
 
     /**
@@ -107,7 +108,6 @@ final class RequestKey implements RequestKeyContract
 
         $this->set($key);
         $this->depth = 0;
-        $this->isReceiptTaken = false;
 
         try {
             return $work();

@@ -145,7 +145,7 @@ final class NavigationItem
     private function withChildren(array $children, string|null $resolver = null): self
     {
         foreach ($children as $child) {
-            if ($this->hasChildPlacement($child)) {
+            if ($this->hasRootPosition($child)) {
                 throw InvalidNavigationDeclaration::rootOnlyOnChild($this->key, $child->key);
             }
         }
@@ -174,15 +174,16 @@ final class NavigationItem
 
     /**
      * @param  array<array-key, mixed>  $children
+     *
      * @phpstan-assert-if-true =array{} $children
-     * @phpstan-assert-if-true =null $childrenResolver
+     * @phpstan-assert-if-true =null $resolver
      */
-    private static function hasNoChildren(array $children, string|null $childrenResolver = null): bool
+    private static function hasNoChildren(array $children, string|null $resolver = null): bool
     {
-        return $children === [] && $childrenResolver === null;
+        return $children === [] && $resolver === null;
     }
 
-    private function hasChildPlacement(\App\Http\Navigation\Declarations\NavigationItem $child): bool
+    private function hasRootPosition(NavigationItem $child): bool
     {
         return $child->group !== null || $child->isAtBottom;
     }

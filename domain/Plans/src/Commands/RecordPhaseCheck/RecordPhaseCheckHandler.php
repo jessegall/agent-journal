@@ -90,9 +90,10 @@ final readonly class RecordPhaseCheckHandler extends PlanCommandHandler
 
     /**
      * @param  array<array-key, mixed>  $changes
+     *
      * @phpstan-assert-if-true !=array{} $changes
      */
-    private function predatesLatestChange(array $changes, \App\Processes\Dtos\PublishedResult $receipt): bool
+    private function predatesLatestChange(array $changes, PublishedResult $receipt): bool
     {
         return $changes !== [] && $receipt->publishedAt->lessThan(max($changes));
     }

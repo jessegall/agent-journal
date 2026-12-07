@@ -192,7 +192,7 @@ final readonly class EnumSetting implements OptionSetting
     }
 
     /** @param  \App\Support\Reflection\Reflector<*>  $type */
-    private static function hasIntegerBacking(\App\Support\Reflection\Reflector $type): bool
+    private static function hasIntegerBacking(Reflector $type): bool
     {
         return $type->backingType()->get() === 'int';
     }

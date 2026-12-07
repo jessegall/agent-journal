@@ -29,8 +29,8 @@ final readonly class RetentionPeriod
         }
     }
 
-    private function expiresWithinRetryWindow(\App\Drivers\Hooks\Hook\HookRetryWindow $retryWindow): bool
+    private function expiresWithinRetryWindow(HookRetryWindow $window): bool
     {
-        return $this->hookCallDays * 86400 <= $retryWindow->seconds;
+        return $this->hookCallDays * 86400 <= $window->seconds;
     }
 }
