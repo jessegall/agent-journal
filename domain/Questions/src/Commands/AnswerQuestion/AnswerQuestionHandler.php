@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Domain\Questions\Commands\AnswerQuestion;
 
 use App\Bus\Attributes\Atomic;
-use App\Messages\Exceptions\InboxUnavailable;
-use App\Resolvers\Inboxes\InboxResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Questions\Commands\RecordQuestionAnswerNotice\RecordQuestionAnswerNoticeCommand;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
@@ -16,6 +17,10 @@ use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Resolvers\QuestionResolver;
 use Generator;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(Question::class, new PredicateScope('inInboxOf', new Bind('actor')))]
 
 /**
  * Only the target, still attached to the inbox, answers, and only once; the question's row is locked while it does, and
@@ -43,17 +48,12 @@ final readonly class AnswerQuestionHandler extends QuestionCommandHandler implem
     /**
      * @return Generator<int, RecordQuestionAnswerNoticeCommand, null, null>
      *
-     * @throws InboxUnavailable
      * @throws QuestionRefused
      */
     public function handle(AnswerQuestionCommand $command): Generator
     {
         $answeredBy = $command->actor();
         $question = $this->question->resolve();
-
-        if (! InboxResolver::one($question->inbox_id)->resolve()->hasActiveMember($answeredBy)) {
-            throw InboxUnavailable::forActor($question->inbox_id);
-        }
 
         $question->answer($answeredBy, trim($command->answer), $this->clock->now());
 

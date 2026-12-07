@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Commands;
 
+use App\Records\Exceptions\RecordUnavailable;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Commands\ReadQuestion\ReadQuestionCommand;
-use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Tests\Fixtures\QuestionFixtureBuilder;
 use Domain\Questions\Tests\TestCase;
@@ -75,8 +75,7 @@ final class ReadQuestionTest extends TestCase
 
         $this->assertThrows(
             fn () => $this->journal->run(new ReadQuestionCommand($this->question->id)),
-            QuestionRefused::class,
-            QuestionRefused::notInvolved($this->question->id)->getMessage(),
+            RecordUnavailable::class,
         );
     }
 }

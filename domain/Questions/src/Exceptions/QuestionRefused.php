@@ -38,11 +38,6 @@ final class QuestionRefused extends RuntimeException implements CommandRefusal
         return new self("Only the actor question {$questionId} was asked of may answer it.");
     }
 
-    public static function notInvolved(string $questionId): self
-    {
-        return new self("Only the actor who asked question {$questionId} or was asked it may read it.");
-    }
-
     public static function alreadyAnswered(string $questionId): self
     {
         return new self("Question {$questionId} is already answered.");

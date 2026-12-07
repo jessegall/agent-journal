@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\ReadQuestion;
 
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Carbon\CarbonImmutable;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Contracts\QuestionTargetHandler;
@@ -14,6 +17,10 @@ use Domain\Questions\Models\Question;
 use Domain\Questions\Models\QuestionAnswerNotice;
 use Domain\Questions\Resolvers\QuestionResolver;
 use Domain\Questions\Support\ShownQuestion;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(Question::class, new PredicateScope('involving', new Bind('actor')))]
 
 /**
  * Only the question's sender and its target read it.
@@ -39,10 +46,6 @@ final readonly class ReadQuestionHandler extends QuestionCommandHandler implemen
     {
         $reader = $command->actor();
         $question = $this->question->resolve();
-
-        if (! $question->sender->isSameAs($reader) && ! $question->target->isSameAs($reader)) {
-            throw QuestionRefused::notInvolved($question->id);
-        }
 
         // Only the asker's own read of the answered question counts as the answer reaching it.
         $notice = $question->notice;

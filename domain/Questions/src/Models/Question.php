@@ -6,6 +6,7 @@ namespace Domain\Questions\Models;
 
 use App\Actors\ActorReference;
 use App\Inboxes\Models\Inbox;
+use App\Inboxes\Models\InboxMember;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
@@ -263,6 +264,30 @@ final class Question extends JournalModel implements AuthoredModel, ProjectOwned
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * The questions the actor asked or was asked.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function involving(Builder $query, ActorReference $actor): void
+    {
+        $query->where(fn (Builder $either) => $either
+            ->where(fn (Builder $asked) => $asked->where('sender_type', $actor->type)->where('sender_id', $actor->id))
+            ->orWhere(fn (Builder $asking) => $asking->targetedTo($actor)));
+    }
+
+    /**
+     * The questions asked in an inbox the actor is in.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inInboxOf(Builder $query, ActorReference $member): void
+    {
+        $query->whereIn('inbox_id', InboxMember::query()->active()->ownedBy($member)->inboxIds());
+    }
 
     /**
      * @param  Builder<self>  $query

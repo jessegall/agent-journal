@@ -78,8 +78,6 @@
     "Domain\\Plans\\Http\\Support\\PlanReviewView: access-checked",
     "Domain\\Plans\\Http\\Support\\PlanReviewView: access-checked",
     "Domain\\Problems\\Dtos\\ProblemPage: caller-refused",
-    "Domain\\Questions\\Commands\\AnswerQuestion\\AnswerQuestionHandler: caller-refused",
-    "Domain\\Questions\\Commands\\ReadQuestion\\ReadQuestionHandler: caller-refused",
     "Domain\\Questions\\Commands\\SubmitQuestion\\SubmitQuestionHandler: caller-refused",
     "Domain\\Questions\\Models\\Question: caller-asserted",
     "Domain\\Questions\\Models\\Question: caller-refused",
