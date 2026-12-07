@@ -129,6 +129,11 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     public const int READER_GRACE_SECONDS = 5;
 
     /**
+     * The most unfinished runs of a project one change marks stale at once.
+     */
+    public const int STALE_BATCH = 1_000;
+
+    /**
      * @var array<string, mixed>
      */
     protected $attributes = [
@@ -794,6 +799,17 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     protected function newestFirst(Builder $query): void
     {
         $query->orderByDesc('created_at')->orderByDesc('id');
+    }
+
+    /**
+     * A batch of the project's unfinished runs, whoever started them.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function unfinishedInProject(Builder $query, string $projectId): void
+    {
+        $query->acrossActors()->inProject($projectId)->unfinished()->limit(self::STALE_BATCH);
     }
 
     /**

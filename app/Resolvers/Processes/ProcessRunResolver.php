@@ -29,7 +29,6 @@ use PhpOption\Option;
  * @method ScopedRecordSelection forAnyoneWithId(string $runId)
  * @method ScopedRecordSelection newestForActor(string $actorId, int $limit)
  * @method ProcessRunResolver lockedForAnyActor(string $id)
- * @method ScopedRecordSelection unfinishedInProject(string $projectId, int $limit)
  * @method ScopedRecordSelection silentSince(CarbonImmutable $moment, int $limit)
  * @method ScopedRecordSelection silentSinceWithId(CarbonImmutable $moment, string $runId)
  * @method ScopedRecordSelection ownedAmong(ActorReference $actor, list $ids, int $limit)
@@ -96,20 +95,6 @@ class ProcessRunResolver extends ModelResolver
     private static function readLockedForAnyActor(JournalBuilder $query, string $id): ProcessRun
     {
         return $query->locked()->acrossActors()->acrossProjects()->whereKey($id)->firstOrFail();
-    }
-
-    /**
-     * The project's unfinished runs, whoever started them, at most the limit.
-     *
-     * @return ScopedRecordSelection<ProcessRun>
-     */
-    protected static function scopeUnfinishedInProject(string $projectId, int $limit): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->acrossActors()
-            ->inProject($projectId)
-            ->unfinished()
-            ->limit($limit));
     }
 
     /**
