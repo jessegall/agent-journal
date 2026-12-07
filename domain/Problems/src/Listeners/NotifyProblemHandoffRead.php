@@ -10,7 +10,7 @@ use App\Support\Resolver\Attributes\Resolver;
 use Domain\Problems\Events\ProblemHandoffRead;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Resolvers\ProblemResolver;
-use Illuminate\Contracts\Events\Dispatcher;
+use Generator;
 
 /**
  * Once the agent a problem was handed to reads that message, notifies the owner's pages, so the row moves from Sent to
@@ -25,16 +25,12 @@ final readonly class NotifyProblemHandoffRead implements Listener
         #[Resolver]
         private ProblemResolver $problem,
 
-        // ----------[ Dependencies ]----------
-
-        private Dispatcher $events,
-
     ) {}
 
-    public function handle(MessageRead $event): void
+    public function handle(MessageRead $event): Generator
     {
         if ($this->problem->isHandoffMessage($event->reader, $event->messageId)->resolve()) {
-            $this->events->dispatch(new ProblemHandoffRead());
+            yield new ProblemHandoffRead();
         }
     }
 }

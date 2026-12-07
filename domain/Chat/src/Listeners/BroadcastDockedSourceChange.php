@@ -14,7 +14,7 @@ use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Chat\Events\DockedSourceChanged;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Resolvers\ChatResolver;
-use Illuminate\Contracts\Events\Dispatcher;
+use Generator;
 use Illuminate\Database\Eloquent\Collection;
 
 // ----------[ Scopes ]----------
@@ -37,20 +37,16 @@ final readonly class BroadcastDockedSourceChange implements Listener
         #[Resolve(Resolve::COLLECTION)]
         private ChatResolver $chats,
 
-        // ----------[ Dependencies ]----------
-
-        private Dispatcher $events,
-
     ) {}
 
-    public function handle(RecordChanged $fact): void
+    public function handle(RecordChanged $fact): Generator
     {
         if ($fact instanceof ClientUpdate) {
             return;
         }
 
         foreach ($this->chats->resolve() as $chat) {
-            $this->events->dispatch(new DockedSourceChanged($chat->id));
+            yield new DockedSourceChanged($chat->id);
         }
     }
 }

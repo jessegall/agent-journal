@@ -8,6 +8,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Bus\Contracts\Events\RepliedAtOnce;
 use App\Bus\Dtos\ListenerRun;
 use App\Bus\Exceptions\CommittedFactListenerFailed;
+use App\Bus\Results\ResultFrameFactory;
 use App\States\Contracts\Events\Event;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\ResolverContext;
@@ -53,15 +54,9 @@ final readonly class IsolatedListener
         $container = Container::getInstance();
 
         try {
-            if ($this->readsThroughResolvers()) {
-                return $this->runWithReaders($container, ...$eventArguments);
-            }
+            $returned = $this->runListener($container, ...$eventArguments);
 
-            if ($this->listener instanceof AvailableListener || $this->listener instanceof Closure) {
-                return ($this->listener)(...$eventArguments);
-            }
-
-            return $container->make(Dispatcher::class)->makeListener($this->listener)('', $eventArguments);
+            return $container->make(ResultFrameFactory::class)->driveScoped(static fn (): mixed => $returned);
         } catch (Throwable $failure) {
             $listener = $this->listenerName();
             $event = $eventArguments[0] ?? null;
@@ -73,6 +68,23 @@ final readonly class IsolatedListener
 
             return null;
         }
+    }
+
+    /**
+     * Runs the listener and answers what it returned: a generator of the facts and commands it yields is driven by the
+     * caller.
+     */
+    private function runListener(Container $container, mixed ...$eventArguments): mixed
+    {
+        if ($this->readsThroughResolvers()) {
+            return $this->runWithReaders($container, ...$eventArguments);
+        }
+
+        if ($this->listener instanceof AvailableListener || $this->listener instanceof Closure) {
+            return ($this->listener)(...$eventArguments);
+        }
+
+        return $container->make(Dispatcher::class)->makeListener($this->listener)('', $eventArguments);
     }
 
     /**

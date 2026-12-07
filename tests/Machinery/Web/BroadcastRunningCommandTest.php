@@ -106,8 +106,8 @@ final class BroadcastRunningCommandTest extends TestCase
 
     private function changePlanner(): void
     {
-        $this->app->make(BroadcastRunningCommand::class)->handle(
-            new RunningToolChanged($this->journal->agentCalled('Planner')->id, self::LINE, true, self::CHANGED_AT),
-        );
+        $plannerId = $this->journal->agentCalled('Planner')->id;
+
+        Event::dispatch(new RunningToolChanged($plannerId, self::LINE, true, self::CHANGED_AT));
     }
 }

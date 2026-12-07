@@ -20,7 +20,7 @@ use App\Messages\Contracts\AdmittedAudience;
 use App\Processes\Events\RunChanged;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Scripts\Events\ScriptTestProgressed;
-use Illuminate\Contracts\Events\Dispatcher;
+use Generator;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -33,12 +33,11 @@ final readonly class BroadcastPageChange implements Listener
         // ----------[ Dependencies ]----------
 
         private AdmittedAudience $recipients,
-        private Dispatcher $events,
         private LoggerInterface $log,
 
     ) {}
 
-    public function handle(ClientUpdate $fact): void
+    public function handle(ClientUpdate $fact): Generator
     {
         $userIds = $this->userIds($fact);
 
@@ -48,31 +47,25 @@ final readonly class BroadcastPageChange implements Listener
             return;
         }
 
-        if ($fact instanceof PageDataChanged || $fact instanceof ScriptTestProgressed) {
-            $this->invalidateLiveValue($fact, $userIds);
-
-            return;
-        }
-
-        $this->broadcastPage($fact, $userIds);
+        yield from $this->pageFactsOf($fact, $userIds);
     }
 
     /**
+     * The facts that tell the users' open pages to reread.
+     *
      * @param  list<string>  $userIds
+     * @return list<LiveValueInvalidated|RunOutputChanged|AgentActivityChanged|PageChanged>
      */
-    private function broadcastPage(ClientUpdate $fact, array $userIds): void
+    private function pageFactsOf(ClientUpdate $fact, array $userIds): array
     {
-        if ($fact instanceof RunChanged) {
-            $this->events->dispatch(new RunOutputChanged($fact->runId, $userIds));
+        if ($fact instanceof PageDataChanged || $fact instanceof ScriptTestProgressed) {
+            return [new LiveValueInvalidated($this->liveEventName($fact), $userIds)];
         }
 
-        if ($fact instanceof AgentActivityUpdate) {
-            $this->events->dispatch(new AgentActivityChanged($userIds));
+        $runFacts = $fact instanceof RunChanged ? [new RunOutputChanged($fact->runId, $userIds)] : [];
+        $pageFact = $fact instanceof AgentActivityUpdate ? new AgentActivityChanged($userIds) : new PageChanged($userIds);
 
-            return;
-        }
-
-        $this->events->dispatch(new PageChanged($userIds));
+        return [...$runFacts, $pageFact];
     }
 
     /**
@@ -97,12 +90,12 @@ final readonly class BroadcastPageChange implements Listener
         return $this->inboxUserIds($fact);
     }
 
-    /** @param list<string> $userIds */
-    private function invalidateLiveValue(PageDataChanged|ScriptTestProgressed $fact, array $userIds): void
+    private function liveEventName(PageDataChanged|ScriptTestProgressed $fact): string
     {
-        $eventName = $fact instanceof PageDataChanged
-            ? $fact->eventName()
-            : PageData::ScriptTests->eventName();
-        $this->events->dispatch(new LiveValueInvalidated($eventName, $userIds));
+        if ($fact instanceof PageDataChanged) {
+            return $fact->eventName();
+        }
+
+        return PageData::ScriptTests->eventName();
     }
 }

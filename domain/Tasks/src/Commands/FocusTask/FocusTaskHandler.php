@@ -17,7 +17,7 @@ use Domain\Tasks\Exceptions\TaskChangedSinceRead;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
 use Domain\Tasks\Support\States\WorkOnTasksState;
-use Illuminate\Contracts\Events\Dispatcher;
+use Generator;
 
 final readonly class FocusTaskHandler extends TaskCommandHandler
 {
@@ -36,7 +36,6 @@ final readonly class FocusTaskHandler extends TaskCommandHandler
         private CallerStackTargetReader $targets,
         private AgentFocusStore $focuses,
         private CurrentState $states,
-        private Dispatcher $events,
 
     ) {}
 
@@ -47,7 +46,7 @@ final readonly class FocusTaskHandler extends TaskCommandHandler
      * @throws TaskChangedSinceRead
      * @throws FrameNotHeld
      */
-    public function handle(FocusTaskCommand $command): void
+    public function handle(FocusTaskCommand $command): Generator
     {
         $task = $this->task->resolve();
 
@@ -65,7 +64,7 @@ final readonly class FocusTaskHandler extends TaskCommandHandler
                 continue;
             }
 
-            $this->events->dispatch(new TaskFocusChanged($target, $id));
+            yield new TaskFocusChanged($target, $id);
         }
     }
 }

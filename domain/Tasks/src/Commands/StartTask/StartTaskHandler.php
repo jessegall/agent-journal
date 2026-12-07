@@ -24,7 +24,6 @@ use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Resolvers\TaskResolver;
 use Domain\Tasks\Support\TaskGraphLock;
 use Generator;
-use Illuminate\Contracts\Events\Dispatcher;
 
 /**
  * Resolves the session after every middleware, then starts the task for it under the task's row lock and answers the
@@ -50,7 +49,6 @@ final readonly class StartTaskHandler extends TaskCommandHandler
         private TaskDependencyRepository $waits,
         private TaskGraphLock $graphLock,
         private CallerStackTargetReader $targets,
-        private Dispatcher $events,
 
     ) {}
 
@@ -59,11 +57,13 @@ final readonly class StartTaskHandler extends TaskCommandHandler
      * actor holds is not taken. A fresh start, of an open or a blocked task, waits until every task it
      * waits for is finished or skipped; a repeat start of a started task keeps its run.
      *
+     * @return Generator<int, TaskWorkAccepted, mixed, int>
+     *
      * @throws TaskRestartRefused
      * @throws TaskRunTaken
      * @throws TaskDependenciesUnmet
      */
-    public function handle(StartTaskCommand $command): int
+    public function handle(StartTaskCommand $command): Generator
     {
         $targetTask = $this->task->resolve();
 
@@ -79,7 +79,7 @@ final readonly class StartTaskHandler extends TaskCommandHandler
         $this->facts->runTransactionListeners();
 
         foreach ($this->targets->ofCaller() as $target) {
-            $this->events->dispatch(new TaskWorkAccepted($target, $task->id));
+            yield new TaskWorkAccepted($target, $task->id);
         }
 
         return $task->run_number;

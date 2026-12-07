@@ -6,6 +6,7 @@ namespace App\Bus;
 
 use App\Bus\Contracts\ChildOperation;
 use App\Bus\Contracts\Events\FactStaging;
+use App\Bus\Contracts\Events\RepliedAtOnce;
 use App\Bus\Exceptions\EventUnitRefused;
 use App\States\Contracts\Events\Event;
 use App\Support\Data\RecordIdentity;
@@ -171,6 +172,14 @@ final class EventUnit
     /**
      * Puts a fact with no row to raise on in the queue at this point, after the facts the saves before it raised.
      */
+    /**
+     * Delivers a fact its listeners answer at once, outside the unit's ordered stream.
+     */
+    public function deliverAtOnce(RepliedAtOnce $event): void
+    {
+        $this->staging?->deliver($event, null);
+    }
+
     public function stage(Event $event): void
     {
         $this->closeSlot();

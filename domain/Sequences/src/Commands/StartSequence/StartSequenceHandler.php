@@ -17,7 +17,6 @@ use Domain\Sequences\Events\SequenceWorkAccepted;
 use Domain\Sequences\Resolvers\SequenceRunResolver;
 use Domain\Sequences\Support\SequenceScriptRunner;
 use Generator;
-use Illuminate\Contracts\Events\Dispatcher;
 use PhpOption\Option;
 
 /**
@@ -39,15 +38,12 @@ final readonly class StartSequenceHandler extends SequenceCommandHandler
         #[Resolver]
         private SequenceRunResolver $run,
 
-        // ----------[ Dependencies ]----------
-
-        private Dispatcher $events,
         private SequenceScriptRunner $scripts,
 
     ) {}
 
     /**
-     * @return Generator<int, Command<mixed>, mixed, void>
+     * @return Generator<int, Command<mixed>|SequenceWorkAccepted, mixed, void>
      *
      * @throws StackTargetRefused
      */
@@ -60,7 +56,7 @@ final readonly class StartSequenceHandler extends SequenceCommandHandler
         yield from $this->scripts->runCurrentStep($sequenceRun);
 
         if ($sequenceRun->status->needsWork()) {
-            $this->events->dispatch(new SequenceWorkAccepted($target, $sequenceRun->id));
+            yield new SequenceWorkAccepted($target, $sequenceRun->id);
         }
     }
 

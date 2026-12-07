@@ -9,7 +9,7 @@ use App\Http\Events\NotificationsInvalidated;
 use App\Messages\Events\NotificationsChanged;
 use App\Resolvers\Notifications\NotificationScopeResolver;
 use App\Support\Resolver\Attributes\Resolver;
-use Illuminate\Contracts\Events\Dispatcher;
+use Generator;
 
 /**
  * Turns a committed change of a scope's receipts into one content-free signal on its user's channel; a scope of an
@@ -25,16 +25,17 @@ final readonly class BroadcastNotificationChange implements Listener
         #[Resolver]
         private NotificationScopeResolver $scope,
 
-        // ----------[ Dependencies ]----------
-
-        private Dispatcher $events,
-
     ) {}
 
-    public function handle(NotificationsChanged $fact): void
+    /**
+     * @return Generator<int, NotificationsInvalidated, mixed, void>
+     */
+    public function handle(NotificationsChanged $fact): Generator
     {
-        $this->scope->userFor($fact->scopeId)->resolve()->forAll(
-            fn (string $userId) => $this->events->dispatch(new NotificationsInvalidated([$userId])),
-        );
+        $user = $this->scope->userFor($fact->scopeId)->resolve();
+
+        if ($user->isDefined()) {
+            yield new NotificationsInvalidated([$user->get()]);
+        }
     }
 }

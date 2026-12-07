@@ -12,7 +12,7 @@ use App\Http\Data\RunningCommandData;
 use App\Http\Events\RunningCommandChanged;
 use App\Inboxes\Models\Inbox;
 use App\Resolvers\Inboxes\InboxResolver;
-use Illuminate\Contracts\Events\Dispatcher;
+use Generator;
 
 /**
  * Sends each change of an agent's activity line to the users who share an inbox with the agent, one message per user
@@ -20,17 +20,7 @@ use Illuminate\Contracts\Events\Dispatcher;
  */
 final readonly class BroadcastRunningCommand implements Listener
 {
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        // ----------[ Dependencies ]----------
-
-        private Dispatcher $events,
-
-    ) {}
-
-    public function handle(RunningToolChanged $change): void
+    public function handle(RunningToolChanged $change): Generator
     {
         $userIds = $this->watchingUserIds($change);
 
@@ -39,7 +29,7 @@ final readonly class BroadcastRunningCommand implements Listener
         }
 
         $running = RunningCommandData::from($change);
-        $this->events->dispatch(new RunningCommandChanged($userIds, $running));
+        yield new RunningCommandChanged($userIds, $running);
     }
 
     /**

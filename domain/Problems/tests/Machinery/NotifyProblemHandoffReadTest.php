@@ -7,7 +7,6 @@ namespace Domain\Problems\Tests\Machinery;
 use App\Access\AccessConfiguration;
 use App\Actors\ActorReference;
 use App\Http\Events\PageChanged;
-use App\Http\Listeners\BroadcastPageChange;
 use App\Messages\Events\MessageRead;
 use App\Messages\Models\Message;
 use App\Records\Models\Link;
@@ -50,10 +49,8 @@ final class NotifyProblemHandoffReadTest extends TestCase
 
     public function test_problem_and_preference_changes_reach_the_owners_pages_with_an_empty_signal(): void
     {
-        $pages = $this->app->make(BroadcastPageChange::class);
-
-        $pages->handle(new ProblemChanged('01JPROBLEM0000000000000001', ProblemTransitionType::New, 'secret words'));
-        $pages->handle(new ProblemPreferencesChanged($this->owner));
+        Event::dispatch(new ProblemChanged('01JPROBLEM0000000000000001', ProblemTransitionType::New, 'secret words'));
+        Event::dispatch(new ProblemPreferencesChanged($this->owner));
 
         Event::assertDispatchedTimes(PageChanged::class, 2);
         Event::assertDispatched(PageChanged::class, fn (PageChanged $signal) => $signal->userIds === [
@@ -78,10 +75,9 @@ final class NotifyProblemHandoffReadTest extends TestCase
         ));
         $problem->handOff($agent, '01JINBOX000000000000000001', 'ask-1');
         Link::createForKey($problem, Message::linkType(), '01JMESSAGE0000000000000001');
-        $read = $this->app->make(NotifyProblemHandoffRead::class);
 
-        $read->handle(new MessageRead('01JMESSAGE0000000000000001', '01JINBOX000000000000000001', $this->owner));
-        $read->handle(new MessageRead('01JMESSAGE0000000000000001', '01JINBOX000000000000000001', $agent));
+        Event::dispatch(new MessageRead('01JMESSAGE0000000000000001', '01JINBOX000000000000000001', $this->owner));
+        Event::dispatch(new MessageRead('01JMESSAGE0000000000000001', '01JINBOX000000000000000001', $agent));
 
         Event::assertDispatchedTimes(ProblemHandoffRead::class, 1);
     }

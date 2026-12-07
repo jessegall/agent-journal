@@ -12,7 +12,7 @@ use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Events\PlanWorkAccepted;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PlanResolver;
-use Illuminate\Contracts\Events\Dispatcher;
+use Generator;
 
 /**
  * Starts the plan once, under its row lock, by the same rule the plans read offers; a start that changed the plan
@@ -34,11 +34,10 @@ final readonly class StartPlanHandler extends PlanCommandHandler
         // ----------[ Dependencies ]----------
 
         private CallerStackTargetReader $targets,
-        private Dispatcher $events,
 
     ) {}
 
-    public function handle(StartPlanCommand $command): void
+    public function handle(StartPlanCommand $command): Generator
     {
         $plan = $this->plan->resolve();
 
@@ -47,7 +46,7 @@ final readonly class StartPlanHandler extends PlanCommandHandler
         }
 
         foreach ($this->targets->ofCaller() as $target) {
-            $this->events->dispatch(new PlanWorkAccepted($target, $plan->id));
+            yield new PlanWorkAccepted($target, $plan->id);
         }
     }
 }
