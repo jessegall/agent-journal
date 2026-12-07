@@ -11,7 +11,16 @@ use App\Sharing\Exceptions\GatewayNotSetUp;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareInstallation;
 use App\Sharing\Support\ShareGatewayRegistry;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
+use Illuminate\Support\Collection;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(ShareGatewayConfiguration::class, new PredicateScope('enabled'))]
 
 /**
  * Under the installation lock, asks the gateway whether it is ready, a read only, then moves the default to the
@@ -21,13 +30,17 @@ final readonly class SetDefaultShareGatewayHandler extends SharingCommandHandler
 {
     /**
      * @param  ShareGatewayConfigurationResolver<ShareGatewayConfiguration>  $configuration
+     * @param  ShareGatewayConfigurationResolver<Collection<int, ShareGatewayConfiguration>>  $previousDefaults
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind('configurationId'), Lock]
         private ShareGatewayConfigurationResolver $configuration,
+
+        #[Resolve(Resolve::COLLECTION), Lock, Scoped([new PredicateScope('defaultOtherThan', new Bind('configurationId'))])]
+        private ShareGatewayConfigurationResolver $previousDefaults,
 
         // ----------[ Dependencies ]----------
 
@@ -40,7 +53,7 @@ final readonly class SetDefaultShareGatewayHandler extends SharingCommandHandler
     {
         $this->policy->assertEditor($command->actor());
         ShareInstallation::create();
-        $configuration = $this->configuration->enabledWithId($command->configurationId)->one()->resolve();
+        $configuration = $this->configuration->resolve();
         $setupCheck = $this->gateways->setupCheckOf($configuration);
 
         if (! $setupCheck->isComplete()) {
@@ -51,7 +64,7 @@ final readonly class SetDefaultShareGatewayHandler extends SharingCommandHandler
             return;
         }
 
-        foreach ($this->configuration->defaultsOtherThan($configuration->id)->many()->resolve() as $previousDefault) {
+        foreach ($this->previousDefaults->resolve() as $previousDefault) {
             $previousDefault->loseDefault();
         }
 

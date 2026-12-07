@@ -26,7 +26,6 @@ use PhpOption\Option;
  * @method ShareGatewayConfigurationResolver collection(string ...$ids)
  * @method ShareGatewayConfigurationResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection enabledWithId(string $configurationId)
- * @method ScopedRecordSelection defaultsOtherThan(string $configurationId)
  * @method ScopedRecordSelection allById(list $ids)
  * @method ScopedRecordSelection usableDefault()
  * @method ShareGatewayConfigurationResolver allRevisions()
@@ -75,16 +74,6 @@ class ShareGatewayConfigurationResolver extends ModelResolver
             ->enabled()
             ->whereKey($configurationId))
             ->refusing(ShareGatewayUnavailable::forConfiguration($configurationId));
-    }
-
-    /**
-     * The configurations marked default other than the one given, locked for a change.
-     *
-     * @return ScopedRecordSelection<ShareGatewayConfiguration>
-     */
-    protected static function scopeDefaultsOtherThan(string $configurationId): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->markedDefault()->whereKeyNot($configurationId));
     }
 
     /**

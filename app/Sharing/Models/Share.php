@@ -760,6 +760,16 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
     }
 
     /**
+     * The gateway configuration that serves the share, while it is enabled.
+     *
+     * @return BelongsTo<ShareGatewayConfiguration, $this>
+     */
+    public function enabledShareGatewayConfiguration(): BelongsTo
+    {
+        return $this->belongsTo(ShareGatewayConfiguration::class, 'share_gateway_configuration_id')->enabled();
+    }
+
+    /**
      * The share gateway configuration the record belongs to.
      *
      * @return BelongsTo<ShareGatewayConfiguration, $this>

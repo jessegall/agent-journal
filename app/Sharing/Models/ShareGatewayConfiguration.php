@@ -270,6 +270,17 @@ final class ShareGatewayConfiguration extends JournalModel implements RootModel
     }
 
     /**
+     * The configurations marked default, other than this one.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function defaultOtherThan(Builder $query, string $configurationId): void
+    {
+        $query->markedDefault()->whereKeyNot($configurationId);
+    }
+
+    /**
      * @param  Builder<self>  $query
      */
     #[Scope]
