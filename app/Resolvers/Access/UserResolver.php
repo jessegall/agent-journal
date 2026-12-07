@@ -11,6 +11,7 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -21,15 +22,19 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, User>
  *
- * @method UserResolver one(string $id)
- * @method UserResolver option(string $id)
+ * @method UserResolver<User> one(string $id)
+ * @method UserResolver<Option<User>> option(string $id)
  * @method UserResolver collection(string ...$ids)
  * @method UserResolver paginator(RecordPage $page, string ...$ids)
+ * @method UserResolver<int> countPresentAmong(list $ids, CarbonImmutable $observedAt, PresenceWindow $window)
  * @method ScopedRecordSelection withEmail(string $email)
- * @method UserResolver ownerIdFor(string $email)
- * @method UserResolver enabledIds(int $limit)
- * @method UserResolver isEnabledUser(string $id)
+ * @method UserResolver<string|null> ownerIdFor(string $email)
+ * @method UserResolver<list<string>> enabledIds(int $limit)
+ * @method UserResolver<bool> isEnabledUser(string $id)
  * @method ScopedRecordSelection byIdAmong(list $ids)
+ *
+ * @phpstan-method UserResolver<Collection<int, User>> collection(string ...$ids)
+ * @phpstan-method UserResolver<LengthAwarePaginator<int, User>> paginator(RecordPage $page, string ...$ids)
  */
 class UserResolver extends ModelResolver
 {

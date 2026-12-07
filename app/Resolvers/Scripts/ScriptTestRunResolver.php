@@ -10,6 +10,9 @@ use App\Scripts\Resources\ScriptTestRunResource;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The ScriptTestRun records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -19,11 +22,14 @@ use App\Support\Resolver\RecordPage;
  *
  * @extends ModelResolver<T, ScriptTestRun>
  *
- * @method ScriptTestRunResolver one(string $id)
- * @method ScriptTestRunResolver option(string $id)
+ * @method ScriptTestRunResolver<ScriptTestRun> one(string $id)
+ * @method ScriptTestRunResolver<Option<ScriptTestRun>> option(string $id)
  * @method ScriptTestRunResolver collection(string ...$ids)
  * @method ScriptTestRunResolver paginator(RecordPage $page, string ...$ids)
- * @method ScriptTestRunResolver recentFor(ProfileKey $profile, int $limit)
+ * @method ScriptTestRunResolver<list<ScriptTestRunResource>> recentFor(ProfileKey $profile, int $limit)
+ *
+ * @phpstan-method ScriptTestRunResolver<Collection<int, ScriptTestRun>> collection(string ...$ids)
+ * @phpstan-method ScriptTestRunResolver<LengthAwarePaginator<int, ScriptTestRun>> paginator(RecordPage $page, string ...$ids)
  */
 class ScriptTestRunResolver extends ModelResolver
 {

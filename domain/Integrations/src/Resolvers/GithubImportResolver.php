@@ -12,6 +12,7 @@ use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Integrations\Exceptions\GithubImportRefused;
 use Domain\Integrations\Models\GithubImport;
 use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -23,13 +24,16 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, GithubImport>
  *
- * @method GithubImportResolver one(string $id)
- * @method GithubImportResolver option(string $id)
+ * @method GithubImportResolver<GithubImport> one(string $id)
+ * @method GithubImportResolver<Option<GithubImport>> option(string $id)
  * @method GithubImportResolver collection(string ...$ids)
  * @method GithubImportResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection latestFor(ActorReference $owner)
  * @method ScopedRecordSelection cloningByDigest(string $credentialDigest)
- * @method GithubImportResolver reservedExports(ActorReference $owner, list $ids)
+ * @method GithubImportResolver<list<string>> reservedExports(ActorReference $owner, list $ids)
+ *
+ * @phpstan-method GithubImportResolver<Collection<int, GithubImport>> collection(string ...$ids)
+ * @phpstan-method GithubImportResolver<LengthAwarePaginator<int, GithubImport>> paginator(RecordPage $page, string ...$ids)
  */
 class GithubImportResolver extends ModelResolver
 {

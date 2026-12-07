@@ -11,6 +11,7 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -22,11 +23,14 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, ShareGatewayOperation>
  *
- * @method ShareGatewayOperationResolver one(string $id)
- * @method ShareGatewayOperationResolver option(string $id)
+ * @method ShareGatewayOperationResolver<ShareGatewayOperation> one(string $id)
+ * @method ShareGatewayOperationResolver<Option<ShareGatewayOperation>> option(string $id)
  * @method ShareGatewayOperationResolver collection(string ...$ids)
  * @method ShareGatewayOperationResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection unfinishedClaimedByOtherThan(string $runId)
+ *
+ * @phpstan-method ShareGatewayOperationResolver<Collection<int, ShareGatewayOperation>> collection(string ...$ids)
+ * @phpstan-method ShareGatewayOperationResolver<LengthAwarePaginator<int, ShareGatewayOperation>> paginator(RecordPage $page, string ...$ids)
  */
 class ShareGatewayOperationResolver extends ModelResolver
 {

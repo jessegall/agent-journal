@@ -10,6 +10,7 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -21,8 +22,8 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, Link>
  *
- * @method LinkResolver one(string $id)
- * @method LinkResolver option(string $id)
+ * @method LinkResolver<Link> one(string $id)
+ * @method LinkResolver<Option<Link>> option(string $id)
  * @method LinkResolver collection(string ...$ids)
  * @method LinkResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection between(Model $source, Model $target)
@@ -30,6 +31,9 @@ use PhpOption\Option;
  * @method ScopedRecordSelection touching(Model $record, int $limit)
  * @method ScopedRecordSelection fromRecordToType(Model $record, string $type)
  * @method ScopedRecordSelection touchingKeyOldest(string $type, string $id, int $limit)
+ *
+ * @phpstan-method LinkResolver<Collection<int, Link>> collection(string ...$ids)
+ * @phpstan-method LinkResolver<LengthAwarePaginator<int, Link>> paginator(RecordPage $page, string ...$ids)
  */
 class LinkResolver extends ModelResolver
 {

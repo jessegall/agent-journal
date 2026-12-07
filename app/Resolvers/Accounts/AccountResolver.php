@@ -26,15 +26,19 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, Account>
  *
- * @method AccountResolver one(string $id)
- * @method AccountResolver option(string $id)
+ * @method AccountResolver<Account> one(string $id)
+ * @method AccountResolver<Option<Account>> option(string $id)
  * @method AccountResolver collection(string ...$ids)
  * @method AccountResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection listed()
  * @method AccountResolver listedPage(int $page, int $size)
- * @method AccountResolver hasAny()
- * @method AccountResolver isKept(string $accountId)
- * @method AccountResolver terminal(TerminalDriver $driver, string $hostMachineName)
+ * @method AccountResolver<bool> hasAny()
+ * @method AccountResolver<bool> isKept(string $accountId)
+ * @method AccountResolver<Account|null> terminal(TerminalDriver $driver, string $hostMachineName)
+ *
+ * @phpstan-method AccountResolver<Collection<int, Account>> collection(string ...$ids)
+ * @phpstan-method AccountResolver<LengthAwarePaginator<int, Account>> paginator(RecordPage $page, string ...$ids)
+ * @phpstan-method AccountResolver<LengthAwarePaginator<int, Account>> listedPage(int $page, int $size)
  */
 class AccountResolver extends ModelResolver
 {

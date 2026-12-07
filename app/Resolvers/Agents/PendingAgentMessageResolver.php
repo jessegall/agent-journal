@@ -9,6 +9,9 @@ use App\Agents\Models\PendingAgentMessage;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The PendingAgentMessage records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -18,13 +21,16 @@ use App\Support\Resolver\RecordPage;
  *
  * @extends ModelResolver<T, PendingAgentMessage>
  *
- * @method PendingAgentMessageResolver one(string $id)
- * @method PendingAgentMessageResolver option(string $id)
+ * @method PendingAgentMessageResolver<PendingAgentMessage> one(string $id)
+ * @method PendingAgentMessageResolver<Option<PendingAgentMessage>> option(string $id)
  * @method PendingAgentMessageResolver collection(string ...$ids)
  * @method PendingAgentMessageResolver paginator(RecordPage $page, string ...$ids)
- * @method PendingAgentMessageResolver countFor(ActorReference $agent)
- * @method PendingAgentMessageResolver waitingFor(ActorReference $agent)
- * @method PendingAgentMessageResolver forReceipt(string $receiptKey)
+ * @method PendingAgentMessageResolver<int> countFor(ActorReference $agent)
+ * @method PendingAgentMessageResolver<list<PendingAgentMessage>> waitingFor(ActorReference $agent)
+ * @method PendingAgentMessageResolver<PendingAgentMessage|null> forReceipt(string $receiptKey)
+ *
+ * @phpstan-method PendingAgentMessageResolver<Collection<int, PendingAgentMessage>> collection(string ...$ids)
+ * @phpstan-method PendingAgentMessageResolver<LengthAwarePaginator<int, PendingAgentMessage>> paginator(RecordPage $page, string ...$ids)
  */
 class PendingAgentMessageResolver extends ModelResolver
 {

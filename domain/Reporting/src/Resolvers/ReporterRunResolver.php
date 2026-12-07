@@ -11,6 +11,7 @@ use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
 use Domain\Reporting\Models\ReporterRun;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -22,14 +23,17 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, ReporterRun>
  *
- * @method ReporterRunResolver one(string $id)
- * @method ReporterRunResolver option(string $id)
+ * @method ReporterRunResolver<ReporterRun> one(string $id)
+ * @method ReporterRunResolver<Option<ReporterRun>> option(string $id)
  * @method ReporterRunResolver collection(string ...$ids)
  * @method ReporterRunResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection runningFor(ActorReference $reporter)
  * @method ScopedRecordSelection newestFiled()
- * @method ReporterRunResolver hasStartedSince(CarbonImmutable $moment)
- * @method ReporterRunResolver nextWindowStart(CarbonImmutable $firstStart)
+ * @method ReporterRunResolver<bool> hasStartedSince(CarbonImmutable $moment)
+ * @method ReporterRunResolver<CarbonImmutable> nextWindowStart(CarbonImmutable $firstStart)
+ *
+ * @phpstan-method ReporterRunResolver<Collection<int, ReporterRun>> collection(string ...$ids)
+ * @phpstan-method ReporterRunResolver<LengthAwarePaginator<int, ReporterRun>> paginator(RecordPage $page, string ...$ids)
  */
 class ReporterRunResolver extends ModelResolver
 {

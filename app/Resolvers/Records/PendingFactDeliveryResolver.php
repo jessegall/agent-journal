@@ -9,6 +9,9 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use Carbon\CarbonImmutable;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The PendingFactDelivery records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -18,11 +21,14 @@ use Carbon\CarbonImmutable;
  *
  * @extends ModelResolver<T, PendingFactDelivery>
  *
- * @method PendingFactDeliveryResolver one(string $id)
- * @method PendingFactDeliveryResolver option(string $id)
+ * @method PendingFactDeliveryResolver<PendingFactDelivery> one(string $id)
+ * @method PendingFactDeliveryResolver<Option<PendingFactDelivery>> option(string $id)
  * @method PendingFactDeliveryResolver collection(string ...$ids)
  * @method PendingFactDeliveryResolver paginator(RecordPage $page, string ...$ids)
- * @method PendingFactDeliveryResolver due(list|null $ids, int $limit)
+ * @method PendingFactDeliveryResolver<list<PendingFactDelivery>> due(list|null $ids, int $limit)
+ *
+ * @phpstan-method PendingFactDeliveryResolver<Collection<int, PendingFactDelivery>> collection(string ...$ids)
+ * @phpstan-method PendingFactDeliveryResolver<LengthAwarePaginator<int, PendingFactDelivery>> paginator(RecordPage $page, string ...$ids)
  */
 class PendingFactDeliveryResolver extends ModelResolver
 {

@@ -9,6 +9,7 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -20,15 +21,21 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, Project>
  *
- * @method ProjectResolver one(string $id)
- * @method ProjectResolver option(string $id)
+ * @method ProjectResolver<Project> one(string $id)
+ * @method ProjectResolver<Option<Project>> option(string $id)
  * @method ProjectResolver collection(string ...$ids)
  * @method ProjectResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection listed()
  * @method ScopedRecordSelection cataloguePage(string|null $afterId, int $limit)
+ * @method ScopedRecordSelection linkedFromHostMachines()
+ * @method ScopedRecordSelection holdingLinkedFolderKey(string $digest)
  * @method ScopedRecordSelection withKey(string $key)
- * @method ProjectResolver localWhenMade()
+ * @method ProjectResolver<Option<Project>> localWhenMade()
  * @method ProjectResolver labelsFor(list $ids)
+ *
+ * @phpstan-method ProjectResolver<Collection<int, Project>> collection(string ...$ids)
+ * @phpstan-method ProjectResolver<LengthAwarePaginator<int, Project>> paginator(RecordPage $page, string ...$ids)
+ * @phpstan-method ProjectResolver<array<string, string>> labelsFor(list $ids)
  */
 class ProjectResolver extends ModelResolver
 {

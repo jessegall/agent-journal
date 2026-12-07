@@ -8,6 +8,7 @@ use App\Actors\Enums\ActorAbility;
 use App\Bus\Contracts\Events\Listener;
 use App\Http\Events\InboxAccessEnded;
 use App\Inboxes\Events\InboxLeft;
+use Generator;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
@@ -17,10 +18,10 @@ final readonly class NotifyInboxAccessEnded implements Listener
 {
     public function __construct(private Dispatcher $events) {}
 
-    public function handle(InboxLeft $event): void
+    public function handle(InboxLeft $event): Generator
     {
         if (ActorAbility::UsesInboxInBrowser->isHeldBy($event->actor)) {
-            $this->events->dispatch(new InboxAccessEnded($event->actor->id, $event->inboxId));
+            yield new InboxAccessEnded($event->actor->id, $event->inboxId);
         }
     }
 }

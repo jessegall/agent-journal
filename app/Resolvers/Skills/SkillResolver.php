@@ -9,6 +9,7 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -19,11 +20,14 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, Skill>
  *
- * @method SkillResolver one(string $id)
- * @method SkillResolver option(string $id)
+ * @method SkillResolver<Skill> one(string $id)
+ * @method SkillResolver<Option<Skill>> option(string $id)
  * @method SkillResolver collection(string ...$ids)
  * @method SkillResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection numbered(int $number)
+ *
+ * @phpstan-method SkillResolver<Collection<int, Skill>> collection(string ...$ids)
+ * @phpstan-method SkillResolver<LengthAwarePaginator<int, Skill>> paginator(RecordPage $page, string ...$ids)
  */
 class SkillResolver extends ModelResolver
 {

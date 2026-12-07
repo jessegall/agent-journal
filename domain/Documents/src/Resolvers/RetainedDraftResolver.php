@@ -9,6 +9,7 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Documents\Models\RetainedDraft;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -20,11 +21,14 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, RetainedDraft>
  *
- * @method RetainedDraftResolver one(string $id)
- * @method RetainedDraftResolver option(string $id)
+ * @method RetainedDraftResolver<RetainedDraft> one(string $id)
+ * @method RetainedDraftResolver<Option<RetainedDraft>> option(string $id)
  * @method RetainedDraftResolver collection(string ...$ids)
  * @method RetainedDraftResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection recoverableWithId(string $id)
+ *
+ * @phpstan-method RetainedDraftResolver<Collection<int, RetainedDraft>> collection(string ...$ids)
+ * @phpstan-method RetainedDraftResolver<LengthAwarePaginator<int, RetainedDraft>> paginator(RecordPage $page, string ...$ids)
  */
 class RetainedDraftResolver extends ModelResolver
 {

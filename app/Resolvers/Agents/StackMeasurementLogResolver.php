@@ -9,6 +9,9 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The StackMeasurementLog records a caller may read: every method reads within them. Its own makers go here; the
@@ -18,11 +21,14 @@ use App\Support\Resolver\ScopedRecordSelection;
  *
  * @extends ModelResolver<T, StackMeasurementLog>
  *
- * @method StackMeasurementLogResolver one(string $id)
- * @method StackMeasurementLogResolver option(string $id)
+ * @method StackMeasurementLogResolver<StackMeasurementLog> one(string $id)
+ * @method StackMeasurementLogResolver<Option<StackMeasurementLog>> option(string $id)
  * @method StackMeasurementLogResolver collection(string ...$ids)
  * @method StackMeasurementLogResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection ofStacks(list $stackIds)
+ * @method ScopedRecordSelection ofStacks(list $ids)
+ *
+ * @phpstan-method StackMeasurementLogResolver<Collection<int, StackMeasurementLog>> collection(string ...$ids)
+ * @phpstan-method StackMeasurementLogResolver<LengthAwarePaginator<int, StackMeasurementLog>> paginator(RecordPage $page, string ...$ids)
  */
 class StackMeasurementLogResolver extends ModelResolver
 {

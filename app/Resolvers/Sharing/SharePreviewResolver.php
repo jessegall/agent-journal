@@ -11,6 +11,8 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
@@ -21,11 +23,14 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, SharePreview>
  *
- * @method SharePreviewResolver one(string $id)
- * @method SharePreviewResolver option(string $id)
+ * @method SharePreviewResolver<SharePreview> one(string $id)
+ * @method SharePreviewResolver<Option<SharePreview>> option(string $id)
  * @method SharePreviewResolver collection(string ...$ids)
  * @method SharePreviewResolver paginator(RecordPage $page, string ...$ids)
- * @method SharePreviewResolver openFor(string $ownerUserId, RecordIdentity $root)
+ * @method SharePreviewResolver<Option<SharePreview>> openFor(string $ownerUserId, RecordIdentity $root)
+ *
+ * @phpstan-method SharePreviewResolver<Collection<int, SharePreview>> collection(string ...$ids)
+ * @phpstan-method SharePreviewResolver<LengthAwarePaginator<int, SharePreview>> paginator(RecordPage $page, string ...$ids)
  */
 class SharePreviewResolver extends ModelResolver
 {

@@ -26,13 +26,16 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, Agent>
  *
- * @method AgentResolver one(string $id)
- * @method AgentResolver option(string $id)
+ * @method AgentResolver<Agent> one(string $id)
+ * @method AgentResolver<Option<Agent>> option(string $id)
  * @method AgentResolver collection(string ...$ids)
  * @method AgentResolver paginator(RecordPage $page, string ...$ids)
- * @method AgentResolver subagentsFor(string $id)
+ * @method ScopedRecordSelection holdingRestart(string $restartId)
+ * @method ScopedRecordSelection holdingRestarts(list $ids)
+ * @method ScopedRecordSelection focusedOnAnyOf(list $records)
+ * @method AgentResolver<list<Agent>> subagentsFor(string $id)
  * @method AgentResolver projectOwnersFor(list $ids)
- * @method AgentResolver listedChildrenFor(Agent $parent)
+ * @method AgentResolver<list<Agent>> listedChildrenFor(Agent $parent)
  * @method AgentResolver listedInProject(string $projectId, int $page)
  * @method AgentResolver listedOutsideProject(string $projectId, int $page)
  * @method ScopedRecordSelection unretiredWithId(string $id)
@@ -40,6 +43,13 @@ use PhpOption\Option;
  * @method AgentResolver namesById(list $ids)
  * @method ScopedRecordSelection holdingDefaultInbox(string $inboxId)
  * @method ScopedRecordSelection unretiredOnPage(IdListPage $page)
+ *
+ * @phpstan-method AgentResolver<Collection<int, Agent>> collection(string ...$ids)
+ * @phpstan-method AgentResolver<LengthAwarePaginator<int, Agent>> paginator(RecordPage $page, string ...$ids)
+ * @phpstan-method AgentResolver<array<string, ProjectOwner>> projectOwnersFor(list $ids)
+ * @phpstan-method AgentResolver<LengthAwarePaginator<int, Agent>> listedInProject(string $projectId, int $page)
+ * @phpstan-method AgentResolver<LengthAwarePaginator<int, Agent>> listedOutsideProject(string $projectId, int $page)
+ * @phpstan-method AgentResolver<array<string, string>> namesById(list $ids)
  */
 class AgentResolver extends ModelResolver
 {

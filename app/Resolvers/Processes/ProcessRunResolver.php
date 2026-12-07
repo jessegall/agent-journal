@@ -11,6 +11,7 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -22,24 +23,27 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, ProcessRun>
  *
- * @method ProcessRunResolver one(string $id)
- * @method ProcessRunResolver option(string $id)
+ * @method ProcessRunResolver<ProcessRun> one(string $id)
+ * @method ProcessRunResolver<Option<ProcessRun>> option(string $id)
  * @method ProcessRunResolver collection(string ...$ids)
  * @method ProcessRunResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forAnyoneWithId(string $runId)
  * @method ScopedRecordSelection newestForActor(string $actorId, int $limit)
- * @method ProcessRunResolver lockedForAnyActor(string $id)
+ * @method ProcessRunResolver<ProcessRun> lockedForAnyActor(string $id)
  * @method ScopedRecordSelection silentSince(CarbonImmutable $moment, int $limit)
  * @method ScopedRecordSelection silentSinceWithId(CarbonImmutable $moment, string $runId)
  * @method ScopedRecordSelection ownedAmong(ActorReference $actor, list $ids, int $limit)
  * @method ScopedRecordSelection forAdmission(ActorReference $actor, string $requestKey)
  * @method ScopedRecordSelection withAllSegmentsAmong(list $ids)
- * @method ProcessRunResolver callerIdsAmong(list $ids)
+ * @method ProcessRunResolver<list<string>> callerIdsAmong(list $ids)
  * @method ScopedRecordSelection ownedWithId(ActorReference $actor, string $id)
  * @method ScopedRecordSelection forAnyoneInProjectWithId(string $runId)
- * @method ProcessRunResolver isFullyReadable(string $runId)
+ * @method ProcessRunResolver<bool> isFullyReadable(string $runId)
  * @method ScopedRecordSelection forAnyoneAmong(list $ids, int $limit)
  * @method ScopedRecordSelection withAllSegmentsById(list $ids)
+ *
+ * @phpstan-method ProcessRunResolver<Collection<int, ProcessRun>> collection(string ...$ids)
+ * @phpstan-method ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> paginator(RecordPage $page, string ...$ids)
  */
 class ProcessRunResolver extends ModelResolver
 {

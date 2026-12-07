@@ -10,6 +10,7 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -21,15 +22,21 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, ShareGatewayConfiguration>
  *
- * @method ShareGatewayConfigurationResolver one(string $id)
- * @method ShareGatewayConfigurationResolver option(string $id)
+ * @method ShareGatewayConfigurationResolver<ShareGatewayConfiguration> one(string $id)
+ * @method ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>> option(string $id)
  * @method ShareGatewayConfigurationResolver collection(string ...$ids)
  * @method ShareGatewayConfigurationResolver paginator(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection withOpenEndpointsOf(string $runId)
+ * @method ScopedRecordSelection withEndpointsRunningOutside(string $runId)
  * @method ScopedRecordSelection enabledWithId(string $configurationId)
- * @method ShareGatewayConfigurationResolver allRevisions()
+ * @method ShareGatewayConfigurationResolver<list<ShareGatewayConfiguration>> allRevisions()
  * @method ShareGatewayConfigurationResolver gatewayKeysFor(list $ids)
- * @method ShareGatewayConfigurationResolver nextVersionFor(string $gatewayKey)
- * @method ShareGatewayConfigurationResolver gatewayKeyFor(string $configurationId)
+ * @method ShareGatewayConfigurationResolver<int> nextVersionFor(string $gatewayKey)
+ * @method ShareGatewayConfigurationResolver<string> gatewayKeyFor(string $configurationId)
+ *
+ * @phpstan-method ShareGatewayConfigurationResolver<Collection<int, ShareGatewayConfiguration>> collection(string ...$ids)
+ * @phpstan-method ShareGatewayConfigurationResolver<LengthAwarePaginator<int, ShareGatewayConfiguration>> paginator(RecordPage $page, string ...$ids)
+ * @phpstan-method ShareGatewayConfigurationResolver<array<string, string>> gatewayKeysFor(list $ids)
  */
 class ShareGatewayConfigurationResolver extends ModelResolver
 {

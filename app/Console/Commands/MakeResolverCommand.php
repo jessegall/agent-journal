@@ -12,6 +12,7 @@ use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use PhpOption\Option;
@@ -39,6 +40,9 @@ final class MakeResolverCommand extends Command
     private const array METHOD_LINE_IMPORTS = [
         ScopedRecordSelection::class,
         RecordPage::class,
+        Option::class,
+        Collection::class,
+        LengthAwarePaginator::class,
     ];
 
     protected $signature = 'make:resolver {model : The model class, such as App\Access\Models\User}';
@@ -142,30 +146,46 @@ final class MakeResolverCommand extends Command
         $class = class_basename($model).'Resolver';
         $commentStart = (int) strrpos(Str::before($resolver, "class {$class} "), '/**');
         $commentEnd = (int) strpos($resolver, " */\n", $commentStart);
-        $kept = (string) preg_replace('/^ \* @method [^\n]*\n/m', '', substr($resolver, 0, $commentEnd));
+        $withoutMethods = (string) preg_replace('/^ \* @(phpstan-)?method [^\n]*\n/m', '', substr($resolver, 0, $commentEnd));
+        $kept = (string) preg_replace('/( \*\n)+$/', '', $withoutMethods);
 
         $makers = [
             ...self::idMethodsOf($model),
             ...$this->scopeMethodsIn($resolver),
         ];
 
-        $lines = array_map(self::methodLineOf(...), $makers);
-        $documented = $kept.implode('', $lines).substr($resolver, $commentEnd);
+        $methodLines = implode('', array_map(self::methodLineOf(...), $makers));
+        $typedLines = implode('', array_map(self::typedMethodLineOf(...), $makers));
+        $typedGroup = $typedLines === '' ? '' : " *\n{$typedLines}";
+        $documented = $kept.$methodLines.$typedGroup.substr($resolver, $commentEnd);
 
         return self::withImports($documented, self::METHOD_LINE_IMPORTS);
     }
 
     /**
-     * The resolver with a use line for each class it does not import yet.
+     * The resolver with a use line for each class its method lines name that it does not import yet.
      *
      * @param  list<class-string>  $classes
      */
     private static function withImports(string $resolver, array $classes): string
     {
-        $missing = collect($classes)->reject(fn (string $class) => str_contains($resolver, "\nuse {$class};\n"))->all();
+        $missing = collect($classes)
+            ->filter(fn (string $class) => self::isNamedInMethodLines($resolver, $class))
+            ->reject(fn (string $class) => str_contains($resolver, "\nuse {$class};\n"))
+            ->all();
         $lines = array_map(fn (string $class) => "use {$class};\n", $missing);
 
         return Str::replaceFirst("\nuse ", "\n".implode('', $lines).'use ', $resolver);
+    }
+
+    /**
+     * Whether one of the resolver's method lines names the class by its short name.
+     */
+    private static function isNamedInMethodLines(string $resolver, string $class): bool
+    {
+        $shortName = class_basename($class);
+
+        return preg_match("/^ \\* @(phpstan-)?method [^\\n]*\\b{$shortName}\\b/m", $resolver) === 1;
     }
 
     /**
@@ -277,19 +297,57 @@ final class MakeResolverCommand extends Command
     }
 
     /**
-     * A maker as an instance method with a plain return type, which is what an editor reads; the type check takes
-     * the exact types from the scope method itself.
+     * A maker as an instance method that names what it resolves, such as ChatResolver<Option<Chat>>. PhpStorm cannot
+     * read a type with a comma in a method line, so such a type is written plain here and whole in a typed line.
      *
      * @param  array{name: string, parameters: string, returnType: string}  $called
      */
     private static function methodLineOf(array $called): string
     {
+        $type = self::answerTypeOf($called);
+        $readableType = str_contains($type, ',') ? self::withoutTypeArguments($type) : $type;
+
+        return " * @method {$readableType} ".self::signatureOf($called)."\n";
+    }
+
+    /**
+     * The maker for the type check alone, when its type has a comma an editor cannot read; empty otherwise.
+     *
+     * @param  array{name: string, parameters: string, returnType: string}  $called
+     */
+    private static function typedMethodLineOf(array $called): string
+    {
+        $type = self::answerTypeOf($called);
+
+        if (! str_contains($type, ',')) {
+            return '';
+        }
+
+        return " * @phpstan-method {$type} ".self::signatureOf($called)."\n";
+    }
+
+    /**
+     * What the maker answers, the first type of an intersection.
+     *
+     * @param  array{name: string, parameters: string, returnType: string}  $called
+     */
+    private static function answerTypeOf(array $called): string
+    {
         $returnType = $called['returnType'] === '' ? 'ScopedRecordSelection' : $called['returnType'];
-        $firstType = Str::before(self::withoutTypeArguments($returnType), '&');
-        $plainType = trim($firstType);
+
+        return trim(Str::before($returnType, '&'));
+    }
+
+    /**
+     * The maker's name and its parameters, written plain.
+     *
+     * @param  array{name: string, parameters: string, returnType: string}  $called
+     */
+    private static function signatureOf(array $called): string
+    {
         $plainParameters = self::withoutTypeArguments($called['parameters']);
 
-        return " * @method {$plainType} {$called['name']}({$plainParameters})\n";
+        return "{$called['name']}({$plainParameters})";
     }
 
     /**

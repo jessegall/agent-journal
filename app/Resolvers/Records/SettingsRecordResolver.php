@@ -10,6 +10,7 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -21,14 +22,18 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, SettingsRecord>
  *
- * @method SettingsRecordResolver one(string $id)
- * @method SettingsRecordResolver option(string $id)
+ * @method SettingsRecordResolver<SettingsRecord> one(string $id)
+ * @method SettingsRecordResolver<Option<SettingsRecord>> option(string $id)
  * @method SettingsRecordResolver collection(string ...$ids)
  * @method SettingsRecordResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection sharedRuntimeForOwner(string $owner)
- * @method SettingsRecordResolver isStorageReady()
+ * @method SettingsRecordResolver<bool> isStorageReady()
  * @method SettingsRecordResolver sharedRuntimeForOwners(list $owners)
- * @method SettingsRecordResolver forOwner(string $owner)
+ * @method SettingsRecordResolver<SettingsRecord> forOwner(string $owner)
+ *
+ * @phpstan-method SettingsRecordResolver<Collection<int, SettingsRecord>> collection(string ...$ids)
+ * @phpstan-method SettingsRecordResolver<LengthAwarePaginator<int, SettingsRecord>> paginator(RecordPage $page, string ...$ids)
+ * @phpstan-method SettingsRecordResolver<array<string, SettingsRecord>> sharedRuntimeForOwners(list $owners)
  */
 class SettingsRecordResolver extends ModelResolver
 {

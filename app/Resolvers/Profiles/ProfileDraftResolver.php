@@ -10,6 +10,7 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -21,13 +22,17 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, ProfileDraft>
  *
- * @method ProfileDraftResolver one(string $id)
- * @method ProfileDraftResolver option(string $id)
+ * @method ProfileDraftResolver<ProfileDraft> one(string $id)
+ * @method ProfileDraftResolver<Option<ProfileDraft>> option(string $id)
  * @method ProfileDraftResolver collection(string ...$ids)
  * @method ProfileDraftResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forProfile(ProfileKey $profile)
- * @method ProfileDraftResolver forProfileOrNew(ProfileKey $profile)
+ * @method ProfileDraftResolver<ProfileDraft> forProfileOrNew(ProfileKey $profile)
  * @method ProfileDraftResolver lockedForProfiles(list $profiles)
+ *
+ * @phpstan-method ProfileDraftResolver<Collection<int, ProfileDraft>> collection(string ...$ids)
+ * @phpstan-method ProfileDraftResolver<LengthAwarePaginator<int, ProfileDraft>> paginator(RecordPage $page, string ...$ids)
+ * @phpstan-method ProfileDraftResolver<array<string, ProfileDraft>> lockedForProfiles(list $profiles)
  */
 class ProfileDraftResolver extends ModelResolver
 {

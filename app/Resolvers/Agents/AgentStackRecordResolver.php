@@ -11,6 +11,7 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -22,17 +23,20 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, AgentStackRecord>
  *
- * @method AgentStackRecordResolver one(string $id)
- * @method AgentStackRecordResolver option(string $id)
+ * @method AgentStackRecordResolver<AgentStackRecord> one(string $id)
+ * @method AgentStackRecordResolver<Option<AgentStackRecord>> option(string $id)
  * @method AgentStackRecordResolver collection(string ...$ids)
  * @method AgentStackRecordResolver paginator(RecordPage $page, string ...$ids)
- * @method AgentStackRecordResolver targetsHolding(list $typeKeys)
- * @method AgentStackRecordResolver openFor(StackTarget $target)
- * @method AgentStackRecordResolver openAuthorizedFor(StackTarget $target)
- * @method AgentStackRecordResolver activeFor(StackTarget $target)
- * @method AgentStackRecordResolver activeAuthorizedFor(StackTarget $target)
+ * @method AgentStackRecordResolver<list<StackTarget>> targetsHolding(list $typeKeys)
+ * @method AgentStackRecordResolver<AgentStackRecord> openFor(StackTarget $target)
+ * @method AgentStackRecordResolver<AgentStackRecord> openAuthorizedFor(StackTarget $target)
+ * @method AgentStackRecordResolver<Option<AgentStackRecord>> activeFor(StackTarget $target)
+ * @method AgentStackRecordResolver<Option<AgentStackRecord>> activeAuthorizedFor(StackTarget $target)
  * @method ScopedRecordSelection authorizedFor(StackTarget $target)
  * @method ScopedRecordSelection tickingOpenFrom(string $stackId, int $limit)
+ *
+ * @phpstan-method AgentStackRecordResolver<Collection<int, AgentStackRecord>> collection(string ...$ids)
+ * @phpstan-method AgentStackRecordResolver<LengthAwarePaginator<int, AgentStackRecord>> paginator(RecordPage $page, string ...$ids)
  */
 class AgentStackRecordResolver extends ModelResolver
 {

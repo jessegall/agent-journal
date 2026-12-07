@@ -12,6 +12,7 @@ use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Problems\Data\ProblemSubject;
 use Domain\Problems\Enums\ProblemStatus;
 use Domain\Problems\Models\Problem;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -23,15 +24,18 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, Problem>
  *
- * @method ProblemResolver one(string $id)
- * @method ProblemResolver option(string $id)
+ * @method ProblemResolver<Problem> one(string $id)
+ * @method ProblemResolver<Option<Problem>> option(string $id)
  * @method ProblemResolver collection(string ...$ids)
  * @method ProblemResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection active(ProblemSubject $subject)
- * @method ProblemResolver isHandoffMessage(ActorReference $reader, string $messageId)
- * @method ProblemResolver countClosedAs(ProblemStatus $status)
- * @method ProblemResolver countHiddenFrom(ActorReference $owner)
- * @method ProblemResolver activeKeysAmong(list $keys)
+ * @method ProblemResolver<bool> isHandoffMessage(ActorReference $reader, string $messageId)
+ * @method ProblemResolver<int> countClosedAs(ProblemStatus $status)
+ * @method ProblemResolver<int> countHiddenFrom(ActorReference $owner)
+ * @method ProblemResolver<list<string>> activeKeysAmong(list $keys)
+ *
+ * @phpstan-method ProblemResolver<Collection<int, Problem>> collection(string ...$ids)
+ * @phpstan-method ProblemResolver<LengthAwarePaginator<int, Problem>> paginator(RecordPage $page, string ...$ids)
  */
 class ProblemResolver extends ModelResolver
 {

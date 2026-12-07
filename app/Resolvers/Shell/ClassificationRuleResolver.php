@@ -11,6 +11,7 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -22,12 +23,15 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, ClassificationRule>
  *
- * @method ClassificationRuleResolver one(string $id)
- * @method ClassificationRuleResolver option(string $id)
+ * @method ClassificationRuleResolver<ClassificationRule> one(string $id)
+ * @method ClassificationRuleResolver<Option<ClassificationRule>> option(string $id)
  * @method ClassificationRuleResolver collection(string ...$ids)
  * @method ClassificationRuleResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forRule(Project $project, ShellRule $rule)
  * @method ScopedRecordSelection activeWithRevision(int $limit)
+ *
+ * @phpstan-method ClassificationRuleResolver<Collection<int, ClassificationRule>> collection(string ...$ids)
+ * @phpstan-method ClassificationRuleResolver<LengthAwarePaginator<int, ClassificationRule>> paginator(RecordPage $page, string ...$ids)
  */
 class ClassificationRuleResolver extends ModelResolver
 {

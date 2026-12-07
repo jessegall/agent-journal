@@ -11,6 +11,7 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -22,15 +23,19 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, ShellReceipt>
  *
- * @method ShellReceiptResolver one(string $id)
- * @method ShellReceiptResolver option(string $id)
+ * @method ShellReceiptResolver<ShellReceipt> one(string $id)
+ * @method ShellReceiptResolver<Option<ShellReceipt>> option(string $id)
  * @method ShellReceiptResolver collection(string ...$ids)
  * @method ShellReceiptResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection pastRetention(CarbonImmutable $now, int $batch)
  * @method ShellReceiptResolver readableKeysFor(list $ids)
- * @method ShellReceiptResolver forCallerRequest(ReceiptCaller $caller, string $command, string $requestKey)
- * @method ShellReceiptResolver lockedFor(ReceiptCaller $caller, class-string $command, string $requestKey)
+ * @method ShellReceiptResolver<ShellReceipt|null> forCallerRequest(ReceiptCaller $caller, string $command, string $requestKey)
+ * @method ShellReceiptResolver<ShellReceipt|null> lockedFor(ReceiptCaller $caller, class-string $command, string $requestKey)
  * @method ScopedRecordSelection withRequestKey(string $requestKey)
+ *
+ * @phpstan-method ShellReceiptResolver<Collection<int, ShellReceipt>> collection(string ...$ids)
+ * @phpstan-method ShellReceiptResolver<LengthAwarePaginator<int, ShellReceipt>> paginator(RecordPage $page, string ...$ids)
+ * @phpstan-method ShellReceiptResolver<array<string, string>> readableKeysFor(list $ids)
  */
 class ShellReceiptResolver extends ModelResolver
 {

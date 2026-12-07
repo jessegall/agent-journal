@@ -10,6 +10,7 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -21,14 +22,17 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, RequestLogEntry>
  *
- * @method RequestLogEntryResolver one(string $id)
- * @method RequestLogEntryResolver option(string $id)
+ * @method RequestLogEntryResolver<RequestLogEntry> one(string $id)
+ * @method RequestLogEntryResolver<Option<RequestLogEntry>> option(string $id)
  * @method RequestLogEntryResolver collection(string ...$ids)
  * @method RequestLogEntryResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection page(RequestLogFilter $filter, string|null $beforeId, int $limit)
- * @method RequestLogEntryResolver withId(string $id)
- * @method RequestLogEntryResolver countMatching(RequestLogFilter $filter)
- * @method RequestLogEntryResolver countAll()
+ * @method RequestLogEntryResolver<RequestLogEntry> withId(string $id)
+ * @method RequestLogEntryResolver<int> countMatching(RequestLogFilter $filter)
+ * @method RequestLogEntryResolver<int> countAll()
+ *
+ * @phpstan-method RequestLogEntryResolver<Collection<int, RequestLogEntry>> collection(string ...$ids)
+ * @phpstan-method RequestLogEntryResolver<LengthAwarePaginator<int, RequestLogEntry>> paginator(RecordPage $page, string ...$ids)
  */
 class RequestLogEntryResolver extends ModelResolver
 {

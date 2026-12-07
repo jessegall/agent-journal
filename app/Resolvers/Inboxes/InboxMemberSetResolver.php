@@ -9,6 +9,7 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -20,12 +21,15 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, InboxMemberSet>
  *
- * @method InboxMemberSetResolver one(string $id)
- * @method InboxMemberSetResolver option(string $id)
+ * @method InboxMemberSetResolver<InboxMemberSet> one(string $id)
+ * @method InboxMemberSetResolver<Option<InboxMemberSet>> option(string $id)
  * @method InboxMemberSetResolver collection(string ...$ids)
  * @method InboxMemberSetResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forInbox(string $inboxId)
- * @method InboxMemberSetResolver isHeld(string $memberKey)
+ * @method InboxMemberSetResolver<bool> isHeld(string $memberKey)
+ *
+ * @phpstan-method InboxMemberSetResolver<Collection<int, InboxMemberSet>> collection(string ...$ids)
+ * @phpstan-method InboxMemberSetResolver<LengthAwarePaginator<int, InboxMemberSet>> paginator(RecordPage $page, string ...$ids)
  */
 class InboxMemberSetResolver extends ModelResolver
 {

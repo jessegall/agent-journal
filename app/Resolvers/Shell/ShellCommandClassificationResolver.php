@@ -9,6 +9,7 @@ use App\Shell\Models\ShellCommandClassification;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -20,11 +21,14 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, ShellCommandClassification>
  *
- * @method ShellCommandClassificationResolver one(string $id)
- * @method ShellCommandClassificationResolver option(string $id)
+ * @method ShellCommandClassificationResolver<ShellCommandClassification> one(string $id)
+ * @method ShellCommandClassificationResolver<Option<ShellCommandClassification>> option(string $id)
  * @method ShellCommandClassificationResolver collection(string ...$ids)
  * @method ShellCommandClassificationResolver paginator(RecordPage $page, string ...$ids)
- * @method ShellCommandClassificationResolver classifiedAmong(list $programs)
+ * @method ShellCommandClassificationResolver<list<string>> classifiedAmong(list $programs)
+ *
+ * @phpstan-method ShellCommandClassificationResolver<Collection<int, ShellCommandClassification>> collection(string ...$ids)
+ * @phpstan-method ShellCommandClassificationResolver<LengthAwarePaginator<int, ShellCommandClassification>> paginator(RecordPage $page, string ...$ids)
  */
 class ShellCommandClassificationResolver extends ModelResolver
 {

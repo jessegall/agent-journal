@@ -9,6 +9,7 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Tasks\Models\TaskDependency;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -20,14 +21,17 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, TaskDependency>
  *
- * @method TaskDependencyResolver one(string $id)
- * @method TaskDependencyResolver option(string $id)
+ * @method TaskDependencyResolver<TaskDependency> one(string $id)
+ * @method TaskDependencyResolver<Option<TaskDependency>> option(string $id)
  * @method TaskDependencyResolver collection(string ...$ids)
  * @method TaskDependencyResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forDependents(list $ids)
- * @method TaskDependencyResolver prerequisiteIdsFor(list $dependentIds, int $limit)
- * @method TaskDependencyResolver dependentIdsAmong(list $ids)
- * @method TaskDependencyResolver within(list $ids)
+ * @method TaskDependencyResolver<list<string>> prerequisiteIdsFor(list $dependentIds, int $limit)
+ * @method TaskDependencyResolver<list<string>> dependentIdsAmong(list $ids)
+ * @method TaskDependencyResolver<list<TaskDependency>> within(list $ids)
+ *
+ * @phpstan-method TaskDependencyResolver<Collection<int, TaskDependency>> collection(string ...$ids)
+ * @phpstan-method TaskDependencyResolver<LengthAwarePaginator<int, TaskDependency>> paginator(RecordPage $page, string ...$ids)
  */
 class TaskDependencyResolver extends ModelResolver
 {

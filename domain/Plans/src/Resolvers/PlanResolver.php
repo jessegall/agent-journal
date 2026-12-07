@@ -11,6 +11,7 @@ use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Exceptions\PlanMissing;
 use Domain\Plans\Models\Plan;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -22,19 +23,22 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, Plan>
  *
- * @method PlanResolver one(string $id)
- * @method PlanResolver option(string $id)
+ * @method PlanResolver<Plan> one(string $id)
+ * @method PlanResolver<Option<Plan>> option(string $id)
  * @method PlanResolver collection(string ...$ids)
  * @method PlanResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection numbered(int $number)
  * @method ScopedRecordSelection startedAmong(list $ids)
  * @method ScopedRecordSelection listedPage(string|null $search, list $states, Option $focused, int $page, int $size)
- * @method PlanResolver countListed(string|null $search, list $states)
+ * @method PlanResolver<int> countListed(string|null $search, list $states)
  * @method ScopedRecordSelection heldPage(list $ids, string|null $search, list $states, Option $focused, int $page, int $size)
- * @method PlanResolver countHeld(list $ids, string|null $search, list $states)
- * @method PlanResolver isListed(string $id, string|null $search)
- * @method PlanResolver existingIdsAmong(list $ids)
+ * @method PlanResolver<int> countHeld(list $ids, string|null $search, list $states)
+ * @method PlanResolver<bool> isListed(string $id, string|null $search)
+ * @method PlanResolver<list<string>> existingIdsAmong(list $ids)
  * @method ScopedRecordSelection amongWithColumns(list $ids, list $columns)
+ *
+ * @phpstan-method PlanResolver<Collection<int, Plan>> collection(string ...$ids)
+ * @phpstan-method PlanResolver<LengthAwarePaginator<int, Plan>> paginator(RecordPage $page, string ...$ids)
  */
 class PlanResolver extends ModelResolver
 {

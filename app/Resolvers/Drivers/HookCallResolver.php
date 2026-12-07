@@ -9,6 +9,7 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -20,11 +21,14 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, HookCall>
  *
- * @method HookCallResolver one(string $id)
- * @method HookCallResolver option(string $id)
+ * @method HookCallResolver<HookCall> one(string $id)
+ * @method HookCallResolver<Option<HookCall>> option(string $id)
  * @method HookCallResolver collection(string ...$ids)
  * @method HookCallResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forHookId(string $hookId)
+ *
+ * @phpstan-method HookCallResolver<Collection<int, HookCall>> collection(string ...$ids)
+ * @phpstan-method HookCallResolver<LengthAwarePaginator<int, HookCall>> paginator(RecordPage $page, string ...$ids)
  */
 class HookCallResolver extends ModelResolver
 {

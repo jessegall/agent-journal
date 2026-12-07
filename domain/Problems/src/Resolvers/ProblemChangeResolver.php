@@ -9,6 +9,7 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Problems\Models\ProblemChange;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -20,13 +21,16 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, ProblemChange>
  *
- * @method ProblemChangeResolver one(string $id)
- * @method ProblemChangeResolver option(string $id)
+ * @method ProblemChangeResolver<ProblemChange> one(string $id)
+ * @method ProblemChangeResolver<Option<ProblemChange>> option(string $id)
  * @method ProblemChangeResolver collection(string ...$ids)
  * @method ProblemChangeResolver paginator(RecordPage $page, string ...$ids)
- * @method ProblemChangeResolver latestSequence()
+ * @method ProblemChangeResolver<int> latestSequence()
  * @method ScopedRecordSelection afterSequence(int $sequence, int $limit)
- * @method ProblemChangeResolver oldestSequence()
+ * @method ProblemChangeResolver<int> oldestSequence()
+ *
+ * @phpstan-method ProblemChangeResolver<Collection<int, ProblemChange>> collection(string ...$ids)
+ * @phpstan-method ProblemChangeResolver<LengthAwarePaginator<int, ProblemChange>> paginator(RecordPage $page, string ...$ids)
  */
 class ProblemChangeResolver extends ModelResolver
 {

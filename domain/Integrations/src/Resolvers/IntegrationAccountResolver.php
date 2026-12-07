@@ -11,6 +11,7 @@ use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Models\IntegrationAccount;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -22,11 +23,14 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, IntegrationAccount>
  *
- * @method IntegrationAccountResolver one(string $id)
- * @method IntegrationAccountResolver option(string $id)
+ * @method IntegrationAccountResolver<IntegrationAccount> one(string $id)
+ * @method IntegrationAccountResolver<Option<IntegrationAccount>> option(string $id)
  * @method IntegrationAccountResolver collection(string ...$ids)
  * @method IntegrationAccountResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection githubFor(ActorReference $owner)
+ *
+ * @phpstan-method IntegrationAccountResolver<Collection<int, IntegrationAccount>> collection(string ...$ids)
+ * @phpstan-method IntegrationAccountResolver<LengthAwarePaginator<int, IntegrationAccount>> paginator(RecordPage $page, string ...$ids)
  */
 class IntegrationAccountResolver extends ModelResolver
 {

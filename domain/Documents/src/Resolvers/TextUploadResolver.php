@@ -10,6 +10,7 @@ use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Documents\Exceptions\UploadExpired;
 use Domain\Documents\Models\TextUpload;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -21,13 +22,16 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, TextUpload>
  *
- * @method TextUploadResolver one(string $id)
- * @method TextUploadResolver option(string $id)
+ * @method TextUploadResolver<TextUpload> one(string $id)
+ * @method TextUploadResolver<Option<TextUpload>> option(string $id)
  * @method TextUploadResolver collection(string ...$ids)
  * @method TextUploadResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection unexpiredWithId(string $id)
  * @method ScopedRecordSelection sealedWithId(string $id)
- * @method TextUploadResolver countActive()
+ * @method TextUploadResolver<int> countActive()
+ *
+ * @phpstan-method TextUploadResolver<Collection<int, TextUpload>> collection(string ...$ids)
+ * @phpstan-method TextUploadResolver<LengthAwarePaginator<int, TextUpload>> paginator(RecordPage $page, string ...$ids)
  */
 class TextUploadResolver extends ModelResolver
 {

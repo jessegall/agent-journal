@@ -16,6 +16,7 @@ use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Exception;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -27,21 +28,25 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, Share>
  *
- * @method ShareResolver one(string $id)
- * @method ShareResolver option(string $id)
+ * @method ShareResolver<Share> one(string $id)
+ * @method ShareResolver<Option<Share>> option(string $id)
  * @method ShareResolver collection(string ...$ids)
  * @method ShareResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection proposedWithId(string $id)
+ * @method ShareResolver<bool> isApprovedMember(RecordIdentity $record)
  * @method ScopedRecordSelection liveFor(RecordIdentity $root)
  * @method ScopedRecordSelection filteredNewestFirst(ShareListSelection $filters, int $records)
  * @method ScopedRecordSelection grantedBy(string $ownerUserId, string $id)
- * @method ShareResolver hasAnyLiveOn(string $configurationId)
- * @method ShareResolver proposedCount()
- * @method ShareResolver proposedBy(ActorReference $requester)
- * @method ShareResolver liveCount()
- * @method ShareResolver openProposalsFor(RecordIdentity $root)
- * @method ShareResolver forTokenDigest(string $digest)
- * @method ShareResolver openFor(string $configurationId)
+ * @method ShareResolver<bool> hasAnyLiveOn(string $configurationId)
+ * @method ShareResolver<int> proposedCount()
+ * @method ShareResolver<list<Share>> proposedBy(ActorReference $requester)
+ * @method ShareResolver<int> liveCount()
+ * @method ShareResolver<list<Share>> openProposalsFor(RecordIdentity $root)
+ * @method ShareResolver<Option<Share>> forTokenDigest(string $digest)
+ * @method ShareResolver<list<Share>> openFor(string $configurationId)
+ *
+ * @phpstan-method ShareResolver<Collection<int, Share>> collection(string ...$ids)
+ * @phpstan-method ShareResolver<LengthAwarePaginator<int, Share>> paginator(RecordPage $page, string ...$ids)
  */
 class ShareResolver extends ModelResolver
 {

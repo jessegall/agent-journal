@@ -8,6 +8,9 @@ use App\Skills\Models\SkillRefreshRequest;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The SkillRefreshRequest records a caller may read: every method reads within them.
@@ -16,11 +19,14 @@ use App\Support\Resolver\RecordPage;
  *
  * @extends ModelResolver<T, SkillRefreshRequest>
  *
- * @method SkillRefreshRequestResolver one(string $id)
- * @method SkillRefreshRequestResolver option(string $id)
+ * @method SkillRefreshRequestResolver<SkillRefreshRequest> one(string $id)
+ * @method SkillRefreshRequestResolver<Option<SkillRefreshRequest>> option(string $id)
  * @method SkillRefreshRequestResolver collection(string ...$ids)
  * @method SkillRefreshRequestResolver paginator(RecordPage $page, string ...$ids)
- * @method SkillRefreshRequestResolver hasPending()
+ * @method SkillRefreshRequestResolver<bool> hasPending()
+ *
+ * @phpstan-method SkillRefreshRequestResolver<Collection<int, SkillRefreshRequest>> collection(string ...$ids)
+ * @phpstan-method SkillRefreshRequestResolver<LengthAwarePaginator<int, SkillRefreshRequest>> paginator(RecordPage $page, string ...$ids)
  */
 class SkillRefreshRequestResolver extends ModelResolver
 {

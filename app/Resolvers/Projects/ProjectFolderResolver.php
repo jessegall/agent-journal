@@ -9,6 +9,7 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -20,8 +21,8 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, ProjectFolder>
  *
- * @method ProjectFolderResolver one(string $id)
- * @method ProjectFolderResolver option(string $id)
+ * @method ProjectFolderResolver<ProjectFolder> one(string $id)
+ * @method ProjectFolderResolver<Option<ProjectFolder>> option(string $id)
  * @method ProjectFolderResolver collection(string ...$ids)
  * @method ProjectFolderResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forProject(string $projectId)
@@ -29,6 +30,11 @@ use PhpOption\Option;
  * @method ScopedRecordSelection readyForProject(string $projectId)
  * @method ProjectFolderResolver forExports(list $exports)
  * @method ProjectFolderResolver readyForProjects(list $ids)
+ *
+ * @phpstan-method ProjectFolderResolver<Collection<int, ProjectFolder>> collection(string ...$ids)
+ * @phpstan-method ProjectFolderResolver<LengthAwarePaginator<int, ProjectFolder>> paginator(RecordPage $page, string ...$ids)
+ * @phpstan-method ProjectFolderResolver<array<string, ProjectFolder>> forExports(list $exports)
+ * @phpstan-method ProjectFolderResolver<array<string, ProjectFolder>> readyForProjects(list $ids)
  */
 class ProjectFolderResolver extends ModelResolver
 {

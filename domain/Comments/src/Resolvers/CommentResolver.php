@@ -9,6 +9,7 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Comments\Models\Comment;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -20,8 +21,8 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, Comment>
  *
- * @method CommentResolver one(string $id)
- * @method CommentResolver option(string $id)
+ * @method CommentResolver<Comment> one(string $id)
+ * @method CommentResolver<Option<Comment>> option(string $id)
  * @method CommentResolver collection(string ...$ids)
  * @method CommentResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection onTarget(string $type, string $id, int $limit)
@@ -29,6 +30,9 @@ use PhpOption\Option;
  * @method ScopedRecordSelection onTargetWithId(string $type, string $id, string $commentId)
  * @method ScopedRecordSelection amongWithTargets(list $ids)
  * @method ScopedRecordSelection amongWithAnchors(list $ids)
+ *
+ * @phpstan-method CommentResolver<Collection<int, Comment>> collection(string ...$ids)
+ * @phpstan-method CommentResolver<LengthAwarePaginator<int, Comment>> paginator(RecordPage $page, string ...$ids)
  */
 class CommentResolver extends ModelResolver
 {

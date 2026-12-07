@@ -10,6 +10,7 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -20,12 +21,15 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, DisabledSkill>
  *
- * @method DisabledSkillResolver one(string $id)
- * @method DisabledSkillResolver option(string $id)
+ * @method DisabledSkillResolver<DisabledSkill> one(string $id)
+ * @method DisabledSkillResolver<Option<DisabledSkill>> option(string $id)
  * @method DisabledSkillResolver collection(string ...$ids)
  * @method DisabledSkillResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection of(SkillKey $key)
- * @method DisabledSkillResolver keys()
+ * @method DisabledSkillResolver<list<string>> keys()
+ *
+ * @phpstan-method DisabledSkillResolver<Collection<int, DisabledSkill>> collection(string ...$ids)
+ * @phpstan-method DisabledSkillResolver<LengthAwarePaginator<int, DisabledSkill>> paginator(RecordPage $page, string ...$ids)
  */
 class DisabledSkillResolver extends ModelResolver
 {

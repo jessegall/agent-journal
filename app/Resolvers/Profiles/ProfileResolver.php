@@ -11,6 +11,7 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -21,14 +22,18 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, Profile>
  *
- * @method ProfileResolver one(string $id)
- * @method ProfileResolver option(string $id)
+ * @method ProfileResolver<Profile> one(string $id)
+ * @method ProfileResolver<Option<Profile>> option(string $id)
  * @method ProfileResolver collection(string ...$ids)
  * @method ProfileResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection byKey(ProfileKey $key)
  * @method ScopedRecordSelection current()
+ * @method ScopedRecordSelection withKeysAndRevisions(list $keys)
  * @method ScopedRecordSelection listed(int $limit)
- * @method ProfileResolver hasCurrent(ProfileKey $key)
+ * @method ProfileResolver<bool> hasCurrent(ProfileKey $key)
+ *
+ * @phpstan-method ProfileResolver<Collection<int, Profile>> collection(string ...$ids)
+ * @phpstan-method ProfileResolver<LengthAwarePaginator<int, Profile>> paginator(RecordPage $page, string ...$ids)
  */
 class ProfileResolver extends ModelResolver
 {

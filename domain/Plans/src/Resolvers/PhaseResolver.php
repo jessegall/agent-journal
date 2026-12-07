@@ -12,6 +12,7 @@ use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Plans\Models\Phase;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -23,16 +24,22 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, Phase>
  *
- * @method PhaseResolver one(string $id)
- * @method PhaseResolver option(string $id)
+ * @method PhaseResolver<Phase> one(string $id)
+ * @method PhaseResolver<Option<Phase>> option(string $id)
  * @method PhaseResolver collection(string ...$ids)
  * @method PhaseResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection numberedInPlanId(string $planId, int $number)
  * @method PhaseResolver currentNumbersFor(list $planIds)
  * @method PhaseResolver headingsIn(string $planId, int $after, int $limit)
+ * @method ScopedRecordSelection holdingAnyTask(list $ids)
  * @method ScopedRecordSelection holdingTask(string $taskId)
- * @method PhaseResolver existingIdsAmong(list $ids)
+ * @method PhaseResolver<list<string>> existingIdsAmong(list $ids)
  * @method ScopedRecordSelection forPlans(list $ids)
+ *
+ * @phpstan-method PhaseResolver<Collection<int, Phase>> collection(string ...$ids)
+ * @phpstan-method PhaseResolver<LengthAwarePaginator<int, Phase>> paginator(RecordPage $page, string ...$ids)
+ * @phpstan-method PhaseResolver<array<string, int>> currentNumbersFor(list $planIds)
+ * @phpstan-method PhaseResolver<EloquentCollection<int, Phase>> headingsIn(string $planId, int $after, int $limit)
  */
 class PhaseResolver extends ModelResolver
 {

@@ -13,6 +13,7 @@ use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Models\ChatMessage;
 use Domain\Questions\Dtos\QuestionNotificationKey;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -24,21 +25,24 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, ChatMessage>
  *
- * @method ChatMessageResolver one(string $id)
- * @method ChatMessageResolver option(string $id)
+ * @method ChatMessageResolver<ChatMessage> one(string $id)
+ * @method ChatMessageResolver<Option<ChatMessage>> option(string $id)
  * @method ChatMessageResolver collection(string ...$ids)
  * @method ChatMessageResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forSource(AuthoredModel $source)
  * @method ScopedRecordSelection forMessage(string $messageId)
  * @method ScopedRecordSelection forQuestion(string $questionId)
  * @method ScopedRecordSelection newestInInbox(string $inboxId)
- * @method ChatMessageResolver isInInbox(string $inboxId, string $entryId)
+ * @method ChatMessageResolver<bool> isInInbox(string $inboxId, string $entryId)
  * @method ScopedRecordSelection inInboxWithId(string $inboxId, string $entryId)
  * @method ScopedRecordSelection inInboxWithIdAndSource(string $inboxId, string $entryId)
  * @method ScopedRecordSelection pageAfterWithSource(ChatMessage $cursor, int $limit)
  * @method ScopedRecordSelection pageBeforeWithSource(string $inboxId, ChatMessage|null $cursor, int $limit)
  * @method ScopedRecordSelection entriesOrMessagesIn(string $inboxId, list $entryIds, list $messageIds)
- * @method ChatMessageResolver newestQuestionSourceIds(list $inboxIds, int $limit)
+ * @method ChatMessageResolver<list<string>> newestQuestionSourceIds(list $inboxIds, int $limit)
+ *
+ * @phpstan-method ChatMessageResolver<Collection<int, ChatMessage>> collection(string ...$ids)
+ * @phpstan-method ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> paginator(RecordPage $page, string ...$ids)
  */
 class ChatMessageResolver extends ModelResolver
 {

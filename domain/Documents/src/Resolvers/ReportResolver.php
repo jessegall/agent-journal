@@ -11,6 +11,7 @@ use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Documents\Enums\AttentionStatus;
 use Domain\Documents\Exceptions\ReportMissing;
 use Domain\Documents\Models\Report;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -22,19 +23,22 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, Report>
  *
- * @method ReportResolver one(string $id)
- * @method ReportResolver option(string $id)
+ * @method ReportResolver<Report> one(string $id)
+ * @method ReportResolver<Option<Report>> option(string $id)
  * @method ReportResolver collection(string ...$ids)
  * @method ReportResolver paginator(RecordPage $page, string ...$ids)
- * @method ReportResolver published(int|string $reference)
- * @method ReportResolver bodyBytesFor(string $id)
+ * @method ReportResolver<Report> published(int|string $reference)
+ * @method ReportResolver<int> bodyBytesFor(string $id)
  * @method ScopedRecordSelection sharedPublishedWithId(string $id)
- * @method ReportResolver isSharedPublished(string $id)
+ * @method ReportResolver<bool> isSharedPublished(string $id)
  * @method ScopedRecordSelection sharedPublishedAmong(list $ids)
  * @method ScopedRecordSelection sharedPublishedAmongWithColumns(list $ids, list $columns)
  * @method ScopedRecordSelection sharedPublishedNumbered(list $numbers)
- * @method ReportResolver bodyFor(string $id)
- * @method ReportResolver countOpen()
+ * @method ReportResolver<string> bodyFor(string $id)
+ * @method ReportResolver<int> countOpen()
+ *
+ * @phpstan-method ReportResolver<Collection<int, Report>> collection(string ...$ids)
+ * @phpstan-method ReportResolver<LengthAwarePaginator<int, Report>> paginator(RecordPage $page, string ...$ids)
  */
 class ReportResolver extends ModelResolver
 {

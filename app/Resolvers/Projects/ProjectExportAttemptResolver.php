@@ -11,6 +11,7 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -22,13 +23,16 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, ProjectExportAttempt>
  *
- * @method ProjectExportAttemptResolver one(string $id)
- * @method ProjectExportAttemptResolver option(string $id)
+ * @method ProjectExportAttemptResolver<ProjectExportAttempt> one(string $id)
+ * @method ProjectExportAttemptResolver<Option<ProjectExportAttempt>> option(string $id)
  * @method ProjectExportAttemptResolver collection(string ...$ids)
  * @method ProjectExportAttemptResolver paginator(RecordPage $page, string ...$ids)
- * @method ProjectExportAttemptResolver isWaitingFor(string $codeDigest)
- * @method ProjectExportAttemptResolver folderReportStatus(string $codeDigest)
- * @method ProjectExportAttemptResolver liveForActor()
+ * @method ProjectExportAttemptResolver<bool> isWaitingFor(string $codeDigest)
+ * @method ProjectExportAttemptResolver<FolderReportStatus> folderReportStatus(string $codeDigest)
+ * @method ProjectExportAttemptResolver<ProjectExportAttempt|null> liveForActor()
+ *
+ * @phpstan-method ProjectExportAttemptResolver<Collection<int, ProjectExportAttempt>> collection(string ...$ids)
+ * @phpstan-method ProjectExportAttemptResolver<LengthAwarePaginator<int, ProjectExportAttempt>> paginator(RecordPage $page, string ...$ids)
  */
 class ProjectExportAttemptResolver extends ModelResolver
 {

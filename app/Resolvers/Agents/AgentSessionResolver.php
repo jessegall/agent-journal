@@ -15,6 +15,7 @@ use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use App\Support\Resolver\Scopes\PredicateScope;
 use Carbon\CarbonImmutable;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -25,26 +26,33 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, AgentSession>
  *
- * @method AgentSessionResolver one(string $id)
- * @method AgentSessionResolver turnCountSince(CarbonImmutable $since)
- * @method AgentSessionResolver option(string $id)
+ * @method AgentSessionResolver<AgentSession> one(string $id)
+ * @method AgentSessionResolver<Option<AgentSession>> option(string $id)
  * @method AgentSessionResolver collection(string ...$ids)
  * @method AgentSessionResolver paginator(RecordPage $page, string ...$ids)
  * @method AgentSessionResolver recentForAccounts(list $ids, int $limit)
  * @method AgentSessionResolver runningCountsFor(list $accountIds)
- * @method AgentSessionResolver departingIds()
- * @method AgentSessionResolver historyFor(string $agentId)
- * @method AgentSessionResolver liveResourceFor(string $agentId)
+ * @method AgentSessionResolver<list<string>> departingIds()
+ * @method AgentSessionResolver<list<AgentSession>> historyFor(string $agentId)
+ * @method AgentSessionResolver<AgentSessionResource|null> liveResourceFor(string $agentId)
  * @method AgentSessionResolver latestForAgents(array $ids)
- * @method AgentSessionResolver runningAgentIds(list $ids)
- * @method AgentSessionResolver isTargetRunning(StackTarget $target)
- * @method AgentSessionResolver presentCount(CarbonImmutable $observedAt, PresenceWindow $window)
+ * @method AgentSessionResolver<list<string>> runningAgentIds(list $ids)
+ * @method AgentSessionResolver<bool> isTargetRunning(StackTarget $target)
+ * @method AgentSessionResolver<int> presentCount(CarbonImmutable $observedAt, PresenceWindow $window)
  * @method ScopedRecordSelection runningForAgents(list $ids)
- * @method AgentSessionResolver isAnyRunningFor(list $ids)
+ * @method AgentSessionResolver<bool> isAnyRunningFor(list $ids)
  * @method ScopedRecordSelection failedRecentFirst(int $limit)
- * @method AgentSessionResolver hasRunningOnAccount(string $accountId)
+ * @method ScopedRecordSelection withTokenDigest(string $digest)
+ * @method AgentSessionResolver<bool> hasRunningOnAccount(string $accountId)
  * @method ScopedRecordSelection forAgentWithId(string $agentId, string $sessionId)
- * @method AgentSessionResolver runningIdsFor(string $agentId, int $limit)
+ * @method AgentSessionResolver<list<string>> runningIdsFor(string $agentId, int $limit)
+ * @method AgentSessionResolver<int> turnCountSince(CarbonImmutable $since)
+ *
+ * @phpstan-method AgentSessionResolver<Collection<int, AgentSession>> collection(string ...$ids)
+ * @phpstan-method AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> paginator(RecordPage $page, string ...$ids)
+ * @phpstan-method AgentSessionResolver<array<string, list<AgentSession>>> recentForAccounts(list $ids, int $limit)
+ * @phpstan-method AgentSessionResolver<array<string, int>> runningCountsFor(list $accountIds)
+ * @phpstan-method AgentSessionResolver<array<string, AgentSession>> latestForAgents(array $ids)
  */
 class AgentSessionResolver extends ModelResolver
 {

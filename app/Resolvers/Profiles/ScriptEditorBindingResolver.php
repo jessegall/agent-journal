@@ -13,6 +13,7 @@ use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -23,16 +24,19 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, ScriptEditorBinding>
  *
- * @method ScriptEditorBindingResolver one(string $id)
- * @method ScriptEditorBindingResolver option(string $id)
+ * @method ScriptEditorBindingResolver<ScriptEditorBinding> one(string $id)
+ * @method ScriptEditorBindingResolver<Option<ScriptEditorBinding>> option(string $id)
  * @method ScriptEditorBindingResolver collection(string ...$ids)
  * @method ScriptEditorBindingResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection currentFor(ProfileKey $profile, string $owner)
  * @method ScopedRecordSelection currentForAgent(string $agent)
  * @method ScopedRecordSelection forInbox(string $inbox)
- * @method ScriptEditorBindingResolver isEditorInbox(string $inbox)
- * @method ScriptEditorBindingResolver hasCurrentInbox(string $position, string $owner, string $inbox)
- * @method ScriptEditorBindingResolver inboxIds()
+ * @method ScriptEditorBindingResolver<bool> isEditorInbox(string $inbox)
+ * @method ScriptEditorBindingResolver<bool> hasCurrentInbox(string $position, string $owner, string $inbox)
+ * @method ScriptEditorBindingResolver<Builder<ScriptEditorBinding>> inboxIds()
+ *
+ * @phpstan-method ScriptEditorBindingResolver<Collection<int, ScriptEditorBinding>> collection(string ...$ids)
+ * @phpstan-method ScriptEditorBindingResolver<LengthAwarePaginator<int, ScriptEditorBinding>> paginator(RecordPage $page, string ...$ids)
  */
 class ScriptEditorBindingResolver extends ModelResolver
 {

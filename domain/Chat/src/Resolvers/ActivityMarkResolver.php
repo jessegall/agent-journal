@@ -7,6 +7,7 @@ namespace Domain\Chat\Resolvers;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use Domain\Chat\Models\ActivityMark;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -18,10 +19,13 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, ActivityMark>
  *
- * @method ActivityMarkResolver one(string $id)
- * @method ActivityMarkResolver option(string $id)
+ * @method ActivityMarkResolver<ActivityMark> one(string $id)
+ * @method ActivityMarkResolver<Option<ActivityMark>> option(string $id)
  * @method ActivityMarkResolver collection(string ...$ids)
  * @method ActivityMarkResolver paginator(RecordPage $page, string ...$ids)
+ *
+ * @phpstan-method ActivityMarkResolver<Collection<int, ActivityMark>> collection(string ...$ids)
+ * @phpstan-method ActivityMarkResolver<LengthAwarePaginator<int, ActivityMark>> paginator(RecordPage $page, string ...$ids)
  */
 class ActivityMarkResolver extends ModelResolver
 {

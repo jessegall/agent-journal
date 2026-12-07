@@ -22,14 +22,18 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, ProjectWorktree>
  *
- * @method ProjectWorktreeResolver one(string $id)
- * @method ProjectWorktreeResolver option(string $id)
+ * @method ProjectWorktreeResolver<ProjectWorktree> one(string $id)
+ * @method ProjectWorktreeResolver<Option<ProjectWorktree>> option(string $id)
  * @method ProjectWorktreeResolver collection(string ...$ids)
  * @method ProjectWorktreeResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forAgentIn(string $projectId, string $agentId)
  * @method ScopedRecordSelection removingByOperation(string $treeId, string $operationId)
  * @method ProjectWorktreeResolver pageForProject(string $projectId, int $page)
- * @method ProjectWorktreeResolver pendingRemovals()
+ * @method ProjectWorktreeResolver<list<ProjectWorktree>> pendingRemovals()
+ *
+ * @phpstan-method ProjectWorktreeResolver<Collection<int, ProjectWorktree>> collection(string ...$ids)
+ * @phpstan-method ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>> paginator(RecordPage $page, string ...$ids)
+ * @phpstan-method ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>> pageForProject(string $projectId, int $page)
  */
 class ProjectWorktreeResolver extends ModelResolver
 {

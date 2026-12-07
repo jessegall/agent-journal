@@ -11,6 +11,7 @@ use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Documents\Exceptions\DocumentMissing;
 use Domain\Documents\Models\Document;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -22,19 +23,23 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, Document>
  *
- * @method DocumentResolver one(string $id)
- * @method DocumentResolver option(string $id)
+ * @method DocumentResolver<Document> one(string $id)
+ * @method DocumentResolver<Option<Document>> option(string $id)
  * @method DocumentResolver collection(string ...$ids)
  * @method DocumentResolver paginator(RecordPage $page, string ...$ids)
- * @method DocumentResolver published(int|string $reference)
- * @method DocumentResolver numberFor(string $id)
- * @method DocumentResolver forReferenceWithCurrentRevision(int|string $number)
- * @method DocumentResolver isSharedPublished(string $id)
+ * @method ScopedRecordSelection withDraftHeldBy(ActorReference $author)
+ * @method DocumentResolver<Document> published(int|string $reference)
+ * @method DocumentResolver<int> numberFor(string $id)
+ * @method DocumentResolver<Document> forReferenceWithCurrentRevision(int|string $number)
+ * @method DocumentResolver<bool> isSharedPublished(string $id)
  * @method ScopedRecordSelection sharedWithIdAndCurrentRevision(string $id)
  * @method ScopedRecordSelection sharedAmongWithCurrentRevision(list $ids)
  * @method ScopedRecordSelection amongWithRevisionCards(list $ids)
  * @method ScopedRecordSelection amongWithCurrentRevision(list $ids)
  * @method ScopedRecordSelection publishedNumberedWithDraft(int $number)
+ *
+ * @phpstan-method DocumentResolver<Collection<int, Document>> collection(string ...$ids)
+ * @phpstan-method DocumentResolver<LengthAwarePaginator<int, Document>> paginator(RecordPage $page, string ...$ids)
  */
 class DocumentResolver extends ModelResolver
 {

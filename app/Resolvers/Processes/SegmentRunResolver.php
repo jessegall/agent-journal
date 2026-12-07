@@ -11,6 +11,7 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -22,14 +23,17 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, SegmentRun>
  *
- * @method SegmentRunResolver one(string $id)
- * @method SegmentRunResolver option(string $id)
+ * @method SegmentRunResolver<SegmentRun> one(string $id)
+ * @method SegmentRunResolver<Option<SegmentRun>> option(string $id)
  * @method SegmentRunResolver collection(string ...$ids)
  * @method SegmentRunResolver paginator(RecordPage $page, string ...$ids)
- * @method SegmentRunResolver operationFor(string $runId)
+ * @method SegmentRunResolver<string> operationFor(string $runId)
  * @method ScopedRecordSelection forRunAtMost(string $runId, int $limit)
- * @method SegmentRunResolver sampledEndCodesFor(ShellRequest $request)
+ * @method SegmentRunResolver<list<int>> sampledEndCodesFor(ShellRequest $request)
  * @method ScopedRecordSelection forRunAt(string $runId, int $node, int $attempt)
+ *
+ * @phpstan-method SegmentRunResolver<Collection<int, SegmentRun>> collection(string ...$ids)
+ * @phpstan-method SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> paginator(RecordPage $page, string ...$ids)
  */
 class SegmentRunResolver extends ModelResolver
 {

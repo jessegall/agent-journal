@@ -12,6 +12,7 @@ use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Exceptions\RuleMissing;
 use Domain\Rules\Models\Rule;
 use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -23,18 +24,21 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, Rule>
  *
- * @method RuleResolver one(string $id)
- * @method RuleResolver option(string $id)
+ * @method RuleResolver<Rule> one(string $id)
+ * @method RuleResolver<Option<Rule>> option(string $id)
  * @method RuleResolver collection(string ...$ids)
  * @method RuleResolver paginator(RecordPage $page, string ...$ids)
- * @method RuleResolver ownerKeyFor(string $id)
- * @method RuleResolver activeOldestFirst()
+ * @method RuleResolver<string> ownerKeyFor(string $id)
+ * @method RuleResolver<list<Rule>> activeOldestFirst()
  * @method ScopedRecordSelection numbered(int $number)
  * @method ScopedRecordSelection newestFirst()
  * @method ScopedRecordSelection listedPage(string $search, list $statuses, int $page, int $size)
- * @method RuleResolver countListed(string $search, list $statuses)
- * @method RuleResolver isAnyAwaitingReview()
- * @method RuleResolver countActive()
+ * @method RuleResolver<int> countListed(string $search, list $statuses)
+ * @method RuleResolver<bool> isAnyAwaitingReview()
+ * @method RuleResolver<int> countActive()
+ *
+ * @phpstan-method RuleResolver<Collection<int, Rule>> collection(string ...$ids)
+ * @phpstan-method RuleResolver<LengthAwarePaginator<int, Rule>> paginator(RecordPage $page, string ...$ids)
  */
 class RuleResolver extends ModelResolver
 {

@@ -9,6 +9,7 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -20,11 +21,14 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, ShellRequest>
  *
- * @method ShellRequestResolver one(string $id)
- * @method ShellRequestResolver option(string $id)
+ * @method ShellRequestResolver<ShellRequest> one(string $id)
+ * @method ShellRequestResolver<Option<ShellRequest>> option(string $id)
  * @method ShellRequestResolver collection(string ...$ids)
  * @method ShellRequestResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection openForOperation(string $operation)
+ *
+ * @phpstan-method ShellRequestResolver<Collection<int, ShellRequest>> collection(string ...$ids)
+ * @phpstan-method ShellRequestResolver<LengthAwarePaginator<int, ShellRequest>> paginator(RecordPage $page, string ...$ids)
  */
 class ShellRequestResolver extends ModelResolver
 {

@@ -9,6 +9,7 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Questions\Models\Question;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -20,11 +21,14 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, Question>
  *
- * @method QuestionResolver one(string $id)
- * @method QuestionResolver option(string $id)
+ * @method QuestionResolver<Question> one(string $id)
+ * @method QuestionResolver<Option<Question>> option(string $id)
  * @method QuestionResolver collection(string ...$ids)
  * @method QuestionResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection unansweredNewestFirst(int $limit)
+ *
+ * @phpstan-method QuestionResolver<Collection<int, Question>> collection(string ...$ids)
+ * @phpstan-method QuestionResolver<LengthAwarePaginator<int, Question>> paginator(RecordPage $page, string ...$ids)
  */
 class QuestionResolver extends ModelResolver
 {

@@ -10,6 +10,7 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -21,11 +22,14 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, RetainedPage>
  *
- * @method RetainedPageResolver one(string $id)
- * @method RetainedPageResolver option(string $id)
+ * @method RetainedPageResolver<RetainedPage> one(string $id)
+ * @method RetainedPageResolver<Option<RetainedPage>> option(string $id)
  * @method RetainedPageResolver collection(string ...$ids)
  * @method RetainedPageResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection unexpiredWithId(string $pageId, CarbonImmutable $moment)
+ *
+ * @phpstan-method RetainedPageResolver<Collection<int, RetainedPage>> collection(string ...$ids)
+ * @phpstan-method RetainedPageResolver<LengthAwarePaginator<int, RetainedPage>> paginator(RecordPage $page, string ...$ids)
  */
 class RetainedPageResolver extends ModelResolver
 {

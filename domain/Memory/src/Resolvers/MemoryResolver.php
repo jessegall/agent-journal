@@ -12,6 +12,7 @@ use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Memory\Models\Memory;
 use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -23,15 +24,18 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, Memory>
  *
- * @method MemoryResolver one(string $id)
- * @method MemoryResolver option(string $id)
+ * @method MemoryResolver<Memory> one(string $id)
+ * @method MemoryResolver<Option<Memory>> option(string $id)
  * @method MemoryResolver collection(string ...$ids)
  * @method MemoryResolver paginator(RecordPage $page, string ...$ids)
- * @method MemoryResolver textsFor(ActorReference $owner)
- * @method MemoryResolver hasAnyFor(ActorReference $owner)
+ * @method MemoryResolver<list<string>> textsFor(ActorReference $owner)
+ * @method MemoryResolver<bool> hasAnyFor(ActorReference $owner)
  * @method ScopedRecordSelection ownedPage(ActorReference $owner, int $page, int $size)
- * @method MemoryResolver countOwned(ActorReference $owner)
+ * @method MemoryResolver<int> countOwned(ActorReference $owner)
  * @method ScopedRecordSelection ownedWithId(ActorReference $owner, string $id)
+ *
+ * @phpstan-method MemoryResolver<Collection<int, Memory>> collection(string ...$ids)
+ * @phpstan-method MemoryResolver<LengthAwarePaginator<int, Memory>> paginator(RecordPage $page, string ...$ids)
  */
 class MemoryResolver extends ModelResolver
 {

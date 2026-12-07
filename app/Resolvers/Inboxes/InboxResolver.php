@@ -17,6 +17,7 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\None;
 use PhpOption\Option;
@@ -29,8 +30,8 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, Inbox>
  *
- * @method InboxResolver one(string $id)
- * @method InboxResolver option(string $id)
+ * @method InboxResolver<Inbox> one(string $id)
+ * @method InboxResolver<Option<Inbox>> option(string $id)
  * @method InboxResolver collection(string ...$ids)
  * @method InboxResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection named(string $name)
@@ -39,8 +40,13 @@ use PhpOption\Option;
  * @method ScopedRecordSelection oldestForwardingFor(ActorReference $actor)
  * @method ScopedRecordSelection notRemovingWithId(string $inboxId)
  * @method ScopedRecordSelection namedAmong(list $ids)
- * @method InboxResolver sharedWithParentFor(Agent $agent)
+ * @method InboxResolver<Option<Inbox>> sharedWithParentFor(Agent $agent)
+ * @method ScopedRecordSelection attachedTo(ActorReference $actor)
+ * @method InboxResolver<list<string>> attachedIdsAmong(ActorReference $actor, list $ids)
  * @method ScopedRecordSelection namedOnPage(IdListPage $page)
+ *
+ * @phpstan-method InboxResolver<Collection<int, Inbox>> collection(string ...$ids)
+ * @phpstan-method InboxResolver<LengthAwarePaginator<int, Inbox>> paginator(RecordPage $page, string ...$ids)
  */
 class InboxResolver extends ModelResolver
 {

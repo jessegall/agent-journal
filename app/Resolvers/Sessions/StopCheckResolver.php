@@ -11,6 +11,7 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -22,12 +23,15 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, StopCheck>
  *
- * @method StopCheckResolver one(string $id)
- * @method StopCheckResolver option(string $id)
+ * @method StopCheckResolver<StopCheck> one(string $id)
+ * @method StopCheckResolver<Option<StopCheck>> option(string $id)
  * @method StopCheckResolver collection(string ...$ids)
  * @method StopCheckResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forStop(StopIdentity $stop)
  * @method ScopedRecordSelection withIdAndResults(string $attemptId)
+ *
+ * @phpstan-method StopCheckResolver<Collection<int, StopCheck>> collection(string ...$ids)
+ * @phpstan-method StopCheckResolver<LengthAwarePaginator<int, StopCheck>> paginator(RecordPage $page, string ...$ids)
  */
 class StopCheckResolver extends ModelResolver
 {

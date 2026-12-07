@@ -12,6 +12,7 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -23,16 +24,19 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, SignInAttempt>
  *
- * @method SignInAttemptResolver one(string $id)
- * @method SignInAttemptResolver option(string $id)
+ * @method SignInAttemptResolver<SignInAttempt> one(string $id)
+ * @method SignInAttemptResolver<Option<SignInAttempt>> option(string $id)
  * @method SignInAttemptResolver collection(string ...$ids)
  * @method SignInAttemptResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection shown()
  * @method ScopedRecordSelection liveFor(DriverKey $driver, SignInMethod $method, string|null $accountId)
  * @method ScopedRecordSelection liveForAccount(string $accountId)
- * @method SignInAttemptResolver watchIds()
- * @method SignInAttemptResolver cleanupIds()
- * @method SignInAttemptResolver orphanedGenerationIds()
+ * @method SignInAttemptResolver<list<string>> watchIds()
+ * @method SignInAttemptResolver<list<string>> cleanupIds()
+ * @method SignInAttemptResolver<list<string>> orphanedGenerationIds()
+ *
+ * @phpstan-method SignInAttemptResolver<Collection<int, SignInAttempt>> collection(string ...$ids)
+ * @phpstan-method SignInAttemptResolver<LengthAwarePaginator<int, SignInAttempt>> paginator(RecordPage $page, string ...$ids)
  */
 class SignInAttemptResolver extends ModelResolver
 {

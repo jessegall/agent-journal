@@ -15,6 +15,7 @@ use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -26,28 +27,36 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, Message>
  *
- * @method MessageResolver one(string $id)
- * @method MessageResolver option(string $id)
+ * @method MessageResolver<Message> one(string $id)
+ * @method MessageResolver<Option<Message>> option(string $id)
  * @method MessageResolver collection(string ...$ids)
  * @method MessageResolver paginator(RecordPage $page, string ...$ids)
+ * @method MessageResolver<list<string>> idsReadBy(MessageParticipant $reader, list $ids)
+ * @method MessageResolver<list<string>> idsReadByOthersThan(MessageParticipant $reader, list $ids)
  * @method ScopedRecordSelection sentBetween(CarbonImmutable $from, CarbonImmutable $until, int $limit)
  * @method ScopedRecordSelection historyFor(MessageParticipant $reader, string $inboxId, int $limit, int|null $beforeNumber)
  * @method ScopedRecordSelection unreadIn(string $inboxId, MessageParticipant $reader, int $limit)
  * @method ScopedRecordSelection grantedUnansweredInInboxWithId(MessageParticipant $reader, string $inboxId, string $messageId)
- * @method MessageResolver withId(string $id)
- * @method MessageResolver isInInboxQuery(string $id, Builder $inboxes)
- * @method MessageResolver isRepliedBy(string $inboxId, int $number, MessageParticipant $sender)
+ * @method MessageResolver<Message> withId(string $id)
+ * @method MessageResolver<bool> isInInboxQuery(string $id, Builder $inboxes)
+ * @method MessageResolver<bool> isRepliedBy(string $inboxId, int $number, MessageParticipant $sender)
  * @method MessageResolver unreadCountsIn(list $inboxIds, MessageParticipant $reader)
- * @method MessageResolver unreadInboxIds(MessageParticipant $reader, string|null $after, int $limit)
- * @method MessageResolver grantedUnansweredAfter(MessageParticipant $reader, ReplyRecoveryCursor|null $after, int $limit)
- * @method MessageResolver countUnreadIn(string $inboxId, MessageParticipant $reader)
+ * @method MessageResolver<list<string>> unreadInboxIds(MessageParticipant $reader, string|null $after, int $limit)
+ * @method MessageResolver<list<Message>> grantedUnansweredAfter(MessageParticipant $reader, ReplyRecoveryCursor|null $after, int $limit)
+ * @method MessageResolver<int> countUnreadIn(string $inboxId, MessageParticipant $reader)
  * @method MessageResolver amongInIdOrder(EloquentCollection $messages)
  * @method ScopedRecordSelection numberedIn(string $inboxId, int $number)
- * @method MessageResolver isUnreadBy(MessageParticipant $reader, string $messageId)
- * @method MessageResolver unreadCountFor(MessageParticipant $reader)
+ * @method MessageResolver<bool> isUnreadBy(MessageParticipant $reader, string $messageId)
+ * @method MessageResolver<int> unreadCountFor(MessageParticipant $reader)
  * @method ScopedRecordSelection inInboxWithId(string $inboxId, string $id)
  * @method MessageResolver unreadBy(MessageParticipant $reader, int $limit)
- * @method MessageResolver idsRepliedToByOthers(MessageParticipant $reader, list $ids)
+ * @method MessageResolver<list<string>> idsRepliedToByOthers(MessageParticipant $reader, list $ids)
+ *
+ * @phpstan-method MessageResolver<Collection<int, Message>> collection(string ...$ids)
+ * @phpstan-method MessageResolver<LengthAwarePaginator<int, Message>> paginator(RecordPage $page, string ...$ids)
+ * @phpstan-method MessageResolver<array<string, int>> unreadCountsIn(list $inboxIds, MessageParticipant $reader)
+ * @phpstan-method MessageResolver<EloquentCollection<int, Message>> amongInIdOrder(EloquentCollection $messages)
+ * @phpstan-method MessageResolver<EloquentCollection<int, Message>> unreadBy(MessageParticipant $reader, int $limit)
  */
 class MessageResolver extends ModelResolver
 {

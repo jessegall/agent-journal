@@ -14,6 +14,7 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -25,16 +26,20 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, AssignmentRecord>
  *
- * @method AssignmentRecordResolver one(string $id)
- * @method AssignmentRecordResolver option(string $id)
+ * @method AssignmentRecordResolver<AssignmentRecord> one(string $id)
+ * @method AssignmentRecordResolver<Option<AssignmentRecord>> option(string $id)
  * @method AssignmentRecordResolver collection(string ...$ids)
  * @method AssignmentRecordResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forRecords(string $type, list $ids)
  * @method AssignmentRecordResolver assignmentsFor(list $ids)
  * @method ScopedRecordSelection forRecord(RecordIdentity $record)
  * @method ScopedRecordSelection forAnyRecordsOldest(array $idsByType, int $limit)
- * @method AssignmentRecordResolver heldOrSharedRecordIds(AssigneeIdentity $holder, array $shared, string $type, string|null $after, int $limit)
+ * @method AssignmentRecordResolver<list<string>> heldOrSharedRecordIds(AssigneeIdentity $holder, array $shared, string $type, string|null $after, int $limit)
  * @method ScopedRecordSelection heldForRetirement(AssigneeIdentity $holder)
+ *
+ * @phpstan-method AssignmentRecordResolver<Collection<int, AssignmentRecord>> collection(string ...$ids)
+ * @phpstan-method AssignmentRecordResolver<LengthAwarePaginator<int, AssignmentRecord>> paginator(RecordPage $page, string ...$ids)
+ * @phpstan-method AssignmentRecordResolver<array<string, Assignment>> assignmentsFor(list $ids)
  */
 class AssignmentRecordResolver extends ModelResolver
 {

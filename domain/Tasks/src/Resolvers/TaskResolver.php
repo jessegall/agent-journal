@@ -14,6 +14,7 @@ use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Models\Task;
 use Exception;
 use Illuminate\Contracts\Database\Query\Builder as QueryBuilder;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -25,15 +26,15 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, Task>
  *
- * @method TaskResolver one(string $id)
- * @method TaskResolver option(string $id)
+ * @method TaskResolver<Task> one(string $id)
+ * @method TaskResolver<Option<Task>> option(string $id)
  * @method TaskResolver collection(string ...$ids)
  * @method TaskResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forId(string $id)
  * @method TaskResolver forIds(list $ids)
- * @method TaskResolver numberFor(string $id)
+ * @method TaskResolver<int> numberFor(string $id)
  * @method ScopedRecordSelection numbered(int $number)
- * @method TaskResolver finishedCountSince(CarbonImmutable $since)
+ * @method TaskResolver<int> finishedCountSince(CarbonImmutable $since)
  * @method ScopedRecordSelection blockedLongestFirst(int $limit)
  * @method TaskResolver projectIdsFor(list $ids)
  * @method ScopedRecordSelection listed(string|null $search, list $states)
@@ -41,7 +42,13 @@ use PhpOption\Option;
  * @method ScopedRecordSelection listedOutside(QueryBuilder $ids, string|null $search, list $states)
  * @method ScopedRecordSelection listedHeld(list $ids, string|null $search, list $states)
  * @method TaskResolver statusesById(list $ids)
- * @method TaskResolver existingIdsAmong(list $ids)
+ * @method TaskResolver<list<string>> existingIdsAmong(list $ids)
+ *
+ * @phpstan-method TaskResolver<Collection<int, Task>> collection(string ...$ids)
+ * @phpstan-method TaskResolver<LengthAwarePaginator<int, Task>> paginator(RecordPage $page, string ...$ids)
+ * @phpstan-method TaskResolver<array<string, Task>> forIds(list $ids)
+ * @phpstan-method TaskResolver<array<string, string>> projectIdsFor(list $ids)
+ * @phpstan-method TaskResolver<array<string, TaskStatus>> statusesById(list $ids)
  */
 class TaskResolver extends ModelResolver
 {

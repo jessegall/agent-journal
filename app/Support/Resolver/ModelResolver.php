@@ -37,12 +37,12 @@ use PhpOption\Some;
  * The base of every target that resolves a model's records. Each maker gives the target delegating its read to one
  * delegate, which selects the records and names the result: one record, an option, a collection or a page.
  *
- * @template T
- * @template M of Model
+ * @template TResult
+ * @template TModel of Model
  *
- * @extends DelegatingResolver<T>
+ * @extends DelegatingResolver<TResult>
  *
- * @implements RecordsResolver<T>
+ * @implements RecordsResolver<TResult>
  */
 abstract class ModelResolver extends DelegatingResolver implements RecordsResolver, ScopeSource
 {
@@ -197,7 +197,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     /**
      * The record of the id; a missing one is refused by name.
      *
-     * @return ModelResolver<M, M>
+     * @return ModelResolver<TModel, TModel>
      */
     protected static function scopeOne(string $id): self
     {
@@ -207,7 +207,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     /**
      * The record of the id, or none.
      *
-     * @return ModelResolver<Option<M>, M>
+     * @return ModelResolver<Option<TModel>, TModel>
      */
     protected static function scopeOption(string $id): self
     {
@@ -217,7 +217,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     /**
      * Every record of the ids, in key order; a missing one is refused by name.
      *
-     * @return ModelResolver<Collection<int, M>, M>
+     * @return ModelResolver<Collection<int, TModel>, TModel>
      */
     protected static function scopeCollection(string ...$ids): self
     {
@@ -227,7 +227,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     /**
      * One page of the records of the ids; a missing one is refused by name.
      *
-     * @return ModelResolver<LengthAwarePaginator<int, M>, M>
+     * @return ModelResolver<LengthAwarePaginator<int, TModel>, TModel>
      */
     protected static function scopePaginator(RecordPage $page, string ...$ids): self
     {
@@ -239,8 +239,8 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     /**
      * The first record of the scope; an empty scope is refused by name.
      *
-     * @param  (callable(JournalBuilder<M>): mixed) | RecordScope<M>  $scope
-     * @return ModelResolver<M, M>
+     * @param  (callable(JournalBuilder<TModel>): mixed) | RecordScope<TModel>  $scope
+     * @return ModelResolver<TModel, TModel>
      */
     public static function oneInScope(callable|RecordScope $scope): self
     {
@@ -250,8 +250,8 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     /**
      * The first record of the scope, or none.
      *
-     * @param  (callable(JournalBuilder<M>): mixed) | RecordScope<M>  $scope
-     * @return ModelResolver<Option<M>, M>
+     * @param  (callable(JournalBuilder<TModel>): mixed) | RecordScope<TModel>  $scope
+     * @return ModelResolver<Option<TModel>, TModel>
      */
     public static function optionalInScope(callable|RecordScope $scope): self
     {
@@ -261,8 +261,8 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     /**
      * Every record of the scope, in its order.
      *
-     * @param  (callable(JournalBuilder<M>): mixed) | RecordScope<M>  $scope
-     * @return ModelResolver<Collection<int, M>, M>
+     * @param  (callable(JournalBuilder<TModel>): mixed) | RecordScope<TModel>  $scope
+     * @return ModelResolver<Collection<int, TModel>, TModel>
      */
     public static function manyInScope(callable|RecordScope $scope): self
     {
@@ -272,8 +272,8 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     /**
      * One page of the records of the scope, in its order.
      *
-     * @param  (callable(JournalBuilder<M>): mixed) | RecordScope<M>  $scope
-     * @return ModelResolver<LengthAwarePaginator<int, M>, M>
+     * @param  (callable(JournalBuilder<TModel>): mixed) | RecordScope<TModel>  $scope
+     * @return ModelResolver<LengthAwarePaginator<int, TModel>, TModel>
      */
     public static function pageInScope(RecordPage $page, callable|RecordScope $scope): self
     {
@@ -287,8 +287,8 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      * RecordScope; the answer comes from one(), optional(), many() or page(), each after locked() when the read must
      * lock.
      *
-     * @param  (callable(JournalBuilder<M>): mixed) | RecordScope<M>  $scope
-     * @return ScopedRecordSelection<M>
+     * @param  (callable(JournalBuilder<TModel>): mixed) | RecordScope<TModel>  $scope
+     * @return ScopedRecordSelection<TModel>
      */
     public static function withScope(callable|RecordScope $scope): ScopedRecordSelection
     {
@@ -299,7 +299,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      * This target's record with this id, refused as missing by that id; the answer comes from one(), optional() or
      * many(), each after locked() when the read must lock.
      *
-     * @return ScopedRecordSelection<M>
+     * @return ScopedRecordSelection<TModel>
      */
     public static function ofId(string $id): ScopedRecordSelection
     {
@@ -311,7 +311,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     /**
      * This target reading with the closure, given the target's query: a hand-written read, such as a count.
      *
-     * @param  Closure(JournalBuilder<M>): mixed  $read
+     * @param  Closure(JournalBuilder<TModel>): mixed  $read
      */
     final protected static function reading(Closure $read): static
     {
@@ -358,7 +358,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     /**
      * A fresh query of the target's model, which reads through the journal's builder.
      *
-     * @return JournalBuilder<M>
+     * @return JournalBuilder<TModel>
      */
     private static function targetQuery(): JournalBuilder
     {
@@ -388,7 +388,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      * The delegate reading this target's query, inside its scopes and under its lock; a bare target has none and is
      * refused.
      *
-     * @return Resolver<T>
+     * @return Resolver<TResult>
      */
     final protected function delegate(): Resolver
     {
@@ -418,8 +418,8 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     /**
      * The query a made resolver reads: under a lock when an injected locked resolver made it.
      *
-     * @param  JournalBuilder<M>  $query
-     * @return JournalBuilder<M>
+     * @param  JournalBuilder<TModel>  $query
+     * @return JournalBuilder<TModel>
      */
     final protected function readQuery(JournalBuilder $query): JournalBuilder
     {
@@ -440,7 +440,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     }
 
     /**
-     * @return class-string<M>
+     * @return class-string<TModel>
      */
     abstract public static function modelClass(): string;
 

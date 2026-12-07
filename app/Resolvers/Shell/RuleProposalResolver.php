@@ -11,6 +11,7 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -22,12 +23,15 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, RuleProposal>
  *
- * @method RuleProposalResolver one(string $id)
- * @method RuleProposalResolver option(string $id)
+ * @method RuleProposalResolver<RuleProposal> one(string $id)
+ * @method RuleProposalResolver<Option<RuleProposal>> option(string $id)
  * @method RuleProposalResolver collection(string ...$ids)
  * @method RuleProposalResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection requestedBy(Project $project, ActorReference $author, string $requestId)
  * @method ScopedRecordSelection forShellRequest(string $requestId)
+ *
+ * @phpstan-method RuleProposalResolver<Collection<int, RuleProposal>> collection(string ...$ids)
+ * @phpstan-method RuleProposalResolver<LengthAwarePaginator<int, RuleProposal>> paginator(RecordPage $page, string ...$ids)
  */
 class RuleProposalResolver extends ModelResolver
 {

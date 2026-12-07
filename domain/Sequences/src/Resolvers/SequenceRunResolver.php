@@ -13,6 +13,7 @@ use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Sequences\Exceptions\SequenceRunMissing;
 use Domain\Sequences\Models\SequenceRun;
 use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -24,15 +25,18 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T, SequenceRun>
  *
- * @method SequenceRunResolver one(string $id)
- * @method SequenceRunResolver option(string $id)
+ * @method SequenceRunResolver<SequenceRun> one(string $id)
+ * @method SequenceRunResolver<Option<SequenceRun>> option(string $id)
  * @method SequenceRunResolver collection(string ...$ids)
  * @method SequenceRunResolver paginator(RecordPage $page, string ...$ids)
- * @method SequenceRunResolver numbered(int $number)
- * @method SequenceRunResolver followedBy(ActorReference $follower, string $runId)
- * @method SequenceRunResolver lockedById(string $id)
+ * @method SequenceRunResolver<SequenceRun> numbered(int $number)
+ * @method SequenceRunResolver<SequenceRun> followedBy(ActorReference $follower, string $runId)
+ * @method SequenceRunResolver<SequenceRun> lockedById(string $id)
  * @method ScopedRecordSelection forAnyoneWithId(string $id)
  * @method ScopedRecordSelection forAnyoneAmong(list $ids)
+ *
+ * @phpstan-method SequenceRunResolver<Collection<int, SequenceRun>> collection(string ...$ids)
+ * @phpstan-method SequenceRunResolver<LengthAwarePaginator<int, SequenceRun>> paginator(RecordPage $page, string ...$ids)
  */
 class SequenceRunResolver extends ModelResolver
 {
