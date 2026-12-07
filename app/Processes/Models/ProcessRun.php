@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Models;
 
-use App\Shell\Models\EvidenceRead;
-use PhpOption\Option;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Agents\Dtos\EvidenceRange;
@@ -38,10 +35,15 @@ use App\Processes\Events\ProcessRunWatched;
 use App\Processes\Events\UnknownShellCommandAdmitted;
 use App\Processes\Exceptions\RetryRefused;
 use App\Processes\Exceptions\RunNotWatched;
+use App\Processes\Models\Concerns\Relations\ProcessRunAttemptOutcomeRelation;
+use App\Processes\Models\Concerns\Relations\ProcessRunEventsRelation;
+use App\Processes\Models\Concerns\Relations\ProcessRunOutcomesRelation;
+use App\Processes\Models\Concerns\Relations\ProcessRunSegmentsRelation;
 use App\Processes\Resources\ProcessRunResource;
 use App\Projects\Contracts\ProjectOwned;
 use App\Records\Contracts\AuthoredModel;
 use App\Shell\Enums\WaitPolicy;
+use App\Shell\Models\EvidenceRead;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\Contracts\RootModel;
@@ -53,6 +55,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use PhpOption\Option;
 
 /**
  * @property string $id
@@ -113,6 +117,10 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
 {
     use BelongsToOneActor;
     use Linkable;
+    use ProcessRunAttemptOutcomeRelation;
+    use ProcessRunEventsRelation;
+    use ProcessRunOutcomesRelation;
+    use ProcessRunSegmentsRelation;
     use ProjectMembership;
 
     /**

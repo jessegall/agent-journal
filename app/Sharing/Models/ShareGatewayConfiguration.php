@@ -4,17 +4,21 @@ declare(strict_types=1);
 
 namespace App\Sharing\Models;
 
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Mcp\Concerns\Linkable;
+use App\Sharing\Enums\GatewayEndpointStatus;
 use App\Sharing\Events\ShareGatewayChanged;
 use App\Sharing\Events\ShareGatewayDefaultLost;
 use App\Sharing\Events\ShareGatewayMadeDefault;
+use App\Sharing\Exceptions\GatewayLeaseRefused;
+use App\Sharing\Models\Concerns\Relations\ShareGatewayConfigurationEndpointsRelation;
+use App\Sharing\Models\Concerns\Relations\ShareGatewayConfigurationRunningEndpointsRelation;
 use App\Sharing\Resources\ShareGatewayConfigurationResource;
 use App\Sharing\Support\Gateways\Data\GatewayConfigurationPin;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\SourceAddressRule;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Accessor;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -22,8 +26,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
-use App\Sharing\Enums\GatewayEndpointStatus;
-use App\Sharing\Exceptions\GatewayLeaseRefused;
 use PhpOption\Option;
 
 /**
@@ -44,6 +46,8 @@ final class ShareGatewayConfiguration extends JournalModel implements RootModel
 {
     use Linkable;
     use OrdersById;
+    use ShareGatewayConfigurationEndpointsRelation;
+    use ShareGatewayConfigurationRunningEndpointsRelation;
 
     /**
      * @return array<string, string>
@@ -269,7 +273,6 @@ final class ShareGatewayConfiguration extends JournalModel implements RootModel
     {
         $query->whereHas('runningEndpoints', static fn (Builder $endpoint) => $endpoint->notOfRun($runId));
     }
-
 
     /**
      * @param  Builder<self>  $query

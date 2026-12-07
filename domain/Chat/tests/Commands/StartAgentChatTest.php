@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
-use App\Resolvers\Agents\AgentResolver;
 use App\Actors\ActorReference;
 use App\Agents\Data\AgentProjectChoiceData;
 use App\Agents\Exceptions\StartRefused;
@@ -14,12 +13,12 @@ use App\Inboxes\Models\Inbox;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\ProfileKey;
 use App\Projects\Enums\WorkspaceMode;
+use App\Records\Models\NumberGroup;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxResolver;
-use App\Support\Eloquent\JournalBuilder;
 use Domain\Chat\Commands\StartAgentChat\StartAgentChatCommand;
 use Domain\Chat\Dtos\StartAgentChatInput;
 use Domain\Chat\Enums\NumberedName;
-use Domain\Chat\Resolvers\NumberGroupResolver;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Support\Str;
 use Tests\Support\CommitsHookRecords;
@@ -99,11 +98,9 @@ final class StartAgentChatTest extends TestCase
 
     private function nextNumber(NumberedName $series): int
     {
-        $group = NumberGroupResolver::oneInScope(
-            static fn (JournalBuilder $query) => $query->named($series->value),
-        )->resolve();
+        $group = NumberGroup::query()->named($series->value)->first();
 
-        return $group->last_number + 1;
+        return ($group?->last_number ?? 0) + 1;
     }
 
     private function start(string $accountId, ProfileKey $profileKey, string|null $title = 'Writer'): StartAgentChatCommand

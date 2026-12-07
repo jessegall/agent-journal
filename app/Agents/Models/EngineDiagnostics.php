@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
+use App\Agents\Models\Concerns\Relations\EngineDiagnosticsFrameTimesRelation;
 use App\Agents\Resources\EngineDiagnosticsResource;
 use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
@@ -29,6 +30,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Table('engine_diagnostics')]
 final class EngineDiagnostics extends JournalModel implements RootModel
 {
+    use EngineDiagnosticsFrameTimesRelation;
     use InsertsAbsentRecords;
     use Linkable;
 

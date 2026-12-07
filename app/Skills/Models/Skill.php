@@ -12,6 +12,7 @@ use App\Skills\Events\SkillsChanged;
 use App\Skills\Exceptions\SkillOwnerRequired;
 use App\Skills\Exceptions\SkillRetired;
 use App\Skills\Exceptions\SkillRevisionConflict;
+use App\Skills\Models\Concerns\Relations\SkillRevisionsRelation;
 use App\Skills\Policies\SkillPolicy;
 use App\Skills\Resources\SkillResource;
 use App\Support\Eloquent\Accessor;
@@ -48,6 +49,7 @@ final class Skill extends JournalModel implements Numbered, RootModel
 {
     use HasNumber;
     use Linkable;
+    use SkillRevisionsRelation;
 
     /**
      * @return array<string, string>

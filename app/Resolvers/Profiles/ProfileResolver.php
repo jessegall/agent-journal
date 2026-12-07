@@ -95,7 +95,11 @@ class ProfileResolver extends ModelResolver
      */
     protected static function scopeListed(int $limit): ScopedRecordSelection
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->listed()->inKeyOrder()->limit($limit));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->listed()
+            ->inKeyOrder()
+            ->limit($limit)
+            ->with('skillAccesses'));
     }
 
     /**

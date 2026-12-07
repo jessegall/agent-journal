@@ -28,12 +28,12 @@ final class WatchTurnTest extends TestCase
         $request = TurnRequest::forSession($session, 'Go on.', []);
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
 
-        $this->assertFalse($this->watch($request->id));
-        $this->assertFalse($this->watch('01jnoturn000000000000000000'));
+        $this->assertFalse($this->watch($session->id, $request->id));
+        $this->assertFalse($this->watch($session->id, '01jnoturn000000000000000000'));
     }
 
-    private function watch(string $turnId): bool
+    private function watch(string $sessionId, string $turnId): bool
     {
-        return $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn watch', new WatchTurnCommand($turnId))->get();
+        return $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn watch', new WatchTurnCommand($sessionId, $turnId))->get();
     }
 }

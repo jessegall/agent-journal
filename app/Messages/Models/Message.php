@@ -15,6 +15,8 @@ use App\Messages\Enums\MessagePurpose;
 use App\Messages\Events\MessageDeliveryChanged;
 use App\Messages\Events\MessageHandlingAdvanced;
 use App\Messages\Events\MessageSent;
+use App\Messages\Models\Concerns\Relations\MessageReadsRelation;
+use App\Messages\Models\Concerns\Relations\MessageUploadsRelation;
 use App\Messages\Policies\MessagePolicy;
 use App\Messages\Resources\MessageResource;
 use App\Records\Contracts\AuthoredModel;
@@ -63,6 +65,8 @@ use PhpOption\Option;
 final class Message extends JournalModel implements AuthoredModel, RootModel
 {
     use Linkable;
+    use MessageReadsRelation;
+    use MessageUploadsRelation;
 
     /**
      * @return array<string, string>

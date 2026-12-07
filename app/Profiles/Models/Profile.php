@@ -4,15 +4,20 @@ declare(strict_types=1);
 
 namespace App\Profiles\Models;
 
-use App\Profiles\Models\ProfileRevisionRetirement;
 use App\Accounts\Events\ProfileRetired;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Events\ProfileActivated;
 use App\Profiles\Events\ProfileRevisionUsed;
+use App\Profiles\Exceptions\ProfileMissing;
+use App\Profiles\Models\Concerns\Relations\ProfileRevisionsRelation;
+use App\Profiles\Models\Concerns\Relations\ProfileSkillAccessesRelation;
 use App\Profiles\Policies\ProfilePolicy;
 use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ProfileResource;
+use App\Skills\Dtos\SkillKey;
+use App\Skills\Enums\SkillAccess;
+use App\Skills\Models\ProfileSkill;
 use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
@@ -22,11 +27,7 @@ use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use App\Profiles\Exceptions\ProfileMissing;
 use PhpOption\Option;
-use App\Skills\Models\ProfileSkill;
-use App\Skills\Enums\SkillAccess;
-use App\Skills\Dtos\SkillKey;
 
 /**
  * @property string $id
@@ -44,6 +45,8 @@ use App\Skills\Dtos\SkillKey;
 final class Profile extends JournalModel implements RootModel
 {
     use Linkable;
+    use ProfileRevisionsRelation;
+    use ProfileSkillAccessesRelation;
 
     /**
      * @return array<string, string>

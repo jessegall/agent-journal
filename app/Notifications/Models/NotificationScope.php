@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Notifications\Models;
 
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
@@ -12,7 +11,10 @@ use App\Messages\Events\NotificationsChanged;
 use App\Notifications\Events\NotificationsMarkAllAdvanced;
 use App\Notifications\Events\NotificationsMarkAllFinished;
 use App\Notifications\Events\NotificationsMarkAllStarted;
+use App\Notifications\Models\Concerns\Relations\NotificationScopeChangesRelation;
+use App\Notifications\Models\Concerns\Relations\NotificationScopeReceiptsRelation;
 use App\Notifications\Resources\NotificationScopeResource;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -41,6 +43,8 @@ use PhpOption\Option;
 final class NotificationScope extends JournalModel implements RootModel
 {
     use Linkable;
+    use NotificationScopeChangesRelation;
+    use NotificationScopeReceiptsRelation;
 
     /**
      * @return array<string, mixed>

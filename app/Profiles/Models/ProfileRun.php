@@ -4,19 +4,20 @@ declare(strict_types=1);
 
 namespace App\Profiles\Models;
 
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Enums\ProfileRunStatus;
 use App\Profiles\Events\ProfileRunFinished;
 use App\Profiles\Events\ProfileRunStarted;
 use App\Profiles\Events\ProfileRunSuspended;
+use App\Profiles\Models\Concerns\Relations\ProfileRunResultsRelation;
 use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ProfileRunResource;
 use App\States\Dtos\WorkReference;
 use App\States\Engine\Dtos\StepOutcome;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\Casts\StringValueCast;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\HasActorColumns;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -57,6 +58,7 @@ final class ProfileRun extends JournalModel implements RootModel
     use BelongsToOneActor;
     use HasActorColumns;
     use Linkable;
+    use ProfileRunResultsRelation;
 
     /**
      * @return array<string, string>

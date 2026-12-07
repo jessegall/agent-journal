@@ -8,9 +8,9 @@ use App\Access\Dtos\FrameGrant;
 use App\Agents\Commands\SaveFrameTimes\SaveFrameTimesCommand;
 use App\Agents\Dtos\FrameSettlement;
 use App\Agents\Models\AgentStackRecord;
+use App\Agents\Models\EngineFrameTime;
 use App\Bus\Contracts\CommandBus;
 use App\Drivers\Hooks\Hook\HookHistoryRetention;
-use App\Resolvers\Agents\EngineFrameTimeResolver;
 use App\States\Data\StackTarget;
 use App\States\Engine\Engine\EngineAccess;
 use App\States\Engine\Exceptions\EngineAccessRefused;
@@ -39,6 +39,7 @@ final class SaveFrameTimesTest extends TestCase
         'session_tokens',
         'agent_stacks',
         'hook_calls',
+        'engine_diagnostics',
         'engine_frame_times',
     ];
 
@@ -71,7 +72,7 @@ final class SaveFrameTimesTest extends TestCase
         $this->assertSame(2, $writes);
         $this->assertEquals(
             array_fill_keys(['frame-1', 'frame-2', 'frame-3'], CarbonImmutable::parse('2026-11-18 12:00:01.500000')),
-            EngineFrameTimeResolver::settledAtFor(['frame-1', 'frame-2', 'frame-3'])->resolve(),
+            $this->settledAt(['frame-1', 'frame-2', 'frame-3']),
         );
     }
 
@@ -85,7 +86,7 @@ final class SaveFrameTimesTest extends TestCase
                 fn () => $this->app->make(CommandBus::class)->run(new SaveFrameTimesCommand($settlements)),
             );
         });
-        $this->assertCount(3, EngineFrameTimeResolver::settledAtFor(['frame-1', 'frame-2', 'frame-3'])->resolve());
+        $this->assertCount(3, $this->settledAt(['frame-1', 'frame-2', 'frame-3']));
 
         $this->assertThrows(fn () => $this->pass(fn () => $this->app->make(
             CommandBus::class,
@@ -97,7 +98,7 @@ final class SaveFrameTimesTest extends TestCase
                 CarbonImmutable::now(),
             ),
         ]))), EngineAccessRefused::class);
-        $this->assertSame([], EngineFrameTimeResolver::settledAtFor(['frame-4'])->resolve());
+        $this->assertSame([], $this->settledAt(['frame-4']));
     }
 
     public function test_pruning_a_closed_stack_removes_its_checkpoints(): void
@@ -107,7 +108,7 @@ final class SaveFrameTimesTest extends TestCase
 
         $this->app->make(HookHistoryRetention::class)->prune();
 
-        $this->assertSame([], EngineFrameTimeResolver::settledAtFor(['frame-1', 'frame-2', 'frame-3'])->resolve());
+        $this->assertSame([], $this->settledAt(['frame-1', 'frame-2', 'frame-3']));
     }
 
     private function settleUnderTiming(CarbonImmutable $settledAt): void
@@ -135,4 +136,15 @@ final class SaveFrameTimesTest extends TestCase
     /**
      * @param  Closure(): void  $work
      */
+
+    /**
+     * When each of these frames settled, by frame id.
+     *
+     * @param  list<string>  $frameIds
+     * @return array<string, mixed>
+     */
+    private function settledAt(array $frameIds): array
+    {
+        return EngineFrameTime::query()->whereIn('frame_id', $frameIds)->pluck('settled_at', 'frame_id')->all();
+    }
 }

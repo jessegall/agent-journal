@@ -19,6 +19,7 @@ use Domain\Questions\Enums\QuestionType;
 use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Events\QuestionRequested;
 use Domain\Questions\Exceptions\QuestionRefused;
+use Domain\Questions\Models\Concerns\Relations\QuestionAnswerNoticeRelation;
 use Domain\Questions\Resources\QuestionResource;
 use Domain\Questions\Support\ShownQuestion;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -54,6 +55,7 @@ final class Question extends JournalModel implements AuthoredModel, ProjectOwned
 {
     use Linkable;
     use ProjectMembership;
+    use QuestionAnswerNoticeRelation;
 
     /**
      * @return array<string, string>

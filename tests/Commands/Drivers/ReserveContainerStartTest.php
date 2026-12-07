@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Drivers;
 
-use App\Sessions\Models\SessionTurn;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Agents\Exceptions\StartRefused;
 use App\Bus\Enums\CommandEntry;
 use App\Drivers\Commands\ReserveContainerStart\ReserveContainerStartCommand;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Data\TurnRequest;
+use App\Sessions\Models\SessionTurn;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -27,7 +27,7 @@ final class ReserveContainerStartTest extends TestCase
         $request = TurnRequest::forSession($session, 'Review the draft.', []);
 
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
-        $command = new ReserveContainerStartCommand($request->id, hash('sha256', 'descriptor'));
+        $command = new ReserveContainerStartCommand($request->sessionId, $request->id, hash('sha256', 'descriptor'));
         $this->journal->withSessionDriverLock($session, function () use ($command): void {
             $this->journal->runAsJournal(CommandEntry::DriverWorker, 'container start reservation', $command);
         });
@@ -37,7 +37,7 @@ final class ReserveContainerStartTest extends TestCase
         $this->assertIsString($digest);
         $this->assertSame(64, strlen($digest));
 
-        $changed = new ReserveContainerStartCommand($request->id, hash('sha256', 'changed'));
+        $changed = new ReserveContainerStartCommand($request->sessionId, $request->id, hash('sha256', 'changed'));
         $this->journal->withSessionDriverLock($session, function () use ($changed): void {
             $this->journal->runAsJournal(CommandEntry::DriverWorker, 'container start reservation', $changed);
         });

@@ -9,18 +9,10 @@ use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Bus\Child;
 use App\Records\Models\NumberGroup;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Enums\NumberedName;
-use Domain\Chat\Resolvers\NumberGroupResolver;
-use Domain\Chat\Resolvers\Scopes\NameScope;
 use Generator;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(NumberGroup::class, [new NameScope(NumberedName::Agent->value)])]
 
 /**
  * Starts the agent, then opens the chat between the starter and it, in one transaction.
@@ -28,28 +20,12 @@ use Generator;
 final readonly class StartAgentChatHandler extends ChatCommandHandler
 {
     /**
-     * @param  NumberGroupResolver<NumberGroup>  $agentNames
-     * @param  NumberGroupResolver<NumberGroup>  $chatNames
-     */
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Lock]
-        private NumberGroupResolver $agentNames,
-
-        #[Lock, Scoped([new NameScope(NumberedName::Chat->value)])]
-        private NumberGroupResolver $chatNames,
-
-    ) {}
-
-    /**
      * @return Generator<int, StartAgentCommand|StartChatCommand, mixed, RecordIdentity>
      */
     public function handle(StartAgentChatCommand $command): Generator
     {
-        $agentNumber = $this->agentNames->resolve()->takeNumber();
-        $chatNumber = $this->chatNames->resolve()->takeNumber();
+        $agentNumber = NumberGroup::createForJournal(NumberedName::Agent->value)->takeNumber();
+        $chatNumber = NumberGroup::createForJournal(NumberedName::Chat->value)->takeNumber();
         $start = $command->start->numberedAgent($agentNumber);
         $title = $command->start->title ?? NumberedName::Chat->withNumber($chatNumber);
 

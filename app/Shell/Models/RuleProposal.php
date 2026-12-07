@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Shell\Models;
 
-use App\Shell\Data\ShellRule;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Models\Project;
 use App\Shell\Data\RuleReference;
 use App\Shell\Data\RuleScope;
+use App\Shell\Data\ShellRule;
 use App\Shell\Dtos\ProposedRule;
 use App\Shell\Enums\ProposalStatus;
 use App\Shell\Events\RuleProposalAdopted;
@@ -18,6 +18,7 @@ use App\Shell\Events\RuleProposalApproved;
 use App\Shell\Events\RuleProposalCancelled;
 use App\Shell\Events\RuleProposalRefusedByOwner;
 use App\Shell\Exceptions\RuleProposalRefused;
+use App\Shell\Models\Concerns\Relations\RuleProposalRevisionsRelation;
 use App\Shell\Resources\RuleProposalResource;
 use App\Shell\Support\Casts\RuleScopeCast;
 use App\Support\Eloquent\Concerns\FindsForUpdate;
@@ -64,6 +65,7 @@ final class RuleProposal extends JournalModel implements ProjectOwned, RootModel
     use FindsForUpdate;
     use Linkable;
     use ProjectMembership;
+    use RuleProposalRevisionsRelation;
 
     /**
      * @return array<string, string>

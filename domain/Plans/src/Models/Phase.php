@@ -23,6 +23,8 @@ use Domain\Plans\Dtos\PlanProgress;
 use Domain\Plans\Events\PhaseProgressRecorded;
 use Domain\Plans\Events\PhaseRevisionAdvanced;
 use Domain\Plans\Exceptions\PhaseRevisionChanged;
+use Domain\Plans\Models\Concerns\Relations\PhaseChecksRelation;
+use Domain\Plans\Models\Concerns\Relations\PhasePhaseTasksRelation;
 use Domain\Plans\Resources\PhaseResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -60,6 +62,8 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
     use HasProjectRecordMetadata;
     use Linkable;
     use OrdersById;
+    use PhaseChecksRelation;
+    use PhasePhaseTasksRelation;
     use ProjectMembership;
 
     /**

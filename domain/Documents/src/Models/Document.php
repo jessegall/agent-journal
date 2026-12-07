@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Models;
 
-use PhpOption\Option;
 use App\Actors\ActorReference;
 use App\Actors\Concerns\HasCreator;
 use App\Actors\Contracts\Actor;
@@ -35,6 +34,8 @@ use Domain\Documents\Events\DocumentFirstRevisionSet;
 use Domain\Documents\Events\DocumentPublished;
 use Domain\Documents\Exceptions\DocumentMissing;
 use Domain\Documents\Models\Concerns\CreatedWithAttention;
+use Domain\Documents\Models\Concerns\Relations\DocumentDraftRelation;
+use Domain\Documents\Models\Concerns\Relations\DocumentRevisionsRelation;
 use Domain\Documents\Models\Concerns\Settles;
 use Domain\Documents\Models\Concerns\SharedWithComments;
 use Domain\Documents\Policies\DocumentPolicy;
@@ -49,6 +50,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use PhpOption\Option;
 
 /**
  * @property string $id
@@ -83,6 +85,8 @@ final class Document extends JournalModel implements
     TextContent
 {
     use CreatedWithAttention;
+    use DocumentDraftRelation;
+    use DocumentRevisionsRelation;
     use FindsChangedRecords;
     use HasCreator;
     use HasNumber;

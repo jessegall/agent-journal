@@ -8,10 +8,10 @@ use App\Agents\Commands\SaveFrameTimes\SaveFrameTimesCommand;
 use App\Agents\Dtos\FrameSettlement;
 use App\Agents\Events\StateTypesRequested;
 use App\Agents\Models\Agent;
+use App\Agents\Models\EngineFrameTime;
 use App\Bus\Middleware\GuardTickOrigin;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Dtos\ProjectSelection;
-use App\Resolvers\Agents\EngineFrameTimeResolver;
 use App\Sessions\Commands\CertifyPassedStops\CertifyPassedStopsCommand;
 use App\States\Data\StackTarget;
 use App\States\Engine\Engine\EnginePass;
@@ -46,7 +46,7 @@ final class GuardTickOriginTest extends TestCase
     use BuildsTickingStacks;
     use CommitsHookRecords;
 
-    private const array TABLES = ['agents', 'agent_sessions', 'agent_stacks', 'engine_frame_times'];
+    private const array TABLES = ['agents', 'agent_sessions', 'agent_stacks', 'engine_diagnostics', 'engine_frame_times'];
 
     private const int SECOND = 1_000_000_000;
 
@@ -90,8 +90,8 @@ final class GuardTickOriginTest extends TestCase
 
         $this->passAt(0.0);
 
-        $this->assertArrayHasKey('effect-of-a', EngineFrameTimeResolver::settledAtFor(['effect-of-a'])->resolve());
-        $this->assertSame([], EngineFrameTimeResolver::settledAtFor(['a'])->resolve());
+        $this->assertArrayHasKey('effect-of-a', $this->settledAt(['effect-of-a']));
+        $this->assertSame([], $this->settledAt(['a']));
         $this->assertFalse($this->app->make(FrameBaselineClock::class)->has('a'));
     }
 
@@ -106,7 +106,7 @@ final class GuardTickOriginTest extends TestCase
 
         $this->passAt(0.0);
 
-        $this->assertSame([], EngineFrameTimeResolver::settledAtFor(['effect-of-a'])->resolve());
+        $this->assertSame([], $this->settledAt(['effect-of-a']));
         $this->assertSame(['a'], array_map(fn ($subject) => $subject->subjectId(), $this->guard->checked));
         $this->assertTrue($this->app->make(FrameBaselineClock::class)->has('a'));
     }
@@ -137,5 +137,16 @@ final class GuardTickOriginTest extends TestCase
         $start = $this->clock->nanoseconds();
 
         $this->app->make(EnginePass::class)->run(fn () => $this->app->make(TickDelivery::class)->deliver($start));
+    }
+
+    /**
+     * When each of these frames settled, by frame id.
+     *
+     * @param  list<string>  $frameIds
+     * @return array<string, mixed>
+     */
+    private function settledAt(array $frameIds): array
+    {
+        return EngineFrameTime::query()->whereIn('frame_id', $frameIds)->pluck('settled_at', 'frame_id')->all();
     }
 }

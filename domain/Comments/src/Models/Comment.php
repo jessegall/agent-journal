@@ -18,6 +18,7 @@ use Domain\Comments\Data\TextAnchor;
 use Domain\Comments\Dtos\CommentSubmission;
 use Domain\Comments\Events\CommentPosted;
 use Domain\Comments\Exceptions\CommentImmutable;
+use Domain\Comments\Models\Concerns\Relations\CommentAnchorRelation;
 use Domain\Comments\Resources\CommentResource;
 use Domain\Comments\Support\Exceptions\SubmissionKeyConflict;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -46,6 +47,7 @@ use Override;
  */
 final class Comment extends JournalModel implements RootModel, Shareable
 {
+    use CommentAnchorRelation;
     use Linkable;
 
     public const null UPDATED_AT = null;

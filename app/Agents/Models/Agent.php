@@ -4,14 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
-use App\Support\Data\RecordIdentity;
-use App\Skills\Models\SkillReadEntry;
 use App\Actors\ActorReference;
-use App\Projects\Exceptions\ModelMissing;
-use PhpOption\Option;
-use App\Projects\Exceptions\ProjectFolderRefused;
-use App\Projects\Dtos\ProjectWorkspace;
-use App\Agents\Models\AgentRestart;
 use App\Actors\Concerns\HasDefaultInbox;
 use App\Actors\Contracts\DefaultInboxHolder;
 use App\Actors\Contracts\RecipientActor;
@@ -26,6 +19,16 @@ use App\Agents\Events\AgentRenamed;
 use App\Agents\Events\AgentRetired;
 use App\Agents\Events\AgentRuntimeAdopted;
 use App\Agents\Exceptions\DispatchSettingRefused;
+use App\Agents\Models\Concerns\Relations\AgentFocusRelation;
+use App\Agents\Models\Concerns\Relations\AgentInboxMembershipsRelation;
+use App\Agents\Models\Concerns\Relations\AgentLatestSessionRelation;
+use App\Agents\Models\Concerns\Relations\AgentOpenRestartRelation;
+use App\Agents\Models\Concerns\Relations\AgentProjectRecordsRelation;
+use App\Agents\Models\Concerns\Relations\AgentRestartsRelation;
+use App\Agents\Models\Concerns\Relations\AgentRunningToolRelation;
+use App\Agents\Models\Concerns\Relations\AgentScriptEditorBindingsRelation;
+use App\Agents\Models\Concerns\Relations\AgentSkillReadsRelation;
+use App\Agents\Models\Concerns\Relations\AgentStartChoiceRelation;
 use App\Agents\Policies\AgentPolicy;
 use App\Agents\Resources\AgentResource;
 use App\Assignments\Contracts\Assignee;
@@ -38,13 +41,18 @@ use App\Profiles\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectSelection;
+use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Enums\WorkspaceMode;
+use App\Projects\Exceptions\ModelMissing;
+use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\Project;
 use App\Sessions\Exceptions\AgentNotAvailable;
+use App\Skills\Models\SkillReadEntry;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Concerns\OrdersByCreation;
 use App\Support\Concerns\OrdersById;
 use App\Support\Concerns\ParticipatesInMessages;
+use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\Contracts\EventSource;
 use App\Support\Eloquent\Contracts\RootModel;
@@ -60,6 +68,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Override;
 use PhpOption\None;
+use PhpOption\Option;
 
 /**
  * @property string $id
@@ -99,6 +108,16 @@ final class Agent extends JournalModel implements
     RecipientActor,
     RootModel
 {
+    use AgentFocusRelation;
+    use AgentInboxMembershipsRelation;
+    use AgentLatestSessionRelation;
+    use AgentOpenRestartRelation;
+    use AgentProjectRecordsRelation;
+    use AgentRestartsRelation;
+    use AgentRunningToolRelation;
+    use AgentScriptEditorBindingsRelation;
+    use AgentSkillReadsRelation;
+    use AgentStartChoiceRelation;
     use HasDefaultInbox;
     use HasProjectColumn;
     use Linkable;
@@ -459,6 +478,8 @@ final class Agent extends JournalModel implements
      */
     public function desiredWorkspaces(): array
     {
+        $this->loadMissing('projectRecords.readyFolder');
+
         return array_values(array_map(self::workspaceOf(...), $this->projectRecords->all()));
     }
 

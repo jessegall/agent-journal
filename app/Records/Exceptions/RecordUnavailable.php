@@ -12,6 +12,7 @@ use App\States\Engine\Enums\RefusalCode;
 use App\Support\Data\RecordIdentity;
 use App\Support\Exceptions\Concerns\ThrowsLater;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -43,6 +44,18 @@ final class RecordUnavailable extends RuntimeException implements CodedRefusal, 
     public static function forMissing(ModelMissing $missing): self
     {
         return self::forModel($missing->model, $missing->id);
+    }
+
+    /**
+     * A child its parent does not have, read with findOrFail through the parent's relation, worded like forActor.
+     *
+     * @param  ModelNotFoundException<Model>  $missing
+     */
+    public static function forNotFound(ModelNotFoundException $missing): self
+    {
+        $ids = implode(', ', array_map(strval(...), $missing->getIds()));
+
+        return self::forModel($missing->getModel(), $ids);
     }
 
     /**

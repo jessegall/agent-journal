@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sessions\Models;
 
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Mcp\Concerns\Linkable;
 use App\Scripts\Dtos\StopCheckReference;
 use App\Sessions\Dtos\StartPolicy;
@@ -13,10 +12,12 @@ use App\Sessions\Enums\StopCheckStatus;
 use App\Sessions\Events\StopCheckCertified;
 use App\Sessions\Events\StopCheckOpened;
 use App\Sessions\Events\StopCheckSettled;
+use App\Sessions\Models\Concerns\Relations\StopCheckResultsRelation;
 use App\Sessions\Resources\StopCheckResource;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\AgentSessionScope;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -49,6 +50,7 @@ final class StopCheck extends JournalModel implements RootModel
 {
     use Linkable;
     use OrdersById;
+    use StopCheckResultsRelation;
 
     /**
      * The workspace generation every attempt is asked under until the host counts the changes it admits.

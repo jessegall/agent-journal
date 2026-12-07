@@ -51,6 +51,13 @@ use Domain\Plans\Exceptions\PlanRevisionChanged;
 use Domain\Plans\Exceptions\PlanUnderReview;
 use Domain\Plans\Exceptions\PlanUnfinishedTaskRefusal;
 use Domain\Plans\Exceptions\StartRefused;
+use Domain\Plans\Models\Concerns\Relations\PlanCurrentApprovalRelation;
+use Domain\Plans\Models\Concerns\Relations\PlanLatestApprovalRelation;
+use Domain\Plans\Models\Concerns\Relations\PlanLatestReviewRelation;
+use Domain\Plans\Models\Concerns\Relations\PlanPhasesRelation;
+use Domain\Plans\Models\Concerns\Relations\PlanPhaseTasksRelation;
+use Domain\Plans\Models\Concerns\Relations\PlanRequestedReviewRelation;
+use Domain\Plans\Models\Concerns\Relations\PlanReviewEditionsRelation;
 use Domain\Plans\Policies\PlanPolicy;
 use Domain\Plans\Resources\PlanResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -120,6 +127,13 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
     use HasRecordDescription;
     use Linkable;
     use OrdersById;
+    use PlanCurrentApprovalRelation;
+    use PlanLatestApprovalRelation;
+    use PlanLatestReviewRelation;
+    use PlanPhasesRelation;
+    use PlanPhaseTasksRelation;
+    use PlanRequestedReviewRelation;
+    use PlanReviewEditionsRelation;
     use ProjectMembership;
 
     /**

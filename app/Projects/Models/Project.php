@@ -6,6 +6,7 @@ namespace App\Projects\Models;
 
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Events\ProjectCreated;
+use App\Projects\Models\Concerns\Relations\ProjectLinkedFolderRelation;
 use App\Projects\Resources\ProjectResource;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Contracts\RootModel;
@@ -32,6 +33,7 @@ use Illuminate\Support\Str;
 final class Project extends JournalModel implements RootModel
 {
     use Linkable;
+    use ProjectLinkedFolderRelation;
 
     /**
      * The folder every project is mounted under in an agent's container.
@@ -157,7 +159,6 @@ final class Project extends JournalModel implements RootModel
     {
         $query->whereHas('linkedFolder', static fn (Builder $folder) => $folder->withKeyDigest($digest));
     }
-
 
     /**
      * @param  Builder<self>  $query

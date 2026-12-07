@@ -20,6 +20,7 @@ use Domain\Problems\Enums\ProblemTransitionType;
 use Domain\Problems\Enums\ProblemType;
 use Domain\Problems\Events\ProblemChanged;
 use Domain\Problems\Exceptions\ProblemRefused;
+use Domain\Problems\Models\Concerns\Relations\ProblemIgnoresRelation;
 use Domain\Problems\Resources\ProblemResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -55,6 +56,7 @@ use PhpOption\Option;
 final class Problem extends JournalModel implements RootModel
 {
     use Linkable;
+    use ProblemIgnoresRelation;
 
     /**
      * @return array<string, string>

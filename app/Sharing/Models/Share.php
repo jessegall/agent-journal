@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace App\Sharing\Models;
 
-use App\Records\Models\Link;
-use Illuminate\Support\Collection;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\Numbered;
+use App\Records\Models\Link;
 use App\Sharing\Concerns\BelongsToOneRoot;
 use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Events\ShareActivated;
@@ -26,6 +24,7 @@ use App\Sharing\Events\ShareScopeChanged;
 use App\Sharing\Exceptions\ShareEndInvalid;
 use App\Sharing\Exceptions\ShareGatewayUnavailable;
 use App\Sharing\Exceptions\ShareRetryRefused;
+use App\Sharing\Models\Concerns\Relations\ShareMembersRelation;
 use App\Sharing\Policies\SharingPolicy;
 use App\Sharing\Resources\ShareResource;
 use App\Sharing\Support\Share\ShareGrant;
@@ -49,6 +48,8 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 use PhpOption\None;
 use PhpOption\Option;
 
@@ -93,6 +94,7 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
     use Linkable;
     use OrdersById;
     use ProjectOrGlobalMembership;
+    use ShareMembersRelation;
 
     /**
      * The most live, unexpired shares an installation holds at once.

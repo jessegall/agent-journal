@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
-use App\Sessions\Models\SessionTurn;
 use App\Agents\Commands\FailTurn\FailTurnCommand;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Bus\Enums\CommandEntry;
@@ -12,6 +11,7 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\TurnStatus;
+use App\Sessions\Models\SessionTurn;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -31,7 +31,7 @@ final class FailTurnTest extends TestCase
         $request = TurnRequest::forSession($session, 'Go on.', []);
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
 
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand($request->id));
+        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand($request->sessionId, $request->id));
 
         $this->assertSame(SessionTurnStatus::Failed, SessionTurn::query()->find($request->id)?->status);
         $this->assertSame(TurnStatus::Failed, $session->refresh()->turn_status);
@@ -42,7 +42,7 @@ final class FailTurnTest extends TestCase
     {
         $this->journal->owner()->createAgent('Main');
 
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand('01jnoturn000000000000000000'));
+        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand($this->journal->sessionOf('Main')->id, '01jnoturn000000000000000000'));
 
         $this->assertSame(TurnStatus::Idle, $this->journal->sessionOf('Main')->refresh()->turn_status);
     }

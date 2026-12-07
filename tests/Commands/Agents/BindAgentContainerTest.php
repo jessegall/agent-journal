@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
-use App\Sessions\Models\SessionTurn;
 use App\Agents\Commands\BindAgentContainer\BindAgentContainerCommand;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Bus\Enums\CommandEntry;
 use App\Drivers\Commands\ReserveContainerStart\ReserveContainerStartCommand;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
+use App\Sessions\Models\SessionTurn;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -34,9 +34,9 @@ final class BindAgentContainerTest extends TestCase
 
     private function bind(TurnRequest $request): void
     {
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new ReserveContainerStartCommand($request->id, hash('sha256', 'descriptor')));
-        $first = new BindAgentContainerCommand($request->id, 'first-container');
-        $other = new BindAgentContainerCommand($request->id, 'other-container');
+        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new ReserveContainerStartCommand($request->sessionId, $request->id, hash('sha256', 'descriptor')));
+        $first = new BindAgentContainerCommand($request->sessionId, $request->id, 'first-container');
+        $other = new BindAgentContainerCommand($request->sessionId, $request->id, 'other-container');
 
         $this->assertTrue($this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', $first)->get());
         $this->assertTrue($this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', $first)->get());

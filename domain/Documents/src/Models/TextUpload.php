@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Models;
 
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
@@ -21,9 +20,11 @@ use Domain\Documents\Exceptions\UploadChunkConflict;
 use Domain\Documents\Exceptions\UploadExpired;
 use Domain\Documents\Exceptions\UploadIncomplete;
 use Domain\Documents\Exceptions\UploadInvalid;
+use Domain\Documents\Models\Concerns\Relations\TextUploadChunksRelation;
 use Domain\Documents\Resources\TextUploadResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use PhpOption\Option;
 
 /**
@@ -46,6 +47,7 @@ final class TextUpload extends JournalModel implements ProjectOwned, RootModel
 {
     use Linkable;
     use ProjectMembership;
+    use TextUploadChunksRelation;
 
     public const string SESSION_SCOPE = 'upload_session';
 

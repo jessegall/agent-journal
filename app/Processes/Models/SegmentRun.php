@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Models;
 
-use App\Processes\Enums\PositionPurpose;
-use PhpOption\Option;
-use Illuminate\Database\Eloquent\Relations\HasOne;
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Agents\Dtos\EvidenceRange;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Data\RunStatus;
@@ -16,6 +12,7 @@ use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\CaptureStatus;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\OutputStream;
+use App\Processes\Enums\PositionPurpose;
 use App\Processes\Enums\SegmentEndType;
 use App\Processes\Events\SegmentRunCaptured;
 use App\Processes\Events\SegmentRunCaptureMarked;
@@ -27,10 +24,15 @@ use App\Processes\Events\SegmentRunSpawnFailed;
 use App\Processes\Events\SegmentRunStarted;
 use App\Processes\Events\SegmentRunStopped;
 use App\Processes\Exceptions\SegmentTransitionRefused;
+use App\Processes\Models\Concerns\Relations\SegmentRunAssessmentsRelation;
+use App\Processes\Models\Concerns\Relations\SegmentRunChunksRelation;
+use App\Processes\Models\Concerns\Relations\SegmentRunLatestAssessmentRelation;
+use App\Processes\Models\Concerns\Relations\SegmentRunPositionsRelation;
 use App\Processes\Resources\SegmentRunResource;
 use App\Shell\Enums\EvidenceSource;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Concerns\FindsForUpdate;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -39,6 +41,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use PhpOption\Option;
 
 /**
  * @property string $id
@@ -76,6 +80,10 @@ final class SegmentRun extends JournalModel implements RootModel
 {
     use FindsForUpdate;
     use Linkable;
+    use SegmentRunAssessmentsRelation;
+    use SegmentRunChunksRelation;
+    use SegmentRunLatestAssessmentRelation;
+    use SegmentRunPositionsRelation;
 
     /**
      * @var array<string, mixed>
@@ -338,6 +346,8 @@ final class SegmentRun extends JournalModel implements RootModel
      */
     public function currentAssessment(): Option
     {
+        $this->loadMissing('latestAssessment');
+
         return Option::fromValue($this->latestAssessment);
     }
 

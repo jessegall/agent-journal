@@ -10,6 +10,7 @@ use App\Projects\Exceptions\ModelMissing;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Resolver\Exceptions\ScopedModelMissing;
 use Closure;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 /**
  * Answers a row a model could not find as the command's refusal: the record does not exist or is not available to the
@@ -25,6 +26,8 @@ final readonly class RefuseMissingModel implements CommandMiddleware
             throw RecordUnavailable::forMissing($missing);
         } catch (ScopedModelMissing $missing) {
             throw RecordUnavailable::inScope($missing->model);
+        } catch (ModelNotFoundException $missing) {
+            throw RecordUnavailable::forNotFound($missing);
         }
     }
 }

@@ -28,18 +28,16 @@ final class RequestProjectRemovalTest extends TestCase
      */
     private const array TABLES = ['agent_stacks', 'shell_receipts'];
 
-    private const string PROJECT = '01m7y41pesrb3jvbxmhd5ssfer';
-
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->journal->owner()->agent('Writer');
+        $this->journal->owner()->agent('Writer')->project('Orchard');
     }
 
     public function test_a_project_nobody_holds_is_allowed_to_change(): void
     {
-        $this->journal->asSystem(new RequestProjectRemovalCommand(self::PROJECT));
+        $this->journal->asSystem(new RequestProjectRemovalCommand($this->journal->projectCalled('Orchard')->id));
 
         $this->addToAssertionCount(1);
     }
@@ -49,13 +47,13 @@ final class RequestProjectRemovalTest extends TestCase
         $writer = $this->journal->agentCalled('Writer');
         $this->journal->pushState('Writer', $this->app->make(StateBuilder::class)->makeAs(ProjectState::class, new ProjectStart(
             new StackTarget($writer->id, $this->journal->sessionOf('Writer')->id),
-            self::PROJECT,
+            $this->journal->projectCalled('Orchard')->id,
             '/projects/orchard',
             0,
         )));
 
         $this->assertThrows(
-            fn () => $this->journal->asSystem(new RequestProjectRemovalCommand(self::PROJECT)),
+            fn () => $this->journal->asSystem(new RequestProjectRemovalCommand($this->journal->projectCalled('Orchard')->id)),
             fn (ProjectInUse $refusal) => $refusal->agentNames === ["{$writer->name} ({$writer->id})"],
         );
     }

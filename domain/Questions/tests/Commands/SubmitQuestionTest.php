@@ -40,7 +40,7 @@ final class SubmitQuestionTest extends TestCase
     public function test_an_open_question_keeps_its_text_asker_and_target(): void
     {
         $text = 'Which database?';
-        $questionId = $this->journal->run($this->questionCommand($text, QuestionType::Open))->get();
+        $questionId = $this->journal->run($this->questionCommand($text, QuestionType::Open))->get()->id;
 
         $question = Question::query()->findOrFail($questionId);
 
@@ -59,7 +59,7 @@ final class SubmitQuestionTest extends TestCase
     {
         $questionId = $this->journal->run(
             $this->questionCommand('Which database?', QuestionType::Choice, [' Postgres ', 'SQLite']),
-        )->get();
+        )->get()->id;
 
         $this->assertSame(['Postgres', 'SQLite'], Question::query()->findOrFail($questionId)->options);
     }

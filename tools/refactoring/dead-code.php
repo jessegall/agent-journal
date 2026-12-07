@@ -252,7 +252,7 @@ function codeOnlyTestsUse(array $scanned, array $testFiles, array $files, array 
         $findings[] = "{$file}:{$type}";
     }
 
-    foreach ($files as $file) {
+    foreach (array_filter($files, isWrittenByHand(...)) as $file) {
         foreach ($scanned[$file] as $facts) {
             foreach ($facts['declarations'] as [$line, $owner, $member]) {
                 if (($owner === '' || ! isset($dead[$owner]))
@@ -268,6 +268,15 @@ function codeOnlyTestsUse(array $scanned, array $testFiles, array $files, array 
     sort($findings);
 
     return $findings;
+}
+
+/**
+ * Whether a person wrote the file: a relation trait that tools/refactoring/relation-traits.php writes holds every read
+ * of its relation, used or not, so its methods are never dead.
+ */
+function isWrittenByHand(string $file): bool
+{
+    return ! str_contains($file, '/Concerns/Relations/');
 }
 
 /** @param list<string> $users */

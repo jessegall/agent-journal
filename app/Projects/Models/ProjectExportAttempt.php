@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Projects\Models;
 
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Enums\FolderReportStatus;
@@ -12,9 +11,11 @@ use App\Projects\Enums\ProjectExportAttemptStatus;
 use App\Projects\Events\ProjectExportAttemptChanged;
 use App\Projects\Exceptions\FolderReportRefused;
 use App\Projects\Exceptions\ProjectFolderRefused;
+use App\Projects\Models\Concerns\Relations\ProjectExportAttemptLinkedFolderRelation;
 use App\Projects\Resources\ProjectExportAttemptResource;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\BelongsToOneActor;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -48,6 +49,7 @@ final class ProjectExportAttempt extends JournalModel implements RootModel
 {
     use BelongsToOneActor;
     use Linkable;
+    use ProjectExportAttemptLinkedFolderRelation;
 
     /**
      * How long the script may take to report, and then the owner to confirm what it reported.

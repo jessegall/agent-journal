@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
-use App\Sessions\Models\SessionTurn;
 use App\Agents\Commands\BindAgentContainer\BindAgentContainerCommand;
 use App\Agents\Commands\ClaimContainerStart\ClaimContainerStartCommand;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
@@ -12,6 +11,7 @@ use App\Bus\Enums\CommandEntry;
 use App\Drivers\Commands\ReserveContainerStart\ReserveContainerStartCommand;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
+use App\Sessions\Models\SessionTurn;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -35,10 +35,10 @@ final class ClaimContainerStartTest extends TestCase
 
     private function claim(TurnRequest $request): void
     {
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new ReserveContainerStartCommand($request->id, hash('sha256', 'descriptor')));
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new BindAgentContainerCommand($request->id, 'first-container'));
-        $claim = new ClaimContainerStartCommand($request->id, 'first-container');
-        $other = new ClaimContainerStartCommand($request->id, 'other-container');
+        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new ReserveContainerStartCommand($request->sessionId, $request->id, hash('sha256', 'descriptor')));
+        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new BindAgentContainerCommand($request->sessionId, $request->id, 'first-container'));
+        $claim = new ClaimContainerStartCommand($request->sessionId, $request->id, 'first-container');
+        $other = new ClaimContainerStartCommand($request->sessionId, $request->id, 'other-container');
 
         $this->assertFalse($this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', $other)->get());
         $this->assertTrue($this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', $claim)->get());

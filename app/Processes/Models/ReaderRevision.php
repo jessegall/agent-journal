@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace App\Processes\Models;
 
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Exceptions\RevisionImmutable;
 use App\Processes\Models\Concerns\HasReaderRequest;
+use App\Processes\Models\Concerns\Relations\ReaderRevisionProofsRelation;
 use App\Processes\Resources\ReaderRevisionResource;
 use App\Projects\Contracts\ProjectOwned;
 use App\Shell\Data\ReaderDefinition;
 use App\Shell\Models\ShellRequest;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
@@ -44,6 +45,7 @@ final class ReaderRevision extends JournalModel implements ProjectOwned, RootMod
     use HasReaderRequest;
     use Linkable;
     use ProjectMembership;
+    use ReaderRevisionProofsRelation;
 
     public const null UPDATED_AT = null;
 

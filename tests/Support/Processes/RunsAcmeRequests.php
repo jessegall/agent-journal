@@ -97,7 +97,7 @@ trait RunsAcmeRequests
         return $this->journal->runAsStart(
             $this->start,
             new ProposeReaderCommand($this->requestId, declarationRevision: 1, definition: $definition),
-        )->get();
+        )->get()->id;
     }
 
     /**

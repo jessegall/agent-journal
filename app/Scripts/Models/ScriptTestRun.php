@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace App\Scripts\Models;
 
-use App\Profiles\Models\ProfileRevisionRetirement;
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Access\Data\AccessPolicy;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Data\ProfileAuthorization;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Models\ProfileDraft;
+use App\Profiles\Models\ProfileRevisionRetirement;
 use App\Profiles\ProfileKey;
 use App\Scripts\Data\CompiledScript;
 use App\Scripts\Data\ScriptScenario;
@@ -20,8 +19,10 @@ use App\Scripts\Data\ScriptTestFrame;
 use App\Scripts\Data\ScriptTestResult;
 use App\Scripts\Events\ScriptTestProgressed;
 use App\Scripts\Events\ScriptTestQueued;
+use App\Scripts\Models\Concerns\Relations\ScriptTestRunStepsRelation;
 use App\Scripts\Resources\ScriptTestRunResource;
 use App\Support\Eloquent\Casts\StringValueCast;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -48,6 +49,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 final class ScriptTestRun extends JournalModel implements RootModel
 {
     use Linkable;
+    use ScriptTestRunStepsRelation;
 
     protected function casts(): array
     {

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
-use App\Sessions\Models\SessionTurn;
 use App\Agents\Commands\FailAgentRestart\FailAgentRestartCommand;
 use App\Agents\Commands\KillAgentRun\KillAgentRunCommand;
 use App\Agents\Commands\RestartAgent\RestartAgentCommand;
@@ -14,8 +13,10 @@ use App\Agents\Enums\RestartStage;
 use App\Agents\Models\AgentRestart;
 use App\Bus\Enums\CommandEntry;
 use App\Sessions\Data\TurnRequest;
+use App\Sessions\Models\SessionTurn;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
+use Tests\Support\Docker\AgentContainerRecording;
 use Tests\TestCase;
 
 /**
@@ -35,6 +36,7 @@ final class KillAgentRunTest extends TestCase
     {
         parent::setUp();
 
+        new AgentContainerRecording()->install();
         $this->journal->owner()->agent('Main');
         $request = TurnRequest::forSession($this->journal->sessionCalled('Main'), 'Go on.', []);
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
@@ -44,7 +46,7 @@ final class KillAgentRunTest extends TestCase
 
     public function test_the_turns_run_is_ended_and_the_restart_is_stopping(): void
     {
-        $this->journal->asOwner(new KillAgentRunCommand($this->restartId));
+        $this->journal->asOwner(new KillAgentRunCommand($this->agentId, $this->restartId));
 
         $restart = AgentRestart::query()->sole();
         $this->assertSame(RestartStage::Stopping, $restart->stage);
@@ -55,7 +57,7 @@ final class KillAgentRunTest extends TestCase
     {
         $this->journal->asOwner(new FailAgentRestartCommand($this->agentId, $this->restartId, 'gone'));
 
-        $this->journal->asOwner(new KillAgentRunCommand($this->restartId));
+        $this->journal->asOwner(new KillAgentRunCommand($this->agentId, $this->restartId));
 
         $this->assertNull(AgentRestart::query()->sole()->kill_requested_at);
     }

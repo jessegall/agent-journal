@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Agents;
 
-use App\Resolvers\Sessions\TurnDispatchResolver;
 use App\Agents\Commands\AdmitTurnDispatch\AdmitTurnDispatchCommand;
 use App\Agents\Commands\ClaimTurnStart\ClaimTurnStartCommand;
 use App\Agents\Commands\ConfirmTurnStart\ConfirmTurnStartCommand;
@@ -22,6 +21,7 @@ use App\Drivers\Enums\AgentContainerAccess;
 use App\Drivers\Exceptions\TerminalStartRefused;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Sessions\TurnDispatchResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionDriverLock;
 use App\Support\Resolver\Attributes\Resolver;
@@ -61,7 +61,7 @@ final readonly class TurnStartService
         $this->requestLocks->lock("turn-dispatch:{$requestId}", fn () => $this->startDispatched($requestId, $claim));
     }
 
-    private function startReserved(string $requestId): void
+    public function startReserved(string $requestId): void
     {
         $turn = TurnDispatchResolver::one($requestId)->resolve()->turn;
 

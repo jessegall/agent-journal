@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace App\Sessions\Models;
 
-use App\Sessions\Models\SessionTurn;
-use Illuminate\Database\Eloquent\Relations\HasOne;
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Mcp\Concerns\Linkable;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Events\TurnDispatchClaimed;
 use App\Sessions\Events\TurnDispatchFinished;
 use App\Sessions\Events\TurnDispatchPostponed;
+use App\Sessions\Models\Concerns\Relations\TurnDispatchTurnRelation;
 use App\Sessions\Resources\TurnDispatchResource;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
 /**
@@ -40,6 +40,7 @@ final class TurnDispatch extends JournalModel implements RootModel
 {
     use InsertsAbsentRecords;
     use Linkable;
+    use TurnDispatchTurnRelation;
 
     /**
      * How long a claim holds a dispatch before the dispatcher may take it again: longer than any start, image builds

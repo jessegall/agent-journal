@@ -86,7 +86,7 @@ final class RegisterTerminalSessionTest extends TestCase
     private function register(string $model): string
     {
         $digest = SessionToken::digestOf(self::TOKEN);
-        $command = new RegisterTerminalSessionCommand($this->folder->id, 'claude', 'Shop chat', 'tty-a1b2', $digest, $model, 'low');
+        $command = new RegisterTerminalSessionCommand($this->folder->project_id, 'claude', 'Shop chat', 'tty-a1b2', $digest, $model, 'low');
 
         $registration = $this->journal->runAsJournal(CommandEntry::TerminalLink, 'terminal registration', $command)->get();
 

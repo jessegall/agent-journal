@@ -15,6 +15,9 @@ use App\Inboxes\Events\InboxNameBound;
 use App\Inboxes\Events\InboxOpened;
 use App\Inboxes\Events\InboxRemovalRequested;
 use App\Inboxes\Events\InboxRenamed;
+use App\Inboxes\Models\Concerns\Relations\InboxActiveMembersRelation;
+use App\Inboxes\Models\Concerns\Relations\InboxMemberSetRelation;
+use App\Inboxes\Models\Concerns\Relations\InboxMembersRelation;
 use App\Inboxes\Resources\InboxResource;
 use App\Mcp\Concerns\Linkable;
 use App\Support\Assign\AssigneeIdentity;
@@ -50,6 +53,9 @@ use PhpOption\Option;
 #[Table('inboxes')]
 class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
 {
+    use InboxActiveMembersRelation;
+    use InboxMemberSetRelation;
+    use InboxMembersRelation;
     use Linkable;
     use OrdersById;
 

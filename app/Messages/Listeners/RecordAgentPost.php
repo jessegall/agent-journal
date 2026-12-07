@@ -12,7 +12,6 @@ use App\Bus\Contracts\Events\Listener;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Events\MessageSent;
 use App\Resolvers\Inboxes\InboxResolver;
-use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Records an agent's message into an inbox a user is attached to as a post in the agent's activity, under the
@@ -21,13 +20,6 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class RecordAgentPost implements Listener
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private InboxResolver $inbox,
-
-        // ----------[ Dependencies ]----------
 
         private ActivityLog $activity,
 
@@ -39,13 +31,17 @@ final readonly class RecordAgentPost implements Listener
             return;
         }
 
-        $hasUser = InboxResolver::one($fact->inboxId)->resolve()->activeActorsOfType(User::class) !== [];
+        $inbox = InboxResolver::option($fact->inboxId)->resolve()->filter(self::hasUser(...));
 
-        if (! $hasUser) {
+        if ($inbox->isEmpty()) {
             return;
         }
 
-        $inbox = $this->inbox->one($fact->inboxId)->resolve();
-        $this->activity->record($fact->sender, ActivityType::Posted, $inbox->label);
+        $this->activity->record($fact->sender, ActivityType::Posted, $inbox->get()->label);
+    }
+
+    private static function hasUser(Inbox $inbox): bool
+    {
+        return $inbox->activeActorsOfType(User::class) !== [];
     }
 }

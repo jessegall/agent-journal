@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
-use App\Sessions\Models\SessionTurn;
 use App\Agents\Commands\ClaimTurnStart\ClaimTurnStartCommand;
 use App\Agents\Commands\FailTurn\FailTurnCommand;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
@@ -17,6 +16,7 @@ use App\Profiles\ProfileKey;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
+use App\Sessions\Models\SessionTurn;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -37,7 +37,7 @@ final class ClaimTurnStartTest extends TestCase
         $this->journal->asOwner(new RevokeProfilesCommand([ProfileKey::fromString('agent')]));
 
         $this->journal->withSessionDriverLock($this->sessionFor($request), function () use ($request): void {
-            $claimed = $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new ClaimTurnStartCommand($request->id))->get();
+            $claimed = $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new ClaimTurnStartCommand($request->sessionId, $request->id))->get();
             $this->assertFalse($claimed);
         });
         $this->assertNotSame(SessionTurnStatus::Running, SessionTurn::query()->find($request->id)?->status);
@@ -47,7 +47,7 @@ final class ClaimTurnStartTest extends TestCase
     {
         $request = $this->admitted($this->journal->owner()->createAgent('Main')->id);
 
-        $claim = new ClaimTurnStartCommand($request->id);
+        $claim = new ClaimTurnStartCommand($request->sessionId, $request->id);
         $this->journal->withSessionDriverLock($this->sessionFor($request), function () use ($claim): void {
             $claimed = $this->journal->runAsJournal(CommandEntry::DriverWorker, TurnStartService::CLAIM_ENTRY, $claim);
             $this->assertTrue($claimed->get());
@@ -61,10 +61,10 @@ final class ClaimTurnStartTest extends TestCase
     public function test_a_turn_past_its_reservation_starts_nothing(): void
     {
         $request = $this->admitted($this->journal->owner()->createAgent('Main')->id);
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand($request->id));
+        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand($request->sessionId, $request->id));
 
         $this->journal->withSessionDriverLock($this->sessionFor($request), function () use ($request): void {
-            $this->assertFalse($this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new ClaimTurnStartCommand($request->id))->get());
+            $this->assertFalse($this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new ClaimTurnStartCommand($request->sessionId, $request->id))->get());
         });
 
         $this->assertSame(SessionTurnStatus::Failed, SessionTurn::query()->find($request->id)?->status);
@@ -78,7 +78,7 @@ final class ClaimTurnStartTest extends TestCase
         $this->expectException(TerminalStartRefused::class);
 
         $this->journal->withSessionDriverLock($session, function () use ($request): void {
-            $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new ClaimTurnStartCommand($request->id));
+            $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new ClaimTurnStartCommand($request->sessionId, $request->id));
         });
     }
 

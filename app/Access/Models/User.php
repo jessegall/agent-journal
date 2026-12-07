@@ -4,17 +4,18 @@ declare(strict_types=1);
 
 namespace App\Access\Models;
 
-use App\Actors\PresenceWindow;
-use App\Sessions\Models\UserPresence;
-use Illuminate\Database\Eloquent\Relations\HasOne;
+use App\Access\Models\Concerns\Relations\UserInboxMembershipsRelation;
+use App\Access\Models\Concerns\Relations\UserPresenceRelation;
 use App\Actors\Concerns\HasDefaultInbox;
 use App\Actors\Contracts\DefaultInboxHolder;
 use App\Actors\Contracts\RecipientActor;
+use App\Actors\PresenceWindow;
 use App\Assignments\Contracts\Assignee;
 use App\Inboxes\Models\InboxMember;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
+use App\Sessions\Models\UserPresence;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Concerns\ParticipatesInMessages;
 use App\Support\Eloquent\Concerns\BuildsJournalQueries;
@@ -31,6 +32,7 @@ use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Notifications\DatabaseNotificationCollection;
@@ -96,6 +98,8 @@ class User extends Authenticatable implements
     use ParticipatesInMessages;
     use PasskeyAuthenticatable;
     use TwoFactorAuthenticatable;
+    use UserInboxMembershipsRelation;
+    use UserPresenceRelation;
 
     /**
      * Get the attributes that should be cast.

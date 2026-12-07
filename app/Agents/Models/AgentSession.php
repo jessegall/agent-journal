@@ -4,20 +4,24 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
-use App\Profiles\Models\ProfileRevisionRetirement;
-use App\Sessions\Data\SessionProjectVersion;
-use App\Sessions\Models\SessionProject;
-use App\Agents\Exceptions\StartRefused;
-use App\Sessions\Models\SessionPolicy;
-use PhpOption\Option;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Actors\PresenceWindow;
 use App\Agents\Events\SessionDepartureRequested;
+use App\Agents\Exceptions\StartRefused;
+use App\Agents\Models\Concerns\Relations\AgentSessionLiveTurnRelation;
+use App\Agents\Models\Concerns\Relations\AgentSessionPolicyRelation;
+use App\Agents\Models\Concerns\Relations\AgentSessionProjectsRelation;
+use App\Agents\Models\Concerns\Relations\AgentSessionSessionTokenRelation;
+use App\Agents\Models\Concerns\Relations\AgentSessionSwitchRelation;
+use App\Agents\Models\Concerns\Relations\AgentSessionTurnsRelation;
+use App\Agents\Models\Concerns\Relations\AgentSessionUnwatchedTurnsRelation;
 use App\Agents\Resources\AgentSessionResource;
 use App\Drivers\DriverKey;
 use App\Mcp\Concerns\Linkable;
+use App\Profiles\Models\ProfileRevisionRetirement;
 use App\Profiles\ProfileKey;
 use App\Profiles\StartProfilePin;
+use App\Projects\Models\HostMachineFolder;
+use App\Sessions\Data\SessionProjectVersion;
 use App\Sessions\Dtos\SessionOptions;
 use App\Sessions\Enums\SessionStatus;
 use App\Sessions\Enums\TurnStatus;
@@ -29,6 +33,8 @@ use App\Sessions\Events\SessionSettingsChanged;
 use App\Sessions\Events\SessionSkillsHanded;
 use App\Sessions\Events\SessionTurnChanged;
 use App\Sessions\Events\TerminalSessionRegistered;
+use App\Sessions\Models\SessionPolicy;
+use App\Sessions\Models\SessionProject;
 use App\Sessions\Models\SessionSwitch;
 use App\Sessions\Models\SessionToken;
 use App\Sessions\Models\SessionTurn;
@@ -47,8 +53,9 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use App\Projects\Models\HostMachineFolder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use PhpOption\Option;
 
 /**
  * @property string $id
@@ -84,6 +91,13 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  */
 final class AgentSession extends JournalModel implements RootModel
 {
+    use AgentSessionLiveTurnRelation;
+    use AgentSessionPolicyRelation;
+    use AgentSessionProjectsRelation;
+    use AgentSessionSessionTokenRelation;
+    use AgentSessionSwitchRelation;
+    use AgentSessionTurnsRelation;
+    use AgentSessionUnwatchedTurnsRelation;
     use Linkable;
     use OrdersById;
 

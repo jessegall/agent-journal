@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Records\Models;
 
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Events\NumberGroupRetired;
 use App\Records\Events\NumberTaken;
 use App\Records\Exceptions\NumberLimitReached;
 use App\Records\Resources\NumberGroupResource;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -77,6 +77,16 @@ final class NumberGroup extends JournalModel implements RootModel
 
         return $group->newQuery()->locked()->forRecords($holderType, $holderId, $recordType)->first()
             ?? self::create($holderType, $holderId, $recordType);
+    }
+
+    /**
+     * The journal's locked group for one record type, opened when the journal has none yet.
+     */
+    public static function createForJournal(string $recordType): self
+    {
+        $journal = GlobalGroup::findJournal();
+
+        return self::createForHolder($journal->getMorphClass(), $journal->id, $recordType);
     }
 
     // ----------[ Mutations ]----------
