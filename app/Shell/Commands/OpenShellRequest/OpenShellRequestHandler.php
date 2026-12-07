@@ -29,14 +29,14 @@ use PhpOption\Option;
 final readonly class OpenShellRequestHandler implements CommandHandler
 {
     /**
-     * @param  ShellRequestResolver<Option<ShellRequest>>  $openRequest
+     * @param  ShellRequestResolver<Option<ShellRequest>>  $request
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
         #[Optional, Lock]
-        private ShellRequestResolver $openRequest,
+        private ShellRequestResolver $request,
 
         // ----------[ Dependencies ]----------
 
@@ -48,7 +48,7 @@ final readonly class OpenShellRequestHandler implements CommandHandler
     {
         $actor = $command->actor();
 
-        $open = $this->openRequest->resolve();
+        $open = $this->request->resolve();
 
         if ($open->isDefined()) {
             return $open->get()->getKey();

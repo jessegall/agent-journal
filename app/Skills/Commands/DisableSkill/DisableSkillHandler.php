@@ -24,14 +24,14 @@ use PhpOption\Option;
 final readonly class DisableSkillHandler implements CommandHandler
 {
     /**
-     * @param  DisabledSkillResolver<Option<DisabledSkill>>  $disabled
+     * @param  DisabledSkillResolver<Option<DisabledSkill>>  $skill
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
         #[Optional, Lock]
-        private DisabledSkillResolver $disabled,
+        private DisabledSkillResolver $skill,
 
         // ----------[ Dependencies ]----------
 
@@ -43,7 +43,7 @@ final readonly class DisableSkillHandler implements CommandHandler
     {
         $key = SwitchableSkillCheck::switchable($this->skills, SkillKey::fromString($command->skill));
 
-        $disabled = $this->disabled->resolve();
+        $disabled = $this->skill->resolve();
 
         if ($disabled->isEmpty()) {
             DisabledSkill::create($key, $command->actor());

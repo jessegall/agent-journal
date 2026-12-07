@@ -34,14 +34,14 @@ use PhpOption\Option;
 final readonly class CountPhaseTaskState implements Listener
 {
     /**
-     * @param  PhaseResolver<Option<Phase>>  $holder
+     * @param  PhaseResolver<Option<Phase>>  $phase
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
         #[Optional, Lock, Load('plan')]
-        private PhaseResolver $holder,
+        private PhaseResolver $phase,
 
     ) {}
 
@@ -53,7 +53,7 @@ final readonly class CountPhaseTaskState implements Listener
             return;
         }
 
-        $holder = $this->holder->resolve();
+        $holder = $this->phase->resolve();
 
         if ($holder->isEmpty()) {
             return;

@@ -47,7 +47,7 @@ final readonly class PresentProcessCard implements Listener
         #[Optional, Bind('runId'), Lock]
         private ProcessCardResolver $card,
 
-        #[Bind('runId')]
+        #[Bind]
         private ProcessRunResolver $run,
 
     ) {}

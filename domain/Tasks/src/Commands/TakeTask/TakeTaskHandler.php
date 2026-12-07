@@ -64,7 +64,12 @@ final readonly class TakeTaskHandler extends TaskCommandHandler
         $this->assertAgentCanJoin($actor, $record);
         $assignment = $this->taken($task, $record, $actor);
 
-        yield new TaskHeld($task->id, $command->runNumber, $actor, $assignment->reference->id)->afterCommit();
+        yield new TaskHeld(
+            $task->id,
+            $command->runNumber,
+            $actor,
+            $assignment->reference->id,
+        )->afterCommit();
     }
 
     /**

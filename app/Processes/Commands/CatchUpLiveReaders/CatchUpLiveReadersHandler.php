@@ -24,14 +24,14 @@ use Illuminate\Database\Eloquent\Collection;
 final readonly class CatchUpLiveReadersHandler implements CommandHandler
 {
     /**
-     * @param  SegmentRunResolver<Collection<int, SegmentRun>>  $segments
+     * @param  SegmentRunResolver<Collection<int, SegmentRun>>  $runs
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
         #[Resolve(Resolve::COLLECTION), Lock]
-        private SegmentRunResolver $segments,
+        private SegmentRunResolver $runs,
 
         // ----------[ Dependencies ]----------
 
@@ -45,7 +45,7 @@ final readonly class CatchUpLiveReadersHandler implements CommandHandler
      */
     public function handle(CatchUpLiveReadersCommand $command): int
     {
-        $segments = $this->segments->resolve();
+        $segments = $this->runs->resolve();
 
         foreach ($segments as $segment) {
             $this->reader->read($segment);

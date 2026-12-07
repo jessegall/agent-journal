@@ -27,6 +27,7 @@ use PhpOption\Option;
 // ----------[ Attributes ]----------
 
 #[Atomic]
+
 final readonly class ChangeAgentModelHandler implements CommandHandler
 {
     /**

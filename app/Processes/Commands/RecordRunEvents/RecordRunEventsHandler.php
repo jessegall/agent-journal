@@ -25,17 +25,21 @@ use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
 use Illuminate\Support\Collection;
 
-#[Atomic]
 // ----------[ Scopes ]----------
 
 #[Scoped(ProcessRun::class, [new PredicateScope('acrossActors'), new PredicateScope('acrossProjects')])]
+
 #[Scoped(SegmentRun::class, new PredicateScope('assessmentBatch', new Bind('processRunId')))]
+
+// ----------[ Attributes ]----------
+
+#[Atomic]
 
 final readonly class RecordRunEventsHandler implements CommandHandler
 {
     /**
      * @param  ProcessRunResolver<ProcessRun>  $run
-     * @param  SegmentRunResolver<Collection<int, SegmentRun>>  $endedSegments
+     * @param  SegmentRunResolver<Collection<int, SegmentRun>>  $runs
      */
     public function __construct(
 
@@ -45,7 +49,7 @@ final readonly class RecordRunEventsHandler implements CommandHandler
         private ProcessRunResolver $run,
 
         #[Resolve(Resolve::COLLECTION)]
-        private SegmentRunResolver $endedSegments,
+        private SegmentRunResolver $runs,
 
         // ----------[ Dependencies ]----------
 
@@ -73,7 +77,7 @@ final readonly class RecordRunEventsHandler implements CommandHandler
             $event->applyTo($events->at($event->sequence));
         }
 
-        foreach ($this->endedSegments->resolve() as $ended) {
+        foreach ($this->runs->resolve() as $ended) {
             yield new AssessSegmentOutputCommand($ended->id);
         }
 

@@ -42,7 +42,7 @@ final readonly class RestartAgentHandler implements CommandHandler
 {
     /**
      * @param  AgentResolver<Agent>  $agent
-     * @param  AgentSessionResolver<Option<AgentSession>>  $liveSession
+     * @param  AgentSessionResolver<Option<AgentSession>>  $session
      */
     public function __construct(
 
@@ -52,7 +52,7 @@ final readonly class RestartAgentHandler implements CommandHandler
         private AgentResolver $agent,
 
         #[Optional]
-        private AgentSessionResolver $liveSession,
+        private AgentSessionResolver $session,
 
     ) {}
 
@@ -62,7 +62,7 @@ final readonly class RestartAgentHandler implements CommandHandler
     public function handle(RestartAgentCommand $command): Generator
     {
         $agent = $this->agent->resolve();
-        $live = $this->liveSession->resolve();
+        $live = $this->session->resolve();
 
         if ($live->isEmpty()) {
             return None::create();

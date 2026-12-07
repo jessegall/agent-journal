@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Shell\Commands\SettleSample;
 
 use App\Bus\Contracts\CommandHandler;
+use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Processes\SegmentRunResolver;
 use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Data\SampleOutcome;
@@ -31,7 +32,7 @@ final readonly class SettleSampleHandler implements CommandHandler
         private ShellRequestResolver $request,
 
         #[Resolver]
-        private SegmentRunResolver $segment,
+        private SegmentRunResolver $run,
 
     ) {}
 
@@ -49,7 +50,7 @@ final readonly class SettleSampleHandler implements CommandHandler
 
         $permit = $request->consumedSamplingPermitsNewestFirst->firstOrFail();
 
-        $run = $permit->processRun;
+        $run = ProcessRunResolver::one($permit->process_run_id)->resolve();
 
         if (! $run->hasEnded()) {
             throw SampleRefused::stillRunning($run->id);
@@ -70,7 +71,7 @@ final readonly class SettleSampleHandler implements CommandHandler
     private function unsampledStatuses(ShellRequest $request, EvidencePermit $permit): array
     {
         $statuses = [];
-        $endCodes = $this->segment->sampledEndCodesFor($request)->resolve();
+        $endCodes = $this->run->sampledEndCodesFor($request)->resolve();
 
         foreach ($permit->candidate_rules as $rule) {
             foreach ($rule->contracts as $contract) {

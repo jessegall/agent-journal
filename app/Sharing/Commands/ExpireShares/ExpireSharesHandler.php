@@ -25,14 +25,14 @@ use Illuminate\Database\Eloquent\Collection;
 final readonly class ExpireSharesHandler extends SharingCommandHandler
 {
     /**
-     * @param  ShareResolver<Collection<int, Share>>  $due
+     * @param  ShareResolver<Collection<int, Share>>  $shares
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
         #[Resolve(Resolve::COLLECTION), Lock]
-        private ShareResolver $due,
+        private ShareResolver $shares,
 
         // ----------[ Dependencies ]----------
 
@@ -42,7 +42,7 @@ final readonly class ExpireSharesHandler extends SharingCommandHandler
 
     public function handle(ExpireSharesCommand $command): ShareExpiry
     {
-        $due = $this->due->resolve()->values();
+        $due = $this->shares->resolve()->values();
         $batch = $due->take(Share::EXPIRY_BATCH);
 
         foreach ($batch as $share) {

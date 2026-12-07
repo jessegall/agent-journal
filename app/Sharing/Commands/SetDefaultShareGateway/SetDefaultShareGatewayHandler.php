@@ -36,10 +36,11 @@ final readonly class SetDefaultShareGatewayHandler extends SharingCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('configurationId'), Lock]
+        #[Bind, Lock]
         private ShareGatewayConfigurationResolver $configuration,
 
-        #[Resolve(Resolve::COLLECTION), Lock, Scoped([new PredicateScope('defaultOtherThan', new Bind('configurationId'))])]
+        #[Resolve(Resolve::COLLECTION), Lock]
+        #[Scoped([new PredicateScope('defaultOtherThan', new Bind('configurationId'))])]
         private ShareGatewayConfigurationResolver $previousDefaults,
 
         // ----------[ Dependencies ]----------

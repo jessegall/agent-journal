@@ -51,7 +51,7 @@ final readonly class ProveReaderHandler implements CommandHandler
     /**
      * @param  ShellRequestResolver<ShellRequest>  $request
      * @param  RuleProposalResolver<RuleProposal>  $proposal
-     * @param  ReaderRevisionResolver<ReaderRevision>  $reader
+     * @param  ReaderRevisionResolver<ReaderRevision>  $revision
      */
     public function __construct(
 
@@ -64,7 +64,7 @@ final readonly class ProveReaderHandler implements CommandHandler
         private RuleProposalResolver $proposal,
 
         #[Bind('readerRevisionId')]
-        private ReaderRevisionResolver $reader,
+        private ReaderRevisionResolver $revision,
 
         #[Resolver]
         private ClassificationRuleResolver $rule,
@@ -145,7 +145,7 @@ final readonly class ProveReaderHandler implements CommandHandler
             throw ReaderProofFailed::notAwaiting($request->next_step->command);
         }
 
-        return $this->reader->resolve();
+        return $this->revision->resolve();
     }
 
     private function declarationForProof(ShellRequest $request, ReaderRevision $reader): RuleProposalRevision

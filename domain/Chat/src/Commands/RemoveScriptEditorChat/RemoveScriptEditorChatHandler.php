@@ -24,15 +24,19 @@ use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Generator;
 use PhpOption\Option;
 
-#[Atomic]
 // ----------[ Scopes ]----------
 
 #[Scoped(Profile::class, new PredicateScope('withKey', new Bind('profile')))]
+
 #[Scoped(ScriptEditorBinding::class, [
     new PredicateScope('current'),
     new PredicateScope('forProfile', new Bind('profile')),
     new PredicateScope('ofOwner', new Bind('actor.id')),
 ])]
+
+// ----------[ Attributes ]----------
+
+#[Atomic]
 
 final readonly class RemoveScriptEditorChatHandler extends ChatCommandHandler
 {

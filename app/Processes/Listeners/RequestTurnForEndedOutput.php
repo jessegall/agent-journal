@@ -23,6 +23,7 @@ use Illuminate\Support\Collection;
 // ----------[ Scopes ]----------
 
 #[Scoped(ProcessRun::class, [new PredicateScope('acrossActors'), new PredicateScope('acrossProjects')])]
+
 #[Scoped(ProcessOutput::class, [new PredicateScope('ofRun', new Bind('runId')), new PredicateScope('movedOn')])]
 
 // ----------[ Attributes ]----------
@@ -37,17 +38,17 @@ final readonly class RequestTurnForEndedOutput implements Listener
 {
     /**
      * @param  ProcessRunResolver<ProcessRun>  $run
-     * @param  ProcessOutputResolver<Collection<int, ProcessOutput>>  $movedOnOutputs
+     * @param  ProcessOutputResolver<Collection<int, ProcessOutput>>  $outputs
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('runId')]
+        #[Bind]
         private ProcessRunResolver $run,
 
         #[Resolve(Resolve::COLLECTION)]
-        private ProcessOutputResolver $movedOnOutputs,
+        private ProcessOutputResolver $outputs,
 
         // ----------[ Dependencies ]----------
 
@@ -60,7 +61,7 @@ final readonly class RequestTurnForEndedOutput implements Listener
         $run = $this->run->resolve();
         $actor = $run->owningActor();
 
-        if (ActorAbility::WorksInSessions->isHeldBy($actor) && $this->movedOnOutputs->exists()) {
+        if (ActorAbility::WorksInSessions->isHeldBy($actor) && $this->outputs->exists()) {
             $this->attention->request($actor, AttentionOrigin::output($event->runId, $event->attemptId));
         }
     }

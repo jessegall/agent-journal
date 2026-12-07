@@ -31,7 +31,7 @@ final readonly class RevokeRunOutcomeAccessHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('runId'), Lock]
+        #[Bind, Lock]
         private ProcessRunResolver $run,
 
         // ----------[ Dependencies ]----------

@@ -29,6 +29,7 @@ use App\Support\Resolver\Scopes\PredicateScope;
 // ----------[ Scopes ]----------
 
 #[Scoped(ProfileDraft::class, new ProfileDraftScope())]
+
 #[Scoped(Profile::class, new PredicateScope('scriptsEditableBy', new Bind('profile'), new Bind('actor')))]
 
 final readonly class RunScriptTestHandler implements CommandHandler

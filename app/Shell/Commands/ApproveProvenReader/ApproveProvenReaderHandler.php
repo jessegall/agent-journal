@@ -27,7 +27,7 @@ final readonly class ApproveProvenReaderHandler implements CommandHandler
 {
     /**
      * @param  RuleProposalResolver<RuleProposal>  $proposal
-     * @param  ReaderRevisionResolver<ReaderRevision>  $reader
+     * @param  ReaderRevisionResolver<ReaderRevision>  $revision
      */
     public function __construct(
 
@@ -37,7 +37,7 @@ final readonly class ApproveProvenReaderHandler implements CommandHandler
         private RuleProposalResolver $proposal,
 
         #[Bind('readerId')]
-        private ReaderRevisionResolver $reader,
+        private ReaderRevisionResolver $revision,
 
         // ----------[ Dependencies ]----------
 
@@ -47,7 +47,7 @@ final readonly class ApproveProvenReaderHandler implements CommandHandler
 
     public function handle(ApproveProvenReaderCommand $command): ApprovalReceipt
     {
-        $this->reader->resolve()->proofs()->findOrFail($command->proofId);
+        $this->revision->resolve()->proofs()->findOrFail($command->proofId);
 
         return $this->approvals->approve($this->proposal->resolve(), $command->approval, $command->actor());
     }

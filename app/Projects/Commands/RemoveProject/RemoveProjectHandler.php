@@ -28,19 +28,27 @@ use App\Support\Resolver\Scopes\PredicateScope;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
-#[Atomic]
 // ----------[ Scopes ]----------
 
 #[Scoped(ProjectFolder::class, new PredicateScope('forProject', new Bind('projectId')))]
-#[Scoped(ProjectWorktree::class, [new PredicateScope('inProject', new Bind('projectId')), new PredicateScope('retained')])]
+
+#[Scoped(ProjectWorktree::class, [
+    new PredicateScope('inProject', new Bind('projectId')),
+    new PredicateScope('retained'),
+])]
+
 #[Scoped(Agent::class, new PredicateScope('projectRemovalBatch', new Bind('projectId')))]
+
+// ----------[ Attributes ]----------
+
+#[Atomic]
 
 final readonly class RemoveProjectHandler implements CommandHandler
 {
     /**
      * @param  ProjectFolderResolver<Option<ProjectFolder>>  $folder
      * @param  ProjectResolver<Project>  $project
-     * @param  ProjectWorktreeResolver<Collection<int, ProjectWorktree>>  $retainedWorktrees
+     * @param  ProjectWorktreeResolver<Collection<int, ProjectWorktree>>  $worktrees
      * @param  AgentResolver<Collection<int, Agent>>  $agents
      */
     public function __construct(
@@ -54,7 +62,7 @@ final readonly class RemoveProjectHandler implements CommandHandler
         private ProjectResolver $project,
 
         #[Resolve(Resolve::COLLECTION)]
-        private ProjectWorktreeResolver $retainedWorktrees,
+        private ProjectWorktreeResolver $worktrees,
 
         #[Resolve(Resolve::COLLECTION)]
         private AgentResolver $agents,
@@ -79,7 +87,7 @@ final readonly class RemoveProjectHandler implements CommandHandler
 
         yield new RequestProjectRemovalCommand($command->projectId);
 
-        if ($this->retainedWorktrees->exists()) {
+        if ($this->worktrees->exists()) {
             throw ProjectFolderRefused::worktreesRetained($command->projectId);
         }
 

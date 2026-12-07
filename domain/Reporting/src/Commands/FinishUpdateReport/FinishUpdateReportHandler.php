@@ -17,10 +17,13 @@ use Domain\Reporting\Resolvers\ReporterRunResolver;
 use Generator;
 use PhpOption\Option;
 
-#[Atomic]
 // ----------[ Scopes ]----------
 
 #[Scoped(ReporterRun::class, [new PredicateScope('ofReporter', new Bind('author')), new PredicateScope('running')])]
+
+// ----------[ Attributes ]----------
+
+#[Atomic]
 
 final readonly class FinishUpdateReportHandler extends ReportingCommandHandler
 {

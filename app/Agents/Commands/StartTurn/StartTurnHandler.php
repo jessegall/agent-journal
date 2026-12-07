@@ -44,7 +44,7 @@ final readonly class StartTurnHandler implements CommandHandler
 {
     /**
      * @param  AgentSessionResolver<AgentSession>  $session
-     * @param  ScriptEditorBindingResolver<Option<ScriptEditorBinding>>  $editorBinding
+     * @param  ScriptEditorBindingResolver<Option<ScriptEditorBinding>>  $binding
      */
     public function __construct(
 
@@ -54,7 +54,7 @@ final readonly class StartTurnHandler implements CommandHandler
         private AgentSessionResolver $session,
 
         #[Optional]
-        private ScriptEditorBindingResolver $editorBinding,
+        private ScriptEditorBindingResolver $binding,
 
     ) {}
 
@@ -87,7 +87,7 @@ final readonly class StartTurnHandler implements CommandHandler
      */
     private function refusalOf(AgentSession $session): Option
     {
-        if ($session->isDeparting() && $this->editorBinding->exists()) {
+        if ($session->isDeparting() && $this->binding->exists()) {
             return Some::create(TurnAdmission::Busy);
         }
 

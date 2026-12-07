@@ -16,10 +16,13 @@ use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Resolvers\GithubImportResolver;
 use Generator;
 
-#[Atomic]
 // ----------[ Scopes ]----------
 
 #[Scoped(GithubImport::class, new PredicateScope('acrossActors'))]
+
+// ----------[ Attributes ]----------
+
+#[Atomic]
 
 final readonly class FinishGithubCloneHandler extends IntegrationCommandHandler
 {

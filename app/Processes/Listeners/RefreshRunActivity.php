@@ -22,14 +22,14 @@ use PhpOption\Option;
 final readonly class RefreshRunActivity implements Listener
 {
     /**
-     * @param  SegmentRunResolver<Option<SegmentRun>>  $segment
+     * @param  SegmentRunResolver<Option<SegmentRun>>  $run
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
         #[Optional, Bind('segmentRunId')]
-        private SegmentRunResolver $segment,
+        private SegmentRunResolver $run,
 
         // ----------[ Dependencies ]----------
 
@@ -39,7 +39,7 @@ final readonly class RefreshRunActivity implements Listener
 
     public function handle(OutputChunkCommitted $committed): void
     {
-        $segment = $this->segment->resolve();
+        $segment = $this->run->resolve();
         $segment->forAll($this->updates->progressed(...));
     }
 }

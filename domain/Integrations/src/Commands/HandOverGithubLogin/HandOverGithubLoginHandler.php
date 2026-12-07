@@ -20,11 +20,15 @@ use Generator;
 
 // ----------[ Scopes ]----------
 
-#[Scoped(GithubHandover::class, [new PredicateScope('acrossActors'), new PredicateScope('waitingOn', new Bind('codeDigest'))])]
+#[Scoped(GithubHandover::class, [
+    new PredicateScope('acrossActors'),
+    new PredicateScope('waitingOn', new Bind('codeDigest')),
+])]
 
 // ----------[ Attributes ]----------
 
 #[Atomic]
+
 final readonly class HandOverGithubLoginHandler extends IntegrationCommandHandler
 {
     /**

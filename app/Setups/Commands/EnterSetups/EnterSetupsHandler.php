@@ -30,14 +30,14 @@ use Illuminate\Support\Collection;
 final readonly class EnterSetupsHandler implements CommandHandler
 {
     /**
-     * @param  SetupRunResolver<Collection<int, SetupRun>>  $openRuns
+     * @param  SetupRunResolver<Collection<int, SetupRun>>  $runs
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
         #[Resolve(Resolve::COLLECTION)]
-        private SetupRunResolver $openRuns,
+        private SetupRunResolver $runs,
 
     ) {}
 
@@ -48,7 +48,7 @@ final readonly class EnterSetupsHandler implements CommandHandler
     {
         yield new OfferSetupsCommand();
 
-        $openRuns = $this->openRuns->resolve();
+        $openRuns = $this->runs->resolve();
         $openRunIds = $openRuns->pluck('id')->all();
 
         return new SetupEntryData(array_values($openRunIds));

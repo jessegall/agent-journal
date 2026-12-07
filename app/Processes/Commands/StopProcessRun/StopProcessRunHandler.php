@@ -34,7 +34,7 @@ final readonly class StopProcessRunHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('runId'), Lock]
+        #[Bind, Lock]
         private ProcessRunResolver $run,
 
         // ----------[ Dependencies ]----------

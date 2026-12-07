@@ -30,21 +30,21 @@ use Illuminate\Support\Collection;
 final readonly class PruneShareAuditHandler extends SharingCommandHandler
 {
     /**
-     * @param  ShareAuditResolver<Collection<int, ShareAudit>>  $due
+     * @param  ShareAuditResolver<Collection<int, ShareAudit>>  $audits
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
         #[Resolve(Resolve::COLLECTION), Lock]
-        private ShareAuditResolver $due,
+        private ShareAuditResolver $audits,
 
     ) {}
 
     public function handle(PruneShareAuditCommand $command): AuditPruning
     {
         $now = CarbonImmutable::now();
-        $due = $this->due->resolve()->values();
+        $due = $this->audits->resolve()->values();
         $batch = $due->take(ShareAudit::PRUNE_BATCH);
 
         if ($batch->isEmpty()) {

@@ -34,7 +34,7 @@ final readonly class ReopenSharedGatewaysHandler extends SharingCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Resolve(Resolve::COLLECTION)]
+        #[Resolve(Resolve::COLLECTION), Lock]
         private ShareGatewayConfigurationResolver $configurations,
 
         // ----------[ Dependencies ]----------

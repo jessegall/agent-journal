@@ -33,14 +33,14 @@ use PhpOption\Option;
 final readonly class RefuseTaskChangeUnderReview implements Listener
 {
     /**
-     * @param  PhaseResolver<Option<Phase>>  $holder
+     * @param  PhaseResolver<Option<Phase>>  $phase
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
         #[Optional, Lock, Load('plan')]
-        private PhaseResolver $holder,
+        private PhaseResolver $phase,
 
     ) {}
 
@@ -49,7 +49,7 @@ final readonly class RefuseTaskChangeUnderReview implements Listener
      */
     public function handle(TaskDescribed $event): void
     {
-        $holder = $this->holder->resolve();
+        $holder = $this->phase->resolve();
         $holder->forAll(static fn (Phase $phase) => $phase->plan->assertNotUnderReview());
     }
 }

@@ -499,11 +499,12 @@ final class ResolverConstructorFormat
     private static function withParameters(string $code, ClassMethod $constructor): string
     {
         $resolvers = self::resolversOf($constructor);
+        $shortNames = self::shortNamesOf($constructor);
         $dependencies = array_values(array_filter($constructor->params, fn (Param $parameter) => ! self::isResolver($parameter)));
         $lines = ['', '        '.self::RESOLVERS, ''];
 
         foreach ($resolvers as $parameter) {
-            $lines = [...$lines, ...self::resolverLines($code, $parameter), ''];
+            $lines = [...$lines, ...self::resolverLines($code, $parameter, $shortNames), ''];
         }
 
         if ($dependencies !== []) {
@@ -530,15 +531,16 @@ final class ResolverConstructorFormat
      * A resolver's attributes on one line, #[Resolve], #[Bind] and #[Lock], above its declaration; a line
      * past the width keeps those and gives every other attribute a line of its own.
      *
+     * @param  array<string, string>  $shortNames  the name each resolver property is written with
      * @return list<string>
      */
-    private static function resolverLines(string $code, Param $parameter): array
+    private static function resolverLines(string $code, Param $parameter, array $shortNames): array
     {
         $kept = array_values(array_filter(self::attributesOf($parameter), self::isKeptAsWritten(...)));
         usort($kept, fn (Attribute $left, Attribute $right) => self::rankOf($left) <=> self::rankOf($right));
         $short = array_values(array_filter($kept, fn (Attribute $attribute) => self::rankOf($attribute) < 4));
         $long = array_values(array_filter($kept, fn (Attribute $attribute) => self::rankOf($attribute) === 4));
-        $shortTexts = [...self::delegateTexts($code, $parameter), ...self::textsOf($code, $short)];
+        $shortTexts = [...self::delegateTexts($code, $parameter, $shortNames), ...self::textsOf($code, $short)];
         $texts = [...$shortTexts, ...self::textsOf($code, $long)];
 
         $joined = '        #['.implode(', ', $texts).']';
@@ -583,13 +585,14 @@ final class ResolverConstructorFormat
      * What the parameter resolves as and is bound to, in its shortest form: one record is left out, and a bind
      * to the id under the parameter's own name names nothing.
      *
+     * @param  array<string, string>  $shortNames  the name each resolver property is written with
      * @return list<string>
      */
-    private static function delegateTexts(string $code, Param $parameter): array
+    private static function delegateTexts(string $code, Param $parameter, array $shortNames): array
     {
         $written = array_values(array_filter(self::attributesOf($parameter), fn (Attribute $attribute) => ! self::isKeptAsWritten($attribute)));
         $delegate = self::delegateOf($parameter);
-        $bind = self::bindTextsOf($code, $parameter);
+        $bind = self::bindTextsOf($code, $parameter, $shortNames);
 
         if ($written === [] || $delegate === '' || $bind->isEmpty()) {
             return self::textsOf($code, $written);
@@ -608,13 +611,17 @@ final class ResolverConstructorFormat
      * The parameter's bind as it is written: nothing without one, Bind for the id under the parameter's own name,
      * else Bind with its path; none when the bind names no plain string.
      *
+     * @param  array<string, string>  $shortNames  the name each resolver property is written with
      * @return Option<list<string>>
      */
-    private static function bindTextsOf(string $code, Param $parameter): Option
+    private static function bindTextsOf(string $code, Param $parameter, array $shortNames): Option
     {
         foreach (self::attributesOf($parameter) as $attribute) {
             if ($attribute->name->toString() === Bind::class) {
-                return self::textsOfBind($code, $attribute, self::nameOf($parameter).'Id');
+                $name = self::nameOf($parameter);
+                $written = $shortNames[$name] ?? $name;
+
+                return self::textsOfBind($code, $attribute, $written.'Id');
             }
         }
 

@@ -27,6 +27,7 @@ use PhpOption\Option;
 // ----------[ Attributes ]----------
 
 #[Atomic]
+
 final readonly class ChangeAgentEffortHandler implements CommandHandler
 {
     /**

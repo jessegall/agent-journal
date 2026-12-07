@@ -22,7 +22,7 @@ final readonly class CancelShellRequestHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('requestId'), Lock, Load('project')]
+        #[Bind, Lock, Load('project')]
         private ShellRequestResolver $request,
 
         // ----------[ Dependencies ]----------

@@ -23,20 +23,20 @@ use Illuminate\Database\Eloquent\Collection;
 final readonly class IssueProjectExportAttemptHandler implements CommandHandler
 {
     /**
-     * @param  ProjectExportAttemptResolver<Collection<int, ProjectExportAttempt>>  $openAttempts
+     * @param  ProjectExportAttemptResolver<Collection<int, ProjectExportAttempt>>  $attempts
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
         #[Resolve(Resolve::COLLECTION), Lock]
-        private ProjectExportAttemptResolver $openAttempts,
+        private ProjectExportAttemptResolver $attempts,
 
     ) {}
 
     public function handle(IssueProjectExportAttemptCommand $command): ProjectExportAttempt
     {
-        foreach ($this->openAttempts->resolve() as $openAttempt) {
+        foreach ($this->attempts->resolve() as $openAttempt) {
             $openAttempt->cancel();
         }
 

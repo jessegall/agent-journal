@@ -29,10 +29,13 @@ use Carbon\CarbonImmutable;
 use Generator;
 use PhpOption\Option;
 
-#[Atomic]
 // ----------[ Scopes ]----------
 
 #[Scoped(AgentSession::class, new PredicateScope('liveForAgent', new Bind('agentId')))]
+
+// ----------[ Attributes ]----------
+
+#[Atomic]
 
 final readonly class SwitchAgentHandler implements CommandHandler
 {

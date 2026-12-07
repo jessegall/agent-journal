@@ -26,22 +26,27 @@ use PhpOption\Some;
 
 // ----------[ Scopes ]----------
 
-#[Scoped(GithubImport::class, [new ActorScope('actor'), new PredicateScope('ofRepository', new Bind('repositoryId')), new PredicateScope('newestFirst')])]
+#[Scoped(GithubImport::class, [
+    new ActorScope('actor'),
+    new PredicateScope('ofRepository', new Bind('repositoryId')),
+    new PredicateScope('newestFirst'),
+])]
 
 // ----------[ Attributes ]----------
 
 #[Atomic]
+
 final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHandler
 {
     /**
-     * @param  GithubImportResolver<Option<GithubImport>>  $previous
+     * @param  GithubImportResolver<Option<GithubImport>>  $import
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
         #[Optional, Lock]
-        private GithubImportResolver $previous,
+        private GithubImportResolver $import,
 
         // ----------[ Dependencies ]----------
 
@@ -62,7 +67,9 @@ final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHan
 
         if ($exportId->isEmpty()) {
             $request = new RequestManagedProjectExportCommand($this->folderName($command));
+
             $created = yield from Child::result($request);
+
             $exportId = Some::create($created);
         }
 
@@ -80,7 +87,7 @@ final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHan
      */
     private function refusedExportId(): Option
     {
-        $refused = $this->previous->resolve()->filter(static fn (GithubImport $import) => $import->wasRefusedByGithub());
+        $refused = $this->import->resolve()->filter(static fn (GithubImport $import) => $import->wasRefusedByGithub());
 
         return $refused->map(static fn (GithubImport $import): string => $import->export_id);
     }

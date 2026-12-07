@@ -22,6 +22,7 @@ use App\Support\Resolver\Scopes\PredicateScope;
 // ----------[ Scopes ]----------
 
 #[Scoped(ProfileDraft::class, new ProfileDraftScope())]
+
 #[Scoped(ScriptEditorBinding::class, new PredicateScope('boundTo', new Bind('profile'), new Bind('actor.id')))]
 
 final readonly class SaveProfileDraftHandler implements CommandHandler

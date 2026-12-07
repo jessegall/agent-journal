@@ -26,7 +26,7 @@ final readonly class StopLeftoverProcessesHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('runId'), Lock]
+        #[Bind, Lock]
         private ProcessRunResolver $run,
 
     ) {}

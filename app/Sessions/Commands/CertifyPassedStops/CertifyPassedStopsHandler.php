@@ -23,14 +23,14 @@ use Illuminate\Support\Collection;
 final readonly class CertifyPassedStopsHandler implements CommandHandler
 {
     /**
-     * @param  StopCheckResolver<Collection<int, StopCheck>>  $passed
+     * @param  StopCheckResolver<Collection<int, StopCheck>>  $checks
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
         #[Resolve(Resolve::COLLECTION)]
-        private StopCheckResolver $passed,
+        private StopCheckResolver $checks,
 
         // ----------[ Dependencies ]----------
 
@@ -42,7 +42,7 @@ final readonly class CertifyPassedStopsHandler implements CommandHandler
     {
         $this->access->assertCleanupGranted(CertifyPassedStopsCommand::CLEANUP_SCOPE);
 
-        foreach ($this->passed->resolve() as $attempt) {
+        foreach ($this->checks->resolve() as $attempt) {
             $attempt->certify();
         }
     }

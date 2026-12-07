@@ -22,6 +22,9 @@ use Illuminate\Support\Collection;
 // ----------[ Scopes ]----------
 
 #[Scoped(Project::class, new PredicateScope('listed'))]
+
+// ----------[ Attributes ]----------
+
 #[ContainerScoped]
 final class ProjectsResolver extends PageDataResolver
 {

@@ -19,6 +19,7 @@ use Illuminate\Support\Collection;
 // ----------[ Scopes ]----------
 
 #[Scoped(Profile::class, new PredicateScope('withKey', new Bind('profileKey')))]
+
 #[Scoped(AgentSession::class, new PredicateScope('revocationBatch', new Bind('profileKey'), new Bind('revision')))]
 
 /**

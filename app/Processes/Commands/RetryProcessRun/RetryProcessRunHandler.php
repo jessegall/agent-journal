@@ -27,6 +27,7 @@ use Generator;
 // ----------[ Attributes ]----------
 
 #[Atomic]
+
 final readonly class RetryProcessRunHandler implements CommandHandler
 {
     /**

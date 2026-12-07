@@ -20,7 +20,7 @@ final readonly class FadeMemoriesHandler extends MemoryCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Resolve(Resolve::COLLECTION)]
+        #[Resolve(Resolve::COLLECTION), Lock]
         private MemoryResolver $memories,
 
     ) {}
