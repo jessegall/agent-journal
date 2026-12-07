@@ -170,7 +170,6 @@
     "app/Setups/Models/SetupRun.php create": 1,
     "app/Sharing/Commands/PruneShareAudit/PruneShareAuditHandler.php handle": 1,
     "app/Sharing/Commands/ReadShare/ReadShareHandler.php handle": 1,
-    "app/Sharing/Commands/ReopenSharedGateways/ReopenSharedGatewaysHandler.php handle": 1,
     "app/Sharing/Commands/SetDefaultShareGateway/SetDefaultShareGatewayHandler.php handle": 1,
     "app/Sharing/Models/Share.php create": 1,
     "app/Sharing/Models/Share.php end": 1,

@@ -48,6 +48,11 @@ final class ShareGatewayConfiguration extends JournalModel implements RootModel
     use ShareGatewayConfigurationRelationApi;
 
     /**
+     * The most gateways one reopening asks to open again.
+     */
+    public const int REOPEN_BATCH = 100;
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -287,6 +292,21 @@ final class ShareGatewayConfiguration extends JournalModel implements RootModel
     protected function enabled(Builder $query): void
     {
         $query->whereNull('disabled_at');
+    }
+
+    /**
+     * A batch of the enabled gateways that serve a live share and have no open request waiting, oldest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function reopenBatch(Builder $query): void
+    {
+        $query->enabled()
+            ->whereHas('liveShares')
+            ->whereDoesntHave('unfinishedOpens')
+            ->oldestFirst()
+            ->limit(self::REOPEN_BATCH);
     }
 
     /**

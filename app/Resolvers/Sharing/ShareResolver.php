@@ -35,7 +35,6 @@ use PhpOption\Option;
  * @method ScopedRecordSelection liveFor(RecordIdentity $root)
  * @method ScopedRecordSelection filteredNewestFirst(ShareListSelection $filters, int $records)
  * @method ScopedRecordSelection grantedBy(string $ownerUserId, string $id)
- * @method ShareResolver reopenableConfigurations()
  * @method ShareResolver hasAnyLiveOn(string $configurationId)
  * @method ShareResolver proposedCount()
  * @method ShareResolver proposedBy(ActorReference $requester)
@@ -112,36 +111,6 @@ class ShareResolver extends ModelResolver
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->whereKey($id)
             ->grantedByOwner($ownerUserId));
-    }
-
-    /**
-     * The gateway configurations that serve at least one share still live and unexpired: what a new supervisor run
-     * opens again. Proposals and ended shares never open a tunnel.
-     *
-     * @return ShareResolver<list<string>>
-     */
-    protected static function scopeReopenableConfigurations(): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readReopenableConfigurations($query));
-    }
-
-    /**
-     * @param  JournalBuilder<Share>  $query
-     * @return list<string>
-     */
-    private static function readReopenableConfigurations(JournalBuilder $query): array
-    {
-        $configurationIds = $query
-            ->liveNow()
-            ->throughGateway()
-            ->limit(Share::LIVE_LIMIT)
-            ->pluck('share_gateway_configuration_id')
-            ->all();
-
-        $ids = array_map(strval(...), $configurationIds);
-        $unique = array_unique($ids);
-
-        return array_values($unique);
     }
 
     /**

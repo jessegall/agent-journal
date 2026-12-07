@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Sharing;
 
-use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Exceptions\GatewayLeaseRefused;
 use App\Sharing\Models\ShareGatewayOperation;
 use App\Support\Eloquent\JournalBuilder;
@@ -28,7 +27,6 @@ use PhpOption\Option;
  * @method ShareGatewayOperationResolver collection(string ...$ids)
  * @method ShareGatewayOperationResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection unfinishedClaimedByOtherThan(string $runId)
- * @method ShareGatewayOperationResolver configurationsWaitingToOpen(list $ids)
  */
 class ShareGatewayOperationResolver extends ModelResolver
 {
@@ -48,36 +46,6 @@ class ShareGatewayOperationResolver extends ModelResolver
     protected static function scopeUnfinishedClaimedByOtherThan(string $runId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->unfinished()->claimedByOtherThan($runId));
-    }
-
-    /**
-     * Which of these configurations already have an open waiting, by configuration id.
-     *
-     * @param  list<string>  $ids
-     * @return ShareGatewayOperationResolver<list<string>>
-     */
-    protected static function scopeConfigurationsWaitingToOpen(array $ids): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readConfigurationsWaitingToOpen($query, $ids));
-    }
-
-    /**
-     * @param  JournalBuilder<ShareGatewayOperation>  $query
-     * @param  list<string>  $ids
-     * @return list<string>
-     */
-    private static function readConfigurationsWaitingToOpen(JournalBuilder $query, array $ids): array
-    {
-        $configurationIds = $query
-            ->unfinished()
-            ->ofConfigurations($ids)
-            ->ofType(GatewayOperationType::Open)
-            ->pluck('share_gateway_configuration_id')
-            ->all();
-
-        $unique = array_unique($configurationIds);
-
-        return array_values($unique);
     }
 
     protected static function missing(string $id): Exception

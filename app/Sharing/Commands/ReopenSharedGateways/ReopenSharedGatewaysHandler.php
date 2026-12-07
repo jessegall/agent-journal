@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Sharing\Commands\ReopenSharedGateways;
 
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
-use App\Resolvers\Sharing\ShareGatewayOperationResolver;
-use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Models\Share;
@@ -14,7 +12,14 @@ use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Support\GatewayRunHolder;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
+use Illuminate\Support\Collection;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(ShareGatewayConfiguration::class, new PredicateScope('reopenBatch'))]
 
 /**
  * Holds the gateways for the new run, then, under each configuration's lock, requests an open of every configuration
@@ -23,20 +28,14 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class ReopenSharedGatewaysHandler extends SharingCommandHandler
 {
     /**
-     * @param  ShareGatewayConfigurationResolver<ShareGatewayConfiguration>  $configuration
+     * @param  ShareGatewayConfigurationResolver<Collection<int, ShareGatewayConfiguration>>  $configurations
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
-        private ShareGatewayConfigurationResolver $configuration,
-
-        #[Resolver]
-        private ShareResolver $share,
-
-        #[Resolver]
-        private ShareGatewayOperationResolver $operation,
+        #[Lock, Resolve(Resolve::COLLECTION)]
+        private ShareGatewayConfigurationResolver $configurations,
 
         // ----------[ Dependencies ]----------
 
@@ -47,23 +46,7 @@ final readonly class ReopenSharedGatewaysHandler extends SharingCommandHandler
     public function handle(ReopenSharedGatewaysCommand $command): int
     {
         $this->runs->hold($command->runId);
-        $configurations = $this->configuration->allById($this->share->reopenableConfigurations()->resolve())->many()->resolve()->values();
-
-        $ids = [...$configurations->map(
-            fn (ShareGatewayConfiguration $configuration) => $configuration->id
-        )];
-
-        $waiting = $this->operation->configurationsWaitingToOpen($ids)->resolve();
-
-        $reopenable = [];
-
-        foreach ($configurations as $configuration) {
-            if ($configuration->isDisabled() || in_array($configuration->id, $waiting, true)) {
-                continue;
-            }
-
-            $reopenable[] = $configuration;
-        }
+        $reopenable = array_values($this->configurations->resolve()->all());
 
         ShareGatewayOperation::createManyForConfigurations($reopenable, GatewayOperationType::Open);
 

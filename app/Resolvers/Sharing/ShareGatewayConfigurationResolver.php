@@ -26,7 +26,6 @@ use PhpOption\Option;
  * @method ShareGatewayConfigurationResolver collection(string ...$ids)
  * @method ShareGatewayConfigurationResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection enabledWithId(string $configurationId)
- * @method ScopedRecordSelection allById(list $ids)
  * @method ScopedRecordSelection usableDefault()
  * @method ShareGatewayConfigurationResolver allRevisions()
  * @method ShareGatewayConfigurationResolver gatewayKeysFor(list $ids)
@@ -74,19 +73,6 @@ class ShareGatewayConfigurationResolver extends ModelResolver
             ->enabled()
             ->whereKey($configurationId))
             ->refusing(ShareGatewayUnavailable::forConfiguration($configurationId));
-    }
-
-    /**
-     * The configurations of these ids, locked together in id order, so two runs take their locks in the same order.
-     *
-     * @param  list<string>  $ids
-     * @return ScopedRecordSelection<ShareGatewayConfiguration>
-     */
-    protected static function scopeAllById(array $ids): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->whereKey($ids)
-            ->oldestFirst());
     }
 
     /**
