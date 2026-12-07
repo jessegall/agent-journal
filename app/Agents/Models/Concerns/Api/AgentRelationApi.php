@@ -25,13 +25,13 @@ trait AgentRelationApi
     use AgentProjectWorktreesApi;
     use AgentStopsApi;
     use AgentToolCallsApi;
+    use AgentActivityEntriesApi;
     use AgentInboxMembershipsApi;
     use AgentAgentSessionApi;
     use AgentAgentSessionSessionProjectsApi;
     use AgentAgentSessionSessionTurnsApi;
     use AgentAgentSessionUnwatchedSessionTurnsApi;
     use AgentProjectApi;
-    use AgentProjectActivityEntriesApi;
     use AgentProjectAgentProjectsApi;
     use AgentProjectAgentsApi;
     use AgentProjectClassificationRulesApi;

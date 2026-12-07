@@ -9,6 +9,7 @@ use App\Actors\Concerns\HasDefaultInbox;
 use App\Actors\Contracts\DefaultInboxHolder;
 use App\Actors\Contracts\RecipientActor;
 use App\Actors\PresenceWindow;
+use App\Agents\Models\ActivityEntry;
 use App\Assignments\Contracts\Assignee;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
@@ -88,13 +89,13 @@ class User extends Authenticatable implements
 {
     use BuildsJournalQueries;
     use HasDefaultInbox;
+
     /**
      * @use HasFactory<UserFactory>
      */
     use HasFactory;
 
     use HasUlidKey;
-
     use InsertsAbsentRecords;
     use Linkable;
     use Notifiable;
@@ -312,5 +313,15 @@ class User extends Authenticatable implements
     public function scriptEditorBindings(): HasMany
     {
         return $this->hasMany(ScriptEditorBinding::class, 'owner_id');
+    }
+
+    /**
+     * What the user did, as entries of its activity, stored under its actor type.
+     *
+     * @return HasMany<ActivityEntry, $this>
+     */
+    public function activityEntries(): HasMany
+    {
+        return $this->hasMany(ActivityEntry::class, 'actor_id')->where('actor_type', self::storedType());
     }
 }

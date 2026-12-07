@@ -18,8 +18,6 @@ use App\Actors\ActiveActorCounterRegistry;
 use App\Actors\ActorAttention;
 use App\Actors\Contracts\ActorAttention as ActorAttentionContract;
 use App\Actors\Contracts\ActorProviderRegistration;
-use App\Agents\Activity\Contracts\ActivityLog as ActivityLogContract;
-use App\Agents\ActivityLog;
 use App\Agents\ActivityRetention;
 use App\Agents\AgentActorProvider;
 use App\Agents\AgentAssigneeProvider;
@@ -179,7 +177,6 @@ final class AgentsServiceProvider extends ServiceProvider
     private function bindAgentReads(): void
     {
         $this->app->bind(AgentCatalogueContract::class, AgentCatalogue::class);
-        $this->app->bind(ActivityLogContract::class, ActivityLog::class);
         $this->app->bind(ReadGrantContract::class, ReadGrant::class);
         $this->app->bind(AgentRepositoryContract::class, AgentRepository::class);
     }

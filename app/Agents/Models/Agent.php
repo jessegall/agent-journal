@@ -852,4 +852,14 @@ final class Agent extends JournalModel implements
     {
         return $this->hasMany(AgentToolCall::class, 'actor_id')->acrossActors()->where('actor_type', self::storedType());
     }
+
+    /**
+     * What the agent did, as entries of its activity, stored under its actor type.
+     *
+     * @return HasMany<ActivityEntry, $this>
+     */
+    public function activityEntries(): HasMany
+    {
+        return $this->hasMany(ActivityEntry::class, 'actor_id')->where('actor_type', self::storedType());
+    }
 }

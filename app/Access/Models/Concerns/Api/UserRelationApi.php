@@ -13,6 +13,7 @@ trait UserRelationApi
 {
     use UserPresenceApi;
     use UserScriptEditorBindingsApi;
+    use UserActivityEntriesApi;
     use UserInboxMembershipsApi;
     use UserInboxApi;
     use UserInboxInboxMembersApi;

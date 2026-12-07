@@ -4,16 +4,23 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\RecordNarration;
 
-use App\Agents\Activity\Contracts\ActivityLog;
+use App\Agents\Commands\RecordActivity\RecordActivityCommand;
 use App\Agents\Enums\ActivityType;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
+use Generator;
 
+/**
+ * Writes the agent's narration into its activity.
+ */
+#[Atomic]
 final readonly class RecordNarrationHandler implements CommandHandler
 {
-    public function __construct(private ActivityLog $activity) {}
-
-    public function handle(RecordNarrationCommand $command): void
+    /**
+     * @return Generator<int, RecordActivityCommand, mixed, void>
+     */
+    public function handle(RecordNarrationCommand $command): Generator
     {
-        $this->activity->record($command->actor(), ActivityType::Narrated, $command->text);
+        yield new RecordActivityCommand($command->actor(), ActivityType::Narrated, $command->text);
     }
 }

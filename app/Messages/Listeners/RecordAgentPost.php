@@ -6,8 +6,9 @@ namespace App\Messages\Listeners;
 
 use App\Access\Models\User;
 use App\Actors\Enums\ActorAbility;
-use App\Agents\Activity\Contracts\ActivityLog;
+use App\Agents\Commands\RecordActivity\RecordActivityCommand;
 use App\Agents\Enums\ActivityType;
+use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\Events\Listener;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Events\MessageSent;
@@ -21,7 +22,7 @@ final readonly class RecordAgentPost implements Listener
 {
     public function __construct(
 
-        private ActivityLog $activity,
+        private CommandBus $commands,
 
     ) {}
 
@@ -37,7 +38,8 @@ final readonly class RecordAgentPost implements Listener
             return;
         }
 
-        $this->activity->record($fact->sender, ActivityType::Posted, $inbox->get()->label);
+        $label = $inbox->get()->label;
+        $this->commands->run(new RecordActivityCommand($fact->sender, ActivityType::Posted, $label));
     }
 
     private static function hasUser(Inbox $inbox): bool

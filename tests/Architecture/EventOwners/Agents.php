@@ -116,7 +116,7 @@ return [
         'role' => EventRole::Projection,
         'migrated' => false,
         'builders' => [
-            'app/Agents/ActivityLog.php',
+            'app/Agents/Commands/RecordActivity/RecordActivityHandler.php',
         ],
     ],
     SessionClosed::class => [
