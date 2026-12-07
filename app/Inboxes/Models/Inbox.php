@@ -323,18 +323,6 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
     }
 
     /**
-     * The inboxes with these ids.
-     *
-     * @param  Builder<self>  $query
-     * @param  list<string>  $ids
-     */
-    #[Scope]
-    protected function withIds(Builder $query, array $ids): void
-    {
-        $query->whereKey($ids);
-    }
-
-    /**
      * The inboxes whose ids the query of ids does not hold.
      *
      * @param  Builder<self>  $query

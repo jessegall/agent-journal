@@ -19,7 +19,10 @@ final readonly class ResolverConstructorScan implements FileScan
 
     public function key(): string
     {
-        return 'resolver-constructors-'.sha1_file(__DIR__.'/ResolverConstructorFormat.php');
+        $format = sha1_file(__DIR__.'/ResolverConstructorFormat.php');
+        $layout = sha1_file(__DIR__.'/BoundIdScopeLayout.php');
+
+        return "resolver-constructors-{$format}-{$layout}";
     }
 
     public function resultsIn(ParsedFile $file): array

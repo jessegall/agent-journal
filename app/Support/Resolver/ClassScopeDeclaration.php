@@ -9,6 +9,7 @@ use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Contracts\Scope;
 use App\Support\Resolver\Scopes\ScopeTargetValidator;
@@ -73,10 +74,29 @@ final readonly class ClassScopeDeclaration
             return $scopes;
         }
 
+        $scope = self::readsMany($parameter)
+            ? $bound->get()->listScopeFor($parameter->name())
+            : $bound->get()->scopeFor($parameter->name());
+
         return [
             ...$scopes,
-            $bound->get()->scopeFor($parameter->name()),
+            $scope,
         ];
+    }
+
+    /**
+     * Whether the parameter reads every matching record, so its bind names a list of ids.
+     */
+    private static function readsMany(ReflectedParameter $parameter): bool
+    {
+        return $parameter->attributesImplementing(Resolve::class)->first()
+            ->filter(self::isCollection(...))
+            ->isDefined();
+    }
+
+    private static function isCollection(Resolve $resolve): bool
+    {
+        return $resolve->delegate === Resolve::COLLECTION;
     }
 
     /**

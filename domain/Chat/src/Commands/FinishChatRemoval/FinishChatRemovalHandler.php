@@ -26,8 +26,6 @@ use Illuminate\Database\Eloquent\Collection;
 
 // ----------[ Scopes ]----------
 
-#[Scoped(Inbox::class, new PredicateScope('withIds', new Bind('inboxIds')))]
-
 #[Scoped(AgentSession::class, new PredicateScope('ofAgents', new Bind('agentIds')))]
 
 // ----------[ Attributes ]----------
@@ -48,7 +46,7 @@ final readonly class FinishChatRemovalHandler extends ChatCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Lock, Load('messages', 'uploads')]
+        #[Many, Bind, Lock, Load('messages', 'uploads')]
         private InboxResolver $inboxes,
 
         #[Many]

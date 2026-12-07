@@ -89,6 +89,12 @@ final class ResolverConstructorFormat
      */
     public static function formatted(ParsedFile $file): string
     {
+        $bound = BoundIdScopeLayout::moved($file);
+
+        if ($bound !== $file->code) {
+            return self::formatted(ParsedFile::fromCode($file->path, $bound));
+        }
+
         $resolved = self::withThrownOptionsAsOne($file);
 
         if ($resolved !== $file->code) {
@@ -625,12 +631,21 @@ final class ResolverConstructorFormat
             if ($attribute->name->toString() === Bind::class) {
                 $name = self::nameOf($parameter);
                 $written = $shortNames[$name] ?? $name;
+                $isList = self::delegateOf($parameter) === Resolve::COLLECTION;
 
-                return self::textsOfBind($code, $attribute, $name.'Id', $written.'Id');
+                return self::textsOfBind($code, $attribute, self::boundIdOf($name, $isList), self::boundIdOf($written, $isList));
             }
         }
 
         return Option::fromValue([]);
+    }
+
+    /**
+     * The name a bare bind reads for the property: $session by sessionId, and a list of $inboxes by inboxIds.
+     */
+    private static function boundIdOf(string $name, bool $isList): string
+    {
+        return $isList ? Str::singular($name).'Ids' : $name.'Id';
     }
 
     /**

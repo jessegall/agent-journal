@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Support\Resolver\Attributes;
 
 use App\Support\Resolver\Contracts\ScopeSource;
+use App\Support\Resolver\Scopes\IdListScope;
 use App\Support\Resolver\Scopes\IdScope;
 use Attribute;
+use Illuminate\Support\Str;
 
 /**
  * Names a value of what the running method is handed, a command or an event, by its path, such as restartId. On a
@@ -17,6 +19,8 @@ use Attribute;
 final readonly class Bind implements ScopeSource
 {
     private const string ID_SUFFIX = 'Id';
+
+    private const string ID_LIST_SUFFIX = 'Ids';
 
     /**
      * @param  string  $entry  the entry value the path starts in when it is not what the method is handed
@@ -49,6 +53,16 @@ final readonly class Bind implements ScopeSource
     public function scopeFor(string $parameter): IdScope
     {
         return new IdScope($this->orNamed(self::idNameOf($parameter)));
+    }
+
+    /**
+     * The scope on the bound list of ids, for the collection parameter of this name: $inboxes by inboxIds.
+     */
+    public function listScopeFor(string $parameter): IdListScope
+    {
+        $singular = Str::singular($parameter);
+
+        return new IdListScope($this->orNamed($singular.self::ID_LIST_SUFFIX));
     }
 
     /**

@@ -44,6 +44,9 @@ private AgentSessionResolver $session,
 - **`#[Bind]`** reads the record by an id of what the method is handed. Alone, it takes the property's name with `Id`:
   `$session` reads `sessionId`. `#[Bind('restartId')]` names another value, and `#[Bind('request.sessionId')]` a
   value inside one. The name must match exactly, or the class is refused when the journal starts.
+- **`#[Bind, Many]`** reads every record whose id is in a list: `$inboxes` reads `inboxIds`. A class-level
+  `#[Scoped]` that only keeps records by an id or a list of ids is written as `#[Bind]` on the property;
+  `composer lint` moves it there, and `ResolverConstructorTest` fails on the scoped form.
 - **Without `#[Bind]`** a resolver is bound to no id. It reads through the scopes of its class.
 - **`#[Optional]`** says there may be no such record: `resolve()` then gives an option. It is the short form of
   `#[Resolve(Resolve::OPTIONAL)]`.

@@ -26,7 +26,17 @@ final class ResolverConstructorTest extends TestCase
         $found = ScanCache::findingsInFolders(new ResolverConstructorScan(), [base_path(self::FIXTURES)]);
         $files = array_map(basename(...), array_keys(array_filter($found)));
 
-        $this->assertSame(['UnformattedBindHandler.php', 'UnformattedNoteHandler.php'], $files);
+        $this->assertSame(['UnformattedBindHandler.php', 'UnformattedIdScopeHandler.php', 'UnformattedNoteHandler.php'], $files);
+    }
+
+    public function test_a_scope_that_keeps_records_by_bound_ids_becomes_a_bind(): void
+    {
+        $fixture = base_path(self::FIXTURES.'/UnformattedIdScopeHandler.php');
+
+        $formatted = ResolverConstructorFormat::formatted(ParsedFile::fromPath($fixture));
+
+        $this->assertStringContainsString("#[Many, Bind('noteIds'), Lock]", $formatted);
+        $this->assertStringNotContainsString('new IdListScope', $formatted);
     }
 
     public function test_a_shortened_property_behind_a_bare_bind_keeps_the_id_it_binds(): void
