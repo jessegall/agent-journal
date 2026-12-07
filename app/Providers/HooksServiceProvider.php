@@ -33,8 +33,8 @@ use App\Processes\Repositories\Support\StopEvidence;
 use App\Projects\Contracts\Work\StackTransaction as StackTransactionContract;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Processes\NoStopPreparation;
-use App\States\Contracts\ScriptMoments;
-use App\States\NoScriptMoments;
+use App\States\Contracts\ScriptMomentRunner;
+use App\States\NoScriptMomentRunner;
 use App\Sessions\Exceptions\InvalidBaseState;
 use App\Sessions\Models\StopCheck;
 use App\Sessions\States\Support\SessionBaseStateFactory;
@@ -231,7 +231,7 @@ final class HooksServiceProvider extends ServiceProvider
         $this->app->scoped(StackAdmissionContract::class, StackAdmission::class);
         $this->app->scoped(StopEvidenceContract::class, StopEvidence::class);
         $this->app->bindIf(StopPlanner::class, NoStopPreparation::class);
-        $this->app->bindIf(ScriptMoments::class, NoScriptMoments::class);
+        $this->app->bindIf(ScriptMomentRunner::class, NoScriptMomentRunner::class);
         $this->app->bind(ActorGuidanceContract::class, ActorGuidance::class);
     }
 

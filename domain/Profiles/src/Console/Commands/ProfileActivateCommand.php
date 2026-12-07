@@ -12,7 +12,7 @@ use App\Bus\Exceptions\ConsoleOwnerMissing;
 use Domain\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use Domain\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
 use Domain\Profiles\Data\ActivatedProfile;
-use App\Profiles\Data\ProfileActivation;
+use Domain\Profiles\Data\ProfileActivation;
 use App\Profiles\Dtos\DraftExpectation;
 use App\Profiles\ProfileProposal;
 use Illuminate\Console\Command;

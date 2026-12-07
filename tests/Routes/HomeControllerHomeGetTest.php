@@ -84,4 +84,9 @@ final class HomeControllerHomeGetTest extends GuardedRouteEntryTestCase
             ->expects(EnterSetupsCommand::class)
             ->reply(EnterSetupsCommand::class, new SetupEntryData([]));
     }
+
+    protected static function bootedDomains(): array
+    {
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+    }
 }

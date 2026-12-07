@@ -23,7 +23,7 @@ final class ReplaceScriptEditorChatTest extends TestCase
 
     protected static function bootedDomains(): array
     {
-        return DomainBoot::withRequirements(ChatDomain::class);
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...DomainBoot::withRequirements(ChatDomain::class));
     }
 
     public function test_replacing_a_dock_entry_retires_its_old_inbox(): void

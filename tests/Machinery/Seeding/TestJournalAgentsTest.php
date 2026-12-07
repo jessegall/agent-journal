@@ -109,4 +109,9 @@ final class TestJournalAgentsTest extends TestCase
             fn (TestJournal $journal) => $journal->withAgent('Nobody', fn (TestAgent $nobody) => $nobody->retire()),
         );
     }
+
+    protected static function bootedDomains(): array
+    {
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+    }
 }

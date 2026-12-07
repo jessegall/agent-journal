@@ -78,4 +78,9 @@ final class AgentsControllerListGetTest extends GuardedRouteEntryTestCase
         $this->journal->asOwner(new RetireAgentCommand($this->journal->agentCalled('Retired')->id));
         $this->journal->asOwner(new DeleteAgentCommand($this->journal->agentCalled('Deleted')->id));
     }
+
+    protected static function bootedDomains(): array
+    {
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+    }
 }

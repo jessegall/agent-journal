@@ -170,7 +170,7 @@ return [
         'owner' => 'ScriptEditorBinding::saveChange',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new ScriptEditorBindingChanged('binding', ProfileKey::fromString('agent')),
+        'sample' => fn () => new ScriptEditorBindingChanged('binding', 'agent'),
     ],
     ProfileActivated::class => [
         'role' => EventRole::RecordFact,

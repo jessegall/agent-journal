@@ -7,7 +7,7 @@ namespace Domain\Profiles\Commands\ActivateProfiles;
 use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use Domain\Profiles\Commands\ApplyProfileProposal\ApplyProfileProposalCommand;
-use App\Profiles\Data\ProfileActivation;
+use Domain\Profiles\Data\ProfileActivation;
 use Generator;
 
 /**

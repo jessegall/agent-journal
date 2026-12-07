@@ -33,4 +33,9 @@ final class ProblemPillReaderTest extends TestCase
                 ->reloadOnly('problemConsole', fn (AssertableInertia $reload) => $reload->has('problemConsole.items', 1)),
         );
     }
+
+    protected static function bootedDomains(): array
+    {
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+    }
 }

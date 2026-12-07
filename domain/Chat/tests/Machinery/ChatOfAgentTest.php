@@ -57,4 +57,9 @@ final class ChatOfAgentTest extends TestCase
     {
         return $option->href;
     }
+
+    protected static function bootedDomains(): array
+    {
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+    }
 }

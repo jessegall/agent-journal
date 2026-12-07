@@ -12,7 +12,7 @@ use Domain\Scripts\Data\ScriptCondition;
 use Domain\Scripts\Data\ScriptScenarioStep;
 use Domain\Scripts\Data\ScriptTestReceipt;
 use Domain\Scripts\Dtos\ObjectRead;
-use Domain\Scripts\ScriptExecution as ProductionExecution;
+use Domain\Scripts\Support\ScriptExecution as ProductionExecution;
 use App\States\Engine\Dtos\StepOutcome;
 
 final class RecordedScriptExecution implements ScriptExecution

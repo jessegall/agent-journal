@@ -15,7 +15,7 @@ use Domain\Profiles\Resolvers\Scopes\ProfileDraftScope;
 use Domain\Scripts\Resolvers\ScriptTemplateResolver;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Enums\TemplateInsertion;
-use Domain\Scripts\ScriptExampleLibrary;
+use Domain\Scripts\Support\ScriptExampleLibrary;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;

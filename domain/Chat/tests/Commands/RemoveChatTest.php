@@ -68,4 +68,9 @@ final class RemoveChatTest extends TestCase
             $this->journal->actorCalled($name),
         ], firstMessage: 'Read this.'))->get()->id;
     }
+
+    protected static function bootedDomains(): array
+    {
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+    }
 }

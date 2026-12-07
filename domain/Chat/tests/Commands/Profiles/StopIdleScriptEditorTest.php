@@ -24,7 +24,7 @@ final class StopIdleScriptEditorTest extends TestCase
 
     protected static function bootedDomains(): array
     {
-        return DomainBoot::withRequirements(ChatDomain::class);
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...DomainBoot::withRequirements(ChatDomain::class));
     }
 
     public function test_a_stale_timer_does_not_stop_the_current_dock_entry(): void

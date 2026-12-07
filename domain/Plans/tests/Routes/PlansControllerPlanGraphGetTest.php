@@ -37,7 +37,7 @@ final class PlansControllerPlanGraphGetTest extends GuardedRouteEntryTestCase
 
     protected static function bootedDomains(): array
     {
-        return DomainBoot::withRequirements(PlansDomain::class);
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...DomainBoot::withRequirements(PlansDomain::class));
     }
 
     protected function arrange(TestJournal $journal): RouteCall

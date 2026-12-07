@@ -88,4 +88,9 @@ final class ProjectsControllerProjectsGetTest extends GuardedRouteEntryTestCase
             ->query(['project' => $journal->projectCalled('Docs')->id])
             ->hiddenFrom('Member');
     }
+
+    protected static function bootedDomains(): array
+    {
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+    }
 }

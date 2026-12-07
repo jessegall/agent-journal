@@ -9,6 +9,8 @@ use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Exceptions\ProfileMissing;
 use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ProfileResource;
+use App\Skills\Dtos\ProfileSkillChoiceList;
+use App\Skills\Enums\SkillAccess;
 use Illuminate\Support\Collection;
 use App\Sessions\Exceptions\ProfileRetired;
 
@@ -39,6 +41,15 @@ interface ProfileRepository
     public function isRevisionRetired(ProfileKey $key, int $revision): bool;
 
     public function messageWork(ProfileKey $key, int $revision): ReaderAction;
+
+    /** @return array<string, SkillAccess> */
+    public function skillAccesses(ProfileKey $key): array;
+
+    /** @return list<ProfileSkillChoiceList> */
+    public function skillChoices(int $limit): array;
+
+    /** @return list<ProfileResource> */
+    public function currentProfiles(): array;
 
     /** @return Collection<int, ProfileResource> */
     public function startableMainProfiles(): Collection;

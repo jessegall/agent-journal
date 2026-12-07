@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Sharing\RefreshShareScopeController::__invoke
-* @see Http/Controllers/Sharing/RefreshShareScopeController.php:19
+* @see app/Http/Controllers/Sharing/RefreshShareScopeController.php:19
 * @route '/sharing/shares/{share}/scope'
 */
 const RefreshShareScopeController = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ RefreshShareScopeController.definition = {
 
 /**
 * @see \App\Http\Controllers\Sharing\RefreshShareScopeController::__invoke
-* @see Http/Controllers/Sharing/RefreshShareScopeController.php:19
+* @see app/Http/Controllers/Sharing/RefreshShareScopeController.php:19
 * @route '/sharing/shares/{share}/scope'
 */
 RefreshShareScopeController.url = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ RefreshShareScopeController.url = (args: { share: string | number } | [share: st
 
 /**
 * @see \App\Http\Controllers\Sharing\RefreshShareScopeController::__invoke
-* @see Http/Controllers/Sharing/RefreshShareScopeController.php:19
+* @see app/Http/Controllers/Sharing/RefreshShareScopeController.php:19
 * @route '/sharing/shares/{share}/scope'
 */
 RefreshShareScopeController.post = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ RefreshShareScopeController.post = (args: { share: string | number } | [share: s
 
 /**
 * @see \App\Http\Controllers\Sharing\RefreshShareScopeController::__invoke
-* @see Http/Controllers/Sharing/RefreshShareScopeController.php:19
+* @see app/Http/Controllers/Sharing/RefreshShareScopeController.php:19
 * @route '/sharing/shares/{share}/scope'
 */
 const RefreshShareScopeControllerForm = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const RefreshShareScopeControllerForm = (args: { share: string | number } | [sha
 
 /**
 * @see \App\Http\Controllers\Sharing\RefreshShareScopeController::__invoke
-* @see Http/Controllers/Sharing/RefreshShareScopeController.php:19
+* @see app/Http/Controllers/Sharing/RefreshShareScopeController.php:19
 * @route '/sharing/shares/{share}/scope'
 */
 RefreshShareScopeControllerForm.post = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

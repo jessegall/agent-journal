@@ -326,7 +326,7 @@ final class FolderReportScriptTest extends TestCase
             'token_digest' => SessionToken::digestOf($token),
         ];
         $registration = $this->recordTerminal($request);
-        $recording = File::json(base_path('app/Drivers/ScriptTest/recordings/codex.json'));
+        $recording = File::json(base_path('domain/Scripts/resources/recordings/codex.json'));
         $hook = $recording['session start'];
         $response = $this->postJson(route('hooks.reply', ['driver' => 'codex']), $hook, [
             'Authorization' => 'Bearer '.$token,
@@ -509,7 +509,7 @@ final class FolderReportScriptTest extends TestCase
      */
     private function recordedClaudeHook(string $moment, array $headers): TestResponse
     {
-        $recording = File::json(base_path('app/Drivers/ScriptTest/recordings/claude-code.json'));
+        $recording = File::json(base_path('domain/Scripts/resources/recordings/claude-code.json'));
 
         return $this->postJson(route('hooks.reply', ['driver' => 'claude-code']), $recording[$moment], $headers);
     }
@@ -721,5 +721,10 @@ final class FolderReportScriptTest extends TestCase
         $this->assertStringNotContainsString($code, $terminal->getOutput().$terminal->getErrorOutput().$log);
 
         return $terminal;
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
     }
 }

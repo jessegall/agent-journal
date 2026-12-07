@@ -22,7 +22,7 @@ final class SettingsControllerSettingsGetTest extends GuardedRouteEntryTestCase
 {
     protected static function bootedDomains(): array
     {
-        return DomainRegistry::installedClasses(dirname(__DIR__, 3));
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...DomainRegistry::installedClasses(dirname(__DIR__, 3)));
     }
 
     public function test_settings_sends_every_group_in_order_with_no_section_selected(): void

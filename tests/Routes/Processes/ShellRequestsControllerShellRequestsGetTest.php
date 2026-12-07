@@ -61,4 +61,9 @@ final class ShellRequestsControllerShellRequestsGetTest extends GuardedRouteEntr
 
         return RouteCall::as(Caller::User);
     }
+
+    protected static function bootedDomains(): array
+    {
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+    }
 }

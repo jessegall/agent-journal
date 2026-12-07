@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Support;
 
 use App\Accounts\Models\Account;
-use App\Agents\Dtos\EditorConversation;
+use App\Agents\Dtos\EditorInbox;
 use App\Agents\Enums\AccessType;
 use App\Sessions\Contracts\ProfileRepository;
 use Domain\Chat\Data\ScriptEditorChatData;
@@ -40,10 +40,10 @@ final readonly class EmbeddedEditorChat
             return null;
         }
 
-        return new ChatScrollSubject($binding->inboxId, $binding->placementId);
+        return new ChatScrollSubject($binding->inboxId, $binding->bindingId);
     }
 
-    private function binding(string $record): EditorConversation|null
+    private function binding(string $record): EditorInbox|null
     {
         $profile = $this->profile($record);
 

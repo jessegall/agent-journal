@@ -70,4 +70,9 @@ final class ActivateProfilesTest extends TestCase
 
         return ProfileProposal::fromConfiguration($configuration)->withBuiltIns();
     }
+
+    protected static function bootedDomains(): array
+    {
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+    }
 }

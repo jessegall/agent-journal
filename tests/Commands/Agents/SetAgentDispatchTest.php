@@ -104,4 +104,9 @@ final class SetAgentDispatchTest extends TestCase
 
         return $this->app->make(ProfileRepository::class)->snapshotFor($key)->authorization;
     }
+
+    protected static function bootedDomains(): array
+    {
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+    }
 }

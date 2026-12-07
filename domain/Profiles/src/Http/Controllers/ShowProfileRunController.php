@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Controllers;
 
-use App\Http\Profiles\Resolvers\ProfileRunResolver;
+use Domain\Profiles\Http\Resolvers\ProfileRunResolver;
 use Domain\Profiles\Data\ProfileRunData;
 use App\Profiles\Dtos\ShowProfileRunPayload;
 use App\Support\Resolver\Attributes\Resolver;

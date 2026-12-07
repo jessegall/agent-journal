@@ -1,6 +1,3 @@
-import ShowProfileDraftController from './ShowProfileDraftController'
-import ReadProfileLanguageController from './ReadProfileLanguageController'
-import ShowProfileRunController from './ShowProfileRunController'
 import Actors from './Actors'
 import Agents from './Agents'
 import Assignments from './Assignments'
@@ -37,7 +34,6 @@ import RevokeShellPermissionsPageController from './RevokeShellPermissionsPageCo
 import SaveShellRulePageController from './SaveShellRulePageController'
 import ReviseRuleProposalPageController from './ReviseRuleProposalPageController'
 import AccountsController from './AccountsController'
-import ProfilesController from './ProfilesController'
 import Skills from './Skills'
 import SetStartDefaultsController from './SetStartDefaultsController'
 import RenameAccountController from './RenameAccountController'
@@ -47,7 +43,6 @@ import RemoveAccountController from './RemoveAccountController'
 import SignInChallengeController from './SignInChallengeController'
 import SubmitSignInCodeController from './SubmitSignInCodeController'
 import CancelSignInController from './CancelSignInController'
-import ProfileScriptController from './ProfileScriptController'
 import SettingsController from './SettingsController'
 import RequestLogEntryPageController from './RequestLogEntryPageController'
 import FactoryResetController from './FactoryResetController'
@@ -58,9 +53,6 @@ import Setups from './Setups'
 import Sharing from './Sharing'
 
 const Controllers = {
-    ShowProfileDraftController: Object.assign(ShowProfileDraftController, ShowProfileDraftController),
-    ReadProfileLanguageController: Object.assign(ReadProfileLanguageController, ReadProfileLanguageController),
-    ShowProfileRunController: Object.assign(ShowProfileRunController, ShowProfileRunController),
     Actors: Object.assign(Actors, Actors),
     Agents: Object.assign(Agents, Agents),
     Assignments: Object.assign(Assignments, Assignments),
@@ -97,7 +89,6 @@ const Controllers = {
     SaveShellRulePageController: Object.assign(SaveShellRulePageController, SaveShellRulePageController),
     ReviseRuleProposalPageController: Object.assign(ReviseRuleProposalPageController, ReviseRuleProposalPageController),
     AccountsController: Object.assign(AccountsController, AccountsController),
-    ProfilesController: Object.assign(ProfilesController, ProfilesController),
     Skills: Object.assign(Skills, Skills),
     SetStartDefaultsController: Object.assign(SetStartDefaultsController, SetStartDefaultsController),
     RenameAccountController: Object.assign(RenameAccountController, RenameAccountController),
@@ -107,7 +98,6 @@ const Controllers = {
     SignInChallengeController: Object.assign(SignInChallengeController, SignInChallengeController),
     SubmitSignInCodeController: Object.assign(SubmitSignInCodeController, SubmitSignInCodeController),
     CancelSignInController: Object.assign(CancelSignInController, CancelSignInController),
-    ProfileScriptController: Object.assign(ProfileScriptController, ProfileScriptController),
     SettingsController: Object.assign(SettingsController, SettingsController),
     RequestLogEntryPageController: Object.assign(RequestLogEntryPageController, RequestLogEntryPageController),
     FactoryResetController: Object.assign(FactoryResetController, FactoryResetController),

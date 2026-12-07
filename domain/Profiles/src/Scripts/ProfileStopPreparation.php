@@ -12,7 +12,7 @@ use App\Processes\Dtos\StopPreparationRequest;
 use Domain\Scripts\Data\CompiledSource;
 use App\Profiles\Enums\ProfileRunStatus;
 use Domain\Profiles\Models\ProfileRun;
-use Domain\Profiles\Contracts\ProfileScripts;
+use Domain\Profiles\Contracts\ProfileScriptReader;
 use Domain\Scripts\Contracts\ScriptChecker as ScriptCheckerContract;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\Instruction;
@@ -21,9 +21,9 @@ use Domain\Scripts\Dtos\ScriptContext;
 use App\Support\Files\Dtos\WorkspaceReadReference;
 use App\States\Engine\Dtos\StepOutcome;
 use PhpOption\Option;
-use Domain\Scripts\ObjectReader;
-use Domain\Scripts\ScriptExecution;
-use Domain\Scripts\ScriptKeywordRegistry;
+use Domain\Scripts\Support\ObjectReader;
+use Domain\Scripts\Support\ScriptExecution;
+use Domain\Scripts\Support\ScriptKeywordRegistry;
 
 /**
  * Prepares a stop by the STOP handler of the profile's script, one run per stop, replaying the steps it recorded so
@@ -42,7 +42,7 @@ final readonly class ProfileStopPreparation implements StopPlanner
     private const string ENTRY_READ = 'entry';
 
     public function __construct(
-        private ProfileScripts $profiles,
+        private ProfileScriptReader $profiles,
         private ScriptCheckerContract $checks,
         private ScriptKeywordRegistry $keywords,
         private ObjectReader $reader,

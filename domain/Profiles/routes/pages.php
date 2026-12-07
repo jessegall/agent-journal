@@ -12,12 +12,36 @@ use Domain\Profiles\Http\Controllers\Pages\SaveDraftPageController;
 use Domain\Profiles\Http\Controllers\Pages\SaveScriptRevisionPageController;
 use Domain\Profiles\Http\Controllers\ProfileScriptController;
 use App\Http\Navigation\DeclaredPageCatalogue;
+use App\Support\Text\StableKey;
 use Domain\Profiles\Http\Controllers\StartScriptEditorChatController;
 use Domain\Profiles\Http\Controllers\RemoveScriptEditorChatController;
 use Domain\Profiles\Http\Controllers\ReplaceScriptEditorChatController;
+use Domain\Profiles\Http\Controllers\Pages\ApplyProfileSettingsController;
+use Domain\Profiles\Http\Controllers\Pages\SaveProfileSettingsController;
+use Domain\Profiles\Http\Controllers\ProfilesController;
+use Domain\Profiles\Http\Controllers\Skills\SetSkillAccessController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Profiles'])->group(function (): void {
+    Route::get('accounts/profiles', [ProfilesController::class, 'index'])
+        ->name('accounts.profiles')
+        ->middleware('can:read,'.Account::class)
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
+    Route::get('accounts/profiles/{profile}', [ProfilesController::class, 'profile'])
+        ->name('accounts.profile')
+        ->middleware('can:read,'.Account::class)
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
+    Route::post('accounts/profiles/{profile}/settings/save', SaveProfileSettingsController::class)
+        ->name('accounts.profile-stage')
+        ->middleware('can:read,'.Account::class);
+    Route::post('accounts/profiles/{profile}/settings/apply', ApplyProfileSettingsController::class)
+        ->name('accounts.profile-apply')
+        ->middleware('can:read,'.Account::class);
+    Route::post('skills/{skill}/profiles/{profile}', SetSkillAccessController::class)
+        ->name('accounts.skill-access')
+        ->where('skill', StableKey::ROUTE_PATTERN)
+        ->middleware('can:read,'.Account::class);
+
     Route::post('scripts/{profile}/draft/template', LoadScriptTemplateController::class)
         ->name('scripts.load-template')
         ->middleware('can:read,'.Account::class);

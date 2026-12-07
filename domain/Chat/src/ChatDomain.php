@@ -27,6 +27,7 @@ use Domain\Chat\Support\Skills\ChatSkill;
 use Domain\Memory\MemoryDomain;
 use Domain\Problems\ProblemsDomain;
 use Domain\Questions\QuestionsDomain;
+use Domain\Scripts\ScriptsDomain;
 use Domain\Sequences\SequencesDomain;
 
 final class ChatDomain extends Domain implements
@@ -87,6 +88,11 @@ final class ChatDomain extends Domain implements
             MemoryDomain::class,
             ProblemsDomain::class,
         ];
+    }
+
+    public function optionalRequires(): array
+    {
+        return [ScriptsDomain::class];
     }
 
     public function policies(): array

@@ -37,7 +37,7 @@ final class DocumentsControllerRevisionGetTest extends GuardedRouteEntryTestCase
 
     protected static function bootedDomains(): array
     {
-        return DomainBoot::withRequirements(DocumentsDomain::class);
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...DomainBoot::withRequirements(DocumentsDomain::class));
     }
 
     protected function arrange(TestJournal $journal): RouteCall

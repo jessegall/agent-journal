@@ -15,7 +15,7 @@ use App\Messages\Models\Message;
 use App\Messages\ShownMessage;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Agents\Contracts\EditorConversations;
+use App\Agents\Contracts\EditorInboxReader;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Bind;
@@ -40,7 +40,7 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private EditorConversations $editors,
+        private EditorInboxReader $editors,
 
     ) {}
 
@@ -89,8 +89,8 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
         }
 
         $reader = AgentResolver::one($actor->id)->resolve();
-        $chat = InboxResolver::one($editor->inboxId)->resolve();
-        $messages = $chat->unreadMessagesOf($reader, self::EDITOR_MESSAGE_LIMIT);
+        $inbox = InboxResolver::one($editor->inboxId)->resolve();
+        $messages = $inbox->unreadMessagesOf($reader, self::EDITOR_MESSAGE_LIMIT);
         $origins = $messages->mapWithKeys(fn (Message $message) => [AttentionOrigin::message($message->id)->keyFor($actor) => $message->id]);
         $accepted = $turn->receivedOrigins([...$origins->keys()->values()]);
 

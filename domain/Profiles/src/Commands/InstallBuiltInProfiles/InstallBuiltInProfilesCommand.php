@@ -6,7 +6,7 @@ namespace Domain\Profiles\Commands\InstallBuiltInProfiles;
 
 use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Enums\CommandEntry;
-use App\Profiles\Data\ProfileActivation;
+use Domain\Profiles\Data\ProfileActivation;
 use App\Profiles\ProfileCommand;
 
 /**

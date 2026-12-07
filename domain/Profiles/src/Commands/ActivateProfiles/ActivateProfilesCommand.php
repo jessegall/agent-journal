@@ -6,7 +6,7 @@ namespace Domain\Profiles\Commands\ActivateProfiles;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Profiles\Data\ProfileActivation;
+use Domain\Profiles\Data\ProfileActivation;
 use App\Profiles\Dtos\DraftExpectation;
 use Domain\Profiles\Policies\ProfilePolicy;
 use App\Profiles\ProfileCommand;

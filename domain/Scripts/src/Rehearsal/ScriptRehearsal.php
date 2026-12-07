@@ -10,7 +10,7 @@ use Domain\Scripts\Data\ScriptScenarioStep;
 use Domain\Scripts\Data\ScriptTestReceipt;
 use Domain\Scripts\Dtos\RehearsedEffectList;
 use App\Domains\ScriptCatalogue;
-use Domain\Scripts\ScriptMomentExecution;
+use Domain\Scripts\Support\ScriptMomentExecution;
 
 final readonly class ScriptRehearsal
 {

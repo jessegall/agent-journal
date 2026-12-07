@@ -73,4 +73,9 @@ final class SubmitSignInCodeControllerSubmitCodePostTest extends GuardedRouteEnt
             ->expects(SubmitSignInCodeCommand::class, ['attemptId' => $attemptId, 'code' => '123456'])
             ->hiddenFrom('Member');
     }
+
+    protected static function bootedDomains(): array
+    {
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+    }
 }

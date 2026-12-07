@@ -59,7 +59,7 @@ final readonly class AdvanceScriptTestStepHandler implements CommandHandler
 
     private function cancelIfUnavailable(ScriptTestRun $run): bool
     {
-        if ($run->wasEditorRemoved() || $this->revisions->isRetired($run->profile_key, $run->profile_revision)) {
+        if ($run->wasEditorRemoved() || $this->revisions->isRetired($run->source_key, $run->source_revision)) {
             $run->cancel();
 
             return true;

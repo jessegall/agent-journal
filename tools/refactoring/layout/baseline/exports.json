@@ -1350,7 +1350,7 @@
     "App\\Data\\PresenceReport",
     "App\\Terminals\\Data\\PrivateSubmission",
     "App\\Sessions\\Data\\ProcessGrant",
-    "App\\Profiles\\Data\\ProfileActivation",
+    "Domain\\Profiles\\Data\\ProfileActivation",
     "App\\Data\\ProfileAuthorization",
     "App\\Profiles\\Data\\ProfileBase",
     "App\\Sessions\\Data\\ProfileDefaults",

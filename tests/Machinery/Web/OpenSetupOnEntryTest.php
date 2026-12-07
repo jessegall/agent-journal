@@ -46,4 +46,9 @@ final class OpenSetupOnEntryTest extends TestCase
         $this->assertFalse($response->isRedirect(route('setups.show', ['run' => 'any'])));
         $this->assertFalse(SetupRun::query()->acrossActors()->exists());
     }
+
+    protected static function bootedDomains(): array
+    {
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+    }
 }

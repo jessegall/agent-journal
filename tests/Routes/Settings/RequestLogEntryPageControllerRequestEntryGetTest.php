@@ -46,4 +46,9 @@ final class RequestLogEntryPageControllerRequestEntryGetTest extends GuardedRout
             ->parameters(['entry' => RequestLogEntry::query()->sole()->id])
             ->hiddenFrom('Member');
     }
+
+    protected static function bootedDomains(): array
+    {
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+    }
 }

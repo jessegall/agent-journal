@@ -55,4 +55,9 @@ final class ChatHomeSourceTest extends TestCase
     {
         return [$need->href, $need->tone];
     }
+
+    protected static function bootedDomains(): array
+    {
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+    }
 }

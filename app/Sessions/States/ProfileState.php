@@ -18,7 +18,7 @@ use App\Processes\Dtos\StopPreparation;
 use App\Processes\Dtos\StopPreparationRequest;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\StopCheckResolver;
-use App\States\Contracts\ScriptMoments;
+use App\States\Contracts\ScriptMomentRunner;
 use App\States\ScriptState;
 use App\Sessions\Commands\CertifyStopCheck\CertifyStopCheckCommand;
 use App\Sessions\Commands\OpenStopCheck\OpenStopCheckCommand;
@@ -76,7 +76,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
         SessionStart $start,
         private readonly StopEvidence $evidence,
         private readonly StopPlanner $stopPlanner,
-        private readonly ScriptMoments $scripts,
+        private readonly ScriptMomentRunner $scripts,
     ) {
         $this->agentId = $start->target->agentId;
         $this->sessionId = $start->target->sessionId;

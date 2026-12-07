@@ -46,4 +46,9 @@ final class SettingsControllerServiceGetTest extends GuardedRouteEntryTestCase
 
         return RouteCall::as(Caller::User)->parameters(['group' => 'engine', 'service' => 'scheduler']);
     }
+
+    protected static function bootedDomains(): array
+    {
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+    }
 }

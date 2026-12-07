@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Support;
+
+use Domain\Scripts\Data\BooleanOperand;
+use Domain\Scripts\Dtos\ObjectRead;
+use App\Support\Reflection\DeclaredType;
+use Spatie\LaravelData\Optional;
+use App\Domains\ScriptCatalogue;
+
+final readonly class TriggerFieldReader
+{
+    /**
+     * @param  array<string, DeclaredType>  $fields
+     */
+    public function __construct(private object $input, private array $fields) {}
+
+    public function read(BooleanOperand $field): ObjectRead
+    {
+        if (! isset($this->fields[$field->member])) {
+            return ObjectRead::failed("The field {$field->member} no longer exists.");
+        }
+
+        $value = ScriptCatalogue::field($this->input, $field->member);
+
+        if ($value instanceof Optional) {
+            return ObjectRead::failed("The trigger supplies no value for {$field->member}.");
+        }
+
+        return ObjectRead::value($value);
+    }
+}

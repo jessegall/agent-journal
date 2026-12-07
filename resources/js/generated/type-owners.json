@@ -648,21 +648,9 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "Domain\\Profiles\\Http\\Layouts\\Profiles\\ProfilesPageLayout",
-        "owner": "core",
-        "symbol": "ProfilesPageLayout",
-        "module": "generated/types/core/index.ts"
-    },
-    {
         "class": "App\\Http\\Layouts\\Projects\\ProjectsPageLayout",
         "owner": "core",
         "symbol": "ProjectsPageLayout",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "Domain\\Scripts\\Http\\Layouts\\ScriptTemplates\\ScriptTemplatesPageLayout",
-        "owner": "core",
-        "symbol": "ScriptTemplatesPageLayout",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -978,24 +966,6 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "Domain\\Profiles\\Http\\Pages\\Profiles\\ProfileShowPage",
-        "owner": "core",
-        "symbol": "ProfileShowPage",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "Domain\\Profiles\\Http\\Pages\\Profiles\\ProfilesIndexPage",
-        "owner": "core",
-        "symbol": "ProfilesIndexPage",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "Domain\\Profiles\\Http\\Pages\\Profiles\\Script\\ProfileScriptPage",
-        "owner": "core",
-        "symbol": "ProfileScriptPage",
-        "module": "generated/types/core/index.ts"
-    },
-    {
         "class": "App\\Http\\Pages\\Projects\\ProjectShowPage",
         "owner": "core",
         "symbol": "ProjectShowPage",
@@ -1029,30 +999,6 @@
         "class": "App\\Http\\Pages\\Run\\RunPage",
         "owner": "core",
         "symbol": "RunPage",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "Domain\\Scripts\\Http\\Pages\\ScriptTemplates\\ScriptExampleShowPage",
-        "owner": "core",
-        "symbol": "ScriptExampleShowPage",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "Domain\\Scripts\\Http\\Pages\\ScriptTemplates\\ScriptTemplatePageTargetData",
-        "owner": "core",
-        "symbol": "ScriptTemplatePageTargetData",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "Domain\\Scripts\\Http\\Pages\\ScriptTemplates\\ScriptTemplateShowPage",
-        "owner": "core",
-        "symbol": "ScriptTemplateShowPage",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "Domain\\Scripts\\Http\\Pages\\ScriptTemplates\\ScriptTemplatesIndexPage",
-        "owner": "core",
-        "symbol": "ScriptTemplatesIndexPage",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -1908,24 +1854,6 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "Domain\\Scripts\\Data\\Flows\\FlowEdgeData",
-        "owner": "scripts",
-        "symbol": "FlowEdgeData",
-        "module": "generated/types/scripts/index.ts"
-    },
-    {
-        "class": "Domain\\Scripts\\Data\\Flows\\FlowGraphData",
-        "owner": "scripts",
-        "symbol": "FlowGraphData",
-        "module": "generated/types/scripts/index.ts"
-    },
-    {
-        "class": "Domain\\Scripts\\Data\\Flows\\FlowNodeData",
-        "owner": "scripts",
-        "symbol": "FlowNodeData",
-        "module": "generated/types/scripts/index.ts"
-    },
-    {
         "class": "App\\Profiles\\Data\\Pages\\DeclarationData",
         "owner": "processes",
         "symbol": "DeclarationData",
@@ -1936,12 +1864,6 @@
         "owner": "core",
         "symbol": "PolicyGrant",
         "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "Domain\\Profiles\\Data\\ProfileDraftData",
-        "owner": "scripts",
-        "symbol": "ProfileDraftData",
-        "module": "generated/types/scripts/index.ts"
     },
     {
         "class": "App\\Profiles\\Data\\ProfileDriverChoice",
@@ -1968,24 +1890,6 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "Domain\\Profiles\\Data\\ProfileLanguageData",
-        "owner": "scripts",
-        "symbol": "ProfileLanguageData",
-        "module": "generated/types/scripts/index.ts"
-    },
-    {
-        "class": "Domain\\Profiles\\Data\\ProfileRunData",
-        "owner": "scripts",
-        "symbol": "ProfileRunData",
-        "module": "generated/types/scripts/index.ts"
-    },
-    {
-        "class": "Domain\\Profiles\\Data\\ProfileScriptData",
-        "owner": "scripts",
-        "symbol": "ProfileScriptData",
-        "module": "generated/types/scripts/index.ts"
-    },
-    {
         "class": "App\\Profiles\\Data\\ProfileSettingsData",
         "owner": "core",
         "symbol": "ProfileSettingsData",
@@ -2004,34 +1908,10 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Profiles\\Data\\ProfileStepData",
-        "owner": "core",
-        "symbol": "ProfileStepData",
-        "module": "generated/types/core/index.ts"
-    },
-    {
         "class": "App\\Profiles\\Data\\ProposalData",
         "owner": "processes",
         "symbol": "ProposalData",
         "module": "generated/types/processes/index.ts"
-    },
-    {
-        "class": "Domain\\Scripts\\Data\\ScriptDiagnostic",
-        "owner": "accounts",
-        "symbol": "ScriptDiagnostic",
-        "module": "generated/types/accounts/index.ts"
-    },
-    {
-        "class": "Domain\\Scripts\\Data\\ScriptKeywordData",
-        "owner": "scripts",
-        "symbol": "ScriptKeywordData",
-        "module": "generated/types/scripts/index.ts"
-    },
-    {
-        "class": "Domain\\Scripts\\Data\\ScriptObjectData",
-        "owner": "scripts",
-        "symbol": "ScriptObjectData",
-        "module": "generated/types/scripts/index.ts"
     },
     {
         "class": "App\\Profiles\\Data\\StartReceiptData",
@@ -2056,30 +1936,6 @@
         "owner": "accounts",
         "symbol": "AuthorizationType",
         "module": "generated/types/accounts/index.ts"
-    },
-    {
-        "class": "Domain\\Scripts\\Enums\\CommandFolder",
-        "owner": "accounts",
-        "symbol": "CommandFolder",
-        "module": "generated/types/accounts/index.ts"
-    },
-    {
-        "class": "Domain\\Scripts\\Enums\\DiagnosticCode",
-        "owner": "scripts",
-        "symbol": "DiagnosticCode",
-        "module": "generated/types/scripts/index.ts"
-    },
-    {
-        "class": "Domain\\Scripts\\Enums\\FlowNodeType",
-        "owner": "scripts",
-        "symbol": "FlowNodeType",
-        "module": "generated/types/scripts/index.ts"
-    },
-    {
-        "class": "Domain\\Scripts\\Enums\\KeywordCategory",
-        "owner": "scripts",
-        "symbol": "KeywordCategory",
-        "module": "generated/types/scripts/index.ts"
     },
     {
         "class": "App\\Profiles\\Enums\\ModelTier",
@@ -2107,9 +1963,9 @@
     },
     {
         "class": "App\\Profiles\\Enums\\ProfileRunStatus",
-        "owner": "scripts",
+        "owner": "profiles",
         "symbol": "ProfileRunStatus",
-        "module": "generated/types/scripts/index.ts"
+        "module": "generated/types/profiles/index.ts"
     },
     {
         "class": "App\\Profiles\\Enums\\ReadEntitlementType",
@@ -2121,18 +1977,6 @@
         "class": "App\\Profiles\\Enums\\ResourceType",
         "owner": "core",
         "symbol": "ResourceType",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "Domain\\Scripts\\Enums\\ScriptEffect",
-        "owner": "scripts",
-        "symbol": "ScriptEffect",
-        "module": "generated/types/scripts/index.ts"
-    },
-    {
-        "class": "Domain\\Scripts\\Enums\\ScriptOperandType",
-        "owner": "core",
-        "symbol": "ScriptOperandType",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -2379,120 +2223,6 @@
         "class": "App\\Records\\Resources\\SettingsRecordResource",
         "owner": "core",
         "symbol": "SettingsRecordResource",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "Domain\\Scripts\\Data\\NamedCommand",
-        "owner": "core",
-        "symbol": "NamedCommand",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "Domain\\Scripts\\Data\\ScriptExample",
-        "owner": "core",
-        "symbol": "ScriptExample",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "Domain\\Scripts\\Data\\ScriptScenario",
-        "owner": "core",
-        "symbol": "ScriptScenario",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "Domain\\Scripts\\Data\\ScriptScenarioResponse",
-        "owner": "core",
-        "symbol": "ScriptScenarioResponse",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "Domain\\Scripts\\Data\\ScriptScenarioStep",
-        "owner": "core",
-        "symbol": "ScriptScenarioStep",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "Domain\\Scripts\\Data\\ScriptStageEffect",
-        "owner": "core",
-        "symbol": "ScriptStageEffect",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "Domain\\Scripts\\Data\\ScriptTemplateChoice",
-        "owner": "core",
-        "symbol": "ScriptTemplateChoice",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "Domain\\Scripts\\Data\\ScriptTemplateChoiceList",
-        "owner": "core",
-        "symbol": "ScriptTemplateChoiceList",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "Domain\\Scripts\\Data\\ScriptTestPanelData",
-        "owner": "core",
-        "symbol": "ScriptTestPanelData",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "Domain\\Scripts\\Data\\ScriptTestReceipt",
-        "owner": "core",
-        "symbol": "ScriptTestReceipt",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "Domain\\Scripts\\Data\\ScriptTestResult",
-        "owner": "core",
-        "symbol": "ScriptTestResult",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "Domain\\Scripts\\Data\\ScriptTraceStep",
-        "owner": "core",
-        "symbol": "ScriptTraceStep",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "Domain\\Scripts\\Enums\\ComparisonOperator",
-        "owner": "core",
-        "symbol": "ComparisonOperator",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "Domain\\Scripts\\Enums\\LogicOperator",
-        "owner": "core",
-        "symbol": "LogicOperator",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "Domain\\Scripts\\Enums\\ScriptEffectType",
-        "owner": "core",
-        "symbol": "ScriptEffectType",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\States\\Engine\\Enums\\StepStatus",
-        "owner": "scripts",
-        "symbol": "StepStatus",
-        "module": "generated/types/scripts/index.ts"
-    },
-    {
-        "class": "Domain\\Scripts\\Enums\\TemplateInsertion",
-        "owner": "core",
-        "symbol": "TemplateInsertion",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "Domain\\Scripts\\Resources\\ScriptTemplateResource",
-        "owner": "core",
-        "symbol": "ScriptTemplateResource",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "Domain\\Scripts\\Resources\\ScriptTestRunResource",
-        "owner": "core",
-        "symbol": "ScriptTestRunResource",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -3502,6 +3232,12 @@
         "owner": "core",
         "symbol": "StateEventStage",
         "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\States\\Engine\\Enums\\StepStatus",
+        "owner": "scripts",
+        "symbol": "StepStatus",
+        "module": "generated/types/scripts/index.ts"
     },
     {
         "class": "App\\States\\Engine\\Enums\\TypeShape",
@@ -4902,6 +4638,60 @@
         "module": "generated/types/problems/index.ts"
     },
     {
+        "class": "Domain\\Profiles\\Data\\ProfileDraftData",
+        "owner": "profiles",
+        "symbol": "ProfileDraftData",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
+        "class": "Domain\\Profiles\\Data\\ProfileLanguageData",
+        "owner": "profiles",
+        "symbol": "ProfileLanguageData",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
+        "class": "Domain\\Profiles\\Data\\ProfileRunData",
+        "owner": "profiles",
+        "symbol": "ProfileRunData",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
+        "class": "Domain\\Profiles\\Data\\ProfileScriptData",
+        "owner": "profiles",
+        "symbol": "ProfileScriptData",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
+        "class": "Domain\\Profiles\\Data\\ProfileStepData",
+        "owner": "profiles",
+        "symbol": "ProfileStepData",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
+        "class": "Domain\\Profiles\\Http\\Layouts\\Profiles\\ProfilesPageLayout",
+        "owner": "profiles",
+        "symbol": "ProfilesPageLayout",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
+        "class": "Domain\\Profiles\\Http\\Pages\\Profiles\\ProfileShowPage",
+        "owner": "profiles",
+        "symbol": "ProfileShowPage",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
+        "class": "Domain\\Profiles\\Http\\Pages\\Profiles\\ProfilesIndexPage",
+        "owner": "profiles",
+        "symbol": "ProfilesIndexPage",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
+        "class": "Domain\\Profiles\\Http\\Pages\\Profiles\\Script\\ProfileScriptPage",
+        "owner": "profiles",
+        "symbol": "ProfileScriptPage",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
         "class": "Domain\\Questions\\Enums\\QuestionType",
         "owner": "questions",
         "symbol": "QuestionType",
@@ -5008,6 +4798,216 @@
         "owner": "rules",
         "symbol": "RuleResource",
         "module": "generated/types/rules/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\Flows\\FlowEdgeData",
+        "owner": "scripts",
+        "symbol": "FlowEdgeData",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\Flows\\FlowGraphData",
+        "owner": "scripts",
+        "symbol": "FlowGraphData",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\Flows\\FlowNodeData",
+        "owner": "scripts",
+        "symbol": "FlowNodeData",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\NamedCommand",
+        "owner": "scripts",
+        "symbol": "NamedCommand",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\ScriptDiagnostic",
+        "owner": "scripts",
+        "symbol": "ScriptDiagnostic",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\ScriptExample",
+        "owner": "scripts",
+        "symbol": "ScriptExample",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\ScriptKeywordData",
+        "owner": "scripts",
+        "symbol": "ScriptKeywordData",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\ScriptObjectData",
+        "owner": "scripts",
+        "symbol": "ScriptObjectData",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\ScriptScenario",
+        "owner": "scripts",
+        "symbol": "ScriptScenario",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\ScriptScenarioResponse",
+        "owner": "scripts",
+        "symbol": "ScriptScenarioResponse",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\ScriptScenarioStep",
+        "owner": "scripts",
+        "symbol": "ScriptScenarioStep",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\ScriptStageEffect",
+        "owner": "scripts",
+        "symbol": "ScriptStageEffect",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\ScriptTemplateChoice",
+        "owner": "scripts",
+        "symbol": "ScriptTemplateChoice",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\ScriptTemplateChoiceList",
+        "owner": "scripts",
+        "symbol": "ScriptTemplateChoiceList",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\ScriptTestPanelData",
+        "owner": "scripts",
+        "symbol": "ScriptTestPanelData",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\ScriptTestReceipt",
+        "owner": "scripts",
+        "symbol": "ScriptTestReceipt",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\ScriptTestResult",
+        "owner": "scripts",
+        "symbol": "ScriptTestResult",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Data\\ScriptTraceStep",
+        "owner": "scripts",
+        "symbol": "ScriptTraceStep",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Enums\\CommandFolder",
+        "owner": "scripts",
+        "symbol": "CommandFolder",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Enums\\ComparisonOperator",
+        "owner": "scripts",
+        "symbol": "ComparisonOperator",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Enums\\DiagnosticCode",
+        "owner": "scripts",
+        "symbol": "DiagnosticCode",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Enums\\FlowNodeType",
+        "owner": "scripts",
+        "symbol": "FlowNodeType",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Enums\\KeywordCategory",
+        "owner": "scripts",
+        "symbol": "KeywordCategory",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Enums\\LogicOperator",
+        "owner": "scripts",
+        "symbol": "LogicOperator",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Enums\\ScriptEffect",
+        "owner": "scripts",
+        "symbol": "ScriptEffect",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Enums\\ScriptEffectType",
+        "owner": "scripts",
+        "symbol": "ScriptEffectType",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Enums\\ScriptOperandType",
+        "owner": "scripts",
+        "symbol": "ScriptOperandType",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Enums\\TemplateInsertion",
+        "owner": "scripts",
+        "symbol": "TemplateInsertion",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Http\\Layouts\\ScriptTemplates\\ScriptTemplatesPageLayout",
+        "owner": "scripts",
+        "symbol": "ScriptTemplatesPageLayout",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Http\\Pages\\ScriptTemplates\\ScriptExampleShowPage",
+        "owner": "scripts",
+        "symbol": "ScriptExampleShowPage",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Http\\Pages\\ScriptTemplates\\ScriptTemplatePageTargetData",
+        "owner": "scripts",
+        "symbol": "ScriptTemplatePageTargetData",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Http\\Pages\\ScriptTemplates\\ScriptTemplateShowPage",
+        "owner": "scripts",
+        "symbol": "ScriptTemplateShowPage",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Http\\Pages\\ScriptTemplates\\ScriptTemplatesIndexPage",
+        "owner": "scripts",
+        "symbol": "ScriptTemplatesIndexPage",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Resources\\ScriptTemplateResource",
+        "owner": "scripts",
+        "symbol": "ScriptTemplateResource",
+        "module": "generated/types/scripts/index.ts"
+    },
+    {
+        "class": "Domain\\Scripts\\Resources\\ScriptTestRunResource",
+        "owner": "scripts",
+        "symbol": "ScriptTestRunResource",
+        "module": "generated/types/scripts/index.ts"
     },
     {
         "class": "Domain\\Sequences\\Data\\SequenceEditorSectionData",

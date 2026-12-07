@@ -15,6 +15,8 @@ use App\Profiles\Dtos\ProfileContent;
 use App\Profiles\Exceptions\ProfileMissing;
 use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ProfileResource;
+use App\Skills\Dtos\ProfileSkillChoiceList;
+use App\Skills\Enums\SkillAccess;
 use App\Sessions\Contracts\ProfileRepository;
 use App\Sessions\Data\ExecutionPolicy;
 use App\Sessions\Data\StopConditionList;
@@ -82,12 +84,31 @@ final readonly class DefaultAgentProfile implements ProfileRepository
         return ReaderAction::Participate;
     }
 
+    /** @return array<string, SkillAccess> */
+    public function skillAccesses(ProfileKey $key): array
+    {
+        return [];
+    }
+
+    /** @return list<ProfileSkillChoiceList> */
+    public function skillChoices(int $limit): array
+    {
+        $profiles = array_slice($this->currentProfiles(), 0, $limit);
+
+        return array_map(static fn (ProfileResource $profile) => new ProfileSkillChoiceList($profile, []), $profiles);
+    }
+
+    /** @return list<ProfileResource> */
+    public function currentProfiles(): array
+    {
+        $base = ProfileBase::agent();
+
+        return [new ProfileResource($base->key, $base->label, $base->description)];
+    }
+
     /** @return Collection<int, ProfileResource> */
     public function startableMainProfiles(): Collection
     {
-        $base = ProfileBase::agent();
-        $profile = new ProfileResource($base->key, $base->label, $base->description);
-
-        return new Collection([$profile]);
+        return new Collection($this->currentProfiles());
     }
 }

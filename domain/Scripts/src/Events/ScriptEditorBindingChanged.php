@@ -15,5 +15,5 @@ final readonly class ScriptEditorBindingChanged implements Event, ScriptEntity
 {
     use DefersUntilCommit;
 
-    public function __construct(public string $bindingId, public string $profileKey) {}
+    public function __construct(public string $bindingId, public string $sourceKey) {}
 }

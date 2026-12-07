@@ -30,8 +30,8 @@ use PhpOption\Option;
 
 /**
  * @property string $id
- * @property string $profile_key
- * @property int $profile_revision
+ * @property string $source_key
+ * @property int $source_revision
  * @property int $working_version
  * @property ScriptSource $script_source
  * @property CompiledScript $compiled
@@ -53,7 +53,7 @@ final class ScriptTestRun extends JournalModel implements RootModel
     protected function casts(): array
     {
         return [
-            'profile_revision' => 'integer',
+            'source_revision' => 'integer',
             'working_version' => 'integer',
             'script_source' => ScriptSource::class,
             'compiled' => CompiledScript::class,
@@ -151,13 +151,13 @@ final class ScriptTestRun extends JournalModel implements RootModel
 
     private function isForRunProfile(ScriptEditorBinding $binding): bool
     {
-        return $binding->profile_key === $this->profile_key;
+        return $binding->source_key === $this->source_key;
     }
 
     private function prepare(ScriptTestStart $start): void
     {
-        $this->profile_key = $start->sourceKey;
-        $this->profile_revision = $start->sourceRevision;
+        $this->source_key = $start->sourceKey;
+        $this->source_revision = $start->sourceRevision;
         $this->working_version = $start->workingVersion;
         $this->script_source = $start->source;
         $this->compiled = $start->compiled;
@@ -179,7 +179,7 @@ final class ScriptTestRun extends JournalModel implements RootModel
     #[Scope]
     protected function ofSource(Builder $query, string $key): void
     {
-        $query->where('profile_key', $key);
+        $query->where('source_key', $key);
     }
 
     /**

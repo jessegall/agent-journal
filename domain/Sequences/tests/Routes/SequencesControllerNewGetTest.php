@@ -37,7 +37,7 @@ final class SequencesControllerNewGetTest extends GuardedRouteEntryTestCase
 
     protected static function bootedDomains(): array
     {
-        return DomainBoot::withRequirements(SequencesDomain::class);
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...DomainBoot::withRequirements(SequencesDomain::class));
     }
 
     protected function arrange(TestJournal $journal): RouteCall

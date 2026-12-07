@@ -8,7 +8,7 @@ use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
-use App\Agents\Contracts\EditorConversations;
+use App\Agents\Contracts\EditorInboxReader;
 use App\Projects\Commands\AdmitSessionProjects\AdmitSessionProjectsCommand;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Data\TurnRequest;
@@ -43,7 +43,7 @@ final readonly class StartTurnHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private EditorConversations $editors,
+        private EditorInboxReader $editors,
 
     ) {}
 

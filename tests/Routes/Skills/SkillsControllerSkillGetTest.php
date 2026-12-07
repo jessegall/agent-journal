@@ -49,4 +49,9 @@ final class SkillsControllerSkillGetTest extends GuardedRouteEntryTestCase
 
         return RouteCall::as(Caller::User)->parameters(['skill' => 'journal-shell'])->hiddenFrom('Member');
     }
+
+    protected static function bootedDomains(): array
+    {
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+    }
 }

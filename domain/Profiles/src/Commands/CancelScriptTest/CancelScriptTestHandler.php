@@ -29,7 +29,7 @@ final readonly class CancelScriptTestHandler implements CommandHandler
     {
         $run = $this->run->resolve();
 
-        if ($run->profile_key !== $command->profile->key) {
+        if ($run->source_key !== $command->profile->key) {
             throw ScriptInputRefused::invalidScenario();
         }
 

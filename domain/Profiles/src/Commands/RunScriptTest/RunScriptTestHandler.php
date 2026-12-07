@@ -22,7 +22,7 @@ use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Data\ScriptTestRunReceipt;
 use Domain\Scripts\Models\ScriptTestRun;
 use Domain\Scripts\Rehearsal\ScriptEventFactory;
-use Domain\Scripts\ScriptExampleLibrary;
+use Domain\Scripts\Support\ScriptExampleLibrary;
 use App\Sessions\Contracts\ProfileRepository;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;

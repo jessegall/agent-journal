@@ -74,9 +74,9 @@ class ScriptEditorBindingResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<ScriptEditorBinding>
      */
-    public static function currentFor(string $profileKey, string $owner): ScopedRecordSelection
+    public static function currentFor(string $sourceKey, string $owner): ScopedRecordSelection
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->current()->forProfile($profileKey)->ofOwner($owner));
+        return self::withScope(static fn (JournalBuilder $query) => $query->current()->forSource($sourceKey)->ofOwner($owner));
     }
 
     /**

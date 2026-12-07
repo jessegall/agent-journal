@@ -9,8 +9,8 @@ use App\Http\Requests\Skills\SkillsRequest;
 use App\Http\View\Skills\SkillItemBuilder;
 use App\Http\View\Skills\SkillPageTargetData;
 use App\Http\View\Skills\SkillProfileAccess;
-use Domain\Profiles\Models\Profile;
-use Domain\Profiles\Resolvers\ProfileResolver;
+use App\Sessions\Contracts\ProfileRepository;
+use App\Skills\Dtos\ProfileSkillChoiceList;
 use App\Resolvers\Skills\DisabledSkillResolver;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillKey;
@@ -31,6 +31,7 @@ final class SkillPageTargetResolver extends PageDataResolver
         private readonly SkillsRequest $request,
         private readonly SkillRepository $catalogue,
         private readonly SkillItemBuilder $records,
+        private readonly ProfileRepository $profiles,
     ) {}
 
     protected function resolveValue(): SkillPageTargetData
@@ -50,14 +51,13 @@ final class SkillPageTargetResolver extends PageDataResolver
     /** @return list<SkillProfileAccess> */
     private function profileAccessesFor(SkillKey $key): array
     {
-        return [...ProfileResolver::listed(SkillItemBuilder::PROFILES)->many()->resolve()->map(
-            function (Profile $profile) use ($key) {
-                $resource = $profile->asResource();
-
-                $access = $profile->skillAccessByKey()[$key->key] ?? SkillAccess::Access;
-
-                return new SkillProfileAccess($resource->key, $resource->label, $access);
-            },
-        )];
+        return array_map(
+            static fn (ProfileSkillChoiceList $choice) => new SkillProfileAccess(
+                $choice->profile->key,
+                $choice->profile->label,
+                $choice->accessTo($key),
+            ),
+            $this->profiles->skillChoices(SkillItemBuilder::PROFILES),
+        );
     }
 }

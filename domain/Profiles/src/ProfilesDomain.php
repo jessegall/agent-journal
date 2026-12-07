@@ -7,6 +7,11 @@ namespace Domain\Profiles;
 use App\Domains\Domain;
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Dtos\PolicyDefinition;
+use App\Accounts\Models\Account;
+use App\Agents\Enums\AccessType;
+use App\Http\Navigation\Contracts\NavigationProvider;
+use App\Http\Navigation\Declarations\NavigationItem;
+use App\Http\Navigation\Enums\Icon;
 use Domain\Profiles\Data\ProfileDraftData;
 use Domain\Profiles\Data\ProfileLanguageData;
 use Domain\Profiles\Data\ProfileRunData;
@@ -17,7 +22,7 @@ use Domain\Profiles\Policies\ProfilePolicy;
 use Domain\Scripts\ScriptsDomain;
 
 /** The reviewed profiles an owner can use to configure agents. */
-final class ProfilesDomain extends Domain implements PolicyProvider, TypeProvider
+final class ProfilesDomain extends Domain implements NavigationProvider, PolicyProvider, TypeProvider
 {
     public function description(): string
     {
@@ -27,6 +32,14 @@ final class ProfilesDomain extends Domain implements PolicyProvider, TypeProvide
     public function requires(): array
     {
         return [ScriptsDomain::class];
+    }
+
+    public function navigation(): array
+    {
+        return [
+            NavigationItem::link('profiles', 'Profiles', 'accounts.profiles', Icon::Profiles, position: 50)
+                ->visibleWhen(AccessType::Read, Account::class),
+        ];
     }
 
     public function types(): array

@@ -28,8 +28,8 @@ use App\Agents\AgentVisibility;
 use App\Agents\Commands\WatchUnwatchedTurns\WatchUnwatchedTurnsCommand;
 use App\Agents\Enums\AccessType;
 use App\Agents\Models\Agent;
-use App\Agents\Contracts\EditorConversations;
-use App\Agents\NoEditorConversations;
+use App\Agents\Contracts\EditorInboxReader;
+use App\Agents\NoEditorInboxReader;
 use App\Agents\Policies\ActivityPolicy;
 use App\Agents\Policies\AgentPolicy;
 use App\Agents\RequestSession;
@@ -183,7 +183,7 @@ final class AgentsServiceProvider extends ServiceProvider
         $this->app->alias(RequestSession::class, CurrentSession::class);
         $this->app->alias(RequestSession::class, AgentCallContext::class);
         $this->app->bindIf(DepartingInboxSource::class, KeptInboxParticipation::class);
-        $this->app->bindIf(EditorConversations::class, NoEditorConversations::class);
+        $this->app->bindIf(EditorInboxReader::class, NoEditorInboxReader::class);
     }
 
     private function bindSessionAdmission(): void
@@ -208,6 +208,7 @@ final class AgentsServiceProvider extends ServiceProvider
             [
                 ...AgentPolicy::AGENT_ACCESSES,
                 ...AgentPolicy::CLEANUP_ACCESSES,
+                AccessType::ConfigureAgentStart,
                 AccessType::ControlAgentTerminal,
                 AccessType::ConfigureAgentDispatch,
             ],
@@ -218,7 +219,10 @@ final class AgentsServiceProvider extends ServiceProvider
     private function allowSystemEntries(GrantRegistry $entries): void
     {
         $entries->allowAccesses('account reconciliation', AgentPolicy::class, AgentPolicy::CLEANUP_ACCESSES);
-        $entries->allowAccesses('driver switch', AgentPolicy::class, AgentPolicy::AGENT_ACCESSES);
+        $entries->allowAccesses('driver switch', AgentPolicy::class, [
+            ...AgentPolicy::AGENT_ACCESSES,
+            AccessType::ConfigureAgentStart,
+        ]);
         $entries->allowAccesses('terminal registration', AgentPolicy::class, AgentPolicy::AGENT_ACCESSES);
         $entries->allow(TurnStartService::CLAIM_ENTRY, AccountPolicy::class);
     }

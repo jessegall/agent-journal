@@ -43,7 +43,7 @@ final class RemindersControllerListGetTest extends GuardedRouteEntryTestCase
 
     protected static function bootedDomains(): array
     {
-        return DomainBoot::withRequirements(RemindersDomain::class);
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...DomainBoot::withRequirements(RemindersDomain::class));
     }
 
     protected function arrange(TestJournal $journal): RouteCall

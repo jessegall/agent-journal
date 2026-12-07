@@ -9,7 +9,7 @@ use Domain\Profiles\Http\Requests\Scripts\ProfileScriptRequest;
 use Domain\Scripts\Data\ScriptTemplateChoice;
 use Domain\Scripts\Data\ScriptTemplateChoiceList;
 use Domain\Scripts\Models\ScriptTemplate;
-use Domain\Scripts\ScriptExampleLibrary;
+use Domain\Scripts\Support\ScriptExampleLibrary;
 use Illuminate\Container\Attributes\Scoped;
 
 /**

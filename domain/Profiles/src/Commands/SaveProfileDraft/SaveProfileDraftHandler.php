@@ -9,6 +9,7 @@ use App\Actors\Enums\ActorAbility;
 use App\Bus\Contracts\CommandHandler;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\ProfileDraft;
+use Domain\Scripts\Exceptions\ScriptEditorRefused;
 use Domain\Scripts\Models\ScriptEditorBinding;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Profiles\Resolvers\Scopes\ProfileDraftScope;
@@ -68,11 +69,11 @@ final readonly class SaveProfileDraftHandler implements CommandHandler
     /**
      * An agent that edits through its editor binding spends the save its owner granted.
      *
-     * @throws ProfileDraftRefused when the granted save has expired
+     * @throws ScriptEditorRefused when the granted save has expired
      */
     private function consumeBoundSave(SaveProfileDraftCommand $command): void
     {
-        $version = $command->expectedWorkingVersion ?? throw ProfileDraftRefused::savePermissionExpired();
+        $version = $command->expectedWorkingVersion ?? throw ScriptEditorRefused::savePermissionExpired();
         $this->binding->resolve()->consumeSave($version);
     }
 

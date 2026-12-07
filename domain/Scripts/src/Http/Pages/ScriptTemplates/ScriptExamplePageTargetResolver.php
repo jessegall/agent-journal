@@ -6,7 +6,7 @@ namespace Domain\Scripts\Http\Pages\ScriptTemplates;
 
 use App\Http\Pages\PageDataResolver;
 use Domain\Scripts\Http\Requests\Scripts\ScriptExamplePageRequest;
-use Domain\Scripts\ScriptExampleLibrary;
+use Domain\Scripts\Support\ScriptExampleLibrary;
 use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 

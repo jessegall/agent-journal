@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Domain\Scripts\Providers;
 
 use App\Domains\ScriptClassRegistry;
-use App\Agents\Contracts\EditorConversations;
+use App\Domains\DomainRegistry;
+use App\Domains\DomainServiceSelection;
+use App\Agents\Contracts\EditorInboxReader;
 use App\Agents\Models\Agent;
 use App\Inboxes\Models\Inbox;
 use Domain\Scripts\Models\ScriptEditorBinding;
-use Domain\Scripts\ScriptEditorConversations;
+use Domain\Scripts\Support\ScriptEditorInboxReader;
 use App\Access\Contracts\GrantRegistry;
 use App\Agents\Policies\AgentPolicy;
 use Illuminate\Console\Scheduling\Schedule;
@@ -18,9 +20,10 @@ use Domain\Scripts\Contracts\ScriptCompilation as ScriptCompilationContract;
 use Domain\Scripts\Contracts\ScriptKeywordRegistry as ScriptKeywordRegistryContract;
 use Domain\Scripts\Contracts\ScriptObjectRegistry as ScriptObjectRegistryContract;
 use Domain\Scripts\Contracts\ScriptRevisionStatus;
-use Domain\Scripts\Contracts\SessionScripts;
-use Domain\Scripts\EmptySessionScripts;
-use Domain\Scripts\UnretiredScriptRevisions;
+use Domain\Scripts\Contracts\SessionScriptReader;
+use Domain\Scripts\Support\EmptySessionScriptReader;
+use Domain\Scripts\Support\UnretiredScriptStatus;
+use Domain\Scripts\ScriptsDomain;
 use Domain\Scripts\Dtos\ScriptKeywordDefinition;
 use Domain\Scripts\Keywords\CheckKeyword;
 use Domain\Scripts\Keywords\ConditionalKeyword;
@@ -29,15 +32,18 @@ use Domain\Scripts\Keywords\RunKeyword;
 use Domain\Scripts\Keywords\ScriptTrigger;
 use Domain\Scripts\Keywords\YieldKeyword;
 use Domain\Scripts\Jobs\StopIdleScriptEditor;
-use Domain\Scripts\ScriptChecker;
-use Domain\Scripts\ScriptCompilation;
-use Domain\Scripts\ScriptKeywordRegistry;
-use Domain\Scripts\ScriptObjectRegistry;
+use Domain\Scripts\Support\ScriptChecker;
+use Domain\Scripts\Support\ScriptCompilation;
+use Domain\Scripts\Support\ScriptKeywordRegistry;
+use Domain\Scripts\Support\ScriptObjectRegistry;
 use App\Shell\Enums\SyntaxForm;
 use Domain\Scripts\Objects\WorkspaceScriptObject;
-use Domain\Scripts\ScriptMomentExecution;
-use App\States\Contracts\ScriptMoments;
+use Domain\Scripts\Support\ScriptMomentExecution;
+use App\States\Contracts\ScriptMomentRunner;
+use App\States\NoScriptMomentRunner;
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\ServiceProvider;
+use Domain\Scripts\Providers\Support\ScriptDefinitionsBootstrapper;
 
 final class ScriptsServiceProvider extends ServiceProvider
 {
@@ -50,20 +56,23 @@ final class ScriptsServiceProvider extends ServiceProvider
         // The implementation belongs to a higher area; a Bind attribute here would create a reverse dependency.
         $this->app->bind(ScriptCompilationContract::class, ScriptCompilation::class);
         $this->app->bind(ScriptCheckerContract::class, ScriptChecker::class);
-        $this->app->bind(ScriptMoments::class, ScriptMomentExecution::class);
-        $this->app->bind(EditorConversations::class, ScriptEditorConversations::class);
-        $this->app->bindIf(SessionScripts::class, EmptySessionScripts::class);
-        $this->app->bindIf(ScriptRevisionStatus::class, UnretiredScriptRevisions::class);
+        $this->app->bind(ScriptMomentRunner::class, static fn (Container $app) => $app->make(DomainServiceSelection::class)
+            ->choose(ScriptsDomain::class, ScriptMomentExecution::class, NoScriptMomentRunner::class));
+        $this->app->bind(EditorInboxReader::class, ScriptEditorInboxReader::class);
+        $this->app->bindIf(SessionScriptReader::class, EmptySessionScriptReader::class);
+        $this->app->bindIf(ScriptRevisionStatus::class, UnretiredScriptStatus::class);
         $this->callAfterResolving(Schedule::class, $this->scheduleIdleEditors(...));
     }
 
     public function boot(
-        ScriptClassRegistry $scriptClasses,
+        ScriptClassRegistry $classes,
         ScriptObjectRegistry $objects,
         ScriptKeywordRegistry $keywords,
         GrantRegistry $grants,
+        DomainRegistry $domains,
+        ScriptDefinitionsBootstrapper $definitions,
     ): void {
-        $scriptClasses->exposeCoreClasses();
+        $classes->exposeCoreClasses();
         Inbox::resolveRelationUsing('scriptEditor', static fn (Inbox $inbox) => $inbox->hasOne(ScriptEditorBinding::class, 'chat_id'));
         Agent::resolveRelationUsing('scriptEditorBindings', static fn (Agent $agent) => $agent->hasMany(ScriptEditorBinding::class));
         $grants->allowAccesses('idle script editor', AgentPolicy::class, AgentPolicy::AGENT_ACCESSES);
@@ -71,6 +80,10 @@ final class ScriptsServiceProvider extends ServiceProvider
 
         $objects->register(WorkspaceScriptObject::class);
         $this->registerScriptKeywords($keywords);
+
+        foreach ($domains->all() as $domain) {
+            $definitions($domain);
+        }
     }
 
     private function scheduleIdleEditors(Schedule $schedule): void

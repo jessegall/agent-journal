@@ -9,7 +9,7 @@ use App\Agents\Dtos\SelectedAccount;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Drivers\DriverKey;
-use Domain\Profiles\Policies\ProfilePolicy;
+use App\Agents\Policies\AgentPolicy;
 
 /**
  * The owner switches the driver of an agent that runs no session: nothing starts now, and the agent's next message
@@ -17,7 +17,7 @@ use Domain\Profiles\Policies\ProfilePolicy;
  *
  * @extends AgentCommand<null>
  */
-#[Authorize(ProfilePolicy::class, AccessType::ConfigureAgentStart)]
+#[Authorize(AgentPolicy::class, AccessType::ConfigureAgentStart)]
 final readonly class ChooseNextSessionOptionsCommand extends AgentCommand
 {
     public function __construct(

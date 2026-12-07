@@ -77,4 +77,9 @@ final class StartUpdateReportTest extends TestCase
 
         return ReporterRun::query()->whereKey($runId)->sole();
     }
+
+    protected static function bootedDomains(): array
+    {
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+    }
 }

@@ -17,7 +17,7 @@ use App\Profiles\Dtos\ProfileDefinition;
 use Domain\Scripts\Data\CompiledSource;
 use App\Profiles\Enums\ModelTier;
 use App\Profiles\ProfileKey;
-use Domain\Profiles\ProfileSnapshotFactory;
+use Domain\Profiles\Support\ProfileSnapshotFactory;
 use App\Profiles\Resources\ProfileRevisionResource;
 use App\Profiles\Support\Casts\ProfileBaseCast;
 use Domain\Scripts\Data\CompiledScript;

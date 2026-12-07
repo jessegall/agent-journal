@@ -11,10 +11,12 @@ use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileRevision;
 use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ProfileResource;
+use App\Skills\Dtos\ProfileSkillChoiceList;
+use App\Skills\Enums\SkillAccess;
 use Illuminate\Support\Collection;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Profiles\Resolvers\Scopes\ProfileKeyScope;
-use Domain\Profiles\Contracts\ProfileScripts;
+use Domain\Profiles\Contracts\ProfileScriptReader;
 use App\Sessions\Contracts\ProfileRepository as ProfileRepositoryContract;
 use App\Sessions\Exceptions\ProfileRetired;
 use App\Support\Resolver\Attributes\Resolver;
@@ -22,7 +24,7 @@ use App\Support\Resolver\Attributes\Resolver;
 /**
  * Reads profiles from their stored revisions: the current revision of a profile that is not retired.
  */
-final readonly class ProfileRepository implements ProfileRepositoryContract, ProfileScripts
+final readonly class ProfileRepository implements ProfileRepositoryContract, ProfileScriptReader
 {
     public function __construct(
 
@@ -85,6 +87,39 @@ final readonly class ProfileRepository implements ProfileRepositoryContract, Pro
     public function messageWork(ProfileKey $key, int $revision): ReaderAction
     {
         return $this->revisionAt($key, $revision)->message_work ?? ReaderAction::Participate;
+    }
+
+    /** @return array<string, SkillAccess> */
+    public function skillAccesses(ProfileKey $key): array
+    {
+        $profile = $this->profile->byKey($key)->one()->resolve();
+
+        return $profile->skillAccessByKey();
+    }
+
+    /** @return list<ProfileSkillChoiceList> */
+    public function skillChoices(int $limit): array
+    {
+        $profiles = $this->profile->listed($limit)->many()->resolve();
+        $choices = $profiles->map($this->skillChoicesOf(...));
+
+        return array_values($choices->all());
+    }
+
+    private function skillChoicesOf(Profile $profile): ProfileSkillChoiceList
+    {
+        $resource = $profile->asResource();
+
+        return new ProfileSkillChoiceList($resource, $profile->skillAccessByKey());
+    }
+
+    /** @return list<ProfileResource> */
+    public function currentProfiles(): array
+    {
+        $profiles = $this->profile->current()->many()->resolve();
+        $resources = $profiles->map(fn (Profile $profile) => $profile->asResource());
+
+        return array_values($resources->all());
     }
 
     /** @return Collection<int, ProfileResource> */

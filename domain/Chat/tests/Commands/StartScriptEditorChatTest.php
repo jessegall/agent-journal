@@ -24,7 +24,7 @@ final class StartScriptEditorChatTest extends TestCase
 
     protected static function bootedDomains(): array
     {
-        return DomainBoot::withRequirements(ChatDomain::class);
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...DomainBoot::withRequirements(ChatDomain::class));
     }
 
     public function test_starting_an_existing_dock_entry_keeps_its_inbox(): void

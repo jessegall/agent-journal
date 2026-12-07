@@ -25,7 +25,7 @@ final class DocumentsControllerLibraryGetTest extends GuardedRouteEntryTestCase
 {
     protected static function bootedDomains(): array
     {
-        return DomainBoot::withRequirements(DocumentsDomain::class);
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...DomainBoot::withRequirements(DocumentsDomain::class));
     }
 
     public function test_the_page_lays_out_documents_and_reports_as_one_list_newest_first(): void

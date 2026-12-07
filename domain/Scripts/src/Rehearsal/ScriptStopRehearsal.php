@@ -10,7 +10,7 @@ use Domain\Scripts\Data\ScriptHandler;
 use Domain\Scripts\Data\ScriptStageEffect;
 use Domain\Scripts\Dtos\RunContext;
 use Domain\Scripts\Enums\ScriptEffectType;
-use Domain\Scripts\ScriptKeywordRegistry;
+use Domain\Scripts\Support\ScriptKeywordRegistry;
 use App\States\Engine\Dtos\StepOutcome;
 
 final readonly class ScriptStopRehearsal

@@ -129,4 +129,9 @@ final class DispatchSubagentTest extends TestCase
 
         return new DispatchSubagentCommand($dispatch);
     }
+
+    protected static function bootedDomains(): array
+    {
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+    }
 }

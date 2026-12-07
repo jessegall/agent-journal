@@ -10,7 +10,7 @@ use App\Actors\Enums\ActorAbility;
 use App\Agents\Dtos\AgentText;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
-use App\Agents\Contracts\EditorConversations;
+use App\Agents\Contracts\EditorInboxReader;
 use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Events\TurnWorkArrived;
@@ -28,7 +28,7 @@ final readonly class ActorAttention implements ActorAttentionContract
     public function __construct(
         private Events $events,
         private AgentTextRenderer $texts,
-        private EditorConversations $editors,
+        private EditorInboxReader $editors,
     ) {}
 
     public function request(ActorReference $actor, AttentionOrigin $origin): AttentionOutcome
@@ -84,14 +84,9 @@ final readonly class ActorAttention implements ActorAttentionContract
             return $this->texts->render('core.messages.attention');
         }
 
-        $request = AgentText::of('core.scripts.owner_request', [
-            'profile' => $editor->subjectKey,
-            'inbox' => $message->inbox_id,
-            'number' => $message->number,
-            'body' => $message->body,
-        ]);
+        $prompt = $this->editors->promptFor($editor, $message);
 
-        return $this->texts->render($request);
+        return $this->texts->render($prompt);
     }
 
     /**

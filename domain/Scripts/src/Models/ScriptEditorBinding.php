@@ -24,7 +24,7 @@ use PhpOption\Option;
 
 /**
  * @property string $id
- * @property string $profile_key
+ * @property string $source_key
  * @property string $owner_id
  * @property string $agent_id
  * @property string $chat_id
@@ -55,14 +55,14 @@ final class ScriptEditorBinding extends JournalModel implements RootModel
     // ----------[ Constructors ]----------
 
     public static function create(
-        string $profileKey,
+        string $sourceKey,
         ActorReference $owner,
         string $agent,
         string $inbox,
         CarbonImmutable $now,
     ): self {
         $binding = new self();
-        $binding->profile_key = $profileKey;
+        $binding->source_key = $sourceKey;
         $binding->owner_id = $owner->id;
         $binding->agent_id = $agent;
         $binding->chat_id = $inbox;
@@ -125,7 +125,7 @@ final class ScriptEditorBinding extends JournalModel implements RootModel
     private function saveChange(): void
     {
         $this->saveAndAssert();
-        $this->raise(new ScriptEditorBindingChanged($this->id, $this->profile_key));
+        $this->raise(new ScriptEditorBindingChanged($this->id, $this->source_key));
     }
 
     private function clearSave(): void
@@ -232,9 +232,9 @@ final class ScriptEditorBinding extends JournalModel implements RootModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function forProfile(Builder $query, string $profileKey): void
+    protected function forSource(Builder $query, string $sourceKey): void
     {
-        $query->where('profile_key', $profileKey);
+        $query->where('source_key', $sourceKey);
     }
 
     /**
@@ -252,9 +252,9 @@ final class ScriptEditorBinding extends JournalModel implements RootModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function boundTo(Builder $query, string $profileKey, string $agent): void
+    protected function boundTo(Builder $query, string $sourceKey, string $agent): void
     {
-        $query->current()->forProfile($profileKey)->ofAgent($agent);
+        $query->current()->forSource($sourceKey)->ofAgent($agent);
     }
 
     /**

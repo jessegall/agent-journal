@@ -1446,6 +1446,7 @@ removeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 remove.form = removeForm
 
 const chat = {
+    scriptEditor: Object.assign(scriptEditor, scriptEditor),
     index: Object.assign(index, index),
     newChat: Object.assign(newChat, newChat),
     show: Object.assign(show, show),
@@ -1468,7 +1469,6 @@ const chat = {
     close: Object.assign(close, close),
     rename: Object.assign(rename, rename),
     remove: Object.assign(remove, remove),
-    scriptEditor: Object.assign(scriptEditor, scriptEditor),
 }
 
 export default chat

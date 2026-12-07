@@ -27,7 +27,7 @@ final class DomainRegistrySwitchPagesTest extends TestCase
      */
     protected static function bootedDomains(): array
     {
-        return DomainRegistry::installedClasses(dirname(__DIR__, 5));
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...DomainRegistry::installedClasses(dirname(__DIR__, 5)));
     }
 
     protected function setUp(): void

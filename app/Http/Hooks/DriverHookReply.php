@@ -13,7 +13,7 @@ use App\Drivers\Hooks\Dtos\HookPayload;
 use App\Drivers\Hooks\NativeHookObservation;
 use App\Http\Requests\Hooks\HookRequest;
 use App\Http\Resolvers\Hooks\HookAdapterResolver;
-use App\States\Contracts\ScriptMoments;
+use App\States\Contracts\ScriptMomentRunner;
 use App\States\StackAccess;
 use App\Support\StackOperationDeadline;
 use Closure;
@@ -30,7 +30,7 @@ final readonly class DriverHookReply
         private HookAdapterResolver $adapters,
         private StackAccess $access,
         private AgentStateMachine $machine,
-        private ScriptMoments $scripts,
+        private ScriptMomentRunner $scripts,
         private StackOperationDeadline $deadline,
         private AgentTextRenderer $texts,
     ) {}

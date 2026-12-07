@@ -33,9 +33,7 @@ use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Enums\Icon;
-use Domain\Scripts\Data\ScriptDiagnostic;
 use App\Profiles\Enums\AuthorizationType;
-use Domain\Scripts\Enums\CommandFolder;
 use App\Profiles\Enums\PolicyOriginType;
 use App\Profiles\Enums\ProfileChangeType;
 use App\Records\Contracts\TypeProvider;
@@ -49,8 +47,6 @@ final class ProfilePageCatalogue implements NavigationProvider, TypeProvider
     public function navigation(): array
     {
         return [
-            NavigationItem::link('profiles', 'Profiles', 'accounts.profiles', Icon::Profiles, position: 50)
-                ->visibleWhen(AccessType::Read, Account::class),
             NavigationItem::link('skills', 'Skills', 'accounts.skills', Icon::Skills, position: 55)
                 ->visibleWhen(AccessType::Read, Account::class),
             NavigationItem::link('accounts', 'Accounts', 'accounts.accounts', Icon::Accounts, position: 60)
@@ -80,7 +76,6 @@ final class ProfilePageCatalogue implements NavigationProvider, TypeProvider
             SignInMethodData::class,
             SignInReceiptData::class,
             SignInReceiptInput::class,
-            ScriptDiagnostic::class,
             AccountNoticeReason::class,
             AccountStatus::class,
             SignInMethod::class,
@@ -90,7 +85,6 @@ final class ProfilePageCatalogue implements NavigationProvider, TypeProvider
             UsageWindowSlot::class,
 
             AuthorizationType::class,
-            CommandFolder::class,
             PolicyOriginType::class,
             ProfileChangeType::class,
         ];

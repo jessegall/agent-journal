@@ -72,4 +72,9 @@ final class SharingPagesControllerShareAuditGetTest extends GuardedRouteEntryTes
 
         return RouteCall::as(Caller::User)->parameters(['share' => $share->id]);
     }
+
+    protected static function bootedDomains(): array
+    {
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+    }
 }

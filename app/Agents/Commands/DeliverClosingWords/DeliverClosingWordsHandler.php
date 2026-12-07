@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\DeliverClosingWords;
 
-use App\Agents\Contracts\EditorConversations;
+use App\Agents\Contracts\EditorInboxReader;
 use App\Agents\Dtos\ClosingWordsReply;
 use App\Agents\Dtos\TaggedReply;
 use App\Agents\Models\Agent;
@@ -34,7 +34,7 @@ final readonly class DeliverClosingWordsHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private EditorConversations $editors,
+        private EditorInboxReader $editors,
 
     ) {}
 

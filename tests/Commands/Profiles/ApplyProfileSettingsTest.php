@@ -55,4 +55,9 @@ final class ApplyProfileSettingsTest extends TestCase
         $this->assertNull($snapshot->start->preferredDriver);
         $this->assertSame($working, ProfileDraftResolver::forProfileOrNew($key)->resolve()->workingSource()->text);
     }
+
+    protected static function bootedDomains(): array
+    {
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+    }
 }

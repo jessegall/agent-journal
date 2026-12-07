@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Support;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Agents\Contracts\EditorConversations;
-use App\Agents\Dtos\EditorConversation;
+use App\Agents\Contracts\EditorInboxReader;
+use App\Agents\Dtos\EditorInbox;
 use App\Resolvers\Inboxes\InboxResolver;
 use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Data\ChatData;
@@ -20,7 +20,7 @@ final readonly class ScriptEditorChat
 {
     public function __construct(
 
-        private EditorConversations $editors,
+        private EditorInboxReader $editors,
         private CurrentActor $actors,
         private UrlGenerator $urls,
         private ChatAgentReader $agents,
@@ -28,7 +28,7 @@ final readonly class ScriptEditorChat
 
     ) {}
 
-    public function currentBinding(string $profile): EditorConversation|null
+    public function currentBinding(string $profile): EditorInbox|null
     {
         $owner = $this->actors->actor();
         $binding = $this->editors->currentForSubject($profile, $owner);
@@ -58,12 +58,12 @@ final readonly class ScriptEditorChat
 
     private function attachedConversation(
         string $profile,
-        EditorConversation $binding,
+        EditorInbox $binding,
         string $start,
     ): ScriptEditorChatData {
         $position = [
             'profile' => $profile,
-            'placement' => $binding->placementId,
+            'placement' => $binding->bindingId,
         ];
 
         $agent = $this->agents->visibleAgent($binding->agentId);
@@ -88,7 +88,7 @@ final readonly class ScriptEditorChat
             $remove,
             $binding->isStopped,
             $chat,
-            $binding->placementId,
+            $binding->bindingId,
         );
     }
 }

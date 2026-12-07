@@ -48,4 +48,9 @@ final class RevokeProfilesTest extends TestCase
         $this->assertSame(1, $this->journal->asOwner(new RevokeProfilesCommand([$key]))->get());
         $this->assertSame(1, ProfileRevisionRetirement::query()->count());
     }
+
+    protected static function bootedDomains(): array
+    {
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+    }
 }

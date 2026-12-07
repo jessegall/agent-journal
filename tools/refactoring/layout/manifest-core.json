@@ -99092,10 +99092,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "28ddcf2f4b1a4f872f26a689ecc9052f3571fc81",
-        "old_path": "app/Profiles/Data/ProfileActivation.php",
-        "old_class": "App\\Profiles\\Data\\ProfileActivation",
-        "final_path": "app/Profiles/Data/ProfileActivation.php",
-        "final_class": "App\\Profiles\\Data\\ProfileActivation",
+        "old_path": "domain/Profiles/src/Data/ProfileActivation.php",
+        "old_class": "Domain\\Profiles\\Data\\ProfileActivation",
+        "final_path": "domain/Profiles/src/Data/ProfileActivation.php",
+        "final_class": "Domain\\Profiles\\Data\\ProfileActivation",
         "status": "stay",
         "kind": "class",
         "generator": {

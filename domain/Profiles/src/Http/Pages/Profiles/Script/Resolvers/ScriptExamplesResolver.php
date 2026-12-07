@@ -6,7 +6,7 @@ namespace Domain\Profiles\Http\Pages\Profiles\Script\Resolvers;
 
 use App\Http\Pages\PageDataResolver;
 use Domain\Scripts\Data\ScriptExample;
-use Domain\Scripts\ScriptExampleLibrary;
+use Domain\Scripts\Support\ScriptExampleLibrary;
 use Illuminate\Container\Attributes\Scoped;
 
 /**

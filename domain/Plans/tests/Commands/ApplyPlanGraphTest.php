@@ -69,4 +69,9 @@ final class ApplyPlanGraphTest extends TestCase
     {
         return $this->journal->asOwnerReading(fn () => $this->journal->run($command, strtolower((string) Str::ulid())));
     }
+
+    protected static function bootedDomains(): array
+    {
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+    }
 }

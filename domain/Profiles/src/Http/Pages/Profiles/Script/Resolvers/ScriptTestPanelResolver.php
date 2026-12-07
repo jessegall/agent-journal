@@ -38,7 +38,7 @@ final class ScriptTestPanelResolver extends PageDataResolver
 
     private function resource(ScriptTestRun $run): ScriptTestRunResource
     {
-        $cancel = route('scripts.cancel-test', ['profile' => $run->profile_key, 'run' => $run->id], false);
+        $cancel = route('scripts.cancel-test', ['profile' => $run->source_key, 'run' => $run->id], false);
 
         return $run->asResource($cancel);
     }

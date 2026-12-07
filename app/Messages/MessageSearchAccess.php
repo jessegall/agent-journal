@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Messages;
 
 use App\Access\Contracts\ReadGrant;
-use App\Agents\Contracts\EditorConversations;
+use App\Agents\Contracts\EditorInboxReader;
 use App\Inboxes\Models\Inbox;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Search\Data\OpenAction;
@@ -27,7 +27,7 @@ final readonly class MessageSearchAccess extends ReadToolSearchAccess
 
     private const string REQUEST_KEY_ARGUMENT = 'request_key';
 
-    public function __construct(ReadGrant $reads, private EditorConversations $editors)
+    public function __construct(ReadGrant $reads, private EditorInboxReader $editors)
     {
         parent::__construct($reads);
     }
@@ -35,13 +35,13 @@ final readonly class MessageSearchAccess extends ReadToolSearchAccess
     public function admitsOpen(SearchReader $reader, string $recordId): bool
     {
         return parent::admitsOpen($reader, $recordId)
-            && ! $this->isInScriptEditorChat($recordId);
+            && ! $this->isInEditorInbox($recordId);
     }
 
     /**
-     * Whether the message is in the chat of a script editor, which search never opens.
+     * Whether the message is in an editor inbox, which search never opens.
      */
-    private function isInScriptEditorChat(string $messageId): bool
+    private function isInEditorInbox(string $messageId): bool
     {
         $inbox = InboxResolver::holdingMessage($messageId)->optional()->resolve();
 

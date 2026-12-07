@@ -10,8 +10,8 @@ use App\Profiles\Dtos\ProfileDefinition;
 use Domain\Scripts\Contracts\ScriptCompilation;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\ScriptSource;
-use Domain\Scripts\ScriptKeywordRegistry;
-use Domain\Scripts\ScriptObjectRegistry;
+use Domain\Scripts\Support\ScriptKeywordRegistry;
+use Domain\Scripts\Support\ScriptObjectRegistry;
 
 /** Compiles a profile's script under the permissions of the revision it will run in. */
 final readonly class ProfileScriptCompiler
@@ -26,7 +26,7 @@ final readonly class ProfileScriptCompiler
 
     public function compile(ScriptSource $source, ProfileDefinition $profile): CompiledScript
     {
-        $refusals = new ProfileInstructionRefusals($profile, $this->keywords, $this->objects, $this->reads, $this->texts);
+        $refusals = new ProfileInstructionChecker($profile, $this->keywords, $this->objects, $this->reads, $this->texts);
 
         return $this->scripts->compileChecked($source, $refusals);
     }

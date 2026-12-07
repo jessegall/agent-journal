@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Tests\Machinery;
+
+use App\Agents\Contracts\EditorInboxReader;
+use App\Domains\ScriptCatalogue;
+use App\Sessions\Contracts\ProfileRepository;
+use App\States\Contracts\ScriptMomentRunner;
+use Domain\Scripts\Tests\TestCase;
+use Illuminate\Support\Facades\Route;
+use Tests\Support\Entries\Attributes\TestsMachinery;
+
+#[TestsMachinery(ScriptCatalogue::class)]
+final class ScriptsDisabledTest extends TestCase
+{
+    protected static function bootedDomains(): array
+    {
+        return [];
+    }
+
+    public function test_core_boots_without_scripts_and_keeps_a_main_agent_profile(): void
+    {
+        $scripts = $this->app->make(ScriptMomentRunner::class);
+        $catalogue = $this->app->make(ScriptCatalogue::class);
+        $editors = $this->app->make(EditorInboxReader::class);
+        $profiles = $this->app->make(ProfileRepository::class);
+
+        $this->assertFalse($scripts->hasMomentHandler('session'));
+        $this->assertSame([], $catalogue->commands());
+        $this->assertSame([], $catalogue->events());
+        $this->assertNull($editors->currentFor('agent'));
+        $this->assertFalse(Route::has('scripts.templates'));
+        $this->assertSame('agent', $profiles->startableMainProfiles()->sole()->key->key);
+    }
+}

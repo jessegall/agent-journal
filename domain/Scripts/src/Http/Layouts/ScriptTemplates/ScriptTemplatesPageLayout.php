@@ -21,7 +21,7 @@ use Domain\Scripts\Http\Requests\Scripts\ScriptTemplatesRequest;
 use Domain\Scripts\Data\ScriptExample;
 use Domain\Scripts\Data\ScriptTemplateChoice;
 use Domain\Scripts\Models\ScriptTemplate;
-use Domain\Scripts\ScriptExampleLibrary;
+use Domain\Scripts\Support\ScriptExampleLibrary;
 use Illuminate\Database\Eloquent\Builder;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;

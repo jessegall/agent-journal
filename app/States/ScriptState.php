@@ -5,11 +5,10 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Agents\Contracts\HookInput;
-use App\Agents\Dtos\AgentText;
 use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\NativeHookObservation;
 use App\States\Contracts\ScriptedMomentRunner;
-use App\States\Contracts\ScriptMoments;
+use App\States\Contracts\ScriptMomentRunner;
 use App\Sessions\Contracts\SessionFact;
 use App\Sessions\Events\TurnWorkArrived;
 use App\States\Attributes\StateType;
@@ -29,7 +28,7 @@ final class ScriptState extends AgentState implements PassiveState, ScriptedMome
 {
     private readonly StackTarget $target;
 
-    public function __construct(SessionStart $start, private readonly ScriptMoments $execution)
+    public function __construct(SessionStart $start, private readonly ScriptMomentRunner $execution)
     {
         $this->target = $start->target;
     }
@@ -52,7 +51,7 @@ final class ScriptState extends AgentState implements PassiveState, ScriptedMome
         $guidance = yield from $this->execution->forHook($this->target->sessionId, $input, $observation);
 
         if ($guidance !== null) {
-            yield new ContextLine(AgentText::of('core.scripts.guidance', ['text' => $guidance]));
+            yield new ContextLine($guidance);
         }
     }
 

@@ -61,4 +61,9 @@ final class StartAgentTest extends TestCase
     {
         return new StartAgentCommand(new AgentStart('Writer', new AgentStartConfiguration(DriverKey::fromString('claude'), $accountId, 'haiku', 'low'), $profileKey));
     }
+
+    protected static function bootedDomains(): array
+    {
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+    }
 }

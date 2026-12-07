@@ -106,10 +106,24 @@ final readonly class BoundaryChecker
             return $violations;
         }
 
+        if ($user !== null && self::declaresOptionalRequirement($use, $user, $owner)) {
+            return $violations;
+        }
+
         return [
             ...$violations,
             new Violation($use->file, $use->line, $use->name, $userName, $owner->name, ViolationType::UndeclaredDomain),
         ];
+    }
+
+    private static function declaresOptionalRequirement(NameUse $use, DomainEntry $user, DomainEntry $owner): bool
+    {
+        $requirement = $owner->className();
+
+        return $use->name === $requirement
+            && in_array($requirement, $user->optionalRequires, true)
+            && ($use->type === NameType::OptionalRequirement
+                || ($use->type === NameType::Import && basename($use->file) === "{$user->name}Domain.php"));
     }
 
     /**

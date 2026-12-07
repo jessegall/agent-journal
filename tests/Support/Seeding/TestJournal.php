@@ -26,7 +26,6 @@ use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
 use App\Installation\Contracts\AppContext;
 use App\Messages\Models\Message;
-use Domain\Profiles\Models\Profile;
 use App\Profiles\ProfileKey;
 use App\Projects\Commands\ConfirmProjectExportAttempt\ConfirmProjectExportAttemptCommand;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
@@ -75,6 +74,7 @@ use Tests\Support\FakeServerClock;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 use Tests\Support\Storage\TestStorage;
 use Tests\Support\TestProjectFactory;
+use Tests\Fixtures\Profiles\ArrangesProfiles;
 
 /**
  * The start position of a test, written as the journal it needs: its owner, other users and agents, each with the

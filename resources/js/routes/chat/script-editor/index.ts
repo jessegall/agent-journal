@@ -1,6 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
-* @see \Domain\Chat\Http\Controllers\StartScriptEditorChatController::__invoke
+* @see \Domain\Profiles\Http\Controllers\StartScriptEditorChatController::__invoke
 * @see domain/Profiles/src/Http/Controllers/StartScriptEditorChatController.php:17
 * @route '/scripts/{profile}/chat/start'
 */
@@ -15,7 +15,7 @@ start.definition = {
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \Domain\Chat\Http\Controllers\StartScriptEditorChatController::__invoke
+* @see \Domain\Profiles\Http\Controllers\StartScriptEditorChatController::__invoke
 * @see domain/Profiles/src/Http/Controllers/StartScriptEditorChatController.php:17
 * @route '/scripts/{profile}/chat/start'
 */
@@ -42,7 +42,7 @@ start.url = (args: { profile: string | number } | [profile: string | number ] | 
 }
 
 /**
-* @see \Domain\Chat\Http\Controllers\StartScriptEditorChatController::__invoke
+* @see \Domain\Profiles\Http\Controllers\StartScriptEditorChatController::__invoke
 * @see domain/Profiles/src/Http/Controllers/StartScriptEditorChatController.php:17
 * @route '/scripts/{profile}/chat/start'
 */
@@ -52,7 +52,7 @@ start.post = (args: { profile: string | number } | [profile: string | number ] |
 })
 
 /**
-* @see \Domain\Chat\Http\Controllers\StartScriptEditorChatController::__invoke
+* @see \Domain\Profiles\Http\Controllers\StartScriptEditorChatController::__invoke
 * @see domain/Profiles/src/Http/Controllers/StartScriptEditorChatController.php:17
 * @route '/scripts/{profile}/chat/start'
 */
@@ -62,7 +62,7 @@ const startForm = (args: { profile: string | number } | [profile: string | numbe
 })
 
 /**
-* @see \Domain\Chat\Http\Controllers\StartScriptEditorChatController::__invoke
+* @see \Domain\Profiles\Http\Controllers\StartScriptEditorChatController::__invoke
 * @see domain/Profiles/src/Http/Controllers/StartScriptEditorChatController.php:17
 * @route '/scripts/{profile}/chat/start'
 */
@@ -74,7 +74,7 @@ startForm.post = (args: { profile: string | number } | [profile: string | number
 start.form = startForm
 
 /**
-* @see \Domain\Chat\Http\Controllers\ReplaceScriptEditorChatController::__invoke
+* @see \Domain\Profiles\Http\Controllers\ReplaceScriptEditorChatController::__invoke
 * @see domain/Profiles/src/Http/Controllers/ReplaceScriptEditorChatController.php:17
 * @route '/scripts/{profile}/chat/{placement}/replace'
 */
@@ -89,7 +89,7 @@ replace.definition = {
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \Domain\Chat\Http\Controllers\ReplaceScriptEditorChatController::__invoke
+* @see \Domain\Profiles\Http\Controllers\ReplaceScriptEditorChatController::__invoke
 * @see domain/Profiles/src/Http/Controllers/ReplaceScriptEditorChatController.php:17
 * @route '/scripts/{profile}/chat/{placement}/replace'
 */
@@ -115,7 +115,7 @@ replace.url = (args: { profile: string | number, placement: string | number } | 
 }
 
 /**
-* @see \Domain\Chat\Http\Controllers\ReplaceScriptEditorChatController::__invoke
+* @see \Domain\Profiles\Http\Controllers\ReplaceScriptEditorChatController::__invoke
 * @see domain/Profiles/src/Http/Controllers/ReplaceScriptEditorChatController.php:17
 * @route '/scripts/{profile}/chat/{placement}/replace'
 */
@@ -125,7 +125,7 @@ replace.post = (args: { profile: string | number, placement: string | number } |
 })
 
 /**
-* @see \Domain\Chat\Http\Controllers\ReplaceScriptEditorChatController::__invoke
+* @see \Domain\Profiles\Http\Controllers\ReplaceScriptEditorChatController::__invoke
 * @see domain/Profiles/src/Http/Controllers/ReplaceScriptEditorChatController.php:17
 * @route '/scripts/{profile}/chat/{placement}/replace'
 */
@@ -135,7 +135,7 @@ const replaceForm = (args: { profile: string | number, placement: string | numbe
 })
 
 /**
-* @see \Domain\Chat\Http\Controllers\ReplaceScriptEditorChatController::__invoke
+* @see \Domain\Profiles\Http\Controllers\ReplaceScriptEditorChatController::__invoke
 * @see domain/Profiles/src/Http/Controllers/ReplaceScriptEditorChatController.php:17
 * @route '/scripts/{profile}/chat/{placement}/replace'
 */
@@ -147,7 +147,7 @@ replaceForm.post = (args: { profile: string | number, placement: string | number
 replace.form = replaceForm
 
 /**
-* @see \Domain\Chat\Http\Controllers\RemoveScriptEditorChatController::__invoke
+* @see \Domain\Profiles\Http\Controllers\RemoveScriptEditorChatController::__invoke
 * @see domain/Profiles/src/Http/Controllers/RemoveScriptEditorChatController.php:17
 * @route '/scripts/{profile}/chat/{placement}/remove'
 */
@@ -162,7 +162,7 @@ remove.definition = {
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \Domain\Chat\Http\Controllers\RemoveScriptEditorChatController::__invoke
+* @see \Domain\Profiles\Http\Controllers\RemoveScriptEditorChatController::__invoke
 * @see domain/Profiles/src/Http/Controllers/RemoveScriptEditorChatController.php:17
 * @route '/scripts/{profile}/chat/{placement}/remove'
 */
@@ -188,7 +188,7 @@ remove.url = (args: { profile: string | number, placement: string | number } | [
 }
 
 /**
-* @see \Domain\Chat\Http\Controllers\RemoveScriptEditorChatController::__invoke
+* @see \Domain\Profiles\Http\Controllers\RemoveScriptEditorChatController::__invoke
 * @see domain/Profiles/src/Http/Controllers/RemoveScriptEditorChatController.php:17
 * @route '/scripts/{profile}/chat/{placement}/remove'
 */
@@ -198,7 +198,7 @@ remove.post = (args: { profile: string | number, placement: string | number } | 
 })
 
 /**
-* @see \Domain\Chat\Http\Controllers\RemoveScriptEditorChatController::__invoke
+* @see \Domain\Profiles\Http\Controllers\RemoveScriptEditorChatController::__invoke
 * @see domain/Profiles/src/Http/Controllers/RemoveScriptEditorChatController.php:17
 * @route '/scripts/{profile}/chat/{placement}/remove'
 */
@@ -208,7 +208,7 @@ const removeForm = (args: { profile: string | number, placement: string | number
 })
 
 /**
-* @see \Domain\Chat\Http\Controllers\RemoveScriptEditorChatController::__invoke
+* @see \Domain\Profiles\Http\Controllers\RemoveScriptEditorChatController::__invoke
 * @see domain/Profiles/src/Http/Controllers/RemoveScriptEditorChatController.php:17
 * @route '/scripts/{profile}/chat/{placement}/remove'
 */

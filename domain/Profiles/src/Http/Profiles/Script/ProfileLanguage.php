@@ -11,9 +11,9 @@ use Domain\Scripts\Dtos\ObjectDefinition;
 use Domain\Scripts\Dtos\RegisteredKeyword;
 use Domain\Scripts\Dtos\ScriptKeywordDefinition;
 use App\Domains\ScriptCatalogue;
-use Domain\Scripts\ScriptChecker;
-use Domain\Scripts\ScriptKeywordRegistry;
-use Domain\Scripts\ScriptObjectRegistry;
+use Domain\Scripts\Support\ScriptChecker;
+use Domain\Scripts\Support\ScriptKeywordRegistry;
+use Domain\Scripts\Support\ScriptObjectRegistry;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Reflection\ReflectedParameter;
 

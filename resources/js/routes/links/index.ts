@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\Links\LinkRecordsController::__invoke
-* @see Http/Controllers/Links/LinkRecordsController.php:19
+* @see app/Http/Controllers/Links/LinkRecordsController.php:19
 * @route '/links/add'
 */
 export const add = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ add.definition = {
 
 /**
 * @see \App\Http\Controllers\Links\LinkRecordsController::__invoke
-* @see Http/Controllers/Links/LinkRecordsController.php:19
+* @see app/Http/Controllers/Links/LinkRecordsController.php:19
 * @route '/links/add'
 */
 add.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ add.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Links\LinkRecordsController::__invoke
-* @see Http/Controllers/Links/LinkRecordsController.php:19
+* @see app/Http/Controllers/Links/LinkRecordsController.php:19
 * @route '/links/add'
 */
 add.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ add.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Links\LinkRecordsController::__invoke
-* @see Http/Controllers/Links/LinkRecordsController.php:19
+* @see app/Http/Controllers/Links/LinkRecordsController.php:19
 * @route '/links/add'
 */
 const addForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const addForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Links\LinkRecordsController::__invoke
-* @see Http/Controllers/Links/LinkRecordsController.php:19
+* @see app/Http/Controllers/Links/LinkRecordsController.php:19
 * @route '/links/add'
 */
 addForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -57,7 +57,7 @@ add.form = addForm
 
 /**
 * @see \App\Http\Controllers\Links\UnlinkRecordsController::__invoke
-* @see Http/Controllers/Links/UnlinkRecordsController.php:19
+* @see app/Http/Controllers/Links/UnlinkRecordsController.php:19
 * @route '/links/remove'
 */
 export const remove = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -72,7 +72,7 @@ remove.definition = {
 
 /**
 * @see \App\Http\Controllers\Links\UnlinkRecordsController::__invoke
-* @see Http/Controllers/Links/UnlinkRecordsController.php:19
+* @see app/Http/Controllers/Links/UnlinkRecordsController.php:19
 * @route '/links/remove'
 */
 remove.url = (options?: RouteQueryOptions) => {
@@ -81,7 +81,7 @@ remove.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Links\UnlinkRecordsController::__invoke
-* @see Http/Controllers/Links/UnlinkRecordsController.php:19
+* @see app/Http/Controllers/Links/UnlinkRecordsController.php:19
 * @route '/links/remove'
 */
 remove.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -91,7 +91,7 @@ remove.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Links\UnlinkRecordsController::__invoke
-* @see Http/Controllers/Links/UnlinkRecordsController.php:19
+* @see app/Http/Controllers/Links/UnlinkRecordsController.php:19
 * @route '/links/remove'
 */
 const removeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -101,7 +101,7 @@ const removeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> =>
 
 /**
 * @see \App\Http\Controllers\Links\UnlinkRecordsController::__invoke
-* @see Http/Controllers/Links/UnlinkRecordsController.php:19
+* @see app/Http/Controllers/Links/UnlinkRecordsController.php:19
 * @route '/links/remove'
 */
 removeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -36,4 +36,9 @@ final class SettingsControllerGroupGetTest extends GuardedRouteEntryTestCase
 
         return RouteCall::as(Caller::User)->parameters(['settingGroup' => 'general']);
     }
+
+    protected static function bootedDomains(): array
+    {
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+    }
 }

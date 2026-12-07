@@ -9,7 +9,7 @@ use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Profiles\ProfilesRequest;
 use App\Profiles\Data\ProfileSettingsEditorData;
 use Domain\Profiles\Models\Profile;
-use Domain\Profiles\ProfileSettingsService;
+use Domain\Profiles\Support\ProfileSettingsService;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Auth\Access\Gate;

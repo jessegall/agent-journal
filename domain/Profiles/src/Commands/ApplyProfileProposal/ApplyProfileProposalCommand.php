@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\ApplyProfileProposal;
 
-use App\Profiles\Data\ProfileActivation;
+use Domain\Profiles\Data\ProfileActivation;
 use App\Profiles\Dtos\DraftExpectation;
 use App\Profiles\ProfileCommand;
 use App\Profiles\ProfileProposal;

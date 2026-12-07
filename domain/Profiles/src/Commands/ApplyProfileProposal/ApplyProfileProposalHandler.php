@@ -9,7 +9,7 @@ use App\Access\Exceptions\GrantNotRegistered;
 use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandHandler;
 use Domain\Profiles\Data\ActivatedProfile;
-use App\Profiles\Data\ProfileActivation;
+use Domain\Profiles\Data\ProfileActivation;
 use Domain\Profiles\Data\ScriptDiff;
 use App\Profiles\Dtos\DraftExpectation;
 use App\Profiles\Dtos\ProfileDefinition;

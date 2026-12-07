@@ -1,0 +1,73 @@
+import { ListPageLayoutData, ProfilePageTargetData, ProfileSkillList, ProfileSettingsEditorData, FormData, PagePanelData } from '../core';
+import { ScriptTemplateChoiceList, ScriptTestPanelData, ScriptKeywordData, ScriptObjectData, StepStatus, NamedCommand, ScriptDiagnostic, FlowGraphData } from '../scripts';
+export type ProfileDraftData = {
+readonly profile: string,
+readonly revision: number,
+readonly source: string,
+readonly commands: NamedCommand[],
+readonly diagnostics: ScriptDiagnostic[],
+readonly graphDigest: string | null,
+readonly catalogueDigest: string,
+readonly flowchart: FlowGraphData | null,
+readonly workingVersion: number,
+};
+export type ProfileLanguageData = {
+readonly keywords: ScriptKeywordData[],
+readonly objects: ScriptObjectData[],
+readonly catalogueDigest: string,
+readonly events: Record<string, string[]>,
+readonly hooks: Record<string, string[]>,
+readonly commands: Record<string, string[]>,
+};
+export type ProfileRunData = {
+readonly id: string,
+readonly profile: string,
+readonly revision: number,
+readonly status: ProfileRunStatus,
+readonly line: number,
+readonly message: string | null,
+readonly steps: ProfileStepData[],
+};
+export type ProfileRunStatus = 'running' | 'suspended' | 'final_checks' | 'returned' | 'held';
+export type ProfileScriptData = {
+readonly draft: ProfileDraftData,
+readonly language: ProfileLanguageData,
+};
+export type ProfileScriptPage = {
+checkForm: FormData,
+editForm: FormData,
+saveForm: FormData,
+testForm: FormData,
+saveTemplateForm: FormData,
+loadTemplateForm: FormData,
+texts: Record<string, string>,
+editorPanels: PagePanelData[],
+readonly profile: string,
+readonly script?: ProfileScriptData,
+readonly examples?: import("@generated/types/core").ScriptExample[],
+readonly templates?: ScriptTemplateChoiceList,
+readonly tests: ScriptTestPanelData,
+title?: string | null,
+};
+export type ProfileShowPage = {
+texts: Record<string, string>,
+target: ProfilePageTargetData,
+skills?: ProfileSkillList,
+editor?: ProfileSettingsEditorData,
+layout: ListPageLayoutData,
+title?: string | null,
+};
+export type ProfileStepData = {
+readonly step: string,
+readonly status: StepStatus,
+readonly port: string | null,
+readonly evidence: string | null,
+};
+export type ProfilesIndexPage = {
+layout: ListPageLayoutData,
+title?: string | null,
+};
+export type ProfilesPageLayout = {
+layout: ListPageLayoutData,
+title?: string | null,
+};

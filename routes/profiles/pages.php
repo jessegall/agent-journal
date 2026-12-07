@@ -5,15 +5,11 @@ declare(strict_types=1);
 use App\Accounts\Models\Account;
 use App\Http\Controllers\AccountsController;
 use App\Http\Controllers\CancelSignInController;
-use Domain\Profiles\Http\Controllers\Pages\ApplyProfileSettingsController;
-use Domain\Profiles\Http\Controllers\Pages\SaveProfileSettingsController;
-use Domain\Profiles\Http\Controllers\ProfilesController;
 use App\Http\Controllers\RemoveAccountController;
 use App\Http\Controllers\RenameAccountController;
 use App\Http\Controllers\SetStartDefaultsController;
 use App\Http\Controllers\SignInAgainController;
 use App\Http\Controllers\SignInChallengeController;
-use Domain\Profiles\Http\Controllers\Skills\SetSkillAccessController;
 use App\Http\Controllers\Skills\SkillsController;
 use App\Http\Controllers\Skills\TurnSkillOffController;
 use App\Http\Controllers\Skills\TurnSkillOnController;
@@ -37,20 +33,6 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         ->name('accounts.renewal')
         ->middleware('can:read,'.Account::class)
         ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
-    Route::get('accounts/profiles', [ProfilesController::class, 'index'])
-        ->name('accounts.profiles')
-        ->middleware('can:read,'.Account::class)
-        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
-    Route::get('accounts/profiles/{profile}', [ProfilesController::class, 'profile'])
-        ->name('accounts.profile')
-        ->middleware('can:read,'.Account::class)
-        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
-    Route::post('accounts/profiles/{profile}/settings/save', SaveProfileSettingsController::class)
-        ->name('accounts.profile-stage')
-        ->middleware('can:read,'.Account::class);
-    Route::post('accounts/profiles/{profile}/settings/apply', ApplyProfileSettingsController::class)
-        ->name('accounts.profile-apply')
-        ->middleware('can:read,'.Account::class);
     Route::get('skills', [SkillsController::class, 'index'])
         ->name('accounts.skills')
         ->middleware('can:read,'.Account::class)
@@ -66,10 +48,6 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         ->middleware('can:read,'.Account::class);
     Route::post('skills/{skill}/off', TurnSkillOffController::class)
         ->name('accounts.skill-off')
-        ->where('skill', StableKey::ROUTE_PATTERN)
-        ->middleware('can:read,'.Account::class);
-    Route::post('skills/{skill}/profiles/{profile}', SetSkillAccessController::class)
-        ->name('accounts.skill-access')
         ->where('skill', StableKey::ROUTE_PATTERN)
         ->middleware('can:read,'.Account::class);
     Route::get('accounts/{account}', [AccountsController::class, 'account'])

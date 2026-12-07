@@ -19,7 +19,7 @@ final class StartScriptEditorChatControllerScriptEditorStartPostTest extends Gua
 {
     protected static function bootedDomains(): array
     {
-        return DomainBoot::withRequirements(ChatDomain::class);
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...DomainBoot::withRequirements(ChatDomain::class));
     }
 
     public function test_the_script_editor_offers_the_installed_panel(): void

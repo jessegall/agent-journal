@@ -104,4 +104,9 @@ final class RecordAgentStoppedTest extends TestCase
 
         return $this->app->make(AgentTextRendererContract::class)->render($notice);
     }
+
+    protected static function bootedDomains(): array
+    {
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+    }
 }

@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Agents;
+
+use App\Agents\Contracts\EditorInboxReader;
+use App\Actors\ActorReference;
+use App\Agents\Dtos\ClosingWordsAdmission;
+use App\Agents\Dtos\AgentText;
+use App\Messages\Models\Message;
+use App\Agents\Dtos\EditorInbox;
+use App\Agents\Models\Agent;
+use Closure;
+
+/** Uses no inbox when script editing is unavailable. */
+final readonly class NoEditorInboxReader implements EditorInboxReader
+{
+    public function currentFor(string $agentId): EditorInbox|null
+    {
+        return null;
+    }
+
+    public function promptFor(EditorInbox $editor, Message $message): AgentText
+    {
+        return AgentText::of('core.messages.attention');
+    }
+
+    public function currentForSubject(string $subjectKey, ActorReference $owner): EditorInbox|null
+    {
+        return null;
+    }
+
+    public function admitPost(string $inboxId, ActorReference $sender, int|null $saveVersion): Closure|null
+    {
+        return null;
+    }
+
+    public function admitClosingWords(string $inboxId, Agent $agent): ClosingWordsAdmission
+    {
+        return new ClosingWordsAdmission(true);
+    }
+
+    public function isPrivateInbox(string $inboxId): bool
+    {
+        return false;
+    }
+
+    public function privateInboxes(): null
+    {
+        return null;
+    }
+}

@@ -46,4 +46,9 @@ final class NotifyParentOfStopTest extends TestCase
         $this->assertSame($this->app->make(AgentTextRenderer::class)->render($text), $message->body);
         $this->assertTrue($message->sender->isSameAs(ActorReference::system()));
     }
+
+    protected static function bootedDomains(): array
+    {
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+    }
 }

@@ -6,7 +6,7 @@ namespace App\Messages;
 
 use App\Actors\ActorReference;
 use App\Messages\Models\Message;
-use App\Agents\Contracts\EditorConversations;
+use App\Agents\Contracts\EditorInboxReader;
 use App\Search\Contracts\MessageSearch as MessageSearchContract;
 use App\Search\Dtos\AdmittedConstraint;
 use App\Search\Dtos\RefreshCandidateQuery;
@@ -30,7 +30,7 @@ final readonly class MessageSearch implements MessageSearchContract
     public function __construct(
         private MessageSearchAccess $access,
         private TieredSearch $tiers,
-        private EditorConversations $editors,
+        private EditorInboxReader $editors,
     ) {}
 
     public function search(SearchQuery|RefreshCandidateQuery $query): SearchBatch

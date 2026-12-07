@@ -134,16 +134,6 @@ return [
         'dispatch_set_on' => 'Dispatch is set on for this agent, by its owner or its profile.',
     ],
 
-    'scripts' => [
-        'rehearsal_stop' => '{reason}',
-        'guidance' => '{text}',
-        'owner_request' => <<<'TEXT'
-            Work on the script for profile {profile}. Use the script tools available to you.
-            Reply to the owner by beginning your final words with [reply:{inbox}:{number}].
-
-            {body}
-            TEXT,
-    ],
     'messages' => [
         'terminal_wake' => "New work from the Journal:\n{work}",
         'terminal_prompt' => "A message arrived in the Journal. Read it with messages_read_unread and reply there.\n\n{body}",

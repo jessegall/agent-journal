@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Agents\ChangeAgentEffortController::__invoke
-* @see Http/Controllers/Agents/ChangeAgentEffortController.php:20
+* @see app/Http/Controllers/Agents/ChangeAgentEffortController.php:20
 * @route '/agents/{agent}/effort'
 */
 const ChangeAgentEffortController = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ChangeAgentEffortController.definition = {
 
 /**
 * @see \App\Http\Controllers\Agents\ChangeAgentEffortController::__invoke
-* @see Http/Controllers/Agents/ChangeAgentEffortController.php:20
+* @see app/Http/Controllers/Agents/ChangeAgentEffortController.php:20
 * @route '/agents/{agent}/effort'
 */
 ChangeAgentEffortController.url = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ ChangeAgentEffortController.url = (args: { agent: string | number } | [agent: st
 
 /**
 * @see \App\Http\Controllers\Agents\ChangeAgentEffortController::__invoke
-* @see Http/Controllers/Agents/ChangeAgentEffortController.php:20
+* @see app/Http/Controllers/Agents/ChangeAgentEffortController.php:20
 * @route '/agents/{agent}/effort'
 */
 ChangeAgentEffortController.post = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ ChangeAgentEffortController.post = (args: { agent: string | number } | [agent: s
 
 /**
 * @see \App\Http\Controllers\Agents\ChangeAgentEffortController::__invoke
-* @see Http/Controllers/Agents/ChangeAgentEffortController.php:20
+* @see app/Http/Controllers/Agents/ChangeAgentEffortController.php:20
 * @route '/agents/{agent}/effort'
 */
 const ChangeAgentEffortControllerForm = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const ChangeAgentEffortControllerForm = (args: { agent: string | number } | [age
 
 /**
 * @see \App\Http\Controllers\Agents\ChangeAgentEffortController::__invoke
-* @see Http/Controllers/Agents/ChangeAgentEffortController.php:20
+* @see app/Http/Controllers/Agents/ChangeAgentEffortController.php:20
 * @route '/agents/{agent}/effort'
 */
 ChangeAgentEffortControllerForm.post = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

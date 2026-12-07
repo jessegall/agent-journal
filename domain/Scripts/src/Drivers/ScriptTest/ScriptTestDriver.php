@@ -27,7 +27,7 @@ use Domain\Scripts\Rehearsal\ScriptEventFactory;
 use Domain\Scripts\Rehearsal\ScriptRehearsal;
 use Domain\Scripts\Rehearsal\ScriptStopRehearsal;
 use Domain\Scripts\Rehearsal\ScriptTrace;
-use Domain\Scripts\ScriptMomentExecution;
+use Domain\Scripts\Support\ScriptMomentExecution;
 use App\States\AgentStack;
 use App\States\Contracts\FrameFactory;
 use App\States\Data\StackTarget;
@@ -174,7 +174,7 @@ final readonly class ScriptTestDriver implements HookResponder
                     $hasMissingResponse = $result->status->isUnresolved();
 
                     if ($stopped) {
-                        $reason = AgentText::of('core.scripts.rehearsal_stop', ['reason' => (string) $result->evidence]);
+                        $reason = AgentText::of('scripts.rehearsal_stop', ['reason' => (string) $result->evidence]);
                         $decision = StateReplyDecision::deny($reason);
                     }
                 }

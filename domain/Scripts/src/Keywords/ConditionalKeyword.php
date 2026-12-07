@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Keywords;
 
-use Domain\Scripts\CompileContext;
+use Domain\Scripts\Support\CompileContext;
 use Domain\Scripts\Contracts\ScriptStatement;
 use Domain\Scripts\Data\Instruction;
 use Domain\Scripts\Dtos\FlowShape;

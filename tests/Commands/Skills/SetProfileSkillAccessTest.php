@@ -90,4 +90,9 @@ final class SetProfileSkillAccessTest extends TestCase
     {
         return ProfileResolver::byKey(ProfileKey::fromString('agent'))->one()->resolve()->skillAccessByKey();
     }
+
+    protected static function bootedDomains(): array
+    {
+        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+    }
 }

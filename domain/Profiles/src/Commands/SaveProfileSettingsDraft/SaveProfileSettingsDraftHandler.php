@@ -7,7 +7,7 @@ namespace Domain\Profiles\Commands\SaveProfileSettingsDraft;
 use App\Bus\Contracts\CommandHandler;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileDraft;
-use Domain\Profiles\ProfileSettingsService;
+use Domain\Profiles\Support\ProfileSettingsService;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Profiles\Resolvers\Scopes\ProfileDraftScope;

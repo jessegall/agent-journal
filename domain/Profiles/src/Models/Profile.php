@@ -32,6 +32,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use PhpOption\Option;
 use Domain\Profiles\Models\ProfileRevisionRetirement;
+use Domain\Scripts\Models\ScriptEditorBinding;
 
 /**
  * @property string $id
@@ -323,5 +324,11 @@ final class Profile extends JournalModel implements RootModel
     public function retirements(): HasMany
     {
         return $this->hasMany(ProfileRevisionRetirement::class, 'profile_key', 'key');
+    }
+
+    /** @return HasMany<ScriptEditorBinding, $this> */
+    public function scriptEditorBindings(): HasMany
+    {
+        return $this->hasMany(ScriptEditorBinding::class, 'source_key', 'key');
     }
 }

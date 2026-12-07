@@ -38,7 +38,7 @@ use PhpOption\Option;
 
 #[Scoped(ScriptEditorBinding::class, [
     new PredicateScope('current'),
-    new PredicateScope('forProfile', new Bind('profile.key')),
+    new PredicateScope('forSource', new Bind('profile.key')),
     new PredicateScope('ofOwner', new Bind('actor.id')),
 ])]
 

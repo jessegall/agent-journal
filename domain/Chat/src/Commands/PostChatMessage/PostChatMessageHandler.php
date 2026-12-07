@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\PostChatMessage;
 
-use App\Agents\Contracts\EditorConversations;
+use App\Agents\Contracts\EditorInboxReader;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Bus\Results\AfterCommit;
@@ -24,7 +24,7 @@ use Generator;
  */
 final readonly class PostChatMessageHandler extends ChatCommandHandler
 {
-    public function __construct(private EditorConversations $editors) {}
+    public function __construct(private EditorInboxReader $editors) {}
 
     /**
      * @return Generator<int, StoreUploadCommand|SendMessageCommand|AttachUploadsCommand|AfterCommit, mixed, RecordIdentity>

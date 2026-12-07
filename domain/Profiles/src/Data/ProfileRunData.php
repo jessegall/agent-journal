@@ -11,7 +11,7 @@ use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-use App\Profiles\Data\ProfileStepData;
+use Domain\Profiles\Data\ProfileStepData;
 
 /**
  * A profile run as its actor and the editors read it: the profile revision it runs, where it stands, the line it
