@@ -9,8 +9,8 @@ use App\Projects\Commands\RecordProjectExportPath\RecordProjectExportPathCommand
 use App\Projects\Models\HostMachineFolder;
 use App\Setups\Commands\ChooseSetupAction\ChooseSetupActionCommand;
 use App\Setups\Commands\ConfirmSetupFolder\ConfirmSetupFolderCommand;
+use App\Setups\Commands\EnterSetups\EnterSetupsCommand;
 use App\Setups\Commands\IssueSetupCommandLine\IssueSetupCommandLineCommand;
-use App\Setups\Commands\OfferSetups\OfferSetupsCommand;
 use App\Setups\Exceptions\SetupRefused;
 use App\Setups\Models\SetupRun;
 use App\Setups\WelcomeSetup;
@@ -56,7 +56,7 @@ final class ConfirmSetupFolderTest extends TestCase
      */
     private function runAtLocalCommand(): SetupRun
     {
-        $this->journal->owner()->hostedAt('https://journal.example.com')->asOwner(new OfferSetupsCommand());
+        $this->journal->owner()->hostedAt('https://journal.example.com')->asOwner(new EnterSetupsCommand());
         $run = SetupRun::query()->acrossActors()->where('setup_key', WelcomeSetup::KEY)->firstOrFail();
         $this->journal->asOwner(new ChooseSetupActionCommand($run->id, 1, 'continue'));
         $this->journal->asOwner(new ChooseSetupActionCommand($run->id, 2, 'local'));

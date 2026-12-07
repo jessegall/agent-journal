@@ -4,28 +4,22 @@ declare(strict_types=1);
 
 namespace App\Setups\Commands\EnterSetups;
 
-use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Setups\SetupRunResolver;
-use App\Setups\Commands\OfferSetups\OfferSetupsCommand;
 use App\Setups\Data\SetupEntryData;
 use App\Setups\Models\SetupRun;
+use App\Setups\SetupCatalogue;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
-use Generator;
 use Illuminate\Support\Collection;
 
 // ----------[ Scopes ]----------
 
 #[Scoped(SetupRun::class, new PredicateScope('openInSetupOrder'))]
 
-// ----------[ Attributes ]----------
-
-#[Atomic]
-
 /**
- * Offers the actor any setup it has no run of yet, then answers its open runs in setup order.
+ * Offers the actor every setup it has no run of yet, then answers its open runs in setup order.
  */
 final readonly class EnterSetupsHandler implements CommandHandler
 {
@@ -39,14 +33,17 @@ final readonly class EnterSetupsHandler implements CommandHandler
         #[Resolve(Resolve::COLLECTION)]
         private SetupRunResolver $runs,
 
+        // ----------[ Dependencies ]----------
+
+        private SetupCatalogue $setups,
+
     ) {}
 
-    /**
-     * @return Generator<int, OfferSetupsCommand, null, SetupEntryData>
-     */
-    public function handle(EnterSetupsCommand $command): Generator
+    public function handle(EnterSetupsCommand $command): SetupEntryData
     {
-        yield new OfferSetupsCommand();
+        foreach ($this->setups->all() as $setup) {
+            SetupRun::create($command->actor(), $setup->key, $setup->firstStep()->key);
+        }
 
         $openRuns = $this->runs->resolve();
         $openRunIds = $openRuns->pluck('id')->all();

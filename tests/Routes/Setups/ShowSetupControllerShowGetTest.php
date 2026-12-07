@@ -9,7 +9,7 @@ use App\Http\Pages\Setups\AccountsPage;
 use App\Http\Pages\Setups\LocalCommandPage;
 use App\Http\Pages\Setups\RepositoryPage;
 use App\Http\Pages\Setups\WelcomePage;
-use App\Setups\Commands\OfferSetups\OfferSetupsCommand;
+use App\Setups\Commands\EnterSetups\EnterSetupsCommand;
 use App\Setups\Models\SetupRun;
 use App\Setups\SetupCatalogue;
 use Inertia\Testing\AssertableInertia;
@@ -27,7 +27,7 @@ final class ShowSetupControllerShowGetTest extends GuardedRouteEntryTestCase
 {
     public function test_a_new_run_shows_its_welcome_step(): void
     {
-        $this->journal->owner()->asOwner(new OfferSetupsCommand());
+        $this->journal->owner()->asOwner(new EnterSetupsCommand());
         $run = SetupRun::query()->acrossActors()->firstOrFail();
 
         $address = route('setups.show', ['run' => $run->id]);
@@ -91,7 +91,7 @@ final class ShowSetupControllerShowGetTest extends GuardedRouteEntryTestCase
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $journal->owner()->user('Member')->asOwner(new OfferSetupsCommand());
+        $journal->owner()->user('Member')->asOwner(new EnterSetupsCommand());
         $run = SetupRun::query()->acrossActors()->firstOrFail();
 
         return RouteCall::as(Caller::User)

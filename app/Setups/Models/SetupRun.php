@@ -302,17 +302,6 @@ final class SetupRun extends JournalModel implements RootModel
     }
 
     /**
-     * The runs, at most as many as there are setups.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function withinSetupLimit(Builder $query): void
-    {
-        $query->limit(self::MOST_SETUPS);
-    }
-
-    /**
      * Runs neither set aside nor finished.
      *
      * @param  Builder<self>  $query

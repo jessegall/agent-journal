@@ -48,8 +48,8 @@ use App\Sessions\SessionDriverLock;
 use App\Setups\Commands\ChooseSetupAction\ChooseSetupActionCommand;
 use App\Setups\Commands\ConfirmSetupFolder\ConfirmSetupFolderCommand;
 use App\Setups\Commands\DismissSetup\DismissSetupCommand;
+use App\Setups\Commands\EnterSetups\EnterSetupsCommand;
 use App\Setups\Commands\IssueSetupCommandLine\IssueSetupCommandLineCommand;
-use App\Setups\Commands\OfferSetups\OfferSetupsCommand;
 use App\Setups\Models\SetupRun;
 use App\Setups\WelcomeSetup;
 use App\States\Data\StackTarget;
@@ -573,7 +573,7 @@ final class TestJournal
      */
     public function welcomeRunAt(string $stepKey): SetupRun
     {
-        $this->owner()->asOwner(new OfferSetupsCommand());
+        $this->owner()->asOwner(new EnterSetupsCommand());
         $run = SetupRun::query()->acrossActors()->where('setup_key', WelcomeSetup::KEY)->firstOrFail();
         $walk = [
             new ChooseSetupActionCommand($run->id, 1, 'continue'),
@@ -616,7 +616,7 @@ final class TestJournal
      */
     public function setupsSetAside(): self
     {
-        $this->asOwner(new OfferSetupsCommand());
+        $this->asOwner(new EnterSetupsCommand());
 
         foreach (SetupRun::query()->acrossActors()->get() as $run) {
             $this->asOwner(new DismissSetupCommand($run->id, $run->revision));

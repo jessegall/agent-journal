@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Setups;
 
-use App\Setups\Commands\OfferSetups\OfferSetupsCommand;
+use App\Setups\Commands\EnterSetups\EnterSetupsCommand;
 use App\Setups\Commands\RestartSetup\RestartSetupCommand;
 use App\Setups\Models\SetupRun;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -21,7 +21,7 @@ final class RestartSetupControllerRestartPostTest extends GuardedRouteEntryTestC
 {
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $journal->owner()->user('Member')->asOwner(new OfferSetupsCommand());
+        $journal->owner()->user('Member')->asOwner(new EnterSetupsCommand());
         $run = SetupRun::query()->acrossActors()->firstOrFail();
 
         return RouteCall::as(Caller::User)

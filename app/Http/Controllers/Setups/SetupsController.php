@@ -8,7 +8,7 @@ use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Controllers\JournalController;
 use App\Http\Pages\Setups\SetupsPage;
-use App\Setups\Commands\OfferSetups\OfferSetupsCommand;
+use App\Setups\Commands\EnterSetups\EnterSetupsCommand;
 use Inertia\Response;
 
 /**
@@ -16,10 +16,10 @@ use Inertia\Response;
  */
 final readonly class SetupsController extends JournalController
 {
-    #[DispatchesCommand(OfferSetupsCommand::class)]
+    #[DispatchesCommand(EnterSetupsCommand::class)]
     public function __invoke(CommandBus $commands): Response
     {
-        $commands->run(new OfferSetupsCommand());
+        $commands->run(new EnterSetupsCommand());
 
         return $this->renderPage(SetupsPage::class);
     }
