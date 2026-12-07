@@ -16,9 +16,9 @@ use App\Support\Resolver\Scopes\SourcedPredicateScope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
+/** @extends AbstractResolver<Collection<int, Link>> */
 // ----------[ Scopes ]----------
 
-/** @extends AbstractResolver<Collection<int, Link>> */
 #[Scoped(Link::class, [new SourcedPredicateScope('touchingRecords', new Bind('all', 'records'), 'array')])]
 final class TouchingRecordLinkResolver extends AbstractResolver
 {

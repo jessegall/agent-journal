@@ -178,12 +178,12 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
     /**
      * The members of one type of actor who have not left, in the order they joined.
      *
-     * @param  class-string<StoredActor>  $actorClass
+     * @param  class-string<StoredActor>  $class
      * @return list<ActorReference>
      */
-    public function activeActorsOfType(string $actorClass): array
+    public function activeActorsOfType(string $class): array
     {
-        $type = ActorReference::storedTypeOf($actorClass);
+        $type = ActorReference::storedTypeOf($class);
         $members = $this->activeMembers->filter(static fn (InboxMember $member) => $member->actor_type === $type);
 
         return array_values($members->map(static fn (InboxMember $member) => $member->actor)->all());

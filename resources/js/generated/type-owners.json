@@ -372,49 +372,49 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Bus\\Routines\\ActionDirection",
+        "class": "App\\Bus\\Routines\\Enums\\ActionDirection",
         "owner": "core",
         "symbol": "ActionDirection",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Bus\\Routines\\AttemptStatus",
+        "class": "App\\Bus\\Routines\\Enums\\AttemptStatus",
         "owner": "core",
         "symbol": "AttemptStatus",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Bus\\Routines\\EntryStatus",
+        "class": "App\\Bus\\Routines\\Enums\\EntryStatus",
         "owner": "core",
         "symbol": "EntryStatus",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Bus\\Routines\\OutcomeTag",
+        "class": "App\\Bus\\Routines\\Enums\\OutcomeTag",
         "owner": "core",
         "symbol": "OutcomeTag",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Bus\\Routines\\RoutineStatus",
+        "class": "App\\Bus\\Routines\\Enums\\RoutineStatus",
         "owner": "core",
         "symbol": "RoutineStatus",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Bus\\Routines\\ScalarType",
+        "class": "App\\Bus\\Routines\\Enums\\ScalarType",
         "owner": "core",
         "symbol": "ScalarType",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Bus\\Routines\\SendStatus",
+        "class": "App\\Bus\\Routines\\Enums\\SendStatus",
         "owner": "core",
         "symbol": "SendStatus",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Bus\\Routines\\UpdateStatus",
+        "class": "App\\Bus\\Routines\\Enums\\UpdateStatus",
         "owner": "core",
         "symbol": "UpdateStatus",
         "module": "generated/types/core/index.ts"

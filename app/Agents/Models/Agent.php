@@ -577,12 +577,12 @@ final class Agent extends JournalModel implements
      * The agents that hold any of these restarts.
      *
      * @param  Builder<self>  $query
-     * @param  list<string>  $restartIds
+     * @param  list<string>  $ids
      */
     #[Scope]
-    protected function holdingRestarts(Builder $query, array $restartIds): void
+    protected function holdingRestarts(Builder $query, array $ids): void
     {
-        $query->whereHas('restarts', static fn (Builder $restart) => $restart->whereKey($restartIds));
+        $query->whereHas('restarts', static fn (Builder $restart) => $restart->whereKey($ids));
     }
 
     /**

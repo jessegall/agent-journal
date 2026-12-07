@@ -203,7 +203,8 @@ domain's resolvers, such as `Domain\Questions\Resolvers\Scopes\QuestionScope` an
 
 - Above the class stands each `#[Scoped(...)]` under the divider `// ----------[ Scopes ]----------`, on one
   line when it fits and else one scope to a line. Then the other attributes, such as `#[Atomic]`, under
-  `// ----------[ Attributes ]----------`. The class's comment comes last, straight above the class.
+  `// ----------[ Attributes ]----------`. The class's comment comes last, straight above the class; a comment with
+  `@extends`, `@implements` or `@template` stands first, above the dividers, where PHPStan reads it.
 - In the constructor the resolvers come first, under `// ----------[ Resolvers ]----------`, with a blank line
   between them. Everything else follows under `// ----------[ Dependencies ]----------`.
 - A resolver's attributes stand on one line in this order: `#[Optional, Bind('restartId'), Lock, Load('sessions')]`.

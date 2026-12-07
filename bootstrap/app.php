@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use App\Http\Middleware\Agents\AuthenticateAgent;
-use App\Http\Middleware\AuthenticateUser;
-use App\Http\Middleware\RecordRequest;
+use App\Http\Middleware\Support\AuthenticateUser;
+use App\Http\Middleware\Support\RecordRequest;
 use App\Http\Middleware\Web\FillChildPagePlaceholder;
 use App\Http\Middleware\Web\HandleInertiaRequest;
 use App\Http\Middleware\Web\ReadIdempotencyKey;

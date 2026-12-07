@@ -37,11 +37,11 @@ class EngineDiagnosticsResolver extends ModelResolver
     /**
      * The diagnostics of these stacks, with their frame times.
      *
-     * @param  list<string>  $stackIds
+     * @param  list<string>  $ids
      * @return ScopedRecordSelection<EngineDiagnostics>
      */
-    protected static function scopeOfStacks(array $stackIds): ScopedRecordSelection
+    protected static function scopeOfStacks(array $ids): ScopedRecordSelection
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofStacks($stackIds)->with('frameTimes'));
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofStacks($ids)->with('frameTimes'));
     }
 }

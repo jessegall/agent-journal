@@ -35,7 +35,8 @@ use Tests\Support\ScanCache\ParsedFile;
 /**
  * How a class that injects model resolvers is laid out. Its constructor lists the short-named resolvers under a Resolvers divider, each
  * with its attributes on one line and its doc type, then the dependencies under a Dependencies divider. Above the
- * class stand its #[Scoped] lists under a Scopes divider, then its doc comment.
+ * class stand its #[Scoped] lists under a Scopes divider, then its doc comment, which stands above them all when it
+ * holds generic tags.
  */
 final class ResolverConstructorFormat
 {
@@ -69,6 +70,11 @@ final class ResolverConstructorFormat
     ];
 
     private const int WIDTH = 120;
+
+    /**
+     * The doc tags PHPStan reads only from a doc comment above a class's attributes.
+     */
+    private const string GENERIC_TAGS = '/@(?:extends|implements|template|use)\b/';
 
     /**
      * The divider and doc comments that stand between a class's last attribute and its declaration.
@@ -112,7 +118,8 @@ final class ResolverConstructorFormat
     /**
      * The code with the class's attributes laid out above its class: each #[Scoped] under a Scopes divider,
      * one scope to a line and a blank line between them, its other attributes
-     * under an Attributes divider, and its doc comment last, straight above the class.
+     * under an Attributes divider, and its doc comment last, straight above the class; a doc comment with generic
+     * tags stands first, above the dividers, where PHPStan reads it.
      */
     private static function withClassAttributes(string $code, ParsedFile $file): string
     {
@@ -133,7 +140,8 @@ final class ResolverConstructorFormat
         $rest = substr($code, $last->getEndFilePos() + 1);
         $declaration = ltrim((string) preg_replace(self::COMMENTS_BEFORE_CLASS, '', $rest));
         $comment = self::documentOf($class, $rest);
-        $lines = [self::SCOPES, ''];
+        $isGeneric = preg_match(self::GENERIC_TAGS, $comment) === 1;
+        $lines = $isGeneric ? [$comment, self::SCOPES, ''] : [self::SCOPES, ''];
 
         foreach ($scoped as $attribute) {
             $lines = [...$lines, ...self::scopedLines($file->code, $attribute), ''];
@@ -144,8 +152,12 @@ final class ResolverConstructorFormat
             ...self::dividedLines(self::ATTRIBUTES, $file->code, $others),
         ];
 
-        if ($comment !== '') {
+        if ($comment !== '' && ! $isGeneric) {
             $lines[] = $comment;
+        }
+
+        if ($isGeneric) {
+            array_pop($lines);
         }
 
         $start = self::attributesStartOf($class);

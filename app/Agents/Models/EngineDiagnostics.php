@@ -82,11 +82,11 @@ final class EngineDiagnostics extends JournalModel implements RootModel
      * The diagnostics of these stacks.
      *
      * @param  Builder<self>  $query
-     * @param  list<string>  $stackIds
+     * @param  list<string>  $ids
      */
     #[Scope]
-    protected function ofStacks(Builder $query, array $stackIds): void
+    protected function ofStacks(Builder $query, array $ids): void
     {
-        $query->whereIn('stack_id', $stackIds);
+        $query->whereIn('stack_id', $ids);
     }
 }

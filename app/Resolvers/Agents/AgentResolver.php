@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Agents;
 
-use App\Support\Data\RecordIdentity;
 use App\Agents\Models\Agent;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Models\Project;
+use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\IdListPage;
 use App\Support\Resolver\ModelResolver;
@@ -79,12 +79,12 @@ class AgentResolver extends ModelResolver
     /**
      * The agents that hold any of these restarts, with their restarts.
      *
-     * @param  list<string>  $restartIds
+     * @param  list<string>  $ids
      * @return ScopedRecordSelection<Agent>
      */
-    protected static function scopeHoldingRestarts(array $restartIds): ScopedRecordSelection
+    protected static function scopeHoldingRestarts(array $ids): ScopedRecordSelection
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->holdingRestarts($restartIds)->with('restarts'));
+        return self::withScope(static fn (JournalBuilder $query) => $query->holdingRestarts($ids)->with('restarts'));
     }
 
     /**

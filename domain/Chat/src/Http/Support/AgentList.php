@@ -387,12 +387,12 @@ final readonly class AgentList
     /**
      * The open restart of each of these agents that has one, by agent id.
      *
-     * @param  list<string>  $agentIds
+     * @param  list<string>  $ids
      * @return array<string, AgentRestart>
      */
-    private function openRestartsOf(array $agentIds): array
+    private function openRestartsOf(array $ids): array
     {
-        $agents = EloquentCollection::make(AgentResolver::collection(...$agentIds)->resolve()->all())->load('openRestart');
+        $agents = EloquentCollection::make(AgentResolver::collection(...$ids)->resolve()->all())->load('openRestart');
         $holding = $agents->filter(static fn (Agent $agent) => $agent->openRestart !== null);
 
         return $holding->mapWithKeys(static fn (Agent $agent) => [$agent->id => $agent->openRestart])->all();

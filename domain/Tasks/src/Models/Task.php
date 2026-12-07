@@ -104,13 +104,13 @@ final class Task extends JournalModel implements
     use AssignableListing;
     use FindsChangedRecords;
     use HasCreator;
+
     /**
      * @use HasFactory<TaskFactory>
      */
     use HasFactory;
 
     use HasNumber;
-
     use HasProjectRecordMetadata;
     use HasRecordDescription;
     use Linkable;
@@ -342,9 +342,9 @@ final class Task extends JournalModel implements
     /**
      * @return Option<TaskCheck>
      */
-    public function checkOfProcessRun(string $processRunId): Option
+    public function checkOfProcessRun(string $runId): Option
     {
-        return Option::fromValue($this->checks()->ofRun($processRunId)->first());
+        return Option::fromValue($this->checks()->ofRun($runId)->first());
     }
 
     /**
@@ -550,9 +550,9 @@ final class Task extends JournalModel implements
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function checkedByProcessRun(Builder $query, string $processRunId): void
+    protected function checkedByProcessRun(Builder $query, string $runId): void
     {
-        $query->whereHas('checks', static fn (Builder $checks) => $checks->ofRun($processRunId));
+        $query->whereHas('checks', static fn (Builder $checks) => $checks->ofRun($runId));
     }
 
     /**

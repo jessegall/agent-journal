@@ -157,9 +157,9 @@ final class NotificationScope extends JournalModel implements RootModel
      *
      * @return Collection<int, NotificationReceipt>
      */
-    public function visibleReceiptsBefore(int|null $beforeSequence, int $limit): Collection
+    public function visibleReceiptsBefore(int|null $sequence, int $limit): Collection
     {
-        return $this->receipts()->visible()->beforeSequence($beforeSequence)->newestSequenceFirst()->with('occurrence')
+        return $this->receipts()->visible()->beforeSequence($sequence)->newestSequenceFirst()->with('occurrence')
             ->limit($limit)->get();
     }
 
