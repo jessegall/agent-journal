@@ -19,11 +19,9 @@ use App\Assignments\DestinationRegistry;
 use App\Console\Commands\InstallInboxesCommand;
 use App\Inboxes\Contracts\InboxMemberPolicyRegistry as InboxMemberPolicyRegistryContract;
 use App\Inboxes\Contracts\InboxMemberRouteRegistry;
-use App\Inboxes\Contracts\InboxRepository as InboxRepositoryContract;
 use App\Inboxes\InboxAssigneeProvider;
 use App\Inboxes\InboxDestinationProvider;
 use App\Inboxes\Models\Inbox;
-use App\Inboxes\Repositories\InboxRepository;
 use App\Inboxes\SharedHolderQuery;
 use App\Messages\Contracts\MessageReaderPolicy as MessageReaderPolicyContract;
 use App\Messages\Message\MessageParticipantSource;
@@ -104,7 +102,6 @@ final class CommunicationServiceProvider extends ServiceProvider
     private function bindInboxAccess(): void
     {
         $this->app->scoped(MessageParticipantSource::class);
-        $this->app->scoped(InboxRepositoryContract::class, InboxRepository::class);
         $this->app->bind(MessageReaderPolicyContract::class, MessageReaderPolicy::class);
         $this->app->scoped(ReaderWorkProfile::class);
         $this->app->scoped(SharedHoldersContract::class, SharedHolderQuery::class);

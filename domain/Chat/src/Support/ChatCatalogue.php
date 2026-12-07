@@ -9,7 +9,6 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
 use App\Inboxes\Contracts\InboxEligibility;
-use App\Inboxes\Contracts\InboxRepository;
 use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Enums\InboxPermission;
@@ -34,7 +33,6 @@ final readonly class ChatCatalogue
     public function __construct(
         private CurrentActor $actors,
         private InboxEligibility $eligibility,
-        private InboxRepository $inboxes,
     ) {}
 
     /**
@@ -81,7 +79,12 @@ final readonly class ChatCatalogue
             throw ChatUnavailable::notAttached($inboxId);
         }
 
-        $this->inboxes->assertCanEdit($inboxId);
+        $viewer = $this->actors->actor();
+        $isMember = InboxResolver::one($inboxId)->resolve()->hasActiveMember($viewer);
+
+        if (! $isMember || ! $this->eligibility->holds($viewer, InboxPermission::EditMembers)) {
+            throw InboxUnavailable::forId($inboxId);
+        }
     }
 
     public function assertEditorAccess(string $inbox, string $position): void
