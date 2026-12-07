@@ -66,7 +66,7 @@ final readonly class DocumentShareProvider implements ShareRecordProvider
             RecordUnavailable::throwing()->forActor($read->record),
         );
 
-        $revisionBody = $document->currentRevision->body;
+        $revisionBody = $document->load('currentRevision')->currentRevision->body;
         $bytes = strlen($revisionBody);
 
         if ($bytes > MarkdownText::BODY_BYTES) {

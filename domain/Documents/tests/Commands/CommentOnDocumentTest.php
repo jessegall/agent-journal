@@ -19,7 +19,6 @@ use Domain\Comments\Contracts\CommentRepository;
 use Domain\Comments\Data\RecordCommentView;
 use Domain\Comments\Data\TextCommentLocation;
 use Domain\Comments\Data\TextCommentView;
-use Domain\Comments\Enums\WholeRecord;
 use Domain\Comments\Exceptions\AnchorMismatch;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Support\Text\Dtos\TextRange;
@@ -112,8 +111,8 @@ final class CommentOnDocumentTest extends TestCase
         $reply = 'Looks right.';
         $question = 'Which editor?';
         $quote = 'the editor';
-        $this->comment($reply, WholeRecord::Record);
-        $this->comment($question, TextRange::quote('1', 2, 2, $quote, 5, 15));
+        $this->commentOnWhole($reply);
+        $this->commentOnText($question, TextRange::quote('1', 2, 2, $quote, 5, 15));
 
         $items = $this->comments()->list($this->document(), new IdListPage())->comments;
 
@@ -201,7 +200,7 @@ final class CommentOnDocumentTest extends TestCase
         $this->expectException(AnchorMismatch::class);
 
         try {
-            $this->comment('Hm.', TextRange::quote('1', 2, 2, 'the plan', 5, 13));
+            $this->commentOnText('Hm.', TextRange::quote('1', 2, 2, 'the plan', 5, 13));
         } finally {
             $this->assertSame([], $this->comments()->list($this->document(), new IdListPage())->comments);
         }
@@ -212,7 +211,7 @@ final class CommentOnDocumentTest extends TestCase
         $agent = $this->journal->idleAgent('Commenter', 'read-only-subagent')->agentCalled('Commenter');
         $this->journal->actAsAgentIds($agent->id, TestId::of(9));
 
-        $this->comment('From an agent.', WholeRecord::Record);
+        $this->commentOnWhole('From an agent.');
 
         $this->app->make(CurrentActorSetter::class)->set(
             ActorReference::forUser(TestId::of(1)),
@@ -226,7 +225,7 @@ final class CommentOnDocumentTest extends TestCase
 
     public function test_a_comment_with_a_script_shows_as_text(): void
     {
-        $this->comment('<script>alert(1)</script>', WholeRecord::Record);
+        $this->commentOnWhole('<script>alert(1)</script>');
 
         $this->assertStringNotContainsString(
             '<script>',
@@ -259,15 +258,14 @@ final class CommentOnDocumentTest extends TestCase
         return $this->app->make(RecordRepository::class)->identify(RecordReference::of('doc', $number));
     }
 
-    private function comment(string $body, WholeRecord|TextRange $subject): void
+    private function commentOnWhole(string $body): void
     {
-        $this->bus()->run(
-            $subject instanceof TextRange ? new PostTextCommentCommand(
-                $this->document(),
-                body: $body,
-                range: $subject,
-                submissionKey: (string) Str::uuid(),
-            ) : new PostCommentCommand($this->document(), $body, (string) Str::uuid()),
-        );
+        $this->bus()->run(new PostCommentCommand($this->document(), $body, (string) Str::uuid()));
+    }
+
+    private function commentOnText(string $body, TextRange $range): void
+    {
+        $key = (string) Str::uuid();
+        $this->bus()->run(new PostTextCommentCommand($this->document(), body: $body, range: $range, submissionKey: $key));
     }
 }

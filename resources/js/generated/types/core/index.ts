@@ -288,6 +288,7 @@ export type AssignmentReason = 'assigned' | 'reassigned' | 'unassigned' | 'retir
 export type AttemptStatus = 'ready' | 'claimed' | 'settled' | 'revoked';
 export type AttributeMatch = 'exact' | 'implementing';
 export type BuiltinCommand = 'cd' | 'pwd' | 'true' | ':' | 'false' | 'export' | 'unset' | 'echo' | 'printf';
+export type ChildChange = 'creates' | 'deletes';
 export type ChildPageTabData = {
 readonly key: string,
 readonly label: string,
@@ -2013,6 +2014,12 @@ title?: string | null,
 export type SkillsPageLayout = {
 layout: ListPageLayoutData,
 title?: string | null,
+};
+export type StackMeasurementLogResource = {
+readonly id: string,
+readonly stackId: string,
+readonly createdAt: string | null,
+readonly updatedAt: string | null,
 };
 export type StackMoment = 'onEnter' | 'onResume' | 'onExit' | 'onWorkAccepted';
 export type StackStatus = 'active' | 'closed';

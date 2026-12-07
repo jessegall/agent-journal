@@ -336,12 +336,6 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Agents\\Resources\\StackMeasurementLogResource",
-        "owner": "core",
-        "symbol": "EngineDiagnosticsResource",
-        "module": "generated/types/core/index.ts"
-    },
-    {
         "class": "App\\Agents\\Resources\\EngineFrameTimeResource",
         "owner": "core",
         "symbol": "EngineFrameTimeResource",
@@ -351,6 +345,12 @@
         "class": "App\\Agents\\Resources\\PendingAgentMessageResource",
         "owner": "core",
         "symbol": "PendingAgentMessageResource",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Agents\\Resources\\StackMeasurementLogResource",
+        "owner": "core",
+        "symbol": "StackMeasurementLogResource",
         "module": "generated/types/core/index.ts"
     },
     {
