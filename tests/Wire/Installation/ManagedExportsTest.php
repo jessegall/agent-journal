@@ -15,7 +15,7 @@ final class ManagedExportsTest extends HostSupervisorTestCase
     {
         $this->host->admitRuntime(['agent-docker' => 'daemon-spec']);
         $this->container('agent-docker', self::APP, 'daemon-spec', 'healthy');
-        $this->host->admitExport('orchard', 'work', $this->host->home.'/managed-work');
+        $this->host->requestExport('orchard', 'work');
         $this->host->enrollExportLock();
         $this->runPass();
         $this->runPass();

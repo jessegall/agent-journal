@@ -184,7 +184,12 @@ final readonly class MockHostSupervisor
             $this->writePrivate($grant.'/receipt', $receipt);
         }
 
-        $this->writePrivate($instance.'/state/export-request', $project."\n".$id);
+        $this->requestExport($project, $id);
+    }
+
+    public function requestExport(string $project, string $id): void
+    {
+        $this->writePrivate($this->instance().'/state/export-request', $project."\n".$id);
     }
 
     public function enrollExportLock(): string
