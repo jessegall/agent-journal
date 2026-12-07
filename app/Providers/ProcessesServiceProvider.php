@@ -126,6 +126,7 @@ final class ProcessesServiceProvider extends ServiceProvider
                 AccessType::ConfigureProcesses,
                 AccessType::AdministerProcesses,
                 AccessType::VerifyRestoredOutput,
+                AccessType::ChangeShellRequest,
             ],
         ));
 

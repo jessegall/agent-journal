@@ -15,7 +15,7 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends ShellCommand<RecordIdentity>
  */
-#[Authorize(ProcessPolicy::class, AccessType::Edit)]
+#[Authorize(ProcessPolicy::class, AccessType::ChangeShellRequest)]
 final readonly class CancelShellRequestCommand extends ShellCommand
 {
     public function __construct(public string $requestId) {}

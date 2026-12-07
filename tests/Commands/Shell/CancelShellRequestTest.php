@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Shell;
 
+use App\Access\Exceptions\ActorNotAllowed;
 use App\Shell\Commands\CancelShellRequest\CancelShellRequestCommand;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Enums\RequestPauseReason;
@@ -53,7 +54,7 @@ final class CancelShellRequestTest extends TestCase
 
         $this->assertThrows(
             fn () => $this->journal->runAsAgentId('agent-2', new CancelShellRequestCommand($first)),
-            RequestTransitionRefused::class,
+            ActorNotAllowed::class,
         );
         $this->assertThrows(
             fn () => ShellRequest::query()->findOrFail($first)->approve(),
