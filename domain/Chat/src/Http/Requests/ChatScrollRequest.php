@@ -144,6 +144,13 @@ final class ChatScrollRequest extends FormRequest
         return $this->array('slots');
     }
 
+    public function editorKey(): string|null
+    {
+        $profile = $this->route('profile');
+
+        return is_string($profile) ? $profile : null;
+    }
+
     public function registration(): int
     {
         return $this->integer('registration');

@@ -7,10 +7,8 @@ namespace Domain\Chat\Http\Support;
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Contracts\LiveValueMarker;
 use App\Http\LiveEventList;
-use Domain\Profiles\Http\Requests\Scripts\ProfileScriptRequest;
 use App\Http\Responses\ScrolledList;
 use App\Resolvers\Inboxes\InboxResolver;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Data\ChatItemsPageData;
 use Domain\Chat\Data\ChatScrollScopeData;
 use Domain\Chat\Data\ChatScrollScopesData;
@@ -25,7 +23,6 @@ use Domain\Chat\Http\Pages\Chat\Resolvers\ChatHistoryResolver;
 use Domain\Chat\Http\Pages\Chat\Resolvers\DockCardsResolver;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Requests\ChatScrollRequest;
-use Domain\Chat\Resolvers\ChatMessageResolver;
 use Domain\Chat\Resolvers\ChatResolver;
 use Domain\Chat\Support\Docking\DockPageReader;
 use Inertia\Inertia;
@@ -36,16 +33,8 @@ final readonly class ChatScrollReader
 {
     public function __construct(
 
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ChatMessageResolver $message,
-
-        // ----------[ Dependencies ]----------
-
         private CurrentActor $actors,
         private ChatRequest $chat,
-        private ProfileScriptRequest $script,
         private ChatScrollRequest $request,
         private ScriptEditorChat $editor,
         private ChatOccurrenceTokenCodec $tokens,
@@ -171,7 +160,7 @@ final readonly class ChatScrollReader
         $boundary = $position->entryId ?? $anchor;
 
         if ($boundary !== null
-            && ! $this->message->isInInbox($descriptor->inboxId, $boundary)->resolve()) {
+            && ! ChatResolver::one($descriptor->inboxId)->resolve()->hasChatMessage($boundary)) {
             return $this->failure(ScrollReadStatus::Expired);
         }
 
@@ -263,8 +252,10 @@ final readonly class ChatScrollReader
 
     private function subject(): ChatScrollSubject|null
     {
-        if (is_string($this->script->route('profile'))) {
-            return $this->editorSubject();
+        $profile = $this->request->editorKey();
+
+        if ($profile !== null) {
+            return $this->editorSubject($profile);
         }
 
         $inbox = $this->chat->selectedInbox();
@@ -282,15 +273,15 @@ final readonly class ChatScrollReader
         return new ChatScrollSubject($inbox->get(), null);
     }
 
-    private function editorSubject(): ChatScrollSubject|null
+    private function editorSubject(string $profile): ChatScrollSubject|null
     {
-        $binding = $this->editor->currentBinding($this->script->profileKey());
+        $binding = $this->editor->currentBinding($profile);
 
         if ($binding === null) {
             return null;
         }
 
-        return new ChatScrollSubject($binding->chat_id, $binding->id);
+        return new ChatScrollSubject($binding->inboxId, $binding->placementId);
     }
 
     private function historyPosition(string|null $before): ChatHistoryPosition|null

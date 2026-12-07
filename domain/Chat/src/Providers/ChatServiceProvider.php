@@ -14,7 +14,6 @@ use App\Bus\FactCodecRegistry;
 use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Home\HomeSourceRegistry;
 use App\Http\Layouts\Agents\AgentShowPageLayout;
-use Domain\Profiles\Http\Pages\Profiles\Script\ProfileScriptPage;
 use App\Http\Sharing\ShellPropsRegistry;
 use App\Inboxes\Contracts\DepartingInboxSource;
 use App\Inboxes\Contracts\InboxMemberRouteRegistry;
@@ -152,7 +151,7 @@ final class ChatServiceProvider extends ServiceProvider
     private function registerPages(ChildPageRegistry $children): void
     {
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
-        $children->addPanel(ProfileScriptPage::class, ScriptEditorChatPanel::class);
+        $children->addPanel('script-editor', ScriptEditorChatPanel::class);
         $children->addActions(AgentShowPageLayout::class, ChatOfAgent::class);
 
         $children->add(AgentShowPageLayout::class, AgentChatsPage::class);

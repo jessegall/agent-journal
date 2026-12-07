@@ -9,14 +9,14 @@ use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use Domain\Profiles\Policies\ProfilePolicy;
 use App\Profiles\ProfileKey;
-use Domain\Chat\ChatCommand;
+use App\Profiles\ProfileCommand;
 
 /**
- * @extends ChatCommand<null>
+ * @extends ProfileCommand<null>
  */
 #[RetainedActorRequestKey]
 #[Authorize(ProfilePolicy::class, AccessType::AdministerProfiles)]
-final readonly class RemoveScriptEditorChatCommand extends ChatCommand
+final readonly class RemoveScriptEditorChatCommand extends ProfileCommand
 {
     public function __construct(public ProfileKey $profile, public string $position) {}
 }

@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Repositories;
 
+use App\Messages\Enums\ReaderAction;
 use App\Profiles\Data\ProfileSnapshot;
 use Domain\Scripts\Data\CompiledSource;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileRevision;
 use App\Profiles\ProfileKey;
+use App\Profiles\Resources\ProfileResource;
+use Illuminate\Support\Collection;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Profiles\Resolvers\Scopes\ProfileKeyScope;
 use Domain\Profiles\Contracts\ProfileScripts;
@@ -63,6 +66,44 @@ final readonly class ProfileRepository implements ProfileRepositoryContract, Pro
     public function has(ProfileKey $key): bool
     {
         return $this->profile->hasCurrent($key)->resolve();
+    }
+
+    public function keyOf(string $recordId): string|null
+    {
+        $profile = $this->profile->option($recordId)->resolve();
+
+        return $profile->map(static fn (Profile $record) => $record->key->key)->getOrElse(null);
+    }
+
+    public function isRevisionRetired(ProfileKey $key, int $revision): bool
+    {
+        $profile = $this->profile->byKey($key)->one()->resolve();
+
+        return $profile->isRevisionRetired($revision);
+    }
+
+    public function messageWork(ProfileKey $key, int $revision): ReaderAction
+    {
+        return $this->revisionAt($key, $revision)->message_work ?? ReaderAction::Participate;
+    }
+
+    /** @return Collection<int, ProfileResource> */
+    public function startableMainProfiles(): Collection
+    {
+        $profiles = $this->profile->current()->many()->resolve();
+
+        return $profiles->map($this->startable(...))->filter()->values();
+    }
+
+    private function startable(Profile $profile): ProfileResource|null
+    {
+        $snapshot = $this->snapshotFor($profile->key);
+
+        if (! $snapshot->isAttachable() || $snapshot->base->isScriptEditor()) {
+            return null;
+        }
+
+        return new ProfileResource($profile->key, $profile->label, $profile->description, $snapshot->driverDefaults);
     }
 
     /**

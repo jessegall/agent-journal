@@ -9,11 +9,11 @@ use App\Bus\Child;
 use App\Support\Data\RecordIdentity;
 use Domain\Profiles\Commands\RemoveScriptEditorChat\RemoveScriptEditorChatCommand;
 use Domain\Profiles\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
-use Domain\Chat\Commands\Support\ChatCommandHandler;
+use App\Bus\Contracts\CommandHandler;
 use Generator;
 
 #[Atomic]
-final readonly class ReplaceScriptEditorChatHandler extends ChatCommandHandler
+final readonly class ReplaceScriptEditorChatHandler implements CommandHandler
 {
     /**
      * @return Generator<int, RemoveScriptEditorChatCommand|StartScriptEditorChatCommand, mixed, RecordIdentity>

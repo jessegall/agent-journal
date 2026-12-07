@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Domain\Scripts;
 
 use App\Agents\Contracts\EditorConversations;
+use App\Actors\ActorReference;
 use App\Agents\Dtos\ClosingWordsAdmission;
 use App\Agents\Dtos\EditorConversation;
 use App\Agents\Models\Agent;
+use Closure;
 use App\Bus\Results\AfterCommit;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Scripts\Jobs\StopIdleScriptEditor;
@@ -29,7 +31,46 @@ final readonly class ScriptEditorConversations implements EditorConversations
 
     private function conversation(ScriptEditorBinding $binding): EditorConversation
     {
-        return new EditorConversation($binding->chat_id, $binding->profile_key);
+        return new EditorConversation(
+            $binding->chat_id,
+            $binding->profile_key,
+            $binding->id,
+            $binding->agent_id,
+            $binding->stopped_at !== null,
+        );
+    }
+
+    public function currentForSubject(string $subjectKey, ActorReference $owner): EditorConversation|null
+    {
+        $binding = ScriptEditorBindingResolver::currentFor($subjectKey, $owner->id)->optional()->resolve();
+
+        return $binding->map($this->conversation(...))->getOrElse(null);
+    }
+
+    /** @return (Closure(string): AfterCommit)|null */
+    public function admitPost(string $inboxId, ActorReference $sender, int|null $saveVersion): Closure|null
+    {
+        $found = ScriptEditorBindingResolver::forInbox($inboxId)->locked()->optional()->resolve();
+
+        if ($found->isEmpty()) {
+            return null;
+        }
+
+        $binding = $found->get();
+        $binding->assertBoundTo($sender);
+
+        return fn (string $messageId): AfterCommit => $this->recordPost($binding, $messageId, $saveVersion);
+    }
+
+    private function recordPost(ScriptEditorBinding $binding, string $messageId, int|null $saveVersion): AfterCommit
+    {
+        $followUp = $this->extendDeadline($binding);
+
+        if ($saveVersion !== null) {
+            $binding->allowSave($saveVersion, $messageId);
+        }
+
+        return $followUp;
     }
 
     public function admitClosingWords(string $inboxId, Agent $agent): ClosingWordsAdmission

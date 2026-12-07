@@ -25,9 +25,8 @@ use App\Http\Pages\Profiles\Contracts\ProfileRuleSource;
 use App\Http\Profiles\UnreadProfileRuleSource;
 use App\Profiles\BuiltInAuthorizationCatalogue;
 use App\Profiles\OperationNameCatalogue;
-use Domain\Profiles\Policies\ProfilePolicy;
 use App\Profiles\Queries\CommandPermissionQuery;
-use Domain\Profiles\Repositories\ProfileRepository;
+use App\Sessions\DefaultAgentProfile;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Sessions\Contracts\ProfileRepository as ProfileRepositoryContract;
 use App\Support\AgentImage;
@@ -90,7 +89,7 @@ final class ProfilesServiceProvider extends ServiceProvider
 
     private function bindProfileReads(): void
     {
-        $this->app->bind(ProfileRepositoryContract::class, ProfileRepository::class);
+        $this->app->bindIf(ProfileRepositoryContract::class, DefaultAgentProfile::class);
         $this->app->bind(ProfileRuleSource::class, UnreadProfileRuleSource::class);
     }
 
@@ -103,14 +102,6 @@ final class ProfilesServiceProvider extends ServiceProvider
 
     private function registerProfilePolicies(PolicyCatalogue $policies, GrantRegistry $entries): void
     {
-        $policies->register('Core', new PolicyDefinition(
-            ProfilePolicy::class,
-            [...ProfilePolicy::EDITOR_ACCESSES, ...ProfilePolicy::OWNER_ACCESSES],
-        ));
-
-        // A switch's replacement starts as the journal once the old session's stop is proven, on the account the
-        // owner chose when they asked for the switch.
-        $entries->allowAccesses('driver switch', ProfilePolicy::class, ProfilePolicy::OWNER_ACCESSES);
         $entries->allow('driver switch', AccountPolicy::class);
 
         $policies->register('Core', new PolicyDefinition(

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Pages\Scripts\Resolvers;
 
 use App\Http\Pages\PageDataResolver;
-use Domain\Profiles\Http\Requests\Scripts\ProfileScriptRequest;
+use Domain\Chat\Http\Requests\ChatScrollRequest;
 use Domain\Chat\Data\ScriptEditorChatData;
 use Domain\Chat\Http\Support\ScriptEditorChat;
 use Illuminate\Container\Attributes\Scoped;
@@ -16,11 +16,13 @@ final class ScriptEditorChatResolver extends PageDataResolver
 {
     public function __construct(
         private readonly ScriptEditorChat $editor,
-        private readonly ProfileScriptRequest $request,
+        private readonly ChatScrollRequest $request,
     ) {}
 
-    protected function resolveValue(): ScriptEditorChatData
+    protected function resolveValue(): ScriptEditorChatData|null
     {
-        return $this->editor->forProfile($this->request->profileKey());
+        $profile = $this->request->editorKey();
+
+        return $profile === null ? null : $this->editor->forProfile($profile);
     }
 }

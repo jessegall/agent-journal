@@ -1,0 +1,94 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Models\Concerns;
+
+use App\Messages\Models\Message;
+use App\Support\Data\RecordIdentity;
+use Domain\Chat\Models\ChatMessage;
+use Domain\Questions\Dtos\QuestionNotificationKey;
+use Illuminate\Database\Eloquent\Collection;
+use PhpOption\Option;
+
+/**
+ * A chat's answers about the entries it shows: the entry of a source, the newest one, and pages of them.
+ */
+trait HoldsChatEntries
+{
+    /**
+     * @return Option<ChatMessage>
+     */
+    public function entryOfSource(RecordIdentity $source): Option
+    {
+        return Option::fromValue($this->chatMessages()->forSourceKey($source->type, $source->id)->first());
+    }
+
+    /**
+     * @return Option<ChatMessage>
+     */
+    public function entryOfMessage(string $messageId): Option
+    {
+        return Option::fromValue($this->chatMessages()->forSourceKey(Message::linkType(), $messageId)->first());
+    }
+
+    /**
+     * @return Option<ChatMessage>
+     */
+    public function entryOfQuestion(string $questionId): Option
+    {
+        $type = QuestionNotificationKey::target();
+
+        return Option::fromValue($this->chatMessages()->forSourceKey($type, $questionId)->first());
+    }
+
+    /**
+     * @return Option<ChatMessage>
+     */
+    public function newestEntry(): Option
+    {
+        return Option::fromValue($this->chatMessages()->newestInInbox($this->id)->first());
+    }
+
+    /**
+     * The entry of this id with its source; refused when the chat has none.
+     */
+    public function getEntryWithSource(string $id): ChatMessage
+    {
+        return $this->chatMessages()->withSource()->findOrFail($id);
+    }
+
+    /**
+     * Up to the limit of entries after the cursor, oldest first, with their sources.
+     *
+     * @return Collection<int, ChatMessage>
+     */
+    public function entriesAfter(ChatMessage $cursor, int $limit): Collection
+    {
+        return $this->chatMessages()->pageAfter($cursor)->withSource()->limit($limit)->get();
+    }
+
+    /**
+     * Up to the limit of entries before the cursor, newest first, with their sources; the newest when none is named.
+     *
+     * @return Collection<int, ChatMessage>
+     */
+    public function entriesBefore(ChatMessage|null $cursor, int $limit): Collection
+    {
+        return $this->chatMessages()->pageBefore($this->id, $cursor)->withSource()->limit($limit)->get();
+    }
+
+    /**
+     * The entries of these ids and the entries showing these messages, with their sources.
+     *
+     * @param  list<string>  $entryIds
+     * @param  list<string>  $messageIds
+     * @return Collection<int, ChatMessage>
+     */
+    public function entriesOrMessages(array $entryIds, array $messageIds): Collection
+    {
+        $limit = count($entryIds) + count($messageIds);
+
+        return $this->chatMessages()->entriesOrMessages($entryIds, $messageIds)->withSource()->limit($limit)->get();
+    }
+}

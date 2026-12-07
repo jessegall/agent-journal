@@ -11,11 +11,10 @@ use App\Bus\AdvisoryLock;
 use App\Bus\Contracts\CommandHandler;
 use App\Profiles\StartProfilePin;
 use App\Resolvers\Agents\AgentResolver;
-use Domain\Profiles\Resolvers\ProfileResolver;
+use App\Sessions\Contracts\ProfileRepository;
 use App\Sessions\Dtos\SessionOptions;
 use App\Sessions\Dtos\StartPolicy;
 use App\Sessions\Exceptions\AgentNotAvailable;
-use App\Support\Resolver\Attributes\Resolver;
 use Closure;
 
 /**
@@ -26,13 +25,7 @@ final readonly class ReserveSessionHandler implements CommandHandler
 {
     public function __construct(
 
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ProfileResolver $profile,
-
-        // ----------[ Dependencies ]----------
-
+        private ProfileRepository $profiles,
         private AdvisoryLock $lock,
 
     ) {}
@@ -56,19 +49,16 @@ final readonly class ReserveSessionHandler implements CommandHandler
      */
     private function reserve(Agent $agent, SessionOptions $options): AgentSession
     {
-        $profile = $this->profile->byKey($agent->profile_key)->one()->resolve();
-        $profile->assertHasRevision();
-        $revision = $profile->currentRevision;
+        $key = $agent->profile_key;
+        $profile = $this->profiles->snapshotFor($key);
+        $revision = $profile->revision;
 
-        $key = $profile->key;
-        $revisionRevision = $revision->revision;
-
-        if ($profile->isRevisionRetired($revisionRevision)) {
-            throw StartRefused::retiredProfileRevision($key, $revisionRevision);
+        if ($this->profiles->isRevisionRetired($key, $revision)) {
+            throw StartRefused::retiredProfileRevision($key, $revision);
         }
 
-        $pin = new StartProfilePin($key, $revisionRevision);
-        $policy = $revision->start_policy->startPolicyOf($key, $revisionRevision);
+        $pin = new StartProfilePin($key, $revision);
+        $policy = $profile->start->startPolicyOf($key, $revision);
 
         return $this->lockForStart($agent, fn (): AgentSession => $this->opened($agent, $options, $pin, $policy));
     }

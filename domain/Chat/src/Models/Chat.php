@@ -10,12 +10,13 @@ use App\Agents\Models\Agent;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Policies\InboxPolicy;
 use App\Messages\Models\Message;
-use Domain\Scripts\Models\ScriptEditorBinding;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Concerns\IsReadOnly;
 use App\Support\Eloquent\Contracts\RootModel;
+use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Domain\Chat\Models\Concerns\Api\ChatRelationApi;
+use Domain\Chat\Models\Concerns\HoldsChatEntries;
 use Domain\Chat\Resources\ChatResource;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\Exceptions\MessageMissing;
@@ -32,13 +33,13 @@ use PhpOption\Option;
  *
  * @property-read Collection<int, ActivityMark> $marks
  * @property-read Collection<int, DockEntry> $dockEntries
- * @property-read ScriptEditorBinding|null $scriptEditor
  * @property-read Inbox $inbox
  */
 #[UsePolicy(InboxPolicy::class)]
 final class Chat extends Inbox implements RootModel
 {
     use ChatRelationApi;
+    use HoldsChatEntries;
     use IsReadOnly;
 
     protected $table = 'inboxes';
@@ -134,6 +135,16 @@ final class Chat extends Inbox implements RootModel
     }
 
     /**
+     * The entries the chat shows: its messages, questions and marks.
+     *
+     * @return HasMany<ChatMessage, $this>
+     */
+    public function chatMessages(): HasMany
+    {
+        return $this->hasMany(ChatMessage::class, 'inbox_id');
+    }
+
+    /**
      * @return HasMany<MessagePin, $this>
      */
     public function pins(): HasMany
@@ -147,16 +158,6 @@ final class Chat extends Inbox implements RootModel
     public function dockEntries(): HasMany
     {
         return $this->hasMany(DockEntry::class, 'chat_id');
-    }
-
-    /**
-     * The script editor this inbox belongs to, when it is one's inbox.
-     *
-     * @return HasOne<ScriptEditorBinding, $this>
-     */
-    public function scriptEditor(): HasOne
-    {
-        return $this->hasOne(ScriptEditorBinding::class, 'chat_id');
     }
 
     /**
@@ -192,7 +193,13 @@ final class Chat extends Inbox implements RootModel
      */
     public function isAttachedTo(ActorReference $actor): bool
     {
-        return ! $this->is_removing && $this->scriptEditor === null && $this->hasActiveMember($actor);
+        return ! $this->is_removing && ! $this->hasScriptEditor() && $this->hasActiveMember($actor);
+    }
+
+    private function hasScriptEditor(): bool
+    {
+        return $this->relationResolver(self::class, 'scriptEditor') !== null
+            && $this->scriptEditor()->exists();
     }
 
     // ----------[ Asserts ]----------
@@ -224,6 +231,30 @@ final class Chat extends Inbox implements RootModel
     // ----------[ Scopes ]----------
 
     /**
+     * These chats, each with its question entries loaded.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $ids
+     */
+    #[Scope]
+    protected function withQuestionEntries(Builder $query, array $ids): void
+    {
+        $query->whereKey($ids)
+            ->with(['chatMessages' => static fn (HasMany $entries) => $entries->ofType(ChatMessageType::Question)]);
+    }
+
+    /**
+     * The chat that shows an entry of the source.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function showingSource(Builder $query, RecordIdentity $source): void
+    {
+        $query->whereHas('chatMessages', static fn (Builder $entries) => $entries->forSourceKey($source->type, $source->id));
+    }
+
+    /**
      * The chats that dock the record of that type and id.
      *
      * @param  Builder<self>  $query
@@ -247,7 +278,7 @@ final class Chat extends Inbox implements RootModel
     {
         $query->active()
             ->unnamed()
-            ->whereDoesntHave('scriptEditor')
+            ->withoutScriptEditor()
             ->whereDoesntHave('defaultingAgents')
             ->whereDoesntHave('defaultingUsers');
     }
@@ -260,7 +291,9 @@ final class Chat extends Inbox implements RootModel
     #[Scope]
     protected function withoutScriptEditor(Builder $query): void
     {
-        $query->whereDoesntHave('scriptEditor');
+        if ($this->relationResolver(self::class, 'scriptEditor') !== null) {
+            $query->whereDoesntHave('scriptEditor');
+        }
     }
 
     /**

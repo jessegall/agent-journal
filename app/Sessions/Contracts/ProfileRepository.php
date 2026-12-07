@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Sessions\Contracts;
 
+use App\Messages\Enums\ReaderAction;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Exceptions\ProfileMissing;
 use App\Profiles\ProfileKey;
+use App\Profiles\Resources\ProfileResource;
+use Illuminate\Support\Collection;
 use App\Sessions\Exceptions\ProfileRetired;
 
 /**
@@ -30,6 +33,15 @@ interface ProfileRepository
      * Whether a profile with the key exists.
      */
     public function has(ProfileKey $key): bool;
+
+    public function keyOf(string $recordId): string|null;
+
+    public function isRevisionRetired(ProfileKey $key, int $revision): bool;
+
+    public function messageWork(ProfileKey $key, int $revision): ReaderAction;
+
+    /** @return Collection<int, ProfileResource> */
+    public function startableMainProfiles(): Collection;
 
     /**
      * A start's pinned revision, refused when the profile is no longer admitted; a pin older than the current

@@ -12,7 +12,6 @@ use App\Messages\Models\Message;
 use App\Records\Contracts\AuthoredModel;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Accessor;
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Enums\ChatMessageType;
@@ -43,7 +42,7 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
-final class ChatMessage extends JournalModel implements RootModel
+final class ChatMessage extends JournalModel
 {
     use Linkable;
 

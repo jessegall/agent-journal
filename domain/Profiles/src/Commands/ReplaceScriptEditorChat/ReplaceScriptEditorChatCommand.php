@@ -11,15 +11,15 @@ use App\Bus\Attributes\RetainedActorRequestKey;
 use Domain\Profiles\Policies\ProfilePolicy;
 use App\Profiles\ProfileKey;
 use App\Support\Data\RecordIdentity;
-use Domain\Chat\ChatCommand;
+use App\Profiles\ProfileCommand;
 
 /**
- * @extends ChatCommand<RecordIdentity>
+ * @extends ProfileCommand<RecordIdentity>
  */
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
 #[Authorize(ProfilePolicy::class, AccessType::AdministerProfiles)]
-final readonly class ReplaceScriptEditorChatCommand extends ChatCommand
+final readonly class ReplaceScriptEditorChatCommand extends ProfileCommand
 {
     public function __construct(public ProfileKey $profile, public string $position) {}
 }

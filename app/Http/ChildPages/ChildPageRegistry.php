@@ -42,7 +42,7 @@ final class ChildPageRegistry
     /** @var array<string, class-string<ChildPageProvider>> */
     private array $parentsByRoute = [];
 
-    /** @var array<class-string<PageObject>, list<class-string<PagePanel>>> */
+    /** @var array<string, list<class-string<PagePanel>>> */
     private array $panels = [];
 
     /** @var array<class-string<PageObject>, list<class-string<PageActionSource>>> */
@@ -52,32 +52,29 @@ final class ChildPageRegistry
     public function __construct(private readonly Closure $make) {}
 
     /**
-     * @param  class-string<PageObject>  $parent
      * @param  class-string<PagePanel>  $panel
      */
-    public function addPanel(string $parent, string $panel): void
+    public function addPanel(string $slot, string $panel): void
     {
-        $this->panels[$parent][] = $panel;
+        $this->panels[$slot][] = $panel;
     }
 
     /**
-     * @param  class-string<PageObject>  $parent
      * @return list<PagePanelData>
      */
-    public function panelsOf(string $parent): array
+    public function panelsOf(string $slot): array
     {
-        return array_map(fn (string $panel) => $panel::descriptor(), Option::fromArraysValue($this->panels, $parent)->getOrElse([]));
+        return array_map(fn (string $panel) => $panel::descriptor(), Option::fromArraysValue($this->panels, $slot)->getOrElse([]));
     }
 
     /**
-     * @param  class-string<PageObject>  $parent
      * @return array<string, mixed>
      */
-    public function panelPropertiesOf(string $parent): array
+    public function panelPropertiesOf(string $slot): array
     {
         $properties = [];
 
-        foreach (Option::fromArraysValue($this->panels, $parent)->getOrElse([]) as $panel) {
+        foreach (Option::fromArraysValue($this->panels, $slot)->getOrElse([]) as $panel) {
             /** @var PagePanel $source */
             $source = ($this->make)($panel);
             $properties = array_merge($properties, $source->properties());

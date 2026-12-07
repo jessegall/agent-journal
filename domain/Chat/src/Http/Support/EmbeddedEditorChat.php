@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Support;
 
 use App\Actors\Contracts\CurrentActor;
+use App\Agents\Dtos\EditorConversation;
+use App\Sessions\Contracts\ProfileRepository;
 use App\Http\Accounts\AccountOwnerCheck;
-use Domain\Profiles\Models\Profile;
-use Domain\Scripts\Models\ScriptEditorBinding;
-use App\Profiles\ProfileKey;
-use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Chat\Data\ScriptEditorChatData;
 
 final readonly class EmbeddedEditorChat
@@ -19,6 +17,7 @@ final readonly class EmbeddedEditorChat
         private CurrentActor $actors,
         private AccountOwnerCheck $access,
         private ScriptEditorChat $editor,
+        private ProfileRepository $profiles,
 
     ) {}
 
@@ -41,10 +40,10 @@ final readonly class EmbeddedEditorChat
             return null;
         }
 
-        return new ChatScrollSubject($binding->chat_id, $binding->id);
+        return new ChatScrollSubject($binding->inboxId, $binding->placementId);
     }
 
-    private function binding(string $record): ScriptEditorBinding|null
+    private function binding(string $record): EditorConversation|null
     {
         $profile = $this->profile($record);
 
@@ -55,14 +54,12 @@ final readonly class EmbeddedEditorChat
         return $this->editor->currentBinding($profile);
     }
 
-    private function profile(string $record): ProfileKey|null
+    private function profile(string $record): string|null
     {
         if (! $this->access->allows($this->actors->actor())) {
             return null;
         }
 
-        $profile = ProfileResolver::option($record)->resolve();
-
-        return $profile->map(static fn (Profile $found) => $found->key)->getOrElse(null);
+        return $this->profiles->keyOf($record);
     }
 }

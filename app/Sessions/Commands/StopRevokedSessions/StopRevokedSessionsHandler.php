@@ -6,9 +6,8 @@ namespace App\Sessions\Commands\StopRevokedSessions;
 
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
-use Domain\Profiles\Models\Profile;
 use App\Resolvers\Agents\AgentSessionResolver;
-use Domain\Profiles\Resolvers\ProfileResolver;
+use App\Sessions\Contracts\ProfileRepository;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
@@ -18,8 +17,6 @@ use Illuminate\Support\Collection;
 
 // ----------[ Scopes ]----------
 
-#[Scoped(Profile::class, new PredicateScope('withKey', new Bind('profileKey')))]
-
 #[Scoped(AgentSession::class, new PredicateScope('revocationBatch', new Bind('profileKey'), new Bind('revision')))]
 
 /**
@@ -28,23 +25,24 @@ use Illuminate\Support\Collection;
 final readonly class StopRevokedSessionsHandler implements CommandHandler
 {
     /**
-     * @param  ProfileResolver<Profile>  $profile
      * @param  AgentSessionResolver<Collection<int, AgentSession>>  $sessions
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        private ProfileResolver $profile,
-
         #[Resolve(Resolve::COLLECTION)]
         private AgentSessionResolver $sessions,
+
+        // ----------[ Dependencies ]----------
+
+        private ProfileRepository $profiles,
 
     ) {}
 
     public function handle(StopRevokedSessionsCommand $command): int
     {
-        if (! $this->profile->resolve()->isRevisionRetired($command->revision)) {
+        if (! $this->profiles->isRevisionRetired($command->profileKey, $command->revision)) {
             return 0;
         }
 

@@ -6,6 +6,7 @@ namespace Domain\Profiles\Providers;
 
 use App\Access\Contracts\GrantRegistry;
 use App\Processes\Contracts\StopPlanner;
+use App\Sessions\Contracts\ProfileRepository as ProfileRepositoryContract;
 use Domain\Profiles\Policies\ProfilePolicy;
 use Domain\Profiles\Repositories\ProfileRepository;
 use Domain\Profiles\Contracts\ProfileScripts;
@@ -22,6 +23,7 @@ final class ProfileScriptsServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(ProfileScripts::class, ProfileRepository::class);
+        $this->app->bind(ProfileRepositoryContract::class, ProfileRepository::class);
         $this->app->bind(SessionScripts::class, ProfileSessionScripts::class);
         $this->app->bind(ScriptRevisionStatus::class, ProfileScriptRevisionStatus::class);
         $this->app->bind(StopPlanner::class, ProfileStopPreparation::class);
@@ -29,6 +31,7 @@ final class ProfileScriptsServiceProvider extends ServiceProvider
 
     public function boot(GrantRegistry $grants): void
     {
+        $grants->allowAccesses('driver switch', ProfilePolicy::class, ProfilePolicy::OWNER_ACCESSES);
         $grants->allowAccesses('script rehearsal', ProfilePolicy::class, ProfilePolicy::OWNER_ACCESSES);
 
         $routes = dirname(__DIR__, 2).'/routes';

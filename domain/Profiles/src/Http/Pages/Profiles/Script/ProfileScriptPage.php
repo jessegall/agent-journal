@@ -85,7 +85,7 @@ final class ProfileScriptPage extends PageObject
     /** @var ClosureLazy|list<PagePanelData> */
     #[Computed]
     public ClosureLazy|array $editorPanels {
-        get => Lazy::closure(fn () => $this->children->panelsOf(self::class));
+        get => Lazy::closure(fn () => $this->children->panelsOf('script-editor'));
     }
 
     /**
@@ -142,7 +142,7 @@ final class ProfileScriptPage extends PageObject
     private function propertiesWithPanels(): array
     {
         $base = parent::with();
-        $panels = $this->children->panelPropertiesOf(self::class);
+        $panels = $this->children->panelPropertiesOf('script-editor');
 
         return [
             ...$base,

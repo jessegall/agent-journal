@@ -22,7 +22,6 @@ use App\Resolvers\Actors\ActorNameResolver;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\MarkdownText;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Data\ChatCapabilitiesData;
 use Domain\Chat\Data\ChatEntryData;
@@ -39,7 +38,7 @@ use Domain\Chat\Enums\DeliveryStatus;
 use Domain\Chat\Http\Resolvers\AgentDriversResolver;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\ChatMessage;
-use Domain\Chat\Resolvers\ChatMessageResolver;
+use Domain\Chat\Resolvers\ChatResolver;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\Docking\DockPageReader;
 use Domain\Questions\Contracts\QuestionSummaryReader;
@@ -57,13 +56,6 @@ use Spatie\LaravelData\Optional;
 final readonly class ChatWindowReader
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ChatMessageResolver $chat,
-
-        // ----------[ Dependencies ]----------
 
         private CurrentActor $actors,
         private DockPageReader $dock,
@@ -129,10 +121,11 @@ final readonly class ChatWindowReader
 
     public function entriesAfter(string $inboxId, string $afterId): ChatItemsPageData
     {
-        $cursor = $this->chat->inInboxWithId($inboxId, $afterId)->one()->resolve();
+        $chat = ChatResolver::one($inboxId)->resolve();
+        $cursor = $chat->getChatMessage($afterId);
 
         $pageSize = ChatMessage::PAGE_SIZE + 1;
-        $records = $this->chat->pageAfterWithSource($cursor, $pageSize)->many()->resolve();
+        $records = $chat->entriesAfter($cursor, $pageSize);
 
         return ChatItemsPageData::from([
             'entries' => $this->entriesOf($records->take(ChatMessage::PAGE_SIZE), $this->viewerModel()),
@@ -143,10 +136,11 @@ final readonly class ChatWindowReader
 
     public function entriesAround(string $inboxId, string $anchorId): ChatItemsPageData
     {
-        $anchor = $this->chat->inInboxWithIdAndSource($inboxId, $anchorId)->one()->resolve();
+        $chat = ChatResolver::one($inboxId)->resolve();
+        $anchor = $chat->getEntryWithSource($anchorId);
         $half = intdiv(ChatMessage::PAGE_SIZE, 2);
-        $before = $this->chat->pageBeforeWithSource($inboxId, $anchor, $half + 1)->many()->resolve();
-        $after = $this->chat->pageAfterWithSource($anchor, $half + 1)->many()->resolve();
+        $before = $chat->entriesBefore($anchor, $half + 1);
+        $after = $chat->entriesAfter($anchor, $half + 1);
         $window = $before->take($half)->reverse()->values()->push($anchor)->merge($after->take($half));
 
         return ChatItemsPageData::from([
@@ -162,7 +156,8 @@ final readonly class ChatWindowReader
      */
     public function reviewEntries(string $inboxId, array $entryIds, array $messageIds): ChatItemsPageData
     {
-        $records = $this->chat->entriesOrMessagesIn($inboxId, $entryIds, $messageIds)->many()->resolve();
+        $chat = ChatResolver::one($inboxId)->resolve();
+        $records = $chat->entriesOrMessages($entryIds, $messageIds);
 
         return ChatItemsPageData::from([
             'entries' => $this->entriesOf($records, $this->viewerModel()),
@@ -178,10 +173,11 @@ final readonly class ChatWindowReader
         string|null $beforeId,
         MessageParticipant $reader,
     ): ChatItemsPageData {
-        $cursor = $this->cursor($beforeId, $inboxId);
+        $chat = ChatResolver::one($inboxId)->resolve();
+        $cursor = $this->cursor($beforeId, $chat);
 
         $pageSize = ChatMessage::PAGE_SIZE + 1;
-        $records = $this->chat->pageBeforeWithSource($inboxId, $cursor, $pageSize)->many()->resolve();
+        $records = $chat->entriesBefore($cursor, $pageSize);
 
         $shown = $records->take(ChatMessage::PAGE_SIZE)->reverse()->values();
 
@@ -439,13 +435,13 @@ final readonly class ChatWindowReader
         return $this->runningCommandOf($agent);
     }
 
-    private function cursor(string|null $beforeId, string $inboxId): ChatMessage|null
+    private function cursor(string|null $beforeId, Chat $chat): ChatMessage|null
     {
         if ($beforeId === null) {
             return null;
         }
 
-        return $this->chat->inInboxWithId($inboxId, $beforeId)->one()->resolve();
+        return $chat->getChatMessage($beforeId);
     }
 
     /**

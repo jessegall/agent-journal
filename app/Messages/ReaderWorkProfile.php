@@ -9,10 +9,8 @@ use App\Actors\Enums\ActorAbility;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Messages\Enums\ReaderAction;
-use Domain\Profiles\Models\Profile;
 use App\Resolvers\Agents\AgentResolver;
-use Domain\Profiles\Resolvers\ProfileResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Sessions\Contracts\ProfileRepository;
 use PhpOption\Option;
 
 /**
@@ -27,14 +25,7 @@ final class ReaderWorkProfile
      */
     private array $actions = [];
 
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private readonly ProfileResolver $profile,
-
-    ) {}
+    public function __construct(private readonly ProfileRepository $profiles) {}
 
     public function actionFor(ActorReference $reader): ReaderAction
     {
@@ -56,10 +47,7 @@ final class ReaderWorkProfile
 
         $session = $found->get();
 
-        $profile = $this->profile->byKey($session->profile_key)->one()->resolve();
-
-        return $profile->revisions()->atRevision($session->profile_revision)->firstOrFail()->message_work
-            ?? ReaderAction::Participate;
+        return $this->profiles->messageWork($session->profile_key, $session->profile_revision);
     }
 
     /**

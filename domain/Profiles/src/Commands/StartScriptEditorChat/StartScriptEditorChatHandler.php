@@ -27,8 +27,8 @@ use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
 use App\Support\Time\Contracts\ServerClock;
-use Domain\Chat\Commands\StartChat\StartChatCommand;
-use Domain\Chat\Commands\Support\ChatCommandHandler;
+use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
+use App\Bus\Contracts\CommandHandler;
 use Generator;
 use PhpOption\Option;
 
@@ -46,7 +46,7 @@ use PhpOption\Option;
 
 #[Atomic]
 
-final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
+final readonly class StartScriptEditorChatHandler implements CommandHandler
 {
     /**
      * @param  ScriptEditorBindingResolver<Option<ScriptEditorBinding>>  $binding
@@ -71,7 +71,7 @@ final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
     ) {}
 
     /**
-     * @return Generator<int, StartAgentCommand|StartChatCommand|AfterCommit, mixed, ScriptEditorBinding>
+     * @return Generator<int, StartAgentCommand|OpenInboxCommand|AfterCommit, mixed, ScriptEditorBinding>
      */
     public function handle(StartScriptEditorChatCommand $command): Generator
     {
@@ -88,7 +88,7 @@ final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
         $profile = $command->profile;
 
         $agent = yield from Child::result(new StartAgentCommand($this->startFor($profile)));
-        $inbox = yield from Child::result(new StartChatCommand([$owner, ActorReference::forAgent($agent->id)]));
+        $inbox = yield from Child::result(new OpenInboxCommand([$owner, ActorReference::forAgent($agent->id)]));
 
         $binding = ScriptEditorBinding::create($profile->key, $owner, $agent->id, $inbox->id, $this->clock->now());
 

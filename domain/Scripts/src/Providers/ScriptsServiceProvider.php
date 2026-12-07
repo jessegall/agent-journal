@@ -7,6 +7,7 @@ namespace Domain\Scripts\Providers;
 use App\Domains\ScriptClassRegistry;
 use App\Agents\Contracts\EditorConversations;
 use App\Agents\Models\Agent;
+use App\Inboxes\Models\Inbox;
 use Domain\Scripts\Models\ScriptEditorBinding;
 use Domain\Scripts\ScriptEditorConversations;
 use App\Access\Contracts\GrantRegistry;
@@ -63,6 +64,7 @@ final class ScriptsServiceProvider extends ServiceProvider
         GrantRegistry $grants,
     ): void {
         $scriptClasses->exposeCoreClasses();
+        Inbox::resolveRelationUsing('scriptEditor', static fn (Inbox $inbox) => $inbox->hasOne(ScriptEditorBinding::class, 'chat_id'));
         Agent::resolveRelationUsing('scriptEditorBindings', static fn (Agent $agent) => $agent->hasMany(ScriptEditorBinding::class));
         $grants->allowAccesses('idle script editor', AgentPolicy::class, AgentPolicy::AGENT_ACCESSES);
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');

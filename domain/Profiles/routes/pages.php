@@ -12,6 +12,9 @@ use Domain\Profiles\Http\Controllers\Pages\SaveDraftPageController;
 use Domain\Profiles\Http\Controllers\Pages\SaveScriptRevisionPageController;
 use Domain\Profiles\Http\Controllers\ProfileScriptController;
 use App\Http\Navigation\DeclaredPageCatalogue;
+use Domain\Profiles\Http\Controllers\StartScriptEditorChatController;
+use Domain\Profiles\Http\Controllers\RemoveScriptEditorChatController;
+use Domain\Profiles\Http\Controllers\ReplaceScriptEditorChatController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Profiles'])->group(function (): void {
@@ -41,3 +44,17 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Profiles'])->g
         ->name('scripts.save-draft')
         ->middleware('journal.check:'.AccountOwnerCheck::class);
 });
+
+Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Profiles', 'journal.domain:Chat', 'journal.check:'.AccountOwnerCheck::class])
+    ->prefix('scripts/{profile}/chat')
+    ->name('chat.script-editor.')
+    ->group(function (): void {
+        Route::post('start', StartScriptEditorChatController::class)->name('start');
+
+        Route::post('{placement}/replace', ReplaceScriptEditorChatController::class)
+            ->whereUlid('placement')->name('replace');
+
+        Route::post('{placement}/remove', RemoveScriptEditorChatController::class)
+            ->whereUlid('placement')->name('remove');
+    });
+

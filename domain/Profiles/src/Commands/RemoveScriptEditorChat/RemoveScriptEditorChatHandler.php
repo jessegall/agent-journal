@@ -20,7 +20,7 @@ use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
 use App\Support\Time\Contracts\ServerClock;
-use Domain\Chat\Commands\Support\ChatCommandHandler;
+use App\Bus\Contracts\CommandHandler;
 use Generator;
 use PhpOption\Option;
 
@@ -38,7 +38,7 @@ use PhpOption\Option;
 
 #[Atomic]
 
-final readonly class RemoveScriptEditorChatHandler extends ChatCommandHandler
+final readonly class RemoveScriptEditorChatHandler implements CommandHandler
 {
     /**
      * @param  ProfileResolver<Profile>  $profile

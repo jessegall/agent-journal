@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Resolvers;
 
+use App\Support\Data\RecordIdentity;
+use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Domain\Chat\Models\Chat;
 use Exception;
@@ -60,6 +63,37 @@ class ChatResolver extends ModelResolver
     public static function collection(string ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
+    }
+
+    /**
+     * The chat that holds the message.
+     *
+     * @return ScopedRecordSelection<Chat>
+     */
+    public static function holdingMessage(string $messageId): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->holdingMessage($messageId));
+    }
+
+    /**
+     * The chat that shows an entry of the source.
+     *
+     * @return ScopedRecordSelection<Chat>
+     */
+    public static function showingSource(RecordIdentity $source): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->showingSource($source));
+    }
+
+    /**
+     * These chats with their question entries.
+     *
+     * @param  list<string>  $ids
+     * @return ScopedRecordSelection<Chat>
+     */
+    public static function withQuestionEntries(array $ids): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->withQuestionEntries($ids));
     }
 
     /**

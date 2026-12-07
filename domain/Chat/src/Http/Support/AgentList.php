@@ -12,7 +12,6 @@ use App\Inboxes\Models\InboxMember;
 use App\Messages\Message\MessageParticipantSource;
 use App\Projects\ConnectionsOwnerAccess;
 use App\Resolvers\Agents\AgentResolver;
-use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Data\AgentPageCursorData;
@@ -20,7 +19,7 @@ use Domain\Chat\Data\AgentPageData;
 use Domain\Chat\Dtos\Support\ChatAgent;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\ChatMessage;
-use Domain\Chat\Resolvers\ChatMessageResolver;
+use Domain\Chat\Resolvers\ChatResolver;
 use Domain\Chat\Support\AgentChatSummary;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Chat\Support\ViewerChatResolver;
@@ -54,13 +53,6 @@ final readonly class AgentList
     public const int PAGE_SIZE = 20;
 
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ChatMessageResolver $chat,
-
-        // ----------[ Dependencies ]----------
 
         private ViewerChatResolver $chats,
         private ChatAgentReader $agents,
@@ -317,7 +309,7 @@ final readonly class AgentList
     {
         $viewer = $this->actors->actor();
 
-        $questionIds = $this->chat->newestQuestionSourceIds($inboxIds, self::QUESTIONS_READ)->resolve();
+        $questionIds = self::newestQuestionIds($inboxIds);
 
         $open = new Collection($this->questions->shownByIds($questionIds))->filter(
             fn (ShownQuestion $question) => $question->answer === null
@@ -402,5 +394,19 @@ final readonly class AgentList
     private static function isPair(Chat $chat): bool
     {
         return $chat->activeMembers->count() === 2;
+    }
+
+    /**
+     * The ids of the newest questions shown in these chats.
+     *
+     * @param  list<string>  $inboxIds
+     * @return list<string>
+     */
+    private static function newestQuestionIds(array $inboxIds): array
+    {
+        $chats = ChatResolver::withQuestionEntries($inboxIds)->many()->resolve();
+        $questions = $chats->flatMap(static fn (Chat $chat) => $chat->chatMessages)->sortByDesc('created_at');
+
+        return array_values(array_map(strval(...), $questions->take(self::QUESTIONS_READ)->pluck('source_id')->all()));
     }
 }
