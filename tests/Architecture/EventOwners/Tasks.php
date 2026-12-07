@@ -3,13 +3,14 @@
 declare(strict_types=1);
 
 use App\Actors\ActorReference;
-use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Enums\TaskDependencyChange;
+use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\StartWaitRecorded;
 use Domain\Tasks\Events\StartWaitReviewed;
 use Domain\Tasks\Events\TaskBlocked;
 use Domain\Tasks\Events\TaskCancelled;
 use Domain\Tasks\Events\TaskCheckRecorded;
+use Domain\Tasks\Events\TaskDependencyChanged;
 use Domain\Tasks\Events\TaskDescribed;
 use Domain\Tasks\Events\TaskFinished;
 use Domain\Tasks\Events\TaskFocusChanged;
@@ -19,7 +20,6 @@ use Domain\Tasks\Events\TaskRunEnded;
 use Domain\Tasks\Events\TaskRunResumeRequested;
 use Domain\Tasks\Events\TaskStartCommitted;
 use Domain\Tasks\Events\TaskStarted;
-use Domain\Tasks\Events\TaskDependencyChanged;
 use Domain\Tasks\Events\TaskWorkAccepted;
 use Tests\Architecture\Support\EventRole;
 
@@ -54,8 +54,7 @@ return [
         'role' => EventRole::CommandFact,
         'migrated' => false,
         'builders' => [
-            'domain/Tasks/src/Commands/ResumeTaskRun/ResumeTaskRunHandler.php',
-            'domain/Tasks/src/Commands/StartTask/StartTaskHandler.php',
+            'domain/Tasks/src/Commands/TakeTask/TakeTaskHandler.php',
         ],
     ],
     TaskBlocked::class => [

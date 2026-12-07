@@ -5,25 +5,17 @@ declare(strict_types=1);
 namespace Domain\Tasks\Support;
 
 use App\Actors\ActorReference;
-use App\Actors\Enums\ActorAbility;
-use App\Assignments\Contracts\AssignmentStorage;
 use App\Inboxes\Models\Inbox;
-use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Inboxes\InboxResolver;
 use App\Resolvers\Records\AssignmentRecordResolver;
-use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\Assignment;
-use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Resolver;
-use Domain\Tasks\Exceptions\TaskRunTaken;
 use Domain\Tasks\Models\Task;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 
 /**
- * Who works on a task: the actor the task is assigned to. Taking a task assigns it to the actor, from nobody or from
- * an inbox the actor is a member of; a task another actor holds is not taken.
+ * Who works on a task: the actor the task is assigned to; a task nobody holds, or an inbox holds, has none.
  */
 final readonly class TaskHolderService
 {
@@ -36,31 +28,7 @@ final readonly class TaskHolderService
 
         // ----------[ Dependencies ]----------
 
-        private AssignmentStorage $store,
-        private AssignmentRelease $release,
-
     ) {}
-
-    /**
-     * Assigns the task to the actor, or keeps it when the actor holds it already.
-     *
-     * @throws TaskRunTaken
-     */
-    public function take(Task $task, ActorReference $actor): Assignment
-    {
-        $record = $task->assignmentIdentity();
-
-        $this->assertAgentCanJoin($actor, $record);
-
-        $holder = AssigneeIdentity::ofActorReference($actor);
-        $current = $this->store->lockCurrent($record);
-
-        if ($current->isEmpty()) {
-            return $this->store->assignIfUnassigned($record, $holder);
-        }
-
-        return $this->takeOver($current->get(), $holder, $task, $actor);
-    }
 
     /**
      * The actor each task is assigned to, keyed by task id; a task nobody holds, or an inbox holds, is left out.
@@ -100,15 +68,6 @@ final readonly class TaskHolderService
         return new Some($holders[$task->id]);
     }
 
-    private function isMemberOfHoldingInbox(Assignment $held, ActorReference $actor): bool
-    {
-        if ($held->holder()->type !== Inbox::ASSIGNEE_TYPE) {
-            return false;
-        }
-
-        return InboxResolver::one($held->holder()->id)->resolve()->hasActiveMember($actor);
-    }
-
     /**
      * The actor holding the assignment, keyed by its task's id; none when an inbox holds it.
      *
@@ -123,29 +82,5 @@ final readonly class TaskHolderService
         }
 
         return [$assignment->record->id => ActorReference::fromStored($holder->type, $holder->id)];
-    }
-
-    private function assertAgentCanJoin(ActorReference $actor, RecordIdentity $record): void
-    {
-        if (! ActorAbility::WorksInSessions->isHeldBy($actor)) {
-            return;
-        }
-
-        $agent = AgentResolver::locking()->one($actor->id)->resolve();
-        $agent->assertNotRetired();
-        $this->release->assertJoinable($agent->projectOwner(), $record);
-    }
-
-    private function takeOver(Assignment $held, AssigneeIdentity $holder, Task $task, ActorReference $actor): Assignment
-    {
-        if ($held->holder()->isSameAs($holder)) {
-            return $held;
-        }
-
-        if (! $this->isMemberOfHoldingInbox($held, $actor)) {
-            throw TaskRunTaken::forTask($task);
-        }
-
-        return $this->store->replace($held, $holder);
     }
 }

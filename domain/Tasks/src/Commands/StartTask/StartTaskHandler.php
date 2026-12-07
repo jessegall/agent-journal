@@ -9,10 +9,10 @@ use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandFactCollector;
 use App\States\Contracts\Work\CallerStackTargetReader;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
+use Domain\Tasks\Commands\TakeTask\TakeTaskCommand;
 use Domain\Tasks\Contracts\TaskDependencyRepository;
 use Domain\Tasks\Dtos\TaskDependencyLink;
 use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\Events\TaskHeld;
 use Domain\Tasks\Events\TaskWorkAccepted;
 use Domain\Tasks\Exceptions\TaskDependenciesUnmet;
 use Domain\Tasks\Exceptions\TaskRestartRefused;
@@ -127,13 +127,7 @@ final readonly class StartTaskHandler extends TaskCommandHandler
     {
         $task->start($actor);
         $run = $this->currentRunOf($task, $actor);
-        $assignment = $this->holders->take($task, $actor);
 
-        yield new TaskHeld(
-            $task->id,
-            $run->run_number,
-            $actor,
-            $assignment->reference->id,
-        )->afterCommit();
+        yield new TakeTaskCommand($task->id, $run->run_number);
     }
 }

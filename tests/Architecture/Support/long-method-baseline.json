@@ -284,7 +284,6 @@
     "domain/Sequences/src/Models/SequenceRun.php advance": 1,
     "domain/Tasks/src/Commands/ApplyTaskDependencies/ApplyTaskDependenciesHandler.php handle": 1,
     "domain/Tasks/src/Commands/BindTaskCheck/BindTaskCheckHandler.php handle": 1,
-    "domain/Tasks/src/Commands/ResumeTaskRun/ResumeTaskRunHandler.php handle": 1,
     "domain/Tasks/src/Commands/StartTask/StartTaskHandler.php handle": 1,
     "domain/Tasks/src/Repositories/TaskDependencyRepository.php readyAmong": 1,
     "domain/Tasks/src/Support/TaskDependencyGuard.php assertCanAdd": 1,
