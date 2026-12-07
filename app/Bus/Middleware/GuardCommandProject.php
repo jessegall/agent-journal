@@ -17,7 +17,6 @@ use App\Projects\Exceptions\ModelMissing;
 use App\Projects\Models\Project;
 use App\Projects\ProjectTarget;
 use App\Resolvers\Projects\ProjectResolver;
-use App\Support\Resolver\Attributes\Resolver;
 use Closure;
 
 /**
@@ -27,13 +26,6 @@ use Closure;
 final readonly class GuardCommandProject implements CommandMiddleware
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ProjectResolver $project,
-
-        // ----------[ Dependencies ]----------
 
         private CurrentProject $projects,
         private CurrentActor $actors,
@@ -71,7 +63,7 @@ final readonly class GuardCommandProject implements CommandMiddleware
         }
 
         if ($selection->type === ProjectSelectionType::All) {
-            $this->project->one($owner->projectId())->resolve();
+            ProjectResolver::one($owner->projectId())->resolve();
 
             return;
         }

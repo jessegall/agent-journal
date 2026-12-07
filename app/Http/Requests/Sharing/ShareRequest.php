@@ -9,8 +9,6 @@ use App\Http\Requests\Sharing\Concerns\ReadsShareId;
 use App\Resolvers\Exceptions\ShareUnavailable;
 use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Models\Share;
-use App\Support\Resolver\Attributes\Resolver;
-use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -18,20 +16,10 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * The share the owner's detail page or reveal action names, the tab the detail shows and the audit page it shows.
  */
-#[Scoped]
 final class ShareRequest extends FormRequest
 {
     use ReadsOptionalInput;
     use ReadsShareId;
-
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private readonly ShareResolver $share,
-
-    ) {}
 
     /**
      * @return array<string, list<string>>
@@ -61,7 +49,7 @@ final class ShareRequest extends FormRequest
             throw new NotFoundHttpException();
         }
 
-        return $this->share->one($id)->resolve();
+        return ShareResolver::one($id)->resolve();
     }
 
     /**
