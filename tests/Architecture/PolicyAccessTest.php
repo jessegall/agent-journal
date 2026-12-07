@@ -12,13 +12,13 @@ use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
-/** Checks that the authorizer answers access questions and each model has one policy. */
+/** Checks that the Gate answers access questions and each model has one policy. */
 #[TimeLimit(seconds: 15, reason: 'Reads policy declarations and access questions across application code.')]
 final class PolicyAccessTest extends TestCase
 {
     private const string FIXTURES = 'tests/Fixtures/PolicyAccess';
 
-    public function test_access_questions_go_through_the_authorizer(): void
+    public function test_access_questions_go_through_the_gate(): void
     {
         $this->assertNoResults($this->accessChecks($this->codeFolders()));
     }

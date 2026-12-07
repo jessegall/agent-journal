@@ -22,10 +22,10 @@ final class CommandAuthorizationInvalid extends LogicException
         return new self("{$command} declares the record policy {$policy}, so its handler must read one record of its model.");
     }
 
-    public static function permitsMissing(string $command, string $policy, string $model): self
+    public static function recordMethodInvalid(string $command, string $policy, string $model): self
     {
         return new self(sprintf(
-            '%s uses %s, which needs a public permits(Actor, %s, AccessType): Response.',
+            '%s uses %s, whose method for the access on a record must take (Actor, %s) and answer a Response.',
             $command,
             $policy,
             $model,

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Skills\Dtos;
 
-use App\Access\Contracts\CurrentAuthorizer;
 use App\Access\Contracts\Policy;
 use App\Agents\Enums\AccessType;
+use Illuminate\Contracts\Auth\Access\Gate;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -30,8 +30,8 @@ final class AccessRequirement extends Dto
     /**
      * Whether the calling actor's own profile grants the access; a failing policy throws, never answers no.
      */
-    public function isGrantedToCaller(CurrentAuthorizer $authorizer): bool
+    public function isGrantedToCaller(Gate $authorizer): bool
     {
-        return $authorizer->isAuthorizedForModel($this->policy::model(), $this->access);
+        return $authorizer->allows($this->access->ability(), $this->policy::model());
     }
 }

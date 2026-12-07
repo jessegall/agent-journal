@@ -4,20 +4,13 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Access\AuthorizerProviderRegistry;
-use App\Access\Contracts\AuthorizerProviderRegistry as AuthorizerProviderRegistryContract;
-use App\Access\Contracts\CurrentAuthorizer as CurrentAuthorizerContract;
+use App\Access\Contracts\GrantRegistry as GrantRegistryContract;
 use App\Access\Contracts\PolicyCatalogue as PolicyCatalogueContract;
 use App\Access\Contracts\ReadEntitlementRegistry as ReadEntitlementsContract;
-use App\Access\Contracts\SystemEntryPolicyRegistry as SystemEntryPoliciesContract;
-use App\Access\Contracts\TargetAuthorizer as TargetAuthorizerContract;
-use App\Access\CurrentAuthorizer;
+use App\Access\GrantRegistry;
 use App\Access\JournalVisibility;
 use App\Access\PolicyCatalogue;
 use App\Access\ReadEntitlementRegistry;
-use App\Access\System\SystemAuthorizerProvider;
-use App\Access\System\SystemEntryPolicyRegistry;
-use App\Access\TargetAuthorizer;
 use App\Actors\ActiveActorCounterRegistry;
 use App\Actors\ActorProviderRegistry;
 use App\Actors\ActorReference;
@@ -35,8 +28,6 @@ use App\Actors\SystemActor;
 use App\Actors\SystemActorProvider;
 use App\Actors\UserPresenceCounter;
 use App\Agents\Status\Contracts\UserPresenceCounter as UserPresencesContract;
-use App\Inboxes\Contracts\InboxMemberPolicyRegistry as InboxMemberPolicyRegistryContract;
-use App\Inboxes\InboxMemberPolicyRegistry;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\States\Contracts\Work\ActorStackSessionReader;
 use App\Support\ServerClock;
@@ -59,21 +50,14 @@ final class ActorsServiceProvider extends ServiceProvider
 
         $this->bindPresence();
         $this->bindActorProviders();
-        $this->app->singleton(AuthorizerProviderRegistry::class);
-        $this->app->alias(AuthorizerProviderRegistry::class, AuthorizerProviderRegistryContract::class);
-        $this->app->scoped(CurrentAuthorizerContract::class, CurrentAuthorizer::class);
-        $this->app->scoped(TargetAuthorizerContract::class, TargetAuthorizer::class);
     }
 
     public function boot(
         ActorProviderRegistration $actors,
-        AuthorizerProviderRegistry $authorizers,
         ActorTypeRegistry $types,
     ): void {
         $actors->register(SystemActor::class, SystemActorProvider::class);
         $actors->registerVisibility(SystemActor::class, JournalVisibility::class);
-        $authorizers->register(SystemActor::class, SystemAuthorizerProvider::class);
-        $this->app->booted(fn () => $authorizers->requireEveryType($types));
         $this->loadCoreRoutes('actors/actors.php');
     }
 
@@ -89,10 +73,7 @@ final class ActorsServiceProvider extends ServiceProvider
 
     private function bindActorAccess(): void
     {
-        $this->app->singleton(SystemEntryPolicyRegistry::class);
-        $this->app->singleton(InboxMemberPolicyRegistry::class);
-        $this->app->alias(InboxMemberPolicyRegistry::class, InboxMemberPolicyRegistryContract::class);
-        $this->app->alias(SystemEntryPolicyRegistry::class, SystemEntryPoliciesContract::class);
+        $this->app->singleton(GrantRegistryContract::class, GrantRegistry::class);
         $this->app->bind(CurrentActor::class, ActorStore::class);
         $this->app->bind(CurrentActorSetter::class, ActorStore::class);
         $this->app->bind(ActorRunner::class, ActorStore::class);

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Accounts\Eloquent;
 
-use App\Access\Contracts\CurrentAuthorizer;
 use App\Accounts\Models\Account;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Enums\AccessType;
 use Closure;
+use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Scope;
@@ -24,7 +24,7 @@ final readonly class AccountOwnerScope implements Scope
 {
     /**
      * @param  Closure(): CurrentActor  $actors
-     * @param  Closure(): CurrentAuthorizer  $authorizer
+     * @param  Closure(): Gate  $authorizer
      */
     public function __construct(private Closure $actors, private Closure $authorizer) {}
 
@@ -40,6 +40,6 @@ final readonly class AccountOwnerScope implements Scope
 
     private function canRead(): bool
     {
-        return ($this->authorizer)()->isAuthorizedForModel(Account::class, AccessType::Read);
+        return ($this->authorizer)()->allows(AccessType::Read->ability(), Account::class);
     }
 }

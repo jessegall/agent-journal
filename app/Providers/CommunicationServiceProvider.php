@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Access\Contracts\GrantRegistry;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Contracts\ReadEntitlementRegistry;
-use App\Access\Contracts\SystemEntryPolicyRegistry;
 use App\Access\Dtos\PolicyDefinition;
 use App\Access\Dtos\ReadEntitlement;
 use App\Actors\ActorDestinationProvider;
@@ -17,7 +17,6 @@ use App\Assignments\Contracts\AssignmentRegistration;
 use App\Assignments\Contracts\SharedHolderQuery as SharedHoldersContract;
 use App\Assignments\DestinationRegistry;
 use App\Console\Commands\InstallInboxesCommand;
-use App\Inboxes\Contracts\InboxMemberPolicyRegistry as InboxMemberPolicyRegistryContract;
 use App\Inboxes\Contracts\InboxMemberRouteRegistry;
 use App\Inboxes\InboxAssigneeProvider;
 use App\Inboxes\InboxDestinationProvider;
@@ -73,13 +72,12 @@ final class CommunicationServiceProvider extends ServiceProvider
         DestinationRegistry $destinations,
         AssignmentRegistration $assignments,
         NotificationTargetRegistry $notificationTargets,
-        InboxMemberPolicyRegistryContract $inboxMembers,
         InboxMemberRouteRegistry $memberRoutes,
         ActorTypeRegistry $actorTypes,
-        SystemEntryPolicyRegistry $systemEntries,
+        GrantRegistry $grants,
         ChangeFeed $changes,
     ): void {
-        $this->registerInboxEntry($systemEntries, $inboxMembers, $memberRoutes, $changes);
+        $this->registerInboxEntry($grants, $memberRoutes, $changes);
         $this->declareMessageReads($reads);
 
         $this->registerMessagePolicies($policies);
@@ -117,18 +115,17 @@ final class CommunicationServiceProvider extends ServiceProvider
     }
 
     private function registerInboxEntry(
-        SystemEntryPolicyRegistry $entries,
-        InboxMemberPolicyRegistryContract $members,
+        GrantRegistry $grants,
         InboxMemberRouteRegistry $routes,
         ChangeFeed $changes,
     ): void {
         $routes->open('communication.');
         $changes->register(MessageChangeReader::class);
-        $members->allowAccesses(MessagePolicy::class, MessagePolicy::MEMBER_ACCESSES);
-        $members->allowAccesses(InboxPolicy::class, InboxPolicy::MEMBER_ACCESSES);
-        $entries->allowAccesses('inbox membership', InboxPolicy::class, [AccessType::Edit]);
-        $entries->allowAccesses('driver switch', MessagePolicy::class, MessagePolicy::MEMBER_ACCESSES);
-        $entries->allowAccesses('child stopped', MessagePolicy::class, MessagePolicy::MEMBER_ACCESSES);
+        $grants->allowAccesses(GrantRegistry::INBOX_MEMBER, MessagePolicy::class, MessagePolicy::MEMBER_ACCESSES);
+        $grants->allowAccesses(GrantRegistry::INBOX_MEMBER, InboxPolicy::class, InboxPolicy::MEMBER_ACCESSES);
+        $grants->allowAccesses('inbox membership', InboxPolicy::class, [AccessType::Edit]);
+        $grants->allowAccesses('driver switch', MessagePolicy::class, MessagePolicy::MEMBER_ACCESSES);
+        $grants->allowAccesses('child stopped', MessagePolicy::class, MessagePolicy::MEMBER_ACCESSES);
     }
 
     private function declareMessageReads(ReadEntitlementRegistry $reads): void

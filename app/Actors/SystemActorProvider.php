@@ -7,6 +7,8 @@ namespace App\Actors;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\ActorProvider;
 use App\Actors\Exceptions\ActorUnavailable;
+use PhpOption\None;
+use PhpOption\Option;
 
 /**
  * The one system actor, the journal itself.
@@ -20,5 +22,13 @@ final readonly class SystemActorProvider implements ActorProvider
         }
 
         throw ActorUnavailable::forIdentity($identity);
+    }
+
+    /**
+     * The journal holds rights only under a trusted entry it acts in, never when another actor asks about it.
+     */
+    public function authority(Actor $actor): Option
+    {
+        return None::create();
     }
 }

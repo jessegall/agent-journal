@@ -31,16 +31,6 @@ final class ActorNotAllowed extends RuntimeException implements CommandRefusal
         );
     }
 
-    public static function asNonOwner(): self
-    {
-        return new self('Only an owner of this journal may do this.');
-    }
-
-    public static function outsideTrustedEntry(string $authority): self
-    {
-        return new self("The journal acts under {$authority}, which is no trusted entry it knows.");
-    }
-
     /**
      * The one place a Laravel gate's denial becomes the journal's refusal.
      */

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Bus\Middleware;
 
-use App\Access\OwnerAuthorizerProvider;
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\CommandCall;
 use App\Bus\Contracts\CommandMiddleware;
@@ -29,7 +28,6 @@ final readonly class GuardCommandProject implements CommandMiddleware
 
         private CurrentProject $projects,
         private CurrentActor $actors,
-        private OwnerAuthorizerProvider $owners,
 
     ) {}
 
@@ -106,9 +104,7 @@ final readonly class GuardCommandProject implements CommandMiddleware
             return;
         }
 
-        $actor = $this->actors->actor();
-
-        if (! $this->owners->isOwner($actor)) {
+        if (! $this->actors->authority()->isOwner()) {
             throw CrossProjectWrite::forOwner();
         }
     }

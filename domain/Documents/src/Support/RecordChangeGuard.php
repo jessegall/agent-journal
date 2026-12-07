@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Support;
 
-use App\Access\Contracts\CurrentAuthorizer;
 use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Enums\AccessType;
 use App\Support\Reflection\Contracts\TypeReflector;
 use Domain\Documents\Models\Document;
-use Domain\Documents\Policies\DocumentPolicy;
+use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -20,7 +19,7 @@ final readonly class RecordChangeGuard
 {
     public function __construct(
         private CurrentActor $actors,
-        private CurrentAuthorizer $authorizer,
+        private Gate $authorizer,
         private TypeReflector $reflections,
     ) {}
 
@@ -29,19 +28,15 @@ final readonly class RecordChangeGuard
      */
     public function requireChangeOf(Model $record): void
     {
-        if (! $this->isCreatedByActor($record)) {
-            $this->authorizer->authorize(
-                DocumentPolicy::class,
-                Document::class,
-                AccessType::AdministerDocuments,
-            );
+        if (! $this->canChange($record)) {
+            throw ActorNotAllowed::to(AccessType::AdministerDocuments, 'document');
         }
     }
 
     public function canChange(Model $record): bool
     {
         return $this->isCreatedByActor($record)
-            || $this->authorizer->isAuthorizedForModel(Document::class, AccessType::AdministerDocuments);
+            || $this->authorizer->allows(AccessType::AdministerDocuments->ability(), Document::class);
     }
 
     private function isCreatedByActor(Model $record): bool

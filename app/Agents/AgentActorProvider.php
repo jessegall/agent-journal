@@ -4,13 +4,20 @@ declare(strict_types=1);
 
 namespace App\Agents;
 
+use App\Access\Contracts\AuthoritySource;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\ActorProvider;
 use App\Actors\Exceptions\ActorUnavailable;
+use App\Agents\Exceptions\CredentialRefused;
 use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
+use App\Http\Agents\StartProfileAdmission;
 use App\Resolvers\Agents\AgentResolver;
 use App\Support\Resolver\Attributes\Resolver;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * Agents as actors: an agent that exists and is not retired.
@@ -24,6 +31,10 @@ final readonly class AgentActorProvider implements ActorProvider
         #[Resolver]
         private AgentResolver $agent,
 
+        // ----------[ Dependencies ]----------
+
+        private StartProfileAdmission $admission,
+
     ) {}
 
     public function actor(ActorReference $identity): Actor
@@ -31,5 +42,36 @@ final readonly class AgentActorProvider implements ActorProvider
         $unavailable = ActorUnavailable::forIdentity($identity);
 
         return $this->agent->unretiredWithId($identity->id)->refusing($unavailable)->one()->resolve();
+    }
+
+    /**
+     * An agent holds the profile its live session was pinned to; an agent without a live session, or whose pinned
+     * profile is no longer admitted, holds none.
+     */
+    public function authority(Actor $actor): Option
+    {
+        $agent = AgentResolver::option($actor->actorId())->resolve();
+
+        return $agent->flatMap(self::liveSessionOf(...))->flatMap($this->pinnedAuthority(...));
+    }
+
+    /**
+     * @return Option<AgentSession>
+     */
+    private static function liveSessionOf(Agent $agent): Option
+    {
+        return Option::fromValue($agent->liveSession);
+    }
+
+    /**
+     * @return Option<AuthoritySource>
+     */
+    private function pinnedAuthority(AgentSession $session): Option
+    {
+        try {
+            return Some::create($this->admission->admit($session->profile_key, $session->profile_revision));
+        } catch (CredentialRefused) {
+            return None::create();
+        }
     }
 }

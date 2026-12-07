@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Access\Repositories\Support;
 
 use App\Access\Contracts\AgentAuthority as AgentAuthorityContract;
-use App\Access\Contracts\TargetAuthorizer;
 use App\Actors\ActorReference;
 use App\Agents\Enums\AccessType;
 use App\Agents\Models\Agent;
@@ -13,13 +12,14 @@ use App\Assignments\Exceptions\AssignmentRefused;
 use App\Records\Models\AssignmentRecord;
 use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Exceptions\AgentNotAvailable;
+use Illuminate\Contracts\Auth\Access\Gate;
 
 /**
  * Reads an agent's authority to give out work: a main agent that is not retired has it.
  */
 final readonly class AgentAuthority implements AgentAuthorityContract
 {
-    public function __construct(private TargetAuthorizer $authorizer) {}
+    public function __construct(private Gate $authorizer) {}
 
     public function requireDispatcher(string $agentId): void
     {
@@ -31,7 +31,7 @@ final readonly class AgentAuthority implements AgentAuthorityContract
             throw AssignmentRefused::forCaller($caller, $retired);
         }
 
-        if (! $this->authorizer->isAuthorizedForModel($caller, AssignmentRecord::class, AccessType::Delegate)) {
+        if (! $this->authorizer->forUser($caller)->allows(AccessType::Delegate->ability(), AssignmentRecord::class)) {
             throw AssignmentRefused::forCaller($caller);
         }
     }

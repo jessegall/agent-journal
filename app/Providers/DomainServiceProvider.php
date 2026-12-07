@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Access\Contracts\PolicyCatalogue;
-use App\Access\RecordPolicyMappingCheck;
 use App\Bus\Contracts\PipelineRunner;
 use App\CoreCommandCatalogue;
 use App\CoreMcpToolCatalogue;
@@ -224,7 +223,6 @@ class DomainServiceProvider extends ServiceProvider
         $this->app->make(SettingRegistry::class);
         $this->app->make(McpCatalogue::class);
         $this->app->make(SearchSourceRegistry::class);
-        $this->app->make(RecordPolicyMappingCheck::class)->assertResolved();
         $this->app->forgetScopedInstances();
     }
 }

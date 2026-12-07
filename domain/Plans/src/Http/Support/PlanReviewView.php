@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Support;
 
-use App\Access\Contracts\CurrentAuthorizer;
 use App\Agents\Enums\AccessType;
 use App\Assignments\AssignmentGroup;
 use App\Assignments\Contracts\AssigneeRepository;
@@ -18,6 +17,7 @@ use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Models\PlanReviewEdition;
 use Domain\Plans\Resolvers\PlanResolver;
+use Illuminate\Contracts\Auth\Access\Gate;
 use PhpOption\Option;
 use Spatie\LaravelData\Optional;
 
@@ -32,7 +32,7 @@ final readonly class PlanReviewView
 
     public function __construct(
 
-        private CurrentAuthorizer $authorizer,
+        private Gate $authorizer,
         private AssigneeRepository $assignees,
 
     ) {}
@@ -41,8 +41,8 @@ final readonly class PlanReviewView
     {
         $plan = PlanResolver::one($planId)->resolve();
 
-        $canEdit = $this->authorizer->isAuthorized($plan, AccessType::Edit);
-        $canDecide = $this->authorizer->isAuthorized($plan, AccessType::Admin);
+        $canEdit = $this->authorizer->allows(AccessType::Edit->ability(), $plan);
+        $canDecide = $this->authorizer->allows(AccessType::Admin->ability(), $plan);
 
         $changes = Option::fromValue($plan->latestReview)->filter(
             static fn (PlanReviewEdition $edition) => $edition->status === PlanReviewStatus::ChangesRequested,

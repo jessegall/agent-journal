@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Assignments\Commands\Support;
 
 use App\Access\Contracts\CleanupAdmission;
-use App\Access\Contracts\CurrentAuthorizer;
+use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\ActorReference;
 use App\Agents\Enums\AccessType;
 use App\Assignments\AdmittedAssignment;
@@ -30,6 +30,7 @@ use App\Support\Assign\AssignmentReference;
 use App\Support\AssignmentResult;
 use App\Support\Data\RecordIdentity;
 use Closure;
+use Illuminate\Contracts\Auth\Access\Gate;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -45,7 +46,7 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
      * destination of each assignee and the assignment rows.
      */
     public function __construct(
-        private CurrentAuthorizer $authorizer,
+        private Gate $authorizer,
         private CleanupAdmission $cleanup,
         private AssignmentProviderRegistry $providers,
         private DestinationRegistry $destinations,
@@ -62,7 +63,10 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
         $this->providers->assertRegistered($record->type);
         $callerIdentity = AssigneeIdentity::ofActorReference($caller);
         $access = AssignmentPolicy::accessFor($callerIdentity, $requested);
-        $this->authorizer->authorize(AssignmentPolicy::class, AssignmentPolicy::model(), $access);
+
+        if ($this->authorizer->denies($access->ability(), AssignmentPolicy::model())) {
+            throw ActorNotAllowed::to($access, 'assignment');
+        }
 
         return $this->holderFor($record, $requested);
     }
@@ -153,7 +157,9 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
      */
     protected function assertCanUnassign(): void
     {
-        $this->authorizer->authorize(AssignmentPolicy::class, AssignmentPolicy::model(), AccessType::Delete);
+        if ($this->authorizer->denies(AccessType::Delete->ability(), AssignmentPolicy::model())) {
+            throw ActorNotAllowed::to(AccessType::Delete, 'assignment');
+        }
     }
 
     /**

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Repositories;
 
-use App\Access\Contracts\CurrentAuthorizer;
 use App\Agents\Enums\AccessType;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Contracts\Drafts\DraftRepository as DraftResolverContract;
@@ -17,6 +16,7 @@ use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Resolvers\DocumentResolver;
 use Domain\Documents\Support\RequestEditor;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Contracts\Auth\Access\Gate;
 
 #[Scoped]
 final readonly class DraftRepository implements DraftResolverContract
@@ -31,7 +31,7 @@ final readonly class DraftRepository implements DraftResolverContract
         // ----------[ Dependencies ]----------
 
         private RequestEditor $editors,
-        private CurrentAuthorizer $authorizer,
+        private Gate $authorizer,
 
     ) {}
 
@@ -66,7 +66,7 @@ final readonly class DraftRepository implements DraftResolverContract
                 'holder' => $draft->holderLabel,
             ];
 
-            $canAdminister = $this->authorizer->isAuthorizedForModel(Document::class, AccessType::AdministerDocuments);
+            $canAdminister = $this->authorizer->allows(AccessType::AdministerDocuments->ability(), Document::class);
 
             return DraftState::from($this->stateFields($canAdminister, $held, $draft, $document));
         }

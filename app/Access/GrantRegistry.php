@@ -2,24 +2,25 @@
 
 declare(strict_types=1);
 
-namespace App\Access\System;
+namespace App\Access;
 
+use App\Access\Contracts\GrantRegistry as GrantRegistryContract;
 use App\Access\Contracts\Policy;
-use App\Access\Contracts\SystemEntryPolicyRegistry as SystemEntryPoliciesContract;
 use App\Accounts\Policies\AccountPolicy;
 use App\Agents\Enums\AccessType;
 use PhpOption\Option;
 
 /**
- * The policies the system may act on through each trusted entry: every entry starts with none, and the area whose
- * commands run under an entry adds the policies those commands need.
+ * What each named entry may be granted: every trusted entry of the journal starts with none, and the area whose
+ * commands run under an entry adds the policies those commands need; inbox members hold the policies their inboxes need.
  */
-final class SystemEntryPolicyRegistry implements SystemEntryPoliciesContract
+final class GrantRegistry implements GrantRegistryContract
 {
     /**
      * @var array<string, array<class-string<Policy>, list<AccessType>|null>>
      */
     private array $policies = [
+        self::INBOX_MEMBER => [],
         'host request' => [],
         'fact delivery' => [],
         'host enrolment' => [],
@@ -79,16 +80,16 @@ final class SystemEntryPolicyRegistry implements SystemEntryPoliciesContract
         $this->policies[$entry][$policy] = array_values([...$current, ...$accesses]);
     }
 
-    public function has(string $entry): bool
+    public function includes(string $entry, string $policy, AccessType $access): bool
     {
-        return array_key_exists($entry, $this->policies);
-    }
+        $policies = Option::fromArraysValue($this->policies, $entry)->getOrElse([]);
 
-    /**
-     * @return array<class-string<Policy>, list<AccessType>|null>
-     */
-    public function of(string $entry): array
-    {
-        return $this->policies[$entry];
+        if (! array_key_exists($policy, $policies)) {
+            return false;
+        }
+
+        $accesses = $policies[$policy];
+
+        return $accesses === null || in_array($access, $accesses, true);
     }
 }

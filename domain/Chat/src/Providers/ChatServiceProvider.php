@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Providers;
 
+use App\Access\Contracts\GrantRegistry;
 use App\Access\Contracts\ReadEntitlementRegistry;
 use App\Access\Dtos\ReadEntitlement;
 use App\Agents\Models\AgentRestart;
@@ -14,7 +15,6 @@ use App\Http\Layouts\Agents\AgentShowPageLayout;
 use App\Http\Pages\Profiles\Script\ProfileScriptPage;
 use App\Http\Sharing\ShellPropsRegistry;
 use App\Inboxes\Contracts\DepartingInboxSource;
-use App\Inboxes\Contracts\InboxMemberPolicyRegistry as InboxMemberPolicyRegistryContract;
 use App\Inboxes\Contracts\InboxMemberRouteRegistry;
 use App\Inboxes\Contracts\ProblemHandoff;
 use App\Notifications\Contracts\NotificationTargetRegistry as NotificationTargetRegistryContract;
@@ -82,7 +82,7 @@ final class ChatServiceProvider extends ServiceProvider
     public function boot(
         ShellPropsRegistry $shellProps,
         ReadEntitlementRegistry $reads,
-        InboxMemberPolicyRegistryContract $members,
+        GrantRegistry $members,
         InboxMemberRouteRegistry $memberRoutes,
         NotificationTargetRegistryContract $notificationTargets,
         DockRegistrationContract $docks,
@@ -135,11 +135,11 @@ final class ChatServiceProvider extends ServiceProvider
     }
 
     private function registerMembership(
-        InboxMemberPolicyRegistryContract $members,
+        GrantRegistry $members,
         InboxMemberRouteRegistry $routes,
         NotificationTargetRegistryContract $notificationTargets,
     ): void {
-        $members->allow(MessagePinPolicy::class);
+        $members->allow(GrantRegistry::INBOX_MEMBER, MessagePinPolicy::class);
         $routes->open('chat.');
         $notificationTargets->register(QuestionNotificationKey::target(), QuestionNotificationTargetQuery::class);
     }

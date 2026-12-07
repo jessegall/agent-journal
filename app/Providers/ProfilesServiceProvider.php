@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Access\CommandAdmissionService;
-use App\Access\Contracts\AuthorizerProviderRegistry;
-use App\Access\Contracts\CurrentAuthorizer;
+use App\Access\Contracts\GrantRegistry;
 use App\Access\Contracts\OperationNameCatalogue as OperationNamesContract;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Contracts\ReadAdmission as ReadAdmissionContract;
@@ -14,13 +13,11 @@ use App\Access\Contracts\ReadEntitlementRegistry;
 use App\Access\Dtos\PolicyDefinition;
 use App\Access\Dtos\ReadEntitlement;
 use App\Access\ReadAdmission;
-use App\Access\System\SystemEntryPolicyRegistry;
 use App\Accounts\Eloquent\AccountOwnerScope;
 use App\Accounts\Models\Account;
 use App\Accounts\Policies\AccountPolicy;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Enums\AccessType;
-use App\Agents\Models\Agent;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Contracts\CommandAdmission as CommandAdmissionContract;
 use App\Bus\Contracts\CommandPermissionQuery as CommandPermissionResolverContract;
@@ -30,7 +27,6 @@ use App\Profiles\BuiltInAuthorizationCatalogue;
 use App\Profiles\Jobs\StopIdleScriptEditor;
 use App\Profiles\OperationNameCatalogue;
 use App\Profiles\Policies\ProfilePolicy;
-use App\Profiles\ProfileAuthorizerProvider;
 use App\Profiles\Queries\CommandPermissionQuery;
 use App\Profiles\Repositories\ProfileRepository;
 use App\Providers\Concerns\LoadsCoreRoutes;
@@ -39,6 +35,7 @@ use App\Sessions\Contracts\ProfileRepository as ProfileRepositoryContract;
 use App\Support\AgentImage;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Container\Container;
+use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\ServiceProvider;
 
@@ -62,11 +59,10 @@ final class ProfilesServiceProvider extends ServiceProvider
     }
 
     public function boot(
-        AuthorizerProviderRegistry $authorizers,
         PolicyCatalogue $policies,
         Dispatcher $events,
         ReadEntitlementRegistry $reads,
-        SystemEntryPolicyRegistry $systemEntries,
+        GrantRegistry $systemEntries,
     ): void {
         $systemEntries->allowAccesses('idle script editor', AgentPolicy::class, AgentPolicy::AGENT_ACCESSES);
         $systemEntries->allowAccesses('script rehearsal', ProfilePolicy::class, ProfilePolicy::OWNER_ACCESSES);
@@ -76,8 +72,6 @@ final class ProfilesServiceProvider extends ServiceProvider
         $this->registerProfilePolicies($policies, $systemEntries);
 
         $this->scopeAccountsToOwner($events);
-
-        $authorizers->register(Agent::class, ProfileAuthorizerProvider::class);
         $this->loadCoreRoutes('profiles/web.php');
     }
 
@@ -93,7 +87,7 @@ final class ProfilesServiceProvider extends ServiceProvider
     {
         $scope = new AccountOwnerScope(
             static fn () => Container::getInstance()->make(CurrentActor::class),
-            static fn () => Container::getInstance()->make(CurrentAuthorizer::class),
+            static fn () => Container::getInstance()->make(Gate::class),
         );
 
         $events->listen('eloquent.booted: '.Account::class, fn () => Account::addGlobalScope($scope));
@@ -121,7 +115,7 @@ final class ProfilesServiceProvider extends ServiceProvider
         }
     }
 
-    private function registerProfilePolicies(PolicyCatalogue $policies, SystemEntryPolicyRegistry $entries): void
+    private function registerProfilePolicies(PolicyCatalogue $policies, GrantRegistry $entries): void
     {
         $policies->register('Core', new PolicyDefinition(
             ProfilePolicy::class,

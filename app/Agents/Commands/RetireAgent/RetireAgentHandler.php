@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\RetireAgent;
 
-use App\Access\Contracts\CurrentAuthorizer;
+use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\ActorReference;
 use App\Agents\Enums\AccessType;
 use App\Agents\Exceptions\AgentRetirementRefused;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
-use App\Agents\Policies\AgentPolicy;
 use App\Assignments\Contracts\AssignmentStorage;
 use App\Assignments\Enums\AssignmentReason;
 use App\Assignments\Events\AssignmentsChanged;
@@ -31,6 +30,7 @@ use App\Support\Resolver\Scopes\AgentScope;
 use App\Support\Resolver\Scopes\PredicateScope;
 use Carbon\CarbonImmutable;
 use Generator;
+use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Support\Collection;
 
 // ----------[ Scopes ]----------
@@ -63,7 +63,7 @@ final readonly class RetireAgentHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private CurrentAuthorizer $authorizer,
+        private Gate $authorizer,
         private AssignmentStorage $store,
 
     ) {}
@@ -103,7 +103,9 @@ final readonly class RetireAgentHandler implements CommandHandler
             throw AgentRetirementRefused::forCaller($caller, $target->id);
         }
 
-        $this->authorizer->authorize(AgentPolicy::class, Agent::class, AccessType::Delete);
+        if ($this->authorizer->denies(AccessType::Delete->ability(), Agent::class)) {
+            throw ActorNotAllowed::to(AccessType::Delete, 'agent');
+        }
     }
 
     /**

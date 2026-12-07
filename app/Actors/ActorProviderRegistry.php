@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actors;
 
+use App\Access\Contracts\AuthoritySource;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\ActorProvider;
 use App\Actors\Contracts\ActorProviderRegistration;
@@ -27,6 +28,7 @@ use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Scope;
+use PhpOption\None;
 use PhpOption\Option;
 
 /**
@@ -223,6 +225,23 @@ final class ActorProviderRegistry implements
             ->getOrThrow(ActorUnavailable::forIdentity($identity));
 
         return Container::getInstance()->make($providerClass)->actor($identity);
+    }
+
+    /**
+     * The authority another actor holds when it is asked about, from the provider of its type; none for a type
+     * without one.
+     *
+     * @return Option<AuthoritySource>
+     */
+    public function authorityOf(Actor $actor): Option
+    {
+        $providerClass = $this->providers->find($actor->actorType());
+
+        if ($providerClass->isEmpty()) {
+            return None::create();
+        }
+
+        return Container::getInstance()->make($providerClass->get())->authority($actor);
     }
 
     /**

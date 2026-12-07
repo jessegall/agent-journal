@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\PolicyAccess;
 
-use App\Access\Contracts\CurrentAuthorizer;
+use Illuminate\Contracts\Auth\Access\Gate;
 use App\Agents\Enums\AccessType as Access;
 
 final readonly class AccessQuestion
@@ -21,9 +21,9 @@ final readonly class AccessQuestion
         return \in_array(haystack: $allowed, needle: Access::Edit, strict: true);
     }
 
-    public function canRead(CurrentAuthorizer $authorizer, object $record): bool
+    public function canRead(Gate $gate, object $record): bool
     {
-        return $authorizer->isAuthorized($record, Access::Read);
+        return $gate->allows(Access::Read->ability(), $record);
     }
 
     /** @param list<Access> $allowed */

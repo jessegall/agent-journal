@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Chat\Resolvers;
 
-use App\Access\Contracts\CurrentAuthorizer;
 use App\Accounts\Models\Account;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
@@ -25,6 +24,7 @@ use Domain\Chat\Support\ChatAgentReader;
 use Domain\Chat\Support\Exceptions\PrivateRecordMissing;
 use Domain\Chat\Support\ViewerChatResolver;
 use Illuminate\Container\Attributes\Scoped as ContainerScoped;
+use Illuminate\Contracts\Auth\Access\Gate;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -40,7 +40,7 @@ final class ChatWindowResolver extends PageDataResolver
         private readonly ViewerChatResolver $chats,
         private readonly ChatRequest $request,
         private readonly CurrentActor $actors,
-        private readonly CurrentAuthorizer $authorizer,
+        private readonly Gate $authorizer,
         private readonly ChatAgentReader $agents,
         private readonly ChatWindowReader $pages,
         private readonly AgentList $listing,
@@ -72,7 +72,7 @@ final class ChatWindowResolver extends PageDataResolver
             'selectedAgentId' => $selectedAgentId,
             'conversation' => $conversation,
             'chats' => $this->pages->summariesOf($chats),
-            'canCreateChats' => $this->authorizer->isAuthorizedForModel(Inbox::class, AccessType::Create),
+            'canCreateChats' => $this->authorizer->allows(AccessType::Create->ability(), Inbox::class),
             'addAccountAddress' => $this->addAccountAddress(),
         ]);
     }

@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Http\Support;
 
-use App\Access\Contracts\CurrentAuthorizer;
 use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Enums\AccessType;
 use Domain\Reminders\Models\Reminder;
-use Domain\Reminders\Policies\ReminderPolicy;
+use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -18,7 +17,7 @@ use Illuminate\Database\Eloquent\Builder;
  */
 final readonly class ReminderReader
 {
-    public function __construct(private CurrentActor $actors, private CurrentAuthorizer $authorizer) {}
+    public function __construct(private CurrentActor $actors, private Gate $authorizer) {}
 
     /**
      * @return Builder<Reminder>
@@ -27,7 +26,9 @@ final readonly class ReminderReader
      */
     public function owned(): Builder
     {
-        $this->authorizer->authorize(ReminderPolicy::class, Reminder::class, AccessType::Read);
+        if ($this->authorizer->denies(AccessType::Read->ability(), Reminder::class)) {
+            throw ActorNotAllowed::to(AccessType::Read, 'reminder');
+        }
 
         return Reminder::query()->ownedBy($this->actors->actor())->inDueOrder();
     }

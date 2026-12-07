@@ -51,7 +51,7 @@ final readonly class PermissionCheckScan implements FileScan
 
     private const string PERMISSION_ENUM = '/^(AccessType|\\w*Access)$/';
 
-    private const string CHECK_METHOD = '/^(is|has|can|may|allows|authorize|grants|check|require|assert)/';
+    private const string CHECK_METHOD = '/^(is|has|can|may|allows|denies|inspect|any|none|authorize|grants|check|require|assert)/';
 
     private const string QUESTION_METHOD = '/^(is|has|can|may|holds|allows)([A-Z]|$)/';
 
@@ -67,7 +67,7 @@ final readonly class PermissionCheckScan implements FileScan
 
     public function key(): string
     {
-        return 'permission-checks-8';
+        return 'permission-checks-9';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -210,8 +210,15 @@ final readonly class PermissionCheckScan implements FileScan
         return false;
     }
 
+    /**
+     * An access case, or the Gate ability of one: AccessType::Edit or AccessType::Edit->ability().
+     */
     private static function isPermissionCase(Expr $value): bool
     {
+        if ($value instanceof MethodCall) {
+            return self::isPermissionCase($value->var);
+        }
+
         return $value instanceof ClassConstFetch && $value->class instanceof Name
             && preg_match(self::PERMISSION_ENUM, $value->class->getLast()) === 1;
     }

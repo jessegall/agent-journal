@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Repositories\Support;
 
-use App\Access\Contracts\CurrentAuthorizer;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Enums\AccessType;
@@ -16,6 +15,7 @@ use Domain\Documents\Exceptions\DraftMissing;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\RetainedDraft;
 use Domain\Documents\Resolvers\RetainedDraftResolver;
+use Illuminate\Contracts\Auth\Access\Gate;
 
 final readonly class DraftReader implements DraftReaderContract
 {
@@ -29,7 +29,7 @@ final readonly class DraftReader implements DraftReaderContract
         // ----------[ Dependencies ]----------
 
         private CurrentActor $actors,
-        private CurrentAuthorizer $authorizer,
+        private Gate $authorizer,
         private SessionProvenance $provenance,
 
     ) {}
@@ -37,7 +37,7 @@ final readonly class DraftReader implements DraftReaderContract
     public function canAdminister(): bool
     {
         return $this->actors->hasActor()
-            && $this->authorizer->isAuthorizedForModel(Document::class, AccessType::AdministerDocuments);
+            && $this->authorizer->allows(AccessType::AdministerDocuments->ability(), Document::class);
     }
 
     public function draft(string $id): RetainedDraftView

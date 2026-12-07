@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Access\Contracts\GrantRegistry;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Contracts\ShellAdmission as ShellAdmissionContract;
 use App\Access\Dtos\PolicyDefinition;
 use App\Access\ShellAdmission;
-use App\Access\System\SystemEntryPolicyRegistry;
 use App\Agents\Enums\AccessType;
 use App\Bus\Classification\CommandClassifier;
 use App\Bus\Contracts\CommandClassifier as CommandClassifierContract;
@@ -68,7 +68,7 @@ final class ProcessesServiceProvider extends ServiceProvider
         PolicyCatalogue $policies,
         NotificationTargetRegistryContract $notificationTargets,
         ForegroundDeadline $deadline,
-        SystemEntryPolicyRegistry $systemEntries,
+        GrantRegistry $systemEntries,
     ): void {
         // An out-of-range foreground setting stops the journal at start, before any admission snapshots it.
         $deadline->seconds();
@@ -115,7 +115,7 @@ final class ProcessesServiceProvider extends ServiceProvider
         $this->app->scoped(ResultReceiptsContract::class, ResultReceiptGate::class);
     }
 
-    private function registerProcessPolicies(PolicyCatalogue $policies, SystemEntryPolicyRegistry $entries): void
+    private function registerProcessPolicies(PolicyCatalogue $policies, GrantRegistry $entries): void
     {
         $policies->register('Core', new PolicyDefinition(
             ProcessPolicy::class,
