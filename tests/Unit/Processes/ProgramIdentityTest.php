@@ -11,7 +11,7 @@ use App\Processes\Enums\ShellDialect;
 use App\Shell\Data\ProgramSpelling;
 use App\Shell\Dtos\UnresolvedFact;
 use App\Shell\Enums\UnresolvedType;
-use App\Shell\ProgramNameResolver;
+use App\Shell\ProgramNameNormalizer;
 use App\Support\Reflection\CatalogueReflectorFactory;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Syntax\TreeParser;
@@ -60,7 +60,7 @@ final class ProgramIdentityTest extends TestCase
         $tree = $this->parser()->parse('$TOOL --help', ShellDialect::Bash);
         $segment = $tree->executableSegments()[0];
 
-        $result = new ProgramNameResolver()->canonical($segment->words[0], $segment->id, []);
+        $result = new ProgramNameNormalizer()->canonical($segment->words[0], $segment->id, []);
 
         $this->assertInstanceOf(UnresolvedFact::class, $result);
         $this->assertSame(UnresolvedType::UnresolvedExecutable, $result->type);
@@ -72,7 +72,7 @@ final class ProgramIdentityTest extends TestCase
     private function program(string $line, array $spellings = []): ProgramIdentity
     {
         $segment = $this->parser()->parse($line, ShellDialect::Bash)->executableSegments()[0];
-        $program = new ProgramNameResolver()->canonical($segment->words[0], $segment->id, $spellings);
+        $program = new ProgramNameNormalizer()->canonical($segment->words[0], $segment->id, $spellings);
         $this->assertInstanceOf(ProgramIdentity::class, $program);
 
         return $program;

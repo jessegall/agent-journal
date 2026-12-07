@@ -9,8 +9,8 @@ use App\Settings\Data\SettingsChange;
 use App\Settings\Declarations\BooleanSetting;
 use App\Settings\Enums\SettingType;
 use App\Settings\Setting\SettingCodec;
+use App\Settings\Setting\SettingQuery;
 use App\Settings\Setting\SettingsWriter;
-use App\Settings\Setting\SettingTargetResolver;
 use App\Support\Resolver\Attributes\Bind;
 
 /**
@@ -20,7 +20,7 @@ final readonly class SetBooleanSettingHandler implements CommandHandler
 {
     public function __construct(
         #[Bind('settingTargetId')]
-        private SettingTargetResolver $targets,
+        private SettingQuery $targets,
         private SettingCodec $codec,
         private SettingsWriter $writer,
     ) {}

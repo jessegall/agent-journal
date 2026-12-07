@@ -20,7 +20,7 @@ use App\Support\Reflection\Contracts\ReflectorFactory;
  *
  * @internal
  */
-final readonly class SettingTargetResolver
+final readonly class SettingQuery
 {
     public function __construct(
         private SettingsAccessGate $gate,

@@ -21,7 +21,7 @@ use App\Shell\Enums\ShellClass;
 use App\Shell\Enums\UnresolvedType;
 use App\Shell\PackageScriptFinder;
 use App\Shell\ProgramClassifierRegistry;
-use App\Shell\ProgramNameResolver;
+use App\Shell\ProgramNameNormalizer;
 use App\Shell\Rules\BuiltIn\WrapperShellRuleSet;
 use App\Shell\ShellRuleRegistry;
 use App\Support\Reflection\CatalogueReflectorFactory;
@@ -187,7 +187,7 @@ final class TreeClassifierTest extends TestCase
 
         return new CommandClassifier(
             $rules,
-            new ProgramNameResolver(),
+            new ProgramNameNormalizer(),
             new RedirectFact(),
             new WrapperShellRuleSet(),
             $parser,

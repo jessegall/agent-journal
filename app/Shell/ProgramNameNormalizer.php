@@ -16,7 +16,7 @@ use App\Shell\Enums\UnresolvedType;
  * loses every directory component, then a declared spelling maps to its family. Operands are never touched, and a word
  * whose text is only known at run time is unresolved, never an empty name.
  */
-final readonly class ProgramNameResolver
+final readonly class ProgramNameNormalizer
 {
     /**
      * @param  list<ProgramSpelling>  $spellings

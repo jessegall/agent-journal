@@ -31,7 +31,7 @@ use App\Shell\Enums\UnresolvedType;
 use App\Shell\Enums\WordSegmentType;
 use App\Shell\PackageScriptFinder;
 use App\Shell\ProgramClassifierRegistry;
-use App\Shell\ProgramNameResolver;
+use App\Shell\ProgramNameNormalizer;
 use App\Shell\Rules\BuiltIn\WrapperShellRuleSet;
 use App\Shell\ShellRuleRegistry;
 use App\Support\Syntax\TreeParser;
@@ -107,7 +107,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
 
     public function __construct(
         private ShellRuleRegistry $rules,
-        private ProgramNameResolver $names,
+        private ProgramNameNormalizer $names,
         private RedirectFact $redirects,
         private WrapperShellRuleSet $wrappers,
         private TreeParser $syntax,

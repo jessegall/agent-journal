@@ -88898,10 +88898,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "4b5c01b14bedb74803fa33521a2d0f8b28f922e0",
-        "old_path": "app/Settings/Setting/SettingTargetResolver.php",
-        "old_class": "App\\Settings\\Setting\\SettingTargetResolver",
-        "final_path": "app/Settings/Setting/SettingTargetResolver.php",
-        "final_class": "App\\Settings\\Setting\\SettingTargetResolver",
+        "old_path": "app/Settings/Setting/SettingQuery.php",
+        "old_class": "App\\Settings\\Setting\\SettingQuery",
+        "final_path": "app/Settings/Setting/SettingQuery.php",
+        "final_class": "App\\Settings\\Setting\\SettingQuery",
         "status": "stay",
         "kind": "class",
         "generator": {

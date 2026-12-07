@@ -8,7 +8,9 @@ use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Contracts\Resolver;
+use App\Support\Resolver\Delegates\ModelResolverDelegate;
 use App\Support\Resolver\ModelResolver;
+use Spatie\LaravelData\Resolvers\DataValidationRulesResolver;
 use Tests\Architecture\Support\ResolverClassScan;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
@@ -57,6 +59,16 @@ final class ResolverClassesTest extends TestCase
     }
 
     /**
+     * Whether the class takes its name from the base it extends: a model resolver's delegate, or a rules resolver of
+     * Spatie's data validation.
+     */
+    private static function isNamedByItsBase(string $class): bool
+    {
+        return Reflector::extendsType($class, ModelResolverDelegate::class)
+            || Reflector::extendsType($class, DataValidationRulesResolver::class);
+    }
+
+    /**
      * Whether the name is an interface: a contract resolvers implement, never a resolver of its own.
      */
     private static function isContract(string $class): bool
@@ -67,6 +79,10 @@ final class ResolverClassesTest extends TestCase
     private static function resolvesOneValue(string $class): bool
     {
         if ($class === Resolver::class || $class === ModelResolver::class || self::isContract($class)) {
+            return true;
+        }
+
+        if (self::isNamedByItsBase($class)) {
             return true;
         }
 

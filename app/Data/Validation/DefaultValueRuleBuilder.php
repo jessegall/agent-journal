@@ -14,7 +14,7 @@ use Spatie\LaravelData\Support\Validation\ValidationContext;
 /**
  * A field with a default value may be left out, and its default is taken: it is checked only when it is sent.
  */
-final class DefaultValueRuleResolver implements RuleInferrer
+final class DefaultValueRuleBuilder implements RuleInferrer
 {
     public function handle(DataProperty $property, PropertyRules $rules, ValidationContext $context): PropertyRules
     {

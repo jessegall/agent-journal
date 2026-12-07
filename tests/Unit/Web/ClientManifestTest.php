@@ -10,7 +10,7 @@ use App\Http\Navigation\Declarations\DomainClient;
 use App\Support\ClientDeclarationSet;
 use App\Support\ClientManifest;
 use App\Support\Files\Contracts\FileService;
-use App\Support\Types\TypeOwnerResolver;
+use App\Support\Types\TypeOwnerMap;
 use Illuminate\Support\Facades\File;
 use Tests\Fixtures\ClientDeclarations\ClientDeclaration\ClientDeclarationDomain;
 use Tests\Fixtures\ClientDeclarations\PageSelection\PageSelectionDomain;
@@ -98,7 +98,7 @@ final class ClientManifestTest extends TestCase
     public function test_a_types_owner_is_core_web_or_shared(): void
     {
         $domainNames = $this->app->make(DomainRegistry::class)->namesByNamespace();
-        $owners = TypeOwnerResolver::of($domainNames, $this->app->make(ClientDeclarationSet::class));
+        $owners = TypeOwnerMap::of($domainNames, $this->app->make(ClientDeclarationSet::class));
 
         $this->assertSame('core', $owners->ownerOf('App\\Support\\Assign\\Data\\AssignmentData'));
         $this->assertSame('web', $owners->ownerOf('App\\Http\\Pages\\AppContext\\AppContextData'));

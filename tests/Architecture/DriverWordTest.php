@@ -62,7 +62,7 @@ final class DriverWordTest extends TestCase
         'app/States/StartPayloads/ReaderStart.php',
         'app/Shell/Models/ShellCommandClassification.php',
         'app/Resolvers/Shell/ShellCommandClassificationResolver.php',
-        'app/Shell/ProgramNameResolver.php',
+        'app/Shell/ProgramNameNormalizer.php',
         'app/Shell/Resources/ShellCommandClassificationResource.php',
         'app/Shell/Enums/ShellCommandGroup.php',
         'app/Shell/Events/ShellCommandClassified.php',

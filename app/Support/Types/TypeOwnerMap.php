@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
  * Which owner a PHP class's generated TypeScript type belongs to: the Core page owner that names it, the installed
  * domain whose namespace holds it, or Core; anything else is shared.
  */
-final readonly class TypeOwnerResolver
+final readonly class TypeOwnerMap
 {
     /**
      * @param  array<string, string>  $owners  owner key by namespace prefix, longest prefix first

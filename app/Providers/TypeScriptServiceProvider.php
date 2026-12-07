@@ -12,7 +12,7 @@ use App\Support\ClientDeclarationSet;
 use App\Support\Reflection\SourceNodeAttributeCheck;
 use App\Support\Types\DomainTypeWriter;
 use App\Support\Types\HiddenAwareDataTransformer;
-use App\Support\Types\TypeOwnerResolver;
+use App\Support\Types\TypeOwnerMap;
 use App\Support\Types\TypeScriptProviderRegistry;
 use Spatie\LaravelTypeScriptTransformer\LaravelData\LaravelDataTypeScriptTransformerExtension;
 use Spatie\LaravelTypeScriptTransformer\LaravelData\Transformers\DataClassTransformer;
@@ -31,7 +31,7 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
     {
         parent::register();
 
-        $this->app->singleton(TypeOwnerResolver::class, $this->typeOwners(...));
+        $this->app->singleton(TypeOwnerMap::class, $this->typeOwners(...));
     }
 
     protected function configure(TypeScriptTransformerConfigFactory $config): void
@@ -49,7 +49,7 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
             ->transformer(EnumTransformer::class)
             ->transformDirectories(...$this->sourceFolders($registry))
             ->outputDirectory(resource_path('js'))
-            ->writer(new DomainTypeWriter($this->app->make(TypeOwnerResolver::class)));
+            ->writer(new DomainTypeWriter($this->app->make(TypeOwnerMap::class)));
 
         foreach ($this->app->make(TypeScriptProviderRegistry::class)->all() as $provider) {
             $config->provider($this->app->make($provider));
@@ -70,11 +70,11 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
         return array_values(array_unique([app_path(), ...$outside]));
     }
 
-    private function typeOwners(): TypeOwnerResolver
+    private function typeOwners(): TypeOwnerMap
     {
         $names = $this->app->make(DomainRegistry::class)->namesByNamespace();
         $declarations = $this->app->make(ClientDeclarationSet::class);
 
-        return TypeOwnerResolver::of($names, $declarations);
+        return TypeOwnerMap::of($names, $declarations);
     }
 }

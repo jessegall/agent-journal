@@ -16,7 +16,7 @@ use Spatie\LaravelData\Support\Validation\ValidationContext;
  * Leaves out the text and the array rule a field marked TextOrArray would get from its two types, so its own rule
  * accepts either one.
  */
-final class TextOrArrayRuleResolver implements RuleInferrer
+final class TextOrArrayRuleBuilder implements RuleInferrer
 {
     public function handle(DataProperty $property, PropertyRules $rules, ValidationContext $context): PropertyRules
     {

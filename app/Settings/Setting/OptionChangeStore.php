@@ -19,7 +19,7 @@ use App\Settings\Exceptions\SettingValueInvalid;
 final readonly class OptionChangeStore
 {
     public function __construct(
-        private SettingTargetResolver $targets,
+        private SettingQuery $targets,
         private SettingCodec $codec,
         private SettingsWriter $writer,
     ) {}
