@@ -1,8 +1,4 @@
 {
-    "app/Access/Commands/EnsureInstallationOwner/EnsureInstallationOwnerHandler.php: shape 1: UserResolver $user is a target for makers": 1,
-    "app/Access/Commands/EnsureInstallationOwner/EnsureInstallationOwnerHandler.php: shape 2: #[Resolver] on UserResolver $user": 1,
-    "app/Access/Commands/EnsureInstallationOwner/EnsureInstallationOwnerHandler.php: shape 6: UserResolver->one() is a maker": 1,
-    "app/Access/Commands/EnsureInstallationOwner/EnsureInstallationOwnerHandler.php: shape 6: UserResolver->withEmail() is a maker": 1,
     "app/Access/InboxEligibility.php: shape 1: UserResolver $user is a target for makers": 1,
     "app/Access/InboxEligibility.php: shape 2: #[Resolver] on UserResolver $user": 1,
     "app/Access/InboxEligibility.php: shape 6: UserResolver->enabledIds() is a maker": 1,

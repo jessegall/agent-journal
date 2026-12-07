@@ -11,23 +11,34 @@ use App\Actors\ActorReference;
 use App\Actors\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
 use App\Bus\Attributes\Atomic;
 use App\Resolvers\Access\UserResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
 use Illuminate\Contracts\Hashing\Hasher;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(User::class, new PredicateScope('withEmail', new Bind('email')))]
+
+// ----------[ Attributes ]----------
+
+#[Atomic]
 
 /**
  * Finds or makes the owner, sets the configured password when it no longer matches, and ensures the owner's default
  * inbox in the same transaction, so a bootstrap that failed before the inbox repairs it on the next run.
  */
-#[Atomic]
 final readonly class EnsureInstallationOwnerHandler extends AccessCommandHandler
 {
+    /**
+     * @param  UserResolver<User>  $existing
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private UserResolver $user,
+        private UserResolver $existing,
 
         // ----------[ Dependencies ]----------
 
@@ -41,7 +52,7 @@ final readonly class EnsureInstallationOwnerHandler extends AccessCommandHandler
     public function handle(EnsureInstallationOwnerCommand $command): Generator
     {
         $created = User::createForInstallation($command->name, $command->email, $command->password);
-        $owner = $created->getOrCall(fn (): User => $this->user->withEmail($command->email)->one()->resolve());
+        $owner = $created->getOrCall(fn (): User => $this->existing->resolve());
         $wasCreated = $created->isDefined();
         $hasChangedPassword = ! $wasCreated && ! $this->hasher->check($command->password, $owner->password);
 
