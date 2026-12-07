@@ -68,7 +68,7 @@ final readonly class PermissionCheckScan implements FileScan
 
     public function key(): string
     {
-        return 'permission-checks-12';
+        return 'permission-checks-13';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -298,6 +298,11 @@ final readonly class PermissionCheckScan implements FileScan
         $isCall = $node instanceof MethodCall || $node instanceof NullsafeMethodCall || $node instanceof StaticCall;
 
         if (! $isCall || $node->isFirstClassCallable() || ! self::isQuestionName($node->name)) {
+            return false;
+        }
+
+        // A question put to the Gate is the policy's answer, not one written by hand.
+        if (self::isGateCall($node)) {
             return false;
         }
 

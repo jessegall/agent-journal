@@ -100,7 +100,9 @@ final class DocumentsServiceProvider extends ServiceProvider
     {
         $hasActor = $this->app->make(CurrentActor::class)->hasActor();
 
-        return $hasActor && $this->app->make(Gate::class)->allows(AccessType::AdministerDocuments->ability(), Document::class);
+        $gate = $this->app->make(Gate::class);
+
+        return $hasActor && $gate->allows(AccessType::AdministerDocuments->ability(), Document::class);
     }
 
     /**
