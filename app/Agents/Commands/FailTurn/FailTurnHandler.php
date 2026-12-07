@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\FailTurn;
 
+use App\Agents\Commands\EndAgentSessionTurn\EndAgentSessionTurnCommand;
 use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
@@ -32,7 +33,7 @@ final readonly class FailTurnHandler implements CommandHandler
     /**
      * Fails the turn and its deliveries while its reservation stands and its session is not departing.
      *
-     * @return Generator<int, FailDeliveriesCommand, null, void>
+     * @return Generator<int, FailDeliveriesCommand|EndAgentSessionTurnCommand, null, void>
      */
     public function handle(FailTurnCommand $command): Generator
     {
@@ -48,6 +49,7 @@ final readonly class FailTurnHandler implements CommandHandler
         yield new FailDeliveriesCommand($session->agent_id, $turn->id);
 
         $turn->fail();
-        $session->endTurn(false);
+
+        yield new EndAgentSessionTurnCommand($session->id, false);
     }
 }

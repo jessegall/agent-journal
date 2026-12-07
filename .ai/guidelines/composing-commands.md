@@ -61,8 +61,10 @@ final readonly class EndAgentSessionHandler implements CommandHandler
 
         $this->stopWaitingWork($session);
 
-        yield new ReleaseSessionProjectsCommand($session->id);
-        yield new CloseSessionStackCommand($session->id);
+        $id = $session->id;
+
+        yield new ReleaseSessionProjectsCommand($id);
+        yield new CloseSessionStackCommand($id);
 
         $this->end($session);
 

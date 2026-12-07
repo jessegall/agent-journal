@@ -7,6 +7,7 @@ namespace App\Profiles\Commands\StopIdleScriptEditor;
 use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
+use App\Profiles\Commands\StopScriptEditorBinding\StopScriptEditorBindingCommand;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Support\Resolver\Attributes\Bind;
@@ -35,7 +36,7 @@ final readonly class StopIdleScriptEditorHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, StopAgentCommand, null, void>
+     * @return Generator<int, StopAgentCommand|StopScriptEditorBindingCommand, null, void>
      */
     public function handle(StopIdleScriptEditorCommand $command): Generator
     {
@@ -51,6 +52,6 @@ final readonly class StopIdleScriptEditorHandler implements CommandHandler
             yield new StopAgentCommand($binding->agent_id);
         }
 
-        $binding->stop($now);
+        yield new StopScriptEditorBindingCommand($binding->id);
     }
 }

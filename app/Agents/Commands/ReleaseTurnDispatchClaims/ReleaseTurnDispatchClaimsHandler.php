@@ -4,20 +4,26 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\ReleaseTurnDispatchClaims;
 
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Sessions\TurnDispatchResolver;
+use App\Sessions\Commands\WaitTurnDispatchUntil\WaitTurnDispatchUntilCommand;
 use App\Sessions\Models\TurnDispatch;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
-use Carbon\CarbonImmutable;
+use Generator;
 use Illuminate\Support\Collection;
 
 // ----------[ Scopes ]----------
 
 #[Scoped(TurnDispatch::class, new PredicateScope('claimedBatch', new Bind('limit')))]
+
+// ----------[ Attributes ]----------
+
+#[Atomic]
 
 final readonly class ReleaseTurnDispatchClaimsHandler implements CommandHandler
 {
@@ -33,10 +39,13 @@ final readonly class ReleaseTurnDispatchClaimsHandler implements CommandHandler
 
     ) {}
 
-    public function handle(ReleaseTurnDispatchClaimsCommand $command): void
+    /**
+     * @return Generator<int, WaitTurnDispatchUntilCommand, mixed, void>
+     */
+    public function handle(ReleaseTurnDispatchClaimsCommand $command): Generator
     {
         foreach ($this->dispatches->resolve() as $dispatch) {
-            $dispatch->waitUntil(CarbonImmutable::now());
+            yield new WaitTurnDispatchUntilCommand($dispatch->id);
         }
     }
 }

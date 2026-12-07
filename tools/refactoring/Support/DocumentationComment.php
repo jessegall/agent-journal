@@ -1,0 +1,113 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tools\Refactoring;
+
+use PHPStan\PhpDocParser\Ast\NodeTraverser;
+use PHPStan\PhpDocParser\Ast\NodeVisitor\CloningVisitor;
+use PHPStan\PhpDocParser\Ast\PhpDoc\GenericTagValueNode;
+use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocNode;
+use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocTagNode;
+use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocTextNode;
+use PHPStan\PhpDocParser\Ast\PhpDoc\ReturnTagValueNode;
+use PHPStan\PhpDocParser\Ast\Type\GenericTypeNode;
+use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
+use PHPStan\PhpDocParser\Ast\Type\TypeNode;
+use PHPStan\PhpDocParser\Ast\Type\UnionTypeNode;
+use PHPStan\PhpDocParser\Lexer\Lexer;
+use PHPStan\PhpDocParser\Parser\ConstExprParser;
+use PHPStan\PhpDocParser\Parser\PhpDocParser;
+use PHPStan\PhpDocParser\Parser\TokenIterator;
+use PHPStan\PhpDocParser\Parser\TypeParser;
+use PHPStan\PhpDocParser\ParserConfig;
+use PHPStan\PhpDocParser\Printer\Printer;
+
+/**
+ * Reads and changes doc comments through PHPStan's doc parser, printing a change so the rest of the comment keeps its
+ * form, and builds new doc comments from their nodes.
+ */
+final class DocumentationComment
+{
+    /**
+     * A doc comment of one line of text and the tags given, as "@name" => value.
+     *
+     * @param  array<string, string>  $tags
+     */
+    public static function of(string $text, array $tags): string
+    {
+        $children = $text === '' ? [] : [new PhpDocTextNode($text)];
+
+        if ($text !== '' && $tags !== []) {
+            $children[] = new PhpDocTextNode('');
+        }
+
+        foreach ($tags as $name => $value) {
+            $children[] = new PhpDocTagNode($name, new GenericTagValueNode($value));
+        }
+
+        return new Printer()->print(new PhpDocNode($children));
+    }
+
+    /**
+     * The comment with handle()'s generator type: the yielded types added to the generator its @return names, or a
+     * new @return Generator<int, yielded, mixed, returned> line.
+     *
+     * @param  list<string>  $yielded
+     */
+    public static function withGeneratorReturn(string $comment, array $yielded, string $returned): string
+    {
+        $config = new ParserConfig(['lines' => true, 'indexes' => true]);
+        $tokens = new TokenIterator(new Lexer($config)->tokenize($comment));
+        $constants = new ConstExprParser($config);
+        $original = new PhpDocParser($config, new TypeParser($config, $constants), $constants)->parse($tokens);
+
+        $traverser = new NodeTraverser([new CloningVisitor()]);
+        /** @var PhpDocNode $changed */
+        [$changed] = $traverser->traverse([$original]);
+        $returns = $changed->getReturnTagValues();
+        $yieldedTypes = array_map(static fn (string $type) => new IdentifierTypeNode($type), $yielded);
+
+        if ($returns === []) {
+            $generator = new GenericTypeNode(new IdentifierTypeNode('Generator'), [
+                new IdentifierTypeNode('int'),
+                self::unionOf($yieldedTypes),
+                new IdentifierTypeNode('mixed'),
+                new IdentifierTypeNode($returned),
+            ]);
+            $changed->children[] = new PhpDocTagNode('@return', new ReturnTagValueNode($generator, ''));
+        } else {
+            self::addYielded($returns[0], $yieldedTypes);
+        }
+
+        return new Printer()->printFormatPreserving($changed, $original, $tokens);
+    }
+
+    /**
+     * @param  list<TypeNode>  $yieldedTypes
+     */
+    private static function addYielded(ReturnTagValueNode $return, array $yieldedTypes): void
+    {
+        $type = $return->type;
+
+        if (! $type instanceof GenericTypeNode || (string) $type->type !== 'Generator' || ! isset($type->genericTypes[1])) {
+            return;
+        }
+
+        $current = $type->genericTypes[1];
+        $members = $current instanceof UnionTypeNode ? array_values($current->types) : [$current];
+        $type->genericTypes[1] = self::unionOf([...$members, ...$yieldedTypes]);
+    }
+
+    /**
+     * @param  list<TypeNode>  $types
+     */
+    private static function unionOf(array $types): TypeNode
+    {
+        if (count($types) === 1) {
+            return $types[0];
+        }
+
+        return new UnionTypeNode($types);
+    }
+}
