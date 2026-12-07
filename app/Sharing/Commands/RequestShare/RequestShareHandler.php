@@ -11,7 +11,6 @@ use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Exceptions\ShareQuotaReached;
 use App\Sharing\Models\Share;
-use App\Sharing\Models\ShareAudit;
 use App\Sharing\Models\ShareInstallation;
 use App\Sharing\Support\Share\ShareRecordRegistry;
 use App\Sharing\Support\ShareProposal;
@@ -50,7 +49,7 @@ final readonly class RequestShareHandler extends SharingCommandHandler
 
         $expiry = CarbonImmutable::now()->addDays(Share::PROPOSAL_DAYS);
         $proposal = Share::create($root, $rootOwner, $expiry, new ShareProposal($agent));
-        ShareAudit::create($proposal, ShareAuditType::Created, $agent, null);
+        $proposal->createShareAudit(ShareAuditType::Created, $agent, null);
 
         return $proposal->proposalStatus;
     }

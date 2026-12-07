@@ -7,7 +7,6 @@ namespace Tests\Routes\Sharing;
 use App\Actors\ActorReference;
 use App\Http\Pages\Share\ShareAuditPage;
 use App\Sharing\Enums\ShareAuditType;
-use App\Sharing\Models\ShareAudit;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -43,8 +42,8 @@ final class SharingPagesControllerShareAuditGetTest extends GuardedRouteEntryTes
         $configuration = $this->journal->gatewayRevision(FakeShareGateway::settings());
         $share = $journal->shareForADay('Binder', TestActorFactory::record('binders.binder', 1), $configuration)
             ->shareCalled('Binder');
-        $older = ShareAudit::create($share, ShareAuditType::ReadAllowed, ActorReference::system(), null);
-        $newer = ShareAudit::create($share, ShareAuditType::ReadRefused, ActorReference::system(), null);
+        $older = $share->createShareAudit(ShareAuditType::ReadAllowed, ActorReference::system(), null);
+        $newer = $share->createShareAudit(ShareAuditType::ReadRefused, ActorReference::system(), null);
         $this->actingAs($journal->ownerUser());
 
         $this->get(route('sharing.share-audit', ['share' => $share->id]))->assertInertia(

@@ -789,8 +789,13 @@ final class Agent extends JournalModel implements
      */
     public function focusOn(RecordIdentity $record): void
     {
-        $focus = Option::fromValue($this->focus)->getOrCall($this->createAgentFocus(...));
-        $focus->moveTo($record);
+        if ($this->focus === null) {
+            $this->createAgentFocus($record);
+
+            return;
+        }
+
+        $this->focus->moveTo($record);
     }
 
     /**
@@ -798,7 +803,9 @@ final class Agent extends JournalModel implements
      */
     public function clearFocusOn(RecordIdentity $record): void
     {
-        $this->focus?->clear($record);
+        if ($this->focus?->holds($record) === true) {
+            $this->deleteAgentFocus();
+        }
     }
 
     /**

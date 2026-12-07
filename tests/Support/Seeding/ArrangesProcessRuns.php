@@ -13,7 +13,6 @@ use App\Processes\Enums\RunEventType;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Events\ProcessRunConsumed;
 use App\Processes\Events\ProcessRunSpawned;
-use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\Watched\WatchedProcessService;
@@ -95,7 +94,7 @@ trait ArrangesProcessRuns
      */
     public function runningSegment(string $name, SegmentKey $segment): self
     {
-        SegmentRun::create($this->processRunCalled($name), $segment)->start(self::PROCESS_HOST, 1);
+        $this->processRunCalled($name)->createSegmentRun($segment)->start(self::PROCESS_HOST, 1);
 
         return $this;
     }
@@ -105,7 +104,7 @@ trait ArrangesProcessRuns
      */
     public function outputNumbered(string $name): self
     {
-        ProcessOutput::create($this->processRunCalled($name))->moveOn(10);
+        $this->processRunCalled($name)->createProcessOutput()->moveOn(10);
 
         return $this;
     }

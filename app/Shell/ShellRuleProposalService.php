@@ -43,7 +43,7 @@ final readonly class ShellRuleProposalService
     ): RuleProposal {
         $earlier = $this->proposal->requestedBy($project, $author, $requestId)->optional()->resolve();
         $earlier->forAll(fn (RuleProposal $proposal) => $proposal->assertSameRequest($proposed));
-        $proposal = $earlier->getOrCall(fn (): RuleProposal => RuleProposal::create($project, $author, $requestId, $proposed, $replies));
+        $proposal = $earlier->getOrCall(fn (): RuleProposal => $project->createRuleProposal($author, $requestId, $proposed, $replies));
 
         if ($proposal->current_revision === 0) {
             $this->record($proposal, $proposed, $author);

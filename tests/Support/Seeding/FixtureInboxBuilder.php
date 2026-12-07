@@ -72,6 +72,6 @@ final readonly class FixtureInboxBuilder
         $session = AgentSessionResolver::liveFor($from->id)->optional()->resolve();
         $driverKey = $session->map(static fn (AgentSession $running) => $running->driver_key);
 
-        return Message::create($locked, $number, $from, $body, null, MessagePurpose::Message, $driverKey);
+        return $locked->createMessage($number, $from, $body, null, MessagePurpose::Message, $driverKey);
     }
 }

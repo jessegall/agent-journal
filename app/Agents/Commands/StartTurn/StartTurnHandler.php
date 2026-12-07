@@ -12,10 +12,8 @@ use App\Projects\Commands\AdmitSessionProjects\AdmitSessionProjectsCommand;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Sessions\Data\TurnRequest;
-use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\TurnAdmission;
 use App\Sessions\Models\SessionTurn;
-use App\Sessions\Models\TurnOriginReceipt;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
@@ -103,7 +101,7 @@ final readonly class StartTurnHandler implements CommandHandler
         }
 
         foreach ($request->originKeys as $originKey) {
-            TurnOriginReceipt::create($turn, $originKey);
+            $turn->createTurnOriginReceipt($originKey);
         }
 
         $session->startTurn();

@@ -89,7 +89,7 @@ final readonly class SendMessageHandler implements CommandHandler
         $number = $inbox->takeMessageNumber();
         $driverKey = $this->senderDriverKey($sender);
 
-        return Message::create($inbox, $number, $sender, $command->body, $target, $command->purpose, $driverKey);
+        return $inbox->createMessage($number, $sender, $command->body, $target, $command->purpose, $driverKey);
     }
 
     private function inboxFor(string $inboxId, ActorReference $actor): Inbox

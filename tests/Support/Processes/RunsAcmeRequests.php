@@ -112,10 +112,7 @@ trait RunsAcmeRequests
             $this->start,
             new StartSampleCommand($this->requestId, $permit, "sample-{$status}"),
         )->get();
-        $segment = SegmentRun::create(
-            ProcessRun::query()->withoutGlobalScopes()->findOrFail($runId),
-            new SegmentKey(1, 1, 'acme verify'),
-        );
+        $segment = ProcessRun::query()->withoutGlobalScopes()->findOrFail($runId)->createSegmentRun(new SegmentKey(1, 1, 'acme verify'));
         $segment->start('host', 1);
         $recorder = $this->app->make(OutputRecorder::class);
         $recorder->append(new CapturedChunk($segment, OutputStream::Stdout, $output, CarbonImmutable::now()));
@@ -176,7 +173,7 @@ trait RunsAcmeRequests
     {
         $actor = ActorReference::ofClass(Agent::class, $this->start->agent->id);
         $run = ProcessRun::create($actor, TestRunAdmissionFactory::of(mode: $mode));
-        $segment = SegmentRun::create($run, new SegmentKey(1, 1, 'acme verify'));
+        $segment = $run->createSegmentRun(new SegmentKey(1, 1, 'acme verify'));
         $segment->start('host', 1);
         $recorder = $this->app->make(OutputRecorder::class);
         $recorder->append(new CapturedChunk($segment, OutputStream::Stdout, $output, CarbonImmutable::now()));

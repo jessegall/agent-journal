@@ -518,6 +518,48 @@ function changeMethods(string $class, string $method, Relation $relation): array
 }
 
 /**
+ * The name of the constructor's parameter that takes the parent: its only parameter of the parent's type, or, when
+ * several have that type, the one the relation's foreign key starts with ($dependent for dependentTaskId).
+ */
+function parentParameterOf(string $class, ReflectionMethod $constructor, string $key): string
+{
+    $names = [];
+
+    foreach ($constructor->getParameters() as $parameter) {
+        if (isParentModelType($class, (string) $parameter->getType())) {
+            $names[] = $parameter->getName();
+        }
+    }
+
+    if (count($names) === 1) {
+        return $names[0];
+    }
+
+    $named = array_values(array_filter($names, static fn (string $name) => str_starts_with($key, $name)));
+
+    return count($named) === 1 ? $named[0] : '';
+}
+
+/**
+ * The code that reads the parent's value the child's foreign key holds: its id, or the column the relation keys on.
+ *
+ * @param  HasOneOrMany<Model, Model, mixed>  $relation
+ */
+function localKeyCodeOf(HasOneOrMany $relation): string
+{
+    $local = $relation->getLocalKeyName();
+
+    return $local === $relation->getParent()->getKeyName() ? '$this->getKey()' : "\$this->{$local}";
+}
+
+function isParentModelType(string $class, string $type): bool
+{
+    $name = ltrim($type, '?\\');
+
+    return is_a($class, $name, true) && is_subclass_of($name, Model::class);
+}
+
+/**
  * The parent's create method for one named constructor of the child, or null when the constructor names no parent.
  *
  * @param  HasOneOrMany<Model, Model, mixed>  $relation
@@ -536,17 +578,18 @@ function createMethodOf(string $class, HasOneOrMany $relation, string $record, R
     }
 
     $key = Str::camel($relation->getForeignKeyName());
+    $parent = parentParameterOf($class, $constructor, $key);
     $parameters = [];
     $arguments = [];
     $isBound = false;
 
     foreach ($constructor->getParameters() as $parameter) {
         $type = (string) $parameter->getType();
-        $isParentModel = is_a($class, ltrim($type, '?\\'), true) && is_subclass_of(ltrim($type, '?\\'), Model::class);
+        $isParentModel = $parameter->getName() === $parent && isParentModelType($class, $type);
         $isParent = $isParentModel || ($parameter->getName() === $key && $type === 'string');
 
         if ($isParent) {
-            $arguments[] = $isParentModel ? '$this' : '$this->getKey()';
+            $arguments[] = $isParentModel ? '$this' : localKeyCodeOf($relation);
             $isBound = true;
 
             continue;

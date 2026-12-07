@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\States;
 
-use App\Skills\Models\SkillReadEntry;
 use App\Processes\Events\ProcessOutputNumbered;
-use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
+use App\Skills\Models\SkillReadEntry;
 use App\Skills\SessionSkillService;
 use App\States\AgentState;
 use App\States\Contracts\StateBuilder;
@@ -39,7 +38,7 @@ final class ToolWorkRootStateTest extends TestCase
     public function test_the_agent_that_runs_it_gets_the_output_state(): void
     {
         $run = $this->journal->owner()->agent('Runner')->actAs('Runner')->createProcessRun('Read', 'cat composer.json');
-        $output = ProcessOutput::create($run);
+        $output = $run->createProcessOutput();
         $work = $this->outputState($run, $output->number);
         $target = $this->journal->sessionCalled('Runner')->target;
         $root = new ToolWorkRootState(new SessionStart($target));

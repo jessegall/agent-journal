@@ -8,7 +8,6 @@ use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Events\OutputReadAcknowledged;
 use App\Processes\Events\ProcessOutputMoved;
 use App\Processes\Events\RunOutcomeRecorded;
-use App\Processes\Models\ProcessOutput;
 use App\States\AgentState;
 use App\States\OutputState;
 use App\States\StartPayloads\OutputStart;
@@ -43,7 +42,7 @@ final class OutputStateTest extends TestCase
 
         $run = $this->journal->owner()->agent('Writer')->actAs('Writer')->createProcessRun('Read', 'cat composer.json');
         $this->runId = $run->id;
-        $this->number = ProcessOutput::create($run)->number;
+        $this->number = $run->createProcessOutput()->number;
     }
 
     public function test_a_result_waits_on_its_agent_until_the_agent_reads_the_output(): void

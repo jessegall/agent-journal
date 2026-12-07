@@ -9,14 +9,14 @@ use Illuminate\Database\Eloquent\Model;
 use LogicException;
 
 /**
- * A child row was made or deleted by a class other than its parent model.
+ * A child row was made or deleted outside its parent's generated relation API.
  */
 final class ChildChangedOutsideParent extends LogicException
 {
-    public static function by(string $caller, Model $child, ChildChange $change): self
+    public static function by(string $callSite, Model $child, ChildChange $change): self
     {
         $class = $child::class;
 
-        return new self("{$caller} {$change->value} {$class}. Make and delete a child through a method of its parent.");
+        return new self("{$callSite} {$change->value} {$class}. Make and delete it through its parent, such as createMessage().");
     }
 }

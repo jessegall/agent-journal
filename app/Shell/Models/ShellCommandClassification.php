@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Shell\Models;
 
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
@@ -16,6 +15,7 @@ use App\Shell\Events\ShellCommandClassified;
 use App\Shell\Events\ShellCommandReaderWritten;
 use App\Shell\Resources\ShellCommandClassificationResource;
 use App\Support\Eloquent\Contracts\EventSource;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
@@ -58,18 +58,23 @@ final class ShellCommandClassification extends JournalModel implements EventSour
     // ----------[ Constructors ]----------
 
     /**
-     * Puts the program, classified nowhere yet, into the group, in the project, or in none for an agent in scratch.
+     * Puts the program, classified nowhere yet, into the group in the project.
      */
-    public static function create(
-        Project|null $project,
-        string $program,
-        ShellCommandGroup $group,
-        ActorReference $classifier,
-    ): self {
+    public static function create(Project $project, string $program, ShellCommandGroup $group, ActorReference $classifier): self
+    {
         $classification = new self();
-        $classification->setClassification($project, $program, $group, $classifier);
-        $classification->saveAndAssert();
-        $classification->raise(new ShellCommandClassified($project?->id, $program, $group, $classifier));
+        $classification->classify($project, $program, $group, $classifier);
+
+        return $classification;
+    }
+
+    /**
+     * Puts the program, classified nowhere yet, into the group for an agent in scratch, which works in no project.
+     */
+    public static function createWithoutProject(string $program, ShellCommandGroup $group, ActorReference $classifier): self
+    {
+        $classification = new self();
+        $classification->classify(null, $program, $group, $classifier);
 
         return $classification;
     }
@@ -148,5 +153,12 @@ final class ShellCommandClassification extends JournalModel implements EventSour
     protected function ofPrograms(Builder $query, array $programs): void
     {
         $query->whereIn('program', $programs);
+    }
+
+    private function classify(Project|null $project, string $program, ShellCommandGroup $group, ActorReference $classifier): void
+    {
+        $this->setClassification($project, $program, $group, $classifier);
+        $this->saveAndAssert();
+        $this->raise(new ShellCommandClassified($project?->id, $program, $group, $classifier));
     }
 }

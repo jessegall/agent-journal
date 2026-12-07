@@ -10,7 +10,6 @@ use App\Support\Resolver\Attributes\Bind;
 use Domain\Sequences\Commands\StartSequence\StartSequenceCommand;
 use Domain\Sequences\Commands\Support\SequenceCommandHandler;
 use Domain\Sequences\Models\Sequence;
-use Domain\Sequences\Models\SequenceRun;
 use Domain\Sequences\Resolvers\SequenceResolver;
 use Generator;
 
@@ -33,7 +32,7 @@ final readonly class StartSequenceRunHandler extends SequenceCommandHandler
     public function handle(StartSequenceRunCommand $command): Generator
     {
         $sequence = $this->sequence->resolve();
-        $run = SequenceRun::createForDefinition($sequence);
+        $run = $sequence->createSequenceRunForDefinition();
 
         yield from Child::run(new StartSequenceCommand($run->id, $command->sessionId));
 

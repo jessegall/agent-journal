@@ -4,16 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support\Plan;
 
-use PhpOption\Option;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Exceptions\PhaseRevisionChanged;
 use Domain\Plans\Exceptions\PlanUnderReview;
 use Domain\Plans\Exceptions\TaskAlreadyInAPhase;
 use Domain\Plans\Models\Phase;
-use Domain\Plans\Models\PhaseTask;
 use Domain\Plans\Resolvers\PhaseResolver;
 use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Tasks\Contracts\TaskProgressCounter;
+use PhpOption\Option;
 
 /**
  * Places tasks in a phase once each and updates the task tallies under the plan and phase locks.
@@ -23,7 +21,6 @@ final readonly class PlanStructureEditor
     public function __construct(
 
         // ----------[ Resolvers ]----------
-
 
         // ----------[ Dependencies ]----------
 
@@ -39,7 +36,7 @@ final readonly class PlanStructureEditor
         $next = $phase->nextTaskPosition();
 
         foreach ($ids as $offset => $taskId) {
-            PhaseTask::create($phase, $taskId, $next + $offset);
+            $phase->createPhaseTask($taskId, $next + $offset);
         }
 
         $this->recordAddedProgress($phase, $ids);

@@ -16,7 +16,6 @@ use App\Sharing\Exceptions\ShareProposalUnavailable;
 use App\Sharing\Exceptions\ShareQuotaReached;
 use App\Sharing\Exceptions\ShareRefreshRefused;
 use App\Sharing\Models\Share;
-use App\Sharing\Models\ShareAudit;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Models\ShareInstallation;
@@ -172,7 +171,7 @@ final readonly class ShareGrantWriter
     {
         ShareMember::createMany($share, $consumed);
 
-        ShareAudit::create($share, $type, ActorReference::of($owner), null);
+        $share->createShareAudit($type, ActorReference::of($owner), null);
     }
 
     /**

@@ -9,7 +9,6 @@ use App\Actors\Contracts\ActorBatchLabelProvider;
 use App\Inboxes\Contracts\InboxRepository;
 use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
-use App\Inboxes\Models\InboxMemberSet;
 use App\Resolvers\Inboxes\InboxMemberSetResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Lock;
@@ -56,7 +55,7 @@ final readonly class InboxMembershipService
         $existing = $this->inboxes->oldestWithExactly($members);
 
         if ($existing !== null) {
-            InboxMemberSet::create($key, $existing);
+            $existing->createInboxMemberSet($key);
 
             return $existing;
         }
@@ -84,7 +83,7 @@ final readonly class InboxMembershipService
             $inbox->createInboxMember($actor, $this->clock->now());
         }
 
-        InboxMemberSet::create($key, $inbox);
+        $inbox->createInboxMemberSet($key);
 
         return $inbox;
     }

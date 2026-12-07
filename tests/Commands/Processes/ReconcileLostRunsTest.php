@@ -47,7 +47,7 @@ final class ReconcileLostRunsTest extends TestCase
         $admission = $admissions->admit('cat composer.json', ShellDialect::Bash, $context, 'key-1');
         $this->run = ProcessRun::query()->withoutGlobalScopes()->findOrFail($admission->runId());
         $this->run->consumeFor('test-key', (string) config('app.key'));
-        $this->segment = SegmentRun::create($this->run, new SegmentKey(1, 1, 'cat'));
+        $this->segment = $this->run->createSegmentRun(new SegmentKey(1, 1, 'cat'));
         $this->segment->start('host', 1);
     }
 

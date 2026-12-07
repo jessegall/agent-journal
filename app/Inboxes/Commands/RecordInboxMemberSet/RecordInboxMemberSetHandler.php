@@ -7,7 +7,6 @@ namespace App\Inboxes\Commands\RecordInboxMemberSet;
 use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
-use App\Inboxes\Models\InboxMemberSet;
 use App\Resolvers\Inboxes\InboxMemberSetResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Bind;
@@ -45,7 +44,7 @@ final readonly class RecordInboxMemberSetHandler implements CommandHandler
         $key = InboxMemberGroup::of($actors)->key();
 
         if (! InboxMemberSetResolver::option($key)->exists()) {
-            InboxMemberSet::create($key, $inbox);
+            $inbox->createInboxMemberSet($key);
         }
     }
 }

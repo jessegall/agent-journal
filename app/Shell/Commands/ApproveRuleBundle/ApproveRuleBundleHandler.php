@@ -11,7 +11,6 @@ use App\Resolvers\Shell\ModuleRuleBundleResolver;
 use App\Shell\Dtos\RuleBundle;
 use App\Shell\Events\BundleActivated;
 use App\Shell\Exceptions\ApprovalRefused;
-use App\Shell\Models\ModuleRuleBundle;
 use App\Shell\ShellRuleRegistry;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;
@@ -45,7 +44,7 @@ final readonly class ApproveRuleBundleHandler implements CommandHandler
     {
         $bundle = $this->installedBundle($command);
         $project = $this->projects->find();
-        ModuleRuleBundle::create($project, $bundle, $command->actor());
+        $project->createModuleRuleBundle($bundle, $command->actor());
         $approval = $this->bundle->forBundle($project, $bundle)->one()->resolve();
 
         yield BundleActivated::forApproval($approval)->afterCommit();

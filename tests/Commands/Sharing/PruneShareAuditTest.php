@@ -70,12 +70,7 @@ final class PruneShareAuditTest extends SharingTestCase
 
     private function audit(Share $share, ShareAuditType $type): void
     {
-        ShareAudit::create(
-            $share,
-            $type,
-            $type->isRead() ? ActorReference::system() : TestActorFactory::userIdentity(9),
-            null,
-        );
+        $share->createShareAudit($type, $type->isRead() ? ActorReference::system() : TestActorFactory::userIdentity(9), null);
     }
 
     private function prune(): AuditPruning

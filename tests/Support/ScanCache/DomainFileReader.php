@@ -37,6 +37,24 @@ final class DomainFileReader
     }
 
     /**
+     * The relation API files under the folders, which tools/refactoring/relation-traits.php writes.
+     *
+     * @param  list<string>  $folders
+     * @return list<string>
+     */
+    public static function generatedIn(array $folders): array
+    {
+        $files = array_merge(...array_map(self::allIn(...), array_values(array_filter($folders, is_dir(...)))));
+
+        return array_values(array_filter($files, self::isGeneratedPhp(...)));
+    }
+
+    private static function isGeneratedPhp(string $file): bool
+    {
+        return pathinfo($file, PATHINFO_EXTENSION) === 'php' && str_contains($file, '/Models/Concerns/Api/');
+    }
+
+    /**
      * Whether the file is PHP a person wrote: the relation API that tools/refactoring/relation-traits.php writes into
      * Models/Concerns/Api is left to PHPStan alone.
      */

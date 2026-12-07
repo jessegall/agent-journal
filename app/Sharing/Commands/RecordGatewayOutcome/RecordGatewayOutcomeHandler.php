@@ -17,7 +17,6 @@ use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Exceptions\GatewayLeaseRefused;
 use App\Sharing\Models\Share;
-use App\Sharing\Models\ShareAudit;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayEndpoint;
 use App\Sharing\Models\ShareGatewayOperation;
@@ -43,7 +42,6 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
 
         #[Resolver]
         private ShareGatewayOperationResolver $operation,
-
 
         #[Resolver]
         private ShareResolver $shareResolver,
@@ -83,7 +81,7 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
 
         foreach ($shares as $share) {
             $share->activate();
-            ShareAudit::create($share, ShareAuditType::Activated, ActorReference::system(), null);
+            $share->createShareAudit(ShareAuditType::Activated, ActorReference::system(), null);
         }
 
         if (! $this->shareResolver->hasAnyLiveOn($configuration->id)->resolve()) {
@@ -107,12 +105,7 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
 
             $share->failActivation();
 
-            ShareAudit::create(
-                $share,
-                ShareAuditType::ActivationFailed,
-                ActorReference::system(),
-                'gateway_open_failed',
-            );
+            $share->createShareAudit(ShareAuditType::ActivationFailed, ActorReference::system(), 'gateway_open_failed');
         }
     }
 

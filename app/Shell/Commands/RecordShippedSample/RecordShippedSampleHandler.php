@@ -11,7 +11,6 @@ use App\Bus\Contracts\CommandHandler;
 use App\Processes\Dtos\CapturedChunk;
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
-use App\Processes\Models\SegmentRun;
 use App\Processes\OutputRecorder;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Shell\ShellRequestResolver;
@@ -46,7 +45,6 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
         #[Resolver]
         private ProcessRunResolver $run,
 
-
         // ----------[ Dependencies ]----------
 
         private OutputRecorder $recorder,
@@ -76,7 +74,7 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
         $sample = $command->sample;
         $run = $this->run->forAnyoneWithId($runId)->one()->resolve();
         $bytes = $reader->outputOf($sample);
-        $segment = SegmentRun::create($run, new SegmentKey(1, 1, $reader->invocation));
+        $segment = $run->createSegmentRun(new SegmentKey(1, 1, $reader->invocation));
         $segment->start('shipped');
         $this->recorder->append(new CapturedChunk($segment, OutputStream::Stdout, $bytes, CarbonImmutable::now()));
         $segment->finishProcess($sample->end());

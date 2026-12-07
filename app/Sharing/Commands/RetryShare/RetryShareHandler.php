@@ -10,7 +10,6 @@ use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Models\Share;
-use App\Sharing\Models\ShareAudit;
 use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Support\ShareSummary;
 use App\Support\Resolver\Attributes\Resolver;
@@ -42,7 +41,7 @@ final readonly class RetryShareHandler extends SharingCommandHandler
         $share->retryOpening();
 
         $this->queueOpen($share);
-        ShareAudit::create($share, ShareAuditType::Retried, $owner, null);
+        $share->createShareAudit(ShareAuditType::Retried, $owner, null);
 
         return $share->summary;
     }

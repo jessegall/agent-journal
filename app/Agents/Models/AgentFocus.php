@@ -47,12 +47,13 @@ final class AgentFocus extends JournalModel
     // ----------[ Constructors ]----------
 
     /**
-     * A new, unsaved focus of an agent that focuses on nothing yet.
+     * The focus of an agent that focused on nothing yet, on the record.
      */
-    public static function create(string $agentId): self
+    public static function create(string $agentId, RecordIdentity $record): self
     {
         $focus = new self();
         $focus->agent_id = $agentId;
+        $focus->moveTo($record);
 
         return $focus;
     }
@@ -76,14 +77,11 @@ final class AgentFocus extends JournalModel
     }
 
     /**
-     * Takes the record out of focus; a focus on another record, or on nothing, is left as it is.
+     * Takes the focused record out of focus, leaving the agent focused on nothing.
      */
-    public function clear(RecordIdentity $record): void
+    public function remove(): void
     {
-        if (! $this->exists || ! $this->holds($record)) {
-            return;
-        }
-
+        $record = $this->record;
         $this->delete();
         $this->raise(new AgentFocusCleared($this->agent_id, $record));
     }

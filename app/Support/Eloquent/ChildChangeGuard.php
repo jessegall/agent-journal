@@ -9,10 +9,12 @@ use App\Support\Eloquent\Exceptions\ChildChangedOutsideParent;
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\Relation;
 
 /**
- * Checks that a child row is made and deleted only by its parent model; a root model changes freely.
+ * Checks that a child row is made and deleted only through its parent's generated relation API; a root model, and a
+ * child row that points at no parent, change freely.
  */
 final class ChildChangeGuard
 {
@@ -22,11 +24,23 @@ final class ChildChangeGuard
     private const int DEPTH = 32;
 
     /**
-     * Whether a model class is a parent of a child class, by "parent>child".
+     * The folder the relation API generator writes into.
+     */
+    private const string GENERATED = '/Models/Concerns/Api/';
+
+    /**
+     * Whether a model class declares a relation to a child class, by "parent>child".
      *
      * @var array<string, bool>
      */
     private array $parents = [];
+
+    /**
+     * The columns that point a child class at its parents, by child class.
+     *
+     * @var array<string, list<string>>
+     */
+    private array $parentKeys = [];
 
     public function __construct(private readonly bool $isEnabled) {}
 
@@ -53,27 +67,30 @@ final class ChildChangeGuard
      */
     private function assertChangedByParent(JournalModel $child, ChildChange $change): void
     {
-        if (! $this->isEnabled || $child->isRoot()) {
+        if (! $this->isEnabled || $child->isRoot() || $this->pointsAtNoParent($child)) {
             return;
         }
 
-        $caller = $this->callerOf($child);
+        $callSite = $this->callSiteOf($child);
 
-        if (! $this->isParent($caller, $child)) {
-            throw ChildChangedOutsideParent::by($caller, $child, $change);
+        if (! str_contains($callSite, self::GENERATED)) {
+            throw ChildChangedOutsideParent::by($callSite, $child, $change);
         }
     }
 
     /**
-     * The first class up the calls that is neither the child, this guard, the journal's base model nor Laravel.
+     * The file that called into the child: the line just above the first call that is neither the child's, this
+     * guard's, the journal's base model's nor Laravel's.
      */
-    private function callerOf(JournalModel $child): string
+    private function callSiteOf(JournalModel $child): string
     {
-        foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, self::DEPTH) as $call) {
+        $calls = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, self::DEPTH);
+
+        foreach ($calls as $index => $call) {
             $class = $call['class'] ?? '';
 
-            if ($class !== '' && ! $this->isPassedOver($class, $child)) {
-                return $class;
+            if ($index > 0 && ! $this->isPassedOver($class, $child)) {
+                return $calls[$index - 1]['file'] ?? '';
             }
         }
 
@@ -88,23 +105,54 @@ final class ChildChangeGuard
             || str_starts_with($class, 'Illuminate\\');
     }
 
-    private function isParent(string $caller, JournalModel $child): bool
+    /**
+     * Whether every column that points the child at a parent is empty, as for an audit of the sharing setup that no
+     * share holds.
+     */
+    private function pointsAtNoParent(JournalModel $child): bool
     {
-        $key = $caller.'>'.$child::class;
+        $keys = $this->parentKeys[$child::class] ??= $this->parentKeysOf($child);
 
-        return $this->parents[$key] ??= $this->declaresRelationTo($caller, $child);
+        return $keys !== [] && array_all($keys, static fn (string $key) => $child->getAttribute($key) === null);
     }
 
-    private function declaresRelationTo(string $caller, JournalModel $child): bool
+    /**
+     * @return list<string>
+     */
+    private function parentKeysOf(JournalModel $child): array
     {
-        if (! Reflector::extendsType($caller, Model::class)) {
-            return false;
+        $keys = [];
+
+        foreach (array_filter(Reflector::of($child)->methods(), self::isRelation(...)) as $method) {
+            $relation = $method->invokeOn($child);
+
+            if ($relation instanceof BelongsTo && $this->isParent($relation->getRelated()::class, $child)) {
+                $keys[] = $relation->getForeignKeyName();
+            }
         }
 
-        $parent = Reflector::of($caller)->newInstanceWithoutConstructor();
-        $relations = array_filter(Reflector::of($caller)->methods(), self::isRelation(...));
+        return $keys;
+    }
 
-        return array_any($relations, static fn (ReflectedMethod $relation) => self::relatedOf($relation, $parent) === $child::class);
+    /**
+     * @param  class-string<Model>  $parent
+     */
+    private function isParent(string $parent, JournalModel $child): bool
+    {
+        $key = $parent.'>'.$child::class;
+
+        return $this->parents[$key] ??= $this->declaresRelationTo($parent, $child);
+    }
+
+    /**
+     * @param  class-string<Model>  $parent
+     */
+    private function declaresRelationTo(string $parent, JournalModel $child): bool
+    {
+        $model = Reflector::of($parent)->newInstanceWithoutConstructor();
+        $relations = array_filter(Reflector::of($parent)->methods(), self::isRelation(...));
+
+        return array_any($relations, static fn (ReflectedMethod $relation) => self::relatedOf($relation, $model) === $child::class);
     }
 
     private static function isRelation(ReflectedMethod $method): bool

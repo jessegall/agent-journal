@@ -72,7 +72,7 @@ final readonly class MoveOutputHandler implements CommandHandler
      */
     private function moveNumberedOutput(ProcessRun $run, Option $numbered): int
     {
-        $output = $numbered->getOrCall(static fn () => ProcessOutput::create($run));
+        $output = $numbered->getOrCall(static fn () => $run->createProcessOutput());
         $output->moveOn($run->foreground_seconds);
 
         return $output->number;

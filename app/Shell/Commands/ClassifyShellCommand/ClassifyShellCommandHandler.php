@@ -6,7 +6,6 @@ namespace App\Shell\Commands\ClassifyShellCommand;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\CurrentProject;
-use App\Projects\Models\Project;
 use App\Projects\SelectedProject;
 use App\Resolvers\Shell\ShellCommandClassificationResolver;
 use App\Shell\Models\ShellCommandClassification;
@@ -44,20 +43,10 @@ final readonly class ClassifyShellCommandHandler implements CommandHandler
             return $earlier->id;
         }
 
-        $project = $this->classifyingProject();
-
-        return ShellCommandClassification::create($project, $command->program, $command->group, $dispatcher)->id;
-    }
-
-    /**
-     * The project a new classification is filed under: an agent in scratch has none.
-     */
-    private function classifyingProject(): Project|null
-    {
         if ($this->projects->selection()->isForUnassignedAgent()) {
-            return null;
+            return ShellCommandClassification::createWithoutProject($command->program, $command->group, $dispatcher)->id;
         }
 
-        return $this->project->find();
+        return $this->project->find()->createShellCommandClassification($command->program, $command->group, $dispatcher)->id;
     }
 }

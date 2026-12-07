@@ -12,7 +12,6 @@ use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\PositionPurpose;
 use App\Processes\Models\ReaderPosition;
 use App\Processes\Models\SegmentRun;
-use App\Support\Resolver\Attributes\Resolver;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -35,7 +34,6 @@ final readonly class LiveReader
     public function __construct(
 
         // ----------[ Resolvers ]----------
-
 
         // ----------[ Dependencies ]----------
 
@@ -60,7 +58,7 @@ final readonly class LiveReader
 
         $reader = $pairs[0]->reader;
 
-        ReaderPosition::create($segment, $reader, PositionPurpose::Live, new ReaderCheckpoint());
+        $reader->createReaderPosition($segment, PositionPurpose::Live, new ReaderCheckpoint());
 
         $position = $segment->positionFor($reader, PositionPurpose::Live);
 

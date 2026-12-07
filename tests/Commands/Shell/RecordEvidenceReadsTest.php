@@ -113,7 +113,7 @@ final class RecordEvidenceReadsTest extends TestCase
                 projectId: $this->request->project_id,
             ),
         );
-        $segment = SegmentRun::create($run, new SegmentKey(1, 1, self::OPERATION));
+        $segment = $run->createSegmentRun(new SegmentKey(1, 1, self::OPERATION));
         $segment->start('host', 1);
         $recorder = $this->app->make(OutputRecorder::class);
         $now = CarbonImmutable::now();

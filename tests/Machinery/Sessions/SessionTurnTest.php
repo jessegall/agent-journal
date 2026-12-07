@@ -63,9 +63,9 @@ final class SessionTurnTest extends TestCase
     {
         $turn = SessionTurn::create($this->request()) ?? $this->fail('No turn was reserved.');
 
-        TurnOriginReceipt::create($turn, 'message:1');
-        TurnOriginReceipt::create($turn, 'message:1');
-        TurnOriginReceipt::create($turn, 'notice:2');
+        $turn->createTurnOriginReceipt('message:1');
+        $turn->createTurnOriginReceipt('message:1');
+        $turn->createTurnOriginReceipt('notice:2');
 
         $this->assertSame(['message:1', 'notice:2'], TurnOriginReceipt::query()->where('turn_id', $turn->id)->orderBy('id')->pluck('origin_key')->all());
     }

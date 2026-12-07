@@ -58,8 +58,8 @@ trait TaskWaitsApi
     /**
      * Makes a task dependency of the record through TaskDependency::create.
      */
-    public function createTaskDependency(\App\Actors\ActorReference $actor): TaskDependency
+    public function createTaskDependency(\Domain\Tasks\Models\Task $prerequisite, \App\Actors\ActorReference $actor): TaskDependency
     {
-        return TaskDependency::create($this, $this, $actor);
+        return TaskDependency::create($this, $prerequisite, $actor);
     }
 }

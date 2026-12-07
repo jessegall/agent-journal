@@ -33,7 +33,7 @@ trait ProcessRunAttemptOutcomeApi
      */
     public function createRunOutcome(\App\Processes\Enums\RunLogicalResult $result, \App\Processes\Enums\RunResultSource $source): RunOutcome
     {
-        return RunOutcome::create($this, $this->getKey(), $result, $source);
+        return RunOutcome::create($this, $this->attempt_id, $result, $source);
     }
 
     /**

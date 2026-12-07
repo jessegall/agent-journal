@@ -21,11 +21,10 @@ final readonly class RunOutcomeRecorder
     public function record(ProcessRun $run, RunLogicalResult $result, RunResultSource $source): void
     {
         $locked = ProcessRunResolver::lockedForAnyActor($run->id)->resolve();
-        $attemptId = $locked->attempt_id;
 
         $locked->outcome()
             ->map(fn (RunOutcome $outcome) => $this->settle($outcome, $result, $source))
-            ->getOrCall(fn () => RunOutcome::create($locked, $attemptId, $result, $source));
+            ->getOrCall(fn () => $locked->createRunOutcome($result, $source));
     }
 
     private function settle(RunOutcome $kept, RunLogicalResult $result, RunResultSource $source): RunOutcome

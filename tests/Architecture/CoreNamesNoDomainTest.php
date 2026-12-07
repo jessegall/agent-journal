@@ -26,12 +26,13 @@ final class CoreNamesNoDomainTest extends TestCase
         $this->assertNoResults(trim($output), self::HOW_TO_FIX.$output);
     }
 
-    public function test_a_domain_name_is_reported_in_core_and_skipped_in_composition_and_generated_files(): void
+    public function test_a_domain_name_is_reported_in_core_and_its_relation_api_and_skipped_in_composition_and_generated_caches(): void
     {
         preg_match_all('/^(\S+):(\d+)\t/m', $this->checkOutput(base_path(self::FIXTURE)), $found, PREG_SET_ORDER);
 
         $this->assertSame(
             [
+                'app/Records/Models/Concerns/Api/RecordThingsApi.php:7',
                 'app/Support/ConversationItem.php:7',
                 'app/Support/ConversationItem.php:8',
                 'app/Support/ConversationItem.php:10',

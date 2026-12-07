@@ -46,7 +46,7 @@ final class RunEventSink implements RunEventsContract
             return;
         }
 
-        $this->segments[$segment->name()] = SegmentRun::create($this->run, $segment);
+        $this->segments[$segment->name()] = $this->run->createSegmentRun($segment);
     }
 
     public function started(SegmentKey $segment, int $pid, string $host): void

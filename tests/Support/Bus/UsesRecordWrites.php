@@ -43,6 +43,6 @@ trait UsesRecordWrites
     {
         $actor = ActorReference::of($this->journal->ownerUser());
 
-        return ShellCommandClassification::create($project, $program, ShellCommandGroup::Tool, $actor);
+        return $project->createShellCommandClassification($program, ShellCommandGroup::Tool, $actor);
     }
 }

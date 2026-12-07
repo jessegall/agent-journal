@@ -199,7 +199,7 @@ final readonly class RuleProposalApprover
         OwnerApproval $approval,
     ): ClassificationRule {
         $existing = $this->rule->forRule($proposal->project, $declaration->payload)->optional()->resolve();
-        $classification = $existing->getOrCall(fn (): ClassificationRule => ClassificationRule::create($proposal->project, $declaration->payload));
+        $classification = $existing->getOrCall(fn (): ClassificationRule => $proposal->project->createClassificationRule($declaration->payload));
         $classification->assertExpectedRevision($approval->expectedActiveRevision);
 
         return $classification;

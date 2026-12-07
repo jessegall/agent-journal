@@ -7,7 +7,6 @@ namespace App\Shell\Commands\OpenShellRequest;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\SelectedProject;
 use App\Resolvers\Shell\ShellRequestResolver;
-use App\Shell\Models\ShellRequest;
 use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class OpenShellRequestHandler implements CommandHandler
@@ -36,6 +35,6 @@ final readonly class OpenShellRequestHandler implements CommandHandler
             return $open->get()->getKey();
         }
 
-        return ShellRequest::create($this->projects->find(), $actor, $command)->getKey();
+        return $this->projects->find()->createShellRequest($actor, $command)->getKey();
     }
 }

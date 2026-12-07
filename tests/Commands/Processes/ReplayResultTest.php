@@ -59,10 +59,7 @@ final class ReplayResultTest extends TestCase
             ReplayRefused::class,
         );
 
-        $running = SegmentRun::create(
-            ProcessRun::query()->withoutGlobalScopes()->findOrFail($evidence->process_run_id),
-            new SegmentKey(2, 1, 'acme verify'),
-        );
+        $running = ProcessRun::query()->withoutGlobalScopes()->findOrFail($evidence->process_run_id)->createSegmentRun(new SegmentKey(2, 1, 'acme verify'));
         $this->assertThrows(
             fn () => $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(new ReplayResultCommand($running->id)),
             ReplayRefused::class,

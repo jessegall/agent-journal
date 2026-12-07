@@ -26,7 +26,7 @@ final readonly class RoutineUpdateDelivery
     {
         $this->assertInput($run, $type, $input);
         $stored = $this->payload->freezeInput($input, $type->version);
-        $update = RoutineUpdate::accept($run->id, $messageKey, $type, $stored);
+        $update = $run->acceptRoutineUpdate($messageKey, $type, $stored);
 
         if ($update->wasRecentlyCreated) {
             $this->queue->resume($run->id);

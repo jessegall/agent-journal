@@ -8,7 +8,6 @@ use App\Access\Contracts\SharePolicy;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Models\ShareGatewayConfiguration;
-use App\Sharing\Models\SharePreview;
 use App\Sharing\Support\SavedSharePreview;
 use App\Sharing\Support\Share\ShareBudget;
 use App\Sharing\Support\Share\ShareScopeFinder;
@@ -42,7 +41,7 @@ final readonly class SaveSharePreviewHandler extends SharingCommandHandler
 
         $candidates = $this->scope->discover($root, ShareBudget::forPreview($this->meter));
         $selection = $candidates->selection($command->selectedIds);
-        $preview = SharePreview::create($owner->actorId(), $root, $selection, $configuration);
+        $preview = $configuration->createSharePreview($owner->actorId(), $root, $selection);
 
         return new SavedSharePreview($preview->id, $preview->checksum, $candidates);
     }

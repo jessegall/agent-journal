@@ -94,7 +94,7 @@ final readonly class ReserveSessionHandler implements CommandHandler
      */
     private function opened(Agent $agent, SessionOptions $options, StartProfilePin $pin, StartPolicy $policy): AgentSession
     {
-        $session = AgentSession::create($agent, $options, $pin);
+        $session = $agent->createAgentSession($options, $pin);
         $session->createSessionPolicy($policy);
 
         foreach ($agent->desiredWorkspaces() as $index => $workspace) {

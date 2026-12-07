@@ -52,7 +52,7 @@ final readonly class PruneShareAuditHandler extends SharingCommandHandler
             $audit->prune();
         }
 
-        ShareAudit::create(null, ShareAuditType::AuditPruned, ActorReference::system(), (string) count($batch));
+        ShareAudit::createWithoutShare(ShareAuditType::AuditPruned, ActorReference::system(), (string) count($batch));
 
         return new AuditPruning(count($batch), count($due) > self::MOST_PER_RUN);
     }

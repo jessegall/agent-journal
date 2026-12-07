@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Agents\Commands\RecordAgentStopped;
 
 use App\Agents\Models\Agent;
-use App\Agents\Models\AgentStop;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
 use App\Support\Resolver\Attributes\Bind;
@@ -28,6 +27,6 @@ final readonly class RecordAgentStoppedHandler implements CommandHandler
     {
         $agent = $this->agent->resolve();
 
-        AgentStop::create($command->turnId, $agent, $command->stack->sessionId);
+        $agent->createAgentStop($command->turnId, $command->stack->sessionId);
     }
 }

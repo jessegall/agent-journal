@@ -17,7 +17,6 @@ use App\Sharing\Exceptions\ShareReadRefused;
 use App\Sharing\Exceptions\UnknownShareRecordType;
 use App\Sharing\Exceptions\UnknownShareRelation;
 use App\Sharing\Models\Share;
-use App\Sharing\Models\ShareAudit;
 use App\Sharing\Support\OwnerSharePolicy;
 use App\Sharing\Support\ReadPermitIssuer;
 use App\Sharing\Support\Share\ShareBudget;
@@ -48,7 +47,6 @@ final readonly class ReadShareHandler extends SharingCommandHandler
     public function __construct(
 
         // ----------[ Resolvers ]----------
-
 
         #[Resolver]
         private ShareResolver $share,
@@ -238,7 +236,7 @@ final readonly class ReadShareHandler extends SharingCommandHandler
 
     private function deny(Share $share, string $reason): SharedPage
     {
-        ShareAudit::create($share, ShareAuditType::ReadRefused, ActorReference::system(), $reason);
+        $share->createShareAudit(ShareAuditType::ReadRefused, ActorReference::system(), $reason);
 
         return SharedPage::refused();
     }
@@ -270,7 +268,7 @@ final readonly class ReadShareHandler extends SharingCommandHandler
         ReadShareCommand $command,
     ): SharedPage {
         $page = $this->read($share, $path->target($root), $path, $command);
-        ShareAudit::create($share, ShareAuditType::ReadAllowed, ActorReference::system(), null);
+        $share->createShareAudit(ShareAuditType::ReadAllowed, ActorReference::system(), null);
 
         return $page;
     }

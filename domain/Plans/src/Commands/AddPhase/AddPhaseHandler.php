@@ -34,6 +34,6 @@ final readonly class AddPhaseHandler extends PlanCommandHandler
         $plan->assertNotUnderReview();
         $plan->currentApproval?->markHistorical();
 
-        return Phase::create($plan, $command->title);
+        return $plan->createPhase($command->title);
     }
 }

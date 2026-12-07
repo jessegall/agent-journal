@@ -144,10 +144,7 @@ final class SettleSampleTest extends TestCase
 
     private function segment(string $runId): SegmentRun
     {
-        return SegmentRun::create(
-            ProcessRun::query()->withoutGlobalScopes()->findOrFail($runId),
-            new SegmentKey(1, 1, 'acme verify'),
-        );
+        return ProcessRun::query()->withoutGlobalScopes()->findOrFail($runId)->createSegmentRun(new SegmentKey(1, 1, 'acme verify'));
     }
 
     private function request(): ShellRequest

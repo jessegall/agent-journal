@@ -66,28 +66,26 @@ final class ShareAudit extends JournalModel implements RootModel
      * Appends a fact about one share, or, with no share, about the installation's sharing as a whole, such as a
      * gateway change.
      */
-    public static function create(
-        Share|null $share,
-        ShareAuditType $type,
-        ActorReference $actor,
-        string|null $reasonCode,
-    ): self {
+    public static function create(Share $share, ShareAuditType $type, ActorReference $actor, string|null $reasonCode): self
+    {
         $audit = new self();
-        $audit->type = $type;
-        $audit->actor_type = $actor->type;
-        $audit->actor_id = $actor->id;
-        $audit->reason_code = $reasonCode;
-        $audit->share_id = $share?->id;
-        $audit->save();
+        $audit->share_id = $share->id;
+        $audit->record($type, $actor, $reasonCode);
 
         return $audit;
     }
 
-    // ----------[ Mutations ]----------
-
     /**
-     * The record is past its retention and is removed for good.
+     * An audit of the sharing setup as a whole, such as the gateway or the prune, which no share holds.
      */
+    public static function createWithoutShare(ShareAuditType $type, ActorReference $actor, string|null $reasonCode): self
+    {
+        $audit = new self();
+        $audit->record($type, $actor, $reasonCode);
+
+        return $audit;
+    }
+
     public function prune(): void
     {
         $this->delete();
@@ -207,5 +205,14 @@ final class ShareAudit extends JournalModel implements RootModel
     public function share(): BelongsTo
     {
         return $this->belongsTo(Share::class, 'share_id');
+    }
+
+    private function record(ShareAuditType $type, ActorReference $actor, string|null $reasonCode): void
+    {
+        $this->type = $type;
+        $this->actor_type = $actor->type;
+        $this->actor_id = $actor->id;
+        $this->reason_code = $reasonCode;
+        $this->save();
     }
 }

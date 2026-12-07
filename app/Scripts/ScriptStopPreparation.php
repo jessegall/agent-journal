@@ -12,7 +12,6 @@ use App\Processes\Dtos\StopPreparationRequest;
 use App\Profiles\Dtos\ProfileScript;
 use App\Profiles\Enums\ProfileRunStatus;
 use App\Profiles\Models\ProfileRun;
-use App\Profiles\Models\ProfileStepResult;
 use App\Scripts\Contracts\ProfileScriptReader;
 use App\Scripts\Contracts\ScriptChecker as ScriptCheckerContract;
 use App\Scripts\Data\CompiledScript;
@@ -132,7 +131,7 @@ final readonly class ScriptStopPreparation implements StopPlanner
             }
 
             if (! $run->hasRecordedStep($step)) {
-                ProfileStepResult::create($run, $step, $outcome);
+                $run->createProfileStepResult($step, $outcome);
             }
 
             $evidence = (string) $outcome->evidence;

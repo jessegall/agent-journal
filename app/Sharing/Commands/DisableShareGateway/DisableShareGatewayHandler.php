@@ -22,7 +22,6 @@ use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\ShareEnding;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Locks the installation, the configuration and its unended shares by id; revokes every one of them, then cancels the
@@ -46,7 +45,6 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
         #[Lock]
         private ShareGatewayOperationResolver $operation,
 
-
         #[Lock]
         private ShareResolver $share,
 
@@ -67,7 +65,7 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
         $this->closeAffected($configuration, $owner);
 
         $configuration->disable();
-        ShareAudit::create(null, ShareAuditType::GatewayChanged, $owner, 'disabled');
+        ShareAudit::createWithoutShare(ShareAuditType::GatewayChanged, $owner, 'disabled');
 
         return $configuration->to_configuration;
     }

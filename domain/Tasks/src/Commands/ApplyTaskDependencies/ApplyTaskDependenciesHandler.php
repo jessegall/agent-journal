@@ -62,7 +62,7 @@ final readonly class ApplyTaskDependenciesHandler extends TaskCommandHandler
             );
 
             $this->rules->assertNoCycle($dependent, $prerequisite);
-            $wait = TaskDependency::create($dependent, $prerequisite, $actor);
+            $wait = $dependent->createTaskDependency($prerequisite, $actor);
             $wait->createTaskDependencyHistory(TaskDependencyChange::Added, $actor, null, $batchId);
         }
 

@@ -98,7 +98,7 @@ final class OutputRecorderCaptureTest extends TestCase
     private function segment(): SegmentRun
     {
         $run = ProcessRun::create(ActorReference::system(), TestRunAdmissionFactory::of());
-        $segment = SegmentRun::create($run, new SegmentKey(1, 1, 'head'));
+        $segment = $run->createSegmentRun(new SegmentKey(1, 1, 'head'));
         $segment->start('host', 1);
         $segment->finishProcess(SegmentEnd::exited(0));
 

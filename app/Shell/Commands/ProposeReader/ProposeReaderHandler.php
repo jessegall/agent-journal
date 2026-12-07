@@ -15,7 +15,6 @@ use App\Shell\Exceptions\ReaderProposalRefused;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\ShellRequest;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Writes a draft reader revision for the request's declaration revision, after checking the definition against the
@@ -32,7 +31,6 @@ final readonly class ProposeReaderHandler implements CommandHandler
 
         #[Lock]
         private ShellRequestResolver $request,
-
 
         // ----------[ Dependencies ]----------
 
@@ -60,7 +58,7 @@ final readonly class ProposeReaderHandler implements CommandHandler
 
         $label = $contracts[0]->output->label();
 
-        return ReaderRevision::create($request, $declaration->revision, $label, $command->definition, $actor);
+        return $request->createReaderRevision($declaration->revision, $label, $command->definition, $actor);
     }
 
     private function assertCanPropose(ShellRequest $request, ActorReference $actor): void

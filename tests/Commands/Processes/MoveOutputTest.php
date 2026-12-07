@@ -9,7 +9,6 @@ use App\Processes\Commands\MoveOutput\MoveOutputCommand;
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Exceptions\MoveRefused;
 use App\Processes\Exceptions\OutputNumberUnknown;
-use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
 use App\Processes\ProcessOutputAccess;
 use App\Resolvers\Processes\ProcessOutputResolver;
@@ -32,7 +31,7 @@ final class MoveOutputTest extends TestCase
     public function test_a_numbered_run_replies_the_same_number_when_the_move_is_requested_again(): void
     {
         $run = $this->journal->owner()->agent('Runner')->actAs('Runner')->createProcessRun('Read', 'cat composer.json');
-        $output = ProcessOutput::create($run);
+        $output = $run->createProcessOutput();
         $output->moveOn(10);
 
         $this->assertSame($output->number, $this->app->make(CommandBus::class)->run(new MoveOutputCommand($run->id))->get());
@@ -45,7 +44,7 @@ final class MoveOutputTest extends TestCase
             ->runningSegment('Tests', new SegmentKey(1, 1, 'php'))
             ->processRunCalled('Tests');
         $run->recordSpawn();
-        $number = ProcessOutput::create($run)->number;
+        $number = $run->createProcessOutput()->number;
         $bus = $this->app->make(CommandBus::class);
 
         $this->journal->assertNoFrame('Runner', $this->outputState($run, $number));
@@ -61,8 +60,8 @@ final class MoveOutputTest extends TestCase
     public function test_numbers_rise_and_are_never_given_twice(): void
     {
         $journal = $this->journal->owner()->agent('Runner')->actAs('Runner');
-        $first = ProcessOutput::create($journal->createProcessRun('Read', 'cat composer.json'))->number;
-        $second = ProcessOutput::create($journal->createProcessRun('List', 'ls'))->number;
+        $first = $journal->createProcessRun('Read', 'cat composer.json')->createProcessOutput()->number;
+        $second = $journal->createProcessRun('List', 'ls')->createProcessOutput()->number;
 
         $this->assertGreaterThan($first, $second);
     }
@@ -82,7 +81,7 @@ final class MoveOutputTest extends TestCase
     public function test_an_unknown_number_and_another_actors_number_are_refused_alike(): void
     {
         $journal = $this->journal->owner()->agent('Runner')->agent('Peer')->actAs('Runner');
-        $number = ProcessOutput::create($journal->createProcessRun('Read', 'cat composer.json'))->number;
+        $number = $journal->createProcessRun('Read', 'cat composer.json')->createProcessOutput()->number;
         $access = $this->app->make(ProcessOutputAccess::class);
 
         $this->assertSame($number, ProcessOutputResolver::forRun($access->runOf($number)->id)->optional()->resolve()->getOrElse(null)?->number);

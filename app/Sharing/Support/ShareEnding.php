@@ -11,7 +11,6 @@ use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Models\Share;
-use App\Sharing\Models\ShareAudit;
 use App\Sharing\Models\ShareGatewayOperation;
 use App\Support\Resolver\Attributes\Resolver;
 
@@ -88,7 +87,7 @@ final readonly class ShareEnding
             return false;
         }
 
-        ShareAudit::create($share, $type, $actor, null);
+        $share->createShareAudit($type, $actor, null);
 
         return true;
     }

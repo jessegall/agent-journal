@@ -31,9 +31,9 @@ trait AgentFocusApi
     /**
      * Makes a agent focus of the record through AgentFocus::create.
      */
-    public function createAgentFocus(): AgentFocus
+    public function createAgentFocus(\App\Support\Data\RecordIdentity $record): AgentFocus
     {
-        return AgentFocus::create($this->getKey());
+        return AgentFocus::create($this->getKey(), $record);
     }
 
     /**
@@ -41,6 +41,6 @@ trait AgentFocusApi
      */
     public function deleteAgentFocus(): void
     {
-        $this->focus()->firstOrFail()->delete();
+        $this->focus()->firstOrFail()->remove();
     }
 }

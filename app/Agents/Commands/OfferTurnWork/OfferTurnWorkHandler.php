@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\OfferTurnWork;
 
-use App\Support\Resolver\Attributes\Bind;
-use App\Resolvers\Agents\AgentSessionResolver;
 use App\Bus\Contracts\CommandHandler;
-use App\Sessions\Models\TurnOriginReceipt;
+use App\Resolvers\Agents\AgentSessionResolver;
+use App\Support\Resolver\Attributes\Bind;
 
 final readonly class OfferTurnWorkHandler implements CommandHandler
 {
@@ -34,7 +33,7 @@ final readonly class OfferTurnWorkHandler implements CommandHandler
         $turn = $found->get();
 
         foreach ($command->originKeys as $originKey) {
-            TurnOriginReceipt::create($turn, $originKey);
+            $turn->createTurnOriginReceipt($originKey);
         }
     }
 }

@@ -85,7 +85,7 @@ final class OutputSummaryWriterTest extends TestCase
 
     private function endedSegment(ProcessRun $run, int $node, string $operation): void
     {
-        $segment = SegmentRun::create($run, new SegmentKey($node, 1, $operation));
+        $segment = $run->createSegmentRun(new SegmentKey($node, 1, $operation));
         $segment->start('host', 1);
         $segment->finishProcess(SegmentEnd::exited(0));
     }
