@@ -23,7 +23,6 @@ return [
         'role' => EventRole::CommandFact,
         'migrated' => false,
         'builders' => [
-            'app/Assignments/StoredAssignmentWriter.php',
             'app/Agents/Commands/RetireAgent/RetireAgentHandler.php',
         ],
     ],

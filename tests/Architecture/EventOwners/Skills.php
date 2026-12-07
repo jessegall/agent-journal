@@ -58,9 +58,7 @@ return [
     SkillReadRequested::class => [
         'role' => EventRole::CommandFact,
         'migrated' => false,
-        'builders' => [
-            'app/Skills/SkillReadRequester.php',
-        ],
+        'builders' => [],
     ],
     SkillGenerationRetired::class => [
         'role' => EventRole::RecordFact,
