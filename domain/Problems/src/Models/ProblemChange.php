@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -26,7 +27,7 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class ProblemChange extends JournalModel
+final class ProblemChange extends JournalModel implements RootModel
 {
     use Linkable;
 

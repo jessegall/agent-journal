@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Records\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Actors\Contracts\ActorVisibility;
 use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Policies\AssignmentPolicy;
@@ -44,7 +45,7 @@ use Illuminate\Database\Eloquent\Relations\MorphPivot;
  */
 #[Table('assignments')]
 #[UsePolicy(AssignmentPolicy::class)]
-final class AssignmentRecord extends MorphPivot implements Identifiable, LockingModel
+final class AssignmentRecord extends MorphPivot implements Identifiable, LockingModel, RootModel
 {
     use BuildsJournalQueries;
     use CountsPivotLoads;

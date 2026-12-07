@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Http\Requests\Log\Data\RequestHeaderData;
 use App\Http\Requests\Log\Data\RequestLogListItemData;
 use App\Http\Requests\Log\Dtos\RecordedRequest;
@@ -42,7 +43,7 @@ use Spatie\LaravelData\DataCollection;
  *
  * @mixin \Eloquent
  */
-final class RequestLogEntry extends JournalModel
+final class RequestLogEntry extends JournalModel implements RootModel
 {
     use Linkable;
 

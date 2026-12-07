@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Records\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Events\NumberGroupRetired;
 use App\Records\Events\NumberTaken;
@@ -26,7 +27,7 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class NumberGroup extends JournalModel
+final class NumberGroup extends JournalModel implements RootModel
 {
     use Linkable;
 

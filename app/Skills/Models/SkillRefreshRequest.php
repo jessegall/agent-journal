@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Mcp\Concerns\Linkable;
 use App\Skills\Events\SkillRefreshPublished;
 use App\Skills\Resources\SkillRefreshRequestResource;
@@ -20,7 +21,7 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class SkillRefreshRequest extends JournalModel
+final class SkillRefreshRequest extends JournalModel implements RootModel
 {
     use Linkable;
 

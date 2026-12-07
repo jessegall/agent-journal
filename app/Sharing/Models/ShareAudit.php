@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Sharing\Enums\ShareAuditActor;
@@ -31,7 +32,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class ShareAudit extends JournalModel
+final class ShareAudit extends JournalModel implements RootModel
 {
     use Linkable;
     use OrdersById;
