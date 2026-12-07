@@ -59,7 +59,7 @@ final readonly class DeliverWaitingQuestionAnswersHandler extends QuestionComman
     }
 
     /**
-     * Tells the agent its question was answered, once, and marks the notice delivered when the agent got it.
+     * Notifies the agent once that its question was answered, and marks the notice delivered when the agent got it.
      */
     private function deliver(QuestionAnswerNotice $notice): void
     {
