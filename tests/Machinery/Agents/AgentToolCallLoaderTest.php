@@ -8,7 +8,7 @@ use App\Agents\Data\AgentToolCallInput;
 use App\Agents\Data\AgentToolCallsInput;
 use App\Http\Loaders\Agents\AgentToolCallLoader;
 use App\Http\Loaders\Agents\AgentToolCallsLoader;
-use App\Projects\Exceptions\ModelMissing;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -40,7 +40,7 @@ final class AgentToolCallLoaderTest extends TestCase
     {
         $this->journal->mcpTool($this->journal->owner()->signedStart('Planner'), 'projects_list', []);
         $this->journal->idleAgent('Reviewer')->actAs('Owner');
-        $this->expectException(ModelMissing::class);
+        $this->expectException(ModelNotFoundException::class);
 
         $this->app->make(AgentToolCallLoader::class)(AgentToolCallInput::validateAndCreate([
             'agentId' => $this->journal->agentCalled('Reviewer')->id,

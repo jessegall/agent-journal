@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Fixtures;
 
-use App\Resolvers\Agents\AgentResolver;
 use App\Actors\Contracts\Actor;
 use App\Agents\Models\AgentFocus;
+use App\Resolvers\Agents\AgentResolver;
 use App\Support\Data\RecordIdentity;
 use Closure;
 use Domain\Tasks\Commands\AddTaskDependency\AddTaskDependencyCommand;
@@ -157,7 +157,7 @@ final class TaskFixtureBuilder
 
     public function currentRunOf(string $task): TaskRun
     {
-        $run = $this->taskCalled($task)->currentRun();
+        $run = $this->taskCalled($task)->current_run;
 
         return $run->getOrCall(static fn () => Assert::fail("{$task} was never started."));
     }
