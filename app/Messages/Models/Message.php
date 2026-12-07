@@ -16,7 +16,6 @@ use App\Messages\Events\MessageDeliveryChanged;
 use App\Messages\Events\MessageHandlingAdvanced;
 use App\Messages\Events\MessageSent;
 use App\Messages\Models\Concerns\Api\MessageRelationApi;
-use App\Messages\Policies\MessagePolicy;
 use App\Messages\Resources\MessageResource;
 use App\Records\Contracts\AuthoredModel;
 use App\Sessions\Models\TurnOriginReceipt;
@@ -26,7 +25,6 @@ use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
@@ -60,7 +58,6 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
-#[UsePolicy(MessagePolicy::class)]
 final class Message extends JournalModel implements AuthoredModel, RootModel
 {
     use Linkable;
@@ -424,6 +421,14 @@ final class Message extends JournalModel implements AuthoredModel, RootModel
             ->whereNotRepliedBy($reader)
             ->orderBy('inbox_id')
             ->orderBy('number');
+    }
+
+    /**
+     * Whether the reader holds a grant on this message and has not answered it yet.
+     */
+    public function isAwaitingAnswerFrom(MessageParticipant $reader): bool
+    {
+        return $this->newQuery()->whereKey($this->getKey())->grantedUnansweredBy($reader)->exists();
     }
 
     /**

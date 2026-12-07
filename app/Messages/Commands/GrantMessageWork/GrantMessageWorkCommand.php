@@ -6,8 +6,8 @@ namespace App\Messages\Commands\GrantMessageWork;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Inboxes\Policies\InboxPolicy;
 use App\Messages\MessageCommand;
-use App\Messages\Policies\MessagePolicy;
 
 /**
  * Grants the actor the work of a message it read, beside other participating readers; answers whether the actor holds
@@ -15,7 +15,7 @@ use App\Messages\Policies\MessagePolicy;
  *
  * @extends MessageCommand<bool>
  */
-#[Authorize(MessagePolicy::class, AccessType::Read)]
+#[Authorize(InboxPolicy::class, AccessType::ReadMessages)]
 final readonly class GrantMessageWorkCommand extends MessageCommand
 {
     public function __construct(public string $messageId) {}

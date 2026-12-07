@@ -36,6 +36,9 @@ enum AccessType: string
     case ConfigureAgentDispatch = 'configure_agent_dispatch';
     case TakeAssignment = 'take_assignment';
     case AdministerDocuments = 'administer_documents';
+    case ReadMessages = 'read_messages';
+    case SendMessages = 'send_messages';
+    case MarkMessagesRead = 'mark_messages_read';
     case ReadAllMessages = 'read_all_messages';
     case AdministerMessages = 'administer_messages';
     case ConfigureAgentStart = 'configure_agent_start';
@@ -60,9 +63,6 @@ enum AccessType: string
     }
 
     /**
-     * Whether this access changes files or runs what changes them, which a read-only subagent's workspace never allows.
-     */
-    /**
      * The access whose ability the Gate is asked, or none for an ability of another kind.
      *
      * @return Option<self>
@@ -82,6 +82,9 @@ enum AccessType: string
         return Str::camel($this->value);
     }
 
+    /**
+     * Whether this access changes files or runs what changes them, which a read-only subagent's workspace never allows.
+     */
     public function changesFiles(): bool
     {
         return in_array($this->baseAccess(), [self::Create, self::Edit, self::Delete, self::Test, self::Build], true);
@@ -112,8 +115,10 @@ enum AccessType: string
     {
         return match ($this) {
             self::InspectAgentCleanup,
+            self::ReadMessages,
             self::ReadAllMessages => self::Read,
             self::CreateAgentCleanup,
+            self::SendMessages,
             self::TakeAssignment,
             self::ConfigureAgentStart,
             self::RequestShare,
@@ -125,6 +130,7 @@ enum AccessType: string
             self::ControlAgentTerminal,
             self::ConfigureAgentDispatch,
             self::AdministerDocuments,
+            self::MarkMessagesRead,
             self::AdministerMessages,
             self::AdministerProfiles,
             self::EditShares,

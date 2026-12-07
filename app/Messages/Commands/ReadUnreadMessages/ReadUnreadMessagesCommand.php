@@ -6,8 +6,8 @@ namespace App\Messages\Commands\ReadUnreadMessages;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Inboxes\Policies\InboxPolicy;
 use App\Messages\MessageCommand;
-use App\Messages\Policies\MessagePolicy;
 use App\Messages\ShownMessageList;
 
 /**
@@ -15,7 +15,7 @@ use App\Messages\ShownMessageList;
  *
  * @extends MessageCommand<ShownMessageList>
  */
-#[Authorize(MessagePolicy::class, AccessType::Read)]
+#[Authorize(InboxPolicy::class, AccessType::ReadMessages)]
 final readonly class ReadUnreadMessagesCommand extends MessageCommand
 {
     public const int LIMIT = 50;

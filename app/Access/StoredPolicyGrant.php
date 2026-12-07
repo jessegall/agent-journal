@@ -15,7 +15,7 @@ final readonly class StoredPolicyGrant
         'AgentDispatchSettingsPolicy' => 'App\Agents\Policies\AgentPolicy',
         'AssignmentRecipientPolicy' => 'AssignmentPolicy',
         'DocumentAdministrationPolicy' => 'DocumentPolicy',
-        'MessageAdministrationPolicy' => 'MessagePolicy',
+        'MessageAdministrationPolicy' => 'App\Inboxes\Policies\InboxPolicy',
         'ProfileDraftPolicy' => 'ProfilePolicy',
         'ProfileCheckPolicy' => 'App\Profiles\Policies\ProfilePolicy',
         'ProfileAdministrationPolicy' => 'App\Profiles\Policies\ProfilePolicy',

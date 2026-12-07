@@ -8,6 +8,7 @@ use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Inboxes\Models\Inbox;
+use App\Inboxes\Policies\InboxPolicy;
 use App\Messages\Models\Message;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Support\Data\RecordIdentity;
@@ -19,6 +20,7 @@ use Domain\Chat\Resources\ChatResource;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\Exceptions\MessageMissing;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -33,6 +35,7 @@ use PhpOption\Option;
  * @property-read ScriptEditorBinding|null $scriptEditor
  * @property-read Inbox $inbox
  */
+#[UsePolicy(InboxPolicy::class)]
 final class Chat extends Inbox implements RootModel
 {
     use ChatRelationApi;

@@ -235,8 +235,6 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
         return $this->hasOne(InboxMemberSet::class);
     }
 
-    // ----------[ Asserts ]----------
-
     // ----------[ Scopes ]----------
 
     /**
@@ -320,6 +318,17 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
     protected function withoutIds(Builder $query, Builder $ids): void
     {
         $query->whereNotIn('id', $ids);
+    }
+
+    /**
+     * The inbox that holds the message.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function holdingMessage(Builder $query, string $messageId): void
+    {
+        $query->whereIn('id', Message::query()->whereKey($messageId)->select('inbox_id'));
     }
 
     /**

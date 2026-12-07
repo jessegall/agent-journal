@@ -6,7 +6,7 @@ namespace App\Notifications\Commands\MarkAllNotificationsRead;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Messages\Policies\MessagePolicy;
+use App\Inboxes\Policies\InboxPolicy;
 use App\Notifications\NotificationCommand;
 
 /**
@@ -15,7 +15,7 @@ use App\Notifications\NotificationCommand;
  *
  * @extends NotificationCommand<bool>
  */
-#[Authorize(MessagePolicy::class, AccessType::Edit)]
+#[Authorize(InboxPolicy::class, AccessType::MarkMessagesRead)]
 final readonly class MarkAllNotificationsReadCommand extends NotificationCommand
 {
     public function __construct(public int $through) {}

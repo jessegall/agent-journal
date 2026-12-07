@@ -7,11 +7,11 @@ namespace App\Profiles;
 use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
+use App\Inboxes\Policies\InboxPolicy;
 use App\Mcp\Tools\MessageReadUnreadTool;
 use App\Mcp\Tools\MessageSendTool;
 use App\Mcp\Tools\OverviewReadTool;
 use App\Mcp\Tools\ScriptTool;
-use App\Messages\Policies\MessagePolicy;
 use App\Profiles\Data\PolicyGrant;
 use App\Profiles\Data\ProfileAuthorization;
 use App\Profiles\Data\ProfileBase;
@@ -77,8 +77,8 @@ final class BuiltInAuthorizationCatalogue
     {
         $grants = [
             new PolicyGrant(AgentPolicy::class, AccessType::Edit),
-            new PolicyGrant(MessagePolicy::class, AccessType::Read),
-            new PolicyGrant(MessagePolicy::class, AccessType::Create),
+            new PolicyGrant(InboxPolicy::class, AccessType::ReadMessages),
+            new PolicyGrant(InboxPolicy::class, AccessType::SendMessages),
         ];
 
         foreach ($definitions as $definition) {

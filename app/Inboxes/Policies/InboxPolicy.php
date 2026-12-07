@@ -18,15 +18,25 @@ use Illuminate\Auth\Access\Response;
  */
 final readonly class InboxPolicy implements Policy
 {
+    public const array MESSAGE_ACCESSES = [
+        AccessType::ReadMessages,
+        AccessType::SendMessages,
+        AccessType::MarkMessagesRead,
+    ];
+
     public const array MEMBER_ACCESSES = [
         AccessType::Create,
         AccessType::Delete,
+        ...self::MESSAGE_ACCESSES,
     ];
 
     public const array ACCESSES = [
         AccessType::Create,
         AccessType::Edit,
         AccessType::Delete,
+        ...self::MESSAGE_ACCESSES,
+        AccessType::ReadAllMessages,
+        AccessType::AdministerMessages,
     ];
 
     public static function model(): string
