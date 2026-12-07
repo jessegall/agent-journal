@@ -12,7 +12,7 @@ use App\Sharing\Models\Share;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
 use Carbon\CarbonImmutable;
@@ -42,7 +42,7 @@ final readonly class InvalidateRemovedLinkMember implements Listener
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::COLLECTION), Lock, Load('members')]
+        #[Many, Lock, Load('members')]
         private ShareResolver $shares,
 
     ) {}

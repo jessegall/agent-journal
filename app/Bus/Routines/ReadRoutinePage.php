@@ -7,7 +7,7 @@ namespace App\Bus\Routines;
 use App\Bus\Routines\Models\RoutineRun;
 use App\Resolvers\Bus\RoutineRunResolver;
 use App\Resolvers\Bus\Scopes\RoutineScanScope;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use Illuminate\Support\Collection;
 
@@ -24,7 +24,7 @@ final readonly class ReadRoutinePage
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::COLLECTION)]
+        #[Many]
         private RoutineRunResolver $runs,
 
     ) {}

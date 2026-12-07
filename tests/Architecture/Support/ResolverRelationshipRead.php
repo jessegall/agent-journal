@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\ModelResolver;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -105,9 +103,9 @@ final readonly class ResolverRelationshipRead
 
         foreach ($parameter->attrGroups as $group) {
             foreach ($group->attrs as $attribute) {
-                if ($attribute->name->toString() === Optional::class
-                    || ($attribute->name->toString() === Resolve::class
-                        && ResolverShapeScan::delegateOf($attribute) !== ModelResolver::ONE)) {
+                $delegate = ResolverShapeScan::delegateOfAttribute($attribute);
+
+                if ($delegate !== '' && $delegate !== ModelResolver::ONE) {
                     return null;
                 }
             }

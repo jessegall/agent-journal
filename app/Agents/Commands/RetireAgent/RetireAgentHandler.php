@@ -21,7 +21,7 @@ use App\Support\AssignmentResult;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\AgentScope;
 use App\Support\Resolver\Scopes\PredicateScope;
@@ -51,7 +51,7 @@ final readonly class RetireAgentHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::COLLECTION), Lock, Load('switch')]
+        #[Many, Lock, Load('switch')]
         private AgentSessionResolver $sessions,
 
         #[Bind, Lock]

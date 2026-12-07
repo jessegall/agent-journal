@@ -14,7 +14,7 @@ use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Support\GatewayRunHolder;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
 use Illuminate\Support\Collection;
@@ -40,7 +40,7 @@ final readonly class ReopenSharedGatewaysHandler extends SharingCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::COLLECTION), Lock]
+        #[Many, Lock]
         private ShareGatewayConfigurationResolver $configurations,
 
         // ----------[ Dependencies ]----------

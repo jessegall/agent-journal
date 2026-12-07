@@ -16,7 +16,7 @@ use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessOutputResolver;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
 use Illuminate\Support\Collection;
@@ -48,7 +48,7 @@ final readonly class RequestTurnForEndedOutput implements Listener
         #[Bind]
         private ProcessRunResolver $run,
 
-        #[Resolve(Resolve::COLLECTION)]
+        #[Many]
         private ProcessOutputResolver $outputs,
 
         // ----------[ Dependencies ]----------

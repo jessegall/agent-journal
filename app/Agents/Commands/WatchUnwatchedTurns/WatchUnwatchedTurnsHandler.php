@@ -12,7 +12,7 @@ use App\Bus\Enums\CommandEntry;
 use App\Bus\Results\AfterCommit;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\Resolver\Attributes\Load;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
@@ -38,7 +38,7 @@ final readonly class WatchUnwatchedTurnsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::COLLECTION), Load('unwatchedTurns')]
+        #[Many, Load('unwatchedTurns')]
         private AgentSessionResolver $sessions,
 
     ) {}

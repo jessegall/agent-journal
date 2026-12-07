@@ -21,7 +21,7 @@ use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Processes\SegmentRunResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
@@ -51,7 +51,7 @@ final readonly class RecordRunEventsHandler implements CommandHandler
         #[Bind('processRunId'), Lock]
         private ProcessRunResolver $run,
 
-        #[Resolve(Resolve::COLLECTION)]
+        #[Many]
         private SegmentRunResolver $runs,
 
         // ----------[ Dependencies ]----------

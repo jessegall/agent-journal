@@ -11,7 +11,7 @@ use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
@@ -37,7 +37,7 @@ final readonly class MarkRunsStaleHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::COLLECTION), Lock]
+        #[Many, Lock]
         private ProcessRunResolver $runs,
 
     ) {}

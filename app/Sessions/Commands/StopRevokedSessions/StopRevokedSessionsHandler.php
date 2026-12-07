@@ -13,7 +13,7 @@ use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Contracts\AgentProfileReader;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
@@ -40,7 +40,7 @@ final readonly class StopRevokedSessionsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::COLLECTION)]
+        #[Many]
         private AgentSessionResolver $sessions,
 
         // ----------[ Dependencies ]----------

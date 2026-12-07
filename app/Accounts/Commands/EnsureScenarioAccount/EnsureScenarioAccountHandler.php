@@ -16,7 +16,7 @@ use App\Bus\Enums\CommandEntry;
 use App\Drivers\DriverKey;
 use App\Drivers\Scenario\ScenarioDriver;
 use App\Resolvers\Accounts\AccountResolver;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
@@ -48,7 +48,7 @@ final readonly class EnsureScenarioAccountHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::COLLECTION)]
+        #[Many]
         private AccountResolver $accounts,
 
     ) {}

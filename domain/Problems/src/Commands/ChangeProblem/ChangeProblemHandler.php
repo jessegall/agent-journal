@@ -7,7 +7,7 @@ namespace Domain\Problems\Commands\ChangeProblem;
 use App\Actors\ActorReference;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use Domain\Problems\Commands\Support\ProblemCommandHandler;
 use Domain\Problems\Dtos\ProblemItemAction;
@@ -39,7 +39,7 @@ final readonly class ChangeProblemHandler extends ProblemCommandHandler
         #[Bind('change.problemId'), Lock, Scoped]
         private ProblemResolver $problem,
 
-        #[Resolve(Resolve::COLLECTION), Lock]
+        #[Many, Lock]
         private ProblemResolver $problems,
 
     ) {}

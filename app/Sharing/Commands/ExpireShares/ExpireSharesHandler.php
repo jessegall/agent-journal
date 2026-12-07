@@ -12,7 +12,7 @@ use App\Sharing\Models\Share;
 use App\Sharing\Support\ShareEnding;
 use App\Sharing\Support\ShareExpiry;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
 use Illuminate\Database\Eloquent\Collection;
@@ -37,7 +37,7 @@ final readonly class ExpireSharesHandler extends SharingCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::COLLECTION), Lock]
+        #[Many, Lock]
         private ShareResolver $shares,
 
         // ----------[ Dependencies ]----------

@@ -9,7 +9,9 @@ use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Paged;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
 use App\Support\Resolver\Attributes\Scoped;
@@ -301,7 +303,7 @@ final class ResolverConstructorFormat
     private static function resolveOf(Param $parameter): Attribute
     {
         foreach (self::attributesOf($parameter) as $attribute) {
-            if (in_array($attribute->name->toString(), [Resolve::class, Optional::class], true)) {
+            if (self::isResolveForm($attribute)) {
                 return $attribute;
             }
         }
@@ -328,6 +330,14 @@ final class ResolverConstructorFormat
 
         if (preg_match('/[\\[ ]Optional[\\](,]/', $code) === 1) {
             $classes[] = Optional::class;
+        }
+
+        if (preg_match('/[\\[ ]Many[\\](,]/', $code) === 1) {
+            $classes[] = Many::class;
+        }
+
+        if (preg_match('/[\\[ ]Paged[\\](,]/', $code) === 1) {
+            $classes[] = Paged::class;
         }
 
         if (str_contains($code, 'Load(')) {
@@ -450,14 +460,7 @@ final class ResolverConstructorFormat
         $bound = '';
 
         foreach (self::attributesOf($parameter) as $attribute) {
-            if ($attribute->name->toString() === Resolve::class) {
-                $bound = ResolverShapeScan::delegateOf($attribute);
-            }
-
-            if ($attribute->name->toString() === Optional::class) {
-                $bound = Resolve::OPTIONAL;
-            }
-
+            $bound = ResolverShapeScan::delegateOfAttribute($attribute) ?: $bound;
             $names[] = $attribute->name->toString();
         }
 
@@ -573,12 +576,12 @@ final class ResolverConstructorFormat
     }
 
     /**
-     * Whether the attribute is written as it stands: every one but #[Resolve], #[Optional] and #[Bind], which are
-     * written anew.
+     * Whether the attribute is written as it stands: every one but #[Resolve], its short forms and #[Bind], which
+     * are written anew.
      */
     private static function isKeptAsWritten(Attribute $attribute): bool
     {
-        return ! in_array($attribute->name->toString(), [Resolve::class, Optional::class, Bind::class], true);
+        return ! self::isResolveForm($attribute) && $attribute->name->toString() !== Bind::class;
     }
 
     /**
@@ -601,6 +604,8 @@ final class ResolverConstructorFormat
         $resolve = match ($delegate) {
             ModelResolver::ONE => [],
             Resolve::OPTIONAL => ['Optional'],
+            Resolve::COLLECTION => ['Many'],
+            Resolve::PAGINATOR => ['Paged'],
             default => ['Resolve(Resolve::'.self::RESOLVE_NAMES[$delegate].')'],
         };
 
@@ -659,13 +664,24 @@ final class ResolverConstructorFormat
 
     private static function rankOf(Attribute $attribute): int
     {
+        if (self::isResolveForm($attribute)) {
+            return 0;
+        }
+
         return match ($attribute->name->toString()) {
-            Resolve::class, Optional::class => 0,
             Bind::class => 1,
             Lock::class => 2,
             Load::class => 3,
             default => 4,
         };
+    }
+
+    /**
+     * Whether the attribute is #[Resolve] or one of its short forms, such as #[Optional] or #[Many].
+     */
+    private static function isResolveForm(Attribute $attribute): bool
+    {
+        return ResolverShapeScan::delegateOfAttribute($attribute) !== '';
     }
 
     /**

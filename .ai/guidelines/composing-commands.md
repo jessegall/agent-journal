@@ -189,7 +189,7 @@ final readonly class ReleaseSessionProjectsHandler implements CommandHandler
   `new SessionScope()` takes the session from the command's `sessionId`, the name that scope reads when it is given
   none.
 - Neither property has a `#[Bind]`, because the command carries no id for them: they are found through the scope.
-  `#[Resolve(Resolve::COLLECTION)]` says each reads every matching record.
+  `#[Many]` says each reads every matching record.
 - `$this->turns->exists()` asks the database whether the session has a turn, without reading any.
 - `$this->projects->resolve()` reads the session's projects, and the handler tells each one what happened.
 

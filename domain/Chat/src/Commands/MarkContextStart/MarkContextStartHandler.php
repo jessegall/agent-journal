@@ -12,7 +12,7 @@ use App\States\Data\ChangeOrigin;
 use App\States\Data\FactAddress;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
 use Carbon\CarbonImmutable;
@@ -44,7 +44,7 @@ final readonly class MarkContextStartHandler extends ChatCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::COLLECTION)]
+        #[Many]
         #[Scoped([
             new AttachedToScope(new Bind('agent')),
             new PredicateScope('conversations'),

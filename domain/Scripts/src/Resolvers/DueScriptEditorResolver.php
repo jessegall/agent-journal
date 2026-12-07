@@ -9,7 +9,7 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
@@ -35,7 +35,7 @@ final class DueScriptEditorResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::COLLECTION), Load('currentScriptEditorBinding')]
+        #[Many, Load('currentScriptEditorBinding')]
         private readonly AgentResolver $agents,
 
     ) {}

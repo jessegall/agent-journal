@@ -8,7 +8,7 @@ use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Chat\Contracts\RecordDeleted;
@@ -38,7 +38,7 @@ final readonly class RemoveDeletedSource implements Listener
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::COLLECTION), Lock]
+        #[Many, Lock]
         private ChatResolver $chats,
 
     ) {}

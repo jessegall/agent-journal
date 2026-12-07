@@ -8,7 +8,7 @@ use App\Inboxes\Models\InboxMember;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
@@ -37,7 +37,7 @@ final class ViewerChatResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::COLLECTION), Load('activeMembers')]
+        #[Many, Load('activeMembers')]
         private readonly ChatResolver $chats,
 
     ) {}

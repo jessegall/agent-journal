@@ -6,7 +6,7 @@ namespace Domain\Chat\Commands\RecordActivityMark;
 
 use App\Bus\Attributes\Atomic;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
@@ -34,7 +34,7 @@ final readonly class RecordActivityMarkHandler extends ChatCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::COLLECTION)]
+        #[Many]
         #[Scoped([
             new AttachedToScope(new Bind('agent')),
             new PredicateScope('conversations'),

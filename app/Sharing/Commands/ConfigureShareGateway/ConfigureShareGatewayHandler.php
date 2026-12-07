@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\ConfigureShareGateway;
 
-use App\Sharing\Concerns\LocksShareInstallation;
 use App\Bus\Attributes\Atomic;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Sharing\Commands\RecordShareAudit\RecordShareAuditCommand;
 use App\Sharing\Commands\Support\MovesGatewayDefault;
 use App\Sharing\Commands\Support\SharingCommandHandler;
+use App\Sharing\Concerns\LocksShareInstallation;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Exceptions\GatewaySecretRefused;
 use App\Sharing\Exceptions\UnknownShareGateway;
@@ -19,7 +19,7 @@ use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewaySecretStore;
 use App\Sharing\Support\ShareGatewayRegistry;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
@@ -35,7 +35,6 @@ use Illuminate\Support\Collection;
 final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
 {
     use LocksShareInstallation;
-
     use MovesGatewayDefault;
 
     /**
@@ -48,7 +47,7 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
         #[Resolver]
         private ShareGatewayConfigurationResolver $configuration,
 
-        #[Resolve(Resolve::COLLECTION), Lock, Scoped([new PredicateScope('markedDefault')])]
+        #[Many, Lock, Scoped([new PredicateScope('markedDefault')])]
         private ShareGatewayConfigurationResolver $previousDefaults,
 
         // ----------[ Dependencies ]----------

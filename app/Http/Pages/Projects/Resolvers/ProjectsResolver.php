@@ -8,7 +8,7 @@ use App\Http\Pages\PageDataResolver;
 use App\Projects\Data\ProjectData;
 use App\Projects\Models\Project;
 use App\Resolvers\Projects\ProjectResolver;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
 use Illuminate\Container\Attributes\Scoped as ContainerScoped;
@@ -35,7 +35,7 @@ final class ProjectsResolver extends PageDataResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::COLLECTION)]
+        #[Many]
         private readonly ProjectResolver $projects,
 
     ) {}

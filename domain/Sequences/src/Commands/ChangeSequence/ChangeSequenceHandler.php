@@ -6,7 +6,7 @@ namespace Domain\Sequences\Commands\ChangeSequence;
 
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\AuthenticatedActor;
 use Domain\Scripts\Models\ScriptTemplate;
@@ -35,7 +35,7 @@ final readonly class ChangeSequenceHandler extends SequenceCommandHandler
         #[Bind, Lock]
         private SequenceResolver $sequence,
 
-        #[Resolve(Resolve::COLLECTION)]
+        #[Many]
         private ScriptTemplateResolver $templates,
 
         // ----------[ Dependencies ]----------

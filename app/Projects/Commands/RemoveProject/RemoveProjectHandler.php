@@ -21,8 +21,8 @@ use App\Resolvers\Projects\ProjectWorktreeResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
 use Illuminate\Support\Collection;
@@ -61,10 +61,10 @@ final readonly class RemoveProjectHandler implements CommandHandler
         #[Bind, Lock, Load('linkedFolder')]
         private ProjectResolver $project,
 
-        #[Resolve(Resolve::COLLECTION)]
+        #[Many]
         private ProjectWorktreeResolver $worktrees,
 
-        #[Resolve(Resolve::COLLECTION)]
+        #[Many]
         private AgentResolver $agents,
 
     ) {}

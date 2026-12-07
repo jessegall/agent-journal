@@ -6,7 +6,7 @@ namespace Domain\Comments\Support;
 
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
@@ -43,7 +43,7 @@ final class PublicCommentPageResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::COLLECTION)]
+        #[Many]
         private readonly CommentResolver $comments,
 
         // ----------[ Dependencies ]----------

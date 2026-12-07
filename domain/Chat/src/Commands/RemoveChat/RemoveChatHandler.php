@@ -16,7 +16,7 @@ use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
@@ -55,7 +55,7 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
         #[Lock, Load('inbox')]
         private ChatResolver $chat,
 
-        #[Resolve(Resolve::COLLECTION), Lock]
+        #[Many, Lock]
         private AgentResolver $agents,
 
         #[Resolver]

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Commands\DefineSequence;
 
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\AuthenticatedActor;
 use Domain\Scripts\Models\ScriptTemplate;
@@ -27,7 +27,7 @@ final readonly class DefineSequenceHandler extends SequenceCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::COLLECTION)]
+        #[Many]
         private ScriptTemplateResolver $templates,
 
         // ----------[ Dependencies ]----------

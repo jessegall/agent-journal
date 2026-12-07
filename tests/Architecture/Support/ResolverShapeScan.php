@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use PhpParser\Node;
@@ -261,17 +260,26 @@ final readonly class ResolverShapeScan implements FileScan
 
         foreach ($groups as $group) {
             foreach ($group->attrs as $attribute) {
-                if ($attribute->name->toString() === Resolve::class) {
-                    $bound = self::delegateOf($attribute);
-                }
-
-                if ($attribute->name->toString() === Optional::class) {
-                    $bound = Resolve::OPTIONAL;
-                }
+                $bound = self::delegateOfAttribute($attribute) ?: $bound;
             }
         }
 
         return $bound;
+    }
+
+    /**
+     * The delegate an attribute of the Resolve family names: #[Resolve] by its constant, a short form such as
+     * #[Optional] or #[Many] by its own; nothing for any other attribute.
+     */
+    public static function delegateOfAttribute(Attribute $attribute): string
+    {
+        $name = $attribute->name->toString();
+
+        if ($name === Resolve::class) {
+            return self::delegateOf($attribute);
+        }
+
+        return is_subclass_of($name, Resolve::class) ? new $name()->delegate : '';
     }
 
     /**

@@ -10,7 +10,7 @@ use App\Setups\Data\SetupEntryData;
 use App\Setups\Dtos\Support\Setup;
 use App\Setups\Models\SetupRun;
 use App\Setups\SetupCatalogue;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\ActorScope;
 use App\Support\Resolver\Scopes\PredicateScope;
@@ -33,10 +33,10 @@ final readonly class EnterSetupsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::COLLECTION)]
+        #[Many]
         private SetupRunResolver $runs,
 
-        #[Resolve(Resolve::COLLECTION), Scoped([new ActorScope('actor')])]
+        #[Many, Scoped([new ActorScope('actor')])]
         private SetupRunResolver $offered,
 
         // ----------[ Dependencies ]----------

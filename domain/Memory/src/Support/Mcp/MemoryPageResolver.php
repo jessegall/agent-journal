@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Memory\Support\Mcp;
 
 use App\Support\Resolver\AbstractResolver;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Paged;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
@@ -40,7 +40,7 @@ final class MemoryPageResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::PAGINATOR)]
+        #[Paged]
         private readonly MemoryResolver $memories,
 
     ) {}

@@ -14,7 +14,7 @@ use App\Bus\Enums\CommandEntry;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
 use App\Support\Time\Contracts\ServerClock;
@@ -46,7 +46,7 @@ final readonly class DeliverWaitingQuestionAnswersHandler extends QuestionComman
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::COLLECTION), Lock, Load('answerNotice')]
+        #[Many, Lock, Load('answerNotice')]
         private QuestionResolver $questions,
 
         // ----------[ Dependencies ]----------

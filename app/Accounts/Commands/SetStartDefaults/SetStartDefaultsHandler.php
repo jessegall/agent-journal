@@ -10,7 +10,7 @@ use App\Resolvers\Accounts\AccountResolver;
 use App\Resolvers\Accounts\Scopes\AccountDriverScope;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use Illuminate\Support\Collection;
 
@@ -31,7 +31,7 @@ final readonly class SetStartDefaultsHandler implements CommandHandler
         #[Bind, Lock]
         private AccountResolver $account,
 
-        #[Resolve(Resolve::COLLECTION), Lock]
+        #[Many, Lock]
         private AccountResolver $accounts,
 
     ) {}

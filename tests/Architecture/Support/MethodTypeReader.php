@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Support\Resolver\AbstractResolver;
-use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Resolve;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -305,10 +304,10 @@ final class MethodTypeReader
         }
 
         $property = new \ReflectionProperty($this->class, $source->name->toString());
-        $modes = array_map(self::modeOf(...), $property->getAttributes(Resolve::class));
-        $isOptional = $property->getAttributes(Optional::class) !== [];
+        $attributes = $property->getAttributes(Resolve::class, \ReflectionAttribute::IS_INSTANCEOF);
+        $modes = array_map(self::modeOf(...), $attributes);
 
-        return $isOptional || array_any($modes, static fn (string $mode) => $mode !== Resolve::ONE);
+        return array_any($modes, static fn (string $mode) => $mode !== Resolve::ONE);
     }
 
     /**

@@ -8,7 +8,7 @@ use App\Access\Contracts\CleanupAdmission;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Sessions\StopCheckResolver;
 use App\Sessions\Models\StopCheck;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
 use Illuminate\Support\Collection;
@@ -29,7 +29,7 @@ final readonly class CertifyPassedStopsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::COLLECTION)]
+        #[Many]
         private StopCheckResolver $checks,
 
         // ----------[ Dependencies ]----------

@@ -11,7 +11,7 @@ use App\Processes\LiveReader;
 use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\SegmentRunResolver;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
 use Illuminate\Database\Eloquent\Collection;
@@ -36,7 +36,7 @@ final readonly class ReadMissedOutputChunksHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::COLLECTION), Lock]
+        #[Many, Lock]
         private SegmentRunResolver $runs,
 
         // ----------[ Dependencies ]----------

@@ -8,7 +8,7 @@ use App\Bus\Contracts\Events\Listener;
 use App\Http\Navigation\Contracts\ClientUpdate;
 use App\Records\Contracts\RecordChanged;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Chat\Events\DockedSourceChanged;
@@ -34,7 +34,7 @@ final readonly class BroadcastDockedSourceChange implements Listener
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::COLLECTION)]
+        #[Many]
         private ChatResolver $chats,
 
     ) {}

@@ -47,8 +47,9 @@ private AgentSessionResolver $session,
 - **Without `#[Bind]`** a resolver is bound to no id. It reads through the scopes of its class.
 - **`#[Optional]`** says there may be no such record: `resolve()` then gives an option. It is the short form of
   `#[Resolve(Resolve::OPTIONAL)]`.
-- **`#[Resolve(Resolve::COLLECTION)]`** reads every matching record, and **`#[Resolve(Resolve::PAGINATOR)]`** one page
-  of them. With none of these the property is one record, and a missing one is refused.
+- **`#[Many]`** reads every matching record, and **`#[Paged]`** one page of them: the short forms of
+  `#[Resolve(Resolve::COLLECTION)]` and `#[Resolve(Resolve::PAGINATOR)]`, which `composer lint` writes for you. With
+  none of these the property is one record, and a missing one is refused.
 - **`#[Lock]`** locks the records for the change. Use it whenever the class changes what it reads. A resolver without
   it locks nothing.
 - **`#[Load('agent', 'sessionToken')]`** reads those relationships together with the record, under the same lock. A
