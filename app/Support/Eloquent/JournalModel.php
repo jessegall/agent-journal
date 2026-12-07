@@ -10,9 +10,11 @@ use App\Support\Eloquent\Concerns\BuildsJournalQueries;
 use App\Support\Eloquent\Contracts\EventSource;
 use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\Eloquent\Contracts\LockingModel;
+use App\Support\Eloquent\Contracts\RootModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
+use Override;
 use Spatie\LaravelData\Resource;
 
 /**
@@ -28,6 +30,14 @@ abstract class JournalModel extends Model implements EventSource, Identifiable, 
     use RaisesEvents;
 
     // ----------[ Getters ]----------
+
+    /**
+     * Whether the record has a life of its own; any other record is a child, made and deleted only by its parent.
+     */
+    public function isRoot(): bool
+    {
+        return $this instanceof RootModel;
+    }
 
     /**
      * The row as its one Resource, made from itself: the only way its fields leave the server.
@@ -46,7 +56,40 @@ abstract class JournalModel extends Model implements EventSource, Identifiable, 
         ));
     }
 
+    // ----------[ Mutations ]----------
+
+    /**
+     * Saves the row; a new child row is made only by its parent.
+     *
+     * @param  array<string, mixed>  $options
+     */
+    #[Override]
+    public function save(array $options = []): bool
+    {
+        if (! $this->exists) {
+            $this->childChanges()->assertCreatedByParent($this);
+        }
+
+        return parent::save($options);
+    }
+
+    /**
+     * Deletes the row; a child row is deleted only by its parent.
+     */
+    #[Override]
+    public function delete(): bool|null
+    {
+        $this->childChanges()->assertDeletedByParent($this);
+
+        return parent::delete();
+    }
+
     // ----------[ Internals ]----------
+
+    private function childChanges(): ChildChangeGuard
+    {
+        return app(ChildChangeGuard::class);
+    }
 
     private function timeAt(string|null $column): CarbonImmutable|null
     {

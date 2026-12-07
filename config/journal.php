@@ -335,6 +335,16 @@ return [
         'service_logs' => 'storage/installation/service-logs',
     ],
 
+    /*
+     * Whether a child row made or deleted outside its parent model is let through (off), written to the log
+     * (record) or refused (enforce); the changes still allowed are listed one to a line in the allowed file.
+     */
+    'child_changes' => [
+        'check' => env('JOURNAL_CHILD_CHANGES', 'off'),
+        'allowed' => base_path('tests/Architecture/Support/child-changes-allowed.txt'),
+        'log' => storage_path('logs/child-changes.log'),
+    ],
+
     'docker' => [
         'installation_id' => env('JOURNAL_INSTALLATION_ID', ''),
         'daemon_id' => env('JOURNAL_DOCKER_DAEMON_ID', ''),

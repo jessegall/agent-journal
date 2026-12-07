@@ -21,6 +21,8 @@ use App\Projects\Exceptions\ModelMissing;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Records\MorphAliasMap;
 use App\Setups\SetupProviderRegistry;
+use App\Support\Eloquent\ChildChangeGuard;
+use App\Support\Eloquent\Enums\ChildChangeCheck;
 use App\Support\Eloquent\HandlerQueryGuard;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver as ResolverBase;
@@ -29,6 +31,7 @@ use App\Support\WorkerHeartbeat;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Container\Container;
+use Illuminate\Contracts\Config\Repository;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\Exceptions\Handler;
@@ -48,6 +51,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(TraitRequirementCheck::class);
+        $this->app->singleton(ChildChangeGuard::class, $this->childChangeGuard(...));
         $this->bindPageRegistries();
         $this->app->bind(DataValidationRulesResolver::class, BuiltValueRuleResolver::class);
         $this->app->scoped(AppContextContract::class, AppContext::class);
@@ -117,6 +121,17 @@ class AppServiceProvider extends ServiceProvider
         $aliases = MorphAliasMap::core();
 
         Relation::enforceMorphMap($aliases);
+    }
+
+    /**
+     * The guard over child rows, as the configuration sets it.
+     */
+    private function childChangeGuard(): ChildChangeGuard
+    {
+        $config = $this->app->make(Repository::class);
+        $check = ChildChangeCheck::from($config->string('journal.child_changes.check'));
+
+        return new ChildChangeGuard($check, $config->string('journal.child_changes.allowed'), $config->string('journal.child_changes.log'));
     }
 
     /**
