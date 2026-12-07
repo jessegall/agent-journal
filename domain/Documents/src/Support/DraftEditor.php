@@ -47,7 +47,7 @@ final readonly class DraftEditor
             throw DraftConflict::withoutVersion();
         }
 
-        $document = $this->document->forReferenceWithCurrentRevision($target->documentKey())->resolve();
+        $document = $this->document->forReferenceWithCurrentRevision($target->documentKey())->locked()->resolve();
 
         $draft = $this->readTargetDraft($document, $target);
 

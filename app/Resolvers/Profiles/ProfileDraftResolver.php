@@ -8,11 +8,7 @@ use App\Profiles\Models\ProfileDraft;
 use App\Profiles\ProfileKey;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The ProfileDraft records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -21,18 +17,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, ProfileDraft>
- *
- * @method ProfileDraftResolver<ProfileDraft> one(string $id)
- * @method ProfileDraftResolver<Option<ProfileDraft>> option(string $id)
- * @method ProfileDraftResolver collection(string ...$ids)
- * @method ProfileDraftResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection forProfile(ProfileKey $profile)
- * @method ProfileDraftResolver<ProfileDraft> forProfileOrNew(ProfileKey $profile)
- * @method ProfileDraftResolver lockedForProfiles(list $profiles)
- *
- * @phpstan-method ProfileDraftResolver<Collection<int, ProfileDraft>> collection(string ...$ids)
- * @phpstan-method ProfileDraftResolver<LengthAwarePaginator<int, ProfileDraft>> paginator(RecordPage $page, string ...$ids)
- * @phpstan-method ProfileDraftResolver<array<string, ProfileDraft>> lockedForProfiles(list $profiles)
  */
 class ProfileDraftResolver extends ModelResolver
 {
@@ -49,7 +33,7 @@ class ProfileDraftResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<ProfileDraft>
      */
-    protected static function scopeForProfile(ProfileKey $profile): ScopedRecordSelection
+    public static function forProfile(ProfileKey $profile): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->with('currentRevision')->ofProfile($profile));
     }
@@ -59,7 +43,7 @@ class ProfileDraftResolver extends ModelResolver
      *
      * @return ProfileDraftResolver<ProfileDraft>
      */
-    protected static function scopeForProfileOrNew(ProfileKey $profile): self
+    public static function forProfileOrNew(ProfileKey $profile): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readForProfileOrNew($query, $profile));
     }
@@ -70,7 +54,7 @@ class ProfileDraftResolver extends ModelResolver
      * @param  list<string>  $profiles
      * @return ProfileDraftResolver<array<string, ProfileDraft>>
      */
-    protected static function scopeLockedForProfiles(array $profiles): self
+    public static function lockedForProfiles(array $profiles): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readLockedForProfiles($query, $profiles));
     }

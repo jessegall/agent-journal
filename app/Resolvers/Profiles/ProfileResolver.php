@@ -9,11 +9,7 @@ use App\Profiles\Models\Profile;
 use App\Profiles\ProfileKey;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The Profile records a caller may read: every method reads within them.
@@ -21,19 +17,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, Profile>
- *
- * @method ProfileResolver<Profile> one(string $id)
- * @method ProfileResolver<Option<Profile>> option(string $id)
- * @method ProfileResolver collection(string ...$ids)
- * @method ProfileResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection byKey(ProfileKey $key)
- * @method ScopedRecordSelection current()
- * @method ScopedRecordSelection withKeysAndRevisions(list $keys)
- * @method ScopedRecordSelection listed(int $limit)
- * @method ProfileResolver<bool> hasCurrent(ProfileKey $key)
- *
- * @phpstan-method ProfileResolver<Collection<int, Profile>> collection(string ...$ids)
- * @phpstan-method ProfileResolver<LengthAwarePaginator<int, Profile>> paginator(RecordPage $page, string ...$ids)
  */
 class ProfileResolver extends ModelResolver
 {
@@ -50,7 +33,7 @@ class ProfileResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Profile>
      */
-    protected static function scopeByKey(ProfileKey $key): ScopedRecordSelection
+    public static function byKey(ProfileKey $key): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withKey($key))
             ->refusing(ProfileMissing::for($key));
@@ -61,7 +44,7 @@ class ProfileResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Profile>
      */
-    protected static function scopeCurrent(): ScopedRecordSelection
+    public static function current(): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->listed()->unretired()->inKeyOrder());
     }
@@ -72,7 +55,7 @@ class ProfileResolver extends ModelResolver
      * @param  list<string>  $keys
      * @return ScopedRecordSelection<Profile>
      */
-    protected static function scopeWithKeysAndRevisions(array $keys): ScopedRecordSelection
+    public static function withKeysAndRevisions(array $keys): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withKeys($keys)->with('currentRevision'));
     }
@@ -82,7 +65,7 @@ class ProfileResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Profile>
      */
-    protected static function scopeListed(int $limit): ScopedRecordSelection
+    public static function listed(int $limit): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->listed()
@@ -96,7 +79,7 @@ class ProfileResolver extends ModelResolver
      *
      * @return ProfileResolver<bool>
      */
-    protected static function scopeHasCurrent(ProfileKey $key): self
+    public static function hasCurrent(ProfileKey $key): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readHasCurrent($query, $key));
     }

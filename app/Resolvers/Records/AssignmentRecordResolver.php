@@ -11,12 +11,8 @@ use App\Support\Assign\Assignment;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The AssignmentRecord records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -25,21 +21,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, AssignmentRecord>
- *
- * @method AssignmentRecordResolver<AssignmentRecord> one(string $id)
- * @method AssignmentRecordResolver<Option<AssignmentRecord>> option(string $id)
- * @method AssignmentRecordResolver collection(string ...$ids)
- * @method AssignmentRecordResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection forRecords(string $type, list $ids)
- * @method AssignmentRecordResolver assignmentsFor(list $ids)
- * @method ScopedRecordSelection forRecord(RecordIdentity $record)
- * @method ScopedRecordSelection forAnyRecordsOldest(array $idsByType, int $limit)
- * @method AssignmentRecordResolver<list<string>> heldOrSharedRecordIds(AssigneeIdentity $holder, array $shared, string $type, string|null $after, int $limit)
- * @method ScopedRecordSelection heldForRetirement(AssigneeIdentity $holder)
- *
- * @phpstan-method AssignmentRecordResolver<Collection<int, AssignmentRecord>> collection(string ...$ids)
- * @phpstan-method AssignmentRecordResolver<LengthAwarePaginator<int, AssignmentRecord>> paginator(RecordPage $page, string ...$ids)
- * @phpstan-method AssignmentRecordResolver<array<string, Assignment>> assignmentsFor(list $ids)
  */
 class AssignmentRecordResolver extends ModelResolver
 {
@@ -57,7 +38,7 @@ class AssignmentRecordResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return ScopedRecordSelection<AssignmentRecord>
      */
-    protected static function scopeForRecords(string $type, array $ids): ScopedRecordSelection
+    public static function forRecords(string $type, array $ids): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->withoutGlobalScope(SignedInScope::class)
@@ -70,7 +51,7 @@ class AssignmentRecordResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return AssignmentRecordResolver<array<string, Assignment>>
      */
-    protected static function scopeAssignmentsFor(array $ids): self
+    public static function assignmentsFor(array $ids): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readAssignmentsFor($query, $ids));
     }
@@ -95,7 +76,7 @@ class AssignmentRecordResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<AssignmentRecord>
      */
-    protected static function scopeForRecord(RecordIdentity $record): ScopedRecordSelection
+    public static function forRecord(RecordIdentity $record): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->forRecord($record));
     }
@@ -106,7 +87,7 @@ class AssignmentRecordResolver extends ModelResolver
      * @param  array<string, list<string>>  $idsByType
      * @return ScopedRecordSelection<AssignmentRecord>
      */
-    protected static function scopeForAnyRecordsOldest(array $idsByType, int $limit): ScopedRecordSelection
+    public static function forAnyRecordsOldest(array $idsByType, int $limit): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofAnyRecords($idsByType)->limit($limit)->oldestFirst());
     }
@@ -117,7 +98,7 @@ class AssignmentRecordResolver extends ModelResolver
      * @param  array<string, Builder<*>>  $shared
      * @return AssignmentRecordResolver<list<string>>
      */
-    protected static function scopeHeldOrSharedRecordIds(
+    public static function heldOrSharedRecordIds(
         AssigneeIdentity $holder,
         array $shared,
         string $type,
@@ -169,7 +150,7 @@ class AssignmentRecordResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<AssignmentRecord>
      */
-    protected static function scopeHeldForRetirement(AssigneeIdentity $holder): ScopedRecordSelection
+    public static function heldForRetirement(AssigneeIdentity $holder): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->heldForRetirement($holder)->oldestFirst());
     }

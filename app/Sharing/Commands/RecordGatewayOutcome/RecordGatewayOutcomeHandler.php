@@ -65,7 +65,7 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
     {
         $configurationId = $operation->share_gateway_configuration_id;
 
-        return ShareGatewayConfigurationResolver::locking()->one($configurationId)->resolve();
+        return ShareGatewayConfigurationResolver::one($configurationId)->locked()->resolve();
     }
 
     /**

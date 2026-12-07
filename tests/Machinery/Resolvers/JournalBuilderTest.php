@@ -36,7 +36,7 @@ final class JournalBuilderTest extends TestCase
 
     public function test_a_read_through_a_relationship_of_a_locked_record_locks(): void
     {
-        $agent = AgentResolver::locking()->one($this->agentId)->resolve();
+        $agent = AgentResolver::one($this->agentId)->locked()->resolve();
 
         $this->assertStringEndsWith(ReadLock::Update->value, $this->restartReadOf($agent));
     }

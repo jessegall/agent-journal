@@ -78,7 +78,7 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
     private function claimLocked(ShareGatewayOperation $found, string $runId): Option
     {
         $configurationId = $found->share_gateway_configuration_id;
-        $configuration = ShareGatewayConfigurationResolver::locking()->one($configurationId)->resolve();
+        $configuration = ShareGatewayConfigurationResolver::one($configurationId)->locked()->resolve();
         $running = $configuration->runningEndpointOf($runId);
         $operation = $configuration->getShareGatewayOperation($found->id);
 

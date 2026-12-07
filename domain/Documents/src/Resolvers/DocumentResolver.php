@@ -7,13 +7,9 @@ namespace Domain\Documents\Resolvers;
 use App\Actors\ActorReference;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Documents\Exceptions\DocumentMissing;
 use Domain\Documents\Models\Document;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The Document records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -22,24 +18,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, Document>
- *
- * @method DocumentResolver<Document> one(string $id)
- * @method DocumentResolver<Option<Document>> option(string $id)
- * @method DocumentResolver collection(string ...$ids)
- * @method DocumentResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection withDraftHeldBy(ActorReference $author)
- * @method DocumentResolver<Document> published(int|string $reference)
- * @method DocumentResolver<int> numberFor(string $id)
- * @method DocumentResolver<Document> forReferenceWithCurrentRevision(int|string $number)
- * @method DocumentResolver<bool> isSharedPublished(string $id)
- * @method ScopedRecordSelection sharedWithIdAndCurrentRevision(string $id)
- * @method ScopedRecordSelection sharedAmongWithCurrentRevision(list $ids)
- * @method ScopedRecordSelection amongWithRevisionCards(list $ids)
- * @method ScopedRecordSelection amongWithCurrentRevision(list $ids)
- * @method ScopedRecordSelection publishedNumberedWithDraft(int $number)
- *
- * @phpstan-method DocumentResolver<Collection<int, Document>> collection(string ...$ids)
- * @phpstan-method DocumentResolver<LengthAwarePaginator<int, Document>> paginator(RecordPage $page, string ...$ids)
  */
 class DocumentResolver extends ModelResolver
 {
@@ -56,7 +34,7 @@ class DocumentResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Document>
      */
-    protected static function scopeWithDraftHeldBy(ActorReference $author): ScopedRecordSelection
+    public static function withDraftHeldBy(ActorReference $author): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withDraftHeldBy($author)->with('draft'));
     }
@@ -68,7 +46,7 @@ class DocumentResolver extends ModelResolver
      *
      * @throws DocumentMissing
      */
-    protected static function scopePublished(int|string $reference): self
+    public static function published(int|string $reference): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readPublished($query, $reference));
     }
@@ -96,7 +74,7 @@ class DocumentResolver extends ModelResolver
      *
      * @throws DocumentMissing
      */
-    protected static function scopeNumberFor(string $id): self
+    public static function numberFor(string $id): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readNumberFor($query, $id));
     }
@@ -118,7 +96,7 @@ class DocumentResolver extends ModelResolver
      *
      * @throws DocumentMissing
      */
-    protected static function scopeForReferenceWithCurrentRevision(int|string $number): self
+    public static function forReferenceWithCurrentRevision(int|string $number): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readForReferenceWithCurrentRevision($query, $number));
     }
@@ -144,7 +122,7 @@ class DocumentResolver extends ModelResolver
      *
      * @return DocumentResolver<bool>
      */
-    protected static function scopeIsSharedPublished(string $id): self
+    public static function isSharedPublished(string $id): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readIsSharedPublished($query, $id));
     }
@@ -162,7 +140,7 @@ class DocumentResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Document>
      */
-    protected static function scopeSharedWithIdAndCurrentRevision(string $id): ScopedRecordSelection
+    public static function sharedWithIdAndCurrentRevision(string $id): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->sharedPublished()
@@ -176,7 +154,7 @@ class DocumentResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return ScopedRecordSelection<Document>
      */
-    protected static function scopeSharedAmongWithCurrentRevision(array $ids): ScopedRecordSelection
+    public static function sharedAmongWithCurrentRevision(array $ids): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->sharedPublished()
@@ -190,7 +168,7 @@ class DocumentResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return ScopedRecordSelection<Document>
      */
-    protected static function scopeAmongWithRevisionCards(array $ids): ScopedRecordSelection
+    public static function amongWithRevisionCards(array $ids): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->withCurrentRevisionCard());
     }
@@ -201,7 +179,7 @@ class DocumentResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return ScopedRecordSelection<Document>
      */
-    protected static function scopeAmongWithCurrentRevision(array $ids): ScopedRecordSelection
+    public static function amongWithCurrentRevision(array $ids): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->withCurrentRevision());
     }
@@ -211,7 +189,7 @@ class DocumentResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Document>
      */
-    protected static function scopePublishedNumberedWithDraft(int $number): ScopedRecordSelection
+    public static function publishedNumberedWithDraft(int $number): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->sharedPublished()

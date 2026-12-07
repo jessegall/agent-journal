@@ -8,11 +8,7 @@ use App\Http\Models\RequestLogEntry;
 use App\Http\Requests\Log\Dtos\RequestLogFilter;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The RequestLogEntry records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -21,18 +17,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, RequestLogEntry>
- *
- * @method RequestLogEntryResolver<RequestLogEntry> one(string $id)
- * @method RequestLogEntryResolver<Option<RequestLogEntry>> option(string $id)
- * @method RequestLogEntryResolver collection(string ...$ids)
- * @method RequestLogEntryResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection page(RequestLogFilter $filter, string|null $beforeId, int $limit)
- * @method RequestLogEntryResolver<RequestLogEntry> withId(string $id)
- * @method RequestLogEntryResolver<int> countMatching(RequestLogFilter $filter)
- * @method RequestLogEntryResolver<int> countAll()
- *
- * @phpstan-method RequestLogEntryResolver<Collection<int, RequestLogEntry>> collection(string ...$ids)
- * @phpstan-method RequestLogEntryResolver<LengthAwarePaginator<int, RequestLogEntry>> paginator(RecordPage $page, string ...$ids)
  */
 class RequestLogEntryResolver extends ModelResolver
 {
@@ -49,7 +33,7 @@ class RequestLogEntryResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<RequestLogEntry>
      */
-    protected static function scopePage(RequestLogFilter $filter, string|null $beforeId, int $limit): ScopedRecordSelection
+    public static function page(RequestLogFilter $filter, string|null $beforeId, int $limit): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->tap($filter->filter(...))
@@ -63,7 +47,7 @@ class RequestLogEntryResolver extends ModelResolver
      *
      * @return RequestLogEntryResolver<RequestLogEntry>
      */
-    protected static function scopeWithId(string $id): self
+    public static function withId(string $id): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readWithId($query, $id));
     }
@@ -81,7 +65,7 @@ class RequestLogEntryResolver extends ModelResolver
      *
      * @return RequestLogEntryResolver<int>
      */
-    protected static function scopeCountMatching(RequestLogFilter $filter): self
+    public static function countMatching(RequestLogFilter $filter): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readCountMatching($query, $filter));
     }
@@ -99,7 +83,7 @@ class RequestLogEntryResolver extends ModelResolver
      *
      * @return RequestLogEntryResolver<int>
      */
-    protected static function scopeCountAll(): self
+    public static function countAll(): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readCountAll($query));
     }

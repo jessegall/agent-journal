@@ -57,7 +57,7 @@ final readonly class SaveCall implements Pipe
         // message is consumed; a replay returns the saved reply and never reaches here, so nothing settles twice.
         foreach ($hookReply->receiptKeysHeldBy($rendered->reply->stdout) as $receiptKey) {
             $hookReply->stack->acknowledgeContextLine($receiptKey);
-            $waiting = $this->message->forReceipt($receiptKey)->resolve();
+            $waiting = $this->message->forReceipt($receiptKey)->locked()->resolve();
 
             if ($waiting !== null) {
                 $waiting->consume();

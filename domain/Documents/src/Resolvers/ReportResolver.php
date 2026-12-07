@@ -6,14 +6,10 @@ namespace Domain\Documents\Resolvers;
 
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Documents\Enums\AttentionStatus;
 use Domain\Documents\Exceptions\ReportMissing;
 use Domain\Documents\Models\Report;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The Report records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -22,23 +18,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, Report>
- *
- * @method ReportResolver<Report> one(string $id)
- * @method ReportResolver<Option<Report>> option(string $id)
- * @method ReportResolver collection(string ...$ids)
- * @method ReportResolver paginator(RecordPage $page, string ...$ids)
- * @method ReportResolver<Report> published(int|string $reference)
- * @method ReportResolver<int> bodyBytesFor(string $id)
- * @method ScopedRecordSelection sharedPublishedWithId(string $id)
- * @method ReportResolver<bool> isSharedPublished(string $id)
- * @method ScopedRecordSelection sharedPublishedAmong(list $ids)
- * @method ScopedRecordSelection sharedPublishedAmongWithColumns(list $ids, list $columns)
- * @method ScopedRecordSelection sharedPublishedNumbered(list $numbers)
- * @method ReportResolver<string> bodyFor(string $id)
- * @method ReportResolver<int> countOpen()
- *
- * @phpstan-method ReportResolver<Collection<int, Report>> collection(string ...$ids)
- * @phpstan-method ReportResolver<LengthAwarePaginator<int, Report>> paginator(RecordPage $page, string ...$ids)
  */
 class ReportResolver extends ModelResolver
 {
@@ -57,7 +36,7 @@ class ReportResolver extends ModelResolver
      *
      * @throws ReportMissing
      */
-    protected static function scopePublished(int|string $reference): self
+    public static function published(int|string $reference): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readPublished($query, $reference));
     }
@@ -83,7 +62,7 @@ class ReportResolver extends ModelResolver
      *
      * @return ReportResolver<int>
      */
-    protected static function scopeBodyBytesFor(string $id): self
+    public static function bodyBytesFor(string $id): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readBodyBytesFor($query, $id));
     }
@@ -101,7 +80,7 @@ class ReportResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Report>
      */
-    protected static function scopeSharedPublishedWithId(string $id): ScopedRecordSelection
+    public static function sharedPublishedWithId(string $id): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->sharedPublished()->whereKey($id));
     }
@@ -111,7 +90,7 @@ class ReportResolver extends ModelResolver
      *
      * @return ReportResolver<bool>
      */
-    protected static function scopeIsSharedPublished(string $id): self
+    public static function isSharedPublished(string $id): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readIsSharedPublished($query, $id));
     }
@@ -130,7 +109,7 @@ class ReportResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return ScopedRecordSelection<Report>
      */
-    protected static function scopeSharedPublishedAmong(array $ids): ScopedRecordSelection
+    public static function sharedPublishedAmong(array $ids): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->sharedPublished()->whereKey($ids));
     }
@@ -142,7 +121,7 @@ class ReportResolver extends ModelResolver
      * @param  list<string>  $columns
      * @return ScopedRecordSelection<Report>
      */
-    protected static function scopeSharedPublishedAmongWithColumns(array $ids, array $columns): ScopedRecordSelection
+    public static function sharedPublishedAmongWithColumns(array $ids, array $columns): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->sharedPublished()->whereKey($ids)->select($columns));
     }
@@ -153,7 +132,7 @@ class ReportResolver extends ModelResolver
      * @param  list<int>  $numbers
      * @return ScopedRecordSelection<Report>
      */
-    protected static function scopeSharedPublishedNumbered(array $numbers): ScopedRecordSelection
+    public static function sharedPublishedNumbered(array $numbers): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->sharedPublished()->withAnyNumber($numbers));
     }
@@ -163,7 +142,7 @@ class ReportResolver extends ModelResolver
      *
      * @return ReportResolver<string>
      */
-    protected static function scopeBodyFor(string $id): self
+    public static function bodyFor(string $id): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readBodyFor($query, $id));
     }
@@ -181,7 +160,7 @@ class ReportResolver extends ModelResolver
      *
      * @return ReportResolver<int>
      */
-    protected static function scopeCountOpen(): self
+    public static function countOpen(): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readCountOpen($query));
     }

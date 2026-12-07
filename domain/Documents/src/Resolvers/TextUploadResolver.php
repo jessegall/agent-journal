@@ -6,13 +6,9 @@ namespace Domain\Documents\Resolvers;
 
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Documents\Exceptions\UploadExpired;
 use Domain\Documents\Models\TextUpload;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The TextUpload records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -21,17 +17,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, TextUpload>
- *
- * @method TextUploadResolver<TextUpload> one(string $id)
- * @method TextUploadResolver<Option<TextUpload>> option(string $id)
- * @method TextUploadResolver collection(string ...$ids)
- * @method TextUploadResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection unexpiredWithId(string $id)
- * @method ScopedRecordSelection sealedWithId(string $id)
- * @method TextUploadResolver<int> countActive()
- *
- * @phpstan-method TextUploadResolver<Collection<int, TextUpload>> collection(string ...$ids)
- * @phpstan-method TextUploadResolver<LengthAwarePaginator<int, TextUpload>> paginator(RecordPage $page, string ...$ids)
  */
 class TextUploadResolver extends ModelResolver
 {
@@ -48,7 +33,7 @@ class TextUploadResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<TextUpload>
      */
-    protected static function scopeUnexpiredWithId(string $id): ScopedRecordSelection
+    public static function unexpiredWithId(string $id): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->unexpired()
@@ -61,7 +46,7 @@ class TextUploadResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<TextUpload>
      */
-    protected static function scopeSealedWithId(string $id): ScopedRecordSelection
+    public static function sealedWithId(string $id): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->unexpired()->alreadySealed()->whereKey($id))
             ->refusing(UploadExpired::forUpload());
@@ -72,7 +57,7 @@ class TextUploadResolver extends ModelResolver
      *
      * @return TextUploadResolver<int>
      */
-    protected static function scopeCountActive(): self
+    public static function countActive(): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readCountActive($query));
     }

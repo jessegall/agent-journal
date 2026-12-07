@@ -6,7 +6,6 @@ namespace Domain\Tasks\Resolvers;
 
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Enums\TaskStatus;
@@ -14,9 +13,6 @@ use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Models\Task;
 use Exception;
 use Illuminate\Contracts\Database\Query\Builder as QueryBuilder;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The Task records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -25,30 +21,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, Task>
- *
- * @method TaskResolver<Task> one(string $id)
- * @method TaskResolver<Option<Task>> option(string $id)
- * @method TaskResolver collection(string ...$ids)
- * @method TaskResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection forId(string $id)
- * @method TaskResolver forIds(list $ids)
- * @method TaskResolver<int> numberFor(string $id)
- * @method ScopedRecordSelection numbered(int $number)
- * @method TaskResolver<int> finishedCountSince(CarbonImmutable $since)
- * @method ScopedRecordSelection blockedLongestFirst(int $limit)
- * @method TaskResolver projectIdsFor(list $ids)
- * @method ScopedRecordSelection listed(string|null $search, list $states)
- * @method ScopedRecordSelection listedAmong(QueryBuilder $ids, string|null $search, list $states)
- * @method ScopedRecordSelection listedOutside(QueryBuilder $ids, string|null $search, list $states)
- * @method ScopedRecordSelection listedHeld(list $ids, string|null $search, list $states)
- * @method TaskResolver statusesById(list $ids)
- * @method TaskResolver<list<string>> existingIdsAmong(list $ids)
- *
- * @phpstan-method TaskResolver<Collection<int, Task>> collection(string ...$ids)
- * @phpstan-method TaskResolver<LengthAwarePaginator<int, Task>> paginator(RecordPage $page, string ...$ids)
- * @phpstan-method TaskResolver<array<string, Task>> forIds(list $ids)
- * @phpstan-method TaskResolver<array<string, string>> projectIdsFor(list $ids)
- * @phpstan-method TaskResolver<array<string, TaskStatus>> statusesById(list $ids)
  */
 class TaskResolver extends ModelResolver
 {
@@ -70,7 +42,7 @@ class TaskResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Task>
      */
-    protected static function scopeForId(string $id): ScopedRecordSelection
+    public static function forId(string $id): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id))
             ->refusing(TaskMissing::forId($id));
@@ -82,7 +54,7 @@ class TaskResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return TaskResolver<array<string, Task>>
      */
-    protected static function scopeForIds(array $ids): self
+    public static function forIds(array $ids): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readForIds($query, $ids));
     }
@@ -110,7 +82,7 @@ class TaskResolver extends ModelResolver
      *
      * @return TaskResolver<int>
      */
-    protected static function scopeNumberFor(string $id): self
+    public static function numberFor(string $id): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readNumberFor($query, $id));
     }
@@ -128,7 +100,7 @@ class TaskResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Task>
      */
-    protected static function scopeNumbered(int $number): ScopedRecordSelection
+    public static function numbered(int $number): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->numberedInJournal($number));
     }
@@ -138,7 +110,7 @@ class TaskResolver extends ModelResolver
      *
      * @return TaskResolver<int>
      */
-    protected static function scopeFinishedCountSince(CarbonImmutable $since): self
+    public static function finishedCountSince(CarbonImmutable $since): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readFinishedCountSince($query, $since));
     }
@@ -156,7 +128,7 @@ class TaskResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Task>
      */
-    protected static function scopeBlockedLongestFirst(int $limit): ScopedRecordSelection
+    public static function blockedLongestFirst(int $limit): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->blockedLongestFirst()->limit($limit));
     }
@@ -167,7 +139,7 @@ class TaskResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return TaskResolver<array<string, string>>
      */
-    protected static function scopeProjectIdsFor(array $ids): self
+    public static function projectIdsFor(array $ids): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readProjectIdsFor($query, $ids));
     }
@@ -188,7 +160,7 @@ class TaskResolver extends ModelResolver
      * @param  list<TaskStatus>  $states
      * @return ScopedRecordSelection<Task>
      */
-    protected static function scopeListed(string|null $search, array $states): ScopedRecordSelection
+    public static function listed(string|null $search, array $states): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->matching($search)
@@ -202,7 +174,7 @@ class TaskResolver extends ModelResolver
      * @param  list<TaskStatus>  $states
      * @return ScopedRecordSelection<Task>
      */
-    protected static function scopeListedAmong(QueryBuilder $ids, string|null $search, array $states): ScopedRecordSelection
+    public static function listedAmong(QueryBuilder $ids, string|null $search, array $states): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->amongSelectedIds($ids)
@@ -217,7 +189,7 @@ class TaskResolver extends ModelResolver
      * @param  list<TaskStatus>  $states
      * @return ScopedRecordSelection<Task>
      */
-    protected static function scopeListedOutside(QueryBuilder $ids, string|null $search, array $states): ScopedRecordSelection
+    public static function listedOutside(QueryBuilder $ids, string|null $search, array $states): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->outsideSelectedIds($ids)
@@ -233,7 +205,7 @@ class TaskResolver extends ModelResolver
      * @param  list<TaskStatus>  $states
      * @return ScopedRecordSelection<Task>
      */
-    protected static function scopeListedHeld(array $ids, string|null $search, array $states): ScopedRecordSelection
+    public static function listedHeld(array $ids, string|null $search, array $states): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->amongIds($ids)
@@ -248,7 +220,7 @@ class TaskResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return TaskResolver<array<string, TaskStatus>>
      */
-    protected static function scopeStatusesById(array $ids): self
+    public static function statusesById(array $ids): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readStatusesById($query, $ids));
     }
@@ -269,7 +241,7 @@ class TaskResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return TaskResolver<list<string>>
      */
-    protected static function scopeExistingIdsAmong(array $ids): self
+    public static function existingIdsAmong(array $ids): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readExistingIdsAmong($query, $ids));
     }

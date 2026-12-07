@@ -101,7 +101,7 @@ Then the class calls only three things on the property:
 - A call on a row that may be missing is written `$session->switch?->delete()`. A value that may be missing and is
   handed on is `Option::fromValue(...)`.
 - An id that is only a column of a record the class holds may be read by a static read of that id:
-  `AgentSessionResolver::one($restart->session_id)->resolve()`, and `AgentResolver::locking()->one($id)->resolve()`
+  `AgentSessionResolver::one($restart->session_id)->resolve()`, and `AgentResolver::one($id)->locked()->resolve()`
   to lock it. The static reads a class may make are `one`, `option`, `collection` and `paginator`.
 - Never write a new resolver for a child. When you find one, move its reads to the parent's relationships and delete
   it with its last user.

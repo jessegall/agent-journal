@@ -6,12 +6,8 @@ namespace Domain\Problems\Resolvers;
 
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Problems\Models\ProblemChange;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The ProblemChange records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -20,17 +16,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, ProblemChange>
- *
- * @method ProblemChangeResolver<ProblemChange> one(string $id)
- * @method ProblemChangeResolver<Option<ProblemChange>> option(string $id)
- * @method ProblemChangeResolver collection(string ...$ids)
- * @method ProblemChangeResolver paginator(RecordPage $page, string ...$ids)
- * @method ProblemChangeResolver<int> latestSequence()
- * @method ScopedRecordSelection afterSequence(int $sequence, int $limit)
- * @method ProblemChangeResolver<int> oldestSequence()
- *
- * @phpstan-method ProblemChangeResolver<Collection<int, ProblemChange>> collection(string ...$ids)
- * @phpstan-method ProblemChangeResolver<LengthAwarePaginator<int, ProblemChange>> paginator(RecordPage $page, string ...$ids)
  */
 class ProblemChangeResolver extends ModelResolver
 {
@@ -47,7 +32,7 @@ class ProblemChangeResolver extends ModelResolver
      *
      * @return ProblemChangeResolver<int>
      */
-    protected static function scopeLatestSequence(): self
+    public static function latestSequence(): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readLatestSequence($query));
     }
@@ -65,7 +50,7 @@ class ProblemChangeResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<ProblemChange>
      */
-    protected static function scopeAfterSequence(int $sequence, int $limit): ScopedRecordSelection
+    public static function afterSequence(int $sequence, int $limit): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->afterSequence($sequence)->limit($limit));
     }
@@ -75,7 +60,7 @@ class ProblemChangeResolver extends ModelResolver
      *
      * @return ProblemChangeResolver<int>
      */
-    protected static function scopeOldestSequence(): self
+    public static function oldestSequence(): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readOldestSequence($query));
     }

@@ -50,7 +50,7 @@ final readonly class TaskAssignmentProvider implements AssignableProvider
 
         $unavailable = RecordUnavailable::for($record);
 
-        return $this->assignableTasks->option($record->id)->resolve()->getOrThrow($unavailable);
+        return $this->assignableTasks->option($record->id)->locked(ReadLock::KeyShare)->resolve()->getOrThrow($unavailable);
     }
 
     /**

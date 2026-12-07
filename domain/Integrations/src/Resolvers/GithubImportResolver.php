@@ -7,14 +7,10 @@ namespace Domain\Integrations\Resolvers;
 use App\Actors\ActorReference;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Integrations\Exceptions\GithubImportRefused;
 use Domain\Integrations\Models\GithubImport;
 use Exception;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The GithubImport records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -23,17 +19,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, GithubImport>
- *
- * @method GithubImportResolver<GithubImport> one(string $id)
- * @method GithubImportResolver<Option<GithubImport>> option(string $id)
- * @method GithubImportResolver collection(string ...$ids)
- * @method GithubImportResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection latestFor(ActorReference $owner)
- * @method ScopedRecordSelection cloningByDigest(string $credentialDigest)
- * @method GithubImportResolver<list<string>> reservedExports(ActorReference $owner, list $ids)
- *
- * @phpstan-method GithubImportResolver<Collection<int, GithubImport>> collection(string ...$ids)
- * @phpstan-method GithubImportResolver<LengthAwarePaginator<int, GithubImport>> paginator(RecordPage $page, string ...$ids)
  */
 class GithubImportResolver extends ModelResolver
 {
@@ -58,7 +43,7 @@ class GithubImportResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<GithubImport>
      */
-    protected static function scopeLatestFor(ActorReference $owner): ScopedRecordSelection
+    public static function latestFor(ActorReference $owner): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ownedBy($owner)->newestFirst());
     }
@@ -68,7 +53,7 @@ class GithubImportResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<GithubImport>
      */
-    protected static function scopeCloningByDigest(string $credentialDigest): ScopedRecordSelection
+    public static function cloningByDigest(string $credentialDigest): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->acrossActors()
@@ -81,7 +66,7 @@ class GithubImportResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return GithubImportResolver<list<string>>
      */
-    protected static function scopeReservedExports(ActorReference $owner, array $ids): self
+    public static function reservedExports(ActorReference $owner, array $ids): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readReservedExports($query, $owner, $ids));
     }

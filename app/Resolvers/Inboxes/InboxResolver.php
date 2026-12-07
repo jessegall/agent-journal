@@ -14,11 +14,8 @@ use App\Support\Assign\AssigneeIdentity;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\IdListPage;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Exception;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
 use PhpOption\None;
 use PhpOption\Option;
 
@@ -29,24 +26,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, Inbox>
- *
- * @method InboxResolver<Inbox> one(string $id)
- * @method InboxResolver<Option<Inbox>> option(string $id)
- * @method InboxResolver collection(string ...$ids)
- * @method InboxResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection named(string $name)
- * @method ScopedRecordSelection namedForAssignee(AssigneeIdentity $assignee)
- * @method ScopedRecordSelection addressedTo(InboxMemberGroup $members)
- * @method ScopedRecordSelection oldestForwardingFor(ActorReference $actor)
- * @method ScopedRecordSelection notRemovingWithId(string $inboxId)
- * @method ScopedRecordSelection namedAmong(list $ids)
- * @method InboxResolver<Option<Inbox>> sharedWithParentFor(Agent $agent)
- * @method ScopedRecordSelection attachedTo(ActorReference $actor)
- * @method InboxResolver<list<string>> attachedIdsAmong(ActorReference $actor, list $ids)
- * @method ScopedRecordSelection namedOnPage(IdListPage $page)
- *
- * @phpstan-method InboxResolver<Collection<int, Inbox>> collection(string ...$ids)
- * @phpstan-method InboxResolver<LengthAwarePaginator<int, Inbox>> paginator(RecordPage $page, string ...$ids)
  */
 class InboxResolver extends ModelResolver
 {
@@ -63,7 +42,7 @@ class InboxResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Inbox>
      */
-    protected static function scopeNamed(string $name): ScopedRecordSelection
+    public static function named(string $name): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withName($name));
     }
@@ -73,7 +52,7 @@ class InboxResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Inbox>
      */
-    protected static function scopeNamedForAssignee(AssigneeIdentity $assignee): ScopedRecordSelection
+    public static function namedForAssignee(AssigneeIdentity $assignee): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->named()->whereKey($assignee->id))
             ->refusing(AssigneeUnavailable::forActor($assignee));
@@ -84,7 +63,7 @@ class InboxResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Inbox>
      */
-    protected static function scopeAddressedTo(InboxMemberGroup $members): ScopedRecordSelection
+    public static function addressedTo(InboxMemberGroup $members): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->addressedTo($members));
     }
@@ -94,7 +73,7 @@ class InboxResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Inbox>
      */
-    protected static function scopeOldestForwardingFor(ActorReference $actor): ScopedRecordSelection
+    public static function oldestForwardingFor(ActorReference $actor): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->forwarding()->attachedTo($actor)->oldestFirst());
     }
@@ -104,7 +83,7 @@ class InboxResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Inbox>
      */
-    protected static function scopeNotRemovingWithId(string $inboxId): ScopedRecordSelection
+    public static function notRemovingWithId(string $inboxId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->active()->whereKey($inboxId));
     }
@@ -115,7 +94,7 @@ class InboxResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return ScopedRecordSelection<Inbox>
      */
-    protected static function scopeNamedAmong(array $ids): ScopedRecordSelection
+    public static function namedAmong(array $ids): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->named()->whereKey($ids)->oldestFirst());
     }
@@ -126,7 +105,7 @@ class InboxResolver extends ModelResolver
      *
      * @return InboxResolver<Option<Inbox>>
      */
-    protected static function scopeSharedWithParentFor(Agent $agent): self
+    public static function sharedWithParentFor(Agent $agent): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readSharedWithParentFor($query, $agent));
     }
@@ -154,7 +133,7 @@ class InboxResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Inbox>
      */
-    protected static function scopeAttachedTo(ActorReference $actor): ScopedRecordSelection
+    public static function attachedTo(ActorReference $actor): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->attachedTo($actor)->with('activeMembers'));
     }
@@ -165,7 +144,7 @@ class InboxResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return InboxResolver<list<string>>
      */
-    protected static function scopeAttachedIdsAmong(ActorReference $actor, array $ids): self
+    public static function attachedIdsAmong(ActorReference $actor, array $ids): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readAttachedIdsAmong($query, $actor, $ids));
     }
@@ -185,7 +164,7 @@ class InboxResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Inbox>
      */
-    protected static function scopeNamedOnPage(IdListPage $page): ScopedRecordSelection
+    public static function namedOnPage(IdListPage $page): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->named()->oldestFirst()->onIdPage($page));
     }

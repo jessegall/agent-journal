@@ -30,6 +30,6 @@ final readonly class LockStack implements Pipe
 
     public function handle(HookCallStage $call): LockedCall
     {
-        return $call->locked($this->record->openFor($call->target)->resolve());
+        return $call->locked($this->record->openFor($call->target)->locked()->resolve());
     }
 }

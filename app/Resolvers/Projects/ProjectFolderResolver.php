@@ -7,11 +7,7 @@ namespace App\Resolvers\Projects;
 use App\Projects\Models\ProjectFolder;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The ProjectFolder records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -20,21 +16,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, ProjectFolder>
- *
- * @method ProjectFolderResolver<ProjectFolder> one(string $id)
- * @method ProjectFolderResolver<Option<ProjectFolder>> option(string $id)
- * @method ProjectFolderResolver collection(string ...$ids)
- * @method ProjectFolderResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection forProject(string $projectId)
- * @method ScopedRecordSelection forExport(string $export)
- * @method ScopedRecordSelection readyForProject(string $projectId)
- * @method ProjectFolderResolver forExports(list $exports)
- * @method ProjectFolderResolver readyForProjects(list $ids)
- *
- * @phpstan-method ProjectFolderResolver<Collection<int, ProjectFolder>> collection(string ...$ids)
- * @phpstan-method ProjectFolderResolver<LengthAwarePaginator<int, ProjectFolder>> paginator(RecordPage $page, string ...$ids)
- * @phpstan-method ProjectFolderResolver<array<string, ProjectFolder>> forExports(list $exports)
- * @phpstan-method ProjectFolderResolver<array<string, ProjectFolder>> readyForProjects(list $ids)
  */
 class ProjectFolderResolver extends ModelResolver
 {
@@ -51,7 +32,7 @@ class ProjectFolderResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<ProjectFolder>
      */
-    protected static function scopeForProject(string $projectId): ScopedRecordSelection
+    public static function forProject(string $projectId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->forProject($projectId));
     }
@@ -61,7 +42,7 @@ class ProjectFolderResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<ProjectFolder>
      */
-    protected static function scopeForExport(string $export): ScopedRecordSelection
+    public static function forExport(string $export): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofExport($export));
     }
@@ -71,7 +52,7 @@ class ProjectFolderResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<ProjectFolder>
      */
-    protected static function scopeReadyForProject(string $projectId): ScopedRecordSelection
+    public static function readyForProject(string $projectId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->forProject($projectId)->ready());
     }
@@ -82,7 +63,7 @@ class ProjectFolderResolver extends ModelResolver
      * @param  list<string>  $exports
      * @return ProjectFolderResolver<array<string, ProjectFolder>>
      */
-    protected static function scopeForExports(array $exports): self
+    public static function forExports(array $exports): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readForExports($query, $exports));
     }
@@ -103,7 +84,7 @@ class ProjectFolderResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return ProjectFolderResolver<array<string, ProjectFolder>>
      */
-    protected static function scopeReadyForProjects(array $ids): self
+    public static function readyForProjects(array $ids): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readReadyForProjects($query, $ids));
     }

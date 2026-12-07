@@ -7,12 +7,8 @@ namespace App\Resolvers\Records;
 use App\Records\Models\Link;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The Link records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -21,19 +17,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, Link>
- *
- * @method LinkResolver<Link> one(string $id)
- * @method LinkResolver<Option<Link>> option(string $id)
- * @method LinkResolver collection(string ...$ids)
- * @method LinkResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection between(Model $source, Model $target)
- * @method ScopedRecordSelection touchingKey(Model $source, string $targetType, string $targetId)
- * @method ScopedRecordSelection touching(Model $record, int $limit)
- * @method ScopedRecordSelection fromRecordToType(Model $record, string $type)
- * @method ScopedRecordSelection touchingKeyOldest(string $type, string $id, int $limit)
- *
- * @phpstan-method LinkResolver<Collection<int, Link>> collection(string ...$ids)
- * @phpstan-method LinkResolver<LengthAwarePaginator<int, Link>> paginator(RecordPage $page, string ...$ids)
  */
 class LinkResolver extends ModelResolver
 {
@@ -50,7 +33,7 @@ class LinkResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Link>
      */
-    protected static function scopeBetween(Model $source, Model $target): ScopedRecordSelection
+    public static function between(Model $source, Model $target): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->between($source, $target));
     }
@@ -60,7 +43,7 @@ class LinkResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Link>
      */
-    protected static function scopeTouchingKey(Model $source, string $targetType, string $targetId): ScopedRecordSelection
+    public static function touchingKey(Model $source, string $targetType, string $targetId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->touching($source)->touchingKey($targetType, $targetId));
     }
@@ -70,7 +53,7 @@ class LinkResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Link>
      */
-    protected static function scopeTouching(Model $record, int $limit): ScopedRecordSelection
+    public static function touching(Model $record, int $limit): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->touching($record)->limit($limit));
     }
@@ -80,7 +63,7 @@ class LinkResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Link>
      */
-    protected static function scopeFromRecordToType(Model $record, string $type): ScopedRecordSelection
+    public static function fromRecordToType(Model $record, string $type): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->fromRecordToType($record, $type));
     }
@@ -90,7 +73,7 @@ class LinkResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Link>
      */
-    protected static function scopeTouchingKeyOldest(string $type, string $id, int $limit): ScopedRecordSelection
+    public static function touchingKeyOldest(string $type, string $id, int $limit): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->touchingKey($type, $id)->oldestFirst()->limit($limit));
     }

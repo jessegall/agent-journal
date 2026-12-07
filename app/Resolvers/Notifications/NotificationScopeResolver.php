@@ -9,11 +9,8 @@ use App\Actors\ActorReference;
 use App\Notifications\Models\NotificationScope;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
@@ -23,17 +20,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, NotificationScope>
- *
- * @method NotificationScopeResolver<NotificationScope> one(string $id)
- * @method NotificationScopeResolver<Option<NotificationScope>> option(string $id)
- * @method NotificationScopeResolver collection(string ...$ids)
- * @method NotificationScopeResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection for(string $key, ActorReference $recipient)
- * @method NotificationScopeResolver<Option<string>> userFor(string $id)
- * @method NotificationScopeResolver<list<string>> pendingMarkAllIds()
- *
- * @phpstan-method NotificationScopeResolver<Collection<int, NotificationScope>> collection(string ...$ids)
- * @phpstan-method NotificationScopeResolver<LengthAwarePaginator<int, NotificationScope>> paginator(RecordPage $page, string ...$ids)
  */
 class NotificationScopeResolver extends ModelResolver
 {
@@ -52,7 +38,7 @@ class NotificationScopeResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<NotificationScope>
      */
-    protected static function scopeFor(string $key, ActorReference $recipient): ScopedRecordSelection
+    public static function for(string $key, ActorReference $recipient): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofRecipient($key, $recipient));
     }
@@ -62,7 +48,7 @@ class NotificationScopeResolver extends ModelResolver
      *
      * @return NotificationScopeResolver<Option<string>>
      */
-    protected static function scopeUserFor(string $id): self
+    public static function userFor(string $id): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readUserFor($query, $id));
     }
@@ -83,7 +69,7 @@ class NotificationScopeResolver extends ModelResolver
      *
      * @return NotificationScopeResolver<list<string>>
      */
-    protected static function scopePendingMarkAllIds(): self
+    public static function pendingMarkAllIds(): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readPendingMarkAllIds($query));
     }

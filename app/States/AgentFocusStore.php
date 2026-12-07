@@ -63,6 +63,6 @@ final readonly class AgentFocusStore implements AgentFocusStoreContract
 
     private function lockedAgentOf(ActorReference $agent): Agent
     {
-        return AgentResolver::locking()->one($agent->id)->resolve();
+        return AgentResolver::one($agent->id)->locked()->resolve();
     }
 }

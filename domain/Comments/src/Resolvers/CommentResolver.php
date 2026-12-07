@@ -6,12 +6,8 @@ namespace Domain\Comments\Resolvers;
 
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Comments\Models\Comment;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The Comment records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -20,19 +16,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, Comment>
- *
- * @method CommentResolver<Comment> one(string $id)
- * @method CommentResolver<Option<Comment>> option(string $id)
- * @method CommentResolver collection(string ...$ids)
- * @method CommentResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection onTarget(string $type, string $id, int $limit)
- * @method ScopedRecordSelection onTargetAfter(string $type, string $id, string $afterId, int $limit)
- * @method ScopedRecordSelection onTargetWithId(string $type, string $id, string $commentId)
- * @method ScopedRecordSelection amongWithTargets(list $ids)
- * @method ScopedRecordSelection amongWithAnchors(list $ids)
- *
- * @phpstan-method CommentResolver<Collection<int, Comment>> collection(string ...$ids)
- * @phpstan-method CommentResolver<LengthAwarePaginator<int, Comment>> paginator(RecordPage $page, string ...$ids)
  */
 class CommentResolver extends ModelResolver
 {
@@ -49,7 +32,7 @@ class CommentResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Comment>
      */
-    protected static function scopeOnTarget(string $type, string $id, int $limit): ScopedRecordSelection
+    public static function onTarget(string $type, string $id, int $limit): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->onTarget($type, $id)
@@ -62,7 +45,7 @@ class CommentResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Comment>
      */
-    protected static function scopeOnTargetAfter(string $type, string $id, string $afterId, int $limit): ScopedRecordSelection
+    public static function onTargetAfter(string $type, string $id, string $afterId, int $limit): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->onTarget($type, $id)
@@ -76,7 +59,7 @@ class CommentResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Comment>
      */
-    protected static function scopeOnTargetWithId(string $type, string $id, string $commentId): ScopedRecordSelection
+    public static function onTargetWithId(string $type, string $id, string $commentId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->onTarget($type, $id)
@@ -90,7 +73,7 @@ class CommentResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return ScopedRecordSelection<Comment>
      */
-    protected static function scopeAmongWithTargets(array $ids): ScopedRecordSelection
+    public static function amongWithTargets(array $ids): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->whereKey($ids)
@@ -103,7 +86,7 @@ class CommentResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return ScopedRecordSelection<Comment>
      */
-    protected static function scopeAmongWithAnchors(array $ids): ScopedRecordSelection
+    public static function amongWithAnchors(array $ids): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->withAnchor());
     }

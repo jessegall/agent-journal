@@ -7,11 +7,7 @@ namespace App\Resolvers\Skills;
 use App\Skills\Models\SkillGeneration;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The SkillGeneration records a caller may read: every method reads within them.
@@ -19,15 +15,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, SkillGeneration>
- *
- * @method SkillGenerationResolver<SkillGeneration> one(string $id)
- * @method SkillGenerationResolver<Option<SkillGeneration>> option(string $id)
- * @method SkillGenerationResolver collection(string ...$ids)
- * @method SkillGenerationResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection latest()
- *
- * @phpstan-method SkillGenerationResolver<Collection<int, SkillGeneration>> collection(string ...$ids)
- * @phpstan-method SkillGenerationResolver<LengthAwarePaginator<int, SkillGeneration>> paginator(RecordPage $page, string ...$ids)
  */
 class SkillGenerationResolver extends ModelResolver
 {
@@ -44,7 +31,7 @@ class SkillGenerationResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<SkillGeneration>
      */
-    protected static function scopeLatest(): ScopedRecordSelection
+    public static function latest(): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->newestFirst());
     }

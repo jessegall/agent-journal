@@ -36,7 +36,7 @@ final readonly class ReceiptExpiry
         $expired = 0;
 
         do {
-            $receipts = $this->receipt->pastRetention($now, self::BATCH_LIMIT)->many()->resolve();
+            $receipts = $this->receipt->pastRetention($now, self::BATCH_LIMIT)->locked()->many()->resolve();
             $receipts->each->expire();
             $expired += $receipts->count();
         } while ($receipts->count() === self::BATCH_LIMIT);

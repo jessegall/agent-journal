@@ -8,11 +8,7 @@ use App\Sharing\Exceptions\ShareGatewayUnavailable;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The ShareGatewayConfiguration records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -21,22 +17,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, ShareGatewayConfiguration>
- *
- * @method ShareGatewayConfigurationResolver<ShareGatewayConfiguration> one(string $id)
- * @method ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>> option(string $id)
- * @method ShareGatewayConfigurationResolver collection(string ...$ids)
- * @method ShareGatewayConfigurationResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection withOpenEndpointsOf(string $runId)
- * @method ScopedRecordSelection withEndpointsRunningOutside(string $runId)
- * @method ScopedRecordSelection enabledWithId(string $configurationId)
- * @method ShareGatewayConfigurationResolver<list<ShareGatewayConfiguration>> allRevisions()
- * @method ShareGatewayConfigurationResolver gatewayKeysFor(list $ids)
- * @method ShareGatewayConfigurationResolver<int> nextVersionFor(string $gatewayKey)
- * @method ShareGatewayConfigurationResolver<string> gatewayKeyFor(string $configurationId)
- *
- * @phpstan-method ShareGatewayConfigurationResolver<Collection<int, ShareGatewayConfiguration>> collection(string ...$ids)
- * @phpstan-method ShareGatewayConfigurationResolver<LengthAwarePaginator<int, ShareGatewayConfiguration>> paginator(RecordPage $page, string ...$ids)
- * @phpstan-method ShareGatewayConfigurationResolver<array<string, string>> gatewayKeysFor(list $ids)
  */
 class ShareGatewayConfigurationResolver extends ModelResolver
 {
@@ -53,7 +33,7 @@ class ShareGatewayConfigurationResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<ShareGatewayConfiguration>
      */
-    protected static function scopeWithOpenEndpointsOf(string $runId): ScopedRecordSelection
+    public static function withOpenEndpointsOf(string $runId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withOpenEndpointsOf($runId)->with('runningEndpoints'));
     }
@@ -63,7 +43,7 @@ class ShareGatewayConfigurationResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<ShareGatewayConfiguration>
      */
-    protected static function scopeWithEndpointsRunningOutside(string $runId): ScopedRecordSelection
+    public static function withEndpointsRunningOutside(string $runId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withEndpointsRunningOutside($runId)->with('runningEndpoints'));
     }
@@ -73,7 +53,7 @@ class ShareGatewayConfigurationResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<ShareGatewayConfiguration>
      */
-    protected static function scopeEnabledWithId(string $configurationId): ScopedRecordSelection
+    public static function enabledWithId(string $configurationId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->enabled()
@@ -86,7 +66,7 @@ class ShareGatewayConfigurationResolver extends ModelResolver
      *
      * @return ShareGatewayConfigurationResolver<list<ShareGatewayConfiguration>>
      */
-    protected static function scopeAllRevisions(): self
+    public static function allRevisions(): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readAllRevisions($query));
     }
@@ -108,7 +88,7 @@ class ShareGatewayConfigurationResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return ShareGatewayConfigurationResolver<array<string, string>>
      */
-    protected static function scopeGatewayKeysFor(array $ids): self
+    public static function gatewayKeysFor(array $ids): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readGatewayKeysFor($query, $ids));
     }
@@ -130,7 +110,7 @@ class ShareGatewayConfigurationResolver extends ModelResolver
      *
      * @return ShareGatewayConfigurationResolver<int>
      */
-    protected static function scopeNextVersionFor(string $gatewayKey): self
+    public static function nextVersionFor(string $gatewayKey): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readNextVersionFor($query, $gatewayKey));
     }
@@ -148,7 +128,7 @@ class ShareGatewayConfigurationResolver extends ModelResolver
      *
      * @return ShareGatewayConfigurationResolver<string>
      */
-    protected static function scopeGatewayKeyFor(string $configurationId): self
+    public static function gatewayKeyFor(string $configurationId): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readGatewayKeyFor($query, $configurationId));
     }

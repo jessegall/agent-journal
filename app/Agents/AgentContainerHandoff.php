@@ -39,7 +39,7 @@ final readonly class AgentContainerHandoff
     /** @return Option<AgentSession> */
     private function takingTurnsSession(string $sessionId): Option
     {
-        $found = AgentSessionResolver::locking()->option($sessionId)->resolve();
+        $found = AgentSessionResolver::option($sessionId)->locked()->resolve();
         $session = $found->filter(static fn (AgentSession $taking) => $taking->isTakingTurns());
 
         return $session;

@@ -16,7 +16,7 @@ final class HttpOnlyServicesTest extends TestCase
 {
     private const string REMOVE_INTERFACE = 'Consider removing the interface and use the implementation directly.';
 
-    private const string NOT_SERVICES = '/\\\\(Data|Dtos|Resources|Models|Enums|Exceptions|Commands|Events|Listeners|Providers|Attributes|Mcp|Console|States|Jobs|Facades|Pipelines)\\\\|(Data|Dto|Resource|Exception|Command|Handler|Event|Listener|Provider|Tool|Policy|Domain|Pipeline)$/';
+    private const string NOT_SERVICES = '/\\\\(Data|Dtos|Resources|Models|Enums|Exceptions|Commands|Events|Listeners|Providers|Attributes|Mcp|Console|States|Jobs|Facades|Pipelines|Resolvers)\\\\|(Data|Dto|Resource|Exception|Command|Handler|Event|Listener|Provider|Tool|Policy|Domain|Pipeline)$/';
 
     #[TimeLimit(seconds: 20, reason: 'It parses every PHP file of app and the domains.')]
     public function test_no_service_outside_http_is_used_only_by_http_code(): void

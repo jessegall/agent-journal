@@ -9,10 +9,6 @@ use App\Scripts\Models\ScriptTestRun;
 use App\Scripts\Resources\ScriptTestRunResource;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The ScriptTestRun records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -21,15 +17,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, ScriptTestRun>
- *
- * @method ScriptTestRunResolver<ScriptTestRun> one(string $id)
- * @method ScriptTestRunResolver<Option<ScriptTestRun>> option(string $id)
- * @method ScriptTestRunResolver collection(string ...$ids)
- * @method ScriptTestRunResolver paginator(RecordPage $page, string ...$ids)
- * @method ScriptTestRunResolver<list<ScriptTestRunResource>> recentFor(ProfileKey $profile, int $limit)
- *
- * @phpstan-method ScriptTestRunResolver<Collection<int, ScriptTestRun>> collection(string ...$ids)
- * @phpstan-method ScriptTestRunResolver<LengthAwarePaginator<int, ScriptTestRun>> paginator(RecordPage $page, string ...$ids)
  */
 class ScriptTestRunResolver extends ModelResolver
 {
@@ -46,7 +33,7 @@ class ScriptTestRunResolver extends ModelResolver
      *
      * @return ScriptTestRunResolver<list<ScriptTestRunResource>>
      */
-    protected static function scopeRecentFor(ProfileKey $profile, int $limit): self
+    public static function recentFor(ProfileKey $profile, int $limit): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readRecentFor($query, $profile, $limit));
     }

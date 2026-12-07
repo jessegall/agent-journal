@@ -11,13 +11,10 @@ use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\IdListPage;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
 use PhpOption\None;
-use PhpOption\Option;
 
 /**
  * The Agent records a caller may read: every method reads within them.
@@ -25,31 +22,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, Agent>
- *
- * @method AgentResolver<Agent> one(string $id)
- * @method AgentResolver<Option<Agent>> option(string $id)
- * @method AgentResolver collection(string ...$ids)
- * @method AgentResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection holdingRestart(string $restartId)
- * @method ScopedRecordSelection holdingRestarts(list $ids)
- * @method ScopedRecordSelection focusedOnAnyOf(list $records)
- * @method AgentResolver<list<Agent>> subagentsFor(string $id)
- * @method AgentResolver projectOwnersFor(list $ids)
- * @method AgentResolver<list<Agent>> listedChildrenFor(Agent $parent)
- * @method AgentResolver listedInProject(string $projectId, int $page)
- * @method AgentResolver listedOutsideProject(string $projectId, int $page)
- * @method ScopedRecordSelection unretiredWithId(string $id)
- * @method ScopedRecordSelection oldestFirstAmong(list $ids)
- * @method AgentResolver namesById(list $ids)
- * @method ScopedRecordSelection holdingDefaultInbox(string $inboxId)
- * @method ScopedRecordSelection unretiredOnPage(IdListPage $page)
- *
- * @phpstan-method AgentResolver<Collection<int, Agent>> collection(string ...$ids)
- * @phpstan-method AgentResolver<LengthAwarePaginator<int, Agent>> paginator(RecordPage $page, string ...$ids)
- * @phpstan-method AgentResolver<array<string, ProjectOwner>> projectOwnersFor(list $ids)
- * @phpstan-method AgentResolver<LengthAwarePaginator<int, Agent>> listedInProject(string $projectId, int $page)
- * @phpstan-method AgentResolver<LengthAwarePaginator<int, Agent>> listedOutsideProject(string $projectId, int $page)
- * @phpstan-method AgentResolver<array<string, string>> namesById(list $ids)
  */
 class AgentResolver extends ModelResolver
 {
@@ -73,7 +45,7 @@ class AgentResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Agent>
      */
-    protected static function scopeHoldingRestart(string $restartId): ScopedRecordSelection
+    public static function holdingRestart(string $restartId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->holdingRestart($restartId));
     }
@@ -84,7 +56,7 @@ class AgentResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return ScopedRecordSelection<Agent>
      */
-    protected static function scopeHoldingRestarts(array $ids): ScopedRecordSelection
+    public static function holdingRestarts(array $ids): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->holdingRestarts($ids)->with('restarts'));
     }
@@ -95,7 +67,7 @@ class AgentResolver extends ModelResolver
      * @param  list<RecordIdentity>  $records
      * @return ScopedRecordSelection<Agent>
      */
-    protected static function scopeFocusedOnAnyOf(array $records): ScopedRecordSelection
+    public static function focusedOnAnyOf(array $records): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->focusedOnAnyOf($records)->with('focus'));
     }
@@ -105,7 +77,7 @@ class AgentResolver extends ModelResolver
      *
      * @return AgentResolver<list<Agent>>
      */
-    protected static function scopeSubagentsFor(string $id): self
+    public static function subagentsFor(string $id): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readSubagentsFor($query, $id));
     }
@@ -134,7 +106,7 @@ class AgentResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return AgentResolver<array<string, ProjectOwner>>
      */
-    protected static function scopeProjectOwnersFor(array $ids): self
+    public static function projectOwnersFor(array $ids): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readProjectOwnersFor($query, $ids));
     }
@@ -159,7 +131,7 @@ class AgentResolver extends ModelResolver
      *
      * @return AgentResolver<list<Agent>>
      */
-    protected static function scopeListedChildrenFor(Agent $parent): self
+    public static function listedChildrenFor(Agent $parent): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readListedChildrenFor($query, $parent));
     }
@@ -182,7 +154,7 @@ class AgentResolver extends ModelResolver
      *
      * @return AgentResolver<LengthAwarePaginator<int, Agent>>
      */
-    protected static function scopeListedInProject(string $projectId, int $page): self
+    public static function listedInProject(string $projectId, int $page): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readListedInProject($query, $projectId, $page));
     }
@@ -206,7 +178,7 @@ class AgentResolver extends ModelResolver
      *
      * @return AgentResolver<LengthAwarePaginator<int, Agent>>
      */
-    protected static function scopeListedOutsideProject(string $projectId, int $page): self
+    public static function listedOutsideProject(string $projectId, int $page): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readListedOutsideProject($query, $projectId, $page));
     }
@@ -251,7 +223,7 @@ class AgentResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Agent>
      */
-    protected static function scopeUnretiredWithId(string $id): ScopedRecordSelection
+    public static function unretiredWithId(string $id): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id)->unretired());
     }
@@ -262,7 +234,7 @@ class AgentResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return ScopedRecordSelection<Agent>
      */
-    protected static function scopeOldestFirstAmong(array $ids): ScopedRecordSelection
+    public static function oldestFirstAmong(array $ids): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->oldestFirst());
     }
@@ -273,7 +245,7 @@ class AgentResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return AgentResolver<array<string, string>>
      */
-    protected static function scopeNamesById(array $ids): self
+    public static function namesById(array $ids): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readNamesById($query, $ids));
     }
@@ -293,7 +265,7 @@ class AgentResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Agent>
      */
-    protected static function scopeHoldingDefaultInbox(string $inboxId): ScopedRecordSelection
+    public static function holdingDefaultInbox(string $inboxId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->holdingDefaultInbox($inboxId));
     }
@@ -303,7 +275,7 @@ class AgentResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Agent>
      */
-    protected static function scopeUnretiredOnPage(IdListPage $page): ScopedRecordSelection
+    public static function unretiredOnPage(IdListPage $page): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->unretired()->oldestFirst()->onIdPage($page));
     }

@@ -41,7 +41,7 @@ final readonly class UploadStore
 
     public function begin(UploadType $type, int $bytes, string $digest, ProjectOwner $owner): string
     {
-        if ($this->upload->countActive()->resolve() >= self::ACTIVE_UPLOADS) {
+        if ($this->upload->countActive()->locked()->resolve() >= self::ACTIVE_UPLOADS) {
             throw UploadLimitReached::forSession();
         }
 
@@ -53,7 +53,7 @@ final readonly class UploadStore
 
     public function append(string $uploadId, int $index, string $text, string $digest): void
     {
-        $upload = $this->upload->unexpiredWithId($uploadId)->one()->resolve();
+        $upload = $this->upload->unexpiredWithId($uploadId)->locked()->one()->resolve();
 
         $storedText = $upload->storedTextAt($index);
 
@@ -77,14 +77,14 @@ final readonly class UploadStore
 
     public function seal(string $uploadId): void
     {
-        $textUpload = $this->upload->unexpiredWithId($uploadId)->one()->resolve();
+        $textUpload = $this->upload->unexpiredWithId($uploadId)->locked()->one()->resolve();
         $body = $textUpload->body;
         $textUpload->seal($body);
     }
 
     public function discard(string $uploadId): void
     {
-        $textUpload = $this->upload->unexpiredWithId($uploadId)->one()->resolve();
+        $textUpload = $this->upload->unexpiredWithId($uploadId)->locked()->one()->resolve();
         $textUpload->delete();
     }
 
@@ -92,7 +92,7 @@ final readonly class UploadStore
     {
         $this->transaction->assertRunning($this->database->connection());
 
-        $textUpload = $this->upload->unexpiredWithId($uploadId)->one()->resolve();
+        $textUpload = $this->upload->unexpiredWithId($uploadId)->locked()->one()->resolve();
 
         $body = $textUpload->body;
 

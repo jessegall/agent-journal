@@ -9,11 +9,7 @@ use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\ProjectExportAttempt;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use Exception;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The ProjectExportAttempt records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -22,17 +18,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, ProjectExportAttempt>
- *
- * @method ProjectExportAttemptResolver<ProjectExportAttempt> one(string $id)
- * @method ProjectExportAttemptResolver<Option<ProjectExportAttempt>> option(string $id)
- * @method ProjectExportAttemptResolver collection(string ...$ids)
- * @method ProjectExportAttemptResolver paginator(RecordPage $page, string ...$ids)
- * @method ProjectExportAttemptResolver<bool> isWaitingFor(string $codeDigest)
- * @method ProjectExportAttemptResolver<FolderReportStatus> folderReportStatus(string $codeDigest)
- * @method ProjectExportAttemptResolver<ProjectExportAttempt|null> liveForActor()
- *
- * @phpstan-method ProjectExportAttemptResolver<Collection<int, ProjectExportAttempt>> collection(string ...$ids)
- * @phpstan-method ProjectExportAttemptResolver<LengthAwarePaginator<int, ProjectExportAttempt>> paginator(RecordPage $page, string ...$ids)
  */
 class ProjectExportAttemptResolver extends ModelResolver
 {
@@ -57,7 +42,7 @@ class ProjectExportAttemptResolver extends ModelResolver
      *
      * @return ProjectExportAttemptResolver<bool>
      */
-    protected static function scopeIsWaitingFor(string $codeDigest): self
+    public static function isWaitingFor(string $codeDigest): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readIsWaitingFor($query, $codeDigest));
     }
@@ -79,7 +64,7 @@ class ProjectExportAttemptResolver extends ModelResolver
      *
      * @return ProjectExportAttemptResolver<FolderReportStatus>
      */
-    protected static function scopeFolderReportStatus(string $codeDigest): self
+    public static function folderReportStatus(string $codeDigest): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readFolderReportStatus($query, $codeDigest));
     }
@@ -104,7 +89,7 @@ class ProjectExportAttemptResolver extends ModelResolver
      *
      * @return ProjectExportAttemptResolver<ProjectExportAttempt|null>
      */
-    protected static function scopeLiveForActor(): self
+    public static function liveForActor(): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readLiveForActor($query));
     }

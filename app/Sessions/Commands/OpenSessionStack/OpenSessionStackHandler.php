@@ -56,7 +56,7 @@ final readonly class OpenSessionStackHandler implements CommandHandler
 
     private function checkedStack(StackTarget $target): AgentStackRecord
     {
-        $record = AgentStackRecordResolver::locking()->openAuthorizedFor($target)->resolve();
+        $record = AgentStackRecordResolver::openAuthorizedFor($target)->locked()->resolve();
         $record->frames->assertBottom();
 
         return $record;

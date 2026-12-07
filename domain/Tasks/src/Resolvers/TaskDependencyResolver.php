@@ -6,12 +6,8 @@ namespace Domain\Tasks\Resolvers;
 
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Tasks\Models\TaskDependency;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The TaskDependency records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -20,18 +16,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, TaskDependency>
- *
- * @method TaskDependencyResolver<TaskDependency> one(string $id)
- * @method TaskDependencyResolver<Option<TaskDependency>> option(string $id)
- * @method TaskDependencyResolver collection(string ...$ids)
- * @method TaskDependencyResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection forDependents(list $ids)
- * @method TaskDependencyResolver<list<string>> prerequisiteIdsFor(list $dependentIds, int $limit)
- * @method TaskDependencyResolver<list<string>> dependentIdsAmong(list $ids)
- * @method TaskDependencyResolver<list<TaskDependency>> within(list $ids)
- *
- * @phpstan-method TaskDependencyResolver<Collection<int, TaskDependency>> collection(string ...$ids)
- * @phpstan-method TaskDependencyResolver<LengthAwarePaginator<int, TaskDependency>> paginator(RecordPage $page, string ...$ids)
  */
 class TaskDependencyResolver extends ModelResolver
 {
@@ -49,7 +33,7 @@ class TaskDependencyResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return ScopedRecordSelection<TaskDependency>
      */
-    protected static function scopeForDependents(array $ids): ScopedRecordSelection
+    public static function forDependents(array $ids): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofDependents($ids));
     }
@@ -60,7 +44,7 @@ class TaskDependencyResolver extends ModelResolver
      * @param  list<string>  $dependentIds
      * @return TaskDependencyResolver<list<string>>
      */
-    protected static function scopePrerequisiteIdsFor(array $dependentIds, int $limit): self
+    public static function prerequisiteIdsFor(array $dependentIds, int $limit): self
     {
         return self::reading(
             static fn (JournalBuilder $query) => self::readPrerequisiteIdsFor($query, $dependentIds, $limit),
@@ -91,7 +75,7 @@ class TaskDependencyResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return TaskDependencyResolver<list<string>>
      */
-    protected static function scopeDependentIdsAmong(array $ids): self
+    public static function dependentIdsAmong(array $ids): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readDependentIdsAmong($query, $ids));
     }
@@ -119,7 +103,7 @@ class TaskDependencyResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return TaskDependencyResolver<list<TaskDependency>>
      */
-    protected static function scopeWithin(array $ids): self
+    public static function amongTasks(array $ids): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readWithin($query, $ids));
     }

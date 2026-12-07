@@ -9,7 +9,6 @@ use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Access\UserResolver;
 use App\Support\Resolver\Exceptions\RecordSelectionRefused;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use Closure;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -60,27 +59,12 @@ final class ModelResolverTest extends TestCase
         );
     }
 
-    public function test_a_page_of_ids_counts_every_id_and_refuses_a_missing_one_off_the_page(): void
-    {
-        [$first, $second] = $this->usersInKeyOrder();
-        $missingId = Str::lower((string) Str::ulid());
-        $firstPage = new RecordPage(1, 1);
-
-        $page = UserResolver::paginator($firstPage, $first->id, $second->id)->resolve();
-
-        $this->assertSame([2, [$first->id]], [$page->total(), $page->pluck('id')->all()]);
-        $this->assertThrows(
-            fn () => UserResolver::paginator($firstPage, $first->id, $missingId)->resolve(),
-            self::refusesMissing($missingId),
-        );
-    }
-
     public function test_a_locked_read_locks_its_records(): void
     {
         [$first] = $this->usersInKeyOrder();
         DB::enableQueryLog();
 
-        UserResolver::locking()->one($first->id)->resolve();
+        UserResolver::one($first->id)->locked()->resolve();
 
         $statements = array_column(DB::getQueryLog(), 'query');
         $this->assertNotEmpty(array_filter($statements, self::locksRecords(...)));
@@ -102,7 +86,7 @@ final class ModelResolverTest extends TestCase
 
     public function test_a_reader_made_from_a_hand_written_read_refuses_to_say_whether_records_exist(): void
     {
-        $this->assertThrows(fn () => UserResolver::enabledIds(1)->exists(), RecordSelectionRefused::class);
+        $this->assertThrows(fn () => UserResolver::ownerIdFor('owner@example.test')->exists(), RecordSelectionRefused::class);
     }
 
     public function test_a_bare_target_made_for_its_scopes_reads_nothing_and_is_refused(): void

@@ -35,7 +35,7 @@ final readonly class AddressedStackPush
         $this->transaction->assertOpen($target);
         $this->assertRunning($target);
 
-        return AgentStackRecordResolver::locking()->openAuthorizedFor($target)->resolve();
+        return AgentStackRecordResolver::openAuthorizedFor($target)->locked()->resolve();
     }
 
     /**

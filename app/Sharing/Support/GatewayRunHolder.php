@@ -66,7 +66,7 @@ final readonly class GatewayRunHolder
      */
     private function releaseAllButRun(string $runId): void
     {
-        foreach ($this->operation->unfinishedClaimedByOtherThan($runId)->many()->resolve() as $operation) {
+        foreach ($this->operation->unfinishedClaimedByOtherThan($runId)->locked()->many()->resolve() as $operation) {
             $operation->releaseLease();
         }
     }
