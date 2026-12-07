@@ -18,6 +18,7 @@ final class EngineDiagnosticsResource extends Resource
     public function __construct(
         #[Ulid]
         public readonly string $id,
+        #[Ulid]
         public readonly string $stackId,
         public readonly CarbonImmutable|null $createdAt,
         public readonly CarbonImmutable|null $updatedAt,

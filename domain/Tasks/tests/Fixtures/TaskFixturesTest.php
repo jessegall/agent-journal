@@ -20,6 +20,8 @@ use Tests\Support\RefreshHookDatabase;
  */
 final class TaskFixturesTest extends TestCase
 {
+    private const string TASK = 'Write it';
+
     use RefreshHookDatabase;
 
     private TaskFixtureBuilder $tasks;
@@ -34,38 +36,38 @@ final class TaskFixturesTest extends TestCase
 
     public function test_a_task_is_open_and_owned_by_the_owner_until_it_is_started(): void
     {
-        $this->tasks->task('Write it')->withTask('Write it', fn (TestTask $task) => $task->assertRunCount(0));
+        $this->tasks->task(self::TASK)->withTask(self::TASK, fn (TestTask $task) => $task->assertRunCount(0));
 
-        $task = $this->tasks->taskCalled('Write it');
+        $task = $this->tasks->taskCalled(self::TASK);
 
         $this->assertSame([TaskStatus::Open, $this->journal->ownerUser()->id], [$task->status, $task->creator_id]);
     }
 
     public function test_a_created_task_is_given_back_and_still_found_by_its_name(): void
     {
-        $task = $this->tasks->createTask('Write it');
+        $task = $this->tasks->createTask(self::TASK);
 
-        $this->assertTrue($task->is($this->tasks->taskCalled('Write it')));
+        $this->assertTrue($task->is($this->tasks->taskCalled(self::TASK)));
     }
 
     public function test_a_started_task_is_held_by_the_named_agent_and_its_log_is_alone(): void
     {
-        $this->tasks->task('Write it')->startRun('Write it', 'Ada')->assertStarted('Write it', holderName: 'Ada');
+        $this->tasks->task(self::TASK)->startRun(self::TASK, 'Ada')->assertStarted(self::TASK, holderName: 'Ada');
 
-        $this->journal->run(new LogTaskRunCommand($this->tasks->taskCalled('Write it')->id, 1, 'Begun.'));
+        $this->journal->run(new LogTaskRunCommand($this->tasks->taskCalled(self::TASK)->id, 1, 'Begun.'));
 
-        $this->tasks->withTask('Write it', fn (TestTask $task) => $task
-            ->assertRunCount(1))->assertLog('Write it', 1, ['Begun.']);
+        $this->tasks->withTask(self::TASK, fn (TestTask $task) => $task
+            ->assertRunCount(1))->assertLog(self::TASK, 1, ['Begun.']);
     }
 
     public function test_a_competing_start_is_refused_and_no_second_run_exists(): void
     {
-        $this->tasks->task('Write it')->startRun('Write it', 'Ada');
+        $this->tasks->task(self::TASK)->startRun(self::TASK, 'Ada');
 
-        $this->journal->assertRefused(TaskRunTaken::class, fn () => $this->tasks->startRun('Write it', 'Grace'));
+        $this->journal->assertRefused(TaskRunTaken::class, fn () => $this->tasks->startRun(self::TASK, 'Grace'));
 
-        $this->tasks->withTask('Write it', fn (TestTask $task) => $task
-            ->assertRunCount(1))->assertStarted('Write it', holderName: 'Ada');
+        $this->tasks->withTask(self::TASK, fn (TestTask $task) => $task
+            ->assertRunCount(1))->assertStarted(self::TASK, holderName: 'Ada');
     }
 
     public function test_a_wait_is_outstanding_until_its_prerequisite_finishes_or_it_is_skipped(): void
@@ -121,13 +123,13 @@ final class TaskFixturesTest extends TestCase
 
     public function test_the_run_of_a_number_and_the_current_run_are_the_started_run(): void
     {
-        $this->tasks->task('Write it')->startRun('Write it', 'Ada');
+        $this->tasks->task(self::TASK)->startRun(self::TASK, 'Ada');
 
-        $run = $this->tasks->runOf('Write it', 1);
+        $run = $this->tasks->runOf(self::TASK, 1);
 
-        $this->assertSame([1, $run->id], [$run->run_number, $this->tasks->currentRunOf('Write it')->id]);
+        $this->assertSame([1, $run->id], [$run->run_number, $this->tasks->currentRunOf(self::TASK)->id]);
 
-        $this->assertThrows(fn () => $this->tasks->runOf('Write it', 2), AssertionFailedError::class);
+        $this->assertThrows(fn () => $this->tasks->runOf(self::TASK, 2), AssertionFailedError::class);
         $this->assertThrows(fn () => $this->tasks->task('Idle')->currentRunOf('Idle'), AssertionFailedError::class);
     }
 }

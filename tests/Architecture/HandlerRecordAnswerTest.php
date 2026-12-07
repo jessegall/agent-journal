@@ -26,8 +26,8 @@ final class HandlerRecordAnswerTest extends TestCase
         $found = array_keys(self::findingsIn([base_path(self::FIXTURES)]));
 
         $this->assertSame([
-            self::FIXTURES.'/StringAnswerHandler.php: '.HandlerStringAnswerScan::FAULT,
-            self::FIXTURES.'/YieldedStringAnswerHandler.php: '.HandlerStringAnswerScan::FAULT,
+            self::fixtureFinding('StringAnswerHandler.php'),
+            self::fixtureFinding('YieldedStringAnswerHandler.php'),
         ], $found);
     }
 
@@ -70,5 +70,10 @@ final class HandlerRecordAnswerTest extends TestCase
         $root = base_path().'/';
 
         return str_starts_with($path, $root) ? substr($path, strlen($root)) : $path;
+    }
+
+    private static function fixtureFinding(string $file): string
+    {
+        return self::FIXTURES."/{$file}: ".HandlerStringAnswerScan::FAULT;
     }
 }

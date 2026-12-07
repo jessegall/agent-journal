@@ -29,22 +29,24 @@ final readonly class SkipTaskDependencyHandler extends TaskCommandHandler
             throw TaskDependencyRefused::dependentEnded($dependent->number, $dependent->status->value);
         }
 
-        $wait = $this->unskippedWait($dependent, $command->prerequisiteTaskId, $prerequisite->number ?? 0);
+        $wait = $this->unskippedWait($dependent, $command->prerequisiteTaskId, Option::fromValue($prerequisite));
         $actor = $command->actor();
         $wait->skipWait($actor, $command->reason);
         $wait->createTaskDependencyHistory(TaskDependencyChange::Skipped, $actor, $command->reason, null);
     }
 
     /**
+     * @param  Option<Task>  $prerequisite
+     *
      * @throws TaskDependencyRefused when the task waits on nothing there, or its wait is already skipped
      */
-    private function unskippedWait(Task $dependent, string $prerequisiteTaskId, int $prerequisiteNumber): TaskDependency
+    private function unskippedWait(Task $dependent, string $prerequisiteTaskId, Option $prerequisite): TaskDependency
     {
         $found = $dependent->waitOn($prerequisiteTaskId);
         $unskipped = $found->filterNot(static fn (TaskDependency $open) => $open->isSkipped());
 
         if ($unskipped->isEmpty()) {
-            throw $this->refusal($found, $dependent, $prerequisiteNumber);
+            throw $this->refusal($found, $dependent, $prerequisite);
         }
 
         return $unskipped->get();
@@ -52,8 +54,9 @@ final readonly class SkipTaskDependencyHandler extends TaskCommandHandler
 
     /**
      * @param  Option<TaskDependency>  $wait
+     * @param  Option<Task>  $prerequisite
      */
-    private function refusal(Option $wait, Task $dependent, int $prerequisite): TaskDependencyRefused
+    private function refusal(Option $wait, Task $dependent, Option $prerequisite): TaskDependencyRefused
     {
         if ($wait->isEmpty()) {
             return TaskDependencyRefused::noWait($dependent->number, $prerequisite);

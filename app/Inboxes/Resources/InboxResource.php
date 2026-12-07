@@ -13,7 +13,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * An inbox as it is sent out: the one value the model gives through asResource().
  */
 #[TypeScript]
-final class InboxResource extends Resource
+class InboxResource extends Resource
 {
     public function __construct(
         #[Ulid]

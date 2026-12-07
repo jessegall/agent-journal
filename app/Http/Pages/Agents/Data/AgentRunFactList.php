@@ -35,6 +35,7 @@ final class AgentRunFactList extends Data
         public readonly string|null $startedBy,
         public readonly CarbonImmutable|null $createdAt,
         public readonly CarbonImmutable|null $lastWorkedAt,
+        #[Ulid]
         public readonly string|Optional $stopHoldId = new Optional(),
     ) {}
 }

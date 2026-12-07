@@ -24,9 +24,9 @@ use Domain\Tasks\Events\TaskCancelled;
 use Domain\Tasks\Events\TaskFinished;
 use Domain\Tasks\Events\TaskStartCommitted;
 use Domain\Tasks\Events\TaskStarted;
+use Domain\Tasks\Exceptions\TaskDependenciesUnmet;
 use Domain\Tasks\Exceptions\TaskRestartRefused;
 use Domain\Tasks\Exceptions\TaskRunTaken;
-use Domain\Tasks\Exceptions\TaskDependenciesUnmet;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Resolvers\TaskResolver;
@@ -54,6 +54,8 @@ use Tests\Support\Seeding\StateHandle;
 #[TestsCommand(StartTaskCommand::class)]
 final class StartTaskTest extends TestCase
 {
+    private const string OWNED_TASK = 'Owned work';
+
     use CommitsHookRecords;
 
     /**
@@ -95,19 +97,19 @@ final class StartTaskTest extends TestCase
         parent::setUp();
 
         $this->journal->owner()->agent('First')->agent('Second', 'read-only-subagent');
-        $this->tasks = $this->journal->fixtures(TaskFixtureBuilder::class)->task('Owned work', 'Build it.');
+        $this->tasks = $this->journal->fixtures(TaskFixtureBuilder::class)->task(self::OWNED_TASK, 'Build it.');
     }
 
     public function test_a_start_opens_one_run_held_by_the_agent_and_a_keyed_retry_gets_it(): void
     {
-        $start = new StartTaskCommand($this->tasks->taskCalled('Owned work')->id);
+        $start = new StartTaskCommand($this->tasks->taskCalled(self::OWNED_TASK)->id);
 
         $run = $this->journal->actAs('First')->run($start, self::START_KEY)->get();
         $retry = $this->journal->run($start, self::START_KEY)->get();
 
         $this->assertSame([1, 1], [$run, $retry]);
 
-        $this->tasks->assertStarted('Owned work', holderName: 'First')->withTask('Owned work', fn (TestTask $task) => $task
+        $this->tasks->assertStarted(self::OWNED_TASK, holderName: 'First')->withTask(self::OWNED_TASK, fn (TestTask $task) => $task
             ->assertRunCount(1));
 
         $work = new TaskWorkStart(TaskResolver::one($start->taskId)->resolve());
@@ -247,7 +249,7 @@ final class StartTaskTest extends TestCase
 
     public function test_a_start_onto_a_closed_stack_rolls_the_start_back(): void
     {
-        $task = $this->tasks->taskCalled('Owned work');
+        $task = $this->tasks->taskCalled(self::OWNED_TASK);
 
         $agentStackRecord = AgentStackRecord::query()->withoutGlobalScopes()->forTarget($this->journal->sessionOf('First')->target)->sole();
 

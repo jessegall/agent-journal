@@ -8,12 +8,15 @@ use App\Bus\Routines\Contracts\RoutineData;
 use App\Projects\Dtos\Support\ProjectCloneRequest;
 use App\Projects\Models\ProjectFolder;
 use Illuminate\Support\Str;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
 final class ProjectCommandInput extends Data implements RoutineData
 {
     public function __construct(
+        #[Ulid]
         public readonly string $operationId,
+        #[Ulid]
         public readonly string $exportId,
         public readonly string $relativePath,
         public readonly string|null $credentialGeneration,

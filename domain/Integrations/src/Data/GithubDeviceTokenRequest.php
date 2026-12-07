@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Data;
 
+use App\Data\Attributes\Rules\ExternalId;
 use SensitiveParameter;
 use Spatie\LaravelData\Attributes\MapOutputName;
 use Spatie\LaravelData\Data;
@@ -12,6 +13,7 @@ final class GithubDeviceTokenRequest extends Data
 {
     public function __construct(
         #[MapOutputName('client_id')]
+        #[ExternalId('GitHub')]
         public readonly string $clientId,
         #[MapOutputName('device_code'), SensitiveParameter]
         public readonly string $deviceCode,

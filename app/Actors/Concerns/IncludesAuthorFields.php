@@ -6,6 +6,7 @@ namespace App\Actors\Concerns;
 
 use App\Actors\ActorReference;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Contracts\BaseData;
 
 /** @phpstan-require-implements BaseData */
@@ -17,6 +18,7 @@ trait IncludesAuthorFields
     }
 
     #[Computed]
+    #[Ulid]
     public string $authorId {
         get => $this->author->id;
     }

@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Drivers\Routines\Actions\Data;
 
 use App\Bus\Routines\Contracts\RoutineData;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
 final class BuildAgentImage extends Data implements RoutineData
 {
-    public function __construct(public readonly string $sessionId) {}
+    public function __construct(#[Ulid] public readonly string $sessionId) {}
 }

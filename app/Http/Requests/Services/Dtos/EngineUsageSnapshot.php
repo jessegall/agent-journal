@@ -19,11 +19,11 @@ final class EngineUsageSnapshot extends Dto
 
     public function usageOf(string $name): ContainerUsage|null
     {
-        $replicas = $this->services[$name] ?? [];
-
-        if ($replicas === []) {
+        if (! isset($this->services[$name]) || $this->services[$name] === []) {
             return null;
         }
+
+        $replicas = $this->services[$name];
 
         $usage = array_map(fn (array $replica) => ContainerUsage::fromReport(new Fluent($replica)), $replicas);
 

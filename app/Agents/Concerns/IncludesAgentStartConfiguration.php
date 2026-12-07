@@ -6,6 +6,7 @@ namespace App\Agents\Concerns;
 
 use App\Drivers\DriverKey;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Contracts\BaseData;
 
 /** @phpstan-require-implements BaseData */
@@ -17,6 +18,7 @@ trait IncludesAgentStartConfiguration
     }
 
     #[Computed]
+    #[Ulid]
     public string $accountId {
         get => $this->configuration->accountId;
     }

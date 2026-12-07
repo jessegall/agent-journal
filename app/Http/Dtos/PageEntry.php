@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Pages\Dtos;
+namespace App\Http\Dtos;
 
 use App\Projects\Dtos\ProjectSelection;
 use App\Support\Resolver\RecordPage;

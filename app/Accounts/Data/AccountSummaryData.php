@@ -10,6 +10,7 @@ use App\Drivers\DriverKey;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -23,6 +24,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class AccountSummaryData extends Data
 {
     #[Computed]
+    #[Ulid]
     public string $id {
         get => $this->record->id;
     }

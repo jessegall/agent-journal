@@ -30,7 +30,13 @@ final readonly class SequenceScriptRunner
     public function runCurrentStep(SequenceRun $run): Generator
     {
         while ($run->status->needsWork()) {
-            $scripts = $run->current_step_scripts;
+            $stepScripts = $run->current_step_scripts;
+
+            if ($stepScripts->isEmpty()) {
+                return;
+            }
+
+            $scripts = $stepScripts->get();
             $event = new SequenceStepReached($run->id, $run->owningActor(), $run->current_step);
 
             if ($scripts->condition !== null && ! $this->passes($scripts->condition, $event)) {

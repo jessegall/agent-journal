@@ -22,7 +22,7 @@ final class UncheckedOptionTest extends TestCase
     {
         $found = self::findingsIn([base_path(self::FIXTURES)]);
 
-        $this->assertSame([self::FIXTURES.'/UncheckedNoteReader.php: '.UncheckedOptionScan::faultOf('note')], $found);
+        $this->assertSame([self::fixtureFinding('UncheckedNoteReader.php', 'note')], $found);
     }
 
     public function test_no_class_reads_an_optional_resolver_only_with_get(): void
@@ -54,5 +54,10 @@ final class UncheckedOptionTest extends TestCase
         $root = base_path().'/';
 
         return str_starts_with($path, $root) ? substr($path, strlen($root)) : $path;
+    }
+
+    private static function fixtureFinding(string $file, string $option): string
+    {
+        return self::FIXTURES."/{$file}: ".UncheckedOptionScan::faultOf($option);
     }
 }

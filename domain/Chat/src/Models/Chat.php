@@ -15,6 +15,7 @@ use App\Support\Eloquent\Concerns\IsReadOnly;
 use App\Support\Eloquent\Contracts\RootModel;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Domain\Chat\Models\Concerns\Api\ChatRelationApi;
+use Domain\Chat\Resources\ChatResource;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\Exceptions\MessageMissing;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -50,6 +51,14 @@ final class Chat extends Inbox implements RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The chat as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ChatResource
+    {
+        return ChatResource::from($this);
+    }
 
     /**
      * The inbox's own relationships, such as its members, keep naming it as the inbox it is.

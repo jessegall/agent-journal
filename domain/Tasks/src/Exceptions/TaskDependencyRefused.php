@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Tasks\Exceptions;
 
 use App\Bus\Contracts\CommandRefusal;
+use Domain\Tasks\Models\Task;
+use PhpOption\Option;
 use RuntimeException;
 
 /**
@@ -44,9 +46,14 @@ final class TaskDependencyRefused extends RuntimeException implements CommandRef
         return new self("Task {$dependent} already waits on task {$prerequisite}.");
     }
 
-    public static function noWait(int $dependent, int $prerequisite): self
+    /**
+     * @param  Option<Task>  $prerequisite
+     */
+    public static function noWait(int $dependent, Option $prerequisite): self
     {
-        return new self("Task {$dependent} does not wait on task {$prerequisite}.");
+        $name = self::nameOf($prerequisite);
+
+        return new self("Task {$dependent} does not wait on {$name}.");
     }
 
     public static function notEditable(int $number): self
@@ -54,8 +61,21 @@ final class TaskDependencyRefused extends RuntimeException implements CommandRef
         return new self("You may not change the waits of task {$number}, so none of these changes was made.");
     }
 
-    public static function alreadySkipped(int $dependent, int $prerequisite): self
+    /**
+     * @param  Option<Task>  $prerequisite
+     */
+    public static function alreadySkipped(int $dependent, Option $prerequisite): self
     {
-        return new self("The wait of task {$dependent} on task {$prerequisite} is already skipped.");
+        $name = self::nameOf($prerequisite);
+
+        return new self("The wait of task {$dependent} on {$name} is already skipped.");
+    }
+
+    /**
+     * @param  Option<Task>  $task
+     */
+    private static function nameOf(Option $task): string
+    {
+        return $task->map(static fn (Task $found) => "task {$found->number}")->getOrElse('a removed task');
     }
 }

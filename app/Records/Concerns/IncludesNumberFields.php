@@ -6,12 +6,14 @@ namespace App\Records\Concerns;
 
 use App\Records\RecordNumber;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Contracts\BaseData;
 
 /** @phpstan-require-implements BaseData */
 trait IncludesNumberFields
 {
     #[Computed]
+    #[Ulid]
     public string $numberGroupId {
         get => $this->recordNumber->groupId;
     }

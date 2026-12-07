@@ -17,24 +17,28 @@ use Tests\Support\RefreshHookDatabase;
  */
 final class MemoryFixturesTest extends TestCase
 {
+    private const string FIRST_TEXT = 'First words.';
+
+    private const string NEWER_TEXT = 'Newer words.';
+
     use RefreshHookDatabase;
 
     public function test_a_stale_edit_conflicts_and_the_newer_text_and_its_revision_survive(): void
     {
         $memories = $this->journal->owner()->agent('Keeper', 'read-only-subagent')->fixtures(MemoryFixtureBuilder::class)
-            ->memory('Plan', 'Keeper', 'First words.', 4)
-            ->assertRevision('Plan', revision: 1, weight: 4, text: 'First words.');
+            ->memory('Plan', 'Keeper', self::FIRST_TEXT, 4)
+            ->assertRevision('Plan', revision: 1, weight: 4, text: self::FIRST_TEXT);
 
         $id = $memories->memoryCalled('Plan')->id;
 
-        $this->journal->runAs('Keeper', new EditMemoryCommand($id, 1, 'Newer words.', 9));
+        $this->journal->runAs('Keeper', new EditMemoryCommand($id, 1, self::NEWER_TEXT, 9));
 
         $this->journal->assertRefused(
             MemoryRevisionChanged::class,
             fn () => $this->journal->runAs('Keeper', new EditMemoryCommand($id, 1, 'Stale words.', null))->get()->id,
         );
 
-        $memories->assertRevision('Plan', revision: 2, weight: 9, text: 'Newer words.');
+        $memories->assertRevision('Plan', revision: 2, weight: 9, text: self::NEWER_TEXT);
     }
 
     public function test_a_created_memory_is_given_back_and_still_found_by_its_name(): void
@@ -42,14 +46,14 @@ final class MemoryFixturesTest extends TestCase
         $memories = $this->journal->owner()->agent('Keeper', 'read-only-subagent')->fixtures(MemoryFixtureBuilder::class);
 
         $this->assertTrue(
-            $memories->createMemory('Plan', 'Keeper', 'First words.')->is($memories->memoryCalled('Plan')),
+            $memories->createMemory('Plan', 'Keeper', self::FIRST_TEXT)->is($memories->memoryCalled('Plan')),
         );
     }
 
     public function test_a_removed_memory_is_forgotten_and_a_kept_one_is_not(): void
     {
         $memories = $this->journal->owner()->agent('Keeper', 'read-only-subagent')->fixtures(MemoryFixtureBuilder::class)
-            ->memory('Plan', 'Keeper', 'First words.')
+            ->memory('Plan', 'Keeper', self::FIRST_TEXT)
             ->memory('Notes', 'Keeper', 'Other words.');
 
         $this->journal->runAs('Keeper', new RemoveMemoryCommand($memories->memoryCalled('Plan')->id));

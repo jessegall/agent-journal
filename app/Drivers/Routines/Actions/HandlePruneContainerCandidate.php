@@ -19,6 +19,7 @@ use App\Sessions\SessionDriverLock;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Closure;
+use PhpOption\Option;
 
 final readonly class HandlePruneContainerCandidate
 {
@@ -170,8 +171,8 @@ final readonly class HandlePruneContainerCandidate
             return false;
         }
 
-        $turnId = $labels[AgentContainerLabel::TURN_LABEL] ?? '';
-        $owner = $reader->turnOf($turnId)->getOrElse(null);
+        $turnId = Option::fromValue($labels[AgentContainerLabel::TURN_LABEL] ?? null);
+        $owner = $turnId->flatMap($reader->turnOf(...))->getOrElse(null);
 
         if ($owner === null) {
             return isset($labels[AgentContainerLabel::TURN_LABEL]);

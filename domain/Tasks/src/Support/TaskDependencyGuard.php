@@ -91,23 +91,10 @@ final readonly class TaskDependencyGuard
         $wait = $dependent->waitOn($prerequisiteId);
 
         if ($wait->isEmpty()) {
-            throw TaskDependencyRefused::noWait($dependent->number, self::numberOf($prerequisiteId));
+            throw TaskDependencyRefused::noWait($dependent->number, TaskResolver::option($prerequisiteId)->resolve());
         }
 
         return $wait->get();
-    }
-
-    /**
-     * The number of the task with this id; zero when there is no such task.
-     */
-    private static function numberOf(string $taskId): int
-    {
-        return TaskResolver::option($taskId)->resolve()->map(self::taskNumber(...))->getOrElse(0);
-    }
-
-    private static function taskNumber(Task $task): int
-    {
-        return $task->number;
     }
 
     /**

@@ -15,7 +15,6 @@ use App\Drivers\AgentContainerLabel;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Present;
 use Spatie\LaravelData\Data;
-use Spatie\LaravelData\Optional;
 
 final class StoredContainerStart extends Data implements RoutineData
 {
@@ -38,7 +37,7 @@ final class StoredContainerStart extends Data implements RoutineData
         public readonly array $labels,
         public readonly string|null $workingFolder,
         public readonly ContainerCredential|null $credential,
-        public readonly ContainerLimit|Optional $limit = new Optional(),
+        public readonly ContainerLimit|null $limit = null,
     ) {}
 
     public static function fromTransport(ContainerStart $start, ContainerCredential|null $credential): self
@@ -52,7 +51,7 @@ final class StoredContainerStart extends Data implements RoutineData
             'labels' => $start->labels,
             'workingFolder' => $start->workingFolder,
             'credential' => $credential,
-            'limit' => $start->limit ?? Optional::create(),
+            'limit' => $start->limit,
         ]);
     }
 
@@ -91,7 +90,6 @@ final class StoredContainerStart extends Data implements RoutineData
     public function transport(): ContainerStart
     {
         $mounts = array_map(fn (StoredMount $mount) => $mount->transport(), $this->mounts);
-        $limit = $this->limit instanceof ContainerLimit ? $this->limit : null;
 
         return new ContainerStart(
             image: $this->image,
@@ -101,7 +99,7 @@ final class StoredContainerStart extends Data implements RoutineData
             mounts: $mounts,
             labels: $this->labels,
             workingFolder: $this->workingFolder,
-            limit: $limit,
+            limit: $this->limit,
         );
     }
 }

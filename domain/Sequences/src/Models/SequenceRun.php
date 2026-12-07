@@ -29,6 +29,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use PhpOption\Option;
 use Spatie\LaravelData\DataCollection;
 
 /**
@@ -39,7 +40,7 @@ use Spatie\LaravelData\DataCollection;
  * @property string $name
  * @property non-empty-list<string> $steps
  * @property DataCollection<int, SequenceStepScriptPair> $step_scripts
- * @property-read SequenceStepScriptPair $current_step_scripts
+ * @property-read Option<SequenceStepScriptPair> $current_step_scripts
  * @property int $current_step
  * @property SequenceRunStatus $status
  * @property string|null $actor_type
@@ -199,10 +200,14 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered,
 
     // ----------[ Accessors ]----------
 
-    /** @return Attribute<SequenceStepScriptPair, never> */
+    /**
+     * The scripts of the step the run is on, none when the step has no scripts.
+     *
+     * @return Attribute<Option<SequenceStepScriptPair>, never>
+     */
     protected function currentStepScripts(): Attribute
     {
-        return Accessor::get(fn () => $this->step_scripts[$this->current_step - 1] ?? SequenceStepScriptPair::none());
+        return Accessor::get(fn () => Option::fromValue($this->step_scripts[$this->current_step - 1] ?? null));
     }
 
     // ----------[ Relations ]----------
