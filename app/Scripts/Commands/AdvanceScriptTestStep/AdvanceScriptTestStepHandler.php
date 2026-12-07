@@ -9,7 +9,6 @@ use App\Actors\Enums\ActorAbility;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\ScriptTest\ScriptTestDriver;
 use App\Profiles\Models\ScriptEditorBinding;
-use App\Resolvers\Profiles\ProfileRevisionRetirementResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Resolvers\Scripts\ScriptTestRunResolver;
 use App\Scripts\Models\ScriptTestRun;
@@ -33,8 +32,6 @@ final readonly class AdvanceScriptTestStepHandler implements CommandHandler
         #[Resolver]
         private ScriptEditorBindingResolver $binding,
 
-        #[Resolver]
-        private ProfileRevisionRetirementResolver $retirement,
 
         // ----------[ Dependencies ]----------
 
@@ -51,7 +48,7 @@ final readonly class AdvanceScriptTestStepHandler implements CommandHandler
             return false;
         }
 
-        if ($this->wasEditorRemoved($run) || $this->retirement->isRetired($run->profile_key, $run->profile_revision)->resolve()) {
+        if ($this->wasEditorRemoved($run) || $run->isOnRetiredProfile()) {
             $run->cancel();
 
             return false;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Scripts\Models;
 
+use App\Profiles\Models\ProfileRevisionRetirement;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Access\Data\AccessPolicy;
 use App\Actors\ActorReference;
@@ -111,6 +112,14 @@ final class ScriptTestRun extends JournalModel implements RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * Whether the profile revision the run tests was retired.
+     */
+    public function isOnRetiredProfile(): bool
+    {
+        return ProfileRevisionRetirement::query()->ofRevision($this->profile_key, $this->profile_revision)->exists();
+    }
 
     public function asResource(): ScriptTestRunResource
     {

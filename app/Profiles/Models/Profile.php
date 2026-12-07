@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles\Models;
 
+use App\Profiles\Models\ProfileRevisionRetirement;
 use App\Accounts\Events\ProfileRetired;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Data\ProfileBase;
@@ -180,6 +181,14 @@ final class Profile extends JournalModel implements RootModel
     public function currentRevision(): BelongsTo
     {
         return $this->belongsTo(ProfileRevision::class, 'current_revision_id');
+    }
+
+    /**
+     * Whether the profile's revision with this number was retired.
+     */
+    public function isRevisionRetired(int $revision): bool
+    {
+        return ProfileRevisionRetirement::query()->ofRevision($this->key, $revision)->exists();
     }
 
     /**

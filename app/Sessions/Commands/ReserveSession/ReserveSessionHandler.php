@@ -12,7 +12,6 @@ use App\Bus\Contracts\CommandHandler;
 use App\Profiles\StartProfilePin;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Profiles\ProfileResolver;
-use App\Resolvers\Profiles\ProfileRevisionRetirementResolver;
 use App\Sessions\Dtos\SessionOptions;
 use App\Sessions\Dtos\StartPolicy;
 use App\Sessions\Exceptions\AgentNotAvailable;
@@ -35,8 +34,6 @@ final readonly class ReserveSessionHandler implements CommandHandler
         private ProfileResolver $profile,
 
 
-        #[Resolver]
-        private ProfileRevisionRetirementResolver $retirement,
 
 
         // ----------[ Dependencies ]----------
@@ -67,7 +64,7 @@ final readonly class ReserveSessionHandler implements CommandHandler
         $profile = $this->profile->byKey($agent->profile_key)->one()->resolve();
         $revision = $profile->revision();
 
-        if ($this->retirement->isRetired($profile->key, $revision->revision)->resolve()) {
+        if ($profile->isRevisionRetired($revision->revision)) {
             throw StartRefused::retiredProfileRevision($profile->key, $revision->revision);
         }
 

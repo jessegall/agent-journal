@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
+use App\Profiles\Models\ProfileRevisionRetirement;
 use App\Sessions\Data\SessionProjectVersion;
 use App\Sessions\Models\SessionProject;
 use App\Agents\Exceptions\StartRefused;
@@ -362,6 +363,14 @@ final class AgentSession extends JournalModel implements RootModel
     public function options(): SessionOptions
     {
         return new SessionOptions($this->driver_key, $this->account_id, $this->model, $this->effort);
+    }
+
+    /**
+     * Whether the profile revision the session started from was retired.
+     */
+    public function isOnRetiredProfile(): bool
+    {
+        return ProfileRevisionRetirement::query()->ofRevision($this->profile_key, $this->profile_revision)->exists();
     }
 
     /**
