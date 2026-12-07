@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Models;
 
+use App\Processes\Enums\PositionPurpose;
 use PhpOption\Option;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use App\Support\Eloquent\Contracts\RootModel;
@@ -346,6 +347,42 @@ final class SegmentRun extends JournalModel implements RootModel
     public function latestAssessment(): HasOne
     {
         return $this->hasOne(OutputAssessment::class)->latestOfMany('created_at');
+    }
+
+    /**
+     * The reader's position on the segment for this purpose.
+     */
+    public function positionFor(ReaderRevision $revision, PositionPurpose $purpose): ReaderPosition
+    {
+        return ReaderPosition::query()->forPurpose($this, $revision, $purpose)->sole();
+    }
+
+    /**
+     * The position a reader moved last, none before any reader read the segment.
+     *
+     * @return Option<ReaderPosition>
+     */
+    public function newestPosition(): Option
+    {
+        return Option::fromValue($this->positions()->newestUpdatedFirst()->first());
+    }
+
+    /**
+     * The live reader's position, none while no live reader reads the segment.
+     *
+     * @return Option<ReaderPosition>
+     */
+    public function livePosition(): Option
+    {
+        return Option::fromValue($this->positions()->withPurpose(PositionPurpose::Live)->first());
+    }
+
+    /**
+     * @return HasMany<ReaderPosition, $this>
+     */
+    public function positions(): HasMany
+    {
+        return $this->hasMany(ReaderPosition::class);
     }
 
     /**

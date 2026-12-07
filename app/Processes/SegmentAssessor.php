@@ -17,7 +17,6 @@ use App\Processes\Models\ProcessRun;
 use App\Processes\Models\ReaderPosition;
 use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Resolvers\Processes\ReaderPositionResolver;
 use App\Resolvers\Processes\ReaderRevisionResolver;
 use App\Shell\ActiveRuleSet;
 use App\Support\Resolver\Attributes\Resolver;
@@ -36,8 +35,6 @@ final readonly class SegmentAssessor
         #[Resolver]
         private ProcessRunResolver $run,
 
-        #[Resolver]
-        private ReaderPositionResolver $position,
 
         #[Resolver]
         private ReaderRevisionResolver $revision,
@@ -114,7 +111,7 @@ final readonly class SegmentAssessor
     private function rewindReader(SegmentRun $segment, ApprovedPair $pair, ReaderCheckpoint $checkpoint): void
     {
         ReaderPosition::create($segment, $pair->reader, PositionPurpose::Replay, $checkpoint);
-        $readerPosition = $this->position->forPurpose($segment, $pair->reader, PositionPurpose::Replay)->resolve();
+        $readerPosition = $segment->positionFor($pair->reader, PositionPurpose::Replay);
         $readerPosition->rewindTo($checkpoint);
     }
 

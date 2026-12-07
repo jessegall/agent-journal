@@ -9,7 +9,6 @@ use App\Processes\Data\RunSnapshotData;
 use App\Processes\Data\SegmentSnapshotData;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
-use App\Resolvers\Processes\ReaderPositionResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Database\Eloquent\Builder;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -25,8 +24,6 @@ final readonly class RunSnapshotReader
         // ----------[ Resolvers ]----------
 
 
-        #[Resolver]
-        private ReaderPositionResolver $position,
 
         // ----------[ Dependencies ]----------
 
@@ -71,7 +68,7 @@ final readonly class RunSnapshotReader
     {
         $activity = $this->activity->ofSegment($segment);
 
-        $position = $this->position->liveForSegment($segment->id)->optional()->resolve()->getOrElse(null);
+        $position = $segment->livePosition()->getOrElse(null);
 
         $result = $segment->currentAssessment()->getOrElse(null);
         $receipt = $this->receipts->forSegment($segment->id);
