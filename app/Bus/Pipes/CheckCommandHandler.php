@@ -114,6 +114,12 @@ final readonly class CheckCommandHandler implements Pipe
             return;
         }
 
+        if ($authorize->argument !== null) {
+            self::assertDecidesOnArgument($command, $policy, $authorize->argument, $declaration->method($ability));
+
+            return;
+        }
+
         $model = $policy::model();
 
         if (ResolverFactory::recordReaderOf($handler, $model)->isEmpty()) {
@@ -143,6 +149,31 @@ final readonly class CheckCommandHandler implements Pipe
 
         if (! $fits) {
             throw CommandAuthorizationInvalid::recordMethodInvalid($command, $policy, $model);
+        }
+    }
+
+    /**
+     * A policy method that decides on a command's value takes the caller and that property's type, and answers a
+     * Laravel response.
+     *
+     * @param  class-string  $command
+     * @param  class-string  $policy
+     *
+     * @throws CommandAuthorizationInvalid
+     */
+    private static function assertDecidesOnArgument(string $command, string $policy, string $argument, ReflectedMethod $method): void
+    {
+        $property = Reflector::of($command)->property($argument);
+        $types = array_map(
+            fn (ReflectedParameter $parameter) => self::textOf($parameter->type()),
+            $method->parameters(),
+        );
+
+        $fits = $types === [Actor::class, self::textOf($property->type())]
+            && self::textOf($method->returnType()) === Response::class;
+
+        if (! $fits) {
+            throw CommandAuthorizationInvalid::recordMethodInvalid($command, $policy, $argument);
         }
     }
 

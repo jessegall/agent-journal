@@ -48,7 +48,8 @@ final readonly class CommandAuthorizer
         $model = $authorize->policy::model();
 
         if (! self::needsRecord($authorize) && $this->isChecked($call->name(), $authorize)) {
-            $this->authorizeOn($call->command()->actor(), $authorize, $model);
+            $command = $call->command();
+            $this->authorizeOn($command->actor(), $authorize, $model, ...self::argumentsOf($command, $authorize));
         }
 
         return $call->authorizedOn($model);
@@ -106,10 +107,10 @@ final readonly class CommandAuthorizer
      *
      * @throws ActorNotAllowed
      */
-    private function authorizeOn(Actor $actor, Authorize $authorize, object|string $subject): void
+    private function authorizeOn(Actor $actor, Authorize $authorize, object|string $subject, mixed ...$arguments): void
     {
         try {
-            $this->gate->forUser($actor)->authorize($authorize->access->ability(), [$subject]);
+            $this->gate->forUser($actor)->authorize($authorize->access->ability(), [$subject, ...$arguments]);
         } catch (AuthorizationException $denial) {
             $model = class_basename($authorize->policy::model());
 
@@ -118,10 +119,28 @@ final readonly class CommandAuthorizer
     }
 
     /**
-     * Whether the policy decides the access on a record: it has a method for the access that takes the record.
+     * The command's value the policy method decides on after the caller, when the declaration names one.
+     *
+     * @param  Command<mixed>  $command
+     * @return list<mixed>
+     */
+    private static function argumentsOf(Command $command, Authorize $authorize): array
+    {
+        $argument = $authorize->argument;
+
+        return $argument === null ? [] : [$command->{$argument}];
+    }
+
+    /**
+     * Whether the policy decides the access on a record: it has a method for the access that takes the record, and
+     * the declaration names no argument of the command.
      */
     private static function needsRecord(Authorize $authorize): bool
     {
+        if ($authorize->argument !== null) {
+            return false;
+        }
+
         $ability = $authorize->access->ability();
         $policy = Reflector::of($authorize->policy);
 

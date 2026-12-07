@@ -31,7 +31,7 @@ final class ProvisionActorInboxTest extends TestCase
      */
     private const array TABLES = ['agent_stacks', 'shell_receipts'];
 
-    private const string TRUSTED_ENTRY = 'installation owner';
+    private const string TRUSTED_ENTRY = 'An actor is given its own inbox by the journal.';
 
     public function test_the_actor_names_its_new_inbox_as_its_default_with_itself_as_its_member(): void
     {

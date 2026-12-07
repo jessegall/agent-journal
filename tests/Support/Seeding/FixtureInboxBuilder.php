@@ -9,8 +9,8 @@ use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\DefaultInboxHolder;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
-use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Enums\CommandEntry;
+use App\Bus\Contracts\CommandBus;
+use App\Bus\RequestKey;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
@@ -20,9 +20,11 @@ use App\Messages\Models\Message;
 use App\Resolvers\Actors\DefaultInboxHolderResolver;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxResolver;
+use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Support\Str;
 use PhpOption\Option;
 
 /**
@@ -31,9 +33,7 @@ use PhpOption\Option;
  */
 final readonly class FixtureInboxBuilder
 {
-    private const string TRUSTED_ENTRY = 'inbox fixture';
-
-    public function __construct(private Application $app) {}
+    public function __construct(private Application $app, private FixtureRequest $requests) {}
 
     /**
      * The actor's own inbox, made and joined the first time it is asked for.
@@ -48,20 +48,43 @@ final readonly class FixtureInboxBuilder
     }
 
     /**
-     * The inbox the two actors share, both attached, opened through Core's one open command, with the default inbox
-     * of each made too.
+     * The inbox the two actors share, both attached, opened by the first through Core's one open command, with the
+     * default inbox of each made too.
      */
     public function shared(ActorReference $first, ActorReference $second): Inbox
     {
         $this->defaultOf($first);
         $this->defaultOf($second);
-        $inboxId = $this->app->make(JournalCommandDispatcher::class)->runAsJournal(
-            CommandEntry::Application,
-            self::TRUSTED_ENTRY,
-            new OpenInboxCommand([$first, $second], 'Shared'),
-        )->get()->id;
+        $command = new OpenInboxCommand([$first, $second], 'Shared');
+        $inboxId = $this->requests->during(fn () => $this->select($first), fn () => $this->open($command))->id;
 
         return Inbox::query()->findOrFail($inboxId);
+    }
+
+    /**
+     * Puts the actor in place as the one who acts, a user or an agent known by its id.
+     */
+    private function select(ActorReference $actor): void
+    {
+        if ($actor->isAgent()) {
+            $this->requests->asAgentId($actor->actorId());
+
+            return;
+        }
+
+        $this->requests->asUserId($actor->actorId());
+    }
+
+    private function bus(): CommandBus
+    {
+        return $this->app->make(CommandBus::class);
+    }
+
+    private function open(OpenInboxCommand $command): RecordIdentity
+    {
+        $requestKey = (string) Str::ulid();
+
+        return $this->app->make(RequestKey::class)->within($requestKey, fn (): mixed => $this->bus()->run($command))->get();
     }
 
     /**
