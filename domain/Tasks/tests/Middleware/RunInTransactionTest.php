@@ -25,6 +25,7 @@ use App\Bus\Publication;
 use App\Bus\TransactionListenerRunner;
 use App\States\StackTransaction;
 use App\Support\ActiveEventUnitRegistry;
+use App\Support\Reflection\Contracts\ReflectorFactory;
 use Closure;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\TasksDomain;
@@ -709,6 +710,7 @@ final class RunInTransactionTest extends TestCase
             new ListenerRegistry($required),
             $this->app,
             $this->app->make(ActiveEventUnitRegistry::class),
+            $this->app->make(ReflectorFactory::class),
         );
 
         $runner->runTransactionListeners($unit);
@@ -989,6 +991,7 @@ final class RunInTransactionTest extends TestCase
             new ListenerRegistry(),
             $this->app,
             $this->app->make(ActiveEventUnitRegistry::class),
+            $this->app->make(ReflectorFactory::class),
         )->runTransactionListeners($unit);
     }
 

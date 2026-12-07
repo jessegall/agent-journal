@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Projects\Project\Routines\Data;
 
 use App\Bus\Routines\Contracts\RoutineData;
+use App\Data\Attributes\Rules\ExternalId;
 use App\Projects\Dtos\Support\ProjectCloneRequest;
 use App\Projects\Models\ProjectFolder;
 use Illuminate\Support\Str;
@@ -16,7 +17,7 @@ final class ProjectCommandInput extends Data implements RoutineData
     public function __construct(
         #[Ulid]
         public readonly string $operationId,
-        #[Ulid]
+        #[ExternalId('the export folder')]
         public readonly string $exportId,
         public readonly string $relativePath,
         public readonly string|null $credentialGeneration,

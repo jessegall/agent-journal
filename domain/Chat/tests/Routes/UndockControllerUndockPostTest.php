@@ -48,7 +48,7 @@ final class UndockControllerUndockPostTest extends GuardedRouteEntryTestCase
             ->payload(['inboxId' => $inbox->id, 'entryId' => $entryId, 'type' => 'tasks.task', 'id' => $taskId])
             ->reply(UndockSourceCommand::class, DockResult::of(DockOutcome::Removed, $entryId))
             ->expects(UndockSourceCommand::class, [
-                'chat' => $inbox->id,
+                'inboxId' => $inbox->id,
                 'entryId' => $entryId,
                 'source' => new DockIdentity('tasks.task', $taskId),
             ]);
