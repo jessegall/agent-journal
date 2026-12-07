@@ -21,7 +21,6 @@ use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Processes\SegmentRunResolver;
-use App\Resolvers\Shell\RuleRevisionResolver;
 use App\Shell\Enums\Outcome;
 use App\Support\Resolver\Attributes\Resolver;
 
@@ -83,7 +82,7 @@ final readonly class EvidenceValidator
             throw EvidenceRefused::notValid($result->id);
         }
 
-        $declaration = RuleRevisionResolver::one($result->rule_revision_id)->resolve();
+        $declaration = $result->ruleRevision()->firstOrFail();
         $manifest = hash('sha256', json_encode($segment->manifestDigests(), JSON_THROW_ON_ERROR));
 
         return new VerifiedOutput($run, $segment, $declaration, $result, $manifest);

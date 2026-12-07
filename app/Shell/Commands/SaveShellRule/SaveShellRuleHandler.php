@@ -8,7 +8,6 @@ use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\SelectedProject;
-use App\Resolvers\Shell\RuleRevisionResolver;
 use App\Shell\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
 use App\Shell\Data\ApprovalReceipt;
 use App\Shell\Dtos\OwnerApproval;
@@ -27,8 +26,6 @@ final readonly class SaveShellRuleHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private RuleRevisionResolver $revision,
 
         // ----------[ Dependencies ]----------
 
@@ -59,7 +56,7 @@ final readonly class SaveShellRuleHandler implements CommandHandler
         if ($proposal->status === ProposalStatus::Approved) {
             $declaration = $proposal->revisions()->numbered($proposal->current_revision)->sole();
 
-            $approved = $this->revision->forProposalRevision($declaration->id)->one()->resolve();
+            $approved = $declaration->ruleRevision()->firstOrFail();
 
             return ApprovalReceipt::of($approved);
         }

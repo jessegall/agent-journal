@@ -7,7 +7,6 @@ namespace App\Shell\Commands\ApproveSample;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\EvidenceRunIssuer;
 use App\Resolvers\Shell\RuleProposalResolver;
-use App\Resolvers\Shell\RuleProposalRevisionResolver;
 use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Exceptions\EvidencePermitRefused;
 use App\Shell\Exceptions\RequestTransitionRefused;
@@ -36,8 +35,6 @@ final readonly class ApproveSampleHandler implements CommandHandler
         #[Resolver]
         private RuleProposalResolver $proposal,
 
-        #[Resolver]
-        private RuleProposalRevisionResolver $revision,
 
         // ----------[ Dependencies ]----------
 
@@ -69,7 +66,7 @@ final readonly class ApproveSampleHandler implements CommandHandler
     private function declarationFor(ShellRequest $request, int $revision): RuleProposalRevision
     {
         $missing = SampleRefused::declarationMissing($request->id, $revision);
-        $declaration = $this->revision->replying($request, $revision)->refusing($missing)->one()->resolve();
+        $declaration = $request->proposalRevisionReplying($revision)->getOrThrow($missing);
 
         $proposal = $this->proposal->one($declaration->rule_proposal_id)->resolve();
 

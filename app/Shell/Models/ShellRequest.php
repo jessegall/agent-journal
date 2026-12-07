@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Models;
 
+use PhpOption\Option;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
@@ -240,6 +241,16 @@ final class ShellRequest extends JournalModel implements ProjectOwned, RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The proposal revision that replies to this revision of the request, none when no proposal replies to it.
+     *
+     * @return Option<RuleProposalRevision>
+     */
+    public function proposalRevisionReplying(int $revision): Option
+    {
+        return Option::fromValue(RuleProposalRevision::query()->replying($this, $revision)->first());
+    }
 
     /**
      * The row as its one Resource, the value it is sent out as.

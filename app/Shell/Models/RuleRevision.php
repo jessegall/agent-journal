@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Models;
 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Actors\ActorReference;
 use App\Actors\Concerns\HasApprover;
 use App\Mcp\Concerns\Linkable;
@@ -122,6 +123,16 @@ final class RuleRevision extends JournalModel implements ProjectOwned
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The proposal revision the owner approved.
+     *
+     * @return BelongsTo<RuleProposalRevision, $this>
+     */
+    public function proposalRevision(): BelongsTo
+    {
+        return $this->belongsTo(RuleProposalRevision::class, 'rule_proposal_revision_id');
+    }
 
     /**
      * The row as its one Resource, the value it is sent out as.

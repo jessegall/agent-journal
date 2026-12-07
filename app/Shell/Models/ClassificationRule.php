@@ -131,6 +131,15 @@ final class ClassificationRule extends JournalModel implements ProjectOwned, Roo
     // ----------[ Getters ]----------
 
     /**
+     * The rule's approved revision with this number.
+     */
+    public function revisionNumbered(int $number): RuleRevision
+    {
+        return RuleRevision::query()->inProject($this->project_id)->ofRule($this->scope, $this->rule_id)->withRevision($number)
+            ->firstOrFail();
+    }
+
+    /**
      * The row as its one Resource, the value it is sent out as.
      */
     public function asResource(): ClassificationRuleResource

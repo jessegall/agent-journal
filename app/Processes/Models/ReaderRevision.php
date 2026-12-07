@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Exceptions\RevisionImmutable;
@@ -38,7 +39,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @mixin \Eloquent
  */
-final class ReaderRevision extends JournalModel implements ProjectOwned
+final class ReaderRevision extends JournalModel implements ProjectOwned, RootModel
 {
     use HasReaderRequest;
     use Linkable;

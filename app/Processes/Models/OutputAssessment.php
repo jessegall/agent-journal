@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Models;
 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Data\OutputProblem;
 use App\Processes\Data\ResultSource;
@@ -103,6 +104,16 @@ final class OutputAssessment extends JournalModel implements ProjectOwned
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The rule revision the output was assessed under.
+     *
+     * @return BelongsTo<RuleRevision, $this>
+     */
+    public function ruleRevision(): BelongsTo
+    {
+        return $this->belongsTo(RuleRevision::class);
+    }
 
     /**
      * The row as its one Resource, the value it is sent out as.

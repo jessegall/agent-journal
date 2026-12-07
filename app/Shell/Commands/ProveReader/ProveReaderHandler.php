@@ -12,7 +12,6 @@ use App\Processes\ReaderProofCheck;
 use App\Resolvers\Processes\ReaderRevisionResolver;
 use App\Resolvers\Shell\ClassificationRuleResolver;
 use App\Resolvers\Shell\RuleProposalResolver;
-use App\Resolvers\Shell\RuleProposalRevisionResolver;
 use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\ActiveRuleSet;
 use App\Shell\Commands\ApproveProvenReader\ApproveProvenReaderCommand;
@@ -55,8 +54,6 @@ final readonly class ProveReaderHandler implements CommandHandler
         #[Resolver]
         private ReaderRevisionResolver $revision,
 
-        #[Resolver]
-        private RuleProposalRevisionResolver $rule,
 
         #[Resolver]
         private ClassificationRuleResolver $classification,
@@ -143,8 +140,7 @@ final readonly class ProveReaderHandler implements CommandHandler
     private function declarationForProof(ShellRequest $request, ReaderRevision $reader): RuleProposalRevision
     {
         $noContract = ReaderProposalRefused::noContract($request->id, $reader->declaration_revision);
-        $replying = $this->rule->replying($request, $reader->declaration_revision);
-        $declaration = $replying->refusing($noContract)->one()->resolve();
+        $declaration = $request->proposalRevisionReplying($reader->declaration_revision)->getOrThrow($noContract);
 
         if ($declaration->payload->contracts === []) {
             throw $noContract;

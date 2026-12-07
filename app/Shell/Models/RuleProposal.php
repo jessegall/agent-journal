@@ -161,6 +161,14 @@ final class RuleProposal extends JournalModel implements ProjectOwned, RootModel
     // ----------[ Getters ]----------
 
     /**
+     * The number the next approved revision of this rule takes in the proposal's project.
+     */
+    public function nextRuleRevisionNumber(ShellRule $rule): int
+    {
+        return (int) RuleRevision::query()->inProject($this->project_id)->ofRule($rule->scope, $rule->id)->max('revision') + 1;
+    }
+
+    /**
      * The row as its one Resource, the value it is sent out as.
      */
     public function asResource(): RuleProposalResource

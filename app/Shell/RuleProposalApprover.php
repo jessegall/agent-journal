@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace App\Shell;
 
+use PhpOption\Option;
+use App\Resolvers\Processes\ReaderRevisionResolver;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Bus\Results\ResultFrameFactory;
 use App\Processes\Data\ProvenBranch;
 use App\Processes\Models\ReaderProof;
-use App\Resolvers\Processes\ReaderProofResolver;
 use App\Resolvers\Shell\ClassificationRuleResolver;
-use App\Resolvers\Shell\RuleProposalRevisionResolver;
-use App\Resolvers\Shell\RuleRevisionResolver;
 use App\Shell\Data\ApprovalReceipt;
 use App\Shell\Data\ExitBranch;
 use App\Shell\Data\ReaderApproval;
@@ -42,14 +41,8 @@ final readonly class RuleProposalApprover
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private RuleRevisionResolver $revision,
 
-        #[Resolver]
-        private ReaderProofResolver $proof,
 
-        #[Resolver]
-        private RuleProposalRevisionResolver $proposal,
 
         #[Resolver]
         private ClassificationRuleResolver $rule,
@@ -93,7 +86,7 @@ final readonly class RuleProposalApprover
         OwnerApproval $approval,
         ActorReference $approver,
     ): RuleRevision {
-        $number = $this->revision->nextRevisionFor($proposal->project, $declaration->payload)->resolve();
+        $number = $proposal->nextRuleRevisionNumber($declaration->payload);
 
         return RuleRevision::create($declaration, $proposal->project, $approver, $approval->readers, [], $number);
     }
@@ -136,9 +129,8 @@ final readonly class RuleProposalApprover
             throw ApprovalRefused::proofMissing($rule->id);
         }
 
-        $found = $this->proof->forReaderRevisionWithId($readers[0]->readerRevisionId, $readers[0]->proofId)
-            ->optional()
-            ->resolve();
+        $reader = ReaderRevisionResolver::one($readers[0]->readerRevisionId)->resolve();
+        $found = Option::fromValue($reader->proofs()->find($readers[0]->proofId));
 
         $matching = $found->filter(fn (ReaderProof $candidate) => $this->provesSameDeclaration($candidate, $declaration));
         $mismatch = ApprovalRefused::proofMismatch($readers[0]->proofId);
@@ -162,7 +154,7 @@ final readonly class RuleProposalApprover
             return true;
         }
 
-        $proven = $this->proposal->one($proof->rule_proposal_revision_id)->resolve();
+        $proven = $proof->proposalRevision()->firstOrFail();
 
         return $proven->payload->digest() === $declaration->payload->digest();
     }

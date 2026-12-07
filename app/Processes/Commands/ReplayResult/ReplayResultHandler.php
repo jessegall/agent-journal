@@ -14,7 +14,6 @@ use App\Processes\Models\SegmentRun;
 use App\Processes\ProcessAdministration;
 use App\Processes\SegmentAssessor;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Resolvers\Shell\RuleRevisionResolver;
 use App\Support\Resolver\Attributes\Resolver;
 
 /**
@@ -31,8 +30,6 @@ final readonly class ReplayResultHandler implements CommandHandler
         private ProcessRunResolver $run,
 
 
-        #[Resolver]
-        private RuleRevisionResolver $revision,
 
         // ----------[ Dependencies ]----------
 
@@ -74,7 +71,7 @@ final readonly class ReplayResultHandler implements CommandHandler
 
         $previous = $found->get();
 
-        $assessedUnder = $this->revision->one($previous->rule_revision_id)->resolve()->payload->contracts;
+        $assessedUnder = $previous->ruleRevision()->firstOrFail()->payload->contracts;
 
         if ($assessedUnder === [] || $assessedUnder[0]->digest() !== $pair->contract->digest()) {
             throw ReplayRefused::contractChanged($segment->id);

@@ -6,8 +6,6 @@ namespace App\Shell\Commands\RestoreShellRule;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Shell\ClassificationRuleResolver;
-use App\Resolvers\Shell\RuleProposalRevisionResolver;
-use App\Resolvers\Shell\RuleRevisionResolver;
 use App\Shell\Data\ProposalReceipt;
 use App\Shell\Dtos\ProposedRule;
 use App\Shell\Exceptions\ClassificationRuleRefused;
@@ -26,11 +24,7 @@ final readonly class RestoreShellRuleHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private RuleRevisionResolver $revision,
 
-        #[Resolver]
-        private RuleProposalRevisionResolver $proposal,
 
         #[Resolver]
         private ClassificationRuleResolver $rule,
@@ -67,8 +61,8 @@ final readonly class RestoreShellRuleHandler implements CommandHandler
 
     private function proposalForRevision(ClassificationRule $rule, int $revision): ProposedRule
     {
-        $earlier = $this->revision->numberedForRule($rule, $revision)->one()->resolve();
-        $declaration = $this->proposal->one($earlier->rule_proposal_revision_id)->resolve();
+        $earlier = $rule->revisionNumbered($revision);
+        $declaration = $earlier->proposalRevision()->firstOrFail();
         $evidence = "Restore of approved revision {$earlier->revision}: {$declaration->evidence}";
 
         return new ProposedRule($declaration->payload, $evidence, $declaration->examples->items());

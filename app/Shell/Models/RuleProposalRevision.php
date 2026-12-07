@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Models;
 
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Exceptions\RevisionImmutable;
@@ -73,6 +74,16 @@ final class RuleProposalRevision extends JournalModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The rule revision the approval of this proposal revision made.
+     *
+     * @return HasOne<RuleRevision, $this>
+     */
+    public function ruleRevision(): HasOne
+    {
+        return $this->hasOne(RuleRevision::class, 'rule_proposal_revision_id');
+    }
 
     /**
      * The row as its one Resource, the value it is sent out as.

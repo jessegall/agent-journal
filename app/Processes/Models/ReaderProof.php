@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Models;
 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Data\ProvenBranch;
@@ -72,6 +73,16 @@ final class ReaderProof extends JournalModel implements ProjectOwned
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The proposal revision the proof was made for.
+     *
+     * @return BelongsTo<RuleProposalRevision, $this>
+     */
+    public function proposalRevision(): BelongsTo
+    {
+        return $this->belongsTo(RuleProposalRevision::class, 'rule_proposal_revision_id');
+    }
 
     /**
      * The row as its one Resource, the value it is sent out as.
