@@ -54,7 +54,7 @@ final readonly class RunTaskCheckHandler extends TaskCommandHandler
      * @throws ProcessRunOfAnotherActor
      * @throws TaskCheckRefused
      */
-    public function handle(RunTaskCheckCommand $command, Task $task): string
+    public function handle(RunTaskCheckCommand $command, Task $task): TaskCheck
     {
         $run = $this->requireCurrentRun($task, $command->runNumber);
         $caller = $command->actor();
@@ -67,6 +67,6 @@ final readonly class RunTaskCheckHandler extends TaskCommandHandler
             throw TaskCheckRefused::alreadyRegistered($command->processRunId);
         }
 
-        return TaskCheck::create($run, $command->operation, $caller, $command->processRunId)->getKey();
+        return TaskCheck::create($run, $command->operation, $caller, $command->processRunId);
     }
 }

@@ -8,12 +8,13 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Projects\Policies\ConnectionsPolicy;
 use App\Projects\ProjectCommand;
+use App\Support\Data\RecordIdentity;
 
 /**
  * The owner asks for a line to add a folder by its script: a request waits under the digest of the line's one-time
  * code, with the name of the folder the browser chose when it had a chooser, and replaces the owner's open requests.
  *
- * @extends ProjectCommand<string>
+ * @extends ProjectCommand<RecordIdentity>
  */
 #[Authorize(ConnectionsPolicy::class, AccessType::Create)]
 final readonly class IssueProjectExportAttemptCommand extends ProjectCommand

@@ -6,6 +6,7 @@ namespace Domain\Integrations\Commands\HandOverGithubLogin;
 
 use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Enums\CommandEntry;
+use App\Support\Data\RecordIdentity;
 use Domain\Integrations\Dtos\VerifiedCredential;
 use Domain\Integrations\IntegrationCommand;
 
@@ -14,7 +15,7 @@ use Domain\Integrations\IntegrationCommand;
  * the waiting handover of that code connects its owner's account with the credential sealed for them, and the code
  * is spent.
  *
- * @extends IntegrationCommand<string>
+ * @extends IntegrationCommand<RecordIdentity>
  */
 #[CommandEntryAttribute(CommandEntry::GithubHandover)]
 final readonly class HandOverGithubLoginCommand extends IntegrationCommand

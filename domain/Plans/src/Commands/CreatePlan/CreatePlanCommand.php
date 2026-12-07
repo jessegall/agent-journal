@@ -10,6 +10,7 @@ use App\Data\Attributes\Rules\OneLine;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectTarget;
 use App\Projects\ReadsProjectTarget;
+use App\Support\Data\RecordIdentity;
 use Domain\Plans\Enums\PlanType;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\PlanCommand;
@@ -20,7 +21,7 @@ use Spatie\LaravelData\Attributes\Validation\Required;
 /**
  * Creates a planned plan of a project with its title, brief and type and answers its id; it records who created it.
  *
- * @extends PlanCommand<string>
+ * @extends PlanCommand<RecordIdentity>
  */
 #[Authorize(PlanPolicy::class, AccessType::Create)]
 final readonly class CreatePlanCommand extends PlanCommand implements ProjectTarget

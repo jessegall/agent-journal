@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Routes;
 
+use App\Support\Data\RecordIdentity;
 use App\Support\Files\Enums\RootFolder;
 use Carbon\CarbonImmutable;
 use Domain\Integrations\Commands\ConnectGithubAccount\ConnectGithubAccountCommand;
 use Domain\Integrations\Http\Support\GithubDeviceLogin;
 use Domain\Integrations\IntegrationsDomain;
+use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\GithubRepositoryReader;
 use Illuminate\Support\Facades\Http;
 use Tests\Support\DomainBoot;
@@ -77,7 +79,7 @@ final class CheckGithubDeviceLoginControllerGithubSignInCheckPostTest extends Gu
 
         return RouteCall::as(Caller::User)
             ->expects(ConnectGithubAccountCommand::class)
-            ->reply(ConnectGithubAccountCommand::class, '01m8xmc94dngz5f91jwfys3r3n')
+            ->reply(ConnectGithubAccountCommand::class, RecordIdentity::read(new IntegrationAccount()->getMorphClass(), '01m8xmc94dngz5f91jwfys3r3n'))
             ->hiddenFrom('Member');
     }
 

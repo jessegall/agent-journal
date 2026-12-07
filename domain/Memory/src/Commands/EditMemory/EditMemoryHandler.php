@@ -18,7 +18,7 @@ final readonly class EditMemoryHandler extends MemoryCommandHandler
      * @throws ModelMissing
      * @throws MemoryRevisionChanged
      */
-    public function handle(EditMemoryCommand $command): string
+    public function handle(EditMemoryCommand $command): Memory
     {
         $memory = Memory::ownedForUpdate($command->memoryId);
 
@@ -28,6 +28,6 @@ final readonly class EditMemoryHandler extends MemoryCommandHandler
 
         $memory->revise($command->text, $command->weight);
 
-        return $memory->getKey();
+        return $memory;
     }
 }

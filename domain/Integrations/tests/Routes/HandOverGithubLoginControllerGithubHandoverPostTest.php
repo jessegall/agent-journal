@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Routes;
 
+use App\Support\Data\RecordIdentity;
 use App\Support\Files\Enums\RootFolder;
 use Domain\Integrations\Commands\HandOverGithubLogin\HandOverGithubLoginCommand;
 use Domain\Integrations\Enums\CredentialSource;
 use Domain\Integrations\Exceptions\GithubHandoverRefused;
 use Domain\Integrations\IntegrationsDomain;
+use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Resolvers\IntegrationAccountResolver;
 use Domain\Integrations\Support\GithubRepositoryReader;
 use Domain\Integrations\Tests\Fixtures\IntegrationFixtureBuilder;
@@ -84,7 +86,7 @@ final class HandOverGithubLoginControllerGithubHandoverPostTest extends RouteEnt
             ->headers(['Authorization' => 'Bearer '.IntegrationFixtureBuilder::HANDOVER_CODE])
             ->payload(['token' => self::TOKEN])
             ->expects(HandOverGithubLoginCommand::class)
-            ->reply(HandOverGithubLoginCommand::class, '01m8xmc94dngz5f91jwfys3r3n');
+            ->reply(HandOverGithubLoginCommand::class, RecordIdentity::read(new IntegrationAccount()->getMorphClass(), '01m8xmc94dngz5f91jwfys3r3n'));
     }
 
     private function handOver(string $code): TestResponse

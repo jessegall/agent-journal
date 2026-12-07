@@ -16,11 +16,11 @@ final readonly class RemoveMemoryHandler extends MemoryCommandHandler
     /**
      * @throws ModelMissing
      */
-    public function handle(RemoveMemoryCommand $command): string
+    public function handle(RemoveMemoryCommand $command): Memory
     {
         $memory = Memory::ownedForUpdate($command->memoryId);
         $memory->delete();
 
-        return $memory->getKey();
+        return $memory;
     }
 }

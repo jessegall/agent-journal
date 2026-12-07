@@ -29,7 +29,7 @@ final readonly class ProposeRuleHandler extends RuleCommandHandler
     /**
      * @throws RuleMissing when the rule it would replace does not exist
      */
-    public function handle(ProposeRuleCommand $command): string
+    public function handle(ProposeRuleCommand $command): Rule
     {
         if ($command->replacesRuleId !== null && ! $this->rule->exists()) {
             throw RuleMissing::withId($command->replacesRuleId);
@@ -41,6 +41,6 @@ final readonly class ProposeRuleHandler extends RuleCommandHandler
             $command->replacesRuleId,
             $command->actor(),
             $command->owner(),
-        )->getKey();
+        );
     }
 }

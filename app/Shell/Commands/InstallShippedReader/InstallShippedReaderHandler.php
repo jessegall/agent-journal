@@ -89,15 +89,15 @@ final readonly class InstallShippedReaderHandler implements CommandHandler
             }
         }
 
-        $readerId = yield from Child::result(
+        $revision = yield from Child::result(
             new ProposeReaderCommand($requestId, declarationRevision: 1, definition: $reader->reader),
         );
-        $proofId = yield from Child::result(new ProveReaderCommand($requestId, $readerId, $runs));
+        $proofId = yield from Child::result(new ProveReaderCommand($requestId, $revision->id, $runs));
 
         $proposal = $this->proposal->forShellRequest($requestId)->one()->resolve();
 
         if ($proposal->status !== ProposalStatus::Approved) {
-            $approvedReader = ReaderApproval::from(['reader_revision_id' => $readerId, 'proof_id' => $proofId]);
+            $approvedReader = ReaderApproval::from(['reader_revision_id' => $revision->id, 'proof_id' => $proofId]);
             $approval = new OwnerApproval(1, 0, [$approvedReader], 'Core ships this reader.');
 
             yield new ApproveRuleProposalCommand($proposal->id, $approval);

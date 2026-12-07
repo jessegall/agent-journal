@@ -28,12 +28,12 @@ final readonly class AddPhaseHandler extends PlanCommandHandler
 
     ) {}
 
-    public function handle(AddPhaseCommand $command): string
+    public function handle(AddPhaseCommand $command): Phase
     {
         $plan = $this->plan->resolve();
         $plan->assertNotUnderReview();
         $plan->currentApproval?->markHistorical();
 
-        return Phase::create($plan, $command->title)->id;
+        return Phase::create($plan, $command->title);
     }
 }

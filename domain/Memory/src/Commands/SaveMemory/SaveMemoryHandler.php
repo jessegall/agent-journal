@@ -12,8 +12,8 @@ use Domain\Memory\Models\Memory;
  */
 final readonly class SaveMemoryHandler extends MemoryCommandHandler
 {
-    public function handle(SaveMemoryCommand $command): string
+    public function handle(SaveMemoryCommand $command): Memory
     {
-        return Memory::create($command->actor(), $command->text, $command->weight)->getKey();
+        return Memory::create($command->actor(), $command->text, $command->weight);
     }
 }

@@ -9,8 +9,8 @@ use Domain\Integrations\Models\GithubHandover;
 
 final readonly class IssueGithubHandoverHandler extends IntegrationCommandHandler
 {
-    public function handle(IssueGithubHandoverCommand $command): string
+    public function handle(IssueGithubHandoverCommand $command): GithubHandover
     {
-        return GithubHandover::create($command->actor(), $command->codeDigest)->id;
+        return GithubHandover::create($command->actor(), $command->codeDigest);
     }
 }

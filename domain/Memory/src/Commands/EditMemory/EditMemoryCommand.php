@@ -6,6 +6,7 @@ namespace Domain\Memory\Commands\EditMemory;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Support\Data\RecordIdentity;
 use Domain\Memory\Enums\MemoryWeightLimit;
 use Domain\Memory\MemoryCommand;
 use Domain\Memory\Policies\MemoryPolicy;
@@ -17,7 +18,7 @@ use Spatie\LaravelData\Attributes\Validation\RequiredWithout;
  * Rewrites the text, the weight or both of one of the calling actor's memories at the revision the caller read, and
  * answers its id.
  *
- * @extends MemoryCommand<string>
+ * @extends MemoryCommand<RecordIdentity>
  */
 #[Authorize(MemoryPolicy::class, AccessType::Edit)]
 final readonly class EditMemoryCommand extends MemoryCommand

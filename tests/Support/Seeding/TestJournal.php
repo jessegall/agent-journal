@@ -710,7 +710,7 @@ final class TestJournal
     public function linkedFolder(string $path, string $hostMachineName, string $folderKey = ''): HostMachineFolder
     {
         $digest = hash('sha256', "{$hostMachineName}:{$path}");
-        $attemptId = $this->asOwner(new IssueProjectExportAttemptCommand($digest, null))->get();
+        $attemptId = $this->asOwner(new IssueProjectExportAttemptCommand($digest, null))->get()->id;
         $key = $folderKey === '' ? bin2hex(random_bytes(32)) : $folderKey;
         $keyDigest = $this->app->make(OneTimeCode::class)->digestOf($key);
         $report = new RecordProjectExportPathCommand($digest, $path, $hostMachineName, $keyDigest);

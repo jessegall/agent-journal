@@ -8,11 +8,12 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Processes\Policies\ProcessPolicy;
 use App\Processes\ProcessCommand;
+use App\Support\Data\RecordIdentity;
 
 /**
  * A user, or the actor who runs it, stops a run: no further segment starts, and what was captured stays readable.
  *
- * @extends ProcessCommand<string>
+ * @extends ProcessCommand<RecordIdentity>
  */
 #[Authorize(ProcessPolicy::class, AccessType::Edit)]
 final readonly class StopProcessRunCommand extends ProcessCommand

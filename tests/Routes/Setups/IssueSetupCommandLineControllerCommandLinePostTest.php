@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Setups;
 
+use App\Projects\Models\ProjectExportAttempt;
 use App\Setups\Commands\IssueSetupCommandLine\IssueSetupCommandLineCommand;
 use App\Setups\Commands\OfferSetups\OfferSetupsCommand;
 use App\Setups\Models\SetupRun;
+use App\Support\Data\RecordIdentity;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -25,7 +27,7 @@ final class IssueSetupCommandLineControllerCommandLinePostTest extends GuardedRo
             ->parameters(['run' => $run->id])
             ->payload(['revision' => 2])
             ->expects(IssueSetupCommandLineCommand::class, ['runId' => $run->id, 'revision' => 2])
-            ->reply(IssueSetupCommandLineCommand::class, '01jd8x0g9m3qz6v4k2t7r5w1ca')
+            ->reply(IssueSetupCommandLineCommand::class, RecordIdentity::read(new ProjectExportAttempt()->getMorphClass(), '01jd8x0g9m3qz6v4k2t7r5w1ca'))
             ->hiddenFrom('Member');
     }
 }

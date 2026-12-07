@@ -137,7 +137,7 @@ final class ProposeRuleTest extends TestCase
         $shop = $this->journal->project('Shop')->agent('Shopper', project: 'Shop')->projectCalled('Shop');
         $this->journal->actAs('Shopper');
 
-        $ruleId = $this->journal->run(new ProposeRuleCommand(text: 'Ship on Fridays.', reason: 'Weekends are quiet.', projectId: $shop->id))->get();
+        $ruleId = $this->journal->run(new ProposeRuleCommand(text: 'Ship on Fridays.', reason: 'Weekends are quiet.', projectId: $shop->id))->get()->id;
 
         $this->assertSame($shop->id, Rule::query()->findOrFail($ruleId)->project_id);
     }

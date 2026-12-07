@@ -6,6 +6,7 @@ namespace Domain\Memory\Commands\SaveMemory;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Support\Data\RecordIdentity;
 use Domain\Memory\Enums\MemoryWeightLimit;
 use Domain\Memory\MemoryCommand;
 use Domain\Memory\Models\Memory;
@@ -17,7 +18,7 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  * Keeps a memory for the calling actor at a weight and answers its id; sent again under the same request key, the
  * bus answers the first id from its receipt.
  *
- * @extends MemoryCommand<string>
+ * @extends MemoryCommand<RecordIdentity>
  */
 #[Authorize(MemoryPolicy::class, AccessType::Create)]
 final readonly class SaveMemoryCommand extends MemoryCommand

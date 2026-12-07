@@ -26,12 +26,12 @@ final readonly class HoldGithubCredentialHandler extends IntegrationCommandHandl
 
     ) {}
 
-    public function handle(HoldGithubCredentialCommand $command): string
+    public function handle(HoldGithubCredentialCommand $command): IntegrationAccount
     {
         $found = $this->account->githubFor($command->owner)->optional()->resolve();
 
         if ($found->isEmpty()) {
-            return IntegrationAccount::create($command->owner, $command->credential)->id;
+            return IntegrationAccount::create($command->owner, $command->credential);
         }
 
         $account = $found->get();
@@ -40,6 +40,6 @@ final readonly class HoldGithubCredentialHandler extends IntegrationCommandHandl
         $account->hold($command->credential);
         $this->credentials->erase($replaced);
 
-        return $account->id;
+        return $account;
     }
 }

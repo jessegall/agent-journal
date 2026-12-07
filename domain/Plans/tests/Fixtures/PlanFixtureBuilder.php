@@ -43,7 +43,7 @@ final class PlanFixtureBuilder
         string|null $title = null,
     ): self {
         $this->aliases->claim($name);
-        $id = $this->journal->asOwner(new CreatePlanCommand(title: $title ?? $name, brief: $brief, type: $type, projectId: TestProjectFactory::local()->id))->get();
+        $id = $this->journal->asOwner(new CreatePlanCommand(title: $title ?? $name, brief: $brief, type: $type, projectId: TestProjectFactory::local()->id))->get()->id;
         $this->aliases->rememberResult($name, $id, Plan::class);
 
         return $this;
@@ -143,7 +143,7 @@ final class PlanFixtureBuilder
     {
         $planId = (string) $this->aliases->read(Plan::class, $plan);
         $this->aliases->claim($name);
-        $added = $this->journal->asOwner(new AddPhaseCommand($planId, $title ?? $name))->get();
+        $added = $this->journal->asOwner(new AddPhaseCommand($planId, $title ?? $name))->get()->id;
         $this->aliases->rememberResult($name, $added, Phase::class);
 
         return $this;

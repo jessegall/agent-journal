@@ -692,7 +692,7 @@ final class FolderReportScriptTest extends TestCase
         $codes = $this->app->make(OneTimeCode::class);
         $code = $codes->make();
         $digest = $codes->digestOf($code);
-        $attempt = $this->journal->asOwner(new IssueProjectExportAttemptCommand($digest, null))->get();
+        $attempt = $this->journal->asOwner(new IssueProjectExportAttemptCommand($digest, null))->get()->id;
         $script = $this->get(route('connections.projects.folder-script', ['code' => $code]))->assertOk();
         $headers = ['Authorization' => "Bearer {$code}"];
 

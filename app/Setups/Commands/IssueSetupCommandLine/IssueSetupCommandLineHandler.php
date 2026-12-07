@@ -10,6 +10,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
 use App\Resolvers\Setups\SetupRunResolver;
 use App\Setups\Models\SetupRun;
+use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
@@ -30,17 +31,17 @@ final readonly class IssueSetupCommandLineHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, IssueProjectExportAttemptCommand, string, string>
+     * @return Generator<int, IssueProjectExportAttemptCommand, mixed, RecordIdentity>
      */
     public function handle(IssueSetupCommandLineCommand $command): Generator
     {
         $run = $this->run->resolve();
         $run->assertRevision($command->revision);
 
-        $attemptId = yield from Child::result(new IssueProjectExportAttemptCommand($command->codeDigest, null));
+        $attempt = yield from Child::result(new IssueProjectExportAttemptCommand($command->codeDigest, null));
 
-        $run->waitOn($attemptId);
+        $run->waitOn($attempt->id);
 
-        return $attemptId;
+        return $attempt;
     }
 }

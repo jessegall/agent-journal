@@ -8,12 +8,13 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Setups\Policies\SetupsPolicy;
 use App\Setups\SetupCommand;
+use App\Support\Data\RecordIdentity;
 
 /**
  * The owner asks the step their run is at for a one-time command that reports a folder of their machine; the step
  * then waits on that report.
  *
- * @extends SetupCommand<string>
+ * @extends SetupCommand<RecordIdentity>
  */
 #[Authorize(SetupsPolicy::class, AccessType::Edit)]
 final readonly class IssueSetupCommandLineCommand extends SetupCommand

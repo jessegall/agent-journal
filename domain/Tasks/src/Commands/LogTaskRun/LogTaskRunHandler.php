@@ -18,12 +18,12 @@ final readonly class LogTaskRunHandler extends TaskCommandHandler
      * @throws TaskRunOfAnotherActor
      * @throws TaskRunMissing
      */
-    public function handle(LogTaskRunCommand $command, Task $task): string
+    public function handle(LogTaskRunCommand $command, Task $task): TaskLogEntry
     {
         $run = $this->requireCurrentRun($task, $command->runNumber);
 
         $sequence = $task->nextLogSequence();
 
-        return TaskLogEntry::create($task, $run, $command->actor(), $command->text, $sequence)->getKey();
+        return TaskLogEntry::create($task, $run, $command->actor(), $command->text, $sequence);
     }
 }

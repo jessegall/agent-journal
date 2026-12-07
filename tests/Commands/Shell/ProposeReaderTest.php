@@ -97,7 +97,7 @@ final class ProposeReaderTest extends TestCase
             $this->request->id,
             declarationRevision: $declarationRevision,
             definition: ReaderDefinition::from($definition),
-        ))->get();
+        ))->get()->id;
     }
 
     /**

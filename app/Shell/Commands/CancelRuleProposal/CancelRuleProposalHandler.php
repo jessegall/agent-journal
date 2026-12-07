@@ -13,11 +13,11 @@ final readonly class CancelRuleProposalHandler implements CommandHandler
     /**
      * @throws RuleProposalRefused
      */
-    public function handle(CancelRuleProposalCommand $command): string
+    public function handle(CancelRuleProposalCommand $command): RuleProposal
     {
         $proposal = RuleProposal::ownedForUpdate($command->proposalId);
         $proposal->cancelEdition($command->actor());
 
-        return $proposal->getKey();
+        return $proposal;
     }
 }

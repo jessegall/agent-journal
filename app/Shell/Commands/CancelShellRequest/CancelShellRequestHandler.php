@@ -32,7 +32,7 @@ final readonly class CancelShellRequestHandler implements CommandHandler
     /**
      * @throws RequestTransitionRefused
      */
-    public function handle(CancelShellRequestCommand $command): string
+    public function handle(CancelShellRequestCommand $command): ShellRequest
     {
         $actor = $command->actor();
         $request = $this->request->withIdAndProject($command->requestId)->one()->resolve();
@@ -43,6 +43,6 @@ final readonly class CancelShellRequestHandler implements CommandHandler
 
         $request->cancelEdition();
 
-        return $request->getKey();
+        return $request;
     }
 }

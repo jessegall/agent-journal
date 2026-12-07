@@ -8,12 +8,13 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Processes\Policies\ProcessPolicy;
 use App\Processes\ProcessCommand;
+use App\Support\Data\RecordIdentity;
 
 /**
  * A user asks that whatever of a lost run still runs on its host is stopped: its supervisor, when it reconnects,
  * starts nothing more and stops.
  *
- * @extends ProcessCommand<string>
+ * @extends ProcessCommand<RecordIdentity>
  */
 #[Authorize(ProcessPolicy::class, AccessType::AdministerProcesses)]
 final readonly class StopLeftoverProcessesCommand extends ProcessCommand

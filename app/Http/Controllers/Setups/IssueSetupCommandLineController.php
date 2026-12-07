@@ -28,8 +28,8 @@ final readonly class IssueSetupCommandLineController
     ): JsonResponse {
         $code = $codes->make();
         $digest = $codes->digestOf($code);
-        $attemptId = $commands->run(new IssueSetupCommandLineCommand($run, $request->revision(), $digest))->get();
+        $attempt = $commands->run(new IssueSetupCommandLineCommand($run, $request->revision(), $digest))->get();
 
-        return $commandLine->responseFor($code, $attemptId);
+        return $commandLine->responseFor($code, $attempt->id);
     }
 }

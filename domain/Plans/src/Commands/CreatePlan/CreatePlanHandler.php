@@ -9,10 +9,10 @@ use Domain\Plans\Models\Plan;
 
 final readonly class CreatePlanHandler extends PlanCommandHandler
 {
-    public function handle(CreatePlanCommand $command): string
+    public function handle(CreatePlanCommand $command): Plan
     {
         $creator = $command->actor();
 
-        return Plan::create($command->title, $command->brief, $command->type, $creator, $command->owner())->getKey();
+        return Plan::create($command->title, $command->brief, $command->type, $creator, $command->owner());
     }
 }
