@@ -21,14 +21,9 @@ use Tools\Refactoring\RefactoringTool;
 use Tools\Refactoring\SourceEdit;
 
 /**
- * Moves every caller of the commands a merge retires onto the command that replaces them: `new Old(a, b)` becomes
- * `new New(...)` through the line's argument template, `Old::class` names the new command, and the imports follow.
- * Any other use of an old command, and its own folder and tests, are listed for a hand fix.
- *
- *   php tools/refactoring/merge-commands.php --list=<file> [--apply] <file or folder>...
- *
- * A list line reads `Old\Command | New\Command | {0}, Switch::On, {1} | Extra\Import, ...`: {n} is the old call's
- * n-th argument as written.
+ * Moves every caller of a retired command onto its replacement through the list's argument templates, and lists the
+ * rest for a hand fix. Usage: php tools/refactoring/merge-commands.php --list=<file> [--apply] <paths>; a list line
+ * reads `Old\Command | New\Command | {name}, Switch::On | Extra\Import`, where {name} or {n} is an old argument.
  */
 
 require __DIR__.'/../../vendor/autoload.php';

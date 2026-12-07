@@ -1,0 +1,13 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Settings\Dtos;
+
+use App\Settings\Contracts\SettingValue;
+use Spatie\LaravelData\Dto;
+
+/**
+ * No value of its own: the setting follows its default again.
+ */
+final class InheritedSettingValue extends Dto implements SettingValue {}

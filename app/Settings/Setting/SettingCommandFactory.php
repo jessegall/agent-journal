@@ -5,13 +5,7 @@ declare(strict_types=1);
 namespace App\Settings\Setting;
 
 use App\Http\Navigation\Contracts\GroupDeclaration;
-use App\Settings\Commands\ResetSetting\ResetSettingCommand;
-use App\Settings\Commands\SetBooleanSetting\SetBooleanSettingCommand;
-use App\Settings\Commands\SetDecimalSetting\SetDecimalSettingCommand;
-use App\Settings\Commands\SetIntegerChoice\SetIntegerChoiceCommand;
-use App\Settings\Commands\SetIntegerSetting\SetIntegerSettingCommand;
-use App\Settings\Commands\SetStringChoice\SetStringChoiceCommand;
-use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
+use App\Settings\Commands\SetSetting\SetSettingCommand;
 use App\Settings\Commands\SwitchSettingGroup\SwitchSettingGroupCommand;
 use App\Settings\Contracts\Setting;
 use App\Settings\Contracts\SettingCommandFactory as SettingCommandsContract;
@@ -21,9 +15,16 @@ use App\Settings\Declarations\DecimalSetting;
 use App\Settings\Declarations\IntegerSetting;
 use App\Settings\Declarations\StringSetting;
 use App\Settings\Declarations\ToggleGroup;
+use App\Settings\Dtos\BooleanSettingValue;
 use App\Settings\Dtos\Decimal;
+use App\Settings\Dtos\DecimalSettingValue;
 use App\Settings\Dtos\GroupReference;
+use App\Settings\Dtos\InheritedSettingValue;
+use App\Settings\Dtos\IntegerChoiceValue;
+use App\Settings\Dtos\IntegerSettingValue;
 use App\Settings\Dtos\SettingReference;
+use App\Settings\Dtos\TextChoiceValue;
+use App\Settings\Dtos\TextSettingValue;
 use App\Settings\Enums\GroupSwitch;
 use App\Settings\Exceptions\SettingHandleUnknown;
 
@@ -38,33 +39,49 @@ final readonly class SettingCommandFactory implements SettingCommandsContract
     /**
      * @throws SettingHandleUnknown
      */
-    public function string(StringSetting $setting, string $input, int $expectedRevision): SetStringSettingCommand
+    public function string(StringSetting $setting, string $input, int $expectedRevision): SetSettingCommand
     {
-        return new SetStringSettingCommand($this->settingReference($setting), $input, $expectedRevision);
+        return new SetSettingCommand(
+            $this->settingReference($setting),
+            new TextSettingValue($input),
+            $expectedRevision,
+        );
     }
 
     /**
      * @throws SettingHandleUnknown
      */
-    public function boolean(BooleanSetting $setting, bool $input, int $expectedRevision): SetBooleanSettingCommand
+    public function boolean(BooleanSetting $setting, bool $input, int $expectedRevision): SetSettingCommand
     {
-        return new SetBooleanSettingCommand($this->settingReference($setting), $input, $expectedRevision);
+        return new SetSettingCommand(
+            $this->settingReference($setting),
+            new BooleanSettingValue($input),
+            $expectedRevision,
+        );
     }
 
     /**
      * @throws SettingHandleUnknown
      */
-    public function integer(IntegerSetting $setting, int $input, int $expectedRevision): SetIntegerSettingCommand
+    public function integer(IntegerSetting $setting, int $input, int $expectedRevision): SetSettingCommand
     {
-        return new SetIntegerSettingCommand($this->settingReference($setting), $input, $expectedRevision);
+        return new SetSettingCommand(
+            $this->settingReference($setting),
+            new IntegerSettingValue($input),
+            $expectedRevision,
+        );
     }
 
     /**
      * @throws SettingHandleUnknown
      */
-    public function decimal(DecimalSetting $setting, Decimal $input, int $expectedRevision): SetDecimalSettingCommand
+    public function decimal(DecimalSetting $setting, Decimal $input, int $expectedRevision): SetSettingCommand
     {
-        return new SetDecimalSettingCommand($this->settingReference($setting), $input, $expectedRevision);
+        return new SetSettingCommand(
+            $this->settingReference($setting),
+            new DecimalSettingValue($input),
+            $expectedRevision,
+        );
     }
 
     /**
@@ -72,9 +89,9 @@ final readonly class SettingCommandFactory implements SettingCommandsContract
      *
      * @throws SettingHandleUnknown
      */
-    public function stringChoice(ChoiceSetting $setting, string $input, int $expectedRevision): SetStringChoiceCommand
+    public function stringChoice(ChoiceSetting $setting, string $input, int $expectedRevision): SetSettingCommand
     {
-        return new SetStringChoiceCommand($this->settingReference($setting), $input, $expectedRevision);
+        return new SetSettingCommand($this->settingReference($setting), new TextChoiceValue($input), $expectedRevision);
     }
 
     /**
@@ -82,24 +99,31 @@ final readonly class SettingCommandFactory implements SettingCommandsContract
      *
      * @throws SettingHandleUnknown
      */
-    public function integerChoice(ChoiceSetting $setting, int $input, int $expectedRevision): SetIntegerChoiceCommand
+    public function integerChoice(ChoiceSetting $setting, int $input, int $expectedRevision): SetSettingCommand
     {
-        return new SetIntegerChoiceCommand($this->settingReference($setting), $input, $expectedRevision);
+        return new SetSettingCommand(
+            $this->settingReference($setting),
+            new IntegerChoiceValue($input),
+            $expectedRevision,
+        );
     }
 
     /**
      * @throws SettingHandleUnknown
      */
-    public function reset(Setting $setting, int $expectedRevision): ResetSettingCommand
+    public function reset(Setting $setting, int $expectedRevision): SetSettingCommand
     {
-        return new ResetSettingCommand($this->settingReference($setting), $expectedRevision);
+        return new SetSettingCommand($this->settingReference($setting), new InheritedSettingValue(), $expectedRevision);
     }
 
     /**
      * @throws SettingHandleUnknown
      */
-    public function switchGroup(ToggleGroup $group, GroupSwitch $switch, int $expectedRevision): SwitchSettingGroupCommand
-    {
+    public function switchGroup(
+        ToggleGroup $group,
+        GroupSwitch $switch,
+        int $expectedRevision,
+    ): SwitchSettingGroupCommand {
         return new SwitchSettingGroupCommand($this->groupReference($group), $switch, $expectedRevision);
     }
 

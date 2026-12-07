@@ -4,13 +4,7 @@ declare(strict_types=1);
 
 namespace App\Settings\Contracts;
 
-use App\Settings\Commands\ResetSetting\ResetSettingCommand;
-use App\Settings\Commands\SetBooleanSetting\SetBooleanSettingCommand;
-use App\Settings\Commands\SetDecimalSetting\SetDecimalSettingCommand;
-use App\Settings\Commands\SetIntegerChoice\SetIntegerChoiceCommand;
-use App\Settings\Commands\SetIntegerSetting\SetIntegerSettingCommand;
-use App\Settings\Commands\SetStringChoice\SetStringChoiceCommand;
-use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
+use App\Settings\Commands\SetSetting\SetSettingCommand;
 use App\Settings\Commands\SwitchSettingGroup\SwitchSettingGroupCommand;
 use App\Settings\Declarations\BooleanSetting;
 use App\Settings\Declarations\ChoiceSetting;
@@ -35,7 +29,7 @@ interface SettingCommandFactory
         StringSetting $setting,
         string $settingInput,
         int $expectedRevision,
-    ): SetStringSettingCommand;
+    ): SetSettingCommand;
 
     /**
      * @throws SettingHandleUnknown
@@ -44,7 +38,7 @@ interface SettingCommandFactory
         BooleanSetting $setting,
         bool $settingInput,
         int $expectedRevision,
-    ): SetBooleanSettingCommand;
+    ): SetSettingCommand;
 
     /**
      * @throws SettingHandleUnknown
@@ -53,7 +47,7 @@ interface SettingCommandFactory
         IntegerSetting $setting,
         int $settingInput,
         int $expectedRevision,
-    ): SetIntegerSettingCommand;
+    ): SetSettingCommand;
 
     /**
      * @throws SettingHandleUnknown
@@ -62,7 +56,7 @@ interface SettingCommandFactory
         DecimalSetting $setting,
         Decimal $settingInput,
         int $expectedRevision,
-    ): SetDecimalSettingCommand;
+    ): SetSettingCommand;
 
     /**
      * @param  ChoiceSetting<string>  $setting
@@ -73,7 +67,7 @@ interface SettingCommandFactory
         ChoiceSetting $setting,
         string $settingInput,
         int $expectedRevision,
-    ): SetStringChoiceCommand;
+    ): SetSettingCommand;
 
     /**
      * @param  ChoiceSetting<int>  $setting
@@ -84,15 +78,19 @@ interface SettingCommandFactory
         ChoiceSetting $setting,
         int $settingInput,
         int $expectedRevision,
-    ): SetIntegerChoiceCommand;
+    ): SetSettingCommand;
 
     /**
      * @throws SettingHandleUnknown
      */
-    public function reset(Setting $setting, int $expectedRevision): ResetSettingCommand;
+    public function reset(Setting $setting, int $expectedRevision): SetSettingCommand;
 
     /**
      * @throws SettingHandleUnknown
      */
-    public function switchGroup(ToggleGroup $group, GroupSwitch $switch, int $expectedRevision): SwitchSettingGroupCommand;
+    public function switchGroup(
+        ToggleGroup $group,
+        GroupSwitch $switch,
+        int $expectedRevision,
+    ): SwitchSettingGroupCommand;
 }

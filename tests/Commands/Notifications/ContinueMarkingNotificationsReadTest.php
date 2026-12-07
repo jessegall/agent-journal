@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Tests\Commands\Notifications;
 
 use App\Notifications\Commands\ContinueMarkingNotificationsRead\ContinueMarkingNotificationsReadCommand;
-use App\Notifications\Commands\MarkAllNotificationsRead\MarkAllNotificationsReadCommand;
+use App\Notifications\Commands\MarkNotificationsRead\MarkNotificationsReadCommand;
+use App\Notifications\Dtos\NotificationWatermark;
 use App\Notifications\NotificationReceiptService;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -27,7 +28,9 @@ final class ContinueMarkingNotificationsReadTest extends TestCase
         $this->journal->owner()->notifyRunOutcomes('Owner', 1, $limit + 2);
         $through = $this->journal->notificationCalled($firstPending);
 
-        $finished = $this->journal->run(new MarkAllNotificationsReadCommand($through->sequence))->get();
+        $finished = $this->journal->run(
+            new MarkNotificationsReadCommand(new NotificationWatermark($through->sequence)),
+        )->get();
         $this->journal->assertResult(false, $finished)
             ->assertNotificationUnread($firstPending)
             ->assertUnreadNotifications('Owner', 2);

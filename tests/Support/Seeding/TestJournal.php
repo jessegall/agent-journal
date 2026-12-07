@@ -38,8 +38,8 @@ use App\Projects\Models\ProjectFolder;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Inboxes\InboxResolver;
+use App\Sessions\Commands\OpenSession\OpenSessionCommand;
 use App\Sessions\Commands\ReplaceSessionToken\ReplaceSessionTokenCommand;
-use App\Sessions\Commands\ReserveSession\ReserveSessionCommand;
 use App\Sessions\Dtos\SessionOptions;
 use App\Sessions\Models\SessionToken;
 use App\Sessions\SessionDriverLock;
@@ -455,7 +455,10 @@ final class TestJournal
         $this->installAvailableProfiles();
         $account = $this->testAccountOf($driver);
         $started = $this->requests->during(static fn () => null, function () use ($model, $driver, $account) {
-            $reserve = new ReserveSessionCommand($model->id, new SessionOptions(DriverKey::fromString($driver), $account->id, 'haiku', 'low'));
+            $reserve = new OpenSessionCommand(
+                $model->id,
+                new SessionOptions(DriverKey::fromString($driver), $account->id, 'haiku', 'low'),
+            );
             $session = AgentSessionResolver::one($this->asSystem($reserve)->get()->id)->resolve();
 
             return new StartedSession($session, $this->newTokenFor($session));
@@ -524,7 +527,11 @@ final class TestJournal
     {
         $driverKey = DriverKey::fromString($driver);
 
-        return $this->testAccounts[$driver] ??= Account::create($driverKey, "Test {$driver} account", SignInMethod::ApiKey);
+        return $this->testAccounts[$driver] ??= Account::create(
+            $driverKey,
+            "Test {$driver} account",
+            SignInMethod::ApiKey,
+        );
     }
 
     /**
@@ -669,7 +676,10 @@ final class TestJournal
     {
         $list = TestStorage::temporaryFile('project-exports', 'list');
         $lines = array_map(fn (string $id, string $path) => "{$id} {$path}", array_keys($folders), $folders);
-        $this->app->make(FileService::class)->write(FilePath::in(RootFolder::Project, $list), implode("\n", $lines)."\n");
+        $this->app->make(FileService::class)->write(
+            FilePath::in(RootFolder::Project, $list),
+            implode("\n", $lines)."\n",
+        );
         $this->app['config']->set('project-exports.list', $list);
 
         return $this;
@@ -1017,7 +1027,8 @@ final class TestJournal
     }
 
     /**
-     * The start's session heartbeats now, as a running agent's does, so a signed call of it sends no heartbeat of its own.
+     * The start's session heartbeats now, as a running agent's does, so a signed call of it sends no heartbeat of its
+     * own.
      */
     public function heartbeatOf(TestStart|string $start): self
     {

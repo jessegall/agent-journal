@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Communication;
 
-use App\Notifications\Commands\MarkNotificationRead\MarkNotificationReadCommand;
+use App\Notifications\Commands\MarkNotificationsRead\MarkNotificationsReadCommand;
+use App\Notifications\Dtos\NotificationReceiptReference;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -25,8 +26,10 @@ final class MarkNotificationReadRequest extends FormRequest
         ];
     }
 
-    public function command(): MarkNotificationReadCommand
+    public function command(): MarkNotificationsReadCommand
     {
-        return new MarkNotificationReadCommand($this->string('receiptId')->toString());
+        return new MarkNotificationsReadCommand(
+            new NotificationReceiptReference($this->string('receiptId')->toString()),
+        );
     }
 }

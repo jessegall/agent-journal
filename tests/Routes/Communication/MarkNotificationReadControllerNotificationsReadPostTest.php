@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Communication;
 
-use App\Notifications\Commands\MarkNotificationRead\MarkNotificationReadCommand;
+use App\Notifications\Commands\MarkNotificationsRead\MarkNotificationsReadCommand;
+use App\Notifications\Dtos\NotificationReceiptReference;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -27,8 +28,9 @@ final class MarkNotificationReadControllerNotificationsReadPostTest extends Guar
             ->payload([
                 'receiptId' => $receiptId,
             ])
-            ->expects(MarkNotificationReadCommand::class, [
-                'receiptId' => $receiptId,
+            ->reply(MarkNotificationsReadCommand::class, true)
+            ->expects(MarkNotificationsReadCommand::class, [
+                'selection' => new NotificationReceiptReference($receiptId),
             ]);
     }
 }

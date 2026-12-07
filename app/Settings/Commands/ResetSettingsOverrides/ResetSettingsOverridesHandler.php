@@ -6,10 +6,11 @@ namespace App\Settings\Commands\ResetSettingsOverrides;
 
 use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
-use App\Settings\Commands\ResetSetting\ResetSettingCommand;
+use App\Settings\Commands\SetSetting\SetSettingCommand;
 use App\Settings\Contracts\SettingsCatalogue;
 use App\Settings\Data\SettingData;
 use App\Settings\Data\SettingsChange;
+use App\Settings\Dtos\InheritedSettingValue;
 use App\Settings\Dtos\SettingReference;
 use App\Settings\Enums\SettingSource;
 use Generator;
@@ -23,7 +24,7 @@ final readonly class ResetSettingsOverridesHandler implements CommandHandler
     public function __construct(private SettingsCatalogue $catalogue) {}
 
     /**
-     * @return Generator<int, ResetSettingCommand, SettingsChange, int>
+     * @return Generator<int, SetSettingCommand, SettingsChange, int>
      */
     public function handle(ResetSettingsOverridesCommand $command): Generator
     {
@@ -32,7 +33,9 @@ final readonly class ResetSettingsOverridesHandler implements CommandHandler
         foreach ($this->changedSettings($command) as $setting) {
             $reference = new SettingReference($setting->identity->owner, $setting->identity->key);
 
-            $change = yield from Child::result(new ResetSettingCommand($reference, $revision));
+            $change = yield from Child::result(
+                new SetSettingCommand($reference, new InheritedSettingValue(), $revision),
+            );
 
             $revision = $change->revision;
         }

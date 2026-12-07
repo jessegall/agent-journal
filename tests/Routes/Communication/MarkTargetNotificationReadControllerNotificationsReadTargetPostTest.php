@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Communication;
 
-use App\Notifications\Commands\MarkTargetNotificationRead\MarkTargetNotificationReadCommand;
+use App\Notifications\Commands\MarkNotificationsRead\MarkNotificationsReadCommand;
 use App\Notifications\Dtos\NotificationTarget;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -29,8 +29,9 @@ final class MarkTargetNotificationReadControllerNotificationsReadTargetPostTest 
                 'key' => 'task',
                 'id' => $targetId,
             ])
-            ->expects(MarkTargetNotificationReadCommand::class, [
-                'target' => new NotificationTarget('task', $targetId),
+            ->reply(MarkNotificationsReadCommand::class, true)
+            ->expects(MarkNotificationsReadCommand::class, [
+                'selection' => new NotificationTarget('task', $targetId),
             ]);
     }
 }

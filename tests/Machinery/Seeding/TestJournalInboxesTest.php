@@ -7,7 +7,8 @@ namespace Tests\Machinery\Seeding;
 use App\Actors\ActorReference;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
-use App\Notifications\Commands\MarkNotificationRead\MarkNotificationReadCommand;
+use App\Notifications\Commands\MarkNotificationsRead\MarkNotificationsReadCommand;
+use App\Notifications\Dtos\NotificationReceiptReference;
 use App\Resolvers\Inboxes\InboxResolver;
 use PHPUnit\Framework\AssertionFailedError;
 use Tests\Support\CommitsHookRecords;
@@ -95,7 +96,9 @@ final class TestJournalInboxesTest extends TestCase
 
         $mainInboxId = InboxResolver::named(Inbox::MAIN)->optional()->resolve()->get()->id;
 
-        $this->assertTrue(InboxResolver::one($mainInboxId)->resolve()->activeMemberOf(ActorReference::of($agent))->isDefined());
+        $this->assertTrue(
+            InboxResolver::one($mainInboxId)->resolve()->activeMemberOf(ActorReference::of($agent))->isDefined(),
+        );
     }
 
     public function test_an_actors_inbox_is_made_once_and_found_again(): void
@@ -112,7 +115,11 @@ final class TestJournalInboxesTest extends TestCase
     {
         $this->journal->owner()->notifyRunOutcomes('Owner', 1, 2)->assertUnreadNotifications('Owner', 2);
 
-        $this->journal->run(new MarkNotificationReadCommand($this->journal->notificationCalled('Run 1')->id));
+        $this->journal->run(
+            new MarkNotificationsReadCommand(
+                new NotificationReceiptReference($this->journal->notificationCalled('Run 1')->id),
+            ),
+        );
 
         $this->journal->assertNotificationRead('Run 1')
             ->assertNotificationUnread('Run 2')

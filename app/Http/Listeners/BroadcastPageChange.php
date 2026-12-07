@@ -49,7 +49,7 @@ final readonly class BroadcastPageChange implements Listener
     }
 
     /**
-     * The facts that tell the users' open pages to reread.
+     * The facts that notify the users' open pages to read their data again.
      *
      * @param  list<string>  $userIds
      * @return list<LiveValueInvalidated|RunOutputChanged|AgentActivityChanged|PageChanged>

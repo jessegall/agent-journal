@@ -8,7 +8,7 @@ use App\Actors\ActorReference;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\Models\Inbox;
-use App\Messages\Commands\AssignFirstReadWork\AssignFirstReadWorkCommand;
+use App\Messages\Commands\GrantMessageWork\GrantMessageWorkCommand;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
 use App\Messages\Exceptions\InboxUnavailable;
@@ -55,7 +55,7 @@ final readonly class ReadMessageHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, AssignFirstReadWorkCommand, null, ShownMessage>
+     * @return Generator<int, GrantMessageWorkCommand, null, ShownMessage>
      *
      * @throws InboxUnavailable
      */
@@ -69,7 +69,7 @@ final readonly class ReadMessageHandler implements CommandHandler
         $this->assertActiveMember($message, $reader);
 
         if ($this->markRead($message, $reader)) {
-            yield new AssignFirstReadWorkCommand($message->id);
+            yield new GrantMessageWorkCommand($message->id);
         }
 
         return ShownMessage::of($message);

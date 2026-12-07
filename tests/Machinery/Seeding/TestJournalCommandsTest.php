@@ -13,8 +13,9 @@ use App\Inboxes\Commands\InstallInboxes\InstallInboxesCommand;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Resolvers\Inboxes\InboxResolver;
-use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
+use App\Settings\Commands\SetSetting\SetSettingCommand;
 use App\Settings\Dtos\SettingReference;
+use App\Settings\Dtos\TextSettingValue;
 use App\Settings\Setting\SettingRegistry;
 use App\Support\CommandRegistry;
 use LogicException;
@@ -38,7 +39,11 @@ final class TestJournalCommandsTest extends TestCase
     public function test_the_same_key_twice_gives_the_first_reply_and_one_change(): void
     {
         $this->journal->owner();
-        $command = new SetStringSettingCommand(new SettingReference(SettingRegistry::CORE, 'display_name'), 'Renamed', 0);
+        $command = new SetSettingCommand(
+            new SettingReference(SettingRegistry::CORE, 'display_name'),
+            new TextSettingValue('Renamed'),
+            0,
+        );
 
         $first = $this->journal->run($command, 'key-1')->get();
         $again = $this->journal->run($command, 'key-1')->get();
@@ -55,7 +60,13 @@ final class TestJournalCommandsTest extends TestCase
             CommandInputInvalid::class,
             fn () => $this->journal->run(new SendMessageCommand('inbox', '   ')),
         );
-        $this->journal->runUnkeyed(new SetStringSettingCommand(new SettingReference(SettingRegistry::CORE, 'display_name'), 'Renamed', 0));
+        $this->journal->runUnkeyed(
+            new SetSettingCommand(
+                new SettingReference(SettingRegistry::CORE, 'display_name'),
+                new TextSettingValue('Renamed'),
+                0,
+            ),
+        );
 
         $this->assertNull($this->app->make(RequestKey::class)->key());
     }
