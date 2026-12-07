@@ -8,21 +8,17 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\Attributes\Assert;
-use App\Support\Resolver\Attributes\RecordCheck;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Attributes\When;
+use App\Support\Resolver\Attributes\Validate;
 use App\Support\Resolver\Contracts\Resolver;
-use App\Support\Resolver\Contracts\Scope;
 use App\Support\Resolver\Delegates\ModelResolverDelegate;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
-use App\Support\Resolver\Exceptions\CheckedRecordNotRead;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
-use App\Support\Resolver\Exceptions\ScopedModelMissing;
 use App\Support\Resolver\Exceptions\ScopeRefused;
+use App\Support\Resolver\Exceptions\ValidatedRecordNotRead;
 use App\Support\Resolver\Scopes\ScopeSourceValidator;
 use App\Support\Resolver\Scopes\ScopeTargetValidator;
 use Illuminate\Container\Container;
@@ -96,59 +92,54 @@ final class ResolverFactory
     }
 
     /**
-     * Whether the class may run: each record its #[Assert] and #[When] checks name is there inside the class's scopes.
-     * A missing record of an #[Assert] is refused; a missing record of a #[When] answers no.
+     * Whether the class may run: each record a #[Validate] of it names is there inside the class's scopes. A missing
+     * record answers no, after throwing what that #[Validate] names when it names something.
      *
      * @param  class-string  $class
-     *
-     * @throws ScopedModelMissing when a record an #[Assert] names is missing
      */
-    public static function passesChecks(string $class, ResolverContext $context): bool
+    public static function isValid(string $class, ResolverContext $context): bool
     {
         $declaration = Reflector::of($class);
 
-        foreach (self::checksOf($declaration) as $check) {
-            if (self::findsRecord($declaration, $check, $context)) {
-                continue;
-            }
+        foreach (self::validationsOf($declaration) as $validation) {
+            if (! self::findsRecord($declaration, $validation, $context)) {
+                $validation->fail();
 
-            if ($check instanceof Assert) {
-                throw ScopedModelMissing::for($check->model);
+                return false;
             }
-
-            return false;
         }
 
         return true;
     }
 
     /**
-     * The checks that hold for a class: its own, those of each class it extends and of each interface it implements.
+     * The validations that hold for a class: its own, those of each class it extends and of each interface it
+     * implements.
      *
      * @param  Reflector<object>  $class
-     * @return list<RecordCheck>
+     * @return list<Validate>
      */
-    private static function checksOf(Reflector $class): array
+    private static function validationsOf(Reflector $class): array
     {
-        $checks = [];
+        $validations = [];
 
         foreach ([
             ...$class->lineage(),
             ...$class->interfaces(),
         ] as $type) {
-            array_push($checks, ...$type->attributes(Assert::class), ...$type->attributes(When::class));
+            array_push($validations, ...$type->attributes(Validate::class));
         }
 
-        return $checks;
+        return $validations;
     }
 
     /**
-     * Whether a record of the check's model is there, read as the class's own resolver of that model reads it and
-     * inside the check's condition.
+     * Whether a record of the validated model is there, read as the class's own resolver of that model reads it and
+     * inside the validation's own scopes.
      *
      * @param  Reflector<object>  $class
      */
-    private static function findsRecord(Reflector $class, RecordCheck $check, ResolverContext $context): bool
+    private static function findsRecord(Reflector $class, Validate $check, ResolverContext $context): bool
     {
         $scopes = ClassScopeDeclaration::of($class);
 
@@ -159,18 +150,14 @@ final class ResolverFactory
                 continue;
             }
 
-            $options = array_reduce(
-                $check->scopes(),
-                static fn (ModelResolverConfiguration $kept, Scope $scope) => $kept->withScope($scope),
-                $scopes->optionsFor($parameter, $target->get(), $context),
-            );
+            $options = $scopes->optionsFor($parameter, $target->get(), $context, $check->scopes());
 
             $delegate = self::delegateWithin(ModelResolver::ONE, $options);
 
             return $target->get()::delegateTo($delegate)->carrying($options)->exists();
         }
 
-        throw CheckedRecordNotRead::for($class->name(), $check->model);
+        throw ValidatedRecordNotRead::for($class->name(), $check->model);
     }
 
     /**

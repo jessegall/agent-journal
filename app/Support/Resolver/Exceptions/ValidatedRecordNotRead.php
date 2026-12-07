@@ -7,9 +7,9 @@ namespace App\Support\Resolver\Exceptions;
 use LogicException;
 
 /**
- * A class declares a check on a model that none of its resolvers reads, so the check has no scopes to look inside.
+ * A class validates a model that none of its resolvers reads, so there are no scopes to look inside.
  */
-final class CheckedRecordNotRead extends LogicException
+final class ValidatedRecordNotRead extends LogicException
 {
     /**
      * @param  class-string  $class
@@ -17,7 +17,7 @@ final class CheckedRecordNotRead extends LogicException
      */
     private function __construct(public readonly string $class, public readonly string $model)
     {
-        parent::__construct("{$class} checks {$model} but has no resolver for it.");
+        parent::__construct("{$class} validates {$model} but has no resolver for it.");
     }
 
     /**

@@ -10,10 +10,10 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\RecordCheck;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
 use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Attributes\Validate;
 use App\Support\Resolver\ModelResolver;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -44,7 +44,7 @@ final class ResolverConstructorFormat
 
     private const string SCOPES = '// ----------[ Scopes ]----------';
 
-    private const string CHECKS = '// ----------[ Checks ]----------';
+    private const string VALIDATION = '// ----------[ Validation ]----------';
 
     private const string ATTRIBUTES = '// ----------[ Attributes ]----------';
 
@@ -114,7 +114,7 @@ final class ResolverConstructorFormat
 
     /**
      * The code with the class's attributes laid out above its class: each #[Scoped] under a Scopes divider,
-     * one scope to a line and a blank line between them, its checks under a Checks divider, its other attributes
+     * one scope to a line and a blank line between them, its validations under a Validation divider, its other attributes
      * under an Attributes divider, and its doc comment last, straight above the class.
      */
     private static function withClassAttributes(string $code, ParsedFile $file): string
@@ -122,13 +122,13 @@ final class ResolverConstructorFormat
         $class = self::classIn($file);
         $attributes = $class === null ? [] : self::attributesOf($class);
         $scoped = array_values(array_filter($attributes, self::isScoped(...)));
-        $checks = array_values(array_filter($attributes, self::isCheck(...)));
+        $validations = array_values(array_filter($attributes, self::isValidation(...)));
 
         if ($class === null) {
             return $code;
         }
 
-        if ($scoped === [] && $checks === []) {
+        if ($scoped === [] && $validations === []) {
             return self::withoutClassDividers($code);
         }
 
@@ -145,7 +145,7 @@ final class ResolverConstructorFormat
 
         $lines = [
             ...$lines,
-            ...self::dividedLines(self::CHECKS, $file->code, $checks),
+            ...self::dividedLines(self::VALIDATION, $file->code, $validations),
             ...self::dividedLines(self::ATTRIBUTES, $file->code, $others),
         ];
 
@@ -203,7 +203,7 @@ final class ResolverConstructorFormat
      */
     private static function withoutClassDividers(string $code): string
     {
-        $dividers = [self::SCOPES."\n\n", self::CHECKS."\n\n", self::ATTRIBUTES."\n\n"];
+        $dividers = [self::SCOPES."\n\n", self::VALIDATION."\n\n", self::ATTRIBUTES."\n\n"];
         $plain = str_replace($dividers, '', $code);
 
         return $plain === $code ? $code : (string) preg_replace('/^( \*\/\n)\n(#\[)/m', '$1$2', $plain, 1);
@@ -225,14 +225,14 @@ final class ResolverConstructorFormat
         return $attribute->name->toString() === Scoped::class;
     }
 
-    private static function isCheck(Attribute $attribute): bool
+    private static function isValidation(Attribute $attribute): bool
     {
-        return is_subclass_of($attribute->name->toString(), RecordCheck::class);
+        return $attribute->name->toString() === Validate::class;
     }
 
     private static function isPlainAttribute(Attribute $attribute): bool
     {
-        return ! self::isScoped($attribute) && ! self::isCheck($attribute);
+        return ! self::isScoped($attribute) && ! self::isValidation($attribute);
     }
 
     /**

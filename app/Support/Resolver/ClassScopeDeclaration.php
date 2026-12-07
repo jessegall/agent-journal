@@ -49,12 +49,22 @@ final readonly class ClassScopeDeclaration
      * What the reader of the parameter carries: its scopes, checked against the target, and its lock.
      *
      * @param  class-string<ModelResolver<mixed, Model>>  $target
+     * @param  list<Scope>  $narrowing  scopes the records must also be in, such as a validation's own
      */
-    public function optionsFor(ReflectedParameter $parameter, string $target, ResolverContext $context): ModelResolverConfiguration
-    {
+    public function optionsFor(
+        ReflectedParameter $parameter,
+        string $target,
+        ResolverContext $context,
+        array $narrowing = [],
+    ): ModelResolverConfiguration {
         $locked = $parameter->attributes(Lock::class)->first();
         $options = $locked->map(self::lockedAs(...))->getOrElse(ModelResolverConfiguration::unlocked());
-        $declared = $this->scopesFor($parameter, $target);
+
+        $declared = [
+            ...$this->scopesFor($parameter, $target),
+            ...$narrowing,
+        ];
+
         $scopes = new ScopeTargetValidator($target)->validate($declared);
 
         return $options->withScopes($scopes, $context);
