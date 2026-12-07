@@ -151,26 +151,23 @@ Write a new scope only for a meaning none of these can say. A scope for one doma
 domain's resolvers, such as `Domain\Questions\Resolvers\Scopes\QuestionScope` and
 `App\Resolvers\Profiles\Scopes\ProfileDraftScope`.
 
-## Requirements
+## A record that may be missing
 
-A handler says above itself which record it needs, with `#[Requires(...)]`. The journal looks for that record inside
-the class's scopes before `handle` runs.
+A resolver property has three forms:
+
+- With nothing, the record must be there: reading it refuses when it is missing. This is the usual form.
+- `#[Optional]`: the record may be missing, and the handler deals with that.
+- `#[SkipWhenMissing]`: without the record the handler is not run at all. `handle` is not called, the command
+  answers nothing, and the skip is logged with the handler and the model. Use it only where a missing record is no
+  fault, such as a mark that arrives for a chat that was just removed.
 
 ```php
-// ----------[ Requirements ]----------
-
-#[Requires(Chat::class)]
+#[SkipWhenMissing, Lock]
+private ChatResolver $chat,
 ```
 
-- `#[Requires(Chat::class)]` alone: without a chat the handler is not run and the command answers nothing. Use it
-  where a missing record is no fault, such as a mark that arrives for a chat that was just removed.
-- A second argument says what happens instead: an exception class, or a callable that throws or returns one, such as
-  `#[Requires(Chat::class, ChatRefused::gone(...))]`.
-- `scope:` takes what the record must also be inside, the same scopes a `#[Scoped]` line takes.
-- A requirement is inherited from a base class or an interface, like a scope.
-- The handler's own resolver of that model is then a plain one: no `#[Optional]`, and no check that the record is
-  there inside `handle`.
-- A class that requires a model it has no resolver for is refused.
+- Inside `handle` the record is then always there: no option, and no check that it exists.
+- A handler that should fail on a missing record takes no attribute.
 
 ## Locks
 
@@ -212,8 +209,7 @@ the class's scopes before `handle` runs.
 `composer lint` writes this layout, and `composer lint:check` fails on a class that is not written so.
 
 - Above the class stands each `#[Scoped(...)]` under the divider `// ----------[ Scopes ]----------`, on one
-  line when it fits and else one scope to a line. Then each `#[Requires(...)]` under
-  `// ----------[ Requirements ]----------`, then the other attributes, such as `#[Atomic]`, under
+  line when it fits and else one scope to a line. Then the other attributes, such as `#[Atomic]`, under
   `// ----------[ Attributes ]----------`. The class's comment comes last, straight above the class.
 - In the constructor the resolvers come first, under `// ----------[ Resolvers ]----------`, with a blank line
   between them. Everything else follows under `// ----------[ Dependencies ]----------`.

@@ -7,21 +7,17 @@ namespace Tests\Fixtures\Resolvers;
 use App\Access\Models\User;
 use App\Resolvers\Access\UserResolver;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Attributes\Requires;
+use App\Support\Resolver\Attributes\SkipWhenMissing;
 use App\Support\Resolver\Scopes\IdScope;
 
 // ----------[ Scopes ]----------
 
 #[Scoped(User::class, [new IdScope('userId')])]
 
-// ----------[ Requirements ]----------
-
-#[Requires(User::class, PickedUserMissing::class)]
-
 /**
- * A class that throws a named exception when the user its entry picks is missing.
+ * A class that is not run when the user its entry picks is missing.
  */
-final readonly class ThrowingUserReader
+final readonly class SkippingUserReader
 {
     /**
      * @param  UserResolver<User>  $user
@@ -30,6 +26,7 @@ final readonly class ThrowingUserReader
 
         // ----------[ Resolvers ]----------
 
+        #[SkipWhenMissing]
         private UserResolver $user,
 
     ) {}

@@ -8,7 +8,6 @@ use App\Bus\Attributes\Atomic;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Attributes\Requires;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\AuthenticatedActor;
 use Tests\Fixtures\ResolverShapes\NoteRecord;
@@ -17,10 +16,6 @@ use Tests\Fixtures\ResolverShapes\NoteRecordResolver;
 // ----------[ Scopes ]----------
 
 #[Scoped(NoteRecord::class, [AuthenticatedActor::class])]
-
-// ----------[ Requirements ]----------
-
-#[Requires(NoteRecord::class)]
 
 // ----------[ Attributes ]----------
 

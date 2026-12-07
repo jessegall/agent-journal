@@ -4,25 +4,22 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Resolvers;
 
+use App\Access\Models\User;
 use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
-use App\Support\Resolver\Exceptions\RequiredRecordNotRead;
 use App\Support\Resolver\Exceptions\ResolverInjectionRefused;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use PhpOption\Option;
 use Tests\Fixtures\Resolvers\AgentPick;
 use Tests\Fixtures\Resolvers\BoundUserReader;
-use Tests\Fixtures\Resolvers\CallingUserReader;
 use Tests\Fixtures\Resolvers\EveryUserReader;
 use Tests\Fixtures\Resolvers\LoadedAgentReader;
 use Tests\Fixtures\Resolvers\MisloadedAgentReader;
-use Tests\Fixtures\Resolvers\PickedUserMissing;
 use Tests\Fixtures\Resolvers\PickedUserReader;
-use Tests\Fixtures\Resolvers\RequiringUserReader;
-use Tests\Fixtures\Resolvers\ThrowingUserReader;
-use Tests\Fixtures\Resolvers\UnreadModelRequirer;
+use Tests\Fixtures\Resolvers\SkippingUserReader;
 use Tests\Fixtures\Resolvers\UserPick;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
@@ -53,30 +50,20 @@ final class ResolverFactoryTest extends TestCase
         $this->assertSame([$ada->id], $reader->pickedIds());
     }
 
-    public function test_a_class_meets_its_requirements_when_the_record_it_requires_is_there(): void
+    public function test_a_class_that_skips_when_missing_misses_nothing_while_its_record_is_there(): void
     {
         $ada = $this->journal->createUser('Ada');
         $entry = ResolverContext::of(['command' => new UserPick($ada->id)]);
 
-        $this->assertTrue(ResolverFactory::meetsRequirements(RequiringUserReader::class, $entry));
-        $this->assertTrue(ResolverFactory::meetsRequirements(ThrowingUserReader::class, $entry));
+        $this->assertTrue($this->missingRecordOf(SkippingUserReader::class, $entry)->isEmpty());
     }
 
-    public function test_a_missing_record_fails_the_requirement_and_throws_what_it_names(): void
+    public function test_a_class_that_skips_when_missing_names_the_model_it_did_not_find(): void
     {
         $entry = ResolverContext::of(['command' => new UserPick(strtolower((string) Str::ulid()))]);
 
-        $this->assertFalse(ResolverFactory::meetsRequirements(RequiringUserReader::class, $entry));
-        $this->assertThrows(static fn () => ResolverFactory::meetsRequirements(ThrowingUserReader::class, $entry), PickedUserMissing::class);
-        $this->assertThrows(static fn () => ResolverFactory::meetsRequirements(CallingUserReader::class, $entry), PickedUserMissing::class);
-    }
-
-    public function test_a_requirement_of_a_model_the_class_has_no_resolver_for_is_refused(): void
-    {
-        $this->assertThrows(
-            static fn () => ResolverFactory::meetsRequirements(UnreadModelRequirer::class, ResolverContext::of([])),
-            RequiredRecordNotRead::class,
-        );
+        $this->assertSame(User::class, $this->missingRecordOf(SkippingUserReader::class, $entry)->get());
+        $this->assertTrue($this->missingRecordOf(PickedUserReader::class, $entry)->isEmpty());
     }
 
     public function test_scopes_declared_on_a_parameter_replace_the_class_scopes(): void
@@ -149,5 +136,14 @@ final class ResolverFactoryTest extends TestCase
     private static function readsRestarts(string $statement): bool
     {
         return str_contains($statement, 'agent_restarts');
+    }
+
+    /**
+     * @param  class-string  $class
+     * @return Option<class-string>
+     */
+    private function missingRecordOf(string $class, ResolverContext $entry): Option
+    {
+        return ResolverFactory::missingRecordOf($class, ResolverFactory::readersFor($class, $entry));
     }
 }

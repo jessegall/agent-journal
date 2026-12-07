@@ -9,8 +9,8 @@ use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Requires;
 use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Attributes\SkipWhenMissing;
 use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Chat\Commands\AutoDockSource\AutoDockSourceCommand;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
@@ -35,10 +35,6 @@ use PhpOption\Some;
 
 #[Scoped(ChatMessage::class, new PredicateScope('forSourceKey', new Bind('source.type'), new Bind('source.id')))]
 
-// ----------[ Requirements ]----------
-
-#[Requires(Chat::class)]
-
 // ----------[ Attributes ]----------
 
 #[Atomic]
@@ -58,7 +54,7 @@ final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[SkipWhenMissing, Lock]
         private ChatResolver $chat,
 
         #[Optional]
