@@ -6,7 +6,6 @@ namespace App\Http\Controllers;
 
 use App\Accounts\Models\SignInAttempt;
 use App\Resolvers\Accounts\SignInAttemptResolver;
-use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -15,18 +14,9 @@ use Illuminate\Http\JsonResponse;
  */
 final readonly class SignInChallengeController
 {
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private SignInAttemptResolver $attempt,
-
-    ) {}
-
     public function __invoke(string $attempt): JsonResponse
     {
-        $found = $this->attempt->option($attempt)->resolve();
+        $found = SignInAttemptResolver::option($attempt)->resolve();
         $live = $found->filter(static fn (SignInAttempt $running) => $running->isLive());
         $address = $live->map(static fn (SignInAttempt $running) => $running->address)->getOrElse(null);
         $code = $live->map(static fn (SignInAttempt $running) => $running->code)->getOrElse(null);

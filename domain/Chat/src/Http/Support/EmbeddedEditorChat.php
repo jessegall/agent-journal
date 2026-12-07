@@ -10,19 +10,11 @@ use App\Profiles\Models\Profile;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Profiles\ProfileResolver;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Data\ScriptEditorChatData;
 
 final readonly class EmbeddedEditorChat
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ProfileResolver $profile,
-
-        // ----------[ Dependencies ]----------
 
         private CurrentActor $actors,
         private AccountOwnerCheck $access,
@@ -69,7 +61,7 @@ final readonly class EmbeddedEditorChat
             return null;
         }
 
-        $profile = $this->profile->option($record)->resolve();
+        $profile = ProfileResolver::option($record)->resolve();
 
         return $profile->map(static fn (Profile $found) => $found->key)->getOrElse(null);
     }

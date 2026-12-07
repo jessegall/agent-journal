@@ -9,7 +9,6 @@ use App\Accounts\Data\SignInReceiptInput;
 use App\Accounts\Enums\SignInReceiptStatus;
 use App\Resolvers\Accounts\SignInAttemptResolver;
 use App\Shell\Enums\ReceiptStatus;
-use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Notifies the owner what became of a sign-in start under its request key. It reads only the owner's receipt of that
@@ -18,13 +17,6 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class SignInReceiptQuery
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private SignInAttemptResolver $attempt,
-
-        // ----------[ Dependencies ]----------
 
         private CallerReceiptReader $receipts,
 
@@ -51,7 +43,7 @@ final readonly class SignInReceiptQuery
 
     private function started(string $attemptId): SignInReceiptData
     {
-        $found = $this->attempt->option($attemptId)->resolve();
+        $found = SignInAttemptResolver::option($attemptId)->resolve();
 
         if ($found->isEmpty()) {
             return SignInReceiptData::without(SignInReceiptStatus::Unknown);

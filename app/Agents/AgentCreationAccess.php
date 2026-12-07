@@ -12,7 +12,6 @@ use App\Agents\Support\AgentProfileProvider;
 use App\Bus\CommandNesting;
 use App\Bus\Contracts\CommandCreationAccess;
 use App\Resolvers\Agents\AgentResolver;
-use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * An agent whose dispatch is set on, by the owner or by its profile, dispatches subagents even where its profile grants
@@ -21,13 +20,6 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class AgentCreationAccess implements CommandCreationAccess
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private AgentResolver $agent,
-
-        // ----------[ Dependencies ]----------
 
         private CurrentActor $actors,
         private AgentProfileProvider $profiles,
@@ -42,7 +34,7 @@ final readonly class AgentCreationAccess implements CommandCreationAccess
         }
 
         $caller = $this->actors->actor();
-        $agent = $this->agent->option($caller->id)->resolve()->get();
+        $agent = AgentResolver::option($caller->id)->resolve()->get();
 
         return $agent->isDispatchSetOn($this->profiles->profileAuthorizationOf($agent));
     }

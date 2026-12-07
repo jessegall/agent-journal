@@ -24,7 +24,6 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\TurnDispatchResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionDriverLock;
-use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Starts and settles a turn using its reserved identity.
@@ -37,13 +36,6 @@ final readonly class TurnStartService
     public const string CLAIM_ENTRY = 'claim reserved turn';
 
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private AgentSessionResolver $session,
-
-        // ----------[ Dependencies ]----------
 
         private SessionDriverLock $locks,
         private JournalCommandDispatcher $commands,
@@ -86,7 +78,7 @@ final readonly class TurnStartService
     private function start(SessionTurn $requested): void
     {
         $turnId = $requested->id;
-        $session = $this->session->one($requested->session_id)->resolve();
+        $session = AgentSessionResolver::one($requested->session_id)->resolve();
         $driver = $this->drivers->get($session->driver_key);
 
         if ($driver instanceof RoutineContainerDriver) {
