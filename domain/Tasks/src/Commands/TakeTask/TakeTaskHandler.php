@@ -6,10 +6,13 @@ namespace Domain\Tasks\Commands\TakeTask;
 
 use App\Actors\ActorReference;
 use App\Actors\Enums\ActorAbility;
+use App\Assignments\Contracts\AssignmentProviderRegistry;
 use App\Assignments\Contracts\AssignmentStorage;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Results\AfterCommit;
 use App\Inboxes\Models\Inbox;
+use App\Projects\Exceptions\CrossProjectEdge;
+use App\Records\Exceptions\RecordUnavailable;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Assign\AssigneeIdentity;
@@ -22,7 +25,6 @@ use Domain\Tasks\Events\TaskHeld;
 use Domain\Tasks\Exceptions\TaskRunTaken;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
-use Domain\Tasks\Support\AssignmentRelease;
 use Generator;
 
 /**
@@ -45,7 +47,7 @@ final readonly class TakeTaskHandler extends TaskCommandHandler
         // ----------[ Dependencies ]----------
 
         private AssignmentStorage $store,
-        private AssignmentRelease $release,
+        private AssignmentProviderRegistry $providers,
 
     ) {}
 
@@ -105,7 +107,7 @@ final readonly class TakeTaskHandler extends TaskCommandHandler
     }
 
     /**
-     * Refuses a retired agent, and an agent whose project the task may not join.
+     * Refuses a retired agent, and an agent whose project may not take a task of the task's project.
      */
     private function assertAgentCanJoin(ActorReference $actor, RecordIdentity $record): void
     {
@@ -116,6 +118,11 @@ final readonly class TakeTaskHandler extends TaskCommandHandler
         $agent = AgentResolver::locking()->one($actor->id)->resolve();
         $agent->assertNotRetired();
         $projectOwner = $agent->projectOwner();
-        $this->release->assertJoinable($projectOwner, $record);
+        $recordOwners = $this->providers->recordProvider($record->type)->ownersOf([$record]);
+        $recordOwner = $recordOwners[$record->id] ?? throw RecordUnavailable::for($record);
+
+        if (! $projectOwner->canJoin($recordOwner)) {
+            throw CrossProjectEdge::forRecord("{$record->type} {$record->id}");
+        }
     }
 }
