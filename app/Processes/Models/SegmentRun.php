@@ -25,6 +25,7 @@ use App\Processes\Events\SegmentRunStarted;
 use App\Processes\Events\SegmentRunStopped;
 use App\Processes\Exceptions\SegmentTransitionRefused;
 use App\Processes\Models\Concerns\Api\SegmentRunRelationApi;
+use App\Processes\Policies\SegmentRunPolicy;
 use App\Processes\Resources\SegmentRunResource;
 use App\Shell\Enums\EvidenceSource;
 use App\Shell\Models\EvidenceRead;
@@ -34,6 +35,7 @@ use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
@@ -74,6 +76,7 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
+#[UsePolicy(SegmentRunPolicy::class)]
 final class SegmentRun extends JournalModel implements RootModel
 {
     use FindsForUpdate;
@@ -377,11 +380,14 @@ final class SegmentRun extends JournalModel implements RootModel
     // ----------[ Relations ]----------
 
     /**
+     * The run the segment belongs to, whoever acts and whichever project is selected: whoever holds the segment
+     * reaches its run.
+     *
      * @return BelongsTo<ProcessRun, $this>
      */
     public function run(): BelongsTo
     {
-        return $this->belongsTo(ProcessRun::class, 'process_run_id');
+        return $this->belongsTo(ProcessRun::class, 'process_run_id')->withoutGlobalScopes();
     }
 
     /**

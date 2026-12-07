@@ -6,7 +6,7 @@ namespace App\Processes\Commands\ReassessSegmentOutput;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Processes\Policies\ProcessPolicy;
+use App\Processes\Policies\SegmentRunPolicy;
 use App\Processes\ProcessCommand;
 
 /**
@@ -16,7 +16,7 @@ use App\Processes\ProcessCommand;
  *
  * @extends ProcessCommand<string>
  */
-#[Authorize(ProcessPolicy::class, AccessType::Test)]
+#[Authorize(SegmentRunPolicy::class, AccessType::Test)]
 final readonly class ReassessSegmentOutputCommand extends ProcessCommand
 {
     public function __construct(public string $segmentRunId) {}

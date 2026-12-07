@@ -9,12 +9,12 @@ use App\Processes\Dtos\ApprovedPair;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\RunMode;
 use App\Processes\Exceptions\ReplayRefused;
-use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
-use App\Processes\ProcessAdministration;
 use App\Processes\SegmentAssessor;
-use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Resolvers\Processes\SegmentRunResolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
+use App\Support\Resolver\Attributes\Lock;
 
 /**
  * Replays only a finished normal segment whose operation's contract is still the one it ran under, so a repaired reader
@@ -22,16 +22,18 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class ReassessSegmentOutputHandler implements CommandHandler
 {
+    /**
+     * @param  SegmentRunResolver<SegmentRun>  $segmentRun
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private ProcessRunResolver $run,
+        #[Bind, Lock, Load('run')]
+        private SegmentRunResolver $segmentRun,
 
         // ----------[ Dependencies ]----------
 
-        private ProcessAdministration $administration,
         private SegmentAssessor $assessments,
 
     ) {}
@@ -41,9 +43,8 @@ final readonly class ReassessSegmentOutputHandler implements CommandHandler
      */
     public function handle(ReassessSegmentOutputCommand $command): string
     {
-        $segment = SegmentRun::ownedForUpdate($command->segmentRunId);
-        $run = $this->run->forAnyoneWithId($segment->process_run_id)->one()->resolve();
-        $this->assertReplayable($command, $segment, $run);
+        $segment = $this->segmentRun->resolve();
+        $this->assertReplayable($segment);
 
         $pairs = $this->assessments->pairOf($segment);
 
@@ -76,15 +77,9 @@ final readonly class ReassessSegmentOutputHandler implements CommandHandler
         }
     }
 
-    private function assertReplayable(ReassessSegmentOutputCommand $command, SegmentRun $segment, ProcessRun $run): void
+    private function assertReplayable(SegmentRun $segment): void
     {
-        $actor = $command->actor();
-
-        if (! $this->administration->isGrantedToCaller() && ! $run->isByActor($actor)) {
-            throw ReplayRefused::ofAnotherActor($segment->id);
-        }
-
-        if ($run->mode !== RunMode::Normal) {
+        if ($segment->run->mode !== RunMode::Normal) {
             throw ReplayRefused::evidenceRun($segment->id);
         }
 
