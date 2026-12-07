@@ -33,10 +33,8 @@ use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * How a class that injects model resolvers is laid out. Its constructor lists the short-named resolvers under a Resolvers divider, each
- * with its attributes on one line and its doc type, then the dependencies under a Dependencies divider. Above the
- * class stand its #[Scoped] lists under a Scopes divider, then its doc comment, which stands above them all when it
- * holds generic tags.
+ * How a class that injects model resolvers is laid out: resolvers, then dependencies, under their dividers in the
+ * constructor; #[Scoped] lists under a Scopes divider above the class. The rules are in reading-records.md.
  */
 final class ResolverConstructorFormat
 {
@@ -116,10 +114,8 @@ final class ResolverConstructorFormat
     }
 
     /**
-     * The code with the class's attributes laid out above its class: each #[Scoped] under a Scopes divider,
-     * one scope to a line and a blank line between them, its other attributes
-     * under an Attributes divider, and its doc comment last, straight above the class; a doc comment with generic
-     * tags stands first, above the dividers, where PHPStan reads it.
+     * The class's attributes laid out above it under their dividers, its doc comment straight above the class, or
+     * first of all when it holds generic tags, where PHPStan reads it.
      */
     private static function withClassAttributes(string $code, ParsedFile $file): string
     {

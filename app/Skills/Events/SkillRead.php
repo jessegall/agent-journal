@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace App\Skills\Events;
 
-use App\Skills\Models\SkillReadEntry;
-use App\Resolvers\Agents\AgentResolver;
 use App\Actors\ActorReference;
+use App\Agents\Models\Agent;
 use App\Bus\Results\DefersUntilCommit;
+use App\Resolvers\Agents\AgentResolver;
 use App\Skills\Contracts\SkillSessionEvent;
 use App\Skills\Enums\ReadEvidence;
+use App\Skills\Models\SkillReadEntry;
 use App\States\Contracts\Events\RecordedChange;
 use App\States\Data\ChangeOrigin;
 
@@ -36,10 +37,12 @@ final readonly class SkillRead implements RecordedChange, SkillEvent, SkillSessi
     {
         $entry = $this->origin->permissionSubject;
 
-        if ($entry->type !== SkillReadEntry::linkType() || ! $recipient->isAgent()) {
+        if ($entry->type !== SkillReadEntry::linkType()) {
             return false;
         }
 
-        return AgentResolver::one($recipient->actorId())->resolve()->hasSkillRead($entry->id);
+        $agent = AgentResolver::option($recipient->actorId())->resolve();
+
+        return $agent->filter(static fn (Agent $found) => $found->hasSkillRead($entry->id))->isDefined();
     }
 }

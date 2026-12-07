@@ -62,8 +62,6 @@ final readonly class RestartDockableProvider implements DockableProvider
         $agents = AgentResolver::holdingRestarts($ids)->many()->resolve();
         $restarts = $agents->flatMap(static fn (Agent $agent) => $agent->restarts)->filter(static fn (AgentRestart $restart) => in_array($restart->id, $ids, true));
 
-        $found = $restarts->all();
-
-        return array_values($found);
+        return [...$restarts];
     }
 }
