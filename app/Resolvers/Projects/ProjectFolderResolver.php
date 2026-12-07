@@ -28,7 +28,6 @@ use PhpOption\Option;
  * @method ScopedRecordSelection forExport(string $export)
  * @method ScopedRecordSelection readyForProject(string $projectId)
  * @method ProjectFolderResolver forExports(list $exports)
- * @method ProjectFolderResolver hasWorktreesIn(string $projectId)
  * @method ProjectFolderResolver readyForProjects(list $ids)
  */
 class ProjectFolderResolver extends ModelResolver
@@ -90,24 +89,6 @@ class ProjectFolderResolver extends ModelResolver
     private static function readForExports(JournalBuilder $query, array $exports): array
     {
         return $query->ofExports($exports)->with('project')->limit(count($exports))->get()->keyBy('export_id')->all();
-    }
-
-    /**
-     * Whether the project's ready folder lets agents work in linked worktrees of their own.
-     *
-     * @return ProjectFolderResolver<bool>
-     */
-    protected static function scopeHasWorktreesIn(string $projectId): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readHasWorktreesIn($query, $projectId));
-    }
-
-    /**
-     * @param  JournalBuilder<ProjectFolder>  $query
-     */
-    private static function readHasWorktreesIn(JournalBuilder $query, string $projectId): bool
-    {
-        return $query->forProject($projectId)->ready()->allowingWorktrees()->exists();
     }
 
     /**

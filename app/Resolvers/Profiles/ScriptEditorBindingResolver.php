@@ -11,7 +11,6 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Carbon\CarbonImmutable;
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -33,7 +32,6 @@ use PhpOption\Option;
  * @method ScopedRecordSelection forInbox(string $inbox)
  * @method ScriptEditorBindingResolver isEditorInbox(string $inbox)
  * @method ScriptEditorBindingResolver hasCurrentInbox(string $position, string $owner, string $inbox)
- * @method ScriptEditorBindingResolver dueBefore(CarbonImmutable $now)
  * @method ScriptEditorBindingResolver inboxIds()
  */
 class ScriptEditorBindingResolver extends ModelResolver
@@ -50,8 +48,6 @@ class ScriptEditorBindingResolver extends ModelResolver
     {
         return ProfileDraftRefused::scriptEditorNotBound();
     }
-
-    private const int DUE_LIMIT = 40;
 
     /**
      * The ScriptEditorBinding records named currentFor.
@@ -123,27 +119,6 @@ class ScriptEditorBindingResolver extends ModelResolver
         string $inbox,
     ): bool {
         return $query->whereKey($position)->current()->ofOwner($owner)->forInbox($inbox)->exists();
-    }
-
-    /**
-     * The running bindings that are due, oldest first.
-     *
-     * @return ScriptEditorBindingResolver<list<ScriptEditorBinding>>
-     */
-    protected static function scopeDueBefore(CarbonImmutable $now): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readDueBefore($query, $now));
-    }
-
-    /**
-     * @param  JournalBuilder<ScriptEditorBinding>  $query
-     * @return list<ScriptEditorBinding>
-     */
-    private static function readDueBefore(JournalBuilder $query, CarbonImmutable $now): array
-    {
-        $due = $query->current()->running()->dueAt($now)->oldestDueFirst()->limit(self::DUE_LIMIT)->get();
-
-        return array_values($due->all());
     }
 
     /**

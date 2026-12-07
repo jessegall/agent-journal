@@ -27,13 +27,10 @@ use PhpOption\Option;
  * @method AgentStackRecordResolver collection(string ...$ids)
  * @method AgentStackRecordResolver paginator(RecordPage $page, string ...$ids)
  * @method AgentStackRecordResolver targetsHolding(list $typeKeys)
- * @method AgentStackRecordResolver targetsWithBottomOtherThan(string $typeKey)
  * @method AgentStackRecordResolver openFor(StackTarget $target)
  * @method AgentStackRecordResolver openAuthorizedFor(StackTarget $target)
  * @method AgentStackRecordResolver activeFor(StackTarget $target)
  * @method AgentStackRecordResolver activeAuthorizedFor(StackTarget $target)
- * @method AgentStackRecordResolver forTargetOfAnyAgent(StackTarget $target)
- * @method AgentStackRecordResolver authorizedRecordFor(StackTarget $target)
  * @method ScopedRecordSelection authorizedFor(StackTarget $target)
  * @method ScopedRecordSelection tickingOpenFrom(string $stackId, int $limit)
  */
@@ -71,36 +68,6 @@ class AgentStackRecordResolver extends ModelResolver
         $query->runningOpen()->chunkById(100, function ($records) use ($typeKeys, &$targets): void {
             foreach ($records as $record) {
                 if ($record->frames->holdAnyOf($typeKeys)) {
-                    $targets[] = $record->target;
-                }
-            }
-        });
-
-        return $targets;
-    }
-
-    /**
-     * The targets of every active stack whose session runs and whose bottom is not of the state type, of any agent:
-     * the stacks a change of the bottom state leaves to rebuild.
-     *
-     * @return AgentStackRecordResolver<list<StackTarget>>
-     */
-    protected static function scopeTargetsWithBottomOtherThan(string $typeKey): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readTargetsWithBottomOtherThan($query, $typeKey));
-    }
-
-    /**
-     * @param  JournalBuilder<AgentStackRecord>  $query
-     * @return list<StackTarget>
-     */
-    private static function readTargetsWithBottomOtherThan(JournalBuilder $query, string $typeKey): array
-    {
-        $targets = [];
-
-        $query->runningOpen()->chunkById(100, function ($records) use ($typeKey, &$targets): void {
-            foreach ($records as $record) {
-                if (! $record->frames->hasBottomOf($typeKey)) {
                     $targets[] = $record->target;
                 }
             }
@@ -204,50 +171,6 @@ class AgentStackRecordResolver extends ModelResolver
     private static function activeRecord(AgentStackRecord|null $record): Option
     {
         return Option::fromValue($record)->filter(fn (AgentStackRecord $candidate) => $candidate->isActive());
-    }
-
-    /**
-     * The target's stack, whichever agent holds it, locked for an investigation hold.
-     *
-     * @return AgentStackRecordResolver<AgentStackRecord>
-     */
-    protected static function scopeForTargetOfAnyAgent(StackTarget $target): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readForTargetOfAnyAgent($query, $target));
-    }
-
-    /**
-     * The stack of a target the caller was authorized for, locked, open or closed; a missing one is refused.
-     *
-     * @return AgentStackRecordResolver<AgentStackRecord>
-     */
-    protected static function scopeAuthorizedRecordFor(StackTarget $target): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readAuthorizedRecordFor($query, $target));
-    }
-
-    /**
-     * @param  JournalBuilder<AgentStackRecord>  $query
-     *
-     * @throws StackMissing
-     */
-    private static function readForTargetOfAnyAgent(JournalBuilder $query, StackTarget $target): AgentStackRecord
-    {
-        $missing = StackMissing::throwing()->forTarget($target->description());
-
-        return $query->acrossEveryAgent()->forTarget($target)->firstOr($missing);
-    }
-
-    /**
-     * @param  JournalBuilder<AgentStackRecord>  $query
-     *
-     * @throws StackMissing
-     */
-    private static function readAuthorizedRecordFor(JournalBuilder $query, StackTarget $target): AgentStackRecord
-    {
-        $missing = StackMissing::throwing()->forTarget($target->description());
-
-        return $query->authorizedFor($target)->firstOr($missing);
     }
 
     /**

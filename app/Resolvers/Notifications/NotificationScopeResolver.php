@@ -30,7 +30,6 @@ use PhpOption\Option;
  * @method ScopedRecordSelection for(string $key, ActorReference $recipient)
  * @method NotificationScopeResolver userFor(string $id)
  * @method NotificationScopeResolver pendingMarkAllIds()
- * @method NotificationScopeResolver forRecipient(string $key, ActorReference $recipient)
  */
 class NotificationScopeResolver extends ModelResolver
 {
@@ -96,26 +95,5 @@ class NotificationScopeResolver extends ModelResolver
             ->pluck('id');
 
         return array_values($ids->all());
-    }
-
-    /**
-     * The recipient's scope under its row lock, for a change of its receipts or its count.
-     *
-     * @return NotificationScopeResolver<NotificationScope>
-     */
-    protected static function scopeForRecipient(string $key, ActorReference $recipient): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readForRecipient($query, $key, $recipient));
-    }
-
-    /**
-     * @param  JournalBuilder<NotificationScope>  $query
-     */
-    private static function readForRecipient(
-        JournalBuilder $query,
-        string $key,
-        ActorReference $recipient,
-    ): NotificationScope {
-        return $query->ofRecipient($key, $recipient)->firstOrFail();
     }
 }

@@ -27,7 +27,6 @@ use PhpOption\Option;
  * @method ProfileResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection byKey(ProfileKey $key)
  * @method ScopedRecordSelection current()
- * @method ScopedRecordSelection currentWithKeys(list $keys)
  * @method ScopedRecordSelection listed(int $limit)
  * @method ProfileResolver hasCurrent(ProfileKey $key)
  */
@@ -60,17 +59,6 @@ class ProfileResolver extends ModelResolver
     protected static function scopeCurrent(): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->listed()->unretired()->inKeyOrder());
-    }
-
-    /**
-     * The current profiles among these keys, by key; a retired or unknown key is left out.
-     *
-     * @param  list<string>  $keys
-     * @return ScopedRecordSelection<Profile>
-     */
-    protected static function scopeCurrentWithKeys(array $keys): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->withKeys($keys)->unretired()->inKeyOrder());
     }
 
     /**

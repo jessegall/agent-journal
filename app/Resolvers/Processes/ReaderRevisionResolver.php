@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace App\Resolvers\Processes;
 
 use App\Processes\Models\ReaderRevision;
-use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -24,7 +22,6 @@ use PhpOption\Option;
  * @method ReaderRevisionResolver option(string $id)
  * @method ReaderRevisionResolver collection(string ...$ids)
  * @method ReaderRevisionResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection forShellRequestWithId(string $requestId, string $readerId)
  */
 class ReaderRevisionResolver extends ModelResolver
 {
@@ -34,15 +31,5 @@ class ReaderRevisionResolver extends ModelResolver
     public static function modelClass(): string
     {
         return ReaderRevision::class;
-    }
-
-    /**
-     * The request's reader revision with this id.
-     *
-     * @return ScopedRecordSelection<ReaderRevision>
-     */
-    protected static function scopeForShellRequestWithId(string $requestId, string $readerId): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofShellRequest($requestId)->whereKey($readerId));
     }
 }

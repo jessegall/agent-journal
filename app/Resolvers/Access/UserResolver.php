@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Access;
 
-use App\Actors\PresenceWindow;
-use Carbon\CarbonImmutable;
 use App\Access\Models\User;
+use App\Actors\PresenceWindow;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -27,7 +27,6 @@ use PhpOption\Option;
  * @method UserResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection withEmail(string $email)
  * @method UserResolver ownerIdFor(string $email)
- * @method UserResolver personalValues()
  * @method UserResolver enabledIds(int $limit)
  * @method UserResolver isEnabledUser(string $id)
  * @method ScopedRecordSelection byIdAmong(list $ids)
@@ -85,32 +84,6 @@ class UserResolver extends ModelResolver
         }
 
         return null;
-    }
-
-    /**
-     * Every user's name and email: the personal values a recording made on this journal must never hold.
-     *
-     * @return UserResolver<list<string>>
-     */
-    protected static function scopePersonalValues(): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readPersonalValues($query));
-    }
-
-    /**
-     * @param  JournalBuilder<User>  $query
-     * @return list<string>
-     */
-    private static function readPersonalValues(JournalBuilder $query): array
-    {
-        $users = $query->get(['name', 'email']);
-
-        $values = $users->map(fn (User $user) => [
-            $user->name,
-            $user->email,
-        ]);
-
-        return array_merge(...$values->all());
     }
 
     /**

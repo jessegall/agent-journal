@@ -23,7 +23,6 @@ use PhpOption\Option;
  * @method SkillResolver option(string $id)
  * @method SkillResolver collection(string ...$ids)
  * @method SkillResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection activeIn(string $environment, int $limit)
  * @method ScopedRecordSelection numbered(int $number)
  */
 class SkillResolver extends ModelResolver
@@ -34,20 +33,6 @@ class SkillResolver extends ModelResolver
     public static function modelClass(): string
     {
         return Skill::class;
-    }
-
-    /**
-     * Every unretired skill visible in the environment, by key.
-     *
-     * @return ScopedRecordSelection<Skill>
-     */
-    protected static function scopeActiveIn(string $environment, int $limit): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->visibleIn($environment)
-            ->unretired()
-            ->inKeyOrder()
-            ->limit($limit));
     }
 
     /**

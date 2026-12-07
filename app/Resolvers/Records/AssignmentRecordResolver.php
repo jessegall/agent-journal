@@ -30,7 +30,6 @@ use PhpOption\Option;
  * @method AssignmentRecordResolver collection(string ...$ids)
  * @method AssignmentRecordResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forRecords(string $type, list $ids)
- * @method AssignmentRecordResolver holdersFor(list $ids)
  * @method AssignmentRecordResolver assignmentsFor(list $ids)
  * @method ScopedRecordSelection forRecord(RecordIdentity $record)
  * @method ScopedRecordSelection forAnyRecordsOldest(array $idsByType, int $limit)
@@ -58,32 +57,6 @@ class AssignmentRecordResolver extends ModelResolver
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->withoutGlobalScope(SignedInScope::class)
             ->ofRecordIds($type, $ids));
-    }
-
-    /**
-     * The current holder of each of these exact assignments that still exists, keyed by assignment id.
-     *
-     * @param  list<string>  $ids
-     * @return AssignmentRecordResolver<array<string, AssigneeIdentity>>
-     */
-    protected static function scopeHoldersFor(array $ids): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readHoldersFor($query, $ids));
-    }
-
-    /**
-     * @param  JournalBuilder<AssignmentRecord>  $query
-     * @param  list<string>  $ids
-     * @return array<string, AssigneeIdentity>
-     */
-    private static function readHoldersFor(JournalBuilder $query, array $ids): array
-    {
-        return $query
-            ->withoutGlobalScope(SignedInScope::class)
-            ->whereKey($ids)
-            ->get()
-            ->mapWithKeys(fn (AssignmentRecord $assignment) => [$assignment->id => $assignment->to_assignment->holder()])
-            ->all();
     }
 
     /**

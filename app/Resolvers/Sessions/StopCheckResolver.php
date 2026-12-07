@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Sessions;
 
-use App\Actors\ActorReference;
-use App\Agents\Models\Agent;
-use App\Resolvers\Agents\AgentSessionResolver;
-use App\Scripts\Dtos\StopCheckReference;
 use App\Sessions\Dtos\StopIdentity;
 use App\Sessions\Models\StopCheck;
 use App\Support\Eloquent\AgentSessionScope;
@@ -31,7 +27,6 @@ use PhpOption\Option;
  * @method StopCheckResolver collection(string ...$ids)
  * @method StopCheckResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forStop(StopIdentity $stop)
- * @method StopCheckResolver agentFor(StopCheckReference $attempt)
  * @method ScopedRecordSelection withIdAndResults(string $attemptId)
  */
 class StopCheckResolver extends ModelResolver
@@ -54,27 +49,6 @@ class StopCheckResolver extends ModelResolver
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->withoutGlobalScope(AgentSessionScope::class)
             ->ofStop($stop));
-    }
-
-    /**
-     * The agent whose session made the attempt, as the actor that asks for help when its stop is held.
-     *
-     * @return StopCheckResolver<ActorReference>
-     */
-    protected static function scopeAgentFor(StopCheckReference $attempt): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readAgentFor($query, $attempt));
-    }
-
-    /**
-     * @param  JournalBuilder<StopCheck>  $query
-     */
-    private static function readAgentFor(JournalBuilder $query, StopCheckReference $attempt): ActorReference
-    {
-        $sessionId = $query->withoutGlobalScope(AgentSessionScope::class)->findOrFail($attempt->attemptId)
-            ->session_id;
-
-        return ActorReference::ofClass(Agent::class, AgentSessionResolver::one($sessionId)->resolve()->agent_id);
     }
 
     /**

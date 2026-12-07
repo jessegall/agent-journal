@@ -30,7 +30,6 @@ use PhpOption\Option;
  * @method ScopedRecordSelection touching(Model $record, int $limit)
  * @method ScopedRecordSelection fromRecordToType(Model $record, string $type)
  * @method ScopedRecordSelection touchingKeyOldest(string $type, string $id, int $limit)
- * @method ScopedRecordSelection touchingAll(Model $record)
  */
 class LinkResolver extends ModelResolver
 {
@@ -90,15 +89,5 @@ class LinkResolver extends ModelResolver
     protected static function scopeTouchingKeyOldest(string $type, string $id, int $limit): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->touchingKey($type, $id)->oldestFirst()->limit($limit));
-    }
-
-    /**
-     * Every link that touches the record.
-     *
-     * @return ScopedRecordSelection<Link>
-     */
-    protected static function scopeTouchingAll(Model $record): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->touching($record));
     }
 }

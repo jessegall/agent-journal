@@ -6,6 +6,8 @@ namespace App\Messages;
 
 use App\Actors\ActorReference;
 use App\Actors\Enums\ActorAbility;
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
 use App\Messages\Enums\ReaderAction;
 use App\Profiles\Models\Profile;
 use App\Resolvers\Agents\AgentResolver;
@@ -45,8 +47,8 @@ final class ReaderWorkProfile
             return ReaderAction::Observe;
         }
 
-        $agent = AgentResolver::one($reader->id)->resolve();
-        $found = Option::fromValue($agent->liveSession ?? $agent->latestSession);
+        $agent = AgentResolver::option($reader->id)->resolve();
+        $found = $agent->flatMap(self::liveOrLatestSessionOf(...));
 
         if ($found->isEmpty()) {
             return ReaderAction::Participate;
@@ -58,5 +60,13 @@ final class ReaderWorkProfile
 
         return $profile->revisions()->atRevision($session->profile_revision)->firstOrFail()->message_work
             ?? ReaderAction::Participate;
+    }
+
+    /**
+     * @return Option<AgentSession>
+     */
+    private static function liveOrLatestSessionOf(Agent $agent): Option
+    {
+        return Option::fromValue($agent->liveSession ?? $agent->latestSession);
     }
 }

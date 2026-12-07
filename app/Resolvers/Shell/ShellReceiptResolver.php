@@ -28,7 +28,6 @@ use PhpOption\Option;
  * @method ShellReceiptResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection pastRetention(CarbonImmutable $now, int $batch)
  * @method ShellReceiptResolver readableKeysFor(list $ids)
- * @method ShellReceiptResolver hasCommandBySince(string $command, string $authorId, CarbonImmutable $since)
  * @method ShellReceiptResolver forCallerRequest(ReceiptCaller $caller, string $command, string $requestKey)
  * @method ShellReceiptResolver lockedFor(ReceiptCaller $caller, class-string $command, string $requestKey)
  * @method ScopedRecordSelection withRequestKey(string $requestKey)
@@ -81,32 +80,6 @@ class ShellReceiptResolver extends ModelResolver
         }
 
         return $query->whereKey($ids)->pluck('request_key', 'id')->all();
-    }
-
-    /**
-     * Whether the actor ran the command under a request key of its own since the time, such as an agent reading its
-     * numbered output after the command ended.
-     *
-     * @return ShellReceiptResolver<bool>
-     */
-    protected static function scopeHasCommandBySince(string $command, string $authorId, CarbonImmutable $since): self
-    {
-        return self::reading(
-            static fn (JournalBuilder $query) => self::readHasCommandBySince($query, $command, $authorId, $since),
-        );
-    }
-
-    /**
-     * @param  JournalBuilder<ShellReceipt>  $query
-     */
-    private static function readHasCommandBySince(
-        JournalBuilder $query,
-        string $command,
-        string $authorId,
-        CarbonImmutable $since,
-    ): bool {
-        return $query->withoutGlobalScope('caller')->ofCommandBy($command, $authorId)->createdSince($since)
-            ->exists();
     }
 
     /**

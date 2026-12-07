@@ -6,6 +6,7 @@ namespace Tests\Support\Seeding;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\DefaultInboxProvisioner;
+use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
@@ -70,9 +71,17 @@ final readonly class FixtureInboxBuilder
         $number = $locked->takeMessageNumber();
 
         $from = ActorReference::of($sender);
-        $session = Option::fromValue(AgentResolver::one($from->id)->resolve()->liveSession);
+        $session = AgentResolver::option($from->id)->resolve()->flatMap(self::liveSessionOf(...));
         $driverKey = $session->map(static fn (AgentSession $running) => $running->driver_key);
 
         return $locked->createMessage($number, $from, $body, null, MessagePurpose::Message, $driverKey);
+    }
+
+    /**
+     * @return Option<AgentSession>
+     */
+    private static function liveSessionOf(Agent $agent): Option
+    {
+        return Option::fromValue($agent->liveSession);
     }
 }

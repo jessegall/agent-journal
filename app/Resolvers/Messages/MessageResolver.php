@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Messages;
 
-use App\Actors\ActorReference;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Contracts\MessageParticipant;
 use App\Messages\Data\ReplyRecoveryCursor;
@@ -46,7 +45,6 @@ use PhpOption\Option;
  * @method ScopedRecordSelection numberedIn(string $inboxId, int $number)
  * @method MessageResolver isUnreadBy(MessageParticipant $reader, string $messageId)
  * @method MessageResolver unreadCountFor(MessageParticipant $reader)
- * @method ScopedRecordSelection inInboxesForAmong(ActorReference $actor, list $ids)
  * @method ScopedRecordSelection inInboxWithId(string $inboxId, string $id)
  * @method MessageResolver unreadBy(MessageParticipant $reader, int $limit)
  * @method MessageResolver idsRepliedToByOthers(MessageParticipant $reader, list $ids)
@@ -379,17 +377,6 @@ class MessageResolver extends ModelResolver
     private static function readUnreadCountFor(JournalBuilder $query, MessageParticipant $reader): int
     {
         return $query->unreadBy($reader)->count();
-    }
-
-    /**
-     * These messages, of those in the actor's inboxes.
-     *
-     * @param  list<string>  $ids
-     * @return ScopedRecordSelection<Message>
-     */
-    protected static function scopeInInboxesForAmong(ActorReference $actor, array $ids): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->inInboxesOf($actor)->whereKey($ids));
     }
 
     /**

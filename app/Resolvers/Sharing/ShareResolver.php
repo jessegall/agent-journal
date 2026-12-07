@@ -41,8 +41,6 @@ use PhpOption\Option;
  * @method ShareResolver liveCount()
  * @method ShareResolver openProposalsFor(RecordIdentity $root)
  * @method ShareResolver forTokenDigest(string $digest)
- * @method ShareResolver awaitingGatewayServedBy(string $configurationId)
- * @method ShareResolver liveScopeVersions(list $ids)
  * @method ShareResolver openFor(string $configurationId)
  */
 class ShareResolver extends ModelResolver
@@ -237,57 +235,6 @@ class ShareResolver extends ModelResolver
         return Option::fromValue(
             $share,
         );
-    }
-
-    /**
-     * The configuration's unexpired shares waiting for their gateway or failed on it, by id and locked.
-     *
-     * @return ShareResolver<list<Share>>
-     */
-    protected static function scopeAwaitingGatewayServedBy(string $configurationId): self
-    {
-        return self::reading(
-            static fn (JournalBuilder $query) => self::readAwaitingGatewayServedBy($query, $configurationId),
-        );
-    }
-
-    /**
-     * @param  JournalBuilder<Share>  $query
-     * @return list<Share>
-     */
-    private static function readAwaitingGatewayServedBy(JournalBuilder $query, string $configurationId): array
-    {
-        $shares = $query
-            ->servedBy($configurationId)
-            ->awaitingGateway()
-            ->oldestFirst()
-            ->limit(Share::LIVE_LIMIT)
-            ->get();
-
-        return array_values($shares->all());
-    }
-
-    /**
-     * The current scope version of each of these shares that is live and unexpired, by share id.
-     *
-     * @param  list<string>  $ids
-     * @return ShareResolver<array<string, int>>
-     */
-    protected static function scopeLiveScopeVersions(array $ids): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readLiveScopeVersions($query, $ids));
-    }
-
-    /**
-     * @param  JournalBuilder<Share>  $query
-     * @param  list<string>  $ids
-     * @return array<string, int>
-     */
-    private static function readLiveScopeVersions(JournalBuilder $query, array $ids): array
-    {
-        return $query->whereKey($ids)->liveNow()->pluck('scope_version', 'id')->map(
-            fn (mixed $version) => (int) $version,
-        )->all();
     }
 
     /**

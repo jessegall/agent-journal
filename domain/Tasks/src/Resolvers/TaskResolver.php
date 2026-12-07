@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Resolvers;
 
-use App\Actors\ActorReference;
-use App\Actors\Contracts\Actor;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
@@ -32,7 +30,6 @@ use PhpOption\Option;
  * @method TaskResolver collection(string ...$ids)
  * @method TaskResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forId(string $id)
- * @method TaskResolver madeByDuring(ActorReference $creator, CarbonImmutable $from, CarbonImmutable $until, int $limit)
  * @method TaskResolver forIds(list $ids)
  * @method TaskResolver numberFor(string $id)
  * @method ScopedRecordSelection numbered(int $number)
@@ -70,43 +67,6 @@ class TaskResolver extends ModelResolver
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id))
             ->refusing(TaskMissing::forId($id));
-    }
-
-    /**
-     * The tasks the actor made in the time given, oldest first, as far as the reader may see them.
-     *
-     * @return TaskResolver<list<Task>>
-     */
-    protected static function scopeMadeByDuring(
-        ActorReference $creator,
-        CarbonImmutable $from,
-        CarbonImmutable $until,
-        int $limit,
-    ): self {
-        return self::reading(
-            static fn (JournalBuilder $query) => self::readMadeByDuring($query, $creator, $from, $until, $limit),
-        );
-    }
-
-    /**
-     * @param  JournalBuilder<Task>  $query
-     * @return list<Task>
-     */
-    private static function readMadeByDuring(
-        JournalBuilder $query,
-        ActorReference $creator,
-        CarbonImmutable $from,
-        CarbonImmutable $until,
-        int $limit,
-    ): array {
-        $tasks = $query
-            ->madeBy($creator)
-            ->createdBetween($from, $until)
-            ->oldestMadeFirst()
-            ->limit($limit)
-            ->get();
-
-        return array_values($tasks->all());
     }
 
     /**
