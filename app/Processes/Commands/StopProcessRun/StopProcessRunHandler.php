@@ -9,7 +9,6 @@ use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Enums\RunResultSource;
 use App\Processes\Exceptions\StopRefused;
 use App\Processes\Models\ProcessRun;
-use App\Processes\ProcessAdministration;
 use App\Processes\RunOutcomeRecorder;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Bind;
@@ -39,7 +38,6 @@ final readonly class StopProcessRunHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private ProcessAdministration $administration,
         private RunOutcomeRecorder $outcomes,
 
     ) {}
@@ -50,11 +48,6 @@ final readonly class StopProcessRunHandler implements CommandHandler
     public function handle(StopProcessRunCommand $command): ProcessRun
     {
         $run = $this->run->resolve();
-        $actor = $command->actor();
-
-        if (! $this->administration->isGrantedToCaller() && ! $run->isByActor($actor)) {
-            throw StopRefused::ofAnotherActor($run->id);
-        }
 
         if ($run->lifecycle->isFinal()) {
             throw StopRefused::ended($run->id);

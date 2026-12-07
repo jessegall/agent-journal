@@ -27,11 +27,6 @@ final class RetryRefused extends RuntimeException implements CodedRefusal, Comma
         return new self("The line is not the one run {$runId} ran; a retry admits the same line again.");
     }
 
-    public static function ofAnotherActor(string $runId): self
-    {
-        return new self("Only a user, or the actor who ran it, may retry run {$runId}.");
-    }
-
     public static function refused(string $code, string $reason): self
     {
         return new self("The retry was refused by admission ({$code}): {$reason} Nothing in this request started.");

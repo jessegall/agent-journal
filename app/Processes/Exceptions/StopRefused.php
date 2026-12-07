@@ -17,11 +17,6 @@ final class StopRefused extends RuntimeException implements CodedRefusal, Comman
 {
     use RendersRefusal;
 
-    public static function ofAnotherActor(string $runId): self
-    {
-        return new self("Only a user, or the actor who runs it, may stop run {$runId}.");
-    }
-
     public static function ended(string $runId): self
     {
         return new self("Run {$runId} has already ended.");

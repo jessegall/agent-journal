@@ -6,7 +6,7 @@ namespace App\Processes\Commands\StopProcessRun;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Processes\Policies\ProcessPolicy;
+use App\Processes\Policies\ProcessRunPolicy;
 use App\Processes\ProcessCommand;
 use App\Support\Data\RecordIdentity;
 
@@ -15,7 +15,7 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends ProcessCommand<RecordIdentity>
  */
-#[Authorize(ProcessPolicy::class, AccessType::Edit)]
+#[Authorize(ProcessRunPolicy::class, AccessType::Edit)]
 final readonly class StopProcessRunCommand extends ProcessCommand
 {
     public function __construct(public string $runId, public string $reason) {}
