@@ -8,7 +8,7 @@ declare(strict_types=1);
  *   php tools/refactoring/resolver-constructors.php
  *       prints each such file, and fails when there is one.
  *   php tools/refactoring/resolver-constructors.php --apply
- *       writes each constructor, loads single relationships with the resolver, and spaces each yield.
+ *       writes resolver constructors and the layout of yields and handler steps.
  *   php tools/refactoring/resolver-constructors.php --apply --relationships-only
  *       writes only files where a relationship read moves into Load.
  */
@@ -23,13 +23,11 @@ use Tests\Support\ScanCache\ParsedFile;
 require_once dirname(__DIR__, 2).'/vendor/autoload.php';
 require_once __DIR__.'/models.php';
 
-main(array_slice($argv, 1));
+main();
 
-/**
- * @param  list<string>  $arguments
- */
-function main(array $arguments): void
+function main(): void
 {
+    $arguments = array_slice($_SERVER['argv'] ?? [], 1);
     $root = dirname(__DIR__, 2).'/';
     $isApplied = in_array('--apply', $arguments, true);
     $relationshipsOnly = in_array('--relationships-only', $arguments, true);
@@ -63,7 +61,7 @@ function main(array $arguments): void
         }
     }
 
-    echo $count.($isApplied ? " constructors written\n" : " constructors to write\n");
+    echo $count.($isApplied ? " files formatted\n" : " files to format\n");
 
     exit($count > 0 && ! $isApplied ? 1 : 0);
 }

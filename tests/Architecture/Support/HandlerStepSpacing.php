@@ -49,7 +49,8 @@ final readonly class HandlerStepSpacing implements FileScan
             $parameter = $method->params[0]->var ?? null;
 
             if ($parameter instanceof Variable && is_string($parameter->name)) {
-                $code = self::spaceBlock($code, $method->stmts, $parameter->name);
+                $statements = array_values($method->stmts);
+                $code = self::spaceBlock($code, $statements, $parameter->name);
             }
         }
 

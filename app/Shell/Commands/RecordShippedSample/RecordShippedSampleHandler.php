@@ -58,9 +58,13 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
         $id = $request->id;
 
         $permit = yield from Child::result(new ApproveSampleCommand($id, 1, $request->source_digest));
+
         $sampleKey = $this->sampleKey($command);
+
         $started = yield from Child::result(new StartSampleCommand($id, $permit->id, $sampleKey));
+
         $run = ProcessRunResolver::one($started->id)->resolve();
+
         yield $this->recordOutput($run, $command);
         yield new SettleSampleCommand($id);
 
