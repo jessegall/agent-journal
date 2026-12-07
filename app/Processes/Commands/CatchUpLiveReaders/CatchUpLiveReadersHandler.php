@@ -9,29 +9,29 @@ use App\Processes\LiveReader;
 use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\SegmentRunResolver;
 use App\Support\Resolver\Attributes\Lock;
-use Carbon\CarbonImmutable;
+use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
+use Illuminate\Database\Eloquent\Collection;
 
+// ----------[ Scopes ]----------
+
+#[Scoped(SegmentRun::class, new PredicateScope('writtenRecently'))]
+
+/**
+ * Reads the live readers on over the segments written recently.
+ */
 final readonly class CatchUpLiveReadersHandler implements CommandHandler
 {
     /**
-     * The most segments one scan reads on.
-     */
-    public const int SEGMENT_LIMIT = 100;
-
-    /**
-     * How far back the scan looks for written segments.
-     */
-    public const int LOOKBACK_MINUTES = 10;
-
-    /**
-     * @param  SegmentRunResolver<SegmentRun>  $run
+     * @param  SegmentRunResolver<Collection<int, SegmentRun>>  $segments
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
-        private SegmentRunResolver $run,
+        #[Resolve(Resolve::COLLECTION), Lock]
+        private SegmentRunResolver $segments,
 
         // ----------[ Dependencies ]----------
 
@@ -45,8 +45,7 @@ final readonly class CatchUpLiveReadersHandler implements CommandHandler
      */
     public function handle(CatchUpLiveReadersCommand $command): int
     {
-        $since = CarbonImmutable::now()->subMinutes(self::LOOKBACK_MINUTES);
-        $segments = $this->run->withOutputSince($since, self::SEGMENT_LIMIT)->many()->resolve();
+        $segments = $this->segments->resolve();
 
         foreach ($segments as $segment) {
             $this->reader->read($segment);

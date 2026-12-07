@@ -81,6 +81,16 @@ final class SegmentRun extends JournalModel implements RootModel
     use SegmentRunRelationApi;
 
     /**
+     * The most recently written segments one catch-up of the live readers reads on.
+     */
+    public const int CATCH_UP_LIMIT = 100;
+
+    /**
+     * How far back a catch-up of the live readers looks for written segments.
+     */
+    public const int CATCH_UP_LOOKBACK_MINUTES = 10;
+
+    /**
      * @var array<string, mixed>
      */
     protected $attributes = [
@@ -576,6 +586,18 @@ final class SegmentRun extends JournalModel implements RootModel
     protected function ofProcessRun(Builder $query, string $runId): void
     {
         $query->where('process_run_id', $runId);
+    }
+
+    /**
+     * The segments written within the catch-up lookback, the newest first, at most as many as one catch-up reads on.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function writtenRecently(Builder $query): void
+    {
+        $since = CarbonImmutable::now()->subMinutes(self::CATCH_UP_LOOKBACK_MINUTES);
+        $query->withOutputSince($since)->limit(self::CATCH_UP_LIMIT);
     }
 
     /**

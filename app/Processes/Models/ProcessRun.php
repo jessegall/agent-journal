@@ -656,6 +656,16 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     }
 
     /**
+     * The segment of the run that started last, the command a reader means when it names none.
+     *
+     * @return HasOne<SegmentRun, $this>
+     */
+    public function newestSegment(): HasOne
+    {
+        return $this->hasOne(SegmentRun::class)->startedLastFirst();
+    }
+
+    /**
      * @return HasMany<SegmentRun, $this>
      */
     public function segments(): HasMany

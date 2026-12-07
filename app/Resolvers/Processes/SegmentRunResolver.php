@@ -12,8 +12,6 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -29,9 +27,6 @@ use PhpOption\Option;
  * @method SegmentRunResolver option(string $id)
  * @method SegmentRunResolver collection(string ...$ids)
  * @method SegmentRunResolver paginator(RecordPage $page, string ...$ids)
- * @method SegmentRunResolver hasAnyFor(string $runId)
- * @method SegmentRunResolver newestNodeFor(string $runId)
- * @method ScopedRecordSelection withOutputSince(CarbonImmutable $since, int $limit)
  * @method ScopedRecordSelection endedUnassessedFor(ProcessRun $run, int $limit)
  * @method SegmentRunResolver operationFor(string $runId)
  * @method ScopedRecordSelection forRunAtMost(string $runId, int $limit)
@@ -48,56 +43,6 @@ class SegmentRunResolver extends ModelResolver
     public static function modelClass(): string
     {
         return SegmentRun::class;
-    }
-
-    /**
-     * Whether the run ran any segment at all.
-     *
-     * @return SegmentRunResolver<bool>
-     */
-    protected static function scopeHasAnyFor(string $runId): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readHasAnyFor($query, $runId));
-    }
-
-    /**
-     * @param  JournalBuilder<SegmentRun>  $query
-     */
-    private static function readHasAnyFor(JournalBuilder $query, string $runId): bool
-    {
-        return $query->ofProcessRun($runId)->exists();
-    }
-
-    /**
-     * The syntax node of the segment of the run that started last, the command a reader means when it names none.
-     *
-     * @return SegmentRunResolver<int>
-     *
-     * @throws ModelNotFoundException
-     */
-    protected static function scopeNewestNodeFor(string $runId): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readNewestNodeFor($query, $runId));
-    }
-
-    /**
-     * @param  JournalBuilder<SegmentRun>  $query
-     *
-     * @throws ModelNotFoundException
-     */
-    private static function readNewestNodeFor(JournalBuilder $query, string $runId): int
-    {
-        return $query->ofProcessRun($runId)->startedLastFirst()->firstOrFail()->syntax_node;
-    }
-
-    /**
-     * The segments that wrote output since the moment, at most the limit.
-     *
-     * @return ScopedRecordSelection<SegmentRun>
-     */
-    protected static function scopeWithOutputSince(CarbonImmutable $since, int $limit): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->withOutputSince($since)->limit($limit));
     }
 
     /**

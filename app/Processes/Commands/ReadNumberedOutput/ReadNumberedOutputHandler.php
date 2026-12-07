@@ -16,11 +16,10 @@ use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\OutputSummaryWriter;
 use App\Processes\ProcessOutputAccess;
-use App\Resolvers\Processes\SegmentRunResolver;
 use App\Shell\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
-use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 use Illuminate\Database\Eloquent\Collection;
+use PhpOption\Option;
 
 /**
  * Reads a numbered output for its agent: the last lines of one stream of the segment that started last, which records
@@ -30,17 +29,8 @@ use Illuminate\Database\Eloquent\Collection;
 final readonly class ReadNumberedOutputHandler implements CommandHandler
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private SegmentRunResolver $run,
-
-        // ----------[ Dependencies ]----------
-
         private ProcessOutputAccess $outputs,
         private OutputSummaryWriter $summaries,
-
     ) {}
 
     /**
@@ -54,12 +44,12 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
         $tail = OutputTail::ofNoSegment($command->stream);
 
         // A run that ran no segment has no newest node: its read is the explicit empty one, still told to its agent.
-        if ($this->run->hasAnyFor($run->id)->resolve()) {
-            $newestNode = $this->run->newestNodeFor($run->id)->resolve();
+        $newest = Option::fromValue($run->newestSegment()->first());
 
+        if ($newest->isDefined()) {
             $tail = yield from Child::result(new ReadOutputTailCommand(
                 $run->id,
-                segment: $newestNode,
+                segment: $newest->get()->syntax_node,
                 stream: $command->stream,
                 lines: $command->lines,
             ));
