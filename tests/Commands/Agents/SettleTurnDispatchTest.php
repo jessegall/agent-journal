@@ -11,6 +11,7 @@ use App\Agents\Commands\SettleTurnDispatch\SettleTurnDispatchCommand;
 use App\Agents\Data\TurnDispatchClaim;
 use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Sessions\TurnDispatchResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Models\TurnDispatch;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -32,7 +33,7 @@ final class SettleTurnDispatchTest extends TestCase
 
         $this->settle($claim);
 
-        $dispatch = TurnDispatch::query()->findOrFail($claim->id);
+        $dispatch = TurnDispatchResolver::one($claim->id)->resolve();
         $this->assertSame([null, true], [$dispatch->claim, $dispatch->due_at?->isFuture()]);
     }
 

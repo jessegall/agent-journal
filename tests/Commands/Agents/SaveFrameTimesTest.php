@@ -8,7 +8,6 @@ use App\Access\Dtos\FrameGrant;
 use App\Agents\Commands\SaveFrameTimes\SaveFrameTimesCommand;
 use App\Agents\Dtos\FrameSettlement;
 use App\Agents\Models\AgentStackRecord;
-use App\Agents\Models\EngineFrameTime;
 use App\Bus\Contracts\CommandBus;
 use App\Drivers\Hooks\Hook\HookHistoryRetention;
 use App\States\Data\StackTarget;
@@ -145,6 +144,6 @@ final class SaveFrameTimesTest extends TestCase
      */
     private function settledAt(array $frameIds): array
     {
-        return EngineFrameTime::query()->whereIn('frame_id', $frameIds)->pluck('settled_at', 'frame_id')->all();
+        return $this->stack->engineFrameTimes()->whereIn('frame_id', $frameIds)->pluck('settled_at', 'frame_id')->all();
     }
 }

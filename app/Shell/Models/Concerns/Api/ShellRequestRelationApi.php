@@ -15,6 +15,7 @@ trait ShellRequestRelationApi
     use ShellRequestReaderProofsApi;
     use ShellRequestReaderRevisionsApi;
     use ShellRequestRuleProposalsApi;
+    use ShellRequestProposalRevisionsApi;
     use ShellRequestProcessRunApi;
     use ShellRequestProcessRunRunOutcomesApi;
     use ShellRequestProcessRunSegmentRunsApi;

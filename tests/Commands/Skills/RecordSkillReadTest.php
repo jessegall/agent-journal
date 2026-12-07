@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Skills;
 
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Skills\Scopes\ReadyGenerationScope;
 use App\Resolvers\Skills\SkillGenerationResolver;
 use App\Skills\Commands\RecordSkillRead\RecordSkillReadCommand;
@@ -82,7 +83,7 @@ final class RecordSkillReadTest extends TestCase
         return array_map(
             fn (SkillReadEntry $entry) => $entry->skill_key,
             array_values(
-                SkillReadEntry::query()->tap(new NewestSessionReadsScope($sessionId, 10))->get()->all(),
+                AgentSessionResolver::one($sessionId)->resolve()->skillReadEntries()->tap(new NewestSessionReadsScope($sessionId, 10))->get()->all(),
             ),
         );
     }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\States;
 
-use App\Skills\Models\SkillReadEntry;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Dtos\AgentText;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
@@ -68,7 +67,7 @@ final class ReadMessageStateTest extends TestCase
             ->steps([SessionHook::skillLoaded('journal')], fn (StateAssert $stack) => $stack->isLive()));
 
         $sessionReads = new NewestSessionReadsScope($session->id, 5);
-        $reads = array_values(SkillReadEntry::query()->tap($sessionReads)->get()->all());
+        $reads = array_values($session->skillReadEntries()->tap($sessionReads)->get()->all());
         $this->assertSame(['journal'], array_column($reads, 'skill_key'));
     }
 

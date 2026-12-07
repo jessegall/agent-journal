@@ -16,7 +16,6 @@ use App\Profiles\ProfileKey;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
-use App\Sessions\Models\SessionTurn;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -40,7 +39,7 @@ final class ClaimTurnStartTest extends TestCase
             $claimed = $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new ClaimTurnStartCommand($request->sessionId, $request->id))->get();
             $this->assertFalse($claimed);
         });
-        $this->assertNotSame(SessionTurnStatus::Running, SessionTurn::query()->find($request->id)?->status);
+        $this->assertNotSame(SessionTurnStatus::Running, AgentSessionResolver::one($request->sessionId)->resolve()->turns()->find($request->id)?->status);
     }
 
     public function test_the_journal_claims_a_reserved_turn_under_its_entry_and_keeps_the_accounts_login_folder(): void
@@ -53,7 +52,7 @@ final class ClaimTurnStartTest extends TestCase
             $this->assertTrue($claimed->get());
         });
 
-        $turn = SessionTurn::query()->find($request->id) ?? $this->fail('No turn.');
+        $turn = AgentSessionResolver::one($request->sessionId)->resolve()->turns()->find($request->id) ?? $this->fail('No turn.');
         $this->assertNotNull($turn->launch_claimed_at);
         $this->assertNotSame('', (string) $turn->credential_folder);
     }
@@ -67,7 +66,7 @@ final class ClaimTurnStartTest extends TestCase
             $this->assertFalse($this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new ClaimTurnStartCommand($request->sessionId, $request->id))->get());
         });
 
-        $this->assertSame(SessionTurnStatus::Failed, SessionTurn::query()->find($request->id)?->status);
+        $this->assertSame(SessionTurnStatus::Failed, AgentSessionResolver::one($request->sessionId)->resolve()->turns()->find($request->id)?->status);
     }
 
     public function test_the_journal_runs_no_turn_of_a_terminal_chat(): void

@@ -13,4 +13,5 @@ trait ShareRelationApi
 {
     use ShareMembersApi;
     use ShareAuditsApi;
+    use ShareLinkApi;
 }

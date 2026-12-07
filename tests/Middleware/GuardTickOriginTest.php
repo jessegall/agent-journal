@@ -8,7 +8,7 @@ use App\Agents\Commands\SaveFrameTimes\SaveFrameTimesCommand;
 use App\Agents\Dtos\FrameSettlement;
 use App\Agents\Events\StateTypesRequested;
 use App\Agents\Models\Agent;
-use App\Agents\Models\EngineFrameTime;
+use App\Agents\Models\AgentStackRecord;
 use App\Bus\Middleware\GuardTickOrigin;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Dtos\ProjectSelection;
@@ -90,8 +90,8 @@ final class GuardTickOriginTest extends TestCase
 
         $this->passAt(0.0);
 
-        $this->assertArrayHasKey('effect-of-a', $this->settledAt(['effect-of-a']));
-        $this->assertSame([], $this->settledAt(['a']));
+        $this->assertArrayHasKey('effect-of-a', $this->settledAt($stack, ['effect-of-a']));
+        $this->assertSame([], $this->settledAt($stack, ['a']));
         $this->assertFalse($this->app->make(FrameBaselineClock::class)->has('a'));
     }
 
@@ -106,7 +106,7 @@ final class GuardTickOriginTest extends TestCase
 
         $this->passAt(0.0);
 
-        $this->assertSame([], $this->settledAt(['effect-of-a']));
+        $this->assertSame([], $this->settledAt($stack, ['effect-of-a']));
         $this->assertSame(['a'], array_map(fn ($subject) => $subject->subjectId(), $this->guard->checked));
         $this->assertTrue($this->app->make(FrameBaselineClock::class)->has('a'));
     }
@@ -145,8 +145,8 @@ final class GuardTickOriginTest extends TestCase
      * @param  list<string>  $frameIds
      * @return array<string, mixed>
      */
-    private function settledAt(array $frameIds): array
+    private function settledAt(AgentStackRecord $stack, array $frameIds): array
     {
-        return EngineFrameTime::query()->whereIn('frame_id', $frameIds)->pluck('settled_at', 'frame_id')->all();
+        return $stack->engineFrameTimes()->whereIn('frame_id', $frameIds)->pluck('settled_at', 'frame_id')->all();
     }
 }

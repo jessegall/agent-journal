@@ -9,7 +9,6 @@ use App\Agents\Models\AgentSession;
 use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Skills\Enums\ReadEvidence;
 use App\Skills\Listeners\ClearAgentSkillRead;
-use App\Skills\Models\SkillReadEntry;
 use App\States\Data\StackTarget;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -37,9 +36,9 @@ final class ClearAgentSkillReadsTest extends TestCase
         $this->boundary($writer, ContextStartType::Start);
 
         $writerReads = new NewestSessionReadsScope($writer->id, 10);
-        $this->assertSame([], array_values(SkillReadEntry::query()->tap($writerReads)->get()->all()));
+        $this->assertSame([], array_values($writer->skillReadEntries()->tap($writerReads)->get()->all()));
         $readerReads = new NewestSessionReadsScope($reader->id, 10);
-        $this->assertCount(1, array_values(SkillReadEntry::query()->tap($readerReads)->get()->all()));
+        $this->assertCount(1, array_values($reader->skillReadEntries()->tap($readerReads)->get()->all()));
     }
 
     /**
@@ -64,7 +63,7 @@ final class ClearAgentSkillReadsTest extends TestCase
         $this->boundary($session, $type);
 
         $sessionReads = new NewestSessionReadsScope($session->id, 10);
-        $this->assertCount(1, array_values(SkillReadEntry::query()->tap($sessionReads)->get()->all()));
+        $this->assertCount(1, array_values($session->skillReadEntries()->tap($sessionReads)->get()->all()));
     }
 
     private function boundary(AgentSession $session, ContextStartType $type): void

@@ -11,7 +11,6 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\TurnStatus;
-use App\Sessions\Models\SessionTurn;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -33,7 +32,7 @@ final class FailTurnTest extends TestCase
 
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand($request->sessionId, $request->id));
 
-        $this->assertSame(SessionTurnStatus::Failed, SessionTurn::query()->find($request->id)?->status);
+        $this->assertSame(SessionTurnStatus::Failed, $session->turns()->find($request->id)?->status);
         $this->assertSame(TurnStatus::Failed, $session->refresh()->turn_status);
         $this->assertNull(AgentSessionResolver::one($session->id)->resolve()->liveTurn);
     }

@@ -9,8 +9,8 @@ use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Data\ProfileAuthorization;
 use App\Profiles\Data\ProfileSnapshot;
+use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileDraft;
-use App\Profiles\Models\ProfileRevisionRetirement;
 use App\Profiles\ProfileKey;
 use App\Scripts\Data\CompiledScript;
 use App\Scripts\Data\ScriptScenario;
@@ -27,6 +27,7 @@ use App\Support\Eloquent\JournalModel;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -120,7 +121,7 @@ final class ScriptTestRun extends JournalModel implements RootModel
      */
     public function isOnRetiredProfile(): bool
     {
-        return ProfileRevisionRetirement::query()->ofRevision($this->profile_key, $this->profile_revision)->exists();
+        return $this->profile->isRevisionRetired($this->profile_revision);
     }
 
     // ----------[ Getters ]----------
@@ -186,5 +187,15 @@ final class ScriptTestRun extends JournalModel implements RootModel
     protected function newestFirst(Builder $query): void
     {
         $query->latest('id');
+    }
+
+    /**
+     * The profile the record runs a revision of.
+     *
+     * @return BelongsTo<Profile, $this>
+     */
+    public function profile(): BelongsTo
+    {
+        return $this->belongsTo(Profile::class, 'profile_key', 'key');
     }
 }

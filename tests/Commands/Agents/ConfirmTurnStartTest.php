@@ -12,7 +12,6 @@ use App\Bus\Enums\CommandEntry;
 use App\Drivers\Commands\ReserveContainerStart\ReserveContainerStartCommand;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
-use App\Sessions\Models\SessionTurn;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -43,7 +42,7 @@ final class ConfirmTurnStartTest extends TestCase
             $this->assertTrue($same->get());
         });
 
-        $turn = SessionTurn::query()->findOrFail($request->id);
+        $turn = $session->turns()->findOrFail($request->id);
         $this->assertSame(SessionTurnStatus::Running, $turn->status);
         $this->assertSame('verified-container', $turn->container_id);
         $this->assertSame('verified-container', $session->refresh()->container_id);

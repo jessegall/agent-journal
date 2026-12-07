@@ -10,7 +10,6 @@ use App\Bus\Enums\CommandEntry;
 use App\Drivers\Commands\ReserveContainerStart\ReserveContainerStartCommand;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
-use App\Sessions\Models\SessionTurn;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -27,7 +26,7 @@ final class BindAgentContainerTest extends TestCase
         $this->journal->asSystem(new StartTurnCommand($request));
         $this->journal->withSessionDriverLock($session, fn () => $this->bind($request));
 
-        $turn = SessionTurn::query()->findOrFail($request->id);
+        $turn = $session->turns()->findOrFail($request->id);
         $this->assertSame('first-container', $turn->container_id);
         $this->assertSame(SessionTurnStatus::Reserved, $turn->status);
     }

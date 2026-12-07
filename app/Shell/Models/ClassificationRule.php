@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Shell\Models;
 
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Models\Project;
@@ -20,6 +19,7 @@ use App\Shell\Exceptions\ClassificationRuleRefused;
 use App\Shell\Resources\ClassificationRuleResource;
 use App\Shell\Support\Casts\RuleScopeCast;
 use App\Support\Eloquent\Accessor;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
@@ -135,8 +135,7 @@ final class ClassificationRule extends JournalModel implements ProjectOwned, Roo
      */
     public function revisionNumbered(int $number): RuleRevision
     {
-        return RuleRevision::query()->inProject($this->project_id)->ofRule($this->scope, $this->rule_id)->withRevision($number)
-            ->firstOrFail();
+        return $this->project->ruleRevisions()->ofRule($this->scope, $this->rule_id)->withRevision($number)->firstOrFail();
     }
 
     /**
@@ -255,5 +254,15 @@ final class ClassificationRule extends JournalModel implements ProjectOwned, Roo
     protected function withProject(Builder $query): void
     {
         $query->with('project');
+    }
+
+    /**
+     * The project the record belongs to.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
     }
 }

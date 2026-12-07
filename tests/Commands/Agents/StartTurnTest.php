@@ -13,7 +13,6 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\TurnAdmission;
 use App\Sessions\Enums\TurnStatus;
-use App\Sessions\Models\SessionTurn;
 use App\Sessions\Models\TurnOriginReceipt;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -37,7 +36,7 @@ final class StartTurnTest extends TestCase
         $first = $this->admit($request);
         $again = $this->admit($request);
 
-        $turn = SessionTurn::query()->find($request->id) ?? $this->fail('No turn was reserved.');
+        $turn = $session->turns()->find($request->id) ?? $this->fail('No turn was reserved.');
         $this->assertSame([TurnAdmission::Admitted, TurnAdmission::Admitted], [$first, $again]);
         $this->assertSame(['message:1'], TurnOriginReceipt::query()->where('turn_id', $turn->id)->orderBy('id')->pluck('origin_key')->all());
         $this->assertSame(TurnStatus::Starting, $session->refresh()->turn_status);

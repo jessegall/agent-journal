@@ -168,7 +168,7 @@ final class RuleProposal extends JournalModel implements ProjectOwned, RootModel
      */
     public function nextRuleRevisionNumber(ShellRule $rule): int
     {
-        return (int) RuleRevision::query()->inProject($this->project_id)->ofRule($rule->scope, $rule->id)->max('revision') + 1;
+        return (int) $this->project->ruleRevisions()->ofRule($rule->scope, $rule->id)->max('revision') + 1;
     }
 
     /**
@@ -329,5 +329,15 @@ final class RuleProposal extends JournalModel implements ProjectOwned, RootModel
     protected function withAnyState(Builder $query, array|Builder|Closure $states): void
     {
         $query->whereIn('status', $states);
+    }
+
+    /**
+     * The project the record belongs to.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
     }
 }

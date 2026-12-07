@@ -13,4 +13,5 @@ trait ProfileRelationApi
 {
     use ProfileSkillAccessesApi;
     use ProfileRevisionsApi;
+    use ProfileRetirementsApi;
 }

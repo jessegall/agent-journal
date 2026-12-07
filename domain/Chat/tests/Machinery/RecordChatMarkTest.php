@@ -10,7 +10,6 @@ use App\Records\Enums\FactDeliveryStatus;
 use App\Records\Models\PendingFactDelivery;
 use App\Skills\Enums\ReadEvidence;
 use App\Skills\Events\SkillRead;
-use App\Skills\Models\SkillReadEntry;
 use App\Skills\SessionSkillService;
 use App\Skills\Support\SkillReadCodec;
 use App\States\Contracts\StateBuilder;
@@ -136,8 +135,8 @@ final class RecordChatMarkTest extends TestCase
      */
     private function deliveryFieldsOf(ActivityMark $mark): string
     {
-        $entry = SkillReadEntry::query()->sole();
         $session = $this->journal->sessionCalled('Reader');
+        $entry = $session->skillReadEntries()->sole();
         $address = FactAddress::agentIn($session->agent_id, (string) $mark->chat_id);
         $origin = ChangeOrigin::of($entry->id, RecordIdentity::of($entry), CarbonImmutable::now(), $mark->author(), $address);
         $read = new SkillRead($session->id, 'journal', ReadEvidence::FullFileRead, 1, $origin);

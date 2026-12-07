@@ -10,7 +10,6 @@ use App\Drivers\Dtos\AgentRun;
 use App\Drivers\Scenario\ScenarioDriver;
 use App\Messages\Models\Message;
 use App\Processes\Enums\LifecycleStatus;
-use App\Skills\Models\SkillReadEntry;
 use App\Skills\SessionSkillService;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Http\Client\Request;
@@ -87,7 +86,7 @@ final class ScenarioDriverTest extends TestCase
         self::assertStringContainsString('scenario-detailed', $secondReply->body);
         self::assertStringContainsString('high', $secondReply->body);
         self::assertSame(LifecycleStatus::Ended, $latest->lifecycle);
-        self::assertTrue(SkillReadEntry::query()->where('session_id', $start->session->id)->exists());
+        self::assertTrue($start->session->skillReadEntries()->exists());
     }
 
     private function replay(TestStart $start, string $model, string $effort, bool $continues): string

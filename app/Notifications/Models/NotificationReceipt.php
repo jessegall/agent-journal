@@ -159,6 +159,17 @@ final class NotificationReceipt extends JournalModel
     // ----------[ Scopes ]----------
 
     /**
+     * The receipts with their occurrences read in the same go.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withOccurrence(Builder $query): void
+    {
+        $query->with('occurrence');
+    }
+
+    /**
      * The scope's receipts.
      *
      * @param  Builder<self>  $query

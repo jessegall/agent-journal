@@ -42,7 +42,7 @@ final class SessionTurnTest extends TestCase
         $first = SessionTurn::create($request);
         $again = SessionTurn::create($request);
 
-        $this->assertSame([null, 1], [$again, SessionTurn::query()->count()]);
+        $this->assertSame([null, 1], [$again, $this->session->turns()->count()]);
         $this->assertSame("journal-agent-{$this->session->agent_id}-{$request->id}", $first?->container_name);
     }
 

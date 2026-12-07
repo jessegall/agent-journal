@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Sharing\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Records\Models\Link;
 use App\Sharing\Resources\ShareMemberResource;
 use App\Sharing\Support\Share\ConsumedPreview;
 use App\Support\Concerns\InsertsRecordSets;
@@ -102,6 +103,17 @@ final class ShareMember extends JournalModel
     // ----------[ Scopes ]----------
 
     /**
+     * The members of one version of the share's scope.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofScopeVersion(Builder $query, int $version): void
+    {
+        $query->where('scope_version', $version);
+    }
+
+    /**
      * @param  Builder<self>  $query
      * @param  list<string>  $ids
      */
@@ -164,5 +176,15 @@ final class ShareMember extends JournalModel
     public function share(): BelongsTo
     {
         return $this->belongsTo(Share::class, 'share_id');
+    }
+
+    /**
+     * The link the member was approved over.
+     *
+     * @return BelongsTo<Link, $this>
+     */
+    public function link(): BelongsTo
+    {
+        return $this->belongsTo(Link::class);
     }
 }

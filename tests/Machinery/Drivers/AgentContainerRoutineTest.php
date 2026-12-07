@@ -16,6 +16,7 @@ use App\Bus\Routines\Enums\RoutineStatus;
 use App\Bus\Routines\Jobs\ResumeRoutine;
 use App\Bus\Routines\RoutineRunner;
 use App\Drivers\Routines\AgentContainerRoutine;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
@@ -187,7 +188,7 @@ final class AgentContainerRoutineTest extends TestCase
 
     private function turn(TurnRequest $request): SessionTurn
     {
-        return SessionTurn::query()->findOrFail($request->id);
+        return AgentSessionResolver::one($request->sessionId)->resolve()->turns()->findOrFail($request->id);
     }
 
     private function claimFromAnotherWorker(TurnRequest $request): void

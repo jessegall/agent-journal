@@ -308,9 +308,7 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
      */
     public function isApprovedOverLiveLink(RecordIdentity $source, RecordIdentity $target): bool
     {
-        $linkIds = $this->currentMembers()->fromSource($source)->targeting($target)->limit(1)->pluck('link_id')->all();
-
-        return $linkIds !== [] && Link::query()->whereKey($linkIds)->exists();
+        return $this->currentMembers()->fromSource($source)->targeting($target)->has('link')->exists();
     }
 
     // ----------[ Getters ]----------
@@ -443,7 +441,7 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
      */
     private function currentMembers(): HasMany
     {
-        return $this->members()->where('scope_version', $this->scope_version)->stillApproved();
+        return $this->members()->ofScopeVersion($this->scope_version)->stillApproved();
     }
 
     // ----------[ Asserts ]----------

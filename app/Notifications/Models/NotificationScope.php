@@ -233,7 +233,7 @@ final class NotificationScope extends JournalModel implements RootModel
      */
     public function receiptsAmong(array $ids): array
     {
-        return $this->receipts()->whereKey($ids)->with('occurrence')->get()->keyBy('id')->all();
+        return $this->receipts()->whereKey($ids)->withOccurrence()->get()->keyBy('id')->all();
     }
 
     /**

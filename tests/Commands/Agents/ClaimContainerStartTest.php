@@ -11,7 +11,6 @@ use App\Bus\Enums\CommandEntry;
 use App\Drivers\Commands\ReserveContainerStart\ReserveContainerStartCommand;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
-use App\Sessions\Models\SessionTurn;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -28,7 +27,7 @@ final class ClaimContainerStartTest extends TestCase
         $this->journal->asSystem(new StartTurnCommand($request));
         $this->journal->withSessionDriverLock($session, fn () => $this->claim($request));
 
-        $turn = SessionTurn::query()->findOrFail($request->id);
+        $turn = $session->turns()->findOrFail($request->id);
         $this->assertNotNull($turn->start_claimed_at);
         $this->assertSame(SessionTurnStatus::Reserved, $turn->status);
     }

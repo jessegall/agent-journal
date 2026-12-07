@@ -29,7 +29,7 @@ final class SkillReadEntryTest extends TestCase
 
         $entry = $session->createSkillReadEntry('journal', ReadEvidence::FullFileRead, null);
 
-        $stored = SkillReadEntry::query()->whereKey($entry->id)->sole();
+        $stored = $session->getSkillReadEntry($entry->id);
         $this->assertSame($session->agent_id, $stored->agent_id);
         $this->assertSame($session->id, $stored->session_id);
         $this->assertSame('journal', $stored->skill_key);
@@ -50,7 +50,7 @@ final class SkillReadEntryTest extends TestCase
         $second = $session->createSkillReadEntry('journal', ReadEvidence::ClaudeSkillTool, null);
 
         $sessionReads = new NewestSessionReadsScope($session->id, 10);
-        $entries = array_values(SkillReadEntry::query()->tap($sessionReads)->get()->all());
+        $entries = array_values($session->skillReadEntries()->tap($sessionReads)->get()->all());
         $this->assertCount(2, $entries);
         $this->assertSame($second->id, $entries[0]->id);
     }
@@ -72,8 +72,8 @@ final class SkillReadEntryTest extends TestCase
         }
 
         $writerReads = new NewestSessionReadsScope($writer->id, 10);
-        $this->assertSame([], array_values(SkillReadEntry::query()->tap($writerReads)->get()->all()));
+        $this->assertSame([], array_values($writer->skillReadEntries()->tap($writerReads)->get()->all()));
         $readerReads = new NewestSessionReadsScope($reader->id, 10);
-        $this->assertCount(1, array_values(SkillReadEntry::query()->tap($readerReads)->get()->all()));
+        $this->assertCount(1, array_values($reader->skillReadEntries()->tap($readerReads)->get()->all()));
     }
 }

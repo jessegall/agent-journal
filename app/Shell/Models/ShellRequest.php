@@ -33,6 +33,7 @@ use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -274,7 +275,7 @@ final class ShellRequest extends JournalModel implements ProjectOwned, RootModel
      */
     public function proposalRevisionReplying(int $revision): Option
     {
-        $replying = RuleProposalRevision::query()->replying($this, $revision)->first();
+        $replying = $this->proposalRevisions()->numbered($revision)->first();
 
         return Option::fromValue($replying);
     }
@@ -475,5 +476,15 @@ final class ShellRequest extends JournalModel implements ProjectOwned, RootModel
     public function ruleProposals(): HasMany
     {
         return $this->hasMany(RuleProposal::class, 'shell_request_id');
+    }
+
+    /**
+     * The revisions of the rule proposals that reply to the request.
+     *
+     * @return HasManyThrough<RuleProposalRevision, RuleProposal, $this>
+     */
+    public function proposalRevisions(): HasManyThrough
+    {
+        return $this->hasManyThrough(RuleProposalRevision::class, RuleProposal::class, 'shell_request_id', 'rule_proposal_id');
     }
 }

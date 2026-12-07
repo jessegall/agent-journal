@@ -82,6 +82,15 @@ final class ProfileRevisionRetirement extends JournalModel
      * @param  Builder<self>  $query
      */
     #[Scope]
+    protected function ofRevisionNumber(Builder $query, int $revision): void
+    {
+        $query->where('profile_revision', $revision);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
     protected function ofRevision(Builder $query, ProfileKey $key, int $revision): void
     {
         $query->where('profile_key', $key->key)->where('profile_revision', $revision);

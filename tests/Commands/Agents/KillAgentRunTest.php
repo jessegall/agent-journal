@@ -13,10 +13,9 @@ use App\Agents\Enums\RestartStage;
 use App\Agents\Models\AgentRestart;
 use App\Bus\Enums\CommandEntry;
 use App\Sessions\Data\TurnRequest;
-use App\Sessions\Models\SessionTurn;
+use Tests\Support\Docker\AgentContainerRecording;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\Docker\AgentContainerRecording;
 use Tests\TestCase;
 
 /**
@@ -50,7 +49,7 @@ final class KillAgentRunTest extends TestCase
 
         $restart = AgentRestart::query()->sole();
         $this->assertSame(RestartStage::Stopping, $restart->stage);
-        $this->assertTrue(SessionTurn::query()->findOrFail((string) $restart->turn_id)->wasKilled());
+        $this->assertTrue($restart->session->turns()->findOrFail((string) $restart->turn_id)->wasKilled());
     }
 
     public function test_a_restart_no_longer_open_ends_no_run(): void

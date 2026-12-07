@@ -219,7 +219,7 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
      */
     public function activeMembers(): HasMany
     {
-        return $this->members()->whereNull('left_at')->orderBy('joined_at')->orderBy('id');
+        return $this->members()->active()->inJoinOrder();
     }
 
     /**

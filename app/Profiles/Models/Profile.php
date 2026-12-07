@@ -119,7 +119,7 @@ final class Profile extends JournalModel implements RootModel
      */
     public function isRevisionRetired(int $revision): bool
     {
-        return ProfileRevisionRetirement::query()->ofRevision($this->key, $revision)->exists();
+        return $this->retirements()->ofRevisionNumber($revision)->exists();
     }
 
     // ----------[ Getters ]----------
@@ -281,5 +281,15 @@ final class Profile extends JournalModel implements RootModel
     protected function inKeyOrder(Builder $query): void
     {
         $query->orderBy('key');
+    }
+
+    /**
+     * The retirements of the profile's revisions.
+     *
+     * @return HasMany<ProfileRevisionRetirement, $this>
+     */
+    public function retirements(): HasMany
+    {
+        return $this->hasMany(ProfileRevisionRetirement::class, 'profile_key', 'key');
     }
 }

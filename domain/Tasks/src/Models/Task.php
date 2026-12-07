@@ -104,13 +104,13 @@ final class Task extends JournalModel implements
     use AssignableListing;
     use FindsChangedRecords;
     use HasCreator;
-
     /**
      * @use HasFactory<TaskFactory>
      */
     use HasFactory;
 
     use HasNumber;
+
     use HasProjectRecordMetadata;
     use HasRecordDescription;
     use Linkable;

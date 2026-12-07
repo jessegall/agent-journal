@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Hooks;
 
-use App\Skills\Models\SkillReadEntry;
 use App\Agents\Inputs\ToolFinished;
 use App\Drivers\Codex\CodexAdapter;
 use App\Drivers\Codex\CodexDriver;
@@ -74,7 +73,7 @@ final class CodexAdapterPostToolUseTest extends TestCase
         $this->journal->agentCall('Lead', 'POST', $target, $payload)->assertOk();
 
         $sessionReads = new NewestSessionReadsScope($session->id, 5);
-        $reads = array_values(SkillReadEntry::query()->tap($sessionReads)->get()->all());
+        $reads = array_values($session->skillReadEntries()->tap($sessionReads)->get()->all());
         $this->assertSame(['journal'], array_column($reads, 'skill_key'));
     }
 }
