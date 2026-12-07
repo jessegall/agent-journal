@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Inboxes;
 
-use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Inboxes\Commands\RecordInboxMemberSet\RecordInboxMemberSetCommand;
+use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
@@ -42,7 +42,7 @@ final class RecordInboxMemberSetTest extends TestCase
     {
         $inboxId = $this->open(['Owner', 'Planner']);
         $members = array_map($this->journal->actorCalled(...), ['Owner', 'Planner']);
-        $this->journal->run(new LeaveInboxCommand($inboxId, $members));
+        $this->journal->run(new RemoveInboxMembersCommand($inboxId, $members));
 
         $this->journal->run(new RecordInboxMemberSetCommand($inboxId));
 

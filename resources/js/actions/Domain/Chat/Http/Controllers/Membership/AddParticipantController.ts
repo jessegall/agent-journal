@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\AddParticipantController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/AddParticipantController.php:22
+* @see domain/Chat/src/Http/Controllers/Membership/AddParticipantController.php:21
 * @route '/chat/chats/members'
 */
 const AddParticipantController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ AddParticipantController.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\AddParticipantController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/AddParticipantController.php:22
+* @see domain/Chat/src/Http/Controllers/Membership/AddParticipantController.php:21
 * @route '/chat/chats/members'
 */
 AddParticipantController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ AddParticipantController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\AddParticipantController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/AddParticipantController.php:22
+* @see domain/Chat/src/Http/Controllers/Membership/AddParticipantController.php:21
 * @route '/chat/chats/members'
 */
 AddParticipantController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ AddParticipantController.post = (options?: RouteQueryOptions): RouteDefinition<'
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\AddParticipantController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/AddParticipantController.php:22
+* @see domain/Chat/src/Http/Controllers/Membership/AddParticipantController.php:21
 * @route '/chat/chats/members'
 */
 const AddParticipantControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const AddParticipantControllerForm = (options?: RouteQueryOptions): RouteFormDef
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\AddParticipantController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/AddParticipantController.php:22
+* @see domain/Chat/src/Http/Controllers/Membership/AddParticipantController.php:21
 * @route '/chat/chats/members'
 */
 AddParticipantControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

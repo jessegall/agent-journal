@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Actors\Contracts\CurrentActor;
 use App\Inboxes\Models\Inbox;
-use App\Inboxes\Models\InboxMember;
 use Domain\Chat\Contracts\Docking\DockableProvider;
 use Domain\Chat\Contracts\Docking\DockRegistry;
 use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Domain\Chat\Exceptions\DockDefinitionInvalid;
 use Domain\Chat\Exceptions\DockSourceUnavailable;
+use Domain\Chat\Models\Chat;
+use Domain\Chat\Resolvers\ChatResolver;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Illuminate\Container\Container;
 
@@ -23,7 +25,9 @@ use Illuminate\Container\Container;
 final readonly class DockRequestCheck
 {
     public function __construct(
-        private ChatCatalogue $chats,
+
+        private ViewerChats $chats,
+        private CurrentActor $actors,
         private DockRegistry $registry,
         private Container $container,
 
@@ -37,7 +41,7 @@ final readonly class DockRequestCheck
      */
     public function joinedChats(): array
     {
-        $joined = $this->chats->joined()->limit(InboxMember::ATTACHED_LIMIT)->get();
+        $joined = $this->chats->joined();
 
         $options = $joined->map(fn (Inbox $inbox) => [
             'value' => $inbox->id,
@@ -56,10 +60,10 @@ final readonly class DockRequestCheck
     public function chosenInbox(string|null $chat): Inbox
     {
         if ($chat !== null) {
-            return $this->chats->attached($chat);
+            return $this->attachedChat($chat);
         }
 
-        $joined = $this->chats->joined()->limit(2)->get();
+        $joined = $this->chats->joined();
 
         if ($joined->isEmpty()) {
             throw ChatUnavailable::none();
@@ -70,6 +74,19 @@ final readonly class DockRequestCheck
         }
 
         return $joined->sole();
+    }
+
+    /**
+     * The chat of this inbox id, which the caller must be attached to.
+     *
+     * @throws ChatUnavailable
+     */
+    private function attachedChat(string $inboxId): Chat
+    {
+        $chat = ChatResolver::one($inboxId)->resolve();
+        $chat->assertAttached($this->actors->actor());
+
+        return $chat;
     }
 
     /**

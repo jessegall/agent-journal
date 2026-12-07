@@ -18,6 +18,6 @@ final readonly class DockRequestedRestart implements Listener
 
     public function handle(AgentRestartRequested $event): void
     {
-        $this->commands->run(new DockRestartCommand($event->restartId));
+        $this->commands->run(new DockRestartCommand($event->agentId, $event->restartId));
     }
 }

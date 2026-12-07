@@ -34,7 +34,7 @@ final class DockRestartTest extends TestCase
         $members = [$this->journal->actorCalled('Owner'), $this->journal->actorCalled('Builder')];
         $chat = $this->journal->run(new StartChatCommand($members))->get()->id;
 
-        $this->journal->asOwner(new DockRestartCommand($restartId));
+        $this->journal->asOwner(new DockRestartCommand($agent->id, $restartId));
 
         $docked = DockEntry::query()->where('chat_id', $chat)->where('dockable_id', $restartId)->sole();
         $mark = ChatMessage::query()->where('inbox_id', $chat)->where('source_id', $restartId)->sole();

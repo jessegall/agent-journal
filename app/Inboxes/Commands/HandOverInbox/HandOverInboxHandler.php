@@ -7,7 +7,7 @@ namespace App\Inboxes\Commands\HandOverInbox;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\Commands\JoinInbox\JoinInboxCommand;
-use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
+use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
 use App\Inboxes\Models\Inbox;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Bind;
@@ -34,14 +34,14 @@ final readonly class HandOverInboxHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, JoinInboxCommand|LeaveInboxCommand, null, void>
+     * @return Generator<int, JoinInboxCommand|RemoveInboxMembersCommand, null, void>
      */
     public function handle(HandOverInboxCommand $command): Generator
     {
         $caller = $command->actor();
-        $this->inbox->resolve()->assertMembersChangeableBy($caller, [$caller], false);
+        $this->inbox->resolve()->assertChangeableBy($caller);
 
         yield new JoinInboxCommand($command->inboxId, $command->to);
-        yield new LeaveInboxCommand($command->inboxId, [$command->from]);
+        yield new RemoveInboxMembersCommand($command->inboxId, [$command->from]);
     }
 }

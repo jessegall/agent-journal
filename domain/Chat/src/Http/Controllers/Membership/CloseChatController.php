@@ -10,7 +10,7 @@ use App\Agents\Models\Agent;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponder;
-use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
+use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
 use App\Resolvers\Inboxes\InboxResolver;
 use Domain\Chat\Data\ChatInput;
 use Illuminate\Http\RedirectResponse;
@@ -20,7 +20,7 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class CloseChatController
 {
-    #[DispatchesCommand(LeaveInboxCommand::class)]
+    #[DispatchesCommand(RemoveInboxMembersCommand::class)]
     public function __invoke(
         ChatInput $input,
         CommandBus $commands,
@@ -28,7 +28,7 @@ final readonly class CloseChatController
     ): RedirectResponse {
 
         $members = $this->membersOf($input->inboxId);
-        $commands->run(new LeaveInboxCommand($input->inboxId, $members));
+        $commands->run(new RemoveInboxMembersCommand($input->inboxId, $members));
 
         return $responses->back();
     }

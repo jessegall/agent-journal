@@ -9,14 +9,6 @@ const sent: SentRequest[] = vi.hoisted(() => []);
 
 vi.mock("@inertiajs/vue3", async () => (await import("@shared/testing/pageRequests")).recordingInertia(sent));
 vi.mock("@shared/requestId", () => ({ newRequestId: () => "request-1" }));
-// The roster's search for users to add answers with one candidate who is not in the chat yet.
-vi.mock("@shared/loaders", async (importOriginal) => ({
-    ...(await importOriginal<typeof import("@shared/loaders")>()),
-    load: async () => ({
-        status: "ok",
-        value: { candidates: [{ actor: `user:${RECORDED.candidate}`, label: "Cy", driver: null }] },
-    }),
-}));
 
 const { sendReaction } = await import("./reactions");
 const { useConversationIntents } = await import("./composables/useConversationIntents");

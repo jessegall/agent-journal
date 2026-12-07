@@ -20,6 +20,7 @@ use App\Inboxes\Contracts\ProblemHandoff;
 use App\Notifications\Contracts\NotificationTargetRegistry as NotificationTargetRegistryContract;
 use App\Processes\Models\ProcessRun;
 use App\Support\ProjectCode;
+use App\Support\Resolver\ResolverContextStack;
 use App\Support\Types\TypeScriptProviderRegistry;
 use Domain\Chat\Contracts\Docking\CardEncoder as CardEncoderContract;
 use Domain\Chat\Contracts\Docking\DestinationGate as DestinationGateContract;
@@ -55,10 +56,12 @@ use Domain\Chat\Support\Docking\RestartDockableProvider;
 use Domain\Chat\Support\Docking\RunDockableProvider;
 use Domain\Chat\Support\Marks\ChatMarkRegistry;
 use Domain\Chat\Support\RunPresentationCodec;
+use Domain\Chat\Support\ViewerChats;
 use Domain\Chat\Support\Wire\CardEncoder;
 use Domain\Chat\Support\Wire\DockNodeTypeWriter;
 use Domain\Chat\Support\Wire\ElementMap;
 use Domain\Questions\Dtos\QuestionNotificationKey;
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -72,6 +75,7 @@ final class ChatServiceProvider extends ServiceProvider
     {
         $this->registerDocking();
         $this->app->bind(ProblemHandoff::class, ChatProblemHandoff::class);
+        $this->app->scoped(ViewerChats::class, self::viewerChats(...));
         $this->app->bind(DepartingInboxSource::class, ChatDepartureService::class);
     }
 
@@ -152,5 +156,15 @@ final class ChatServiceProvider extends ServiceProvider
         $children->add(ChatPage::class, ChatActivityPage::class);
         $children->add(AgentSheetPageLayout::class, AgentTerminalSheetPage::class);
         $children->add(AgentSheetPageLayout::class, AgentActivitySheetPage::class);
+    }
+
+    /**
+     * The viewer's chats, built with their scoped readers in the request's resolver context.
+     */
+    private static function viewerChats(Container $app): ViewerChats
+    {
+        $context = $app->make(ResolverContextStack::class)->current();
+
+        return ViewerChats::within($context);
     }
 }

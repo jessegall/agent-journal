@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
-use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
+use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
 use Domain\Chat\ChatDomain;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -62,7 +62,7 @@ final class RemoveParticipantControllerRemoveMemberPostTest extends GuardedRoute
      */
     private function removesSam(RouteCall $call, string $group): RouteCall
     {
-        return $call->expects(LeaveInboxCommand::class, [
+        return $call->expects(RemoveInboxMembersCommand::class, [
             'inboxId' => $group,
             'actors' => [$this->journal->actorCalled('Sam')],
         ]);

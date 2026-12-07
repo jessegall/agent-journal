@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Access\Contracts\CurrentAuthorizer;
+use App\Actors\Contracts\CurrentActor;
+use App\Agents\Enums\AccessType;
 use App\Inboxes\Contracts\ProblemHandoff;
+use App\Inboxes\Models\Inbox;
 use Domain\Chat\Exceptions\ChatUnavailable;
+use Domain\Chat\Resolvers\ChatResolver;
 use Illuminate\Contracts\Routing\UrlGenerator;
 
 /**
@@ -15,13 +20,14 @@ use Illuminate\Contracts\Routing\UrlGenerator;
 final readonly class ChatProblemHandoff implements ProblemHandoff
 {
     public function __construct(
-        private ChatCatalogue $chats,
+        private CurrentActor $actors,
+        private CurrentAuthorizer $authorizer,
         private UrlGenerator $urls,
     ) {}
 
     public function isAvailable(): bool
     {
-        return $this->chats->canCreate();
+        return $this->authorizer->isAuthorizedForModel(Inbox::class, AccessType::Create);
     }
 
     /**
@@ -29,7 +35,9 @@ final readonly class ChatProblemHandoff implements ProblemHandoff
      */
     public function assertAvailable(): void
     {
-        $this->chats->assertCanCreate();
+        if (! $this->isAvailable()) {
+            throw ChatUnavailable::none();
+        }
     }
 
     /**
@@ -37,8 +45,9 @@ final readonly class ChatProblemHandoff implements ProblemHandoff
      */
     public function authorizedUrl(string $inboxId): string
     {
-        $inbox = $this->chats->attached($inboxId);
+        $chat = ChatResolver::one($inboxId)->resolve();
+        $chat->assertAttached($this->actors->actor());
 
-        return $this->urls->route('chat.show', ['chat' => $inbox->id], absolute: false);
+        return $this->urls->route('chat.show', ['chat' => $chat->id], absolute: false);
     }
 }

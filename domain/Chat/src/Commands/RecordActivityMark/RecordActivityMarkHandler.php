@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\RecordActivityMark;
 
 use App\Bus\Attributes\Atomic;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
@@ -35,7 +36,7 @@ final readonly class RecordActivityMarkHandler extends ChatCommandHandler
 
         #[Resolve(Resolve::COLLECTION)]
         #[Scoped([
-            new AttachedToScope('agent'),
+            new AttachedToScope(new Bind('agent')),
             new PredicateScope('conversations'),
             new PredicateScope('oldestUpTo', self::CHAT_LIMIT),
         ])]

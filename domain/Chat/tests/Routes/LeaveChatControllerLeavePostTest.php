@@ -34,6 +34,6 @@ final class LeaveChatControllerLeavePostTest extends GuardedRouteEntryTestCase
         ], 'Design'))->get()->id;
 
         return RouteCall::recorded('chat-leave', ['01JPAGEREQUESTINBOX0000000' => $group])
-            ->expects(LeaveInboxCommand::class, ['inboxId' => $group, 'actors' => [$journal->actorCalled('Owner')]]);
+            ->expects(LeaveInboxCommand::class, ['inboxId' => $group]);
     }
 }

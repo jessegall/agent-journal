@@ -184,6 +184,14 @@ final class Chat extends Inbox implements RootModel
         return $this->hasMany(ActivityMark::class, 'chat_id');
     }
 
+    /**
+     * Whether the actor is a member of this chat while it stays: not being removed and no script editor's inbox.
+     */
+    public function isAttachedTo(ActorReference $actor): bool
+    {
+        return ! $this->is_removing && $this->scriptEditor === null && $this->hasActiveMember($actor);
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -205,7 +213,7 @@ final class Chat extends Inbox implements RootModel
      */
     public function assertAttached(ActorReference $actor): void
     {
-        if ($this->scriptEditor !== null || ! $this->hasActiveMember($actor)) {
+        if (! $this->isAttachedTo($actor)) {
             throw ChatUnavailable::notAttached($this->id);
         }
     }
@@ -239,6 +247,28 @@ final class Chat extends Inbox implements RootModel
             ->whereDoesntHave('scriptEditor')
             ->whereDoesntHave('defaultingAgents')
             ->whereDoesntHave('defaultingUsers');
+    }
+
+    /**
+     * The chats that are no script editor's inbox.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withoutScriptEditor(Builder $query): void
+    {
+        $query->whereDoesntHave('scriptEditor');
+    }
+
+    /**
+     * The newest chats, at most the number given, newest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestUpTo(Builder $query, int $limit): void
+    {
+        $query->newestFirst()->limit($limit);
     }
 
     /**

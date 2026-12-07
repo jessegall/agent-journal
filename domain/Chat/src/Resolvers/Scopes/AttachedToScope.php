@@ -10,14 +10,14 @@ use App\Support\Resolver\Contracts\Scope;
 use App\Support\Resolver\ResolverContext;
 
 /**
- * Keeps the chats an actor is attached to, the actor the method is handed under the path.
+ * Keeps the chats an actor is attached to: the actor of what the method is handed, or who is signed in.
  */
 final readonly class AttachedToScope implements Scope
 {
     /**
-     * @param  string  $path  where what the method is handed holds the value
+     * @param  Bind  $source  where the actor is read: the handed value's actor, or who is signed in
      */
-    public function __construct(private string $path = 'actor') {}
+    public function __construct(private Bind $source = new Bind('actor')) {}
 
     public function predicate(): string
     {
@@ -26,7 +26,7 @@ final readonly class AttachedToScope implements Scope
 
     public function restrict(JournalBuilder $query, ResolverContext $context): void
     {
-        $actor = $context->value(new Bind($this->path));
+        $actor = $context->value($this->source);
 
         $query->{$this->predicate()}($actor);
     }

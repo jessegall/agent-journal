@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Menus;
 
+use App\Actors\Contracts\CurrentActor;
 use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Domain\Chat\Resolvers\ChatMessageResolver;
-use Domain\Chat\Support\ChatCatalogue;
+use Domain\Chat\Resolvers\ChatResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -32,7 +33,7 @@ final class ChatMenuSubjectResolver extends AbstractResolver
         // ----------[ Dependencies ]----------
 
         private readonly RecordMenuTargetData $target,
-        private readonly ChatCatalogue $chats,
+        private readonly CurrentActor $actors,
 
     ) {}
 
@@ -54,7 +55,8 @@ final class ChatMenuSubjectResolver extends AbstractResolver
             throw new NotFoundHttpException();
         }
 
-        $this->chats->attached($record->inbox_id);
+        $chat = ChatResolver::one($record->inbox_id)->resolve();
+        $chat->assertAttached($this->actors->actor());
 
         return new ChatMenuSubject($this->target->id);
     }

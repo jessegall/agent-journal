@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Support;
 
-use Domain\Chat\Support\ChatCatalogue;
+use Domain\Chat\Models\Chat;
+use Domain\Chat\Support\ViewerChats;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
@@ -13,16 +14,21 @@ use Illuminate\Routing\Redirector;
  */
 final readonly class ChatHome
 {
-    public function __construct(private ChatCatalogue $chats, private Redirector $redirect) {}
+    public function __construct(
+
+        private ViewerChats $chats,
+        private Redirector $redirect,
+
+    ) {}
 
     public function redirect(): RedirectResponse
     {
-        $newest = $this->chats->joined()->reorder()->newestFirst()->first();
+        $newest = $this->chats->newest();
 
-        if ($newest === null) {
+        if ($newest->isEmpty()) {
             return $this->redirect->route('chat.new-chat');
         }
 
-        return $this->redirect->route('chat.show', ['chat' => $newest->id]);
+        return $this->redirect->route('chat.show', ['chat' => $newest->get()->id]);
     }
 }

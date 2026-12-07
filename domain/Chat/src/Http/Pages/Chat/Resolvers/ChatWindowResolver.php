@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Chat\Resolvers;
 
+use App\Access\Contracts\CurrentAuthorizer;
 use App\Accounts\Models\Account;
 use App\Actors\ActorReference;
+use App\Actors\Contracts\CurrentActor;
+use App\Agents\Enums\AccessType;
 use App\Agents\Models\Agent;
 use App\Http\Pages\PageDataResolver;
-use App\Inboxes\Models\InboxMember;
+use App\Inboxes\Models\Inbox;
 use App\Resolvers\Accounts\AccountResolver;
 use App\States\Exceptions\StackTargetRefused;
 use Domain\Chat\Data\ChatData;
@@ -16,10 +19,12 @@ use Domain\Chat\Dtos\Support\ChatAgent;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Support\AgentList;
 use Domain\Chat\Http\Support\ChatWindowReader;
+use Domain\Chat\Models\Chat;
+use Domain\Chat\Resolvers\ChatResolver;
 use Domain\Chat\Support\ChatAgentReader;
-use Domain\Chat\Support\ChatCatalogue;
 use Domain\Chat\Support\Exceptions\PrivateRecordMissing;
-use Illuminate\Container\Attributes\Scoped;
+use Domain\Chat\Support\ViewerChats;
+use Illuminate\Container\Attributes\Scoped as ContainerScoped;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -27,27 +32,32 @@ use Spatie\LaravelData\Optional;
  *
  * @extends PageDataResolver<ChatData>
  */
-#[Scoped]
+#[ContainerScoped]
 final class ChatWindowResolver extends PageDataResolver
 {
     public function __construct(
+
+        private readonly ViewerChats $chats,
         private readonly ChatRequest $request,
+        private readonly CurrentActor $actors,
+        private readonly CurrentAuthorizer $authorizer,
         private readonly ChatAgentReader $agents,
         private readonly ChatWindowReader $pages,
-        private readonly ChatCatalogue $chats,
         private readonly AgentList $listing,
+
     ) {}
 
     protected function resolveValue(): ChatData
     {
-        $chats = $this->chats->joined()->limit(InboxMember::ATTACHED_LIMIT)->get();
+        $chats = $this->chats->joined();
         $selectedAgents = [];
         $selectedInboxId = Optional::create();
         $selectedAgentId = Optional::create();
         $conversation = Optional::create();
 
         foreach ($this->request->chosenInbox() as $inboxId) {
-            $inbox = $this->chats->attached($inboxId);
+            $inbox = ChatResolver::one($inboxId)->resolve();
+            $inbox->assertAttached($this->actors->actor());
             $members = $inbox->activeActorsOfType(Agent::class);
             $agent = $this->soleAgentOf($members);
             $selectedAgents = $this->listing->selected(array_map(fn (ActorReference $member) => $member->id, $members));
@@ -62,7 +72,7 @@ final class ChatWindowResolver extends PageDataResolver
             'selectedAgentId' => $selectedAgentId,
             'conversation' => $conversation,
             'chats' => $this->pages->summariesOf($chats),
-            'canCreateChats' => $this->chats->canCreate(),
+            'canCreateChats' => $this->authorizer->isAuthorizedForModel(Inbox::class, AccessType::Create),
             'addAccountAddress' => $this->addAccountAddress(),
         ]);
     }

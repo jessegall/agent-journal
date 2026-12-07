@@ -22,6 +22,7 @@ use App\Inboxes\Contracts\InboxMemberRouteRegistry;
 use App\Inboxes\InboxAssigneeProvider;
 use App\Inboxes\InboxDestinationProvider;
 use App\Inboxes\Models\Inbox;
+use App\Inboxes\Policies\InboxPolicy;
 use App\Inboxes\SharedHolderQuery;
 use App\Messages\Contracts\MessageReaderPolicy as MessageReaderPolicyContract;
 use App\Messages\Message\MessageParticipantSource;
@@ -124,6 +125,8 @@ final class CommunicationServiceProvider extends ServiceProvider
         $routes->open('communication.');
         $changes->register(MessageChangeReader::class);
         $members->allowAccesses(MessagePolicy::class, MessagePolicy::MEMBER_ACCESSES);
+        $members->allowAccesses(InboxPolicy::class, InboxPolicy::MEMBER_ACCESSES);
+        $entries->allowAccesses('inbox membership', InboxPolicy::class, [AccessType::Edit]);
         $entries->allowAccesses('driver switch', MessagePolicy::class, MessagePolicy::MEMBER_ACCESSES);
         $entries->allowAccesses('child stopped', MessagePolicy::class, MessagePolicy::MEMBER_ACCESSES);
     }
@@ -145,6 +148,7 @@ final class CommunicationServiceProvider extends ServiceProvider
             MessagePolicy::class,
             [...MessagePolicy::MEMBER_ACCESSES, AccessType::ReadAllMessages, AccessType::AdministerMessages],
         ));
+        $policies->register('Core', new PolicyDefinition(InboxPolicy::class, InboxPolicy::ACCESSES));
 
     }
 

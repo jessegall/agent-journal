@@ -16,6 +16,7 @@ use App\Inboxes\Events\InboxOpened;
 use App\Inboxes\Events\InboxRemovalRequested;
 use App\Inboxes\Events\InboxRenamed;
 use App\Inboxes\Models\Concerns\Api\InboxRelationApi;
+use App\Inboxes\Policies\InboxPolicy;
 use App\Inboxes\Resources\InboxResource;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Exceptions\InboxUnavailable;
@@ -28,6 +29,7 @@ use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -52,6 +54,7 @@ use PhpOption\Option;
  * @mixin \Eloquent
  */
 #[Table('inboxes')]
+#[UsePolicy(InboxPolicy::class)]
 class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
 {
     use InboxRelationApi;
@@ -236,22 +239,13 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
     // ----------[ Asserts ]----------
 
     /**
-     * Refuses a caller who is not a member, and one who adds or removes another member without leave to edit members;
-     * the journal itself may change any inbox.
-     *
-     * @param  list<ActorReference>  $members
+     * Refuses a caller who is no member of the inbox; the journal changes any inbox.
      *
      * @throws InboxUnavailable
      */
-    public function assertMembersChangeableBy(ActorReference $caller, array $members, bool $editsMembers): void
+    public function assertChangeableBy(ActorReference $caller): void
     {
-        if ($caller->isSameAs(ActorReference::system())) {
-            return;
-        }
-
-        $changesOthers = collect($members)->reject(static fn (ActorReference $member) => $member->isSameAs($caller))->isNotEmpty();
-
-        if (! $this->hasActiveMember($caller) || ($changesOthers && ! $editsMembers)) {
+        if (! $caller->isSameAs(ActorReference::system()) && ! $this->hasActiveMember($caller)) {
             throw InboxUnavailable::forId($this->id);
         }
     }

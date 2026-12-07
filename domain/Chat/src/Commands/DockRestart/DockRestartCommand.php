@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\DockRestart;
 
+use App\Actors\ActorReference;
 use App\Bus\Attributes\ReadsOneSnapshot;
+use App\Inboxes\Dtos\InboxMemberGroup;
 use Domain\Chat\ChatCommand;
 
 /**
@@ -16,5 +18,18 @@ use Domain\Chat\ChatCommand;
 #[ReadsOneSnapshot]
 final readonly class DockRestartCommand extends ChatCommand
 {
-    public function __construct(public string $restartId) {}
+    public function __construct(
+        public string $agentId,
+        public string $restartId,
+    ) {}
+
+    /**
+     * The one who asked and the agent, the members of the chat the restart docks in.
+     */
+    public function memberGroup(): InboxMemberGroup
+    {
+        $agent = ActorReference::forAgent($this->agentId);
+
+        return InboxMemberGroup::of([$this->actor(), $agent]);
+    }
 }

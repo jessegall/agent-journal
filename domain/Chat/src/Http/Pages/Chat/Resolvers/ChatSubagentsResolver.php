@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Chat\Resolvers;
 
+use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
 use App\Http\Pages\PageDataResolver;
 use Domain\Chat\Data\SubagentsData;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Support\AgentSubagentReader;
-use Domain\Chat\Support\ChatCatalogue;
+use Domain\Chat\Resolvers\ChatResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -23,7 +24,7 @@ final class ChatSubagentsResolver extends PageDataResolver
 {
     public function __construct(
         private readonly ChatRequest $request,
-        private readonly ChatCatalogue $chats,
+        private readonly CurrentActor $actors,
         private readonly AgentSubagentReader $subagents,
     ) {}
 
@@ -34,8 +35,9 @@ final class ChatSubagentsResolver extends PageDataResolver
 
     private function subagentsInChat(string $inboxId): SubagentsData
     {
-        $inbox = $this->chats->attached($inboxId);
-        $agents = $inbox->activeActorsOfType(Agent::class);
+        $chat = ChatResolver::one($inboxId)->resolve();
+        $chat->assertAttached($this->actors->actor());
+        $agents = $chat->activeActorsOfType(Agent::class);
 
         if (count($agents) !== 1) {
             return $this->noSubagents();

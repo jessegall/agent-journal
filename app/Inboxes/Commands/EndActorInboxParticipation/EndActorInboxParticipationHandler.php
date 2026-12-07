@@ -6,7 +6,7 @@ namespace App\Inboxes\Commands\EndActorInboxParticipation;
 
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
-use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
+use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
 use App\Inboxes\Contracts\DepartingInboxSource;
 use Generator;
 
@@ -19,12 +19,12 @@ final readonly class EndActorInboxParticipationHandler implements CommandHandler
     public function __construct(private DepartingInboxSource $departures) {}
 
     /**
-     * @return Generator<int, LeaveInboxCommand, null, null>
+     * @return Generator<int, RemoveInboxMembersCommand, null, null>
      */
     public function handle(EndActorInboxParticipationCommand $command): Generator
     {
         foreach ($this->departures->inboxesOf($command->actor) as $inboxId) {
-            yield new LeaveInboxCommand($inboxId, [$command->actor]);
+            yield new RemoveInboxMembersCommand($inboxId, [$command->actor]);
         }
 
         return null;

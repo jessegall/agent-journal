@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
-use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
+use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
 use Domain\Chat\ChatDomain;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -34,7 +34,7 @@ final class CloseChatControllerClosePostTest extends GuardedRouteEntryTestCase
         ], 'Design'))->get()->id;
 
         return RouteCall::recorded('chat-close', ['01JPAGEREQUESTINBOX0000000' => $group])
-            ->expects(LeaveInboxCommand::class, [
+            ->expects(RemoveInboxMembersCommand::class, [
                 'inboxId' => $group,
                 'actors' => [$journal->actorCalled('Owner'), $journal->actorCalled('Sam')],
             ]);

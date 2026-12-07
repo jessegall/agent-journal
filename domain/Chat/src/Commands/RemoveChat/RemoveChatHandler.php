@@ -10,38 +10,58 @@ use App\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use App\Agents\Models\Agent;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Results\AfterCommit;
-use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
+use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
 use App\Inboxes\Models\Inbox;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxResolver;
+use App\Support\Resolver\Attributes\Load;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Jobs\FinishChatRemoval;
-use Domain\Chat\Support\ChatCatalogue;
+use Domain\Chat\Models\Chat;
+use Domain\Chat\Resolvers\ChatResolver;
+use Domain\Chat\Resolvers\Scopes\AttachedToScope;
 use Generator;
 
+// ----------[ Scopes ]----------
+
+#[Scoped(Chat::class, [new PredicateScope('conversations'), new AttachedToScope()])]
+
+// ----------[ Attributes ]----------
+
 #[Atomic]
+
+/**
+ * Removes a group chat the caller is in: its agents are deleted, its viewers leave, and the rest of the removal runs
+ * after the commit.
+ */
 final readonly class RemoveChatHandler extends ChatCommandHandler
 {
+    /**
+     * @param  ChatResolver<Chat>  $chat
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
+        #[Lock, Load('inbox')]
+        private ChatResolver $chat,
+
         #[Resolver]
         private InboxResolver $inbox,
-
-        // ----------[ Dependencies ]----------
-
-        private ChatCatalogue $chats,
 
     ) {}
 
     /**
-     * @return Generator<int, DeleteAgentCommand|LeaveInboxCommand|AfterCommit, mixed, null>
+     * @return Generator<int, DeleteAgentCommand|RemoveInboxMembersCommand|AfterCommit, mixed, null>
      */
     public function handle(RemoveChatCommand $command): Generator
     {
-        $inbox = $this->beginRemoval($command->inboxId);
+        $inbox = $this->chat->resolve()->inbox;
+        $inbox->beginRemoval();
 
         $agents = $this->lockAgentsOf($inbox);
         $inboxes = $this->inboxesRemovedWith($inbox, $agents);
@@ -52,7 +72,7 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
 
         $viewers = $inbox->activeActorsOfType(User::class);
 
-        yield new LeaveInboxCommand($inbox->id, $viewers);
+        yield new RemoveInboxMembersCommand($inbox->id, $viewers);
         yield AfterCommit::job($this->removalJob($inboxes, $agents));
 
         return null;
@@ -81,14 +101,6 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
         }
 
         return $locked;
-    }
-
-    private function beginRemoval(string $inboxId): Inbox
-    {
-        $inbox = $this->chats->lockForEdit($inboxId);
-        $inbox->beginRemoval();
-
-        return $inbox;
     }
 
     /** @return array<string, Agent> */

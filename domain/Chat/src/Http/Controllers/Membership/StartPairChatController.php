@@ -9,11 +9,9 @@ use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
-use App\Inboxes\Models\Inbox;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Data\StartPairInput;
 use Domain\Chat\Support\ChatAgentReader;
-use Domain\Chat\Support\ChatCatalogue;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
@@ -28,7 +26,6 @@ final readonly class StartPairChatController
         ChatAgentReader $agents,
         CurrentActor $actors,
         CommandBus $commands,
-        ChatCatalogue $chats,
         Redirector $redirect,
     ): RedirectResponse {
         $agent = $agents->visibleAgent($input->agentId);
@@ -38,9 +35,8 @@ final readonly class StartPairChatController
             ActorReference::ofClass(Agent::class, $agent->agentId),
         ];
 
-        $existing = $chats->existingOf($members)->map(static fn (Inbox $chat) => $chat->id);
-        $inboxId = $existing->getOrCall(static fn () => $commands->run(new StartChatCommand($members))->get()->id);
+        $chat = $commands->run(new StartChatCommand($members))->get();
 
-        return $redirect->route('chat.show', ['chat' => $inboxId], 303);
+        return $redirect->route('chat.show', ['chat' => $chat->id], 303);
     }
 }

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Messages;
 
-use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
+use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use App\Messages\Events\MessageRead;
@@ -99,7 +99,7 @@ final class ReadMessageTest extends TestCase
     {
         $chat = $this->journal->sharedInboxOf('Owner', 'Planner');
         $message = $this->journal->postMessage('Owner', $chat, 'Start the build.');
-        $this->journal->run(new LeaveInboxCommand($chat->id, [$this->journal->actorCalled('Planner')]));
+        $this->journal->run(new RemoveInboxMembersCommand($chat->id, [$this->journal->actorCalled('Planner')]));
 
         $this->assertThrows(
             fn () => $this->journal->actAs('Planner')->run(new ReadMessageCommand($message->id)),

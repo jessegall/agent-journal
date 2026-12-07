@@ -36,6 +36,7 @@ use Domain\Chat\Enums\AuthorType;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Enums\DeliveryStatus;
 use Domain\Chat\Http\Resolvers\AgentDriversResolver;
+use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Resolvers\ChatMessageResolver;
 use Domain\Chat\Support\Cards\DockIdentity;
@@ -196,15 +197,15 @@ final readonly class ChatWindowReader
     /**
      * The chats the viewer is attached to, as the chat selector lists them, each with its unread count.
      *
-     * @param  Collection<int, Inbox>  $chats
+     * @param  Collection<int, Chat>  $chats
      * @return list<ChatSummaryData>
      */
     public function summariesOf(Collection $chats): array
     {
-        $inboxIds = array_values($chats->map(fn (Inbox $inbox) => $inbox->id)->all());
+        $inboxIds = array_values($chats->map(fn (Chat $inbox) => $inbox->id)->all());
         $unread = $this->message->unreadCountsIn($inboxIds, $this->viewerModel())->resolve();
 
-        $summaries = $chats->map(fn (Inbox $inbox) => ChatSummaryData::from([
+        $summaries = $chats->map(fn (Chat $inbox) => ChatSummaryData::from([
             'inboxId' => $inbox->id,
             'label' => $inbox->asResource()->label,
             'unread' => Option::fromArraysValue($unread, $inbox->id)->getOrElse(0),

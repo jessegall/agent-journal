@@ -7,7 +7,7 @@ namespace Domain\Chat\Commands\RemoveScriptEditorChat;
 use App\Actors\ActorReference;
 use App\Agents\Commands\RetireAgent\RetireAgentCommand;
 use App\Bus\Attributes\Atomic;
-use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
+use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ScriptEditorBinding;
@@ -61,7 +61,7 @@ final readonly class RemoveScriptEditorChatHandler extends ChatCommandHandler
     ) {}
 
     /**
-     * @return Generator<int, RetireAgentCommand|LeaveInboxCommand, AssignmentResult|null, null>
+     * @return Generator<int, RetireAgentCommand|RemoveInboxMembersCommand, AssignmentResult|null, null>
      */
     public function handle(RemoveScriptEditorChatCommand $command): Generator
     {
@@ -70,7 +70,7 @@ final readonly class RemoveScriptEditorChatHandler extends ChatCommandHandler
         $binding = $this->boundEditorAt($command);
 
         yield new RetireAgentCommand($binding->agent_id);
-        yield new LeaveInboxCommand($binding->chat_id, [$owner, ActorReference::forAgent($binding->agent_id)]);
+        yield new RemoveInboxMembersCommand($binding->chat_id, [$owner, ActorReference::forAgent($binding->agent_id)]);
 
         $binding->remove($this->clock->now());
 

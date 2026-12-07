@@ -19,11 +19,12 @@ use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Data\AgentPageCursorData;
 use Domain\Chat\Data\AgentPageData;
 use Domain\Chat\Dtos\Support\ChatAgent;
+use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Resolvers\ChatMessageResolver;
 use Domain\Chat\Support\AgentChatSummary;
 use Domain\Chat\Support\ChatAgentReader;
-use Domain\Chat\Support\ChatCatalogue;
+use Domain\Chat\Support\ViewerChats;
 use Domain\Questions\Contracts\QuestionSummaryReader;
 use Domain\Questions\Support\ShownQuestion;
 use Illuminate\Database\Eloquent\Builder;
@@ -65,8 +66,8 @@ final readonly class AgentList
 
         // ----------[ Dependencies ]----------
 
+        private ViewerChats $chats,
         private ChatAgentReader $agents,
-        private ChatCatalogue $chats,
         private CurrentActor $actors,
         private MessageParticipantSource $participants,
         private QuestionSummaryReader $questions,
@@ -296,11 +297,7 @@ final readonly class AgentList
      */
     private function pairChats(): array
     {
-        return $this->chats->joined()
-            ->withMemberCount(2)
-            ->limit(InboxMember::ATTACHED_LIMIT)
-            ->pluck('label', 'id')
-            ->all();
+        return $this->chats->pairs()->pluck('label', 'id')->all();
     }
 
     /**

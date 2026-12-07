@@ -155,9 +155,6 @@ chatTabAgents?: AgentOptionData[],
 chatScrollScopes: ChatScrollScopesData,
 title?: string | null,
 };
-export type ChatCandidatesData = {
-readonly candidates: ParticipantData[],
-};
 export type ChatCapabilitiesData = {
 readonly canAdd: boolean,
 readonly canRemove: boolean,

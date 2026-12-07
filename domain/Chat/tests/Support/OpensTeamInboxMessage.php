@@ -8,8 +8,8 @@ use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Inboxes\Commands\JoinInbox\JoinInboxCommand;
-use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
+use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Resolvers\Inboxes\InboxResolver;
@@ -58,7 +58,7 @@ trait OpensTeamInboxMessage
     {
         $leaving = ActorReference::ofClass(Agent::class, $leavingAgentId);
         $this->assertTrue(InboxResolver::one($this->team->id)->resolve()->hasActiveMember($leaving));
-        $this->journal->run(new LeaveInboxCommand($this->team->id, [$leaving]));
+        $this->journal->run(new RemoveInboxMembersCommand($this->team->id, [$leaving]));
         $joining = ActorReference::ofClass(Agent::class, $joiningAgentId);
         $this->journal->run(new JoinInboxCommand($this->team->id, $joining));
     }

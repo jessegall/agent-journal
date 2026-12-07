@@ -8,7 +8,7 @@ use App\Actors\ActorReference;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponder;
-use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
+use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
 use Domain\Chat\Data\ParticipantInput;
 use Illuminate\Http\RedirectResponse;
 
@@ -17,13 +17,13 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class RemoveParticipantController
 {
-    #[DispatchesCommand(LeaveInboxCommand::class)]
+    #[DispatchesCommand(RemoveInboxMembersCommand::class)]
     public function __invoke(
         ParticipantInput $input,
         CommandBus $commands,
         PageActionResponder $responses,
     ): RedirectResponse {
-        $commands->run(new LeaveInboxCommand($input->inboxId, [ActorReference::fromText($input->participant)]));
+        $commands->run(new RemoveInboxMembersCommand($input->inboxId, [ActorReference::fromText($input->participant)]));
 
         return $responses->back();
     }

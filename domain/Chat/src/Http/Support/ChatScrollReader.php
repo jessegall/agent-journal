@@ -26,7 +26,7 @@ use Domain\Chat\Http\Pages\Chat\Resolvers\DockCardsResolver;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Requests\ChatScrollRequest;
 use Domain\Chat\Resolvers\ChatMessageResolver;
-use Domain\Chat\Support\ChatCatalogue;
+use Domain\Chat\Resolvers\ChatResolver;
 use Domain\Chat\Support\Docking\DockPageReader;
 use Inertia\Inertia;
 use Inertia\OptionalProp;
@@ -47,7 +47,6 @@ final readonly class ChatScrollReader
         private ChatRequest $chat,
         private ProfileScriptRequest $script,
         private ChatScrollRequest $request,
-        private ChatCatalogue $chats,
         private ScriptEditorChat $editor,
         private ChatOccurrenceTokenCodec $tokens,
         private EmbeddedEditorChat $embeddedEditor,
@@ -270,7 +269,13 @@ final readonly class ChatScrollReader
 
         $inbox = $this->chat->chosenInbox();
 
-        if ($inbox->isEmpty() || ! $this->chats->isAttached($inbox->get())) {
+        if ($inbox->isEmpty()) {
+            return null;
+        }
+
+        $chat = ChatResolver::option($inbox->get())->resolve();
+
+        if ($chat->isEmpty() || ! $chat->get()->isAttachedTo($this->actors->actor())) {
             return null;
         }
 

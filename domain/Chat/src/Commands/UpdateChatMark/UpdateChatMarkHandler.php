@@ -7,6 +7,7 @@ namespace Domain\Chat\Commands\UpdateChatMark;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\ContinuesGracefully;
 use App\Support\Data\RecordIdentity;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
@@ -33,7 +34,7 @@ use PhpOption\Some;
 
 #[Scoped(ChatMessage::class, new SourceScope())]
 
-#[Scoped(Chat::class, new AttachedToScope('change.address.recipient'))]
+#[Scoped(Chat::class, new AttachedToScope(new Bind('change.address.recipient')))]
 
 // ----------[ Attributes ]----------
 
