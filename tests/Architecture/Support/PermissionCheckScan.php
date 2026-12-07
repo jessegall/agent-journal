@@ -33,7 +33,7 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class PermissionCheckScan implements FileScan
 {
-    public const string ACCESS_ASKED = 'access-asked';
+    public const string ACCESS_CHECKED = 'access-checked';
 
     public const string CALLER_REFUSED = 'caller-refused';
 
@@ -55,7 +55,7 @@ final readonly class PermissionCheckScan implements FileScan
 
     public function key(): string
     {
-        return 'permission-checks-3';
+        return 'permission-checks-4';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -88,8 +88,8 @@ final readonly class PermissionCheckScan implements FileScan
         $findings = [];
 
         foreach (new NodeFinder()->find($statements, self::isCall(...)) as $call) {
-            if (self::asksAccess($call)) {
-                $findings[] = ['line' => $call->getStartLine(), 'class' => $class, 'shape' => self::ACCESS_ASKED];
+            if (self::handsAccessToCheck($call)) {
+                $findings[] = ['line' => $call->getStartLine(), 'class' => $class, 'shape' => self::ACCESS_CHECKED];
             }
 
             if (self::assertsCaller($call, $callers)) {
@@ -151,7 +151,7 @@ final readonly class PermissionCheckScan implements FileScan
     /**
      * @param  MethodCall|NullsafeMethodCall|StaticCall  $call
      */
-    private static function asksAccess(Expr $call): bool
+    private static function handsAccessToCheck(Expr $call): bool
     {
         if (! $call->name instanceof Identifier || preg_match(self::CHECK_METHOD, $call->name->toString()) !== 1) {
             return false;
@@ -196,7 +196,7 @@ final readonly class PermissionCheckScan implements FileScan
      */
     private static function mentionsCaller(Node $node, array $callers): bool
     {
-        $found = new NodeFinder()->findFirst([$node], static fn (Node $part) => self::isCaller($part, $callers));
+        $found = new NodeFinder()->findFirst([$node], static fn (Node $child) => self::isCaller($child, $callers));
 
         return $found !== null;
     }

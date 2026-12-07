@@ -28,7 +28,7 @@ final class PermissionChecksTest extends TestCase
 
     private const string BASELINE = 'tests/Architecture/Support/permission-check-baseline.json';
 
-    private const array DECIDERS = [
+    private const array AUTHORIZATION_CONTRACTS = [
         Policy::class,
         Authorizer::class,
         AuthorizerProvider::class,
@@ -42,7 +42,7 @@ final class PermissionChecksTest extends TestCase
         $found = self::checksIn([base_path(self::FIXTURES)]);
 
         $this->assertSame([
-            'Tests\\Fixtures\\PermissionChecks\\AccessAskingHandler: '.PermissionCheckScan::ACCESS_ASKED,
+            'Tests\\Fixtures\\PermissionChecks\\AccessAskingHandler: '.PermissionCheckScan::ACCESS_CHECKED,
             'Tests\\Fixtures\\PermissionChecks\\CallerAssertingHandler: '.PermissionCheckScan::CALLER_ASSERTED,
             'Tests\\Fixtures\\PermissionChecks\\CallerRefusingHandler: '.PermissionCheckScan::CALLER_REFUSED,
             'Tests\\Fixtures\\PermissionChecks\\CallerRefusingHandler: '.PermissionCheckScan::CALLER_REFUSED,
@@ -71,7 +71,7 @@ final class PermissionChecksTest extends TestCase
 
         foreach (ScanCache::findingsInFolders(new PermissionCheckScan(), $folders) as $findings) {
             foreach ($findings as $finding) {
-                if (! self::isDecider($finding['class'])) {
+                if (! self::isAuthorizationClass($finding['class'])) {
                     $found[] = "{$finding['class']}: {$finding['shape']}";
                 }
             }
@@ -82,8 +82,8 @@ final class PermissionChecksTest extends TestCase
         return $found;
     }
 
-    private static function isDecider(string $class): bool
+    private static function isAuthorizationClass(string $class): bool
     {
-        return array_any(self::DECIDERS, static fn (string $decider) => Reflector::extendsType($class, $decider));
+        return array_any(self::AUTHORIZATION_CONTRACTS, static fn (string $contract) => Reflector::extendsType($class, $contract));
     }
 }

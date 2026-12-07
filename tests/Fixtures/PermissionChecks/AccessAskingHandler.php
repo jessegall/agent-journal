@@ -15,7 +15,7 @@ final readonly class AccessAskingHandler
 {
     public function __construct(private CurrentAuthorizer $authorizer) {}
 
-    public function mayEdit(): bool
+    public function canEdit(): bool
     {
         return $this->authorizer->isAuthorizedForModel(Inbox::class, AccessType::Edit);
     }
