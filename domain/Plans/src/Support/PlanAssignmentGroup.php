@@ -13,7 +13,6 @@ use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PhaseResolver;
-use Domain\Plans\Resolvers\PhaseTaskResolver;
 use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Tasks\Contracts\TaskAssignmentRepository;
 use Illuminate\Support\Collection;
@@ -29,8 +28,6 @@ final readonly class PlanAssignmentGroup
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private PhaseTaskResolver $task,
 
         // ----------[ Dependencies ]----------
 
@@ -83,9 +80,9 @@ final readonly class PlanAssignmentGroup
      */
     private function taskIdsOf(Collection $phases): array
     {
-        $phaseIds = array_values($phases->map(static fn (Phase $phase) => $phase->id)->all());
+        $taskIds = $phases->load('phaseTasks')->flatMap(static fn (Phase $phase) => $phase->taskIds());
 
-        return $this->task->taskIdsForPhases($phaseIds)->resolve();
+        return array_values($taskIds->all());
     }
 
     /**

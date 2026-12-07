@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support;
 
+use Domain\Plans\Models\Phase;
 use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Contracts\AssignmentRepository;
 use App\States\Contracts\Work\ActorStackSessionReader;
@@ -13,7 +14,6 @@ use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\VerificationTiming;
 use App\Support\Time\Dtos\TimingVerdict;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Resolvers\PhaseTaskResolver;
 use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Tasks\Contracts\TaskProgressCounter;
 use Domain\Tasks\Contracts\TaskVisibility;
@@ -31,8 +31,6 @@ final readonly class PhaseTiming implements VerificationTiming
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private PhaseTaskResolver $task,
 
         #[Resolver]
         private PlanResolver $plan,
@@ -90,9 +88,7 @@ final readonly class PhaseTiming implements VerificationTiming
         do {
             $phases = $plan->phases()->afterNumber($afterNumber)->limit(self::PHASE_BATCH_SIZE)->get();
 
-            $taskIdsByPhase = $this->task->taskIdsByPhase(
-                array_values(array_map(strval(...), $phases->modelKeys())),
-            )->resolve();
+            $taskIdsByPhase = $phases->load('phaseTasks')->mapWithKeys(static fn (Phase $phase) => [$phase->id => $phase->taskIds()])->all();
 
             $progressByPhase = $this->taskCounts->progressByGroup($taskIdsByPhase);
 

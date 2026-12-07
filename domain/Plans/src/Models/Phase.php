@@ -195,6 +195,18 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
         return array_values($this->phaseTasks->map(static fn (PhaseTask $phaseTask) => $phaseTask->task_id)->all());
     }
 
+    /**
+     * One page of the phase's tasks after this position: each task id by its position.
+     *
+     * @return array<int, string>
+     */
+    public function taskPage(int $afterPosition, int $limit): array
+    {
+        $page = $this->phaseTasks()->placedAfter($afterPosition)->limit($limit)->pluck('task_id', 'position');
+
+        return $page->map(static fn (mixed $taskId) => (string) $taskId)->all();
+    }
+
     public function nextTaskPosition(): int
     {
         return $this->phaseTasks()->count() + 1;

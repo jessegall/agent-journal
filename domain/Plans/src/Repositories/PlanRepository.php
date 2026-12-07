@@ -28,7 +28,6 @@ use Domain\Plans\Exceptions\PlanMissing;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PhaseResolver;
-use Domain\Plans\Resolvers\PhaseTaskResolver;
 use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Plans\Support\States\WorkOnPlansState;
 use Illuminate\Container\Attributes\Scoped;
@@ -54,8 +53,6 @@ final readonly class PlanRepository implements PlanResolverContract
         #[Resolver]
         private PhaseResolver $phase,
 
-        #[Resolver]
-        private PhaseTaskResolver $task,
 
         // ----------[ Dependencies ]----------
 
@@ -223,9 +220,7 @@ final readonly class PlanRepository implements PlanResolverContract
 
         $planPhases = $plan->phases()->get();
 
-        $taskIdsByPhase = $this->task->taskIdsByPhase(
-            array_values(array_map(strval(...), $planPhases->modelKeys())),
-        )->resolve();
+        $taskIdsByPhase = $planPhases->load('phaseTasks')->mapWithKeys(static fn (Phase $phase) => [$phase->id => $phase->taskIds()])->all();
 
         foreach ($planPhases as $phase) {
             $taskIds = $taskIdsByPhase[$phase->id];

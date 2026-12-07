@@ -14,7 +14,6 @@ use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Enums\ReadLock;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Resolvers\PhaseResolver;
-use Domain\Plans\Resolvers\PhaseTaskResolver;
 use Domain\Tasks\Contracts\TaskAssignmentRepository;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -38,8 +37,6 @@ final readonly class PhaseAssignmentProvider implements AssignableProvider
         #[Lock(ReadLock::KeyShare)]
         private PhaseResolver $assignablePhases,
 
-        #[Resolver]
-        private PhaseTaskResolver $task,
 
         // ----------[ Dependencies ]----------
 
@@ -119,10 +116,8 @@ final readonly class PhaseAssignmentProvider implements AssignableProvider
     {
         $taskGroups = array_fill_keys($ids, []);
 
-        $phaseTasks = $this->task->forPhasesByPosition($ids)->many()->resolve();
-
-        foreach ($phaseTasks as $phaseTask) {
-            $taskGroups[$phaseTask->phase_id][] = $phaseTask->task_id;
+        foreach (PhaseResolver::collection(...$ids)->resolve()->load('phaseTasks') as $phase) {
+            $taskGroups[$phase->id] = $phase->taskIds();
         }
 
         return $taskGroups;

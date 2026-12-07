@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support\Plan;
 
+use PhpOption\Option;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Exceptions\PhaseRevisionChanged;
 use Domain\Plans\Exceptions\PlanUnderReview;
@@ -11,7 +12,6 @@ use Domain\Plans\Exceptions\TaskAlreadyInAPhase;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseTask;
 use Domain\Plans\Resolvers\PhaseResolver;
-use Domain\Plans\Resolvers\PhaseTaskResolver;
 use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Tasks\Contracts\TaskProgressCounter;
 
@@ -24,8 +24,6 @@ final readonly class PlanStructureEditor
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private PhaseTaskResolver $task,
 
         // ----------[ Dependencies ]----------
 
@@ -79,8 +77,9 @@ final readonly class PlanStructureEditor
         $counts = array_count_values($ids);
         $duplicates = array_filter($counts, fn (int $count) => $count > 1);
         $duplicateTaskIds = array_keys($duplicates);
-        $placed = $this->task->forTasks($ids)->optional()->resolve();
-        $alreadyPlacedTaskId = $placed->map(static fn (PhaseTask $phaseTask) => $phaseTask->task_id);
+        $holders = PhaseResolver::holdingAnyTask($ids)->many()->resolve();
+        $placedIds = array_intersect($holders->flatMap(static fn (Phase $phase) => $phase->taskIds())->all(), $ids);
+        $alreadyPlacedTaskId = Option::fromValue(array_values($placedIds)[0] ?? null);
 
         if ($duplicateTaskIds !== []) {
             throw TaskAlreadyInAPhase::forTask((string) $duplicateTaskIds[0]);
