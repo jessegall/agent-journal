@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
+use App\Resolvers\Agents\AgentResolver;
 use App\Actors\ActorReference;
 use App\Agents\Data\AgentProjectChoiceData;
 use App\Agents\Exceptions\StartRefused;
@@ -13,7 +14,6 @@ use App\Inboxes\Models\Inbox;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\ProfileKey;
 use App\Projects\Enums\WorkspaceMode;
-use App\Resolvers\Agents\AgentProjectResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Eloquent\JournalBuilder;
 use Domain\Chat\Commands\StartAgentChat\StartAgentChatCommand;
@@ -77,7 +77,7 @@ final class StartAgentChatTest extends TestCase
         $this->journal->asOwner($command);
 
         $agent = Agent::query()->where('name_number', $agentNumber)->sole();
-        $records = array_values(AgentProjectResolver::forAgent($agent->id)->many()->resolve()->all());
+        $records = array_values(AgentResolver::one($agent->id)->resolve()->projectRecords->all());
         $this->assertSame([$main->project_id, $other->project_id], array_column($records, 'project_id'));
         $this->assertSame([WorkspaceMode::Direct, WorkspaceMode::Worktree], array_column($records, 'mode'));
     }

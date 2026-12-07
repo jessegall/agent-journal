@@ -14,7 +14,6 @@ use App\Agents\Models\AgentSession;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\ProjectFolder;
-use App\Resolvers\Agents\AgentProjectResolver;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Projects\ProjectFolderResolver;
@@ -45,8 +44,6 @@ final readonly class AgentProjectAssignment
         #[Lock]
         private ProjectFolderResolver $folder,
 
-        #[Resolver]
-        private AgentProjectResolver $project,
 
     ) {}
 
@@ -143,7 +140,7 @@ final readonly class AgentProjectAssignment
      */
     private function writeRecords(Agent $agent, AgentProjectSetData $projects): void
     {
-        $records = $this->project->forAgent($agent->id)->many()->resolve()->values()->all();
+        $records = $agent->projectRecords->values()->all();
         $kept = [];
 
         foreach ($records as $record) {

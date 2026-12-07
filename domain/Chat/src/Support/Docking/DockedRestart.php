@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Docking;
 
+use App\Resolvers\Agents\AgentResolver;
 use App\Agents\Enums\RestartSetting;
 use App\Agents\Enums\RestartStage;
 use App\Agents\Models\AgentProject;
 use App\Agents\Models\AgentRestart;
 use App\Http\Navigation\Enums\Icon;
 use App\Processes\Enums\Tone;
-use App\Resolvers\Agents\AgentProjectResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Projects\ProjectResolver;
 use Domain\Chat\Contracts\Docking\CardContext;
@@ -89,7 +89,7 @@ final readonly class DockedRestart implements Dockable
             return 'The agent could not restart';
         }
 
-        $projects = AgentProjectResolver::forAgent($this->restart->agent_id)->many()->resolve()->values();
+        $projects = AgentResolver::one($this->restart->agent_id)->resolve()->projectRecords->values();
         $labels = ProjectResolver::labelsFor([...$projects->map(fn (AgentProject $project) => $project->project_id)])->resolve();
 
         $projectLines = $projects->map(fn (AgentProject $project) => "{$labels[$project->project_id]} {$project->mode->value}")->all();

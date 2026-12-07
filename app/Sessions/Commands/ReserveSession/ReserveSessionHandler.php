@@ -10,7 +10,6 @@ use App\Agents\Models\AgentSession;
 use App\Bus\AdvisoryLock;
 use App\Bus\Contracts\CommandHandler;
 use App\Profiles\StartProfilePin;
-use App\Resolvers\Agents\AgentProjectResolver;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Profiles\ProfileRevisionRetirementResolver;
@@ -39,8 +38,6 @@ final readonly class ReserveSessionHandler implements CommandHandler
         #[Resolver]
         private ProfileRevisionRetirementResolver $retirement,
 
-        #[Resolver]
-        private AgentProjectResolver $project,
 
         // ----------[ Dependencies ]----------
 
@@ -108,7 +105,7 @@ final readonly class ReserveSessionHandler implements CommandHandler
         $session = AgentSession::create($agent, $options, $pin);
         SessionPolicy::create($session, $policy);
 
-        foreach ($this->project->desiredWorkspacesFor($agent->id)->resolve() as $index => $workspace) {
+        foreach ($agent->desiredWorkspaces() as $index => $workspace) {
             SessionProject::create($session, $workspace, $index === 0);
         }
 

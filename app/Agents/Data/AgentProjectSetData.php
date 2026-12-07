@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Agents\Data;
 
+use App\Resolvers\Agents\AgentResolver;
 use App\Agents\Models\AgentProject;
 use App\Projects\Enums\WorkspaceMode;
-use App\Resolvers\Agents\AgentProjectResolver;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 
@@ -27,7 +27,7 @@ final class AgentProjectSetData extends Data
 
     public static function ofAgent(string $agentId): self
     {
-        $records = AgentProjectResolver::forAgent($agentId)->many()->resolve()->values();
+        $records = AgentResolver::one($agentId)->resolve()->projectRecords->values();
         $choices = [...$records->map(self::choiceOfRecord(...))];
         $main = $records->first(fn (AgentProject $record) => $record->is_main);
 
