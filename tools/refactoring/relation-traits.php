@@ -23,7 +23,11 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Str;
+use PhpParser\Node\Stmt\Class_;
+use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\ParsedTreeCache;
+use Tools\Refactoring\SourceEdit;
 
 require __DIR__.'/../../vendor/autoload.php';
 
@@ -158,13 +162,54 @@ function expectedFiles(): array
         }
 
         $source = (string) file_get_contents($path);
+        $withApi = modelWithRelationApi($source, $class, $api);
         $expected[$path] = [
-            'code' => modelWithRelationApi($source, $class, $api),
+            'code' => withoutApiOverlaps($path, $withApi, $class),
             'original' => $source,
         ];
     }
 
     return $expected;
+}
+
+/**
+ * The model's code without the methods it declares itself that its relation API also has, under the same name or as
+ * its get form, so the API's method stays; each one dropped is named.
+ */
+function withoutApiOverlaps(string $path, string $code, string $class): string
+{
+    $generated = array_flip(GeneratedMethodList::$byClass[$class] ?? []);
+    $edits = [];
+
+    foreach (new NodeFinder()->findInstanceOf(ParsedTreeCache::of($path, $code), Class_::class) as $node) {
+        foreach ($node->getMethods() as $method) {
+            $name = $method->name->toString();
+            $isGetForm = ! isRelationMethod($class, $name) && isset($generated['get'.ucfirst($name)]);
+
+            if (isset($generated[$name]) || $isGetForm) {
+                printChange($path, "drop {$name}(), which the relation API has");
+                $edits[] = SourceEdit::removingMember($code, $method);
+            }
+        }
+    }
+
+    usort($edits, static fn (SourceEdit $first, SourceEdit $second) => $second->start <=> $first->start);
+
+    foreach ($edits as $edit) {
+        $code = substr_replace($code, $edit->text, $edit->start, $edit->end - $edit->start);
+    }
+
+    return $code;
+}
+
+/**
+ * Whether the model's method of this name declares a relation, which its generated API reads and never replaces.
+ */
+function isRelationMethod(string $class, string $name): bool
+{
+    $type = method_exists($class, $name) ? new ReflectionMethod($class, $name)->getReturnType() : null;
+
+    return $type instanceof ReflectionNamedType && is_a($type->getName(), Relation::class, true);
 }
 
 function printChange(string $path, string $action): void
