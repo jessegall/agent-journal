@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Mcp\Tools;
 
+use App\Actors\Contracts\CurrentActor;
 use App\Mcp\Contracts\NumberedPageReader as NumberedPageReaderContract;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ListedPage;
 use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalReadTool;
-use Domain\Memory\Contracts\MemoryRepository;
+use App\Support\Resolver\RecordPage;
+use Domain\Memory\Dtos\Support\MemoryPageSelection;
+use Domain\Memory\Support\Mcp\MemoryPageResolver;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -21,7 +24,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 final class MemoriesListTool extends JournalReadTool
 {
     public function __construct(
-        private readonly MemoryRepository $memories,
+        private readonly CurrentActor $actors,
         private readonly NumberedPageReaderContract $pages,
     ) {}
 
@@ -45,7 +48,9 @@ final class MemoriesListTool extends JournalReadTool
 
     private function page(int $number): ListedPage
     {
-        $page = $this->memories->owned($number);
+        $recordPage = new RecordPage($number, MemoryPageResolver::PER_PAGE);
+        $selection = new MemoryPageSelection($this->actors->actor(), $recordPage);
+        $page = MemoryPageResolver::of($selection)->resolve();
         $cards = [];
 
         foreach ($page->cards as $memory) {

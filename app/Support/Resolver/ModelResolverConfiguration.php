@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Support\Resolver;
 
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Contracts\Scope;
 use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\Exceptions\EntryValueRefused;
 use App\Support\Resolver\Scopes\IdScope;
+use App\Support\Resolver\Scopes\PageScope;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -62,5 +65,35 @@ final readonly class ModelResolverConfiguration
         }
 
         return None::create();
+    }
+
+    /**
+     * The page the scopes read in the running entry, the first when none of them is a page scope.
+     */
+    public function selectedPage(): RecordPage
+    {
+        foreach ($this->scopes as $scope) {
+            if ($scope instanceof PageScope && $scope->source instanceof Bind) {
+                return $this->pageAt($scope->source);
+            }
+        }
+
+        return new RecordPage();
+    }
+
+    /**
+     * The page the bind names in the running entry.
+     *
+     * @throws EntryValueRefused when the value there is no page
+     */
+    private function pageAt(Bind $source): RecordPage
+    {
+        $page = $this->context->get()->value($source);
+
+        if (! $page instanceof RecordPage) {
+            throw EntryValueRefused::missing($source->path, $source->path);
+        }
+
+        return $page;
     }
 }

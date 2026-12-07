@@ -6,10 +6,8 @@ namespace Domain\Memory\Providers;
 
 use App\Access\Contracts\ReadEntitlementRegistry;
 use App\Access\Dtos\ReadEntitlement;
-use Domain\Memory\Contracts\MemoryRepository as MemoryResolverContract;
 use Domain\Memory\Models\Memory;
 use Domain\Memory\Policies\MemoryPolicy;
-use Domain\Memory\Repositories\MemoryRepository;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -18,10 +16,7 @@ use Illuminate\Support\ServiceProvider;
  */
 final class MemoryServiceProvider extends ServiceProvider
 {
-    public function register(): void
-    {
-        $this->app->scoped(MemoryResolverContract::class, MemoryRepository::class);
-    }
+    public function register(): void {}
 
     public function boot(ReadEntitlementRegistry $reads): void
     {

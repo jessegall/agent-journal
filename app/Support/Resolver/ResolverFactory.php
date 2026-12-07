@@ -15,6 +15,7 @@ use App\Support\Resolver\Contracts\Resolver;
 use App\Support\Resolver\Delegates\ModelResolverDelegate;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
+use App\Support\Resolver\Delegates\PaginatorResolver;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
 use App\Support\Resolver\Exceptions\ScopeRefused;
 use App\Support\Resolver\Scopes\ScopeSourceValidator;
@@ -284,6 +285,12 @@ final class ResolverFactory
      */
     private static function delegateWithin(string $delegate, ModelResolverConfiguration $options): ModelResolverDelegate
     {
+        if ($delegate === PaginatorResolver::class) {
+            $page = $options->selectedPage();
+
+            return PaginatorResolver::inScope(self::everyRecord(...))->onPage($page);
+        }
+
         if (! in_array($delegate, self::DELEGATES_BY_ID, true)) {
             return $delegate::inScope(self::everyRecord(...));
         }

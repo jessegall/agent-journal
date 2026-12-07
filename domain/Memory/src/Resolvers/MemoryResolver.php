@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Domain\Memory\Resolvers;
 
 use App\Actors\ActorReference;
+use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Memory\Models\Memory;
+use Exception;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -118,5 +120,13 @@ class MemoryResolver extends ModelResolver
     protected static function scopeOwnedWithId(ActorReference $owner, string $id): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ownedBy($owner)->whereKey($id));
+    }
+
+    /**
+     * A memory that is not there, or not the caller's, is unavailable.
+     */
+    protected static function missing(string $id): Exception
+    {
+        return RecordUnavailable::forModel(Memory::class, $id);
     }
 }
