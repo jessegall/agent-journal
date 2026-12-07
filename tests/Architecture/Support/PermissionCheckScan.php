@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use PhpParser\Node;
+use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\ClassConstFetch;
+use PhpParser\Node\Expr\Instanceof_;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\NullsafeMethodCall;
+use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Throw_;
 use PhpParser\Node\Expr\Variable;
@@ -43,6 +46,8 @@ final readonly class PermissionCheckScan implements FileScan
 
     private const string CHECK_METHOD = '/^(is|has|can|may|allows|authorize|grants|check|require|assert)/';
 
+    private const string QUESTION_METHOD = '/^(is|has|can|may|holds|allows)([A-Z]|$)/';
+
     private const string ASSERT_METHOD = '/^(assert|require|authorize|ensure)/';
 
     private const array CALLER_TYPES = [
@@ -55,7 +60,7 @@ final readonly class PermissionCheckScan implements FileScan
 
     public function key(): string
     {
-        return 'permission-checks-5';
+        return 'permission-checks-6';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -101,7 +106,7 @@ final readonly class PermissionCheckScan implements FileScan
         }
 
         foreach (new NodeFinder()->findInstanceOf($statements, If_::class) as $branch) {
-            if (self::mentionsCaller($branch->cond, $callers) && self::exitsAtOnce($branch)) {
+            if (self::asksAboutCaller($branch->cond, $callers) && self::exitsAtOnce($branch)) {
                 $findings[] = ['line' => $branch->getStartLine(), 'class' => $class, 'shape' => self::CALLER_REFUSED];
             }
         }
@@ -145,10 +150,20 @@ final readonly class PermissionCheckScan implements FileScan
         return $type instanceof Name && in_array($type->toString(), self::CALLER_TYPES, true);
     }
 
+    /**
+     * Whether the node asks the command or the current-actor service who acts: $command->actor(), $this->actors->actor().
+     */
     private static function isActorCall(Node $node): bool
     {
-        return $node instanceof MethodCall && $node->name instanceof Identifier
-            && $node->name->toString() === 'actor' && $node->args === [];
+        if (! $node instanceof MethodCall || ! $node->name instanceof Identifier || $node->name->toString() !== 'actor') {
+            return false;
+        }
+
+        $holder = $node->var;
+        $isCommand = $holder instanceof Variable && $holder->name === 'command';
+        $isActorService = $holder instanceof PropertyFetch && $holder->name instanceof Identifier && $holder->name->toString() === 'actors';
+
+        return $node->args === [] && ($isCommand || $isActorService);
     }
 
     /**
@@ -192,6 +207,37 @@ final readonly class PermissionCheckScan implements FileScan
         }
 
         return false;
+    }
+
+    /**
+     * Whether the condition asks a question about the caller: a yes-or-no method called on it or given it, or instanceof.
+     *
+     * @param  list<string>  $callers
+     */
+    private static function asksAboutCaller(Node $condition, array $callers): bool
+    {
+        $question = new NodeFinder()->findFirst([$condition], static fn (Node $part) => self::isQuestionAbout($part, $callers));
+
+        return $question !== null;
+    }
+
+    /**
+     * @param  list<string>  $callers
+     */
+    private static function isQuestionAbout(Node $node, array $callers): bool
+    {
+        if ($node instanceof Instanceof_) {
+            return self::mentionsCaller($node->expr, $callers);
+        }
+
+        if (! self::isCall($node) || ! $node->name instanceof Identifier || preg_match(self::QUESTION_METHOD, $node->name->toString()) !== 1) {
+            return false;
+        }
+
+        $asked = $node instanceof StaticCall ? [] : [$node->var];
+        $given = array_map(static fn (Arg $argument) => $argument->value, $node->getArgs());
+
+        return array_any([...$asked, ...$given], static fn (Node $value) => self::mentionsCaller($value, $callers));
     }
 
     /**
