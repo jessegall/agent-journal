@@ -22,7 +22,7 @@ final readonly class SkillReadMark implements ChatMark
         $origin = $this->event->origin;
         $address = $origin->address;
 
-        if ($address === null || ! $this->event->admitsRecipient($address->recipient)) {
+        if ($address === null || ! $this->event->isReadBy($address->recipient)) {
             return;
         }
 

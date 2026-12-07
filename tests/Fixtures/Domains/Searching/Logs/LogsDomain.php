@@ -19,7 +19,7 @@ final class LogsDomain extends Domain
 {
     public function description(): string
     {
-        return 'A fixture domain whose log lines can be searched by agents only.';
+        return 'A fixture domain whose log lines can be searched, labelled like tasks.';
     }
 
     public function requires(): array

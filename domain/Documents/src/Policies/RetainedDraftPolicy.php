@@ -40,10 +40,10 @@ final readonly class RetainedDraftPolicy implements Policy
     private function decide(Actor $caller, RetainedDraft $draft): Response
     {
         $administers = $this->gate->forUser($caller)->allows(AccessType::AdministerDocuments->ability(), Document::class);
-        $isOwnSession = $this->provenance->isFromCurrentSession($draft);
+        $isKeepingSession = $this->provenance->isFromCurrentSession($draft);
         $isChildSession = $this->provenance->isFromEndedChildSession($draft, ActorReference::of($caller));
 
-        if ($administers || $isOwnSession || $isChildSession) {
+        if ($administers || $isKeepingSession || $isChildSession) {
             return Response::allow();
         }
 

@@ -31,9 +31,9 @@ final readonly class SkillRead implements RecordedChange, SkillEvent, SkillSessi
     ) {}
 
     /**
-     * Whether the recipient may be shown this read: it is still kept, and it is the recipient's own.
+     * Whether this read is still kept and was made by the agent of this recipient.
      */
-    public function admitsRecipient(ActorReference $recipient): bool
+    public function isReadBy(ActorReference $recipient): bool
     {
         $entry = $this->origin->permissionSubject;
 

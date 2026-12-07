@@ -92,7 +92,6 @@ readonly defaultModel: string | null,
 readonly preferredDriver: string | null,
 };
 export type PolicyOriginType = 'global_default' | 'project_type' | 'profile';
-export type ProfileChangeType = 'added' | 'changed' | 'unchanged';
 export type SignInAttemptData = {
 id: string,
 driver: string,

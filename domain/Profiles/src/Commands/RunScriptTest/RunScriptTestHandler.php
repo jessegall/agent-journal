@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace Domain\Profiles\Commands\RunScriptTest;
 
 use App\Bus\Contracts\CommandHandler;
-use Domain\Scripts\Support\ScriptTestStart;
-use Domain\Scripts\Drivers\ScriptTest\ScriptRecordingStore;
+use App\Sessions\Contracts\AgentProfileReader;
 use App\Sessions\Data\ProfileSnapshot;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
+use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileDraft;
@@ -17,15 +21,11 @@ use Domain\Profiles\Resolvers\Scopes\ProfileDraftScope;
 use Domain\Scripts\Contracts\ScriptChecker;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Data\ScriptTestRunReceipt;
+use Domain\Scripts\Drivers\ScriptTest\ScriptRecordingStore;
 use Domain\Scripts\Models\ScriptTestRun;
 use Domain\Scripts\Support\Rehearsal\ScriptEventFactory;
 use Domain\Scripts\Support\ScriptExampleLibrary;
-use App\Sessions\Contracts\AgentProfileReader;
-use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Load;
-use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
+use Domain\Scripts\Support\ScriptTestStart;
 
 // ----------[ Scopes ]----------
 
@@ -102,10 +102,11 @@ final readonly class RunScriptTestHandler implements CommandHandler
             }
         }
 
+        $draftResource = $draft->asResource();
         $start = new ScriptTestStart(
             $snapshot->key->key,
             $snapshot->revision,
-            $draft->working_version,
+            $draftResource->workingVersion,
             $source,
             $compiled,
             $scenario,

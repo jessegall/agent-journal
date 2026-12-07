@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Domain\Scripts\Tests\Machinery;
+namespace Tests\Machinery\Scripts;
 
 use App\Agents\Contracts\EditorInboxReader;
 use App\Domains\ScriptCatalogue;
 use App\Sessions\Contracts\AgentProfileReader;
 use App\States\Contracts\ScriptMomentRunner;
-use Domain\Scripts\Tests\TestCase;
+use Tests\TestCase;
 use Illuminate\Support\Facades\Route;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 
 #[TestsMachinery(ScriptCatalogue::class)]
-final class ScriptsDisabledTest extends TestCase
+final class ScriptCatalogueTest extends TestCase
 {
     protected static function bootedDomains(): array
     {

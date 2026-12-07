@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Unit\Search;
 
 use App\Access\Contracts\ReadGrant;
+use App\Access\Data\ScopedRead;
+use App\Access\Data\SessionAuthorization;
+use App\Access\Enums\AuthorizationType;
 use App\Access\Exceptions\ReadGrantRefused;
 use App\Actors\ActorReference;
-use App\Access\Data\SessionAuthorization;
-use App\Access\Data\ScopedRead;
-use App\Access\Enums\AuthorizationType;
 use App\Search\Dtos\SearchReader;
 use App\Search\Enums\SearchSurface;
 use App\Shell\Dtos\AllowedNameList;
@@ -93,7 +93,6 @@ final class TaskSearchAccessTest extends TestCase
 
         $constraints = $access->constraints($user);
 
-        $this->assertTrue($access->canUserSearch($user->actor));
         $this->assertTrue($constraints->recordIds->admits(self::TASK_A));
         $this->assertTrue($constraints->recordIds->admits(self::TASK_B));
         $this->assertTrue($access->admitsOpen($user, self::TASK_B));

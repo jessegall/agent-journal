@@ -6,6 +6,7 @@ namespace App\Agents\Exceptions;
 
 use App\Bus\Contracts\CommandRefusal;
 use App\Drivers\DriverKey;
+use App\Sessions\Exceptions\ProfileRetired;
 use App\Sessions\Support\StartProfileKey;
 use App\Sharing\Contracts\Refusals\CodedRefusal;
 use App\States\Engine\Enums\RefusalCode;
@@ -58,6 +59,11 @@ final class StartRefused extends RuntimeException implements CodedRefusal, Comma
     public static function accountOfOtherDriver(string $account, string $driver): self
     {
         return new self("The account {$account} is not an account of {$driver}.");
+    }
+
+    public static function forRetiredProfile(ProfileRetired $retired): self
+    {
+        return new self($retired->getMessage(), previous: $retired);
     }
 
     public static function retiredProfileRevision(StartProfileKey $profile, int $revision): self

@@ -7,7 +7,7 @@ import { RecordMenuTargetData } from '../shell';
 import { SetupOptionData } from '../setups';
 import { LoginInput } from '../web';
 export type AccessRuleType = 'explicit_denial' | 'protected_path' | 'unclassified' | 'operation_grant' | 'scope_grant' | 'not_granted';
-export type AccessType = 'read' | 'search' | 'create' | 'edit' | 'delete' | 'execute' | 'test' | 'build' | 'network' | 'publish' | 'delegate' | 'admin' | 'inspect_agent_cleanup' | 'create_agent_cleanup' | 'change_agent_cleanup' | 'run_agent_cleanup' | 'control_agent_terminal' | 'configure_agent_dispatch' | 'take_assignment' | 'administer_documents' | 'read_messages' | 'send_messages' | 'mark_messages_read' | 'pin_messages' | 'change_dock' | 'record_presence' | 'change_start_waits' | 'read_all_messages' | 'administer_messages' | 'configure_agent_start' | 'administer_profiles' | 'request_share' | 'create_shares' | 'edit_shares' | 'configure_processes' | 'administer_processes' | 'verify_restored_output' | 'create_skills' | 'edit_skills' | 'start_task_run' | 'change_task_run' | 'change_shell_request' | 'answer_question';
+export type AccessType = 'read' | 'search' | 'create' | 'edit' | 'delete' | 'execute' | 'test' | 'build' | 'network' | 'publish' | 'delegate' | 'admin' | 'inspect_agent_cleanup' | 'create_agent_cleanup' | 'change_agent_cleanup' | 'run_agent_cleanup' | 'control_agent_terminal' | 'configure_agent_dispatch' | 'take_assignment' | 'administer_documents' | 'read_messages' | 'send_messages' | 'mark_messages_read' | 'pin_messages' | 'change_dock' | 'record_presence' | 'change_start_waits' | 'read_all_messages' | 'administer_messages' | 'configure_agent_start' | 'administer_profiles' | 'request_share' | 'create_shares' | 'edit_shares' | 'configure_processes' | 'administer_processes' | 'verify_restored_output' | 'create_skills' | 'edit_skills' | 'start_task_run' | 'change_task_run' | 'change_shell_request' | 'answer_question' | 'approve_rule' | 'retire_skills';
 export type AccountListItemData = {
 readonly account: AccountSummaryData,
 readonly key: string,
@@ -436,10 +436,6 @@ readonly configure: GatewayConfigureSectionData,
 title?: string | null,
 };
 export type GenerationStatus = 'ready' | 'failed' | 'retired';
-export type GivenSkill = {
-readonly skill: SkillItem,
-readonly access: SkillAccess,
-};
 export type GlobalGroupResource = {
 readonly id: string,
 readonly name: string,
@@ -887,26 +883,6 @@ startedAt: string | null,
 endedAt: string | null,
 };
 export type ProfileAudience = 'anyone' | 'owner' | 'coordinator' | 'writable';
-export type ProfileDraftResource = {
-readonly id: string,
-readonly profileKey: string,
-readonly revision: number,
-readonly workingVersion: number,
-readonly currentRevisionId: string | null,
-readonly createdAt: string | null,
-readonly updatedAt: string | null,
-readonly settingsVersion: number,
-readonly baseActiveRevision: number | null,
-readonly settingsDraft: ProfileSettingsData | null,
-};
-export type ProfileDraftRevisionResource = {
-readonly id: string,
-readonly profileKey: string,
-readonly revision: number,
-readonly createdAt: string,
-authorType: string,
-authorId: string,
-};
 export type ProfileDriverChoice = {
 readonly key: string,
 readonly label: string,
@@ -924,44 +900,11 @@ readonly drivers: ProfileDriverDefault[],
 export type ProfileDriverPreference = {
 readonly driver: string | null,
 };
-export type ProfilePageTargetData = {
-readonly key: string,
-readonly label: string,
-readonly description: string,
-readonly isRetired: boolean,
-readonly type: string | null,
-readonly tier: string | null,
-readonly tierDescription: string | null,
-readonly preferredDriver: string | null,
-readonly rules?: ProfileRuleGroupResult,
-readonly script: string | null,
-};
 export type ProfileResource = {
 readonly key: string,
 readonly label: string,
 readonly description: string,
 readonly driverDefaults?: ProfileDriverDefaultSet,
-};
-export type ProfileRevisionResource = {
-readonly id: string,
-readonly profileId: string,
-readonly revision: number,
-readonly instructions: string | null,
-readonly preferredTier: ModelTier,
-readonly messageWork: ReaderAction | null,
-readonly createdAt: string,
-readonly label: string | null,
-readonly description: string | null,
-authorType: string,
-authorId: string,
-};
-export type ProfileRevisionRetirementResource = {
-readonly profileKey: string,
-readonly profileRevision: number,
-readonly retiredAt: string,
-id: string,
-createdAt: string | null,
-updatedAt: string | null,
 };
 export type ProfileRule = {
 readonly number: number,
@@ -974,38 +917,6 @@ readonly rules: ProfileRule[],
 export type ProfileRuleGroupResult = {
 readonly groups: ProfileRuleGroup[],
 readonly isRead: boolean,
-};
-export type ProfileSettingsData = {
-readonly label: string,
-readonly description: string,
-readonly defaults: ProfileDriverDefaultSet,
-readonly grants: PolicyGrant[],
-readonly skills: ProfileSkillChange[],
-readonly preferredTier: ModelTier | null,
-readonly preferredDriver: ProfileDriverPreference | null,
-};
-export type ProfileSettingsEditorData = {
-readonly settingsVersion: number,
-readonly activeRevision: number,
-readonly baseActiveRevision: number | null,
-readonly settings: ProfileSettingsData,
-readonly drivers: ProfileDriverChoice[],
-readonly grantChoices: PolicyGrant[],
-readonly save: FormData,
-readonly apply: FormData,
-readonly scriptAddress: string,
-readonly activeSettings: ProfileSettingsData,
-readonly isBuiltIn: boolean,
-readonly tiers: Record<string, string>,
-};
-export type ProfileSkillChange = {
-readonly skill: string,
-readonly expected: SkillAccess,
-readonly access: SkillAccess,
-};
-export type ProfileSkillList = {
-readonly given: GivenSkill[],
-readonly addable: SkillItem[],
 };
 export type ProfileSkillResource = {
 readonly profileId: string,

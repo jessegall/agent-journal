@@ -9,13 +9,13 @@ use App\Http\Requests\Skills\SkillsRequest;
 use App\Http\View\Skills\SkillItemBuilder;
 use App\Http\View\Skills\SkillPageTargetData;
 use App\Http\View\Skills\SkillProfileAccess;
-use App\Sessions\Contracts\ProfileSettingsReader;
-use App\Skills\Support\ProfileSkillChoiceList;
 use App\Resolvers\Skills\DisabledSkillResolver;
+use App\Sessions\Contracts\ProfileSettingsReader;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\FrontMatter;
+use App\Skills\Support\ProfileSkillChoiceList;
 use App\Support\MarkdownText;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -65,7 +65,7 @@ final class SkillPageTargetResolver extends PageDataResolver
 
     private function profileAccessOf(ProfileSkillChoiceList $choice, SkillKey $key): SkillProfileAccess
     {
-        $access = $choice->accessTo($key);
+        $access = $choice->accesses[$key->key] ?? SkillAccess::Access;
 
         return new SkillProfileAccess($choice->profile->key, $choice->profile->label, $access);
     }

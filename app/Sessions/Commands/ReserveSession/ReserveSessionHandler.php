@@ -9,12 +9,15 @@ use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Bus\AdvisoryLock;
 use App\Bus\Contracts\CommandHandler;
-use App\Sessions\Support\StartProfilePin;
 use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Contracts\AgentProfileReader;
+use App\Sessions\Data\ProfileSnapshot;
 use App\Sessions\Dtos\SessionOptions;
 use App\Sessions\Dtos\StartPolicy;
 use App\Sessions\Exceptions\AgentNotAvailable;
+use App\Sessions\Exceptions\ProfileRetired;
+use App\Sessions\Support\StartProfileKey;
+use App\Sessions\Support\StartProfilePin;
 use Closure;
 
 /**
@@ -50,7 +53,7 @@ final readonly class ReserveSessionHandler implements CommandHandler
     private function reserve(Agent $agent, SessionOptions $options): AgentSession
     {
         $key = $agent->profile_key;
-        $profile = $this->profiles->snapshotFor($key);
+        $profile = $this->profileForStart($key);
         $revision = $profile->revision;
 
         if ($this->profiles->isRevisionRetired($key, $revision)) {
@@ -61,6 +64,15 @@ final readonly class ReserveSessionHandler implements CommandHandler
         $policy = $profile->start->startPolicyOf($key, $revision);
 
         return $this->lockForStart($agent, fn (): AgentSession => $this->opened($agent, $options, $pin, $policy));
+    }
+
+    private function profileForStart(StartProfileKey $key): ProfileSnapshot
+    {
+        try {
+            return $this->profiles->snapshotFor($key);
+        } catch (ProfileRetired $retired) {
+            throw StartRefused::forRetiredProfile($retired);
+        }
     }
 
     /**

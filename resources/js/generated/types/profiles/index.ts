@@ -1,5 +1,10 @@
+import { ModelTier, ReaderAction, ListPageLayoutData, FormData, PagePanelData, ProfileDriverChoice, PolicyGrant, SkillAccess, ProfileRuleGroupResult, SkillItem, ProfileDriverDefaultSet, ProfileDriverPreference } from '../core';
 import { StepStatus, ScriptTemplateChoiceList, ScriptTestPanelData, ScriptKeywordData, ScriptObjectData, NamedCommand, ScriptDiagnostic, FlowGraphData } from '../scripts';
-import { ListPageLayoutData, ProfilePageTargetData, ProfileSkillList, ProfileSettingsEditorData, FormData, PagePanelData } from '../core';
+export type GivenSkill = {
+readonly skill: SkillItem,
+readonly access: SkillAccess,
+};
+export type ProfileChangeType = 'added' | 'changed' | 'unchanged';
 export type ProfileDraftData = {
 readonly profile: string,
 readonly revision: number,
@@ -11,6 +16,26 @@ readonly catalogueDigest: string,
 readonly flowchart: FlowGraphData | null,
 readonly workingVersion: number,
 };
+export type ProfileDraftResource = {
+readonly id: string,
+readonly profileKey: string,
+readonly revision: number,
+readonly workingVersion: number,
+readonly currentRevisionId: string | null,
+readonly createdAt: string | null,
+readonly updatedAt: string | null,
+readonly settingsVersion: number,
+readonly baseActiveRevision: number | null,
+readonly settingsDraft: ProfileSettingsData | null,
+};
+export type ProfileDraftRevisionResource = {
+readonly id: string,
+readonly profileKey: string,
+readonly revision: number,
+readonly createdAt: string,
+authorType: string,
+authorId: string,
+};
 export type ProfileLanguageData = {
 readonly keywords: ScriptKeywordData[],
 readonly objects: ScriptObjectData[],
@@ -18,6 +43,39 @@ readonly catalogueDigest: string,
 readonly events: Record<string, string[]>,
 readonly hooks: Record<string, string[]>,
 readonly commands: Record<string, string[]>,
+};
+export type ProfilePageTargetData = {
+readonly key: string,
+readonly label: string,
+readonly description: string,
+readonly isRetired: boolean,
+readonly type: string | null,
+readonly tier: string | null,
+readonly tierDescription: string | null,
+readonly preferredDriver: string | null,
+readonly rules?: ProfileRuleGroupResult,
+readonly script: string | null,
+};
+export type ProfileRevisionResource = {
+readonly id: string,
+readonly profileId: string,
+readonly revision: number,
+readonly instructions: string | null,
+readonly preferredTier: ModelTier,
+readonly messageWork: ReaderAction | null,
+readonly createdAt: string,
+readonly label: string | null,
+readonly description: string | null,
+authorType: string,
+authorId: string,
+};
+export type ProfileRevisionRetirementResource = {
+readonly profileKey: string,
+readonly profileRevision: number,
+readonly retiredAt: string,
+id: string,
+createdAt: string | null,
+updatedAt: string | null,
 };
 export type ProfileRunData = {
 readonly id: string,
@@ -66,6 +124,29 @@ readonly templates?: ScriptTemplateChoiceList,
 readonly tests: ScriptTestPanelData,
 title?: string | null,
 };
+export type ProfileSettingsData = {
+readonly label: string,
+readonly description: string,
+readonly defaults: ProfileDriverDefaultSet,
+readonly grants: PolicyGrant[],
+readonly skills: ProfileSkillChange[],
+readonly preferredTier: ModelTier | null,
+readonly preferredDriver: ProfileDriverPreference | null,
+};
+export type ProfileSettingsEditorData = {
+readonly settingsVersion: number,
+readonly activeRevision: number,
+readonly baseActiveRevision: number | null,
+readonly settings: ProfileSettingsData,
+readonly drivers: ProfileDriverChoice[],
+readonly grantChoices: PolicyGrant[],
+readonly save: FormData,
+readonly apply: FormData,
+readonly scriptAddress: string,
+readonly activeSettings: ProfileSettingsData,
+readonly isBuiltIn: boolean,
+readonly tiers: Record<string, string>,
+};
 export type ProfileShowPage = {
 texts: Record<string, string>,
 target: ProfilePageTargetData,
@@ -73,6 +154,15 @@ skills?: ProfileSkillList,
 editor?: ProfileSettingsEditorData,
 layout: ListPageLayoutData,
 title?: string | null,
+};
+export type ProfileSkillChange = {
+readonly skill: string,
+readonly expected: SkillAccess,
+readonly access: SkillAccess,
+};
+export type ProfileSkillList = {
+readonly given: GivenSkill[],
+readonly addable: SkillItem[],
 };
 export type ProfileStepData = {
 readonly step: string,

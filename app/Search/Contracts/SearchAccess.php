@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Search\Contracts;
 
-use App\Actors\ActorReference;
 use App\Search\Data\OpenAction;
 use App\Search\Data\RecordLocation;
 use App\Search\Dtos\AdmittedConstraint;
@@ -21,11 +20,6 @@ interface SearchAccess
      * The read an agent's grant must allow for the source to be eligible, such as tasks_read.
      */
     public function agentRead(): ReadRequest;
-
-    /**
-     * Whether the user may search this source.
-     */
-    public function canUserSearch(ActorReference $user): bool;
 
     /**
      * What the reader's grant admits, compiled once for a batch from the real principal.

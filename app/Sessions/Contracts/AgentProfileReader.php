@@ -18,6 +18,7 @@ interface AgentProfileReader
 {
     /**
      * @throws ProfileMissing when no current profile has this key
+     * @throws ProfileRetired when the profile is retired
      */
     public function snapshotFor(StartProfileKey $key): ProfileSnapshot;
 

@@ -65,7 +65,7 @@ trait ArrangesProfiles
 
     public function activatedSavedProfile(ProfileProposal $proposal, string ...$versions): self
     {
-        $expectation = DraftExpectation::fromOptions($versions);
+        $expectation = DraftExpectation::fromOptions(array_values($versions));
 
         return $this->activatedProfile($proposal, $expectation);
     }
@@ -83,7 +83,14 @@ trait ArrangesProfiles
     /** @return list<string> */
     public function activeProfileKeys(): array
     {
-        return ProfileResolver::current()->many()->resolve()->pluck('key.key')->all();
+        $profiles = ProfileResolver::current()->many()->resolve();
+        $keys = [];
+
+        foreach ($profiles as $profile) {
+            $keys[] = $profile->key->key;
+        }
+
+        return $keys;
     }
 
     public function listedProfileCount(): int

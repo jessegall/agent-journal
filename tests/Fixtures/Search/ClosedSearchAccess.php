@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Search;
 
-use App\Actors\ActorReference;
 use App\Search\Contracts\SearchAccess;
 use App\Search\Data\OpenAction;
 use App\Search\Data\RecordLocation;
@@ -13,18 +12,13 @@ use App\Search\Dtos\SearchReader;
 use App\Support\Reads\Data\ReadRequest;
 
 /**
- * A search policy that asks agents for logs_read and lets no signed-in user search.
+ * A search policy that asks agents for logs_read and opens its records only for agents.
  */
 final class ClosedSearchAccess implements SearchAccess
 {
     public function agentRead(): ReadRequest
     {
         return ReadRequest::forDiscovery('logs_read');
-    }
-
-    public function canUserSearch(ActorReference $user): bool
-    {
-        return false;
     }
 
     public function constraints(SearchReader $reader): AdmittedConstraint

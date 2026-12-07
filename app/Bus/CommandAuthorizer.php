@@ -14,6 +14,7 @@ use App\Support\Resolver\Contracts\Resolver;
 use App\Support\Resolver\ResolverFactory;
 use Closure;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Auth\Access\Gate;
 
@@ -49,7 +50,9 @@ final readonly class CommandAuthorizer
 
         if (! self::needsRecord($authorize) && $this->isChecked($call->name(), $authorize)) {
             $command = $call->command();
-            $this->authorizeOn($command->actor(), $authorize, $model, ...self::argumentsOf($command, $authorize));
+            $arguments = self::argumentsOf($command, $authorize);
+            $decision = $this->decisionOn($command->actor(), $authorize, $model, ...$arguments);
+            self::enforce($decision, $authorize);
         }
 
         return $call->authorizedOn($model);
@@ -99,18 +102,35 @@ final readonly class CommandAuthorizer
         $reader = ResolverFactory::recordReaderOf($handler, $authorize->policy::model())->get();
         $record = $readers[$reader]->resolve();
 
-        $this->authorizeOn($command->actor(), $authorize, $record);
+        $decision = $this->decisionOn($command->actor(), $authorize, $record);
+        self::enforce($decision, $authorize);
     }
 
     /**
+     * The Gate's answer on whether the actor may take the declared access on the subject.
+     *
      * @param  object|class-string  $subject
+     */
+    private function decisionOn(
+        Actor $actor,
+        Authorize $authorize,
+        object|string $subject,
+        mixed ...$arguments,
+    ): Response {
+        $ability = $authorize->access->ability();
+
+        return $this->gate->forUser($actor)->inspect($ability, [$subject, ...$arguments]);
+    }
+
+    /**
+     * Enforces the decision: a refusal becomes the journal's refusal of that access on the policy's model.
      *
      * @throws ActorNotAllowed
      */
-    private function authorizeOn(Actor $actor, Authorize $authorize, object|string $subject, mixed ...$arguments): void
+    private static function enforce(Response $decision, Authorize $authorize): void
     {
         try {
-            $this->gate->forUser($actor)->authorize($authorize->access->ability(), [$subject, ...$arguments]);
+            $decision->authorize();
         } catch (AuthorizationException $denial) {
             $model = class_basename($authorize->policy::model());
 

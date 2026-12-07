@@ -6647,10 +6647,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "96b1d28c0d79aaa1a18338700b6763bd7770c261",
-        "old_path": "domain/Profiles/src/Support/Casts/ProfileBaseCast.php",
-        "old_class": "Domain\\Profiles\\Support\\Casts\\ProfileBaseCast",
-        "final_path": "domain/Profiles/src/Support/Casts/ProfileBaseCast.php",
-        "final_class": "Domain\\Profiles\\Support\\Casts\\ProfileBaseCast",
+        "old_path": "app/Profiles/Support/Casts/ProfileBaseCast.php",
+        "old_class": "App\\Profiles\\Support\\Casts\\ProfileBaseCast",
+        "final_path": "app/Profiles/Support/Casts/ProfileBaseCast.php",
+        "final_class": "App\\Profiles\\Support\\Casts\\ProfileBaseCast",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -34982,10 +34982,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "762bf3abee079437595c0e5dbb948d674923212a",
-        "old_path": "app/Sessions/Exceptions/BuiltInProfileMissing.php",
-        "old_class": "App\\Sessions\\Exceptions\\BuiltInProfileMissing",
-        "final_path": "app/Sessions/Exceptions/BuiltInProfileMissing.php",
-        "final_class": "App\\Sessions\\Exceptions\\BuiltInProfileMissing",
+        "old_path": "app/Profiles/Exceptions/BuiltInProfileMissing.php",
+        "old_class": "App\\Profiles\\Exceptions\\BuiltInProfileMissing",
+        "final_path": "app/Profiles/Exceptions/BuiltInProfileMissing.php",
+        "final_class": "App\\Profiles\\Exceptions\\BuiltInProfileMissing",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -37566,10 +37566,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "05d6428b6803c5ef114e072b0980be48e238bff7",
-        "old_path": "app/Access/Exceptions/GrantNotRefused.php",
-        "old_class": "App\\Access\\Exceptions\\GrantNotRefused",
-        "final_path": "app/Access/Exceptions/GrantNotRefused.php",
-        "final_class": "App\\Access\\Exceptions\\GrantNotRefused",
+        "old_path": "app/Profiles/Exceptions/GrantNotRefused.php",
+        "old_class": "App\\Profiles\\Exceptions\\GrantNotRefused",
+        "final_path": "app/Profiles/Exceptions/GrantNotRefused.php",
+        "final_class": "App\\Profiles\\Exceptions\\GrantNotRefused",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -39979,10 +39979,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "4b940fd38b28b4480c2c09116ef0440eb05ec7e2",
-        "old_path": "app/Sessions/Exceptions/ProfileFieldUnknown.php",
-        "old_class": "App\\Sessions\\Exceptions\\ProfileFieldUnknown",
-        "final_path": "app/Sessions/Exceptions/ProfileFieldUnknown.php",
-        "final_class": "App\\Sessions\\Exceptions\\ProfileFieldUnknown",
+        "old_path": "app/Profiles/Exceptions/ProfileFieldUnknown.php",
+        "old_class": "App\\Profiles\\Exceptions\\ProfileFieldUnknown",
+        "final_path": "app/Profiles/Exceptions/ProfileFieldUnknown.php",
+        "final_class": "App\\Profiles\\Exceptions\\ProfileFieldUnknown",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -39998,10 +39998,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "590162cd786d19977d3174ae71610637243f8d9b",
-        "old_path": "app/Sessions/Exceptions/ProfileKeyInvalid.php",
-        "old_class": "App\\Sessions\\Exceptions\\ProfileKeyInvalid",
-        "final_path": "app/Sessions/Exceptions/ProfileKeyInvalid.php",
-        "final_class": "App\\Sessions\\Exceptions\\ProfileKeyInvalid",
+        "old_path": "app/Profiles/Exceptions/ProfileKeyInvalid.php",
+        "old_class": "App\\Profiles\\Exceptions\\ProfileKeyInvalid",
+        "final_path": "app/Profiles/Exceptions/ProfileKeyInvalid.php",
+        "final_class": "App\\Profiles\\Exceptions\\ProfileKeyInvalid",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -40017,10 +40017,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "f4718106a4594b95f36d7e1d5f93b2b8820f68fe",
-        "old_path": "app/Sessions/Exceptions/ProfileMissing.php",
-        "old_class": "App\\Sessions\\Exceptions\\ProfileMissing",
-        "final_path": "app/Sessions/Exceptions/ProfileMissing.php",
-        "final_class": "App\\Sessions\\Exceptions\\ProfileMissing",
+        "old_path": "app/Profiles/Exceptions/ProfileMissing.php",
+        "old_class": "App\\Profiles\\Exceptions\\ProfileMissing",
+        "final_path": "app/Profiles/Exceptions/ProfileMissing.php",
+        "final_class": "App\\Profiles\\Exceptions\\ProfileMissing",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -40036,10 +40036,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "ab6a058a8b1cabb35ee9778b74d1d4dfc20cf7be",
-        "old_path": "app/Access/Exceptions/ProfilePolicyRefused.php",
-        "old_class": "App\\Access\\Exceptions\\ProfilePolicyRefused",
-        "final_path": "app/Access/Exceptions/ProfilePolicyRefused.php",
-        "final_class": "App\\Access\\Exceptions\\ProfilePolicyRefused",
+        "old_path": "app/Profiles/Exceptions/ProfilePolicyRefused.php",
+        "old_class": "App\\Profiles\\Exceptions\\ProfilePolicyRefused",
+        "final_path": "app/Profiles/Exceptions/ProfilePolicyRefused.php",
+        "final_class": "App\\Profiles\\Exceptions\\ProfilePolicyRefused",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -40055,10 +40055,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "144078c42ffd92b14af0c93197d62becd75c38dd",
-        "old_path": "domain/Profiles/src/Exceptions/ProfileProposalRefused.php",
-        "old_class": "Domain\\Profiles\\Exceptions\\ProfileProposalRefused",
-        "final_path": "domain/Profiles/src/Exceptions/ProfileProposalRefused.php",
-        "final_class": "Domain\\Profiles\\Exceptions\\ProfileProposalRefused",
+        "old_path": "app/Profiles/Exceptions/ProfileProposalRefused.php",
+        "old_class": "App\\Profiles\\Exceptions\\ProfileProposalRefused",
+        "final_path": "app/Profiles/Exceptions/ProfileProposalRefused.php",
+        "final_class": "App\\Profiles\\Exceptions\\ProfileProposalRefused",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -40093,10 +40093,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "a2e3a75709fa38867002250bf18ea8f0fbecbe40",
-        "old_path": "domain/Profiles/src/Exceptions/ProfileRevisionImmutable.php",
-        "old_class": "Domain\\Profiles\\Exceptions\\ProfileRevisionImmutable",
-        "final_path": "domain/Profiles/src/Exceptions/ProfileRevisionImmutable.php",
-        "final_class": "Domain\\Profiles\\Exceptions\\ProfileRevisionImmutable",
+        "old_path": "app/Profiles/Exceptions/ProfileRevisionImmutable.php",
+        "old_class": "App\\Profiles\\Exceptions\\ProfileRevisionImmutable",
+        "final_path": "app/Profiles/Exceptions/ProfileRevisionImmutable.php",
+        "final_class": "App\\Profiles\\Exceptions\\ProfileRevisionImmutable",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -51411,10 +51411,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "0f1f72907440ba57f11e396dffbcad191cb69e50",
-        "old_path": "domain/Profiles/src/Concerns/PreventsRevisionUpdates.php",
-        "old_class": "Domain\\Profiles\\Concerns\\PreventsRevisionUpdates",
-        "final_path": "domain/Profiles/src/Concerns/PreventsRevisionUpdates.php",
-        "final_class": "Domain\\Profiles\\Concerns\\PreventsRevisionUpdates",
+        "old_path": "app/Profiles/Concerns/PreventsRevisionUpdates.php",
+        "old_class": "App\\Profiles\\Concerns\\PreventsRevisionUpdates",
+        "final_path": "app/Profiles/Concerns/PreventsRevisionUpdates.php",
+        "final_class": "App\\Profiles\\Concerns\\PreventsRevisionUpdates",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -64035,8 +64035,8 @@
         "blob": "e6dcf5015352901955a162b776fce8dc84bb47c0",
         "old_path": "app/Profiles/Pages/ProfilesPages.php",
         "old_class": "App\\Profiles\\Pages\\ProfilesPages",
-        "final_path": "app/Http/Declarations/AccountPageCatalogue.php",
-        "final_class": "App\\Http\\Declarations\\AccountPageCatalogue",
+        "final_path": "app/Http/Declarations/ProfilePageCatalogue.php",
+        "final_class": "App\\Http\\Declarations\\ProfilePageCatalogue",
         "status": "move",
         "kind": "class",
         "generator": {
@@ -64054,8 +64054,8 @@
         "blob": "de8c47c0d9aa81aadc6ab92d206c9d164588f0cf",
         "old_path": "app/Profiles/Providers/ProfilesServiceProvider.php",
         "old_class": "App\\Profiles\\Providers\\ProfilesServiceProvider",
-        "final_path": "app/Providers/StartPolicyServiceProvider.php",
-        "final_class": "App\\Providers\\StartPolicyServiceProvider",
+        "final_path": "app/Providers/ProfilesServiceProvider.php",
+        "final_class": "App\\Providers\\ProfilesServiceProvider",
         "status": "move",
         "kind": "class",
         "generator": {
@@ -73774,10 +73774,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "08f0fabc75f494e2e9f6d5fc1891c5e5f3b44732",
-        "old_path": "domain/Profiles/src/Support/BaseOverride.php",
-        "old_class": "Domain\\Profiles\\Support\\BaseOverride",
-        "final_path": "domain/Profiles/src/Support/BaseOverride.php",
-        "final_class": "Domain\\Profiles\\Support\\BaseOverride",
+        "old_path": "app/Profiles/BaseOverride.php",
+        "old_class": "App\\Profiles\\BaseOverride",
+        "final_path": "app/Profiles/BaseOverride.php",
+        "final_class": "App\\Profiles\\BaseOverride",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -73945,10 +73945,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "acb122b873c213fcc767d32fa7798f80c059fe6c",
-        "old_path": "app/Access/BuiltInAuthorizationCatalogue.php",
-        "old_class": "App\\Access\\BuiltInAuthorizationCatalogue",
-        "final_path": "app/Access/BuiltInAuthorizationCatalogue.php",
-        "final_class": "App\\Access\\BuiltInAuthorizationCatalogue",
+        "old_path": "app/Profiles/BuiltInAuthorizationCatalogue.php",
+        "old_class": "App\\Profiles\\BuiltInAuthorizationCatalogue",
+        "final_path": "app/Profiles/BuiltInAuthorizationCatalogue.php",
+        "final_class": "App\\Profiles\\BuiltInAuthorizationCatalogue",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -74002,10 +74002,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "e74fbabbdd3247440f9eafc7c6b8903f9dee16b6",
-        "old_path": "domain/Profiles/src/Support/BuiltInProfileCatalogue.php",
-        "old_class": "Domain\\Profiles\\Support\\BuiltInProfileCatalogue",
-        "final_path": "domain/Profiles/src/Support/BuiltInProfileCatalogue.php",
-        "final_class": "Domain\\Profiles\\Support\\BuiltInProfileCatalogue",
+        "old_path": "app/Profiles/BuiltInProfileCatalogue.php",
+        "old_class": "App\\Profiles\\BuiltInProfileCatalogue",
+        "final_path": "app/Profiles/BuiltInProfileCatalogue.php",
+        "final_class": "App\\Profiles\\BuiltInProfileCatalogue",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -84319,10 +84319,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "3b24a64e10684c585612afd356027e1fece36165",
-        "old_path": "domain/Profiles/src/Support/OperationRule.php",
-        "old_class": "Domain\\Profiles\\Support\\OperationRule",
-        "final_path": "domain/Profiles/src/Support/OperationRule.php",
-        "final_class": "Domain\\Profiles\\Support\\OperationRule",
+        "old_path": "app/Profiles/OperationRule.php",
+        "old_class": "App\\Profiles\\OperationRule",
+        "final_path": "app/Profiles/OperationRule.php",
+        "final_class": "App\\Profiles\\OperationRule",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -84927,10 +84927,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "dfeb689ee4afbd322f123e6432c1ff8bec5fbf81",
-        "old_path": "domain/Profiles/src/Support/PolicyOverride.php",
-        "old_class": "Domain\\Profiles\\Support\\PolicyOverride",
-        "final_path": "domain/Profiles/src/Support/PolicyOverride.php",
-        "final_class": "Domain\\Profiles\\Support\\PolicyOverride",
+        "old_path": "app/Profiles/PolicyOverride.php",
+        "old_class": "App\\Profiles\\PolicyOverride",
+        "final_path": "app/Profiles/PolicyOverride.php",
+        "final_class": "App\\Profiles\\PolicyOverride",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -85706,10 +85706,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "b1d4397f847d27bccfa8128e1f8aab27ebd52758",
-        "old_path": "domain/Profiles/src/Support/ProposedProfile.php",
-        "old_class": "Domain\\Profiles\\Support\\ProposedProfile",
-        "final_path": "domain/Profiles/src/Support/ProposedProfile.php",
-        "final_class": "Domain\\Profiles\\Support\\ProposedProfile",
+        "old_path": "app/Profiles/ProposedProfile.php",
+        "old_class": "App\\Profiles\\ProposedProfile",
+        "final_path": "app/Profiles/ProposedProfile.php",
+        "final_class": "App\\Profiles\\ProposedProfile",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -87644,10 +87644,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "24b82cd0a3e2054ab22e54aee6d895fe442f667d",
-        "old_path": "domain/Profiles/src/Support/RootRule.php",
-        "old_class": "Domain\\Profiles\\Support\\RootRule",
-        "final_path": "domain/Profiles/src/Support/RootRule.php",
-        "final_class": "Domain\\Profiles\\Support\\RootRule",
+        "old_path": "app/Profiles/RootRule.php",
+        "old_class": "App\\Profiles\\RootRule",
+        "final_path": "app/Profiles/RootRule.php",
+        "final_class": "App\\Profiles\\RootRule",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -89905,10 +89905,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "01b45c4b007081b40326f252c97683e422803543",
-        "old_path": "domain/Profiles/src/Support/Skills/ProfilesSkill.php",
-        "old_class": "Domain\\Profiles\\Support\\Skills\\ProfilesSkill",
-        "final_path": "domain/Profiles/src/Support/Skills/ProfilesSkill.php",
-        "final_class": "Domain\\Profiles\\Support\\Skills\\ProfilesSkill",
+        "old_path": "app/Skills/Shipped/ProfilesSkill.php",
+        "old_class": "App\\Skills\\Shipped\\ProfilesSkill",
+        "final_path": "app/Skills/Shipped/ProfilesSkill.php",
+        "final_class": "App\\Skills\\Shipped\\ProfilesSkill",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -91216,10 +91216,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "c50f9ba1c1e9d7026a2ace64b84d727d284d1ae8",
-        "old_path": "app/Sessions/Support/StartProfilePin.php",
-        "old_class": "App\\Sessions\\Support\\StartProfilePin",
-        "final_path": "app/Sessions/Support/StartProfilePin.php",
-        "final_class": "App\\Sessions\\Support\\StartProfilePin",
+        "old_path": "app/Profiles/StartProfilePin.php",
+        "old_class": "App\\Profiles\\StartProfilePin",
+        "final_path": "app/Profiles/StartProfilePin.php",
+        "final_class": "App\\Profiles\\StartProfilePin",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -97477,10 +97477,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "f0391ad1b0a118d6b5e846c00ffab699fe1a248c",
-        "old_path": "app/Sessions/Data/FieldOrigin.php",
-        "old_class": "App\\Sessions\\Data\\FieldOrigin",
-        "final_path": "app/Sessions/Data/FieldOrigin.php",
-        "final_class": "App\\Sessions\\Data\\FieldOrigin",
+        "old_path": "app/Profiles/Data/FieldOrigin.php",
+        "old_class": "App\\Profiles\\Data\\FieldOrigin",
+        "final_path": "app/Profiles/Data/FieldOrigin.php",
+        "final_class": "App\\Profiles\\Data\\FieldOrigin",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -97724,10 +97724,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "f13f3806d5262dd8898d76212e3b2b7b4d69fb67",
-        "old_path": "app/Access/Data/HostAccess.php",
-        "old_class": "App\\Access\\Data\\HostAccess",
-        "final_path": "app/Access/Data/HostAccess.php",
-        "final_class": "App\\Access\\Data\\HostAccess",
+        "old_path": "app/Profiles/Data/HostAccess.php",
+        "old_class": "App\\Profiles\\Data\\HostAccess",
+        "final_path": "app/Profiles/Data/HostAccess.php",
+        "final_class": "App\\Profiles\\Data\\HostAccess",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -99130,10 +99130,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "82c9d0368ac369f632c5a01b7f4f33bd60d1b664",
-        "old_path": "app/Sessions/Data/ProfileBase.php",
-        "old_class": "App\\Sessions\\Data\\ProfileBase",
-        "final_path": "app/Sessions/Data/ProfileBase.php",
-        "final_class": "App\\Sessions\\Data\\ProfileBase",
+        "old_path": "app/Profiles/Data/ProfileBase.php",
+        "old_class": "App\\Profiles\\Data\\ProfileBase",
+        "final_path": "app/Profiles/Data/ProfileBase.php",
+        "final_class": "App\\Profiles\\Data\\ProfileBase",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -99188,9 +99188,9 @@
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "93544002667785a512153dd442a3327c24f183fc",
         "old_path": "app/Profiles/Data/ProfileKey.php",
-        "old_class": "App\\Sessions\\Support\\StartProfileKey",
+        "old_class": "App\\Profiles\\ProfileKey",
         "final_path": "app/Profiles/Data/ProfileKey.php",
-        "final_class": "App\\Sessions\\Support\\StartProfileKey",
+        "final_class": "App\\Profiles\\ProfileKey",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -99206,10 +99206,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "f604372d95a3af8dd5c495f2b317b1db799ecf51",
-        "old_path": "app/Sessions/Data/ProfileProvenance.php",
-        "old_class": "App\\Sessions\\Data\\ProfileProvenance",
-        "final_path": "app/Sessions/Data/ProfileProvenance.php",
-        "final_class": "App\\Sessions\\Data\\ProfileProvenance",
+        "old_path": "app/Profiles/Data/ProfileProvenance.php",
+        "old_class": "App\\Profiles\\Data\\ProfileProvenance",
+        "final_path": "app/Profiles/Data/ProfileProvenance.php",
+        "final_class": "App\\Profiles\\Data\\ProfileProvenance",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -99282,10 +99282,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "778548a97160481e2db2c2d606c0147d948f6b9d",
-        "old_path": "app/Sessions/Data/ProfileSnapshot.php",
-        "old_class": "App\\Sessions\\Data\\ProfileSnapshot",
-        "final_path": "app/Sessions/Data/ProfileSnapshot.php",
-        "final_class": "App\\Sessions\\Data\\ProfileSnapshot",
+        "old_path": "app/Profiles/Data/ProfileSnapshot.php",
+        "old_class": "App\\Profiles\\Data\\ProfileSnapshot",
+        "final_path": "app/Profiles/Data/ProfileSnapshot.php",
+        "final_class": "App\\Profiles\\Data\\ProfileSnapshot",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -99301,10 +99301,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "40ba9e05c827d59c5937f7cd8e957ec11cc16f7b",
-        "old_path": "app/Sessions/Data/ProfileStartPolicy.php",
-        "old_class": "App\\Sessions\\Data\\ProfileStartPolicy",
-        "final_path": "app/Sessions/Data/ProfileStartPolicy.php",
-        "final_class": "App\\Sessions\\Data\\ProfileStartPolicy",
+        "old_path": "app/Profiles/Data/ProfileStartPolicy.php",
+        "old_class": "App\\Profiles\\Data\\ProfileStartPolicy",
+        "final_path": "app/Profiles/Data/ProfileStartPolicy.php",
+        "final_class": "App\\Profiles\\Data\\ProfileStartPolicy",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -102417,10 +102417,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "cc0e051ac0892e079373cea41eb253eff5535844",
-        "old_path": "app/Access/Dtos/RefusedGrant.php",
-        "old_class": "App\\Access\\Dtos\\RefusedGrant",
-        "final_path": "app/Access/Dtos/RefusedGrant.php",
-        "final_class": "App\\Access\\Dtos\\RefusedGrant",
+        "old_path": "app/Profiles/Dtos/RefusedGrant.php",
+        "old_class": "App\\Profiles\\Dtos\\RefusedGrant",
+        "final_path": "app/Profiles/Dtos/RefusedGrant.php",
+        "final_class": "App\\Profiles\\Dtos\\RefusedGrant",
         "status": "stay",
         "kind": "class",
         "generator": {
