@@ -24,7 +24,6 @@ use PhpOption\Option;
  * @method ReaderRevisionResolver option(string $id)
  * @method ReaderRevisionResolver collection(string ...$ids)
  * @method ReaderRevisionResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection forShellRequest(string $requestId, int $limit)
  * @method ScopedRecordSelection forShellRequestWithId(string $requestId, string $readerId)
  */
 class ReaderRevisionResolver extends ModelResolver
@@ -35,16 +34,6 @@ class ReaderRevisionResolver extends ModelResolver
     public static function modelClass(): string
     {
         return ReaderRevision::class;
-    }
-
-    /**
-     * The request's reader revisions, at most the limit.
-     *
-     * @return ScopedRecordSelection<ReaderRevision>
-     */
-    protected static function scopeForShellRequest(string $requestId, int $limit): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofShellRequest($requestId)->limit($limit));
     }
 
     /**

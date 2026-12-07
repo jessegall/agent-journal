@@ -28,7 +28,6 @@ use PhpOption\Option;
  * @method RuleProposalResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection requestedBy(Project $project, ActorReference $author, string $requestId)
  * @method ScopedRecordSelection forShellRequest(string $requestId)
- * @method ScopedRecordSelection forShellRequestUpTo(string $requestId, int $limit)
  */
 class RuleProposalResolver extends ModelResolver
 {
@@ -63,15 +62,5 @@ class RuleProposalResolver extends ModelResolver
     protected static function scopeForShellRequest(string $requestId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofShellRequest($requestId));
-    }
-
-    /**
-     * The request's rule proposals, at most the limit.
-     *
-     * @return ScopedRecordSelection<RuleProposal>
-     */
-    protected static function scopeForShellRequestUpTo(string $requestId, int $limit): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofShellRequest($requestId)->limit($limit));
     }
 }
