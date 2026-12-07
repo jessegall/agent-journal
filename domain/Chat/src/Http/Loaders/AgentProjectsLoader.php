@@ -8,9 +8,7 @@ use App\Agents\Models\Agent;
 use App\Agents\Models\AgentProject;
 use App\Http\Pages\Projects\Resolvers\ProjectChoicesResolver;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Contracts\AgentCatalogue;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Data\AgentInput;
 use Domain\Chat\Data\AgentProjectsData;
 
@@ -22,13 +20,6 @@ final readonly class AgentProjectsLoader
 {
     public function __construct(
 
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private AgentSessionResolver $session,
-
-        // ----------[ Dependencies ]----------
-
         private ProjectChoicesResolver $choices,
         private AgentCatalogue $agents,
 
@@ -38,7 +29,7 @@ final readonly class AgentProjectsLoader
     {
         $this->agents->visibleAgent($input->agentId);
         $agent = AgentResolver::one($input->agentId)->resolve();
-        $session = $this->session->latestFor($agent->id)->optional()->resolve()->getOrElse(null);
+        $session = $agent->latestSession;
         $folderId = $session?->host_machine_folder_id;
         $assigned = $agent->projectRecords;
         $folder = $session?->hostMachineFolder;
