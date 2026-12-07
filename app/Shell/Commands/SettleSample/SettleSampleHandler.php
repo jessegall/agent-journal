@@ -49,7 +49,7 @@ final readonly class SettleSampleHandler implements CommandHandler
             throw SampleRefused::notReady($request->nextStep->command);
         }
 
-        $permit = $request->consumedSamplingPermitsNewestFirst()->firstOrFail();
+        $permit = $request->consumedSamplingPermitsNewestFirst->firstOrFail();
 
         $run = $this->run->ownedWithId($request->actor(), $permit->process_run_id)->one()->resolve();
 
