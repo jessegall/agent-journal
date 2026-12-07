@@ -7,11 +7,7 @@ namespace App\Resolvers\Records;
 use App\Records\Models\PendingFactDelivery;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use Carbon\CarbonImmutable;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The PendingFactDelivery records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -20,15 +16,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, PendingFactDelivery>
- *
- * @method PendingFactDeliveryResolver<PendingFactDelivery> one(string $id)
- * @method PendingFactDeliveryResolver<Option<PendingFactDelivery>> option(string $id)
- * @method PendingFactDeliveryResolver collection(string ...$ids)
- * @method PendingFactDeliveryResolver paginator(RecordPage $page, string ...$ids)
- * @method PendingFactDeliveryResolver<list<PendingFactDelivery>> due(list|null $ids, int $limit)
- *
- * @phpstan-method PendingFactDeliveryResolver<Collection<int, PendingFactDelivery>> collection(string ...$ids)
- * @phpstan-method PendingFactDeliveryResolver<LengthAwarePaginator<int, PendingFactDelivery>> paginator(RecordPage $page, string ...$ids)
  */
 class PendingFactDeliveryResolver extends ModelResolver
 {
@@ -46,7 +33,7 @@ class PendingFactDeliveryResolver extends ModelResolver
      * @param  list<string>|null  $ids
      * @return PendingFactDeliveryResolver<list<PendingFactDelivery>>
      */
-    protected static function scopeDue(array|null $ids, int $limit): self
+    public static function due(array|null $ids, int $limit): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readDue($query, $ids, $limit));
     }

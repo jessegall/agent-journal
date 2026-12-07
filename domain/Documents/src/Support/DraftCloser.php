@@ -71,7 +71,7 @@ final readonly class DraftCloser
      */
     public function closeEnded(DocumentDraft $draft): void
     {
-        $document = $this->document->forReferenceWithCurrentRevision($draft->document->number)->resolve();
+        $document = $this->document->forReferenceWithCurrentRevision($draft->document->number)->locked()->resolve();
         $stillHeld = $document->open_draft->filter(static fn (DocumentDraft $open) => $open->id === $draft->id);
 
         if ($stillHeld->isEmpty()) {
@@ -99,7 +99,7 @@ final readonly class DraftCloser
         Actor|null $closer,
         string|null $reason,
     ): CloseResult {
-        $document = $this->document->forReferenceWithCurrentRevision($target->documentKey())->resolve();
+        $document = $this->document->forReferenceWithCurrentRevision($target->documentKey())->locked()->resolve();
         $closed = $document->closeWithToken($target->token);
 
         if ($closed->isDefined()) {

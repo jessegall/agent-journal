@@ -9,11 +9,7 @@ use App\Sessions\Models\StopCheck;
 use App\Support\Eloquent\AgentSessionScope;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The StopCheck records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -22,16 +18,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, StopCheck>
- *
- * @method StopCheckResolver<StopCheck> one(string $id)
- * @method StopCheckResolver<Option<StopCheck>> option(string $id)
- * @method StopCheckResolver collection(string ...$ids)
- * @method StopCheckResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection forStop(StopIdentity $stop)
- * @method ScopedRecordSelection withIdAndResults(string $attemptId)
- *
- * @phpstan-method StopCheckResolver<Collection<int, StopCheck>> collection(string ...$ids)
- * @phpstan-method StopCheckResolver<LengthAwarePaginator<int, StopCheck>> paginator(RecordPage $page, string ...$ids)
  */
 class StopCheckResolver extends ModelResolver
 {
@@ -48,7 +34,7 @@ class StopCheckResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<StopCheck>
      */
-    protected static function scopeForStop(StopIdentity $stop): ScopedRecordSelection
+    public static function forStop(StopIdentity $stop): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->withoutGlobalScope(AgentSessionScope::class)
@@ -60,7 +46,7 @@ class StopCheckResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<StopCheck>
      */
-    protected static function scopeWithIdAndResults(string $attemptId): ScopedRecordSelection
+    public static function withIdAndResults(string $attemptId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withResults()->whereKey($attemptId));
     }

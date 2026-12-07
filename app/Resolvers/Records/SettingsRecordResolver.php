@@ -7,12 +7,8 @@ namespace App\Resolvers\Records;
 use App\Records\Models\SettingsRecord;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Database\Eloquent\Attributes\Table;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The SettingsRecord records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -21,19 +17,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, SettingsRecord>
- *
- * @method SettingsRecordResolver<SettingsRecord> one(string $id)
- * @method SettingsRecordResolver<Option<SettingsRecord>> option(string $id)
- * @method SettingsRecordResolver collection(string ...$ids)
- * @method SettingsRecordResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection sharedRuntimeForOwner(string $owner)
- * @method SettingsRecordResolver<bool> isStorageReady()
- * @method SettingsRecordResolver sharedRuntimeForOwners(list $owners)
- * @method SettingsRecordResolver<SettingsRecord> forOwner(string $owner)
- *
- * @phpstan-method SettingsRecordResolver<Collection<int, SettingsRecord>> collection(string ...$ids)
- * @phpstan-method SettingsRecordResolver<LengthAwarePaginator<int, SettingsRecord>> paginator(RecordPage $page, string ...$ids)
- * @phpstan-method SettingsRecordResolver<array<string, SettingsRecord>> sharedRuntimeForOwners(list $owners)
  */
 class SettingsRecordResolver extends ModelResolver
 {
@@ -50,7 +33,7 @@ class SettingsRecordResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<SettingsRecord>
      */
-    protected static function scopeSharedRuntimeForOwner(string $owner): ScopedRecordSelection
+    public static function sharedRuntimeForOwner(string $owner): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ownedBy($owner));
     }
@@ -60,7 +43,7 @@ class SettingsRecordResolver extends ModelResolver
      *
      * @return SettingsRecordResolver<bool>
      */
-    protected static function scopeIsStorageReady(): self
+    public static function isStorageReady(): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readIsStorageReady($query));
     }
@@ -81,7 +64,7 @@ class SettingsRecordResolver extends ModelResolver
      * @param  list<string>  $owners
      * @return SettingsRecordResolver<array<string, SettingsRecord>>
      */
-    protected static function scopeSharedRuntimeForOwners(array $owners): self
+    public static function sharedRuntimeForOwners(array $owners): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readSharedRuntimeForOwners($query, $owners));
     }
@@ -101,7 +84,7 @@ class SettingsRecordResolver extends ModelResolver
      *
      * @return SettingsRecordResolver<SettingsRecord>
      */
-    protected static function scopeForOwner(string $owner): self
+    public static function forOwner(string $owner): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readForOwner($query, $owner));
     }

@@ -11,13 +11,9 @@ use App\Sessions\Models\SessionTurn;
 use App\States\Data\StackTarget;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use App\Support\Resolver\Scopes\PredicateScope;
 use Carbon\CarbonImmutable;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The AgentSession records a caller may read: every method reads within them.
@@ -25,34 +21,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, AgentSession>
- *
- * @method AgentSessionResolver<AgentSession> one(string $id)
- * @method AgentSessionResolver<Option<AgentSession>> option(string $id)
- * @method AgentSessionResolver collection(string ...$ids)
- * @method AgentSessionResolver paginator(RecordPage $page, string ...$ids)
- * @method AgentSessionResolver recentForAccounts(list $ids, int $limit)
- * @method AgentSessionResolver runningCountsFor(list $accountIds)
- * @method AgentSessionResolver<list<string>> departingIds()
- * @method AgentSessionResolver<list<AgentSession>> historyFor(string $agentId)
- * @method AgentSessionResolver<AgentSessionResource|null> liveResourceFor(string $agentId)
- * @method AgentSessionResolver latestForAgents(array $ids)
- * @method AgentSessionResolver<list<string>> runningAgentIds(list $ids)
- * @method AgentSessionResolver<bool> isTargetRunning(StackTarget $target)
- * @method AgentSessionResolver<int> presentCount(CarbonImmutable $observedAt, PresenceWindow $window)
- * @method ScopedRecordSelection runningForAgents(list $ids)
- * @method AgentSessionResolver<bool> isAnyRunningFor(list $ids)
- * @method ScopedRecordSelection failedRecentFirst(int $limit)
- * @method ScopedRecordSelection withTokenDigest(string $digest)
- * @method AgentSessionResolver<bool> hasRunningOnAccount(string $accountId)
- * @method ScopedRecordSelection forAgentWithId(string $agentId, string $sessionId)
- * @method AgentSessionResolver<list<string>> runningIdsFor(string $agentId, int $limit)
- * @method AgentSessionResolver<int> turnCountSince(CarbonImmutable $since)
- *
- * @phpstan-method AgentSessionResolver<Collection<int, AgentSession>> collection(string ...$ids)
- * @phpstan-method AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> paginator(RecordPage $page, string ...$ids)
- * @phpstan-method AgentSessionResolver<array<string, list<AgentSession>>> recentForAccounts(list $ids, int $limit)
- * @phpstan-method AgentSessionResolver<array<string, int>> runningCountsFor(list $accountIds)
- * @phpstan-method AgentSessionResolver<array<string, AgentSession>> latestForAgents(array $ids)
  */
 class AgentSessionResolver extends ModelResolver
 {
@@ -78,7 +46,7 @@ class AgentSessionResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return AgentSessionResolver<array<string, list<AgentSession>>>
      */
-    protected static function scopeRecentForAccounts(array $ids, int $limit): self
+    public static function recentForAccounts(array $ids, int $limit): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readRecentForAccounts($query, $ids, $limit));
     }
@@ -105,7 +73,7 @@ class AgentSessionResolver extends ModelResolver
      * @param  list<string>  $accountIds
      * @return AgentSessionResolver<array<string, int>>
      */
-    protected static function scopeRunningCountsFor(array $accountIds): self
+    public static function runningCountsFor(array $accountIds): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readRunningCountsFor($query, $accountIds));
     }
@@ -126,7 +94,7 @@ class AgentSessionResolver extends ModelResolver
      *
      * @return AgentSessionResolver<list<string>>
      */
-    protected static function scopeDepartingIds(): self
+    public static function departingIds(): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readDepartingIds($query));
     }
@@ -147,7 +115,7 @@ class AgentSessionResolver extends ModelResolver
      *
      * @return AgentSessionResolver<list<AgentSession>>
      */
-    protected static function scopeHistoryFor(string $agentId): self
+    public static function historyFor(string $agentId): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readHistoryFor($query, $agentId));
     }
@@ -168,7 +136,7 @@ class AgentSessionResolver extends ModelResolver
      *
      * @return AgentSessionResolver<AgentSessionResource|null>
      */
-    protected static function scopeLiveResourceFor(string $agentId): self
+    public static function liveResourceFor(string $agentId): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readLiveResourceFor($query, $agentId));
     }
@@ -193,7 +161,7 @@ class AgentSessionResolver extends ModelResolver
      * @param  array<int, int|string>  $ids
      * @return AgentSessionResolver<array<string, AgentSession>>
      */
-    protected static function scopeLatestForAgents(array $ids): self
+    public static function latestForAgents(array $ids): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readLatestForAgents($query, $ids));
     }
@@ -214,7 +182,7 @@ class AgentSessionResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return AgentSessionResolver<list<string>>
      */
-    protected static function scopeRunningAgentIds(array $ids): self
+    public static function runningAgentIds(array $ids): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readRunningAgentIds($query, $ids));
     }
@@ -236,7 +204,7 @@ class AgentSessionResolver extends ModelResolver
      *
      * @return AgentSessionResolver<bool>
      */
-    protected static function scopeIsTargetRunning(StackTarget $target): self
+    public static function isTargetRunning(StackTarget $target): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readIsTargetRunning($query, $target));
     }
@@ -256,7 +224,7 @@ class AgentSessionResolver extends ModelResolver
      *
      * @return AgentSessionResolver<int>
      */
-    protected static function scopePresentCount(CarbonImmutable $observedAt, PresenceWindow $window): self
+    public static function presentCount(CarbonImmutable $observedAt, PresenceWindow $window): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readPresentCount($query, $observedAt, $window));
     }
@@ -278,7 +246,7 @@ class AgentSessionResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return ScopedRecordSelection<AgentSession>
      */
-    protected static function scopeRunningForAgents(array $ids): ScopedRecordSelection
+    public static function runningForAgents(array $ids): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofAgents($ids)->running());
     }
@@ -289,7 +257,7 @@ class AgentSessionResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return AgentSessionResolver<bool>
      */
-    protected static function scopeIsAnyRunningFor(array $ids): self
+    public static function isAnyRunningFor(array $ids): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readIsAnyRunningFor($query, $ids));
     }
@@ -308,7 +276,7 @@ class AgentSessionResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<AgentSession>
      */
-    protected static function scopeFailedRecentFirst(int $limit): ScopedRecordSelection
+    public static function failedRecentFirst(int $limit): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->failedRecentFirst()->limit($limit));
     }
@@ -318,7 +286,7 @@ class AgentSessionResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<AgentSession>
      */
-    protected static function scopeWithTokenDigest(string $digest): ScopedRecordSelection
+    public static function withTokenDigest(string $digest): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->withSessionTokenAndAgent()
@@ -330,7 +298,7 @@ class AgentSessionResolver extends ModelResolver
      *
      * @return AgentSessionResolver<bool>
      */
-    protected static function scopeHasRunningOnAccount(string $accountId): self
+    public static function hasRunningOnAccount(string $accountId): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readHasRunningOnAccount($query, $accountId));
     }
@@ -348,7 +316,7 @@ class AgentSessionResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<AgentSession>
      */
-    protected static function scopeForAgentWithId(string $agentId, string $sessionId): ScopedRecordSelection
+    public static function forAgentWithId(string $agentId, string $sessionId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($sessionId)->ofAgent($agentId));
     }
@@ -358,7 +326,7 @@ class AgentSessionResolver extends ModelResolver
      *
      * @return AgentSessionResolver<list<string>>
      */
-    protected static function scopeRunningIdsFor(string $agentId, int $limit): self
+    public static function runningIdsFor(string $agentId, int $limit): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readRunningIdsFor($query, $agentId, $limit));
     }
@@ -379,7 +347,7 @@ class AgentSessionResolver extends ModelResolver
      *
      * @return AgentSessionResolver<int>
      */
-    protected static function scopeTurnCountSince(CarbonImmutable $since): self
+    public static function turnCountSince(CarbonImmutable $since): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readTurnCountSince($since));
     }

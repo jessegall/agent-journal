@@ -10,14 +10,10 @@ use App\Messages\Data\ReplyRecoveryCursor;
 use App\Messages\Models\Message;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The Message records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -26,37 +22,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, Message>
- *
- * @method MessageResolver<Message> one(string $id)
- * @method MessageResolver<Option<Message>> option(string $id)
- * @method MessageResolver collection(string ...$ids)
- * @method MessageResolver paginator(RecordPage $page, string ...$ids)
- * @method MessageResolver<list<string>> idsReadBy(MessageParticipant $reader, list $ids)
- * @method MessageResolver<list<string>> idsReadByOthersThan(MessageParticipant $reader, list $ids)
- * @method ScopedRecordSelection sentBetween(CarbonImmutable $from, CarbonImmutable $until, int $limit)
- * @method ScopedRecordSelection historyFor(MessageParticipant $reader, string $inboxId, int $limit, int|null $beforeNumber)
- * @method ScopedRecordSelection unreadIn(string $inboxId, MessageParticipant $reader, int $limit)
- * @method ScopedRecordSelection grantedUnansweredInInboxWithId(MessageParticipant $reader, string $inboxId, string $messageId)
- * @method MessageResolver<Message> withId(string $id)
- * @method MessageResolver<bool> isInInboxQuery(string $id, Builder $inboxes)
- * @method MessageResolver<bool> isRepliedBy(string $inboxId, int $number, MessageParticipant $sender)
- * @method MessageResolver unreadCountsIn(list $inboxIds, MessageParticipant $reader)
- * @method MessageResolver<list<string>> unreadInboxIds(MessageParticipant $reader, string|null $after, int $limit)
- * @method MessageResolver<list<Message>> grantedUnansweredAfter(MessageParticipant $reader, ReplyRecoveryCursor|null $after, int $limit)
- * @method MessageResolver<int> countUnreadIn(string $inboxId, MessageParticipant $reader)
- * @method MessageResolver amongInIdOrder(EloquentCollection $messages)
- * @method ScopedRecordSelection numberedIn(string $inboxId, int $number)
- * @method MessageResolver<bool> isUnreadBy(MessageParticipant $reader, string $messageId)
- * @method MessageResolver<int> unreadCountFor(MessageParticipant $reader)
- * @method ScopedRecordSelection inInboxWithId(string $inboxId, string $id)
- * @method MessageResolver unreadBy(MessageParticipant $reader, int $limit)
- * @method MessageResolver<list<string>> idsRepliedToByOthers(MessageParticipant $reader, list $ids)
- *
- * @phpstan-method MessageResolver<Collection<int, Message>> collection(string ...$ids)
- * @phpstan-method MessageResolver<LengthAwarePaginator<int, Message>> paginator(RecordPage $page, string ...$ids)
- * @phpstan-method MessageResolver<array<string, int>> unreadCountsIn(list $inboxIds, MessageParticipant $reader)
- * @phpstan-method MessageResolver<EloquentCollection<int, Message>> amongInIdOrder(EloquentCollection $messages)
- * @phpstan-method MessageResolver<EloquentCollection<int, Message>> unreadBy(MessageParticipant $reader, int $limit)
  */
 class MessageResolver extends ModelResolver
 {
@@ -74,9 +39,9 @@ class MessageResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return MessageResolver<list<string>>
      */
-    protected static function scopeIdsReadBy(MessageParticipant $reader, array $ids): self
+    public static function idsReadBy(MessageParticipant $reader, array $ids): self
     {
-        return self::reading(static fn (JournalBuilder $query) => array_values(array_map(strval(...), $query->whereKey($ids)->readBy($reader)->pluck('id')->all())));
+        return self::reading(static fn (JournalBuilder $query) => self::readIdsReadBy($query, $reader, $ids));
     }
 
     /**
@@ -85,9 +50,46 @@ class MessageResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return MessageResolver<list<string>>
      */
-    protected static function scopeIdsReadByOthersThan(MessageParticipant $reader, array $ids): self
+    public static function idsReadByOthersThan(MessageParticipant $reader, array $ids): self
     {
-        return self::reading(static fn (JournalBuilder $query) => array_values(array_map(strval(...), $query->whereKey($ids)->readByOthersThan($reader)->pluck('id')->all())));
+        return self::reading(static fn (JournalBuilder $query) => self::readIdsReadByOthersThan($query, $reader, $ids));
+    }
+
+    /**
+     * @param  JournalBuilder<Message>  $query
+     * @param  list<string>  $ids
+     * @return list<string>
+     */
+    private static function readIdsReadBy(JournalBuilder $query, MessageParticipant $reader, array $ids): array
+    {
+        $read = $query->whereKey($ids)->readBy($reader);
+
+        return self::stringIdsOf($read);
+    }
+
+    /**
+     * @param  JournalBuilder<Message>  $query
+     * @param  list<string>  $ids
+     * @return list<string>
+     */
+    private static function readIdsReadByOthersThan(JournalBuilder $query, MessageParticipant $reader, array $ids): array
+    {
+        $read = $query->whereKey($ids)->readByOthersThan($reader);
+
+        return self::stringIdsOf($read);
+    }
+
+    /**
+     * The ids of the messages the query reads, as strings.
+     *
+     * @param  JournalBuilder<Message>  $query
+     * @return list<string>
+     */
+    private static function stringIdsOf(JournalBuilder $query): array
+    {
+        $ids = $query->pluck('id')->all();
+
+        return array_values(array_map(strval(...), $ids));
     }
 
     /**
@@ -95,7 +97,7 @@ class MessageResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Message>
      */
-    protected static function scopeSentBetween(CarbonImmutable $from, CarbonImmutable $until, int $limit): ScopedRecordSelection
+    public static function sentBetween(CarbonImmutable $from, CarbonImmutable $until, int $limit): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->sentBetween($from, $until)
@@ -108,7 +110,7 @@ class MessageResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Message>
      */
-    protected static function scopeHistoryFor(
+    public static function historyFor(
         MessageParticipant $reader,
         string $inboxId,
         int $limit,
@@ -144,7 +146,7 @@ class MessageResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Message>
      */
-    protected static function scopeUnreadIn(string $inboxId, MessageParticipant $reader, int $limit): ScopedRecordSelection
+    public static function unreadIn(string $inboxId, MessageParticipant $reader, int $limit): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->inInbox($inboxId)
@@ -157,7 +159,7 @@ class MessageResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Message>
      */
-    protected static function scopeGrantedUnansweredInInboxWithId(
+    public static function grantedUnansweredInInboxWithId(
         MessageParticipant $reader,
         string $inboxId,
         string $messageId,
@@ -173,7 +175,7 @@ class MessageResolver extends ModelResolver
      *
      * @return MessageResolver<Message>
      */
-    protected static function scopeWithId(string $id): self
+    public static function withId(string $id): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readWithId($query, $id));
     }
@@ -192,7 +194,7 @@ class MessageResolver extends ModelResolver
      * @param Builder<*> $inboxes
      * @return MessageResolver<bool>
      */
-    protected static function scopeIsInInboxQuery(string $id, Builder $inboxes): self
+    public static function isInInboxQuery(string $id, Builder $inboxes): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readIsInInboxQuery($query, $id, $inboxes));
     }
@@ -211,7 +213,7 @@ class MessageResolver extends ModelResolver
      *
      * @return MessageResolver<bool>
      */
-    protected static function scopeIsRepliedBy(string $inboxId, int $number, MessageParticipant $sender): self
+    public static function isRepliedBy(string $inboxId, int $number, MessageParticipant $sender): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readIsRepliedBy($query, $inboxId, $number, $sender));
     }
@@ -234,7 +236,7 @@ class MessageResolver extends ModelResolver
      * @param  list<string>  $inboxIds
      * @return MessageResolver<array<string, int>>
      */
-    protected static function scopeUnreadCountsIn(array $inboxIds, MessageParticipant $reader): self
+    public static function unreadCountsIn(array $inboxIds, MessageParticipant $reader): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readUnreadCountsIn($query, $inboxIds, $reader));
     }
@@ -262,7 +264,7 @@ class MessageResolver extends ModelResolver
      *
      * @return MessageResolver<list<string>>
      */
-    protected static function scopeUnreadInboxIds(MessageParticipant $reader, string|null $after, int $limit): self
+    public static function unreadInboxIds(MessageParticipant $reader, string|null $after, int $limit): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readUnreadInboxIds($query, $reader, $after, $limit));
     }
@@ -288,7 +290,7 @@ class MessageResolver extends ModelResolver
      *
      * @return MessageResolver<list<Message>>
      */
-    protected static function scopeGrantedUnansweredAfter(
+    public static function grantedUnansweredAfter(
         MessageParticipant $reader,
         ReplyRecoveryCursor|null $after,
         int $limit,
@@ -316,7 +318,7 @@ class MessageResolver extends ModelResolver
      *
      * @return MessageResolver<int>
      */
-    protected static function scopeCountUnreadIn(string $inboxId, MessageParticipant $reader): self
+    public static function countUnreadIn(string $inboxId, MessageParticipant $reader): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readCountUnreadIn($query, $inboxId, $reader));
     }
@@ -335,7 +337,7 @@ class MessageResolver extends ModelResolver
      * @param  EloquentCollection<int, Message>  $messages
      * @return MessageResolver<EloquentCollection<int, Message>>
      */
-    protected static function scopeAmongInIdOrder(EloquentCollection $messages): self
+    public static function amongInIdOrder(EloquentCollection $messages): self
     {
         return self::reading(
             static fn (JournalBuilder $query) => $query->whereKey($messages->modelKeys())->inIdOrder()->get(['id']),
@@ -347,7 +349,7 @@ class MessageResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Message>
      */
-    protected static function scopeNumberedIn(string $inboxId, int $number): ScopedRecordSelection
+    public static function numberedIn(string $inboxId, int $number): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->inInbox($inboxId)->withNumber($number));
     }
@@ -357,7 +359,7 @@ class MessageResolver extends ModelResolver
      *
      * @return MessageResolver<bool>
      */
-    protected static function scopeIsUnreadBy(MessageParticipant $reader, string $messageId): self
+    public static function isUnreadBy(MessageParticipant $reader, string $messageId): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readIsUnreadBy($query, $reader, $messageId));
     }
@@ -375,7 +377,7 @@ class MessageResolver extends ModelResolver
      *
      * @return MessageResolver<int>
      */
-    protected static function scopeUnreadCountFor(MessageParticipant $reader): self
+    public static function unreadCountFor(MessageParticipant $reader): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readUnreadCountFor($query, $reader));
     }
@@ -393,7 +395,7 @@ class MessageResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Message>
      */
-    protected static function scopeInInboxWithId(string $inboxId, string $id): ScopedRecordSelection
+    public static function inInboxWithId(string $inboxId, string $id): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->inInbox($inboxId)->whereKey($id));
     }
@@ -403,7 +405,7 @@ class MessageResolver extends ModelResolver
      *
      * @return MessageResolver<EloquentCollection<int, Message>>
      */
-    protected static function scopeUnreadBy(MessageParticipant $reader, int $limit): self
+    public static function unreadBy(MessageParticipant $reader, int $limit): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readUnreadBy($query, $reader, $limit));
     }
@@ -426,7 +428,7 @@ class MessageResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return MessageResolver<list<string>>
      */
-    protected static function scopeIdsRepliedToByOthers(MessageParticipant $reader, array $ids): self
+    public static function idsRepliedToByOthers(MessageParticipant $reader, array $ids): self
     {
         return self::reading(
             static fn (JournalBuilder $query) => self::readIdsRepliedToByOthers($query, $reader, $ids),

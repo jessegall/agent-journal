@@ -124,10 +124,10 @@ final readonly class OpenInboxHandler implements CommandHandler
      */
     private function existingInbox(InboxMemberGroup $members, string $key): Option
     {
-        $found = InboxMemberSetResolver::locking()->option($key)->resolve();
+        $found = InboxMemberSetResolver::option($key)->locked()->resolve();
 
         if ($found->isDefined()) {
-            return Option::fromValue(InboxResolver::locking()->one($found->get()->inbox_id)->resolve());
+            return Option::fromValue(InboxResolver::one($found->get()->inbox_id)->locked()->resolve());
         }
 
         $oldest = $this->inbox->resolve();

@@ -59,7 +59,7 @@ final readonly class TaskGraphVersion
      */
     public function current(array $ids): string
     {
-        return $this->of($this->task->forIds($ids)->resolve(), $this->dependency->within($ids)->resolve());
+        return $this->of($this->task->forIds($ids)->resolve(), $this->dependency->amongTasks($ids)->resolve());
     }
 
     /**

@@ -7,10 +7,7 @@ namespace App\Resolvers\Projects;
 use App\Projects\Models\Project;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
@@ -20,22 +17,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, Project>
- *
- * @method ProjectResolver<Project> one(string $id)
- * @method ProjectResolver<Option<Project>> option(string $id)
- * @method ProjectResolver collection(string ...$ids)
- * @method ProjectResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection listed()
- * @method ScopedRecordSelection cataloguePage(string|null $afterId, int $limit)
- * @method ScopedRecordSelection linkedFromHostMachines()
- * @method ScopedRecordSelection holdingLinkedFolderKey(string $digest)
- * @method ScopedRecordSelection withKey(string $key)
- * @method ProjectResolver<Option<Project>> localWhenMade()
- * @method ProjectResolver labelsFor(list $ids)
- *
- * @phpstan-method ProjectResolver<Collection<int, Project>> collection(string ...$ids)
- * @phpstan-method ProjectResolver<LengthAwarePaginator<int, Project>> paginator(RecordPage $page, string ...$ids)
- * @phpstan-method ProjectResolver<array<string, string>> labelsFor(list $ids)
  */
 class ProjectResolver extends ModelResolver
 {
@@ -52,7 +33,7 @@ class ProjectResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Project>
      */
-    protected static function scopeListed(): ScopedRecordSelection
+    public static function listed(): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withoutRemovedFolder()->inLabelOrder());
     }
@@ -62,7 +43,7 @@ class ProjectResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Project>
      */
-    protected static function scopeCataloguePage(string|null $afterId, int $limit): ScopedRecordSelection
+    public static function cataloguePage(string|null $afterId, int $limit): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->inIdOrder()->afterId($afterId)->limit($limit));
     }
@@ -72,7 +53,7 @@ class ProjectResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Project>
      */
-    protected static function scopeLinkedFromHostMachines(): ScopedRecordSelection
+    public static function linkedFromHostMachines(): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withLinkedFolder()->with('linkedFolder')->limit(100));
     }
@@ -82,7 +63,7 @@ class ProjectResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Project>
      */
-    protected static function scopeHoldingLinkedFolderKey(string $digest): ScopedRecordSelection
+    public static function holdingLinkedFolderKey(string $digest): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->holdingLinkedFolderKey($digest)->with('linkedFolder'));
     }
@@ -92,7 +73,7 @@ class ProjectResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Project>
      */
-    protected static function scopeWithKey(string $key): ScopedRecordSelection
+    public static function withKey(string $key): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withKey($key));
     }
@@ -102,7 +83,7 @@ class ProjectResolver extends ModelResolver
      *
      * @return ProjectResolver<Option<Project>>
      */
-    protected static function scopeLocalWhenMade(): self
+    public static function localWhenMade(): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readLocalWhenMade($query));
     }
@@ -122,7 +103,7 @@ class ProjectResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return ProjectResolver<array<string, string>>
      */
-    protected static function scopeLabelsFor(array $ids): self
+    public static function labelsFor(array $ids): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readLabelsFor($query, $ids));
     }

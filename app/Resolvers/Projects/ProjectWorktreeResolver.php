@@ -8,11 +8,8 @@ use App\Agents\Models\Agent;
 use App\Projects\Models\ProjectWorktree;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The ProjectWorktree records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -21,19 +18,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, ProjectWorktree>
- *
- * @method ProjectWorktreeResolver<ProjectWorktree> one(string $id)
- * @method ProjectWorktreeResolver<Option<ProjectWorktree>> option(string $id)
- * @method ProjectWorktreeResolver collection(string ...$ids)
- * @method ProjectWorktreeResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection forAgentIn(string $projectId, string $agentId)
- * @method ScopedRecordSelection removingByOperation(string $treeId, string $operationId)
- * @method ProjectWorktreeResolver pageForProject(string $projectId, int $page)
- * @method ProjectWorktreeResolver<list<ProjectWorktree>> pendingRemovals()
- *
- * @phpstan-method ProjectWorktreeResolver<Collection<int, ProjectWorktree>> collection(string ...$ids)
- * @phpstan-method ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>> paginator(RecordPage $page, string ...$ids)
- * @phpstan-method ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>> pageForProject(string $projectId, int $page)
  */
 class ProjectWorktreeResolver extends ModelResolver
 {
@@ -57,7 +41,7 @@ class ProjectWorktreeResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<ProjectWorktree>
      */
-    protected static function scopeForAgentIn(string $projectId, string $agentId): ScopedRecordSelection
+    public static function forAgentIn(string $projectId, string $agentId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofAgentIn($projectId, $agentId));
     }
@@ -67,7 +51,7 @@ class ProjectWorktreeResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<ProjectWorktree>
      */
-    protected static function scopeRemovingByOperation(string $treeId, string $operationId): ScopedRecordSelection
+    public static function removingByOperation(string $treeId, string $operationId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->whereKey($treeId)
@@ -80,7 +64,7 @@ class ProjectWorktreeResolver extends ModelResolver
      *
      * @return ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>>
      */
-    protected static function scopePageForProject(string $projectId, int $page): self
+    public static function pageForProject(string $projectId, int $page): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readPageForProject($query, $projectId, $page));
     }
@@ -103,7 +87,7 @@ class ProjectWorktreeResolver extends ModelResolver
      *
      * @return ProjectWorktreeResolver<list<ProjectWorktree>>
      */
-    protected static function scopePendingRemovals(): self
+    public static function pendingRemovals(): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readPendingRemovals($query));
     }

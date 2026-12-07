@@ -416,7 +416,7 @@ final readonly class AccountSignInService
     private function accountFor(SignInAttempt $attempt): Account
     {
         if ($attempt->account_id !== null) {
-            return AccountResolver::locking()->one($attempt->account_id)->resolve();
+            return AccountResolver::one($attempt->account_id)->locked()->resolve();
         }
 
         $label = $attempt->method->accountNameFor($this->drivers->containerDriver($attempt->driver)->label());

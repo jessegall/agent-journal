@@ -61,9 +61,9 @@ final readonly class PlanStructureEditor
 
     private function lockEditablePhase(Phase $phase): Phase
     {
-        $plan = PlanResolver::locking()->one($phase->plan_id)->resolve();
+        $plan = PlanResolver::one($phase->plan_id)->locked()->resolve();
         $plan->assertNotUnderReview();
-        $lockedPhase = PhaseResolver::locking()->one($phase->id)->resolve();
+        $lockedPhase = PhaseResolver::one($phase->id)->locked()->resolve();
 
         return $lockedPhase->setRelation('plan', $plan);
     }

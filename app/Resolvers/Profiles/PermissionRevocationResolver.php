@@ -8,10 +8,7 @@ use App\Profiles\Models\PermissionRevocation;
 use App\Shell\Dtos\ShellPermission;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The PermissionRevocation records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -20,15 +17,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, PermissionRevocation>
- *
- * @method PermissionRevocationResolver<PermissionRevocation> one(string $id)
- * @method PermissionRevocationResolver<Option<PermissionRevocation>> option(string $id)
- * @method PermissionRevocationResolver collection(string ...$ids)
- * @method PermissionRevocationResolver paginator(RecordPage $page, string ...$ids)
- * @method PermissionRevocationResolver<ShellPermission> afterRevocations(ShellPermission $permissions)
- *
- * @phpstan-method PermissionRevocationResolver<Collection<int, PermissionRevocation>> collection(string ...$ids)
- * @phpstan-method PermissionRevocationResolver<LengthAwarePaginator<int, PermissionRevocation>> paginator(RecordPage $page, string ...$ids)
  */
 class PermissionRevocationResolver extends ModelResolver
 {
@@ -45,7 +33,7 @@ class PermissionRevocationResolver extends ModelResolver
      *
      * @return PermissionRevocationResolver<ShellPermission>
      */
-    protected static function scopeAfterRevocations(ShellPermission $permissions): self
+    public static function afterRevocations(ShellPermission $permissions): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readAfterRevocations($query, $permissions));
     }

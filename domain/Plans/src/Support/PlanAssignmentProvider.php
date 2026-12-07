@@ -51,7 +51,7 @@ final readonly class PlanAssignmentProvider implements AssignableProvider
 
         $unavailable = RecordUnavailable::for($record);
 
-        return $this->assignablePlans->option($record->id)->resolve()->getOrThrow($unavailable);
+        return $this->assignablePlans->option($record->id)->locked(ReadLock::KeyShare)->resolve()->getOrThrow($unavailable);
     }
 
     /**

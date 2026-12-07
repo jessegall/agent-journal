@@ -35,12 +35,12 @@ final class ResolverShapeRule
         KeyQueryResolver::class => 'JournalBuilder<covariant Model>',
     ];
 
-    private const array READS = ['resolve', 'exists'];
+    private const array READS = ['resolve', 'exists', 'locked'];
 
     /**
-     * The static reads by id a class may make on a resolver, and the static way to a locking one.
+     * The static reads by id a class may make on a resolver.
      */
-    private const array READS_BY_ID = ['one', 'option', 'collection', 'paginator', 'locking'];
+    private const array READS_BY_ID = ['one', 'option', 'collection'];
 
     private const array CONTEXT_TYPES = ['ActorReference', 'User', 'Agent', 'Project', 'AgentSession'];
 

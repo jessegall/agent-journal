@@ -11,7 +11,6 @@ use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\Contracts\Actor;
 use App\Agents\Enums\AccessType;
 use App\Support\Reflection\Contracts\ReflectorFactory;
-use App\Support\Reflection\Reflector;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
@@ -119,8 +118,9 @@ final readonly class ActorAuthorizerProvider
         AccessType $access,
     ): Response {
         $given = is_object($subject) ? $subject::class : $subject;
+        $guarded = $policy::model();
 
-        if (! Reflector::matchesType($given, $policy::model())) {
+        if (! $this->reflectors->make($given)->is($guarded)) {
             return Response::deny("{$policy} guards ".$policy::model().", not {$given}.");
         }
 

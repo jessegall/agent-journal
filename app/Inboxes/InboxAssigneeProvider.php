@@ -44,7 +44,7 @@ final readonly class InboxAssigneeProvider implements AssigneeProvider
     {
         $this->actors->actor();
 
-        return $this->inbox->namedForAssignee($recipient)->one()->resolve();
+        return $this->inbox->namedForAssignee($recipient)->locked()->one()->resolve();
     }
 
     /**
@@ -54,7 +54,7 @@ final readonly class InboxAssigneeProvider implements AssigneeProvider
     {
         $this->actors->actor();
 
-        return $this->inbox->namedForAssignee($recipient)->one()->resolve();
+        return $this->inbox->namedForAssignee($recipient)->locked()->one()->resolve();
     }
 
     /**
@@ -68,7 +68,7 @@ final readonly class InboxAssigneeProvider implements AssigneeProvider
         $uniqueIds = array_unique($inboxIds);
         $ids = array_values($uniqueIds);
 
-        $inboxes = $this->inbox->namedAmong($ids)->many()->resolve();
+        $inboxes = $this->inbox->namedAmong($ids)->locked()->many()->resolve();
 
         return [...$inboxes->map(fn (Inbox $inbox) => self::nameOf($inbox))];
     }
@@ -80,7 +80,7 @@ final readonly class InboxAssigneeProvider implements AssigneeProvider
     {
         $this->actors->actor();
 
-        $inboxes = $this->inbox->namedOnPage($page)->many()->resolve();
+        $inboxes = $this->inbox->namedOnPage($page)->locked()->many()->resolve();
 
         $shown = $inboxes->take($page->limit);
 

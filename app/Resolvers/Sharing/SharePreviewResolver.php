@@ -9,10 +9,7 @@ use App\Sharing\Models\SharePreview;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use Exception;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
@@ -22,15 +19,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, SharePreview>
- *
- * @method SharePreviewResolver<SharePreview> one(string $id)
- * @method SharePreviewResolver<Option<SharePreview>> option(string $id)
- * @method SharePreviewResolver collection(string ...$ids)
- * @method SharePreviewResolver paginator(RecordPage $page, string ...$ids)
- * @method SharePreviewResolver<Option<SharePreview>> openFor(string $ownerUserId, RecordIdentity $root)
- *
- * @phpstan-method SharePreviewResolver<Collection<int, SharePreview>> collection(string ...$ids)
- * @phpstan-method SharePreviewResolver<LengthAwarePaginator<int, SharePreview>> paginator(RecordPage $page, string ...$ids)
  */
 class SharePreviewResolver extends ModelResolver
 {
@@ -47,7 +35,7 @@ class SharePreviewResolver extends ModelResolver
      *
      * @return SharePreviewResolver<Option<SharePreview>>
      */
-    protected static function scopeOpenFor(string $ownerUserId, RecordIdentity $root): self
+    public static function openFor(string $ownerUserId, RecordIdentity $root): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readOpenFor($query, $ownerUserId, $root));
     }

@@ -7,14 +7,10 @@ namespace Domain\Problems\Resolvers;
 use App\Actors\ActorReference;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Problems\Data\ProblemSubject;
 use Domain\Problems\Enums\ProblemStatus;
 use Domain\Problems\Models\Problem;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The Problem records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -23,19 +19,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, Problem>
- *
- * @method ProblemResolver<Problem> one(string $id)
- * @method ProblemResolver<Option<Problem>> option(string $id)
- * @method ProblemResolver collection(string ...$ids)
- * @method ProblemResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection active(ProblemSubject $subject)
- * @method ProblemResolver<bool> isHandoffMessage(ActorReference $reader, string $messageId)
- * @method ProblemResolver<int> countClosedAs(ProblemStatus $status)
- * @method ProblemResolver<int> countHiddenFrom(ActorReference $owner)
- * @method ProblemResolver<list<string>> activeKeysAmong(list $keys)
- *
- * @phpstan-method ProblemResolver<Collection<int, Problem>> collection(string ...$ids)
- * @phpstan-method ProblemResolver<LengthAwarePaginator<int, Problem>> paginator(RecordPage $page, string ...$ids)
  */
 class ProblemResolver extends ModelResolver
 {
@@ -52,7 +35,7 @@ class ProblemResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Problem>
      */
-    protected static function scopeActive(ProblemSubject $subject): ScopedRecordSelection
+    public static function active(ProblemSubject $subject): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->activeFor($subject));
     }
@@ -62,7 +45,7 @@ class ProblemResolver extends ModelResolver
      *
      * @return ProblemResolver<bool>
      */
-    protected static function scopeIsHandoffMessage(ActorReference $reader, string $messageId): self
+    public static function isHandoffMessage(ActorReference $reader, string $messageId): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readIsHandoffMessage($query, $reader, $messageId));
     }
@@ -80,7 +63,7 @@ class ProblemResolver extends ModelResolver
      *
      * @return ProblemResolver<int>
      */
-    protected static function scopeCountClosedAs(ProblemStatus $status): self
+    public static function countClosedAs(ProblemStatus $status): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readCountClosedAs($query, $status));
     }
@@ -98,7 +81,7 @@ class ProblemResolver extends ModelResolver
      *
      * @return ProblemResolver<int>
      */
-    protected static function scopeCountHiddenFrom(ActorReference $owner): self
+    public static function countHiddenFrom(ActorReference $owner): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readCountHiddenFrom($query, $owner));
     }
@@ -117,7 +100,7 @@ class ProblemResolver extends ModelResolver
      * @param  list<string>  $keys
      * @return ProblemResolver<list<string>>
      */
-    protected static function scopeActiveKeysAmong(array $keys): self
+    public static function activeKeysAmong(array $keys): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readActiveKeysAmong($query, $keys));
     }

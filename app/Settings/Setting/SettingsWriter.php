@@ -173,7 +173,7 @@ final readonly class SettingsWriter
     {
         $this->transaction->assertRunning(new SettingsRecord()->getConnection());
         SettingsRecord::create($owner);
-        $record = $this->record->forOwner($owner)->resolve();
+        $record = $this->record->forOwner($owner)->locked()->resolve();
 
         if ($record->revision !== $expectedRevision) {
             throw SettingsConflict::for($owner, $key, $expectedRevision, $record->revision);

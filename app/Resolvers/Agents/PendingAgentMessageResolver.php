@@ -8,10 +8,6 @@ use App\Actors\ActorReference;
 use App\Agents\Models\PendingAgentMessage;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The PendingAgentMessage records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -20,17 +16,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, PendingAgentMessage>
- *
- * @method PendingAgentMessageResolver<PendingAgentMessage> one(string $id)
- * @method PendingAgentMessageResolver<Option<PendingAgentMessage>> option(string $id)
- * @method PendingAgentMessageResolver collection(string ...$ids)
- * @method PendingAgentMessageResolver paginator(RecordPage $page, string ...$ids)
- * @method PendingAgentMessageResolver<int> countFor(ActorReference $agent)
- * @method PendingAgentMessageResolver<list<PendingAgentMessage>> waitingFor(ActorReference $agent)
- * @method PendingAgentMessageResolver<PendingAgentMessage|null> forReceipt(string $receiptKey)
- *
- * @phpstan-method PendingAgentMessageResolver<Collection<int, PendingAgentMessage>> collection(string ...$ids)
- * @phpstan-method PendingAgentMessageResolver<LengthAwarePaginator<int, PendingAgentMessage>> paginator(RecordPage $page, string ...$ids)
  */
 class PendingAgentMessageResolver extends ModelResolver
 {
@@ -47,7 +32,7 @@ class PendingAgentMessageResolver extends ModelResolver
      *
      * @return PendingAgentMessageResolver<int>
      */
-    protected static function scopeCountFor(ActorReference $agent): self
+    public static function countFor(ActorReference $agent): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readCountFor($query, $agent));
     }
@@ -65,7 +50,7 @@ class PendingAgentMessageResolver extends ModelResolver
      *
      * @return PendingAgentMessageResolver<list<PendingAgentMessage>>
      */
-    protected static function scopeWaitingFor(ActorReference $agent): self
+    public static function waitingFor(ActorReference $agent): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readWaitingFor($query, $agent));
     }
@@ -90,7 +75,7 @@ class PendingAgentMessageResolver extends ModelResolver
      *
      * @return PendingAgentMessageResolver<PendingAgentMessage|null>
      */
-    protected static function scopeForReceipt(string $receiptKey): self
+    public static function forReceipt(string $receiptKey): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readForReceipt($query, $receiptKey));
     }

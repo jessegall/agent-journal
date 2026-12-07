@@ -23,7 +23,7 @@ final readonly class AgentContainerHandoff
     public function run(string $sessionId, string $turnId, Closure $change): mixed
     {
         $this->locks->assertHeld($sessionId);
-        $found = AgentSessionResolver::locking()->option($sessionId)->resolve();
+        $found = AgentSessionResolver::option($sessionId)->locked()->resolve();
         $session = $found->filter(static fn (AgentSession $taking) => $taking->isTakingTurns());
 
         if ($session->isEmpty()) {

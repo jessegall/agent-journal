@@ -26,7 +26,7 @@ final readonly class AgentAuthority implements AgentAuthorityContract
         $caller = ActorReference::ofClass(Agent::class, $agentId);
 
         try {
-            AgentResolver::locking()->one($agentId)->resolve()->assertNotRetired();
+            AgentResolver::one($agentId)->locked()->resolve()->assertNotRetired();
         } catch (AgentNotAvailable $retired) {
             throw AssignmentRefused::forCaller($caller, $retired);
         }

@@ -69,7 +69,7 @@ final readonly class FixtureInboxBuilder
      */
     public function postMessage(Inbox $inbox, MessageSender $sender, string $body): Message
     {
-        $locked = InboxResolver::locking()->one($inbox->id)->resolve();
+        $locked = InboxResolver::one($inbox->id)->locked()->resolve();
         $number = $locked->takeMessageNumber();
 
         $from = ActorReference::of($sender);

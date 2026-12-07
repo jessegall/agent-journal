@@ -8,11 +8,7 @@ use App\Actors\ActorReference;
 use App\Skills\Models\SkillRequest;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The SkillRequest records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -21,15 +17,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, SkillRequest>
- *
- * @method SkillRequestResolver<SkillRequest> one(string $id)
- * @method SkillRequestResolver<Option<SkillRequest>> option(string $id)
- * @method SkillRequestResolver collection(string ...$ids)
- * @method SkillRequestResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection forActorRequest(ActorReference $actor, string $requestId)
- *
- * @phpstan-method SkillRequestResolver<Collection<int, SkillRequest>> collection(string ...$ids)
- * @phpstan-method SkillRequestResolver<LengthAwarePaginator<int, SkillRequest>> paginator(RecordPage $page, string ...$ids)
  */
 class SkillRequestResolver extends ModelResolver
 {
@@ -46,7 +33,7 @@ class SkillRequestResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<SkillRequest>
      */
-    protected static function scopeForActorRequest(ActorReference $actor, string $requestId): ScopedRecordSelection
+    public static function forActorRequest(ActorReference $actor, string $requestId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->byActor($actor)->ofRequest($requestId));
     }

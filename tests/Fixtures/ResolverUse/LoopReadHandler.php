@@ -21,7 +21,7 @@ final readonly class LoopReadHandler
         $inboxes = [];
 
         foreach ($ids as $id) {
-            $inboxes[] = InboxResolver::locking()->one($id)->resolve();
+            $inboxes[] = InboxResolver::one($id)->locked()->resolve();
         }
 
         return $inboxes;

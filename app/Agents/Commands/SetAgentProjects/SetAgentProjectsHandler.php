@@ -74,7 +74,7 @@ final readonly class SetAgentProjectsHandler implements CommandHandler
      */
     private static function assertUsable(AgentProjectChoiceData $choice): void
     {
-        $project = ProjectResolver::locking()->option($choice->projectId)->resolve();
+        $project = ProjectResolver::option($choice->projectId)->locked()->resolve();
         $folder = $project->flatMap(self::folderOf(...))->getOrThrow(ProjectFolderRefused::notReady($choice->projectId));
 
         $folder->assertUsableIn($choice->mode);

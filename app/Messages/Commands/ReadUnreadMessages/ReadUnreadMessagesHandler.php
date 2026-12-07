@@ -55,7 +55,7 @@ final readonly class ReadUnreadMessagesHandler implements CommandHandler
     {
         $reader = $this->participants->reader($command->actor());
         $unread = $this->messageResolver->unreadBy($reader, ReadUnreadMessagesCommand::LIMIT)->resolve();
-        $this->lockedMessageResolver->amongInIdOrder($unread)->resolve();
+        $this->lockedMessageResolver->amongInIdOrder($unread)->locked()->resolve();
 
         $actor = ActorReference::of($reader);
         $readable = $this->inAttachedInboxes($unread, $actor);

@@ -10,13 +10,10 @@ use App\Accounts\Models\Account;
 use App\Drivers\Contracts\TerminalDriver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use App\Support\Resolver\Scopes\PredicateScope;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The Account records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -25,20 +22,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, Account>
- *
- * @method AccountResolver<Account> one(string $id)
- * @method AccountResolver<Option<Account>> option(string $id)
- * @method AccountResolver collection(string ...$ids)
- * @method AccountResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection listed()
- * @method AccountResolver listedPage(int $page, int $size)
- * @method AccountResolver<bool> hasAny()
- * @method AccountResolver<bool> isKept(string $accountId)
- * @method AccountResolver<Account|null> terminal(TerminalDriver $driver, string $hostMachineName)
- *
- * @phpstan-method AccountResolver<Collection<int, Account>> collection(string ...$ids)
- * @phpstan-method AccountResolver<LengthAwarePaginator<int, Account>> paginator(RecordPage $page, string ...$ids)
- * @phpstan-method AccountResolver<LengthAwarePaginator<int, Account>> listedPage(int $page, int $size)
  */
 class AccountResolver extends ModelResolver
 {
@@ -63,7 +46,7 @@ class AccountResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Account>
      */
-    protected static function scopeListed(): ScopedRecordSelection
+    public static function listed(): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->byLabel());
     }
@@ -73,7 +56,7 @@ class AccountResolver extends ModelResolver
      *
      * @return AccountResolver<LengthAwarePaginator<int, Account>>
      */
-    protected static function scopeListedPage(int $page, int $size): self
+    public static function listedPage(int $page, int $size): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readListedPage($query, $page, $size));
     }
@@ -92,7 +75,7 @@ class AccountResolver extends ModelResolver
      *
      * @return AccountResolver<bool>
      */
-    protected static function scopeHasAny(): self
+    public static function hasAny(): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readHasAny($query));
     }
@@ -111,7 +94,7 @@ class AccountResolver extends ModelResolver
      *
      * @return AccountResolver<bool>
      */
-    protected static function scopeIsKept(string $accountId): self
+    public static function isKept(string $accountId): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readIsKept($query, $accountId));
     }
@@ -129,7 +112,7 @@ class AccountResolver extends ModelResolver
      *
      * @return AccountResolver<Account|null>
      */
-    protected static function scopeTerminal(TerminalDriver $driver, string $hostMachineName): self
+    public static function terminal(TerminalDriver $driver, string $hostMachineName): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readTerminal($query, $driver, $hostMachineName));
     }

@@ -9,11 +9,7 @@ use App\Shell\Models\EvidencePermit;
 use App\Shell\Models\ShellRequest;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The SegmentRun records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -22,18 +18,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, SegmentRun>
- *
- * @method SegmentRunResolver<SegmentRun> one(string $id)
- * @method SegmentRunResolver<Option<SegmentRun>> option(string $id)
- * @method SegmentRunResolver collection(string ...$ids)
- * @method SegmentRunResolver paginator(RecordPage $page, string ...$ids)
- * @method SegmentRunResolver<string> operationFor(string $runId)
- * @method ScopedRecordSelection forRunAtMost(string $runId, int $limit)
- * @method SegmentRunResolver<list<int>> sampledEndCodesFor(ShellRequest $request)
- * @method ScopedRecordSelection forRunAt(string $runId, int $node, int $attempt)
- *
- * @phpstan-method SegmentRunResolver<Collection<int, SegmentRun>> collection(string ...$ids)
- * @phpstan-method SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> paginator(RecordPage $page, string ...$ids)
  */
 class SegmentRunResolver extends ModelResolver
 {
@@ -50,7 +34,7 @@ class SegmentRunResolver extends ModelResolver
      *
      * @return SegmentRunResolver<string>
      */
-    protected static function scopeOperationFor(string $runId): self
+    public static function operationFor(string $runId): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readOperationFor($query, $runId));
     }
@@ -68,7 +52,7 @@ class SegmentRunResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<SegmentRun>
      */
-    protected static function scopeForRunAtMost(string $runId, int $limit): ScopedRecordSelection
+    public static function forRunAtMost(string $runId, int $limit): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofRuns([$runId])->limit($limit));
     }
@@ -78,7 +62,7 @@ class SegmentRunResolver extends ModelResolver
      *
      * @return SegmentRunResolver<list<int>>
      */
-    protected static function scopeSampledEndCodesFor(ShellRequest $request): self
+    public static function sampledEndCodesFor(ShellRequest $request): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readSampledEndCodesFor($query, $request));
     }
@@ -119,7 +103,7 @@ class SegmentRunResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<SegmentRun>
      */
-    protected static function scopeForRunAt(string $runId, int $node, int $attempt): ScopedRecordSelection
+    public static function forRunAt(string $runId, int $node, int $attempt): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->ofProcessRun($runId)

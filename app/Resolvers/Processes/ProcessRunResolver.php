@@ -8,12 +8,8 @@ use App\Actors\ActorReference;
 use App\Processes\Models\ProcessRun;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The ProcessRun records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -22,28 +18,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, ProcessRun>
- *
- * @method ProcessRunResolver<ProcessRun> one(string $id)
- * @method ProcessRunResolver<Option<ProcessRun>> option(string $id)
- * @method ProcessRunResolver collection(string ...$ids)
- * @method ProcessRunResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection forAnyoneWithId(string $runId)
- * @method ScopedRecordSelection newestForActor(string $actorId, int $limit)
- * @method ProcessRunResolver<ProcessRun> lockedForAnyActor(string $id)
- * @method ScopedRecordSelection silentSince(CarbonImmutable $moment, int $limit)
- * @method ScopedRecordSelection silentSinceWithId(CarbonImmutable $moment, string $runId)
- * @method ScopedRecordSelection ownedAmong(ActorReference $actor, list $ids, int $limit)
- * @method ScopedRecordSelection forAdmission(ActorReference $actor, string $requestKey)
- * @method ScopedRecordSelection withAllSegmentsAmong(list $ids)
- * @method ProcessRunResolver<list<string>> callerIdsAmong(list $ids)
- * @method ScopedRecordSelection ownedWithId(ActorReference $actor, string $id)
- * @method ScopedRecordSelection forAnyoneInProjectWithId(string $runId)
- * @method ProcessRunResolver<bool> isFullyReadable(string $runId)
- * @method ScopedRecordSelection forAnyoneAmong(list $ids, int $limit)
- * @method ScopedRecordSelection withAllSegmentsById(list $ids)
- *
- * @phpstan-method ProcessRunResolver<Collection<int, ProcessRun>> collection(string ...$ids)
- * @phpstan-method ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> paginator(RecordPage $page, string ...$ids)
  */
 class ProcessRunResolver extends ModelResolver
 {
@@ -60,7 +34,7 @@ class ProcessRunResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<ProcessRun>
      */
-    protected static function scopeForAnyoneWithId(string $runId): ScopedRecordSelection
+    public static function forAnyoneWithId(string $runId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->acrossActors()
@@ -73,7 +47,7 @@ class ProcessRunResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<ProcessRun>
      */
-    protected static function scopeNewestForActor(string $actorId, int $limit): ScopedRecordSelection
+    public static function newestForActor(string $actorId, int $limit): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->acrossActors()
@@ -88,7 +62,7 @@ class ProcessRunResolver extends ModelResolver
      *
      * @return ProcessRunResolver<ProcessRun>
      */
-    protected static function scopeLockedForAnyActor(string $id): self
+    public static function lockedForAnyActor(string $id): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readLockedForAnyActor($query, $id));
     }
@@ -106,7 +80,7 @@ class ProcessRunResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<ProcessRun>
      */
-    protected static function scopeSilentSince(CarbonImmutable $moment, int $limit): ScopedRecordSelection
+    public static function silentSince(CarbonImmutable $moment, int $limit): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->acrossActors()
@@ -119,7 +93,7 @@ class ProcessRunResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<ProcessRun>
      */
-    protected static function scopeSilentSinceWithId(CarbonImmutable $moment, string $runId): ScopedRecordSelection
+    public static function silentSinceWithId(CarbonImmutable $moment, string $runId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->acrossActors()
@@ -133,7 +107,7 @@ class ProcessRunResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return ScopedRecordSelection<ProcessRun>
      */
-    protected static function scopeOwnedAmong(ActorReference $actor, array $ids, int $limit): ScopedRecordSelection
+    public static function ownedAmong(ActorReference $actor, array $ids, int $limit): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->ownedBy($actor)
@@ -146,7 +120,7 @@ class ProcessRunResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<ProcessRun>
      */
-    protected static function scopeForAdmission(ActorReference $actor, string $requestKey): ScopedRecordSelection
+    public static function forAdmission(ActorReference $actor, string $requestKey): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ownedBy($actor)->ofAdmission($requestKey));
     }
@@ -157,7 +131,7 @@ class ProcessRunResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return ScopedRecordSelection<ProcessRun>
      */
-    protected static function scopeWithAllSegmentsAmong(array $ids): ScopedRecordSelection
+    public static function withAllSegmentsAmong(array $ids): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->acrossActors()
@@ -172,7 +146,7 @@ class ProcessRunResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return ProcessRunResolver<list<string>>
      */
-    protected static function scopeCallerIdsAmong(array $ids): self
+    public static function callerIdsAmong(array $ids): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readCallerIdsAmong($query, $ids));
     }
@@ -194,7 +168,7 @@ class ProcessRunResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<ProcessRun>
      */
-    protected static function scopeOwnedWithId(ActorReference $actor, string $id): ScopedRecordSelection
+    public static function ownedWithId(ActorReference $actor, string $id): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ownedBy($actor)->whereKey($id));
     }
@@ -204,7 +178,7 @@ class ProcessRunResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<ProcessRun>
      */
-    protected static function scopeForAnyoneInProjectWithId(string $runId): ScopedRecordSelection
+    public static function forAnyoneInProjectWithId(string $runId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->whereKey($runId));
     }
@@ -214,7 +188,7 @@ class ProcessRunResolver extends ModelResolver
      *
      * @return ProcessRunResolver<bool>
      */
-    protected static function scopeIsFullyReadable(string $runId): self
+    public static function isFullyReadable(string $runId): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readIsFullyReadable($query, $runId));
     }
@@ -233,7 +207,7 @@ class ProcessRunResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return ScopedRecordSelection<ProcessRun>
      */
-    protected static function scopeForAnyoneAmong(array $ids, int $limit): ScopedRecordSelection
+    public static function forAnyoneAmong(array $ids, int $limit): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->acrossActors()
@@ -247,7 +221,7 @@ class ProcessRunResolver extends ModelResolver
      * @param  list<string>  $ids
      * @return ScopedRecordSelection<ProcessRun>
      */
-    protected static function scopeWithAllSegmentsById(array $ids): ScopedRecordSelection
+    public static function withAllSegmentsById(array $ids): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withAllSegments()->whereKey($ids));
     }

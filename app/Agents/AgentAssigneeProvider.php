@@ -44,7 +44,7 @@ final readonly class AgentAssigneeProvider implements AssigneeProvider
         $this->actors->actor();
 
         try {
-            $agent = AgentResolver::locking()->one($recipient->id)->resolve();
+            $agent = AgentResolver::one($recipient->id)->locked()->resolve();
             $agent->assertNotRetired();
 
             return $agent;
@@ -61,7 +61,7 @@ final readonly class AgentAssigneeProvider implements AssigneeProvider
         $this->actors->actor();
 
         try {
-            $agent = AgentResolver::locking()->one($recipient->id)->resolve();
+            $agent = AgentResolver::one($recipient->id)->locked()->resolve();
             $agent->assertNotRetired();
 
             return $agent;

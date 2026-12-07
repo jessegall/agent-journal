@@ -6,15 +6,11 @@ namespace Domain\Rules\Resolvers;
 
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Exceptions\RuleMissing;
 use Domain\Rules\Models\Rule;
 use Exception;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The Rule records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -23,22 +19,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, Rule>
- *
- * @method RuleResolver<Rule> one(string $id)
- * @method RuleResolver<Option<Rule>> option(string $id)
- * @method RuleResolver collection(string ...$ids)
- * @method RuleResolver paginator(RecordPage $page, string ...$ids)
- * @method RuleResolver<string> ownerKeyFor(string $id)
- * @method RuleResolver<list<Rule>> activeOldestFirst()
- * @method ScopedRecordSelection numbered(int $number)
- * @method ScopedRecordSelection newestFirst()
- * @method ScopedRecordSelection listedPage(string $search, list $statuses, int $page, int $size)
- * @method RuleResolver<int> countListed(string $search, list $statuses)
- * @method RuleResolver<bool> isAnyAwaitingReview()
- * @method RuleResolver<int> countActive()
- *
- * @phpstan-method RuleResolver<Collection<int, Rule>> collection(string ...$ids)
- * @phpstan-method RuleResolver<LengthAwarePaginator<int, Rule>> paginator(RecordPage $page, string ...$ids)
  */
 class RuleResolver extends ModelResolver
 {
@@ -55,7 +35,7 @@ class RuleResolver extends ModelResolver
      *
      * @return RuleResolver<string>
      */
-    protected static function scopeOwnerKeyFor(string $id): self
+    public static function ownerKeyFor(string $id): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readOwnerKeyFor($query, $id));
     }
@@ -75,7 +55,7 @@ class RuleResolver extends ModelResolver
      *
      * @return RuleResolver<list<Rule>>
      */
-    protected static function scopeActiveOldestFirst(): self
+    public static function activeOldestFirst(): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readActiveOldestFirst($query));
     }
@@ -94,7 +74,7 @@ class RuleResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Rule>
      */
-    protected static function scopeNumbered(int $number): ScopedRecordSelection
+    public static function numbered(int $number): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->numberedInJournal($number));
     }
@@ -104,7 +84,7 @@ class RuleResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Rule>
      */
-    protected static function scopeNewestFirst(): ScopedRecordSelection
+    public static function newestFirst(): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->newestFirst());
     }
@@ -115,7 +95,7 @@ class RuleResolver extends ModelResolver
      * @param  list<RuleStatus>  $statuses
      * @return ScopedRecordSelection<Rule>
      */
-    protected static function scopeListedPage(string $search, array $statuses, int $page, int $size): ScopedRecordSelection
+    public static function listedPage(string $search, array $statuses, int $page, int $size): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->matching($search)
@@ -130,7 +110,7 @@ class RuleResolver extends ModelResolver
      * @param  list<RuleStatus>  $statuses
      * @return RuleResolver<int>
      */
-    protected static function scopeCountListed(string $search, array $statuses): self
+    public static function countListed(string $search, array $statuses): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readCountListed($query, $search, $statuses));
     }
@@ -149,7 +129,7 @@ class RuleResolver extends ModelResolver
      *
      * @return RuleResolver<bool>
      */
-    protected static function scopeIsAnyAwaitingReview(): self
+    public static function isAnyAwaitingReview(): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readIsAnyAwaitingReview($query));
     }
@@ -167,7 +147,7 @@ class RuleResolver extends ModelResolver
      *
      * @return RuleResolver<int>
      */
-    protected static function scopeCountActive(): self
+    public static function countActive(): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readCountActive($query));
     }

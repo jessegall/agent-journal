@@ -96,38 +96,6 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     }
 
     /**
-     * A maker called by its name: the target's scope<Name> method, such as usable() for scopeUsable().
-     *
-     * @param  list<mixed>  $arguments
-     */
-    public static function __callStatic(string $scopeName, array $arguments): mixed
-    {
-        $method = 'scope'.ucfirst($scopeName);
-
-        return static::$method(...$arguments);
-    }
-
-    /**
-     * A maker called on an injected resolver: the same maker, with the records read as its attribute asks.
-     *
-     * @param  list<mixed>  $arguments
-     */
-    public function __call(string $scopeName, array $arguments): mixed
-    {
-        $made = static::__callStatic($scopeName, $arguments);
-
-        if ($made instanceof ScopedRecordSelection) {
-            return $made->withOptions($this->options);
-        }
-
-        if ($made instanceof self) {
-            return $made->carrying($this->options);
-        }
-
-        return $made;
-    }
-
-    /**
      * This resolver, reading inside the options' scopes and under their lock: what an injected resolver hands the
      * readers its makers make.
      */
@@ -171,14 +139,15 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     }
 
     /**
-     * The target as #[Lock] injects it, for code the container does not build, such as a state: its makers read
-     * under a lock.
+     * This reader reading its records under the lock, for code the container does not build, such as a state:
+     * ChatResolver::one($id)->locked().
      */
-    public static function locking(): static
+    public function locked(ReadLock $mode = ReadLock::Update): static
     {
-        $options = ModelResolverConfiguration::lockedAs(ReadLock::Update);
+        $lock = Some::create($mode);
+        $options = new ModelResolverConfiguration($lock, $this->options->scopes, $this->options->context);
 
-        return static::injected($options);
+        return $this->carrying($options);
     }
 
     /**
@@ -199,7 +168,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      *
      * @return ModelResolver<TModel, TModel>
      */
-    protected static function scopeOne(string $id): self
+    public static function one(string $id): self
     {
         return static::delegateTo(OneResolver::byId($id));
     }
@@ -209,7 +178,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      *
      * @return ModelResolver<Option<TModel>, TModel>
      */
-    protected static function scopeOption(string $id): self
+    public static function option(string $id): self
     {
         return static::delegateTo(OptionResolver::byId($id));
     }
@@ -219,21 +188,9 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      *
      * @return ModelResolver<Collection<int, TModel>, TModel>
      */
-    protected static function scopeCollection(string ...$ids): self
+    public static function collection(string ...$ids): self
     {
         return static::delegateTo(CollectionResolver::byId(...$ids));
-    }
-
-    /**
-     * One page of the records of the ids; a missing one is refused by name.
-     *
-     * @return ModelResolver<LengthAwarePaginator<int, TModel>, TModel>
-     */
-    protected static function scopePaginator(RecordPage $page, string ...$ids): self
-    {
-        $delegate = PaginatorResolver::byId(...$ids);
-
-        return static::delegateTo($delegate->onPage($page));
     }
 
     /**

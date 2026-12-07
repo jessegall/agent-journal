@@ -120,7 +120,7 @@ final readonly class TakeTaskHandler extends TaskCommandHandler
             return;
         }
 
-        $agent = AgentResolver::locking()->one($actor->id)->resolve();
+        $agent = AgentResolver::one($actor->id)->locked()->resolve();
         $agent->assertNotRetired();
         $projectOwner = $agent->projectOwner();
         $recordOwners = $this->providers->recordProvider($record->type)->ownersOf([$record]);

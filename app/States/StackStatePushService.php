@@ -59,7 +59,7 @@ final class StackStatePushService implements StatePushOwner
 
     private function open(StackTarget $target): WorkingStack
     {
-        $record = AgentStackRecordResolver::locking()->openAuthorizedFor($target)->resolve();
+        $record = AgentStackRecordResolver::openAuthorizedFor($target)->locked()->resolve();
         $saved = $this->restorer->restore($record->frames, $record->target);
 
         return new WorkingStack($target, $record, $saved, $saved);

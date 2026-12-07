@@ -46,7 +46,7 @@ final readonly class DraftEditor
             throw DraftConflict::withoutVersion();
         }
 
-        $document = $this->document->forReferenceWithCurrentRevision($target->documentKey())->resolve();
+        $document = $this->document->forReferenceWithCurrentRevision($target->documentKey())->locked()->resolve();
 
         $missing = DraftMissing::forDocument($document->number);
         $draft = $document->draftWithToken($target->token)->getOrThrow($missing);

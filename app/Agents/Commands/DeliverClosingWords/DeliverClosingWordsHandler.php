@@ -81,7 +81,7 @@ final readonly class DeliverClosingWordsHandler implements CommandHandler
      */
     private function replyWith(TaggedReply $reply, Agent $agent): Generator
     {
-        $binding = $this->binding->forInbox($reply->inboxId)->optional()->resolve();
+        $binding = $this->binding->forInbox($reply->inboxId)->locked()->optional()->resolve();
 
         if ($binding->filterNot(fn (ScriptEditorBinding $held) => $this->isBoundTo($held, $agent))->isDefined()) {
             return;

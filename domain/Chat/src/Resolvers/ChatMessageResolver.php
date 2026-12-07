@@ -8,14 +8,10 @@ use App\Messages\Models\Message;
 use App\Records\Contracts\AuthoredModel;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Models\ChatMessage;
 use Domain\Questions\Dtos\QuestionNotificationKey;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The ChatMessage records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -24,25 +20,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, ChatMessage>
- *
- * @method ChatMessageResolver<ChatMessage> one(string $id)
- * @method ChatMessageResolver<Option<ChatMessage>> option(string $id)
- * @method ChatMessageResolver collection(string ...$ids)
- * @method ChatMessageResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection forSource(AuthoredModel $source)
- * @method ScopedRecordSelection forMessage(string $messageId)
- * @method ScopedRecordSelection forQuestion(string $questionId)
- * @method ScopedRecordSelection newestInInbox(string $inboxId)
- * @method ChatMessageResolver<bool> isInInbox(string $inboxId, string $entryId)
- * @method ScopedRecordSelection inInboxWithId(string $inboxId, string $entryId)
- * @method ScopedRecordSelection inInboxWithIdAndSource(string $inboxId, string $entryId)
- * @method ScopedRecordSelection pageAfterWithSource(ChatMessage $cursor, int $limit)
- * @method ScopedRecordSelection pageBeforeWithSource(string $inboxId, ChatMessage|null $cursor, int $limit)
- * @method ScopedRecordSelection entriesOrMessagesIn(string $inboxId, list $entryIds, list $messageIds)
- * @method ChatMessageResolver<list<string>> newestQuestionSourceIds(list $inboxIds, int $limit)
- *
- * @phpstan-method ChatMessageResolver<Collection<int, ChatMessage>> collection(string ...$ids)
- * @phpstan-method ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> paginator(RecordPage $page, string ...$ids)
  */
 class ChatMessageResolver extends ModelResolver
 {
@@ -59,7 +36,7 @@ class ChatMessageResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<ChatMessage>
      */
-    protected static function scopeForSource(AuthoredModel $source): ScopedRecordSelection
+    public static function forSource(AuthoredModel $source): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->forSource($source));
     }
@@ -69,7 +46,7 @@ class ChatMessageResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<ChatMessage>
      */
-    protected static function scopeForMessage(string $messageId): ScopedRecordSelection
+    public static function forMessage(string $messageId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->forSourceKey(Message::linkType(), $messageId));
@@ -80,7 +57,7 @@ class ChatMessageResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<ChatMessage>
      */
-    protected static function scopeForQuestion(string $questionId): ScopedRecordSelection
+    public static function forQuestion(string $questionId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->forSourceKey(QuestionNotificationKey::target(), $questionId));
@@ -91,7 +68,7 @@ class ChatMessageResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<ChatMessage>
      */
-    protected static function scopeNewestInInbox(string $inboxId): ScopedRecordSelection
+    public static function newestInInbox(string $inboxId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->newestInInbox($inboxId));
     }
@@ -101,7 +78,7 @@ class ChatMessageResolver extends ModelResolver
      *
      * @return ChatMessageResolver<bool>
      */
-    protected static function scopeIsInInbox(string $inboxId, string $entryId): self
+    public static function isInInbox(string $inboxId, string $entryId): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readIsInInbox($query, $inboxId, $entryId));
     }
@@ -119,7 +96,7 @@ class ChatMessageResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<ChatMessage>
      */
-    protected static function scopeInInboxWithId(string $inboxId, string $entryId): ScopedRecordSelection
+    public static function inInboxWithId(string $inboxId, string $entryId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->forInbox($inboxId)->whereKey($entryId));
     }
@@ -129,7 +106,7 @@ class ChatMessageResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<ChatMessage>
      */
-    protected static function scopeInInboxWithIdAndSource(string $inboxId, string $entryId): ScopedRecordSelection
+    public static function inInboxWithIdAndSource(string $inboxId, string $entryId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->forInbox($inboxId)
@@ -142,7 +119,7 @@ class ChatMessageResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<ChatMessage>
      */
-    protected static function scopePageAfterWithSource(ChatMessage $cursor, int $limit): ScopedRecordSelection
+    public static function pageAfterWithSource(ChatMessage $cursor, int $limit): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->pageAfter($cursor)
@@ -155,7 +132,7 @@ class ChatMessageResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<ChatMessage>
      */
-    protected static function scopePageBeforeWithSource(
+    public static function pageBeforeWithSource(
         string $inboxId,
         ChatMessage|null $cursor,
         int $limit,
@@ -173,7 +150,7 @@ class ChatMessageResolver extends ModelResolver
      * @param  list<string>  $messageIds
      * @return ScopedRecordSelection<ChatMessage>
      */
-    protected static function scopeEntriesOrMessagesIn(
+    public static function entriesOrMessagesIn(
         string $inboxId,
         array $entryIds,
         array $messageIds,
@@ -191,7 +168,7 @@ class ChatMessageResolver extends ModelResolver
      * @param  list<string>  $inboxIds
      * @return ChatMessageResolver<list<string>>
      */
-    protected static function scopeNewestQuestionSourceIds(array $inboxIds, int $limit): self
+    public static function newestQuestionSourceIds(array $inboxIds, int $limit): self
     {
         return self::reading(
             static fn (JournalBuilder $query) => self::readNewestQuestionSourceIds($query, $inboxIds, $limit),

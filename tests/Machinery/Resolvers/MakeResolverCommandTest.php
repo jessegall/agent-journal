@@ -31,17 +31,6 @@ final class MakeResolverCommandTest extends TestCase
 
     private const string CUSTOM_READ = 'public static function newest(): void {}';
 
-    private const string SCOPE_METHOD = <<<'PHP'
-            /**
-             * @param  list<string>  $agentIds
-             */
-            protected static function scopeAmongAgents(array $agentIds, int $limit = 10): ScopedRecordSelection
-            {
-                return self::withScope(static fn ($query) => $query);
-            }
-
-        PHP;
-
     protected function tearDown(): void
     {
         $files = new Filesystem();
@@ -75,20 +64,6 @@ final class MakeResolverCommandTest extends TestCase
         $this->mockArtisan('make:resolver', ['model' => self::MODEL])->assertSuccessful();
 
         $this->assertSame($withCustomRead, file_get_contents(base_path(self::WRITTEN)));
-    }
-
-    public function test_each_scope_method_gets_its_method_line_with_its_parameters(): void
-    {
-        $this->mockArtisan('make:resolver', ['model' => self::MODEL])->assertSuccessful();
-        $resolver = (string) file_get_contents(base_path(self::WRITTEN));
-        $withScope = str_replace(self::CLASS_OPENING, self::CLASS_OPENING.self::SCOPE_METHOD, $resolver);
-        file_put_contents(base_path(self::WRITTEN), $withScope);
-
-        $this->mockArtisan('make:resolver', ['model' => self::MODEL])->assertSuccessful();
-
-        $written = (string) file_get_contents(base_path(self::WRITTEN));
-        $tag = '@method ScopedRecordSelection amongAgents(list $agentIds, int $limit = 10)';
-        $this->assertStringContainsString($tag, $written);
     }
 
     public function test_it_refuses_a_class_that_is_no_model(): void

@@ -34,7 +34,7 @@ final readonly class HandOverWaitingMessage implements Pipe
         $lines = [];
         $receipts = [];
 
-        foreach ($this->message->waitingFor($walked->agent())->resolve() as $message) {
+        foreach ($this->message->waitingFor($walked->agent())->locked()->resolve() as $message) {
             foreach ($message->lines as $line) {
                 $lines[] = $line;
                 $receipts[] = new ContextReceipt($line, $message->receipt_key);

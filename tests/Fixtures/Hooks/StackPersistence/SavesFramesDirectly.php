@@ -17,7 +17,7 @@ final readonly class SavesFramesDirectly
 {
     public function save(StackTarget $target, FrameRecordList $frames, TickingTypeList $ticking): void
     {
-        $record = AgentStackRecordResolver::locking()->openFor($target)->resolve();
+        $record = AgentStackRecordResolver::openFor($target)->locked()->resolve();
 
         $record->saveFrames($frames, $ticking);
     }

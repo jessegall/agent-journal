@@ -48,7 +48,7 @@ final readonly class TaskGraphQuery implements TaskGraphResolverContract
 
         $tasks = $this->task->forIds($ids)->resolve();
 
-        $waits = $this->dependency->within($ids)->resolve();
+        $waits = $this->dependency->amongTasks($ids)->resolve();
 
         $edges = array_map(fn (TaskDependency $wait) => self::edgeOf($wait, $tasks), $waits);
 

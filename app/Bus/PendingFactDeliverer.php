@@ -84,7 +84,7 @@ final readonly class PendingFactDeliverer
      */
     private function claim(array|null $ids, int $limit): array
     {
-        $due = $this->delivery->due($ids, $limit)->resolve();
+        $due = $this->delivery->due($ids, $limit)->locked(ReadLock::SkipLocked)->resolve();
 
         foreach ($due as $delivery) {
             $delivery->claim();

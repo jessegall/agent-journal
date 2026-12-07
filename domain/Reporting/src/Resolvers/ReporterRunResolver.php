@@ -7,13 +7,9 @@ namespace Domain\Reporting\Resolvers;
 use App\Actors\ActorReference;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
 use Domain\Reporting\Models\ReporterRun;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The ReporterRun records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -22,18 +18,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, ReporterRun>
- *
- * @method ReporterRunResolver<ReporterRun> one(string $id)
- * @method ReporterRunResolver<Option<ReporterRun>> option(string $id)
- * @method ReporterRunResolver collection(string ...$ids)
- * @method ReporterRunResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection runningFor(ActorReference $reporter)
- * @method ScopedRecordSelection newestFiled()
- * @method ReporterRunResolver<bool> hasStartedSince(CarbonImmutable $moment)
- * @method ReporterRunResolver<CarbonImmutable> nextWindowStart(CarbonImmutable $firstStart)
- *
- * @phpstan-method ReporterRunResolver<Collection<int, ReporterRun>> collection(string ...$ids)
- * @phpstan-method ReporterRunResolver<LengthAwarePaginator<int, ReporterRun>> paginator(RecordPage $page, string ...$ids)
  */
 class ReporterRunResolver extends ModelResolver
 {
@@ -50,7 +34,7 @@ class ReporterRunResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<ReporterRun>
      */
-    protected static function scopeRunningFor(ActorReference $reporter): ScopedRecordSelection
+    public static function runningFor(ActorReference $reporter): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofReporter($reporter)->running());
     }
@@ -60,7 +44,7 @@ class ReporterRunResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<ReporterRun>
      */
-    protected static function scopeNewestFiled(): ScopedRecordSelection
+    public static function newestFiled(): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->filed()->newestWindowFirst());
     }
@@ -70,7 +54,7 @@ class ReporterRunResolver extends ModelResolver
      *
      * @return ReporterRunResolver<bool>
      */
-    protected static function scopeHasStartedSince(CarbonImmutable $moment): self
+    public static function hasStartedSince(CarbonImmutable $moment): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readHasStartedSince($query, $moment));
     }
@@ -88,7 +72,7 @@ class ReporterRunResolver extends ModelResolver
      *
      * @return ReporterRunResolver<CarbonImmutable>
      */
-    protected static function scopeNextWindowStart(CarbonImmutable $firstStart): self
+    public static function nextWindowStart(CarbonImmutable $firstStart): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readNextWindowStart($query, $firstStart));
     }

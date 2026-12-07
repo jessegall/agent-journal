@@ -63,7 +63,7 @@ final readonly class StateEventStackRestorer
 
     public function assertOpen(StackTarget $target): void
     {
-        AgentStackRecordResolver::locking()->openAuthorizedFor($target)->resolve();
+        AgentStackRecordResolver::openAuthorizedFor($target)->locked()->resolve();
     }
 
     public function holdsScript(StackTarget $target): bool
@@ -82,11 +82,11 @@ final readonly class StateEventStackRestorer
     {
         $dispatch->assertTargetGranted($target);
 
-        if (! AgentSessionResolver::locking()->isTargetRunning($target)->resolve()) {
+        if (! AgentSessionResolver::isTargetRunning($target)->locked()->resolve()) {
             return None::create();
         }
 
-        return AgentStackRecordResolver::locking()->activeAuthorizedFor($target)->resolve()->map(
+        return AgentStackRecordResolver::activeAuthorizedFor($target)->locked()->resolve()->map(
             fn (AgentStackRecord $record) => $this->restorer->restore($record->frames, $record->target),
         );
     }

@@ -43,7 +43,7 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
 
     public function handle(OpenDocumentCommand $command): DraftReference
     {
-        $document = $this->document->forReferenceWithCurrentRevision(RecordReference::idOrNumber($command->documentNumber))->resolve();
+        $document = $this->document->forReferenceWithCurrentRevision(RecordReference::idOrNumber($command->documentNumber))->locked()->resolve();
 
         if ($command->expectedRevision !== null) {
             $this->assertDocumentRevision($document, $command->expectedRevision);

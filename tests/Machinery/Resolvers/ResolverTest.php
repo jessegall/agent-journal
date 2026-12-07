@@ -51,7 +51,7 @@ final class ResolverTest extends TestCase
         $this->get("/resolver-fixture/users/{$missingId}");
     }
 
-    public function test_a_locked_parameter_reads_by_id_and_by_scope_under_a_lock(): void
+    public function test_a_read_marked_locked_reads_by_id_and_by_scope_under_a_lock(): void
     {
         $owner = User::factory()->create();
         $reader = $this->app->make(LockedUserReader::class);

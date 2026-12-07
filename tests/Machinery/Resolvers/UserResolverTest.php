@@ -8,7 +8,6 @@ use App\Access\Models\User;
 use App\Http\Pages\Resolvers\AuthenticatedUserResolver;
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Access\UserResolver;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -45,10 +44,8 @@ final class UserResolverTest extends TestCase
         $other = User::factory()->create();
 
         $users = UserResolver::collection($owner->id, $other->id)->resolve();
-        $page = UserResolver::paginator(new RecordPage(), $owner->id, $other->id)->resolve();
 
         $this->assertEqualsCanonicalizing([$owner->id, $other->id], $users->pluck('id')->all());
-        $this->assertSame(2, $page->total());
     }
 
     public function test_an_id_in_capitals_reads_the_same_user(): void

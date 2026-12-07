@@ -8,11 +8,7 @@ use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareAudit;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The ShareAudit records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -21,15 +17,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, ShareAudit>
- *
- * @method ShareAuditResolver<ShareAudit> one(string $id)
- * @method ShareAuditResolver<Option<ShareAudit>> option(string $id)
- * @method ShareAuditResolver collection(string ...$ids)
- * @method ShareAuditResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection pageFor(Share $share, string|null $after, int $records)
- *
- * @phpstan-method ShareAuditResolver<Collection<int, ShareAudit>> collection(string ...$ids)
- * @phpstan-method ShareAuditResolver<LengthAwarePaginator<int, ShareAudit>> paginator(RecordPage $page, string ...$ids)
  */
 class ShareAuditResolver extends ModelResolver
 {
@@ -46,7 +33,7 @@ class ShareAuditResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<ShareAudit>
      */
-    protected static function scopePageFor(Share $share, string|null $after, int $records): ScopedRecordSelection
+    public static function pageFor(Share $share, string|null $after, int $records): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofShare($share)->newestFirst()->olderThanWhenNamed($after)
             ->limit($records + 1));

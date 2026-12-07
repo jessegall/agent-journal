@@ -9,10 +9,7 @@ use App\Resolvers\Exceptions\StackMissing;
 use App\States\Data\StackTarget;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
@@ -22,21 +19,6 @@ use PhpOption\Option;
  * @template T = mixed
  *
  * @extends ModelResolver<T, AgentStackRecord>
- *
- * @method AgentStackRecordResolver<AgentStackRecord> one(string $id)
- * @method AgentStackRecordResolver<Option<AgentStackRecord>> option(string $id)
- * @method AgentStackRecordResolver collection(string ...$ids)
- * @method AgentStackRecordResolver paginator(RecordPage $page, string ...$ids)
- * @method AgentStackRecordResolver<list<StackTarget>> targetsHolding(list $typeKeys)
- * @method AgentStackRecordResolver<AgentStackRecord> openFor(StackTarget $target)
- * @method AgentStackRecordResolver<AgentStackRecord> openAuthorizedFor(StackTarget $target)
- * @method AgentStackRecordResolver<Option<AgentStackRecord>> activeFor(StackTarget $target)
- * @method AgentStackRecordResolver<Option<AgentStackRecord>> activeAuthorizedFor(StackTarget $target)
- * @method ScopedRecordSelection authorizedFor(StackTarget $target)
- * @method ScopedRecordSelection tickingOpenFrom(string $stackId, int $limit)
- *
- * @phpstan-method AgentStackRecordResolver<Collection<int, AgentStackRecord>> collection(string ...$ids)
- * @phpstan-method AgentStackRecordResolver<LengthAwarePaginator<int, AgentStackRecord>> paginator(RecordPage $page, string ...$ids)
  */
 class AgentStackRecordResolver extends ModelResolver
 {
@@ -55,7 +37,7 @@ class AgentStackRecordResolver extends ModelResolver
      * @param  list<string>  $typeKeys
      * @return AgentStackRecordResolver<list<StackTarget>>
      */
-    protected static function scopeTargetsHolding(array $typeKeys): self
+    public static function targetsHolding(array $typeKeys): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readTargetsHolding($query, $typeKeys));
     }
@@ -85,7 +67,7 @@ class AgentStackRecordResolver extends ModelResolver
      *
      * @return AgentStackRecordResolver<AgentStackRecord>
      */
-    protected static function scopeOpenFor(StackTarget $target): self
+    public static function openFor(StackTarget $target): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readOpenFor($query, $target));
     }
@@ -110,7 +92,7 @@ class AgentStackRecordResolver extends ModelResolver
      *
      * @return AgentStackRecordResolver<AgentStackRecord>
      */
-    protected static function scopeOpenAuthorizedFor(StackTarget $target): self
+    public static function openAuthorizedFor(StackTarget $target): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readOpenAuthorizedFor($query, $target));
     }
@@ -134,7 +116,7 @@ class AgentStackRecordResolver extends ModelResolver
      *
      * @return AgentStackRecordResolver<Option<AgentStackRecord>>
      */
-    protected static function scopeActiveFor(StackTarget $target): self
+    public static function activeFor(StackTarget $target): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readActiveFor($query, $target));
     }
@@ -155,7 +137,7 @@ class AgentStackRecordResolver extends ModelResolver
      *
      * @return AgentStackRecordResolver<Option<AgentStackRecord>>
      */
-    protected static function scopeActiveAuthorizedFor(StackTarget $target): self
+    public static function activeAuthorizedFor(StackTarget $target): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readActiveAuthorizedFor($query, $target));
     }
@@ -182,7 +164,7 @@ class AgentStackRecordResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<AgentStackRecord>
      */
-    protected static function scopeAuthorizedFor(StackTarget $target): ScopedRecordSelection
+    public static function authorizedFor(StackTarget $target): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->authorizedFor($target));
     }
@@ -192,7 +174,7 @@ class AgentStackRecordResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<AgentStackRecord>
      */
-    protected static function scopeTickingOpenFrom(string $stackId, int $limit): ScopedRecordSelection
+    public static function tickingOpenFrom(string $stackId, int $limit): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->tickingOpen()
