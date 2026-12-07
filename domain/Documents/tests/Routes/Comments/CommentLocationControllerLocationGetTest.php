@@ -8,6 +8,7 @@ use App\Records\Contracts\RecordRepository;
 use App\Support\RecordReference;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use Domain\Comments\CommentsDomain;
+use Domain\Comments\Dtos\Support\CommentPosition;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\DocumentsDomain;
 use Illuminate\Support\Str;
@@ -40,7 +41,14 @@ final class CommentLocationControllerLocationGetTest extends GuardedRouteEntryTe
 
         $reference = "doc {$document->number}";
         $target = $journal->service(RecordRepository::class)->identify(RecordReference::parse($reference));
-        $commentId = $journal->run(new PostCommentCommand($target, 'Is this still open?', (string) Str::uuid()))->get()->id;
+        $commentId = $journal->run(
+            new PostCommentCommand(
+                $target,
+                CommentPosition::wholeRecord(),
+                'Is this still open?',
+                (string) Str::uuid(),
+            ),
+        )->get()->id;
 
         return RouteCall::as(Caller::User)->query(['target' => $reference, 'comment' => $commentId]);
     }

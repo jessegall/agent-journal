@@ -7,6 +7,7 @@ namespace Domain\Documents\Support;
 use App\Bus\Contracts\RequestKey;
 use App\Support\Data\RecordIdentity;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
+use Domain\Comments\Dtos\Support\CommentPosition;
 
 /**
  * The comment a document or report command posts on its record, as the child command its handler yields.
@@ -20,6 +21,6 @@ final readonly class RecordCommentPoster
      */
     public function commentOn(RecordIdentity $record, string $body, string $command): PostCommentCommand
     {
-        return new PostCommentCommand($record, $body, $this->key->requireFor($command));
+        return new PostCommentCommand($record, CommentPosition::wholeRecord(), $body, $this->key->requireFor($command));
     }
 }
