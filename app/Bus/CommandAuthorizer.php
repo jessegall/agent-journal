@@ -52,7 +52,7 @@ final readonly class CommandAuthorizer
             $command = $call->command();
             $arguments = self::argumentsOf($command, $authorize);
             $decision = $this->decisionOn($command->actor(), $authorize, $model, ...$arguments);
-            self::refuseDenied($decision, $authorize);
+            self::enforce($decision, $authorize);
         }
 
         return $call->authorizedOn($model);
@@ -103,7 +103,7 @@ final readonly class CommandAuthorizer
         $record = $readers[$reader]->resolve();
 
         $decision = $this->decisionOn($command->actor(), $authorize, $record);
-        self::refuseDenied($decision, $authorize);
+        self::enforce($decision, $authorize);
     }
 
     /**
@@ -123,11 +123,11 @@ final readonly class CommandAuthorizer
     }
 
     /**
-     * Refuses a denied decision as the journal's refusal of that access on the policy's model.
+     * Enforces the decision: a refusal becomes the journal's refusal of that access on the policy's model.
      *
      * @throws ActorNotAllowed
      */
-    private static function refuseDenied(Response $decision, Authorize $authorize): void
+    private static function enforce(Response $decision, Authorize $authorize): void
     {
         try {
             $decision->authorize();
