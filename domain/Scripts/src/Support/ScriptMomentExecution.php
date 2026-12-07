@@ -223,7 +223,9 @@ final readonly class ScriptMomentExecution implements ScriptMomentRunner
 
                     $operand = $instruction->dispatchCall();
 
-                    if (isset($commands[$operand->command])) {
+                    $hasDispatchCommand = isset($commands[$operand->command]);
+
+                    if ($hasDispatchCommand) {
                         $command = $this->dispatch->command($operand, $input, $instruction->source);
                         $trace?->dispatch($next, $instruction, $command);
 
@@ -263,12 +265,20 @@ final readonly class ScriptMomentExecution implements ScriptMomentRunner
     private function groupTrigger(CompiledScript $script, Event $event): string|null
     {
         foreach ($this->catalogue->eventGroups() as $name => $group) {
-            if ($script->handles('EVENT '.$name) && $event instanceof $group) {
-                return 'EVENT '.$name;
+            $trigger = 'EVENT '.$name;
+
+            if ($this->handlesEventGroup($script, $trigger, $event, $group)) {
+                return $trigger;
             }
         }
 
         return null;
+    }
+
+    /** @param class-string $group */
+    private function handlesEventGroup(CompiledScript $script, string $trigger, Event $event, string $group): bool
+    {
+        return $script->handles($trigger) && $event instanceof $group;
     }
 
     private function isEventTrigger(string $trigger): bool

@@ -21,10 +21,15 @@ final readonly class SwitchSettingGroupHandler implements CommandHandler
     {
         $group = $this->targets->toggleGroup($command->group);
 
-        if ($command->switch === GroupSwitch::Inherit) {
-            return $this->writer->resetToggle($group, $command->expectedRevision);
+        $switch = $command->switch;
+        $expectedRevision = $command->expectedRevision;
+
+        if ($switch === GroupSwitch::Inherit) {
+            return $this->writer->resetToggle($group, $expectedRevision);
         }
 
-        return $this->writer->setToggle($group, $command->switch === GroupSwitch::On, $command->expectedRevision);
+        $isOn = $switch === GroupSwitch::On;
+
+        return $this->writer->setToggle($group, $isOn, $expectedRevision);
     }
 }

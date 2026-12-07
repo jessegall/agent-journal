@@ -55,14 +55,15 @@ final readonly class StopProcessRunHandler implements CommandHandler
 
         // An unclaimed run never started, so it stops now; a claimed one stops when its supervisor reports its end.
         if ($run->isUnclaimed()) {
-            $run->markStale("stopped: {$command->reason}");
-            $run->markStopped($command->reason);
+            $reason = $command->reason;
+            $run->markStale("stopped: {$reason}");
+            $run->markStopped($reason);
             $this->outcomes->record($run, RunLogicalResult::Stopped, RunResultSource::Journal);
 
             return $run;
         }
 
-        $run->requestStop($command->reason);
+        $run->requestStop($reason);
 
         return $run;
     }

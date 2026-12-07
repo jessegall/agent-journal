@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../wayfinder'
 /**
 * @see \Domain\Comments\Http\Controllers\PostCommentController::__invoke
-* @see domain/Comments/src/Http/Controllers/PostCommentController.php:30
+* @see domain/Comments/src/Http/Controllers/PostCommentController.php:29
 * @route '/comments/post'
 */
 export const post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ post.definition = {
 
 /**
 * @see \Domain\Comments\Http\Controllers\PostCommentController::__invoke
-* @see domain/Comments/src/Http/Controllers/PostCommentController.php:30
+* @see domain/Comments/src/Http/Controllers/PostCommentController.php:29
 * @route '/comments/post'
 */
 post.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ post.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Comments\Http\Controllers\PostCommentController::__invoke
-* @see domain/Comments/src/Http/Controllers/PostCommentController.php:30
+* @see domain/Comments/src/Http/Controllers/PostCommentController.php:29
 * @route '/comments/post'
 */
 post.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ post.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \Domain\Comments\Http\Controllers\PostCommentController::__invoke
-* @see domain/Comments/src/Http/Controllers/PostCommentController.php:30
+* @see domain/Comments/src/Http/Controllers/PostCommentController.php:29
 * @route '/comments/post'
 */
 const postForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const postForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => (
 
 /**
 * @see \Domain\Comments\Http\Controllers\PostCommentController::__invoke
-* @see domain/Comments/src/Http/Controllers/PostCommentController.php:30
+* @see domain/Comments/src/Http/Controllers/PostCommentController.php:29
 * @route '/comments/post'
 */
 postForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

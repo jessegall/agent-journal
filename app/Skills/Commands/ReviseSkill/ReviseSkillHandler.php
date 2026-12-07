@@ -52,34 +52,45 @@ final readonly class ReviseSkillHandler implements CommandHandler
      */
     private function inputDigest(ReviseSkillCommand $command): string
     {
-        if ($this->hasSkillDraft($command)) {
-            return hash('sha256', "{$command->skill}|{$command->expectedRevision}|".$command->draft->digest());
+        $draft = $command->draft;
+        $skillKey = $command->skill;
+        $expectedRevision = $command->expectedRevision;
+
+        if ($this->hasSkillDraft($draft)) {
+            $draftInput = "{$skillKey}|{$expectedRevision}|{$draft->digest()}";
+
+            return hash('sha256', $draftInput);
         }
 
-        return hash('sha256', "{$command->skill}|{$command->fromRevision}|{$command->expectedRevision}");
+        $restoreInput = "{$skillKey}|{$command->fromRevision}|{$expectedRevision}";
+
+        return hash('sha256', $restoreInput);
     }
 
     private function reviseOnce(ReviseSkillCommand $command): mixed
     {
         $skill = $this->skill->resolve();
-        $skill->assertHasRevision();
+        $skillKey = $skill->key;
+        $draft = $command->draft;
+        $skill->assertCurrentRevisionExists();
         $skill->assertWritableAt($skill->currentRevision, $command->expectedRevision);
         $author = $this->writes->author();
 
-        if ($this->hasSkillDraft($command)) {
-            $condition = $this->writes->checkedCondition($skill->key, $command->draft);
+        if ($this->hasSkillDraft($draft)) {
+            $condition = $this->writes->checkedCondition($skillKey, $draft);
 
-            return $this->writes->appendRevision($skill, $command->draft, $condition, $author);
+            return $this->writes->appendRevision($skill, $draft, $condition, $author);
         }
 
         $restored = $skill->revisions()->atRevision((int) $command->fromRevision)->firstOrFail();
-        $condition = $this->writes->checkedCondition($skill->key, $restored->draft);
+        $condition = $this->writes->checkedCondition($skillKey, $restored->draft);
 
         return $this->writes->restoreFrom($skill, $restored, $condition, $author);
     }
 
-    private function hasSkillDraft(\App\Skills\Commands\ReviseSkill\ReviseSkillCommand $command): bool
+    /** @phpstan-assert-if-true SkillDraft $draft */
+    private function hasSkillDraft(mixed $draft): bool
     {
-        return $command->draft instanceof SkillDraft;
+        return $draft instanceof SkillDraft;
     }
 }

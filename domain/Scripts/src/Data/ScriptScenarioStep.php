@@ -55,7 +55,7 @@ final class ScriptScenarioStep extends Data
 
         $keys = array_keys($fields);
 
-        if (array_filter($keys, is_int(...)) !== []) {
+        if ($this->hasNumericFieldKeys($keys)) {
             throw ScriptInputRefused::invalidScenario();
         }
 
@@ -63,6 +63,12 @@ final class ScriptScenarioStep extends Data
          * @var array<string, mixed> $fields
          */
         return $fields;
+    }
+
+    /** @param list<array-key> $keys */
+    private function hasNumericFieldKeys(array $keys): bool
+    {
+        return array_filter($keys, is_int(...)) !== [];
     }
 
     /**

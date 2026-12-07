@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Support\Eloquent\Concerns\IsReadOnly;
 use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use Tests\Support\ScanCache\ScanCache;
@@ -29,7 +30,8 @@ final class ModelTableReader
 
                 $model = Reflector::of($name);
 
-                if ($model->isAbstract()) {
+                // A read-only model is a domain's view of a root it requires, and it never writes that table.
+                if ($model->isAbstract() || $model->uses(IsReadOnly::class)) {
                     continue;
                 }
 

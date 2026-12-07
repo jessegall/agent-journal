@@ -56,6 +56,14 @@ trait ShareMembersApi
     }
 
     /**
+     * Makes a share member of the record through ShareMember::createMany.
+     */
+    public function createShareMembers(\App\Sharing\Support\Share\ConsumedPreview $consumed): array
+    {
+        return ShareMember::createMany($this, $consumed);
+    }
+
+    /**
      * Deletes the share member with this id; refused when the record does not have it.
      */
     public function deleteShareMember(string $id): void

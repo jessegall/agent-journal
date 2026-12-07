@@ -62,7 +62,9 @@ final readonly class SegmentAssessor
     }
 
     /**
-     * @return Option<ResultReceipt> The receipt of the assessment, when its output is valid.
+     * The receipt of the new assessment, none when it found problems.
+     *
+     * @return Option<ResultReceipt>
      */
     public function assess(SegmentRun $segment, ApprovedPair $pair): Option
     {

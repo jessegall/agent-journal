@@ -85,12 +85,14 @@ final readonly class ReassessSegmentOutputHandler implements CommandHandler
 
     private function assertReplayable(SegmentRun $segment): void
     {
+        $segmentId = $segment->id;
+
         if ($segment->run->mode !== RunMode::Normal) {
-            throw ReplayRefused::evidenceRun($segment->id);
+            throw ReplayRefused::evidenceRun($segmentId);
         }
 
         if ($segment->lifecycle !== LifecycleStatus::Ended) {
-            throw ReplayRefused::notEnded($segment->id);
+            throw ReplayRefused::notEnded($segmentId);
         }
     }
 

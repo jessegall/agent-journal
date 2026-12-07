@@ -8,7 +8,6 @@ use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Enums\RunResultSource;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\RunOutcome;
-use App\Processes\Models\RunResultConflict;
 use App\Resolvers\Processes\ProcessRunResolver;
 
 /**
@@ -23,11 +22,11 @@ final readonly class RunOutcomeRecorder
         $locked = ProcessRunResolver::lockedForAnyActor($run->id)->resolve();
 
         $locked->outcome
-            ->map(fn (RunOutcome $outcome) => $this->settle($outcome, $result, $source))
+            ->map(fn (RunOutcome $outcome) => $this->settle($locked, $outcome, $result, $source))
             ->getOrCall(fn () => $locked->createRunOutcome($result, $source));
     }
 
-    private function settle(RunOutcome $kept, RunLogicalResult $result, RunResultSource $source): RunOutcome
+    private function settle(ProcessRun $run, RunOutcome $kept, RunLogicalResult $result, RunResultSource $source): RunOutcome
     {
         if ($this->shouldKeepOutcome($source, $kept, $result)) {
             return $kept;
@@ -39,7 +38,7 @@ final readonly class RunOutcomeRecorder
             return $kept;
         }
 
-        RunResultConflict::create($kept, $result);
+        $run->createRunResultConflict($kept, $result);
 
         return $kept;
     }

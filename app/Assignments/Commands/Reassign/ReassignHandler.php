@@ -42,15 +42,18 @@ final readonly class ReassignHandler extends AssignmentCommandHandler
     private function reassigned(ReassignCommand $command): AssignmentResult
     {
         $selection = $command->selection;
+        $expected = $command->expected;
+        $recipient = $command->recipient;
+        $actor = $command->actor();
 
         if ($this->isRecordIdentity($selection)) {
-            $admitted = $this->admitted($selection, $command->recipient, $command->actor());
+            $admitted = $this->admitted($selection, $recipient, $actor);
 
-            return $this->replaced($admitted, $command->expected)->forRequest($admitted->request());
+            return $this->replaced($admitted, $expected)->forRequest($admitted->request());
         }
 
-        [$group, $finished] = $this->expectedGroup($selection, $command->expected);
-        $admitted = $this->admitted($group->root, $command->recipient, $command->actor());
+        [$group, $finished] = $this->expectedGroup($selection, $expected);
+        $admitted = $this->admitted($group->root, $recipient, $actor);
         $change = $this->groupGiven($group, $finished, $admitted->resolved);
 
         return $change->forRequest($admitted->request());

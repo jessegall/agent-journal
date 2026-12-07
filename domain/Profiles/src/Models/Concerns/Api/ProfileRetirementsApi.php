@@ -56,6 +56,14 @@ trait ProfileRetirementsApi
     }
 
     /**
+     * Makes a profile revision retirement of the record through ProfileRevisionRetirement::create.
+     */
+    public function createProfileRevisionRetirement(\App\Profiles\Models\ProfileRevision $revision, \Carbon\CarbonImmutable $retiredAt): void
+    {
+        ProfileRevisionRetirement::create($this, $revision, $retiredAt);
+    }
+
+    /**
      * Deletes the profile revision retirement with this id; refused when the record does not have it.
      */
     public function deleteProfileRevisionRetirement(string $id): void

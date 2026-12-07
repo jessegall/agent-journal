@@ -20,7 +20,7 @@ final readonly class TurnSkillOffController
     #[DispatchesCommand(SwitchSkillCommand::class)]
     public function __invoke(string $skill, CommandBus $commands, PageActionResponder $responses): RedirectResponse
     {
-        $commands->run(new SwitchSkillCommand($skill, SkillSwitch::Off));
+        $commands->run(new SwitchSkillCommand(skill: $skill, switch: SkillSwitch::Off));
 
         return $responses->back();
     }

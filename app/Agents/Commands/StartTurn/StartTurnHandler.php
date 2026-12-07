@@ -121,7 +121,7 @@ final readonly class StartTurnHandler implements CommandHandler
     {
         $session->assertPolicyFrozen();
 
-        return SessionTurn::create($request);
+        return $session->createSessionTurn($request);
     }
 
     private function hasNewAdmittedTurn(bool $isNewTurn, \App\Sessions\Enums\TurnAdmission $admission): bool

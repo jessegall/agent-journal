@@ -67,8 +67,7 @@ final readonly class ObjectReflection
         foreach ($class->constructor()->get()->parameters() as $parameter) {
             $named = $parameter->type()->filter(fn (DeclaredType $type) => $type->isNamed());
 
-            if ($named->filter(fn (DeclaredType $type) => $type->isNamedAs(ScriptContext::class) && ! $type->allowsNull)
-                ->isDefined()) {
+            if ($this->acceptsScriptContext($named)) {
                 $contexts[] = $parameter->name();
 
                 continue;
@@ -97,11 +96,16 @@ final readonly class ObjectReflection
         foreach ($declaration->properties() as $property) {
             $marks = $property->attributes(ScriptMember::class);
 
-            if (count($marks) === 0) {
+            $markCount = count($marks);
+            $hasMarks = $markCount !== 0;
+
+            if (! $hasMarks) {
                 continue;
             }
 
-            if (count($marks) !== 1) {
+            $hasOneMark = $markCount === 1;
+
+            if (! $hasOneMark) {
                 throw ScriptDefinitionRefused::invalidMember($class, $property->name());
             }
 
@@ -121,17 +125,35 @@ final readonly class ObjectReflection
     {
         $objects = $declaration->attributes(ScriptObject::class);
 
-        if (! $declaration->isInstantiable() || count($objects) !== 1) {
+        if (! $declaration->isInstantiable()) {
+            throw ScriptDefinitionRefused::invalidObject($class);
+        }
+
+        $hasOneObject = count($objects) === 1;
+
+        if (! $hasOneObject) {
             throw ScriptDefinitionRefused::invalidObject($class);
         }
 
         $key = $objects->first()->get()->key;
 
-        if (preg_match('/^[a-z][a-z0-9_]*$/D', $key) !== 1) {
+        if (! $this->isObjectKey($key)) {
             throw ScriptDefinitionRefused::invalidObject($class);
         }
 
         return $key;
+    }
+
+    /** @param \PhpOption\Option<DeclaredType> $named */
+    private function acceptsScriptContext(\PhpOption\Option $named): bool
+    {
+        return $named->filter(fn (DeclaredType $type) => $type->isNamedAs(ScriptContext::class) && ! $type->allowsNull)
+            ->isDefined();
+    }
+
+    private function isObjectKey(string $key): bool
+    {
+        return preg_match('/^[a-z][a-z0-9_]*$/D', $key) === 1;
     }
 
     /**

@@ -202,9 +202,13 @@ final readonly class ReleaseSessionProjectsHandler implements CommandHandler
 
 ## One action is one command, whatever its scenarios
 
-- Two commands that end in the same change of the same record are one command, even when they are reached from
-  different places, by different callers or with different inputs. Merge them and keep the name that says what the
-  action is.
+- Two commands that end in the same change of the same record, under the same policy and access, are one command,
+  even when they are reached from different places, by different callers or with different inputs. Merge them and
+  keep the name that says what the action is.
+- A command that needs another policy or another access is another action, even when it ends in the same change:
+  closing your own draft (`CloseDocument`, Edit) and recovering someone else's abandoned draft with a reason
+  (`RecoverDocument`, AdministerDocuments) stay two commands. Never merge them by making the policy decide on the
+  input.
 - The one command handles each scenario itself: a user, an agent or the journal calling it; one record or a group; a
   record that exists or one it makes. `OpenInbox` finds the inbox of a set of members or makes it, for every caller.
 - Before you write a command, search for one that already ends in the same change. Write a new command only for an
@@ -229,7 +233,7 @@ final readonly class ReleaseSessionProjectsHandler implements CommandHandler
 - A handler never asks the caller's access, kind or ownership to decide whether it may go on: no access enum asked,
   no `isHeldBy` or owner check on `$command->actor()`, no refusal after asking about the caller. A scope only narrows
   which records a resolver reads; it never stands in for a permission.
-- When callers differ in what they may do, the policy says so. When the journal must run a command past a check a
+- When callers of one command differ in what they may do, its policy says so. When the journal must run a command past a check a
   user meets, the parent yields it through a trusted child pair in `CoreCommandCatalogue::trustedChildren`, and the
   journal runs it as itself. Never write a second command for a second caller.
 - No class answers permissions beside the policies: no `...Eligibility`, no checker service. An architecture test

@@ -80,6 +80,25 @@ final class ChildChangeGuard
         }
     }
 
+    /**
+     * Only the parent may write through a child model's query.
+     *
+     * @throws ChildChangedOutsideParent
+     */
+    public function assertQueryWrittenByParent(JournalModel $child, ChildChange $change): void
+    {
+        if (! $this->isEnabledForChild($child)) {
+            return;
+        }
+
+        $this->assertCalledByParent($child, $change);
+    }
+
+    private function isEnabledForChild(JournalModel $child): bool
+    {
+        return $this->isEnabled && ! $child->isRoot();
+    }
+
     // ----------[ Internals ]----------
 
     /**
@@ -91,6 +110,14 @@ final class ChildChangeGuard
             return;
         }
 
+        $this->assertCalledByParent($child, $change);
+    }
+
+    /**
+     * @throws ChildChangedOutsideParent
+     */
+    private function assertCalledByParent(JournalModel $child, ChildChange $change): void
+    {
         $callSite = $this->callSiteOf($child);
 
         if ($callSite->filter(self::isParentApi(...))->isEmpty()) {
@@ -135,6 +162,7 @@ final class ChildChangeGuard
         return $class === $child::class
             || $class === self::class
             || $class === JournalModel::class
+            || $class === JournalBuilder::class
             || str_starts_with($class, 'Illuminate\\');
     }
 

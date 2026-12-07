@@ -116,11 +116,13 @@ final readonly class SendMessageHandler implements CommandHandler
 
     private function target(SendMessageCommand $command, Inbox $inbox): Message|null
     {
-        if ($command->targetMessageNumber === null) {
+        $targetMessageNumber = $command->targetMessageNumber;
+
+        if ($targetMessageNumber === null) {
             return null;
         }
 
-        return $inbox->messageNumbered($command->targetMessageNumber);
+        return $inbox->messageNumbered($targetMessageNumber);
     }
 
     /** @return Generator<int, AfterCommit, null, void> */

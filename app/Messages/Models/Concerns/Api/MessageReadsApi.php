@@ -56,6 +56,14 @@ trait MessageReadsApi
     }
 
     /**
+     * Makes a message read entry of the record through MessageReadEntry::create.
+     */
+    public function createMessageReadEntry(\App\Messages\Contracts\MessageSender&\App\Messages\Contracts\MessageReceiver $reader, \Carbon\CarbonImmutable $at): bool
+    {
+        return MessageReadEntry::create($this, $reader, $at);
+    }
+
+    /**
      * Deletes the message read entry with this id; refused when the record does not have it.
      */
     public function deleteMessageReadEntry(string $id): void

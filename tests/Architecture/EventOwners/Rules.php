@@ -15,7 +15,7 @@ use Tests\Architecture\Support\EventRole;
 return [
     RuleApproved::class => [
         'role' => EventRole::RecordFact,
-        'owner' => 'Rule::approveBy',
+        'owner' => 'Rule::approve',
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new RuleApproved('rule'),

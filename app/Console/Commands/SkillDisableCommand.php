@@ -30,7 +30,7 @@ final class SkillDisableCommand extends Command
     private function disableSkill(CommandBus $commands): mixed
     {
         $skill = (string) $this->argument('skill');
-        $commands->run(new SwitchSkillCommand($skill, SkillSwitch::Off));
+        $commands->run(new SwitchSkillCommand(skill: $skill, switch: SkillSwitch::Off));
 
         return ["Skill {$skill} is off: no agent is given it."];
     }

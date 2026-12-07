@@ -51,13 +51,14 @@ final readonly class EnsureInstallationOwnerHandler extends AccessCommandHandler
      */
     public function handle(EnsureInstallationOwnerCommand $command): Generator
     {
-        $created = User::createForInstallation($command->name, $command->email, $command->password);
+        $password = $command->password;
+        $created = User::createForInstallation($command->name, $command->email, $password);
         $owner = $created->getOrCall(fn (): User => $this->user->resolve());
         $wasCreated = $created->isDefined();
-        $hasChangedPassword = ! $wasCreated && ! $this->hasher->check($command->password, $owner->password);
+        $hasChangedPassword = ! $wasCreated && ! $this->hasher->check($password, $owner->password);
 
         if ($hasChangedPassword) {
-            $owner->changePassword($command->password);
+            $owner->changePassword($password);
         }
 
         yield new ProvisionActorInboxCommand(ActorReference::of($owner), $owner->name);

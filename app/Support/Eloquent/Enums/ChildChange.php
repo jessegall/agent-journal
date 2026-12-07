@@ -10,5 +10,6 @@ namespace App\Support\Eloquent\Enums;
 enum ChildChange: string
 {
     case Create = 'creates';
+    case Update = 'updates';
     case Delete = 'deletes';
 }

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Comments\Http\Controllers\PostCommentController::__invoke
-* @see domain/Comments/src/Http/Controllers/PostCommentController.php:30
+* @see domain/Comments/src/Http/Controllers/PostCommentController.php:29
 * @route '/comments/post'
 */
 const PostCommentController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ PostCommentController.definition = {
 
 /**
 * @see \Domain\Comments\Http\Controllers\PostCommentController::__invoke
-* @see domain/Comments/src/Http/Controllers/PostCommentController.php:30
+* @see domain/Comments/src/Http/Controllers/PostCommentController.php:29
 * @route '/comments/post'
 */
 PostCommentController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ PostCommentController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Comments\Http\Controllers\PostCommentController::__invoke
-* @see domain/Comments/src/Http/Controllers/PostCommentController.php:30
+* @see domain/Comments/src/Http/Controllers/PostCommentController.php:29
 * @route '/comments/post'
 */
 PostCommentController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ PostCommentController.post = (options?: RouteQueryOptions): RouteDefinition<'pos
 
 /**
 * @see \Domain\Comments\Http\Controllers\PostCommentController::__invoke
-* @see domain/Comments/src/Http/Controllers/PostCommentController.php:30
+* @see domain/Comments/src/Http/Controllers/PostCommentController.php:29
 * @route '/comments/post'
 */
 const PostCommentControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const PostCommentControllerForm = (options?: RouteQueryOptions): RouteFormDefini
 
 /**
 * @see \Domain\Comments\Http\Controllers\PostCommentController::__invoke
-* @see domain/Comments/src/Http/Controllers/PostCommentController.php:30
+* @see domain/Comments/src/Http/Controllers/PostCommentController.php:29
 * @route '/comments/post'
 */
 PostCommentControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

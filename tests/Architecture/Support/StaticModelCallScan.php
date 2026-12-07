@@ -1,0 +1,70 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use PhpParser\Node;
+use PhpParser\Node\Expr;
+use PhpParser\Node\Stmt;
+use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
+
+/**
+ * The static calls and the new of a file on a named class, each with its line, the class it stands in and the class
+ * and method it calls; a new calls the method "new".
+ *
+ * @phpstan-type StaticModelCall array{line: int, site: string, class: string, method: string}
+ *
+ * @implements FileScan<StaticModelCall>
+ */
+final readonly class StaticModelCallScan implements FileScan
+{
+    public function key(): string
+    {
+        return 'static-model-calls-1';
+    }
+
+    /**
+     * @return list<StaticModelCall>
+     */
+    public function resultsIn(ParsedFile $file): array
+    {
+        $calls = [];
+
+        foreach (new NodeFinder()->findInstanceOf($file->statements, Stmt\ClassLike::class) as $type) {
+            $site = $type->namespacedName?->toString() ?? '';
+
+            /** @var list<Expr\StaticCall|Expr\New_> $named */
+            $named = new NodeFinder()->find($type->stmts, self::isNamedCall(...));
+
+            foreach ($named as $call) {
+                $calls[] = self::callOf($call, $site);
+            }
+        }
+
+        return $calls;
+    }
+
+    private static function isNamedCall(Node $node): bool
+    {
+        $isStatic = $node instanceof Expr\StaticCall && $node->name instanceof Node\Identifier;
+        $isNew = $node instanceof Expr\New_;
+
+        return ($isStatic || $isNew) && $node->class instanceof Node\Name && ! $node->class->isSpecialClassName();
+    }
+
+    /**
+     * @return StaticModelCall
+     */
+    private static function callOf(Expr\StaticCall|Expr\New_ $call, string $site): array
+    {
+        $method = $call instanceof Expr\StaticCall && $call->name instanceof Node\Identifier
+            ? $call->name->toString()
+            : 'new';
+        $class = $call->class instanceof Node\Name ? $call->class->toString() : '';
+
+        return ['line' => $call->getStartLine(), 'site' => $site, 'class' => $class, 'method' => $method];
+    }
+}

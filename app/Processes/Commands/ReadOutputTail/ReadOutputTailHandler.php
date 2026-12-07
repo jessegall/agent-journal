@@ -13,7 +13,6 @@ use App\Processes\StoredOutput;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Processes\SegmentRunResolver;
 use App\Shell\Enums\EvidenceSource;
-use App\Shell\Models\EvidenceRead;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
@@ -59,7 +58,7 @@ final readonly class ReadOutputTailHandler implements CommandHandler
             $tail['end'],
         );
 
-        EvidenceRead::createMany($run, $command->actor(), [$range], $run->outcome_version);
+        $run->createEvidenceReads($command->actor(), [$range], $run->outcome_version);
 
         return new OutputTail(
             'diagnostic output',

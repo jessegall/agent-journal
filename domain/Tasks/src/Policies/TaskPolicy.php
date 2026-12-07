@@ -11,6 +11,7 @@ use App\Actors\Enums\ActorAbility;
 use App\Agents\Enums\AccessType;
 use App\Inboxes\Models\Inbox;
 use App\Resolvers\Agents\AgentResolver;
+use App\Resolvers\Inboxes\InboxResolver;
 use Domain\Tasks\Models\Task;
 use Illuminate\Auth\Access\Response;
 
@@ -75,9 +76,14 @@ final readonly class TaskPolicy implements Policy
      */
     private static function isOutsideHoldingInbox(Task $task, ActorReference $actor): bool
     {
-        $inbox = $task->holdingInbox();
+        $inbox = $task->holdingInboxId()->map(self::inboxOf(...));
 
         return $inbox->filterNot(static fn (Inbox $holder) => $holder->hasActiveMember($actor))->isDefined();
+    }
+
+    private static function inboxOf(string $inboxId): Inbox
+    {
+        return InboxResolver::one($inboxId)->resolve();
     }
 
     private function holds(Task $task, ActorReference $actor): bool

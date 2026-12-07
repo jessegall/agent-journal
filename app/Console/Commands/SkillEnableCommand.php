@@ -30,7 +30,7 @@ final class SkillEnableCommand extends Command
     private function enableSkill(CommandBus $commands): mixed
     {
         $skill = (string) $this->argument('skill');
-        $commands->run(new SwitchSkillCommand($skill, SkillSwitch::On));
+        $commands->run(new SwitchSkillCommand(skill: $skill, switch: SkillSwitch::On));
 
         return ["Skill {$skill} is on."];
     }

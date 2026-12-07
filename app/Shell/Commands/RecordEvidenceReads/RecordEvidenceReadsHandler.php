@@ -7,7 +7,6 @@ namespace App\Shell\Commands\RecordEvidenceReads;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Shell\Models\EvidenceRead;
 use App\Support\Resolver\Attributes\Bind;
 
 final readonly class RecordEvidenceReadsHandler implements CommandHandler
@@ -32,7 +31,7 @@ final readonly class RecordEvidenceReadsHandler implements CommandHandler
 
         $ranges = $command->ranges;
 
-        EvidenceRead::createMany($run, $reader, $ranges, $command->shownRevision);
+        $run->createEvidenceReads($reader, $ranges, $command->shownRevision);
 
         return count($ranges);
     }

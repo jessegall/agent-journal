@@ -49,12 +49,14 @@ final readonly class SetAgentProjectsHandler implements CommandHandler
 
         $before = AgentProjectSetData::ofAgent($agent->id);
 
-        if ($before->equals($command->projects)) {
+        $projects = $command->projects;
+
+        if ($before->equals($projects)) {
             return false;
         }
 
-        self::assertFoldersUsable($command->projects->changedFrom($before));
-        $agent->setProjects($command->projects);
+        self::assertFoldersUsable($projects->changedFrom($before));
+        $agent->setProjects($projects);
 
         return true;
     }

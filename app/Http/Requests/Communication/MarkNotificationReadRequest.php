@@ -4,32 +4,26 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Communication;
 
+use App\Http\Requests\DataFormRequest;
 use App\Notifications\Commands\MarkNotificationsRead\MarkNotificationsReadCommand;
 use App\Notifications\Dtos\NotificationReceiptReference;
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * Marks one notification receipt of the caller read.
+ *
+ * @extends DataFormRequest<NotificationReceiptReference>
+ */
 #[Scoped]
-final class MarkNotificationReadRequest extends FormRequest
+final class MarkNotificationReadRequest extends DataFormRequest
 {
-    /**
-     * @return array<string, list<mixed>>
-     */
-    public function rules(): array
-    {
-        return [
-            'receiptId' => [
-                'required',
-                'string',
-                'size:26',
-            ],
-        ];
-    }
-
     public function command(): MarkNotificationsReadCommand
     {
-        return new MarkNotificationsReadCommand(
-            new NotificationReceiptReference($this->string('receiptId')->toString()),
-        );
+        return new MarkNotificationsReadCommand($this->toData());
+    }
+
+    protected function dataClass(): string
+    {
+        return NotificationReceiptReference::class;
     }
 }

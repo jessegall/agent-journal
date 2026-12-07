@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Eloquent;
 
 use App\Support\Eloquent\Contracts\LockingModel;
+use App\Support\Eloquent\Enums\ChildChange;
 use App\Support\IdListPage;
 use App\Support\Resolver\Enums\ReadLock;
 use Closure;
@@ -25,6 +26,11 @@ use PhpOption\Some;
  */
 class JournalBuilder extends Builder
 {
+    /**
+     * The methods of Eloquent's model that write the one row of a model being saved or deleted.
+     */
+    private const array MODEL_WRITES = ['performInsert', 'insertAndSetId', 'performUpdate', 'performDeleteOnModel'];
+
     /**
      * The lock this query reads its records under, none while it locks nothing.
      *
@@ -157,6 +163,143 @@ class JournalBuilder extends Builder
     public function option(): Option
     {
         return Option::fromValue($this->first());
+    }
+
+    // ----------[ Writes ]----------
+
+    /**
+     * @param  array<int|string, mixed>  $values
+     */
+    public function insert(array $values): bool
+    {
+        $this->assertWrittenByParent(ChildChange::Create);
+
+        return $this->toBase()->insert($values);
+    }
+
+    /**
+     * @param  array<int|string, mixed>  $values
+     */
+    public function insertOrIgnore(array $values): int
+    {
+        $this->assertWrittenByParent(ChildChange::Create);
+
+        return $this->toBase()->insertOrIgnore($values);
+    }
+
+    /**
+     * @param  array<string, mixed>  $values
+     * @param  string|null  $sequence
+     */
+    public function insertGetId(array $values, $sequence = null): int|string
+    {
+        $this->assertWrittenByParent(ChildChange::Create);
+
+        return $this->toBase()->insertGetId($values, $sequence);
+    }
+
+    /**
+     * @param  list<string>  $columns
+     * @param  mixed  $query
+     */
+    public function insertUsing(array $columns, $query): int
+    {
+        $this->assertWrittenByParent(ChildChange::Create);
+
+        return $this->toBase()->insertUsing($columns, $query);
+    }
+
+    /**
+     * @param  array<int|string, mixed>  $values
+     * @param  array<int, string>|string  $uniqueBy
+     * @param  array<int|string, mixed>|null  $update
+     */
+    public function upsert(array $values, $uniqueBy, $update = null): int
+    {
+        $this->assertWrittenByParent(ChildChange::Create);
+
+        return parent::upsert($values, $uniqueBy, $update);
+    }
+
+    /**
+     * @param  array<string, mixed>  $values
+     */
+    public function update(array $values): int
+    {
+        $this->assertWrittenByParent(ChildChange::Update);
+
+        return parent::update($values);
+    }
+
+    /**
+     * @param  string  $column
+     * @param  float|int  $amount
+     * @param  array<string, mixed>  $extra
+     */
+    public function increment($column, $amount = 1, array $extra = []): int
+    {
+        $this->assertWrittenByParent(ChildChange::Update);
+
+        return parent::increment($column, $amount, $extra);
+    }
+
+    /**
+     * @param  string  $column
+     * @param  float|int  $amount
+     * @param  array<string, mixed>  $extra
+     */
+    public function decrement($column, $amount = 1, array $extra = []): int
+    {
+        $this->assertWrittenByParent(ChildChange::Update);
+
+        return parent::decrement($column, $amount, $extra);
+    }
+
+    public function delete(): mixed
+    {
+        $this->assertWrittenByParent(ChildChange::Delete);
+
+        return parent::delete();
+    }
+
+    public function forceDelete(): mixed
+    {
+        $this->assertWrittenByParent(ChildChange::Delete);
+
+        return parent::forceDelete();
+    }
+
+    /**
+     * A write on a child's rows is made by its parent; the write a model's own save or delete makes was checked there.
+     */
+    private function assertWrittenByParent(ChildChange $change): void
+    {
+        if (! $this->hasJournalModel()) {
+            return;
+        }
+
+        if (self::isModelSaveOrDelete()) {
+            return;
+        }
+
+        app(ChildChangeGuard::class)->assertQueryWrittenByParent($this->model, $change);
+    }
+
+    /** @phpstan-assert-if-true JournalModel $this->model */
+    private function hasJournalModel(): bool
+    {
+        return $this->model instanceof JournalModel;
+    }
+
+    /**
+     * Whether Eloquent's own save or delete of one model asked for the write, which the model's save and delete check.
+     */
+    private static function isModelSaveOrDelete(): bool
+    {
+        $caller = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 4)[3] ?? [];
+        $function = $caller['function'] ?? '';
+
+        return ($caller['class'] ?? '') === Model::class && in_array($function, self::MODEL_WRITES, true);
     }
 
     private static function rememberLock(Model $model, ReadLock $lock): void

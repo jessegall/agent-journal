@@ -621,7 +621,7 @@ final class ResolverConstructorFormat
                 $name = self::nameOf($parameter);
                 $written = $shortNames[$name] ?? $name;
 
-                return self::textsOfBind($code, $attribute, $written.'Id');
+                return self::textsOfBind($code, $attribute, $name.'Id', $written.'Id');
             }
         }
 
@@ -629,9 +629,11 @@ final class ResolverConstructorFormat
     }
 
     /**
+     * A bare bind reads the id under the property's first name, so a renamed property names that id itself.
+     *
      * @return Option<list<string>>
      */
-    private static function textsOfBind(string $code, Attribute $bind, string $namedId): Option
+    private static function textsOfBind(string $code, Attribute $bind, string $boundId, string $writtenId): Option
     {
         if (count($bind->args) > 1 || isset($bind->args[0]->name)) {
             return Option::fromValue([self::attributeText($code, $bind)]);
@@ -639,15 +641,13 @@ final class ResolverConstructorFormat
 
         $first = $bind->args[0]->value ?? null;
 
-        if ($first === null) {
-            return Option::fromValue(['Bind']);
-        }
-
-        if (! $first instanceof String_) {
+        if (! $first instanceof String_ && $first !== null) {
             return Option::fromValue(null);
         }
 
-        return Option::fromValue(in_array($first->value, ['', $namedId], true) ? ['Bind'] : ["Bind('{$first->value}')"]);
+        $path = $first === null || $first->value === '' ? $boundId : $first->value;
+
+        return Option::fromValue($path === $writtenId ? ['Bind'] : ["Bind('{$path}')"]);
     }
 
     private static function attributeText(string $code, Attribute $attribute): string

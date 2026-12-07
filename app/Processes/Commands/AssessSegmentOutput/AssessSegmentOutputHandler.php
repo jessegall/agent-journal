@@ -40,4 +40,5 @@ final readonly class AssessSegmentOutputHandler implements CommandHandler
     {
         return ! ($pairs === []);
     }
+
 }

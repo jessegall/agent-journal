@@ -14,6 +14,7 @@ use App\Notifications\Models\NotificationReceipt;
 use App\Notifications\Models\NotificationScope;
 use App\Notifications\NotificationReceiptService;
 use Carbon\CarbonImmutable;
+use Closure;
 use PhpOption\Option;
 
 /**
@@ -30,8 +31,9 @@ final readonly class MarkNotificationsReadHandler implements CommandHandler
     {
         $selection = $command->selection;
 
-        $now = CarbonImmutable::now();
         $actor = $command->actor();
+
+        $now = CarbonImmutable::now();
 
         if ($this->isNotificationWatermark($selection)) {
             return $this->receipts->markAllThrough($actor, $selection->through, $now);
@@ -47,6 +49,16 @@ final readonly class MarkNotificationsReadHandler implements CommandHandler
     private function receiptFor(ActorReference $actor, NotificationReceiptReference|NotificationTarget $selection): NotificationReceipt
     {
         return $this->receipts->ownedBy($actor, fn (NotificationScope $scope): Option => $this->receiptIn($scope, $selection));
+    }
+
+    /**
+     * What finds the selection's receipt in a scope of the actor.
+     *
+     * @return Closure(NotificationScope): Option<NotificationReceipt>
+     */
+    private function receiptFinder(NotificationReceiptReference|NotificationTarget $selection): Closure
+    {
+        return fn (NotificationScope $scope): Option => $this->receiptIn($scope, $selection);
     }
 
     /**

@@ -85,10 +85,10 @@ final class SessionTurn extends JournalModel implements SessionRecord
      * Reserves the request's turn and answers it; a request already reserved, or meeting another live turn of the
      * session, reserves nothing and answers nothing. The caller has checked the session's frozen policy.
      */
-    public static function create(TurnRequest $request): self|null
+    public static function create(AgentSession $session, TurnRequest $request): self|null
     {
         $turn = new self();
-        $turn->prepare($request);
+        $turn->prepare($session, $request);
 
         if (! $turn->insertIfAbsent()) {
             return null;
@@ -335,10 +335,10 @@ final class SessionTurn extends JournalModel implements SessionRecord
         $this->raise(new SessionTurnRecorded($this->id, $this->session_id, $status));
     }
 
-    private function prepare(TurnRequest $request): void
+    private function prepare(AgentSession $session, TurnRequest $request): void
     {
         $this->id = $request->id;
-        $this->session_id = $request->sessionId;
+        $this->session_id = $session->id;
         $this->runtime_generation = $request->runtimeGeneration;
         $this->folder_generation = $request->folderGeneration;
         $this->container_name = $request->containerName();

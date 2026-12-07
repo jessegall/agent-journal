@@ -56,6 +56,16 @@ trait ProcessRunEvidenceReadsApi
     }
 
     /**
+     * Makes a evidence read of the record through EvidenceRead::createMany.
+     *
+     * @param  list<\App\Agents\Dtos\EvidenceRange>  $ranges
+     */
+    public function createEvidenceReads(\App\Actors\ActorReference $reader, array $ranges, int $shownRevision): array
+    {
+        return EvidenceRead::createMany($this, $reader, $ranges, $shownRevision);
+    }
+
+    /**
      * Deletes the evidence read with this id; refused when the record does not have it.
      */
     public function deleteEvidenceRead(string $id): void

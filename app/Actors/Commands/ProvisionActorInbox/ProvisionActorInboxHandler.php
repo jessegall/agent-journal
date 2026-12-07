@@ -22,12 +22,12 @@ final readonly class ProvisionActorInboxHandler implements CommandHandler
      */
     public function handle(ProvisionActorInboxCommand $command): Generator
     {
-        $holder = DefaultInboxHolderResolver::forActor($command->actor)->resolve();
-
-        $locked = $holder::findLockedHolder($command->actor->id);
+        $actor = $command->actor;
+        $holder = DefaultInboxHolderResolver::forActor($actor)->resolve();
+        $locked = $holder::findLockedHolder($actor->id);
 
         if (! $locked->hasDefaultInbox()) {
-            $inbox = yield from Child::result(new OpenInboxCommand([$command->actor], $command->label));
+            $inbox = yield from Child::result(new OpenInboxCommand([$actor], $command->label));
 
             $locked->nameDefaultInbox($inbox->id);
         }

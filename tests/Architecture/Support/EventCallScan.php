@@ -69,7 +69,7 @@ final readonly class EventCallScan implements FileScan
 
     public function key(): string
     {
-        return 'event-calls-8';
+        return 'event-calls-9';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -130,12 +130,15 @@ final readonly class EventCallScan implements FileScan
         }
 
         foreach ($finder->findInstanceOf($file->statements, Expr\Yield_::class) as $yield) {
-            $value = $yield->value;
+            $call = $yield->value === null ? null : self::eventCall($file, $yield, 'yield', raises: true, takesOnlyEvents: false);
 
-            if ($value instanceof Expr\New_ && $value->class instanceof Name
-                && Reflector::extendsType($value->class->toString(), Event::class)) {
-                $calls[] = self::eventCall($file, $yield, 'yield', raises: true, takesOnlyEvents: false);
+            if ($call !== null && self::isEventSent($call)) {
+                $calls[] = $call;
             }
+        }
+
+        foreach ($finder->findInstanceOf($file->statements, Expr\YieldFrom::class) as $yieldFrom) {
+            array_push($calls, ...self::eventsYieldedFrom($file, $yieldFrom));
         }
 
         return [...$calls, ...self::declaredRegistrations($file)];
@@ -254,6 +257,79 @@ final readonly class EventCallScan implements FileScan
             && in_array($call->class->toString(), self::EVENT_FACADES, true)
             && $call->name instanceof Identifier
             && isset(self::FACADE_METHODS[$call->name->toString()]);
+    }
+
+    /**
+     * Whether a yield sends an event: its value is an event the code shows, or a method's returned event.
+     */
+    private static function isEventSent(EventCall $call): bool
+    {
+        $class = $call->eventClass;
+
+        return $call->eventMethod !== null || ($class !== null && Reflector::extendsType($class, Event::class));
+    }
+
+    /**
+     * The events a yield from sends through a method of its own class: every event that method makes.
+     *
+     * @return list<EventCall>
+     */
+    private static function eventsYieldedFrom(ParsedFile $file, Expr\YieldFrom $yieldFrom): array
+    {
+        $source = $yieldFrom->expr;
+        $type = self::classOf($yieldFrom);
+        $isMethodOfThis = $source instanceof Expr\MethodCall && $source->var instanceof Expr\Variable
+            && $source->var->name === 'this' && $source->name instanceof Identifier;
+
+        if (! $isMethodOfThis || $type === null) {
+            return [];
+        }
+
+        $method = $type->getMethod($source->name->toString());
+        $made = new NodeFinder()->findInstanceOf($method->stmts ?? [], Expr\New_::class);
+        $events = array_filter($made, self::makesEvent(...));
+
+        $calls = [];
+
+        foreach ($events as $event) {
+            $calls[] = self::yieldedEventCall($file, $yieldFrom, $event);
+        }
+
+        return $calls;
+    }
+
+    private static function classOf(Node $node): ClassLike|null
+    {
+        $parent = $node->getAttribute('parent');
+
+        while ($parent instanceof Node && ! $parent instanceof ClassLike) {
+            $parent = $parent->getAttribute('parent');
+        }
+
+        return $parent instanceof ClassLike ? $parent : null;
+    }
+
+    private static function makesEvent(Expr\New_ $made): bool
+    {
+        return $made->class instanceof Name && Reflector::extendsType($made->class->toString(), Event::class);
+    }
+
+    private static function yieldedEventCall(ParsedFile $file, Expr\YieldFrom $yieldFrom, Expr\New_ $event): EventCall
+    {
+        $class = $event->class instanceof Name ? $event->class->toString() : null;
+
+        return new EventCall(
+            $file->path,
+            $yieldFrom->getStartLine(),
+            'yield from',
+            true,
+            false,
+            self::argumentType($event, $yieldFrom),
+            self::eventText($event),
+            $class,
+            null,
+            self::siteOf($yieldFrom),
+        );
     }
 
     private static function eventCall(

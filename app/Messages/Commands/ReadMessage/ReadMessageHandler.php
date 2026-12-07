@@ -14,7 +14,6 @@ use App\Messages\Contracts\MessageSender;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Messages\Message\MessageParticipantSource;
 use App\Messages\Models\Message;
-use App\Messages\Models\MessageReadEntry;
 use App\Messages\ShownMessage;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Lock;
@@ -95,6 +94,6 @@ final readonly class ReadMessageHandler implements CommandHandler
             return false;
         }
 
-        return MessageReadEntry::create($message, $reader, $at);
+        return $message->createMessageReadEntry($reader, $at);
     }
 }
