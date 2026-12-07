@@ -39,9 +39,7 @@ final class NumberedTypeRegistry
                 continue;
             }
 
-            if (! in_array(HasNumber::class, class_uses_recursive($model), true)) {
-                throw NumberedModelInvalid::notNumbered($model);
-            }
+            $this->assertHasNumber($model);
 
             $this->modelOfLinkType->put($linkType, $model);
             $tables->put(new $model()->getTable(), $model);
@@ -51,5 +49,13 @@ final class NumberedTypeRegistry
     public function assertNumbered(string $linkType): void
     {
         $this->modelOfLinkType->get($linkType);
+    }
+
+    /** @param class-string $model */
+    private function assertHasNumber(string $model): void
+    {
+        if (! in_array(HasNumber::class, class_uses_recursive($model), true)) {
+            throw NumberedModelInvalid::notNumbered($model);
+        }
     }
 }

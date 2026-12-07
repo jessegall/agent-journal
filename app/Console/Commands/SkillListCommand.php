@@ -31,6 +31,12 @@ final class SkillListCommand extends Command
             return self::FAILURE;
         }
 
+        return $this->showSkills($skills);
+    }
+
+    /** @param list<SkillEntry> $skills */
+    private function showSkills(array $skills): int
+    {
         $records = array_map(
             fn (SkillEntry $skill) => [
                 'key' => $skill->key->key,

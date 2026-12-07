@@ -27,7 +27,7 @@ final class ReplaceSessionTokenTest extends TestCase
         $id = $this->journal->asSystem(new ReserveSessionCommand(
             $this->journal->agentCalled('Writer')->id,
             new SessionOptions($account->driver, $account->id, 'haiku', 'low'),
-        ))->get();
+        ))->get()->id;
         $session = AgentSessionResolver::one($id)->resolve();
         $firstDigest = SessionToken::digestOf('first-token');
         $nextDigest = SessionToken::digestOf('next-token');

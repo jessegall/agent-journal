@@ -189,6 +189,12 @@ final class RuleProposal extends JournalModel implements ProjectOwned, RootModel
         return $this->belongsTo(ShellRequest::class);
     }
 
+    /** @return BelongsTo<ShellRequest, $this> */
+    public function lockedShellRequest(): BelongsTo
+    {
+        return $this->shellRequest()->locked();
+    }
+
     /**
      * @return HasMany<RuleProposalRevision, $this>
      */

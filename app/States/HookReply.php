@@ -74,24 +74,7 @@ final readonly class HookReply
      */
     public function withOptionalContextWithin(ContextBudget $budget, AgentTextRenderer $texts): self
     {
-        $given = [];
-        $left = $budget->characters;
-        $omitted = 0;
-
-        foreach ($this->optionalContext as $line) {
-            if (mb_strlen($line) > $left) {
-                $omitted++;
-
-                continue;
-            }
-
-            $given[] = $line;
-            $left -= mb_strlen($line);
-        }
-
-        if ($omitted > 0) {
-            $given[] = $texts->render(AgentText::of('core.reminders.more', ['count' => $omitted]));
-        }
+        $given = $this->contextWithin($budget, $texts);
 
         return clone ($this, ['context' => [...$this->context, ...$given], 'optionalContext' => []]);
     }
@@ -117,18 +100,7 @@ final readonly class HookReply
      */
     public function receiptKeysHeldBy(string $reply): array
     {
-        $held = [];
-        $missed = [];
-
-        foreach ($this->receipts as $receipt) {
-            if ($receipt->isHeldBy($reply)) {
-                $held[$receipt->receiptKey] = true;
-            } else {
-                $missed[$receipt->receiptKey] = true;
-            }
-        }
-
-        $retained = array_diff_key($held, $missed);
+        $retained = $this->retainedReceipts($reply);
         $keys = array_keys($retained);
 
         return array_map(strval(...), $keys);
@@ -224,5 +196,47 @@ final readonly class HookReply
         }
 
         return [$texts->render($this->decision->refusalReason())];
+    }
+
+    /** @return array<int|string, true> */
+    private function retainedReceipts(string $reply): array
+    {
+        $held = [];
+        $missed = [];
+
+        foreach ($this->receipts as $receipt) {
+            if ($receipt->isHeldBy($reply)) {
+                $held[$receipt->receiptKey] = true;
+            } else {
+                $missed[$receipt->receiptKey] = true;
+            }
+        }
+
+        return array_diff_key($held, $missed);
+    }
+
+    /** @return list<string> */
+    private function contextWithin(ContextBudget $budget, AgentTextRenderer $texts): array
+    {
+        $given = [];
+        $left = $budget->characters;
+        $omitted = 0;
+
+        foreach ($this->optionalContext as $line) {
+            if (mb_strlen($line) > $left) {
+                $omitted++;
+
+                continue;
+            }
+
+            $given[] = $line;
+            $left -= mb_strlen($line);
+        }
+
+        if ($omitted > 0) {
+            $given[] = $texts->render(AgentText::of('core.reminders.more', ['count' => $omitted]));
+        }
+
+        return $given;
     }
 }

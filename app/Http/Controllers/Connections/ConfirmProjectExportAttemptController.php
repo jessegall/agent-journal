@@ -8,6 +8,7 @@ use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponder;
 use App\Projects\Commands\ConfirmProjectExportAttempt\ConfirmProjectExportAttemptCommand;
+use App\Support\Data\RecordIdentity;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -18,8 +19,10 @@ final readonly class ConfirmProjectExportAttemptController
     #[DispatchesCommand(ConfirmProjectExportAttemptCommand::class)]
     public function __invoke(string $attempt, CommandBus $commands, PageActionResponder $responses): RedirectResponse
     {
-        $id = $commands->run(new ConfirmProjectExportAttemptCommand($attempt))->get();
+        $export = $commands->run(new ConfirmProjectExportAttemptCommand($attempt))->get();
 
-        return $responses->backWith('linkedFolderId', $id);
+        $folderId = $export instanceof RecordIdentity ? $export->id : $export->key;
+
+        return $responses->backWith('linkedFolderId', $folderId);
     }
 }

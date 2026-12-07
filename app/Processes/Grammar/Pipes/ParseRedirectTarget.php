@@ -35,9 +35,7 @@ final readonly class ParseRedirectTarget implements Pipe
         $operatorRange = $operator->range->shiftedBy($cursor->offset());
 
         if ($type === RedirectType::Close) {
-            $redirect = new Redirect($operator->descriptor, $type, new Word([], $operatorRange), $operatorRange);
-
-            return new RedirectProgress($redirect, $toParse->nothingToRead($operatorRange));
+            return $this->closedDescriptor($toParse, $operator->descriptor, $operatorRange);
         }
 
         return $this->readTarget($toParse, $type, $operator->descriptor, $operatorRange);
@@ -106,5 +104,12 @@ final readonly class ParseRedirectTarget implements Pipe
         $redirect = new Redirect($descriptor, $type, $target, $range);
 
         return new RedirectProgress($redirect, $toParse->substitutions($target, $toParse->owner));
+    }
+
+    private function closedDescriptor(UnparsedRedirect $toParse, int $descriptor, SourceRange $operatorRange): RedirectProgress
+    {
+        $redirect = new Redirect($descriptor, RedirectType::Close, new Word([], $operatorRange), $operatorRange);
+
+        return new RedirectProgress($redirect, $toParse->nothingToRead($operatorRange));
     }
 }

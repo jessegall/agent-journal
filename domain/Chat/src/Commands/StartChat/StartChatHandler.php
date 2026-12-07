@@ -25,8 +25,10 @@ final readonly class StartChatHandler extends ChatCommandHandler
     {
         $inbox = yield from Child::result(new OpenInboxCommand($command->members, $command->title));
 
-        if ($command->firstMessage !== null) {
-            yield new SendMessageCommand($inbox->id, $command->firstMessage);
+        $firstMessage = $command->firstMessage;
+
+        if ($firstMessage !== null) {
+            yield new SendMessageCommand($inbox->id, $firstMessage);
         }
 
         return $inbox;

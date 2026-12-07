@@ -39,12 +39,7 @@ final class SuperviseSharingCommand extends Command
         #[Config('journal.sharing.timers.audit_prune_seconds')]
         int $auditPruneSeconds,
     ): int {
-        $listener = SpawnedProcess::start(
-            [PHP_BINARY, '-q', '-S', "{$host}:{$port}", base_path('bootstrap/sharing-server.php')],
-            [0 => ['file', '/dev/null', 'r'], 1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']],
-            base_path(),
-            $this->listenerEnvironment(),
-        );
+        $listener = $this->startListener($host, $port);
 
         if (is_string($listener)) {
             $this->error("The share-only listener could not start: {$listener}");
@@ -52,9 +47,7 @@ final class SuperviseSharingCommand extends Command
             return self::FAILURE;
         }
 
-        $this->listenForStop();
-        $supervisor->begin();
-        $this->info("Sharing supervisor run {$supervisor->runId} on {$host}:{$port}.");
+        $this->beginSupervision($supervisor, $host, $port);
 
         $timers = [
             new SupervisorTimer($healthSeconds, $supervisor->checkHealth(...)),
@@ -131,5 +124,22 @@ final class SuperviseSharingCommand extends Command
         }
 
         return self::FAILURE;
+    }
+
+    private function startListener(string $host, int $port): SpawnedProcess|string
+    {
+        return SpawnedProcess::start(
+            [PHP_BINARY, '-q', '-S', "{$host}:{$port}", base_path('bootstrap/sharing-server.php')],
+            [0 => ['file', '/dev/null', 'r'], 1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']],
+            base_path(),
+            $this->listenerEnvironment(),
+        );
+    }
+
+    private function beginSupervision(SharingSupervisor $supervisor, string $host, int $port): void
+    {
+        $this->listenForStop();
+        $supervisor->begin();
+        $this->info("Sharing supervisor run {$supervisor->runId} on {$host}:{$port}.");
     }
 }

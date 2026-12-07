@@ -69,22 +69,15 @@ final readonly class NotificationService implements NotificationServiceContract
 
     public function cancelTargets(string $targetType, Builder $ids, ActorReference $recipient, int $limit): int
     {
-        $scope = $this->scope->for($this->scopes->keyFor($recipient), $recipient)->optional()->resolve();
+        $scopeKey = $this->scopes->keyFor($recipient);
+        $scope = $this->scope->for($scopeKey, $recipient)->optional()->resolve();
 
         if ($scope->isEmpty()) {
             return 0;
         }
 
         $receipts = $scope->get()->visibleReceiptsTargeting($targetType, $ids, $limit);
-        $at = CarbonImmutable::now();
-
-        foreach ($receipts as $receipt) {
-            $this->receipts->hide($receipt, $at);
-        }
-
-        if ($receipts !== []) {
-            $this->replies->afterCommit(new NotificationsCancelled($recipient));
-        }
+        $this->hideTargetReceipts($receipts, $recipient);
 
         return count($receipts);
     }
@@ -117,5 +110,19 @@ final readonly class NotificationService implements NotificationServiceContract
         $receipts = $scope->receiptsForSubject($target->key, $target->id, self::RECEIPTS_PER_TARGET_LIMIT);
 
         return array_values($receipts->all());
+    }
+
+    /** @param list<NotificationReceipt> $receipts */
+    private function hideTargetReceipts(array $receipts, ActorReference $recipient): void
+    {
+        $at = CarbonImmutable::now();
+
+        foreach ($receipts as $receipt) {
+            $this->receipts->hide($receipt, $at);
+        }
+
+        if ($receipts !== []) {
+            $this->replies->afterCommit(new NotificationsCancelled($recipient));
+        }
     }
 }

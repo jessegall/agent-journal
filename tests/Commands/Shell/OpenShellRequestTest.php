@@ -77,6 +77,6 @@ final class OpenShellRequestTest extends TestCase
                 workingFolder: $folder,
                 reason: RequestPauseReason::UnknownCommand,
             ),
-        );
+        )->id;
     }
 }

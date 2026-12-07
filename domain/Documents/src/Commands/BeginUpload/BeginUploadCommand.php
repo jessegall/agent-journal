@@ -8,13 +8,14 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectTarget;
+use App\Support\Data\RecordIdentity;
 use Domain\Documents\DocumentCommand;
 use Domain\Documents\Enums\UploadLimit;
 use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Policies\UploadPolicy;
 
 /**
- * @extends DocumentCommand<string>
+ * @extends DocumentCommand<RecordIdentity>
  */
 #[Authorize(UploadPolicy::class, AccessType::Create)]
 final readonly class BeginUploadCommand extends DocumentCommand implements ProjectTarget

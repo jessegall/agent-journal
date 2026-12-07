@@ -27,6 +27,16 @@ final readonly class BindTaskCheckHandler extends TaskCommandHandler
 
         $result = $available->get();
 
+        $this->attachResult($result);
+    }
+
+    private static function isAvailable(PublishedResult $result): bool
+    {
+        return $result->outcome !== ResultOutcome::Unavailable;
+    }
+
+    private function attachResult(PublishedResult $result): void
+    {
         $context = ResolverContext::of(['result' => $result]);
         $found = ResolverFactory::build(TaskForResult::class, $context)->checkOf($result);
 
@@ -37,10 +47,5 @@ final readonly class BindTaskCheckHandler extends TaskCommandHandler
         $check = $found->get();
 
         $check->bind($result);
-    }
-
-    private static function isAvailable(PublishedResult $result): bool
-    {
-        return $result->outcome !== ResultOutcome::Unavailable;
     }
 }

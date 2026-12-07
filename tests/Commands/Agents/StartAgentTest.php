@@ -33,7 +33,7 @@ final class StartAgentTest extends TestCase
     {
         $account = $this->journal->owner()->installProfiles()->createAccount('Work');
 
-        $agentId = $this->journal->asOwner($this->start($account->id, ProfileBase::agent()->key))->get();
+        $agentId = $this->journal->asOwner($this->start($account->id, ProfileBase::agent()->key))->get()->id;
 
         $this->assertTrue(ProfileBase::agent()->key->equals(AgentResolver::option($agentId)->resolve()->get()->profile_key));
     }

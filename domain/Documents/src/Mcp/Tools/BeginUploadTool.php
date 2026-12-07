@@ -10,6 +10,7 @@ use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalWriteTool;
 use App\Projects\Contracts\ProjectDestination;
+use App\Support\Data\RecordIdentity;
 use Domain\Documents\Commands\BeginUpload\BeginUploadCommand;
 use Domain\Documents\Enums\UploadType;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -54,13 +55,13 @@ final class BeginUploadTool extends JournalWriteTool
     }
 
     /**
-     * @param  Option<mixed>  $replied
+     * @param  Option<RecordIdentity>  $replied
      */
     protected function present(Option $replied): ToolResult
     {
-        $uploadId = $replied->get();
+        $upload = $replied->get();
 
-        return ToolResult::succeeded(['upload_id' => $uploadId]);
+        return ToolResult::succeeded(['upload_id' => $upload->id]);
     }
 
     /**

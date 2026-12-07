@@ -76,17 +76,8 @@ final readonly class CommentRecordProvider implements RecordProvider
 
         $visibleTargets = $this->visibleTargets($targets);
         $comments = $this->shownCommentsOf($targets, $visibleTargets);
-        $cards = [];
 
-        foreach ($records as $record) {
-            $comment = $comments->get($record->id);
-
-            if ($comment instanceof Comment) {
-                $cards[] = self::cardOf($comment, $visibleTargets[$comment->target_type.' '.$comment->target_id]);
-            }
-        }
-
-        return $cards;
+        return $this->cardsInRequestOrder($records, $comments, $visibleTargets);
     }
 
     /**
@@ -143,5 +134,26 @@ final readonly class CommentRecordProvider implements RecordProvider
             'abstract' => Str::limit($commentResource->body, self::EXCERPT_CHARACTERS),
             'route' => $target->route,
         ]);
+    }
+
+    /**
+     * @param  list<RecordIdentity>  $records
+     * @param  Collection<string, Comment>  $comments
+     * @param  array<string, RecordCard>  $visibleTargets
+     * @return list<RecordCard>
+     */
+    private function cardsInRequestOrder(array $records, Collection $comments, array $visibleTargets): array
+    {
+        $cards = [];
+
+        foreach ($records as $record) {
+            $comment = $comments->get($record->id);
+
+            if ($comment instanceof Comment) {
+                $cards[] = self::cardOf($comment, $visibleTargets[$comment->target_type.' '.$comment->target_id]);
+            }
+        }
+
+        return $cards;
     }
 }

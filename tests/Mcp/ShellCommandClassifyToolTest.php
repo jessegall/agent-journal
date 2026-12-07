@@ -7,6 +7,7 @@ namespace Tests\Mcp;
 use App\Mcp\Tools\ShellCommandClassifyTool;
 use App\Shell\Commands\ClassifyShellCommand\ClassifyShellCommandCommand;
 use App\Shell\Enums\ShellCommandGroup;
+use App\Support\Data\RecordIdentity;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
 use Tests\Support\Entries\ToolCall;
@@ -25,7 +26,7 @@ final class ShellCommandClassifyToolTest extends McpToolEntryTestCase
 
         return ToolCall::by($start)
             ->arguments(['program' => 'acme-counter', 'group' => 'script', 'request_key' => 'classify-1'])
-            ->reply(ClassifyShellCommandCommand::class, '01m8zd0000000000000000000a')
+            ->reply(ClassifyShellCommandCommand::class, new RecordIdentity('core.shell.shell-command-classification', '01m8zd0000000000000000000a'))
             ->expects(ClassifyShellCommandCommand::class, [
                 'program' => 'acme-counter',
                 'group' => ShellCommandGroup::Script,

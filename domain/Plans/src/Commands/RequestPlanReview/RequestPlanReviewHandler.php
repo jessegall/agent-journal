@@ -9,6 +9,7 @@ use App\Support\Resolver\Attributes\Lock;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Exceptions\PlanReviewRefused;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Models\PlanReviewEdition;
 use Domain\Plans\Resolvers\PlanResolver;
 
 final readonly class RequestPlanReviewHandler extends PlanCommandHandler
@@ -26,16 +27,17 @@ final readonly class RequestPlanReviewHandler extends PlanCommandHandler
     ) {}
 
     /**
-     * The new review's id: under the plan's structure lock a planned plan gets its review row, then reads Reviewing.
+     * Opens a review edition for the locked plan.
      *
      * @throws PlanReviewRefused
      */
-    public function handle(RequestPlanReviewCommand $command): string
+    public function handle(RequestPlanReviewCommand $command): PlanReviewEdition
     {
         $plan = $this->plan->resolve();
         $review = $plan->createPlanReviewEdition($command->actor());
+
         $plan->openReview($review->id, $command->reviewers);
 
-        return $review->id;
+        return $review;
     }
 }

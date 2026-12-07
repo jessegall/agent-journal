@@ -31,6 +31,22 @@ final readonly class StackSnapshot
      */
     public function momentsOf(AgentStack $after): array
     {
+        $liveAfter = $this->liveFramesOf($after);
+
+        $moments = $this->entriesAndExits($liveAfter);
+
+        $top = $after->top();
+
+        if ($top->id !== $this->topId && in_array($top->id, $this->frameIds, true)) {
+            $moments[] = new FrameMoment($top, StackMoment::Resume);
+        }
+
+        return $moments;
+    }
+
+    /** @return array<string, Frame> */
+    private function liveFramesOf(AgentStack $after): array
+    {
         $liveAfter = [];
 
         foreach ($after->frames() as $frame) {
@@ -39,6 +55,15 @@ final readonly class StackSnapshot
             }
         }
 
+        return $liveAfter;
+    }
+
+    /**
+     * @param  array<string, Frame>  $liveAfter
+     * @return list<FrameMoment>
+     */
+    private function entriesAndExits(array $liveAfter): array
+    {
         $moments = [];
 
         foreach ($this->liveFrames as $id => $frame) {
@@ -51,12 +76,6 @@ final readonly class StackSnapshot
             if (! in_array($id, $this->frameIds, true)) {
                 $moments[] = new FrameMoment($frame, StackMoment::Enter);
             }
-        }
-
-        $top = $after->top();
-
-        if ($top->id !== $this->topId && in_array($top->id, $this->frameIds, true)) {
-            $moments[] = new FrameMoment($top, StackMoment::Resume);
         }
 
         return $moments;

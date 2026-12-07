@@ -97,11 +97,7 @@ final readonly class ShareGrantWriter
             throw ShareProposalUnavailable::forOtherRoot($proposalId);
         }
 
-        $this->attachGrant($proposal, $owner, $consumed, $duration);
-
-        ShareGatewayOperation::create($consumed->configuration, GatewayOperationType::Open);
-
-        $this->publish($owner, $proposal, $consumed, ShareAuditType::Approved);
+        $this->finishApproval($proposal, $owner, $consumed, $duration);
 
         return $proposal;
     }
@@ -125,10 +121,7 @@ final readonly class ShareGrantWriter
             throw ShareRefreshRefused::otherRoot($shareId);
         }
 
-        $this->forgetAllOf($share);
-        $share->advanceScope();
-
-        $this->publish($owner, $share, $consumed, ShareAuditType::ScopeRefreshed);
+        $this->replaceScope($owner, $share, $consumed);
 
         return $share;
     }
@@ -188,5 +181,22 @@ final readonly class ShareGrantWriter
             $generate,
             $deadlineFrom,
         );
+    }
+
+    private function finishApproval(Share $proposal, Actor $owner, ConsumedPreview $consumed, ShareDuration $duration): void
+    {
+        $this->attachGrant($proposal, $owner, $consumed, $duration);
+
+        ShareGatewayOperation::create($consumed->configuration, GatewayOperationType::Open);
+
+        $this->publish($owner, $proposal, $consumed, ShareAuditType::Approved);
+    }
+
+    private function replaceScope(Actor $owner, Share $share, ConsumedPreview $consumed): void
+    {
+        $this->forgetAllOf($share);
+        $share->advanceScope();
+
+        $this->publish($owner, $share, $consumed, ShareAuditType::ScopeRefreshed);
     }
 }

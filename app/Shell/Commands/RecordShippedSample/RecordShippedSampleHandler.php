@@ -11,6 +11,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Processes\Dtos\CapturedChunk;
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
+use App\Processes\Models\ProcessRun;
 use App\Processes\OutputRecorder;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Shell\ShellRequestResolver;
@@ -48,27 +49,33 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, ApproveSampleCommand|StartSampleCommand|RecordEvidenceReadsCommand|SettleSampleCommand, mixed, string>
+     * @return Generator<int, ApproveSampleCommand|StartSampleCommand|RecordEvidenceReadsCommand|SettleSampleCommand, mixed, ProcessRun>
      */
     public function handle(RecordShippedSampleCommand $command): Generator
     {
-        $reader = $command->reader;
-        $sample = $command->sample;
         $request = $this->request->resolve();
 
-        $permit = yield from Child::result(new ApproveSampleCommand($request->id, 1, $request->source_digest));
-        $runId = yield from Child::result(new StartSampleCommand($request->id, $permit, "shipped-{$reader->tool}-{$sample->file}"));
-        yield $this->recordOutput($runId, $command);
-        yield new SettleSampleCommand($request->id);
+        $id = $request->id;
 
-        return $runId;
+        $permit = yield from Child::result(new ApproveSampleCommand($id, 1, $request->source_digest));
+        $sampleKey = $this->sampleKey($command);
+        $started = yield from Child::result(new StartSampleCommand($id, $permit->id, $sampleKey));
+        $run = ProcessRunResolver::one($started->id)->resolve();
+        yield $this->recordOutput($run, $command);
+        yield new SettleSampleCommand($id);
+
+        return $run;
     }
 
-    private function recordOutput(string $runId, RecordShippedSampleCommand $command): RecordEvidenceReadsCommand
+    private function sampleKey(RecordShippedSampleCommand $command): string
+    {
+        return "shipped-{$command->reader->tool}-{$command->sample->file}";
+    }
+
+    private function recordOutput(ProcessRun $run, RecordShippedSampleCommand $command): RecordEvidenceReadsCommand
     {
         $reader = $command->reader;
         $sample = $command->sample;
-        $run = ProcessRunResolver::one($runId)->resolve();
         $bytes = $reader->outputOf($sample);
         $segment = $run->createSegmentRun(new SegmentKey(1, 1, $reader->invocation));
         $segment->start('shipped');
@@ -77,10 +84,12 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
         $segment->finishDraining();
         $this->recorder->finish($segment, $sample->end());
 
-        $whole = EvidenceRange::whole($segment->id, EvidenceSource::of(OutputStream::Stdout), $bytes);
+        $id = $segment->id;
+
+        $whole = EvidenceRange::whole($id, EvidenceSource::of(OutputStream::Stdout), $bytes);
 
         $ranges = [
-            EvidenceRange::message($segment->id),
+            EvidenceRange::message($id),
             $whole,
         ];
 

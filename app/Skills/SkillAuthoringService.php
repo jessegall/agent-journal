@@ -89,11 +89,7 @@ final readonly class SkillAuthoringService
             return $stored->get();
         }
 
-        if ($this->skills->find($key)->origin === SkillOrigin::Shipped) {
-            throw ShippedSkillReadOnly::for($key->key);
-        }
-
-        throw SkillMissing::for($key);
+        $this->refuseUnstoredSkill($key);
     }
 
     /**
@@ -141,36 +137,13 @@ final readonly class SkillAuthoringService
             );
         }
 
-        foreach ($audience as $type => $audienceMembers) {
-            if (in_array('', $audienceMembers, true)) {
-                throw SkillConditionInvalid::field("--{$type}", 'needs a value');
-            }
-        }
+        $this->assertAudienceHasValues($audience);
 
         if ($conditions !== null) {
             return $conditions;
         }
 
-        $children = [];
-
-        foreach ($named as $type => $audienceMembers) {
-            $unique = array_unique($audienceMembers);
-
-            $children[] = [
-                'type' => $type,
-                'version' => 1,
-                'keys' => array_values($unique),
-            ];
-        }
-
-        if ($children === []) {
-            return '';
-        }
-
-        return json_encode(
-            ['type' => 'all', 'version' => 1, 'children' => $children],
-            JSON_THROW_ON_ERROR,
-        );
+        return $this->encodedAudience($named);
     }
 
     /**
@@ -318,5 +291,49 @@ final readonly class SkillAuthoringService
         $drafts = array_map(fn (Section $section) => self::sectionDraftOf($section, $text), $topSections);
 
         return array_values($drafts);
+    }
+
+    /** @param array<string, list<string>> $audience */
+    private function assertAudienceHasValues(array $audience): void
+    {
+        foreach ($audience as $type => $audienceMembers) {
+            if (in_array('', $audienceMembers, true)) {
+                throw SkillConditionInvalid::field("--{$type}", 'needs a value');
+            }
+        }
+    }
+
+    /** @param array<string, list<string>> $named */
+    private function encodedAudience(array $named): string
+    {
+        $children = [];
+
+        foreach ($named as $type => $audienceMembers) {
+            $unique = array_unique($audienceMembers);
+
+            $children[] = [
+                'type' => $type,
+                'version' => 1,
+                'keys' => array_values($unique),
+            ];
+        }
+
+        if ($children === []) {
+            return '';
+        }
+
+        return json_encode(
+            ['type' => 'all', 'version' => 1, 'children' => $children],
+            JSON_THROW_ON_ERROR,
+        );
+    }
+
+    private function refuseUnstoredSkill(SkillKey $key): never
+    {
+        if ($this->skills->find($key)->origin === SkillOrigin::Shipped) {
+            throw ShippedSkillReadOnly::for($key->key);
+        }
+
+        throw SkillMissing::for($key);
     }
 }

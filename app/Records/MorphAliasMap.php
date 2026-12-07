@@ -36,12 +36,7 @@ final readonly class MorphAliasMap
             $path = base_path($folder);
 
             foreach (ProjectCode::in($path, Model::class) as $class) {
-                $segments = explode('\\', $class);
-                $namespace = array_slice($segments, 1, -1);
-                $namespaceFolders = array_diff($namespace, ['Models']);
-                $areas = array_map(fn (string $area) => Str::kebab($area), $namespaceFolders);
-
-                $alias = implode('.', ['core', ...$areas, self::modelName($class)]);
+                $alias = self::aliasOf($class);
 
                 $map[$alias] = $class;
             }
@@ -76,5 +71,16 @@ final readonly class MorphAliasMap
         $name = class_basename($class);
 
         return Str::kebab($name);
+    }
+
+    /** @param class-string<Model> $class */
+    private static function aliasOf(string $class): string
+    {
+        $segments = explode('\\', $class);
+        $namespace = array_slice($segments, 1, -1);
+        $namespaceFolders = array_diff($namespace, ['Models']);
+        $areas = array_map(fn (string $area) => Str::kebab($area), $namespaceFolders);
+
+        return implode('.', ['core', ...$areas, self::modelName($class)]);
     }
 }

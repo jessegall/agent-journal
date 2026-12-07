@@ -28,41 +28,12 @@ final readonly class ScriptCompiler
         $handlerEntries = [];
 
         foreach ($handlers as $handler) {
-            if ($handler->input !== null) {
-                $handlerEntries[$handler->trigger->token] = $this->typedHandler($graph, $handler, $handler->input);
-
-                continue;
-            }
-
-            $trigger = $handler->trigger;
-            $policy = $this->keywords->trigger($trigger)->policy();
-            $owner = $this->keywords->get($trigger->token)->owner;
-
-            $graph->remember('trigger:'.$trigger->token, [$owner, $trigger->implementation, $policy]);
-
-            $graph->addTerminal($policy->fallthrough);
-            $graph->addTerminal($policy->failure);
-            $graph->addTerminal($policy->returnToActor);
-
-            $context = CompileContext::forHandler(
-                $this->keywords,
-                $this->objects,
-                $graph,
-                $source->definitions(),
-                $policy,
-                $this->dispatch,
-            );
-
-            $entry = $context->compileBlock($handler->statements);
-
-            $handlerEntries[$trigger->token] = new ScriptHandler(
-                $entry,
-                $policy,
-                $handler->source,
-            );
+            $handlerEntries[$handler->trigger->token] = $this->compileHandler($graph, $handler, $source);
         }
 
-        return $graph->compiled($handlerEntries, $source->digest());
+        $digest = $source->digest();
+
+        return $graph->compiled($handlerEntries, $digest);
     }
 
     /**
@@ -88,5 +59,39 @@ final readonly class ScriptCompiler
         $context = $context->withInput($input, $inputName, $this->catalogue->fieldTypes($input));
 
         return new ScriptHandler($context->compileBlock($handler->statements), $policy, $handler->source);
+    }
+
+    private function compileHandler(ScriptGraph $graph, ParsedHandler $handler, ScriptSource $source): ScriptHandler
+    {
+        if ($handler->input !== null) {
+            return $this->typedHandler($graph, $handler, $handler->input);
+        }
+
+        $trigger = $handler->trigger;
+        $policy = $this->keywords->trigger($trigger)->policy();
+        $owner = $this->keywords->get($trigger->token)->owner;
+
+        $graph->remember('trigger:'.$trigger->token, [$owner, $trigger->implementation, $policy]);
+
+        $graph->addTerminal($policy->fallthrough);
+        $graph->addTerminal($policy->failure);
+        $graph->addTerminal($policy->returnToActor);
+
+        $context = CompileContext::forHandler(
+            $this->keywords,
+            $this->objects,
+            $graph,
+            $source->definitions(),
+            $policy,
+            $this->dispatch,
+        );
+
+        $entry = $context->compileBlock($handler->statements);
+
+        return new ScriptHandler(
+            $entry,
+            $policy,
+            $handler->source,
+        );
     }
 }

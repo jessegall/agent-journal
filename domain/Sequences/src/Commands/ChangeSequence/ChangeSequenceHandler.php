@@ -48,11 +48,16 @@ final readonly class ChangeSequenceHandler extends SequenceCommandHandler
     {
         $sequence = $this->sequence->resolve();
 
-        if ($sequence->version !== $command->openedVersion) {
-            throw SequenceChangedMeanwhile::since($command->openedVersion, $sequence->version);
+        $openedVersion = $command->openedVersion;
+        $version = $sequence->version;
+
+        if ($version !== $openedVersion) {
+            throw SequenceChangedMeanwhile::since($openedVersion, $version);
         }
 
-        $scripts = $this->scripts->capture($command->steps, $this->templates->resolve());
-        $sequence->change($command->name, $sequence->summary, $command->steps, $scripts);
+        $steps = $command->steps;
+
+        $scripts = $this->scripts->capture($steps, $this->templates->resolve());
+        $sequence->change($command->name, $sequence->summary, $steps, $scripts);
     }
 }

@@ -6,12 +6,13 @@ namespace App\Sessions\Commands\OpenSession;
 
 use App\Sessions\Dtos\SessionOptions;
 use App\Sessions\SessionCommand;
+use App\Support\Data\RecordIdentity;
 
 /**
  * Opens a session of the agent on the driver and account and gives its id; only the action that starts the agent's
  * work runs it.
  *
- * @extends SessionCommand<string>
+ * @extends SessionCommand<RecordIdentity>
  */
 final readonly class OpenSessionCommand extends SessionCommand
 {

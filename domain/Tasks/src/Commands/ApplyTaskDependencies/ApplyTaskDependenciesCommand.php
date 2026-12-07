@@ -7,6 +7,7 @@ namespace Domain\Tasks\Commands\ApplyTaskDependencies;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
+use Domain\Tasks\Data\GraphVersion;
 use Domain\Tasks\Dtos\TaskDependencyPair;
 use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\TaskCommand;
@@ -15,7 +16,7 @@ use Domain\Tasks\TaskCommand;
  * Adds and removes several waits among a plan's tasks at once, only against the graph version they were read at, and
  * answers the graph's new version.
  *
- * @extends TaskCommand<string>
+ * @extends TaskCommand<GraphVersion>
  */
 #[Authorize(TaskPolicy::class, AccessType::Edit)]
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]

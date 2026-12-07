@@ -33,7 +33,7 @@ final readonly class ReceiptPublisher
 
     public function publish(VerifiedOutput $verified): ResultReceipt
     {
-        $stored = $verified->segment->assessments()->findOrFail($verified->result->id);
+        $stored = $verified->segment->getOutputAssessment($verified->result->id);
         $checked = $this->validator->verify($stored);
 
         $currentReceipt = $this->receipt->currentForSegment($checked->segment->id)->locked()->optional()->resolve();

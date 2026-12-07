@@ -77,13 +77,7 @@ final readonly class ScriptMomentExecution
             return $trigger;
         }
 
-        foreach ($this->catalogue->eventGroups() as $name => $group) {
-            if ($script->handles('EVENT '.$name) && $event instanceof $group) {
-                return 'EVENT '.$name;
-            }
-        }
-
-        return null;
+        return $this->groupTrigger($script, $event);
     }
 
     /**
@@ -138,13 +132,9 @@ final readonly class ScriptMomentExecution
         object $input,
         ScriptTrace|null $trace = null,
     ): Generator {
-        if ($input instanceof Event && ! $this->catalogue->acceptsEvent($input)) {
-            return null;
-        }
+        $declared = $this->acceptedInputClass($trigger, $input);
 
-        $declared = $this->inputClass($trigger);
-
-        if ($declared === null || ! $this->reflectors->make($declared)->isInstance($input)) {
+        if ($declared === null) {
             return null;
         }
 
@@ -244,6 +234,33 @@ final readonly class ScriptMomentExecution
                     break;
                 case ScriptOperandType::Command:
                     return null;
+            }
+        }
+
+        return null;
+    }
+
+    /** @return class-string|null */
+    private function acceptedInputClass(string $trigger, object $input): string|null
+    {
+        if ($input instanceof Event && ! $this->catalogue->acceptsEvent($input)) {
+            return null;
+        }
+
+        $declared = $this->inputClass($trigger);
+
+        if ($declared === null || ! $this->reflectors->make($declared)->isInstance($input)) {
+            return null;
+        }
+
+        return $declared;
+    }
+
+    private function groupTrigger(CompiledScript $script, Event $event): string|null
+    {
+        foreach ($this->catalogue->eventGroups() as $name => $group) {
+            if ($script->handles('EVENT '.$name) && $event instanceof $group) {
+                return 'EVENT '.$name;
             }
         }
 

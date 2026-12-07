@@ -36,7 +36,8 @@ final class RecordedScriptExecution implements ScriptExecution
 
     public function run(NamedCommand $command): StepOutcome
     {
-        $admitted = $this->access->decide(ProductionExecution::operationFor($command))->isAllowed;
+        $operation = ProductionExecution::operationFor($command);
+        $admitted = $this->access->decide($operation)->isAllowed;
         $response = $this->step->responseToCommand($command->key);
         $this->receipts[] = new ScriptTestReceipt($command->key, '{}', $admitted, $response);
 
@@ -46,17 +47,7 @@ final class RecordedScriptExecution implements ScriptExecution
             return StepOutcome::failed("The profile refuses {$command->key}.");
         }
 
-        $this->commands[] = $command->key;
-
-        if ($response === null) {
-            return StepOutcome::uncertain("The scenario supplies no result for {$command->key}.");
-        }
-
-        if ($response) {
-            return StepOutcome::completed('passed');
-        }
-
-        return StepOutcome::failed("The recorded command {$command->key} failed.");
+        return $this->recordAdmittedCommand($command, $response);
     }
 
     public function check(ScriptCondition $condition): StepOutcome
@@ -84,5 +75,20 @@ final class RecordedScriptExecution implements ScriptExecution
     public function yieldToActor(string $guidance): StepOutcome
     {
         return StepOutcome::completed('returned', $guidance);
+    }
+
+    private function recordAdmittedCommand(NamedCommand $command, bool|null $response): StepOutcome
+    {
+        $this->commands[] = $command->key;
+
+        if ($response === null) {
+            return StepOutcome::uncertain("The scenario supplies no result for {$command->key}.");
+        }
+
+        if ($response) {
+            return StepOutcome::completed('passed');
+        }
+
+        return StepOutcome::failed("The recorded command {$command->key} failed.");
     }
 }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Projects\Commands\RequestProjectRemoval;
 
-use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Events\ProjectRemovalRequested;
@@ -57,12 +56,14 @@ final readonly class RequestProjectRemovalHandler implements CommandHandler
      */
     public function handle(RequestProjectRemovalCommand $command): void
     {
-        $request = new ProjectRemovalRequested($command->projectId);
+        $projectId = $command->projectId;
+
+        $request = new ProjectRemovalRequested($projectId);
         $expected = $this->sessions->resolve()->pluck('id')->all();
         $this->events->dispatch($request);
 
         if (array_diff($expected, $request->repliedSessionIds()) !== []) {
-            throw ProjectOccupancyUncertain::forProject($command->projectId);
+            throw ProjectOccupancyUncertain::forProject($projectId);
         }
 
         $this->assertNotBlocked($request);
@@ -77,7 +78,11 @@ final readonly class RequestProjectRemovalHandler implements CommandHandler
 
         if ($blocking !== []) {
             $agents = AgentResolver::collection(...$blocking)->resolve()->sortBy('id');
-            $names = array_values($agents->map(static fn (Agent $agent): string => $agent->name_with_id)->all());
+            $names = [];
+
+            foreach ($agents as $agent) {
+                $names[] = $agent->name_with_id;
+            }
 
             throw ProjectInUse::forAgents($request->projectId, $names);
         }

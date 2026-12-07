@@ -32,9 +32,7 @@ final readonly class PublicationChunker
         $this->assertRangeAvailable($section, $firstLine, $lastLine, $offset);
 
         if ($section !== null) {
-            $selected = $body->sectionBy($section);
-
-            return $position->lines($selected->firstLine, $selected->lastLine, 0);
+            return $this->sectionRange($position, $body, $section);
         }
 
         return $this->lineRange($position, $arguments, $offset !== null ? $firstLine : $lastLine);
@@ -130,5 +128,12 @@ final readonly class PublicationChunker
         if ($offset !== null && ($firstLine === null || ($lastLine !== null && $lastLine !== $firstLine))) {
             throw ToolArgumentInvalid::for('character_offset', 'a character offset on one explicitly selected line');
         }
+    }
+
+    private function sectionRange(McpReadContinuation $position, MarkdownText $body, string $section): McpReadContinuation
+    {
+        $selected = $body->sectionBy($section);
+
+        return $position->lines($selected->firstLine, $selected->lastLine, 0);
     }
 }

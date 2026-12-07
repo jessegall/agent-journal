@@ -92,7 +92,7 @@ final class CommitUploadTest extends TestCase
                 digest: hash('sha256', $text),
                 projectId: TestProjectFactory::local()->id,
             ),
-        )->get();
+        )->get()->id;
     }
 
     /**

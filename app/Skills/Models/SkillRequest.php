@@ -13,6 +13,7 @@ use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
@@ -84,6 +85,16 @@ final class SkillRequest extends JournalModel implements RootModel
     public function revision(): BelongsTo
     {
         return $this->belongsTo(SkillRevision::class, 'skill_revision_id');
+    }
+
+    // ----------[ Asserts ]----------
+
+    /** @phpstan-assert !null $this->revision */
+    public function assertHasRevision(): void
+    {
+        if ($this->revision === null) {
+            throw new ModelNotFoundException()->setModel(SkillRevision::class);
+        }
     }
 
     // ----------[ Internals ]----------

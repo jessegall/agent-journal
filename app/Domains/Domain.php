@@ -91,16 +91,7 @@ abstract class Domain
      */
     final public function bootSteps(): array
     {
-        $traits = class_uses_recursive(static::class);
-        $fromTraits = [];
-
-        foreach ($traits as $trait) {
-            $method = 'bootstrappers'.class_basename($trait);
-
-            if (Reflector::of($this)->hasMethod($method)) {
-                array_push($fromTraits, ...$this->{$method}());
-            }
-        }
+        $fromTraits = $this->traitBootstrappers();
 
         $scripts = $this instanceof ScriptObjectProvider || $this instanceof ScriptKeywordProvider
             ? [ScriptDefinitionsBootstrapper::class]
@@ -118,5 +109,22 @@ abstract class Domain
         ]);
 
         return array_values($bootstrappers);
+    }
+
+    /** @return list<class-string<DomainBootstrapper>> */
+    private function traitBootstrappers(): array
+    {
+        $traits = class_uses_recursive(static::class);
+        $fromTraits = [];
+
+        foreach ($traits as $trait) {
+            $method = 'bootstrappers'.class_basename($trait);
+
+            if (Reflector::of($this)->hasMethod($method)) {
+                array_push($fromTraits, ...$this->{$method}());
+            }
+        }
+
+        return $fromTraits;
     }
 }

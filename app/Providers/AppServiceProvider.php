@@ -52,25 +52,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->singleton(TraitRequirementCheck::class);
-        $this->app->singleton(ChildChangeGuard::class, $this->childChangeGuard(...));
-        $this->app->singleton(HandlerQueryGuard::class, $this->handlerQueryGuard(...));
-        $this->app->singleton(LoadUsageLog::class, $this->loadUsageLog(...));
+        $this->bindGuards();
         $this->bindPageRegistries();
         $this->app->bind(DataValidationRulesResolver::class, BuiltValueRuleResolver::class);
         $this->app->scoped(AppContextContract::class, AppContext::class);
         $this->bindResolvers();
 
-        // A row a model could not find answers as an unavailable record outside a command too.
-        $this->app->afterResolving(Handler::class, function (Handler $handler): void {
-            $handler->map(ModelMissing::class, RecordUnavailable::forMissing(...));
-        });
-
-        $this->app->resolving(function (mixed $resolved): void {
-            if (is_object($resolved)) {
-                $this->app->make(TraitRequirementCheck::class)->assertMetBy($resolved::class);
-            }
-        });
+        $this->registerResolvingCallbacks();
     }
 
     /**
@@ -221,5 +209,27 @@ class AppServiceProvider extends ServiceProvider
     private static function madeByCurrentContainer(string $class): object
     {
         return Container::getInstance()->make($class);
+    }
+
+    private function bindGuards(): void
+    {
+        $this->app->singleton(TraitRequirementCheck::class);
+        $this->app->singleton(ChildChangeGuard::class, $this->childChangeGuard(...));
+        $this->app->singleton(HandlerQueryGuard::class, $this->handlerQueryGuard(...));
+        $this->app->singleton(LoadUsageLog::class, $this->loadUsageLog(...));
+    }
+
+    private function registerResolvingCallbacks(): void
+    {
+        // A row a model could not find answers as an unavailable record outside a command too.
+        $this->app->afterResolving(Handler::class, function (Handler $handler): void {
+            $handler->map(ModelMissing::class, RecordUnavailable::forMissing(...));
+        });
+
+        $this->app->resolving(function (mixed $resolved): void {
+            if (is_object($resolved)) {
+                $this->app->make(TraitRequirementCheck::class)->assertMetBy($resolved::class);
+            }
+        });
     }
 }

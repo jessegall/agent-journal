@@ -33,17 +33,7 @@ final readonly class GatewayStarter
         InvokedProcess $child,
         Closure $checkAddress,
     ): GatewayEndpoint {
-        $deadline = time() + self::CONNECT_SECONDS;
-        $seen = $checkAddress($child);
-
-        while ($seen === GatewayAddressCheck::Waiting && $child->running() && time() < $deadline) {
-            usleep(self::LOOK_MICROSECONDS);
-            $seen = $checkAddress($child);
-        }
-
-        if ($seen === GatewayAddressCheck::Waiting) {
-            $seen = $checkAddress($child);
-        }
+        $seen = $this->awaitAddress($child, $checkAddress);
 
         if ($seen !== GatewayAddressCheck::Confirmed) {
             $this->children->end($child);
@@ -67,5 +57,23 @@ final readonly class GatewayStarter
             $gatewayKey,
             self::CONNECT_SECONDS,
         );
+    }
+
+    /** @param Closure(InvokedProcess): GatewayAddressCheck $checkAddress */
+    private function awaitAddress(InvokedProcess $child, Closure $checkAddress): GatewayAddressCheck
+    {
+        $deadline = time() + self::CONNECT_SECONDS;
+        $seen = $checkAddress($child);
+
+        while ($seen === GatewayAddressCheck::Waiting && $child->running() && time() < $deadline) {
+            usleep(self::LOOK_MICROSECONDS);
+            $seen = $checkAddress($child);
+        }
+
+        if ($seen === GatewayAddressCheck::Waiting) {
+            $seen = $checkAddress($child);
+        }
+
+        return $seen;
     }
 }

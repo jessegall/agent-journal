@@ -37,13 +37,7 @@ final readonly class NotificationDelivery implements NotificationDeliveryContrac
         }
 
         foreach ($this->inLockOrder($recipients) as [$key, $recipient]) {
-            $scope = NotificationScope::create($key, $recipient);
-            $receipt = $occurrence->createNotificationReceipt($scope);
-
-            if ($receipt->isNew()) {
-                $scope->addReceipt();
-                $scope->createNotificationChange($receipt, NotificationMutationType::Create);
-            }
+            $this->deliverReceipt($occurrence, $key, $recipient);
         }
     }
 
@@ -69,5 +63,16 @@ final readonly class NotificationDelivery implements NotificationDeliveryContrac
         ksort($distinct, SORT_STRING);
 
         return array_values($distinct);
+    }
+
+    private function deliverReceipt(NotificationOccurrence $occurrence, string $key, ActorReference $recipient): void
+    {
+        $scope = NotificationScope::create($key, $recipient);
+        $receipt = $occurrence->createNotificationReceipt($scope);
+
+        if ($receipt->isNew()) {
+            $scope->addReceipt();
+            $scope->createNotificationChange($receipt, NotificationMutationType::Create);
+        }
     }
 }

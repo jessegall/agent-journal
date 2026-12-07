@@ -45,18 +45,7 @@ final readonly class ResultBudget
         }
 
         $structured = $toolResult->structuredContent();
-        $text = json_encode($structured, self::JSON_FLAGS);
-
-        $result = json_encode(
-            [
-                'content' => [['type' => 'text', 'text' => $text]],
-                'isError' => false,
-                'structuredContent' => $structured,
-            ],
-            self::JSON_FLAGS,
-        );
-
-        $resultBytes = strlen($result);
+        $resultBytes = self::resultBytes($structured);
 
         if ($resultBytes > self::RESULT_BYTES) {
             throw ResultTooLarge::for('whole', $resultBytes, self::RESULT_BYTES);
@@ -71,5 +60,22 @@ final readonly class ResultBudget
     private static function payloadBytes(array $responseFields): int
     {
         return 2 * strlen(json_encode($responseFields, self::JSON_FLAGS));
+    }
+
+    /** @param array<string, mixed> $structured */
+    private static function resultBytes(array $structured): int
+    {
+        $text = json_encode($structured, self::JSON_FLAGS);
+
+        $result = json_encode(
+            [
+                'content' => [['type' => 'text', 'text' => $text]],
+                'isError' => false,
+                'structuredContent' => $structured,
+            ],
+            self::JSON_FLAGS,
+        );
+
+        return strlen($result);
     }
 }

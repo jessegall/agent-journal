@@ -47,9 +47,11 @@ final readonly class ReadOutputTailHandler implements CommandHandler
     {
         $run = $this->run->resolve();
         $attempt = $this->segment->resolve();
-        $tail = $this->output->tail($attempt, $command->stream, $command->lines);
+        $stream = $command->stream;
 
-        $source = EvidenceSource::of($command->stream);
+        $tail = $this->output->tail($attempt, $stream, $command->lines);
+
+        $source = EvidenceSource::of($stream);
 
         $range = EvidenceRange::bytes(
             $attempt->id,
@@ -62,7 +64,7 @@ final readonly class ReadOutputTailHandler implements CommandHandler
 
         return new OutputTail(
             'diagnostic output',
-            $command->stream->value,
+            $stream->value,
             $tail['text'],
             $tail['before'],
             $tail['end'],

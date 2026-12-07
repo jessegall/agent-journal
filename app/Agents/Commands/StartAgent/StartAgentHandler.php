@@ -41,7 +41,7 @@ final readonly class StartAgentHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, SetAgentProjectsCommand|ProvisionActorInboxCommand|OpenSessionCommand, mixed, string>
+     * @return Generator<int, SetAgentProjectsCommand|ProvisionActorInboxCommand|OpenSessionCommand, mixed, Agent>
      *
      * @throws StartRefused
      * @throws CommandRefusal when the driver's agents start only in their own terminal
@@ -59,7 +59,7 @@ final readonly class StartAgentHandler implements CommandHandler
         yield new ProvisionActorInboxCommand(ActorReference::of($agent), $agent->name);
         yield new OpenSessionCommand($agent->id, $start->sessionOptions());
 
-        return $agent->id;
+        return $agent;
     }
 
     /** @return Option<Agent> */

@@ -65,17 +65,7 @@ final readonly class ScriptStopPreparation implements StopPlanner
             $request->trigger,
         );
 
-        if (! $run->status->isUnfinished()) {
-            return $this->reply($run, notifiesOwner: false);
-        }
-
-        $driver = $this->currentDriver($script);
-
-        if ($driver->isEmpty()) {
-            return $this->hold($run, AgentText::of('core.stop.definitions_changed'), $run->unchanged_returns);
-        }
-
-        return $this->go($run, $driver->get(), $request);
+        return $this->continuePreparation($run, $script, $request);
     }
 
     /**
@@ -218,5 +208,20 @@ final readonly class ScriptStopPreparation implements StopPlanner
             $run->trigger_reference,
             new WorkspaceReadReference("{$run->id}:{$read}"),
         );
+    }
+
+    private function continuePreparation(ProfileRun $run, ProfileScript $script, StopPreparationRequest $request): StopPreparation
+    {
+        if (! $run->status->isUnfinished()) {
+            return $this->reply($run, notifiesOwner: false);
+        }
+
+        $driver = $this->currentDriver($script);
+
+        if ($driver->isEmpty()) {
+            return $this->hold($run, AgentText::of('core.stop.definitions_changed'), $run->unchanged_returns);
+        }
+
+        return $this->go($run, $driver->get(), $request);
     }
 }

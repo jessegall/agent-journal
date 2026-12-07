@@ -39,7 +39,8 @@ final readonly class TaskLogReadResult
         $this->visibility->requireVisible($taskId);
         $task = TaskResolver::one($taskId)->resolve();
         $unavailable = TaskLocationUnavailable::make();
-        $entry = Option::fromValue($task->logEntries()->find($entryId))->getOrThrow($unavailable);
+        $entries = $task->getTaskLogEntries([$entryId]);
+        $entry = Option::fromValue($entries->first())->getOrThrow($unavailable);
 
         $line = $entry->line;
 

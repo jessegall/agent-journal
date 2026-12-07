@@ -6,6 +6,7 @@ namespace Domain\Integrations\Commands\ImportGithubRepository;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Support\Data\RecordIdentity;
 use Domain\Integrations\IntegrationCommand;
 use Domain\Integrations\Policies\IntegrationPolicy;
 
@@ -13,7 +14,7 @@ use Domain\Integrations\Policies\IntegrationPolicy;
  * The owner adds a project from a repository of the connected GitHub account: a managed project folder is asked for
  * and the repository is cloned into it once the agent daemon holds it, after which it is prepared as any project.
  *
- * @extends IntegrationCommand<string>
+ * @extends IntegrationCommand<RecordIdentity>
  */
 #[Authorize(IntegrationPolicy::class, AccessType::Create)]
 final readonly class ImportGithubRepositoryCommand extends IntegrationCommand

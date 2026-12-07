@@ -86,9 +86,9 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
 
         $options = $this->sessionOptions($command, $folder);
 
-        $sessionId = yield from Child::result(new OpenSessionCommand($agent->id, $options));
+        $opened = yield from Child::result(new OpenSessionCommand($agent->id, $options));
 
-        $session = AgentSessionResolver::one($sessionId)->resolve();
+        $session = AgentSessionResolver::one($opened->id)->resolve();
 
         return $this->register($command, $session, $folder);
     }
@@ -98,12 +98,16 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
      */
     private function assertOffered(TerminalDriver $driver, RegisterTerminalSessionCommand $command): void
     {
-        if (! in_array($command->model, $driver->models(), true)) {
-            throw SessionSettingRefused::notOffered('model', $command->model, $driver->label());
+        $model = $command->model;
+
+        if (! in_array($model, $driver->models(), true)) {
+            throw SessionSettingRefused::notOffered('model', $model, $driver->label());
         }
 
-        if (! in_array($command->effort, $driver->efforts(), true)) {
-            throw SessionSettingRefused::notOffered('effort', $command->effort, $driver->label());
+        $effort = $command->effort;
+
+        if (! in_array($effort, $driver->efforts(), true)) {
+            throw SessionSettingRefused::notOffered('effort', $effort, $driver->label());
         }
     }
 

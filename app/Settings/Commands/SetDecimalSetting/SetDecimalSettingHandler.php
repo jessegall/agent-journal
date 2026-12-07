@@ -27,9 +27,11 @@ final readonly class SetDecimalSettingHandler implements CommandHandler
 
     public function handle(SetDecimalSettingCommand $command): SettingsChange
     {
-        $setting = $this->targets->setting($command->setting, DecimalSetting::class, SettingType::Decimal);
+        $address = $command->setting;
 
-        $encodedSetting = $this->codec->encodeDecimal($command->setting->owner, $setting, $command->settingDecimal);
+        $setting = $this->targets->setting($address, DecimalSetting::class, SettingType::Decimal);
+
+        $encodedSetting = $this->codec->encodeDecimal($address->owner, $setting, $command->settingDecimal);
 
         return $this->writer->setValue(
             $setting,

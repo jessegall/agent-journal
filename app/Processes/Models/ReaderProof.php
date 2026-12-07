@@ -18,6 +18,7 @@ use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Spatie\LaravelData\DataCollection;
 
@@ -96,6 +97,14 @@ final class ReaderProof extends JournalModel implements ProjectOwned
     }
 
     // ----------[ Asserts ]----------
+
+    /** @phpstan-assert !null $this->proposalRevision */
+    public function assertHasProposalRevision(): void
+    {
+        if ($this->proposalRevision === null) {
+            throw new ModelNotFoundException()->setModel(RuleProposalRevision::class);
+        }
+    }
 
     /**
      * Refuses every edit: it stays as it was written.

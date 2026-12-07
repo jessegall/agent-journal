@@ -31,20 +31,7 @@ final readonly class StateListenerDeclarationCollector
         $declarations = [];
 
         foreach ($types->types() as $type) {
-            $receivers = [
-                $type->stateClass,
-                ...$this->behaviours->of($type->stateClass),
-            ];
-
-            foreach ($receivers as $receiver) {
-                foreach ($methods->eventsOf($receiver) as $received => $method) {
-                    foreach ($this->events($received) as $event) {
-                        $owner = $this->ownerOf($event, $method, $type);
-                        $declaration = new StateEventDeclaration($event, $method, $owner, $type->key);
-                        $declarations[$declaration->cacheEntry()] = $declaration;
-                    }
-                }
-            }
+            $this->addDeclarations($type, $methods, $declarations);
         }
 
         return new StateEventRegistry(array_values($declarations));
@@ -89,5 +76,24 @@ final readonly class StateListenerDeclarationCollector
         }
 
         return $this->ownership->eventsOf($received);
+    }
+
+    /** @param array<string, StateEventDeclaration> $declarations */
+    private function addDeclarations(RegisteredStateType $type, StateMethodRegistry $methods, array &$declarations): void
+    {
+        $receivers = [
+            $type->stateClass,
+            ...$this->behaviours->of($type->stateClass),
+        ];
+
+        foreach ($receivers as $receiver) {
+            foreach ($methods->eventsOf($receiver) as $received => $method) {
+                foreach ($this->events($received) as $event) {
+                    $owner = $this->ownerOf($event, $method, $type);
+                    $declaration = new StateEventDeclaration($event, $method, $owner, $type->key);
+                    $declarations[$declaration->cacheEntry()] = $declaration;
+                }
+            }
+        }
     }
 }

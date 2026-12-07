@@ -18,6 +18,6 @@ final readonly class IssueEvidencePermitPageController
     {
         $permit = $commands->run($form->command())->get();
 
-        return $responses->backWith('evidencePermit', $permit);
+        return $responses->backWith('evidencePermit', $permit->id);
     }
 }

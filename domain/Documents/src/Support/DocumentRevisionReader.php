@@ -19,16 +19,14 @@ final readonly class DocumentRevisionReader
 
     public static function published(Document $document, string|null $version): DocumentRevision
     {
-        if ($version === null) {
-            return $document->revisions()->whereKey($document->current_revision_id)->closed()
-                ->firstOr(TextVersionUnavailable::throwing()->named('current'));
-        }
-
-        if (! ctype_digit($version)) {
+        if ($version !== null && ! ctype_digit($version)) {
             throw TextVersionUnavailable::named($version);
         }
 
-        return $document->revisions()->numbered((int) $version)->closed()
-            ->firstOr(TextVersionUnavailable::throwing()->named($version));
+        $number = $version === null ? null : (int) $version;
+        $found = $document->publishedRevisionAt($number);
+        $missing = TextVersionUnavailable::named($version ?? 'current');
+
+        return $found->getOrThrow($missing);
     }
 }

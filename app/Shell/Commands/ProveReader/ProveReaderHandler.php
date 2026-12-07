@@ -80,7 +80,7 @@ final readonly class ProveReaderHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, ApproveProvenReaderCommand, mixed, string>
+     * @return Generator<int, ApproveProvenReaderCommand, mixed, ReaderProof>
      *
      * @throws ReaderProofFailed
      * @throws ReaderProposalRefused
@@ -102,7 +102,7 @@ final readonly class ProveReaderHandler implements CommandHandler
             yield $this->approvalFor($request, $reader, $proof, $declaration->payload);
         }
 
-        return $proof->getKey();
+        return $proof;
     }
 
     /**
@@ -132,14 +132,17 @@ final readonly class ProveReaderHandler implements CommandHandler
         $classification = $this->rule->forRule($proposal->project, $rule)->optional()->resolve();
         $inForce = $classification->map(self::activeRevisionOf(...))->getOrElse(0);
 
+        $id = $proof->id;
+        $readerId = $reader->id;
+
         $approval = new OwnerApproval(
             $proposal->current_revision,
             $inForce,
-            [ReaderApproval::from(['reader_revision_id' => $reader->id, 'proof_id' => $proof->id])],
+            [ReaderApproval::from(['reader_revision_id' => $readerId, 'proof_id' => $id])],
             'Proven on the agent\'s own runs of a command already allowed.',
         );
 
-        return new ApproveProvenReaderCommand($request->id, $reader->id, $proof->id, $approval);
+        return new ApproveProvenReaderCommand($request->id, $readerId, $id, $approval);
     }
 
     private function readerForProof(ShellRequest $request): ReaderRevision
@@ -153,8 +156,10 @@ final readonly class ProveReaderHandler implements CommandHandler
 
     private function declarationForProof(ShellRequest $request, ReaderRevision $reader): RuleProposalRevision
     {
-        $noContract = ReaderProposalRefused::noContract($request->id, $reader->declaration_revision);
-        $declaration = $request->proposalRevisionReplying($reader->declaration_revision)->getOrThrow($noContract);
+        $declarationRevision = $reader->declaration_revision;
+
+        $noContract = ReaderProposalRefused::noContract($request->id, $declarationRevision);
+        $declaration = $request->proposalRevisionReplying($declarationRevision)->getOrThrow($noContract);
 
         if ($declaration->payload->contracts === []) {
             throw $noContract;

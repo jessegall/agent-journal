@@ -24,19 +24,7 @@ final readonly class ConditionRegistry
      */
     public static function of(array $byOwner): self
     {
-        $definitions = [];
-        $owners = [];
-
-        foreach ($byOwner as $owner => $declaredRegistrations) {
-            foreach ($declaredRegistrations as $definition) {
-                if (array_key_exists($definition->key, $definitions)) {
-                    throw SkillConditionConflict::between($definition->key, $owners[$definition->key], $owner);
-                }
-
-                $definitions[$definition->key] = $definition;
-                $owners[$definition->key] = $owner;
-            }
-        }
+        $definitions = self::uniqueDefinitions($byOwner);
 
         return new self($definitions);
     }
@@ -52,5 +40,28 @@ final readonly class ConditionRegistry
     public function definition(string $key): SkillConditionDefinition
     {
         return $this->definitions[$key];
+    }
+
+    /**
+     * @param  array<string, list<SkillConditionDefinition>>  $byOwner
+     * @return array<string, SkillConditionDefinition>
+     */
+    private static function uniqueDefinitions(array $byOwner): array
+    {
+        $definitions = [];
+        $owners = [];
+
+        foreach ($byOwner as $owner => $declaredRegistrations) {
+            foreach ($declaredRegistrations as $definition) {
+                if (array_key_exists($definition->key, $definitions)) {
+                    throw SkillConditionConflict::between($definition->key, $owners[$definition->key], $owner);
+                }
+
+                $definitions[$definition->key] = $definition;
+                $owners[$definition->key] = $owner;
+            }
+        }
+
+        return $definitions;
     }
 }

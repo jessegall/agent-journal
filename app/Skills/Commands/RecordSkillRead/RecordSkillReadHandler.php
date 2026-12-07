@@ -27,11 +27,13 @@ final readonly class RecordSkillReadHandler implements CommandHandler
     {
         $session = $this->session->resolve();
 
-        if (! $session->hasSkill($command->skillKey)) {
+        $skillKey = $command->skillKey;
+
+        if (! $session->hasSkill($skillKey)) {
             return false;
         }
 
-        $session->createSkillReadEntry($command->skillKey, $command->evidence, $command->address);
+        $session->createSkillReadEntry($skillKey, $command->evidence, $command->address);
 
         return true;
     }

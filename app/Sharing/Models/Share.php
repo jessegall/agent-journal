@@ -157,17 +157,13 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
     ): self {
         if ($origin instanceof ShareProposal) {
             $share = self::forRoot($root, $rootOwner, ShareStatus::Proposed, $expiresAt);
-            $share->requester_type = $origin->requester->type;
-            $share->requester_id = $origin->requester->id;
-            $share->saveAndAssert();
+            $share->recordProposal($origin);
             $share->raise(new ShareRequested($share->fact));
 
             return $share;
         }
 
-        $share = self::forRoot($root, $rootOwner, ShareStatus::Pending, $expiresAt);
-        $share->setGrant($origin->ownerUserId, $origin->configurationId, $origin->configurationVersion, $origin->token);
-        $share->saveAndAssert();
+        $share = self::storeGrant($root, $rootOwner, $expiresAt, $origin);
         $share->raise(new ShareCreated($share->fact));
 
         return $share;
@@ -206,17 +202,13 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
             return false;
         }
 
-        $endedAt = CarbonImmutable::now();
-        $this->setTerminalAt($terminal, $endedAt);
-        $this->saveAndAssert();
+        $endedAt = $this->endAt($terminal);
 
         if ($terminal === ShareStatus::Revoked) {
             $this->raise(new ShareRevoked($this->factAt($endedAt)));
-
-            return true;
+        } else {
+            $this->raise(new ShareExpired($this->factAt($endedAt)));
         }
-
-        $this->raise(new ShareExpired($this->factAt($endedAt)));
 
         return true;
     }
@@ -494,6 +486,35 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
     }
 
     // ----------[ Internals ]----------
+
+    private function recordProposal(ShareProposal $origin): void
+    {
+        $this->requester_type = $origin->requester->type;
+        $this->requester_id = $origin->requester->id;
+        $this->saveAndAssert();
+    }
+
+    private static function storeGrant(
+        RecordIdentity $root,
+        ProjectOwner $owner,
+        CarbonImmutable $expiresAt,
+        ShareGrant $grant,
+    ): self {
+        $share = self::forRoot($root, $owner, ShareStatus::Pending, $expiresAt);
+        $share->setGrant($grant->ownerUserId, $grant->configurationId, $grant->configurationVersion, $grant->token);
+        $share->saveAndAssert();
+
+        return $share;
+    }
+
+    private function endAt(ShareStatus $terminal): CarbonImmutable
+    {
+        $endedAt = CarbonImmutable::now();
+        $this->setTerminalAt($terminal, $endedAt);
+        $this->saveAndAssert();
+
+        return $endedAt;
+    }
 
     private static function forRoot(
         RecordIdentity $root,

@@ -11,11 +11,12 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\ReceiptCommand;
 use App\Drivers\DriverKey;
+use App\Support\Data\RecordIdentity;
 
 /**
  * The owner starts signing a new account of the driver in by the method; the answer is the sign-in.
  *
- * @extends AccountCommand<string>
+ * @extends AccountCommand<RecordIdentity>
  */
 #[Authorize(AccountPolicy::class, AccessType::Create)]
 final readonly class StartSignInCommand extends AccountCommand implements ReceiptCommand

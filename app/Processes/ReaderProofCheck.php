@@ -16,6 +16,7 @@ use App\Shell\Data\ExitBranch;
 use App\Shell\Exceptions\ReaderProofFailed;
 use App\Shell\Models\ShellRequest;
 use App\Support\Resolver\Attributes\Resolver;
+use Illuminate\Support\Collection;
 
 /**
  * The journal's own proof of a draft reader: every run is a complete run of the request's actor, a permitted sample or
@@ -52,42 +53,10 @@ final readonly class ReaderProofCheck
     ): array {
         // A sample is a run of the request's actor: one an owner's permit allowed, or one of its own ordinary runs of
         // the command, which runs with no reader; the checks below hold either to the same proof.
-        $runs = $this->run->ownedAmong($request->actor(), $runIds, 100)->many()->resolve()->keyBy('id');
-        $failures = [];
-        $proven = [];
+        $actor = $request->actor();
+        $runs = $this->run->ownedAmong($actor, $runIds, 100)->many()->resolve()->keyBy('id');
 
-        foreach ($runIds as $runId) {
-            $run = $runs->get($runId);
-
-            if ($run === null) {
-                $failures[] = "run {$runId} is no run of the request's actor";
-
-                continue;
-            }
-
-            $segment = $this->sampleSegment($request, $run);
-            $runFailures = $this->runFailures($request, $run, $segment);
-
-            if ($runFailures === []) {
-                $runFailures = $this->replayFailures($reader, $contract, $segment);
-            }
-
-            if ($runFailures === []) {
-                $proven[] = $this->branchOf($contract, $segment);
-            }
-
-            foreach ($runFailures as $failure) {
-                $failures[] = "run {$runId}: {$failure}";
-            }
-        }
-
-        $unproven = $this->unprovenStatuses($contract, $proven);
-
-        if ($failures !== [] || $unproven !== []) {
-            throw ReaderProofFailed::because($failures, $unproven);
-        }
-
-        return $proven;
+        return $this->proveSamples($request, $reader, $contract, $runIds, $runs);
     }
 
     private function sampleSegment(ShellRequest $request, ProcessRun $run): SegmentRun|null
@@ -180,5 +149,54 @@ final readonly class ReaderProofCheck
         $missing = $contract->exits->branchesMissing($covered);
 
         return array_map(fn (ExitBranch $branch) => $branch->status, $missing);
+    }
+
+    /**
+     * @param  list<string>  $runIds
+     * @param  Collection<string, ProcessRun>  $runs
+     * @return list<ProvenBranch>
+     */
+    private function proveSamples(
+        ShellRequest $request,
+        ReaderRevision $reader,
+        VerificationContract $contract,
+        array $runIds,
+        Collection $runs,
+    ): array {
+        $failures = [];
+        $proven = [];
+
+        foreach ($runIds as $runId) {
+            $run = $runs->get($runId);
+
+            if ($run === null) {
+                $failures[] = "run {$runId} is no run of the request's actor";
+
+                continue;
+            }
+
+            $segment = $this->sampleSegment($request, $run);
+            $runFailures = $this->runFailures($request, $run, $segment);
+
+            if ($runFailures === []) {
+                $runFailures = $this->replayFailures($reader, $contract, $segment);
+            }
+
+            if ($runFailures === []) {
+                $proven[] = $this->branchOf($contract, $segment);
+            }
+
+            foreach ($runFailures as $failure) {
+                $failures[] = "run {$runId}: {$failure}";
+            }
+        }
+
+        $unproven = $this->unprovenStatuses($contract, $proven);
+
+        if ($failures !== [] || $unproven !== []) {
+            throw ReaderProofFailed::because($failures, $unproven);
+        }
+
+        return $proven;
     }
 }

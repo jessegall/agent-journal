@@ -30,14 +30,7 @@ final readonly class UnsupportedConstructRefusal
         $construct = new UnsupportedConstruct($terminator);
         $end = $this->endOfConstruct($context, $construct);
 
-        if ($construct->needsClosing()) {
-            $agentText = AgentText::of('core.shell.not_closed_by', ['opener' => $opener, 'terminator' => $terminator]);
-
-            throw ShellGrammarStopped::invalid(
-                $agentText,
-                $start,
-            );
-        }
+        $this->assertConstructClosed($construct, $opener, $terminator, $start);
 
         $context->draft->markUnsupported($reason, $start);
 
@@ -83,5 +76,17 @@ final readonly class UnsupportedConstructRefusal
         }
 
         return $end;
+    }
+
+    private function assertConstructClosed(UnsupportedConstruct $construct, string|null $opener, string|null $terminator, int $start): void
+    {
+        if ($construct->needsClosing()) {
+            $agentText = AgentText::of('core.shell.not_closed_by', ['opener' => $opener, 'terminator' => $terminator]);
+
+            throw ShellGrammarStopped::invalid(
+                $agentText,
+                $start,
+            );
+        }
     }
 }

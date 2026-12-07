@@ -43,11 +43,13 @@ final readonly class SetStartDefaultsHandler implements CommandHandler
     {
         $account = $this->account->resolve();
 
-        if ($command->isDefault) {
+        $isDefault = $command->isDefault;
+
+        if ($isDefault) {
             $this->endOtherDefaults($account);
         }
 
-        $account->setStartDefaults($command->model, $command->effort, $command->isDefault);
+        $account->setStartDefaults($command->model, $command->effort, $isDefault);
     }
 
     /**

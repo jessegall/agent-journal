@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Mcp;
 
+use App\Support\Data\RecordIdentity;
 use Domain\Documents\Commands\BeginUpload\BeginUploadCommand;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Enums\UploadType;
@@ -37,7 +38,7 @@ final class BeginUploadToolTest extends McpToolEntryTestCase
                 'digest' => hash('sha256', 'notes'),
                 'request_key' => 'documents-1',
             ])
-            ->reply(BeginUploadCommand::class, Str::ulid())
+            ->reply(BeginUploadCommand::class, new RecordIdentity('documents.text-upload', (string) Str::ulid()))
             ->expects(BeginUploadCommand::class, [
                 'type' => UploadType::DocumentBody,
                 'bytes' => 5,

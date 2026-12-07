@@ -13,6 +13,7 @@ use App\Profiles\Data\ProfileSkillChange;
 use App\Profiles\Dtos\ProfileSettingsAmendment;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileDraft;
+use App\Profiles\ProfileKey;
 use App\Profiles\ProfileProposal;
 use App\Profiles\ProfileSettingsService;
 use App\Resolvers\Profiles\ProfileDraftResolver;
@@ -64,25 +65,40 @@ final readonly class ApplyProfileSettingsHandler implements CommandHandler
      */
     public function handle(ApplyProfileSettingsCommand $command): Generator
     {
-        ProfileDraft::createForKeys([$command->profile->key]);
-        $draft = $this->draft->resolve();
-        $settings = $draft->settingsAt($command->settingsVersion, $command->activeRevision);
-        $profile = $this->profile->resolve();
-        $this->settings->assertCanSave($profile, $command->activeRevision, $settings);
+        $profileKey = $command->profile;
+
+        $draft = $this->draftFor($profileKey);
+        $activeRevision = $command->activeRevision;
+
+        $settings = $draft->settingsAt($command->settingsVersion, $activeRevision);
+        $this->assertCanSaveSettings($activeRevision, $settings);
 
         $proposal = ProfileProposal::amendSettings(new ProfileSettingsAmendment(
-            $command->profile,
-            $command->activeRevision,
+            $profileKey,
+            $activeRevision,
             $settings,
         ));
 
         yield new ActivateProfilesCommand($proposal);
 
         foreach ($this->orderedSkillChanges($settings) as $change) {
-            yield new SetProfileSkillAccessCommand($command->profile, skill: $change->skill, access: $change->access);
+            yield new SetProfileSkillAccessCommand($profileKey, skill: $change->skill, access: $change->access);
         }
 
         return $draft->finishSettings();
+    }
+
+    private function draftFor(ProfileKey $profileKey): ProfileDraft
+    {
+        ProfileDraft::createForKeys([$profileKey->key]);
+
+        return $this->draft->resolve();
+    }
+
+    private function assertCanSaveSettings(int $activeRevision, ProfileSettingsData $settings): void
+    {
+        $profile = $this->profile->resolve();
+        $this->settings->assertCanSave($profile, $activeRevision, $settings);
     }
 
     /** @return list<ProfileSkillChange> */

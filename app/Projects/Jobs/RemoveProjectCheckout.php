@@ -7,6 +7,7 @@ namespace App\Projects\Jobs;
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
 use App\Projects\Commands\SettleWorktreeRemoval\SettleWorktreeRemovalCommand;
+use App\Projects\Data\WorktreeReceiptData;
 use App\Projects\Project\ProjectWorktreeService;
 use App\Resolvers\Projects\ProjectWorktreeResolver;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
@@ -46,6 +47,11 @@ final class RemoveProjectCheckout implements ShouldQueueAfterCommit
             return;
         }
 
+        $this->settleRemoval($commands, $receipt);
+    }
+
+    private function settleRemoval(JournalCommandDispatcher $commands, WorktreeReceiptData $receipt): void
+    {
         $command = new SettleWorktreeRemovalCommand(
             $receipt->treeId,
             $receipt->operationId,

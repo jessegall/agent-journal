@@ -11,6 +11,7 @@ use App\Resolvers\Shell\ModuleRuleBundleResolver;
 use App\Shell\Dtos\RuleBundle;
 use App\Shell\Events\BundleActivated;
 use App\Shell\Exceptions\ApprovalRefused;
+use App\Shell\Models\ModuleRuleBundle;
 use App\Shell\ShellRuleRegistry;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;
@@ -36,7 +37,7 @@ final readonly class ApproveRuleBundleHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, AfterCommit, null, string>
+     * @return Generator<int, AfterCommit, null, ModuleRuleBundle>
      *
      * @throws ApprovalRefused
      */
@@ -49,7 +50,7 @@ final readonly class ApproveRuleBundleHandler implements CommandHandler
 
         yield BundleActivated::forApproval($approval)->afterCommit();
 
-        return $approval->getKey();
+        return $approval;
     }
 
     /**
@@ -59,9 +60,11 @@ final readonly class ApproveRuleBundleHandler implements CommandHandler
      */
     private function installedBundle(ApproveRuleBundleCommand $command): RuleBundle
     {
+        $module = $command->module;
+
         $bundles = array_filter(
             $this->rules->bundles(),
-            fn (RuleBundle $bundle) => $bundle->module === $command->module
+            fn (RuleBundle $bundle) => $bundle->module === $module
                 && $bundle->version === $command->version
                 && $bundle->digest() === $command->digest,
         );
@@ -69,7 +72,7 @@ final readonly class ApproveRuleBundleHandler implements CommandHandler
         $installed = array_values($bundles);
 
         if ($installed === []) {
-            throw ApprovalRefused::bundleChanged($command->module);
+            throw ApprovalRefused::bundleChanged($module);
         }
 
         return $installed[0];

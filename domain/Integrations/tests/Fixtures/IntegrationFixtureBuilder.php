@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Fixtures;
 
-use Domain\Integrations\Support\GithubRepositoryReader;
 use App\Bus\Enums\CommandEntry;
 use App\Http\Handover\OneTimeCode;
 use Domain\Integrations\Commands\ConnectGithubAccount\ConnectGithubAccountCommand;
@@ -16,6 +15,7 @@ use Domain\Integrations\Enums\CredentialSource;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Support\GithubRepositoryReader;
 use Domain\Integrations\Support\IntegrationCredentialStore;
 use SensitiveParameter;
 use Tests\Support\Seeding\TestJournal;
@@ -81,7 +81,7 @@ final readonly class IntegrationFixtureBuilder
         #[SensitiveParameter]
         string|null $credential = null,
     ): GithubImport {
-        $importId = $this->journal->runAs($owner, new ImportGithubRepositoryCommand('9000', $fullName))->get();
+        $importId = $this->journal->runAs($owner, new ImportGithubRepositoryCommand('9000', $fullName))->get()->id;
 
         if ($credential !== null) {
             $start = new StartGithubCloneCommand($importId, hash('sha256', $credential));

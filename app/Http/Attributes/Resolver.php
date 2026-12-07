@@ -98,17 +98,7 @@ final class Resolver extends ResolverBase implements InjectsPropertyValue
             return $this->lazyOf($lazyType);
         }
 
-        $valueType = $this->declaredValueType($dataProperty);
-
-        if ($valueType === null) {
-            return $this->read();
-        }
-
-        if ($valueType === ScrollProp::class && $this->declares($dataProperty, DeferProp::class)) {
-            return $this->scrolled()->defer();
-        }
-
-        return $this->inertiaValueOf($valueType);
+        return $this->resolvedProperty($dataProperty);
     }
 
     /**
@@ -292,5 +282,20 @@ final class Resolver extends ResolverBase implements InjectsPropertyValue
     private function followsSubject(): bool
     {
         return Reflector::extendsType($this->resolver, LiveSubject::class);
+    }
+
+    private function resolvedProperty(DataProperty $dataProperty): mixed
+    {
+        $valueType = $this->declaredValueType($dataProperty);
+
+        if ($valueType === null) {
+            return $this->read();
+        }
+
+        if ($valueType === ScrollProp::class && $this->declares($dataProperty, DeferProp::class)) {
+            return $this->scrolled()->defer();
+        }
+
+        return $this->inertiaValueOf($valueType);
     }
 }

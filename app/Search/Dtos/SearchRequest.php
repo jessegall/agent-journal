@@ -48,30 +48,10 @@ final class SearchRequest extends Dto
         }
 
         if ($shouldDiscover) {
-            if ($query !== null) {
-                throw SearchRequestInvalid::conflicting('discover', 'query');
-            }
-
-            if ($within !== null) {
-                throw SearchRequestInvalid::conflicting('discover', 'within');
-            }
-
-            $discoveryPrefix = self::trimmedPrefix($prefix);
-
-            return new self(SearchRequestType::Discovery, null, null, $checkedLimit, null, $discoveryPrefix);
+            return self::discovery($query, $within, $prefix, $checkedLimit);
         }
 
-        if ($query === null) {
-            throw SearchRequestInvalid::withoutWords();
-        }
-
-        if ($within !== null && trim($within) === '') {
-            throw SearchRequestInvalid::blankScope();
-        }
-
-        $scope = self::scope($within);
-
-        return new self(SearchRequestType::Fresh, SearchText::fromInput($query), $scope, $checkedLimit, null, null);
+        return self::fresh($query, $within, $checkedLimit);
     }
 
     public function isDiscovery(): bool
@@ -169,5 +149,39 @@ final class SearchRequest extends Dto
         }
 
         return trim($prefix);
+    }
+
+    private static function discovery(
+        string|null $query,
+        string|null $within,
+        string|null $prefix,
+        int $checkedLimit,
+    ): self {
+        if ($query !== null) {
+            throw SearchRequestInvalid::conflicting('discover', 'query');
+        }
+
+        if ($within !== null) {
+            throw SearchRequestInvalid::conflicting('discover', 'within');
+        }
+
+        $discoveryPrefix = self::trimmedPrefix($prefix);
+
+        return new self(SearchRequestType::Discovery, null, null, $checkedLimit, null, $discoveryPrefix);
+    }
+
+    private static function fresh(string|null $query, string|null $within, int $checkedLimit): self
+    {
+        if ($query === null) {
+            throw SearchRequestInvalid::withoutWords();
+        }
+
+        if ($within !== null && trim($within) === '') {
+            throw SearchRequestInvalid::blankScope();
+        }
+
+        $scope = self::scope($within);
+
+        return new self(SearchRequestType::Fresh, SearchText::fromInput($query), $scope, $checkedLimit, null, null);
     }
 }

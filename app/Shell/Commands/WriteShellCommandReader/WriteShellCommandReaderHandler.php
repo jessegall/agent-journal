@@ -38,7 +38,7 @@ final readonly class WriteShellCommandReaderHandler implements CommandHandler
      *
      * @throws ShellCommandUnclassified when the project has not classified the program
      */
-    public function handle(WriteShellCommandReaderCommand $command): string
+    public function handle(WriteShellCommandReaderCommand $command): ShellCommandClassification
     {
         $found = $this->classification->resolve();
 
@@ -50,6 +50,6 @@ final readonly class WriteShellCommandReaderHandler implements CommandHandler
 
         $classification->writeReader($command->reader, $command->actor());
 
-        return $classification->id;
+        return $classification;
     }
 }

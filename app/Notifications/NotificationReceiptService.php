@@ -139,7 +139,7 @@ final readonly class NotificationReceiptService
     private function change(NotificationReceipt $receipt, callable $mutation): bool
     {
         $scope = NotificationScopeResolver::ofId($receipt->scope_id)->locked()->one()->resolve();
-        $locked = $scope->receipts()->findOrFail($receipt->id);
+        $locked = $scope->getNotificationReceipt($receipt->id);
         $wasCounted = $locked->isCounted();
 
         if (! $mutation($locked)) {

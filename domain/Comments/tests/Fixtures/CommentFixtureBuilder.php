@@ -31,7 +31,7 @@ final class CommentFixtureBuilder
     public function recordComment(string $name, RecordIdentity $target, string $author, string $body): self
     {
         $this->aliases->claim($name);
-        $id = $this->journal->runAs($author, new PostCommentCommand($target, $body, (string) Str::uuid()))->get();
+        $id = $this->journal->runAs($author, new PostCommentCommand($target, $body, (string) Str::uuid()))->get()->id;
         $this->aliases->rememberResult($name, $id, Comment::class);
 
         return $this;
@@ -48,7 +48,7 @@ final class CommentFixtureBuilder
         $id = $this->journal->runAs(
             $author,
             new PostTextCommentCommand($target, body: $body, range: $range, submissionKey: (string) Str::uuid()),
-        )->get();
+        )->get()->id;
         $this->aliases->rememberResult($name, $id, Comment::class);
 
         return $this;

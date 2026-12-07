@@ -66,17 +66,8 @@ final readonly class SelectedStateMethod
         $reply = $this->replyMoment();
         $method = $this->method->name;
         $kept = KeptReplyOrigin::replying($reply, $this->receiver, $method, PHP_INT_MAX);
-        $effects = [];
 
-        foreach ($kept->effects() as $effect) {
-            if ($effect instanceof AgentState) {
-                throw StateReplyRefused::notAnEffect($kept->method(), $effect);
-            }
-
-            $effects[] = $effect;
-        }
-
-        return $effects;
+        return $this->verifiedEffects($kept);
     }
 
     /**
@@ -107,5 +98,21 @@ final readonly class SelectedStateMethod
         }
 
         return $texts->render($decision->refusalReason());
+    }
+
+    /** @return list<Command<mixed>|Event> */
+    private function verifiedEffects(KeptReplyOrigin $kept): array
+    {
+        $effects = [];
+
+        foreach ($kept->effects() as $effect) {
+            if ($effect instanceof AgentState) {
+                throw StateReplyRefused::notAnEffect($kept->method(), $effect);
+            }
+
+            $effects[] = $effect;
+        }
+
+        return $effects;
     }
 }

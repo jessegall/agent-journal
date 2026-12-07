@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Scripts\Rehearsal;
 
+use App\Bus\Contracts\Command;
 use App\Profiles\Data\ProfileAuthorization;
 use App\Scripts\Data\CompiledScript;
 use App\Scripts\Data\ScriptScenarioStep;
@@ -25,10 +26,20 @@ final readonly class ScriptRehearsal
         ScriptScenarioStep $step,
         ScriptTrace $trace,
     ): RehearsedEffectList {
+        $run = $this->moments->dispatches($compiled, $trigger, $input, $trace);
+
+        return $this->rehearseCommands($run, $authorization, $step);
+    }
+
+    /** @param \Generator<int, Command<mixed>, mixed, string|null> $run */
+    private function rehearseCommands(
+        \Generator $run,
+        ProfileAuthorization $authorization,
+        ScriptScenarioStep $step,
+    ): RehearsedEffectList {
         $allowed = [];
         $refused = [];
         $receipts = [];
-        $run = $this->moments->dispatches($compiled, $trigger, $input, $trace);
 
         foreach ($run as $command) {
             $key = ScriptCatalogue::nameOf($command::class);

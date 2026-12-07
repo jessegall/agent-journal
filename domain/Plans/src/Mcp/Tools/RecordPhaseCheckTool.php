@@ -7,6 +7,7 @@ namespace Domain\Plans\Mcp\Tools;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArgumentSet;
+use App\Support\Data\RecordIdentity;
 use Domain\Plans\Commands\RecordPhaseCheck\RecordPhaseCheckCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -39,12 +40,12 @@ final class RecordPhaseCheckTool extends PlanWriteTool
     }
 
     /**
-     * @param  Option<mixed>  $replied
+     * @param  Option<RecordIdentity>  $replied
      */
     protected function present(Option $replied): ToolResult
     {
-        $commandResult = $replied->get();
+        $check = $replied->get();
 
-        return ToolResult::succeeded(['check_id' => $commandResult]);
+        return ToolResult::succeeded(['check_id' => $check->id]);
     }
 }

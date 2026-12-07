@@ -160,13 +160,7 @@ final class ResolverFactory
         $scopes = ClassScopeDeclaration::of($declaration);
 
         foreach ($constructor->get()->parameters() as $parameter) {
-            $target = self::readerTargetOf($parameter);
-
-            if ($target->isDefined()) {
-                $declared = $scopes->scopesFor($parameter, $target->get());
-                $fitting = new ScopeTargetValidator($target->get())->validate($declared);
-                new ScopeSourceValidator($entries)->validate($fitting);
-            }
+            self::checkParameterScopes($parameter, $scopes, $entries);
         }
     }
 
@@ -258,17 +252,8 @@ final class ResolverFactory
         $scopes = ClassScopeDeclaration::of($declaration);
         $parameters = $declaration->method($method)->parameters();
         array_shift($parameters);
-        $readers = [];
 
-        foreach ($parameters as $parameter) {
-            $reader = self::readerOf($parameter, $scopes, $context);
-
-            if ($reader->isDefined()) {
-                $readers[$parameter->name()] = $reader->get();
-            }
-        }
-
-        return $readers;
+        return self::parameterReaders($parameters, $scopes, $context);
     }
 
     /**
@@ -389,5 +374,39 @@ final class ResolverFactory
         if ($constructor->isDefined()) {
             self::callConstructor($resolver, $constructor->get(), $inputs);
         }
+    }
+
+    /** @param array<string, class-string> $entries */
+    private static function checkParameterScopes(
+        ReflectedParameter $parameter,
+        ClassScopeDeclaration $scopes,
+        array $entries,
+    ): void {
+        $target = self::readerTargetOf($parameter);
+
+        if ($target->isDefined()) {
+            $declared = $scopes->scopesFor($parameter, $target->get());
+            $fitting = new ScopeTargetValidator($target->get())->validate($declared);
+            new ScopeSourceValidator($entries)->validate($fitting);
+        }
+    }
+
+    /**
+     * @param  list<ReflectedParameter>  $parameters
+     * @return array<string, Resolver<mixed>>
+     */
+    private static function parameterReaders(array $parameters, ClassScopeDeclaration $scopes, ResolverContext $context): array
+    {
+        $readers = [];
+
+        foreach ($parameters as $parameter) {
+            $reader = self::readerOf($parameter, $scopes, $context);
+
+            if ($reader->isDefined()) {
+                $readers[$parameter->name()] = $reader->get();
+            }
+        }
+
+        return $readers;
     }
 }

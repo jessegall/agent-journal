@@ -60,17 +60,7 @@ final class Classification extends Dto
      */
     public function waitDecision(): WaitDecision
     {
-        $holds = [];
-
-        foreach ($this->segments as $segment) {
-            if ($segment->wait === WaitPolicy::Foreground) {
-                $holds[$segment->node] = $segment->holdReason();
-            }
-        }
-
-        foreach ($this->syntaxFacts as $fact) {
-            $holds[$fact->node] ??= $fact->origin->reference();
-        }
+        $holds = $this->foregroundHolds();
 
         if ($this->segments === []) {
             return WaitDecision::heldBy(0, 'segment:none');
@@ -82,7 +72,9 @@ final class Classification extends Dto
 
         ksort($holds);
 
-        return WaitDecision::heldBy(array_key_first($holds), $holds[array_key_first($holds)]);
+        $first = array_key_first($holds);
+
+        return WaitDecision::heldBy($first, $holds[$first]);
     }
 
     /**
@@ -218,5 +210,23 @@ final class Classification extends Dto
             $this->requiredClasses()->classes,
             fn (ShellClass $class) => $class->isFileChange(),
         );
+    }
+
+    /** @return array<int, string> */
+    private function foregroundHolds(): array
+    {
+        $holds = [];
+
+        foreach ($this->segments as $segment) {
+            if ($segment->wait === WaitPolicy::Foreground) {
+                $holds[$segment->node] = $segment->holdReason();
+            }
+        }
+
+        foreach ($this->syntaxFacts as $fact) {
+            $holds[$fact->node] ??= $fact->origin->reference();
+        }
+
+        return $holds;
     }
 }

@@ -9,6 +9,8 @@ use App\Bus\Child;
 use Domain\Comments\Commands\SubmitComment\SubmitCommentCommand;
 use Domain\Comments\Commands\Support\CommentCommandHandler;
 use Domain\Comments\Dtos\Support\CommentPosition;
+use Domain\Comments\Models\Comment;
+use Domain\Comments\Resolvers\CommentResolver;
 use Generator;
 
 /**
@@ -18,15 +20,17 @@ use Generator;
 final readonly class PostCommentHandler extends CommentCommandHandler
 {
     /**
-     * @return Generator<int, SubmitCommentCommand, mixed, string>
+     * @return Generator<int, SubmitCommentCommand, mixed, Comment>
      */
     public function handle(PostCommentCommand $command): Generator
     {
-        return yield from Child::result(new SubmitCommentCommand(
+        $comment = yield from Child::result(new SubmitCommentCommand(
             $command->target,
             body: $command->body,
             position: CommentPosition::wholeRecord(),
             submissionKey: $command->submissionKey,
         ));
+
+        return CommentResolver::one($comment->id)->resolve();
     }
 }

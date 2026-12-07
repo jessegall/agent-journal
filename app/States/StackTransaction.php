@@ -117,22 +117,7 @@ final readonly class StackTransaction implements StackTransactionContract, Stack
             }
         }
 
-        try {
-            $options = TransactionSetup::limitedBy($deadline);
-
-            return $this->lifecycle->run(
-                $this->database,
-                'the stack transaction',
-                $work,
-                $options,
-            );
-        } catch (QueryException $failure) {
-            if (in_array($failure->getCode(), [self::LOCK_NOT_AVAILABLE, self::QUERY_CANCELLED], true)) {
-                throw StackLockTimedOut::after($deadline->milliseconds, $failure);
-            }
-
-            throw $failure;
-        }
+        return $this->runNewUnit($deadline, $work);
     }
 
     /**
@@ -170,5 +155,31 @@ final readonly class StackTransaction implements StackTransactionContract, Stack
         $rest = array_slice($targets, 1);
 
         return $this->admission->admit($targets[0]->sessionId, $this->deadline, fn () => $this->admittedThenRun($rest, $work));
+    }
+
+    /**
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $work
+     * @return TResult
+     */
+    private function runNewUnit(StackOperationDeadline $deadline, Closure $work): mixed
+    {
+        try {
+            $options = TransactionSetup::limitedBy($deadline);
+
+            return $this->lifecycle->run(
+                $this->database,
+                'the stack transaction',
+                $work,
+                $options,
+            );
+        } catch (QueryException $failure) {
+            if (in_array($failure->getCode(), [self::LOCK_NOT_AVAILABLE, self::QUERY_CANCELLED], true)) {
+                throw StackLockTimedOut::after($deadline->milliseconds, $failure);
+            }
+
+            throw $failure;
+        }
     }
 }

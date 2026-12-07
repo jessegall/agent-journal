@@ -31,21 +31,13 @@ final readonly class ObjectReflection
         }
 
         $declaration = $this->reflectors->make($class);
-        $objects = $declaration->attributes(ScriptObject::class);
-
-        if (! $declaration->isInstantiable() || count($objects) !== 1) {
-            throw ScriptDefinitionRefused::invalidObject($class);
-        }
-
-        $key = $objects->first()->get()->key;
-
-        if (preg_match('/^[a-z][a-z0-9_]*$/D', $key) !== 1) {
-            throw ScriptDefinitionRefused::invalidObject($class);
-        }
+        $key = $this->objectKey($class, $declaration);
 
         $members = $this->membersOf($class, $declaration);
 
-        return new ObjectDefinition($key, $class, $owner, $this->contextParameter($declaration), $members);
+        $contextParameter = $this->contextParameter($declaration);
+
+        return new ObjectDefinition($key, $class, $owner, $contextParameter, $members);
     }
 
     private function member(string $class, ReflectedProperty $property, ScriptMember $member): ObjectMember
@@ -124,5 +116,23 @@ final readonly class ObjectReflection
         }
 
         return $members;
+    }
+
+    /** @param Reflector<object> $declaration */
+    private function objectKey(string $class, Reflector $declaration): string
+    {
+        $objects = $declaration->attributes(ScriptObject::class);
+
+        if (! $declaration->isInstantiable() || count($objects) !== 1) {
+            throw ScriptDefinitionRefused::invalidObject($class);
+        }
+
+        $key = $objects->first()->get()->key;
+
+        if (preg_match('/^[a-z][a-z0-9_]*$/D', $key) !== 1) {
+            throw ScriptDefinitionRefused::invalidObject($class);
+        }
+
+        return $key;
     }
 }

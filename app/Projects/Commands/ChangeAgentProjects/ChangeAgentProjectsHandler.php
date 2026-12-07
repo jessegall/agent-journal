@@ -41,19 +41,26 @@ final readonly class ChangeAgentProjectsHandler implements CommandHandler
     {
         $agent = $this->agent->resolve();
 
-        if ($agent->project_revision !== $command->readAtRevision) {
-            throw AgentProjectsStale::readAgain();
-        }
+        $this->assertRevision($agent, $command->readAtRevision);
 
-        $before = AgentProjectSetData::ofAgent($agent->id);
+        $id = $agent->id;
 
-        $isChanged = yield from Child::result(new SetAgentProjectsCommand($agent->id, $command->projects));
+        $before = AgentProjectSetData::ofAgent($id);
+
+        $isChanged = yield from Child::result(new SetAgentProjectsCommand($id, $command->projects));
 
         if ($isChanged) {
             $agent->refresh();
             $change = AgentProjectChangeData::from(['previous' => $before, 'revision' => $agent->project_revision]);
 
-            yield new RestartAgentCommand($agent->id, [RestartSetting::Projects], $change);
+            yield new RestartAgentCommand($id, [RestartSetting::Projects], $change);
+        }
+    }
+
+    private function assertRevision(Agent $agent, int $readAtRevision): void
+    {
+        if ($agent->project_revision !== $readAtRevision) {
+            throw AgentProjectsStale::readAgain();
         }
     }
 }

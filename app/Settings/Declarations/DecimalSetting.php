@@ -73,11 +73,7 @@ final readonly class DecimalSetting implements Setting
 
         $setting = new self($key, $label, $default, $precision, $scale, $minimum, $maximum, $description);
 
-        try {
-            $normalisedDefault = $setting->normalised($default);
-        } catch (DecimalInvalid $cause) {
-            throw SettingDeclarationInvalid::defaultOutOfBounds($key, previous: $cause);
-        }
+        $normalisedDefault = $setting->checkedDefault($default);
 
         return new self($key, $label, $normalisedDefault, $precision, $scale, $minimum, $maximum, $description);
     }
@@ -154,5 +150,14 @@ final readonly class DecimalSetting implements Setting
         ];
 
         return DecimalConstraintsData::from(array_filter($limits, fn (int|string|null $limit) => $limit !== null));
+    }
+
+    private function checkedDefault(Decimal $default): Decimal
+    {
+        try {
+            return $this->normalised($default);
+        } catch (DecimalInvalid $cause) {
+            throw SettingDeclarationInvalid::defaultOutOfBounds($this->key, previous: $cause);
+        }
     }
 }

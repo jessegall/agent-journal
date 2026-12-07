@@ -47,17 +47,7 @@ final class SettingsDocumentCast implements CastsAttributes
             throw SettingsDocumentInvalid::notJson($owner, previous: $cause);
         }
 
-        if (! $this->isWrapper($wrapper)) {
-            throw SettingsDocumentInvalid::wrongWrapper($owner);
-        }
-
-        $settings = $this->encodedEntries($owner, 'settings', $wrapper->settings);
-        $toggles = $this->encodedEntries($owner, 'toggles', $wrapper->toggles);
-
-        return new SettingsDocument(
-            $settings,
-            $toggles,
-        );
+        return $this->documentFromWrapper($owner, $wrapper);
     }
 
     /**
@@ -153,5 +143,20 @@ final class SettingsDocumentCast implements CastsAttributes
         $entries = $this->entries($owner, $listName, $records);
 
         return array_map(fn (array $entry) => new EncodedEntry($entry['key'], $entry['value']), $entries);
+    }
+
+    private function documentFromWrapper(string $owner, mixed $wrapper): SettingsDocument
+    {
+        if (! $this->isWrapper($wrapper)) {
+            throw SettingsDocumentInvalid::wrongWrapper($owner);
+        }
+
+        $settings = $this->encodedEntries($owner, 'settings', $wrapper->settings);
+        $toggles = $this->encodedEntries($owner, 'toggles', $wrapper->toggles);
+
+        return new SettingsDocument(
+            $settings,
+            $toggles,
+        );
     }
 }

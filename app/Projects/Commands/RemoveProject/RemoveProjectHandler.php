@@ -75,20 +75,38 @@ final readonly class RemoveProjectHandler implements CommandHandler
     public function handle(RemoveProjectCommand $command): \Generator
     {
         $folder = $this->folder->resolve();
-        $linked = Option::fromValue($this->project->resolve()->linkedFolder);
+        $linked = $this->linkedFolder();
+        $projectId = $command->projectId;
 
         if ($folder->isEmpty() && $linked->isEmpty()) {
-            throw ProjectFolderRefused::nothingToRemove($command->projectId);
+            throw ProjectFolderRefused::nothingToRemove($projectId);
         }
 
-        yield new RequestProjectRemovalCommand($command->projectId);
+        yield new RequestProjectRemovalCommand($projectId);
 
         if ($this->worktrees->exists()) {
-            throw ProjectFolderRefused::worktreesRetained($command->projectId);
+            throw ProjectFolderRefused::worktreesRetained($projectId);
         }
 
+        $this->removeFolders($projectId, $folder, $linked);
+    }
+
+    /** @return Option<HostMachineFolder> */
+    private function linkedFolder(): Option
+    {
+        $project = $this->project->resolve();
+
+        return Option::fromValue($project->linkedFolder);
+    }
+
+    /**
+     * @param  Option<ProjectFolder>  $folder
+     * @param  Option<HostMachineFolder>  $linked
+     */
+    private function removeFolders(string $projectId, Option $folder, Option $linked): void
+    {
         foreach ($this->agents->resolve() as $agent) {
-            $projects = AgentProjectSetData::ofAgent($agent->id)->withoutProject($command->projectId);
+            $projects = AgentProjectSetData::ofAgent($agent->id)->withoutProject($projectId);
             $agent->setProjects($projects);
         }
 

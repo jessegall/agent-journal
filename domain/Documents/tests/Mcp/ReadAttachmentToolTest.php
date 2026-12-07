@@ -40,10 +40,10 @@ final class ReadAttachmentToolTest extends McpToolEntryTestCase
                 digest: hash('sha256', 'notes'),
                 projectId: TestProjectFactory::local()->id,
             ),
-        )->get();
+        )->get()->id;
 
         $journal->runAs('Writer', new AppendUploadCommand($upload, 0, 'notes', hash('sha256', 'notes')));
-        $attachment = $journal->runAs('Writer', new CommitUploadCommand($upload))->get();
+        $attachment = $journal->runAs('Writer', new CommitUploadCommand($upload))->get()->id;
 
         return ToolCall::by($start)->arguments(['attachment_id' => $attachment]);
     }

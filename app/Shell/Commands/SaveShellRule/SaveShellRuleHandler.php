@@ -40,26 +40,15 @@ final readonly class SaveShellRuleHandler implements CommandHandler
      */
     public function handle(SaveShellRuleCommand $command): Generator
     {
-        $owner = $command->actor();
-        $rule = $command->proposed->rule;
-
-        if ($rule->hasContract()) {
-            throw ApprovalRefused::checkWithoutRequest($rule->id);
-        }
-
-        $this->checks->assertCanBeProposed($rule, false);
-        $project = $this->projects->find();
-        $proposal = $this->proposals->open($project, $owner, $command->requestId, $command->proposed, null);
+        $proposal = $this->proposeRule($command);
 
         if ($proposal->status === ProposalStatus::Approved) {
-            $declaration = $proposal->revisions()->numbered($proposal->current_revision)->sole();
-
-            $approved = $declaration->ruleRevision()->firstOrFail();
-
-            return ApprovalReceipt::of($approved);
+            return $this->approvedReceipt($proposal);
         }
 
-        return yield from Child::result($this->approvalFor($proposal, $command));
+        $approval = $this->approvalFor($proposal, $command);
+
+        return yield from Child::result($approval);
     }
 
     private function approvalFor(RuleProposal $proposal, SaveShellRuleCommand $command): ApproveRuleProposalCommand
@@ -68,5 +57,30 @@ final readonly class SaveShellRuleHandler implements CommandHandler
         $approval = new OwnerApproval($proposal->current_revision, $expected, [], $command->reason);
 
         return new ApproveRuleProposalCommand($proposal->id, $approval);
+    }
+
+    private function proposeRule(SaveShellRuleCommand $command): RuleProposal
+    {
+        $owner = $command->actor();
+        $proposed = $command->proposed;
+        $rule = $proposed->rule;
+
+        if ($rule->hasContract()) {
+            throw ApprovalRefused::checkWithoutRequest($rule->id);
+        }
+
+        $this->checks->assertCanBeProposed($rule, false);
+        $project = $this->projects->find();
+
+        return $this->proposals->open($project, $owner, $command->requestId, $proposed, null);
+    }
+
+    private function approvedReceipt(RuleProposal $proposal): ApprovalReceipt
+    {
+        $declaration = $proposal->revisions()->numbered($proposal->current_revision)->sole();
+
+        $approved = $declaration->getRuleRevision();
+
+        return ApprovalReceipt::of($approved);
     }
 }

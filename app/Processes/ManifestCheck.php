@@ -38,18 +38,7 @@ final readonly class ManifestCheck
         OutputChunk::query()->ofSegmentRun($segment->id)->chunkById(500, function (
             Collection $chunks,
         ) use (&$next, &$state): void {
-            foreach ($chunks as $chunk) {
-                $stream = $chunk->stream->value;
-                $stored = FilePath::in(RootFolder::ProcessOutput, $chunk->storage_path);
-
-                if ($chunk->offset !== (Option::fromArraysValue($next, $stream)->getOrElse(0)) || ! $this->files->exists($stored)) {
-                    $state = $state === CaptureStatus::Corrupt ? $state : CaptureStatus::Incomplete;
-                } elseif ($this->files->digest($stored) !== $chunk->checksum) {
-                    $state = CaptureStatus::Corrupt;
-                }
-
-                $next[$stream] = $chunk->offset + $chunk->length;
-            }
+            $this->checkChunks($chunks, $next, $state);
         });
 
         foreach ($segment->stream_offsets as $stream => $counted) {
@@ -59,5 +48,25 @@ final readonly class ManifestCheck
         }
 
         return $state;
+    }
+
+    /**
+     * @param  Collection<int, OutputChunk>  $chunks
+     * @param  array<string, int>  $next
+     */
+    private function checkChunks(Collection $chunks, array &$next, CaptureStatus &$state): void
+    {
+        foreach ($chunks as $chunk) {
+            $stream = $chunk->stream->value;
+            $stored = FilePath::in(RootFolder::ProcessOutput, $chunk->storage_path);
+
+            if ($chunk->offset !== (Option::fromArraysValue($next, $stream)->getOrElse(0)) || ! $this->files->exists($stored)) {
+                $state = $state === CaptureStatus::Corrupt ? $state : CaptureStatus::Incomplete;
+            } elseif ($this->files->digest($stored) !== $chunk->checksum) {
+                $state = CaptureStatus::Corrupt;
+            }
+
+            $next[$stream] = $chunk->offset + $chunk->length;
+        }
     }
 }

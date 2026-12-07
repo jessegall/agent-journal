@@ -6,6 +6,7 @@ namespace App\Accounts\Commands\SignInAgain;
 
 use App\Accounts\AccountSignInService;
 use App\Accounts\Models\Account;
+use App\Accounts\Models\SignInAttempt;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Accounts\AccountResolver;
 use App\Support\Resolver\Attributes\Bind;
@@ -28,10 +29,10 @@ final readonly class SignInAgainHandler implements CommandHandler
 
     ) {}
 
-    public function handle(SignInAgainCommand $command): string
+    public function handle(SignInAgainCommand $command): SignInAttempt
     {
         $account = $this->account->resolve();
 
-        return $this->signIns->start($account->driver, $account->sign_in_method, $account)->id;
+        return $this->signIns->start($account->driver, $account->sign_in_method, $account);
     }
 }

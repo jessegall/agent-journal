@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Connections;
 
 use App\Projects\Commands\ConfirmProjectExportAttempt\ConfirmProjectExportAttemptCommand;
+use App\Projects\Data\ExportKey;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -24,7 +25,7 @@ final class ConfirmProjectExportAttemptControllerProjectsFolderAttemptsConfirmPo
         return RouteCall::as(Caller::User)
             ->parameters(['attempt' => '01jd8x0g9m3qz6v4k2t7r5w1ca'])
             ->expects(ConfirmProjectExportAttemptCommand::class, ['attemptId' => '01jd8x0g9m3qz6v4k2t7r5w1ca'])
-            ->reply(ConfirmProjectExportAttemptCommand::class, '01jd8x0g9m3qz6v4k2t7r5w1cb')
+            ->reply(ConfirmProjectExportAttemptCommand::class, ExportKey::from(['key' => '01jd8x0g9m3qz6v4k2t7r5w1cb']))
             ->hiddenFrom('Member');
     }
 }

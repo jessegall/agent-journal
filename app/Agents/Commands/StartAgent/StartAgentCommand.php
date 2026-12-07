@@ -11,13 +11,14 @@ use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\ReadsOneSnapshot;
+use App\Support\Data\RecordIdentity;
 
 /**
  * Starts a new agent on a driver and one of its accounts, with the model and effort chosen; its first run answers the
  * first message it is sent. An agent that starts one becomes its parent. The result is the new agent's id. The caller's
  * live session and account, and the profile used for the start, are read without locks.
  *
- * @extends AgentCommand<string>
+ * @extends AgentCommand<RecordIdentity>
  */
 #[ReadsOneSnapshot]
 #[Authorize(AgentPolicy::class, AccessType::Create, AgentCreationAccess::class)]

@@ -46,11 +46,13 @@ final readonly class ConfirmTurnStartHandler implements CommandHandler
             return false;
         }
 
-        if ($turn->status === SessionTurnStatus::Running) {
+        $status = $turn->status;
+
+        if ($status === SessionTurnStatus::Running) {
             return true;
         }
 
-        if ($turn->status !== SessionTurnStatus::Reserved) {
+        if ($status !== SessionTurnStatus::Reserved) {
             return false;
         }
 

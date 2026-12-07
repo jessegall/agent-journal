@@ -106,19 +106,12 @@ final class ProjectWorktree extends JournalModel implements RootModel
         }
 
         if ($receipt->diagnostic !== null || $receipt->branch === null) {
-            $this->status = ProjectWorktreeStatus::Failed;
-            $this->diagnostic = $receipt->diagnostic ?? 'branch_missing';
-            $this->saveAndAssert();
-            $this->raiseChanged();
+            $this->recordSetupFailure($receipt);
 
             return;
         }
 
-        $this->branch = $receipt->branch;
-        $this->base_commit ??= $receipt->baseCommit;
-        $this->status = ProjectWorktreeStatus::Ready;
-        $this->saveAndAssert();
-        $this->raiseChanged();
+        $this->recordReadyWorktree($receipt);
     }
 
     /**
@@ -223,6 +216,23 @@ final class ProjectWorktree extends JournalModel implements RootModel
     }
 
     // ----------[ Internals ]----------
+
+    private function recordSetupFailure(WorktreeReceiptData $receipt): void
+    {
+        $this->status = ProjectWorktreeStatus::Failed;
+        $this->diagnostic = $receipt->diagnostic ?? 'branch_missing';
+        $this->saveAndAssert();
+        $this->raiseChanged();
+    }
+
+    private function recordReadyWorktree(WorktreeReceiptData $receipt): void
+    {
+        $this->branch = $receipt->branch;
+        $this->base_commit ??= $receipt->baseCommit;
+        $this->status = ProjectWorktreeStatus::Ready;
+        $this->saveAndAssert();
+        $this->raiseChanged();
+    }
 
     private function prepare(ProjectFolder $folder, string $agentId, string $projectId): void
     {

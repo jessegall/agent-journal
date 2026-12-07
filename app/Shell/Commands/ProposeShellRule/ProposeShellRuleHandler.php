@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\ProposeShellRule;
 
+use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\ProcessAdministration;
 use App\Resolvers\Shell\ShellRequestResolver;
@@ -55,13 +56,23 @@ final readonly class ProposeShellRuleHandler implements CommandHandler
             throw RuleProposalRefused::notTheRequester($request->id);
         }
 
-        $this->checks->assertCanBeProposed($command->proposed->rule, $request->pause_reason->needsReader());
+        return $this->openProposal($command, $request, $actor);
+    }
+
+    private function openProposal(
+        ProposeShellRuleCommand $command,
+        ShellRequest $request,
+        ActorReference $actor,
+    ): ProposalReceipt {
+        $proposed = $command->proposed;
+        $needsReader = $request->pause_reason->needsReader();
+        $this->checks->assertCanBeProposed($proposed->rule, $needsReader);
 
         $proposal = $this->proposals->open(
             $request->project,
             $actor,
             $command->requestId,
-            $command->proposed,
+            $proposed,
             $request,
         );
 
@@ -69,6 +80,6 @@ final readonly class ProposeShellRuleHandler implements CommandHandler
             $request->replyWith($proposal);
         }
 
-        return ProposalReceipt::of($proposal, $command->proposed);
+        return ProposalReceipt::of($proposal, $proposed);
     }
 }

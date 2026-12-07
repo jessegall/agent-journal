@@ -41,15 +41,11 @@ final readonly class ClientManifest
         $base = $this->files->filePathOf($projectRoot);
         $root = $this->files->realPath($base);
         $folders = $this->domainFolders($root);
-        $digest = substr(sha1((string) json_encode($folders)), 0, 12);
+        $digest = $this->digestOf($folders);
 
         $artifacts = $this->artifacts($digest, $folders);
 
-        foreach ($artifacts as $path => $content) {
-            if (trim($content) === '' || ! str_contains($content, $digest)) {
-                throw ClientManifestInvalid::emptyOrUnmarked($path);
-            }
-        }
+        $this->assertMarkedArtifacts($artifacts, $digest);
 
         $this->replaceTogether($base, $artifacts, $digest);
 
@@ -262,5 +258,24 @@ final readonly class ClientManifest
                 JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR,
             )."\n",
         ];
+    }
+
+    /** @param array<string, string> $artifacts */
+    private function assertMarkedArtifacts(array $artifacts, string $digest): void
+    {
+        foreach ($artifacts as $path => $content) {
+            if (trim($content) === '' || ! str_contains($content, $digest)) {
+                throw ClientManifestInvalid::emptyOrUnmarked($path);
+            }
+        }
+    }
+
+    /** @param array<string, mixed> $folders */
+    private function digestOf(array $folders): string
+    {
+        $encoded = json_encode($folders);
+        $hash = sha1((string) $encoded);
+
+        return substr($hash, 0, 12);
     }
 }

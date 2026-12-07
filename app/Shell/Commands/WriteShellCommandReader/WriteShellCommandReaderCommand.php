@@ -9,11 +9,12 @@ use App\Bus\Attributes\Authorize;
 use App\Processes\Policies\ProcessPolicy;
 use App\Shell\Data\ReaderDefinition;
 use App\Shell\ShellCommand;
+use App\Support\Data\RecordIdentity;
 
 /**
  * An agent writes the reader of a program its project classified: the rules that turn its output into a result.
  *
- * @extends ShellCommand<string>
+ * @extends ShellCommand<RecordIdentity>
  */
 #[Authorize(ProcessPolicy::class, AccessType::Create)]
 final readonly class WriteShellCommandReaderCommand extends ShellCommand

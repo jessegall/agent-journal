@@ -9,6 +9,7 @@ use App\Processes\Enums\OutputStream;
 use App\Processes\Models\OutputChunk;
 use App\Processes\Models\SegmentRun;
 use Illuminate\Contracts\Filesystem\Factory;
+use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Support\Collection;
 
 /**
@@ -42,11 +43,7 @@ final readonly class StoredOutput
             ->withStream($stream)
             ->meetingRange($firstByte, $endByte)
             ->chunkById(200, function (Collection $chunks) use ($disk, &$bytes, $firstByte, $endByte): void {
-                foreach ($chunks as $chunk) {
-                    $start = max($firstByte - $chunk->offset, 0);
-                    $end = min($endByte - $chunk->offset, $chunk->length);
-                    $bytes .= substr((string) $disk->get($chunk->storage_path), $start, $end - $start);
-                }
+                $bytes .= $this->chunkBytes($chunks, $disk, $firstByte, $endByte);
             }, 'offset');
 
         return $bytes;
@@ -218,5 +215,24 @@ final readonly class StoredOutput
     private static function escapedByte(array $byte): string
     {
         return sprintf('\x%02X', ord($byte[0]));
+    }
+
+    /** @param Collection<int, OutputChunk> $chunks */
+    private function chunkBytes(
+        Collection $chunks,
+        Filesystem $disk,
+        int $firstByte,
+        int $endByte,
+    ): string {
+        $bytes = '';
+
+        foreach ($chunks as $chunk) {
+            $start = max($firstByte - $chunk->offset, 0);
+            $end = min($endByte - $chunk->offset, $chunk->length);
+            $stored = $disk->get($chunk->storage_path);
+            $bytes .= substr((string) $stored, $start, $end - $start);
+        }
+
+        return $bytes;
     }
 }

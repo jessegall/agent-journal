@@ -42,6 +42,23 @@ final readonly class ChallengeProbe
             return new GatewayHealth(['The public origin did not answer the probe in time.']);
         }
 
+        return $this->healthOfResponse($response, $challenge);
+    }
+
+    /**
+     * The challenge fetched through the public origin, without following a redirect.
+     *
+     * @throws ConnectionException
+     */
+    private function fetchChallenge(GatewayEndpoint $endpoint, string $challenge): Response
+    {
+        $url = rtrim($endpoint->publicOrigin, '/')."/_probe/{$challenge}";
+
+        return $this->http->timeout(self::SECONDS)->withoutRedirecting()->get($url);
+    }
+
+    private function healthOfResponse(Response $response, string $challenge): GatewayHealth
+    {
         if ($response->redirect()) {
             return new GatewayHealth([self::REDIRECTED]);
         }
@@ -57,17 +74,5 @@ final readonly class ChallengeProbe
         return new GatewayHealth(
             ['The public origin did not answer the probe with its challenge.'],
         );
-    }
-
-    /**
-     * The challenge fetched through the public origin, without following a redirect.
-     *
-     * @throws ConnectionException
-     */
-    private function fetchChallenge(GatewayEndpoint $endpoint, string $challenge): Response
-    {
-        $url = rtrim($endpoint->publicOrigin, '/')."/_probe/{$challenge}";
-
-        return $this->http->timeout(self::SECONDS)->withoutRedirecting()->get($url);
     }
 }

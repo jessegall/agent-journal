@@ -34,29 +34,7 @@ final readonly class FolderWalker
     {
         $closed = $this->closed->closedIn($folder->rootFolder);
         $waiting = [new WalkStep($folder, $this->confinement->resolvedFolder($folder), $depth->levels)];
-        $entered = [];
-        $entries = [];
-
-        while ($waiting !== []) {
-            $step = array_shift($waiting);
-            $entered = $this->entering($step, $entered);
-
-            foreach ($this->namesIn($step->path, $step->realPath) as $name) {
-                $entry = $this->entry($step->path->child($name), "{$step->realPath}/{$name}");
-
-                if (in_array($entry->path->relative, $closed, true)) {
-                    continue;
-                }
-
-                if (fnmatch($pattern, $name)) {
-                    $entries[] = $entry;
-                }
-
-                if ($entry->isFolder() && $step->levels > 1) {
-                    $waiting[] = new WalkStep($entry->path, "{$step->realPath}/{$name}", $step->levels - 1);
-                }
-            }
-        }
+        $entries = $this->walkEntries($waiting, $closed, $pattern);
 
         return FolderEntryList::sorted($entries);
     }
@@ -77,25 +55,7 @@ final readonly class FolderWalker
         $rootFolder = FilePath::in($pattern->rootFolder, '');
         $found = [new WalkStep($rootFolder, $this->roots->root($pattern->rootFolder), count($names))];
 
-        foreach ($names as $segment) {
-            $next = [];
-
-            foreach ($found as $step) {
-                if (is_link($step->realPath) || ! is_dir($step->realPath)) {
-                    continue;
-                }
-
-                foreach ($this->namesMatching($step, $segment) as $name) {
-                    $path = $step->path->child($name);
-
-                    if (! in_array($path->relative, $closed, true)) {
-                        $next[] = new WalkStep($path, "{$step->realPath}/{$name}", $step->levels - 1);
-                    }
-                }
-            }
-
-            $found = $next;
-        }
+        $found = $this->expandSteps($found, $names, $closed);
 
         return FolderEntryList::sorted(
             array_map(fn (WalkStep $step) => $this->entry($step->path, $step->realPath), $found),
@@ -198,5 +158,70 @@ final readonly class FolderWalker
         }
 
         return FileStat::of($path, $realPath);
+    }
+
+    /**
+     * @param  list<WalkStep>  $found
+     * @param  list<string>  $names
+     * @param  list<string>  $closed
+     * @return list<WalkStep>
+     */
+    private function expandSteps(array $found, array $names, array $closed): array
+    {
+        foreach ($names as $segment) {
+            $next = [];
+
+            foreach ($found as $step) {
+                if (is_link($step->realPath) || ! is_dir($step->realPath)) {
+                    continue;
+                }
+
+                foreach ($this->namesMatching($step, $segment) as $name) {
+                    $path = $step->path->child($name);
+
+                    if (! in_array($path->relative, $closed, true)) {
+                        $next[] = new WalkStep($path, "{$step->realPath}/{$name}", $step->levels - 1);
+                    }
+                }
+            }
+
+            $found = $next;
+        }
+
+        return $found;
+    }
+
+    /**
+     * @param  list<WalkStep>  $waiting
+     * @param  list<string>  $closed
+     * @return list<FolderEntry>
+     */
+    private function walkEntries(array $waiting, array $closed, string $pattern): array
+    {
+        $entered = [];
+        $entries = [];
+
+        while ($waiting !== []) {
+            $step = array_shift($waiting);
+            $entered = $this->entering($step, $entered);
+
+            foreach ($this->namesIn($step->path, $step->realPath) as $name) {
+                $entry = $this->entry($step->path->child($name), "{$step->realPath}/{$name}");
+
+                if (in_array($entry->path->relative, $closed, true)) {
+                    continue;
+                }
+
+                if (fnmatch($pattern, $name)) {
+                    $entries[] = $entry;
+                }
+
+                if ($entry->isFolder() && $step->levels > 1) {
+                    $waiting[] = new WalkStep($entry->path, "{$step->realPath}/{$name}", $step->levels - 1);
+                }
+            }
+        }
+
+        return $entries;
     }
 }

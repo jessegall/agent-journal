@@ -44,16 +44,16 @@ final readonly class OpenShellRequestHandler implements CommandHandler
 
     ) {}
 
-    public function handle(OpenShellRequestCommand $command): string
+    public function handle(OpenShellRequestCommand $command): ShellRequest
     {
         $actor = $command->actor();
 
         $open = $this->request->resolve();
 
         if ($open->isDefined()) {
-            return $open->get()->getKey();
+            return $open->get();
         }
 
-        return $this->projects->find()->createShellRequest($actor, $command)->getKey();
+        return $this->projects->find()->createShellRequest($actor, $command);
     }
 }

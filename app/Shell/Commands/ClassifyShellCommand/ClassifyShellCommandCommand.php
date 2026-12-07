@@ -9,11 +9,12 @@ use App\Bus\Attributes\Authorize;
 use App\Processes\Policies\ProcessPolicy;
 use App\Shell\Enums\ShellCommandGroup;
 use App\Shell\ShellCommand;
+use App\Support\Data\RecordIdentity;
 
 /**
  * An agent puts a program no rule knows, which it ran, into a group: a test, a build, a check or an ordinary tool.
  *
- * @extends ShellCommand<string>
+ * @extends ShellCommand<RecordIdentity>
  */
 #[Authorize(ProcessPolicy::class, AccessType::Create)]
 final readonly class ClassifyShellCommandCommand extends ShellCommand

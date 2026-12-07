@@ -39,13 +39,7 @@ final readonly class SkillFileReadCheck
             return null;
         }
 
-        $isWhole = $this->hasPrintedWholeSkill($file, $printed);
-
-        if ($isWhole) {
-            return $skillKey;
-        }
-
-        return null;
+        return $this->hasPrintedWholeSkill($file, $printed) ? $skillKey : null;
     }
 
     /**

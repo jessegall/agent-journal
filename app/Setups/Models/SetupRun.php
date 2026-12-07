@@ -75,12 +75,7 @@ final class SetupRun extends JournalModel implements RootModel
     public static function create(ActorReference $owner, string $setupKey, string $firstStep): void
     {
         $run = new self();
-        $run->belongTo($owner);
-        $run->setup_key = $setupKey;
-        $run->step_key = $firstStep;
-        $run->status = SetupStatus::Open;
-        $run->revision = 1;
-        $run->generation = 1;
+        $run->openRun($owner, $setupKey, $firstStep);
 
         if ($run->insertIfAbsent()) {
             $run->raise(new SetupChanged($run->id, $run->revision));
@@ -256,6 +251,16 @@ final class SetupRun extends JournalModel implements RootModel
     }
 
     // ----------[ Internals ]----------
+
+    private function openRun(ActorReference $owner, string $setupKey, string $firstStep): void
+    {
+        $this->belongTo($owner);
+        $this->setup_key = $setupKey;
+        $this->step_key = $firstStep;
+        $this->status = SetupStatus::Open;
+        $this->revision = 1;
+        $this->generation = 1;
+    }
 
     private function resetForRestart(string $firstStep): void
     {

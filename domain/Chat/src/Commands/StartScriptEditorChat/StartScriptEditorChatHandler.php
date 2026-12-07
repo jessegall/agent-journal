@@ -84,10 +84,12 @@ final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
             return $found->get();
         }
 
-        $agent = yield from Child::result(new StartAgentCommand($this->startFor($command->profile)));
-        $inbox = yield from Child::result(new StartChatCommand([$owner, ActorReference::forAgent($agent)]));
+        $profile = $command->profile;
 
-        $binding = ScriptEditorBinding::create($command->profile, $owner, $agent, $inbox->id, $this->clock->now());
+        $agent = yield from Child::result(new StartAgentCommand($this->startFor($profile)));
+        $inbox = yield from Child::result(new StartChatCommand([$owner, ActorReference::forAgent($agent->id)]));
+
+        $binding = ScriptEditorBinding::create($profile, $owner, $agent->id, $inbox->id, $this->clock->now());
 
         yield AfterCommit::job(new StopIdleScriptEditor($binding->id, $binding->generation)->delay($binding->due_at));
 

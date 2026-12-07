@@ -16,6 +16,7 @@ use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Problems\Commands\Support\ProblemCommandHandler;
+use Domain\Problems\Data\ProblemHelpAddress;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Resolvers\ProblemResolver;
 use Domain\Problems\Support\ProblemHelp;
@@ -48,7 +49,7 @@ final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
     ) {}
 
     /**
-     * @return Generator<int, OpenInboxCommand|SendMessageCommand|LinkRecordsCommand, mixed, string>
+     * @return Generator<int, OpenInboxCommand|SendMessageCommand|LinkRecordsCommand, mixed, ProblemHelpAddress>
      */
     public function handle(RequestProblemHelpCommand $command): Generator
     {
@@ -58,13 +59,15 @@ final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
         $handedTo = $problem->handoffInboxFor($key, $command->problem->version);
 
         if ($handedTo !== null) {
-            return $this->handoff->authorizedUrl($handedTo);
+            $url = $this->handoff->authorizedUrl($handedTo);
+
+            return ProblemHelpAddress::from(['url' => $url]);
         }
 
         return yield from $this->handOff($command, $problem, $key);
     }
 
-    /** @return Generator<int, OpenInboxCommand|SendMessageCommand|LinkRecordsCommand, mixed, string> */
+    /** @return Generator<int, OpenInboxCommand|SendMessageCommand|LinkRecordsCommand, mixed, ProblemHelpAddress> */
     private function handOff(RequestProblemHelpCommand $command, Problem $problem, string $key): Generator
     {
         $problem->assertCurrent($command->problem->version);
@@ -83,6 +86,8 @@ final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
             $message,
         );
 
-        return $this->handoff->authorizedUrl($inboxId);
+        $url = $this->handoff->authorizedUrl($inboxId);
+
+        return ProblemHelpAddress::from(['url' => $url]);
     }
 }

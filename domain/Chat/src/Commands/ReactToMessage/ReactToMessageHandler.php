@@ -37,7 +37,9 @@ final readonly class ReactToMessageHandler extends ChatCommandHandler
      */
     public function handle(ReactToMessageCommand $command): Generator
     {
-        if (! Emoji::isOne($command->emoji)) {
+        $emoji = $command->emoji;
+
+        if (! Emoji::isOne($emoji)) {
             throw ReactionRefused::notOneEmoji();
         }
 
@@ -45,7 +47,7 @@ final readonly class ReactToMessageHandler extends ChatCommandHandler
 
         return yield from Child::result(new SendMessageCommand(
             $message->inbox_id,
-            $command->emoji,
+            $emoji,
             $message->number,
             MessagePurpose::Reaction,
         ));

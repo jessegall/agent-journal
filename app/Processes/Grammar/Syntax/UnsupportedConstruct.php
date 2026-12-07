@@ -67,11 +67,7 @@ final class UnsupportedConstruct
             true,
         );
 
-        $groupChange = match (true) {
-            $token->type->isGroupOpener() => 1,
-            $token->type->isGroupCloser() && $this->parentheses > 0 => -1,
-            default => 0,
-        };
+        $groupChange = $this->groupChange($token);
 
         if ($groupChange !== 0) {
             $this->parentheses += $groupChange;
@@ -79,9 +75,7 @@ final class UnsupportedConstruct
             return;
         }
 
-        if ($this->terminator !== null && $wasAtCommandStart && $literal !== null) {
-            $this->readReservedWord($literal);
-        }
+        $this->checkReservedWord($wasAtCommandStart, $literal);
     }
 
     public function isClosed(): bool
@@ -113,5 +107,21 @@ final class UnsupportedConstruct
         }
 
         $this->nesting--;
+    }
+
+    private function groupChange(Token $token): int
+    {
+        return match (true) {
+            $token->type->isGroupOpener() => 1,
+            $token->type->isGroupCloser() && $this->parentheses > 0 => -1,
+            default => 0,
+        };
+    }
+
+    private function checkReservedWord(bool $wasAtCommandStart, string|null $literal): void
+    {
+        if ($this->terminator !== null && $wasAtCommandStart && $literal !== null) {
+            $this->readReservedWord($literal);
+        }
     }
 }

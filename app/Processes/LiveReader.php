@@ -56,17 +56,14 @@ final readonly class LiveReader
             return '';
         }
 
-        $reader = $pairs[0]->reader;
-
-        $reader->createReaderPosition($segment, PositionPurpose::Live, new ReaderCheckpoint());
-
-        $position = $segment->positionFor($reader, PositionPurpose::Live)->sole();
+        $pair = $pairs[0];
+        $position = $this->livePosition($segment, $pair);
 
         if ($position->hasFailed()) {
             return $position->interpretation->value;
         }
 
-        return $this->advanceReader($segment, $pairs[0], $position);
+        return $this->advanceReader($segment, $pair, $position);
     }
 
     /**
@@ -137,5 +134,14 @@ final readonly class LiveReader
         }
 
         return $position->interpretation->value;
+    }
+
+    private function livePosition(SegmentRun $segment, ApprovedPair $pair): ReaderPosition
+    {
+        $reader = $pair->reader;
+
+        $reader->createReaderPosition($segment, PositionPurpose::Live, new ReaderCheckpoint());
+
+        return $segment->positionFor($reader, PositionPurpose::Live)->sole();
     }
 }

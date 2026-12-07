@@ -41,6 +41,17 @@ final class WatchedStop
             return;
         }
 
+        $this->advanceSignals($group);
+    }
+
+    private function signal(int $group, GroupSignal $signal): void
+    {
+        $signalExec = $this->docker->createExec($this->containerId, ExecStart::signalGroup($group, $signal));
+        $this->docker->startDetachedExec($signalExec);
+    }
+
+    private function advanceSignals(int $group): void
+    {
         if ($this->terminatedAt === null) {
             $this->signal($group, GroupSignal::Terminate);
             $this->terminatedAt = hrtime(true);
@@ -52,11 +63,5 @@ final class WatchedStop
             $this->signal($group, GroupSignal::Kill);
             $this->isKilled = true;
         }
-    }
-
-    private function signal(int $group, GroupSignal $signal): void
-    {
-        $signalExec = $this->docker->createExec($this->containerId, ExecStart::signalGroup($group, $signal));
-        $this->docker->startDetachedExec($signalExec);
     }
 }

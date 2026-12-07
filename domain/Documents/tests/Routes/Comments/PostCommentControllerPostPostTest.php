@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Tests\Routes\Comments;
 
 use App\Records\Contracts\RecordRepository;
+use App\Support\Data\RecordIdentity;
 use App\Support\RecordReference;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use Domain\Comments\CommentsDomain;
@@ -83,7 +84,7 @@ final class PostCommentControllerPostPostTest extends GuardedRouteEntryTestCase
 
         return RouteCall::as(Caller::User)
             ->payload(['target' => $reference, 'body' => 'Is this still open?', 'submission_key' => $submissionKey])
-            ->reply(PostCommentCommand::class, Str::ulid())
+            ->reply(PostCommentCommand::class, new RecordIdentity('comments.comment', (string) Str::ulid()))
             ->expects(PostCommentCommand::class, [
                 'target' => $target,
                 'body' => 'Is this still open?',

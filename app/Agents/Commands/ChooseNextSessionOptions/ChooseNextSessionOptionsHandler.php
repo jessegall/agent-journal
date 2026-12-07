@@ -32,16 +32,25 @@ final readonly class ChooseNextSessionOptionsHandler implements CommandHandler
     public function handle(ChooseNextSessionOptionsCommand $command): void
     {
         $agent = $this->agent->resolve();
+        $this->chooseFor($agent, $command);
+    }
+
+    private function chooseFor(Agent $agent, ChooseNextSessionOptionsCommand $command): void
+    {
         $found = Option::fromValue($agent->startChoice);
 
+        $account = $command->account;
+        $driver = $command->driver;
+        $model = $command->model;
+
         if ($found->isEmpty()) {
-            $agent->createAgentStartChoice($command->driver, $command->model, $command->account, null);
+            $agent->createAgentStartChoice($driver, $model, $account, null);
 
             return;
         }
 
         $choice = $found->get();
 
-        $choice->choose($command->driver, $command->model, $command->account);
+        $choice->choose($driver, $model, $account);
     }
 }

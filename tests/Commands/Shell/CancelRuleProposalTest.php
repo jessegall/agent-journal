@@ -75,7 +75,7 @@ final class CancelRuleProposalTest extends TestCase
             reason: $reason,
         );
 
-        return $this->journal->runAsAgentId($agentId, $command);
+        return $this->journal->runAsAgentId($agentId, $command)->id;
     }
 
     private function propose(

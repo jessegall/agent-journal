@@ -44,11 +44,11 @@ final readonly class ReserveSessionHandler implements CommandHandler
      *
      * @throws StartRefused
      */
-    public function handle(ReserveSessionCommand $command): string
+    public function handle(ReserveSessionCommand $command): AgentSession
     {
         $agent = AgentResolver::one($command->agentId)->resolve();
 
-        return $this->reserve($agent, $command->options)->id;
+        return $this->reserve($agent, $command->options);
     }
 
     /**
@@ -60,12 +60,15 @@ final readonly class ReserveSessionHandler implements CommandHandler
         $profile->assertHasRevision();
         $revision = $profile->currentRevision;
 
-        if ($profile->isRevisionRetired($revision->revision)) {
-            throw StartRefused::retiredProfileRevision($profile->key, $revision->revision);
+        $key = $profile->key;
+        $revisionRevision = $revision->revision;
+
+        if ($profile->isRevisionRetired($revisionRevision)) {
+            throw StartRefused::retiredProfileRevision($key, $revisionRevision);
         }
 
-        $pin = new StartProfilePin($profile->key, $revision->revision);
-        $policy = $revision->start_policy->startPolicyOf($profile->key, $revision->revision);
+        $pin = new StartProfilePin($key, $revisionRevision);
+        $policy = $revision->start_policy->startPolicyOf($key, $revisionRevision);
 
         return $this->lockForStart($agent, fn (): AgentSession => $this->opened($agent, $options, $pin, $policy));
     }
@@ -81,13 +84,15 @@ final readonly class ReserveSessionHandler implements CommandHandler
      */
     private function lockForStart(Agent $agent, Closure $work): mixed
     {
+        $id = $agent->id;
+
         try {
-            AgentResolver::one($agent->id)->locked()->resolve()->assertNotRetired();
+            AgentResolver::one($id)->locked()->resolve()->assertNotRetired();
         } catch (AgentNotAvailable $retired) {
-            throw StartRefused::forRetiredAgent($agent->id, $retired);
+            throw StartRefused::forRetiredAgent($id, $retired);
         }
 
-        return $this->lock->lock("agent-start:{$agent->id}", $work);
+        return $this->lock->lock("agent-start:{$id}", $work);
     }
 
     /**

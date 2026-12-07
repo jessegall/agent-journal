@@ -50,7 +50,7 @@ final class AppendUploadTest extends TestCase
             digest: $digest,
             projectId: $projectId,
         );
-        $id = $bus->run($begin)->get();
+        $id = $bus->run($begin)->get()->id;
         $append = new AppendUploadCommand($id, 0, $piece, hash('sha256', $piece));
 
         $bus->run($append);

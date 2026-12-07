@@ -15,7 +15,7 @@ use Generator;
 final readonly class RefuseRuleProposalHandler implements CommandHandler
 {
     /**
-     * @return Generator<int, AfterCommit, null, string>
+     * @return Generator<int, AfterCommit, null, RuleProposal>
      *
      * @throws RuleProposalRefused
      * @throws RequestTransitionRefused
@@ -25,7 +25,7 @@ final readonly class RefuseRuleProposalHandler implements CommandHandler
         $proposal = RuleProposal::ownedForUpdate($command->proposalId);
 
         $proposal->markRefused();
-        $request = $proposal->shellRequest()->locked()->first();
+        $request = $proposal->lockedShellRequest;
 
         if ($request !== null) {
             $request->markRefused();
@@ -35,6 +35,6 @@ final readonly class RefuseRuleProposalHandler implements CommandHandler
 
         yield $refused->afterCommit();
 
-        return $proposal->getKey();
+        return $proposal;
     }
 }

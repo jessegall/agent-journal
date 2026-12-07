@@ -121,10 +121,8 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
     {
         $this->assertInTransaction();
 
-        $assignments = $this->record->heldForRetirement($holder)->locked()->locked()->many()->resolve();
-
-        $held = $assignments->map(fn (AssignmentRecord $assignment) => $assignment->to_assignment)->values();
-        $released = $choose([...$held]);
+        $held = $this->heldAssignments($holder);
+        $released = $choose($held);
 
         if ($released !== []) {
             $endedIds = array_map(fn (Assignment $assignment) => $assignment->reference->id, $released);
@@ -132,6 +130,32 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
             $this->replies->afterCommit(new AssignmentsEnded($endedIds));
         }
 
+        return $this->releaseResult($released);
+    }
+
+    /**
+     * @throws AssignmentTransactionRequired
+     */
+    private function assertInTransaction(): void
+    {
+        if (! $this->transaction->isOpen()) {
+            throw AssignmentTransactionRequired::forStore();
+        }
+    }
+
+    /** @return list<Assignment> */
+    private function heldAssignments(AssigneeIdentity $holder): array
+    {
+        $assignments = $this->record->heldForRetirement($holder)->locked()->many()->resolve();
+
+        $held = $assignments->map(fn (AssignmentRecord $assignment) => $assignment->to_assignment)->values();
+
+        return [...$held];
+    }
+
+    /** @param list<Assignment> $released */
+    private function releaseResult(array $released): AssignmentResult
+    {
         $outcomes = array_map(
             fn (Assignment $assignment) => new AssignmentOutcome(
                 $assignment->record,
@@ -150,15 +174,5 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
             $outcomes,
             $changes,
         );
-    }
-
-    /**
-     * @throws AssignmentTransactionRequired
-     */
-    private function assertInTransaction(): void
-    {
-        if (! $this->transaction->isOpen()) {
-            throw AssignmentTransactionRequired::forStore();
-        }
     }
 }

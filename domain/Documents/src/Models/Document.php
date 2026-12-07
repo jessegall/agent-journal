@@ -317,6 +317,22 @@ final class Document extends JournalModel implements
         return $this->belongsTo(DocumentRevision::class, 'current_revision_id');
     }
 
+    /** @return Option<DocumentRevision> */
+    public function publishedRevisionAt(int|null $version): Option
+    {
+        $revisions = $this->revisions()->closed();
+
+        if ($version === null) {
+            $revision = $revisions->whereKey($this->current_revision_id)->first();
+
+            return Option::fromValue($revision);
+        }
+
+        $revision = $revisions->numbered($version)->first();
+
+        return Option::fromValue($revision);
+    }
+
     // ----------[ Asserts ]----------
 
     /**

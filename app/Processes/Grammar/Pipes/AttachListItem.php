@@ -36,13 +36,7 @@ final readonly class AttachListItem implements Pipe
 
         $toParse->draft()->adopt($toParse->parent, $parsedCommand->node);
 
-        if (! $this->endsCommand($cursor)) {
-            $unexpected = $cursor->currentType()->value;
-
-            $agentText = AgentText::of('core.shell.unexpected_after_command', ['token' => $unexpected]);
-
-            throw $cursor->stoppedWith($agentText);
-        }
+        $this->assertCommandEnded($cursor);
 
         return new ListItemReading($toParse, true);
     }
@@ -65,5 +59,16 @@ final readonly class AttachListItem implements Pipe
             || $cursor->is(TokenType::Comment)
             || $cursor->is(TokenType::CloseParenthesis)
             || $cursor->is(TokenType::CloseBrace);
+    }
+
+    private function assertCommandEnded(TokenCursor $cursor): void
+    {
+        if (! $this->endsCommand($cursor)) {
+            $unexpected = $cursor->currentType()->value;
+
+            $agentText = AgentText::of('core.shell.unexpected_after_command', ['token' => $unexpected]);
+
+            throw $cursor->stoppedWith($agentText);
+        }
     }
 }

@@ -66,10 +66,12 @@ final readonly class ResumeTaskRunHandler extends TaskCommandHandler
         $task = $this->task->resolve();
         $run = $this->currentRunOf($task, $command->runId);
 
-        yield new TakeTaskCommand($task->id, $run->run_number);
+        $id = $task->id;
+
+        yield new TakeTaskCommand($id, $run->run_number);
 
         foreach ($this->targets->ofCaller() as $target) {
-            $this->events->dispatch(new TaskRunResumeRequested($target, $task->id));
+            $this->events->dispatch(new TaskRunResumeRequested($target, $id));
         }
 
         return $run->run_number;
@@ -83,8 +85,8 @@ final readonly class ResumeTaskRunHandler extends TaskCommandHandler
      */
     private function currentRunOf(Task $task, string $runId): TaskRun
     {
-        $missing = ModelMissing::throwing()->for(TaskRun::class, $runId);
-        $run = $task->runs()->findOr($runId, $missing);
+        $runs = $task->getTaskRuns([$runId]);
+        $run = $runs->first() ?? throw ModelMissing::for(TaskRun::class, $runId);
 
         if ($run->isFinished()) {
             throw TaskRunFinished::forRun($run->id);

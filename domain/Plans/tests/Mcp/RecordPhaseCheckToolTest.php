@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Mcp;
 
+use App\Support\Data\RecordIdentity;
 use Domain\Plans\Commands\RecordPhaseCheck\RecordPhaseCheckCommand;
 use Domain\Plans\Mcp\Tools\RecordPhaseCheckTool;
 use Domain\Plans\PlansDomain;
@@ -39,7 +40,7 @@ final class RecordPhaseCheckToolTest extends McpToolEntryTestCase
 
         return ToolCall::by($start)
             ->arguments(['phase_id' => $phase->id, 'receipt_id' => self::RECEIPT, 'request_key' => 'phase-check-1'])
-            ->reply(RecordPhaseCheckCommand::class, 'check-1')
+            ->reply(RecordPhaseCheckCommand::class, new RecordIdentity('plans.phase-check', 'check-1'))
             ->expects(RecordPhaseCheckCommand::class, ['phaseId' => $phase->id, 'receiptId' => self::RECEIPT]);
     }
 }

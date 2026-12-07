@@ -82,15 +82,7 @@ final class ShareRecordRegistry
             }
 
             $relations = $model::shareRelations();
-            $names = [];
-
-            foreach ($relations->relations as $relation) {
-                if (in_array($relation->name, $names, true)) {
-                    throw ShareRelationInvalid::repeated($alias, $relation->name);
-                }
-
-                $names[] = $relation->name;
-            }
+            $this->assertUniqueRelations($alias, $relations);
 
             $this->relationSets->put($alias, $relations);
         }
@@ -155,5 +147,18 @@ final class ShareRecordRegistry
     public function relation(string $alias, string $name): ShareRelation
     {
         return $this->relations($alias)->find($name)->getOrThrow(UnknownShareRelation::for($alias, $name));
+    }
+
+    private function assertUniqueRelations(string $alias, ShareRelationSet $relations): void
+    {
+        $names = [];
+
+        foreach ($relations->relations as $relation) {
+            if (in_array($relation->name, $names, true)) {
+                throw ShareRelationInvalid::repeated($alias, $relation->name);
+            }
+
+            $names[] = $relation->name;
+        }
     }
 }

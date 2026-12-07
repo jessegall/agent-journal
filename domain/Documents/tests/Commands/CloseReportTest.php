@@ -118,7 +118,7 @@ final class CloseReportTest extends TestCase
                 digest: hash('sha256', $results),
                 projectId: TestProjectFactory::local()->id,
             ),
-        )->get();
+        )->get()->id;
 
         foreach (str_split($results, AppendUploadCommand::CHUNK_BYTE_LIMIT) as $index => $piece) {
             $bus->run(new AppendUploadCommand($upload, $index, $piece, hash('sha256', $piece)));

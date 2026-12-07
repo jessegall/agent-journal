@@ -13,6 +13,7 @@ use App\Support\Resolver\Attributes\Lock;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Exceptions\PhaseCheckRefused;
 use Domain\Plans\Models\Phase;
+use Domain\Plans\Models\PhaseCheck;
 use Domain\Plans\Resolvers\PhaseResolver;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Dtos\TaskSummary;
@@ -43,7 +44,7 @@ final readonly class RecordPhaseCheckHandler extends PlanCommandHandler
     /**
      * @throws PhaseCheckRefused
      */
-    public function handle(RecordPhaseCheckCommand $command): string
+    public function handle(RecordPhaseCheckCommand $command): PhaseCheck
     {
         $phase = $this->phase->resolve();
         $receipt = $this->availableReceipt($command->receiptId);
@@ -52,10 +53,10 @@ final readonly class RecordPhaseCheckHandler extends PlanCommandHandler
         $check = $phase->checkFromReceipt($receipt->receiptId);
 
         if ($check->isDefined()) {
-            return $check->get()->id;
+            return $check->get();
         }
 
-        return $phase->createPhaseCheck($receipt, $command->actor())->id;
+        return $phase->createPhaseCheck($receipt, $command->actor());
     }
 
     /**

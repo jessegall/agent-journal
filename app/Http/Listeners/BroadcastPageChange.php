@@ -48,15 +48,8 @@ final readonly class BroadcastPageChange implements Listener
             return;
         }
 
-        if ($fact instanceof PageDataChanged) {
-            $this->events->dispatch(new LiveValueInvalidated($fact->eventName(), $userIds));
-
-            return;
-        }
-
-        if ($fact instanceof ScriptTestProgressed) {
-            $eventName = PageData::ScriptTests->eventName();
-            $this->events->dispatch(new LiveValueInvalidated($eventName, $userIds));
+        if ($fact instanceof PageDataChanged || $fact instanceof ScriptTestProgressed) {
+            $this->invalidateLiveValue($fact, $userIds);
 
             return;
         }
@@ -102,5 +95,14 @@ final readonly class BroadcastPageChange implements Listener
         }
 
         return $this->inboxUserIds($fact);
+    }
+
+    /** @param list<string> $userIds */
+    private function invalidateLiveValue(PageDataChanged|ScriptTestProgressed $fact, array $userIds): void
+    {
+        $eventName = $fact instanceof PageDataChanged
+            ? $fact->eventName()
+            : PageData::ScriptTests->eventName();
+        $this->events->dispatch(new LiveValueInvalidated($eventName, $userIds));
     }
 }

@@ -29,6 +29,11 @@ final readonly class HookRewrite
             return $first;
         }
 
+        return $this->replyToRewrittenCommand($stack, $input, $first);
+    }
+
+    private function replyToRewrittenCommand(AgentStack $stack, ShellCommandRequested $input, HookReply $first): HookReply
+    {
         $line = $first->decision->replacementLine();
         $replacement = $input->replacedBy($this->parser->parse($line, $input->command->dialect));
         $second = $first->stack->reply($replacement, $this->texts);

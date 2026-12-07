@@ -22,8 +22,10 @@ final readonly class EditMemoryHandler extends MemoryCommandHandler
     {
         $memory = Memory::ownedForUpdate($command->memoryId);
 
-        if (! $memory->isAtRevision($command->expectedRevision)) {
-            throw MemoryRevisionChanged::for($memory->id, $command->expectedRevision, $memory->revision);
+        $expectedRevision = $command->expectedRevision;
+
+        if (! $memory->isAtRevision($expectedRevision)) {
+            throw MemoryRevisionChanged::for($memory->id, $expectedRevision, $memory->revision);
         }
 
         $memory->revise($command->text, $command->weight);

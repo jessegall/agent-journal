@@ -57,8 +57,33 @@ final readonly class RetainedPageStore
      */
     public function resolve(string $pageId, int $offset, Closure $read): RetainedEntryReader
     {
-        $references = array_slice($this->unexpiredPage($pageId)->references, $offset);
+        $page = $this->unexpiredPage($pageId);
+        $references = array_slice($page->references, $offset);
         $found = $read($references);
+
+        return $this->visibleEntries($references, $found, $offset);
+    }
+
+    /**
+     * @throws ContinuationStale when the page expired or was never kept
+     */
+    private function unexpiredPage(string $pageId): RetainedPage
+    {
+        $now = CarbonImmutable::now();
+        $stale = ContinuationStale::expired();
+
+        return $this->page->unexpiredWithId($pageId, $now)->refusing($stale)->one()->resolve();
+    }
+
+    /**
+     * @template T
+     *
+     * @param  list<string>  $references
+     * @param  array<string, T>  $found
+     * @return RetainedEntryReader<T>
+     */
+    private function visibleEntries(array $references, array $found, int $offset): RetainedEntryReader
+    {
         $visibleRecords = [];
         $offsets = [];
 
@@ -72,16 +97,5 @@ final readonly class RetainedPageStore
         }
 
         return new RetainedEntryReader($visibleRecords, $offsets, count($references) - count($visibleRecords));
-    }
-
-    /**
-     * @throws ContinuationStale when the page expired or was never kept
-     */
-    private function unexpiredPage(string $pageId): RetainedPage
-    {
-        $now = CarbonImmutable::now();
-        $stale = ContinuationStale::expired();
-
-        return $this->page->unexpiredWithId($pageId, $now)->refusing($stale)->one()->resolve();
     }
 }

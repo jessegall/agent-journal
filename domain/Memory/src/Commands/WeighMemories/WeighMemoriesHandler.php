@@ -16,9 +16,11 @@ final readonly class WeighMemoriesHandler extends MemoryCommandHandler
      */
     public function handle(WeighMemoriesCommand $command): int
     {
-        array_map($this->weigh(...), $command->weights);
+        $weights = $command->weights;
 
-        return count($command->weights);
+        array_map($this->weigh(...), $weights);
+
+        return count($weights);
     }
 
     private function weigh(MemoryWeight $weight): void

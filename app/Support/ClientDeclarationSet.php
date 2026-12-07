@@ -49,20 +49,7 @@ final readonly class ClientDeclarationSet
         $menus = [];
 
         foreach ($domains as $owner) {
-            $groupKeys = array_map(fn (SidebarGroup $group) => $group->key, $owner->sidebarGroups);
-            self::assertUniqueKeys($owner, 'sidebar group', $groupKeys);
-
-            foreach ($owner->sidebarGroups as $group) {
-                $registeredGroup = RegisteredSidebarGroup::of($owner, $group);
-                $sidebarGroups[$registeredGroup->key] = $registeredGroup;
-            }
-
-            self::assertUniqueKeys($owner, 'menu', array_map(fn (Menu $menu) => $menu->key, $owner->menus));
-
-            foreach ($owner->menus as $menu) {
-                $registeredMenu = RegisteredMenu::of($owner, $menu);
-                $menus[$registeredMenu->key] = $registeredMenu;
-            }
+            self::registerOwner($owner, $sidebarGroups, $menus);
         }
 
         $navigation = self::navigationOf($domains, $sidebarGroups);
@@ -247,5 +234,27 @@ final readonly class ClientDeclarationSet
             $menuItems,
         );
 
+    }
+
+    /**
+     * @param  array<string, RegisteredSidebarGroup>  $sidebarGroups
+     * @param  array<string, RegisteredMenu>  $menus
+     */
+    private static function registerOwner(DomainClient $owner, array &$sidebarGroups, array &$menus): void
+    {
+        $groupKeys = array_map(fn (SidebarGroup $group) => $group->key, $owner->sidebarGroups);
+        self::assertUniqueKeys($owner, 'sidebar group', $groupKeys);
+
+        foreach ($owner->sidebarGroups as $group) {
+            $registeredGroup = RegisteredSidebarGroup::of($owner, $group);
+            $sidebarGroups[$registeredGroup->key] = $registeredGroup;
+        }
+
+        self::assertUniqueKeys($owner, 'menu', array_map(fn (Menu $menu) => $menu->key, $owner->menus));
+
+        foreach ($owner->menus as $menu) {
+            $registeredMenu = RegisteredMenu::of($owner, $menu);
+            $menus[$registeredMenu->key] = $registeredMenu;
+        }
     }
 }

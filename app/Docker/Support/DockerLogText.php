@@ -18,6 +18,18 @@ final readonly class DockerLogText
             return $body;
         }
 
+        return self::readFrames($body);
+    }
+
+    private static function startsWithFrame(string $body): bool
+    {
+        return strlen($body) >= self::HEADER_BYTES
+            && in_array($body[0], ["\x00", "\x01", "\x02"], true)
+            && substr($body, 1, 3) === "\x00\x00\x00";
+    }
+
+    private static function readFrames(string $body): string
+    {
         $text = '';
         $offset = 0;
 
@@ -35,12 +47,5 @@ final readonly class DockerLogText
         }
 
         return $text;
-    }
-
-    private static function startsWithFrame(string $body): bool
-    {
-        return strlen($body) >= self::HEADER_BYTES
-            && in_array($body[0], ["\x00", "\x01", "\x02"], true)
-            && substr($body, 1, 3) === "\x00\x00\x00";
     }
 }

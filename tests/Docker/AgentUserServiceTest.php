@@ -61,7 +61,7 @@ final class AgentUserServiceTest extends DockerTestCase
         }
 
         $start = new StartSignInCommand(DriverKey::fromString('claude'), SignInMethod::ProviderToken);
-        $id = $this->journal->owner()->asOwner($start)->get();
+        $id = $this->journal->owner()->asOwner($start)->get()->id;
         $attempt = SignInAttemptResolver::one($id)->resolve();
         $run = $attempt->uid_probe_run_id;
         $this->assertNotNull($run);

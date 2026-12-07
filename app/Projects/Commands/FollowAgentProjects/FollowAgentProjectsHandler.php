@@ -46,14 +46,10 @@ final readonly class FollowAgentProjectsHandler implements CommandHandler
     {
         $session = $this->session->resolve();
         $records = $session->projects->keyBy('project_id')->all();
-        $followed = [];
+        $followed = $this->followDesiredProjects($session, $records);
 
-        foreach ($session->agent->desiredWorkspaces() as $index => $workspace) {
-            $held = $records[$workspace->projectId] ?? null;
-            $followed[$workspace->projectId] = $this->followedRecord($session, $held, $workspace, $index === 0);
-        }
-
-        $this->leave($session, array_diff_key($records, $followed));
+        $left = array_diff_key($records, $followed);
+        $this->leave($session, $left);
 
         if ($session->hasTakenTurns()) {
             $this->admit($followed);
@@ -98,5 +94,21 @@ final readonly class FollowAgentProjectsHandler implements CommandHandler
     private function containerFolderOf(string $projectId): string
     {
         return ProjectResolver::one($projectId)->resolve()->container_folder;
+    }
+
+    /**
+     * @param  array<string, SessionProject>  $records
+     * @return array<string, SessionProject>
+     */
+    private function followDesiredProjects(AgentSession $session, array $records): array
+    {
+        $followed = [];
+
+        foreach ($session->agent->desiredWorkspaces() as $index => $workspace) {
+            $held = $records[$workspace->projectId] ?? null;
+            $followed[$workspace->projectId] = $this->followedRecord($session, $held, $workspace, $index === 0);
+        }
+
+        return $followed;
     }
 }

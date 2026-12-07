@@ -61,7 +61,7 @@ final readonly class EnsureScenarioAccountHandler implements CommandHandler
 
         $scenarioDriver = DriverKey::fromString(ScenarioDriver::KEY);
 
-        $attemptId = yield from Child::result(new StartSignInCommand($scenarioDriver, SignInMethod::ApiKey));
-        yield new SubmitSignInCodeCommand($attemptId, self::PASTED_WORD);
+        $attempt = yield from Child::result(new StartSignInCommand($scenarioDriver, SignInMethod::ApiKey));
+        yield new SubmitSignInCodeCommand($attempt->id, self::PASTED_WORD);
     }
 }

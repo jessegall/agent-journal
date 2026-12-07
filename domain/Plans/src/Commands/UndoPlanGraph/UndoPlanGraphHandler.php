@@ -48,7 +48,9 @@ final readonly class UndoPlanGraphHandler extends PlanCommandHandler
     {
         $plan = $this->plan->resolve();
         $actorId = $command->actor()->id;
-        $undo = $this->changes->undo($plan->id, $actorId)->getOrThrow(PlanGraphChangeMissing::undo());
+        $id = $plan->id;
+
+        $undo = $this->changes->undo($id, $actorId)->getOrThrow(PlanGraphChangeMissing::undo());
 
         $taskIds = $plan->taskIds();
 
@@ -59,6 +61,6 @@ final readonly class UndoPlanGraphHandler extends PlanCommandHandler
             $undo->removed,
         );
 
-        $this->changes->forgetUndo($plan->id, $actorId);
+        $this->changes->forgetUndo($id, $actorId);
     }
 }

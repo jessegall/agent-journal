@@ -10,6 +10,7 @@ use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Exceptions\EvidencePermitRefused;
 use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\SampleRefused;
+use App\Shell\Models\EvidencePermit;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\ShellRequest;
 use App\Support\Resolver\Attributes\Bind;
@@ -43,7 +44,7 @@ final readonly class ApproveSampleHandler implements CommandHandler
      * @throws EvidencePermitRefused
      * @throws RequestTransitionRefused
      */
-    public function handle(ApproveSampleCommand $command): string
+    public function handle(ApproveSampleCommand $command): EvidencePermit
     {
         $request = $this->request->resolve();
 
@@ -56,22 +57,26 @@ final readonly class ApproveSampleHandler implements CommandHandler
         $permit = $this->evidence->issueForRequest($request, $declaration->payload);
         $request->approveSample();
 
-        return $permit->getKey();
+        return $permit;
     }
 
     private function declarationFor(ShellRequest $request, int $revision): RuleProposalRevision
     {
-        $missing = SampleRefused::declarationMissing($request->id, $revision);
+        $id = $request->id;
+
+        $missing = SampleRefused::declarationMissing($id, $revision);
         $declaration = $request->proposalRevisionReplying($revision)->getOrThrow($missing);
 
         $proposal = $declaration->proposal;
 
-        if ($proposal->current_revision !== $revision) {
-            throw SampleRefused::stale($request->id, $revision, $proposal->current_revision);
+        $currentRevision = $proposal->current_revision;
+
+        if ($currentRevision !== $revision) {
+            throw SampleRefused::stale($id, $revision, $currentRevision);
         }
 
         if ($declaration->payload->classes->isEmpty()) {
-            throw SampleRefused::effectsUnknown($request->id);
+            throw SampleRefused::effectsUnknown($id);
         }
 
         return $declaration;

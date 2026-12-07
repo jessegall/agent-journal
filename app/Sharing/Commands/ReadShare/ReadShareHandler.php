@@ -76,17 +76,7 @@ final readonly class ReadShareHandler extends SharingCommandHandler
             return $this->deny($share, 'share');
         }
 
-        try {
-            $path = ShareReadPath::parse($command->path, $root, $this->records);
-        } catch (ShareReadRefused|UnknownShareRelation|UnknownShareRecordType) {
-            return $this->deny($share, 'path');
-        }
-
-        if (! $this->followsApprovedSteps($share, $root, $path)) {
-            return $this->deny($share, 'path');
-        }
-
-        return $this->readAndAudit($share, $root, $path, $command);
+        return $this->readApprovedPath($share, $root, $command);
     }
 
     /**
@@ -265,5 +255,20 @@ final readonly class ReadShareHandler extends SharingCommandHandler
         $share->createShareAudit(ShareAuditType::ReadAllowed, ActorReference::system(), null);
 
         return $page;
+    }
+
+    private function readApprovedPath(Share $share, RecordIdentity $root, ReadShareCommand $command): SharedPage
+    {
+        try {
+            $path = ShareReadPath::parse($command->path, $root, $this->records);
+        } catch (ShareReadRefused|UnknownShareRelation|UnknownShareRecordType) {
+            return $this->deny($share, 'path');
+        }
+
+        if (! $this->followsApprovedSteps($share, $root, $path)) {
+            return $this->deny($share, 'path');
+        }
+
+        return $this->readAndAudit($share, $root, $path, $command);
     }
 }

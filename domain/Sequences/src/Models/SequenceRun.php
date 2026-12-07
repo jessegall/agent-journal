@@ -151,25 +151,16 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered,
     public function advance(): void
     {
         $ended = $this->stepNumber();
-        $next = $ended + 1;
-        $isLast = $ended === count($this->steps);
-
-        if ($isLast) {
-            $this->finish();
-        } else {
-            $this->moveTo($next);
-        }
+        $isLast = $this->advancePosition($ended);
 
         $follower = $this->owningActor();
         $this->raise(new SequenceStepEnded($this->id, $follower, $ended));
 
         if ($isLast) {
             $this->raise(new SequenceEnded($this->id, $follower, $this->status));
-
-            return;
+        } else {
+            $this->raise(new SequenceStepReached($this->id, $follower, $ended + 1));
         }
-
-        $this->raise(new SequenceStepReached($this->id, $follower, $next));
     }
 
     /**
@@ -251,6 +242,19 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered,
     }
 
     // ----------[ Internals ]----------
+
+    private function advancePosition(int $ended): bool
+    {
+        if ($ended === count($this->steps)) {
+            $this->finish();
+
+            return true;
+        }
+
+        $this->moveTo($ended + 1);
+
+        return false;
+    }
 
     private function stepNumber(): int
     {

@@ -29,15 +29,7 @@ final readonly class StateBuilder implements StateBuilderContract
      */
     public function make(StartPayload $payload): AgentState
     {
-        $takingTypes = array_filter(
-            $this->types->registry()->types(),
-            fn (RegisteredStateType $type) => self::takes($type->stateClass, $payload),
-        );
-
-        $classes = array_map(fn (RegisteredStateType $type) => $type->stateClass, $takingTypes);
-        $stateClasses = array_unique($classes);
-
-        $recipients = array_values($stateClasses);
+        $recipients = $this->recipientClasses($payload);
 
         if ($recipients === []) {
             throw StartPayloadRefused::noRecipient($payload);
@@ -136,5 +128,19 @@ final readonly class StateBuilder implements StateBuilderContract
         $start = self::startParameterOf($class)->get();
 
         return Container::getInstance()->make($class, [$start->name() => $payload]);
+    }
+
+    /** @return list<class-string<AgentState>> */
+    private function recipientClasses(StartPayload $payload): array
+    {
+        $takingTypes = array_filter(
+            $this->types->registry()->types(),
+            fn (RegisteredStateType $type) => self::takes($type->stateClass, $payload),
+        );
+
+        $classes = array_map(fn (RegisteredStateType $type) => $type->stateClass, $takingTypes);
+        $stateClasses = array_unique($classes);
+
+        return array_values($stateClasses);
     }
 }

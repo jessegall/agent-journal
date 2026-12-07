@@ -43,17 +43,17 @@ final readonly class ClassifyShellCommandHandler implements CommandHandler
      * Classifies the program in the agent's project, or in none for an agent working in scratch, and answers the
      * classification's id.
      */
-    public function handle(ClassifyShellCommandCommand $command): string
+    public function handle(ClassifyShellCommandCommand $command): ShellCommandClassification
     {
         $found = $this->classification->resolve();
 
         if ($found->isDefined()) {
-            return $this->movedId($found, $command);
+            return $this->moveClassification($found, $command);
         }
 
         $classification = $this->newClassification($command);
 
-        return $classification->id;
+        return $classification;
     }
 
     /**
@@ -61,12 +61,12 @@ final readonly class ClassifyShellCommandHandler implements CommandHandler
      *
      * @param  Option<ShellCommandClassification>  $found
      */
-    private function movedId(Option $found, ClassifyShellCommandCommand $command): string
+    private function moveClassification(Option $found, ClassifyShellCommandCommand $command): ShellCommandClassification
     {
         $existing = $found->get();
         $existing->moveTo($command->group, $command->actor());
 
-        return $existing->id;
+        return $existing;
     }
 
     /**

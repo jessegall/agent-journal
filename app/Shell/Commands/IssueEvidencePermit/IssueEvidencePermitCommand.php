@@ -10,11 +10,12 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Processes\Policies\ProcessPolicy;
 use App\Shell\ShellCommand;
+use App\Support\Data\RecordIdentity;
 
 /**
  * A project owner lets one actor run one exact, fully known command line once, as an evidence-only sample.
  *
- * @extends ShellCommand<string>
+ * @extends ShellCommand<RecordIdentity>
  */
 #[Authorize(ProcessPolicy::class, AccessType::ConfigureProcesses)]
 final readonly class IssueEvidencePermitCommand extends ShellCommand

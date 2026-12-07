@@ -81,12 +81,7 @@ final readonly class PresentProcessCard implements Listener
             return;
         }
 
-        $run = $this->run->resolve();
-        $visibleAt = $run->started_at?->addSeconds(self::QUICK_RUN_SECONDS_LIMIT);
-
-        if ($visibleAt !== null && $visibleAt->isPast()) {
-            $card->present($run, RunPresentation::Running);
-        }
+        $this->presentRunningProcess($card);
     }
 
     public function handleLost(ProcessRunLost $event): void
@@ -120,5 +115,15 @@ final readonly class PresentProcessCard implements Listener
     private function presentRun(ProcessCard $card, RunPresentation $next): void
     {
         $card->present($this->run->resolve(), $next);
+    }
+
+    private function presentRunningProcess(ProcessCard $card): void
+    {
+        $run = $this->run->resolve();
+        $visibleAt = $run->started_at?->addSeconds(self::QUICK_RUN_SECONDS_LIMIT);
+
+        if ($visibleAt !== null && $visibleAt->isPast()) {
+            $card->present($run, RunPresentation::Running);
+        }
     }
 }

@@ -44,7 +44,7 @@ final class ProposeRuleDeclarationTest extends TestCase
             line: 'acme verify',
             workingFolder: '/projects/acme',
             reason: RequestPauseReason::UnknownCommand,
-        ))->get();
+        ))->get()->id;
 
         $receipt = $this->journal->runAsStart($this->start, new ProposeRuleDeclarationCommand(
             $requestId,

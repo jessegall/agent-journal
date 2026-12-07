@@ -155,7 +155,7 @@ final class CommentOnDocumentTest extends TestCase
                 range: TextRange::section('1', 3),
                 submissionKey: (string) Str::uuid(),
             ),
-        )->get();
+        )->get()->id;
 
         $lines = $this->bus()->run(
             new PostTextCommentCommand(
@@ -164,7 +164,7 @@ final class CommentOnDocumentTest extends TestCase
                 range: TextRange::lines('1', 2, 5),
                 submissionKey: (string) Str::uuid(),
             ),
-        )->get();
+        )->get()->id;
 
         $draft = $this->bus()->run(new OpenDocumentCommand('2'))->get();
 

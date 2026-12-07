@@ -16,6 +16,7 @@ use Domain\Plans\Models\Phase;
 use Domain\Plans\Resolvers\PhaseResolver;
 use Domain\Plans\Support\Plan\PlanProgressCount;
 use Domain\Tasks\Contracts\TaskStateEvent;
+use Domain\Tasks\Enums\TaskStatus;
 use PhpOption\Option;
 
 // ----------[ Scopes ]----------
@@ -60,6 +61,11 @@ final readonly class CountPhaseTaskState implements Listener
         }
 
         $phase = $holder->get();
+        $this->recordProgress($phase, $event, $enteredState);
+    }
+
+    private function recordProgress(Phase $phase, TaskStateEvent $event, TaskStatus $enteredState): void
+    {
         $plan = $phase->plan;
 
         $phase->recordProgress(PlanProgressCount::afterMove($phase->progress, $event->previousStatus, $enteredState));

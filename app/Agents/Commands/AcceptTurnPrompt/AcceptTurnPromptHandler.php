@@ -22,6 +22,7 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;
+use PhpOption\Option;
 
 #[Atomic]
 final readonly class AcceptTurnPromptHandler implements CommandHandler
@@ -51,35 +52,41 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
      */
     public function handle(AcceptTurnPromptCommand $command): Generator
     {
-        $foundTurn = $this->session->resolve()->turnOf($command->turnId);
+        $pending = $this->pendingTurn($command);
 
-        if ($foundTurn->isEmpty()) {
+        if ($pending->isEmpty()) {
             return;
         }
 
-        $turn = $foundTurn->get();
-
-        if ($turn->prompt_accepted_at !== null) {
-            return;
-        }
-
+        $turn = $pending->get();
         $turn->acceptPrompt($command->prompt);
         $actor = $command->actor();
 
         if ($turn->prompt_accepted_at !== null && ActorAbility::WorksInSessions->isHeldBy($actor)) {
-            yield from $this->acknowledgeEditorMessages($turn, $actor);
+            foreach ($this->acceptedEditorMessageIds($turn, $actor) as $messageId) {
+                yield new ReadMessageCommand($messageId);
+            }
         }
     }
 
+    /** @return Option<SessionTurn> */
+    private function pendingTurn(AcceptTurnPromptCommand $command): Option
+    {
+        $session = $this->session->resolve();
+        $foundTurn = $session->turnOf($command->turnId);
+
+        return $foundTurn->filter(static fn (SessionTurn $turn) => $turn->prompt_accepted_at === null);
+    }
+
     /**
-     * @return Generator<int, ReadMessageCommand, ShownMessage, void>
+     * @return list<string>
      */
-    private function acknowledgeEditorMessages(SessionTurn $turn, ActorReference $actor): Generator
+    private function acceptedEditorMessageIds(SessionTurn $turn, ActorReference $actor): array
     {
         $found = $this->binding->currentForAgent($actor->id)->optional()->resolve();
 
         if ($found->isEmpty()) {
-            return;
+            return [];
         }
 
         $binding = $found->get();
@@ -89,8 +96,6 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
         $origins = $messages->mapWithKeys(fn (Message $message) => [AttentionOrigin::message($message->id)->keyFor($actor) => $message->id]);
         $accepted = $turn->receivedOrigins([...$origins->keys()->values()]);
 
-        foreach ($accepted as $key) {
-            yield new ReadMessageCommand($origins[$key]);
-        }
+        return array_map(static fn (string $key) => $origins[$key], $accepted);
     }
 }

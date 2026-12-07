@@ -69,14 +69,7 @@ final class EvidenceRead extends JournalModel implements ProjectOwned
     {
         $reads = array_map(function (EvidenceRange $range) use ($run, $reader): self {
             $read = new self();
-            $read->project_id = $run->project_id;
-            $read->actor_type = $reader->type;
-            $read->actor_id = $reader->id;
-            $read->process_run_id = $run->id;
-            $read->segment_run_id = $range->segmentRunId;
-            $read->source = $range->source;
-            $read->first_byte = $range->firstByte;
-            $read->end_byte = $range->endByte;
+            $read->recordRange($run, $reader, $range);
 
             return $read;
         }, $ranges);
@@ -95,6 +88,20 @@ final class EvidenceRead extends JournalModel implements ProjectOwned
     public function asResource(): EvidenceReadResource
     {
         return EvidenceReadResource::from($this);
+    }
+
+    // ----------[ Internals ]----------
+
+    private function recordRange(ProcessRun $run, ActorReference $reader, EvidenceRange $range): void
+    {
+        $this->project_id = $run->project_id;
+        $this->actor_type = $reader->type;
+        $this->actor_id = $reader->id;
+        $this->process_run_id = $run->id;
+        $this->segment_run_id = $range->segmentRunId;
+        $this->source = $range->source;
+        $this->first_byte = $range->firstByte;
+        $this->end_byte = $range->endByte;
     }
 
     // ----------[ Scopes ]----------

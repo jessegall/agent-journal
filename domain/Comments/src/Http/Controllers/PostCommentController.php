@@ -7,6 +7,7 @@ namespace Domain\Comments\Http\Controllers;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponder;
+use App\Support\Data\RecordIdentity;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use Domain\Comments\Commands\PostTextComment\PostTextCommentCommand;
 use Domain\Comments\Http\Requests\PostCommentRequest;
@@ -34,6 +35,8 @@ final readonly class PostCommentController
     ): RedirectResponse {
         $command = $request->command($target->resolve());
 
-        return $replies->backWith(self::POSTED_COMMENT, $commands->run($command));
+        $id = $commands->run($command)->map(static fn (RecordIdentity $comment) => $comment->id);
+
+        return $replies->backWith(self::POSTED_COMMENT, $id);
     }
 }

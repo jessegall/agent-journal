@@ -10,6 +10,7 @@ use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Enums\PlanReviewStatus;
 use Domain\Plans\Exceptions\PlanReviewRefused;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Models\PlanReviewEdition;
 use Domain\Plans\Resolvers\PlanResolver;
 
 final readonly class RequestPlanChangesHandler extends PlanCommandHandler
@@ -31,7 +32,7 @@ final readonly class RequestPlanChangesHandler extends PlanCommandHandler
      *
      * @throws PlanReviewRefused
      */
-    public function handle(RequestPlanChangesCommand $command): string
+    public function handle(RequestPlanChangesCommand $command): PlanReviewEdition
     {
         $plan = $this->plan->resolve();
 
@@ -42,6 +43,6 @@ final readonly class RequestPlanChangesHandler extends PlanCommandHandler
         $edition->requestChanges($command->actor(), $command->requestKey, $command->reason);
         $plan->settleReview($edition->id, PlanReviewStatus::ChangesRequested);
 
-        return $edition->getKey();
+        return $edition;
     }
 }

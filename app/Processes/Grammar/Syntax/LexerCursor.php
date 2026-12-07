@@ -163,10 +163,8 @@ final class LexerCursor
         $start = $this->position;
         $extended = $this->dialect !== ShellDialect::Sh;
         $digits = strspn($this->source, '0123456789', $start);
-        $afterDigits = $this->at($start + $digits);
 
-        if (($afterDigits === '<' || $afterDigits === '>')
-            && (! $extended || $this->at($start + $digits + 1) !== '(' || $digits !== 0)) {
+        if ($this->startsRedirect($start, $digits, $extended)) {
             return $this->readRedirect($start, $digits);
         }
 
@@ -174,13 +172,7 @@ final class LexerCursor
             return false;
         }
 
-        if ($this->source[$start] === '(' && $this->at($start + 1) === '(' && $this->isAtCommandStart()) {
-            $this->readArithmeticCommand($start);
-
-            return true;
-        }
-
-        return $this->readNamedOperator($start, $extended);
+        return $this->readBareOperator($start, $extended);
     }
 
     private function readNamedOperator(int $start, bool $isExtended): bool
@@ -321,5 +313,24 @@ final class LexerCursor
         }
 
         return (int) substr($this->source, $start, $digits);
+    }
+
+    private function startsRedirect(int $start, int $digits, bool $isExtended): bool
+    {
+        $afterDigits = $this->at($start + $digits);
+
+        return ($afterDigits === '<' || $afterDigits === '>')
+            && (! $isExtended || $this->at($start + $digits + 1) !== '(' || $digits !== 0);
+    }
+
+    private function readBareOperator(int $start, bool $isExtended): bool
+    {
+        if ($this->source[$start] === '(' && $this->at($start + 1) === '(' && $this->isAtCommandStart()) {
+            $this->readArithmeticCommand($start);
+
+            return true;
+        }
+
+        return $this->readNamedOperator($start, $isExtended);
     }
 }

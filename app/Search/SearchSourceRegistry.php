@@ -57,17 +57,7 @@ final class SearchSourceRegistry
         $next = self::emptyRegistry();
 
         foreach ($declarationsByOwner as $owner => $sources) {
-            foreach ($sources as $searchable) {
-                $declared = self::declared($owner, $searchable);
-
-                $first = $next->find($declared->qualifiedKey);
-
-                if ($first->isDefined()) {
-                    throw SearchableInvalid::forDuplicate($declared->qualifiedKey, $first->get()->owner, $owner);
-                }
-
-                $next->put($declared->qualifiedKey, $declared);
-            }
+            self::registerSources($next, $owner, $sources);
         }
 
         $this->published = $next;
@@ -128,5 +118,24 @@ final class SearchSourceRegistry
     private static function emptyRegistry(): Registry
     {
         return Registry::once(SearchableMissing::forKey(...), SearchableMissing::forKey(...));
+    }
+
+    /**
+     * @param  Registry<DeclaredSearchable>  $next
+     * @param  list<SearchSource>  $sources
+     */
+    private static function registerSources(Registry $next, string $owner, array $sources): void
+    {
+        foreach ($sources as $searchable) {
+            $declared = self::declared($owner, $searchable);
+
+            $first = $next->find($declared->qualifiedKey);
+
+            if ($first->isDefined()) {
+                throw SearchableInvalid::forDuplicate($declared->qualifiedKey, $first->get()->owner, $owner);
+            }
+
+            $next->put($declared->qualifiedKey, $declared);
+        }
     }
 }

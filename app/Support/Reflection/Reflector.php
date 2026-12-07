@@ -243,16 +243,11 @@ final class Reflector implements ReflectorContract
         foreach (self::of($first)->properties() as $property) {
             $name = $property->name();
 
-            if (! $property->isPublic() || $property->isStatic() || in_array($name, $leftOut, true)
-                || ! $secondClass->hasProperty($name) || ! $secondClass->property($name)->isPublic()) {
+            if (! self::isComparableProperty($property, $secondClass, $name, $leftOut)) {
                 continue;
             }
 
-            $firstValue = $property->readFrom($first);
-            $secondValue = $secondClass->property($name)->readFrom($second);
-            $leftOutBelow = self::leftOutBelow($leftOut, $name);
-
-            if (! self::valuesMatch($firstValue, $secondValue, $leftOutBelow)) {
+            if (! self::hasMatchingPropertyValues($property, $secondClass, $first, $second, $leftOut, $name)) {
                 return false;
             }
         }
@@ -1005,5 +1000,41 @@ final class Reflector implements ReflectorContract
             ...$this->lineage(),
             ...$this->interfaces(),
         ];
+    }
+
+    /**
+     * @param  self<object>  $secondClass
+     * @param  list<string>  $leftOut
+     */
+    private static function isComparableProperty(
+        ReflectedProperty $property,
+        self $secondClass,
+        string $name,
+        array $leftOut,
+    ): bool {
+        return $property->isPublic()
+            && ! $property->isStatic()
+            && ! in_array($name, $leftOut, true)
+            && $secondClass->hasProperty($name)
+            && $secondClass->property($name)->isPublic();
+    }
+
+    /**
+     * @param  self<object>  $secondClass
+     * @param  list<string>  $leftOut
+     */
+    private static function hasMatchingPropertyValues(
+        ReflectedProperty $property,
+        self $secondClass,
+        object $first,
+        object $second,
+        array $leftOut,
+        string $name,
+    ): bool {
+        $firstValue = $property->readFrom($first);
+        $secondValue = $secondClass->property($name)->readFrom($second);
+        $leftOutBelow = self::leftOutBelow($leftOut, $name);
+
+        return self::valuesMatch($firstValue, $secondValue, $leftOutBelow);
     }
 }

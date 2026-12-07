@@ -48,8 +48,11 @@ final readonly class SaveProfileSettingsDraftHandler implements CommandHandler
         ProfileDraft::createForKeys([$command->profile->key]);
         $draft = $this->draft->resolve();
         $profile = $this->profile->resolve();
-        $this->settings->assertCanSave($profile, $command->activeRevision, $command->settings);
+        $activeRevision = $command->activeRevision;
+        $settings = $command->settings;
 
-        return $draft->stageSettings($command->settings, $command->settingsVersion, $command->activeRevision);
+        $this->settings->assertCanSave($profile, $activeRevision, $settings);
+
+        return $draft->stageSettings($settings, $command->settingsVersion, $activeRevision);
     }
 }

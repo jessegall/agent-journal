@@ -7,8 +7,10 @@ namespace App\Http\Accounts;
 use App\Accounts\Data\SignInReceiptData;
 use App\Accounts\Data\SignInReceiptInput;
 use App\Accounts\Enums\SignInReceiptStatus;
+use App\Bus\Dtos\ReceiptResult;
 use App\Resolvers\Accounts\SignInAttemptResolver;
 use App\Shell\Enums\ReceiptStatus;
+use App\Support\Data\RecordIdentity;
 
 /**
  * Notifies the owner what became of a sign-in start under its request key. It reads only the owner's receipt of that
@@ -34,16 +36,17 @@ final readonly class SignInReceiptQuery
         $state = $receipt->isExpired ? ReceiptStatus::Expired : $receipt->status;
 
         return match ($state) {
-            ReceiptStatus::Completed => $this->started($receipt->result),
+            ReceiptStatus::Completed => $this->started($receipt),
             ReceiptStatus::Refused => SignInReceiptData::without(SignInReceiptStatus::Refused, $receipt->refusalMessage),
             ReceiptStatus::Taken => SignInReceiptData::without(SignInReceiptStatus::Pending),
             ReceiptStatus::Expired => SignInReceiptData::without(SignInReceiptStatus::Expired),
         };
     }
 
-    private function started(string $attemptId): SignInReceiptData
+    private function started(ReceiptResult $receipt): SignInReceiptData
     {
-        $found = SignInAttemptResolver::option($attemptId)->resolve();
+        $identity = RecordIdentity::from($receipt->fields);
+        $found = SignInAttemptResolver::option($identity->id)->resolve();
 
         if ($found->isEmpty()) {
             return SignInReceiptData::without(SignInReceiptStatus::Unknown);

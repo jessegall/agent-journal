@@ -11,6 +11,7 @@ use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Models\Skill;
 use App\Skills\StoredSkillWriter;
 use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
@@ -28,7 +29,7 @@ final readonly class RestoreSkillHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('skill'), Lock]
+        #[Bind('skill'), Lock, Load('currentRevision')]
         private SkillResolver $skill,
 
         // ----------[ Dependencies ]----------
@@ -49,7 +50,8 @@ final readonly class RestoreSkillHandler implements CommandHandler
     private function restoreOnce(RestoreSkillCommand $command, string $skillId): mixed
     {
         $skill = $this->skill->resolve();
-        $revision = $skill->currentRevision()->firstOrFail();
+        $skill->assertCurrentRevisionExists();
+        $revision = $skill->currentRevision;
         $skill->assertWritableAt($revision, $command->expectedRevision);
 
         $restoredRevision = $skill->revisions()->atRevision($command->revision)->firstOrFail();

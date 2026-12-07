@@ -47,12 +47,12 @@ final readonly class CreateReportHandler extends DocumentCommandHandler
         );
 
         $this->provenance->record($report);
-        $source = new RecordIdentity($report->getMorphClass(), $report->id);
+        $source = RecordIdentity::of($report);
 
         foreach (RecordIdentity::distinctInOrder($command->relatedRecords) as $target) {
             yield new LinkRecordsCommand($source, $target);
         }
 
-        return new CreatedRecord($report->id, $report->number, 'report');
+        return new CreatedRecord($source->id, $report->number, 'report');
     }
 }

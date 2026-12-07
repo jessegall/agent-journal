@@ -12,6 +12,7 @@ use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Contracts\Reports\ReportRepository;
 use Domain\Documents\Data\PublicationCard;
 use Domain\Documents\Enums\AttentionStatus;
+use Domain\Reporting\Models\ReporterRun;
 use Domain\Reporting\Resolvers\ReporterRunResolver;
 
 /**
@@ -48,8 +49,7 @@ final readonly class UpdateReportHomeSource implements HomeSource
 
         $run = $found->get();
 
-        $cards = $this->reports->cardsOf([$run->report_id], '');
-        $card = $cards[$run->report_id] ?? null;
+        $card = $this->reportCard($run);
 
         if ($card === null || $card->attention !== AttentionStatus::Active) {
             return [];
@@ -81,5 +81,13 @@ final readonly class UpdateReportHomeSource implements HomeSource
             'tone' => Tone::Note,
             'panel' => $panel,
         ]);
+    }
+
+    private function reportCard(ReporterRun $run): PublicationCard|null
+    {
+        $reportId = $run->report_id;
+        $cards = $this->reports->cardsOf([$reportId], '');
+
+        return $cards[$reportId] ?? null;
     }
 }

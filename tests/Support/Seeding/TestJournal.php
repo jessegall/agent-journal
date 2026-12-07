@@ -457,7 +457,7 @@ final class TestJournal
         $account = $this->testAccountOf($driver);
         $started = $this->requests->during(static fn () => null, function () use ($model, $driver, $account) {
             $reserve = new ReserveSessionCommand($model->id, new SessionOptions(DriverKey::fromString($driver), $account->id, 'haiku', 'low'));
-            $session = AgentSessionResolver::one($this->asSystem($reserve)->get())->resolve();
+            $session = AgentSessionResolver::one($this->asSystem($reserve)->get()->id)->resolve();
 
             return new StartedSession($session, $this->newTokenFor($session));
         });

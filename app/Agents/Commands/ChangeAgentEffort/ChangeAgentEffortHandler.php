@@ -56,27 +56,41 @@ final readonly class ChangeAgentEffortHandler implements CommandHandler
      */
     public function handle(ChangeAgentEffortCommand $command): Generator
     {
+        $session = $this->sessionFor($command);
+
+        $effort = $command->effort;
+
+        $this->assertEffortOffered($session, $effort);
+
+        if ($session->effort === $effort) {
+            return;
+        }
+
+        $session->changeRunSettings($session->model, $effort);
+
+        yield new RestartAgentCommand($session->agent_id, [RestartSetting::Effort]);
+    }
+
+    private function sessionFor(ChangeAgentEffortCommand $command): AgentSession
+    {
         $live = $this->session->resolve();
 
         if ($live->isEmpty()) {
             throw SessionSettingRefused::sessionEnded($command->sessionId);
         }
 
-        $session = $live->get();
+        return $live->get();
+    }
 
+    private function assertEffortOffered(AgentSession $session, string $effort): void
+    {
         $driver = $this->drivers->get($session->driver_key);
         $driver->assertChangeableByJournal();
 
-        if (! in_array($command->effort, $driver->efforts(), true)) {
-            throw SessionSettingRefused::notOffered('effort', $command->effort, $driver->label());
+        $offered = $driver->efforts();
+
+        if (! in_array($effort, $offered, true)) {
+            throw SessionSettingRefused::notOffered('effort', $effort, $driver->label());
         }
-
-        if ($session->effort === $command->effort) {
-            return;
-        }
-
-        $session->changeRunSettings($session->model, $command->effort);
-
-        yield new RestartAgentCommand($session->agent_id, [RestartSetting::Effort]);
     }
 }

@@ -62,13 +62,7 @@ final readonly class StoredSkillWriter
         if ($found->isDefined()) {
             $repeatedRequest = $found->get();
 
-            if ($repeatedRequest->hasInputDigest($inputDigest)) {
-                $repeatedRevision = $repeatedRequest->revision()->firstOrFail();
-
-                return $this->resultOf($repeatedRevision, $requestId);
-            }
-
-            throw SkillRequestReused::for($requestId);
+            return $this->repeatRequest($repeatedRequest, $requestId, $inputDigest);
         }
 
         $revision = $write();
@@ -139,5 +133,17 @@ final readonly class StoredSkillWriter
             true,
             $requestId,
         );
+    }
+
+    private function repeatRequest(SkillRequest $repeatedRequest, string $requestId, string $inputDigest): SkillRevisionResult
+    {
+        if ($repeatedRequest->hasInputDigest($inputDigest)) {
+            $repeatedRequest->assertHasRevision();
+            $repeatedRevision = $repeatedRequest->revision;
+
+            return $this->resultOf($repeatedRevision, $requestId);
+        }
+
+        throw SkillRequestReused::for($requestId);
     }
 }

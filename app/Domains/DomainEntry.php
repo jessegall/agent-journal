@@ -481,13 +481,7 @@ final readonly class DomainEntry
             $registration->registerTool($tool);
         }
 
-        foreach ($domain->mcpResources() as $resource) {
-            $registration->registerResource($resource);
-        }
-
-        foreach ($domain->overviewContributions() as $contribution) {
-            $registration->registerOverviewContribution($contribution);
-        }
+        $this->registerMcpReadContributions($domain, $registration);
     }
 
     /**
@@ -716,5 +710,16 @@ final readonly class DomainEntry
         }
 
         return new EmptySettingsDefinition();
+    }
+
+    private function registerMcpReadContributions(McpToolProvider $domain, McpRegistration $registration): void
+    {
+        foreach ($domain->mcpResources() as $resource) {
+            $registration->registerResource($resource);
+        }
+
+        foreach ($domain->overviewContributions() as $contribution) {
+            $registration->registerOverviewContribution($contribution);
+        }
     }
 }

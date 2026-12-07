@@ -19,8 +19,10 @@ final readonly class RemoveTaskDependencyHandler extends TaskCommandHandler
      */
     public function handle(RemoveTaskDependencyCommand $command): void
     {
-        [$dependent] = $this->lock->lock($command->dependentTaskId, $command->prerequisiteTaskId);
-        $wait = $this->rules->existingToRemove($dependent, $command->prerequisiteTaskId);
+        $prerequisiteTaskId = $command->prerequisiteTaskId;
+
+        [$dependent] = $this->lock->lock($command->dependentTaskId, $prerequisiteTaskId);
+        $wait = $this->rules->existingToRemove($dependent, $prerequisiteTaskId);
 
         $actor = $command->actor();
         $wait->createTaskDependencyHistory(TaskDependencyChange::Removed, $actor, null, null);

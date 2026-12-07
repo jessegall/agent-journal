@@ -35,17 +35,30 @@ final readonly class CancelTaskHandler extends TaskCommandHandler
     {
         $task = $this->task->resolve();
 
-        if ($task->status->hasEnded()) {
-            throw TaskChangedSinceRead::notCancellable($task->number, $task->status);
-        }
-
-        $isRevisionMoved = $command->expectedRevision !== null && $command->expectedRevision !== $task->revision;
-        $isRunMoved = $command->expectedRunNumber !== null && $command->expectedRunNumber !== $task->run_number;
-
-        if ($isRevisionMoved || $isRunMoved) {
-            throw TaskChangedSinceRead::now($task->number, $task->status, $task->run_number);
-        }
+        $this->assertCancellable($task, $command);
 
         $task->cancel($command->reason);
+    }
+
+    private function assertCancellable(Task $task, CancelTaskCommand $command): void
+    {
+        $number = $task->number;
+        $status = $task->status;
+
+        if ($status->hasEnded()) {
+            throw TaskChangedSinceRead::notCancellable($number, $status);
+        }
+
+        $expectedRevision = $command->expectedRevision;
+
+        $isRevisionMoved = $expectedRevision !== null && $expectedRevision !== $task->revision;
+        $expectedRunNumber = $command->expectedRunNumber;
+        $runNumber = $task->run_number;
+
+        $isRunMoved = $expectedRunNumber !== null && $expectedRunNumber !== $runNumber;
+
+        if ($isRevisionMoved || $isRunMoved) {
+            throw TaskChangedSinceRead::now($number, $status, $runNumber);
+        }
     }
 }

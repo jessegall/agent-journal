@@ -40,6 +40,13 @@ final readonly class TextChunk
         int $byteLimit = self::BYTE_LIMIT,
     ): self {
         $lines = explode("\n", $text);
+
+        return self::sliceLines($lines, $lineStart, $characterStart, $byteLimit);
+    }
+
+    /** @param list<string> $lines */
+    private static function sliceLines(array $lines, int $lineStart, int $characterStart, int $byteLimit): self
+    {
         $pieces = [];
         $bytes = 0;
         $line = $lineStart;

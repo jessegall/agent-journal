@@ -6,6 +6,7 @@ namespace Tests\Mcp;
 
 use App\Mcp\Tools\ShellRequestProveTool;
 use App\Shell\Commands\ProveReader\ProveReaderCommand;
+use App\Support\Data\RecordIdentity;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
@@ -29,7 +30,7 @@ final class ShellRequestProveToolTest extends McpToolEntryTestCase
 
         return ToolCall::by($start)
             ->arguments(['request' => $request, 'reader_revision' => 'reader-1', 'runs' => [$run], 'request_key' => 'prove-1'])
-            ->reply(ProveReaderCommand::class, Str::ulid())
+            ->reply(ProveReaderCommand::class, new RecordIdentity('core.processes.reader-proof', (string) Str::ulid()))
             ->expects(ProveReaderCommand::class, [
                 'shellRequestId' => $request,
                 'readerRevisionId' => 'reader-1',

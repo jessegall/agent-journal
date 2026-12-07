@@ -29,7 +29,7 @@ final readonly class RetireShellRuleHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, AfterCommit, null, string>
+     * @return Generator<int, AfterCommit, null, ClassificationRule>
      *
      * @throws ClassificationRuleRefused
      */
@@ -37,11 +37,13 @@ final readonly class RetireShellRuleHandler implements CommandHandler
     {
         $rule = $this->rule->resolve();
 
-        $rule->retire($command->expectedRevision, $command->reason);
-        $retired = RuleRetired::forRule($rule, $command->reason);
+        $reason = $command->reason;
+
+        $rule->retire($command->expectedRevision, $reason);
+        $retired = RuleRetired::forRule($rule, $reason);
 
         yield $retired->afterCommit();
 
-        return $rule->getKey();
+        return $rule;
     }
 }

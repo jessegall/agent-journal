@@ -40,30 +40,12 @@ final readonly class NumberedPageReader implements NumberedPageReaderContract
         $cursor = $arguments->continuation();
 
         if ($cursor === null) {
-            $filters = $filtersOf($arguments);
-            $page = $read(ToolArgumentSet::fromPageFilters($filters));
-
-            $firstContinuation = new McpReadContinuation($tool, self::SELECTOR, $filters, 0);
-            $entries = RetainedEntryReader::wholePage($page->cards);
-
-            return $this->fit($firstContinuation, $page, $entries);
+            return $this->firstPage($arguments, $filtersOf, $read, $tool);
         }
 
         $continuation = $this->continuations->open($cursor, $tool, self::SELECTOR);
-        $retainedPageId = $continuation->retainedPageId ?? throw ContinuationInvalid::unreadable();
-        $page = $read(ToolArgumentSet::fromPageFilters($continuation->filters));
 
-        $retainedCards = $this->retained->resolve(
-            $retainedPageId,
-            $continuation->offset,
-            fn (array $references): array => $page->cards,
-        );
-
-        return $this->fit(
-            $continuation,
-            $page,
-            $retainedCards,
-        );
+        return $this->continuedPage($continuation, $read);
     }
 
     /**
@@ -136,5 +118,41 @@ final readonly class NumberedPageReader implements NumberedPageReaderContract
             'total' => $page->total,
             'unavailableCount' => $unavailableCount,
         ])->toArray();
+    }
+
+    /**
+     * @param  Closure(ToolArgumentSet): array<string, mixed>  $filtersOf
+     * @param  Closure(ToolArgumentSet): ListedPage  $read
+     */
+    private function firstPage(ToolArgumentSet $arguments, Closure $filtersOf, Closure $read, string $tool): ToolResult
+    {
+        $filters = $filtersOf($arguments);
+        $pageArguments = ToolArgumentSet::fromPageFilters($filters);
+        $page = $read($pageArguments);
+
+        $firstContinuation = new McpReadContinuation($tool, self::SELECTOR, $filters, 0);
+        $entries = RetainedEntryReader::wholePage($page->cards);
+
+        return $this->fit($firstContinuation, $page, $entries);
+    }
+
+    /** @param Closure(ToolArgumentSet): ListedPage $read */
+    private function continuedPage(McpReadContinuation $continuation, Closure $read): ToolResult
+    {
+        $retainedPageId = $continuation->retainedPageId ?? throw ContinuationInvalid::unreadable();
+        $pageArguments = ToolArgumentSet::fromPageFilters($continuation->filters);
+        $page = $read($pageArguments);
+
+        $retainedCards = $this->retained->resolve(
+            $retainedPageId,
+            $continuation->offset,
+            fn (array $references): array => $page->cards,
+        );
+
+        return $this->fit(
+            $continuation,
+            $page,
+            $retainedCards,
+        );
     }
 }

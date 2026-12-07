@@ -37,13 +37,7 @@ final readonly class DomainTypeWriter implements Writer
             $byPath[$this->pathOf($type)][] = $type;
         }
 
-        ksort($byPath);
-        $files = [];
-
-        foreach ($byPath as $path => $types) {
-            $this->assertUniqueSymbols($types);
-            array_push($files, ...new FlatModuleWriter($path)->output($types, $transformedCollection));
-        }
+        $files = $this->moduleFiles($byPath, $transformedCollection);
 
         $exports = $this->ownerExportLines($byPath);
 
@@ -173,5 +167,22 @@ final readonly class DomainTypeWriter implements Writer
     private function typeNamesOf(array $types): array
     {
         return array_map(fn (Transformed $type) => (string) $type->getName(), $types);
+    }
+
+    /**
+     * @param  array<string, list<Transformed>>  $byPath
+     * @return list<WriteableFile>
+     */
+    private function moduleFiles(array $byPath, TransformedCollection $transformedCollection): array
+    {
+        ksort($byPath);
+        $files = [];
+
+        foreach ($byPath as $path => $types) {
+            $this->assertUniqueSymbols($types);
+            array_push($files, ...new FlatModuleWriter($path)->output($types, $transformedCollection));
+        }
+
+        return $files;
     }
 }

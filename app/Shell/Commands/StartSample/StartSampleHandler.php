@@ -6,6 +6,8 @@ namespace App\Shell\Commands\StartSample;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\EvidenceRunIssuer;
+use App\Processes\Models\ProcessRun;
+use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Enums\RequestStatus;
 use App\Shell\Exceptions\EvidencePermitRefused;
@@ -44,31 +46,33 @@ final readonly class StartSampleHandler implements CommandHandler
      * @throws EvidencePermitRefused
      * @throws RequestTransitionRefused
      */
-    public function handle(StartSampleCommand $command): string
+    public function handle(StartSampleCommand $command): ProcessRun
     {
         $request = $this->request->resolve();
 
         $found = $request->lockedPermit($command->permitId);
 
         if ($found->isDefined() && $found->get()->wasStartedBy($command->requestKey)) {
-            return (string) $found->get()->process_run_id;
+            $runId = $found->get()->process_run_id;
+
+            return ProcessRunResolver::one((string) $runId)->resolve();
         }
 
         if ($found->isEmpty() || $request->status !== RequestStatus::ReadyForSample) {
-            throw SampleRefused::notReady($request->nextStep->command);
+            throw SampleRefused::notReady($request->next_step->command);
         }
 
         return $this->startedSample($request, $found->get(), $command);
     }
 
     /**
-     * Starts the sample run under the permit and moves the request on; answers the run's id.
+     * Starts the sample run under the permit and moves the request on.
      */
-    private function startedSample(ShellRequest $request, EvidencePermit $permit, StartSampleCommand $command): string
+    private function startedSample(ShellRequest $request, EvidencePermit $permit, StartSampleCommand $command): ProcessRun
     {
         $run = $this->evidence->start($permit, $command->actor(), $command->requestKey);
         $request->startSample();
 
-        return $run->getKey();
+        return $run;
     }
 }

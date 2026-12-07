@@ -72,6 +72,6 @@ final class CancelShellRequestTest extends TestCase
                 workingFolder: $folder,
                 reason: RequestPauseReason::UnknownCommand,
             ),
-        );
+        )->id;
     }
 }

@@ -83,19 +83,7 @@ final class TickCandidateSelector
 
         $stackRecord = $active->get();
 
-        foreach ($stackRecord->frames->all() as $position => $record) {
-            if ($record->id === $candidate->frameId) {
-                $restored = $this->restore([new SelectedFrame($stackRecord, $record, $position)]);
-
-                if ($restored === []) {
-                    return None::create();
-                }
-
-                return new Some($restored[0]);
-            }
-        }
-
-        return None::create();
+        return $this->refreshFrame($stackRecord, $candidate);
     }
 
     /**
@@ -190,5 +178,23 @@ final class TickCandidateSelector
             $state,
             $occurrence,
         );
+    }
+
+    /** @return Option<TickCandidate> */
+    private function refreshFrame(AgentStackRecord $stackRecord, TickCandidate $candidate): Option
+    {
+        foreach ($stackRecord->frames->all() as $position => $record) {
+            if ($record->id === $candidate->frameId) {
+                $restored = $this->restore([new SelectedFrame($stackRecord, $record, $position)]);
+
+                if ($restored === []) {
+                    return None::create();
+                }
+
+                return new Some($restored[0]);
+            }
+        }
+
+        return None::create();
     }
 }

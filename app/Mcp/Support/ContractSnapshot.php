@@ -19,11 +19,7 @@ final readonly class ContractSnapshot
 
     public function render(): string
     {
-        $profiles = [];
-
-        foreach (DiscoveryProfile::cases() as $profile) {
-            $profiles[$profile->value] = $this->catalogue->toolDefinitionsFor($profile->toolClasses());
-        }
+        $profiles = $this->toolProfiles();
 
         $versions = $this->protocolVersions();
 
@@ -62,5 +58,17 @@ final readonly class ContractSnapshot
         $initialize = ProtocolVersion::initializeSupported();
 
         return array_unique([...$supported, ...$initialize]);
+    }
+
+    /** @return array<string, array<string, array<string, mixed>>> */
+    private function toolProfiles(): array
+    {
+        $profiles = [];
+
+        foreach (DiscoveryProfile::cases() as $profile) {
+            $profiles[$profile->value] = $this->catalogue->toolDefinitionsFor($profile->toolClasses());
+        }
+
+        return $profiles;
     }
 }

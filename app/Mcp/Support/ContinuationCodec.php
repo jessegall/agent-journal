@@ -61,25 +61,11 @@ final readonly class ContinuationCodec implements ContinuationCodecContract
      */
     public function open(string $cursor, string $tool, string $selector): McpReadContinuation
     {
-        $pieces = explode('.', $cursor);
+        $encoded = $this->verifiedCursor($cursor);
 
-        if (count($pieces) !== 2) {
-            throw ContinuationInvalid::unreadable();
-        }
+        $fields = $this->fieldsOf($encoded);
 
-        if (! hash_equals($this->signatureOf($pieces[0]), $pieces[1])) {
-            throw ContinuationInvalid::changed();
-        }
-
-        $fields = $this->fieldsOf($pieces[0]);
-
-        if ($fields->agent !== $this->agent->agentId || $fields->session !== $this->agent->sessionId) {
-            throw ContinuationInvalid::foreign();
-        }
-
-        if ($fields->tool !== $tool || $fields->selector !== $selector) {
-            throw ContinuationInvalid::otherRead($tool, $selector);
-        }
+        $this->assertCursorMatchesRead($fields, $tool, $selector);
 
         if ($fields->expires < CarbonImmutable::now()->getTimestamp()) {
             throw ContinuationStale::expired();
@@ -111,5 +97,31 @@ final readonly class ContinuationCodec implements ContinuationCodecContract
     private static function decode(string $text): string
     {
         return (string) base64_decode(strtr($text, '-_', '+/'), true);
+    }
+
+    private function verifiedCursor(string $cursor): string
+    {
+        $pieces = explode('.', $cursor);
+
+        if (count($pieces) !== 2) {
+            throw ContinuationInvalid::unreadable();
+        }
+
+        if (! hash_equals($this->signatureOf($pieces[0]), $pieces[1])) {
+            throw ContinuationInvalid::changed();
+        }
+
+        return $pieces[0];
+    }
+
+    private function assertCursorMatchesRead(ContinuationPayload $fields, string $tool, string $selector): void
+    {
+        if ($fields->agent !== $this->agent->agentId || $fields->session !== $this->agent->sessionId) {
+            throw ContinuationInvalid::foreign();
+        }
+
+        if ($fields->tool !== $tool || $fields->selector !== $selector) {
+            throw ContinuationInvalid::otherRead($tool, $selector);
+        }
     }
 }

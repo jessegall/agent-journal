@@ -6,6 +6,7 @@ namespace App\Processes\Commands\ReadSegmentLive;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Processes\Data\SegmentText;
 use App\Processes\Policies\ProcessPolicy;
 use App\Processes\ProcessCommand;
 
@@ -13,7 +14,7 @@ use App\Processes\ProcessCommand;
  * Reads a segment's newly committed output with its approved reader from the reader's last position; the result is
  * provisional and never a final assessment.
  *
- * @extends ProcessCommand<string>
+ * @extends ProcessCommand<SegmentText>
  */
 #[Authorize(ProcessPolicy::class, AccessType::Read)]
 final readonly class ReadSegmentLiveCommand extends ProcessCommand

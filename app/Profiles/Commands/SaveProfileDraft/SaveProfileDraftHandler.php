@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles\Commands\SaveProfileDraft;
 
+use App\Actors\ActorReference;
 use App\Actors\Enums\ActorAbility;
 use App\Bus\Contracts\CommandHandler;
 use App\Profiles\Exceptions\ProfileDraftRefused;
@@ -59,12 +60,7 @@ final readonly class SaveProfileDraftHandler implements CommandHandler
             $this->consumeBoundSave($command);
         }
 
-        $this->scripts->compile($command->source);
-
-        $revision = $draft->createProfileDraftRevision($command->source, $author);
-        $draft->keepRevision($revision);
-
-        return $revision->revision;
+        return $this->keepDraftRevision($draft, $command, $author);
     }
 
     /**
@@ -83,8 +79,10 @@ final readonly class SaveProfileDraftHandler implements CommandHandler
         $saved = $draft->sourceAt($command->expectedRevision);
         $working = $draft->workingSource();
 
-        if ($command->expectedWorkingVersion !== null) {
-            $draft->assertWorkingVersion($command->expectedWorkingVersion);
+        $expectedWorkingVersion = $command->expectedWorkingVersion;
+
+        if ($expectedWorkingVersion !== null) {
+            $draft->assertWorkingVersion($expectedWorkingVersion);
 
             if ($command->source->toArray() !== $working->toArray()) {
                 throw ProfileDraftRefused::changedText();
@@ -92,5 +90,19 @@ final readonly class SaveProfileDraftHandler implements CommandHandler
         } elseif ($saved->toArray() !== $working->toArray()) {
             throw ProfileDraftRefused::changedText();
         }
+    }
+
+    private function keepDraftRevision(
+        ProfileDraft $draft,
+        SaveProfileDraftCommand $command,
+        ActorReference $author,
+    ): int {
+        $source = $command->source;
+        $this->scripts->compile($source);
+
+        $revision = $draft->createProfileDraftRevision($source, $author);
+        $draft->keepRevision($revision);
+
+        return $revision->revision;
     }
 }

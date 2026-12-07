@@ -37,15 +37,7 @@ final readonly class JobPermissionReader implements JobPermissionReaderContract
             return true;
         }
 
-        $authority = $this->actors->authority();
-
-        if (! $authority instanceof StartProfileAuthority) {
-            return $authority->canRunApplicationCommands();
-        }
-
-        $write = $tool->writeDeclaration();
-
-        return $write->isDefined() && $this->allowsCommand($authority, $write->get());
+        return $this->allowsWrite($tool);
     }
 
     public function profileKey(): string
@@ -76,5 +68,18 @@ final readonly class JobPermissionReader implements JobPermissionReaderContract
     private function allowsRead(JournalReadTool $tool): bool
     {
         return $this->reads->allows($tool->discoveryRequest());
+    }
+
+    private function allowsWrite(JournalTool $tool): bool
+    {
+        $authority = $this->actors->authority();
+
+        if (! $authority instanceof StartProfileAuthority) {
+            return $authority->canRunApplicationCommands();
+        }
+
+        $write = $tool->writeDeclaration();
+
+        return $write->isDefined() && $this->allowsCommand($authority, $write->get());
     }
 }

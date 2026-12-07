@@ -39,21 +39,9 @@ final class CommandTypesCommand extends Command
 
     public function handle(CommandRegistry $registry, FileService $files): int
     {
-        $differing = [];
+        $differing = $this->differingCommands($registry, $files);
 
-        foreach ($registry->handlerMap() as $command => $handler) {
-            $isWritten = $this->writeResultOf($files, $command, $handler, (bool) $this->option('check'));
-
-            if ($isWritten) {
-                $differing[] = $command;
-            }
-        }
-
-        foreach ($differing as $command) {
-            $this->line($command);
-        }
-
-        $this->info(count($differing).' command result types differ from their handlers.');
+        $this->showDifferingCommands($differing);
 
         if ($this->option('check') && $differing !== []) {
             return self::FAILURE;
@@ -227,5 +215,31 @@ final class CommandTypesCommand extends Command
         $relative = ltrim(substr($absolute, strlen(base_path())), '/');
 
         return FilePath::in(RootFolder::Project, $relative);
+    }
+
+    /** @return list<string> */
+    private function differingCommands(CommandRegistry $registry, FileService $files): array
+    {
+        $differing = [];
+
+        foreach ($registry->handlerMap() as $command => $handler) {
+            $isWritten = $this->writeResultOf($files, $command, $handler, (bool) $this->option('check'));
+
+            if ($isWritten) {
+                $differing[] = $command;
+            }
+        }
+
+        return $differing;
+    }
+
+    /** @param list<string> $differing */
+    private function showDifferingCommands(array $differing): void
+    {
+        foreach ($differing as $command) {
+            $this->line($command);
+        }
+
+        $this->info(count($differing).' command result types differ from their handlers.');
     }
 }

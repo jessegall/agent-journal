@@ -8,6 +8,7 @@ use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalWriteTool;
+use App\Support\Data\RecordIdentity;
 use Domain\Documents\Commands\CommitUpload\CommitUploadCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -36,12 +37,12 @@ final class CommitUploadTool extends JournalWriteTool
     }
 
     /**
-     * @param  Option<mixed>  $replied
+     * @param  Option<RecordIdentity>  $replied
      */
     protected function present(Option $replied): ToolResult
     {
-        $attachmentId = $replied->get();
+        $upload = $replied->get();
 
-        return ToolResult::succeeded(['attachment_id' => $attachmentId]);
+        return ToolResult::succeeded(['attachment_id' => $upload->id]);
     }
 }

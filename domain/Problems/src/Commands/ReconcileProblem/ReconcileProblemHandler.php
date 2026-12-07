@@ -8,6 +8,8 @@ use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use Domain\Problems\Commands\Support\ProblemCommandHandler;
+use Domain\Problems\Data\ProblemObservation;
+use Domain\Problems\Dtos\ProblemCheck;
 use Domain\Problems\Enums\ProblemCheckType;
 use Domain\Problems\Enums\ProblemStatus;
 use Domain\Problems\Models\Problem;
@@ -53,13 +55,24 @@ final readonly class ReconcileProblemHandler extends ProblemCommandHandler
         }
 
         if ($check->type === ProblemCheckType::Present) {
-            $observation = $check->observed();
-            $current = $problem->getOrCall(static fn () => Problem::create($observation));
-            $current->recordObservation($observation);
+            $this->recordObservation($problem, $check->observed());
 
             return;
         }
 
+        $this->clearProblem($problem, $check, $command);
+    }
+
+    /** @param Option<Problem> $problem */
+    private function recordObservation(Option $problem, ProblemObservation $observation): void
+    {
+        $current = $problem->getOrCall(static fn () => Problem::create($observation));
+        $current->recordObservation($observation);
+    }
+
+    /** @param Option<Problem> $problem */
+    private function clearProblem(Option $problem, ProblemCheck $check, ReconcileProblemCommand $command): void
+    {
         if ($problem->isDefined()) {
             $problem->get()->close(ProblemStatus::Cleared, $check->clearedBecause(), $command->scan->now());
         }

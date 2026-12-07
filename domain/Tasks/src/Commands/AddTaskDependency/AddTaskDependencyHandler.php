@@ -13,6 +13,7 @@ use Domain\Tasks\Enums\TaskDependencyChange;
 use Domain\Tasks\Exceptions\TaskDependencyRefused;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Models\TaskDependency;
 use Domain\Tasks\Resolvers\TaskResolver;
 use Domain\Tasks\Support\TaskDependencyGuard;
 use Domain\Tasks\Support\TaskGraphLock;
@@ -45,19 +46,34 @@ final readonly class AddTaskDependencyHandler extends TaskCommandHandler
      * @throws TaskDependencyRefused
      * @throws CrossProjectEdge
      */
-    public function handle(AddTaskDependencyCommand $command): string
+    public function handle(AddTaskDependencyCommand $command): TaskDependency
     {
-        if ($command->dependentTaskId === $command->prerequisiteTaskId) {
-            throw TaskDependencyRefused::onItself($this->task->resolve()->number);
-        }
+        $dependentTaskId = $command->dependentTaskId;
+        $prerequisiteTaskId = $command->prerequisiteTaskId;
 
-        $this->tasks->requireVisible($command->prerequisiteTaskId);
-        [$dependent, $locked] = $this->lock->lock($command->dependentTaskId, $command->prerequisiteTaskId);
-        $prerequisite = $this->rules->assertCanAdd($dependent, $locked, $command->prerequisiteTaskId);
-        $this->assertCanWait($dependent, $prerequisite);
+        $this->assertDistinctTasks($dependentTaskId, $prerequisiteTaskId);
+
+        $this->tasks->requireVisible($prerequisiteTaskId);
+        [$dependent, $locked] = $this->lock->lock($dependentTaskId, $prerequisiteTaskId);
+        $prerequisite = $this->prerequisiteFor($dependent, $locked, $prerequisiteTaskId);
         $actor = $command->actor();
 
         return $this->recordWait($dependent, $prerequisite, $actor);
+    }
+
+    private function assertDistinctTasks(string $dependentTaskId, string $prerequisiteTaskId): void
+    {
+        if ($dependentTaskId === $prerequisiteTaskId) {
+            throw TaskDependencyRefused::onItself($this->task->resolve()->number);
+        }
+    }
+
+    private function prerequisiteFor(Task $dependent, Task|null $locked, string $taskId): Task
+    {
+        $prerequisite = $this->rules->assertCanAdd($dependent, $locked, $taskId);
+        $this->assertCanWait($dependent, $prerequisite);
+
+        return $prerequisite;
     }
 
     private function assertCanWait(Task $dependent, Task $prerequisite): void
@@ -67,11 +83,11 @@ final readonly class AddTaskDependencyHandler extends TaskCommandHandler
         $this->rules->assertNoCycle($dependent, $prerequisite);
     }
 
-    private function recordWait(Task $dependent, Task $prerequisite, ActorReference $actor): string
+    private function recordWait(Task $dependent, Task $prerequisite, ActorReference $actor): TaskDependency
     {
         $wait = $dependent->createTaskDependency($prerequisite, $actor);
         $wait->createTaskDependencyHistory(TaskDependencyChange::Added, $actor, null, null);
 
-        return $wait->getKey();
+        return $wait;
     }
 }

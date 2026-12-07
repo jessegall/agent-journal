@@ -62,19 +62,7 @@ final readonly class EnumSetting implements OptionSetting
     ): self {
         SettingKey::assertValidDeclaration($key, $label);
 
-        $type = Reflector::of($enum);
-
-        if ($type->backingType()->isEmpty()) {
-            throw SettingDeclarationInvalid::notABackedEnum($key);
-        }
-
-        if ($type->asInstance($default)->isEmpty()) {
-            throw SettingDeclarationInvalid::defaultNotAnOption($key);
-        }
-
-        $backing = $type->backingType()->get() === 'int'
-            ? SettingType::Integer
-            : SettingType::String;
+        $backing = self::backingFor($key, $enum, $default);
 
         $options = array_map(fn (BackedEnum $case) => self::choiceOf($case), $enum::cases());
 
@@ -175,5 +163,23 @@ final readonly class EnumSetting implements OptionSetting
         }
 
         return Str::headline($case->name);
+    }
+
+    /** @param class-string<BackedEnum> $enum */
+    private static function backingFor(string $key, string $enum, BackedEnum $default): SettingType
+    {
+        $type = Reflector::of($enum);
+
+        if ($type->backingType()->isEmpty()) {
+            throw SettingDeclarationInvalid::notABackedEnum($key);
+        }
+
+        if ($type->asInstance($default)->isEmpty()) {
+            throw SettingDeclarationInvalid::defaultNotAnOption($key);
+        }
+
+        return $type->backingType()->get() === 'int'
+            ? SettingType::Integer
+            : SettingType::String;
     }
 }

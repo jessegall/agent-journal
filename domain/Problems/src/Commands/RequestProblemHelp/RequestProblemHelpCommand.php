@@ -8,6 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
+use Domain\Problems\Data\ProblemHelpAddress;
 use Domain\Problems\Dtos\ProblemHelpRecipient;
 use Domain\Problems\Dtos\ProblemVersion;
 use Domain\Problems\Policies\ProblemPolicy;
@@ -18,7 +19,7 @@ use Domain\Problems\ProblemCommand;
  * route of the pair conversation the message went to, the same route for a retry of the same request. The target
  * inbox's memberships and the readers of the handoff message are read without row locks.
  *
- * @extends ProblemCommand<string>
+ * @extends ProblemCommand<ProblemHelpAddress>
  */
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]

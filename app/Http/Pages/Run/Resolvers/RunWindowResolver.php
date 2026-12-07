@@ -54,7 +54,7 @@ final class RunWindowResolver extends PageDataResolver
 
         $snapshot = $this->snapshots->snapshot($runId);
         $run = ProcessRun::query()->forActor()->whereKey($snapshot->runId)->firstOrFail();
-        $segments = $run->segments()->limit(self::SHOWN_SEGMENT_LIMIT)->get();
+        $segments = $run->segmentsAtMost(self::SHOWN_SEGMENT_LIMIT);
         $segmentOutputs = $this->outputsBySegment($segments);
 
         $problems = $segments->mapWithKeys($this->problemsKeyedBySegment(...))->all();

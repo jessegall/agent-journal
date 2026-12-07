@@ -6,6 +6,7 @@ namespace Domain\Plans\Commands\RecordPhaseCheck;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Support\Data\RecordIdentity;
 use Domain\Plans\PlanCommand;
 use Domain\Plans\Policies\PlanPolicy;
 
@@ -13,7 +14,7 @@ use Domain\Plans\Policies\PlanPolicy;
  * An agent or a user records the validated result of a check on a phase; only a current receipt newer than the
  * phase's last task change is accepted.
  *
- * @extends PlanCommand<string>
+ * @extends PlanCommand<RecordIdentity>
  */
 #[Authorize(PlanPolicy::class, AccessType::Edit)]
 final readonly class RecordPhaseCheckCommand extends PlanCommand

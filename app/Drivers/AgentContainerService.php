@@ -84,26 +84,21 @@ final readonly class AgentContainerService
      */
     public function exitOf(SessionTurn $turn): Option
     {
-        if ($turn->container_id === null) {
+        $containerId = $turn->container_id;
+
+        if ($containerId === null) {
             return None::create();
         }
 
-        $state = $this->docker->inspectContainer($turn->container_id)->state;
-        $exitCode = $state->endedExitCode();
+        $exitCode = $this->docker->inspectContainer($containerId)->state->endedExitCode();
 
         if ($exitCode->isEmpty()) {
             return None::create();
         }
 
-        if ($exitCode->get() === 0) {
-            return Some::create(RunExit::clean());
-        }
+        $code = $exitCode->get();
 
-        $output = $this->docker->containerLogs($turn->container_id);
-
-        $failure = self::lastLineOf($output);
-
-        return Some::create(RunExit::failed($failure));
+        return $this->recordedExit($containerId, $code);
     }
 
     /**
@@ -114,15 +109,7 @@ final readonly class AgentContainerService
         $live = Option::fromValue($session->liveTurn);
         $starting = $live->filter(self::isStarting(...));
 
-        if ($starting->isDefined()) {
-            $turn = $starting->get();
-            $found = $this->findOwnedTurn($turn);
-
-            if ($found !== null && $found->isRunning()) {
-                $this->locks->assertHeld($session->id);
-                $this->docker->stopContainer($found->id);
-            }
-        }
+        $this->stopStartingContainer($session, $starting);
 
         if ($session->container_id !== null) {
             $this->docker->stopContainer($session->container_id);
@@ -400,5 +387,37 @@ final readonly class AgentContainerService
     private static function isStarting(SessionTurn $turn): bool
     {
         return $turn->launch_claimed_at !== null && $turn->status === SessionTurnStatus::Reserved;
+    }
+
+    /** @return Option<RunExit> */
+    private function recordedExit(string $containerId, int $code): Option
+    {
+        if ($code === 0) {
+            $clean = RunExit::clean();
+
+            return Some::create($clean);
+        }
+
+        $output = $this->docker->containerLogs($containerId);
+
+        $failure = self::lastLineOf($output);
+
+        $exit = RunExit::failed($failure);
+
+        return Some::create($exit);
+    }
+
+    /** @param Option<SessionTurn> $starting */
+    private function stopStartingContainer(AgentSession $session, Option $starting): void
+    {
+        if ($starting->isDefined()) {
+            $turn = $starting->get();
+            $found = $this->findOwnedTurn($turn);
+
+            if ($found !== null && $found->isRunning()) {
+                $this->locks->assertHeld($session->id);
+                $this->docker->stopContainer($found->id);
+            }
+        }
     }
 }

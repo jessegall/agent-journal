@@ -78,8 +78,7 @@ final class ActiveEventUnitRegistry
     public function within(ConnectionInterface $connection, Closure $work, EffectStack $effects): mixed
     {
         $name = self::nameOf($connection);
-        $this->assertNoOverlappingOwner($name);
-        $outer = $this->registrationOf($name);
+        $outer = $this->previousRegistration($name);
         $unit = $this->newUnit();
         $replies = ResultWork::of($unit, $effects);
         $this->open($name, $connection, $unit, $replies);
@@ -188,5 +187,13 @@ final class ActiveEventUnitRegistry
         if ($open !== []) {
             throw OverlappingTransactionOwner::on($name, $open[0]);
         }
+    }
+
+    /** @return Option<array{ConnectionInterface, EventUnit, ResultWork}> */
+    private function previousRegistration(string $name): Option
+    {
+        $this->assertNoOverlappingOwner($name);
+
+        return $this->registrationOf($name);
     }
 }

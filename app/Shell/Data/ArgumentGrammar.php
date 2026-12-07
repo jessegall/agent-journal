@@ -110,55 +110,7 @@ final class ArgumentGrammar extends Data
      */
     public function check(array $words, int $node): array
     {
-        $seen = [];
-        $operandCount = 0;
-        $afterDoubleDash = false;
-
-        for ($index = 0; $index < count($words); $index++) {
-            $text = $words[$index]->literal();
-
-            if ($this->endsOptionsAtDoubleDash && ! $afterDoubleDash && $text === '--') {
-                $afterDoubleDash = true;
-
-                continue;
-            }
-
-            if (! $afterDoubleDash && $this->isOptionWord($text)) {
-                $options = $this->optionsIn((string) $text);
-
-                if ($options === []) {
-                    $problem = AgentText::of('core.shell.option_undeclared', ['option' => $text]);
-
-                    return [new UnresolvedFact(UnresolvedType::UnknownOption, $node, $problem)];
-                }
-
-                $seen = [
-                    ...$seen,
-                    ...$options,
-                ];
-
-                $last = $options[array_key_last($options)];
-                $index += $last->takesNextWord((string) $text) ? 1 : 0;
-
-                continue;
-            }
-
-            if ($operandCount >= count($this->operands) && ! $this->hasRepeatingOperand()) {
-                $problem = $this->problem($text);
-
-                return [new UnresolvedFact(UnresolvedType::UnknownSubcommand, $node, $problem)];
-            }
-
-            $operandCount++;
-        }
-
-        if ($operandCount < $this->minimumOperands) {
-            $problem = AgentText::of('core.shell.operands_required', ['count' => $this->minimumOperands]);
-
-            return [new UnresolvedFact(UnresolvedType::UnknownSubcommand, $node, $problem)];
-        }
-
-        return $this->missingRequired($seen, $node);
+        return $this->unresolvedArguments($words, $node);
     }
 
     /**
@@ -309,5 +261,62 @@ final class ArgumentGrammar extends Data
         }
 
         return AgentText::of('core.shell.operand_refused', ['word' => $text]);
+    }
+
+    /**
+     * @param  list<Word>  $words
+     * @return list<UnresolvedFact>
+     */
+    private function unresolvedArguments(array $words, int $node): array
+    {
+        $seen = [];
+        $operandCount = 0;
+        $afterDoubleDash = false;
+
+        for ($index = 0; $index < count($words); $index++) {
+            $text = $words[$index]->literal();
+
+            if ($this->endsOptionsAtDoubleDash && ! $afterDoubleDash && $text === '--') {
+                $afterDoubleDash = true;
+
+                continue;
+            }
+
+            if (! $afterDoubleDash && $this->isOptionWord($text)) {
+                $options = $this->optionsIn((string) $text);
+
+                if ($options === []) {
+                    $problem = AgentText::of('core.shell.option_undeclared', ['option' => $text]);
+
+                    return [new UnresolvedFact(UnresolvedType::UnknownOption, $node, $problem)];
+                }
+
+                $seen = [
+                    ...$seen,
+                    ...$options,
+                ];
+
+                $last = $options[array_key_last($options)];
+                $index += $last->takesNextWord((string) $text) ? 1 : 0;
+
+                continue;
+            }
+
+            if ($operandCount >= count($this->operands) && ! $this->hasRepeatingOperand()) {
+                $problem = $this->problem($text);
+
+                return [new UnresolvedFact(UnresolvedType::UnknownSubcommand, $node, $problem)];
+            }
+
+            $operandCount++;
+        }
+
+        if ($operandCount < $this->minimumOperands) {
+            $problem = AgentText::of('core.shell.operands_required', ['count' => $this->minimumOperands]);
+
+            return [new UnresolvedFact(UnresolvedType::UnknownSubcommand, $node, $problem)];
+        }
+
+        return $this->missingRequired($seen, $node);
     }
 }

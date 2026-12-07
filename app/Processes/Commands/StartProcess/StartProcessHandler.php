@@ -14,6 +14,7 @@ use App\Processes\Commands\RecordProcessRun\RecordProcessRunCommand;
 use App\Processes\Data\ProcessRefusalData;
 use App\Processes\Data\RecordedProcessRunData;
 use App\Processes\Data\StartedProcess;
+use App\Processes\Dtos\ShellCommand;
 use App\Processes\Dtos\WatchedLine;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Exceptions\StartProcessRefused;
@@ -23,6 +24,8 @@ use App\Resolvers\Processes\ProcessRunResolver;
 use App\Sessions\Contracts\CurrentSession;
 use App\Shell\Commands\ClassifyShellCommand\ClassifyShellCommandCommand;
 use App\Shell\Commands\WriteShellCommandReader\WriteShellCommandReaderCommand;
+use App\Shell\Data\ReaderDefinition;
+use App\Shell\Enums\ShellCommandGroup;
 use App\Support\Syntax\TreeParser;
 use Carbon\CarbonImmutable;
 use Generator;
@@ -59,15 +62,14 @@ final readonly class StartProcessHandler implements CommandHandler
         $watched = $this->watchedLine($command->line);
         $parsed = $this->parser->parse($watched->line, ShellDialect::Bash);
 
+        $group = $command->group;
+
         foreach ($parsed->unknownPrograms() as $program) {
-            yield new ClassifyShellCommandCommand(program: $program, group: $command->group);
+            yield new ClassifyShellCommandCommand(program: $program, group: $group);
         }
 
-        if ($command->reader !== null && $parsed->segments !== []) {
-            $program = $parsed->segments[0]->program;
-
-            yield new ClassifyShellCommandCommand(program: $program, group: $command->group);
-            yield new WriteShellCommandReaderCommand(program: $program, reader: $command->reader);
+        foreach ($this->readerCommands($parsed, $command->reader, $group) as $readerCommand) {
+            yield $readerCommand;
         }
 
         $result = yield from Child::result(new RecordProcessRunCommand(
@@ -90,6 +92,21 @@ final readonly class StartProcessHandler implements CommandHandler
         }
 
         return $this->texts->render('core.processes.pipe_dropped');
+    }
+
+    /** @return list<ClassifyShellCommandCommand|WriteShellCommandReaderCommand> */
+    private function readerCommands(ShellCommand $parsed, ReaderDefinition|null $reader, ShellCommandGroup $group): array
+    {
+        if ($reader === null || $parsed->segments === []) {
+            return [];
+        }
+
+        $program = $parsed->segments[0]->program;
+
+        return [
+            new ClassifyShellCommandCommand(program: $program, group: $group),
+            new WriteShellCommandReaderCommand(program: $program, reader: $reader),
+        ];
     }
 
     private function sessionWithContainer(): AgentSession

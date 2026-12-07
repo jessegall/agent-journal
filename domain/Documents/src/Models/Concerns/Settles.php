@@ -34,8 +34,7 @@ trait Settles
             throw SettlementRefused::settledFor($lastReason);
         }
 
-        $this->attention = AttentionStatus::Settled;
-        $this->saveAndAssert();
+        $this->recordSettlement();
         $this->raise(new RecordSettled($this));
 
         return true;
@@ -47,5 +46,11 @@ trait Settles
     public function isCreatedBy(Actor $actor): bool
     {
         return $this->creator_type === $actor->actorType() && $this->creator_id === $actor->actorId();
+    }
+
+    private function recordSettlement(): void
+    {
+        $this->attention = AttentionStatus::Settled;
+        $this->saveAndAssert();
     }
 }

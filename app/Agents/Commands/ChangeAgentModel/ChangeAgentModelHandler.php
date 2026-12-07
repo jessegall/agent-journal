@@ -56,27 +56,41 @@ final readonly class ChangeAgentModelHandler implements CommandHandler
      */
     public function handle(ChangeAgentModelCommand $command): Generator
     {
+        $session = $this->sessionFor($command);
+
+        $model = $command->model;
+
+        $this->assertModelOffered($session, $model);
+
+        if ($session->model === $model) {
+            return;
+        }
+
+        $session->changeRunSettings($model, $session->effort);
+
+        yield new RestartAgentCommand($session->agent_id, [RestartSetting::Model]);
+    }
+
+    private function sessionFor(ChangeAgentModelCommand $command): AgentSession
+    {
         $live = $this->session->resolve();
 
         if ($live->isEmpty()) {
             throw SessionSettingRefused::sessionEnded($command->sessionId);
         }
 
-        $session = $live->get();
+        return $live->get();
+    }
 
+    private function assertModelOffered(AgentSession $session, string $model): void
+    {
         $driver = $this->drivers->get($session->driver_key);
         $driver->assertChangeableByJournal();
 
-        if (! in_array($command->model, $driver->models(), true)) {
-            throw SessionSettingRefused::notOffered('model', $command->model, $driver->label());
+        $offered = $driver->models();
+
+        if (! in_array($model, $offered, true)) {
+            throw SessionSettingRefused::notOffered('model', $model, $driver->label());
         }
-
-        if ($session->model === $command->model) {
-            return;
-        }
-
-        $session->changeRunSettings($command->model, $session->effort);
-
-        yield new RestartAgentCommand($session->agent_id, [RestartSetting::Model]);
     }
 }

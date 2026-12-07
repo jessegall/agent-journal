@@ -75,17 +75,23 @@ final class Psr4ClassNameReader
                 continue;
             }
 
-            $relativeStart = strlen($folder) + 1;
-            $relativeClass = substr($path, $relativeStart, -4);
-            $class = $namespace.str_replace(DIRECTORY_SEPARATOR, '\\', $relativeClass);
-
-            if (Reflector::exists($class)) {
-                return $class;
-            }
-
-            throw FileOutsideAutoload::missingClass($path, $class);
+            return $this->classUnderRoot($path, $folder, $namespace);
         }
 
         throw FileOutsideAutoload::for($path);
+    }
+
+    /** @return class-string */
+    private function classUnderRoot(string $path, string $folder, string $namespace): string
+    {
+        $relativeStart = strlen($folder) + 1;
+        $relativeClass = substr($path, $relativeStart, -4);
+        $class = $namespace.str_replace(DIRECTORY_SEPARATOR, '\\', $relativeClass);
+
+        if (Reflector::exists($class)) {
+            return $class;
+        }
+
+        throw FileOutsideAutoload::missingClass($path, $class);
     }
 }

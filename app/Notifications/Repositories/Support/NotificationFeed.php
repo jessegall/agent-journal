@@ -123,19 +123,7 @@ final readonly class NotificationFeed
      */
     public function itemsOf(array $receipts): array
     {
-        $idsByKey = [];
-
-        foreach ($receipts as $receipt) {
-            $idsByKey[$receipt->occurrence->target_key][] = $receipt->occurrence->target_id;
-        }
-
-        $links = [];
-
-        foreach ($idsByKey as $key => $ids) {
-            $uniqueIds = array_unique($ids);
-            $targetIds = array_values($uniqueIds);
-            $links[$key] = $this->targets->resolverFor($key)->linksFor($targetIds);
-        }
+        $links = $this->targetLinks($receipts);
 
         $items = [];
 
@@ -164,5 +152,28 @@ final readonly class NotificationFeed
         }
 
         return NotificationCursor::at($scope->id, $last->sequence)->text();
+    }
+
+    /**
+     * @param  list<NotificationReceipt>  $receipts
+     * @return array<string, array<int|string, NotificationLink>>
+     */
+    private function targetLinks(array $receipts): array
+    {
+        $idsByKey = [];
+
+        foreach ($receipts as $receipt) {
+            $idsByKey[$receipt->occurrence->target_key][] = $receipt->occurrence->target_id;
+        }
+
+        $links = [];
+
+        foreach ($idsByKey as $key => $ids) {
+            $uniqueIds = array_unique($ids);
+            $targetIds = array_values($uniqueIds);
+            $links[$key] = $this->targets->resolverFor($key)->linksFor($targetIds);
+        }
+
+        return $links;
     }
 }

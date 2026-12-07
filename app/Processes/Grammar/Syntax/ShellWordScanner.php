@@ -36,18 +36,7 @@ final readonly class ShellWordScanner
 
         $word = $this->readWord($cursor);
 
-        $cursor->hereDocuments->takeDelimiter(count($cursor->tokens()) - 1);
-
-        $literal = $word->literal();
-        $isPlain = count($word->segments) === 1 && $word->segments[0]->type === WordSegmentType::Literal;
-
-        $type = match (true) {
-            $isPlain && $literal === '{' => TokenType::OpenBrace,
-            $isPlain && $literal === '}' => TokenType::CloseBrace,
-            default => TokenType::Word,
-        };
-
-        $cursor->append(new Token($type, new SourceRange($start, $cursor->position), word: $word));
+        $this->appendWord($cursor, $word, $start);
     }
 
     /**
@@ -310,5 +299,22 @@ final readonly class ShellWordScanner
         }
 
         return $this->expansions->read($cursor);
+    }
+
+    private function appendWord(LexerCursor $cursor, Word $word, int $start): void
+    {
+        $tokens = $cursor->tokens();
+        $cursor->hereDocuments->takeDelimiter(count($tokens) - 1);
+
+        $literal = $word->literal();
+        $isPlain = count($word->segments) === 1 && $word->segments[0]->type === WordSegmentType::Literal;
+
+        $type = match (true) {
+            $isPlain && $literal === '{' => TokenType::OpenBrace,
+            $isPlain && $literal === '}' => TokenType::CloseBrace,
+            default => TokenType::Word,
+        };
+
+        $cursor->append(new Token($type, new SourceRange($start, $cursor->position), word: $word));
     }
 }

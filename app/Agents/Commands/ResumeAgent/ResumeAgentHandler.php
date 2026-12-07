@@ -55,24 +55,21 @@ final readonly class ResumeAgentHandler implements CommandHandler
      */
     public function handle(ResumeAgentCommand $command): \Generator
     {
-        $request = $command->request;
         $found = $this->session->running()->resolve();
 
         if ($found->isDefined()) {
-            $live = $found->get();
-
-            return $request->inSession($live);
+            return $command->request->inSession($found->get());
         }
 
-        $found = $this->session->resolve();
+        $session = $this->session->resolve();
         $agent = $this->agent->resolve();
 
-        if ($found->isEmpty() || $agent->isRetired()) {
-            return $request;
+        if ($session->isEmpty() || $agent->isRetired()) {
+            return $command->request;
         }
 
-        $sessionId = yield from Child::result(new OpenSessionCommand($agent->id, $found->get()->options));
+        $opened = yield from Child::result(new OpenSessionCommand($agent->id, $session->get()->options));
 
-        return $request->inSession(AgentSessionResolver::one($sessionId)->resolve());
+        return $command->request->inSession(AgentSessionResolver::one($opened->id)->resolve());
     }
 }

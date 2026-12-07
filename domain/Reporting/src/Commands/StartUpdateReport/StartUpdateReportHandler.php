@@ -27,15 +27,15 @@ final readonly class StartUpdateReportHandler extends ReportingCommandHandler
     ) {}
 
     /**
-     * @return Generator<int, StartAgentCommand|OpenInboxCommand|SendMessageCommand, string, string>
+     * @return Generator<int, StartAgentCommand|OpenInboxCommand|SendMessageCommand, mixed, ReporterRun>
      */
     public function handle(StartUpdateReportCommand $command): Generator
     {
         $window = $this->start->window();
 
-        $agentId = yield from Child::result(new StartAgentCommand($this->start->agent()));
+        $agent = yield from Child::result(new StartAgentCommand($this->start->agent()));
 
-        $reporter = ActorReference::forAgent($agentId);
+        $reporter = ActorReference::forAgent($agent->id);
         $run = ReporterRun::create($reporter, $window->from, $window->until);
 
         $job = $this->jobFor($window);
@@ -46,7 +46,7 @@ final readonly class StartUpdateReportHandler extends ReportingCommandHandler
 
         yield new SendMessageCommand($inboxId, $job);
 
-        return $run->id;
+        return $run;
     }
 
     private function jobFor(ReporterWindow $window): string

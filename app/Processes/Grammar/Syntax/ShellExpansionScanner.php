@@ -35,15 +35,11 @@ final readonly class ShellExpansionScanner
             return $this->readAnsiQuote($cursor, $start);
         }
 
-        if ($next === '(') {
-            return $this->readBalanced($cursor, 'a command substitution');
-        }
-
-        if ($next === '{') {
-            return $this->readBraced($cursor, $start);
-        }
-
-        return $this->readName($cursor, $start, $next);
+        return match ($next) {
+            '(' => $this->readBalanced($cursor, 'a command substitution'),
+            '{' => $this->readBraced($cursor, $start),
+            default => $this->readName($cursor, $start, $next),
+        };
     }
 
     /**
@@ -56,73 +52,12 @@ final readonly class ShellExpansionScanner
     {
         $start = $cursor->position;
         $contentStart = $start + 2;
-        $depth = 1;
-        $index = $contentStart;
-        $length = strlen($cursor->source);
+        $close = $this->balancedEnd($cursor, $start, $contentStart, $what);
+        $cursor->position = $close + 1;
+        $text = substr($cursor->source, $contentStart, $close - $contentStart);
+        $range = new SourceRange($start, $cursor->position);
 
-        while ($index < $length) {
-            $cursor->assertWithinBudget();
-            $character = $cursor->source[$index];
-
-            if ($character === '\\') {
-                $index += 2;
-
-                continue;
-            }
-
-            if ($character === '$' && $cursor->at($index + 1) === "'") {
-                $index = $this->closingQuote($cursor, "'", $index + 2, $start, $what) + 1;
-
-                continue;
-            }
-
-            if ($character === "'") {
-                $close = strpos($cursor->source, "'", $index + 1);
-
-                if ($close === false) {
-                    throw ShellLineUnreadable::unfinished($what, $start);
-                }
-
-                $index = $close + 1;
-
-                continue;
-            }
-
-            if ($character === '"' || $character === '`') {
-                $index = $this->closingQuote($cursor, $character, $index + 1, $start, $what) + 1;
-
-                continue;
-            }
-
-            if ($character === '<' && $cursor->at($index + 1) === '<') {
-                $index = $this->pastInputRedirect($cursor, $index, $start, $what);
-
-                continue;
-            }
-
-            if ($character === 'c' && $this->startsWord($cursor, $index, 'case')) {
-                $index = $this->pastNestedCase($cursor, $index, $start, $what);
-
-                continue;
-            }
-
-            if ($character === '(') {
-                $depth++;
-            } elseif ($character === ')' && --$depth === 0) {
-                $cursor->position = $index + 1;
-                $text = substr($cursor->source, $contentStart, $index - $contentStart);
-
-                return new WordSegment(
-                    WordSegmentType::Expansion,
-                    $text,
-                    new SourceRange($start, $cursor->position),
-                );
-            }
-
-            $index++;
-        }
-
-        throw ShellLineUnreadable::unfinished($what, $start);
+        return new WordSegment(WordSegmentType::Expansion, $text, $range);
     }
 
     /**
@@ -211,24 +146,9 @@ final readonly class ShellExpansionScanner
      */
     public function closingQuote(LexerCursor $cursor, string $quote, int $index, int $start, string $what): int
     {
-        $position = $index;
-        $length = strlen($cursor->source);
+        $position = $this->findClosingQuote($cursor->source, $quote, $index);
 
-        while ($position < $length) {
-            if ($cursor->source[$position] === '\\') {
-                $position += 2;
-
-                continue;
-            }
-
-            if ($cursor->source[$position] === $quote) {
-                return $position;
-            }
-
-            $position++;
-        }
-
-        throw ShellLineUnreadable::unfinished($what, $start);
+        return $position ?? throw ShellLineUnreadable::unfinished($what, $start);
     }
 
     /**
@@ -436,5 +356,91 @@ final readonly class ShellExpansionScanner
             $text,
             new SourceRange($start, $cursor->position),
         );
+    }
+
+    private function findClosingQuote(string $source, string $quote, int $index): int|null
+    {
+        $position = $index;
+        $length = strlen($source);
+
+        while ($position < $length) {
+            if ($source[$position] === '\\') {
+                $position += 2;
+
+                continue;
+            }
+
+            if ($source[$position] === $quote) {
+                return $position;
+            }
+
+            $position++;
+        }
+
+        return null;
+    }
+
+    private function balancedEnd(LexerCursor $cursor, int $start, int $contentStart, string $what): int
+    {
+        $depth = 1;
+        $index = $contentStart;
+        $length = strlen($cursor->source);
+
+        while ($index < $length) {
+            $cursor->assertWithinBudget();
+            $character = $cursor->source[$index];
+
+            if ($character === '\\') {
+                $index += 2;
+
+                continue;
+            }
+
+            if ($character === '$' && $cursor->at($index + 1) === "'") {
+                $index = $this->closingQuote($cursor, "'", $index + 2, $start, $what) + 1;
+
+                continue;
+            }
+
+            if ($character === "'") {
+                $close = strpos($cursor->source, "'", $index + 1);
+
+                if ($close === false) {
+                    throw ShellLineUnreadable::unfinished($what, $start);
+                }
+
+                $index = $close + 1;
+
+                continue;
+            }
+
+            if ($character === '"' || $character === '`') {
+                $index = $this->closingQuote($cursor, $character, $index + 1, $start, $what) + 1;
+
+                continue;
+            }
+
+            if ($character === '<' && $cursor->at($index + 1) === '<') {
+                $index = $this->pastInputRedirect($cursor, $index, $start, $what);
+
+                continue;
+            }
+
+            if ($character === 'c' && $this->startsWord($cursor, $index, 'case')) {
+                $index = $this->pastNestedCase($cursor, $index, $start, $what);
+
+                continue;
+            }
+
+            if ($character === '(') {
+                $depth++;
+            } elseif ($character === ')' && --$depth === 0) {
+                return $index;
+            }
+
+            $index++;
+        }
+
+        throw ShellLineUnreadable::unfinished($what, $start);
     }
 }

@@ -44,21 +44,7 @@ final readonly class SummaryDockable implements Dockable
     public function composeDockCard(CardContext $context): DockCard
     {
         $header = new DockHeader($this->summary->title, $this->icon, $this->state(), $this->details());
-        $elements = [];
-
-        foreach ($this->summary->lines as $line) {
-            $elements[] = self::line($line);
-        }
-
-        $progress = $this->summary->progress;
-
-        if ($progress !== null) {
-            $elements[] = new CountedProgress('progress', $progress->finished, $progress->total);
-        }
-
-        foreach ($this->openPage($context) as $permitted) {
-            $elements[] = new Button('open', 'Open', Emphasis::Primary, $permitted);
-        }
+        $elements = $this->elementsFor($context);
 
         return DockCard::ofElements($header, ...$elements);
     }
@@ -132,5 +118,27 @@ final readonly class SummaryDockable implements Dockable
     private static function label(string $key, RecordStanding $standing): StateLabel
     {
         return new StateLabel($key, $standing->word, $standing->tone);
+    }
+
+    /** @return list<DockElement> */
+    private function elementsFor(CardContext $context): array
+    {
+        $elements = [];
+
+        foreach ($this->summary->lines as $line) {
+            $elements[] = self::line($line);
+        }
+
+        $progress = $this->summary->progress;
+
+        if ($progress !== null) {
+            $elements[] = new CountedProgress('progress', $progress->finished, $progress->total);
+        }
+
+        foreach ($this->openPage($context) as $permitted) {
+            $elements[] = new Button('open', 'Open', Emphasis::Primary, $permitted);
+        }
+
+        return $elements;
     }
 }

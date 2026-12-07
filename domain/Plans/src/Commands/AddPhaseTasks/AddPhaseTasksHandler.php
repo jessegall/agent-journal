@@ -37,12 +37,14 @@ final readonly class AddPhaseTasksHandler extends PlanCommandHandler
     public function handle(AddPhaseTasksCommand $command): void
     {
         $phase = $this->phase->resolve();
-        $this->tasks->requireAllVisibleBeside($command->taskIds, $phase);
+        $taskIds = $command->taskIds;
+
+        $this->tasks->requireAllVisibleBeside($taskIds, $phase);
 
         $this->structure->addTasksAtRevision(
             $phase,
             $command->expectedRevision,
-            $command->taskIds,
+            $taskIds,
         );
     }
 }

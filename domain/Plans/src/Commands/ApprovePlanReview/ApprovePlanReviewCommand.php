@@ -7,6 +7,7 @@ namespace Domain\Plans\Commands\ApprovePlanReview;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
+use App\Support\Data\RecordIdentity;
 use Domain\Plans\PlanCommand;
 use Domain\Plans\Policies\PlanPolicy;
 
@@ -15,7 +16,7 @@ use Domain\Plans\Policies\PlanPolicy;
  * plan is Planned again and starting it stays a separate action. A repeat under the same key returns the first
  * receipt.
  *
- * @extends PlanCommand<string>
+ * @extends PlanCommand<RecordIdentity>
  */
 #[Authorize(PlanPolicy::class, AccessType::Admin)]
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]

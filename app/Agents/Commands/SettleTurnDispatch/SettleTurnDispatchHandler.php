@@ -53,6 +53,11 @@ final readonly class SettleTurnDispatchHandler implements CommandHandler
 
         $dispatch = $found->get();
 
+        $this->settle($dispatch);
+    }
+
+    private function settle(TurnDispatch $dispatch): void
+    {
         $turn = Option::fromValue($dispatch->turn);
         $reserved = $turn->filter(static fn (SessionTurn $started) => $started->isReserved());
 

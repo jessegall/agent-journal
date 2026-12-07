@@ -131,24 +131,7 @@ final readonly class MarkdownText
      */
     public function sectionsAtPath(array $path): array
     {
-        $found = [];
-        $open = [];
-
-        foreach ($this->sections as $section) {
-            if ($section->level === 0) {
-                continue;
-            }
-
-            while ($open !== [] && $open[array_key_last($open)]->level >= $section->level) {
-                array_pop($open);
-            }
-
-            $open[] = $section;
-
-            if (array_map(fn (Section $heading) => $heading->heading, $open) === $path) {
-                $found[] = $section;
-            }
-        }
+        $found = $this->findSectionsAtPath($path);
 
         return $found;
     }
@@ -214,19 +197,9 @@ final readonly class MarkdownText
         $lines = explode("\n", $this->text);
         $section = $this->selectedSection($selection);
         $first = $section->firstLine ?? $selection->firstLine ?? 1;
-        $last = min(count($lines), $section->lastLine ?? $selection->lastLine ?? count($lines));
-        $numbered = [];
-
-        for ($number = $first; $number <= $last; $number++) {
-            $line = $lines[$number - 1];
-
-            $kept = (! $selection->bullets || preg_match('/^\s*([-*+]|\d+[.)])\s/', $line) === 1)
-                && ($selection->words === null || mb_stripos($line, $selection->words) !== false);
-
-            if ($kept) {
-                $numbered[$number] = $selection->isFiltered() ? "{$number}: {$line}" : $line;
-            }
-        }
+        $length = count($lines);
+        $last = min($length, $section->lastLine ?? $selection->lastLine ?? $length);
+        $numbered = $this->excerptLines($lines, $first, $last, $selection);
 
         return self::bounded($numbered, $first, $last, $selection->isWholeText);
     }
@@ -648,5 +621,55 @@ final readonly class MarkdownText
         );
 
         return $lines;
+    }
+
+    /**
+     * @param  list<string>  $lines
+     * @return array<int, string>
+     */
+    private function excerptLines(array $lines, int $first, int $last, TextSelection $selection): array
+    {
+        $numbered = [];
+
+        for ($number = $first; $number <= $last; $number++) {
+            $line = $lines[$number - 1];
+
+            $kept = (! $selection->bullets || preg_match('/^\s*([-*+]|\d+[.)])\s/', $line) === 1)
+                && ($selection->words === null || mb_stripos($line, $selection->words) !== false);
+
+            if ($kept) {
+                $numbered[$number] = $selection->isFiltered() ? "{$number}: {$line}" : $line;
+            }
+        }
+
+        return $numbered;
+    }
+
+    /**
+     * @param  list<string>  $path
+     * @return list<Section>
+     */
+    private function findSectionsAtPath(array $path): array
+    {
+        $found = [];
+        $open = [];
+
+        foreach ($this->sections as $section) {
+            if ($section->level === 0) {
+                continue;
+            }
+
+            while ($open !== [] && $open[array_key_last($open)]->level >= $section->level) {
+                array_pop($open);
+            }
+
+            $open[] = $section;
+
+            if (array_map(fn (Section $heading) => $heading->heading, $open) === $path) {
+                $found[] = $section;
+            }
+        }
+
+        return $found;
     }
 }

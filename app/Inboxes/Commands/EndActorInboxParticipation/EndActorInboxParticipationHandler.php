@@ -23,8 +23,10 @@ final readonly class EndActorInboxParticipationHandler implements CommandHandler
      */
     public function handle(EndActorInboxParticipationCommand $command): Generator
     {
-        foreach ($this->departures->inboxesOf($command->actor) as $inboxId) {
-            yield new RemoveInboxMembersCommand($inboxId, [$command->actor]);
+        $actor = $command->actor;
+
+        foreach ($this->departures->inboxesOf($actor) as $inboxId) {
+            yield new RemoveInboxMembersCommand($inboxId, [$actor]);
         }
     }
 }

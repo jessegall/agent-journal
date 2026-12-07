@@ -109,16 +109,7 @@ final readonly class WatchedProcessService
 
         $run = $this->run->forAnyoneWithId($runId)->one()->resolve();
 
-        $command = $run->plan->watchedCommand();
-        $report = $this->queueReport($run, $command);
-
-        if ($run->refresh()->isStopRequested()) {
-            $report->stoppedBeforeStart($run);
-
-            return;
-        }
-
-        $this->watchExec($run, $command, $report);
+        $this->superviseClaimedRun($run);
     }
 
     private function awaitWorkContainer(ProcessRun $run, WatchedRunReport $report): string|null
@@ -275,5 +266,19 @@ final readonly class WatchedProcessService
         }
 
         $report->ended($this->endOf($execId), $isDrained);
+    }
+
+    private function superviseClaimedRun(ProcessRun $run): void
+    {
+        $command = $run->plan->watchedCommand();
+        $report = $this->queueReport($run, $command);
+
+        if ($run->refresh()->isStopRequested()) {
+            $report->stoppedBeforeStart($run);
+
+            return;
+        }
+
+        $this->watchExec($run, $command, $report);
     }
 }

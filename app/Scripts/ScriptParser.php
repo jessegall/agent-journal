@@ -42,11 +42,7 @@ final readonly class ScriptParser
             $line = $cursor->current();
             $handler = $this->handler($cursor, $line);
 
-            if (isset($handlers[$handler->trigger->token])) {
-                throw ScriptSyntaxError::at(DiagnosticCode::DuplicateHandler, $line->source, 'Duplicate handler.');
-            }
-
-            $handlers[$handler->trigger->token] = $handler;
+            $this->addHandler($handlers, $handler, $line);
         }
 
         return array_values($handlers);
@@ -246,5 +242,15 @@ final readonly class ScriptParser
             'Invalid operand.',
             $expected,
         );
+    }
+
+    /** @param array<string, ParsedHandler> $handlers */
+    private function addHandler(array &$handlers, ParsedHandler $handler, ScriptLine $line): void
+    {
+        if (isset($handlers[$handler->trigger->token])) {
+            throw ScriptSyntaxError::at(DiagnosticCode::DuplicateHandler, $line->source, 'Duplicate handler.');
+        }
+
+        $handlers[$handler->trigger->token] = $handler;
     }
 }

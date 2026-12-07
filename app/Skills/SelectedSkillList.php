@@ -24,22 +24,8 @@ final readonly class SelectedSkillList
     public function select(array $skills, SkillRecipient $recipient): SkillSelection
     {
         $availability = $recipient->profile->availability;
-        $selected = [];
-        $excluded = [];
 
-        foreach ($skills as $skill) {
-            $evaluation = $skill->condition->evaluate($recipient);
-
-            $reason = $this->reason($evaluation, $availability, $skill);
-
-            if ($reason === null) {
-                $selected[] = $skill;
-            } else {
-                $excluded[$skill->key->key] = new ExcludedSkill($skill->key, $reason);
-            }
-        }
-
-        return new SkillSelection($selected, array_values($excluded), $this->digestOf($selected, $recipient));
+        return $this->selectForAvailability($skills, $recipient, $availability);
     }
 
     /**
@@ -73,5 +59,26 @@ final readonly class SelectedSkillList
         }
 
         return $availability->exclusionOf($skill->key);
+    }
+
+    /** @param list<SkillEntry> $skills */
+    private function selectForAvailability(array $skills, SkillRecipient $recipient, SkillAvailability $availability): SkillSelection
+    {
+        $selected = [];
+        $excluded = [];
+
+        foreach ($skills as $skill) {
+            $evaluation = $skill->condition->evaluate($recipient);
+
+            $reason = $this->reason($evaluation, $availability, $skill);
+
+            if ($reason === null) {
+                $selected[] = $skill;
+            } else {
+                $excluded[$skill->key->key] = new ExcludedSkill($skill->key, $reason);
+            }
+        }
+
+        return new SkillSelection($selected, array_values($excluded), $this->digestOf($selected, $recipient));
     }
 }

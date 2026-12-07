@@ -114,7 +114,9 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
             return None::create();
         }
 
-        if ($operation->type === GatewayOperationType::Close && $running->isEmpty()) {
+        $type = $operation->type;
+
+        if ($type === GatewayOperationType::Close && $running->isEmpty()) {
             $operation->finish(GatewayOutcome::Succeeded);
 
             return None::create();
@@ -124,13 +126,13 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
             fn () => $this->newEndpointOf($configuration, $runId),
         );
 
-        if ($operation->type === GatewayOperationType::Close) {
+        if ($type === GatewayOperationType::Close) {
             $endpoint->moveTo(GatewayEndpointStatus::Closing);
         }
 
         $claim = $operation->claimFor($runId, $endpoint, $configuration->to_configuration);
 
-        return Some::create(new ClaimedGatewayOperation($operation->type, $claim));
+        return Some::create(new ClaimedGatewayOperation($type, $claim));
     }
 
     /**

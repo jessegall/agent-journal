@@ -52,29 +52,8 @@ final readonly class PhaseTiming implements VerificationTiming
         }
 
         $holder = AssigneeIdentity::of($this->actors->actor());
-        $afterId = null;
 
-        do {
-            $page = $this->assignments->recordIdsFor(
-                Plan::linkType(),
-                $holder,
-                new IdListPage($afterId, IdListPage::LARGEST_LIMIT),
-            );
-
-            $started = $this->plan->startedAmong($page->ids)->many()->resolve();
-
-            foreach ($started as $plan) {
-                $verdict = $this->verdictOf($plan);
-
-                if (! $verdict->isAllowed()) {
-                    return $verdict;
-                }
-            }
-
-            $afterId = $page->nextAfterId;
-        } while ($afterId !== null);
-
-        return TimingVerdict::allowed();
+        return $this->timingFor($holder);
     }
 
     /**
@@ -134,5 +113,32 @@ final readonly class PhaseTiming implements VerificationTiming
         $numbers = array_values(array_map(fn (TaskSummary $task) => $task->number, $holding));
 
         return TimingVerdict::refused($planNumber, $phaseNumber, $numbers);
+    }
+
+    private function timingFor(AssigneeIdentity $holder): TimingVerdict
+    {
+        $afterId = null;
+
+        do {
+            $page = $this->assignments->recordIdsFor(
+                Plan::linkType(),
+                $holder,
+                new IdListPage($afterId, IdListPage::LARGEST_LIMIT),
+            );
+
+            $started = $this->plan->startedAmong($page->ids)->many()->resolve();
+
+            foreach ($started as $plan) {
+                $verdict = $this->verdictOf($plan);
+
+                if (! $verdict->isAllowed()) {
+                    return $verdict;
+                }
+            }
+
+            $afterId = $page->nextAfterId;
+        } while ($afterId !== null);
+
+        return TimingVerdict::allowed();
     }
 }

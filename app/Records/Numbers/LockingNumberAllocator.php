@@ -9,6 +9,7 @@ use App\Bus\OutsideCommandAllowance;
 use App\Records\Contracts\Numbered;
 use App\Records\Exceptions\NumberHolderUnsaved;
 use App\Records\Models\NumberGroup;
+use App\Support\Eloquent\Contracts\LockingModel;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -37,6 +38,13 @@ final readonly class LockingNumberAllocator
             throw NumberHolderUnsaved::for($record);
         }
 
+        $this->assignNextNumber($record, $holder);
+    }
+
+    private function assignNextNumber(
+        Model&Numbered $record,
+        Model&LockingModel $holder,
+    ): void {
         $holder::locked()->whereKey($holder->getKey())->sole();
 
         $group = NumberGroup::createForHolder(
@@ -45,6 +53,7 @@ final readonly class LockingNumberAllocator
             $record->getMorphClass(),
         );
 
-        $record->assignNumber($group->id, $group->takeNumber());
+        $number = $group->takeNumber();
+        $record->assignNumber($group->id, $number);
     }
 }

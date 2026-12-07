@@ -40,6 +40,22 @@ final class ProvisionOwnerCommand extends Command
             return self::FAILURE;
         }
 
+        return $this->provisionOwner($commands, $email, $password);
+    }
+
+    /**
+     * The password from the command's input stream: the one a caller handed the console input, or the process's own.
+     */
+    private function readPassword(): string
+    {
+        $stream = $this->input instanceof StreamableInputInterface ? $this->input->getStream() : null;
+        $input = (string) stream_get_contents($stream ?? STDIN);
+
+        return rtrim($input, "\r\n");
+    }
+
+    private function provisionOwner(JournalCommandDispatcher $commands, string $email, string $password): int
+    {
         $provisioned = $commands->runAsJournal(
             CommandEntry::HostControl,
             'installation owner',
@@ -55,16 +71,5 @@ final class ProvisionOwnerCommand extends Command
         }
 
         return self::SUCCESS;
-    }
-
-    /**
-     * The password from the command's input stream: the one a caller handed the console input, or the process's own.
-     */
-    private function readPassword(): string
-    {
-        $stream = $this->input instanceof StreamableInputInterface ? $this->input->getStream() : null;
-        $input = (string) stream_get_contents($stream ?? STDIN);
-
-        return rtrim($input, "\r\n");
     }
 }

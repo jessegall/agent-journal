@@ -8,11 +8,12 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Processes\Policies\ProcessPolicy;
 use App\Shell\ShellCommand;
+use App\Support\Data\RecordIdentity;
 
 /**
  * A project owner activates one installed module's rule bundle at the exact version and digest they reviewed.
  *
- * @extends ShellCommand<string>
+ * @extends ShellCommand<RecordIdentity>
  */
 #[Authorize(ProcessPolicy::class, AccessType::AdministerProcesses)]
 final readonly class ApproveRuleBundleCommand extends ShellCommand
