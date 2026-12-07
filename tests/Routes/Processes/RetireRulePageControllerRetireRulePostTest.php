@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Processes;
 
+use App\Support\Data\RecordIdentity;
 use App\Shell\Commands\RetireShellRule\RetireShellRuleCommand;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -31,7 +32,7 @@ final class RetireRulePageControllerRetireRulePostTest extends GuardedRouteEntry
                 'expected_revision' => 2,
                 'reason' => 'It lets too much through.',
             ])
-            ->reply(RetireShellRuleCommand::class, $ruleId)
+            ->reply(RetireShellRuleCommand::class, new RecordIdentity('core.shell.classification-rule', $ruleId))
             ->expects(RetireShellRuleCommand::class, [
                 'classificationRuleId' => $ruleId,
                 'expectedRevision' => 2,

@@ -80,8 +80,8 @@ final class ApprovePlanReviewTest extends TestCase
 
         $key = (string) Str::uuid();
 
-        $first = $this->journal->run(new ApprovePlanReviewCommand($this->plan->id, 1, $key), $key)->get();
-        $again = $this->journal->run(new ApprovePlanReviewCommand($this->plan->id, 1, $key), $key)->get();
+        $first = $this->journal->run(new ApprovePlanReviewCommand($this->plan->id, 1, $key), $key)->get()->id;
+        $again = $this->journal->run(new ApprovePlanReviewCommand($this->plan->id, 1, $key), $key)->get()->id;
 
         $this->assertSame($first, $again);
         $review = PlanReviewEdition::query()->whereKey($first)->sole();

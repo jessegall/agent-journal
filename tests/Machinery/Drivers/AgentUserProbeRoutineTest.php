@@ -156,7 +156,7 @@ final class AgentUserProbeRoutineTest extends TestCase
     private function begin(): SignInAttempt
     {
         $command = new StartSignInCommand(DriverKey::fromString('claude'), SignInMethod::ProviderToken);
-        $attempt = $this->journal->owner()->asOwner($command)->get();
+        $attempt = $this->journal->owner()->asOwner($command)->get()->id;
 
         return SignInAttemptResolver::one($attempt)->resolve();
     }

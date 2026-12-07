@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Processes;
 
+use App\Support\Data\RecordIdentity;
 use App\Shell\Commands\ApproveRuleBundle\ApproveRuleBundleCommand;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -32,7 +33,7 @@ final class ApproveBundlePageControllerApproveRuleBundlePostTest extends Guarded
                 'version' => '1.0.0',
                 'digest' => $digest,
             ])
-            ->reply(ApproveRuleBundleCommand::class, strtolower((string) Str::ulid()))
+            ->reply(ApproveRuleBundleCommand::class, new RecordIdentity('core.shell.module-rule-bundle', strtolower((string) Str::ulid())))
             ->expects(ApproveRuleBundleCommand::class, [
                 'module' => 'acme',
                 'version' => '1.0.0',

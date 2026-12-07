@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\StartAgent;
 
+use App\Support\Data\RecordIdentity;
 use App\Agents\AgentCommand;
 use App\Agents\AgentCreationAccess;
 use App\Agents\Dtos\AgentStart;
@@ -17,7 +18,7 @@ use App\Bus\Attributes\ReadsOneSnapshot;
  * first message it is sent. An agent that starts one becomes its parent. The result is the new agent's id. The caller's
  * live session and account, and the profile used for the start, are read without locks.
  *
- * @extends AgentCommand<string>
+ * @extends AgentCommand<RecordIdentity>
  */
 #[ReadsOneSnapshot]
 #[Authorize(AgentPolicy::class, AccessType::Create, AgentCreationAccess::class)]

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Mcp;
 
+use App\Support\Data\RecordIdentity;
 use App\Mcp\Tools\ShellRequestSampleTool;
 use App\Shell\Commands\StartSample\StartSampleCommand;
 use Illuminate\Support\Str;
@@ -28,7 +29,7 @@ final class ShellRequestSampleToolTest extends McpToolEntryTestCase
 
         return ToolCall::by($start)
             ->arguments(['request' => $request, 'permit' => 'permit-1', 'request_key' => 'sample-1'])
-            ->reply(StartSampleCommand::class, Str::ulid())
+            ->reply(StartSampleCommand::class, new RecordIdentity('core.processes.process-run', (string) Str::ulid()))
             ->expects(StartSampleCommand::class, [
                 'shellRequestId' => $request,
                 'permitId' => 'permit-1',

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Routes;
 
+use App\Support\Data\RecordIdentity;
 use Domain\Plans\Commands\ApprovePlanReview\ApprovePlanReviewCommand;
 use Domain\Plans\PlansDomain;
 use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
@@ -34,7 +35,7 @@ final class ApprovePlanReviewPageControllerApproveReviewPostTest extends Guarded
             ->parameters(['plan' => $plan->number])
             ->headers(['Idempotency-Key' => 'review-1'])
             ->payload(['edition' => 1])
-            ->reply(ApprovePlanReviewCommand::class, Str::ulid())
+            ->reply(ApprovePlanReviewCommand::class, new RecordIdentity('plans.plan-review-edition', (string) Str::ulid()))
             ->expects(ApprovePlanReviewCommand::class, [
                 'planId' => $plan->id,
                 'editionNumber' => 1,

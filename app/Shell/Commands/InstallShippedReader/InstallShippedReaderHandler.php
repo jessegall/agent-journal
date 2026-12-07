@@ -69,7 +69,7 @@ final readonly class InstallShippedReaderHandler implements CommandHandler
         $reader = $command->reader;
         $bindingDigest = hash('sha256', $reader->invocation);
 
-        $requestId = yield from Child::result(new OpenShellRequestCommand(
+        $request = yield from Child::result(new OpenShellRequestCommand(
             operation: $reader->invocation,
             bindingDigest: $bindingDigest,
             line: $reader->invocation,
@@ -77,6 +77,7 @@ final readonly class InstallShippedReaderHandler implements CommandHandler
             reason: RequestPauseReason::ReaderRequired,
         ));
 
+        $requestId = $request->id;
         $draftKey = "shipped-{$reader->tool}-{$reader->version}";
 
         yield new ProposeShellRuleCommand($requestId, $draftKey, $reader->proposalReplacing($core));
@@ -85,19 +86,20 @@ final readonly class InstallShippedReaderHandler implements CommandHandler
 
         foreach ($reader->samples() as $sample) {
             if ($sample->provesABranch()) {
-                $runs[] = yield from Child::result(new RecordShippedSampleCommand($requestId, $reader, $sample));
+                $run = yield from Child::result(new RecordShippedSampleCommand($requestId, $reader, $sample));
+                $runs[] = $run->id;
             }
         }
 
         $revision = yield from Child::result(
             new ProposeReaderCommand($requestId, declarationRevision: 1, definition: $reader->reader),
         );
-        $proofId = yield from Child::result(new ProveReaderCommand($requestId, $revision->id, $runs));
+        $proof = yield from Child::result(new ProveReaderCommand($requestId, $revision->id, $runs));
 
         $proposal = $this->proposal->forShellRequest($requestId)->one()->resolve();
 
         if ($proposal->status !== ProposalStatus::Approved) {
-            $approvedReader = ReaderApproval::from(['reader_revision_id' => $revision->id, 'proof_id' => $proofId]);
+            $approvedReader = ReaderApproval::from(['reader_revision_id' => $revision->id, 'proof_id' => $proof->id]);
             $approval = new OwnerApproval(1, 0, [$approvedReader], 'Core ships this reader.');
 
             yield new ApproveRuleProposalCommand($proposal->id, $approval);

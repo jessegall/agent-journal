@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
+use App\Support\Data\RecordIdentity;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArgumentSet;
@@ -45,12 +46,12 @@ final class ShellCommandWriteReaderTool extends JournalWriteTool
     }
 
     /**
-     * @param  Option<string>  $replied
+     * @param  Option<RecordIdentity>  $replied
      */
     protected function present(Option $replied): ToolResult
     {
-        $reply = $replied->get();
+        $classification = $replied->get();
 
-        return ToolResult::succeeded(['classification' => $reply]);
+        return ToolResult::succeeded(['classification' => $classification->id]);
     }
 }

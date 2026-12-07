@@ -60,11 +60,11 @@ final class RecordPhaseCheckTest extends TestCase
         $first = $this->journal->runAsStart(
             $this->start,
             new RecordPhaseCheckCommand($this->phase->id, $receipt),
-        )->get();
+        )->get()->id;
         $replay = $this->journal->runAsStart(
             $this->start,
             new RecordPhaseCheckCommand($this->phase->id, $receipt),
-        )->get();
+        )->get()->id;
 
         $check = PhaseCheck::query()->ofPhase($this->phase)->sole();
         $this->assertSame([$check->id, $check->id], [$first, $replay]);
@@ -79,7 +79,7 @@ final class RecordPhaseCheckTest extends TestCase
         $first = $this->journal->actAsAgentIds(
             $this->start->agent->id,
             $this->start->session->id,
-        )->runUnkeyed(new AssessSegmentOutputCommand($segment->id))->get();
+        )->runUnkeyed(new AssessSegmentOutputCommand($segment->id))->get()->text;
 
         $this->journal->actAsAgentIds(
             $this->start->agent->id,
@@ -123,6 +123,6 @@ final class RecordPhaseCheckTest extends TestCase
         return $this->journal->runAsStart(
             $this->start,
             new AssessSegmentOutputCommand($this->normalRun($status, $output)->id),
-        )->get();
+        )->get()->text;
     }
 }

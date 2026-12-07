@@ -23,7 +23,7 @@ final class ReserveSessionTest extends TestCase
     public function test_it_freezes_the_policy_without_opening_the_stack(): void
     {
         $command = $this->reservation();
-        $id = $this->journal->asSystem($command)->get();
+        $id = $this->journal->asSystem($command)->get()->id;
         $session = AgentSessionResolver::one($id)->resolve();
         $policy = AgentSessionResolver::one($id)->resolve()->frozen_policy->get();
 

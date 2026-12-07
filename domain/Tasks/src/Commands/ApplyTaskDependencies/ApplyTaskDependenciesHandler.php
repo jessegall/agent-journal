@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\ApplyTaskDependencies;
 
+use Domain\Tasks\Data\GraphVersion;
 use App\Actors\ActorReference;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Dtos\TaskDependencyPair;
@@ -34,7 +35,7 @@ final readonly class ApplyTaskDependenciesHandler extends TaskCommandHandler
      * @throws TaskMissing
      * @throws TaskDependencyRefused
      */
-    public function handle(ApplyTaskDependenciesCommand $command): string
+    public function handle(ApplyTaskDependenciesCommand $command): GraphVersion
     {
         $taskIds = $command->taskIds;
 
@@ -46,7 +47,9 @@ final readonly class ApplyTaskDependenciesHandler extends TaskCommandHandler
 
         $this->applyChanges($command, $removed, $locked);
 
-        return $this->version->current($taskIds);
+        $version = $this->version->current($taskIds);
+
+        return GraphVersion::from(['version' => $version]);
     }
 
     /**

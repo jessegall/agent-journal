@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\ApproveSample;
 
+use App\Shell\Models\EvidencePermit;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\EvidenceRunIssuer;
 use App\Resolvers\Shell\ShellRequestResolver;
@@ -43,7 +44,7 @@ final readonly class ApproveSampleHandler implements CommandHandler
      * @throws EvidencePermitRefused
      * @throws RequestTransitionRefused
      */
-    public function handle(ApproveSampleCommand $command): string
+    public function handle(ApproveSampleCommand $command): EvidencePermit
     {
         $request = $this->request->resolve();
 
@@ -56,7 +57,7 @@ final readonly class ApproveSampleHandler implements CommandHandler
         $permit = $this->evidence->issueForRequest($request, $declaration->payload);
         $request->approveSample();
 
-        return $permit->getKey();
+        return $permit;
     }
 
     private function declarationFor(ShellRequest $request, int $revision): RuleProposalRevision

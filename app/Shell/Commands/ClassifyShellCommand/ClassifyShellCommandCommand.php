@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\ClassifyShellCommand;
 
+use App\Support\Data\RecordIdentity;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Processes\Policies\ProcessPolicy;
@@ -13,7 +14,7 @@ use App\Shell\ShellCommand;
 /**
  * An agent puts a program no rule knows, which it ran, into a group: a test, a build, a check or an ordinary tool.
  *
- * @extends ShellCommand<string>
+ * @extends ShellCommand<RecordIdentity>
  */
 #[Authorize(ProcessPolicy::class, AccessType::Create)]
 final readonly class ClassifyShellCommandCommand extends ShellCommand

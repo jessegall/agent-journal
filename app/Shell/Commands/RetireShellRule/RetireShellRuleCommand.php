@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\RetireShellRule;
 
+use App\Support\Data\RecordIdentity;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Processes\Policies\ProcessPolicy;
@@ -12,7 +13,7 @@ use App\Shell\ShellCommand;
 /**
  * A project owner retires an active rule at the revision they expect; processes already started are untouched.
  *
- * @extends ShellCommand<string>
+ * @extends ShellCommand<RecordIdentity>
  */
 #[Authorize(ProcessPolicy::class, AccessType::AdministerProcesses)]
 final readonly class RetireShellRuleCommand extends ShellCommand

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\AddTaskDependency;
 
+use Domain\Tasks\Models\TaskDependency;
 use App\Actors\ActorReference;
 use App\Projects\Exceptions\CrossProjectEdge;
 use App\Support\Resolver\Attributes\Bind;
@@ -45,7 +46,7 @@ final readonly class AddTaskDependencyHandler extends TaskCommandHandler
      * @throws TaskDependencyRefused
      * @throws CrossProjectEdge
      */
-    public function handle(AddTaskDependencyCommand $command): string
+    public function handle(AddTaskDependencyCommand $command): TaskDependency
     {
         $dependentTaskId = $command->dependentTaskId;
         $prerequisiteTaskId = $command->prerequisiteTaskId;
@@ -82,11 +83,11 @@ final readonly class AddTaskDependencyHandler extends TaskCommandHandler
         $this->rules->assertNoCycle($dependent, $prerequisite);
     }
 
-    private function recordWait(Task $dependent, Task $prerequisite, ActorReference $actor): string
+    private function recordWait(Task $dependent, Task $prerequisite, ActorReference $actor): TaskDependency
     {
         $wait = $dependent->createTaskDependency($prerequisite, $actor);
         $wait->createTaskDependencyHistory(TaskDependencyChange::Added, $actor, null, null);
 
-        return $wait->getKey();
+        return $wait;
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\RecordShippedSample;
 
+use App\Processes\Models\ProcessRun;
 use App\Agents\Dtos\EvidenceRange;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
@@ -48,29 +49,33 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, ApproveSampleCommand|StartSampleCommand|RecordEvidenceReadsCommand|SettleSampleCommand, mixed, string>
+     * @return Generator<int, ApproveSampleCommand|StartSampleCommand|RecordEvidenceReadsCommand|SettleSampleCommand, mixed, ProcessRun>
      */
     public function handle(RecordShippedSampleCommand $command): Generator
     {
-        $reader = $command->reader;
-        $sample = $command->sample;
         $request = $this->request->resolve();
 
         $id = $request->id;
 
         $permit = yield from Child::result(new ApproveSampleCommand($id, 1, $request->source_digest));
-        $runId = yield from Child::result(new StartSampleCommand($id, $permit, "shipped-{$reader->tool}-{$sample->file}"));
-        yield $this->recordOutput($runId, $command);
+        $sampleKey = $this->sampleKey($command);
+        $started = yield from Child::result(new StartSampleCommand($id, $permit->id, $sampleKey));
+        $run = ProcessRunResolver::one($started->id)->resolve();
+        yield $this->recordOutput($run, $command);
         yield new SettleSampleCommand($id);
 
-        return $runId;
+        return $run;
     }
 
-    private function recordOutput(string $runId, RecordShippedSampleCommand $command): RecordEvidenceReadsCommand
+    private function sampleKey(RecordShippedSampleCommand $command): string
+    {
+        return "shipped-{$command->reader->tool}-{$command->sample->file}";
+    }
+
+    private function recordOutput(ProcessRun $run, RecordShippedSampleCommand $command): RecordEvidenceReadsCommand
     {
         $reader = $command->reader;
         $sample = $command->sample;
-        $run = ProcessRunResolver::one($runId)->resolve();
         $bytes = $reader->outputOf($sample);
         $segment = $run->createSegmentRun(new SegmentKey(1, 1, $reader->invocation));
         $segment->start('shipped');

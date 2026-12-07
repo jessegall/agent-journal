@@ -55,7 +55,7 @@ final class SignInContainerRoutineTest extends TestCase
         $recording->install();
 
         $command = new StartSignInCommand(DriverKey::fromString('claude'), SignInMethod::OAuth);
-        $attemptId = $this->journal->owner()->asOwner($command)->get();
+        $attemptId = $this->journal->owner()->asOwner($command)->get()->id;
         $attempt = SignInAttemptResolver::one($attemptId)->resolve();
         $runId = $attempt->container_run_id;
         $this->assertNotNull($runId);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\ApprovePlanReview;
 
+use Domain\Plans\Models\PlanReviewEdition;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
@@ -31,7 +32,7 @@ final readonly class ApprovePlanReviewHandler extends PlanCommandHandler
      *
      * @throws PlanReviewRefused
      */
-    public function handle(ApprovePlanReviewCommand $command): string
+    public function handle(ApprovePlanReviewCommand $command): PlanReviewEdition
     {
         $plan = $this->plan->resolve();
 
@@ -42,6 +43,6 @@ final readonly class ApprovePlanReviewHandler extends PlanCommandHandler
         $edition->approve($command->actor(), $command->requestKey);
         $plan->settleReview($edition->id, PlanReviewStatus::Approved);
 
-        return $edition->getKey();
+        return $edition;
     }
 }

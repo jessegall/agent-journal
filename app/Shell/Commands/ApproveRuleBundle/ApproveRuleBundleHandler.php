@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\ApproveRuleBundle;
 
+use App\Shell\Models\ModuleRuleBundle;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Projects\SelectedProject;
@@ -36,7 +37,7 @@ final readonly class ApproveRuleBundleHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, AfterCommit, null, string>
+     * @return Generator<int, AfterCommit, null, ModuleRuleBundle>
      *
      * @throws ApprovalRefused
      */
@@ -49,7 +50,7 @@ final readonly class ApproveRuleBundleHandler implements CommandHandler
 
         yield BundleActivated::forApproval($approval)->afterCommit();
 
-        return $approval->getKey();
+        return $approval;
     }
 
     /**

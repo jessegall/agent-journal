@@ -43,11 +43,11 @@ final readonly class StartAgentChatHandler extends ChatCommandHandler
         $start = $command->start->numberedAgent($agentNumber);
         $title = self::titleOf($command, $chatNumber);
 
-        $agentId = yield from Child::result(new StartAgentCommand($start));
+        $agent = yield from Child::result(new StartAgentCommand($start));
 
         $members = [
             $command->actor(),
-            ActorReference::forAgent($agentId),
+            ActorReference::forAgent($agent->id),
         ];
 
         return yield from Child::result(new StartChatCommand($members, $title));

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Routes;
 
+use App\Support\Data\RecordIdentity;
 use Domain\Integrations\Commands\ImportGithubRepository\ImportGithubRepositoryCommand;
 use Domain\Integrations\IntegrationsDomain;
 use Tests\Support\DomainBoot;
@@ -28,7 +29,7 @@ final class ImportGithubRepositoryControllerGithubImportsPostTest extends Guarde
         return RouteCall::as(Caller::User)
             ->payload(['repositoryId' => '9000', 'fullName' => 'octo-owner/shop'])
             ->expects(ImportGithubRepositoryCommand::class, ['repositoryId' => '9000', 'fullName' => 'octo-owner/shop'])
-            ->reply(ImportGithubRepositoryCommand::class, '01m8xmc94dngz5f91jwfys3r3n')
+            ->reply(ImportGithubRepositoryCommand::class, new RecordIdentity('integrations.github-import', '01m8xmc94dngz5f91jwfys3r3n'))
             ->hiddenFrom('Member');
     }
 }

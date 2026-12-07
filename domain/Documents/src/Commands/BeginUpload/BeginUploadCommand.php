@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\BeginUpload;
 
+use App\Support\Data\RecordIdentity;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Projects\Dtos\ProjectOwner;
@@ -14,7 +15,7 @@ use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Policies\UploadPolicy;
 
 /**
- * @extends DocumentCommand<string>
+ * @extends DocumentCommand<RecordIdentity>
  */
 #[Authorize(UploadPolicy::class, AccessType::Create)]
 final readonly class BeginUploadCommand extends DocumentCommand implements ProjectTarget

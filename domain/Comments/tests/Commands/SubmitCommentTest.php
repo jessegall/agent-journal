@@ -82,7 +82,7 @@ final class SubmitCommentTest extends TestCase
 
     public function test_a_comment_keeps_its_body_and_author_on_its_record(): void
     {
-        $commentId = $this->journal->run($this->submission($this->note, self::QUESTION, (string) Str::uuid()))->get();
+        $commentId = $this->journal->run($this->submission($this->note, self::QUESTION, (string) Str::uuid()))->get()->id;
 
         $comment = CommentResolver::one($commentId)->resolve();
         $this->assertSame(self::QUESTION, $comment->body);
@@ -93,8 +93,8 @@ final class SubmitCommentTest extends TestCase
     public function test_the_same_submission_is_one_comment_and_another_body_under_its_key_is_a_conflict(): void
     {
         $key = (string) Str::uuid();
-        $first = $this->journal->run($this->submission($this->note, self::QUESTION, $key))->get();
-        $again = $this->journal->run($this->submission($this->note, self::QUESTION, $key))->get();
+        $first = $this->journal->run($this->submission($this->note, self::QUESTION, $key))->get()->id;
+        $again = $this->journal->run($this->submission($this->note, self::QUESTION, $key))->get()->id;
 
         $this->assertSame($first, $again);
         $this->assertThrows(

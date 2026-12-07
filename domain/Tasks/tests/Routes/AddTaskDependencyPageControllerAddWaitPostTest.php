@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Routes;
 
+use App\Support\Data\RecordIdentity;
 use Domain\Tasks\Commands\AddTaskDependency\AddTaskDependencyCommand;
 use Domain\Tasks\TasksDomain;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
@@ -36,7 +37,7 @@ final class AddTaskDependencyPageControllerAddWaitPostTest extends GuardedRouteE
             ->parameters(['task' => $task->number])
             ->headers(['Idempotency-Key' => 'wait-1'])
             ->payload(['prerequisite' => (string) $prerequisite->number])
-            ->reply(AddTaskDependencyCommand::class, Str::ulid())
+            ->reply(AddTaskDependencyCommand::class, new RecordIdentity('tasks.task-dependency', (string) Str::ulid()))
             ->expects(AddTaskDependencyCommand::class, [
                 'dependentTaskId' => $task->id,
                 'prerequisiteTaskId' => $prerequisite->id,

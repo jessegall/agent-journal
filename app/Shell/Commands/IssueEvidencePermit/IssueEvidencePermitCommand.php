@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\IssueEvidencePermit;
 
+use App\Support\Data\RecordIdentity;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorIdentity;
 use App\Agents\Enums\AccessType;
@@ -14,7 +15,7 @@ use App\Shell\ShellCommand;
 /**
  * A project owner lets one actor run one exact, fully known command line once, as an evidence-only sample.
  *
- * @extends ShellCommand<string>
+ * @extends ShellCommand<RecordIdentity>
  */
 #[Authorize(ProcessPolicy::class, AccessType::ConfigureProcesses)]
 final readonly class IssueEvidencePermitCommand extends ShellCommand

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Tests\Routes;
 
+use Domain\Problems\Data\ProblemHelpAddress;
 use Domain\Problems\Commands\RequestProblemHelp\RequestProblemHelpCommand;
 use Domain\Problems\ProblemsDomain;
 use Tests\Support\DomainBoot;
@@ -39,7 +40,7 @@ final class RequestProblemHelpControllerHelpPostTest extends GuardedRouteEntryTe
         return RouteCall::as(Caller::User)
             ->payload(['id' => self::PROBLEM, 'version' => 1, 'actorId' => self::AGENT, 'note' => 'a note'])
             ->expects(RequestProblemHelpCommand::class)
-            ->reply(RequestProblemHelpCommand::class, '/?window=chat')
+            ->reply(RequestProblemHelpCommand::class, ProblemHelpAddress::from(['url' => '/?window=chat']))
             ->hiddenFrom('Member');
     }
 }

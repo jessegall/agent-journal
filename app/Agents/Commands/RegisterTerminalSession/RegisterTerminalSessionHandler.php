@@ -86,9 +86,9 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
 
         $options = $this->sessionOptions($command, $folder);
 
-        $sessionId = yield from Child::result(new OpenSessionCommand($agent->id, $options));
+        $opened = yield from Child::result(new OpenSessionCommand($agent->id, $options));
 
-        $session = AgentSessionResolver::one($sessionId)->resolve();
+        $session = AgentSessionResolver::one($opened->id)->resolve();
 
         return $this->register($command, $session, $folder);
     }

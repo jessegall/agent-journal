@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Mcp\Tools;
 
+use App\Support\Data\RecordIdentity;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Concerns\CreatesInSelectedProject;
 use App\Mcp\Data\ToolResult;
@@ -54,13 +55,13 @@ final class BeginUploadTool extends JournalWriteTool
     }
 
     /**
-     * @param  Option<mixed>  $replied
+     * @param  Option<RecordIdentity>  $replied
      */
     protected function present(Option $replied): ToolResult
     {
-        $uploadId = $replied->get();
+        $upload = $replied->get();
 
-        return ToolResult::succeeded(['upload_id' => $uploadId]);
+        return ToolResult::succeeded(['upload_id' => $upload->id]);
     }
 
     /**

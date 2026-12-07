@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Routes;
 
+use App\Support\Data\RecordIdentity;
 use Domain\Plans\Commands\RequestPlanReview\RequestPlanReviewCommand;
 use Domain\Plans\PlansDomain;
 use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
@@ -33,7 +34,7 @@ final class RequestPlanReviewPageControllerRequestReviewPostTest extends Guarded
         return RouteCall::as(Caller::User)
             ->parameters(['plan' => $plan->number])
             ->headers(['Idempotency-Key' => 'review-1'])
-            ->reply(RequestPlanReviewCommand::class, Str::ulid())
+            ->reply(RequestPlanReviewCommand::class, new RecordIdentity('plans.plan-review-edition', (string) Str::ulid()))
             ->expects(RequestPlanReviewCommand::class, [
                 'planId' => $plan->id,
                 'reviewers' => [$journal->actorCalled('Owner')],

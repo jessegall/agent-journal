@@ -39,7 +39,7 @@ final readonly class UploadStore
 
     ) {}
 
-    public function begin(UploadType $type, int $bytes, string $digest, ProjectOwner $owner): string
+    public function begin(UploadType $type, int $bytes, string $digest, ProjectOwner $owner): TextUpload
     {
         if ($this->upload->countActive()->locked()->resolve() >= self::ACTIVE_UPLOADS) {
             throw UploadLimitReached::forSession();
@@ -48,7 +48,7 @@ final readonly class UploadStore
         $upload = TextUpload::create($type, $bytes, $digest, $owner);
         $this->provenance->record($upload);
 
-        return $upload->id;
+        return $upload;
     }
 
     public function append(string $uploadId, int $index, string $text, string $digest): void
@@ -75,11 +75,13 @@ final readonly class UploadStore
             ->chunkById(100, $this->deleteEach(...));
     }
 
-    public function seal(string $uploadId): void
+    public function seal(string $uploadId): TextUpload
     {
         $textUpload = $this->upload->unexpiredWithId($uploadId)->locked()->one()->resolve();
         $body = $textUpload->body;
         $textUpload->seal($body);
+
+        return $textUpload;
     }
 
     public function discard(string $uploadId): void

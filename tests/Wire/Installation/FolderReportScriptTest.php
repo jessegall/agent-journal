@@ -218,7 +218,7 @@ final class FolderReportScriptTest extends TestCase
         File::put($profile, $previousProfile);
 
         $terminal = $this->terminalAfter(function (string $attempt) use ($folder): void {
-            $linked = $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attempt))->get();
+            $linked = $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attempt))->get()->key;
             $this->assertSame($folder->project_id, $linked);
         });
 

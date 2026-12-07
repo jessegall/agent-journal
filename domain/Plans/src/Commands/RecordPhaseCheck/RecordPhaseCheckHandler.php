@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\RecordPhaseCheck;
 
+use Domain\Plans\Models\PhaseCheck;
 use App\Bus\Contracts\ResultReceiptGate;
 use App\Processes\Dtos\PublishedResult;
 use App\Processes\Enums\ResultOutcome;
@@ -43,7 +44,7 @@ final readonly class RecordPhaseCheckHandler extends PlanCommandHandler
     /**
      * @throws PhaseCheckRefused
      */
-    public function handle(RecordPhaseCheckCommand $command): string
+    public function handle(RecordPhaseCheckCommand $command): PhaseCheck
     {
         $phase = $this->phase->resolve();
         $receipt = $this->availableReceipt($command->receiptId);
@@ -52,10 +53,10 @@ final readonly class RecordPhaseCheckHandler extends PlanCommandHandler
         $check = $phase->checkFromReceipt($receipt->receiptId);
 
         if ($check->isDefined()) {
-            return $check->get()->id;
+            return $check->get();
         }
 
-        return $phase->createPhaseCheck($receipt, $command->actor())->id;
+        return $phase->createPhaseCheck($receipt, $command->actor());
     }
 
     /**

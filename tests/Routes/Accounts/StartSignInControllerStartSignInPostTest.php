@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Accounts;
 
+use App\Support\Data\RecordIdentity;
 use App\Accounts\Commands\StartSignIn\StartSignInCommand;
 use App\Accounts\Enums\SignInMethod;
 use App\Drivers\DriverKey;
@@ -37,7 +38,7 @@ final class StartSignInControllerStartSignInPostTest extends GuardedRouteEntryTe
         $journal->owner()->user('Member');
 
         return RouteCall::recorded('account-sign-in', [])
-            ->reply(StartSignInCommand::class, strtolower((string) Str::ulid()))
+            ->reply(StartSignInCommand::class, new RecordIdentity('core.accounts.sign-in-attempt', strtolower((string) Str::ulid())))
             ->expects(StartSignInCommand::class, [
                 'driver' => DriverKey::fromString('claude'),
                 'method' => SignInMethod::OAuth,

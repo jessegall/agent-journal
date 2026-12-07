@@ -60,7 +60,7 @@ final class RecordEvidenceReadsTest extends TestCase
             line: self::OPERATION,
             workingFolder: '/projects/acme',
             reason: RequestPauseReason::UnknownCommand,
-        ))->get();
+        ))->get()->id;
         $this->journal->actAs('Test agent')->run(
             new ProposeShellRuleCommand($requestId, 'request-1', AcmeDeclaration::proposedVerify()),
         );

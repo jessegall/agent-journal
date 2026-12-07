@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Processes;
 
+use App\Support\Data\RecordIdentity;
 use App\Shell\Commands\RefuseRuleProposal\RefuseRuleProposalCommand;
 use App\Shell\Models\RuleProposal;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -36,7 +37,7 @@ final class RefuseProposalPageControllerRefuseProposalPostTest extends GuardedRo
             ->payload([
                 'reason' => 'Too wide.',
             ])
-            ->reply(RefuseRuleProposalCommand::class, $proposal->id)
+            ->reply(RefuseRuleProposalCommand::class, new RecordIdentity('core.shell.rule-proposal', $proposal->id))
             ->expects(RefuseRuleProposalCommand::class, [
                 'proposalId' => $proposal->id,
                 'reason' => 'Too wide.',

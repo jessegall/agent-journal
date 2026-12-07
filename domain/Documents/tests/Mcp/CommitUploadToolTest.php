@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Mcp;
 
+use App\Support\Data\RecordIdentity;
 use Domain\Documents\Commands\AppendUpload\AppendUploadCommand;
 use Domain\Documents\Commands\BeginUpload\BeginUploadCommand;
 use Domain\Documents\Commands\CommitUpload\CommitUploadCommand;
@@ -41,13 +42,13 @@ final class CommitUploadToolTest extends McpToolEntryTestCase
                 digest: hash('sha256', 'notes'),
                 projectId: TestProjectFactory::local()->id,
             ),
-        )->get();
+        )->get()->id;
 
         $journal->runAs('Writer', new AppendUploadCommand($upload, 0, 'notes', hash('sha256', 'notes')));
 
         return ToolCall::by($start)
             ->arguments(['upload_id' => $upload, 'request_key' => 'documents-1'])
-            ->reply(CommitUploadCommand::class, Str::ulid())
+            ->reply(CommitUploadCommand::class, new RecordIdentity('documents.text-upload', (string) Str::ulid()))
             ->expects(CommitUploadCommand::class, ['uploadId' => $upload]);
     }
 }

@@ -46,20 +46,20 @@ final readonly class SubmitCommentHandler extends CommentCommandHandler
 
     ) {}
 
-    public function handle(SubmitCommentCommand $command): string
+    public function handle(SubmitCommentCommand $command): Comment
     {
         $submission = self::submissionOf($command);
         $submitted = $this->comment->resolve();
 
         if ($submitted->isDefined()) {
-            return $this->repeatedId($submitted, $submission);
+            return $this->repeatedComment($submitted, $submission);
         }
 
         $target = $this->commentable($command);
         $comment = Comment::create($target, $command->actor(), $submission, $command->submissionKey);
         $this->anchor($comment, $target, $command);
 
-        return $comment->id;
+        return $comment;
     }
 
     private static function submissionOf(SubmitCommentCommand $command): CommentSubmission
@@ -74,12 +74,12 @@ final readonly class SubmitCommentHandler extends CommentCommandHandler
      *
      * @param  Option<Comment>  $submitted
      */
-    private function repeatedId(Option $submitted, CommentSubmission $submission): string
+    private function repeatedComment(Option $submitted, CommentSubmission $submission): Comment
     {
         $comment = $submitted->get();
         $comment->assertSameSubmission($submission);
 
-        return $comment->id;
+        return $comment;
     }
 
     /**

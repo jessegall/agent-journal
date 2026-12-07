@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Accounts\Commands\StartSignIn;
 
+use App\Support\Data\RecordIdentity;
 use App\Accounts\AccountCommand;
 use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Policies\AccountPolicy;
@@ -15,7 +16,7 @@ use App\Drivers\DriverKey;
 /**
  * The owner starts signing a new account of the driver in by the method; the answer is the sign-in.
  *
- * @extends AccountCommand<string>
+ * @extends AccountCommand<RecordIdentity>
  */
 #[Authorize(AccountPolicy::class, AccessType::Create)]
 final readonly class StartSignInCommand extends AccountCommand implements ReceiptCommand

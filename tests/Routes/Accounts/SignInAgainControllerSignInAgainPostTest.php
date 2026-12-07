@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Accounts;
 
+use App\Support\Data\RecordIdentity;
 use App\Accounts\Commands\SignInAgain\SignInAgainCommand;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -22,7 +23,7 @@ final class SignInAgainControllerSignInAgainPostTest extends GuardedRouteEntryTe
         $account = $journal->owner()->user('Member')->createAccount('Work');
 
         return RouteCall::recorded('account-sign-in-again', ['01JPAGEREQUESTACCOUNT00000' => $account->id])
-            ->reply(SignInAgainCommand::class, strtolower((string) Str::ulid()))
+            ->reply(SignInAgainCommand::class, new RecordIdentity('core.accounts.sign-in-attempt', strtolower((string) Str::ulid())))
             ->expects(SignInAgainCommand::class, ['accountId' => $account->id])
             ->hiddenFrom('Member');
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Routes;
 
+use App\Support\Data\RecordIdentity;
 use Domain\Plans\Commands\RequestPlanChanges\RequestPlanChangesCommand;
 use Domain\Plans\PlansDomain;
 use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
@@ -34,7 +35,7 @@ final class RequestPlanChangesPageControllerRequestChangesPostTest extends Guard
             ->parameters(['plan' => $plan->number])
             ->headers(['Idempotency-Key' => 'review-1'])
             ->payload(['edition' => 1, 'reason' => 'Split the second phase.'])
-            ->reply(RequestPlanChangesCommand::class, Str::ulid())
+            ->reply(RequestPlanChangesCommand::class, new RecordIdentity('plans.plan-review-edition', (string) Str::ulid()))
             ->expects(RequestPlanChangesCommand::class, [
                 'planId' => $plan->id,
                 'editionNumber' => 1,

@@ -38,7 +38,7 @@ final class AssessSegmentOutputTest extends TestCase
         $receiptId = $this->journal->actAsAgentIds(
             $this->start->agent->id,
             $this->start->session->id,
-        )->runUnkeyed(new AssessSegmentOutputCommand($segment->id))->get();
+        )->runUnkeyed(new AssessSegmentOutputCommand($segment->id))->get()->text;
 
         $receipt = ResultReceipt::query()->findOrFail($receiptId);
         $this->assertSame(ResultOutcome::Passed, $receipt->outcome);
@@ -53,7 +53,7 @@ final class AssessSegmentOutputTest extends TestCase
 
         $this->assertSame(
             '',
-            $this->journal->runAsStart($this->start, new AssessSegmentOutputCommand($segment->id))->get(),
+            $this->journal->runAsStart($this->start, new AssessSegmentOutputCommand($segment->id))->get()->text,
         );
 
         $this->assertContains(ProblemCode::OutputUnrecognized, $this->codesOf($segment));
@@ -106,12 +106,12 @@ final class AssessSegmentOutputTest extends TestCase
         $first = $this->journal->actAsAgentIds(
             $this->start->agent->id,
             $this->start->session->id,
-        )->runUnkeyed(new AssessSegmentOutputCommand($segment->id))->get();
+        )->runUnkeyed(new AssessSegmentOutputCommand($segment->id))->get()->text;
 
         $second = $this->journal->actAsAgentIds(
             $this->start->agent->id,
             $this->start->session->id,
-        )->runUnkeyed(new AssessSegmentOutputCommand($segment->id))->get();
+        )->runUnkeyed(new AssessSegmentOutputCommand($segment->id))->get()->text;
 
         $assessments = $segment->assessments()->oldestFirst()->get();
         $this->assertCount(2, $assessments);

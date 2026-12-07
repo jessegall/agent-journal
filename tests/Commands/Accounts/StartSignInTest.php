@@ -37,7 +37,7 @@ final class StartSignInTest extends TestCase
 
     public function test_a_pasted_sign_in_waits_for_its_secret_and_is_not_watched(): void
     {
-        $attemptId = $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('claude'), SignInMethod::ProviderToken))->get();
+        $attemptId = $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('claude'), SignInMethod::ProviderToken))->get()->id;
 
         $attempt = SignInAttemptResolver::one($attemptId)->resolve();
         $this->assertSame(SignInStatus::Waiting, $attempt->status);
@@ -47,7 +47,7 @@ final class StartSignInTest extends TestCase
 
     public function test_a_browser_sign_in_starts_and_is_watched(): void
     {
-        $attemptId = $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('codex'), SignInMethod::OAuth))->get();
+        $attemptId = $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('codex'), SignInMethod::OAuth))->get()->id;
 
         $this->assertSame(SignInStatus::Starting, SignInAttemptResolver::one($attemptId)->resolve()->status);
         Queue::assertPushed(WatchSignIn::class);
@@ -55,9 +55,9 @@ final class StartSignInTest extends TestCase
 
     public function test_a_second_start_of_the_same_sign_in_joins_the_one_that_runs(): void
     {
-        $first = $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('codex'), SignInMethod::OAuth))->get();
+        $first = $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('codex'), SignInMethod::OAuth))->get()->id;
 
-        $this->assertSame($first, $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('codex'), SignInMethod::OAuth))->get());
+        $this->assertSame($first, $this->journal->asOwner(new StartSignInCommand(DriverKey::fromString('codex'), SignInMethod::OAuth))->get()->id);
         Queue::assertPushed(WatchSignIn::class, 1);
     }
 

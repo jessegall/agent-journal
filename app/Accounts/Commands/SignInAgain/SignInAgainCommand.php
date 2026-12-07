@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Accounts\Commands\SignInAgain;
 
+use App\Support\Data\RecordIdentity;
 use App\Accounts\AccountCommand;
 use App\Accounts\Policies\AccountPolicy;
 use App\Agents\Enums\AccessType;
@@ -13,7 +14,7 @@ use App\Bus\Contracts\ReceiptCommand;
 /**
  * The owner signs a saved account in again by the method it was signed in with; the answer is the sign-in.
  *
- * @extends AccountCommand<string>
+ * @extends AccountCommand<RecordIdentity>
  */
 #[Authorize(AccountPolicy::class, AccessType::Edit)]
 final readonly class SignInAgainCommand extends AccountCommand implements ReceiptCommand

@@ -44,11 +44,11 @@ final readonly class ReserveSessionHandler implements CommandHandler
      *
      * @throws StartRefused
      */
-    public function handle(ReserveSessionCommand $command): string
+    public function handle(ReserveSessionCommand $command): AgentSession
     {
         $agent = AgentResolver::one($command->agentId)->resolve();
 
-        return $this->reserve($agent, $command->options)->id;
+        return $this->reserve($agent, $command->options);
     }
 
     /**

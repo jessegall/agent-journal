@@ -65,8 +65,8 @@ final class PostTextCommentTest extends TestCase
             submissionKey: $submissionKey,
         );
 
-        $firstId = $this->journal->run($command)->get();
-        $retryId = $this->journal->run($command)->get();
+        $firstId = $this->journal->run($command)->get()->id;
+        $retryId = $this->journal->run($command)->get()->id;
 
         $this->assertSame($firstId, $retryId);
         $this->assertSame(self::GOAL_COMMENT, Comment::query()->findOrFail($firstId)->body);

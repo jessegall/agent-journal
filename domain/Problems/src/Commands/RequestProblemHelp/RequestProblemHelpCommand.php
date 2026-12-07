@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Commands\RequestProblemHelp;
 
+use Domain\Problems\Data\ProblemHelpAddress;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\ReadsOneSnapshot;
@@ -18,7 +19,7 @@ use Domain\Problems\ProblemCommand;
  * route of the pair conversation the message went to, the same route for a retry of the same request. The target
  * inbox's memberships and the readers of the handoff message are read without row locks.
  *
- * @extends ProblemCommand<string>
+ * @extends ProblemCommand<ProblemHelpAddress>
  */
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]

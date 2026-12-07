@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Processes;
 
+use App\Support\Data\RecordIdentity;
 use App\Actors\ActorReference;
 use App\Shell\Commands\IssueEvidencePermit\IssueEvidencePermitCommand;
 use Illuminate\Support\Str;
@@ -33,7 +34,7 @@ final class IssueEvidencePermitPageControllerIssueEvidencePermitPostTest extends
                 'seconds_cap' => 5,
                 'minutes_valid' => 10,
             ])
-            ->reply(IssueEvidencePermitCommand::class, $permit)
+            ->reply(IssueEvidencePermitCommand::class, new RecordIdentity('core.shell.evidence-permit', $permit))
             ->expects(IssueEvidencePermitCommand::class, [
                 'line' => $line,
                 'workingFolder' => $folder,

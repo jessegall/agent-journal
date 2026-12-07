@@ -95,7 +95,7 @@ final class RequestPlanReviewTest extends TestCase
     {
         [$plan, $task] = $this->planWithTask();
 
-        $reviewId = $this->runCommand(new RequestPlanReviewCommand($plan->id, [$this->owner()]))->get();
+        $reviewId = $this->runCommand(new RequestPlanReviewCommand($plan->id, [$this->owner()]))->get()->id;
 
         $this->assertSame(PlanStatus::Reviewing, $plan->refresh()->status);
         $this->assertSame(1, PlanReviewEdition::query()->whereKey($reviewId)->sole()->number);
@@ -111,7 +111,7 @@ final class RequestPlanReviewTest extends TestCase
         $this->runCommand(new EditTaskCommand($task->id, $task->refresh()->revision, brief: self::NEW_BRIEF));
         $this->assertSame(self::NEW_BRIEF, $task->refresh()->brief);
 
-        $nextReviewId = $this->runCommand(new RequestPlanReviewCommand($plan->id, [$this->owner()]))->get();
+        $nextReviewId = $this->runCommand(new RequestPlanReviewCommand($plan->id, [$this->owner()]))->get()->id;
         $this->assertSame(2, PlanReviewEdition::query()->whereKey($nextReviewId)->sole()->number);
     }
 

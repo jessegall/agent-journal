@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
+use App\Support\Data\RecordIdentity;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArgumentSet;
@@ -57,12 +58,12 @@ final class ShellRequestProveTool extends JournalWriteTool
     }
 
     /**
-     * @param  Option<mixed>  $replied
+     * @param  Option<RecordIdentity>  $replied
      */
     protected function present(Option $replied): ToolResult
     {
-        $reply = $replied->get();
+        $proof = $replied->get();
 
-        return ToolResult::succeeded(['proof_id' => $reply]);
+        return ToolResult::succeeded(['proof_id' => $proof->id]);
     }
 }

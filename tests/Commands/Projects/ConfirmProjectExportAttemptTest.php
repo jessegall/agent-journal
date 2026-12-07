@@ -42,7 +42,7 @@ final class ConfirmProjectExportAttemptTest extends TestCase
         $folder = '/home/lee/My Shop';
         $attemptId = $this->reported($folder);
 
-        $export = $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attemptId))->get();
+        $export = $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attemptId))->get()->key;
 
         $this->assertSame('my-shop-2', $export);
         $waiting = array_map(
@@ -60,7 +60,7 @@ final class ConfirmProjectExportAttemptTest extends TestCase
     {
         $attemptId = $this->reported('/Users/lee/tunler', 'lees-mac');
 
-        $project = $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attemptId))->get();
+        $project = $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attemptId))->get()->key;
 
         $folder = HostMachineFolder::query()->acrossActors()->sole();
         $this->assertSame($folder->project_id, $project);

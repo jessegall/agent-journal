@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Mcp;
 
+use App\Support\Data\RecordIdentity;
 use App\Mcp\Tools\ShellCommandWriteReaderTool;
 use App\Shell\Commands\WriteShellCommandReader\WriteShellCommandReaderCommand;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
@@ -25,7 +26,7 @@ final class ShellCommandWriteReaderToolTest extends McpToolEntryTestCase
 
         return ToolCall::by($start)
             ->arguments(['program' => 'acme-check', 'definition' => $definition, 'request_key' => 'reader-1'])
-            ->reply(WriteShellCommandReaderCommand::class, '01m8zd0000000000000000000a')
+            ->reply(WriteShellCommandReaderCommand::class, new RecordIdentity('core.shell.shell-command-classification', '01m8zd0000000000000000000a'))
             ->expects(WriteShellCommandReaderCommand::class, ['program' => 'acme-check']);
     }
 }

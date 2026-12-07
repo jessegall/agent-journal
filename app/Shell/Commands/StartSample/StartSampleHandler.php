@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\StartSample;
 
+use App\Processes\Models\ProcessRun;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\EvidenceRunIssuer;
 use App\Resolvers\Shell\ShellRequestResolver;
@@ -11,6 +12,7 @@ use App\Shell\Enums\RequestStatus;
 use App\Shell\Exceptions\EvidencePermitRefused;
 use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\SampleRefused;
+use App\Resolvers\Processes\ProcessRunResolver;
 use App\Shell\Models\EvidencePermit;
 use App\Shell\Models\ShellRequest;
 use App\Support\Resolver\Attributes\Bind;
@@ -44,14 +46,16 @@ final readonly class StartSampleHandler implements CommandHandler
      * @throws EvidencePermitRefused
      * @throws RequestTransitionRefused
      */
-    public function handle(StartSampleCommand $command): string
+    public function handle(StartSampleCommand $command): ProcessRun
     {
         $request = $this->request->resolve();
 
         $found = $request->lockedPermit($command->permitId);
 
         if ($found->isDefined() && $found->get()->wasStartedBy($command->requestKey)) {
-            return (string) $found->get()->process_run_id;
+            $runId = $found->get()->process_run_id;
+
+            return ProcessRunResolver::one((string) $runId)->resolve();
         }
 
         if ($found->isEmpty() || $request->status !== RequestStatus::ReadyForSample) {
@@ -62,13 +66,13 @@ final readonly class StartSampleHandler implements CommandHandler
     }
 
     /**
-     * Starts the sample run under the permit and moves the request on; answers the run's id.
+     * Starts the sample run under the permit and moves the request on.
      */
-    private function startedSample(ShellRequest $request, EvidencePermit $permit, StartSampleCommand $command): string
+    private function startedSample(ShellRequest $request, EvidencePermit $permit, StartSampleCommand $command): ProcessRun
     {
         $run = $this->evidence->start($permit, $command->actor(), $command->requestKey);
         $request->startSample();
 
-        return $run->getKey();
+        return $run;
     }
 }

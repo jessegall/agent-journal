@@ -59,7 +59,7 @@ final class SettleSampleTest extends TestCase
             line: 'acme verify',
             workingFolder: sys_get_temp_dir(),
             reason: RequestPauseReason::UnknownCommand,
-        ))->get();
+        ))->get()->id;
         $this->journal->runAsStart(
             $this->start,
             new ProposeShellRuleCommand($this->requestId, 'request-1', AcmeDeclaration::proposedVerify()),
@@ -68,16 +68,16 @@ final class SettleSampleTest extends TestCase
 
     public function test_the_approved_sample_runs_once_and_the_request_awaits_proof_with_the_run(): void
     {
-        $permitId = $this->journal->actAsUserId(TestId::of(7))->runUnkeyed($this->approval())->get();
+        $permitId = $this->journal->actAsUserId(TestId::of(7))->runUnkeyed($this->approval())->get()->id;
         $this->assertSame(RequestStatus::ReadyForSample, $this->request()->status);
 
         $runId = $this->journal->runAsStart(
             $this->start,
             new StartSampleCommand($this->requestId, $permitId, 'first'),
-        )->get();
+        )->get()->id;
         $this->assertSame(
             $runId,
-            $this->journal->runAsStart($this->start, new StartSampleCommand($this->requestId, $permitId, 'first'))->get(),
+            $this->journal->runAsStart($this->start, new StartSampleCommand($this->requestId, $permitId, 'first'))->get()->id,
         );
         $this->assertSame(RequestStatus::CapturingSample, $this->request()->status);
         $this->assertThrows(
@@ -99,11 +99,11 @@ final class SettleSampleTest extends TestCase
 
     public function test_a_failed_capture_returns_the_request_to_the_owner(): void
     {
-        $permitId = $this->journal->actAsUserId(TestId::of(7))->runUnkeyed($this->approval())->get();
+        $permitId = $this->journal->actAsUserId(TestId::of(7))->runUnkeyed($this->approval())->get()->id;
         $runId = $this->journal->runAsStart(
             $this->start,
             new StartSampleCommand($this->requestId, $permitId, 'first'),
-        )->get();
+        )->get()->id;
 
         $segment = $this->segment($runId);
         $segment->start('host', 1);

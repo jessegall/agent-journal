@@ -75,7 +75,7 @@ trait RunsAcmeRequests
             line: 'acme verify',
             workingFolder: sys_get_temp_dir(),
             reason: RequestPauseReason::UnknownCommand,
-        ))->get();
+        ))->get()->id;
 
         return $this->journal->runAsStart(
             $this->start,
@@ -107,11 +107,11 @@ trait RunsAcmeRequests
     {
         $permit = $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(
             new ApproveSampleCommand($this->requestId, 1, $this->request()->source_digest),
-        )->get();
+        )->get()->id;
         $runId = $this->journal->runAsStart(
             $this->start,
             new StartSampleCommand($this->requestId, $permit, "sample-{$status}"),
-        )->get();
+        )->get()->id;
         $segment = ProcessRun::query()->withoutGlobalScopes()->findOrFail($runId)->createSegmentRun(new SegmentKey(1, 1, 'acme verify'));
         $segment->start('host', 1);
         $recorder = $this->app->make(OutputRecorder::class);
@@ -162,7 +162,7 @@ trait RunsAcmeRequests
         $proof = $this->journal->runAsStart(
             $this->start,
             new ProveReaderCommand($this->requestId, $reader, [$passed, $results]),
-        )->get();
+        )->get()->id;
         $approval = new OwnerApproval(1, 0, [new ReaderApproval($reader, $proof)], 'proven');
 
         $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(

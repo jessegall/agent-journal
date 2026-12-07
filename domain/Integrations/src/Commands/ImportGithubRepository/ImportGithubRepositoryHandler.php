@@ -56,7 +56,7 @@ final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHan
     ) {}
 
     /**
-     * @return Generator<int, RequestManagedProjectExportCommand|AfterCommit, string, string>
+     * @return Generator<int, RequestManagedProjectExportCommand|AfterCommit, mixed, GithubImport>
      *
      * @throws IntegrationNotConnected when no GitHub account is connected
      */
@@ -70,7 +70,7 @@ final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHan
 
             $created = yield from Child::result($request);
 
-            $exportId = Some::create($created);
+            $exportId = Some::create($created->key);
         }
 
         $import = GithubImport::create($owner, $command->repositoryId, $command->fullName, $exportId->get());
@@ -79,7 +79,7 @@ final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHan
 
         yield AfterCommit::job(new CloneGithubRepository($id));
 
-        return $id;
+        return $import;
     }
 
     private function ownerWithConnectedAccount(ImportGithubRepositoryCommand $command): ActorReference

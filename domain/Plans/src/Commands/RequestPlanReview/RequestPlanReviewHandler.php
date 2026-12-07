@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\RequestPlanReview;
 
+use Domain\Plans\Models\PlanReviewEdition;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
@@ -26,18 +27,17 @@ final readonly class RequestPlanReviewHandler extends PlanCommandHandler
     ) {}
 
     /**
-     * The new review's id: under the plan's structure lock a planned plan gets its review row, then reads Reviewing.
+     * Opens a review edition for the locked plan.
      *
      * @throws PlanReviewRefused
      */
-    public function handle(RequestPlanReviewCommand $command): string
+    public function handle(RequestPlanReviewCommand $command): PlanReviewEdition
     {
         $plan = $this->plan->resolve();
         $review = $plan->createPlanReviewEdition($command->actor());
-        $id = $review->id;
 
-        $plan->openReview($id, $command->reviewers);
+        $plan->openReview($review->id, $command->reviewers);
 
-        return $id;
+        return $review;
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Projects\Commands\RequestManagedProjectExport;
 
+use App\Projects\Data\ExportKey;
 use App\Projects\ProjectCommand;
 
 /**
@@ -11,7 +12,7 @@ use App\Projects\ProjectCommand;
  * back; the updater makes it under the installation and binds it into the agent daemon on its next round. Only
  * importing a repository runs it.
  *
- * @extends ProjectCommand<string>
+ * @extends ProjectCommand<ExportKey>
  */
 final readonly class RequestManagedProjectExportCommand extends ProjectCommand
 {

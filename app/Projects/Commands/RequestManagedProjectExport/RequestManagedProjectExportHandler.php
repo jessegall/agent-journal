@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Projects\Commands\RequestManagedProjectExport;
 
+use App\Projects\Data\ExportKey;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Project\ProjectExportCatalogue;
 
@@ -11,11 +12,11 @@ final readonly class RequestManagedProjectExportHandler implements CommandHandle
 {
     public function __construct(private ProjectExportCatalogue $exports) {}
 
-    public function handle(RequestManagedProjectExportCommand $command): string
+    public function handle(RequestManagedProjectExportCommand $command): ExportKey
     {
         $exportId = $this->exports->freeIdFor($command->name);
         $this->exports->requestManaged($exportId);
 
-        return $exportId;
+        return ExportKey::from(['key' => $exportId]);
     }
 }

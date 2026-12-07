@@ -80,7 +80,7 @@ final readonly class ProveReaderHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, ApproveProvenReaderCommand, mixed, string>
+     * @return Generator<int, ApproveProvenReaderCommand, mixed, ReaderProof>
      *
      * @throws ReaderProofFailed
      * @throws ReaderProposalRefused
@@ -102,7 +102,7 @@ final readonly class ProveReaderHandler implements CommandHandler
             yield $this->approvalFor($request, $reader, $proof, $declaration->payload);
         }
 
-        return $proof->getKey();
+        return $proof;
     }
 
     /**

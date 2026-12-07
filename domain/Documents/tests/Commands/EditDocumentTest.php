@@ -68,7 +68,7 @@ final class EditDocumentTest extends TestCase
             bytes: strlen($replacement),
             digest: hash('sha256', $replacement),
             projectId: TestProjectFactory::local()->id,
-        ))->get();
+        ))->get()->id;
 
         foreach (str_split($replacement, AppendUploadCommand::CHUNK_BYTE_LIMIT) as $index => $chunk) {
             $bus->run(new AppendUploadCommand($id, $index, $chunk, hash('sha256', $chunk)));

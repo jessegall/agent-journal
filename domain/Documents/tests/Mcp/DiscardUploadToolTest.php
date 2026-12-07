@@ -39,7 +39,7 @@ final class DiscardUploadToolTest extends McpToolEntryTestCase
                 digest: hash('sha256', 'notes'),
                 projectId: TestProjectFactory::local()->id,
             ),
-        )->get();
+        )->get()->id;
 
         return ToolCall::by($start)
             ->arguments(['upload_id' => $upload, 'request_key' => 'documents-1'])

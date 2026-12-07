@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Processes;
 
+use App\Support\Data\RecordIdentity;
 use App\Shell\Commands\ApproveSample\ApproveSampleCommand;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -37,7 +38,7 @@ final class ApproveSamplePageControllerApproveSamplePostTest extends GuardedRout
                 'expected_revision' => 1,
                 'command_digest' => $digest,
             ])
-            ->reply(ApproveSampleCommand::class, strtolower((string) Str::ulid()))
+            ->reply(ApproveSampleCommand::class, new RecordIdentity('core.shell.evidence-permit', strtolower((string) Str::ulid())))
             ->expects(ApproveSampleCommand::class, [
                 'shellRequestId' => $this->requestId,
                 'expectedRevision' => 1,

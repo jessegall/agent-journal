@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\AddTaskDependency;
 
+use App\Support\Data\RecordIdentity;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
@@ -13,7 +14,7 @@ use Domain\Tasks\TaskCommand;
 /**
  * Makes a task wait on another: it is not ready until the other is finished or the wait is skipped.
  *
- * @extends TaskCommand<string>
+ * @extends TaskCommand<RecordIdentity>
  */
 #[Authorize(TaskPolicy::class, AccessType::Edit)]
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]

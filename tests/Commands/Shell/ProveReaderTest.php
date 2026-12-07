@@ -88,7 +88,7 @@ final class ProveReaderTest extends TestCase
         $proofId = $this->journal->runAsStart(
             $this->start,
             new ProveReaderCommand($this->requestId, $reader, [$passed, $results]),
-        )->get();
+        )->get()->id;
 
         $proof = ReaderProof::query()->findOrFail($proofId);
         $this->assertSame([0, 1], array_map(fn ($branch) => $branch->status, $proof->proven_branches->items()));
@@ -113,7 +113,7 @@ final class ProveReaderTest extends TestCase
                 line: 'acme verify',
                 workingFolder: sys_get_temp_dir(),
                 reason: RequestPauseReason::ReaderRequired,
-            ))->get();
+            ))->get()->id;
         $this->journal->runAsStart(
             $this->start,
             new ProposeShellRuleCommand($this->requestId, 'request-2', AcmeDeclaration::proposedVerify()),

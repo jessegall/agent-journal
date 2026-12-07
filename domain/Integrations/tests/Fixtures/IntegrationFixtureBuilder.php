@@ -81,7 +81,7 @@ final readonly class IntegrationFixtureBuilder
         #[SensitiveParameter]
         string|null $credential = null,
     ): GithubImport {
-        $importId = $this->journal->runAs($owner, new ImportGithubRepositoryCommand('9000', $fullName))->get();
+        $importId = $this->journal->runAs($owner, new ImportGithubRepositoryCommand('9000', $fullName))->get()->id;
 
         if ($credential !== null) {
             $start = new StartGithubCloneCommand($importId, hash('sha256', $credential));

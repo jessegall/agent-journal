@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Mcp\Tools;
 
+use App\Support\Data\RecordIdentity;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArgumentSet;
@@ -36,12 +37,12 @@ final class CommitUploadTool extends JournalWriteTool
     }
 
     /**
-     * @param  Option<mixed>  $replied
+     * @param  Option<RecordIdentity>  $replied
      */
     protected function present(Option $replied): ToolResult
     {
-        $attachmentId = $replied->get();
+        $upload = $replied->get();
 
-        return ToolResult::succeeded(['attachment_id' => $attachmentId]);
+        return ToolResult::succeeded(['attachment_id' => $upload->id]);
     }
 }

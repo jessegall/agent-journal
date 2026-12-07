@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Mcp\Tools;
 
+use App\Support\Data\RecordIdentity;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArgumentSet;
@@ -39,12 +40,12 @@ final class RecordPhaseCheckTool extends PlanWriteTool
     }
 
     /**
-     * @param  Option<mixed>  $replied
+     * @param  Option<RecordIdentity>  $replied
      */
     protected function present(Option $replied): ToolResult
     {
-        $commandResult = $replied->get();
+        $check = $replied->get();
 
-        return ToolResult::succeeded(['check_id' => $commandResult]);
+        return ToolResult::succeeded(['check_id' => $check->id]);
     }
 }
