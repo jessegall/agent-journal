@@ -61,7 +61,10 @@ final readonly class LoadUsageLog
             $name = $parameter->name();
 
             if ($load->isDefined() && array_key_exists($name, $readers)) {
-                $lines = [...$lines, ...self::usageLines($handler, $name, $load->get(), $readers[$name])];
+                $lines = [
+                    ...$lines,
+                    ...self::usageLines($handler, $name, $load->get(), $readers[$name]),
+                ];
             }
         }
 
@@ -97,7 +100,11 @@ final readonly class LoadUsageLog
     {
         $constructor = Reflector::of($handler)->constructor();
 
-        return $constructor->isDefined() ? $constructor->get()->parameters() : [];
+        if ($constructor->isDefined()) {
+            return $constructor->get()->parameters();
+        }
+
+        return [];
     }
 
     /**

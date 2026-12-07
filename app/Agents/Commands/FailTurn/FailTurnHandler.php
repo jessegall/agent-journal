@@ -13,7 +13,6 @@ use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
-use PhpOption\Option;
 
 #[Atomic]
 final readonly class FailTurnHandler implements CommandHandler

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Skills\Models;
 
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Mcp\Concerns\Linkable;
 use App\Skills\Data\GeneratedSkillData;
 use App\Skills\Dtos\GenerationReport;
@@ -14,6 +13,7 @@ use App\Skills\Exceptions\SkillGenerationImmutable;
 use App\Skills\Resources\SkillGenerationResource;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Accessor;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;

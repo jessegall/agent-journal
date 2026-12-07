@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Projects\Resolvers;
 
-use App\Resolvers\Projects\ProjectResolver;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Connections\ProjectsRequest;
 use App\Http\View\Projects\LinkedFolderSection;
@@ -17,6 +16,7 @@ use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\Project;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Projects\ProjectFolderResolver;
+use App\Resolvers\Projects\ProjectResolver;
 use App\Resolvers\Projects\ProjectWorktreeResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Spatie\LaravelData\Optional;

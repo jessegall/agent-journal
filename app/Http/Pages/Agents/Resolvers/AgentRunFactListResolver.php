@@ -72,7 +72,11 @@ final class AgentRunFactListResolver extends PageDataResolver
         $target = new StackTarget($session->agentId, $session->id);
         $hold = $this->states->of($target, StopHoldState::TYPE)->getOrElse(null)?->state;
 
-        return $hold instanceof StopHoldState && $hold->holdId() !== '' ? $hold->holdId() : Optional::create();
+        if ($hold instanceof StopHoldState && $hold->holdId() !== '') {
+            return $hold->holdId();
+        }
+
+        return Optional::create();
     }
 
     private function driverLabelOf(DriverKey|null $driverKey): string|null

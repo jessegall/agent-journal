@@ -24,7 +24,6 @@ use App\Settings\CoreSettingCatalogue;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
-use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Container\Attributes\Config;
 use PhpOption\None;
 use PhpOption\Option;

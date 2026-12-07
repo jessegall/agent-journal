@@ -35,7 +35,10 @@ use Generator;
 
 // ----------[ Scopes ]----------
 
-#[Scoped([RuleProposal::class, ReaderRevision::class], new PredicateScope('ofShellRequest', new Bind('shellRequestId')))]
+#[Scoped([
+    RuleProposal::class,
+    ReaderRevision::class,
+], new PredicateScope('ofShellRequest', new Bind('shellRequestId')))]
 
 // ----------[ Attributes ]----------
 

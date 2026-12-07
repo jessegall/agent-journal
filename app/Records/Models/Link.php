@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Records\Models;
 
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
@@ -18,6 +17,7 @@ use App\Support\Eloquent\Concerns\BuildsJournalQueries;
 use App\Support\Eloquent\Contracts\EventSource;
 use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\Eloquent\Contracts\LockingModel;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\HasUlidKey;
 use App\Support\Eloquent\Project\ProjectOrGlobalMembership;
 use Carbon\CarbonImmutable;

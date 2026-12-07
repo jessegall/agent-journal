@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Support;
 
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Data\PhaseHeadingData;
 use Domain\Plans\Data\PhaseTaskData;
 use Domain\Plans\Data\PhaseTaskPageData;
 use Domain\Plans\Data\PlanOutlineData;
 use Domain\Plans\Models\Phase;
-use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Contracts\TaskDependencyRepository;
+use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Dtos\TaskSummary;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Spatie\LaravelData\Optional;
@@ -30,7 +29,6 @@ final readonly class PlanOutline
     public function __construct(
 
         // ----------[ Resolvers ]----------
-
 
         // ----------[ Dependencies ]----------
 

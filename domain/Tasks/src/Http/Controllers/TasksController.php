@@ -8,10 +8,10 @@ use App\Http\Controllers\JournalController;
 use Domain\Tasks\Http\Pages\Tasks\TaskBriefExcerptPage;
 use Domain\Tasks\Http\Pages\Tasks\TaskBriefPage;
 use Domain\Tasks\Http\Pages\Tasks\TaskCommentsPage;
+use Domain\Tasks\Http\Pages\Tasks\TaskDependenciesPage;
 use Domain\Tasks\Http\Pages\Tasks\TaskLogsPage;
 use Domain\Tasks\Http\Pages\Tasks\TaskProofsPage;
 use Domain\Tasks\Http\Pages\Tasks\TasksIndexPage;
-use Domain\Tasks\Http\Pages\Tasks\TaskDependenciesPage;
 use Inertia\Response;
 
 /**

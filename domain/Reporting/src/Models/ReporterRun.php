@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Reporting\Models;
 
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Reporting\Enums\ReporterRunStatus;

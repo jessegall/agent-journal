@@ -9,5 +9,8 @@ use Domain\Chat\Models\DockEntry;
  */
 
 return [
-    DockEntry::class => ['create' => 'dock', 'delete' => 'undock'],
+    DockEntry::class => [
+        'create' => 'dock',
+        'delete' => 'undock',
+    ],
 ];

@@ -16,7 +16,6 @@ use App\Shell\Exceptions\ApprovalRefused;
 use App\Shell\Models\RuleProposal;
 use App\Shell\ProposalCheck;
 use App\Shell\ShellRuleProposalService;
-use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
 #[Atomic]
@@ -25,7 +24,6 @@ final readonly class SaveShellRuleHandler implements CommandHandler
     public function __construct(
 
         // ----------[ Resolvers ]----------
-
 
         // ----------[ Dependencies ]----------
 

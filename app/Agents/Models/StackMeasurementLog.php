@@ -30,9 +30,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Table('engine_diagnostics')]
 final class StackMeasurementLog extends JournalModel implements RootModel
 {
-    use StackMeasurementLogRelationApi;
     use InsertsAbsentRecords;
     use Linkable;
+    use StackMeasurementLogRelationApi;
 
     // ----------[ Constructors ]----------
 

@@ -10,7 +10,6 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 
-
 /**
  * Takes each project's state off a session that took its projects.
  */

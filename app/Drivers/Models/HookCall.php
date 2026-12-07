@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Drivers\Models;
 
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Agents\Models\AgentStackRecord;
 use App\Drivers\Events\HookCallRecorded;
 use App\Drivers\Hooks\Resources\HookCallResource;
@@ -15,6 +14,7 @@ use App\Drivers\Support\Storage\RecordedStepsCast;
 use App\Mcp\Concerns\Linkable;
 use App\States\Data\StackTarget;
 use App\Support\Eloquent\AgentSessionScope;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Inputs\Data\HookIdentity;
 use Carbon\CarbonImmutable;

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Shell\Models;
 
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Actors\ActorReference;
 use App\Actors\Concerns\HasApprover;
 use App\Mcp\Concerns\Linkable;
@@ -13,6 +12,7 @@ use App\Projects\Models\Project;
 use App\Shell\Dtos\RuleBundle;
 use App\Shell\Resources\ModuleRuleBundleResource;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;

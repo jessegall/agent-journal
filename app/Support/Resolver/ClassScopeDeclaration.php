@@ -148,6 +148,9 @@ final readonly class ClassScopeDeclaration
      */
     private static function typesOf(Reflector $class): array
     {
-        return [...$class->lineage(), ...$class->interfaces()];
+        return [
+            ...$class->lineage(),
+            ...$class->interfaces(),
+        ];
     }
 }

@@ -14,9 +14,21 @@ final class EditRuleDeclarationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'declaration' => ['required', 'string', 'max:262144'],
-            'expected_revision' => ['required', 'integer', 'min:0'],
-            'reason' => ['nullable', 'string', 'max:2000'],
+            'declaration' => [
+                'required',
+                'string',
+                'max:262144',
+            ],
+            'expected_revision' => [
+                'required',
+                'integer',
+                'min:0',
+            ],
+            'reason' => [
+                'nullable',
+                'string',
+                'max:2000',
+            ],
         ];
     }
 

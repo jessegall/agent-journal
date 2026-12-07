@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Agents\Data;
 
-use App\Resolvers\Agents\AgentResolver;
 use App\Agents\Models\AgentProject;
 use App\Projects\Enums\WorkspaceMode;
+use App\Resolvers\Agents\AgentResolver;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 

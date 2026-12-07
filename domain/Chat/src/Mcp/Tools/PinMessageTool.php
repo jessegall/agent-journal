@@ -16,8 +16,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 use PhpOption\Option;
 
-#[Name('messages_pin')]
 #[IsIdempotent]
+#[Name('messages_pin')]
 #[IsDestructive(false)]
 #[DispatchesCommand(PinMessageCommand::class)]
 #[Description('Pin a readable message for yourself in one inbox.')]

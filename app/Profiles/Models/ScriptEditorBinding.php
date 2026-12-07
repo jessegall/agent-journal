@@ -157,6 +157,25 @@ final class ScriptEditorBinding extends JournalModel implements RootModel
         return $this->chat_id === $inbox;
     }
 
+    /**
+     * Whether the owner's message that granted the save reached the editor's live turn, once its prompt was accepted.
+     */
+    public function hasSaveMessageReached(): bool
+    {
+        $messageId = $this->save_message_id;
+        $liveTurn = Option::fromValue($this->agent->liveSession?->liveTurn);
+        $turn = $liveTurn->filter(self::hasAcceptedPrompt(...));
+
+        if ($messageId === null || $turn->isEmpty()) {
+            return false;
+        }
+
+        $editor = ActorReference::forAgent($this->agent_id);
+        $origin = AttentionOrigin::message($messageId)->keyFor($editor);
+
+        return $turn->get()->receivedOrigins([$origin]) !== [];
+    }
+
     // ----------[ Getters ]----------
 
     public function asResource(): ScriptEditorBindingResource
@@ -178,35 +197,18 @@ final class ScriptEditorBinding extends JournalModel implements RootModel
         }
     }
 
-    /**
-     * Whether the owner's message that granted the save reached the editor's live turn, once its prompt was accepted.
-     */
-    public function hasSaveMessageReached(): bool
-    {
-        $messageId = $this->save_message_id;
-        $liveTurn = Option::fromValue($this->agent->liveSession?->liveTurn);
-        $turn = $liveTurn->filter(self::hasAcceptedPrompt(...));
-
-        if ($messageId === null || $turn->isEmpty()) {
-            return false;
-        }
-
-        $editor = ActorReference::forAgent($this->agent_id);
-        $origin = AttentionOrigin::message($messageId)->keyFor($editor);
-
-        return $turn->get()->receivedOrigins([$origin]) !== [];
-    }
-
-    private static function hasAcceptedPrompt(SessionTurn $turn): bool
-    {
-        return $turn->prompt_accepted_at !== null;
-    }
-
     private function assertSavePermission(int $workingVersion): void
     {
         if ($this->save_message_id === null || $this->save_version !== $workingVersion || ! $this->hasSaveMessageReached()) {
             throw ProfileDraftRefused::savePermissionExpired();
         }
+    }
+
+    // ----------[ Internals ]----------
+
+    private static function hasAcceptedPrompt(SessionTurn $turn): bool
+    {
+        return $turn->prompt_accepted_at !== null;
     }
 
     // ----------[ Scopes ]----------

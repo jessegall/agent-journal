@@ -10,5 +10,6 @@ use Spatie\LaravelData\Data;
 
 final class ProbeNotice extends Data implements RoutineData
 {
-    public function __construct(#[ExternalId('Docker')] public readonly string $containerId) {}
+    public function __construct(#[ExternalId('Docker')]
+        public readonly string $containerId) {}
 }

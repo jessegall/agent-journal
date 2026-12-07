@@ -17,8 +17,8 @@ trait IncludesAgentStartConfiguration
         get => $this->configuration->driver;
     }
 
-    #[Computed]
     #[Ulid]
+    #[Computed]
     public string $accountId {
         get => $this->configuration->accountId;
     }

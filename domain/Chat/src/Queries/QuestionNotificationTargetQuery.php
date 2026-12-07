@@ -9,7 +9,6 @@ use App\Http\Navigation\Contracts\DeclaredPageCatalogue;
 use App\Notifications\Contracts\NotificationTargetQuery;
 use App\Notifications\Dtos\NotificationLink;
 use App\Resolvers\Inboxes\InboxResolver;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Questions\Contracts\QuestionSummaryReader;
 use Domain\Questions\Dtos\QuestionSummary;
 
@@ -23,7 +22,6 @@ final readonly class QuestionNotificationTargetQuery implements NotificationTarg
     public function __construct(
 
         // ----------[ Resolvers ]----------
-
 
         // ----------[ Dependencies ]----------
 

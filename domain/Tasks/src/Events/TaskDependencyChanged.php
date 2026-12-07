@@ -13,7 +13,7 @@ use Domain\Tasks\Enums\TaskDependencyChange;
  * A wait between two tasks was added, removed or skipped, so both tasks' readers and their readiness read again.
  * Raised only once the change has committed.
  */
-final readonly class TaskDependencyChanged implements ClientUpdate, TaskEvent, TaskDependencyEvent
+final readonly class TaskDependencyChanged implements ClientUpdate, TaskDependencyEvent, TaskEvent
 {
     use DefersUntilCommit;
 

@@ -18,10 +18,10 @@ use App\Support\Data\RecordIdentity;
 use Domain\Tasks\Commands\RefreshTaskDependency\RefreshTaskDependencyCommand;
 use Domain\Tasks\Events\StartWaitReviewed;
 use Domain\Tasks\Events\TaskCancelled;
+use Domain\Tasks\Events\TaskDependencyChanged;
 use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Events\TaskFinished;
 use Domain\Tasks\Events\TaskHeld;
-use Domain\Tasks\Events\TaskDependencyChanged;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\States\StartPayloads\TaskStartWaitStart;
 

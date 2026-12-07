@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\States;
 
-use App\Resolvers\Agents\AgentSessionResolver;
 use App\Actors\ActorReference;
 use App\Agents\Events\AgentRestartApplied;
 use App\Agents\Events\AgentRestartFailed;
@@ -15,6 +14,7 @@ use App\Agents\Models\AgentStop;
 use App\Messages\Commands\ReadUnreadMessages\ReadUnreadMessagesCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Models\Message;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\TurnStatus;

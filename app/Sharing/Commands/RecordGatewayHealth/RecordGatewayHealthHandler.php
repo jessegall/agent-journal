@@ -41,6 +41,7 @@ final readonly class RecordGatewayHealthHandler extends SharingCommandHandler
 
         $configuration = $this->configuration->resolve();
         $version = $command->endpointVersion;
+
         $endpoint = $configuration->endpointOf($version, $command->runId)->firstOr(
             static fn () => throw GatewayLeaseRefused::forEndpoint($configuration->id, $version),
         );

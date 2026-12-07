@@ -11,5 +11,6 @@ use Spatie\LaravelData\Data;
 
 final class CleanProbeFolder extends Data implements RoutineData
 {
-    public function __construct(public readonly ProbeInput $probe, #[Ulid] public readonly string|null $folderEntryId = null) {}
+    public function __construct(public readonly ProbeInput $probe, #[Ulid]
+        public readonly string|null $folderEntryId = null) {}
 }

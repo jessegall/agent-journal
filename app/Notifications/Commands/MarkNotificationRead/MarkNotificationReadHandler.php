@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace App\Notifications\Commands\MarkNotificationRead;
 
-use App\Notifications\Models\NotificationScope;
 use App\Bus\Contracts\CommandHandler;
 use App\Notifications\Exceptions\NotificationUnavailable;
+use App\Notifications\Models\NotificationScope;
 use App\Notifications\NotificationReceiptService;
-use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 
 final readonly class MarkNotificationReadHandler implements CommandHandler
@@ -16,7 +15,6 @@ final readonly class MarkNotificationReadHandler implements CommandHandler
     public function __construct(
 
         // ----------[ Resolvers ]----------
-
 
         // ----------[ Dependencies ]----------
 

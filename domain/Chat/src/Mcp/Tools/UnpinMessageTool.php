@@ -16,9 +16,9 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 use PhpOption\Option;
 
-#[Name('messages_unpin')]
 #[IsIdempotent]
 #[IsDestructive(false)]
+#[Name('messages_unpin')]
 #[DispatchesCommand(UnpinMessageCommand::class)]
 #[Description('Remove your pin from a message in an inbox.')]
 final class UnpinMessageTool extends JournalWriteTool

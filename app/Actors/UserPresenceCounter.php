@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Actors;
 
-use App\Resolvers\Access\UserResolver;
 use App\Agents\Status\Contracts\UserPresenceCounter as UserPresencesContract;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Resolvers\Access\UserResolver;
 use Carbon\CarbonImmutable;
 
 /**
@@ -17,7 +16,6 @@ final readonly class UserPresenceCounter implements UserPresencesContract
     public function __construct(
 
         // ----------[ Resolvers ]----------
-
 
         // ----------[ Dependencies ]----------
 

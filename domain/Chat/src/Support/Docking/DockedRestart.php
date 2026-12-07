@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Docking;
 
-use App\Resolvers\Agents\AgentResolver;
 use App\Agents\Enums\RestartSetting;
 use App\Agents\Enums\RestartStage;
 use App\Agents\Models\AgentProject;
 use App\Agents\Models\AgentRestart;
 use App\Http\Navigation\Enums\Icon;
 use App\Processes\Enums\Tone;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Projects\ProjectResolver;
 use Domain\Chat\Contracts\Docking\CardContext;

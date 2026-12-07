@@ -202,6 +202,7 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
 
         foreach ($this->profile->withKeysAndRevisions($keys)->many()->resolve() as $profile) {
             $revision = Option::fromValue($profile->currentRevision);
+
             $sources[$profile->key->key] = $revision->map(static fn (ProfileRevision $current) => $current->script_source)
                 ->getOrElse(ScriptSource::none());
         }

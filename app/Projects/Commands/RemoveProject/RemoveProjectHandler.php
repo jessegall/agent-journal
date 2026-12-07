@@ -32,12 +32,12 @@ use PhpOption\Option;
 
 #[Scoped(ProjectFolder::class, new PredicateScope('forProject', new Bind('projectId')))]
 
+#[Scoped(Agent::class, new PredicateScope('projectRemovalBatch', new Bind('projectId')))]
+
 #[Scoped(ProjectWorktree::class, [
     new PredicateScope('inProject', new Bind('projectId')),
     new PredicateScope('retained'),
 ])]
-
-#[Scoped(Agent::class, new PredicateScope('projectRemovalBatch', new Bind('projectId')))]
 
 // ----------[ Attributes ]----------
 

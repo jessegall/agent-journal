@@ -15,9 +15,9 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 use PhpOption\Option;
 
-#[Name('messages_retry_delivery')]
 #[IsIdempotent]
 #[IsDestructive(false)]
+#[Name('messages_retry_delivery')]
 #[DispatchesCommand(RetryDeliveryCommand::class)]
 #[Description('Queue one of your messages again after delivery failed.')]
 final class RetryMessageDeliveryTool extends JournalWriteTool

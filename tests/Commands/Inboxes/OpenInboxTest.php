@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Inboxes;
 
-use App\Resolvers\Inboxes\InboxResolver;
 use App\Actors\ActorReference;
 use App\Bus\Exceptions\CommandInputInvalid;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Inboxes\Events\InboxOpened;
 use App\Inboxes\Exceptions\InvalidInboxMemberGroup;
 use App\Inboxes\Models\Inbox;
+use App\Resolvers\Inboxes\InboxResolver;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;

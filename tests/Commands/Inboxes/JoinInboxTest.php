@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Inboxes;
 
-use App\Resolvers\Inboxes\InboxResolver;
 use App\Inboxes\Commands\JoinInbox\JoinInboxCommand;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
+use App\Resolvers\Inboxes\InboxResolver;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;

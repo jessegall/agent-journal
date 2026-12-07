@@ -292,8 +292,6 @@ final class ProfileDraft extends JournalModel implements RootModel
         }
     }
 
-    // ----------[ Internals ]----------
-
     /**
      * Refuses a change made on a version this draft never had, or one too many edits behind.
      *
@@ -307,6 +305,8 @@ final class ProfileDraft extends JournalModel implements RootModel
             throw ProfileDraftRefused::changedText();
         }
     }
+
+    // ----------[ Internals ]----------
 
     /**
      * The edits saved since the change's version, in order; a gap among them is refused.

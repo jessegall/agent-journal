@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\WatchTurn;
 
-use App\Support\Resolver\Attributes\Lock;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverService;
@@ -12,7 +11,7 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Bind;
-use PhpOption\Option;
+use App\Support\Resolver\Attributes\Lock;
 
 /**
  * Settles this very turn when its container exits, never another: a later turn of the session is its own. A run killed

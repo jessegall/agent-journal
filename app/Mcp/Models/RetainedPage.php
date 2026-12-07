@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Mcp\Models;
 
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Actors\Contracts\ActorVisibility;
 use App\Agents\AgentContext;
 use App\Mcp\Concerns\Linkable;
 use App\Mcp\Resources\RetainedPageResource;
 use App\Support\Eloquent\AgentSessionScope;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Container;

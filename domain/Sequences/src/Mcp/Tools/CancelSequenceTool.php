@@ -16,9 +16,9 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 use PhpOption\Option;
 
-#[Name('sequences_cancel')]
 #[IsIdempotent]
 #[IsDestructive]
+#[Name('sequences_cancel')]
 #[DispatchesCommand(CancelSequenceCommand::class)]
 #[Description('Cancel your sequence run and leave its remaining steps undone.')]
 final class CancelSequenceTool extends JournalWriteTool

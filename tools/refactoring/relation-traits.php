@@ -222,7 +222,10 @@ function deepTrait(string $class, string $method, BelongsTo $belongs, string $na
         'path' => dirname((string) $reflection->getFileName())."/Concerns/Api/{$traitName}.php",
         'namespace' => $reflection->getNamespaceName().'\Concerns\Api',
         'name' => $traitName,
-        'imports' => [$related, 'Illuminate\Database\Eloquent\Collection'],
+        'imports' => [
+            $related,
+            'Illuminate\Database\Eloquent\Collection',
+        ],
         'methods' => freeMethods($class, [
             "get{$upperOne}" => <<<PHP
                 /**
@@ -335,7 +338,10 @@ function throughTrait(string $class, string $method, BelongsTo $belongs): array|
         'path' => dirname((string) $reflection->getFileName())."/Concerns/Api/{$name}.php",
         'namespace' => $reflection->getNamespaceName().'\Concerns\Api',
         'name' => $name,
-        'imports' => [$root, 'Illuminate\Database\Eloquent\Collection'],
+        'imports' => [
+            $root,
+            'Illuminate\Database\Eloquent\Collection',
+        ],
         'methods' => $methods,
     ];
 }
@@ -348,7 +354,10 @@ function throughTrait(string $class, string $method, BelongsTo $belongs): array|
 function modelFiles(): array
 {
     $models = [];
-    $folders = [base_path('app'), ...(glob(base_path('domain/*/src')) ?: [])];
+    $folders = [
+        base_path('app'),
+        ...(glob(base_path('domain/*/src')) ?: []),
+    ];
 
     foreach ($folders as $folder) {
         $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($folder, FilesystemIterator::SKIP_DOTS));
@@ -388,7 +397,11 @@ function modelIn(string $path): string|null
 
     $isModel = is_subclass_of($class, Model::class);
 
-    return $isModel && ! new ReflectionClass($class)->isAbstract() ? $class : null;
+    if ($isModel && ! new ReflectionClass($class)->isAbstract()) {
+        return $class;
+    }
+
+    return null;
 }
 
 /**
@@ -466,7 +479,11 @@ function traitFor(string $class, string $method, Relation $relation): array|null
     $reflection = new ReflectionClass($class);
     $folder = dirname((string) $reflection->getFileName()).'/Concerns/Api';
     $name = $reflection->getShortName().ucfirst($method).'Api';
-    $imports = array_values(array_unique([$related, 'Illuminate\Database\Eloquent\Collection', ...actorImports($related)]));
+    $imports = array_values(array_unique([
+        $related,
+        'Illuminate\Database\Eloquent\Collection',
+        ...actorImports($related),
+    ]));
     sort($imports);
 
     return [
@@ -536,7 +553,11 @@ function parentParameterOf(string $class, ReflectionMethod $constructor, string 
 
     $named = array_values(array_filter($names, static fn (string $name) => str_starts_with($key, $name)));
 
-    return count($named) === 1 ? $named[0] : '';
+    if (count($named) === 1) {
+        return $named[0];
+    }
+
+    return '';
 }
 
 /**
@@ -548,7 +569,11 @@ function localKeyCodeOf(HasOneOrMany $relation): string
 {
     $local = $relation->getLocalKeyName();
 
-    return $local === $relation->getParent()->getKeyName() ? '$this->getKey()' : "\$this->{$local}";
+    if ($local === $relation->getParent()->getKeyName()) {
+        return '$this->getKey()';
+    }
+
+    return "\$this->{$local}";
 }
 
 function isParentModelType(string $class, string $type): bool
@@ -644,19 +669,31 @@ function typeCodeOf(ReflectionType $type): string
     $code = namedTypeCodeOf($type);
     $isNullable = $type->allowsNull() && ! in_array($type->getName(), ['mixed', 'null'], true);
 
-    return $isNullable ? "{$code}|null" : $code;
+    if ($isNullable) {
+        return "{$code}|null";
+    }
+
+    return $code;
 }
 
 function typePartCodeOf(ReflectionType $typePiece): string
 {
-    return $typePiece instanceof ReflectionIntersectionType ? '('.typeCodeOf($typePiece).')' : namedTypeCodeOf($typePiece);
+    if ($typePiece instanceof ReflectionIntersectionType) {
+        return '('.typeCodeOf($typePiece).')';
+    }
+
+    return namedTypeCodeOf($typePiece);
 }
 
 function namedTypeCodeOf(ReflectionType $type): string
 {
     $name = $type instanceof ReflectionNamedType ? $type->getName() : (string) $type;
 
-    return $type instanceof ReflectionNamedType && $type->isBuiltin() ? $name : '\\'.$name;
+    if ($type instanceof ReflectionNamedType && $type->isBuiltin()) {
+        return $name;
+    }
+
+    return '\\'.$name;
 }
 
 function defaultCodeOf(ReflectionParameter $parameter): string
@@ -664,7 +701,11 @@ function defaultCodeOf(ReflectionParameter $parameter): string
     if ($parameter->isDefaultValueConstant()) {
         $constant = (string) $parameter->getDefaultValueConstantName();
 
-        return str_contains($constant, '::') ? '\\'.ltrim($constant, '\\') : $constant;
+        if (str_contains($constant, '::')) {
+            return '\\'.ltrim($constant, '\\');
+        }
+
+        return $constant;
     }
 
     $value = $parameter->getDefaultValue();
@@ -687,7 +728,11 @@ function parameterDocsOf(ReflectionMethod $constructor): string
     $declaringClass = '\\'.$constructor->getDeclaringClass()->getName();
     $lines = array_map(static fn (string $line) => "\n     * ".preg_replace('/\b(self|static)\b/', $declaringClass, fullyNamed($line, $names)), $found[1]);
 
-    return $lines === [] ? '' : "\n     *".implode('', $lines);
+    if ($lines === []) {
+        return '';
+    }
+
+    return "\n     *".implode('', $lines);
 }
 
 /**
@@ -782,7 +827,11 @@ function removalOf(string $related): string
 {
     $hasRemove = method_exists($related, 'remove') && new ReflectionMethod($related, 'remove')->getNumberOfRequiredParameters() === 0;
 
-    return $hasRemove ? 'remove' : 'delete';
+    if ($hasRemove) {
+        return 'remove';
+    }
+
+    return 'delete';
 }
 
 /**
@@ -1013,7 +1062,11 @@ function wordsOf(string $name): string
  */
 function actorImports(string $related): array
 {
-    return in_array(BelongsToOneActor::class, class_uses_recursive($related), true) ? ['App\Actors\ActorReference'] : [];
+    if (in_array(BelongsToOneActor::class, class_uses_recursive($related), true)) {
+        return ['App\Actors\ActorReference'];
+    }
+
+    return [];
 }
 
 /**

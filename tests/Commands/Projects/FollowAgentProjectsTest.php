@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Projects;
 
-use App\Resolvers\Agents\AgentSessionResolver;
 use App\Projects\Commands\FollowAgentProjects\FollowAgentProjectsCommand;
 use App\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentCommand;
 use App\Projects\Enums\WorkspaceMode;
 use App\Records\Exceptions\RecordUnavailable;
+use App\Resolvers\Agents\AgentSessionResolver;
 use Illuminate\Support\Str;
 use Tests\Fixtures\Projects\SessionProjectFixture;
 use Tests\Support\Entries\Attributes\TestsCommand;

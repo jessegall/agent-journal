@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Shell\Models;
 
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Bus\CommandName;
 use App\Bus\Contracts\ReceiptCommand;
 use App\Mcp\Concerns\Linkable;
@@ -21,6 +20,7 @@ use App\Shell\Receipts\Data\ReceiptResultData;
 use App\Shell\Resources\ShellReceiptResource;
 use App\States\Engine\Enums\RefusalCode;
 use App\Support\Eloquent\Accessor;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use App\Support\PlainValue;
 use App\Support\ReceiptRetention;

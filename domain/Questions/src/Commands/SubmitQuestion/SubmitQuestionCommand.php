@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\SubmitQuestion;
 
-use App\Support\Data\RecordIdentity;
 use App\Actors\ActorReference;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
@@ -14,6 +13,7 @@ use App\Messages\Policies\MessagePolicy;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectTarget;
 use App\Projects\ReadsProjectTarget;
+use App\Support\Data\RecordIdentity;
 use Domain\Questions\Enums\QuestionType;
 use Domain\Questions\QuestionCommand;
 use Spatie\LaravelData\Attributes\Validation\Required;

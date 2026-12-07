@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Projects\Commands\AdmitSessionProjects;
 
-use App\Bus\Contracts\CommandHandler;
-use App\Resolvers\Projects\ProjectResolver;
-use App\Resolvers\Agents\AgentSessionResolver;
 use App\Agents\Models\AgentSession;
+use App\Bus\Contracts\CommandHandler;
+use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Projects\ProjectResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 

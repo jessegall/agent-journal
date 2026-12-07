@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\States;
 
-use App\Resolvers\Agents\AgentSessionResolver;
 use App\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentCommand;
 use App\Projects\Enums\WorkspaceMode;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Projects\ProjectResolver;
 use App\Sessions\Events\SessionProjectAdmitted;
 use App\Sessions\Events\SessionProjectReleased;

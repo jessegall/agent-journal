@@ -28,7 +28,10 @@ final class TaskDependencyRelationship extends Dto
      */
     public function skippedBy(): array
     {
-        $skippedBy = array_map(fn (TaskDependencyLink $link) => $link->skippedBy, [...$this->waitsFor, ...$this->holdsUp]);
+        $skippedBy = array_map(fn (TaskDependencyLink $link) => $link->skippedBy, [
+            ...$this->waitsFor,
+            ...$this->holdsUp,
+        ]);
 
         $actors = array_filter($skippedBy);
 

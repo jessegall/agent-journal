@@ -23,6 +23,7 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Rules'])->grou
 
     Route::patch('rules/{rule}/deny', DenyRuleController::class)
         ->name('rules.deny');
+
     Route::delete('rules/{rule}', RemoveRuleController::class)
         ->name('rules.remove');
 });

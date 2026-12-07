@@ -17,9 +17,9 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 use PhpOption\Option;
 
-#[Name('sequences_start')]
 #[IsIdempotent]
 #[IsDestructive(false)]
+#[Name('sequences_start')]
 #[DispatchesCommand(StartSequenceCommand::class)]
 #[Description('Start an assigned sequence run in your session.')]
 final class StartSequenceTool extends JournalWriteTool

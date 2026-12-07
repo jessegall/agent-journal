@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Dtos;
 
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use App\Actors\ActorReference;
 use Domain\Documents\Enums\AttentionStatus;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 final class Publication extends Dto

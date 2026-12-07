@@ -27,9 +27,9 @@ use Illuminate\Support\Collection;
 
 // ----------[ Scopes ]----------
 
-#[Scoped(ProcessRun::class, [new PredicateScope('acrossActors'), new PredicateScope('acrossProjects')])]
-
 #[Scoped(SegmentRun::class, new PredicateScope('assessmentBatch', new Bind('processRunId')))]
+
+#[Scoped(ProcessRun::class, [new PredicateScope('acrossActors'), new PredicateScope('acrossProjects')])]
 
 // ----------[ Attributes ]----------
 

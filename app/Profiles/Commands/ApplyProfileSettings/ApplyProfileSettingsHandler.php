@@ -26,9 +26,9 @@ use Generator;
 
 // ----------[ Scopes ]----------
 
-#[Scoped(ProfileDraft::class, new ProfileDraftScope())]
-
 #[Scoped(Profile::class, new ProfileScope())]
+
+#[Scoped(ProfileDraft::class, new ProfileDraftScope())]
 
 // ----------[ Attributes ]----------
 

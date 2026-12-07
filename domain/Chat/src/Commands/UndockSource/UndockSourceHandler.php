@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\UndockSource;
 
-use Domain\Chat\Models\DockEntry;
-use PhpOption\Option;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
@@ -13,8 +11,10 @@ use Domain\Chat\Contracts\ActiveChatHandler;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Enums\DockOutcome;
 use Domain\Chat\Models\Chat;
+use Domain\Chat\Models\DockEntry;
 use Domain\Chat\Resolvers\ChatResolver;
 use Domain\Chat\Support\DockRequestCheck;
+use PhpOption\Option;
 
 /**
  * Takes the source out of the chat's dock; an entry that is not there, or docks another source, is answered as

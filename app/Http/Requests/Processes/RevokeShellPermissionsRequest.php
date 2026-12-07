@@ -18,12 +18,40 @@ final class RevokeShellPermissionsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'source' => ['required', 'string', 'max:255'],
-            'classes' => ['required_without:patterns', 'array', 'list', 'max:32'],
-            'classes.*' => ['required', Rule::enum(ShellClass::class), 'distinct'],
-            'patterns' => ['required_without:classes', 'array', 'list', 'max:64'],
-            'patterns.*' => ['required', 'array', 'list', 'min:1', 'max:128'],
-            'patterns.*.*' => ['required', 'string', 'max:4096'],
+            'source' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+            'classes' => [
+                'required_without:patterns',
+                'array',
+                'list',
+                'max:32',
+            ],
+            'classes.*' => [
+                'required',
+                Rule::enum(ShellClass::class),
+                'distinct',
+            ],
+            'patterns' => [
+                'required_without:classes',
+                'array',
+                'list',
+                'max:64',
+            ],
+            'patterns.*' => [
+                'required',
+                'array',
+                'list',
+                'min:1',
+                'max:128',
+            ],
+            'patterns.*.*' => [
+                'required',
+                'string',
+                'max:4096',
+            ],
         ];
     }
 

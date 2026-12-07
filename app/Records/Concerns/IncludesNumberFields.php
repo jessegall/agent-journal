@@ -12,8 +12,8 @@ use Spatie\LaravelData\Contracts\BaseData;
 /** @phpstan-require-implements BaseData */
 trait IncludesNumberFields
 {
-    #[Computed]
     #[Ulid]
+    #[Computed]
     public string $numberGroupId {
         get => $this->recordNumber->groupId;
     }

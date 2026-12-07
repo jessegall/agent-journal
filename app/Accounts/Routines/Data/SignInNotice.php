@@ -10,5 +10,6 @@ use Spatie\LaravelData\Data;
 
 final class SignInNotice extends Data implements RoutineData
 {
-    public function __construct(#[Ulid] public readonly string $attemptId, public readonly string $digest) {}
+    public function __construct(#[Ulid]
+        public readonly string $attemptId, public readonly string $digest) {}
 }

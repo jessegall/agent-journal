@@ -15,9 +15,9 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 use PhpOption\Option;
 
-#[Name('processes_move_output')]
 #[IsIdempotent]
 #[IsDestructive(false)]
+#[Name('processes_move_output')]
 #[DispatchesCommand(MoveOutputCommand::class)]
 #[Description('Continue a timed command as a numbered process after its foreground wait runs out.')]
 final class MoveProcessOutputTool extends JournalWriteTool

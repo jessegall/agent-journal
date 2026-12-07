@@ -408,7 +408,11 @@ function inheritedConstructorCount(Class_ $class): int
 {
     $parent = $class->extends?->getLast() ?? 'JournalModel';
 
-    return in_array($parent, ['JournalModel', 'Model', 'Pivot'], true) ? 0 : 1;
+    if (in_array($parent, ['JournalModel', 'Model', 'Pivot'], true)) {
+        return 0;
+    }
+
+    return 1;
 }
 
 /**

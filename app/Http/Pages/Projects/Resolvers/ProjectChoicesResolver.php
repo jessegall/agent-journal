@@ -9,8 +9,8 @@ use App\Projects\Data\ProjectChoiceData;
 use App\Projects\Data\ProjectData;
 use App\Projects\Models\ProjectFolder;
 use App\Projects\Project\ProjectExportCatalogue;
-use App\Resolvers\Projects\ProjectResolver;
 use App\Resolvers\Projects\ProjectFolderResolver;
+use App\Resolvers\Projects\ProjectResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**

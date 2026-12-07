@@ -16,11 +16,11 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 use PhpOption\Option;
 
-#[Name('tasks_abandon_dependency')]
 #[IsIdempotent]
 #[IsDestructive]
-#[DispatchesCommand(AbandonTaskDependencyCommand::class)]
+#[Name('tasks_abandon_dependency')]
 #[Description('Drop your own wait to start a task.')]
+#[DispatchesCommand(AbandonTaskDependencyCommand::class)]
 final class AbandonTaskDependencyTool extends JournalWriteTool
 {
     protected function writeSchema(JsonSchema $schema): array

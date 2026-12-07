@@ -112,13 +112,13 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
     use AssignableListing;
     use FindsChangedRecords;
     use HasCreator;
+
     /**
      * @use HasFactory<PlanFactory>
      */
     use HasFactory;
 
     use HasNumber;
-
     use HasProjectRecordMetadata;
     use HasRecordDescription;
     use Linkable;

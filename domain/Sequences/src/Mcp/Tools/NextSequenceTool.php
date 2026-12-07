@@ -16,9 +16,9 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 use PhpOption\Option;
 
-#[Name('sequences_next')]
 #[IsIdempotent]
 #[IsDestructive(false)]
+#[Name('sequences_next')]
 #[DispatchesCommand(AdvanceSequenceCommand::class)]
 #[Description('Finish the current step of your sequence and move to its next step.')]
 final class NextSequenceTool extends JournalWriteTool

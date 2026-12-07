@@ -17,8 +17,8 @@ trait IncludesActorFields
         get => $this->actor->type;
     }
 
-    #[Computed]
     #[Ulid]
+    #[Computed]
     public string $actorId {
         get => $this->actor->id;
     }

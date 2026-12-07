@@ -13,7 +13,11 @@ final class ImportRuleProposalsRequest extends FormRequest
     /** @return array<string, list<string>> */
     public function rules(): array
     {
-        return ['declarations' => ['required', 'string', 'max:262144']];
+        return ['declarations' => [
+            'required',
+            'string',
+            'max:262144',
+        ]];
     }
 
     public function declarations(): string

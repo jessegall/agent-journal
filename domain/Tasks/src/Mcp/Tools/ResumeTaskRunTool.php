@@ -16,9 +16,9 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 use PhpOption\Option;
 
-#[Name('tasks_resume_run')]
 #[IsIdempotent]
 #[IsDestructive(false)]
+#[Name('tasks_resume_run')]
 #[DispatchesCommand(ResumeTaskRunCommand::class)]
 #[Description('Resume an unfinished task run and keep its existing run number.')]
 final class ResumeTaskRunTool extends JournalWriteTool

@@ -17,8 +17,8 @@ trait IncludesAuthorFields
         get => $this->author->type;
     }
 
-    #[Computed]
     #[Ulid]
+    #[Computed]
     public string $authorId {
         get => $this->author->id;
     }

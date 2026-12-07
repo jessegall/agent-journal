@@ -11,8 +11,8 @@ use Spatie\LaravelData\Data;
 final class GithubDeviceRequest extends Data
 {
     public function __construct(
-        #[MapOutputName('client_id')]
         #[ExternalId('GitHub')]
+        #[MapOutputName('client_id')]
         public readonly string $clientId,
         public readonly string $scope = 'repo',
     ) {}

@@ -16,12 +16,36 @@ final class IssueEvidencePermitRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'line' => ['required', 'string', 'max:8192'],
-            'working_folder' => ['required', 'string', 'max:4096'],
-            'runner' => ['required', 'string', 'regex:/^(agent|user):[0-9a-hjkmnp-tv-z]{26}$/i'],
-            'byte_cap' => ['required', 'integer', 'min:1'],
-            'seconds_cap' => ['required', 'integer', 'min:1'],
-            'minutes_valid' => ['required', 'integer', 'min:1'],
+            'line' => [
+                'required',
+                'string',
+                'max:8192',
+            ],
+            'working_folder' => [
+                'required',
+                'string',
+                'max:4096',
+            ],
+            'runner' => [
+                'required',
+                'string',
+                'regex:/^(agent|user):[0-9a-hjkmnp-tv-z]{26}$/i',
+            ],
+            'byte_cap' => [
+                'required',
+                'integer',
+                'min:1',
+            ],
+            'seconds_cap' => [
+                'required',
+                'integer',
+                'min:1',
+            ],
+            'minutes_valid' => [
+                'required',
+                'integer',
+                'min:1',
+            ],
         ];
     }
 

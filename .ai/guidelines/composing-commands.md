@@ -58,8 +58,8 @@ final readonly class EndAgentSessionHandler implements CommandHandler
         }
 
         $successor = $this->successorOptions($session);
-        $session->switch?->delete();
-        $session->liveTurn?->exit();
+
+        $this->stopWaitingWork($session);
 
         yield new ReleaseSessionProjectsCommand($session->id);
         yield new CloseSessionStackCommand($session->id);
@@ -69,6 +69,18 @@ final readonly class EndAgentSessionHandler implements CommandHandler
         if ($successor->isDefined()) {
             yield new OpenSessionCommand($session->agent_id, $successor->get());
         }
+    }
+
+    /**
+     * Drops the switch that waited for the session and exits its live turn.
+     */
+    private function stopWaitingWork(AgentSession $session): void
+    {
+        if ($session->switch !== null) {
+            $session->deleteSessionSwitch();
+        }
+
+        $session->liveTurn?->exit();
     }
 
     /**
@@ -92,7 +104,7 @@ final readonly class EndAgentSessionHandler implements CommandHandler
             return None::create();
         }
 
-        return Option::fromValue($session->switch?->options());
+        return Option::fromValue($session->switch?->options);
     }
 }
 ```
@@ -137,39 +149,33 @@ worked in. Its command names only the session, and the records it needs are that
 
 <!-- code: app/Projects/Commands/ReleaseSessionProjects/ReleaseSessionProjectsHandler.php -->
 ```php
-// ----------[ Scopes ]----------
-
-#[Scoped(SessionRecord::class, new SessionScope())]
-
 /**
  * Takes each project's state off a session that took its projects.
  */
 final readonly class ReleaseSessionProjectsHandler implements CommandHandler
 {
     /**
-     * @param  SessionProjectResolver<Collection<int, SessionProject>>  $projects
-     * @param  SessionTurnResolver<Collection<int, SessionTurn>>  $turns
+     * @param  AgentSessionResolver<AgentSession>  $session
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::COLLECTION)]
-        private SessionProjectResolver $projects,
-
-        #[Resolve(Resolve::COLLECTION)]
-        private SessionTurnResolver $turns,
+        #[Bind, Load('projects')]
+        private AgentSessionResolver $session,
 
     ) {}
 
     public function handle(ReleaseSessionProjectsCommand $command): void
     {
+        $session = $this->session->resolve();
+
         // A session that never had a turn admitted never took its projects.
-        if (! $this->turns->exists()) {
+        if (! $session->hasTakenTurns()) {
             return;
         }
 
-        foreach ($this->projects->resolve() as $record) {
+        foreach ($session->projects as $record) {
             $record->release();
         }
     }

@@ -16,8 +16,8 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use PhpOption\Option;
 
-#[Name('processes_retry')]
 #[IsDestructive(false)]
+#[Name('processes_retry')]
 #[DispatchesCommand(RetryProcessRunCommand::class)]
 #[Description('Retry one of your lost process runs with its original command and a fresh request key.')]
 final class RetryProcessTool extends JournalWriteTool

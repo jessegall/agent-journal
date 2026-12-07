@@ -10,5 +10,7 @@ use Spatie\LaravelData\Data;
 
 final class TurnInput extends Data implements RoutineData
 {
-    public function __construct(#[Ulid] public readonly string $turnId, #[Ulid] public readonly string $sessionId) {}
+    public function __construct(#[Ulid]
+        public readonly string $turnId, #[Ulid]
+        public readonly string $sessionId) {}
 }

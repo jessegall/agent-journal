@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Models;
 
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Http\Requests\Log\Data\RequestHeaderData;
 use App\Http\Requests\Log\Data\RequestLogListItemData;
 use App\Http\Requests\Log\Dtos\RecordedRequest;
@@ -13,6 +12,7 @@ use App\Http\Requests\Log\Dtos\Support\RequestLogLine;
 use App\Http\Resources\RequestLogEntryResource;
 use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\Accessor;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;

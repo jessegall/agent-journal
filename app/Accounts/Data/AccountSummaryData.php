@@ -23,8 +23,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class AccountSummaryData extends Data
 {
-    #[Computed]
     #[Ulid]
+    #[Computed]
     public string $id {
         get => $this->record->id;
     }

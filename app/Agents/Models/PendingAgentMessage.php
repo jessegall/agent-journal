@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Actors\ActorReference;
 use App\Actors\AttentionOrigin;
 use App\Agents\Events\PendingAgentMessageDelivered;
@@ -14,6 +13,7 @@ use App\Support\Concerns\InsertsRecordSets;
 use App\Support\Concerns\OrdersByCreation;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\BelongsToOneActor;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Casts\Attribute;

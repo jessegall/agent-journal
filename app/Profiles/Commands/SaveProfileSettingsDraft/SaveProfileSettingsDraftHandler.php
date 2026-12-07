@@ -17,9 +17,9 @@ use App\Support\Resolver\Attributes\Scoped;
 
 // ----------[ Scopes ]----------
 
-#[Scoped(ProfileDraft::class, new ProfileDraftScope())]
-
 #[Scoped(Profile::class, new ProfileScope())]
+
+#[Scoped(ProfileDraft::class, new ProfileDraftScope())]
 
 final readonly class SaveProfileSettingsDraftHandler implements CommandHandler
 {
