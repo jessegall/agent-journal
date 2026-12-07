@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Routines;
 
+use App\Bus\Routines\Contracts\PipelineRoutine;
 use App\Bus\Routines\Exceptions\RoutineSignatureInvalid;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use Generator;

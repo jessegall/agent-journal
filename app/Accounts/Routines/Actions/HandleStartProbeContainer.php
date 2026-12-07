@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Accounts\Routines\Actions;
 
+use App\Accounts\Routines\Actions\Data\StartProbeContainer;
 use App\Accounts\Routines\Data\ProbeStart;
 use App\Accounts\Routines\Data\RunningProbe;
 use App\Bus\Routines\ActionResult;

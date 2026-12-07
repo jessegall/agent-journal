@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Bus\Effects;
 
+use App\Bus\Effects\Exceptions\EffectRefused;
+use App\Bus\Effects\Exceptions\RolledBack;
 use App\Bus\Enums\EffectOutcome;
 use Generator;
 use Throwable;

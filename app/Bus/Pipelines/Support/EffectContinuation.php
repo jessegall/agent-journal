@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Bus\Pipelines\Support;
 
 use App\Bus\Effects\CurrentEffectStack;
-use App\Bus\Effects\EffectRefused;
+use App\Bus\Effects\Exceptions\EffectRefused;
 use Closure;
 use Illuminate\Container\Container;
 use Throwable;

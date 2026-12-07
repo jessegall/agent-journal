@@ -11,7 +11,7 @@ use App\Accounts\Routines\Pipes\FinishProbe;
 use App\Accounts\Routines\Pipes\PrepareProbe;
 use App\Accounts\Routines\Pipes\StartProbe;
 use App\Accounts\Routines\Pipes\WaitForProbe;
-use App\Bus\Routines\PipelineRoutine;
+use App\Bus\Routines\Contracts\PipelineRoutine;
 use App\Bus\Routines\PipeSequence;
 use App\Bus\Routines\Routine;
 use App\Bus\Routines\RoutineType;

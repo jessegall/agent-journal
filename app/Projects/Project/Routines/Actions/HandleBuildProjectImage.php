@@ -9,6 +9,7 @@ use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Docker\Contracts\DockerApi;
 use App\Docker\Exceptions\ImageBuildFailed;
 use App\Projects\Project\ProjectFolderService;
+use App\Projects\Project\Routines\Actions\Data\BuildProjectImage;
 
 final readonly class HandleBuildProjectImage
 {

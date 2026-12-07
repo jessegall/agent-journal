@@ -7,7 +7,7 @@ namespace Domain\Tasks\Http\Pages\Tasks\Resolvers;
 use App\Http\Pages\PageDataResolver;
 use App\Shell\Enums\ReadView;
 use Domain\Tasks\Contracts\TaskRepository;
-use Domain\Tasks\Data\TaskText;
+use Domain\Tasks\Dtos\TaskText;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Http\Requests\TaskRequest;
 use Domain\Tasks\Http\View\TaskBriefExcerpt;

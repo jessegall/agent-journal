@@ -9,7 +9,7 @@ use App\Bus\Enums\CommandEntry;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Projects\Contracts\ProjectCloneAccess;
 use App\Projects\Data\CloneProgressData;
-use App\Projects\Dtos\CloneAccess;
+use App\Projects\Dtos\Support\CloneAccess;
 use Domain\Integrations\Commands\RecordGithubCloneProgress\RecordGithubCloneProgressCommand;
 use Domain\Integrations\Models\GithubImport;
 use Illuminate\Contracts\Encryption\Encrypter;

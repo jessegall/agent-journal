@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Dtos;
+
+use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+
+/**
+ * A task's long texts, which a read gives only when it asks for them: its brief, result note and reasons.
+ */
+#[MapInputName(SnakeCaseMapper::class)]
+final class TaskText extends Dto
+{
+    public function __construct(
+        public readonly string $brief,
+        public readonly string|null $resultNote,
+        public readonly string|null $blockReason,
+        public readonly string|null $cancelReason,
+    ) {}
+}

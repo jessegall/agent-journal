@@ -11,9 +11,9 @@ use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use Domain\Chat\Commands\AutoDockSource\AutoDockSourceCommand;
+use Domain\Chat\Commands\Contracts\ActiveChatHandler;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
-use Domain\Chat\Commands\Support\RequiresActiveChat;
 use Domain\Chat\Dtos\MarkChange;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Models\ActivityMark;
@@ -44,7 +44,7 @@ use PhpOption\Some;
  * it stands for docked once and its one row refreshed after. A chat that is gone, a recipient no longer in it, or a
  * version already shown changes nothing.
  */
-final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements ContinuesGracefully, RequiresActiveChat
+final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements ActiveChatHandler, ContinuesGracefully
 {
     /**
      * @param  ChatResolver<Chat>  $chat

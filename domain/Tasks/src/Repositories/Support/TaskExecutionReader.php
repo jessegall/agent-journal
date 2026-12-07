@@ -8,7 +8,7 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorBatchLabelProvider;
 use App\States\Contracts\Work\AgentFocusStore;
 use App\Support\ActorNameRegistry;
-use Domain\Tasks\Data\TaskExecution;
+use Domain\Tasks\Dtos\TaskExecution;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Support\TaskHolderService;

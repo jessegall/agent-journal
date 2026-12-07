@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Dtos\Support;
 
-use App\Agents\Data\AgentSessionDisplay;
+use App\Agents\Dtos\AgentSessionDisplay;
 use App\Agents\Enums\AgentPresence;
 use App\Drivers\DriverKey;
 use App\Profiles\ProfileKey;

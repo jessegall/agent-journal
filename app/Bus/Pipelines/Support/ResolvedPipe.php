@@ -6,7 +6,7 @@ namespace App\Bus\Pipelines\Support;
 
 use App\Bus\Contracts\Pipe;
 use App\Bus\Effects\CurrentEffectStack;
-use App\Bus\Effects\EffectRefused;
+use App\Bus\Effects\Exceptions\EffectRefused;
 use App\Bus\Pipelines\Exceptions\NotAPipelineStep;
 use App\Bus\Pipelines\Exceptions\StepOutOfOrder;
 use App\Support\Reflection\Contracts\ReflectorFactory;

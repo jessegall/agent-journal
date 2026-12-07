@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Routines;
 
+use App\Bus\Routines\Contracts\WaitRequest;
 use DateTimeImmutable;
 
 final readonly class TimeoutAt implements WaitRequest

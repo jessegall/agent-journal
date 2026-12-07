@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Drivers\Routines;
 
-use App\Bus\Routines\ActionDirection;
 use App\Bus\Routines\ActionIdentity;
-use App\Bus\Routines\EntryStatus;
+use App\Bus\Routines\Enums\ActionDirection;
+use App\Bus\Routines\Enums\EntryStatus;
+use App\Bus\Routines\Enums\RoutineStatus;
 use App\Bus\Routines\Models\RoutineEntry;
 use App\Bus\Routines\ReadRoutineOwnership;
 use App\Bus\Routines\ReadRoutineRun;
 use App\Bus\Routines\ReadUnresolvedRoutineAttempt;
 use App\Bus\Routines\RoutineRecord;
 use App\Bus\Routines\RoutineRecordId;
-use App\Bus\Routines\RoutineStatus;
 use App\Docker\ContainerOwnership;
 use App\Docker\Dtos\ContainerInspection;
 use App\Docker\Dtos\ContainerStart;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Projects\Project\Routines\Data;
 
-use App\Bus\Routines\RoutineData;
+use App\Bus\Routines\Contracts\RoutineData;
 use App\Drivers\Routines\Data\StoredContainerStart;
 use Spatie\LaravelData\Data;
 

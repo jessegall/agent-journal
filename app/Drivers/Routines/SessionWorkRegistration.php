@@ -4,10 +4,16 @@ declare(strict_types=1);
 
 namespace App\Drivers\Routines;
 
+use App\Bus\Routines\Enums\ScalarType;
 use App\Bus\Routines\RoutineRegistry;
-use App\Bus\Routines\ScalarType;
-use App\Drivers\Routines\Actions\AdoptWorkContainer;
-use App\Drivers\Routines\Actions\FindWorkContainer;
+use App\Drivers\Routines\Actions\Data\AdoptWorkContainer;
+use App\Drivers\Routines\Actions\Data\FindWorkContainer;
+use App\Drivers\Routines\Actions\Data\PlanWorkContainer;
+use App\Drivers\Routines\Actions\Data\PublishWorkContainer;
+use App\Drivers\Routines\Actions\Data\RemoveStoppedWorkContainer;
+use App\Drivers\Routines\Actions\Data\RemoveWorkContainer;
+use App\Drivers\Routines\Actions\Data\SessionEndCheck;
+use App\Drivers\Routines\Actions\Data\StartContainer;
 use App\Drivers\Routines\Actions\HandleAdoptWorkContainer;
 use App\Drivers\Routines\Actions\HandleFindWorkContainer;
 use App\Drivers\Routines\Actions\HandleIsSessionEnded;
@@ -16,12 +22,6 @@ use App\Drivers\Routines\Actions\HandlePublishWorkContainer;
 use App\Drivers\Routines\Actions\HandleRemoveStoppedWorkContainer;
 use App\Drivers\Routines\Actions\HandleRemoveWorkContainer;
 use App\Drivers\Routines\Actions\HandleStartContainer;
-use App\Drivers\Routines\Actions\IsSessionEnded;
-use App\Drivers\Routines\Actions\PlanWorkContainer;
-use App\Drivers\Routines\Actions\PublishWorkContainer;
-use App\Drivers\Routines\Actions\RemoveStoppedWorkContainer;
-use App\Drivers\Routines\Actions\RemoveWorkContainer;
-use App\Drivers\Routines\Actions\StartContainer;
 use App\Drivers\Routines\Data\ContainerReference;
 use App\Drivers\Routines\Data\SessionInput;
 use App\Drivers\Routines\Data\StoredContainerStart;
@@ -70,7 +70,7 @@ final readonly class SessionWorkRegistration
         ],
         [
             'is-session-ended',
-            IsSessionEnded::class,
+            SessionEndCheck::class,
             HandleIsSessionEnded::class,
             ScalarType::Boolean->value,
         ],

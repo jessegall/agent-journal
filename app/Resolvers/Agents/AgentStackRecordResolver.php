@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Agents;
 
-use App\Agents\Exceptions\StackMissing;
 use App\Agents\Models\AgentStackRecord;
+use App\Resolvers\Exceptions\StackMissing;
 use App\States\Data\StackTarget;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;

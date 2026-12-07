@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Bus\Routines;
 
+use App\Bus\Routines\Contracts\WaitRequest;
+
 final readonly class Timeout implements WaitRequest
 {
     public function __construct(public int $seconds, public Action|Await $request) {}

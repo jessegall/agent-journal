@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Drivers\Routines\Actions;
 
-use App\Bus\Routines\ActionDirection;
 use App\Bus\Routines\ActionIdentity;
+use App\Bus\Routines\Enums\ActionDirection;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Docker\ContainerOwnership;
 use App\Docker\Contracts\DockerApi;

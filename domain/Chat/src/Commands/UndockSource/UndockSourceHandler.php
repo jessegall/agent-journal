@@ -6,8 +6,8 @@ namespace Domain\Chat\Commands\UndockSource;
 
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
+use Domain\Chat\Commands\Contracts\ActiveChatHandler;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
-use Domain\Chat\Commands\Support\RequiresActiveChat;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Enums\DockOutcome;
 use Domain\Chat\Models\Chat;
@@ -18,7 +18,7 @@ use Domain\Chat\Support\DockRequestCheck;
  * Takes the source out of the chat's dock; an entry that is not there, or docks another source, is answered as
  * unavailable.
  */
-final readonly class UndockSourceHandler extends ChatCommandHandler implements RequiresActiveChat
+final readonly class UndockSourceHandler extends ChatCommandHandler implements ActiveChatHandler
 {
     /**
      * @param  ChatResolver<Chat>  $chat

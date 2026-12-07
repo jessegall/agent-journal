@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace App\Sessions;
 
 use App\Bus\AdvisoryLock;
-use App\Bus\Effects\EffectRefused;
+use App\Bus\Effects\Exceptions\EffectRefused;
+use App\Sessions\Exceptions\SessionDriverBusy;
 use Closure;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Connection;

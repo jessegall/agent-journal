@@ -26,7 +26,7 @@ return [
             'app/Accounts/Listeners/NotifySignInReceipt.php',
             'app/Agents/AgentToolCallLogService.php',
             'app/Http/InstallationChangePublisher.php',
-            'app/Http/Middleware/RecordRequest.php',
+            'app/Http/Middleware/Support/RecordRequest.php',
         ],
     ],
     LiveValueInvalidated::class => [

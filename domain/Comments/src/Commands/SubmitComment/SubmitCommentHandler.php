@@ -12,7 +12,7 @@ use App\Support\MarkdownText;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use Domain\Comments\Commands\Support\CommentCommandHandler;
-use Domain\Comments\Dtos\CommentSubmission;
+use Domain\Comments\Dtos\Support\CommentSubmission;
 use Domain\Comments\Exceptions\TargetNotCommentable;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Resolvers\CommentResolver;

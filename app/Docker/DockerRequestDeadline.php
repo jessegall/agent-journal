@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Docker;
 
+use App\Docker\Exceptions\DockerDeadlineSpent;
 use App\Support\Time\Contracts\MonotonicClock;
 use Closure;
 use Illuminate\Container\Attributes\Config;

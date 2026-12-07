@@ -130,7 +130,7 @@ A scope limits the records a resolver reads. A class names its scopes above the 
 - A scope is inherited. A scope on a base class or on an interface holds for every class under it, so a rule that
   every class of a group needs is written once. `ChatCommandHandler` carries `#[Scoped(Chat::class, new InboxScope())]`,
   so every chat handler reads the chat of the inbox its command names, and a chat command names that inbox `inboxId`.
-  The interface `RequiresActiveChat` carries the `Active`; a handler implements it when it works only in a
+  The interface `ActiveChatHandler` carries the `Active`; a handler implements it when it works only in a
   chat that is not being removed. Such a handler writes no scope and no `#[Bind]` for the chat: its property is only
   `#[Lock, Load('activeMembers')] private ChatResolver $chat`.
 

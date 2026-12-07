@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Routines;
 
+use App\Bus\Routines\Enums\RoutineStatus;
 use App\Bus\Routines\Models\RoutineRun;
 use App\Resolvers\Bus\RoutineRunResolver;
 use App\Support\Resolver\Attributes\Bind;

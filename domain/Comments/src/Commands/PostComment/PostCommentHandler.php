@@ -8,7 +8,7 @@ use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use Domain\Comments\Commands\SubmitComment\SubmitCommentCommand;
 use Domain\Comments\Commands\Support\CommentCommandHandler;
-use Domain\Comments\Dtos\CommentPlace;
+use Domain\Comments\Dtos\Support\CommentPlace;
 use Generator;
 
 /**

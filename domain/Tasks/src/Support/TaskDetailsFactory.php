@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Tasks\Support;
 
 use App\Support\Assign\AssignmentHolder;
-use Domain\Tasks\Data\TaskDetail;
-use Domain\Tasks\Data\TaskExecution;
-use Domain\Tasks\Data\TaskText;
+use Domain\Tasks\Dtos\TaskDetail;
+use Domain\Tasks\Dtos\TaskExecution;
+use Domain\Tasks\Dtos\TaskText;
 use Domain\Tasks\Models\Task;
 use PhpOption\Option;
 

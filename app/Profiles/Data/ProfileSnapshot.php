@@ -11,6 +11,7 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\Command;
 use App\Profiles\Concerns\IncludesProfileContent;
+use App\Profiles\Dtos\ProfileContent;
 use App\Profiles\ProfileKey;
 use App\Sessions\Data\ProcessGrant;
 use Spatie\LaravelData\Attributes\Hidden;

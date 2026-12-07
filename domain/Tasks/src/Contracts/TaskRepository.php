@@ -7,7 +7,7 @@ namespace Domain\Tasks\Contracts;
 use App\Shell\Enums\ReadView;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Exceptions\AgentActorRequired;
-use Domain\Tasks\Data\TaskDetail;
+use Domain\Tasks\Dtos\TaskDetail;
 use Domain\Tasks\Dtos\TaskList;
 use Domain\Tasks\Dtos\TaskListSelection;
 use Domain\Tasks\Exceptions\TaskMissing;

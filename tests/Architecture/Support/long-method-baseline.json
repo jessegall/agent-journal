@@ -67,7 +67,7 @@
     "app/Http/Hooks/AgentStateMachine.php reply": 1,
     "app/Http/InstallationChangePublisher.php observe": 1,
     "app/Http/Listeners/BroadcastPageChange.php handle": 1,
-    "app/Http/Middleware/RecordRequest.php terminate": 1,
+    "app/Http/Middleware/Support/RecordRequest.php terminate": 1,
     "app/Http/Navigation/NavigationIndexBuilder.php index": 1,
     "app/Inboxes/InboxAccess.php assertCanOpen": 1,
     "app/Inboxes/InboxMembershipService.php open": 1,

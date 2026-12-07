@@ -6,7 +6,7 @@ namespace App\Docker\Pipes;
 
 use App\Bus\Attributes\Yields;
 use App\Bus\Contracts\GeneratorPipe;
-use App\Bus\Effects\RolledBack;
+use App\Bus\Effects\Exceptions\RolledBack;
 use App\Docker\Contracts\DockerApi;
 use App\Docker\Dtos\Container;
 use App\Docker\Dtos\CreatedContainer;

@@ -12,9 +12,9 @@ use App\Mcp\Support\ToolArgumentSet;
 use App\Shell\Enums\ReadView;
 use App\Support\Reads\Data\ReadRequest;
 use Domain\Tasks\Contracts\TaskRepository;
-use Domain\Tasks\Data\TaskDetail;
-use Domain\Tasks\Data\TaskText;
 use Domain\Tasks\Dtos\TaskBriefLocation;
+use Domain\Tasks\Dtos\TaskDetail;
+use Domain\Tasks\Dtos\TaskText;
 use Domain\Tasks\Exceptions\TaskLocationUnavailable;
 
 /**

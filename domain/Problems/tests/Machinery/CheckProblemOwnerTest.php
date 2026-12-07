@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Tests\Machinery;
 
-use Domain\Problems\Http\Middleware\CheckProblemOwner;
+use Domain\Problems\Http\Middleware\Support\CheckProblemOwner;
 use Domain\Problems\Tests\TestCase;
 use Illuminate\Support\Facades\Route;
 use Tests\Support\Entries\Attributes\TestsMachinery;

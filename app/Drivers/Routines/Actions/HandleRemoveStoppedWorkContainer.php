@@ -7,6 +7,7 @@ namespace App\Drivers\Routines\Actions;
 use App\Bus\Routines\ActionResult;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Docker\Contracts\DockerApi;
+use App\Drivers\Routines\Actions\Data\RemoveStoppedWorkContainer;
 use App\Drivers\Routines\Data\SessionInput;
 use App\Drivers\Routines\Data\WorkHostObservation;
 use App\Sessions\SessionDriverLock;

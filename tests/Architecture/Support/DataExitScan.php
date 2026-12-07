@@ -72,7 +72,7 @@ final readonly class DataExitScan implements FileScan
 
     public function key(): string
     {
-        return 'data-exits-29';
+        return 'data-exits-30';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -240,7 +240,7 @@ final readonly class DataExitScan implements FileScan
 
     /**
      * The classes the class sends out of the process: a model's casts, a handler's answer, what an event or job carries,
-     * what an exit folder's methods return or build, and what is encoded as JSON.
+     * what an exit folder's methods return or build, what a routine keeps, and what is encoded as JSON.
      *
      * @return list<string>
      */
@@ -279,6 +279,13 @@ final readonly class DataExitScan implements FileScan
         // A command names its receipt in @extends Command<Receipt>, so a receipt built in a private method counts too.
         if (str_ends_with($path, 'Command.php')) {
             array_push($types, ...self::receiptTypesOf($class));
+        }
+
+        // A routine keeps its input, updates and results in its own rows and reads them back.
+        $isRoutineData = array_any($class->implements, fn (Name $name) => $name->getLast() === 'RoutineData');
+
+        if ($isRoutineData && $class->namespacedName !== null) {
+            $types[] = $class->namespacedName->toString();
         }
 
         // A declaration is a file the journal reads and writes, so it and what it holds cross the edge.

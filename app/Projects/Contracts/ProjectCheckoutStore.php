@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Projects\Contracts;
 
 use App\Projects\Data\ProjectCloneReceiptData;
-use App\Projects\Dtos\ProjectCloneRequest;
+use App\Projects\Dtos\Support\ProjectCloneRequest;
 
 /**
  * What the domains use of the project folders the journal manages itself: whether the agent daemon holds one yet, and

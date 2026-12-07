@@ -11,8 +11,8 @@ use Domain\Plans\Http\Requests\PlanTaskRequest;
 use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Tasks\Contracts\TaskRepository;
 use Domain\Tasks\Contracts\TaskVisibility;
-use Domain\Tasks\Data\TaskText;
 use Domain\Tasks\Dtos\TaskSummary;
+use Domain\Tasks\Dtos\TaskText;
 use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 

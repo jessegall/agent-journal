@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Services\Data;
 
 use App\Docker\Data\ContainerUsage;
-use App\Installation\Data\ServiceStatus;
+use App\Installation\Dtos\ServiceStatus;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Data;

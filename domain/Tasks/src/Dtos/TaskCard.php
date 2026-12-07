@@ -6,7 +6,6 @@ namespace Domain\Tasks\Dtos;
 
 use App\Records\Concerns\IncludesWorkCard;
 use App\Records\WorkCard;
-use Domain\Tasks\Data\TaskExecution;
 use Domain\Tasks\Enums\TaskStatus;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Dto;

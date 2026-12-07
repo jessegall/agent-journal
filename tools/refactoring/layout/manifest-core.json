@@ -42677,10 +42677,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "457ed8c6c19bea6956fa2e77ba3f67eafeba6f0c",
-        "old_path": "app/Agents/Exceptions/StackMissing.php",
-        "old_class": "App\\Agents\\Exceptions\\StackMissing",
-        "final_path": "app/Agents/Exceptions/StackMissing.php",
-        "final_class": "App\\Agents\\Exceptions\\StackMissing",
+        "old_path": "app/Resolvers/Exceptions/StackMissing.php",
+        "old_class": "App\\Resolvers\\Exceptions\\StackMissing",
+        "final_path": "app/Resolvers/Exceptions/StackMissing.php",
+        "final_class": "App\\Resolvers\\Exceptions\\StackMissing",
         "status": "stay",
         "kind": "class",
         "generator": {

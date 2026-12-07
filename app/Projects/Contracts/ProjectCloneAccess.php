@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Projects\Contracts;
 
 use App\Projects\Data\CloneProgressData;
-use App\Projects\Dtos\CloneAccess;
+use App\Projects\Dtos\Support\CloneAccess;
 
 interface ProjectCloneAccess
 {

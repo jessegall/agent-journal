@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Effects;
 
+use App\Bus\Effects\Exceptions\EffectRefused;
 use Closure;
 use Generator;
 use Illuminate\Container\Attributes\Scoped;

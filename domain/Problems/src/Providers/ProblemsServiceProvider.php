@@ -8,7 +8,7 @@ use App\Http\Sharing\ShellPropsRegistry;
 use App\Inboxes\Contracts\ProblemHandoff;
 use App\Records\Contracts\RecordProviderRegistration;
 use Carbon\CarbonImmutable;
-use Domain\Problems\Http\Middleware\CheckProblemOwner;
+use Domain\Problems\Http\Middleware\Support\CheckProblemOwner;
 use Domain\Problems\Http\ProblemPillReader;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Support\ProblemChangePrune;

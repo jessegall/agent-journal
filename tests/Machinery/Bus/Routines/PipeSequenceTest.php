@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Bus\Routines;
 
+use App\Bus\Routines\Enums\RoutineStatus;
 use App\Bus\Routines\Exceptions\RoutineSignatureInvalid;
 use App\Bus\Routines\Flow;
 use App\Bus\Routines\Models\RoutineRun;
@@ -12,7 +13,6 @@ use App\Bus\Routines\PipeSignature;
 use App\Bus\Routines\Routine;
 use App\Bus\Routines\RoutineRegistry;
 use App\Bus\Routines\RoutineRunner;
-use App\Bus\Routines\RoutineStatus;
 use App\Bus\Routines\RoutineType;
 use App\Bus\Routines\RoutineTypeSet;
 use App\Bus\Routines\RoutineUpdateDelivery;

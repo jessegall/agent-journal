@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Projects\Project\Routines\Pipes;
 
 use App\Bus\Routines\Routine;
-use App\Projects\Project\Routines\Actions\PlanProjectCommand;
+use App\Projects\Project\Routines\Actions\Data\PlanProjectCommand;
 use App\Projects\Project\Routines\Data\ProjectCommandInput;
 use App\Projects\Project\Routines\Data\ProjectCommandPlan;
 use Generator;

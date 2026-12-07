@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Bus;
 
 use App\Bus\Contracts\RetriedConflict;
-use App\Bus\Effects\EffectRefused;
+use App\Bus\Effects\Exceptions\EffectRefused;
 use App\Bus\Enums\EffectOutcome;
 use Illuminate\Database\Connection;
 use Illuminate\Database\ConnectionInterface;

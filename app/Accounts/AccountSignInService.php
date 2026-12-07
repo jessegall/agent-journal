@@ -11,7 +11,7 @@ use App\Accounts\Jobs\CleanSignIn;
 use App\Accounts\Jobs\WatchSignIn;
 use App\Accounts\Models\Account;
 use App\Accounts\Models\SignInAttempt;
-use App\Accounts\Routines\Actions\CleanSignInAttempt;
+use App\Accounts\Routines\Actions\Data\CleanSignInAttempt;
 use App\Accounts\Routines\Actions\HandleCleanSignInAttempt;
 use App\Accounts\Routines\AgentUserPreparation;
 use App\Accounts\Routines\SignInFolderService;

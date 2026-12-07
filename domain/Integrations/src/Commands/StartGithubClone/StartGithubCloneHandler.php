@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Commands\StartGithubClone;
 
 use App\Projects\Contracts\ProjectCheckoutStore;
-use App\Projects\Dtos\ProjectCloneRequest;
+use App\Projects\Dtos\Support\ProjectCloneRequest;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Domain\Integrations\Exceptions\GithubImportRefused;
 use Domain\Integrations\Models\GithubImport;

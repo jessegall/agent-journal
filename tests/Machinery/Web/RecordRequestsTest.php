@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Web;
 
-use App\Http\Middleware\RecordRequest;
+use App\Http\Middleware\Support\RecordRequest;
 use App\Http\Models\RequestLogEntry;
 use App\Http\Requests\Log\RequestMask;
 use Illuminate\Database\QueryException;

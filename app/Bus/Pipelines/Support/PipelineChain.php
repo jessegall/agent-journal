@@ -7,7 +7,7 @@ namespace App\Bus\Pipelines\Support;
 use App\Bus\Contracts\Pipable;
 use App\Bus\Contracts\Pipe;
 use App\Bus\Contracts\PipelineDefinition;
-use App\Bus\Effects\EffectRefused;
+use App\Bus\Effects\Exceptions\EffectRefused;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\Reflector;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Routines\Data;
 
-use App\Bus\Routines\RoutineData;
+use App\Bus\Routines\Contracts\RoutineData;
 use App\Docker\Dtos\Mount;
 use App\Docker\Enums\MountType;
 use Spatie\LaravelData\Data;

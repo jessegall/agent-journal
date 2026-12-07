@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Accounts\Routines\Actions;
 
+use App\Accounts\Routines\Actions\Data\AdoptSignInContainer;
 use App\Accounts\Routines\SignInContainerPreparation;
 use App\Accounts\SignInAttemptLock;
 use App\Bus\Routines\ActionResult;

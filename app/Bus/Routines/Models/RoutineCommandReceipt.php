@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Bus\Routines\Models;
 
-use App\Bus\Routines\ActionDirection;
 use App\Bus\Routines\ActionIdentity;
-use App\Bus\Routines\OutcomeTag;
+use App\Bus\Routines\Enums\ActionDirection;
+use App\Bus\Routines\Enums\OutcomeTag;
 use App\Bus\Routines\ReceiptKey;
 use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\Concerns\BuildsJournalQueries;

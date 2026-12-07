@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Accounts\Routines\Pipes;
 
-use App\Accounts\Routines\Actions\CleanProbeFolder;
-use App\Accounts\Routines\Actions\ReadProbeOwner;
-use App\Accounts\Routines\Actions\SaveAgentUser;
+use App\Accounts\Routines\Actions\Data\CleanProbeFolder;
+use App\Accounts\Routines\Actions\Data\ReadProbeOwner;
+use App\Accounts\Routines\Actions\Data\SaveAgentUser;
 use App\Accounts\Routines\Data\RunningProbe;
 use App\Bus\Routines\Routine;
-use App\Drivers\Routines\Actions\CleanTemporaryContainer;
+use App\Drivers\Routines\Actions\Data\CleanTemporaryContainer;
 use Generator;
 
 final readonly class FinishProbe

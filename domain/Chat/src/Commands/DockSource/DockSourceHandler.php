@@ -6,8 +6,8 @@ namespace Domain\Chat\Commands\DockSource;
 
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
+use Domain\Chat\Commands\Contracts\ActiveChatHandler;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
-use Domain\Chat\Commands\Support\RequiresActiveChat;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Enums\DockOutcome;
 use Domain\Chat\Models\Chat;
@@ -18,7 +18,7 @@ use Domain\Chat\Support\DockRequestCheck;
  * Docks the source in the chat, or answers the entry it has there already; the locked chat keeps two docks of one
  * source to one row.
  */
-final readonly class DockSourceHandler extends ChatCommandHandler implements RequiresActiveChat
+final readonly class DockSourceHandler extends ChatCommandHandler implements ActiveChatHandler
 {
     /**
      * @param  ChatResolver<Chat>  $chat

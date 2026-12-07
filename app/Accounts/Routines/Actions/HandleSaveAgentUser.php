@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Accounts\Routines\Actions;
 
 use App\Accounts\AgentUserService;
+use App\Accounts\Routines\Actions\Data\SaveAgentUser;
 use App\Bus\Routines\ActionResult;
 
 final readonly class HandleSaveAgentUser

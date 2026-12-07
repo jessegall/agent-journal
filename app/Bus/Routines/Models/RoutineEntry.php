@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Bus\Routines\Models;
 
-use App\Bus\Routines\EntryStatus;
+use App\Bus\Routines\Enums\EntryStatus;
+use App\Bus\Routines\Enums\OutcomeTag;
 use App\Bus\Routines\HistoryPosition;
 use App\Bus\Routines\Models\Concerns\Api\RoutineEntryRelationApi;
-use App\Bus\Routines\OutcomeTag;
 use App\Bus\Routines\RequestDescription;
 use App\Bus\Routines\RoutineType;
 use App\Bus\Routines\UndoSelection;

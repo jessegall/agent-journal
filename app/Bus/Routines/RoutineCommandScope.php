@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Routines;
 
+use App\Bus\Routines\Enums\ScalarType;
 use App\Bus\Routines\Exceptions\RoutineReceiptUncertain;
 use Closure;
 use Illuminate\Container\Attributes\Scoped;

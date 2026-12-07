@@ -6,7 +6,7 @@ namespace App\Projects\Project;
 
 use App\Projects\Contracts\ProjectCheckoutStore as ProjectCheckoutsContract;
 use App\Projects\Data\ProjectCloneReceiptData;
-use App\Projects\Dtos\ProjectCloneRequest;
+use App\Projects\Dtos\Support\ProjectCloneRequest;
 use App\Projects\Project\Routines\ProjectCommandService;
 
 /**

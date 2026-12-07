@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Effects;
 
 use App\Bus\Attributes\Yields;
 use App\Bus\Contracts\GeneratorPipe;
-use App\Bus\Effects\RolledBack;
+use App\Bus\Effects\Exceptions\RolledBack;
 use Generator;
 
 #[Yields(EffectHistory::class)]

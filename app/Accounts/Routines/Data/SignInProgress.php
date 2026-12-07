@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Accounts\Routines\Data;
 
 use App\Accounts\Enums\SignInStatus;
-use App\Bus\Routines\RoutineData;
+use App\Bus\Routines\Contracts\RoutineData;
 use Spatie\LaravelData\Data;
 
 final class SignInProgress extends Data implements RoutineData

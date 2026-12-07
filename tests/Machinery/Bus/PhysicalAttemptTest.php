@@ -6,9 +6,9 @@ namespace Tests\Machinery\Bus;
 
 use App\Bus\Contracts\PipelineRunner;
 use App\Bus\Dtos\TransactionSetup;
-use App\Bus\Effects\EffectRefused;
-use App\Bus\Effects\RolledBackConflict;
-use App\Bus\Effects\TransactionOutcomeFailed;
+use App\Bus\Effects\Exceptions\EffectRefused;
+use App\Bus\Effects\Exceptions\RolledBackConflict;
+use App\Bus\Effects\Exceptions\TransactionOutcomeFailed;
 use App\Bus\Enums\EffectOutcome;
 use App\Bus\EventUnitLifecycle;
 use App\Bus\PhysicalAttempt;

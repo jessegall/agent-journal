@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Agents\Data;
 
 use App\Agents\Concerns\IncludesAgentSessionDisplay;
-use App\Agents\Data\AgentSessionDisplay;
+use App\Agents\Dtos\AgentSessionDisplay;
 use App\Drivers\DriverKey;
 use App\Profiles\ProfileKey;
 use Carbon\CarbonImmutable;

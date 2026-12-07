@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Machinery\Drivers;
 
 use App\Bus\AdvisoryLock;
-use App\Bus\Routines\ActionDirection;
 use App\Bus\Routines\ActionIdentity;
 use App\Bus\Routines\AttemptSelection;
+use App\Bus\Routines\Enums\ActionDirection;
 use App\Bus\Routines\HistoryPosition;
 use App\Bus\Routines\Models\RoutineAttempt;
 use App\Bus\Routines\Models\RoutineRun;

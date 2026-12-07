@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Projects\Project\Routines\Data;
 
-use App\Bus\Routines\RoutineData;
-use App\Projects\Dtos\ProjectCloneRequest;
+use App\Bus\Routines\Contracts\RoutineData;
+use App\Projects\Dtos\Support\ProjectCloneRequest;
 use App\Projects\Models\ProjectFolder;
 use Illuminate\Support\Str;
 use Spatie\LaravelData\Data;

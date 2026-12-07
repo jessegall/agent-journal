@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Projects\Data;
 
-use App\Bus\Routines\RoutineData;
+use App\Bus\Routines\Contracts\RoutineData;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

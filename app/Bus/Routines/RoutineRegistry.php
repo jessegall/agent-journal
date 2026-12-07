@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Bus\Routines;
 
+use App\Bus\Routines\Contracts\PipelineRoutine;
+use App\Bus\Routines\Enums\ScalarType;
 use App\Bus\Routines\Exceptions\RoutineRegistrationInvalid;
 use App\Bus\Routines\Exceptions\RoutineRunMissing;
 use App\Bus\Routines\Exceptions\RoutineSignatureInvalid;

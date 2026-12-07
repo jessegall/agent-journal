@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Projects\Project\Routines;
 
+use App\Bus\Routines\Contracts\PipelineRoutine;
 use App\Bus\Routines\Exceptions\RoutinePayloadInvalid;
 use App\Bus\Routines\Flow;
-use App\Bus\Routines\PipelineRoutine;
 use App\Bus\Routines\PipeSequence;
 use App\Bus\Routines\Routine;
 use App\Bus\Routines\RoutineType;

@@ -6,7 +6,7 @@ namespace App\Projects\Project\Routines\Pipes;
 
 use App\Bus\Routines\Exceptions\RoutineTimedOut;
 use App\Bus\Routines\Routine;
-use App\Projects\Project\Routines\Actions\RecordProjectProgress;
+use App\Projects\Project\Routines\Actions\Data\RecordProjectProgress;
 use App\Projects\Project\Routines\Data\ProjectProgress;
 use App\Projects\Project\Routines\Data\RunningProjectCommand;
 use App\Projects\Project\Routines\ProjectCloneRoutine;

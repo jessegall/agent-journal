@@ -7,7 +7,7 @@ namespace App\Bus\Pipelines;
 use App\Bus\Contracts\PipelineDefinition;
 use App\Bus\Dtos\CommandOutcome;
 use App\Bus\Dtos\CommandTransactionRun;
-use App\Bus\Effects\RolledBackConflict;
+use App\Bus\Effects\Exceptions\RolledBackConflict;
 use App\Bus\Exceptions\CommandRetryExhausted;
 use App\Bus\Pipelines\Support\Step;
 use App\Bus\Pipes\EnterTransaction;

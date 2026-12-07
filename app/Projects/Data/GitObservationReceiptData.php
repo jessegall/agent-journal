@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Projects\Data;
 
-use App\Bus\Routines\RoutineData;
+use App\Bus\Routines\Contracts\RoutineData;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 

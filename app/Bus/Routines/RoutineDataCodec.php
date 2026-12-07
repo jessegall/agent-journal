@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Routines;
 
+use App\Bus\Routines\Contracts\RoutineData;
 use App\Bus\Routines\Exceptions\RoutinePayloadInvalid;
 use App\Support\Reflection\Reflector;
 use Illuminate\Validation\ValidationException;

@@ -15,7 +15,7 @@ use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Comments\Data\TextAnchor;
-use Domain\Comments\Dtos\CommentSubmission;
+use Domain\Comments\Dtos\Support\CommentSubmission;
 use Domain\Comments\Events\CommentPosted;
 use Domain\Comments\Exceptions\CommentImmutable;
 use Domain\Comments\Models\Concerns\Api\CommentRelationApi;

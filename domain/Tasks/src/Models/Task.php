@@ -31,11 +31,11 @@ use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
-use Domain\Tasks\Data\TaskDetail;
-use Domain\Tasks\Data\TaskExecution;
 use Domain\Tasks\Data\TaskExecutionData;
 use Domain\Tasks\Database\Factories\TaskFactory;
 use Domain\Tasks\Dtos\TaskCard;
+use Domain\Tasks\Dtos\TaskDetail;
+use Domain\Tasks\Dtos\TaskExecution;
 use Domain\Tasks\Dtos\TaskSummary;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Enums\TaskTextLimit;
@@ -104,13 +104,13 @@ final class Task extends JournalModel implements
     use AssignableListing;
     use FindsChangedRecords;
     use HasCreator;
+
     /**
      * @use HasFactory<TaskFactory>
      */
     use HasFactory;
 
     use HasNumber;
-
     use HasProjectRecordMetadata;
     use HasRecordDescription;
     use Linkable;

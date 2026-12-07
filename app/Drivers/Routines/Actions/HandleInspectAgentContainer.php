@@ -10,6 +10,7 @@ use App\Docker\ContainerOwnership;
 use App\Docker\Contracts\DockerApi;
 use App\Docker\Dtos\ContainerInspection;
 use App\Drivers\AgentContainerLabel;
+use App\Drivers\Routines\Actions\Data\InspectAgentContainer;
 use App\Drivers\Routines\Data\AgentContainerObservation;
 use App\Drivers\Routines\Data\AgentStartPlan;
 use App\Drivers\Routines\Data\ContainerReference;

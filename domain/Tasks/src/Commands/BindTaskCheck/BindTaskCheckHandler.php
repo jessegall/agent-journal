@@ -9,6 +9,7 @@ use App\Processes\Dtos\PublishedResult;
 use App\Processes\Enums\ResultOutcome;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
+use Domain\Tasks\Commands\BindTaskCheck\Support\TaskForResult;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 
 final readonly class BindTaskCheckHandler extends TaskCommandHandler

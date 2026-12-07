@@ -6,6 +6,7 @@ namespace App\Projects\Project\Routines\Actions;
 
 use App\Bus\Routines\ActionResult;
 use App\Projects\Contracts\ProjectCloneAccess;
+use App\Projects\Project\Routines\Actions\Data\RecordProjectProgress;
 use App\Projects\Project\Routines\Data\ProjectProgress;
 use App\Projects\Project\Routines\Data\RunningProjectCommand;
 

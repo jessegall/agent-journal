@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Routines;
 
+use App\Bus\Routines\Enums\OutcomeTag;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Bus\Routines\Exceptions\RoutineTimedOut;
 use Generator;

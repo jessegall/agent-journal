@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Bus\Routines\Models;
 
-use App\Bus\Routines\OutcomeTag;
+use App\Bus\Routines\Enums\OutcomeTag;
+use App\Bus\Routines\Enums\UpdateStatus;
 use App\Bus\Routines\RoutineType;
 use App\Bus\Routines\UpdateMessage;
 use App\Bus\Routines\UpdateSelection;
-use App\Bus\Routines\UpdateStatus;
 use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Concerns\BuildsJournalQueries;

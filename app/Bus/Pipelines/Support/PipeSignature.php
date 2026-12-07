@@ -7,7 +7,7 @@ namespace App\Bus\Pipelines\Support;
 use App\Bus\Attributes\Yields;
 use App\Bus\Contracts\GeneratorPipe;
 use App\Bus\Contracts\PipelineContext;
-use App\Bus\Effects\EffectRefused;
+use App\Bus\Effects\Exceptions\EffectRefused;
 use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;

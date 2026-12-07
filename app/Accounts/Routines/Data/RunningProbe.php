@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Accounts\Routines\Data;
 
-use App\Bus\Routines\RoutineData;
+use App\Bus\Routines\Contracts\RoutineData;
 use App\Drivers\Routines\Data\ContainerReference;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Data;

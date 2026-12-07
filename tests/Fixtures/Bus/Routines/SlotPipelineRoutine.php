@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Bus\Routines;
 
 use App\Bus\Routines\Flow;
-use App\Bus\Routines\PipelineRoutine;
+use App\Bus\Routines\Contracts\PipelineRoutine;
 use App\Bus\Routines\PipeSequence;
 use App\Bus\Routines\Routine;
 use App\Bus\Routines\Exceptions\RoutineTimedOut;

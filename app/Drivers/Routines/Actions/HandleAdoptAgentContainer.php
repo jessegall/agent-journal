@@ -6,6 +6,7 @@ namespace App\Drivers\Routines\Actions;
 
 use App\Bus\Routines\ActionResult;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
+use App\Drivers\Routines\Actions\Data\AdoptAgentContainer;
 
 final readonly class HandleAdoptAgentContainer
 {

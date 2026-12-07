@@ -10,6 +10,7 @@ use App\Bus\Routines\RoutineRecord;
 use App\Docker\Contracts\DockerApi;
 use App\Docker\Exceptions\ImageBuildFailed;
 use App\Drivers\AgentImageService;
+use App\Drivers\Routines\Actions\Data\BuildAgentImage;
 use App\Drivers\Routines\ReadWorkSession;
 use App\Drivers\Routines\TurnContainerPreparation;
 

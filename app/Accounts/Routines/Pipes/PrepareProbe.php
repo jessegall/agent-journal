@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Accounts\Routines\Pipes;
 
-use App\Accounts\Routines\Actions\PrepareProbeFolder;
+use App\Accounts\Routines\Actions\Data\PrepareProbeFolder;
 use App\Accounts\Routines\Data\ProbeInput;
 use App\Accounts\Routines\Data\ProbePlan;
 use App\Bus\Routines\Routine;

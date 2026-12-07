@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Bus\Routines\Models;
 
-use App\Bus\Routines\ActionDirection;
 use App\Bus\Routines\AttemptSelection;
-use App\Bus\Routines\AttemptStatus;
-use App\Bus\Routines\SendStatus;
+use App\Bus\Routines\Enums\ActionDirection;
+use App\Bus\Routines\Enums\AttemptStatus;
+use App\Bus\Routines\Enums\SendStatus;
 use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\Concerns\BuildsJournalQueries;
 use App\Support\Eloquent\Contracts\Identifiable;

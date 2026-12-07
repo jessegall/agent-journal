@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Accounts\Routines\Actions;
 
+use App\Accounts\Routines\Actions\Data\ReadProbeOwner;
 use App\Accounts\Routines\ProbeFolder;
 use App\Bus\Routines\ActionResult;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;

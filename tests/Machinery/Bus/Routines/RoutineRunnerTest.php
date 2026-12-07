@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Bus\Routines;
 
-use App\Bus\Routines\ActionDirection;
-use App\Bus\Routines\EntryStatus;
+use App\Bus\Routines\Enums\ActionDirection;
+use App\Bus\Routines\Enums\EntryStatus;
+use App\Bus\Routines\Enums\OutcomeTag;
+use App\Bus\Routines\Enums\RoutineStatus;
 use App\Bus\Routines\Exceptions\RoutinePayloadInvalid;
 use App\Bus\Routines\Exceptions\RoutineRunMissing;
 use App\Bus\Routines\Exceptions\RoutineSignatureInvalid;
 use App\Bus\Routines\Models\RoutineRun;
-use App\Bus\Routines\OutcomeTag;
 use App\Bus\Routines\RoutineRegistry;
 use App\Bus\Routines\RoutineRunner;
-use App\Bus\Routines\RoutineStatus;
 use App\Bus\Routines\RoutineType;
 use Tests\Fixtures\Bus\Routines\InvalidRunRoutine;
 use Tests\Fixtures\Bus\Routines\MissingRunRoutine;

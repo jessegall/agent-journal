@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Installation\Dtos;
 
-use App\Installation\Data\ServiceStatus;
 use App\Installation\Enums\InstallationServiceType;
 use Spatie\LaravelData\Dto;
 

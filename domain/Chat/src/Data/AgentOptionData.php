@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Agents\Concerns\IncludesAgentSessionDisplay;
-use App\Agents\Data\AgentSessionDisplay;
+use App\Agents\Dtos\AgentSessionDisplay;
 use App\Agents\Enums\AgentPresence;
 use App\Agents\Enums\RestartSetting;
 use App\Profiles\ProfileKey;

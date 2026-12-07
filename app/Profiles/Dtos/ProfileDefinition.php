@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Profiles\Dtos;
 
 use App\Profiles\Concerns\IncludesProfileContent;
-use App\Profiles\Data\ProfileContent;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\ProfileKey;
 use App\Support\Reflection\Reflector;

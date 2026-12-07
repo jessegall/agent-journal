@@ -7,7 +7,7 @@ namespace App\Projects\Support;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Projects\Contracts\ProjectCloneAccess;
 use App\Projects\Data\CloneProgressData;
-use App\Projects\Dtos\CloneAccess;
+use App\Projects\Dtos\Support\CloneAccess;
 
 final readonly class NoProjectCloneAccess implements ProjectCloneAccess
 {

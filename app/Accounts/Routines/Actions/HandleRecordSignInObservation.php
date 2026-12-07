@@ -6,6 +6,7 @@ namespace App\Accounts\Routines\Actions;
 
 use App\Accounts\Commands\WatchSignIn\WatchSignInCommand;
 use App\Accounts\Models\SignInAttempt;
+use App\Accounts\Routines\Actions\Data\RecordSignInObservation;
 use App\Accounts\Routines\Data\SignInProgress;
 use App\Accounts\Routines\SignInContainerPreparation;
 use App\Accounts\SignInAttemptLock;

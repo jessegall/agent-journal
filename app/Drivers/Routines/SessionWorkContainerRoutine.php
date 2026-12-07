@@ -7,17 +7,17 @@ namespace App\Drivers\Routines;
 use App\Bus\Routines\Routine;
 use App\Bus\Routines\RoutineType;
 use App\Bus\Routines\Update;
-use App\Drivers\Routines\Actions\AdoptWorkContainer;
-use App\Drivers\Routines\Actions\BuildAgentImage;
-use App\Drivers\Routines\Actions\CheckMount;
-use App\Drivers\Routines\Actions\CreateContainer;
-use App\Drivers\Routines\Actions\FindWorkContainer;
-use App\Drivers\Routines\Actions\IsSessionEnded;
-use App\Drivers\Routines\Actions\PlanWorkContainer;
-use App\Drivers\Routines\Actions\PublishWorkContainer;
-use App\Drivers\Routines\Actions\RemoveStoppedWorkContainer;
-use App\Drivers\Routines\Actions\RemoveWorkContainer;
-use App\Drivers\Routines\Actions\StartContainer;
+use App\Drivers\Routines\Actions\Data\AdoptWorkContainer;
+use App\Drivers\Routines\Actions\Data\BuildAgentImage;
+use App\Drivers\Routines\Actions\Data\CheckMount;
+use App\Drivers\Routines\Actions\Data\CreateContainer;
+use App\Drivers\Routines\Actions\Data\FindWorkContainer;
+use App\Drivers\Routines\Actions\Data\PlanWorkContainer;
+use App\Drivers\Routines\Actions\Data\PublishWorkContainer;
+use App\Drivers\Routines\Actions\Data\RemoveStoppedWorkContainer;
+use App\Drivers\Routines\Actions\Data\RemoveWorkContainer;
+use App\Drivers\Routines\Actions\Data\SessionEndCheck;
+use App\Drivers\Routines\Actions\Data\StartContainer;
 use App\Drivers\Routines\Data\SessionInput;
 use App\Drivers\Routines\Data\WorkHost;
 use App\Drivers\Routines\Data\WorkHostNotice;
@@ -78,7 +78,7 @@ final class SessionWorkContainerRoutine extends Routine
 
             $this->notice = null;
 
-            $ended = yield self::execute(IsSessionEnded::from(['session' => $session]));
+            $ended = yield self::execute(SessionEndCheck::from(['session' => $session]));
         } while (! $ended);
 
         return $host;

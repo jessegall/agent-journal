@@ -6,7 +6,7 @@ namespace Domain\Comments\Commands\SubmitComment;
 
 use App\Support\Data\RecordIdentity;
 use Domain\Comments\CommentCommand;
-use Domain\Comments\Dtos\CommentPlace;
+use Domain\Comments\Dtos\Support\CommentPlace;
 
 /**
  * Submits a comment about a whole record or about a place in its text; only posting a comment runs it.

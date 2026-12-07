@@ -15,7 +15,7 @@ use App\Bus\Routines\RoutineUpdateDelivery;
 use App\Bus\Routines\RoutineWriter;
 use App\Projects\Data\GitObservationReceiptData;
 use App\Projects\Data\ProjectCloneReceiptData;
-use App\Projects\Dtos\ProjectCloneRequest;
+use App\Projects\Dtos\Support\ProjectCloneRequest;
 use App\Projects\Exceptions\ProjectFolderReceiptMissing;
 use App\Projects\Models\ProjectFolder;
 use App\Projects\Project\Routines\Actions\InspectProjectProgress;

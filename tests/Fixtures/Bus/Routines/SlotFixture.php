@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Bus\Routines;
 
 use App\Bus\Routines\ActionIdentity;
-use App\Bus\Routines\ActionDirection;
+use App\Bus\Routines\Enums\ActionDirection;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Bus\Routines\Models\RoutineRun;
 use App\Bus\Routines\Routine;
