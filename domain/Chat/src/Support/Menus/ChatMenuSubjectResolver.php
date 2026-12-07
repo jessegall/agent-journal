@@ -7,7 +7,9 @@ namespace Domain\Chat\Support\Menus;
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
 use App\Support\Resolver\AbstractResolver;
+use Domain\Chat\Dtos\Support\AttachedChatSelection;
 use Domain\Chat\Exceptions\ChatUnavailable;
+use Domain\Chat\Http\Support\AttachedChatResolver;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Resolvers\ChatResolver;
@@ -43,7 +45,8 @@ final class ChatMenuSubjectResolver extends AbstractResolver
             throw new NotFoundHttpException();
         }
 
-        $chat->get()->assertAttached($this->actors->actor());
+        $selection = new AttachedChatSelection($this->actors->actor(), $chat->get()->id);
+        AttachedChatResolver::of($selection)->resolve();
 
         return new ChatMenuSubject($this->target->id);
     }

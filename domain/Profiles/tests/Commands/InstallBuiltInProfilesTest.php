@@ -11,7 +11,7 @@ use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
-use Tests\TestCase;
+use Domain\Profiles\Tests\TestCase;
 
 /**
  * The journal installs its built-in profiles, the main agent's among them, which may delegate to each subagent

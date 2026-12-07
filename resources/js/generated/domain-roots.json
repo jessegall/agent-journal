@@ -1,7 +1,6 @@
 {
-    "hash": "5e2f7bc864eb",
+    "hash": "7938f85763be",
     "owners": {
-        "accounts": "resources/js/profiles",
         "chat": "domain/Chat/resources/js",
         "comments": "domain/Comments/resources/js",
         "documents": "domain/Documents/resources/js",

@@ -33,7 +33,8 @@ final class ProfileSettingsEditorResolver extends PageDataResolver
             return Optional::create();
         }
 
-        $profile = ProfileResolver::byKey($this->request->targetProfileKey())->one()->resolve();
+        $key = $this->request->targetProfileKey()->start;
+        $profile = ProfileResolver::byKey($key)->one()->resolve();
 
         if ($profile->isRetired()) {
             return Optional::create();

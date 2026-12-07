@@ -12,21 +12,21 @@ use App\Support\Values\Contracts\StringValue;
 /**
  * The stable key an agent stores for its start profile.
  */
-readonly class StartProfileKey implements StringValue
+final readonly class StartProfileKey implements StringValue
 {
     use SerializesAsText;
 
-    final protected function __construct(
+    private function __construct(
         public string $key,
     ) {}
 
-    final public static function fromString(string $text): static
+    public static function fromString(string $text): self
     {
         if (! StableKey::isValid($text)) {
             throw ProfileKeyInvalid::for($text);
         }
 
-        return new static($text);
+        return new self($text);
     }
 
     /**

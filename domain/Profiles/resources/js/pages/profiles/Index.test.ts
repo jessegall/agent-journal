@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { listPageLayout } from "@layouts/listPage.fixture";
 import Profiles from "./Index.vue";
 import ProfileReader from "./partials/ProfileReader.vue";
-import type { ProfilePageTargetData } from "@shared/CoreTypes";
+import type { ProfilePageTargetData } from "@generated/types/profiles";
 
 vi.mock("@inertiajs/vue3", () => ({
     setLayoutProps: () => undefined,

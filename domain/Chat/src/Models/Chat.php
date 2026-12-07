@@ -14,7 +14,6 @@ use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Concerns\IsReadOnly;
 use App\Support\Eloquent\Contracts\RootModel;
 use Domain\Chat\Enums\ChatMessageType;
-use Domain\Chat\Exceptions\ChatUnavailable;
 use Domain\Chat\Models\Concerns\Api\ChatRelationApi;
 use Domain\Chat\Models\Concerns\HoldsChatEntries;
 use Domain\Chat\Resources\ChatResource;
@@ -213,18 +212,6 @@ final class Chat extends Inbox implements RootModel
     {
         if ($this->messages()->find($messageId) === null) {
             throw MessageMissing::forId($messageId);
-        }
-    }
-
-    /**
-     * Refuses an actor who is no member of the chat, and a script editor's inbox, which is no chat to dock in.
-     *
-     * @throws ChatUnavailable
-     */
-    public function assertAttached(ActorReference $actor): void
-    {
-        if (! $this->isAttachedTo($actor)) {
-            throw ChatUnavailable::notAttached($this->id);
         }
     }
 

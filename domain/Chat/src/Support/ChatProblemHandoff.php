@@ -8,8 +8,9 @@ use App\Actors\Contracts\CurrentActor;
 use App\Agents\Enums\AccessType;
 use App\Inboxes\Contracts\ProblemHandoff;
 use App\Inboxes\Models\Inbox;
+use Domain\Chat\Dtos\Support\AttachedChatSelection;
 use Domain\Chat\Exceptions\ChatUnavailable;
-use Domain\Chat\Resolvers\ChatResolver;
+use Domain\Chat\Http\Support\AttachedChatResolver;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Contracts\Routing\UrlGenerator;
 
@@ -30,9 +31,6 @@ final readonly class ChatProblemHandoff implements ProblemHandoff
         return $this->gate->allows(AccessType::Create->ability(), Inbox::class);
     }
 
-    /**
-     * @throws ChatUnavailable
-     */
     public function assertAvailable(): void
     {
         if (! $this->isAvailable()) {
@@ -40,13 +38,10 @@ final readonly class ChatProblemHandoff implements ProblemHandoff
         }
     }
 
-    /**
-     * @throws ChatUnavailable
-     */
     public function authorizedUrl(string $inboxId): string
     {
-        $chat = ChatResolver::one($inboxId)->resolve();
-        $chat->assertAttached($this->actors->actor());
+        $selection = new AttachedChatSelection($this->actors->actor(), $inboxId);
+        $chat = AttachedChatResolver::of($selection)->resolve();
 
         return $this->urls->route('chat.show', ['chat' => $chat->id], absolute: false);
     }

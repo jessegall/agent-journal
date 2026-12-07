@@ -67,7 +67,7 @@ final class RetireSkillTest extends TestCase
         $this->assertCount(1, array_values(Skill::query()->whereKey($created->skillId)->firstOrFail()->newestRevisions(10)->all()));
     }
 
-    public function test_an_agent_cannot_retire_a_skill_it_does_not_own(): void
+    public function test_an_agent_cannot_retire_a_users_skill(): void
     {
         $created = $this->as(
             7,

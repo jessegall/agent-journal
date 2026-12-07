@@ -35,6 +35,7 @@ use Domain\Documents\Models\Document;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Policies\DocumentPolicy;
 use Domain\Documents\Policies\ReportPolicy;
+use Domain\Documents\Policies\RetainedDraftPolicy;
 use Domain\Documents\Policies\UploadPolicy;
 use Domain\Documents\Support\Document\DocumentReferenceRecognizer;
 use Domain\Documents\Support\Document\DocumentSearchAccess;
@@ -146,6 +147,7 @@ final class DocumentsDomain extends Domain implements
                 ReportPolicy::class,
                 [AccessType::Create, AccessType::Edit],
             ),
+            new PolicyDefinition(RetainedDraftPolicy::class, [AccessType::Read, AccessType::Edit]),
             new PolicyDefinition(
                 UploadPolicy::class,
                 [AccessType::Create, AccessType::Edit],

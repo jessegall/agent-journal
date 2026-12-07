@@ -14,12 +14,13 @@ use App\Inboxes\Models\Inbox;
 use App\Resolvers\Accounts\AccountResolver;
 use App\States\Exceptions\StackTargetRefused;
 use Domain\Chat\Data\ChatData;
+use Domain\Chat\Dtos\Support\AttachedChatSelection;
 use Domain\Chat\Dtos\Support\ChatAgent;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Support\AgentList;
+use Domain\Chat\Http\Support\AttachedChatResolver;
 use Domain\Chat\Http\Support\ChatWindowReader;
 use Domain\Chat\Models\Chat;
-use Domain\Chat\Resolvers\ChatResolver;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Chat\Support\Exceptions\PrivateRecordMissing;
 use Domain\Chat\Support\ViewerChatResolver;
@@ -56,8 +57,8 @@ final class ChatWindowResolver extends PageDataResolver
         $conversation = Optional::create();
 
         foreach ($this->request->selectedInbox() as $inboxId) {
-            $inbox = ChatResolver::one($inboxId)->resolve();
-            $inbox->assertAttached($this->actors->actor());
+            $selection = new AttachedChatSelection($this->actors->actor(), $inboxId);
+            $inbox = AttachedChatResolver::of($selection)->resolve();
             $members = $inbox->activeActorsOfType(Agent::class);
             $agent = $this->soleAgentOf($members);
             $selectedAgents = $this->listing->selected(array_map(fn (ActorReference $member) => $member->id, $members));

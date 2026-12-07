@@ -30,7 +30,7 @@ final class ProfilePageTargetResolver extends PageDataResolver
 
     protected function resolveValue(): ProfilePageTargetData
     {
-        $key = $this->request->targetProfileKey();
+        $key = $this->request->targetProfileKey()->start;
         $profile = ProfileResolver::byKey($key)->one()->resolve();
 
         if ($profile->isRetired()) {

@@ -16,7 +16,7 @@ use Tests\Fixtures\Profiles\TestProposal;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Seeding\TestJournal;
-use Tests\TestCase;
+use Domain\Profiles\Tests\TestCase;
 
 /**
  * The journal installs the built-in profiles only when a test asks, saves drafts and activates profiles through

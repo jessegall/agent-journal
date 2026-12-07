@@ -2,8 +2,8 @@
 import { computed, ref } from "vue";
 import Button from "@components/button/Button.vue";
 import type { AccountsPage } from "@generated/types/setups";
-import AddAccountWizard from "@domain/accounts/exports/AddAccountWizard";
-import type { WizardRequest } from "../../profiles/signIn";
+import AddAccountWizard from "@components/addAccount/AddAccountWizard.vue";
+import type { WizardRequest } from "@components/addAccount/signIn";
 import ResourceItem from "@components/list/ResourceItem.vue";
 import ActionCard from "@components/list/ActionCard.vue";
 import BoxedList from "@components/list/BoxedList.vue";

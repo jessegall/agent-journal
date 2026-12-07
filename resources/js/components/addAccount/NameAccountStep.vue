@@ -3,7 +3,7 @@ import type { AccountSummaryData, SignInMethodData } from "@generated/types/acco
 import Field from "@components/form/Field.vue";
 import { nextTick, onMounted, ref, useId } from "vue";
 import SelectedSignIn from "./SelectedSignIn.vue";
-import { useAccountNaming } from "../../accountNaming";
+import { useAccountNaming } from "./accountNaming";
 
 /**
  * The wizard's third step after a key or token works: it has no email to name the account by, so the account is

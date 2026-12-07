@@ -3,8 +3,8 @@ import type { AccountListData } from "@generated/types/accounts";
 import { router } from "@inertiajs/vue3";
 import { ref } from "vue";
 import { accounts } from "@generated/routes/accounts";
-import AddAccountWizard from "@domain/accounts/exports/AddAccountWizard";
-import type { WizardRequest } from "../../../profiles/signIn";
+import AddAccountWizard from "@components/addAccount/AddAccountWizard.vue";
+import type { WizardRequest } from "@components/addAccount/signIn";
 
 /**
  * The Accounts layout's Add account action: the add-account wizard, open at once over the list, which goes back to

@@ -2,8 +2,7 @@
 import Reader from "@components/reader/Reader.vue";
 import SettingGroup from "@components/display/SettingGroup.vue";
 import SettingItem from "@components/display/SettingItem.vue";
-import type { ProfilePageTargetData, ProfileSkillList as ProfileSkillsData } from "@shared/CoreTypes";
-import type { ProfileSettingsEditorData } from "@generated/types/core";
+import type { ProfilePageTargetData, ProfileSettingsEditorData, ProfileSkillList as ProfileSkillsData } from "@generated/types/profiles";
 import ProfileSettingsEditor from "./ProfileSettingsEditor.vue";
 import ProfileSkills from "./ProfileSkills.vue";
 import ProfileRules from "./ProfileRules.vue";

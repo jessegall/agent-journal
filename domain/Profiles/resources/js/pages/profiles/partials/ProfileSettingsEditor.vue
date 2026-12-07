@@ -11,14 +11,8 @@ import Icon from "@components/icon/Icon.vue";
 import Reader from "@components/reader/Reader.vue";
 import SegmentedControl from "@components/tabs/SegmentedControl.vue";
 import { router } from "@inertiajs/vue3";
-import type {
-    ModelTier,
-    ProfilePageTargetData,
-    ProfileDriverDefault,
-    ProfileSettingsData,
-    ProfileSettingsEditorData,
-    ProfileSkillList,
-} from "@generated/types/core";
+import type { ModelTier, ProfileDriverDefault } from "@generated/types/core";
+import type { ProfilePageTargetData, ProfileSettingsData, ProfileSettingsEditorData, ProfileSkillList } from "@generated/types/profiles";
 import type { EditableCopy } from "@shared/editableCopy";
 import { fillText } from "@shared/fillText";
 import { useKeyedForm } from "@shared/keyedPost";

@@ -9,11 +9,12 @@ use App\Inboxes\Models\Inbox;
 use Domain\Chat\Contracts\Docking\DockableProvider;
 use Domain\Chat\Contracts\Docking\DockRegistry;
 use Domain\Chat\Dtos\DockDefinition;
+use Domain\Chat\Dtos\Support\AttachedChatSelection;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Domain\Chat\Exceptions\DockDefinitionInvalid;
 use Domain\Chat\Exceptions\DockSourceUnavailable;
+use Domain\Chat\Http\Support\AttachedChatResolver;
 use Domain\Chat\Models\Chat;
-use Domain\Chat\Resolvers\ChatResolver;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Illuminate\Container\Container;
 
@@ -54,8 +55,6 @@ final readonly class DockRequestCheck
     /**
      * The chat a journal caller means: the one whose inbox it names, which it must be attached to, or else the only
      * one it has. With several and none named it refuses, and docks nothing.
-     *
-     * @throws ChatUnavailable
      */
     public function selectedInbox(string|null $chat): Inbox
     {
@@ -78,13 +77,11 @@ final readonly class DockRequestCheck
 
     /**
      * The chat of this inbox id, which the caller must be attached to.
-     *
-     * @throws ChatUnavailable
      */
     private function attachedChat(string $inboxId): Chat
     {
-        $chat = ChatResolver::one($inboxId)->resolve();
-        $chat->assertAttached($this->actors->actor());
+        $selection = new AttachedChatSelection($this->actors->actor(), $inboxId);
+        $chat = AttachedChatResolver::of($selection)->resolve();
 
         return $chat;
     }

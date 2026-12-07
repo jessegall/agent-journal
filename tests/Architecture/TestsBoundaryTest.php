@@ -127,7 +127,10 @@ final class TestsBoundaryTest extends TestCase
         foreach ($entries as $entry) {
             $requirements[$names[$entry->className()]] = array_values(array_map(
                 fn (string $required) => $names[$required],
-                array_filter($entry->requires, fn (string $required) => isset($names[$required])),
+                array_filter(
+                    [...$entry->requires, ...$entry->optionalRequires],
+                    fn (string $required) => isset($names[$required]),
+                ),
             ));
         }
 

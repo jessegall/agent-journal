@@ -9,6 +9,7 @@ use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\ClassConstFetch;
+use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Expr\Instanceof_;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\NullsafeMethodCall;
@@ -67,7 +68,7 @@ final readonly class PermissionCheckScan implements FileScan
 
     public function key(): string
     {
-        return 'permission-checks-11';
+        return 'permission-checks-12';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -341,9 +342,27 @@ final readonly class PermissionCheckScan implements FileScan
         $first = $branch->stmts[0] ?? null;
 
         if ($first instanceof Return_) {
-            return true;
+            return self::isRefusal($first->expr);
         }
 
         return $first instanceof Expression && $first->expr instanceof Throw_;
+    }
+
+    /**
+     * Whether a return stops with a no: nothing, false, null, or a denial; a return of a value answers instead.
+     */
+    private static function isRefusal(Expr|null $returned): bool
+    {
+        if ($returned === null) {
+            return true;
+        }
+
+        if ($returned instanceof ConstFetch) {
+            return in_array(strtolower($returned->name->toString()), ['false', 'null'], true);
+        }
+
+        $isCall = $returned instanceof StaticCall || $returned instanceof MethodCall;
+
+        return $isCall && $returned->name instanceof Identifier && str_starts_with($returned->name->toString(), 'deny');
     }
 }

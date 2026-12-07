@@ -17,14 +17,15 @@ use Illuminate\Support\Collection;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Profiles\Resolvers\Scopes\ProfileKeyScope;
 use Domain\Profiles\Contracts\ProfileScriptReader;
-use App\Sessions\Contracts\AgentProfileReader as ProfileRepositoryContract;
+use App\Sessions\Contracts\AgentProfileReader;
+use App\Sessions\Contracts\ProfileSettingsReader;
 use App\Sessions\Exceptions\ProfileRetired;
 use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Reads profiles from their stored revisions: the current revision of a profile that is not retired.
  */
-final readonly class StoredAgentProfileReader implements ProfileRepositoryContract, ProfileScriptReader
+final readonly class StoredAgentProfileReader implements AgentProfileReader, ProfileScriptReader, ProfileSettingsReader
 {
     public function __construct(
 

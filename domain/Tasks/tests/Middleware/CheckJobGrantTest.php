@@ -22,6 +22,7 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;
 use Illuminate\Testing\TestResponse;
 use Tests\Fixtures\Agents\TestStart;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMiddleware;
@@ -56,7 +57,7 @@ final class CheckJobGrantTest extends TestCase
      */
     protected static function bootedDomains(): array
     {
-        return DomainBoot::withRequirements(TasksDomain::class);
+        return ProfileFixtureBoot::alongside(...DomainBoot::withRequirements(TasksDomain::class));
     }
 
     public function test_command_effect_is_read_at_registration_and_defaults_to_state_change(): void

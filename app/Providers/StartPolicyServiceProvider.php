@@ -27,7 +27,9 @@ use App\Access\BuiltInAuthorizationCatalogue;
 use App\Access\OperationNameCatalogue;
 use App\Access\CommandPermissionQuery;
 use App\Sessions\DefaultAgentProfile;
-use App\Sessions\Contracts\AgentProfileReader as ProfileRepositoryContract;
+use App\Sessions\Contracts\AgentProfileReader;
+use App\Sessions\Contracts\ProfileSettingsReader;
+use App\Sessions\DefaultProfileSettings;
 use App\Support\AgentImage;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Auth\Access\Gate;
@@ -84,7 +86,8 @@ final class StartPolicyServiceProvider extends ServiceProvider
 
     private function bindProfileReads(): void
     {
-        $this->app->bindIf(ProfileRepositoryContract::class, DefaultAgentProfile::class);
+        $this->app->bindIf(AgentProfileReader::class, DefaultAgentProfile::class);
+        $this->app->bindIf(ProfileSettingsReader::class, DefaultProfileSettings::class);
         $this->app->bind(ProfileRuleSource::class, UnreadProfileRuleSource::class);
     }
 

@@ -14,7 +14,6 @@ use Domain\Profiles\Events\ProfileRevisionUsed;
 use App\Sessions\Exceptions\ProfileMissing;
 use Domain\Profiles\Models\Concerns\Api\ProfileRelationApi;
 use Domain\Profiles\Policies\ProfilePolicy;
-use Domain\Profiles\Values\ProfileKey;
 use App\Sessions\Support\StartProfileKey;
 use App\Agents\Resources\ProfileResource;
 use App\Skills\Dtos\SkillKey;
@@ -59,7 +58,7 @@ final class Profile extends JournalModel implements RootModel
     protected function casts(): array
     {
         return [
-            'key' => StringValueCast::class.':'.ProfileKey::class,
+            'key' => StringValueCast::class.':'.StartProfileKey::class,
             'retired_at' => 'immutable_datetime',
         ];
     }

@@ -10,7 +10,7 @@ use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Messages\Enums\ReaderAction;
 use App\Resolvers\Agents\AgentResolver;
-use App\Sessions\Contracts\AgentProfileReader;
+use App\Sessions\Contracts\ProfileSettingsReader;
 use PhpOption\Option;
 
 /**
@@ -25,7 +25,7 @@ final class ReaderWorkProfile
      */
     private array $actions = [];
 
-    public function __construct(private readonly AgentProfileReader $profiles) {}
+    public function __construct(private readonly ProfileSettingsReader $profiles) {}
 
     public function actionFor(ActorReference $reader): ReaderAction
     {

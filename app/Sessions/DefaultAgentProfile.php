@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Sessions;
 
 use App\Access\Contracts\PolicyCatalogue;
-use App\Messages\Enums\ReaderAction;
 use App\Access\BuiltInAuthorizationCatalogue;
 use App\Sessions\Data\ProfileBase;
 use App\Sessions\Data\ProfileProvenance;
@@ -15,8 +14,6 @@ use App\Sessions\Dtos\ProfileContent;
 use App\Sessions\Exceptions\ProfileMissing;
 use App\Sessions\Support\StartProfileKey;
 use App\Agents\Resources\ProfileResource;
-use App\Skills\Support\ProfileSkillChoiceList;
-use App\Skills\Enums\SkillAccess;
 use App\Sessions\Contracts\AgentProfileReader;
 use App\Sessions\Data\ExecutionPolicy;
 use App\Sessions\Data\StopConditionList;
@@ -69,33 +66,9 @@ final readonly class DefaultAgentProfile implements AgentProfileReader
         return $key->equals(ProfileBase::agent()->key);
     }
 
-    public function keyOf(string $recordId): string|null
-    {
-        return null;
-    }
-
     public function isRevisionRetired(StartProfileKey $key, int $revision): bool
     {
         return ! $this->has($key) || $revision !== self::REVISION;
-    }
-
-    public function messageWork(StartProfileKey $key, int $revision): ReaderAction
-    {
-        return ReaderAction::Participate;
-    }
-
-    /** @return array<string, SkillAccess> */
-    public function skillAccesses(StartProfileKey $key): array
-    {
-        return [];
-    }
-
-    /** @return list<ProfileSkillChoiceList> */
-    public function skillChoices(int $limit): array
-    {
-        $profiles = array_slice($this->currentProfiles(), 0, $limit);
-
-        return array_map(static fn (ProfileResource $profile) => new ProfileSkillChoiceList($profile, []), $profiles);
     }
 
     /** @return list<ProfileResource> */

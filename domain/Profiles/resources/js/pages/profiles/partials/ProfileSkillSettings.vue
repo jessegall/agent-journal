@@ -5,7 +5,8 @@ import SettingItem from "@components/display/SettingItem.vue";
 import Select from "@components/form/Select.vue";
 import Icon from "@components/icon/Icon.vue";
 import SegmentedControl from "@components/tabs/SegmentedControl.vue";
-import type { ProfileSettingsData, ProfileSkillList, SkillAccess } from "@generated/types/core";
+import type { SkillAccess } from "@generated/types/core";
+import type { ProfileSettingsData, ProfileSkillList } from "@generated/types/profiles";
 import { computed } from "vue";
 
 const props = defineProps<{

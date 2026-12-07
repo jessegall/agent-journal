@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Mcp\Tools;
 
+use App\Agents\Enums\AccessType;
 use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Contracts\TextFieldPager as TextFieldPagerContract;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\McpReadContinuation;
 use App\Mcp\Support\ToolArgumentSet;
-use Domain\Documents\Contracts\Drafts\DraftReader;
+use Domain\Documents\Exceptions\DraftMissing;
+use Domain\Documents\Models\RetainedDraft;
+use Domain\Documents\Resolvers\RetainedDraftResolver;
+use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -21,7 +25,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 final class ReadRetainedDraftTool extends PublicationReadTool
 {
     public function __construct(
-        private readonly DraftReader $drafts,
+        private readonly Gate $gate,
         private readonly ContinuationCodecContract $continuations,
         private readonly TextFieldPagerContract $fields,
     ) {}
@@ -37,7 +41,7 @@ final class ReadRetainedDraftTool extends PublicationReadTool
     protected function read(ToolArgumentSet $arguments): ToolResult
     {
         $id = $arguments->ulid('draft_id');
-        $draft = $this->drafts->draft($id);
+        $draft = $this->readableDraft($id)->view;
 
         $text = [
             'body' => $draft->body,
@@ -69,5 +73,22 @@ final class ReadRetainedDraftTool extends PublicationReadTool
         }
 
         return $this->continuations->open($cursor, $this->name(), $id);
+    }
+
+    /**
+     * The retained draft of this id when the caller may read it; one it may not read is refused as missing.
+     *
+     * @throws DraftMissing
+     */
+    private function readableDraft(string $id): RetainedDraft
+    {
+        $unavailable = DraftMissing::unavailable();
+        $draft = RetainedDraftResolver::recoverableWithId($id)->refusing($unavailable)->one()->resolve();
+
+        if ($this->gate->denies(AccessType::Read->ability(), $draft)) {
+            throw DraftMissing::unavailable();
+        }
+
+        return $draft;
     }
 }

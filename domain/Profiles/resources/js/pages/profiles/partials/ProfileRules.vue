@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import SettingGroup from "@components/display/SettingGroup.vue";
 import SettingItem from "@components/display/SettingItem.vue";
-import type { ProfilePageTargetData } from "@shared/CoreTypes";
+import type { ProfilePageTargetData } from "@generated/types/profiles";
 
 defineProps<{ profile: ProfilePageTargetData; texts: Record<string, string> }>();
 </script>

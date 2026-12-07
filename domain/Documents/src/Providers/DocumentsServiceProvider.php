@@ -6,6 +6,7 @@ namespace Domain\Documents\Providers;
 
 use App\Access\Contracts\ReadEntitlementRegistry;
 use App\Access\Dtos\ReadEntitlement;
+use App\Actors\Contracts\CurrentActor;
 use App\Agents\Enums\AccessType;
 use App\Domains\ScriptClassRegistry;
 use App\Http\ChildPages\ChildPageRegistry;
@@ -20,7 +21,6 @@ use Domain\Documents\Commands\CreateReport\CreateReportCommand;
 use Domain\Documents\Contracts\Attachments\AttachmentReader as AttachmentReaderContract;
 use Domain\Documents\Contracts\Documents\DocumentReader as DocumentReaderContract;
 use Domain\Documents\Contracts\Documents\DocumentRepository as DocumentResolverContract;
-use Domain\Documents\Contracts\Drafts\DraftReader as DraftReaderContract;
 use Domain\Documents\Contracts\Drafts\DraftRepository as DraftResolverContract;
 use Domain\Documents\Contracts\Reports\ReportReader as ReportReaderContract;
 use Domain\Documents\Contracts\Reports\ReportRepository as ReportResolverContract;
@@ -46,7 +46,6 @@ use Domain\Documents\Repositories\DraftRepository;
 use Domain\Documents\Repositories\ReportRepository;
 use Domain\Documents\Repositories\Support\AttachmentReader;
 use Domain\Documents\Repositories\Support\DocumentReader;
-use Domain\Documents\Repositories\Support\DraftReader;
 use Domain\Documents\Repositories\Support\ReportReader;
 use Domain\Documents\Support\DocumentChangeReader;
 use Domain\Documents\Support\DocumentSummaryReader;
@@ -55,6 +54,7 @@ use Domain\Documents\Support\ReportSummaryReader;
 use Domain\Documents\Support\UploadStore;
 use Illuminate\Console\Scheduling\CallbackEvent;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\ServiceProvider;
 
@@ -67,7 +67,6 @@ final class DocumentsServiceProvider extends ServiceProvider
     {
         $this->app->bind(DocumentResolverContract::class, DocumentRepository::class);
         $this->app->bind(DraftResolverContract::class, DraftRepository::class);
-        $this->app->bind(DraftReaderContract::class, DraftReader::class);
         $this->app->bind(ReportResolverContract::class, ReportRepository::class);
         $this->app->scoped(AttachmentReaderContract::class, AttachmentReader::class);
         $this->app->scoped(DocumentReaderContract::class, DocumentReader::class);
@@ -107,11 +106,21 @@ final class DocumentsServiceProvider extends ServiceProvider
     }
 
     /**
+     * Whether someone acts and may administer documents, who then reads every retained draft.
+     */
+    private function administersDocuments(): bool
+    {
+        $hasActor = $this->app->make(CurrentActor::class)->hasActor();
+
+        return $hasActor && $this->app->make(Gate::class)->allows(AccessType::AdministerDocuments->ability(), Document::class);
+    }
+
+    /**
      * @param  Builder<RetainedDraft>  $drafts
      */
     private function limitDrafts(Builder $drafts): void
     {
-        if ($this->app->make(DraftReader::class)->canAdminister()) {
+        if ($this->administersDocuments()) {
             return;
         }
 
