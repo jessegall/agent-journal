@@ -23,7 +23,6 @@ use App\Resolvers\Processes\ProcessRunResolver;
 use App\Sessions\Contracts\CurrentSession;
 use App\Shell\Commands\ClassifyShellCommand\ClassifyShellCommandCommand;
 use App\Shell\Commands\WriteShellCommandReader\WriteShellCommandReaderCommand;
-use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Syntax\TreeParser;
 use Carbon\CarbonImmutable;
 use Generator;
@@ -36,14 +35,6 @@ use Generator;
 final readonly class StartProcessHandler implements CommandHandler
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ProcessRunResolver $run,
-
-        #[Resolver]
-        private AgentSessionResolver $agent,
 
         // ----------[ Dependencies ]----------
 
@@ -103,7 +94,7 @@ final readonly class StartProcessHandler implements CommandHandler
 
     private function sessionWithContainer(): AgentSession
     {
-        $session = $this->agent->one($this->session->sessionId())->resolve();
+        $session = AgentSessionResolver::one($this->session->sessionId())->resolve();
 
         if ($session->container_id === null) {
             throw StartProcessRefused::noContainer();
@@ -131,7 +122,7 @@ final readonly class StartProcessHandler implements CommandHandler
             return $outcome;
         }
 
-        $run = $this->run->forAnyoneWithId($outcome->runId)->one()->resolve();
+        $run = ProcessRunResolver::one($outcome->runId)->resolve();
         $run->watchIn($session->id, CarbonImmutable::now(), $command->name);
         $output = $run->createProcessOutput();
         $output->moveOn(0);
