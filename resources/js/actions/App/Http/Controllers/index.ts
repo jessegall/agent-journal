@@ -28,7 +28,7 @@ import CleanRunPageController from './CleanRunPageController'
 import VerifyRestoredOutputPageController from './VerifyRestoredOutputPageController'
 import StopLeftoverProcessesPageController from './StopLeftoverProcessesPageController'
 import RevokeRunOutcomeAccessPageController from './RevokeRunOutcomeAccessPageController'
-import ReplayResultPageController from './ReplayResultPageController'
+import ReassessSegmentOutputPageController from './ReassessSegmentOutputPageController'
 import CancelRuleProposalPageController from './CancelRuleProposalPageController'
 import CancelShellRequestPageController from './CancelShellRequestPageController'
 import ImportRuleProposalsPageController from './ImportRuleProposalsPageController'
@@ -88,7 +88,7 @@ const Controllers = {
     VerifyRestoredOutputPageController: Object.assign(VerifyRestoredOutputPageController, VerifyRestoredOutputPageController),
     StopLeftoverProcessesPageController: Object.assign(StopLeftoverProcessesPageController, StopLeftoverProcessesPageController),
     RevokeRunOutcomeAccessPageController: Object.assign(RevokeRunOutcomeAccessPageController, RevokeRunOutcomeAccessPageController),
-    ReplayResultPageController: Object.assign(ReplayResultPageController, ReplayResultPageController),
+    ReassessSegmentOutputPageController: Object.assign(ReassessSegmentOutputPageController, ReassessSegmentOutputPageController),
     CancelRuleProposalPageController: Object.assign(CancelRuleProposalPageController, CancelRuleProposalPageController),
     CancelShellRequestPageController: Object.assign(CancelShellRequestPageController, CancelShellRequestPageController),
     ImportRuleProposalsPageController: Object.assign(ImportRuleProposalsPageController, ImportRuleProposalsPageController),

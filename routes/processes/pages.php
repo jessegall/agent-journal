@@ -12,8 +12,8 @@ use App\Http\Controllers\ImportRuleProposalsPageController;
 use App\Http\Controllers\IssueEvidencePermitPageController;
 use App\Http\Controllers\Pages\ProcessRunsController;
 use App\Http\Controllers\Pages\ShellRequestsController;
+use App\Http\Controllers\ReassessSegmentOutputPageController;
 use App\Http\Controllers\RefuseProposalPageController;
-use App\Http\Controllers\ReplayResultPageController;
 use App\Http\Controllers\RestoreRulePageController;
 use App\Http\Controllers\RetireRulePageController;
 use App\Http\Controllers\ReviseRuleProposalPageController;
@@ -64,8 +64,8 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         ->whereUlid('run')->name('processes.stop-leftovers');
     Route::post('processes/runs/{run}/outcome/revocation', RevokeRunOutcomeAccessPageController::class)
         ->whereUlid('run')->name('processes.revoke-outcome');
-    Route::post('processes/segments/{segment}/result/replay', ReplayResultPageController::class)
-        ->whereUlid('segment')->name('processes.replay-result');
+    Route::post('processes/segments/{segment}/result/replay', ReassessSegmentOutputPageController::class)
+        ->whereUlid('segment')->name('processes.reassess-segment-output');
     Route::post('processes/proposals/{proposal}/cancellation', CancelRuleProposalPageController::class)
         ->whereUlid('proposal')->name('processes.cancel-proposal');
     Route::post('processes/requests/{request}/cancellation', CancelShellRequestPageController::class)

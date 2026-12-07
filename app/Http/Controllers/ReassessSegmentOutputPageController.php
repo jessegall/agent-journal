@@ -7,14 +7,14 @@ namespace App\Http\Controllers;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Http\Requests\Processes\ReviewRequest;
 use App\Http\Responses\Processes\ReviewResponder;
-use App\Processes\Commands\ReplayResult\ReplayResultCommand;
+use App\Processes\Commands\ReassessSegmentOutput\ReassessSegmentOutputCommand;
 use Illuminate\Http\RedirectResponse;
 
-final readonly class ReplayResultPageController
+final readonly class ReassessSegmentOutputPageController
 {
-    #[DispatchesCommand(ReplayResultCommand::class)]
+    #[DispatchesCommand(ReassessSegmentOutputCommand::class)]
     public function __invoke(ReviewRequest $form, ReviewResponder $review): RedirectResponse
     {
-        return $review->run(new ReplayResultCommand((string) $form->route('segment')));
+        return $review->run(new ReassessSegmentOutputCommand((string) $form->route('segment')));
     }
 }

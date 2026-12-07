@@ -4,7 +4,7 @@ import { computed } from "vue";
 import { Form } from "@inertiajs/vue3";
 import Button from "@components/button/Button.vue";
 import FormErrors from "@components/form/FormErrors.vue";
-import { replayResult } from "@generated/routes/processes";
+import { reassessSegmentOutput } from "@generated/routes/processes";
 import SegmentOutput from "./SegmentOutput.vue";
 import ProblemList from "./ProblemList.vue";
 
@@ -52,7 +52,7 @@ const exitText = computed(() => {
         <p>Reading: {{ segment.reading }}</p>
         <p>Result: {{ result }}</p>
         <Form v-if="!evidenceOnly && segment.lifecycle === 'ended' && !segment.isOutputLost"
-            v-bind="replayResult.form({ segment: segment.id })" v-slot="{ processing, errors }">
+            v-bind="reassessSegmentOutput.form({ segment: segment.id })" v-slot="{ processing, errors }">
             <Button type="submit" variant="bordered" :pending="processing">Replay result</Button>
             <FormErrors :errors="errors" />
         </Form>

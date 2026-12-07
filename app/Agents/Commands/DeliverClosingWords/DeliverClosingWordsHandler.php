@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Agents\Commands\ShareClosingWords;
+namespace App\Agents\Commands\DeliverClosingWords;
 
 use App\Agents\Dtos\TaggedReply;
 use App\Agents\Models\Agent;
@@ -24,7 +24,7 @@ use App\Support\Time\Contracts\ServerClock;
 use Generator;
 
 #[Atomic]
-final readonly class ShareClosingWordsHandler implements CommandHandler
+final readonly class DeliverClosingWordsHandler implements CommandHandler
 {
     /**
      * @param  AgentResolver<Agent>  $agent
@@ -55,7 +55,7 @@ final readonly class ShareClosingWordsHandler implements CommandHandler
     /**
      * @return Generator<int, SendMessageCommand|AfterCommit>
      */
-    public function handle(ShareClosingWordsCommand $command): Generator
+    public function handle(DeliverClosingWordsCommand $command): Generator
     {
         $agent = $this->agent->resolve();
 

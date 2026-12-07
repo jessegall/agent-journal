@@ -1255,26 +1255,26 @@ revokeOutcomeForm.post = (args: { run: string | number } | [run: string | number
 revokeOutcome.form = revokeOutcomeForm
 
 /**
-* @see \App\Http\Controllers\ReplayResultPageController::__invoke
-* @see Http/Controllers/ReplayResultPageController.php:16
+* @see \App\Http\Controllers\ReassessSegmentOutputPageController::__invoke
+* @see Http/Controllers/ReassessSegmentOutputPageController.php:16
 * @route '/processes/segments/{segment}/result/replay'
 */
-export const replayResult = (args: { segment: string | number } | [segment: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: replayResult.url(args, options),
+export const reassessSegmentOutput = (args: { segment: string | number } | [segment: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: reassessSegmentOutput.url(args, options),
     method: 'post',
 })
 
-replayResult.definition = {
+reassessSegmentOutput.definition = {
     methods: ["post"],
     url: '/processes/segments/{segment}/result/replay',
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \App\Http\Controllers\ReplayResultPageController::__invoke
-* @see Http/Controllers/ReplayResultPageController.php:16
+* @see \App\Http\Controllers\ReassessSegmentOutputPageController::__invoke
+* @see Http/Controllers/ReassessSegmentOutputPageController.php:16
 * @route '/processes/segments/{segment}/result/replay'
 */
-replayResult.url = (args: { segment: string | number } | [segment: string | number ] | string | number, options?: RouteQueryOptions) => {
+reassessSegmentOutput.url = (args: { segment: string | number } | [segment: string | number ] | string | number, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { segment: args }
     }
@@ -1291,42 +1291,42 @@ replayResult.url = (args: { segment: string | number } | [segment: string | numb
         segment: args.segment,
     }
 
-    return replayResult.definition.url
+    return reassessSegmentOutput.definition.url
             .replace('{segment}', parsedArgs.segment.toString())
             .replace(/\/+$/, '') + queryParams(options)
 }
 
 /**
-* @see \App\Http\Controllers\ReplayResultPageController::__invoke
-* @see Http/Controllers/ReplayResultPageController.php:16
+* @see \App\Http\Controllers\ReassessSegmentOutputPageController::__invoke
+* @see Http/Controllers/ReassessSegmentOutputPageController.php:16
 * @route '/processes/segments/{segment}/result/replay'
 */
-replayResult.post = (args: { segment: string | number } | [segment: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: replayResult.url(args, options),
+reassessSegmentOutput.post = (args: { segment: string | number } | [segment: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: reassessSegmentOutput.url(args, options),
     method: 'post',
 })
 
 /**
-* @see \App\Http\Controllers\ReplayResultPageController::__invoke
-* @see Http/Controllers/ReplayResultPageController.php:16
+* @see \App\Http\Controllers\ReassessSegmentOutputPageController::__invoke
+* @see Http/Controllers/ReassessSegmentOutputPageController.php:16
 * @route '/processes/segments/{segment}/result/replay'
 */
-const replayResultForm = (args: { segment: string | number } | [segment: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: replayResult.url(args, options),
+const reassessSegmentOutputForm = (args: { segment: string | number } | [segment: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: reassessSegmentOutput.url(args, options),
     method: 'post',
 })
 
 /**
-* @see \App\Http\Controllers\ReplayResultPageController::__invoke
-* @see Http/Controllers/ReplayResultPageController.php:16
+* @see \App\Http\Controllers\ReassessSegmentOutputPageController::__invoke
+* @see Http/Controllers/ReassessSegmentOutputPageController.php:16
 * @route '/processes/segments/{segment}/result/replay'
 */
-replayResultForm.post = (args: { segment: string | number } | [segment: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: replayResult.url(args, options),
+reassessSegmentOutputForm.post = (args: { segment: string | number } | [segment: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: reassessSegmentOutput.url(args, options),
     method: 'post',
 })
 
-replayResult.form = replayResultForm
+reassessSegmentOutput.form = reassessSegmentOutputForm
 
 /**
 * @see \App\Http\Controllers\CancelRuleProposalPageController::__invoke
@@ -1791,7 +1791,7 @@ const processes = {
     verifyRestoredOutput: Object.assign(verifyRestoredOutput, verifyRestoredOutput),
     stopLeftovers: Object.assign(stopLeftovers, stopLeftovers),
     revokeOutcome: Object.assign(revokeOutcome, revokeOutcome),
-    replayResult: Object.assign(replayResult, replayResult),
+    reassessSegmentOutput: Object.assign(reassessSegmentOutput, reassessSegmentOutput),
     cancelProposal: Object.assign(cancelProposal, cancelProposal),
     cancelRequest: Object.assign(cancelRequest, cancelRequest),
     importProposals: Object.assign(importProposals, importProposals),

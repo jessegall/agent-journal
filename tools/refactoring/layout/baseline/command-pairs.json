@@ -1310,8 +1310,8 @@
     [
         "Processes",
         "ReplayResult",
-        "App\\Processes\\Commands\\ReplayResult\\ReplayResultCommand",
-        "App\\Processes\\Commands\\ReplayResult\\ReplayResultHandler"
+        "App\\Processes\\Commands\\ReplayResult\\ReassessSegmentOutputCommand",
+        "App\\Processes\\Commands\\ReplayResult\\ReassessSegmentOutputHandler"
     ],
     [
         "Processes",

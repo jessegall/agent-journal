@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Processes\Commands\CatchUpLiveReaders;
+namespace App\Processes\Commands\ReadMissedOutputChunks;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\LiveReader;
@@ -21,7 +21,7 @@ use Illuminate\Database\Eloquent\Collection;
 /**
  * Reads the live readers on over the segments written recently.
  */
-final readonly class CatchUpLiveReadersHandler implements CommandHandler
+final readonly class ReadMissedOutputChunksHandler implements CommandHandler
 {
     /**
      * @param  SegmentRunResolver<Collection<int, SegmentRun>>  $runs
@@ -43,7 +43,7 @@ final readonly class CatchUpLiveReadersHandler implements CommandHandler
      * Reads on each segment written within the lookback, the newest first and each locked; a segment already read to its
      * end does nothing. Answers how many segments were looked at.
      */
-    public function handle(CatchUpLiveReadersCommand $command): int
+    public function handle(ReadMissedOutputChunksCommand $command): int
     {
         $segments = $this->runs->resolve();
 

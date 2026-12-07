@@ -372,9 +372,9 @@
     "tests/Commands/Agents/SaveFrameTimesTest.php": {
         "Tests\\Commands\\Agents\\SaveFrameTimesTest::setUp starts AgentStackRecord::query": 1
     },
-    "tests/Commands/Agents/ShareClosingWordsTest.php": {
-        "Tests\\Commands\\Agents\\ShareClosingWordsTest::messagesIn starts Message::query": 1,
-        "Tests\\Commands\\Agents\\ShareClosingWordsTest::test_a_root_agents_closing_words_go_nowhere starts Message::query": 2
+    "tests/Commands/Agents/DeliverClosingWordsTest.php": {
+        "Tests\\Commands\\Agents\\DeliverClosingWordsTest::messagesIn starts Message::query": 1,
+        "Tests\\Commands\\Agents\\DeliverClosingWordsTest::test_a_root_agents_closing_words_go_nowhere starts Message::query": 2
     },
     "tests/Commands/Agents/StartTurnTest.php": {
         "Tests\\Commands\\Agents\\StartTurnTest::test_a_request_is_admitted_once_with_its_origins starts TurnOriginReceipt::query": 1
@@ -424,9 +424,9 @@
         "Tests\\Commands\\Processes\\AssessSegmentOutputTest::test_an_undeclared_exit_status_is_an_execution_error_not_results starts OutputAssessment::query": 1,
         "Tests\\Commands\\Processes\\AssessSegmentOutputTest::test_unrecognized_bytes_give_no_receipt_and_the_invalid_evidence_is_notified starts ResultReceipt::query": 1
     },
-    "tests/Commands/Processes/CatchUpLiveReadersTest.php": {
-        "Tests\\Commands\\Processes\\CatchUpLiveReadersTest::livePositionOf starts ReaderPosition::query": 1,
-        "Tests\\Commands\\Processes\\CatchUpLiveReadersTest::test_a_segment_written_before_the_lookback_is_left_alone starts ReaderPosition::query": 1
+    "tests/Commands/Processes/ReadMissedOutputChunksTest.php": {
+        "Tests\\Commands\\Processes\\ReadMissedOutputChunksTest::livePositionOf starts ReaderPosition::query": 1,
+        "Tests\\Commands\\Processes\\ReadMissedOutputChunksTest::test_a_segment_written_before_the_lookback_is_left_alone starts ReaderPosition::query": 1
     },
     "tests/Commands/Processes/CleanProcessOutputTest.php": {
         "Tests\\Commands\\Processes\\CleanProcessOutputTest::storedRun starts ProcessRun::query": 1,
@@ -451,12 +451,12 @@
         "Tests\\Commands\\Processes\\RecordRunEventsTest::test_a_run_requested_to_stop_that_then_ends_ended_stopped_whatever_its_status starts RunOutcome::query": 1,
         "Tests\\Commands\\Processes\\RecordRunEventsTest::test_a_run_that_finishes_keeps_its_result_and_gives_its_readers_their_grace starts RunOutcome::query": 1
     },
-    "tests/Commands/Processes/ReplayResultTest.php": {
-        "Tests\\Commands\\Processes\\ReplayResultTest::test_a_replay_appends_a_linked_assessment_and_runs_nothing_again starts OutputAssessment::query": 1,
-        "Tests\\Commands\\Processes\\ReplayResultTest::test_a_replay_appends_a_linked_assessment_and_runs_nothing_again starts ProcessRun::query": 2,
-        "Tests\\Commands\\Processes\\ReplayResultTest::test_a_replay_appends_a_linked_assessment_and_runs_nothing_again starts ResultReceipt::query": 1,
-        "Tests\\Commands\\Processes\\ReplayResultTest::test_a_replay_appends_a_linked_assessment_and_runs_nothing_again starts SegmentRun::query": 1,
-        "Tests\\Commands\\Processes\\ReplayResultTest::test_an_evidence_run_and_an_open_segment_are_not_replayed starts ProcessRun::query": 1
+    "tests/Commands/Processes/ReassessSegmentOutputTest.php": {
+        "Tests\\Commands\\Processes\\ReassessSegmentOutputTest::test_a_replay_appends_a_linked_assessment_and_runs_nothing_again starts OutputAssessment::query": 1,
+        "Tests\\Commands\\Processes\\ReassessSegmentOutputTest::test_a_replay_appends_a_linked_assessment_and_runs_nothing_again starts ProcessRun::query": 2,
+        "Tests\\Commands\\Processes\\ReassessSegmentOutputTest::test_a_replay_appends_a_linked_assessment_and_runs_nothing_again starts ResultReceipt::query": 1,
+        "Tests\\Commands\\Processes\\ReassessSegmentOutputTest::test_a_replay_appends_a_linked_assessment_and_runs_nothing_again starts SegmentRun::query": 1,
+        "Tests\\Commands\\Processes\\ReassessSegmentOutputTest::test_an_evidence_run_and_an_open_segment_are_not_replayed starts ProcessRun::query": 1
     },
     "tests/Commands/Processes/RetryProcessRunTest.php": {
         "Tests\\Commands\\Processes\\RetryProcessRunTest::setUp starts ProcessRun::query": 1,

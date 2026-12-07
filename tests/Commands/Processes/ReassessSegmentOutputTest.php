@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Processes;
 
 use App\Processes\Commands\AssessSegmentOutput\AssessSegmentOutputCommand;
-use App\Processes\Commands\ReplayResult\ReplayResultCommand;
+use App\Processes\Commands\ReassessSegmentOutput\ReassessSegmentOutputCommand;
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\RunMode;
 use App\Processes\Exceptions\ReplayRefused;
@@ -23,8 +23,8 @@ use Tests\TestCase;
  * A replay of an ended segment appends a linked assessment and runs nothing again; an evidence run and an unended segment
  * are not replayed.
  */
-#[TestsCommand(ReplayResultCommand::class)]
-final class ReplayResultTest extends TestCase
+#[TestsCommand(ReassessSegmentOutputCommand::class)]
+final class ReassessSegmentOutputTest extends TestCase
 {
     use RefreshHookDatabase;
     use StartsWithApprovedAcmePair;
@@ -38,7 +38,7 @@ final class ReplayResultTest extends TestCase
         )->runUnkeyed(new AssessSegmentOutputCommand($segment->id))->get();
         $runs = ProcessRun::query()->withoutGlobalScopes()->count();
 
-        $second = $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(new ReplayResultCommand($segment->id))->get();
+        $second = $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(new ReassessSegmentOutputCommand($segment->id))->get();
 
         $assessments = OutputAssessment::query()
             ->where('segment_run_id', $segment->id)
@@ -55,13 +55,13 @@ final class ReplayResultTest extends TestCase
     {
         $evidence = $this->normalRun(0, self::PASSED_OUTPUT, RunMode::Evidence);
         $this->assertThrows(
-            fn () => $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(new ReplayResultCommand($evidence->id)),
+            fn () => $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(new ReassessSegmentOutputCommand($evidence->id)),
             ReplayRefused::class,
         );
 
         $running = ProcessRun::query()->withoutGlobalScopes()->findOrFail($evidence->process_run_id)->createSegmentRun(new SegmentKey(2, 1, 'acme verify'));
         $this->assertThrows(
-            fn () => $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(new ReplayResultCommand($running->id)),
+            fn () => $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(new ReassessSegmentOutputCommand($running->id)),
             ReplayRefused::class,
         );
     }

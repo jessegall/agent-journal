@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Processes\Commands\ReplayResult;
+namespace App\Processes\Commands\ReassessSegmentOutput;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Dtos\ApprovedPair;
@@ -20,7 +20,7 @@ use App\Support\Resolver\Attributes\Resolver;
  * Replays only a finished normal segment whose operation's contract is still the one it ran under, so a repaired reader
  * can give it a result without running anything again; the original assessment stays as it was.
  */
-final readonly class ReplayResultHandler implements CommandHandler
+final readonly class ReassessSegmentOutputHandler implements CommandHandler
 {
     public function __construct(
 
@@ -39,7 +39,7 @@ final readonly class ReplayResultHandler implements CommandHandler
     /**
      * @throws ReplayRefused
      */
-    public function handle(ReplayResultCommand $command): string
+    public function handle(ReassessSegmentOutputCommand $command): string
     {
         $segment = SegmentRun::ownedForUpdate($command->segmentRunId);
         $run = $this->run->forAnyoneWithId($segment->process_run_id)->one()->resolve();
@@ -76,7 +76,7 @@ final readonly class ReplayResultHandler implements CommandHandler
         }
     }
 
-    private function assertReplayable(ReplayResultCommand $command, SegmentRun $segment, ProcessRun $run): void
+    private function assertReplayable(ReassessSegmentOutputCommand $command, SegmentRun $segment, ProcessRun $run): void
     {
         $actor = $command->actor();
 

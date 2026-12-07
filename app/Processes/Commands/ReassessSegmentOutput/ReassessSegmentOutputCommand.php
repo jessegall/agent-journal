@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Processes\Commands\ReplayResult;
+namespace App\Processes\Commands\ReassessSegmentOutput;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
@@ -17,7 +17,7 @@ use App\Processes\ProcessCommand;
  * @extends ProcessCommand<string>
  */
 #[Authorize(ProcessPolicy::class, AccessType::Test)]
-final readonly class ReplayResultCommand extends ProcessCommand
+final readonly class ReassessSegmentOutputCommand extends ProcessCommand
 {
     public function __construct(public string $segmentRunId) {}
 }

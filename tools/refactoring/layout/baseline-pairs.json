@@ -1530,8 +1530,8 @@
     {
       "owner": "Processes",
       "stem": "ReplayAssessment",
-      "command": "App\\Processes\\Commands\\ReplayResult\\ReplayResultCommand",
-      "handler": "App\\Processes\\Commands\\ReplayResult\\ReplayResultHandler",
+      "command": "App\\Processes\\Commands\\ReplayResult\\ReassessSegmentOutputCommand",
+      "handler": "App\\Processes\\Commands\\ReplayResult\\ReassessSegmentOutputHandler",
       "class": "paired Core area"
     },
     {

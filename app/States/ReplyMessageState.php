@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Actors\ActorReference;
-use App\Agents\Commands\ShareClosingWords\ShareClosingWordsCommand;
+use App\Agents\Commands\DeliverClosingWords\DeliverClosingWordsCommand;
 use App\Agents\Dtos\AgentText;
 use App\Agents\Dtos\TaggedReply;
 use App\Agents\Inputs\StopRequested;
@@ -113,7 +113,7 @@ final class ReplyMessageState extends AgentState implements DurableState, Finish
     /**
      * Tagged closing words are shared before a sibling receiver decides whether the stop may go through.
      *
-     * @return Generator<int, ShareClosingWordsCommand>
+     * @return Generator<int, DeliverClosingWordsCommand>
      */
     public function onStopRequested(StopRequested $input): Generator
     {
@@ -122,7 +122,7 @@ final class ReplyMessageState extends AgentState implements DurableState, Finish
         if (TaggedReply::isWrittenIn($closingWords)) {
             $stack = new StackTarget($input->hook->agentId, $input->hook->sessionId);
 
-            yield new ShareClosingWordsCommand($stack, $closingWords);
+            yield new DeliverClosingWordsCommand($stack, $closingWords);
         }
     }
 

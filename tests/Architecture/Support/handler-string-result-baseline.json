@@ -4,7 +4,7 @@
     "app/Agents/Commands/StartAgent/StartAgentHandler.php: handle() answers with a string: return the record it made or resolved": 1,
     "app/Processes/Commands/AssessSegmentOutput/AssessSegmentOutputHandler.php: handle() answers with a string: return the record it made or resolved": 1,
     "app/Processes/Commands/ReadSegmentLive/ReadSegmentLiveHandler.php: handle() answers with a string: return the record it made or resolved": 1,
-    "app/Processes/Commands/ReplayResult/ReplayResultHandler.php: handle() answers with a string: return the record it made or resolved": 1,
+    "app/Processes/Commands/ReassessSegmentOutput/ReassessSegmentOutputHandler.php: handle() answers with a string: return the record it made or resolved": 1,
     "app/Projects/Commands/ConfirmProjectExportAttempt/ConfirmProjectExportAttemptHandler.php: handle() answers with a string: return the record it made or resolved": 1,
     "app/Projects/Commands/RequestManagedProjectExport/RequestManagedProjectExportHandler.php: handle() answers with a string: return the record it made or resolved": 1,
     "app/Sessions/Commands/OpenSession/OpenSessionHandler.php: handle() answers with a string: return the record it made or resolved": 1,

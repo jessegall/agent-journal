@@ -6,7 +6,7 @@ namespace App\Console\Commands;
 
 use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommandDispatcher;
-use App\Processes\Commands\CatchUpLiveReaders\CatchUpLiveReadersCommand;
+use App\Processes\Commands\ReadMissedOutputChunks\ReadMissedOutputChunksCommand;
 use Illuminate\Console\Command;
 
 /**
@@ -24,7 +24,7 @@ final class ProcessCatchUpReadersCommand extends Command
         $looked = $dispatchers->runAsJournal(
             CommandEntry::HostControl,
             'process catch-up readers',
-            new CatchUpLiveReadersCommand(),
+            new ReadMissedOutputChunksCommand(),
         )->get();
 
         $this->line("{$looked} written parts read on.");

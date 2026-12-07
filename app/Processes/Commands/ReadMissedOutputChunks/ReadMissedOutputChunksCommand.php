@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Processes\Commands\CatchUpLiveReaders;
+namespace App\Processes\Commands\ReadMissedOutputChunks;
 
 use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Enums\CommandEntry;
@@ -14,4 +14,4 @@ use App\Processes\ProcessCommand;
  * @extends ProcessCommand<int>
  */
 #[CommandEntryAttribute(CommandEntry::HostControl)]
-final readonly class CatchUpLiveReadersCommand extends ProcessCommand {}
+final readonly class ReadMissedOutputChunksCommand extends ProcessCommand {}

@@ -58411,8 +58411,8 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "2a147bbe6a8360cad5f6d86ed235aa638c122120",
-        "old_path": "app/Processes/Commands/ReplayResult/ReplayResultCommand.php",
-        "old_class": "App\\Processes\\Commands\\ReplayResult\\ReplayResultCommand",
+        "old_path": "app/Processes/Commands/ReplayResult/ReassessSegmentOutputCommand.php",
+        "old_class": "App\\Processes\\Commands\\ReplayResult\\ReassessSegmentOutputCommand",
         "final_path": "app/Commands/ReplayAssessment/ReplayAssessmentCommand.php",
         "final_class": "App\\Commands\\ReplayAssessment\\ReplayAssessmentCommand",
         "status": "move",
@@ -58433,8 +58433,8 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "f81bacc05c8b964acfa5037e1a38cc0f0db96034",
-        "old_path": "app/Processes/Commands/ReplayResult/ReplayResultHandler.php",
-        "old_class": "App\\Processes\\Commands\\ReplayResult\\ReplayResultHandler",
+        "old_path": "app/Processes/Commands/ReplayResult/ReassessSegmentOutputHandler.php",
+        "old_class": "App\\Processes\\Commands\\ReplayResult\\ReassessSegmentOutputHandler",
         "final_path": "app/Commands/ReplayAssessment/ReplayAssessmentHandler.php",
         "final_class": "App\\Commands\\ReplayAssessment\\ReplayAssessmentHandler",
         "status": "move",

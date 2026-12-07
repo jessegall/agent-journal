@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Processes;
 
-use App\Processes\Commands\CatchUpLiveReaders\CatchUpLiveReadersCommand;
+use App\Processes\Commands\ReadMissedOutputChunks\ReadMissedOutputChunksCommand;
 use App\Processes\Enums\PositionPurpose;
 use App\Processes\Models\ReaderPosition;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -16,8 +16,8 @@ use Tests\TestCase;
  * A segment whose live read was missed, its last chunk too, is read to its end by the next catch-up scan, and a segment
  * written long ago is left alone.
  */
-#[TestsCommand(CatchUpLiveReadersCommand::class)]
-final class CatchUpLiveReadersTest extends TestCase
+#[TestsCommand(ReadMissedOutputChunksCommand::class)]
+final class ReadMissedOutputChunksTest extends TestCase
 {
     use RefreshHookDatabase;
     use StartsWithApprovedAcmePair;
@@ -26,7 +26,7 @@ final class CatchUpLiveReadersTest extends TestCase
     {
         $segment = $this->normalRun(0, self::PASSED_OUTPUT);
 
-        $this->journal->asSystem(new CatchUpLiveReadersCommand());
+        $this->journal->asSystem(new ReadMissedOutputChunksCommand());
 
         $this->assertSame(['stdout' => strlen(self::PASSED_OUTPUT)], $this->livePositionOf($segment->id)->checkpoint->offsets);
     }
@@ -36,7 +36,7 @@ final class CatchUpLiveReadersTest extends TestCase
         $segment = $this->normalRun(0, self::PASSED_OUTPUT);
         $this->travel(11)->minutes();
 
-        $this->journal->asSystem(new CatchUpLiveReadersCommand());
+        $this->journal->asSystem(new ReadMissedOutputChunksCommand());
 
         $this->assertFalse(
             ReaderPosition::query()->where('segment_run_id', $segment->id)->where('purpose', PositionPurpose::Live->value)->exists(),

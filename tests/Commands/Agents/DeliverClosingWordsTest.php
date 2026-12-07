@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Agents;
 
 use App\Actors\ActorReference;
-use App\Agents\Commands\ShareClosingWords\ShareClosingWordsCommand;
+use App\Agents\Commands\DeliverClosingWords\DeliverClosingWordsCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Messages\Models\Message;
@@ -20,8 +20,8 @@ use Tests\TestCase;
  * A subagent's closing words go, in its own name, into the inbox it shares with its parent; an agent no other agent
  * dispatched shares them with no one.
  */
-#[TestsCommand(ShareClosingWordsCommand::class)]
-final class ShareClosingWordsTest extends TestCase
+#[TestsCommand(DeliverClosingWordsCommand::class)]
+final class DeliverClosingWordsTest extends TestCase
 {
     use CommitsHookRecords;
 
@@ -92,12 +92,12 @@ final class ShareClosingWordsTest extends TestCase
         $this->journal->runAs('Reader', $this->sharing('Reader', "[reply:{$inboxId}:1] Done."));
     }
 
-    private function sharing(string $agent, string $closingWords): ShareClosingWordsCommand
+    private function sharing(string $agent, string $closingWords): DeliverClosingWordsCommand
     {
         $agentId = $this->journal->agentCalled($agent)->id;
         $session = AgentResolver::one($agentId)->resolve()->latestSession;
 
-        return new ShareClosingWordsCommand(new StackTarget($agentId, $session->id), $closingWords);
+        return new DeliverClosingWordsCommand(new StackTarget($agentId, $session->id), $closingWords);
     }
 
     /**

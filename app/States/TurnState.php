@@ -8,11 +8,11 @@ use App\Actors\ActorReference;
 use App\Actors\AttentionOrigin;
 use App\Agents\Commands\AcceptTurnPrompt\AcceptTurnPromptCommand;
 use App\Agents\Commands\CloseTerminalTurn\CloseTerminalTurnCommand;
+use App\Agents\Commands\DeliverClosingWords\DeliverClosingWordsCommand;
 use App\Agents\Commands\OfferTurnWork\OfferTurnWorkCommand;
 use App\Agents\Commands\OpenObservedTurn\OpenObservedTurnCommand;
 use App\Agents\Commands\QueueTurn\QueueTurnCommand;
 use App\Agents\Commands\RecordAgentStopped\RecordAgentStoppedCommand;
-use App\Agents\Commands\ShareClosingWords\ShareClosingWordsCommand;
 use App\Agents\Dtos\AgentText;
 use App\Agents\Events\AgentRestartApplied;
 use App\Agents\Events\AgentRestartFailed;
@@ -162,7 +162,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
      * turn, in the agent's own name, which a hook moment carries and a fact does not. A terminal session's turn takes
      * the work waiting for it by refusing the stop with its text, and closes when none waits.
      *
-     * @return Generator<int, ShareClosingWordsCommand|OfferTurnWorkCommand|CloseTerminalTurnCommand|StateReplyDecision>
+     * @return Generator<int, DeliverClosingWordsCommand|OfferTurnWorkCommand|CloseTerminalTurnCommand|StateReplyDecision>
      */
     public function onStopRequested(StopRequested $input): Generator
     {
@@ -171,7 +171,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
 
             $stack = new StackTarget($this->agentId, $this->sessionId);
 
-            yield new ShareClosingWordsCommand($stack, $input->stop->closingWords);
+            yield new DeliverClosingWordsCommand($stack, $input->stop->closingWords);
         }
 
         if (! $this->isTerminalSession || $this->claimed === null) {

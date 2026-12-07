@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Agents\Commands\ShareClosingWords;
+namespace App\Agents\Commands\DeliverClosingWords;
 
 use App\Agents\AgentCommand;
 use App\Agents\Enums\AccessType;
@@ -20,7 +20,7 @@ use App\States\Data\StackTarget;
  */
 #[ReadsOneSnapshot]
 #[Authorize(MessagePolicy::class, AccessType::Create)]
-final readonly class ShareClosingWordsCommand extends AgentCommand implements AgentStackCommand
+final readonly class DeliverClosingWordsCommand extends AgentCommand implements AgentStackCommand
 {
     public function __construct(public StackTarget $stack, public string $closingWords) {}
 
