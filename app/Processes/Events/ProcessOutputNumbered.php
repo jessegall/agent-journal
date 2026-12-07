@@ -7,12 +7,11 @@ namespace App\Processes\Events;
 use App\Actors\ActorReference;
 use App\Bus\Results\DefersUntilCommit;
 use App\Processes\Contracts\ProcessRunEvent;
-use App\Scripts\Contracts\ScriptAvailable;
 
 /**
  * A run was given its output number, which the agent reads it by; it may still run in the agent's foreground.
  */
-final readonly class ProcessOutputNumbered implements ProcessEvent, ProcessRunEvent, ScriptAvailable
+final readonly class ProcessOutputNumbered implements ProcessEvent, ProcessRunEvent
 {
     use DefersUntilCommit;
 

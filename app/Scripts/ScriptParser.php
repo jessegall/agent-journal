@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Scripts;
 
-use App\Profiles\Enums\DiagnosticCode;
-use App\Profiles\Enums\KeywordCategory;
+use Domain\Scripts\Enums\DiagnosticCode;
+use Domain\Scripts\Enums\KeywordCategory;
 use App\Scripts\Data\TextOperand;
 use App\Scripts\Dtos\BlockOperand;
 use App\Scripts\Dtos\CommandOperand;

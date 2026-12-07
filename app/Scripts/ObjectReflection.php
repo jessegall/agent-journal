@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Scripts;
 
 use App\Access\Contracts\OperationNameCatalogue;
-use App\Profiles\Dtos\ObjectMember;
+use Domain\Scripts\Dtos\ObjectMember;
 use App\Profiles\Dtos\OperationKey;
 use App\Scripts\Attributes\ScriptMember;
 use App\Scripts\Attributes\ScriptObject;

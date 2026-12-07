@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Scripts\Data;
 
-use App\Profiles\Enums\DiagnosticCode;
+use Domain\Scripts\Enums\DiagnosticCode;
 use App\Scripts\Exceptions\ScriptSyntaxError;
 use Spatie\LaravelData\Data;
 

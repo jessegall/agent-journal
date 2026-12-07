@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Providers;
 
+use App\Domains\ScriptClassRegistry;
+use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
+use Domain\Documents\Commands\CreateReport\CreateReportCommand;
+use Domain\Documents\Events\DocumentPublished;
 use App\Access\Contracts\ReadEntitlementRegistry;
 use App\Access\Dtos\ReadEntitlement;
 use App\Agents\Enums\AccessType;
@@ -71,12 +75,19 @@ final class DocumentsServiceProvider extends ServiceProvider
     }
 
     public function boot(
+        ScriptClassRegistry $scriptClasses,
         ChildPageRegistry $children,
         ReadEntitlementRegistry $reads,
         RecordSummaryRegistryContract $summaries,
         NotificationTargetRegistryContract $notificationTargets,
         ChangeFeed $changes,
     ): void {
+        $scriptClasses->register(
+            CreateDocumentCommand::class,
+            CreateReportCommand::class,
+            DocumentPublished::class,
+        );
+
         $this->registerChangeFeeds($changes);
 
         $this->registerRecordReaders($notificationTargets, $summaries);

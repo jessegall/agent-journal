@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Scripts\Dtos;
 
-use App\Profiles\Data\ScriptDiagnostic;
+use Domain\Scripts\Data\ScriptDiagnostic;
 use App\Scripts\Data\CompiledScript;
 use App\Scripts\Data\ScriptRange;
 use Spatie\LaravelData\Dto;

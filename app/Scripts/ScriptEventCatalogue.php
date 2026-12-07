@@ -6,7 +6,7 @@ namespace App\Scripts;
 
 use App\Bus\Contracts\Events\RepliedAtOnce;
 use App\Bus\ListenerOwnership;
-use App\Scripts\Contracts\ScriptAvailable;
+use App\Domains\ScriptClassRegistry;
 use App\States\Contracts\Events\Event;
 use App\Support\Reflection\Reflector;
 
@@ -20,12 +20,12 @@ final readonly class ScriptEventCatalogue
      */
     public array $events;
 
-    public function __construct(ListenerOwnership $ownership)
+    public function __construct(ListenerOwnership $ownership, ScriptClassRegistry $classes)
     {
         $events = [];
 
         foreach ($ownership->eventClasses() as $event) {
-            if (! Reflector::extendsType($event, ScriptAvailable::class)
+            if (! $classes->has($event)
                 || Reflector::extendsType($event, RepliedAtOnce::class)) {
                 continue;
             }

@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Providers;
 
+use App\Domains\ScriptClassRegistry;
+use Domain\Plans\Events\PlanCancelled;
+use Domain\Plans\Events\PlanFinished;
+use Domain\Plans\Events\PlanReviewRequested;
+use Domain\Plans\Events\PlanStarted;
 use App\Access\Contracts\ReadEntitlementRegistry;
 use App\Access\Dtos\ReadEntitlement;
 use App\Http\ChildPages\ChildPageRegistry;
@@ -44,12 +49,20 @@ final class PlansServiceProvider extends ServiceProvider
     }
 
     public function boot(
+        ScriptClassRegistry $scriptClasses,
         ChildPageRegistry $children,
         ExceptionHandler $exceptions,
         ReadEntitlementRegistry $reads,
         RecordSummaryRegistryContract $summaries,
         ChangeFeed $changes,
     ): void {
+        $scriptClasses->register(
+            PlanCancelled::class,
+            PlanFinished::class,
+            PlanReviewRequested::class,
+            PlanStarted::class,
+        );
+
         $changes->register(PlanChangeReader::class);
 
         $readGrant = ReadEntitlement::grant(PlanPolicy::class);

@@ -9,7 +9,7 @@ use App\Agents\Dtos\AgentText;
 use App\Processes\Contracts\StopPlanner;
 use App\Processes\Dtos\StopPreparation;
 use App\Processes\Dtos\StopPreparationRequest;
-use App\Profiles\Dtos\ProfileScript;
+use Domain\Scripts\Data\CompiledSource;
 use App\Profiles\Enums\ProfileRunStatus;
 use App\Profiles\Models\ProfileRun;
 use App\Scripts\Contracts\ProfileScriptReader;
@@ -19,7 +19,7 @@ use App\Scripts\Data\Instruction;
 use App\Scripts\Dtos\ProfileRevisionReference;
 use App\Scripts\Dtos\RunContext;
 use App\Scripts\Dtos\ScriptContext;
-use App\Scripts\Dtos\WorkspaceReadReference;
+use App\Support\Files\Dtos\WorkspaceReadReference;
 use App\States\Engine\Dtos\StepOutcome;
 use PhpOption\Option;
 
@@ -74,7 +74,7 @@ final readonly class ScriptStopPreparation implements StopPlanner
      *
      * @return Option<CompiledScript>
      */
-    private function currentDriver(ProfileScript $script): Option
+    private function currentDriver(CompiledSource $script): Option
     {
         $current = $this->checks->check($script->source)->compiled;
 
@@ -210,7 +210,7 @@ final readonly class ScriptStopPreparation implements StopPlanner
         );
     }
 
-    private function continuePreparation(ProfileRun $run, ProfileScript $script, StopPreparationRequest $request): StopPreparation
+    private function continuePreparation(ProfileRun $run, CompiledSource $script, StopPreparationRequest $request): StopPreparation
     {
         if (! $run->status->isUnfinished()) {
             return $this->reply($run, notifiesOwner: false);

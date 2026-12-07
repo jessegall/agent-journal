@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Scripts\Exceptions;
 
 use App\Bus\Contracts\CommandRefusal;
-use App\Profiles\Data\ScriptDiagnostic;
+use Domain\Scripts\Data\ScriptDiagnostic;
 use RuntimeException;
 
 final class InvalidScript extends RuntimeException implements CommandRefusal

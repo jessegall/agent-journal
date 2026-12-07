@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Scripts;
+namespace App\Processes;
 
 use App\Processes\Contracts\StopPlanner;
 use App\Processes\Dtos\StopPreparation;

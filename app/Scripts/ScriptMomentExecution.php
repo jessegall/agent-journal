@@ -8,7 +8,7 @@ use App\Agents\Contracts\HookInput;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandAdmission;
 use App\Drivers\Hooks\NativeHookObservation;
-use App\Profiles\Enums\ScriptOperandType;
+use Domain\Scripts\Enums\ScriptOperandType;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Scripts\Contracts\ProfileScriptReader;
 use App\Scripts\Data\CompiledScript;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Profiles\Enums;
+namespace Domain\Scripts\Enums;
 
 use App\Profiles\Dtos\OperationKey;
 

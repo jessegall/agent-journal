@@ -11,7 +11,6 @@ use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Messages\Enums\MessagePurpose;
 use App\Messages\MessageCommand;
 use App\Messages\Policies\MessagePolicy;
-use App\Scripts\Contracts\ScriptAvailable;
 use App\Support\Data\RecordIdentity;
 use Spatie\LaravelData\Attributes\Validation\Required;
 
@@ -25,7 +24,7 @@ use Spatie\LaravelData\Attributes\Validation\Required;
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
 #[Authorize(MessagePolicy::class, AccessType::Create)]
-final readonly class SendMessageCommand extends MessageCommand implements ScriptAvailable
+final readonly class SendMessageCommand extends MessageCommand
 {
     public function __construct(
         public string $inboxId,

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Scripts\Dtos;
 
-use App\Profiles\Dtos\ObjectMember;
+use Domain\Scripts\Dtos\ObjectMember;
 use Spatie\LaravelData\Dto;
 
 final class ObjectDefinition extends Dto

@@ -44311,10 +44311,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "5d78c9c277ae532c024c0e506386f8c44fe6f6f9",
-        "old_path": "app/Scripts/Exceptions/WorkspaceReadPending.php",
-        "old_class": "App\\Scripts\\Exceptions\\WorkspaceReadPending",
-        "final_path": "app/Scripts/Exceptions/WorkspaceReadPending.php",
-        "final_class": "App\\Scripts\\Exceptions\\WorkspaceReadPending",
+        "old_path": "app/Support/Files/Exceptions/WorkspaceReadPending.php",
+        "old_class": "App\\Support\\Files\\Exceptions\\WorkspaceReadPending",
+        "final_path": "app/Support/Files/Exceptions/WorkspaceReadPending.php",
+        "final_class": "App\\Support\\Files\\Exceptions\\WorkspaceReadPending",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -83844,10 +83844,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "4bab1a723d54faa2cf28a0d6a6bae69dde6a4ef1",
-        "old_path": "app/Scripts/NoStopPreparation.php",
-        "old_class": "App\\Scripts\\NoStopPreparation",
-        "final_path": "app/Scripts/NoStopPreparation.php",
-        "final_class": "App\\Scripts\\NoStopPreparation",
+        "old_path": "app/Processes/NoStopPreparation.php",
+        "old_class": "App\\Processes\\NoStopPreparation",
+        "final_path": "app/Processes/NoStopPreparation.php",
+        "final_class": "App\\Processes\\NoStopPreparation",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -84110,10 +84110,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "40ddb277fe393f24bc4d3ab164c40129f436c207",
-        "old_path": "app/Support/Objects/WorkspaceScriptObject.php",
-        "old_class": "App\\Support\\Objects\\WorkspaceScriptObject",
-        "final_path": "app/Support/Objects/WorkspaceScriptObject.php",
-        "final_class": "App\\Support\\Objects\\WorkspaceScriptObject",
+        "old_path": "domain/Scripts/src/Objects/WorkspaceScriptObject.php",
+        "old_class": "Domain\\Scripts\\Objects\\WorkspaceScriptObject",
+        "final_path": "domain/Scripts/src/Objects/WorkspaceScriptObject.php",
+        "final_class": "Domain\\Scripts\\Objects\\WorkspaceScriptObject",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -98351,10 +98351,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "2fef1966f852678971e1d5315d615f164304b588",
-        "old_path": "app/Profiles/Dtos/ObjectMember.php",
-        "old_class": "App\\Profiles\\Dtos\\ObjectMember",
-        "final_path": "app/Profiles/Dtos/ObjectMember.php",
-        "final_class": "App\\Profiles\\Dtos\\ObjectMember",
+        "old_path": "domain/Scripts/src/Dtos/ObjectMember.php",
+        "old_class": "Domain\\Scripts\\Dtos\\ObjectMember",
+        "final_path": "domain/Scripts/src/Dtos/ObjectMember.php",
+        "final_class": "Domain\\Scripts\\Dtos\\ObjectMember",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -99244,10 +99244,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "327f49547280a713cb522e3cb9a80297e01d4d2e",
-        "old_path": "app/Profiles/Dtos/ProfileScript.php",
-        "old_class": "App\\Profiles\\Dtos\\ProfileScript",
-        "final_path": "app/Profiles/Dtos/ProfileScript.php",
-        "final_class": "App\\Profiles\\Dtos\\ProfileScript",
+        "old_path": "domain/Scripts/src/Data/CompiledSource.php",
+        "old_class": "Domain\\Scripts\\Data\\CompiledSource",
+        "final_path": "domain/Scripts/src/Data/CompiledSource.php",
+        "final_class": "Domain\\Scripts\\Data\\CompiledSource",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -102588,10 +102588,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "035cc888b2bfce6c233c0873c16760ed61402092",
-        "old_path": "app/Scripts/Dtos/WorkspaceReadReference.php",
-        "old_class": "App\\Scripts\\Dtos\\WorkspaceReadReference",
-        "final_path": "app/Scripts/Dtos/WorkspaceReadReference.php",
-        "final_class": "App\\Scripts\\Dtos\\WorkspaceReadReference",
+        "old_path": "app/Support/Files/Dtos/WorkspaceReadReference.php",
+        "old_class": "App\\Support\\Files\\Dtos\\WorkspaceReadReference",
+        "final_path": "app/Support/Files/Dtos/WorkspaceReadReference.php",
+        "final_class": "App\\Support\\Files\\Dtos\\WorkspaceReadReference",
         "status": "stay",
         "kind": "class",
         "generator": {

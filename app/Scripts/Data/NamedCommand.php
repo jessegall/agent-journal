@@ -7,7 +7,7 @@ namespace App\Scripts\Data;
 use App\Agents\Enums\AccessType;
 use App\Profiles\Dtos\ProfileDefinition;
 use App\Profiles\Enums\CommandFolder;
-use App\Profiles\Enums\ScriptOperandType;
+use Domain\Scripts\Enums\ScriptOperandType;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Scripts\Contracts\InstructionRefusalCheck;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

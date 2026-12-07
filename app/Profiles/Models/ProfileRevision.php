@@ -14,7 +14,7 @@ use App\Profiles\Data\ProfileDriverDefaultSet;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Data\ProfileStartPolicy;
 use App\Profiles\Dtos\ProfileDefinition;
-use App\Profiles\Dtos\ProfileScript;
+use Domain\Scripts\Data\CompiledSource;
 use App\Profiles\Enums\ModelTier;
 use App\Profiles\ProfileKey;
 use App\Profiles\ProfileSnapshotFactory;
@@ -127,16 +127,16 @@ final class ProfileRevision extends JournalModel
     /**
      * The script this revision runs; a revision without one runs the empty script, which handles nothing.
      *
-     * @return Attribute<ProfileScript, never>
+     * @return Attribute<CompiledSource, never>
      */
     protected function script(): Attribute
     {
         return Accessor::get(function () {
             if ($this->compiled_script === null) {
-                return ProfileScript::empty();
+                return CompiledSource::empty();
             }
 
-            return new ProfileScript($this->script_source, $this->compiled_script);
+            return new CompiledSource($this->script_source, $this->compiled_script);
         });
     }
 

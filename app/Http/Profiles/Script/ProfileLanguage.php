@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Profiles\Script;
 
 use App\Profiles\Data\ProfileLanguageData;
-use App\Profiles\Data\ScriptKeywordData;
-use App\Profiles\Data\ScriptObjectData;
+use Domain\Scripts\Data\ScriptKeywordData;
+use Domain\Scripts\Data\ScriptObjectData;
 use App\Scripts\Dtos\ObjectDefinition;
 use App\Scripts\Dtos\RegisteredKeyword;
 use App\Scripts\Dtos\ScriptKeywordDefinition;

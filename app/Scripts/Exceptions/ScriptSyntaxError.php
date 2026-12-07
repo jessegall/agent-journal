@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Scripts\Exceptions;
 
-use App\Profiles\Data\ScriptDiagnostic;
-use App\Profiles\Enums\DiagnosticCode;
+use Domain\Scripts\Data\ScriptDiagnostic;
+use Domain\Scripts\Enums\DiagnosticCode;
 use App\Scripts\Data\ScriptRange;
 use RuntimeException;
 use Throwable;

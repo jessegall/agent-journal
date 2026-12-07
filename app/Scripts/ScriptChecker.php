@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Scripts;
 
-use App\Profiles\Enums\DiagnosticCode;
+use Domain\Scripts\Enums\DiagnosticCode;
 use App\Scripts\Contracts\ScriptChecker as ScriptCheckerContract;
 use App\Scripts\Data\ScriptRange;
 use App\Scripts\Data\ScriptSource;

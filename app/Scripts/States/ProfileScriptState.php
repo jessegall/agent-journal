@@ -8,7 +8,7 @@ use App\Agents\Contracts\HookInput;
 use App\Agents\Dtos\AgentText;
 use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\NativeHookObservation;
-use App\Scripts\Contracts\ScriptedMomentRunner;
+use App\States\Contracts\ScriptedMomentRunner;
 use App\Scripts\ScriptMomentExecution;
 use App\Sessions\Contracts\SessionFact;
 use App\Sessions\Events\TurnWorkArrived;

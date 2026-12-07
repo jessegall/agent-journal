@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Scripts;
 
-use App\Profiles\Enums\DiagnosticCode;
-use App\Profiles\Enums\ScriptEffect;
+use Domain\Scripts\Enums\DiagnosticCode;
+use Domain\Scripts\Enums\ScriptEffect;
 use App\Scripts\CompileContext;
 use App\Scripts\Contracts\ScriptStatement;
 use App\Scripts\Data\Instruction;

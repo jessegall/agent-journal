@@ -6,7 +6,7 @@ namespace App\Scripts;
 
 use App\Scripts\Dtos\ObjectRead;
 use App\Scripts\Dtos\ScriptContext;
-use App\Scripts\Exceptions\WorkspaceReadPending;
+use App\Support\Files\Exceptions\WorkspaceReadPending;
 use Throwable;
 
 /**

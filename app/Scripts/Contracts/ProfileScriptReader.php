@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Scripts\Contracts;
 
-use App\Profiles\Dtos\ProfileScript;
+use Domain\Scripts\Data\CompiledSource;
 use App\Profiles\Exceptions\ProfileMissing;
 use App\Profiles\ProfileKey;
 
@@ -18,5 +18,5 @@ interface ProfileScriptReader
      *
      * @throws ProfileMissing when no profile has this key
      */
-    public function scriptAt(ProfileKey $key, int $revision): ProfileScript;
+    public function scriptAt(ProfileKey $key, int $revision): CompiledSource;
 }

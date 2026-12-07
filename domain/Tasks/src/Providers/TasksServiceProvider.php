@@ -4,6 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Providers;
 
+use App\Domains\ScriptClassRegistry;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Commands\LogTaskRun\LogTaskRunCommand;
+use Domain\Tasks\Events\TaskBlocked;
+use Domain\Tasks\Events\TaskCancelled;
+use Domain\Tasks\Events\TaskFinished;
+use Domain\Tasks\Events\TaskStarted;
 use App\Access\Contracts\GrantRegistry;
 use App\Access\Contracts\ReadEntitlementRegistry;
 use App\Access\Dtos\ReadEntitlement;
@@ -61,6 +68,7 @@ final class TasksServiceProvider extends ServiceProvider
     }
 
     public function boot(
+        ScriptClassRegistry $scriptClasses,
         ShellPropsRegistry $shellProps,
         ChildPageRegistry $children,
         ReadEntitlementRegistry $reads,
@@ -69,6 +77,15 @@ final class TasksServiceProvider extends ServiceProvider
         HomeSourceRegistry $homeSources,
         ChangeFeed $changes,
     ): void {
+        $scriptClasses->register(
+            CreateTaskCommand::class,
+            LogTaskRunCommand::class,
+            TaskBlocked::class,
+            TaskCancelled::class,
+            TaskFinished::class,
+            TaskStarted::class,
+        );
+
         $shellProps->add(TaskPanelReader::class);
         $changes->register(TaskChangeReader::class);
 

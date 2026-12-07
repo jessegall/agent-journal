@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Profiles\Data;
+namespace Domain\Scripts\Data;
 
-use App\Profiles\Dtos\ObjectMember;
+use Domain\Scripts\Dtos\ObjectMember;
 use App\Scripts\Dtos\ObjectDefinition;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Support\Objects;
+namespace Domain\Scripts\Objects;
 
 use App\Scripts\Attributes\ScriptMember;
 use App\Scripts\Attributes\ScriptObject;

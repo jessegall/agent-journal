@@ -1445,5 +1445,5 @@
     "App\\Data\\WorkRepairRequest",
     "App\\Files\\Data\\WorkspaceClone",
     "App\\Files\\Data\\WorkspacePreparation",
-    "App\\Scripts\\Dtos\\WorkspaceReadReference"
+    "App\\Support\\Files\\Dtos\\WorkspaceReadReference"
 ]

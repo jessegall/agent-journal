@@ -11,6 +11,7 @@ use App\Bus\Exceptions\InvalidListener;
 use App\Bus\ListenerOwnership;
 use App\Bus\ListenerRegistry;
 use App\Domains\DomainRegistry;
+use App\Domains\ScriptClassRegistry;
 use App\Scripts\ScriptEventCatalogue;
 use App\Scripts\States\ProfileScriptState;
 use App\States\Declarations\BehaviourTypeRegistry;
@@ -62,8 +63,9 @@ final class DomainEventServiceProvider extends EventServiceProvider
     private function scriptEvents(): ScriptEventCatalogue
     {
         $ownership = $this->listenerOwnership();
+        $classes = $this->app->make(ScriptClassRegistry::class);
 
-        return new ScriptEventCatalogue($ownership);
+        return new ScriptEventCatalogue($ownership, $classes);
     }
 
     public function boot(): void

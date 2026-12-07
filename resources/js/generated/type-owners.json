@@ -2016,19 +2016,19 @@
         "module": "generated/types/processes/index.ts"
     },
     {
-        "class": "App\\Profiles\\Data\\ScriptDiagnostic",
+        "class": "Domain\\Scripts\\Data\\ScriptDiagnostic",
         "owner": "accounts",
         "symbol": "ScriptDiagnostic",
         "module": "generated/types/accounts/index.ts"
     },
     {
-        "class": "App\\Profiles\\Data\\ScriptKeywordData",
+        "class": "Domain\\Scripts\\Data\\ScriptKeywordData",
         "owner": "scripts",
         "symbol": "ScriptKeywordData",
         "module": "generated/types/scripts/index.ts"
     },
     {
-        "class": "App\\Profiles\\Data\\ScriptObjectData",
+        "class": "Domain\\Scripts\\Data\\ScriptObjectData",
         "owner": "scripts",
         "symbol": "ScriptObjectData",
         "module": "generated/types/scripts/index.ts"
@@ -2064,7 +2064,7 @@
         "module": "generated/types/accounts/index.ts"
     },
     {
-        "class": "App\\Profiles\\Enums\\DiagnosticCode",
+        "class": "Domain\\Scripts\\Enums\\DiagnosticCode",
         "owner": "scripts",
         "symbol": "DiagnosticCode",
         "module": "generated/types/scripts/index.ts"
@@ -2076,7 +2076,7 @@
         "module": "generated/types/scripts/index.ts"
     },
     {
-        "class": "App\\Profiles\\Enums\\KeywordCategory",
+        "class": "Domain\\Scripts\\Enums\\KeywordCategory",
         "owner": "scripts",
         "symbol": "KeywordCategory",
         "module": "generated/types/scripts/index.ts"
@@ -2124,13 +2124,13 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Profiles\\Enums\\ScriptEffect",
+        "class": "Domain\\Scripts\\Enums\\ScriptEffect",
         "owner": "scripts",
         "symbol": "ScriptEffect",
         "module": "generated/types/scripts/index.ts"
     },
     {
-        "class": "App\\Profiles\\Enums\\ScriptOperandType",
+        "class": "Domain\\Scripts\\Enums\\ScriptOperandType",
         "owner": "core",
         "symbol": "ScriptOperandType",
         "module": "generated/types/core/index.ts"

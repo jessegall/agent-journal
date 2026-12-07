@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Scripts;
 
-use App\Profiles\Enums\DiagnosticCode;
+use Domain\Scripts\Enums\DiagnosticCode;
 use App\Scripts\Data\ScriptRange;
 use App\Scripts\Dtos\ScriptLine;
 use App\Scripts\Exceptions\ScriptCursorPastEnd;

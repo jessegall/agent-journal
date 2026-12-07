@@ -32,7 +32,7 @@ use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Enums\Icon;
-use App\Profiles\Data\ScriptDiagnostic;
+use Domain\Scripts\Data\ScriptDiagnostic;
 use App\Profiles\Enums\AuthorizationType;
 use App\Profiles\Enums\CommandFolder;
 use App\Profiles\Enums\PolicyOriginType;

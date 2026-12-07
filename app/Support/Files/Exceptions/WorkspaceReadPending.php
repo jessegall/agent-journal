@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Scripts\Exceptions;
+namespace App\Support\Files\Exceptions;
 
-use App\Scripts\Dtos\WorkspaceReadReference;
+use App\Support\Files\Dtos\WorkspaceReadReference;
 use RuntimeException;
 
 /**

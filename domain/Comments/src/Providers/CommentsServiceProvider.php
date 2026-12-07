@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Providers;
 
+use App\Domains\ScriptClassRegistry;
+use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use App\Support\ProjectCode;
 use Domain\Comments\Contracts\CommentRepository as CommentResolverContract;
 use Domain\Comments\Repositories\CommentRepository;
@@ -19,8 +21,10 @@ final class CommentsServiceProvider extends ServiceProvider
         $this->app->bind(CommentResolverContract::class, CommentRepository::class);
     }
 
-    public function boot(): void
+    public function boot(ScriptClassRegistry $scriptClasses): void
     {
+        $scriptClasses->register(PostCommentCommand::class);
+
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/comments.php');
         $this->commands(ProjectCode::consoleCommandsBeside(__DIR__));
     }

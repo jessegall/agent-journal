@@ -7,6 +7,7 @@ namespace App\Scripts\Dtos;
 use App\Actors\ActorReference;
 use App\States\Dtos\WorkReference;
 use Spatie\LaravelData\Dto;
+use App\Support\Files\Dtos\WorkspaceReadReference;
 
 final class ScriptContext extends Dto
 {

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Scripts\Contracts;
+namespace App\States\Contracts;
 
 use App\Agents\Contracts\HookInput;
 use App\Bus\Contracts\Command;

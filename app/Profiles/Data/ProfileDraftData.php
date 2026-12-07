@@ -12,6 +12,7 @@ use App\Scripts\Dtos\ScriptCheck;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+use Domain\Scripts\Data\ScriptDiagnostic;
 
 /**
  * A profile's shared draft as every editor reads it: its revision, its script text and command definitions, and what

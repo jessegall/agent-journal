@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Profiles\Repositories;
 
 use App\Profiles\Data\ProfileSnapshot;
-use App\Profiles\Dtos\ProfileScript;
+use Domain\Scripts\Data\CompiledSource;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileRevision;
 use App\Profiles\ProfileKey;
@@ -46,7 +46,7 @@ final readonly class ProfileRepository implements ProfileRepositoryContract, Pro
         return $profileRevision->snapshot($key);
     }
 
-    public function scriptAt(ProfileKey $key, int $revision): ProfileScript
+    public function scriptAt(ProfileKey $key, int $revision): CompiledSource
     {
         return $this->revisionAt($key, $revision)->script;
     }

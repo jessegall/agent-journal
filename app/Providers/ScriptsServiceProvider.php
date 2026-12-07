@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domains\ScriptClassRegistry;
+use App\Messages\Commands\SendMessage\SendMessageCommand;
+use App\Messages\Events\MessageRead;
+use App\Processes\Events\ProcessOutputNumbered;
+use App\Projects\Events\ProjectFolderPrepared;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
@@ -27,7 +32,7 @@ use App\Scripts\ScriptKeywordRegistry;
 use App\Scripts\ScriptObjectRegistry;
 use App\Scripts\ScriptStopPreparation;
 use App\Shell\Enums\SyntaxForm;
-use App\Support\Objects\WorkspaceScriptObject;
+use Domain\Scripts\Objects\WorkspaceScriptObject;
 use Illuminate\Support\ServiceProvider;
 
 final class ScriptsServiceProvider extends ServiceProvider
@@ -47,10 +52,18 @@ final class ScriptsServiceProvider extends ServiceProvider
     }
 
     public function boot(
+        ScriptClassRegistry $scriptClasses,
         ScriptObjectRegistry $objects,
         ScriptKeywordRegistry $keywords,
         PolicyCatalogue $policies,
     ): void {
+        $scriptClasses->register(
+            SendMessageCommand::class,
+            MessageRead::class,
+            ProcessOutputNumbered::class,
+            ProjectFolderPrepared::class,
+        );
+
         $policies->register('Core', new PolicyDefinition(
             ScriptTemplatePolicy::class,
             [AccessType::Create, AccessType::Edit, AccessType::Delete],

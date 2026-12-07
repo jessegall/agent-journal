@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Scripts\Dtos;
 
-use App\Profiles\Enums\KeywordCategory;
-use App\Profiles\Enums\ScriptEffect;
+use Domain\Scripts\Enums\KeywordCategory;
+use Domain\Scripts\Enums\ScriptEffect;
 use App\Scripts\Contracts\ScriptKeywordDefinition as ScriptKeywordDefinitionContract;
 use App\Scripts\Contracts\ScriptStatement;
 use App\Scripts\Contracts\ScriptTrigger;

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Providers;
 
+use App\Domains\ScriptClassRegistry;
+use Domain\Chat\Events\DockChanged;
 use App\Access\Contracts\GrantRegistry;
 use App\Access\Contracts\ReadEntitlementRegistry;
 use App\Access\Dtos\ReadEntitlement;
@@ -80,6 +82,7 @@ final class ChatServiceProvider extends ServiceProvider
     }
 
     public function boot(
+        ScriptClassRegistry $scriptClasses,
         ShellPropsRegistry $shellProps,
         ReadEntitlementRegistry $reads,
         GrantRegistry $members,
@@ -91,6 +94,8 @@ final class ChatServiceProvider extends ServiceProvider
         ChildPageRegistry $children,
         FactCodecRegistry $codecs,
     ): void {
+        $scriptClasses->register(DockChanged::class);
+
         $this->registerSources($shellProps, $marks, $codecs, $homeSources);
         $this->registerDockSources($docks);
         $this->registerMembership($members, $memberRoutes, $notificationTargets);

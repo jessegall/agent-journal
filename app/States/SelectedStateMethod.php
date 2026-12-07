@@ -9,7 +9,7 @@ use App\Agents\Contracts\HookInput;
 use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\Drivers\Hooks\NativeHookObservation;
-use App\Scripts\Contracts\ScriptedMomentRunner;
+use App\States\Contracts\ScriptedMomentRunner;
 use App\States\Contracts\Events\Event;
 use App\States\Decisions\StateReplyDecision;
 use App\States\Declarations\StateMethod;

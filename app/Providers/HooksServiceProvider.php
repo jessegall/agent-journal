@@ -32,7 +32,7 @@ use App\Processes\Readers\WorkProgress;
 use App\Processes\Repositories\Support\StopEvidence;
 use App\Projects\Contracts\Work\StackTransaction as StackTransactionContract;
 use App\Providers\Concerns\LoadsCoreRoutes;
-use App\Scripts\NoStopPreparation;
+use App\Processes\NoStopPreparation;
 use App\Sessions\Exceptions\InvalidBaseState;
 use App\Sessions\Models\StopCheck;
 use App\Sessions\States\Support\SessionBaseStateFactory;

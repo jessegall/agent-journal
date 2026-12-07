@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Profiles\Dtos;
+namespace Domain\Scripts\Data;
 
 use App\Scripts\Data\CompiledScript;
 use App\Scripts\Data\ScriptSource;
@@ -12,7 +12,7 @@ use Spatie\LaravelData\Dto;
  * The script an activated profile revision runs: the source it was written in and what it compiled to. A revision
  * without a script runs the empty one, which handles nothing.
  */
-final class ProfileScript extends Dto
+final class CompiledSource extends Dto
 {
     public function __construct(public readonly ScriptSource $source, public readonly CompiledScript $compiled) {}
 

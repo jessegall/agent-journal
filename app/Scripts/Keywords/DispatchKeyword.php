@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Scripts\Keywords;
 
-use App\Profiles\Enums\DiagnosticCode;
+use Domain\Scripts\Enums\DiagnosticCode;
 use App\Scripts\CompileContext;
 use App\Scripts\Contracts\ScriptStatement;
 use App\Scripts\Data\Instruction;

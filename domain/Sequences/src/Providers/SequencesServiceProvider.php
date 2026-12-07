@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Providers;
 
+use App\Domains\ScriptClassRegistry;
+use Domain\Sequences\Events\SequenceStarted;
+use Domain\Sequences\Events\SequenceStepReached;
 use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
 use Domain\Sequences\Http\Pages\Sequences\Resolvers\NamedSequenceResolver;
 use Domain\Sequences\Http\Pages\Sequences\Runs\Resolvers\SequenceRunResolver;
@@ -23,8 +26,13 @@ final class SequencesServiceProvider extends ServiceProvider
         $this->app->scoped(NamedSequenceResolver::class);
     }
 
-    public function boot(RecordSummaryRegistryContract $summaries): void
+    public function boot(ScriptClassRegistry $scriptClasses, RecordSummaryRegistryContract $summaries): void
     {
+        $scriptClasses->register(
+            SequenceStarted::class,
+            SequenceStepReached::class,
+        );
+
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
 
         $summaries->register(SequenceRun::linkType(), SequenceRunSummaryProvider::class);

@@ -24,7 +24,7 @@ use App\Bus\Exceptions\CommittedFactListenerFailed;
 use App\Bus\Exceptions\HandlerResultRefused;
 use App\Bus\Publication;
 use App\Drivers\Hooks\StateEvents\StateEventActivity;
-use App\Scripts\Contracts\ScriptedMomentRunner;
+use App\States\Contracts\ScriptedMomentRunner;
 use App\States\AgentStack;
 use App\States\AgentState;
 use App\States\Behaviors\Behaviour;

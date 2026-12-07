@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Scripts\Dtos;
+namespace App\Support\Files\Dtos;
 
 use Spatie\LaravelData\Dto;
 

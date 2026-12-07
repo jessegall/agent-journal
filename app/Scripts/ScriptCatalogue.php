@@ -9,8 +9,8 @@ use App\Bus\Contracts\Command;
 use App\Domains\Contracts\DomainAvailability;
 use App\Domains\DomainEntry;
 use App\Domains\DomainRegistry;
+use App\Domains\ScriptClassRegistry;
 use App\Drivers\Hooks\NativeHookObservation;
-use App\Scripts\Contracts\ScriptAvailable;
 use App\States\Contracts\Events\Event;
 use App\States\Inputs\Contracts\HookHandler;
 use App\Support\CommandRegistry;
@@ -28,6 +28,7 @@ final readonly class ScriptCatalogue
         private DomainRegistry $domains,
         private DomainAvailability $availability,
         private ReflectorFactory $reflectors,
+        private ScriptClassRegistry $classes,
     ) {}
 
     /**
@@ -61,14 +62,14 @@ final readonly class ScriptCatalogue
     }
 
     /**
-     * Whether the command is one a script may run: an application command marked for scripts, with its own policy.
+     * Whether scripts can run the registered application command under its policy.
      *
      * @phpstan-assert-if-true class-string<Command<mixed>> $command
      */
     private function isScriptCommand(string $command): bool
     {
         return $this->reflectors->isSubclassOf($command, Command::class)
-            && $this->reflectors->is($command, ScriptAvailable::class)
+            && $this->classes->has($command)
             && $this->commands->isApplicationCommand($command)
             && $this->commands->applicationAuthorizeOf($command)->isDefined();
     }

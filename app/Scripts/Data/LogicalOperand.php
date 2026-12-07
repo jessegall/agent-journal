@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Scripts\Data;
 
 use App\Profiles\Dtos\ProfileDefinition;
-use App\Profiles\Enums\ScriptOperandType;
+use Domain\Scripts\Enums\ScriptOperandType;
 use App\Scripts\Contracts\InstructionRefusalCheck;
 use App\Scripts\Dtos\ObjectRead;
 use App\Scripts\Enums\LogicOperator;
