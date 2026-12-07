@@ -42,7 +42,6 @@ use PhpOption\Option;
  * @method ScopedRecordSelection runningForAgents(list $ids)
  * @method AgentSessionResolver isAnyRunningFor(list $ids)
  * @method ScopedRecordSelection failedRecentFirst(int $limit)
- * @method ScopedRecordSelection withTokenDigest(string $digest)
  * @method AgentSessionResolver hasRunningOnAccount(string $accountId)
  * @method ScopedRecordSelection forAgentWithId(string $agentId, string $sessionId)
  * @method AgentSessionResolver runningIdsFor(string $agentId, int $limit)

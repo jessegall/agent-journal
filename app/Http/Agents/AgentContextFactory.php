@@ -19,7 +19,7 @@ use Illuminate\Support\Str;
  */
 final readonly class AgentContextFactory
 {
-    public function __construct(private CredentialRepository $credentials, private StartProfileAdmission $profiles) {}
+    public function __construct(private StartProfileAdmission $profiles) {}
 
     /**
      * The call's context once its token names a live session, with the admitted profile revision its start was
@@ -31,7 +31,9 @@ final readonly class AgentContextFactory
     {
         $token = $request->bearerToken() ?? throw CredentialRefused::missing();
 
-        return $this->admitSession($this->credentials->sessionFor($token), $request->getContent());
+        $session = SessionCredentialResolver::of($token)->resolve();
+
+        return $this->admitSession($session, $request->getContent());
     }
 
     /**
