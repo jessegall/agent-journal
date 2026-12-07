@@ -14,11 +14,16 @@ use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\ProfileDraft;
 use App\Profiles\Models\ProfileDraftRevision;
 use App\Profiles\Models\ProfileRevision;
+use App\Profiles\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
 use App\Profiles\ProfileProposal;
 use App\Scripts\Data\ScriptSource;
 use App\Scripts\Exceptions\InvalidScript;
+use Domain\Chat\ChatDomain;
+use Domain\Chat\Commands\PostChatMessage\PostChatMessageCommand;
+use Domain\Chat\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
 use Tests\Support\CommitsHookRecords;
+use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestId;
 use Tests\TestCase;
@@ -43,6 +48,14 @@ final class SaveProfileDraftTest extends TestCase
             'timeout_seconds' => 600,
         ],
     ];
+
+    /**
+     * Chat, which starts a script editor and grants its saves.
+     */
+    protected static function bootedDomains(): array
+    {
+        return DomainBoot::withRequirements(ChatDomain::class);
+    }
 
     public function test_numbered_saves_keep_one_revision_counter_and_refuse_invalid_source(): void
     {
@@ -85,6 +98,24 @@ final class SaveProfileDraftTest extends TestCase
         $this->assertThrows(
             fn () => $commands->run(new ActivateProfilesCommand($this->proposal())),
             CommandAdmissionRefused::class,
+        );
+    }
+
+    public function test_a_bound_editor_may_not_save_before_the_granting_message_reached_it(): void
+    {
+        $this->journal->owner()->installProfiles()->account('Editor account')->signInAccount('Editor account');
+        $profile = ProfileKey::fromString('agent');
+        $bindingId = $this->journal->asOwner(new StartScriptEditorChatCommand($profile))->get()->id;
+        $binding = ScriptEditorBinding::query()->findOrFail($bindingId);
+        $this->journal->asOwner(new PostChatMessageCommand($binding->chat_id, 'Save it.', editorSaveVersion: 0));
+        $this->journal->actAsAgentIds($binding->agent_id, $binding->agent->latestSession->id);
+        $working = ProfileDraft::query()->where('profile_key', 'agent')->firstOrFail()->workingSource();
+        $save = new SaveProfileDraftCommand($profile, $working, expectedRevision: 0, expectedWorkingVersion: 0);
+
+        $this->assertThrows(
+            fn () => $this->journal->run($save),
+            ProfileDraftRefused::class,
+            ProfileDraftRefused::savePermissionExpired()->getMessage(),
         );
     }
 

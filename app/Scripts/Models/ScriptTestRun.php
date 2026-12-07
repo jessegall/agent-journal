@@ -6,11 +6,13 @@ namespace App\Scripts\Models;
 
 use App\Access\Data\AccessPolicy;
 use App\Actors\ActorReference;
+use App\Actors\Enums\ActorAbility;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Data\ProfileAuthorization;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileDraft;
+use App\Profiles\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
 use App\Scripts\Data\CompiledScript;
 use App\Scripts\Data\ScriptScenario;
@@ -29,6 +31,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use PhpOption\Option;
 
 /**
  * @property string $id
@@ -124,6 +128,18 @@ final class ScriptTestRun extends JournalModel implements RootModel
         return $this->profile->isRevisionRetired($this->profile_revision);
     }
 
+    /**
+     * Whether the run's author edits through an editor binding and is no longer bound to the run's profile.
+     */
+    public function wasEditorRemoved(): bool
+    {
+        $author = ActorReference::fromStored($this->author_type, $this->author_id);
+        $binding = Option::fromValue($this->authorEditorBinding);
+        $runBinding = $binding->filter($this->isForRunProfile(...));
+
+        return ActorAbility::EditsScriptsThroughBinding->isHeldBy($author) && $runBinding->isEmpty();
+    }
+
     // ----------[ Getters ]----------
 
     public function asResource(): ScriptTestRunResource
@@ -143,7 +159,22 @@ final class ScriptTestRun extends JournalModel implements RootModel
         return $this->hasMany(ScriptTestStep::class, 'run_id')->orderBy('ordinal');
     }
 
+    /**
+     * The author's current script editor binding, while the author edits through one.
+     *
+     * @return HasOne<ScriptEditorBinding, $this>
+     */
+    public function authorEditorBinding(): HasOne
+    {
+        return $this->hasOne(ScriptEditorBinding::class, 'agent_id', 'author_id')->current();
+    }
+
     // ----------[ Internals ]----------
+
+    private function isForRunProfile(ScriptEditorBinding $binding): bool
+    {
+        return $binding->profile_key->equals($this->profile_key);
+    }
 
     private function prepare(
         ProfileDraft $draft,

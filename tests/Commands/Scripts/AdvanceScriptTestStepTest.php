@@ -6,6 +6,7 @@ namespace Tests\Commands\Scripts;
 
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
+use App\Profiles\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
 use App\Scripts\Commands\AdvanceScriptTestStep\AdvanceScriptTestStepCommand;
 use App\Scripts\Commands\RunScriptTest\RunScriptTestCommand;
@@ -14,15 +15,29 @@ use App\Scripts\Data\ScriptScenarioStep;
 use App\Scripts\Data\ScriptSource;
 use App\Scripts\Jobs\AdvanceScriptTest;
 use App\Scripts\Models\ScriptTestRun;
+use Domain\Chat\ChatDomain;
+use Domain\Chat\Commands\RemoveScriptEditorChat\RemoveScriptEditorChatCommand;
+use Domain\Chat\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
 use Illuminate\Support\Facades\Queue;
+use Tests\Support\CommitsHookRecords;
+use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 #[TestsCommand(AdvanceScriptTestStepCommand::class)]
 final class AdvanceScriptTestStepTest extends TestCase
 {
-    use RefreshHookDatabase;
+    use CommitsHookRecords;
+
+    private const array TABLES = [];
+
+    /**
+     * Chat, which starts and removes a script editor.
+     */
+    protected static function bootedDomains(): array
+    {
+        return DomainBoot::withRequirements(ChatDomain::class);
+    }
 
     public function test_it_commits_one_recorded_hook_and_stops_at_the_end(): void
     {
@@ -83,5 +98,27 @@ final class AdvanceScriptTestStepTest extends TestCase
 
         $results = ScriptTestRun::locked()->findOrFail($run->id)->asResource()->results;
         $this->assertSame(['matched', 'missed'], array_column($results, 'stdout'));
+    }
+
+    public function test_a_run_its_bound_editor_started_goes_on_until_the_editor_is_removed(): void
+    {
+        Queue::fake([AdvanceScriptTest::class]);
+        $this->journal->owner()->installProfiles()->account('Editor account')->signInAccount('Editor account');
+        $profile = ProfileKey::fromString('agent');
+        $bindingId = $this->journal->asOwner(new StartScriptEditorChatCommand($profile))->get()->id;
+        $editor = ScriptEditorBinding::query()->findOrFail($bindingId)->agent;
+        $this->journal->actAsAgentIds($editor->id, $editor->latestSession->id);
+        $steps = [new ScriptScenarioStep('stop'), new ScriptScenarioStep('stop')];
+        $rehearsal = new RunScriptTestCommand($profile, workingVersion: 0, scenario: new ScriptScenario('claude-code', $steps));
+        $run = $this->journal->run($rehearsal)->get();
+        $journal = $this->app->make(JournalCommandDispatcher::class);
+
+        $first = new AdvanceScriptTestStepCommand($run->id);
+        $this->assertTrue($journal->runAsJournal(CommandEntry::DriverWorker, 'script rehearsal', $first)->get());
+
+        $this->journal->asOwner(new RemoveScriptEditorChatCommand($profile, $bindingId));
+        $next = new AdvanceScriptTestStepCommand($run->id);
+        $this->assertFalse($journal->runAsJournal(CommandEntry::DriverWorker, 'script rehearsal', $next)->get());
+        $this->assertTrue(ScriptTestRun::locked()->findOrFail($run->id)->cancelled);
     }
 }

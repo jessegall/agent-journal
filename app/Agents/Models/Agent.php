@@ -490,7 +490,7 @@ final class Agent extends JournalModel implements
      */
     public function liveSession(): HasOne
     {
-        return $this->hasOne(AgentSession::class)->ofMany(['created_at' => 'max', 'id' => 'max'], self::keepRunning(...));
+        return $this->hasOne(AgentSession::class)->running()->orderByDesc('created_at')->orderByDesc('id');
     }
 
     /**
@@ -501,14 +501,6 @@ final class Agent extends JournalModel implements
     public function runningSessions(): HasMany
     {
         return $this->hasMany(AgentSession::class)->running();
-    }
-
-    /**
-     * @param  Builder<AgentSession>  $query
-     */
-    private static function keepRunning(Builder $query): void
-    {
-        $query->running();
     }
 
     // ----------[ Asserts ]----------

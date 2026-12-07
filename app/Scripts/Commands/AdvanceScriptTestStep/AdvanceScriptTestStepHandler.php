@@ -4,17 +4,12 @@ declare(strict_types=1);
 
 namespace App\Scripts\Commands\AdvanceScriptTestStep;
 
-use App\Actors\ActorReference;
-use App\Actors\Enums\ActorAbility;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\ScriptTest\ScriptTestDriver;
-use App\Profiles\Models\ScriptEditorBinding;
-use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Resolvers\Scripts\ScriptTestRunResolver;
 use App\Scripts\Models\ScriptTestRun;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class AdvanceScriptTestStepHandler implements CommandHandler
 {
@@ -27,9 +22,6 @@ final readonly class AdvanceScriptTestStepHandler implements CommandHandler
 
         #[Bind, Lock]
         private ScriptTestRunResolver $run,
-
-        #[Resolver]
-        private ScriptEditorBindingResolver $binding,
 
         // ----------[ Dependencies ]----------
 
@@ -46,7 +38,7 @@ final readonly class AdvanceScriptTestStepHandler implements CommandHandler
             return false;
         }
 
-        if ($this->wasEditorRemoved($run) || $run->isOnRetiredProfile()) {
+        if ($run->wasEditorRemoved() || $run->isOnRetiredProfile()) {
             $run->cancel();
 
             return false;
@@ -57,20 +49,5 @@ final readonly class AdvanceScriptTestStepHandler implements CommandHandler
         $run->advance($result);
 
         return true;
-    }
-
-    private function wasEditorRemoved(ScriptTestRun $run): bool
-    {
-        $author = ActorReference::fromStored($run->author_type, $run->author_id);
-
-        if (! ActorAbility::EditsScriptsThroughBinding->isHeldBy($author)) {
-            return false;
-        }
-
-        $binding = $this->binding->currentForAgent($author->id)->optional()->resolve();
-        $profileKey = $run->profile_key;
-        $runBinding = $binding->filter(static fn (ScriptEditorBinding $current) => $current->profile_key === $profileKey);
-
-        return $runBinding->isEmpty();
     }
 }

@@ -12,4 +12,5 @@ namespace App\Scripts\Models\Concerns\Api;
 trait ScriptTestRunRelationApi
 {
     use ScriptTestRunStepsApi;
+    use ScriptTestRunAuthorEditorBindingApi;
 }
