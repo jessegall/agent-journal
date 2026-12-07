@@ -93,7 +93,6 @@ final class TaskSearchAccessTest extends TestCase
 
         $constraints = $access->constraints($user);
 
-        $this->assertTrue($access->canUserSearch($user->actor));
         $this->assertTrue($constraints->recordIds->admits(self::TASK_A));
         $this->assertTrue($constraints->recordIds->admits(self::TASK_B));
         $this->assertTrue($access->admitsOpen($user, self::TASK_B));

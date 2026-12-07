@@ -33,7 +33,7 @@ final class SearchEligibilityTest extends TestCase
 
     public function test_tasks_task_is_found_by_key_and_by_label(): void
     {
-        $eligibility = self::eligibility([], ['tasks_read']);
+        $eligibility = self::eligibility(['Logs'], ['tasks_read']);
         $user = self::user();
 
         $byKey = $eligibility->resolve($user, 'tasks.task');
@@ -59,14 +59,6 @@ final class SearchEligibilityTest extends TestCase
 
         $this->assertSame(ScopeOutput::Ambiguous, $resolution->output);
         $this->assertSame(['logs.line', 'tasks.task'], $resolution->keys());
-    }
-
-    public function test_a_source_the_user_can_not_search_is_left_out_of_the_choice(): void
-    {
-        $resolution = self::eligibility([], ['tasks_read', 'logs_read'])->resolve(self::user(), 'Tasks');
-
-        $this->assertTrue($resolution->isResolved());
-        $this->assertSame('tasks.task', $resolution->source()->qualifiedKey);
     }
 
     public function test_a_switched_off_domain_loses_its_key(): void

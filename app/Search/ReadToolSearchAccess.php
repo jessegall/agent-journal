@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Search;
 
 use App\Access\Contracts\ReadGrant;
-use App\Actors\ActorReference;
 use App\Search\Contracts\SearchAccess;
 use App\Search\Data\OpenAction;
 use App\Search\Data\RecordLocation;
@@ -39,11 +38,6 @@ abstract readonly class ReadToolSearchAccess implements SearchAccess
     public function agentRead(): ReadRequest
     {
         return ReadRequest::forDiscovery($this->readName());
-    }
-
-    public function canUserSearch(ActorReference $user): bool
-    {
-        return true;
     }
 
     /**
