@@ -11,17 +11,17 @@ use Domain\Chat\Support\Cards\DockDestination;
 use Domain\Chat\Support\Docking\CardContext;
 
 /**
- * A gate that lets every viewer open every page, for tests that are not about access.
+ * A gate that knows every page, for tests that are not about pages.
  */
 final readonly class OpenGate implements DestinationGate
 {
-    public function permits(Actor $viewer, DockDestination $destination): bool
+    public function isDeclared(DockDestination $destination): bool
     {
         return true;
     }
 
-    public function contextFor(Actor $viewer): CardContextContract
+    public function context(): CardContextContract
     {
-        return new CardContext($viewer, $this);
+        return new CardContext($this);
     }
 }

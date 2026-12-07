@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Unit\Docking;
 
-use App\Actors\ActorReference;
 use App\Http\Navigation\Enums\Icon;
 use App\Messages\Models\Message;
 use App\Processes\Enums\Tone;
@@ -30,7 +29,6 @@ use Domain\Chat\Tests\Fixtures\Docking\FixtureDockableProvider;
 use Domain\Chat\Tests\Fixtures\Docking\FixtureSummaryWriter;
 use Domain\Chat\Tests\Fixtures\Docking\OpenGate;
 use Domain\Chat\Tests\TestCase;
-use Tests\Support\TestId;
 
 /**
  * Every record type is dockable through its fallback card, a summarized type as its owner's summary, a registration
@@ -89,7 +87,7 @@ final class DockDefinitionsTest extends TestCase
             'route' => null,
         ]);
 
-        $context = new OpenGate()->contextFor(ActorReference::forUser(TestId::of(1)));
+        $context = new OpenGate()->context();
 
         $card = new LinkCardDockable($record, null)->composeDockCard($context);
 
@@ -112,7 +110,7 @@ final class DockDefinitionsTest extends TestCase
     public function test_a_summary_without_steps_has_no_progress_element(): void
     {
         $summary = new RecordSummary('r1', 'Release', progress: SummaryProgress::forCounts(0, 0));
-        $context = new OpenGate()->contextFor(ActorReference::forUser(TestId::of(1)));
+        $context = new OpenGate()->context();
 
         $card = new SummaryDockable($summary, Icon::Plan)->composeDockCard($context);
 
@@ -134,7 +132,7 @@ final class DockDefinitionsTest extends TestCase
             new SummaryPage('plans.plan', 'plan', '12'),
         );
 
-        $context = new OpenGate()->contextFor(ActorReference::forUser(TestId::of(1)));
+        $context = new OpenGate()->context();
 
         $card = new SummaryDockable($summary, Icon::Plan)->composeDockCard($context);
 
@@ -149,7 +147,7 @@ final class DockDefinitionsTest extends TestCase
 
     public function test_a_summary_with_no_page_offers_no_open(): void
     {
-        $context = new OpenGate()->contextFor(ActorReference::forUser(TestId::of(1)));
+        $context = new OpenGate()->context();
 
         $card = new SummaryDockable(new RecordSummary('r1', 'Release'), Icon::Plan)->composeDockCard($context);
 
