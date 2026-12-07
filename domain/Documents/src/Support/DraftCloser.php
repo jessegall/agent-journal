@@ -85,7 +85,7 @@ final readonly class DraftCloser
         } catch (DraftMarkdownInvalid $invalid) {
             $kept = RetainedDraft::create($held, $invalid->getMessage());
             $this->provenance->inherit($kept, $held);
-            $held->delete();
+            $document->deleteDocumentDraft();
         }
     }
 
@@ -130,7 +130,7 @@ final readonly class DraftCloser
 
         if (! $draft->hasChangesFrom($base)) {
             $close = $document->createDocumentClose($draft, $base->number, $cause, $closer, $reason, false);
-            $draft->delete();
+            $document->deleteDocumentDraft();
 
             return $close->result;
         }
@@ -144,7 +144,7 @@ final readonly class DraftCloser
         $close = $document->createDocumentClose($draft, $revision->number, $cause, $closer, $reason, true);
         $document->publish($revision);
         $this->provenance->inherit($revision, $draft);
-        $draft->delete();
+        $document->deleteDocumentDraft();
 
         return $close->result;
     }

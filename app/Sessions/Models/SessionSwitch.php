@@ -48,10 +48,11 @@ final class SessionSwitch extends JournalModel implements SessionRecord
     /**
      * The session's switch, not saved yet: it is saved once a successor is remembered.
      */
-    public static function create(AgentSession $session): self
+    public static function create(AgentSession $session, SessionOptions $options): self
     {
         $switch = new self();
         $switch->session_id = $session->id;
+        $switch->remember($options);
 
         return $switch;
     }

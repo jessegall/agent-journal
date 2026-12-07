@@ -138,9 +138,12 @@ final readonly class SwitchAgentHandler implements CommandHandler
     {
         $departing = $this->lockedAgentSessionResolver->one($session->id)->resolve();
 
-        $switch = $departing->switch ?? $departing->createSessionSwitch();
+        if ($departing->switch === null) {
+            $departing->createSessionSwitch($options);
+        } else {
+            $departing->switch->remember($options);
+        }
 
-        $switch->remember($options);
         $departing->requestDeparture(CarbonImmutable::now());
     }
 

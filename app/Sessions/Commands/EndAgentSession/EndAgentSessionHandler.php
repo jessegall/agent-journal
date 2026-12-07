@@ -52,7 +52,10 @@ final readonly class EndAgentSessionHandler implements CommandHandler
         }
 
         $successor = $this->successorOptions($session);
-        $session->switch?->delete();
+
+        if ($session->switch !== null) {
+            $session->deleteSessionSwitch();
+        }
         $session->liveTurn?->exit();
 
         yield new ReleaseSessionProjectsCommand($session->id);

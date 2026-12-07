@@ -114,6 +114,7 @@ final class ChildChangeGuard
         return $method->isPublicInstance()
             && $method->requiredParameterCount() === 0
             && $type->isDefined()
+            && $type->get()->isNamed()
             && Reflector::extendsType($type->get()->name(), Relation::class);
     }
 

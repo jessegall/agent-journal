@@ -31,9 +31,9 @@ trait AgentSessionSwitchApi
     /**
      * Makes a session switch of the record through SessionSwitch::create.
      */
-    public function createSessionSwitch(): SessionSwitch
+    public function createSessionSwitch(\App\Sessions\Dtos\SessionOptions $options): SessionSwitch
     {
-        return SessionSwitch::create($this);
+        return SessionSwitch::create($this, $options);
     }
 
     /**
