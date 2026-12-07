@@ -525,6 +525,18 @@ final class Agent extends JournalModel implements
         return $this->hasMany(ScriptEditorBinding::class);
     }
 
+    /** @return HasOne<ScriptEditorBinding, $this> */
+    public function scriptEditorBinding(): HasOne
+    {
+        return $this->hasOne(ScriptEditorBinding::class);
+    }
+
+    /** @return HasOne<ScriptEditorBinding, $this> */
+    public function currentScriptEditorBinding(): HasOne
+    {
+        return $this->scriptEditorBinding()->current();
+    }
+
     /**
      * The agent's restart that is not settled yet.
      *
@@ -706,6 +718,33 @@ final class Agent extends JournalModel implements
     }
 
     // ----------[ Scopes ]----------
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function editsScriptFor(Builder $query, ProfileKey $profile, string $owner): void
+    {
+        $query->whereHas(
+            'currentScriptEditorBinding',
+            static fn (Builder $binding) => $binding->forProfile($profile)->ofOwner($owner),
+        );
+    }
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function editsScriptInInbox(Builder $query, string $inbox): void
+    {
+        $query->whereHas('scriptEditorBinding', static fn (Builder $binding) => $binding->forInbox($inbox));
+    }
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function withDueScriptEditor(Builder $query, CarbonImmutable $now): void
+    {
+        $query->whereHas('currentScriptEditorBinding', static fn (Builder $binding) => $binding->running()->dueAt($now))
+            ->with('currentScriptEditorBinding')
+            ->withAggregate('currentScriptEditorBinding as script_editor_due_at', 'due_at')
+            ->oldest('script_editor_due_at');
+    }
 
     /**
      * The agents whose focus is on any of these records.

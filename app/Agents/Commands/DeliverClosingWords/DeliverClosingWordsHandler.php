@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\DeliverClosingWords;
 
+use PhpOption\Option;
 use App\Agents\Dtos\TaggedReply;
 use App\Agents\Models\Agent;
 use App\Bus\Attributes\Atomic;
@@ -16,9 +17,7 @@ use App\Profiles\Models\ScriptEditorBinding;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Resolvers\Messages\MessageResolver;
-use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
@@ -28,7 +27,6 @@ final readonly class DeliverClosingWordsHandler implements CommandHandler
 {
     /**
      * @param  AgentResolver<Agent>  $agent
-     * @param  ScriptEditorBindingResolver<ScriptEditorBinding>  $binding
      */
     public function __construct(
 
@@ -36,9 +34,6 @@ final readonly class DeliverClosingWordsHandler implements CommandHandler
 
         #[Bind('stack.agentId')]
         private AgentResolver $agent,
-
-        #[Lock]
-        private ScriptEditorBindingResolver $binding,
 
         #[Resolver]
         private MessageResolver $message,
@@ -83,7 +78,8 @@ final readonly class DeliverClosingWordsHandler implements CommandHandler
      */
     private function replyWith(TaggedReply $reply, Agent $agent): Generator
     {
-        $binding = $this->binding->forInbox($reply->inboxId)->locked()->optional()->resolve();
+        $editors = AgentResolver::scriptEditorInInbox($reply->inboxId)->locked()->optional()->resolve();
+        $binding = $editors->flatMap(static fn (Agent $editor) => Option::fromValue($editor->scriptEditorBinding));
 
         if ($binding->filterNot(fn (ScriptEditorBinding $held) => $this->isBoundTo($held, $agent))->isDefined()) {
             return;
@@ -109,6 +105,6 @@ final readonly class DeliverClosingWordsHandler implements CommandHandler
     {
         $binding->admitMessage($this->clock->now());
 
-        return AfterCommit::job(new StopIdleScriptEditor($binding->id, $binding->generation)->delay($binding->due_at));
+        return AfterCommit::job(StopIdleScriptEditor::forBinding($binding));
     }
 }

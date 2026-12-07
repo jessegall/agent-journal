@@ -13,7 +13,6 @@ use App\Agents\Models\AgentSession;
 use App\Profiles\Data\ProfileBase;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Messages\MessageResolver;
-use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Events\TurnWorkArrived;
 use App\Sessions\Models\TurnDispatch;
@@ -77,13 +76,11 @@ final readonly class ActorAttention implements ActorAttentionContract
             return $this->texts->render($text);
         }
 
-        $found = ScriptEditorBindingResolver::currentForAgent($session->agent_id)->optional()->resolve();
+        $binding = $session->agent->currentScriptEditorBinding;
 
-        if ($found->isEmpty()) {
+        if ($binding === null) {
             return $this->texts->render('core.messages.attention');
         }
-
-        $binding = $found->get();
 
         if (! $binding->belongsToInbox($message->inbox_id)) {
             return $this->texts->render('core.messages.attention');

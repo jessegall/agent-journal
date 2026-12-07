@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands\Profiles;
 
+use App\Resolvers\Agents\AgentResolver;
 use App\Bus\Enums\CommandEntry;
 use App\Profiles\Commands\StopIdleScriptEditor\StopIdleScriptEditorCommand;
-use App\Profiles\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
@@ -27,18 +27,30 @@ final class StopIdleScriptEditorTest extends TestCase
         return DomainBoot::withRequirements(ChatDomain::class);
     }
 
-    public function test_a_stale_timer_does_not_stop_the_current_dock_entry(): void
+    public function test_a_due_timer_stops_only_the_current_generation(): void
     {
         $this->journal->owner()->installProfiles()->account('Editor account')->signInAccount('Editor account');
         $profile = ProfileKey::fromString('agent');
         $id = $this->journal->asOwner(new StartScriptEditorChatCommand($profile))->get()->id;
+        $editor = AgentResolver::scriptEditorFor($profile, $this->journal->ownerUser()->id)->one()->resolve();
+        $binding = $editor->getScriptEditorBinding($id);
+
+        $this->travelTo($binding->due_at);
 
         $this->journal->runAsJournal(
             CommandEntry::DriverWorker,
             'idle script editor',
-            new StopIdleScriptEditorCommand($id, 0),
+            new StopIdleScriptEditorCommand($editor->id, $id, 0),
         );
 
-        $this->assertNull(ScriptEditorBinding::locked()->findOrFail($id)->stopped_at);
+        $this->assertNull($editor->getScriptEditorBinding($id)->stopped_at);
+
+        $this->journal->runAsJournal(
+            CommandEntry::DriverWorker,
+            'idle script editor',
+            new StopIdleScriptEditorCommand($editor->id, $id, $binding->generation),
+        );
+
+        $this->assertNotNull($editor->getScriptEditorBinding($id)->stopped_at);
     }
 }

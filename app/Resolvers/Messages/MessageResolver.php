@@ -243,6 +243,12 @@ class MessageResolver extends ModelResolver
         return $query->whereKey($id)->inInboxQuery($inboxes)->exists();
     }
 
+    /** @return MessageResolver<bool> */
+    public static function isInScriptEditorInbox(string $id): self
+    {
+        return self::reading(static fn (JournalBuilder $query) => $query->whereKey($id)->inScriptEditorInbox()->exists());
+    }
+
     /**
      * Whether the sender already replied to the message of this number in the inbox.
      *

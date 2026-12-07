@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\PostChatMessage;
 
+use App\Support\Resolver\Attributes\Load;
+use App\Resolvers\Agents\AgentResolver;
+use App\Agents\Models\Agent;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Bus\Results\AfterCommit;
@@ -12,7 +15,6 @@ use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Commands\StoreUpload\StoreUploadCommand;
 use App\Profiles\Jobs\StopIdleScriptEditor;
 use App\Profiles\Models\ScriptEditorBinding;
-use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
@@ -37,14 +39,14 @@ use PhpOption\Option;
 final readonly class PostChatMessageHandler extends ChatCommandHandler
 {
     /**
-     * @param  ScriptEditorBindingResolver<Option<ScriptEditorBinding>>  $binding
+     * @param  AgentResolver<Option<Agent>>  $agent
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock]
-        private ScriptEditorBindingResolver $binding,
+        #[Optional, Lock, Load('scriptEditorBinding')]
+        private AgentResolver $agent,
 
         // ----------[ Dependencies ]----------
 
@@ -57,7 +59,8 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
      */
     public function handle(PostChatMessageCommand $command): Generator
     {
-        $editor = $this->binding->resolve();
+        $editors = $this->agent->resolve();
+        $editor = $editors->flatMap(static fn (Agent $agent) => Option::fromValue($agent->scriptEditorBinding));
 
         if ($editor->isDefined()) {
             $editor->get()->assertBoundTo($command->actor());
@@ -103,6 +106,6 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
      */
     private function idleStopOf(ScriptEditorBinding $editor): StopIdleScriptEditor
     {
-        return new StopIdleScriptEditor($editor->id, $editor->generation)->delay($editor->due_at);
+        return StopIdleScriptEditor::forBinding($editor);
     }
 }

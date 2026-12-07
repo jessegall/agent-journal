@@ -16,7 +16,6 @@ use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ScriptEditorBindingResource;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Eloquent\Casts\StringValueCast;
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -37,7 +36,7 @@ use PhpOption\Option;
  * @property int|null $save_version
  * @property string|null $save_message_id
  */
-final class ScriptEditorBinding extends JournalModel implements RootModel
+final class ScriptEditorBinding extends JournalModel
 {
     use Linkable;
 

@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Profiles\Commands\SaveProfileDraft;
 
+use PhpOption\Option;
+use App\Support\Resolver\Attributes\Optional;
+use App\Resolvers\Agents\AgentResolver;
+use App\Agents\Models\Agent;
 use App\Actors\ActorReference;
 use App\Actors\Enums\ActorAbility;
 use App\Bus\Contracts\CommandHandler;
@@ -12,32 +16,28 @@ use App\Profiles\Models\ProfileDraft;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Resolvers\Profiles\ProfileDraftResolver;
 use App\Resolvers\Profiles\Scopes\ProfileDraftScope;
-use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Scripts\Contracts\ScriptCompilation;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 
 // ----------[ Scopes ]----------
 
 #[Scoped(ProfileDraft::class, new ProfileDraftScope())]
 
-#[Scoped(ScriptEditorBinding::class, new PredicateScope('boundTo', new Bind('profile'), new Bind('actor.id')))]
-
 final readonly class SaveProfileDraftHandler implements CommandHandler
 {
     /**
-     * @param  ScriptEditorBindingResolver<ScriptEditorBinding>  $binding
+     * @param  AgentResolver<Option<Agent>>  $agent
      * @param  ProfileDraftResolver<ProfileDraft>  $draft
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
-        private ScriptEditorBindingResolver $binding,
+        #[Bind('actor.id'), Optional, Lock, Load('currentScriptEditorBinding')]
+        private AgentResolver $agent,
 
         #[Lock, Load('currentRevision')]
         private ProfileDraftResolver $draft,
@@ -73,7 +73,12 @@ final readonly class SaveProfileDraftHandler implements CommandHandler
     private function consumeBoundSave(SaveProfileDraftCommand $command): void
     {
         $version = $command->expectedWorkingVersion ?? throw ProfileDraftRefused::savePermissionExpired();
-        $this->binding->resolve()->consumeSave($version);
+        $found = $this->agent->resolve();
+        $bindings = $found->flatMap(static fn (Agent $agent) => Option::fromValue($agent->currentScriptEditorBinding));
+        $matching = $bindings->filter(fn (ScriptEditorBinding $binding) => $binding->profile_key->equals($command->profile));
+        $binding = $matching->getOrThrow(ProfileDraftRefused::scriptEditorNotBound());
+
+        $binding->consumeSave($version);
     }
 
     private function assertUnchanged(ProfileDraft $draft, SaveProfileDraftCommand $command): void

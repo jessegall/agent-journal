@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\RemoveScriptEditorChat;
 
+use App\Support\Resolver\Attributes\Load;
+use App\Resolvers\Agents\AgentResolver;
+use App\Agents\Models\Agent;
 use App\Actors\ActorReference;
 use App\Agents\Commands\RetireAgent\RetireAgentCommand;
 use App\Bus\Attributes\Atomic;
@@ -12,7 +15,6 @@ use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Resolvers\Profiles\ProfileResolver;
-use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Support\AssignmentResult;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
@@ -28,11 +30,7 @@ use PhpOption\Option;
 
 #[Scoped(Profile::class, new PredicateScope('withKey', new Bind('profile')))]
 
-#[Scoped(ScriptEditorBinding::class, [
-    new PredicateScope('current'),
-    new PredicateScope('forProfile', new Bind('profile')),
-    new PredicateScope('ofOwner', new Bind('actor.id')),
-])]
+#[Scoped(Agent::class, new PredicateScope('editsScriptFor', new Bind('profile'), new Bind('actor.id')))]
 
 // ----------[ Attributes ]----------
 
@@ -42,7 +40,7 @@ final readonly class RemoveScriptEditorChatHandler extends ChatCommandHandler
 {
     /**
      * @param  ProfileResolver<Profile>  $profile
-     * @param  ScriptEditorBindingResolver<Option<ScriptEditorBinding>>  $binding
+     * @param  AgentResolver<Option<Agent>>  $agent
      */
     public function __construct(
 
@@ -51,8 +49,8 @@ final readonly class RemoveScriptEditorChatHandler extends ChatCommandHandler
         #[Lock]
         private ProfileResolver $profile,
 
-        #[Optional, Lock]
-        private ScriptEditorBindingResolver $binding,
+        #[Optional, Lock, Load('currentScriptEditorBinding')]
+        private AgentResolver $agent,
 
         // ----------[ Dependencies ]----------
 
@@ -84,7 +82,8 @@ final readonly class RemoveScriptEditorChatHandler extends ChatCommandHandler
      */
     private function boundEditorAt(RemoveScriptEditorChatCommand $command): ScriptEditorBinding
     {
-        $found = $this->binding->resolve();
+        $editors = $this->agent->resolve();
+        $found = $editors->flatMap(static fn (Agent $editor) => Option::fromValue($editor->currentScriptEditorBinding));
         $atPosition = $found->filter(fn (ScriptEditorBinding $binding) => $binding->id === $command->position);
 
         return $atPosition->getOrThrow(ProfileDraftRefused::scriptEditorNotBound());
