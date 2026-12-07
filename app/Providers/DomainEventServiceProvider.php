@@ -20,7 +20,7 @@ use App\States\Declarations\StateMethod;
 use App\States\Declarations\StateMethodRegistry;
 use App\States\Engine\Enums\ListenerLane;
 use App\States\StateListenerDeclarationCollector;
-use App\States\StateTypeRegistryCache;
+use App\States\StateTypeCatalogue;
 use App\Support\Bootstrap\CoreListenerFolderList;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Reflection\Contracts\ReflectorFactory;
@@ -161,14 +161,14 @@ final class DomainEventServiceProvider extends EventServiceProvider
         $files = $this->app->make(FileService::class);
         $behaviours = new BehaviourTypeRegistry($reflectors, $files);
         $declarations = new StateListenerDeclarationCollector($ownership, $reflectors, $behaviours);
-        $snapshot = $this->app->make(StateTypeRegistryCache::class)->registrationSnapshot();
+        $snapshot = $this->app->make(StateTypeCatalogue::class)->registrationSnapshot();
 
         $native = $declarations->declarations($snapshot, $this->app->make(StateMethodRegistry::class));
         $scripted = StateMethod::scripted(ProfileScriptState::class, 'handleFact');
         $events = $this->app->make(ScriptEventCatalogue::class)->events;
 
         $classes = array_values($events);
-        $scriptType = StateTypeRegistryCache::keyOf(ProfileScriptState::class);
+        $scriptType = StateTypeCatalogue::keyOf(ProfileScriptState::class);
 
         $scriptDeclarations = array_map(
             fn (string $event) => new StateEventDeclaration($event, $scripted, ListenerOwnership::CORE, $scriptType),

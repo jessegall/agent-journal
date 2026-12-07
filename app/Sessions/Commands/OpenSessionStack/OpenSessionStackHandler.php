@@ -13,7 +13,7 @@ use App\States\AgentState;
 use App\States\Data\StackTarget;
 use App\States\Mutations\StatePush;
 use App\States\StackTransaction;
-use App\States\StateTypeRegistryCache;
+use App\States\StateTypeCatalogue;
 
 /**
  * Opens the session's stack on its base states, the profile state at the bottom, or leaves the one a racing start
@@ -23,7 +23,7 @@ final readonly class OpenSessionStackHandler implements CommandHandler
 {
     public function __construct(
         private StackTransaction $transaction,
-        private StateTypeRegistryCache $types,
+        private StateTypeCatalogue $types,
         private StatePush $push,
         private SessionBaseStateFactory $baseStates,
     ) {}

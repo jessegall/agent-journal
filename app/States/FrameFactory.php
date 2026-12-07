@@ -16,7 +16,7 @@ use Illuminate\Support\Str;
 final readonly class FrameFactory implements FrameFactoryContract
 {
     public function __construct(
-        private StateTypeRegistryCache $types,
+        private StateTypeCatalogue $types,
         private ServerClock $clock,
     ) {}
 

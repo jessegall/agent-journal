@@ -10,7 +10,7 @@ use App\States\AgentState;
 use App\States\Data\StackTarget;
 use App\States\MomentReplyDriver;
 use App\States\StackRestorer;
-use App\States\StateTypeRegistryCache;
+use App\States\StateTypeCatalogue;
 
 /**
  * The one way a state is pushed onto a stack, for every caller that has already authorized and locked it: finished
@@ -21,7 +21,7 @@ final readonly class StatePush
 {
     public function __construct(
         private StackRestorer $restorer,
-        private StateTypeRegistryCache $types,
+        private StateTypeCatalogue $types,
         private MomentReplyDriver $moments,
     ) {}
 

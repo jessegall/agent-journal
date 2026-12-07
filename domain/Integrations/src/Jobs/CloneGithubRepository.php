@@ -6,6 +6,7 @@ namespace Domain\Integrations\Jobs;
 
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
+use App\Bus\Routines\Exceptions\RoutineActionWaiting;
 use App\Bus\Routines\RoutineQueue;
 use App\Projects\Contracts\ProjectCheckoutStore;
 use Domain\Integrations\Commands\FailGithubClone\FailGithubCloneCommand;
@@ -117,7 +118,9 @@ final class CloneGithubRepository implements ShouldQueueAfterCommit
 
     private function finishLater(GithubImport $import, GithubCloneCompletion $completion, Dispatcher $jobs): void
     {
-        if (! $completion->consume($import)) {
+        try {
+            $completion->consume($import);
+        } catch (RoutineActionWaiting) {
             $this->queueResult($jobs);
         }
     }

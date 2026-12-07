@@ -15,7 +15,7 @@ use App\States\RootState;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
 use App\States\StateLoading\StatePropertyAccess;
-use App\States\StateTypeRegistryCache;
+use App\States\StateTypeCatalogue;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Storage\FrameRecord;
 use App\Support\Storage\FrameRecordList;
@@ -32,7 +32,7 @@ final readonly class SessionBaseStateFactory
      */
     public function __construct(
         private ServerClock $clock,
-        private StateTypeRegistryCache $types,
+        private StateTypeCatalogue $types,
         private StateBuilder $states,
         private DomainRegistry $domains,
         private DomainAvailability $availability,
@@ -105,7 +105,7 @@ final readonly class SessionBaseStateFactory
                 throw InvalidBaseState::for($class);
             }
 
-            $key = StateTypeRegistryCache::keyOf($class);
+            $key = StateTypeCatalogue::keyOf($class);
 
             if (isset($keys[$key])) {
                 throw InvalidBaseState::repeated($key);
@@ -163,7 +163,7 @@ final readonly class SessionBaseStateFactory
 
     private function rootedRecords(FrameRecordList $records, SessionStart $start): FrameRecordList
     {
-        if ($records->hasBottomOf(StateTypeRegistryCache::keyOf(RootState::class))) {
+        if ($records->hasBottomOf(StateTypeCatalogue::keyOf(RootState::class))) {
             return $records;
         }
 
@@ -179,7 +179,7 @@ final readonly class SessionBaseStateFactory
         $bases = [];
 
         foreach ($this->baseStateClasses() as $position => $class) {
-            $key = StateTypeRegistryCache::keyOf($class);
+            $key = StateTypeCatalogue::keyOf($class);
             $base = array_find($stored, fn (FrameRecord $record) => $record->typeKey === $key);
             $bases[$key] = $base ?? $this->baseFrameOfClass($class, $start, $position === 0);
         }

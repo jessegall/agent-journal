@@ -20,7 +20,7 @@ use PhpOption\Option;
  */
 final readonly class StateBuilder implements StateBuilderContract
 {
-    public function __construct(private StateTypeRegistryCache $types) {}
+    public function __construct(private StateTypeCatalogue $types) {}
 
     /**
      * The new state the payload starts: the one registered state class whose constructor takes it.

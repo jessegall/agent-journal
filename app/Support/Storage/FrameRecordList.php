@@ -6,7 +6,7 @@ namespace App\Support\Storage;
 
 use App\States\Dtos\WorkReference;
 use App\States\RootState;
-use App\States\StateTypeRegistryCache;
+use App\States\StateTypeCatalogue;
 use App\Support\Storage\Exceptions\InvalidBottomState;
 use App\Support\Ticks\TickingTypeList;
 use Carbon\CarbonImmutable;
@@ -125,7 +125,7 @@ final readonly class FrameRecordList
             throw InvalidBottomState::missing();
         }
 
-        if ($first->typeKey !== StateTypeRegistryCache::keyOf(RootState::class)) {
+        if ($first->typeKey !== StateTypeCatalogue::keyOf(RootState::class)) {
             throw InvalidBottomState::ofAnotherType($first->typeKey);
         }
 

@@ -10,6 +10,7 @@ use App\Accounts\Enums\SignInType;
 use App\Accounts\Events\SignInAttemptChanged;
 use App\Accounts\Exceptions\SignInRefused;
 use App\Accounts\Resources\SignInAttemptResource;
+use App\Accounts\Routines\Data\SignInProgress;
 use App\Bus\Routines\Models\RoutineRun;
 use App\Drivers\DriverKey;
 use App\Mcp\Concerns\Linkable;
@@ -48,6 +49,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
  * @property-read SignInType $type
+ * @property-read SignInProgress $progress
  *
  * @mixin \Eloquent
  */
@@ -279,6 +281,20 @@ final class SignInAttempt extends JournalModel implements EventSource, RootModel
     protected function type(): Attribute
     {
         return Accessor::get(fn () => SignInType::forAccount($this->account_id));
+    }
+
+    /**
+     * Where the sign-in stands, as its container routine reports it.
+     *
+     * @return Attribute<SignInProgress, never>
+     */
+    protected function progress(): Attribute
+    {
+        return Accessor::get(fn () => SignInProgress::from([
+            'status' => $this->status,
+            'digest' => $this->observation_digest,
+            'accountId' => $this->result_account_id,
+        ]));
     }
 
     // ----------[ Asserts ]----------

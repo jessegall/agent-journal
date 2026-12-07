@@ -22,7 +22,7 @@ final readonly class EngineStackPusher
         private StackTransaction $transaction,
         private EngineTargetAccess $access,
         private StatePush $statePush,
-        private StateTypeRegistryCache $types,
+        private StateTypeCatalogue $types,
     ) {}
 
     public function push(StackTarget $target, AgentState $state): void

@@ -17,7 +17,7 @@ use App\States\Data\StackTarget;
 use App\States\Declarations\StateEventRegistry;
 use App\States\RootState;
 use App\States\StackRestorer;
-use App\States\StateTypeRegistryCache as StateTypeKeys;
+use App\States\StateTypeCatalogue as StateTypeKeys;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use PhpOption\None;
 use PhpOption\Option;

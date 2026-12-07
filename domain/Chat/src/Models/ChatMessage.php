@@ -15,7 +15,6 @@ use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
-use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Events\ChatMessageChanged;
 use Domain\Chat\Resources\ChatMessageResource;
@@ -72,14 +71,20 @@ final class ChatMessage extends JournalModel implements RootModel
      *
      * @param  Option<self>  $latest
      */
-    public static function create(CreateChatMessageCommand $shown, CarbonImmutable $at, Option $latest): self
-    {
+    public static function create(
+        string $inboxId,
+        RecordIdentity $source,
+        ChatMessageType $type,
+        ActorReference $author,
+        CarbonImmutable $at,
+        Option $latest,
+    ): self {
         $entry = new self();
-        $entry->setSource($shown->inboxId, $shown->source, $shown->type);
-        $entry->setGroup($latest, $shown->author, $at);
+        $entry->setSource($inboxId, $source, $type);
+        $entry->setGroup($latest, $author, $at);
         $entry->saveAndAssert();
 
-        $entry->raise(new ChatMessageChanged($shown->inboxId, $entry->id));
+        $entry->raise(new ChatMessageChanged($inboxId, $entry->id));
 
         return $entry;
     }

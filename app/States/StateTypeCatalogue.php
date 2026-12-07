@@ -8,7 +8,7 @@ use App\Agents\Events\StateTypesRequested;
 use App\Scripts\States\ProfileScriptState;
 use App\Sessions\States\ProfileState;
 use App\States\Attributes\StateType;
-use App\States\Contracts\StateTypeCatalogue as StateTypesContract;
+use App\States\Contracts\StateTypeCatalogue as StateTypeCatalogueContract;
 use App\States\Contracts\Work\WorkOccurrenceGuard;
 use App\States\StateCatalog\StateTypeRegistry;
 use App\States\StateLoading\RegisteredStateType;
@@ -21,7 +21,7 @@ use Illuminate\Contracts\Events\Dispatcher;
  * Builds the state type registry on first use, once per worker, and keeps it; a build that fails is tried again next
  * time.
  */
-final class StateTypeRegistryCache implements StateTypesContract
+final class StateTypeCatalogue implements StateTypeCatalogueContract
 {
     /**
      * Core's own states; every domain registers its own when the registry is built.

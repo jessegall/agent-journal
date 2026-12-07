@@ -24,15 +24,14 @@ final readonly class GithubCloneCompletion
 
     ) {}
 
-    public function consume(GithubImport $requested): bool
+    /**
+     * Settles the import with how its clone ended.
+     *
+     * @throws RoutineActionWaiting while the clone has not ended yet
+     */
+    public function consume(GithubImport $requested): void
     {
-        try {
-            $this->transaction->run(fn () => $this->settle($requested));
-        } catch (RoutineActionWaiting) {
-            return false;
-        }
-
-        return true;
+        $this->transaction->run(fn () => $this->settle($requested));
     }
 
     private function settle(GithubImport $requested): void

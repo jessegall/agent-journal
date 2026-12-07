@@ -12,7 +12,7 @@ use App\Drivers\Models\HookCall;
 use App\Drivers\Support\Storage\Data\RecordedStepList;
 use App\Records\Models\Link;
 use App\Resolvers\Agents\PendingAgentMessageResolver;
-use App\States\StateTypeRegistryCache;
+use App\States\StateTypeCatalogue;
 use App\Support\Resolver\Attributes\Lock;
 
 /**
@@ -33,7 +33,7 @@ final readonly class SaveCall implements Pipe
 
         // ----------[ Dependencies ]----------
 
-        private StateTypeRegistryCache $types,
+        private StateTypeCatalogue $types,
 
     ) {}
 

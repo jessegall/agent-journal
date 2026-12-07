@@ -6,11 +6,14 @@ namespace App\Support\Resolver\Scopes\Concerns;
 
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Contracts\Scope;
+use App\Support\Resolver\Contracts\ScopeValidator;
 use App\Support\Resolver\Exceptions\ScopeRefused;
 
 /**
  * Validates a list of scopes one by one: makes each scope given by its class name, then hands every scope to the
  * validator's own validateScope().
+ *
+ * @phpstan-require-implements ScopeValidator
  */
 trait ValidatesScopes
 {

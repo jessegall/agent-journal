@@ -29,7 +29,7 @@ final class PipelineRulesTest extends TestCase
      */
     private const array VERBS = [
         'Analyse', 'Build', 'Cast', 'Check', 'Count', 'Execute', 'Find', 'Finish', 'Read', 'Reply', 'Resolve', 'Run',
-        'Scan', 'Supervise', 'Write',
+        'Scan', 'Start', 'Supervise', 'Write',
     ];
 
     /**

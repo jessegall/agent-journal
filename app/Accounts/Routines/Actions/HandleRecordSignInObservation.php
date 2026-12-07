@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Accounts\Routines\Actions;
 
 use App\Accounts\Commands\WatchSignIn\WatchSignInCommand;
-use App\Accounts\Models\SignInAttempt;
 use App\Accounts\Routines\Actions\Data\RecordSignInObservation;
 use App\Accounts\Routines\Data\SignInProgress;
 use App\Accounts\Routines\SignInContainerPreparation;
@@ -36,7 +35,7 @@ final readonly class HandleRecordSignInObservation
         $attempt = $this->preparation->attempt($action->attempt);
 
         if (! $attempt->isLive()) {
-            return $this->progress($attempt);
+            return $attempt->progress;
         }
 
         $observed = $this->observer->inspect($attempt, $action->container->id);
@@ -48,15 +47,6 @@ final readonly class HandleRecordSignInObservation
         $command = new WatchSignInCommand($attempt->id, null, $observed);
         $this->bus->runAsJournal(CommandEntry::DriverWorker, 'sign-in watch', $command);
 
-        return $this->progress($attempt->refresh());
-    }
-
-    private function progress(SignInAttempt $attempt): SignInProgress
-    {
-        return SignInProgress::from([
-            'status' => $attempt->status,
-            'digest' => $attempt->observation_digest,
-            'accountId' => $attempt->result_account_id,
-        ]);
+        return $attempt->refresh()->progress;
     }
 }

@@ -36,7 +36,7 @@ final readonly class CurrentState implements CurrentStateContract
             return None::create();
         }
 
-        return $this->of($target, StateTypeRegistryCache::keyOf($class));
+        return $this->of($target, StateTypeCatalogue::keyOf($class));
     }
 
     public function recordOfCaller(string $class): Option

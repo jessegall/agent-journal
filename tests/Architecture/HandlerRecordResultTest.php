@@ -26,8 +26,8 @@ final class HandlerRecordResultTest extends TestCase
         $found = array_keys(self::findingsIn([base_path(self::FIXTURES)]));
 
         $this->assertSame([
-            self::fixtureFinding('StringAnswerHandler.php'),
-            self::fixtureFinding('YieldedStringAnswerHandler.php'),
+            self::fixtureFinding('StringResultHandler.php'),
+            self::fixtureFinding('YieldedStringResultHandler.php'),
         ], $found);
     }
 

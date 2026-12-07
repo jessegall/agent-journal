@@ -44,7 +44,7 @@ use App\States\CallerStackTargetReader;
 use App\States\Contracts\FrameFactory as FrameFactoryContract;
 use App\States\Contracts\StackInspectionQuery as StackInspectionQueryContract;
 use App\States\Contracts\StateBuilder as StateBuilderContract;
-use App\States\Contracts\StateTypeCatalogue as StateTypesContract;
+use App\States\Contracts\StateTypeCatalogue as StateTypeCatalogueContract;
 use App\States\Contracts\Work\AgentFocusStore as AgentFocusStoreContract;
 use App\States\Contracts\Work\CallerStackTargetReader as CallerStackTargetsContract;
 use App\States\Contracts\Work\CurrentState as CurrentStateContract;
@@ -60,7 +60,7 @@ use App\States\StackStatePushService;
 use App\States\StackTransaction;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
-use App\States\StateTypeRegistryCache;
+use App\States\StateTypeCatalogue;
 use App\States\UserStack;
 use App\Support\Eloquent\AgentSessionScope;
 use App\Support\Reflection\Reflector;
@@ -207,12 +207,12 @@ final class HooksServiceProvider extends ServiceProvider
     {
         $this->app->bind(StackInspectionQueryContract::class, StackInspectionQuery::class);
         $this->app->bind(StackTransactionContract::class, StackTransaction::class);
-        $this->app->bind(StateTypesContract::class, StateTypeRegistryCache::class);
+        $this->app->bind(StateTypeCatalogueContract::class, StateTypeCatalogue::class);
 
         $this->app->singleton(IncomingWorkRegistry::class);
         $this->app->singleton(IncomingWorkRegistryContract::class, IncomingWorkRegistry::class);
 
-        $this->app->singleton(StateTypeRegistryCache::class);
+        $this->app->singleton(StateTypeCatalogue::class);
         $this->app->singleton(StateMethodRegistry::class);
 
         $this->app->when(SessionBaseStateFactory::class)

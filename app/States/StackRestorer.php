@@ -21,7 +21,7 @@ use App\Support\Storage\FrameRecordList;
 final readonly class StackRestorer
 {
     public function __construct(
-        private StateTypeRegistryCache $types,
+        private StateTypeCatalogue $types,
         private FrameFactory $factory,
         private StateBuilder $builder,
         private SessionBaseStateFactory $baseStates,

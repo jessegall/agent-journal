@@ -60,6 +60,16 @@ final readonly class CreateChatMessageHandler extends ChatCommandHandler
             return $recorded->get();
         }
 
-        return ChatMessage::create($command, $this->clock->now(), $this->latestMessage->resolve());
+        $now = $this->clock->now();
+        $latest = $this->latestMessage->resolve();
+
+        return ChatMessage::create(
+            $command->inboxId,
+            $command->source,
+            $command->type,
+            $command->author,
+            $now,
+            $latest,
+        );
     }
 }
