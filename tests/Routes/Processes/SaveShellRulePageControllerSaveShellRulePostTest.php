@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Tests\Routes\Processes;
 
 use App\Shell\Commands\SaveShellRule\SaveShellRuleCommand;
-use App\Shell\Data\ApprovalReceipt;
-use App\Shell\Models\RuleRevision;
 use Tests\Fixtures\Processes\AcmeDeclaration;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -25,9 +23,8 @@ final class SaveShellRulePageControllerSaveShellRulePostTest extends GuardedRout
     {
         $journal->owner();
         $this->openAcmeRequest();
-        $this->approvePair();
+        $approved = $this->approvePair();
         $declaration = RuleDeclarationFixture::text('save-1', AcmeDeclaration::proposedVerify());
-        $approved = ApprovalReceipt::of(RuleRevision::query()->sole());
 
         return RouteCall::as(Caller::User)
             ->payload(['declaration' => $declaration, 'expected_revision' => 1, 'reason' => 'Checked'])

@@ -27,6 +27,8 @@ use App\Shell\Commands\ProveReader\ProveReaderCommand;
 use App\Shell\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
 use App\Shell\Commands\SettleSample\SettleSampleCommand;
 use App\Shell\Commands\StartSample\StartSampleCommand;
+use App\Shell\Data\ApprovalReceipt;
+use App\Shell\Data\ProposalReceipt;
 use App\Shell\Data\ReaderApproval;
 use App\Shell\Data\ReaderDefinition;
 use App\Shell\Data\RecordRule;
@@ -62,7 +64,7 @@ trait RunsAcmeRequests
 
     private string $requestId;
 
-    private function openAcmeRequest(): void
+    private function openAcmeRequest(): ProposalReceipt
     {
         ProcessOutputDisk::fake();
         $this->start = $this->journal->signedStart('Acme agent');
@@ -76,10 +78,11 @@ trait RunsAcmeRequests
             workingFolder: sys_get_temp_dir(),
             reason: RequestPauseReason::UnknownCommand,
         ))->get();
-        $this->journal->runAsStart(
+
+        return $this->journal->runAsStart(
             $this->start,
             new ProposeShellRuleCommand($this->requestId, 'request-1', AcmeDeclaration::proposedVerify()),
-        );
+        )->get();
     }
 
     /**
@@ -155,7 +158,7 @@ trait RunsAcmeRequests
         return ShellRequest::query()->findOrFail($this->requestId);
     }
 
-    private function approvePair(): void
+    private function approvePair(): ApprovalReceipt
     {
         $passed = $this->sample(0, self::PASSED_OUTPUT, isRead: true);
         $results = $this->sample(1, self::RESULTS_OUTPUT, isRead: true);
@@ -166,9 +169,9 @@ trait RunsAcmeRequests
         )->get();
         $approval = new OwnerApproval(1, 0, [new ReaderApproval($reader, $proof)], 'proven');
 
-        $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(
+        return $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(
             new ApproveRuleProposalCommand(RuleProposal::query()->sole()->id, $approval),
-        );
+        )->get();
     }
 
     private function normalRun(int $status, string $output, RunMode $mode = RunMode::Normal): SegmentRun

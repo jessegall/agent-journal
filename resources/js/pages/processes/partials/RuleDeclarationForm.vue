@@ -17,7 +17,7 @@ defineProps<{ action: UrlMethodPair; revision: number; label: string; needsReaso
                 Rule declaration JSON
                 <Textarea name="declaration" required />
             </label>
-            <input type="hidden" name="expected_revision" :value="revision" />
+            <Input type="hidden" name="expected_revision" :model-value="String(revision)" />
             <label v-if="needsReason" class="flex flex-col gap-1">
                 Reason
                 <Input name="reason" />
