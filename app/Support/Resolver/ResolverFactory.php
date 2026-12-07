@@ -8,14 +8,20 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
+use App\Support\Resolver\Attributes\Assert;
+use App\Support\Resolver\Attributes\RecordCheck;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
 use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Attributes\When;
 use App\Support\Resolver\Contracts\Resolver;
+use App\Support\Resolver\Contracts\Scope;
 use App\Support\Resolver\Delegates\ModelResolverDelegate;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
+use App\Support\Resolver\Exceptions\CheckedRecordNotRead;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
 use App\Support\Resolver\Exceptions\ScopeRefused;
 use App\Support\Resolver\Scopes\ScopeSourceValidator;
 use App\Support\Resolver\Scopes\ScopeTargetValidator;
@@ -87,6 +93,84 @@ final class ResolverFactory
         $scopes = ClassScopeDeclaration::of($declaration);
 
         return self::readersOf($constructor->get(), $scopes, $context);
+    }
+
+    /**
+     * Whether the class may run: each record its #[Assert] and #[When] checks name is there inside the class's scopes.
+     * A missing record of an #[Assert] is refused; a missing record of a #[When] answers no.
+     *
+     * @param  class-string  $class
+     *
+     * @throws ScopedModelMissing when a record an #[Assert] names is missing
+     */
+    public static function passesChecks(string $class, ResolverContext $context): bool
+    {
+        $declaration = Reflector::of($class);
+
+        foreach (self::checksOf($declaration) as $check) {
+            if (self::findsRecord($declaration, $check, $context)) {
+                continue;
+            }
+
+            if ($check instanceof Assert) {
+                throw ScopedModelMissing::for($check->model);
+            }
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * The checks that hold for a class: its own, those of each class it extends and of each interface it implements.
+     *
+     * @param  Reflector<object>  $class
+     * @return list<RecordCheck>
+     */
+    private static function checksOf(Reflector $class): array
+    {
+        $checks = [];
+
+        foreach ([
+            ...$class->lineage(),
+            ...$class->interfaces(),
+        ] as $type) {
+            array_push($checks, ...$type->attributes(Assert::class), ...$type->attributes(When::class));
+        }
+
+        return $checks;
+    }
+
+    /**
+     * Whether a record of the check's model is there, read as the class's own resolver of that model reads it and
+     * inside the check's condition.
+     *
+     * @param  Reflector<object>  $class
+     */
+    private static function findsRecord(Reflector $class, RecordCheck $check, ResolverContext $context): bool
+    {
+        $scopes = ClassScopeDeclaration::of($class);
+
+        foreach ($class->constructor()->map(static fn (ReflectedMethod $made) => $made->parameters())->getOrElse([]) as $parameter) {
+            $target = self::readerTargetOf($parameter);
+
+            if ($target->isEmpty() || ! is_a($target->get()::modelClass(), $check->model, true)) {
+                continue;
+            }
+
+            $options = array_reduce(
+                $check->scopes(),
+                static fn (ModelResolverConfiguration $kept, Scope $scope) => $kept->withScope($scope),
+                $scopes->optionsFor($parameter, $target->get(), $context),
+            );
+
+            $delegate = self::delegateWithin(ModelResolver::ONE, $options);
+
+            return $target->get()::delegateTo($delegate)->carrying($options)->exists();
+        }
+
+        throw CheckedRecordNotRead::for($class->name(), $check->model);
     }
 
     /**

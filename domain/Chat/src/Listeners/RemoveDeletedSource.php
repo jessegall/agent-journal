@@ -22,11 +22,13 @@ use Illuminate\Database\Eloquent\Collection;
 
 #[Scoped(Chat::class, new PredicateScope('dockingRecord', new Bind('recordType'), new Bind('recordId')))]
 
+// ----------[ Attributes ]----------
+
+#[InCommandTransaction]
+
 /**
  * A deleted source leaves every chat it was docked in.
  */
-
-#[InCommandTransaction]
 final readonly class RemoveDeletedSource implements Listener
 {
     /**

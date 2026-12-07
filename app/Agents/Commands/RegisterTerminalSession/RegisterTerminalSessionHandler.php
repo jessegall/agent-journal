@@ -40,11 +40,13 @@ use Generator;
 
 #[Scoped(HostMachineFolder::class, [new PredicateScope('linkedOfAnyActor')])]
 
+// ----------[ Attributes ]----------
+
+#[Atomic]
+
 /**
  * Registers the terminal agent a linked folder's launcher started.
  */
-
-#[Atomic]
 final readonly class RegisterTerminalSessionHandler implements CommandHandler
 {
     /**

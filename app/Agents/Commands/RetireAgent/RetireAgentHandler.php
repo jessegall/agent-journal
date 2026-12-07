@@ -37,12 +37,14 @@ use Illuminate\Support\Collection;
 
 #[Scoped(AgentSession::class, [new AgentScope(), new PredicateScope('withSessionToken')])]
 
+// ----------[ Attributes ]----------
+
+#[Atomic]
+
 /**
  * Retires an agent for good: it ends its sessions, the delegated jobs it gave or works on and its assignments, under
  * the agent's exclusive lifecycle lock, inside the command's transaction.
  */
-
-#[Atomic]
 final readonly class RetireAgentHandler implements CommandHandler
 {
     /**

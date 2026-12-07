@@ -10,6 +10,7 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Attributes\When;
 use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Chat\Commands\AutoDockSource\AutoDockSourceCommand;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
@@ -34,24 +35,30 @@ use PhpOption\Some;
 
 #[Scoped(ChatMessage::class, new PredicateScope('forSourceKey', new Bind('source.type'), new Bind('source.id')))]
 
+// ----------[ Checks ]----------
+
+#[When(Chat::class)]
+
+// ----------[ Attributes ]----------
+
+#[Atomic]
+
 /**
  * Keeps the newer view of a mark in the chat its fact named and shows it there: a new line of its own, or the record
  * it stands for docked once and its one row refreshed after. A chat that is gone, a recipient no longer in it, or a
  * version already shown changes nothing.
  */
-
-#[Atomic]
 final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements RequiresActiveChat
 {
     /**
-     * @param  ChatResolver<Option<Chat>>  $chat
+     * @param  ChatResolver<Chat>  $chat
      * @param  ChatMessageResolver<Option<ChatMessage>>  $message
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock]
+        #[Lock]
         private ChatResolver $chat,
 
         #[Optional]
@@ -66,12 +73,7 @@ final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements
     {
         $change = $command->change;
         $chat = $this->chat->resolve();
-
-        if ($chat->isEmpty()) {
-            return None::create();
-        }
-
-        $mark = $chat->get()->markOf($change->source)->getOrCall(static fn () => ActivityMark::createForChange($change));
+        $mark = $chat->markOf($change->source)->getOrCall(static fn () => ActivityMark::createForChange($change));
 
         if (! $mark->show($change)) {
             return None::create();

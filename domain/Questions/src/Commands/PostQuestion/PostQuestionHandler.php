@@ -27,12 +27,14 @@ use PhpOption\Option;
 
 #[Scoped(InboxMember::class, [AuthenticatedActor::class, new InboxScope()])]
 
+// ----------[ Attributes ]----------
+
+#[Atomic]
+
 /**
  * The sender and the target are both attached to the inbox, the target can answer questions, and the options fit the
  * question's type; the target is notified in the same transaction.
  */
-
-#[Atomic]
 final readonly class PostQuestionHandler extends QuestionCommandHandler
 {
     /**
