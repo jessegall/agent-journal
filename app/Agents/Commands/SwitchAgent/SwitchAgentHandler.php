@@ -22,16 +22,23 @@ use App\Sessions\Commands\OpenSession\OpenSessionCommand;
 use App\Sessions\Dtos\SessionOptions;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Carbon\CarbonImmutable;
 use Generator;
+use PhpOption\Option;
 
 #[Atomic]
+// ----------[ Scopes ]----------
+
+#[Scoped(AgentSession::class, new PredicateScope('liveForAgent', new Bind('agentId')))]
+
 final readonly class SwitchAgentHandler implements CommandHandler
 {
     /**
      * @param  AccountResolver<Account>  $account
-     * @param  AgentSessionResolver<AgentSession>  $lockedAgentSessionResolver
+     * @param  AgentSessionResolver<Option<AgentSession>>  $session
      * @param  AgentResolver<Agent>  $agent
      */
     public function __construct(
@@ -41,11 +48,8 @@ final readonly class SwitchAgentHandler implements CommandHandler
         #[Bind]
         private AccountResolver $account,
 
-        #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
-
-        #[Lock]
-        private AgentSessionResolver $lockedAgentSessionResolver,
+        #[Optional, Lock]
+        private AgentSessionResolver $session,
 
         #[Bind, Lock]
         private AgentResolver $agent,
@@ -69,7 +73,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
     {
         $agent = $this->liveAgent();
         $options = $this->startableOptions($command);
-        $session = $this->changeableSession($agent);
+        $session = $this->changeableSession();
 
         if ($session !== null && self::isModelChange($session, $options)) {
             yield new ChangeAgentModelCommand($session->agent_id, $session->id, $command->model);
@@ -159,22 +163,20 @@ final readonly class SwitchAgentHandler implements CommandHandler
     private function rememberSwitch(SessionOptions $chosen, AgentSession $session): void
     {
         $options = $chosen->withEffort($session->effort);
-        $departing = $this->lockedAgentSessionResolver->one($session->id)->resolve();
-
-        $switch = $departing->switch;
+        $switch = $session->switch;
 
         if ($switch === null) {
-            $departing->createSessionSwitch($options);
+            $session->createSessionSwitch($options);
         } else {
             $switch->remember($options);
         }
 
-        $departing->requestDeparture(CarbonImmutable::now());
+        $session->requestDeparture(CarbonImmutable::now());
     }
 
-    private function changeableSession(Agent $agent): AgentSession|null
+    private function changeableSession(): AgentSession|null
     {
-        $session = $this->agentSessionResolver->liveFor($agent->id)->optional()->resolve()->getOrElse(null);
+        $session = $this->session->resolve()->getOrElse(null);
         $this->assertChangeable($session);
 
         return $session;

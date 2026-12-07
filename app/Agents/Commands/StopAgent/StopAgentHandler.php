@@ -12,24 +12,28 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Carbon\CarbonImmutable;
+use PhpOption\Option;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(AgentSession::class, new PredicateScope('liveForAgent', new Bind('agentId')))]
 
 final readonly class StopAgentHandler implements CommandHandler
 {
     /**
-     * @param  AgentSessionResolver<AgentSession>  $lockedAgentSessionResolver
+     * @param  AgentSessionResolver<Option<AgentSession>>  $session
      * @param  AgentResolver<Agent>  $agent
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
-
-        #[Lock]
-        private AgentSessionResolver $lockedAgentSessionResolver,
+        #[Optional, Lock]
+        private AgentSessionResolver $session,
 
         #[Bind, Lock]
         private AgentResolver $agent,
@@ -41,8 +45,12 @@ final readonly class StopAgentHandler implements CommandHandler
      */
     public function handle(StopAgentCommand $command): void
     {
-        $agent = $this->agent->resolve();
-        $session = $this->agentSessionResolver->liveFor($agent->id)->resolveOrThrow(StartRefused::notRunning($agent->name));
-        $this->lockedAgentSessionResolver->one($session->id)->resolve()->requestDeparture(CarbonImmutable::now());
+        $session = $this->session->resolve();
+
+        if ($session->isEmpty()) {
+            throw StartRefused::notRunning($this->agent->resolve()->name);
+        }
+
+        $session->get()->requestDeparture(CarbonImmutable::now());
     }
 }
