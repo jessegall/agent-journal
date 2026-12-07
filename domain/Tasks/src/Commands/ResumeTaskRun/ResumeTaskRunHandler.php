@@ -85,8 +85,8 @@ final readonly class ResumeTaskRunHandler extends TaskCommandHandler
      */
     private function currentRunOf(Task $task, string $runId): TaskRun
     {
-        $missing = ModelMissing::throwing()->for(TaskRun::class, $runId);
-        $run = $task->runs()->findOr($runId, $missing);
+        $runs = $task->getTaskRuns([$runId]);
+        $run = $runs->first() ?? throw ModelMissing::for(TaskRun::class, $runId);
 
         if ($run->isFinished()) {
             throw TaskRunFinished::forRun($run->id);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills\Models;
 
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\Numbered;
@@ -172,6 +173,11 @@ final class Skill extends JournalModel implements Numbered, RootModel
     public function currentRevision(): BelongsTo
     {
         return $this->belongsTo(SkillRevision::class, 'current_revision_id');
+    }
+
+    public function requireCurrentRevision(): SkillRevision
+    {
+        return $this->currentRevision ?? throw (new ModelNotFoundException)->setModel(SkillRevision::class);
     }
 
     // ----------[ Asserts ]----------

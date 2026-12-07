@@ -30,7 +30,8 @@ final class FoundLogResolver extends PageDataResolver
         $taskId = $this->request->targetId();
         $entryId = $this->request->entryId();
         $task = TaskResolver::one($taskId)->resolve();
-        $entry = Option::fromValue($task->logEntries()->find($entryId));
+        $entries = $task->getTaskLogEntries([$entryId]);
+        $entry = Option::fromValue($entries->first());
         $line = $entry->map(self::streamEntryOf(...))->getOrElse(null);
 
         return SelectedTaskLogData::from(['entry' => $line]);

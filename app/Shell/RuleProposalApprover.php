@@ -63,7 +63,7 @@ final readonly class RuleProposalApprover
     {
         $declaration = $this->reviewableDeclaration($proposal, $approval);
         $classification = $this->classificationFor($proposal, $declaration, $approval);
-        $request = $proposal->shellRequest()->locked()->first();
+        $request = $proposal->lockShellRequest();
 
         $approved = $this->approvedRevision($proposal, $declaration, $approval, $approver);
         $this->activateProposal($proposal, $classification, $approved, $approval);
@@ -127,7 +127,8 @@ final readonly class RuleProposalApprover
         }
 
         $reader = ReaderRevisionResolver::one($readers[0]->readerRevisionId)->resolve();
-        $found = Option::fromValue($reader->proofs()->find($readers[0]->proofId));
+        $proofs = $reader->getReaderProofs([$readers[0]->proofId]);
+        $found = Option::fromValue($proofs->first());
 
         $matching = $found->filter(fn (ReaderProof $candidate) => $this->provesSameDeclaration($candidate, $declaration));
         $mismatch = ApprovalRefused::proofMismatch($readers[0]->proofId);
@@ -151,7 +152,7 @@ final readonly class RuleProposalApprover
             return true;
         }
 
-        $proven = $proof->proposalRevision()->firstOrFail();
+        $proven = $proof->requireProposalRevision();
 
         return $proven->payload->digest() === $declaration->payload->digest();
     }

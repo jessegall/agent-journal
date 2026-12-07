@@ -25,7 +25,7 @@ final readonly class RefuseRuleProposalHandler implements CommandHandler
         $proposal = RuleProposal::ownedForUpdate($command->proposalId);
 
         $proposal->markRefused();
-        $request = $proposal->shellRequest()->locked()->first();
+        $request = $proposal->lockShellRequest();
 
         if ($request !== null) {
             $request->markRefused();

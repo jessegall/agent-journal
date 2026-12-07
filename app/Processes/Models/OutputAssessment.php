@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Models;
 
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Data\OutputProblem;
 use App\Processes\Dtos\OutputValidation;
@@ -135,6 +136,11 @@ final class OutputAssessment extends JournalModel implements ProjectOwned
     public function ruleRevision(): BelongsTo
     {
         return $this->belongsTo(RuleRevision::class);
+    }
+
+    public function requireRuleRevision(): RuleRevision
+    {
+        return $this->ruleRevision ?? throw (new ModelNotFoundException)->setModel(RuleRevision::class);
     }
 
     // ----------[ Asserts ]----------

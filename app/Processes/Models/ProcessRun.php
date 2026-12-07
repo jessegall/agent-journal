@@ -672,6 +672,12 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
         return $this->hasMany(SegmentRun::class);
     }
 
+    /** @return Collection<int, SegmentRun> */
+    public function segmentsAtMost(int $limit): Collection
+    {
+        return $this->segments()->limit($limit)->get();
+    }
+
     /**
      * @return HasMany<ProcessEvent, $this>
      */

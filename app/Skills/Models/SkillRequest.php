@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills\Models;
 
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Skills\Resources\SkillRequestResource;
@@ -84,6 +85,11 @@ final class SkillRequest extends JournalModel implements RootModel
     public function revision(): BelongsTo
     {
         return $this->belongsTo(SkillRevision::class, 'skill_revision_id');
+    }
+
+    public function requireRevision(): SkillRevision
+    {
+        return $this->revision ?? throw (new ModelNotFoundException)->setModel(SkillRevision::class);
     }
 
     // ----------[ Internals ]----------

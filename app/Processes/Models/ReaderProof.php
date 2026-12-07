@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Models;
 
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Data\ProvenBranch;
@@ -93,6 +94,11 @@ final class ReaderProof extends JournalModel implements ProjectOwned
     public function proposalRevision(): BelongsTo
     {
         return $this->belongsTo(RuleProposalRevision::class, 'rule_proposal_revision_id');
+    }
+
+    public function requireProposalRevision(): RuleProposalRevision
+    {
+        return $this->proposalRevision ?? throw (new ModelNotFoundException)->setModel(RuleProposalRevision::class);
     }
 
     // ----------[ Asserts ]----------

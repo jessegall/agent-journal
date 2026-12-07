@@ -57,7 +57,7 @@ final readonly class RecordTaskStartWaitHandler extends TaskCommandHandler
 
     private function supersedeOpenWaits(Task $task): void
     {
-        foreach ($task->openStartWaits()->get() as $older) {
+        foreach ($task->openStartWaits as $older) {
             $older->endWith(TaskStartWaitEnd::Superseded);
         }
     }

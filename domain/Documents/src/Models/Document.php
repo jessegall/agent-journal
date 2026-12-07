@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Models;
 
+use App\Support\Reads\Exceptions\TextVersionUnavailable;
 use App\Actors\ActorReference;
 use App\Actors\Concerns\HasCreator;
 use App\Actors\Contracts\Actor;
@@ -315,6 +316,23 @@ final class Document extends JournalModel implements
     public function currentRevision(): BelongsTo
     {
         return $this->belongsTo(DocumentRevision::class, 'current_revision_id');
+    }
+
+    public function publishedRevisionAt(string|null $version): DocumentRevision
+    {
+        if ($version === null) {
+            $missing = TextVersionUnavailable::throwing()->named('current');
+
+            return $this->revisions()->whereKey($this->current_revision_id)->closed()->firstOr($missing);
+        }
+
+        if (! ctype_digit($version)) {
+            throw TextVersionUnavailable::named($version);
+        }
+
+        $missing = TextVersionUnavailable::throwing()->named($version);
+
+        return $this->revisions()->numbered((int) $version)->closed()->firstOr($missing);
     }
 
     // ----------[ Asserts ]----------

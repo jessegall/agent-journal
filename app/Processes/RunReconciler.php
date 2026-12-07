@@ -55,7 +55,7 @@ final readonly class RunReconciler
 
     private function markRunLost(ProcessRun $run): void
     {
-        $segments = $run->segments()->limit(ProcessRun::SEGMENT_LIMIT)->get();
+        $segments = $run->segmentsAtMost(ProcessRun::SEGMENT_LIMIT);
         $open = $segments->reject(fn (SegmentRun $segment) => $segment->lifecycle->isFinal());
 
         foreach ($open as $segment) {

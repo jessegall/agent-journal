@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Models;
 
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use App\Actors\ActorReference;
 use App\Actors\Concerns\HasApprover;
 use App\Mcp\Concerns\Linkable;
@@ -146,6 +147,11 @@ final class RuleRevision extends JournalModel implements ProjectOwned
     public function proposalRevision(): BelongsTo
     {
         return $this->belongsTo(RuleProposalRevision::class, 'rule_proposal_revision_id');
+    }
+
+    public function requireProposalRevision(): RuleProposalRevision
+    {
+        return $this->proposalRevision ?? throw (new ModelNotFoundException)->setModel(RuleProposalRevision::class);
     }
 
     // ----------[ Asserts ]----------

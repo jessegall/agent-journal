@@ -112,7 +112,7 @@ final readonly class ProjectService
         ProjectFolder $folder,
         GitObservationReceiptData $observed,
     ): SessionProject {
-        $winner = AgentSessionResolver::one($record->session_id)->locked()->resolve()->projects()->findOrFail($record->id);
+        $winner = AgentSessionResolver::one($record->session_id)->locked()->resolve()->getSessionProject($record->id);
 
         if ($winner->hasRecordedGitStart()) {
             return $winner;

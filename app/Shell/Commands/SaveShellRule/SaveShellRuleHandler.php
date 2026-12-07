@@ -78,7 +78,7 @@ final readonly class SaveShellRuleHandler implements CommandHandler
     {
         $declaration = $proposal->revisions()->numbered($proposal->current_revision)->sole();
 
-        $approved = $declaration->ruleRevision()->firstOrFail();
+        $approved = $declaration->getRuleRevision();
 
         return ApprovalReceipt::of($approved);
     }
