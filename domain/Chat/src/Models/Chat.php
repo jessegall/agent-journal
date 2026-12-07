@@ -227,13 +227,6 @@ final class Chat extends Inbox implements RootModel
      *
      * @throws ChatUnavailable
      */
-    public function assertAttached(ActorReference $actor): void
-    {
-        if (! $this->isAttachedTo($actor)) {
-            throw ChatUnavailable::notAttached($this->id);
-        }
-    }
-
     // ----------[ Scopes ]----------
 
     /**

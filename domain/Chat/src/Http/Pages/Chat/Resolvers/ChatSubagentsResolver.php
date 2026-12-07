@@ -8,9 +8,10 @@ use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
 use App\Http\Pages\PageDataResolver;
 use Domain\Chat\Data\SubagentsData;
+use Domain\Chat\Dtos\Support\AttachedChatSelection;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Support\AgentSubagentReader;
-use Domain\Chat\Resolvers\ChatResolver;
+use Domain\Chat\Http\Support\AttachedChatResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -35,8 +36,8 @@ final class ChatSubagentsResolver extends PageDataResolver
 
     private function subagentsInChat(string $inboxId): SubagentsData
     {
-        $chat = ChatResolver::one($inboxId)->resolve();
-        $chat->assertAttached($this->actors->actor());
+        $selection = new AttachedChatSelection($this->actors->actor(), $inboxId);
+        $chat = AttachedChatResolver::of($selection)->resolve();
         $agents = $chat->activeActorsOfType(Agent::class);
 
         if (count($agents) !== 1) {
