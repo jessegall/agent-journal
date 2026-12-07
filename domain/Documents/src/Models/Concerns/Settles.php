@@ -9,6 +9,7 @@ use Domain\Documents\Enums\AttentionStatus;
 use Domain\Documents\Events\RecordSettled;
 use Domain\Documents\Exceptions\SettlementRefused;
 use Domain\Documents\Models\RecordSettlement;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use PhpOption\Option;
 
 /**
@@ -57,5 +58,18 @@ trait Settles
     private function wasSettledForSameReason(mixed $lastReason, string $reason): bool
     {
         return $this->attention === AttentionStatus::Settled && $lastReason === $reason;
+    }
+
+    /**
+     * The record's latest settlement, none while it was never settled.
+     *
+     * @return HasOne<RecordSettlement, $this>
+     */
+    public function lastSettlement(): HasOne
+    {
+        return $this->hasOne(RecordSettlement::class, 'parent_id')
+            ->where('parent_type', static::linkType())
+            ->orderByDesc('settled_at')
+            ->orderByDesc('id');
     }
 }

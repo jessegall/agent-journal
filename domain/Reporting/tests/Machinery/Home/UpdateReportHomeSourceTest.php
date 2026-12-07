@@ -13,6 +13,7 @@ use Domain\Documents\Data\CreatedRecord;
 use Domain\Reporting\Http\Support\UpdateReportHomeSource;
 use Domain\Reporting\Tests\Fixtures\ReporterFixtureBuilder;
 use Domain\Reporting\Tests\TestCase;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\TestProjectFactory;
@@ -75,5 +76,10 @@ final class UpdateReportHomeSourceTest extends TestCase
         $this->runs->filed('Reporter', $report->id);
 
         return $report;
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }
