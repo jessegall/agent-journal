@@ -12,6 +12,7 @@ use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -34,5 +35,6 @@ final class AgentRunFactList extends Data
         public readonly string|null $startedBy,
         public readonly CarbonImmutable|null $createdAt,
         public readonly CarbonImmutable|null $lastWorkedAt,
+        public readonly string|Optional $stopHoldId = new Optional(),
     ) {}
 }

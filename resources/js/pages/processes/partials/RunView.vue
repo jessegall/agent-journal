@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import FormErrors from "@components/form/FormErrors.vue";
+import ConfirmAction from "@components/dialog/ConfirmAction.vue";
 import Button from "@components/button/Button.vue";
 import type { RunWindowData } from "@generated/types/processes";
-import { cleanRun, stopRun, verifyRestoredOutput } from "@generated/routes/processes";
-import { router, usePage } from "@inertiajs/vue3";
+import { cleanRun, revokeOutcome, stopLeftovers, stopRun, verifyRestoredOutput } from "@generated/routes/processes";
+import { Form, router, useForm, usePage } from "@inertiajs/vue3";
 import { computed, ref } from "vue";
 import SegmentCard from "./SegmentCard.vue";
 
@@ -40,6 +42,12 @@ function clean(): void {
             preserveScroll: true,
         },
     );
+}
+
+const revocation = useForm({});
+
+function revokeOutcomeAccess(): void {
+    revocation.submit(revokeOutcome({ run: data.snapshot.runId }), { preserveScroll: true });
 }
 
 const isOutputMissing = computed(() => data.snapshot.segments.some((segment) => segment.isOutputLost));
@@ -92,6 +100,19 @@ function stop(): void {
                 <Button variant="bordered" @click="checkRestoredOutput"> Check output restored to the disk </Button>
             </template>
         </template>
+        <Form v-if="data.snapshot.lifecycle === 'lost'" v-bind="stopLeftovers.form({ run: data.snapshot.runId })"
+            v-slot="{ processing, errors }">
+            <Button type="submit" variant="bordered" :pending="processing">Stop leftover processes</Button>
+            <FormErrors :errors="errors" />
+        </Form>
+        <ConfirmAction
+            v-if="!running && data.snapshot.mode !== 'evidence'"
+            label="Revoke outcome access"
+            question="Revoke access to this run’s outcome?"
+            confirm-label="Revoke"
+            :pending="revocation.processing"
+            @confirm="revokeOutcomeAccess"
+        />
         <template v-for="segment in data.snapshot.segments" :key="segment.id">
             <SegmentCard
                 :segment="segment"

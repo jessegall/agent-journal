@@ -2,10 +2,14 @@
 import DataSection from "./DataSection.vue";
 
 import type { RequestWindowData } from "@generated/types/processes";
-import { usePage } from "@inertiajs/vue3";
+import { Form, usePage } from "@inertiajs/vue3";
+import Button from "@components/button/Button.vue";
+import FormErrors from "@components/form/FormErrors.vue";
+import { cancelProposal, cancelRequest, reviseProposal, saveShellRule } from "@generated/routes/processes";
 import { computed } from "vue";
 import ReviewRequestForm from "./ReviewRequestForm.vue";
 import RuleActions from "./RuleActions.vue";
+import RuleDeclarationForm from "./RuleDeclarationForm.vue";
 
 /**
  * One command request for its owner, a native segment of the request's layout page: where it stands and the steps it still requires, every proposal revision with its effects
@@ -23,9 +27,15 @@ const refusal = computed(() => page.props.errors.review);
         <template v-if="refusal">
             <p role="alert">{{ refusal }}</p>
         </template>
+        <Form v-if="!['active', 'rejected', 'withdrawn'].includes(data.request.state)"
+            :action="cancelRequest({ request: data.request.id })" v-slot="{ processing, errors }">
+            <Button type="submit" variant="bordered" :pending="processing">Cancel request</Button>
+            <FormErrors :errors="errors" />
+        </Form>
         <DataSection :data="data" />
         <template v-if="data.activeRuleId !== null">
             <RuleActions :data="data" :rule-id="data.activeRuleId" />
+            <RuleDeclarationForm :action="saveShellRule()" :revision="data.activeRevision" label="Save rule revision" needs-reason />
         </template>
         <template v-for="proposal in data.proposals" :key="proposal.id">
             <section :aria-label="`Proposal ${proposal.id}`">
@@ -83,6 +93,14 @@ const refusal = computed(() => page.props.errors.review);
                     </article>
                 </template>
                 <ReviewRequestForm :data="data" :proposal="proposal" :digest="data.lineDigest" />
+                <template v-if="proposal.state === 'draft' || proposal.state === 'pending'">
+                    <RuleDeclarationForm :action="reviseProposal({ proposal: proposal.id })"
+                        :revision="proposal.currentRevision" label="Revise proposal" />
+                    <Form :action="cancelProposal({ proposal: proposal.id })" v-slot="{ processing, errors }">
+                        <Button type="submit" variant="bordered" :pending="processing">Cancel proposal</Button>
+                        <FormErrors :errors="errors" />
+                    </Form>
+                </template>
             </section>
         </template>
         <section aria-label="Samples">

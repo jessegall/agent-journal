@@ -347,11 +347,96 @@ denyForm.patch = (args: { rule: string | number } | [rule: string | number ] | s
 
 deny.form = denyForm
 
+/**
+* @see \Domain\Rules\Http\Controllers\RemoveRuleController::__invoke
+* @see domain/Rules/src/Http/Controllers/RemoveRuleController.php:17
+* @route '/rules/{rule}'
+*/
+export const remove = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+    url: remove.url(args, options),
+    method: 'delete',
+})
+
+remove.definition = {
+    methods: ["delete"],
+    url: '/rules/{rule}',
+} satisfies RouteDefinition<["delete"]>
+
+/**
+* @see \Domain\Rules\Http\Controllers\RemoveRuleController::__invoke
+* @see domain/Rules/src/Http/Controllers/RemoveRuleController.php:17
+* @route '/rules/{rule}'
+*/
+remove.url = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { rule: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            rule: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        rule: args.rule,
+    }
+
+    return remove.definition.url
+            .replace('{rule}', parsedArgs.rule.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Rules\Http\Controllers\RemoveRuleController::__invoke
+* @see domain/Rules/src/Http/Controllers/RemoveRuleController.php:17
+* @route '/rules/{rule}'
+*/
+remove.delete = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+    url: remove.url(args, options),
+    method: 'delete',
+})
+
+/**
+* @see \Domain\Rules\Http\Controllers\RemoveRuleController::__invoke
+* @see domain/Rules/src/Http/Controllers/RemoveRuleController.php:17
+* @route '/rules/{rule}'
+*/
+const removeForm = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: remove.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'DELETE',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Rules\Http\Controllers\RemoveRuleController::__invoke
+* @see domain/Rules/src/Http/Controllers/RemoveRuleController.php:17
+* @route '/rules/{rule}'
+*/
+removeForm.delete = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: remove.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'DELETE',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'post',
+})
+
+remove.form = removeForm
+
 const rules = {
     list: Object.assign(list, list),
     rule: Object.assign(rule, rule),
     approve: Object.assign(approve, approve),
     deny: Object.assign(deny, deny),
+    remove: Object.assign(remove, remove),
 }
 
 export default rules

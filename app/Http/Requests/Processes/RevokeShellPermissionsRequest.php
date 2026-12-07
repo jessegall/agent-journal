@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Requests\Processes;
+
+use App\Shell\Commands\RevokeShellPermissions\RevokeShellPermissionsCommand;
+use App\Shell\Data\ShellPattern;
+use App\Shell\Enums\ShellClass;
+use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+#[Scoped]
+final class RevokeShellPermissionsRequest extends FormRequest
+{
+    /** @return array<string, mixed> */
+    public function rules(): array
+    {
+        return [
+            'source' => ['required', 'string', 'max:255'],
+            'classes' => ['required_without:patterns', 'array', 'list', 'max:32'],
+            'classes.*' => ['required', Rule::enum(ShellClass::class), 'distinct'],
+            'patterns' => ['required_without:classes', 'array', 'list', 'max:64'],
+            'patterns.*' => ['required', 'array', 'list', 'min:1', 'max:128'],
+            'patterns.*.*' => ['required', 'string', 'max:4096'],
+        ];
+    }
+
+    public function command(): RevokeShellPermissionsCommand
+    {
+        $source = $this->string('source')->toString();
+        $classes = array_map(ShellClass::from(...), array_values($this->array('classes')));
+        $patterns = array_map(ShellPattern::ofWords(...), array_values($this->array('patterns')));
+
+        return new RevokeShellPermissionsCommand($source, $classes, $patterns);
+    }
+}

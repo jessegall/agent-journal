@@ -63,9 +63,12 @@ final class EventUnit
     private array $deferredWork = [];
 
     /**
-     * @var array<string, true>
+     * @var array<string, Model>
      */
     private array $insertedRecords = [];
+
+    /** @var array<string, Model> */
+    private array $deletedRecords = [];
 
     /**
      * The chain of facts whose transaction listeners run now, which the facts they raise extend.
@@ -90,7 +93,7 @@ final class EventUnit
     /**
      * Seals the slot before it and opens one for the row; facts the row held from before this unit are dropped.
      */
-    public function openSlot(EventSource $model): void
+    public function openSlot(Model&EventSource $model): void
     {
         $this->closeSlot();
         $model->takeRaisedEvents();
@@ -100,7 +103,41 @@ final class EventUnit
 
     public function recordInsert(Model $model): void
     {
-        $this->insertedRecords[$model->getMorphClass().':'.$model->getKey()] = true;
+        $this->insertedRecords[self::recordKey($model)] = $model;
+    }
+
+    public function recordSave(Model&EventSource $model): void
+    {
+        $key = self::recordKey($model);
+
+        if (isset($this->insertedRecords[$key])) {
+            $this->insertedRecords[$key] = $model;
+        }
+
+        $this->openSlot($model);
+    }
+
+    public function recordDelete(Model&EventSource $model): void
+    {
+        $this->deletedRecords[self::recordKey($model)] = $model;
+        $this->openSlot($model);
+    }
+
+    /** @return array<string, Model> */
+    public function createdRecords(): array
+    {
+        return array_diff_key($this->insertedRecords, $this->deletedRecords);
+    }
+
+    /** @return array<string, Model> */
+    public function deletedRecords(): array
+    {
+        return $this->deletedRecords;
+    }
+
+    private static function recordKey(Model $model): string
+    {
+        return $model->getMorphClass().':'.$model->getKey();
     }
 
     public function inserted(RecordIdentity $record): bool
@@ -347,5 +384,6 @@ final class EventUnit
         $this->batch = [];
         $this->deferredWork = [];
         $this->insertedRecords = [];
+        $this->deletedRecords = [];
     }
 }

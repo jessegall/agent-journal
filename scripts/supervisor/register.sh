@@ -191,7 +191,9 @@ wait_heartbeat() {
 check_heartbeat() {
     local now
     [ -f "$state/heartbeat" ] || return 1
-    [ "$(read_setting "$state/status")" = dormant ] || return 1
+    local status
+    status=$(read_setting "$state/status") || return
+    case "$status" in dormant | reconciled | release-deferred) ;; *) return 1 ;; esac
     now=$(date +%s)
     local EXPECTED_RESERVATION="$reservation" EXPECTED_GENERATION="$generation" EXPECTED_ENGINE="$engine"
     export EXPECTED_RESERVATION EXPECTED_GENERATION EXPECTED_ENGINE

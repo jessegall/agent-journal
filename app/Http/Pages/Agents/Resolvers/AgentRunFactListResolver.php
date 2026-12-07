@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Agents\Resolvers;
 
 use App\Agents\Models\Agent;
+use App\Agents\Resources\AgentSessionResource;
 use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
 use App\Http\Pages\Agents\Data\AgentRunFactList;
@@ -13,7 +14,11 @@ use App\Http\Requests\Agents\AgentsRequest;
 use App\Http\View\Agents\AgentListItemData;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\States\Contracts\Work\CurrentState;
+use App\States\Data\StackTarget;
+use App\States\StopHoldState;
 use Illuminate\Container\Attributes\Scoped;
+use Spatie\LaravelData\Optional;
 
 /**
  * What the agent the address names runs on, and the facts about it, for its General tab.
@@ -26,6 +31,7 @@ final class AgentRunFactListResolver extends PageDataResolver
     public function __construct(
         private readonly AgentsRequest $request,
         private readonly DriverService $drivers,
+        private readonly CurrentState $states,
     ) {}
 
     protected function resolveValue(): AgentRunFactList
@@ -53,7 +59,20 @@ final class AgentRunFactListResolver extends PageDataResolver
             'startedBy' => $parentName,
             'createdAt' => $resource->createdAt,
             'lastWorkedAt' => $resource->updatedAt,
+            'stopHoldId' => $this->stopHoldId($liveSession),
         ]);
+    }
+
+    private function stopHoldId(AgentSessionResource|null $session): string|Optional
+    {
+        if ($session === null) {
+            return Optional::create();
+        }
+
+        $target = new StackTarget($session->agentId, $session->id);
+        $hold = $this->states->of($target, StopHoldState::TYPE)->getOrElse(null)?->state;
+
+        return $hold instanceof StopHoldState && $hold->holdId() !== '' ? $hold->holdId() : Optional::create();
     }
 
     private function driverLabelOf(DriverKey|null $driverKey): string|null

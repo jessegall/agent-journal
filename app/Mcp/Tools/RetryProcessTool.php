@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Mcp\Tools;
+
+use App\Bus\Attributes\DispatchesCommand;
+use App\Mcp\Data\ToolResult;
+use App\Mcp\Support\ToolArgumentSet;
+use App\Processes\Commands\RetryProcessRun\RetryProcessRunCommand;
+use App\Processes\Data\ProcessRefusalData;
+use App\Processes\Exceptions\StartProcessRefused;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
+use PhpOption\Option;
+
+#[Name('processes_retry')]
+#[IsDestructive(false)]
+#[DispatchesCommand(RetryProcessRunCommand::class)]
+#[Description('Retry one of your lost process runs with its original command and a fresh request key.')]
+final class RetryProcessTool extends JournalWriteTool
+{
+    protected function writeSchema(JsonSchema $schema): array
+    {
+        return [
+            'run_id' => $this->recordIdArgument($schema),
+            'command' => $schema->string()->required(),
+        ];
+    }
+
+    protected function command(ToolArgumentSet $arguments): RetryProcessRunCommand
+    {
+        $runId = $arguments->ulid('run_id');
+        $line = $arguments->text('command');
+        $requestKey = $arguments->text('request_key');
+
+        return new RetryProcessRunCommand($runId, $line, $requestKey);
+    }
+
+    /** @param  Option<mixed>  $replied */
+    protected function present(Option $replied): ToolResult
+    {
+        $outcome = $replied->get();
+
+        if ($outcome instanceof ProcessRefusalData) {
+            throw StartProcessRefused::refused($outcome->code, $outcome->message);
+        }
+
+        return ToolResult::succeeded(['run_id' => $outcome]);
+    }
+}

@@ -27,6 +27,7 @@ use App\Shell\Commands\ProveReader\ProveReaderCommand;
 use App\Shell\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
 use App\Shell\Commands\SettleSample\SettleSampleCommand;
 use App\Shell\Commands\StartSample\StartSampleCommand;
+use App\Shell\Data\ProposalReceipt;
 use App\Shell\Data\ReaderApproval;
 use App\Shell\Data\ReaderDefinition;
 use App\Shell\Data\RecordRule;
@@ -62,7 +63,7 @@ trait RunsAcmeRequests
 
     private string $requestId;
 
-    private function openAcmeRequest(): void
+    private function openAcmeRequest(): ProposalReceipt
     {
         ProcessOutputDisk::fake();
         $this->start = $this->journal->signedStart('Acme agent');
@@ -76,10 +77,11 @@ trait RunsAcmeRequests
             workingFolder: sys_get_temp_dir(),
             reason: RequestPauseReason::UnknownCommand,
         ))->get();
-        $this->journal->runAsStart(
+
+        return $this->journal->runAsStart(
             $this->start,
             new ProposeShellRuleCommand($this->requestId, 'request-1', AcmeDeclaration::proposedVerify()),
-        );
+        )->get();
     }
 
     /**

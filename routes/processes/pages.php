@@ -5,12 +5,22 @@ declare(strict_types=1);
 use App\Http\Controllers\ApproveBundlePageController;
 use App\Http\Controllers\ApproveProposalPageController;
 use App\Http\Controllers\ApproveSamplePageController;
+use App\Http\Controllers\CancelRuleProposalPageController;
+use App\Http\Controllers\CancelShellRequestPageController;
 use App\Http\Controllers\CleanRunPageController;
+use App\Http\Controllers\ImportRuleProposalsPageController;
+use App\Http\Controllers\IssueEvidencePermitPageController;
 use App\Http\Controllers\Pages\ProcessRunsController;
 use App\Http\Controllers\Pages\ShellRequestsController;
 use App\Http\Controllers\RefuseProposalPageController;
+use App\Http\Controllers\ReplayResultPageController;
 use App\Http\Controllers\RestoreRulePageController;
 use App\Http\Controllers\RetireRulePageController;
+use App\Http\Controllers\ReviseRuleProposalPageController;
+use App\Http\Controllers\RevokeRunOutcomeAccessPageController;
+use App\Http\Controllers\RevokeShellPermissionsPageController;
+use App\Http\Controllers\SaveShellRulePageController;
+use App\Http\Controllers\StopLeftoverProcessesPageController;
 use App\Http\Controllers\StopRunPageController;
 use App\Http\Controllers\VerifyRestoredOutputPageController;
 use App\Http\Navigation\DeclaredPageCatalogue;
@@ -50,4 +60,24 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         ->name('processes.clean-run');
     Route::post('processes/runs/{run}/restored-output-check', VerifyRestoredOutputPageController::class)
         ->name('processes.verify-restored-output');
+    Route::post('processes/runs/{run}/leftovers/stop', StopLeftoverProcessesPageController::class)
+        ->whereUlid('run')->name('processes.stop-leftovers');
+    Route::post('processes/runs/{run}/outcome/revocation', RevokeRunOutcomeAccessPageController::class)
+        ->whereUlid('run')->name('processes.revoke-outcome');
+    Route::post('processes/segments/{segment}/result/replay', ReplayResultPageController::class)
+        ->whereUlid('segment')->name('processes.replay-result');
+    Route::post('processes/proposals/{proposal}/cancellation', CancelRuleProposalPageController::class)
+        ->whereUlid('proposal')->name('processes.cancel-proposal');
+    Route::post('processes/requests/{request}/cancellation', CancelShellRequestPageController::class)
+        ->whereUlid('request')->name('processes.cancel-request');
+    Route::post('processes/proposals/import', ImportRuleProposalsPageController::class)
+        ->name('processes.import-proposals');
+    Route::post('processes/evidence/permits', IssueEvidencePermitPageController::class)
+        ->name('processes.issue-evidence-permit');
+    Route::post('processes/permissions/revocation', RevokeShellPermissionsPageController::class)
+        ->name('processes.revoke-shell-permissions');
+    Route::post('processes/rules/save', SaveShellRulePageController::class)
+        ->name('processes.save-shell-rule');
+    Route::post('processes/proposals/{proposal}/revision', ReviseRuleProposalPageController::class)
+        ->whereUlid('proposal')->name('processes.revise-proposal');
 });

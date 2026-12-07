@@ -14,6 +14,9 @@ Use `start_process` for work the user should be able to watch. Use your shell fo
 Continue other work or end your turn. When the run finishes, use `outputs_read` to check the recorded result.
 Use that result when reporting a test, check or build.
 
+- Use `processes_move_output` when a timed command outlasts its foreground wait and you need its output number.
+- Use `processes_retry` for a lost run you need to start again. Send its original command with a fresh request key.
+
 ## Shell or process
 
 Check these questions in order and stop at the first yes.

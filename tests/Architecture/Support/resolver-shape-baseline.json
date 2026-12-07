@@ -918,7 +918,6 @@
     "app/Projects/SelectedProject.php: shape 6: ProjectResolver->withKey() is a maker": 1,
     "app/Providers/AccessServiceProvider.php: shape 8: UserResolver::ownerIdFor()": 1,
     "app/Records/LinkRemoval.php: shape 8: LinkResolver::between()": 1,
-    "app/Records/LinkRemoval.php: shape 8: LinkResolver::touchingAll()": 1,
     "app/Records/RecordIdentityLinkService.php: shape 1: LinkResolver $link is a target for makers": 1,
     "app/Records/RecordIdentityLinkService.php: shape 2: #[Resolver] on LinkResolver $link": 1,
     "app/Records/RecordIdentityLinkService.php: shape 6: LinkResolver->fromRecordToType() is a maker": 1,

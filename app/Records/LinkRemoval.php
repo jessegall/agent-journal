@@ -21,20 +21,18 @@ final readonly class LinkRemoval
     public function __construct(private CommandFactCollector $facts, private ResultFrameFactory $replies) {}
 
     /**
-     * Removes every link to or from the given models, which are about to be deleted.
+     * Removes every link to or from the given models.
      *
      * @param  list<Model>  $models
      */
     public function forgetModels(array $models): void
     {
-        $removed = [];
-
-        foreach ($models as $model) {
-            $touching = LinkResolver::touchingAll($model)->many()->resolve();
-            array_push($removed, ...$this->removeAll($touching));
+        if ($models === []) {
+            return;
         }
 
-        $this->announce($removed);
+        $touching = TouchingRecordLinkResolver::forModels($models)->resolve();
+        $this->announce($this->removeAll($touching));
     }
 
     /**

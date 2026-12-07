@@ -47,12 +47,12 @@ services:
             retries: 3
             start_period: 60s
         volumes:
-            # The version the updater installed (storage/installation/installed-version), which no image holds.
+            # The installed release (storage/installation/installed-version), which no image holds.
             - ./storage/installation:/app/storage/installation:ro
             - ./storage/installation/reset:/app/storage/installation/reset
             - ./storage/installation/resources:/app/storage/installation/resources
             - ./storage/installation/github-cli:/app/storage/installation/github-cli
-            # The folders of the machine the owner asked for and those the updater bound (config/project-exports.php).
+            # The folders of the machine the owner approved (config/project-exports.php).
             - ./project-exports:/app/project-exports
             # Every run's committed output bytes, one private volume the web, workers, scheduler and ticker share.
             - process-output-data:/app/storage/app/process-output
@@ -135,7 +135,7 @@ services:
         command: ["php", "artisan", "queue:work", "--tries=3", "--backoff=5"]
         volumes:
             - ./storage/installation:/app/storage/installation:ro
-            # The folders of the machine the owner asked for and those the updater bound (config/project-exports.php).
+            # The folders of the machine the owner approved (config/project-exports.php).
             - ./project-exports:/app/project-exports
             - process-output-data:/app/storage/app/process-output
             - agent-docker-socket:/run/agent-docker
@@ -168,7 +168,7 @@ services:
         command: ["php", "artisan", "agents:dispatch-turns"]
         volumes:
             - ./storage/installation:/app/storage/installation:ro
-            # The folders of the machine the owner asked for and those the updater bound (config/project-exports.php).
+            # The folders of the machine the owner approved (config/project-exports.php).
             - ./project-exports:/app/project-exports
             - process-output-data:/app/storage/app/process-output
             - agent-docker-socket:/run/agent-docker
@@ -197,7 +197,7 @@ services:
         command: ["sh", ".docker/app/schedule.sh"]
         volumes:
             - ./storage/installation:/app/storage/installation:ro
-            # The folders of the machine the owner asked for and those the updater bound (config/project-exports.php).
+            # The folders of the machine the owner approved (config/project-exports.php).
             - ./project-exports:/app/project-exports
             - process-output-data:/app/storage/app/process-output
         tmpfs: ["/tmp/journal-worker"]
@@ -224,7 +224,7 @@ services:
         command: ["php", "artisan", "engine:tick"]
         volumes:
             - ./storage/installation:/app/storage/installation:ro
-            # The folders of the machine the owner asked for and those the updater bound (config/project-exports.php).
+            # The folders of the machine the owner approved (config/project-exports.php).
             - ./project-exports:/app/project-exports
             - process-output-data:/app/storage/app/process-output
         tmpfs: ["/tmp/journal-worker"]
@@ -379,29 +379,7 @@ services:
             timeout: 5s
             retries: 30
 
-    updater:
-        labels:
-            journal.role: Updater
-        profiles: [updater]
-        build:
-            context: .
-            dockerfile: .docker/updater/Dockerfile
-        restart: unless-stopped
-        environment:
-            JOURNAL_ROOT: ${JOURNAL_ROOT:-}
-            JOURNAL_HOME: ${JOURNAL_HOME:-}
-            PROJECT_SEARCH_ROOTS: ${PROJECT_SEARCH_ROOTS:-}
-            JOURNAL_BRANCH: ${JOURNAL_BRANCH:-version-6}
-            JOURNAL_REPOSITORY: ${JOURNAL_REPOSITORY:-https://github.com/jessegall/agent-journal.git}
-        working_dir: ${JOURNAL_ROOT:-/journal}
-        volumes:
-            - .:${JOURNAL_ROOT:-/journal}
-            # The machine's Docker, at the socket the install found: a rootless Docker listens elsewhere.
-            - ${JOURNAL_DOCKER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock
-            - updater-mirror:/var/lib/journal-updater
-
 volumes:
-    updater-mirror:
     postgres-data:
     redis-data:
     sharing-data:

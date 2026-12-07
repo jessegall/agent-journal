@@ -16,6 +16,11 @@ Use your shared inbox to talk to the user or another agent.
 - When a message assigns work, acknowledge it and do the work in the same turn.
 - Write a record's type with its number, such as task 7, and say only what the reader needs to know.
 
+## Pins and failed delivery
+
+- Use `messages_pin` to keep a message you need to return to and `messages_unpin` when you are done with it.
+- Use `messages_retry_delivery` to queue a failed message you originally sent.
+
 ## Reply or reaction
 
 Go down these steps for every message you read. Stop at the first yes.

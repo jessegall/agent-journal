@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers;
+
+use App\Bus\Attributes\DispatchesCommand;
+use App\Http\Requests\Processes\ImportRuleProposalsRequest;
+use App\Http\Responses\Processes\ReviewResponder;
+use App\Shell\Commands\ImportRuleProposals\ImportRuleProposalsCommand;
+use Illuminate\Http\RedirectResponse;
+
+final readonly class ImportRuleProposalsPageController
+{
+    #[DispatchesCommand(ImportRuleProposalsCommand::class)]
+    public function __invoke(ImportRuleProposalsRequest $form, ReviewResponder $review): RedirectResponse
+    {
+        return $review->run(new ImportRuleProposalsCommand($form->declarations()));
+    }
+}

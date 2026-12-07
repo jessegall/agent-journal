@@ -47,6 +47,11 @@ final class StopHoldState extends AgentState implements FinishingState, SubjectS
         return new SubjectReference($this->sessionId, 0);
     }
 
+    public function holdId(): string
+    {
+        return $this->holdId;
+    }
+
     public function isFinished(): bool
     {
         return $this->isReleased;

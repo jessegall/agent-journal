@@ -23,7 +23,13 @@ run_supervisor() {
     require_ready_generation
 
     while :; do
-        record_progress
+        if [ -e "$state/runtime-ready" ] || [ -L "$state/runtime-ready" ]; then
+            require_private_script "$base/lib/runtime.sh"
+            . "$base/lib/runtime.sh"
+            run_runtime
+        else
+            record_progress
+        fi
         sleep 10 &
         sleeper=$!
         wait "$sleeper"

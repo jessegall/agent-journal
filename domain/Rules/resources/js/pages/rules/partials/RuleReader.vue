@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { Form } from "@inertiajs/vue3";
+import { Form, useForm } from "@inertiajs/vue3";
+import FormErrors from "@components/form/FormErrors.vue";
+import ConfirmAction from "@components/dialog/ConfirmAction.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import Reader from "@components/reader/Reader.vue";
 import Button from "@components/button/Button.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
-import { approve, deny } from "@generated/routes/rules";
+import { approve, deny, remove } from "@generated/routes/rules";
 import type { ListPageLayoutData } from "@shared/CoreTypes";
 import type { RuleView } from "@generated/types/rules";
 import { RULE_STATUS } from "./ruleStatus";
@@ -15,6 +17,12 @@ import { RULE_STATUS } from "./ruleStatus";
  */
 defineOptions({ inheritAttrs: false });
 defineProps<{ target?: RuleView; layout: ListPageLayoutData }>();
+
+const removal = useForm({});
+
+function removeRule(number: number): void {
+    removal.submit(remove(number), { preserveScroll: true });
+}
 </script>
 
 <template>
@@ -37,6 +45,15 @@ defineProps<{ target?: RuleView; layout: ListPageLayoutData }>();
                     </Form>
                 </div>
             </template>
+            <ConfirmAction
+                v-if="target.status === 'active' || target.status === 'proposed'"
+                label="Remove rule"
+                question="Remove this rule?"
+                confirm-label="Remove"
+                :pending="removal.processing"
+                @confirm="removeRule(target.number)"
+            />
+            <FormErrors :errors="removal.errors" />
         </Reader>
     </template>
 </template>

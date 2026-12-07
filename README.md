@@ -2,21 +2,18 @@
 
 ## Installing
 
-Paste this into a terminal on a Mac or a Linux server that runs Docker with the Compose plugin:
+Install on a Mac or Linux host running Docker with the Compose plugin. First review the host supervisor package and
+prepare its owner-only enrollment request. Use the reviewed installer outside the checkout and pin the local Docker
+endpoint, project, branch, runtime policy and service manager in that request.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/jessegall/agent-journal/version-6/install.sh | sh
+JOURNAL_HOST_REQUEST="$request" JOURNAL_HOST_INSTALLER="$reviewed_installer" sh install.sh
 ```
 
-It first asks you to choose the owner password, typed where nothing shows it. It then downloads the `version-6`
-branch into `~/agent-journal` (set `JOURNAL_FOLDER` to choose another folder; an installation already there is removed
-with its containers and volumes when you answer yes), writes a `.env` with fresh keys, and starts the updater, which
-builds the images, runs the migrations and starts every service. Last it hands the password to the app, which keeps
-only its hash, and prints the address and the owner's email. The first build takes a while. Without a terminal, name a
-descriptor that holds the password: `... | JOURNAL_OWNER_PASSWORD_FD=3 sh 3<"$password_file"`. A server names its own settings in the same line, such as
-`curl -fsSL .../install.sh | APP_URL=https://journal.example.com AGENT_DAEMON_RUNTIME=sysbox-runc sh`: the address,
-the Reverb and daemon settings and `AGENT_DAEMON_APPARMOR` are taken this way. Agents run in the journal's own Docker daemon (`AGENTS_ARRANGEMENT=contained`). On Ubuntu
-24.04 and later, load `.docker/agent/apparmor-agent-daemon` and set `AGENT_DAEMON_APPARMOR=journal-agent-daemon` first.
+The installer checks the engine and project before it touches the checkout. An existing installation keeps its data
+and owner. A fresh installation uses the terminal menu and provisions the owner after the first healthy release.
+Without a terminal, supply the owner password through a file descriptor using `JOURNAL_OWNER_PASSWORD_FD=3`.
+The password reaches the app on standard input and only its hash is stored.
 
 ## Terminal chats in a linked project
 
@@ -44,30 +41,17 @@ Claude Code adds `/journal-push`, `/journal-clone` and `/journal-worktree` to ea
 
 ## Updating automatically
 
-An installation made with the line above updates itself already.
+The installed host supervisor follows the HTTPS branch pinned in the enrollment request. It stages the branch tip by
+full commit ID, rechecks that tip before deploying, and uses the recipes and Compose policy installed by the owner.
 
-An installation can keep itself on the newest commit of its branch. A small updater container fetches
-`.docker/updater/update.sh` from the repository every ten seconds and runs it; the script checks whether the branch has a
-newer commit and, when it has, writes that commit's files into the installation folder, rebuilds, runs the migrations
-when the commit changed one, and restarts. The installation folder is never a git checkout.
-
-The app restarts as a rolling update: the `web` service in front holds the published port, the new app container starts
-beside the old one, and the old one stops once the new one is healthy, so the journal keeps answering through an
-install. Migrations run before the switch, so a migration must leave the code before it working.
-
-To turn it on for an installation made by hand, run this in the installation folder:
+Register updates for an existing installation with the same reviewed package and request.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/jessegall/agent-journal/version-6/enable-updates.sh | sh
+JOURNAL_HOST_REQUEST="$request" JOURNAL_HOST_INSTALLER="$reviewed_installer" sh enable-updates.sh
 ```
 
-It writes `JOURNAL_ROOT` and `JOURNAL_BRANCH` into `.env` and starts the updater.
-
-A contained installation (`AGENTS_ARRANGEMENT=contained` in `.env`) also gets its contained services and runner image
-rebuilt. Follow what it does with `docker compose logs -f updater`, and turn it off with `docker compose stop updater`.
-
-Know what you switch on: the updater holds the Docker socket, which gives it root on the server, and it runs whatever
-the branch holds within seconds of each push.
+The request identifies the existing installation by engine and project. The installed systemd user unit or launchd job
+runs the supervisor and records its health in the private instance directory.
 
 ## Importing profile drafts and installing shipped readers
 
@@ -78,8 +62,7 @@ Run `php artisan process:install-shipped-readers` to approve the project’s shi
 ## Rebuilding a development database
 
 A rebuild discards every row and makes the schema again from the migrations, so keep a dump first if anything in it
-matters: `docker compose exec app php artisan migrate:fresh --seed --force`. The updater does the same by itself when
-a commit changes or removes a migration, since nothing is released yet.
+matters: `docker compose exec app php artisan migrate:fresh --seed --force`. The supervisor records the database baseline and preserves the previous generation before a deployment rebuild.
 
 ## Licence
 

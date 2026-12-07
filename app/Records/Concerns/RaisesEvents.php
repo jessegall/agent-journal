@@ -36,7 +36,7 @@ trait RaisesEvents
     {
         static::created(self::captureInsertedRecord(...));
         static::saved(self::capturePersistedRecord(...));
-        static::deleted(self::capturePersistedRecord(...));
+        static::deleted(self::captureDeletedRecord(...));
     }
 
     /**
@@ -95,5 +95,10 @@ trait RaisesEvents
     private static function captureInsertedRecord(Model&EventSource $record): void
     {
         Container::getInstance()->make(RecordCapture::class)->inserted($record);
+    }
+
+    private static function captureDeletedRecord(Model&EventSource $record): void
+    {
+        Container::getInstance()->make(RecordCapture::class)->deleted($record);
     }
 }

@@ -26,6 +26,16 @@ import RestoreRulePageController from './RestoreRulePageController'
 import StopRunPageController from './StopRunPageController'
 import CleanRunPageController from './CleanRunPageController'
 import VerifyRestoredOutputPageController from './VerifyRestoredOutputPageController'
+import StopLeftoverProcessesPageController from './StopLeftoverProcessesPageController'
+import RevokeRunOutcomeAccessPageController from './RevokeRunOutcomeAccessPageController'
+import ReplayResultPageController from './ReplayResultPageController'
+import CancelRuleProposalPageController from './CancelRuleProposalPageController'
+import CancelShellRequestPageController from './CancelShellRequestPageController'
+import ImportRuleProposalsPageController from './ImportRuleProposalsPageController'
+import IssueEvidencePermitPageController from './IssueEvidencePermitPageController'
+import RevokeShellPermissionsPageController from './RevokeShellPermissionsPageController'
+import SaveShellRulePageController from './SaveShellRulePageController'
+import ReviseRuleProposalPageController from './ReviseRuleProposalPageController'
 import AccountsController from './AccountsController'
 import ProfilesController from './ProfilesController'
 import Skills from './Skills'
@@ -76,6 +86,16 @@ const Controllers = {
     StopRunPageController: Object.assign(StopRunPageController, StopRunPageController),
     CleanRunPageController: Object.assign(CleanRunPageController, CleanRunPageController),
     VerifyRestoredOutputPageController: Object.assign(VerifyRestoredOutputPageController, VerifyRestoredOutputPageController),
+    StopLeftoverProcessesPageController: Object.assign(StopLeftoverProcessesPageController, StopLeftoverProcessesPageController),
+    RevokeRunOutcomeAccessPageController: Object.assign(RevokeRunOutcomeAccessPageController, RevokeRunOutcomeAccessPageController),
+    ReplayResultPageController: Object.assign(ReplayResultPageController, ReplayResultPageController),
+    CancelRuleProposalPageController: Object.assign(CancelRuleProposalPageController, CancelRuleProposalPageController),
+    CancelShellRequestPageController: Object.assign(CancelShellRequestPageController, CancelShellRequestPageController),
+    ImportRuleProposalsPageController: Object.assign(ImportRuleProposalsPageController, ImportRuleProposalsPageController),
+    IssueEvidencePermitPageController: Object.assign(IssueEvidencePermitPageController, IssueEvidencePermitPageController),
+    RevokeShellPermissionsPageController: Object.assign(RevokeShellPermissionsPageController, RevokeShellPermissionsPageController),
+    SaveShellRulePageController: Object.assign(SaveShellRulePageController, SaveShellRulePageController),
+    ReviseRuleProposalPageController: Object.assign(ReviseRuleProposalPageController, ReviseRuleProposalPageController),
     AccountsController: Object.assign(AccountsController, AccountsController),
     ProfilesController: Object.assign(ProfilesController, ProfilesController),
     Skills: Object.assign(Skills, Skills),

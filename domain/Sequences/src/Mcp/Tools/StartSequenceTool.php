@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Sequences\Mcp\Tools;
+
+use App\Bus\Attributes\DispatchesCommand;
+use App\Mcp\Data\ToolResult;
+use App\Mcp\Support\ToolArgumentSet;
+use App\Mcp\Tools\JournalWriteTool;
+use Domain\Sequences\Commands\StartSequence\StartSequenceCommand;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
+use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
+use PhpOption\Option;
+
+#[Name('sequences_start')]
+#[IsIdempotent]
+#[IsDestructive(false)]
+#[DispatchesCommand(StartSequenceCommand::class)]
+#[Description('Start an assigned sequence run in your session.')]
+final class StartSequenceTool extends JournalWriteTool
+{
+    protected function writeSchema(JsonSchema $schema): array
+    {
+        return [
+            'sequence_run_id' => $this->recordIdArgument($schema),
+            'session_id' => $this->recordIdArgument($schema),
+        ];
+    }
+
+    protected function command(ToolArgumentSet $arguments): StartSequenceCommand
+    {
+        $sequenceRunId = $arguments->ulid('sequence_run_id');
+        $sessionId = $arguments->ulid('session_id');
+
+        return new StartSequenceCommand($sequenceRunId, $sessionId);
+    }
+
+    /** @param  Option<mixed>  $replied */
+    protected function present(Option $replied): ToolResult
+    {
+        return ToolResult::succeeded(['started' => true]);
+    }
+}

@@ -1,37 +1,15 @@
 #!/bin/sh
-# Turns on automatic updates for the installation in the folder this runs in: its updater follows the branch.
-#   curl -fsSL https://raw.githubusercontent.com/jessegall/agent-journal/version-6/enable-updates.sh | sh
+# Registers the host supervisor from an independently reviewed package.
 set -eu
 
 main() {
-    local branch
-    branch=${JOURNAL_BRANCH:-version-6}
-
-    require_installation
-    . scripts/lib/settings.sh
-    write_settings "$(pwd)" "$branch"
-    start_updater
-    echo "Updates are on: the journal follows $branch. Follow them with docker compose logs -f updater."
-}
-
-# Only an installation folder holds the .env and the compose file the updater needs.
-require_installation() {
-    [ -f .env ] && [ -f compose.yaml ] || fail "Run this in the journal's installation folder, the one that holds .env."
-    command -v docker >/dev/null 2>&1 || fail "Docker is needed to run the updater."
-}
-
-write_settings() {
-    set_setting JOURNAL_ROOT "$1"
-    set_setting JOURNAL_BRANCH "$2"
-}
-
-start_updater() {
-    docker compose --profile updater up -d --build updater
-}
-
-fail() {
-    echo "$1" >&2
-    exit 1
+    local request installer
+    request=${JOURNAL_HOST_REQUEST:?Name the private enrollment request in JOURNAL_HOST_REQUEST.}
+    installer=${JOURNAL_HOST_INSTALLER:?Name the independently reviewed host installer in JOURNAL_HOST_INSTALLER.}
+    case "$request" in /*) ;; *) exit 64 ;; esac
+    case "$installer" in /*/install-host.sh) ;; *) exit 64 ;; esac
+    [ -f "$installer" ] && [ ! -L "$installer" ] || exit 64
+    sh "$installer" activate "$request"
 }
 
 main "$@"

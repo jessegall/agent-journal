@@ -22,6 +22,8 @@ interface RecordCapture
      */
     public function persisted(Model&EventSource $record): void;
 
+    public function deleted(Model&EventSource $record): void;
+
     /**
      * Takes note of a fact the row is about to raise, refused when no unit would carry it to the bus.
      */
