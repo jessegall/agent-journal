@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Mcp\Concerns\Linkable;
 use App\Notifications\Dtos\NotificationTarget;
 use App\Notifications\Enums\NotificationSourceType;
@@ -26,7 +27,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @mixin \Eloquent
  */
 #[Table('notification_occurrences')]
-final class NotificationOccurrence extends JournalModel
+final class NotificationOccurrence extends JournalModel implements RootModel
 {
     use InsertsAbsentRecords;
     use Linkable;

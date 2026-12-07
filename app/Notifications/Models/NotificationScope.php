@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
@@ -34,7 +35,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @mixin \Eloquent
  */
 #[Table('notification_scopes')]
-final class NotificationScope extends JournalModel
+final class NotificationScope extends JournalModel implements RootModel
 {
     use Linkable;
 

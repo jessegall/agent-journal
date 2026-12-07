@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Scripts\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Access\Data\AccessPolicy;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
@@ -43,7 +44,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property ScriptTestFrame $frame
  * @property-read Collection<int, ScriptTestStep> $steps
  */
-final class ScriptTestRun extends JournalModel
+final class ScriptTestRun extends JournalModel implements RootModel
 {
     use Linkable;
 

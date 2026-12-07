@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Mcp\Concerns\Linkable;
 use App\Sharing\Concerns\BelongsToOneRoot;
 use App\Sharing\Events\SharePreviewConsumed;
@@ -38,7 +39,7 @@ use Spatie\LaravelData\DataCollection;
  *
  * @mixin \Eloquent
  */
-final class SharePreview extends JournalModel
+final class SharePreview extends JournalModel implements RootModel
 {
     use BelongsToOneRoot;
     use Linkable;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Enums\ProfileRunStatus;
@@ -51,7 +52,7 @@ use PhpOption\Some;
  * @mixin \Eloquent
  */
 #[Table('profile_runs')]
-final class ProfileRun extends JournalModel
+final class ProfileRun extends JournalModel implements RootModel
 {
     use BelongsToOneActor;
     use HasActorColumns;
