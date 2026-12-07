@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Settings\Setting;
 
 use App\Http\Navigation\Contracts\GroupDeclaration;
-use App\Settings\Commands\DisableSettingGroup\DisableSettingGroupCommand;
-use App\Settings\Commands\EnableSettingGroup\EnableSettingGroupCommand;
 use App\Settings\Commands\ResetSetting\ResetSettingCommand;
 use App\Settings\Commands\SetBooleanSetting\SetBooleanSettingCommand;
 use App\Settings\Commands\SetDecimalSetting\SetDecimalSettingCommand;
@@ -14,6 +12,7 @@ use App\Settings\Commands\SetIntegerChoice\SetIntegerChoiceCommand;
 use App\Settings\Commands\SetIntegerSetting\SetIntegerSettingCommand;
 use App\Settings\Commands\SetStringChoice\SetStringChoiceCommand;
 use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
+use App\Settings\Commands\SwitchSettingGroup\SwitchSettingGroupCommand;
 use App\Settings\Contracts\Setting;
 use App\Settings\Contracts\SettingCommandFactory as SettingCommandsContract;
 use App\Settings\Declarations\BooleanSetting;
@@ -25,6 +24,7 @@ use App\Settings\Declarations\ToggleGroup;
 use App\Settings\Dtos\Decimal;
 use App\Settings\Dtos\GroupReference;
 use App\Settings\Dtos\SettingReference;
+use App\Settings\Enums\GroupSwitch;
 use App\Settings\Exceptions\SettingHandleUnknown;
 
 /**
@@ -98,17 +98,9 @@ final readonly class SettingCommandFactory implements SettingCommandsContract
     /**
      * @throws SettingHandleUnknown
      */
-    public function enable(ToggleGroup $group, int $expectedRevision): EnableSettingGroupCommand
+    public function switchGroup(ToggleGroup $group, GroupSwitch $switch, int $expectedRevision): SwitchSettingGroupCommand
     {
-        return new EnableSettingGroupCommand($this->groupReference($group), $expectedRevision);
-    }
-
-    /**
-     * @throws SettingHandleUnknown
-     */
-    public function disable(ToggleGroup $group, int $expectedRevision): DisableSettingGroupCommand
-    {
-        return new DisableSettingGroupCommand($this->groupReference($group), $expectedRevision);
+        return new SwitchSettingGroupCommand($this->groupReference($group), $switch, $expectedRevision);
     }
 
     /**

@@ -6,8 +6,9 @@ namespace Domain\Plans\Tests\Routes;
 
 use App\Domains\DomainRegistry;
 use App\Http\Responses\PageActionResponder;
-use App\Settings\Commands\DisableSettingGroup\DisableSettingGroupCommand;
+use App\Settings\Commands\SwitchSettingGroup\SwitchSettingGroupCommand;
 use App\Settings\Dtos\GroupReference;
+use App\Settings\Enums\GroupSwitch;
 use Domain\Plans\Http\Layouts\Plans\PlansPageLayout;
 use Domain\Plans\PlansDomain;
 use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
@@ -59,7 +60,7 @@ final class PlansControllerListGetTest extends GuardedRouteEntryTestCase
     public function test_with_plans_switched_off_the_page_leads_to_its_switch_in_settings_and_says_why(): void
     {
         $journal = $this->journal->owner()->installProfiles();
-        $journal->asOwner(new DisableSettingGroupCommand(new GroupReference('Core', DomainRegistry::switchKeyOf('Plans')), 0));
+        $journal->asOwner(new SwitchSettingGroupCommand(new GroupReference('Core', DomainRegistry::switchKeyOf('Plans')), GroupSwitch::Off, 0));
 
         $this->actingAs($journal->ownerUser())
             ->get(route('plans.list'))
