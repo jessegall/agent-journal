@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
+use App\Messages\Models\Message;
+use App\Support\Data\RecordIdentity;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\PostChatMessage\PostChatMessageCommand;
 use Illuminate\Support\Str;
@@ -29,7 +31,7 @@ final class SendMessageControllerSendPostTest extends GuardedRouteEntryTestCase
         $inbox = $journal->owner()->inboxCalled('Owner');
 
         return RouteCall::recorded('chat-send', ['01JPAGEREQUESTINBOX0000000' => $inbox->id])
-            ->reply(PostChatMessageCommand::class, strtolower((string) Str::ulid()))
+            ->reply(PostChatMessageCommand::class, RecordIdentity::read(new Message()->getMorphClass(), strtolower((string) Str::ulid())))
             ->expects(PostChatMessageCommand::class, ['inboxId' => $inbox->id, 'body' => 'Hello', 'files' => []]);
     }
 }

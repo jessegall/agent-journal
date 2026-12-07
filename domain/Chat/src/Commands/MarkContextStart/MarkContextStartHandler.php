@@ -11,7 +11,6 @@ use App\Processes\Enums\Tone;
 use App\States\Data\ChangeOrigin;
 use App\States\Data\FactAddress;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
@@ -24,6 +23,7 @@ use Domain\Chat\Enums\CardWidth;
 use Domain\Chat\Enums\StateMark;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Resolvers\ChatResolver;
+use Domain\Chat\Resolvers\Scopes\AttachedToScope;
 use Generator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
@@ -45,7 +45,7 @@ final readonly class MarkContextStartHandler extends ChatCommandHandler
 
         #[Resolve(Resolve::COLLECTION)]
         #[Scoped([
-            new PredicateScope('attachedTo', new Bind('agent')),
+            new AttachedToScope('agent'),
             new PredicateScope('conversations'),
             new PredicateScope('oldestUpTo', self::CHAT_LIMIT),
         ])]

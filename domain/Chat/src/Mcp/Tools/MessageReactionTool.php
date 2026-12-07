@@ -7,6 +7,7 @@ namespace Domain\Chat\Mcp\Tools;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\MessageWriteTool;
+use App\Support\Data\RecordIdentity;
 use Domain\Chat\Commands\React\ReactCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -46,6 +47,6 @@ final class MessageReactionTool extends MessageWriteTool
      */
     protected function payload(mixed $reply): array
     {
-        return ['message_id' => $reply];
+        return ['message_id' => RecordIdentity::from($reply)->id];
     }
 }

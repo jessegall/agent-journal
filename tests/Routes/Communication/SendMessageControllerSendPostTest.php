@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Routes\Communication;
 
 use App\Messages\Commands\SendMessage\SendMessageCommand;
+use App\Messages\Models\Message;
+use App\Support\Data\RecordIdentity;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -28,7 +30,7 @@ final class SendMessageControllerSendPostTest extends GuardedRouteEntryTestCase
                 'body' => 'Hello',
                 'request_key' => 'send-1',
             ])
-            ->reply(SendMessageCommand::class, (string) Str::ulid())
+            ->reply(SendMessageCommand::class, RecordIdentity::read(new Message()->getMorphClass(), strtolower((string) Str::ulid())))
             ->expects(SendMessageCommand::class, [
                 'inboxId' => $inbox->id,
                 'body' => 'Hello',

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Mcp;
 
+use App\Messages\Models\Message;
+use App\Support\Data\RecordIdentity;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\React\ReactCommand;
 use Domain\Chat\Mcp\Tools\MessageReactionTool;
@@ -34,7 +36,7 @@ final class MessageReactionToolTest extends McpToolEntryTestCase
 
         return ToolCall::by($start)
             ->arguments(['message_id' => $message->id, 'emoji' => '👍', 'request_key' => 'react-1'])
-            ->reply(ReactCommand::class, Str::ulid())
+            ->reply(ReactCommand::class, RecordIdentity::read(new Message()->getMorphClass(), strtolower((string) Str::ulid())))
             ->expects(ReactCommand::class, ['messageId' => $message->id, 'emoji' => '👍']);
     }
 }

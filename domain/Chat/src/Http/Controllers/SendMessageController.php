@@ -25,7 +25,7 @@ final readonly class SendMessageController
         PageActionResponder $responses,
         RequestKey $requestKey,
     ): RedirectResponse {
-        $messageId = $commands->run(new PostChatMessageCommand(
+        $message = $commands->run(new PostChatMessageCommand(
             $input->inboxId,
             $input->body,
             $input->targetMessageNumber,
@@ -33,6 +33,6 @@ final readonly class SendMessageController
             $input->editorSaveVersion,
         ))->get();
 
-        return $responses->backWith('chatSendReceipt', ['key' => $requestKey->key(), 'messageId' => $messageId]);
+        return $responses->backWith('chatSendReceipt', ['key' => $requestKey->key(), 'messageId' => $message->id]);
     }
 }

@@ -6,6 +6,8 @@ namespace Tests\Mcp;
 
 use App\Mcp\Tools\MessageSendTool;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
+use App\Messages\Models\Message;
+use App\Support\Data\RecordIdentity;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
@@ -26,7 +28,7 @@ final class MessageSendToolTest extends McpToolEntryTestCase
 
         return ToolCall::by($start)
             ->arguments(['inbox_id' => $inbox->id, 'body' => 'Half way.', 'request_key' => 'send-1'])
-            ->reply(SendMessageCommand::class, Str::ulid())
+            ->reply(SendMessageCommand::class, RecordIdentity::read(new Message()->getMorphClass(), strtolower((string) Str::ulid())))
             ->expects(SendMessageCommand::class, ['inboxId' => $inbox->id, 'body' => 'Half way.']);
     }
 }

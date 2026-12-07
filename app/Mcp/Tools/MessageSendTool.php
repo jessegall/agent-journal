@@ -8,6 +8,7 @@ use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\Command;
 use App\Mcp\Support\ToolArgumentSet;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
+use App\Support\Data\RecordIdentity;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -43,8 +44,8 @@ final class MessageSendTool extends MessageWriteTool
         );
     }
 
-    protected function payload(mixed $messageId): array
+    protected function payload(mixed $message): array
     {
-        return ['message_id' => $messageId];
+        return ['message_id' => RecordIdentity::from($message)->id];
     }
 }
