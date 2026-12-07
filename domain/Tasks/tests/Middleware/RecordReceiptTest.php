@@ -7,7 +7,7 @@ namespace Domain\Tasks\Tests\Middleware;
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
-use App\Assignments\Commands\AssignRecord\AssignRecordCommand;
+use App\Assignments\Commands\Assign\AssignCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\RequestKeyMissing;
 use App\Bus\Middleware\RecordReceipt;
@@ -99,7 +99,7 @@ final class RecordReceiptTest extends TestCase
         $this->prepareCommandReceipt();
         $task = Task::factory()->create(['title' => 'Keyed']);
         $bus = $this->app->make(CommandBus::class);
-        $command = new AssignRecordCommand($task->assignmentIdentity(), AssigneeIdentity::of($this->start->agent));
+        $command = new AssignCommand(AssigneeIdentity::of($this->start->agent), $task->assignmentIdentity());
 
         $first = $bus->run($command)->get();
         $repeat = $bus->run($command)->get();
@@ -265,6 +265,7 @@ final class RecordReceiptTest extends TestCase
 
         $start = $this->journal->signedStart('Main agent', 'agent');
         $this->journal->actAsAgentIds($start->agent->id, $start->session->id);
+        $this->app->make(RequestKey::class)->set(self::KEY_OWNERRECEIPT);
         $this->app->make(CommandBus::class)->run(new WriteNoteCommand('agent'));
 
         $this->assertSame(2, $this->recordCount());

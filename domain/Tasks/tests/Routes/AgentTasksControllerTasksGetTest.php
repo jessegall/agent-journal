@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Routes;
 
-use App\Assignments\Commands\AssignRecord\AssignRecordCommand;
+use App\Assignments\Commands\Assign\AssignCommand;
 use App\Http\Layouts\Agents\AgentsPageLayout;
 use App\Http\Requests\Agents\AgentsRequest;
 use App\Support\Data\RecordIdentity;
@@ -101,7 +101,7 @@ final class AgentTasksControllerTasksGetTest extends GuardedRouteEntryTestCase
     {
         $holder = $this->journal->agentCalled($agent)->assigneeIdentity();
 
-        $this->journal->asOwner(new AssignRecordCommand($task, $holder));
+        $this->journal->asOwner(new AssignCommand($holder, $task));
     }
 
     /**

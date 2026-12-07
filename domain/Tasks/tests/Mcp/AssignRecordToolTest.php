@@ -6,7 +6,7 @@ namespace Domain\Tasks\Tests\Mcp;
 
 use App\Actors\ActorReference;
 use App\Assignments\AssignmentOutcome;
-use App\Assignments\Commands\AssignRecord\AssignRecordCommand;
+use App\Assignments\Commands\Assign\AssignCommand;
 use App\Assignments\Enums\AssignmentOutcomeType;
 use App\Mcp\Tools\AssignRecordTool;
 use App\Support\Assign\AssigneeIdentity;
@@ -42,12 +42,12 @@ final class AssignRecordToolTest extends McpToolEntryTestCase
         return ToolCall::by($start)
             ->forModel($task)
             ->arguments(['recipient' => ['type' => 'agent', 'id' => $builder->agent->id], 'request_key' => 'assign-1'])
-            ->reply(AssignRecordCommand::class, new AssignmentResult(
+            ->reply(AssignCommand::class, new AssignmentResult(
                 [new AssignmentOutcome($record, null, AssignmentOutcomeType::Changed)],
                 [],
             ))
-            ->expects(AssignRecordCommand::class, [
-                'record' => $record,
+            ->expects(AssignCommand::class, [
+                'selection' => $record,
                 'recipient' => AssigneeIdentity::ofActorReference(ActorReference::of($builder->agent)),
             ]);
     }

@@ -6,7 +6,7 @@ namespace Domain\Tasks\Tests\Routes\Assignments;
 
 use App\Actors\ActorReference;
 use App\Assignments\AssignmentOutcome;
-use App\Assignments\Commands\ReassignRecord\ReassignRecordCommand;
+use App\Assignments\Commands\Reassign\ReassignCommand;
 use App\Assignments\Enums\AssignmentOutcomeType;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssignmentReference;
@@ -52,12 +52,12 @@ final class ReassignRecordControllerReassignPostTest extends GuardedRouteEntryTe
                 'recipientType' => 'agent',
                 'recipientId' => $reviewer->agent->id,
             ])
-            ->reply(ReassignRecordCommand::class, new AssignmentResult(
+            ->reply(ReassignCommand::class, new AssignmentResult(
                 [new AssignmentOutcome($record, null, AssignmentOutcomeType::Changed)],
                 [],
             ))
-            ->expects(ReassignRecordCommand::class, [
-                'record' => $record,
+            ->expects(ReassignCommand::class, [
+                'selection' => $record,
                 'expected' => new AssignmentReference(
                     $assignmentId,
                     new AssigneeIdentity('agent', $builder->agent->id),

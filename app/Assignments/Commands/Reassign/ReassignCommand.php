@@ -2,10 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Assignments\Commands\ReassignRecord;
+namespace App\Assignments\Commands\Reassign;
 
 use App\Agents\Enums\AccessType;
 use App\Assignments\AssignmentCommand;
+use App\Assignments\AssignmentGroup;
 use App\Assignments\Policies\AssignmentPolicy;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\ReadsOneSnapshot;
@@ -16,19 +17,19 @@ use App\Support\AssignmentResult;
 use App\Support\Data\RecordIdentity;
 
 /**
- * Moves one record from the holder the caller saw to another, in one repeatable-read transaction. Admission reads the
- * assignable record and resolves the next holder before locking the assignment.
+ * Moves one record, or a group whose root is held as the caller saw it, from that holder to another, in one
+ * repeatable-read transaction. Admission resolves the next holder before locking the assignment.
  *
  * @extends AssignmentCommand<AssignmentResult>
  */
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
 #[Authorize(AssignmentPolicy::class, AccessType::Edit)]
-final readonly class ReassignRecordCommand extends AssignmentCommand
+final readonly class ReassignCommand extends AssignmentCommand
 {
     public function __construct(
-        public RecordIdentity $record,
         public AssignmentReference $expected,
         public AssigneeIdentity $recipient,
+        public RecordIdentity|AssignmentGroup $selection,
     ) {}
 }

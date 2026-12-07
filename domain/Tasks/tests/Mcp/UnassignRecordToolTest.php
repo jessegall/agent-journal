@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Mcp;
 
 use App\Assignments\AssignmentOutcome;
-use App\Assignments\Commands\UnassignRecord\UnassignRecordCommand;
+use App\Assignments\Commands\Unassign\UnassignCommand;
 use App\Assignments\Enums\AssignmentOutcomeType;
 use App\Mcp\Tools\UnassignRecordTool;
 use App\Support\AssignmentResult;
@@ -47,10 +47,10 @@ final class UnassignRecordToolTest extends McpToolEntryTestCase
                 ],
                 'request_key' => 'unassign-1',
             ])
-            ->reply(UnassignRecordCommand::class, new AssignmentResult(
+            ->reply(UnassignCommand::class, new AssignmentResult(
                 [new AssignmentOutcome($record, null, AssignmentOutcomeType::Changed)],
                 [],
             ))
-            ->expects(UnassignRecordCommand::class, ['record' => $record]);
+            ->expects(UnassignCommand::class, ['selection' => $record]);
     }
 }

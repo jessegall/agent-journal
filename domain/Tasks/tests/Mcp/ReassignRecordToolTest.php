@@ -6,7 +6,7 @@ namespace Domain\Tasks\Tests\Mcp;
 
 use App\Actors\ActorReference;
 use App\Assignments\AssignmentOutcome;
-use App\Assignments\Commands\ReassignRecord\ReassignRecordCommand;
+use App\Assignments\Commands\Reassign\ReassignCommand;
 use App\Assignments\Enums\AssignmentOutcomeType;
 use App\Mcp\Tools\ReassignRecordTool;
 use App\Support\Assign\AssigneeIdentity;
@@ -51,12 +51,12 @@ final class ReassignRecordToolTest extends McpToolEntryTestCase
                 'recipient' => ['type' => 'agent', 'id' => $second->agent->id],
                 'request_key' => 'reassign-1',
             ])
-            ->reply(ReassignRecordCommand::class, new AssignmentResult(
+            ->reply(ReassignCommand::class, new AssignmentResult(
                 [new AssignmentOutcome($record, null, AssignmentOutcomeType::Changed)],
                 [],
             ))
-            ->expects(ReassignRecordCommand::class, [
-                'record' => $record,
+            ->expects(ReassignCommand::class, [
+                'selection' => $record,
                 'recipient' => AssigneeIdentity::ofActorReference(ActorReference::of($second->agent)),
             ]);
     }

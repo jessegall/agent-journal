@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Assignments\Commands\Reassign;
+
+use App\Assignments\Commands\Support\AssignmentCommandHandler;
+use App\Assignments\Enums\AssignmentReason;
+use App\Bus\Attributes\Atomic;
+use App\Bus\Results\AfterCommit;
+use App\Support\AssignmentResult;
+use App\Support\Data\RecordIdentity;
+use Generator;
+
+/**
+ * Gives a record, or a group whose root is held as the caller saw it, to another holder; unchanged when that holder
+ * has it already.
+ */
+#[Atomic]
+final readonly class ReassignHandler extends AssignmentCommandHandler
+{
+    /**
+     * @return Generator<int, AfterCommit, mixed, AssignmentResult>
+     */
+    public function handle(ReassignCommand $command): Generator
+    {
+        $this->transaction->assertOpen();
+
+        $change = $this->reassigned($command);
+        $fact = self::changeFact($command->actor(), AssignmentReason::Reassigned, $change);
+
+        if ($fact->isDefined()) {
+            yield $fact->get()->afterCommit();
+        }
+
+        return $change;
+    }
+
+    /**
+     * The change of moving the selection to the command's holder.
+     */
+    private function reassigned(ReassignCommand $command): AssignmentResult
+    {
+        $selection = $command->selection;
+
+        if ($selection instanceof RecordIdentity) {
+            $admitted = $this->admitted($selection, $command->recipient, $command->actor());
+
+            return $this->replaced($admitted, $command->expected)->forRequest($admitted->request());
+        }
+
+        [$group, $finished] = $this->expectedGroup($selection, $command->expected);
+        $admitted = $this->admitted($group->root, $command->recipient, $command->actor());
+        $change = $this->groupGiven($group, $finished, $admitted->resolved);
+
+        return $change->forRequest($admitted->request());
+    }
+}

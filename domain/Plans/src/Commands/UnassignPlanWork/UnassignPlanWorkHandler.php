@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\UnassignPlanWork;
 
-use App\Assignments\Commands\UnassignGroup\UnassignGroupCommand;
+use App\Assignments\Commands\Unassign\UnassignCommand;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Support\AssignmentResult;
@@ -23,12 +23,12 @@ final readonly class UnassignPlanWorkHandler extends PlanCommandHandler
     ) {}
 
     /**
-     * @return Generator<int, UnassignGroupCommand, mixed, AssignmentResult>
+     * @return Generator<int, UnassignCommand, mixed, AssignmentResult>
      */
     public function handle(UnassignPlanWorkCommand $command): Generator
     {
         $group = $this->groups->for($command->root);
 
-        return yield from Child::result(new UnassignGroupCommand($command->expectedRoot, $group));
+        return yield from Child::result(new UnassignCommand($command->expectedRoot, $group));
     }
 }

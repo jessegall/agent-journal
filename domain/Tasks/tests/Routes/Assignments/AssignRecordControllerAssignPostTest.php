@@ -6,7 +6,7 @@ namespace Domain\Tasks\Tests\Routes\Assignments;
 
 use App\Actors\ActorReference;
 use App\Assignments\AssignmentOutcome;
-use App\Assignments\Commands\AssignRecord\AssignRecordCommand;
+use App\Assignments\Commands\Assign\AssignCommand;
 use App\Assignments\Enums\AssignmentOutcomeType;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\AssignmentResult;
@@ -45,12 +45,12 @@ final class AssignRecordControllerAssignPostTest extends GuardedRouteEntryTestCa
                 'recipientType' => 'agent',
                 'recipientId' => $builder->agent->id,
             ])
-            ->reply(AssignRecordCommand::class, new AssignmentResult(
+            ->reply(AssignCommand::class, new AssignmentResult(
                 [new AssignmentOutcome($record, null, AssignmentOutcomeType::Changed)],
                 [],
             ))
-            ->expects(AssignRecordCommand::class, [
-                'record' => $record,
+            ->expects(AssignCommand::class, [
+                'selection' => $record,
                 'recipient' => AssigneeIdentity::ofActorReference(ActorReference::of($builder->agent)),
             ]);
     }

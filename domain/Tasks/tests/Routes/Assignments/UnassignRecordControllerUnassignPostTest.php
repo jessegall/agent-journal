@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Routes\Assignments;
 
 use App\Assignments\AssignmentOutcome;
-use App\Assignments\Commands\UnassignRecord\UnassignRecordCommand;
+use App\Assignments\Commands\Unassign\UnassignCommand;
 use App\Assignments\Enums\AssignmentOutcomeType;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssignmentReference;
@@ -48,12 +48,12 @@ final class UnassignRecordControllerUnassignPostTest extends GuardedRouteEntryTe
                 'holderType' => 'agent',
                 'holderId' => $builder->agent->id,
             ])
-            ->reply(UnassignRecordCommand::class, new AssignmentResult(
+            ->reply(UnassignCommand::class, new AssignmentResult(
                 [new AssignmentOutcome($record, null, AssignmentOutcomeType::Changed)],
                 [],
             ))
-            ->expects(UnassignRecordCommand::class, [
-                'record' => $record,
+            ->expects(UnassignCommand::class, [
+                'selection' => $record,
                 'expected' => new AssignmentReference(
                     $assignmentId,
                     new AssigneeIdentity('agent', $builder->agent->id),

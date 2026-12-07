@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Assignments\Commands\Unassign;
+
+use App\Assignments\Commands\Support\AssignmentCommandHandler;
+use App\Assignments\Enums\AssignmentReason;
+use App\Bus\Attributes\Atomic;
+use App\Bus\Results\AfterCommit;
+use App\Support\AssignmentResult;
+use App\Support\Data\RecordIdentity;
+use Generator;
+
+/**
+ * Takes a record, or a group whose root is held as the caller saw it, from its holder; unchanged when nobody holds it.
+ */
+#[Atomic]
+final readonly class UnassignHandler extends AssignmentCommandHandler
+{
+    /**
+     * @return Generator<int, AfterCommit, mixed, AssignmentResult>
+     */
+    public function handle(UnassignCommand $command): Generator
+    {
+        $this->transaction->assertOpen();
+
+        $change = $this->unassigned($command);
+        $fact = self::changeFact($command->actor(), AssignmentReason::Unassigned, $change);
+
+        if ($fact->isDefined()) {
+            yield $fact->get()->afterCommit();
+        }
+
+        return $change;
+    }
+
+    /**
+     * The change of taking the selection from its holder.
+     */
+    private function unassigned(UnassignCommand $command): AssignmentResult
+    {
+        $selection = $command->selection;
+
+        if ($selection instanceof RecordIdentity) {
+            return $this->taken($selection, $command->expected);
+        }
+
+        [$group, $finished] = $this->expectedGroup($selection, $command->expected);
+
+        return $this->groupCleared($group, $finished);
+    }
+}

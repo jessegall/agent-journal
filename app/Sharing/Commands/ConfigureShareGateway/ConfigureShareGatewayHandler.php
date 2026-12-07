@@ -7,7 +7,7 @@ namespace App\Sharing\Commands\ConfigureShareGateway;
 use App\Bus\Attributes\Atomic;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Sharing\Commands\RecordShareAudit\RecordShareAuditCommand;
-use App\Sharing\Commands\SetDefaultShareGateway\SetDefaultShareGatewayCommand;
+use App\Sharing\Commands\Support\MovesGatewayDefault;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Exceptions\GatewaySecretRefused;
@@ -18,8 +18,13 @@ use App\Sharing\Support\Gateways\Data\GatewayConfigurationPin;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewaySecretStore;
 use App\Sharing\Support\ShareGatewayRegistry;
+use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
+use Illuminate\Support\Collection;
 
 /**
  * Checks the registered gateway and that every named secret is stored, then under the installation lock
@@ -29,12 +34,21 @@ use Generator;
 #[Atomic]
 final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
 {
+    use MovesGatewayDefault;
+
+    /**
+     * @param  ShareGatewayConfigurationResolver<Collection<int, ShareGatewayConfiguration>>  $previousDefaults
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
         #[Resolver]
         private ShareGatewayConfigurationResolver $configuration,
+
+        #[Resolve(Resolve::COLLECTION), Lock]
+        #[Scoped([new PredicateScope('markedDefault')])]
+        private ShareGatewayConfigurationResolver $previousDefaults,
 
         // ----------[ Dependencies ]----------
 
@@ -44,7 +58,7 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
     ) {}
 
     /**
-     * @return Generator<int, SetDefaultShareGatewayCommand|RecordShareAuditCommand, null, GatewayConfiguration>
+     * @return Generator<int, RecordShareAuditCommand, null, GatewayConfiguration>
      */
     public function handle(ConfigureShareGatewayCommand $command): Generator
     {
@@ -53,9 +67,7 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
         $configuration = $this->newConfiguration($command);
 
         if ($command->makesDefault) {
-            yield new SetDefaultShareGatewayCommand($configuration->id);
-
-            $configuration->refresh();
+            $this->moveDefault($configuration, $this->previousDefaults->resolve());
         }
 
         yield new RecordShareAuditCommand(ShareAuditType::GatewayChanged, 'configured');
