@@ -5,15 +5,16 @@ declare(strict_types=1);
 namespace App\Http\Middleware\Support;
 
 use App\Access\Contracts\AuthoritySource;
-use App\Access\Contracts\JournalAdmission;
 use App\Access\Dtos\InboxMemberAuthority;
 use App\Access\Dtos\OwnerAuthority;
+use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Http\Exceptions\JournalAccessRefused;
 use App\Inboxes\Contracts\InboxMemberRouteRegistry;
 use Closure;
+use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -24,7 +25,7 @@ use Symfony\Component\HttpFoundation\Response;
 final readonly class AuthenticateUser
 {
     public function __construct(
-        private JournalAdmission $admission,
+        private Gate $gate,
         private InboxMemberRouteRegistry $memberRoutes,
         private CurrentActorSetter $actors,
     ) {}
@@ -58,11 +59,11 @@ final readonly class AuthenticateUser
      */
     private function authorityOf(Actor $user, Request $request): AuthoritySource
     {
-        if ($this->admission->admits($user)) {
+        if ($this->gate->forUser($user)->allows('useJournal', User::class)) {
             return new OwnerAuthority('the web sign-in');
         }
 
-        if (! $this->admission->admitsToInboxes($user) || ! $this->isMemberRoute($request)) {
+        if (! $this->gate->forUser($user)->allows('useInboxes', User::class) || ! $this->isMemberRoute($request)) {
             throw JournalAccessRefused::forUser();
         }
 

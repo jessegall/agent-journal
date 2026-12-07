@@ -6,10 +6,10 @@ namespace App\Access;
 
 use App\Access\Contracts\Authorizer;
 use App\Access\Contracts\AuthorizerProvider;
-use App\Access\Contracts\JournalAdmission;
 use App\Access\Dtos\InboxMemberAuthority;
 use App\Access\Dtos\OwnerAuthority;
 use App\Access\Exceptions\ActorNotAllowed;
+use App\Access\Models\User;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\CurrentActor;
 use App\Inboxes\Contracts\InboxMemberPolicyRegistry as InboxMemberPolicyRegistryContract;
@@ -22,7 +22,6 @@ use Illuminate\Contracts\Auth\Access\Gate;
 final readonly class OwnerAuthorizerProvider implements AuthorizerProvider
 {
     public function __construct(
-        private JournalAdmission $admission,
         private CurrentActor $actors,
         private InboxMemberPolicyRegistryContract $memberPolicies,
         private Gate $gate,
@@ -59,7 +58,7 @@ final readonly class OwnerAuthorizerProvider implements AuthorizerProvider
             return true;
         }
 
-        return ! $authority instanceof InboxMemberAuthority && $this->admission->admits($actor);
+        return ! $authority instanceof InboxMemberAuthority && $this->gate->forUser($actor)->allows('useJournal', User::class);
     }
 
     /**
@@ -67,11 +66,11 @@ final readonly class OwnerAuthorizerProvider implements AuthorizerProvider
      */
     public function forTarget(Actor $target): Authorizer
     {
-        if ($this->admission->admits($target)) {
+        if ($this->gate->forUser($target)->allows('useJournal', User::class)) {
             return new UnrestrictedAuthorizer();
         }
 
-        if ($this->admission->admitsToInboxes($target)) {
+        if ($this->gate->forUser($target)->allows('useInboxes', User::class)) {
             return new InboxMemberAuthorizer($this->memberPolicies, $this->gate);
         }
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Machinery\Problems;
 
-use App\Access\Contracts\JournalAdmission;
+use App\Access\AccessConfiguration;
 use App\Actors\ActorReference;
 use App\Inboxes\Contracts\ProblemHandoff;
 use Domain\Chat\ChatDomain;
@@ -43,7 +43,7 @@ final class ProblemHelpTest extends TestCase
         parent::setUp();
 
         $this->journal->installProfiles()->owner()->idleAgent('Agent 2', 'agent')->idleAgent('Agent 3', 'agent');
-        $this->owner = $this->app->make(JournalAdmission::class)->owner();
+        $this->owner = $this->app->make(AccessConfiguration::class)->owner();
     }
 
     public function test_the_agents_with_their_state_and_session(): void

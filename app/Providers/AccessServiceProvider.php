@@ -9,11 +9,9 @@ use App\Access\Actions\CreateNewUser;
 use App\Access\Actions\ResetUserPassword;
 use App\Access\AdmittedAudience;
 use App\Access\Contracts\AuthorizerProviderRegistry;
-use App\Access\Contracts\JournalAdmission as JournalAdmissionContract;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Dtos\PolicyDefinition;
 use App\Access\InboxMemberRouteRegistry;
-use App\Access\JournalAdmission;
 use App\Access\Models\Passkey;
 use App\Access\Models\User;
 use App\Access\OwnerAuthorizerProvider;
@@ -48,7 +46,6 @@ class AccessServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->bind(JournalAdmissionContract::class, JournalAdmission::class);
         $this->app->bind(AdmittedRecipientsContract::class, AdmittedAudience::class);
         $this->app->singleton(InboxMemberRoutesContract::class, InboxMemberRouteRegistry::class);
         $this->app->bind(LogoutResponse::class, SignOutResponse::class);

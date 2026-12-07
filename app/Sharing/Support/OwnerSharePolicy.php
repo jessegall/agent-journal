@@ -4,31 +4,32 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support;
 
-use App\Access\Contracts\JournalAdmission;
 use App\Access\Contracts\SharePolicy;
+use App\Access\Models\User;
 use App\Actors\Contracts\Actor;
 use App\Messages\Contracts\AdmittedAudience;
 use App\Sharing\Exceptions\UnknownShareRecordType;
 use App\Sharing\Models\Share;
 use App\Sharing\Support\Share\ShareRecordRegistry;
 use App\Support\Data\RecordIdentity;
+use Illuminate\Contracts\Auth\Access\Gate;
 
 /**
- * Sharing's authority: the current configured owner, as Core's journal admission names them, manages every
+ * Sharing's authority: the current configured owner, as the user policy names them, manages every
  * share, and a share's grant holds only while the user who granted it is still that owner. Whether a record may be
  * disclosed is asked of the record's own provider.
  */
 final readonly class OwnerSharePolicy implements SharePolicy
 {
     public function __construct(
-        private JournalAdmission $admission,
+        private Gate $gate,
         private AdmittedAudience $recipients,
         private ShareRecordRegistry $records,
     ) {}
 
     public function canEdit(Actor $actor): bool
     {
-        return $this->admission->admits($actor);
+        return $this->gate->forUser($actor)->allows('useJournal', User::class);
     }
 
     /**

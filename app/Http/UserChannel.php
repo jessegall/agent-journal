@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http;
 
-use App\Access\Contracts\JournalAdmission;
+use App\Access\Models\User;
 use App\Actors\Contracts\Actor;
+use Illuminate\Contracts\Auth\Access\Gate;
 
 /**
  * The private channel of one user: only that signed-in user joins it, and only while Access lets them use the
@@ -15,7 +16,7 @@ final readonly class UserChannel
 {
     public const string PATTERN = 'journal.user.{userId}';
 
-    public function __construct(private JournalAdmission $admission) {}
+    public function __construct(private Gate $gate) {}
 
     public static function nameFor(string $userId): string
     {
@@ -25,6 +26,6 @@ final readonly class UserChannel
     public function join(Actor $user, string $userId): bool
     {
         return (string) $user->actorId() === $userId
-            && ($this->admission->admits($user) || $this->admission->admitsToInboxes($user));
+            && $this->gate->forUser($user)->any(['useJournal', 'useInboxes'], User::class);
     }
 }

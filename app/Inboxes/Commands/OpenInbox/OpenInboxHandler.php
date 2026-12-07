@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Inboxes\Commands\OpenInbox;
 
-use App\Access\Contracts\JournalAdmission;
+use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorRepository;
 use App\Actors\Enums\ActorAbility;
@@ -22,6 +22,7 @@ use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
 use App\Support\Time\Contracts\ServerClock;
+use Illuminate\Contracts\Auth\Access\Gate;
 use PhpOption\Option;
 
 // ----------[ Scopes ]----------
@@ -47,7 +48,7 @@ final readonly class OpenInboxHandler implements CommandHandler
         // ----------[ Dependencies ]----------
 
         private ActorRepository $actors,
-        private JournalAdmission $admission,
+        private Gate $gate,
         private ServerClock $clock,
 
     ) {}
@@ -112,7 +113,7 @@ final readonly class OpenInboxHandler implements CommandHandler
      */
     private function assertAdmitted(ActorReference $member): void
     {
-        if (ActorAbility::UsesInboxInBrowser->isHeldBy($member) && ! $this->admission->admitsToInboxes($member)) {
+        if (ActorAbility::UsesInboxInBrowser->isHeldBy($member) && $this->gate->forUser($member)->denies('useInboxes', User::class)) {
             throw InvalidInboxMemberGroup::unknownMember($member->text());
         }
     }

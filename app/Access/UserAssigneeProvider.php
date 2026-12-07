@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Access;
 
-use App\Access\Contracts\JournalAdmission;
 use App\Access\Models\User;
 use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Contracts\Assignee;
@@ -17,6 +16,7 @@ use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssigneeName;
 use App\Support\IdListPage;
 use App\Support\Resolver\Attributes\Resolver;
+use Illuminate\Contracts\Auth\Access\Gate;
 use PhpOption\Option;
 
 /**
@@ -35,7 +35,7 @@ final readonly class UserAssigneeProvider implements AssigneeProvider
         // ----------[ Dependencies ]----------
 
         private CurrentActor $actors,
-        private JournalAdmission $admission,
+        private Gate $gate,
         private AdmittedAudience $recipients,
 
     ) {}
@@ -71,7 +71,7 @@ final readonly class UserAssigneeProvider implements AssigneeProvider
     {
         $unavailable = AssigneeUnavailable::forActor($recipient);
 
-        return $user->filter($this->admission->admits(...))->getOrThrow($unavailable);
+        return $user->filter($this->usesJournal(...))->getOrThrow($unavailable);
     }
 
     /**
@@ -142,5 +142,13 @@ final readonly class UserAssigneeProvider implements AssigneeProvider
         sort($ids);
 
         return $ids;
+    }
+
+    /**
+     * Whether the user is the owner who uses the journal.
+     */
+    private function usesJournal(User $user): bool
+    {
+        return $this->gate->forUser($user)->allows('useJournal', User::class);
     }
 }

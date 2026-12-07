@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Unit\Projects;
 
 use App\Access\Contracts\AuthoritySource;
-use App\Access\Contracts\JournalAdmission;
 use App\Access\Dtos\InboxMemberAuthority;
 use App\Access\Dtos\OwnerAuthority;
 use App\Access\Dtos\TrustedEntryAuthority;
@@ -158,7 +157,7 @@ final class CurrentProjectTest extends TestCase
         $this->assertEquals(ProjectSelection::of(self::PROJECT_A), $store->selection());
     }
 
-    public function test_a_user_the_admission_admits_is_an_owner(): void
+    public function test_a_user_who_uses_the_journal_is_an_owner(): void
     {
         $this->admitsUser = true;
         $store = $this->store();
@@ -178,7 +177,7 @@ final class CurrentProjectTest extends TestCase
         $this->assertEquals(ProjectSelection::none(), $store->selection());
     }
 
-    public function test_a_user_the_admission_refuses_reads_none(): void
+    public function test_a_user_the_user_policy_refuses_reads_none(): void
     {
         $store = $this->store();
         $this->actors->set(ActorReference::forUser(self::USER), $this->createStub(AuthoritySource::class));
@@ -201,10 +200,7 @@ final class CurrentProjectTest extends TestCase
 
     private function store(): CurrentProject
     {
-        $admission = $this->createStub(JournalAdmission::class);
-        $admission->method('admits')->willReturnCallback(fn (): bool => $this->admitsUser);
-
-        return $this->currentProject($this->actors, $this->agentProjects(), $admission);
+        return $this->currentProject($this->actors, $this->agentProjects(), $this->admitsUser);
     }
 
     private function agentProjects(): AgentProjects

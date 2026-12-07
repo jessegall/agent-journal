@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Engine;
 
-use App\Access\Contracts\JournalAdmission;
 use App\Access\Dtos\FrameGrant;
 use App\Actors\ActorReference;
 use App\Actors\ActorStore;
@@ -71,7 +70,6 @@ final class EngineAccessTest extends TestCase
         return new EngineAccess($this->currentProject(
             new ActorStore(),
             $this->createStub(AgentProjects::class),
-            $this->createStub(JournalAdmission::class),
         ));
     }
 
