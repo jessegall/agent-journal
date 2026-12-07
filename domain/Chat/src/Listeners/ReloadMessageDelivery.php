@@ -9,15 +9,10 @@ use App\Bus\Contracts\Events\Listener;
 use App\Messages\Events\MessageDeliveryChanged;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
+use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\ChatMessage;
-use Domain\Chat\Resolvers\ChatMessageResolver;
+use Domain\Chat\Resolvers\ChatResolver;
 use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(ChatMessage::class, new PredicateScope('forMessage', new Bind('messageId')))]
 
 // ----------[ Attributes ]----------
 
@@ -30,20 +25,21 @@ use PhpOption\Option;
 final readonly class ReloadMessageDelivery implements Listener
 {
     /**
-     * @param  ChatMessageResolver<Option<ChatMessage>>  $message
+     * @param  ChatResolver<Option<Chat>>  $chat
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Optional]
-        private ChatMessageResolver $message,
+        #[Optional, Bind('inboxId')]
+        private ChatResolver $chat,
 
     ) {}
 
     public function handle(MessageDeliveryChanged $event): void
     {
-        $entry = $this->message->resolve();
+        $chat = $this->chat->resolve();
+        $entry = $chat->flatMap(static fn (Chat $held) => $held->entryOfMessage($event->messageId));
         $entry->forAll(static fn (ChatMessage $held) => $held->reload());
     }
 }

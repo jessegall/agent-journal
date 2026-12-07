@@ -10,7 +10,6 @@ use App\Http\LiveEventList;
 use App\Http\Requests\Scripts\ProfileScriptRequest;
 use App\Http\Responses\ScrolledList;
 use App\Resolvers\Inboxes\InboxResolver;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Data\ChatItemsPageData;
 use Domain\Chat\Data\ChatScrollScopeData;
 use Domain\Chat\Data\ChatScrollScopesData;
@@ -25,7 +24,6 @@ use Domain\Chat\Http\Pages\Chat\Resolvers\ChatHistoryResolver;
 use Domain\Chat\Http\Pages\Chat\Resolvers\DockCardsResolver;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Requests\ChatScrollRequest;
-use Domain\Chat\Resolvers\ChatMessageResolver;
 use Domain\Chat\Resolvers\ChatResolver;
 use Domain\Chat\Support\Docking\DockPageReader;
 use Inertia\Inertia;
@@ -35,13 +33,6 @@ use Inertia\ScrollProp;
 final readonly class ChatScrollReader
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ChatMessageResolver $message,
-
-        // ----------[ Dependencies ]----------
 
         private CurrentActor $actors,
         private ChatRequest $chat,
@@ -171,7 +162,7 @@ final readonly class ChatScrollReader
         $boundary = $position->entryId ?? $anchor;
 
         if ($boundary !== null
-            && ! $this->message->isInInbox($descriptor->inboxId, $boundary)->resolve()) {
+            && ! ChatResolver::one($descriptor->inboxId)->resolve()->hasChatMessage($boundary)) {
             return $this->failure(ScrollReadStatus::Expired);
         }
 

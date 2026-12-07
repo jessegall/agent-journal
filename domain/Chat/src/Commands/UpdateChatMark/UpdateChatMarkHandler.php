@@ -9,7 +9,6 @@ use App\Bus\Contracts\ContinuesGracefully;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Commands\DockActivitySource\DockActivitySourceCommand;
@@ -19,11 +18,8 @@ use Domain\Chat\Dtos\MarkChange;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Models\ActivityMark;
 use Domain\Chat\Models\Chat;
-use Domain\Chat\Models\ChatMessage;
-use Domain\Chat\Resolvers\ChatMessageResolver;
 use Domain\Chat\Resolvers\ChatResolver;
 use Domain\Chat\Resolvers\Scopes\AttachedToScope;
-use Domain\Chat\Resolvers\Scopes\SourceScope;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Generator;
 use PhpOption\None;
@@ -31,8 +27,6 @@ use PhpOption\Option;
 use PhpOption\Some;
 
 // ----------[ Scopes ]----------
-
-#[Scoped(ChatMessage::class, new SourceScope())]
 
 #[Scoped(Chat::class, new AttachedToScope(new Bind('change.address.recipient')))]
 
@@ -49,7 +43,6 @@ final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements
 {
     /**
      * @param  ChatResolver<Chat>  $chat
-     * @param  ChatMessageResolver<Option<ChatMessage>>  $message
      */
     public function __construct(
 
@@ -57,9 +50,6 @@ final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements
 
         #[Lock]
         private ChatResolver $chat,
-
-        #[Optional]
-        private ChatMessageResolver $message,
 
     ) {}
 
@@ -100,7 +90,8 @@ final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements
      */
     private function refreshes(MarkChange $change): bool
     {
-        $entry = $this->message->resolve();
+        $holder = ChatResolver::showingSource($change->source)->optional()->resolve();
+        $entry = $holder->flatMap(static fn (Chat $chat) => $chat->entryOfSource($change->source));
 
         if ($entry->isDefined() && $entry->get()->inbox_id === $change->chatId()) {
             $entry->get()->reload();

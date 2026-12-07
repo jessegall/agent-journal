@@ -5,41 +5,28 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\CreateChatMessage;
 
 use App\Messages\Exceptions\InboxUnavailable;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use App\Support\ServerClock;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
+use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\ChatMessage;
-use Domain\Chat\Resolvers\ChatMessageResolver;
-use Domain\Chat\Resolvers\Scopes\SourceScope;
-use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(ChatMessage::class, new SourceScope())]
+use Domain\Chat\Resolvers\ChatResolver;
 
 /**
  * Records a record in the inbox's chat once: the entry it has already is answered, and a new one goes after the
- * inbox's latest entry. A record that already shows in another inbox is refused.
+ * chat's latest entry under the chat's lock. A record that already shows in another chat is refused.
  */
 final readonly class CreateChatMessageHandler extends ChatCommandHandler
 {
     /**
-     * @param  ChatMessageResolver<Option<ChatMessage>>  $message
-     * @param  ChatMessageResolver<Option<ChatMessage>>  $latestMessage
+     * @param  ChatResolver<Chat>  $chat
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Optional]
-        private ChatMessageResolver $message,
-
-        #[Optional, Lock, Scoped([new PredicateScope('newestInInbox', new Bind('inboxId'))])]
-        private ChatMessageResolver $latestMessage,
+        #[Lock]
+        private ChatResolver $chat,
 
         // ----------[ Dependencies ]----------
 
@@ -52,25 +39,34 @@ final readonly class CreateChatMessageHandler extends ChatCommandHandler
      */
     public function handle(CreateChatMessageCommand $command): ChatMessage
     {
-        $recorded = $this->message->resolve();
-        $inboxId = $command->inboxId;
+        $chat = $this->chat->resolve();
+        $holder = ChatResolver::showingSource($command->source)->optional()->resolve();
 
-        if ($recorded->isDefined()) {
-            $recorded->get()->assertInInbox($inboxId);
-
-            return $recorded->get();
+        if ($holder->isDefined()) {
+            return $this->recorded($holder->get(), $command);
         }
 
         $now = $this->clock->now();
-        $latest = $this->latestMessage->resolve();
 
-        return ChatMessage::create(
-            $inboxId,
+        return $chat->createChatMessage(
             $command->source,
             $command->type,
             $command->author,
             $now,
-            $latest,
+            $chat->newestEntry(),
         );
+    }
+
+    /**
+     * The entry the source has already, refused when it shows in another chat.
+     *
+     * @throws InboxUnavailable
+     */
+    private function recorded(Chat $holder, CreateChatMessageCommand $command): ChatMessage
+    {
+        $entry = $holder->entryOfSource($command->source)->get();
+        $entry->assertInInbox($command->inboxId);
+
+        return $entry;
     }
 }
