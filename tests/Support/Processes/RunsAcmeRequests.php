@@ -27,7 +27,6 @@ use App\Shell\Commands\ProveReader\ProveReaderCommand;
 use App\Shell\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
 use App\Shell\Commands\SettleSample\SettleSampleCommand;
 use App\Shell\Commands\StartSample\StartSampleCommand;
-use App\Shell\Data\ApprovalReceipt;
 use App\Shell\Data\ProposalReceipt;
 use App\Shell\Data\ReaderApproval;
 use App\Shell\Data\ReaderDefinition;
@@ -158,7 +157,7 @@ trait RunsAcmeRequests
         return ShellRequest::query()->findOrFail($this->requestId);
     }
 
-    private function approvePair(): ApprovalReceipt
+    private function approvePair(): void
     {
         $passed = $this->sample(0, self::PASSED_OUTPUT, isRead: true);
         $results = $this->sample(1, self::RESULTS_OUTPUT, isRead: true);
@@ -169,9 +168,9 @@ trait RunsAcmeRequests
         )->get();
         $approval = new OwnerApproval(1, 0, [new ReaderApproval($reader, $proof)], 'proven');
 
-        return $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(
+        $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(
             new ApproveRuleProposalCommand(RuleProposal::query()->sole()->id, $approval),
-        )->get();
+        );
     }
 
     private function normalRun(int $status, string $output, RunMode $mode = RunMode::Normal): SegmentRun

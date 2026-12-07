@@ -23,6 +23,7 @@ final class ReviseRuleProposalPageControllerReviseProposalPostTest extends Guard
     {
         $journal->owner();
         $proposal = $this->openAcmeRequest();
+        $journal->actAs('Owner');
         $proposed = AcmeDeclaration::proposedVerify();
         $declaration = RuleDeclarationFixture::text('revise-1', $proposed);
 
