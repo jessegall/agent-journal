@@ -704,6 +704,18 @@ final class AgentSession extends JournalModel implements RootModel
     }
 
     /**
+     * The agent's live session: its newest running one.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function liveForAgent(Builder $query, string $agentId): void
+    {
+        $newest = self::query()->runningFor($agentId)->newestFirst()->limit(1)->select('id');
+        $query->whereIn('id', $newest);
+    }
+
+    /**
      * The running sessions of one agent.
      *
      * @param  Builder<self>  $query

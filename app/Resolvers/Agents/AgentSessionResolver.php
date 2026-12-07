@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Agents;
 
-use App\Sessions\Models\SessionTurn;
 use App\Actors\PresenceWindow;
 use App\Agents\Models\AgentSession;
 use App\Agents\Resources\AgentSessionResource;
 use App\Profiles\ProfileKey;
+use App\Sessions\Models\SessionTurn;
 use App\States\Data\StackTarget;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
@@ -42,7 +42,6 @@ use PhpOption\Option;
  * @method AgentSessionResolver departingIds()
  * @method AgentSessionResolver historyFor(string $agentId)
  * @method AgentSessionResolver liveResourceFor(string $agentId)
- * @method AgentSessionResolver liveForAgentWithId(string $agentId, string $sessionId)
  * @method AgentSessionResolver latestForAgents(array $ids)
  * @method AgentSessionResolver runningAgentIds(list $ids)
  * @method AgentSessionResolver withTokenAndAgent(string $sessionId)
@@ -276,33 +275,6 @@ class AgentSessionResolver extends ModelResolver
         }
 
         return $session->asResource();
-    }
-
-    /**
-     * The agent's most recent running session when it is this session, or null.
-     *
-     * @return AgentSessionResolver<AgentSession|null>
-     */
-    protected static function scopeLiveForAgentWithId(string $agentId, string $sessionId): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readLiveForAgentWithId($query, $agentId, $sessionId));
-    }
-
-    /**
-     * @param  JournalBuilder<AgentSession>  $query
-     */
-    private static function readLiveForAgentWithId(
-        JournalBuilder $query,
-        string $agentId,
-        string $sessionId,
-    ): AgentSession|null {
-        $live = $query->runningFor($agentId)->newestFirst()->first();
-
-        if ($live?->id === $sessionId) {
-            return $live;
-        }
-
-        return null;
     }
 
     /**

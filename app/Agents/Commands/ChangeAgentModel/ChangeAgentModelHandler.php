@@ -7,22 +7,36 @@ namespace App\Agents\Commands\ChangeAgentModel;
 use App\Agents\Commands\RestartAgent\RestartAgentCommand;
 use App\Agents\Enums\RestartSetting;
 use App\Agents\Exceptions\SessionSettingRefused;
+use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\CommandRefusal;
 use App\Drivers\DriverService;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
+use PhpOption\Option;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(AgentSession::class, new PredicateScope('liveForAgent', new Bind('agentId')))]
+
+// ----------[ Attributes ]----------
 
 #[Atomic]
 final readonly class ChangeAgentModelHandler implements CommandHandler
 {
+    /**
+     * @param  AgentSessionResolver<Option<AgentSession>>  $session
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
+        #[Optional, Bind]
         private AgentSessionResolver $session,
 
         // ----------[ Dependencies ]----------
@@ -41,11 +55,13 @@ final readonly class ChangeAgentModelHandler implements CommandHandler
      */
     public function handle(ChangeAgentModelCommand $command): Generator
     {
-        $session = $this->session->liveForAgentWithId($command->agentId, $command->sessionId)->resolve();
+        $live = $this->session->resolve();
 
-        if ($session === null) {
+        if ($live->isEmpty()) {
             throw SessionSettingRefused::sessionEnded($command->sessionId);
         }
+
+        $session = $live->get();
 
         $driver = $this->drivers->get($session->driver_key);
         $driver->assertChangeableByJournal();
