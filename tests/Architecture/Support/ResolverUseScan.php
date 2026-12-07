@@ -1,0 +1,126 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use PhpParser\Node;
+use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
+use PhpParser\Node\Stmt\ClassLike;
+use PhpParser\Node\Stmt\Do_;
+use PhpParser\Node\Stmt\Expression;
+use PhpParser\Node\Stmt\For_;
+use PhpParser\Node\Stmt\Foreach_;
+use PhpParser\Node\Stmt\While_;
+use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
+
+/**
+ * Every read through a resolver that goes wrong: a resolve() whose result is thrown away, and a read a static
+ * resolver call starts inside a loop, one query for each pass. ResolverUseTest reads it.
+ *
+ * @implements FileScan<array{line: int, class: string, shape: string}>
+ */
+final readonly class ResolverUseScan implements FileScan
+{
+    public const string UNCONSUMED = 'unconsumed-resolve';
+
+    public const string READ_IN_LOOP = 'read-in-loop';
+
+    private const array READS = ['resolve', 'exists'];
+
+    public function key(): string
+    {
+        return 'resolver-use-1';
+    }
+
+    public function resultsIn(ParsedFile $file): array
+    {
+        $findings = [];
+
+        foreach (new NodeFinder()->findInstanceOf($file->statements, ClassLike::class) as $class) {
+            if ($class->namespacedName === null) {
+                continue;
+            }
+
+            $name = $class->namespacedName->toString();
+            $findings = [...$findings, ...self::unconsumedIn($class, $name), ...self::loopReadsIn($class, $name)];
+        }
+
+        return $findings;
+    }
+
+    /**
+     * @return list<array{line: int, class: string, shape: string}>
+     */
+    private static function unconsumedIn(ClassLike $class, string $name): array
+    {
+        $statements = new NodeFinder()->findInstanceOf($class->stmts, Expression::class);
+        $discarded = array_filter($statements, static fn (Expression $statement) => self::isRead($statement->expr, ['resolve']));
+
+        return array_values(array_map(static fn (Expression $statement) => self::findingAt($statement, $name, self::UNCONSUMED), $discarded));
+    }
+
+    /**
+     * @return list<array{line: int, class: string, shape: string}>
+     */
+    private static function loopReadsIn(ClassLike $class, string $name): array
+    {
+        $findings = [];
+
+        foreach (new NodeFinder()->find($class->stmts, self::isLoop(...)) as $loop) {
+            foreach (new NodeFinder()->find([$loop], self::isStaticResolverRead(...)) as $read) {
+                $findings[] = self::findingAt($read, $name, self::READ_IN_LOOP);
+            }
+        }
+
+        return $findings;
+    }
+
+    private static function isLoop(Node $node): bool
+    {
+        return $node instanceof Foreach_ || $node instanceof For_ || $node instanceof While_ || $node instanceof Do_;
+    }
+
+    /**
+     * Whether the node reads records through a chain that starts at a static call on a resolver class.
+     */
+    private static function isStaticResolverRead(Node $node): bool
+    {
+        if (! $node instanceof Expr || ! self::isRead($node, self::READS)) {
+            return false;
+        }
+
+        $root = $node;
+
+        while ($root instanceof MethodCall) {
+            $root = $root->var;
+        }
+
+        return $root instanceof StaticCall && $root->class instanceof Name && str_ends_with($root->class->toString(), 'Resolver');
+    }
+
+    /**
+     * @param  list<string>  $reads
+     */
+    private static function isRead(Expr $expression, array $reads): bool
+    {
+        return $expression instanceof MethodCall
+            && $expression->name instanceof Identifier
+            && in_array($expression->name->toString(), $reads, true)
+            && $expression->args === [];
+    }
+
+    /**
+     * @return array{line: int, class: string, shape: string}
+     */
+    private static function findingAt(Node $node, string $class, string $shape): array
+    {
+        return ['line' => $node->getStartLine(), 'class' => $class, 'shape' => $shape];
+    }
+}

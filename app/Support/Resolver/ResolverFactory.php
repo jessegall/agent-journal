@@ -115,6 +115,30 @@ final class ResolverFactory
     }
 
     /**
+     * The name of the class's constructor parameter that reads one record of the model, or of a model that extends it;
+     * none when the class reads no single record of it.
+     *
+     * @param  class-string  $class
+     * @param  class-string<Model>  $model
+     * @return Option<string>
+     */
+    public static function recordReaderOf(string $class, string $model): Option
+    {
+        $constructor = Reflector::of($class)->constructor();
+
+        foreach ($constructor->map(static fn (ReflectedMethod $made) => $made->parameters())->getOrElse([]) as $parameter) {
+            $target = self::readerTargetOf($parameter);
+            $readsOne = self::delegateNamedBy($parameter) === ModelResolver::ONE;
+
+            if ($readsOne && $target->isDefined() && Reflector::matchesType($target->get()::modelClass(), $model)) {
+                return Some::create($parameter->name());
+            }
+        }
+
+        return None::create();
+    }
+
+    /**
      * Checks the scopes a class declares for its resolvers before any of it runs: each against the target that reads
      * with it, and each entry value path against the values its entry can hold.
      *
