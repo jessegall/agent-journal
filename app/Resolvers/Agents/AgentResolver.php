@@ -13,7 +13,6 @@ use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use PhpOption\None;
 use PhpOption\Option;
@@ -65,44 +64,6 @@ class AgentResolver extends ModelResolver
     public static function collection(string ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
-
-    /**
-     * The most children of one agent a read lists.
-     */
-    private const int CHILD_LIMIT = 100;
-
-    /**
-     * The parent's listed children, oldest first, with their own listed children counted.
-     *
-     * @return AgentResolver<list<Agent>>
-     */
-    public static function listedChildrenFor(Agent $parent): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readListedChildrenFor($query, $parent));
-    }
-
-    /**
-     * @param  JournalBuilder<Agent>  $query
-     * @return list<Agent>
-     */
-    private static function readListedChildrenFor(JournalBuilder $query, Agent $parent): array
-    {
-        $children = $query->childrenOf([$parent->id])->notDeleted()
-            ->withCount(['children' => self::shownChildren(...)])
-            ->byCreatedAt()->limit(self::CHILD_LIMIT)->get();
-
-        return array_values($children->all());
-    }
-
-    /**
-     * The children a list counts: those not deleted.
-     *
-     * @param  Builder<Agent>  $query
-     */
-    private static function shownChildren(Builder $query): void
-    {
-        $query->notDeleted();
     }
 
     /**

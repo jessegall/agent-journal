@@ -855,6 +855,31 @@ class Agent extends JournalModel implements
     }
 
     /**
+     * The parent's children that are not deleted, oldest first, as many as a subagent list shows, each with its own
+     * children that are not deleted counted.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function listedChildrenOf(Builder $query, string $agentId): void
+    {
+        $query->childrenOf([$agentId])->notDeleted()
+            ->withCount(['children' => self::countedChildren(...)])
+            ->byCreatedAt()
+            ->limit(self::SUBAGENT_LIST_MAXIMUM);
+    }
+
+    /**
+     * The children a subagent list counts: those not deleted.
+     *
+     * @param  Builder<self>  $query
+     */
+    private static function countedChildren(Builder $query): void
+    {
+        $query->notDeleted();
+    }
+
+    /**
      * The agent's subagents that are not deleted, last worked first, as many as its subagent list shows, with what
      * each list item draws.
      *

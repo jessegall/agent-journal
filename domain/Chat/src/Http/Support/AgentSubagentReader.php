@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Support;
 
 use App\Agents\Models\Agent;
-use App\Resolvers\Agents\AgentResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Resolvers\Agents\ListedChildResolver;
 use Domain\Chat\Data\SubagentData;
 use Domain\Chat\Data\SubagentsData;
 use Domain\Chat\Support\ChatAgentReader;
@@ -19,11 +18,6 @@ final readonly class AgentSubagentReader
 {
     public function __construct(
 
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private AgentResolver $agent,
-
         // ----------[ Dependencies ]----------
 
         private ChatAgentReader $agents,
@@ -33,10 +27,9 @@ final readonly class AgentSubagentReader
     public function of(string $agentId): SubagentsData
     {
         $this->agents->visibleAgent($agentId);
-        $parent = AgentResolver::one($agentId)->resolve();
         $childCounts = [];
 
-        foreach ($this->agent->listedChildrenFor($parent)->resolve() as $child) {
+        foreach (ListedChildResolver::of($agentId)->resolve() as $child) {
             $childCounts[$child->id] = $child->children_count;
         }
 

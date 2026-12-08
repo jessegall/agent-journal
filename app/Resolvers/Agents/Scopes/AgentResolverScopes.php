@@ -56,6 +56,12 @@ trait AgentResolverScopes
      * Reads agentId (string) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
+    public const Closure LISTED_CHILDREN_OF = self::scopeListedChildrenOf(...);
+
+    /**
+     * Reads agentId (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure SUBAGENT_LIST_OF = self::scopeSubagentListOf(...);
 
     public const Closure NOT_DELETED = self::scopeNotDeleted(...);
@@ -193,6 +199,14 @@ trait AgentResolverScopes
     public static function scopeChildrenOf(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, array $parentIds) => $query->childrenOf($parentIds), $input->parentIds);
+    }
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeListedChildrenOf(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, string $agentId) => $query->listedChildrenOf($agentId), $input->agentId);
     }
 
     /**
