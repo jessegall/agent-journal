@@ -20,11 +20,7 @@ use PhpOption\Option;
 final class StartProjectIdResolver extends PageDataResolver
 {
     public function __construct(
-
-        // ----------[ Dependencies ]----------
-
         private readonly CurrentProject $project,
-
     ) {}
 
     protected function resolveValue(): string|null

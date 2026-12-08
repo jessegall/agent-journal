@@ -27,14 +27,8 @@ final readonly class PlanOutline
     public const int TASKS_PER_PAGE = 50;
 
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        // ----------[ Dependencies ]----------
-
         private TaskVisibility $tasks,
         private TaskDependencyRepository $waits,
-
     ) {}
 
     /**

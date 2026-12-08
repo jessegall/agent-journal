@@ -26,13 +26,9 @@ final readonly class ReportReader implements ReportReaderContract
     private const string KEY = 'report_id';
 
     public function __construct(
-
-        // ----------[ Dependencies ]----------
-
         private ContinuationCodecContract $continuations,
         private PublicationChunker $chunks,
         private PublicationPageReader $pages,
-
     ) {}
 
     public function report(int|string $id, ToolArgumentSet $arguments): ToolResult

@@ -17,11 +17,7 @@ use Domain\Scripts\Data\ScriptSource;
 final readonly class ProfileDraftReader
 {
     public function __construct(
-
-        // ----------[ Dependencies ]----------
-
         private ScriptCheckerContract $checks,
-
     ) {}
 
     public function draft(StartProfileKey $profile): ProfileDraftData

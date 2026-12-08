@@ -26,7 +26,12 @@ final class ResolverConstructorTest extends TestCase
         $found = ScanCache::findingsInFolders(new ResolverConstructorScan(), [base_path(self::FIXTURES)]);
         $files = array_map(basename(...), array_keys(array_filter($found)));
 
-        $this->assertSame(['UnformattedBindHandler.php', 'UnformattedIdScopeHandler.php', 'UnformattedNoteHandler.php'], $files);
+        $this->assertSame([
+            'UnformattedBindHandler.php',
+            'UnformattedEmptyDividersHandler.php',
+            'UnformattedIdScopeHandler.php',
+            'UnformattedNoteHandler.php',
+        ], $files);
     }
 
     public function test_a_scope_that_keeps_records_by_bound_ids_becomes_a_bind(): void

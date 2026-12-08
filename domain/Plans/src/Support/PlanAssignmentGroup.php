@@ -25,13 +25,7 @@ use PhpOption\Option;
 final readonly class PlanAssignmentGroup
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        // ----------[ Dependencies ]----------
-
         private TaskAssignmentRepository $tasks,
-
     ) {}
 
     public function for(RecordIdentity $root): AssignmentGroup

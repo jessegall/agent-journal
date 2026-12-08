@@ -24,15 +24,9 @@ final readonly class SaveShellRuleHandler implements CommandHandler
     use InteractsWithBus;
 
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        // ----------[ Dependencies ]----------
-
         private ProposalCheck $checks,
         private SelectedProject $projects,
         private ShellRuleProposalService $proposals,
-
     ) {}
 
     /**

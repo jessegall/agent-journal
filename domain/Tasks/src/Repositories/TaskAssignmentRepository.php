@@ -22,11 +22,7 @@ use Illuminate\Container\Attributes\Scoped;
 final readonly class TaskAssignmentRepository implements TaskAssignmentResolverContract
 {
     public function __construct(
-
-        // ----------[ Dependencies ]----------
-
         private CurrentActor $actors,
-
     ) {}
 
     /**

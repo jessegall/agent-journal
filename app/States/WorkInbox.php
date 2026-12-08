@@ -20,11 +20,7 @@ final readonly class WorkInbox
     use ReadsTargetStacks;
 
     public function __construct(
-
-        // ----------[ Dependencies ]----------
-
         private StackRestorer $restorer,
-
     ) {}
 
     public function addressOf(StackTarget $target): FactAddress|null

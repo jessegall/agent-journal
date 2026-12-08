@@ -41,9 +41,6 @@ final readonly class ProjectFolderService
     private const string EXPORT = '/export';
 
     public function __construct(
-
-        // ----------[ Dependencies ]----------
-
         private ProjectExportCatalogue $exports,
         private DockerService $docker,
         #[Config('project-exports.manager_dockerfile')]
@@ -52,7 +49,6 @@ final readonly class ProjectFolderService
         private int $seconds,
         #[Config('journal.docker.journal_address')]
         private string $journalAddress,
-
     ) {}
 
     /**

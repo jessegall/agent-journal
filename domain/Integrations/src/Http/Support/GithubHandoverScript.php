@@ -18,13 +18,9 @@ use SensitiveParameter;
 final readonly class GithubHandoverScript
 {
     public function __construct(
-
-        // ----------[ Dependencies ]----------
-
         private Factory $views,
         private UrlGenerator $urls,
         private OneTimeCode $codes,
-
     ) {}
 
     /**

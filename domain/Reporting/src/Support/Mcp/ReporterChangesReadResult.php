@@ -24,13 +24,9 @@ final readonly class ReporterChangesReadResult
     public const int PER_PAGE = 50;
 
     public function __construct(
-
-        // ----------[ Dependencies ]----------
-
         private CurrentActor $actor,
         private ChangeFeed $feed,
         private NumberedPageReader $pages,
-
     ) {}
 
     /**

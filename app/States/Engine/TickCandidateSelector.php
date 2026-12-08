@@ -34,12 +34,8 @@ final class TickCandidateSelector
     private ScanProgress $progress;
 
     public function __construct(
-
-        // ----------[ Dependencies ]----------
-
         private readonly StateTypeCatalogue $types,
         private readonly StateBuilder $builder,
-
     ) {
         $this->progress = ScanProgress::start();
     }

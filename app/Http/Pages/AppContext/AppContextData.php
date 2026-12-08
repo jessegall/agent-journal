@@ -104,13 +104,8 @@ final class AppContextData extends Data
      * @param  Option<CurrentUser>  $user
      */
     public function __construct(
-        // ----------[ Input ]----------
-
         #[Hidden]
         public readonly Request $request,
-
-        // ----------[ Dependencies ]----------
-
         #[Hidden, FromContainer(SettingsRepository::class)]
         public readonly SettingsRepository $settings,
         #[Hidden, FromContainer(CoreSettingCatalogue::class)]

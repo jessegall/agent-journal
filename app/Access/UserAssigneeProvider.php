@@ -25,13 +25,9 @@ use PhpOption\Option;
 final readonly class UserAssigneeProvider implements AssigneeProvider
 {
     public function __construct(
-
-        // ----------[ Dependencies ]----------
-
         private CurrentActor $actors,
         private Gate $gate,
         private AdmittedAudience $recipients,
-
     ) {}
 
     /**

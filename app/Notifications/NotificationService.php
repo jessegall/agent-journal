@@ -22,12 +22,8 @@ final readonly class NotificationService
     public const int RECEIPTS_PER_TARGET_LIMIT = 50;
 
     public function __construct(
-
-        // ----------[ Dependencies ]----------
-
         private NotificationReceiptService $receipts,
         private NotificationScopeKeyFactory $scopes,
-
     ) {}
 
     /**

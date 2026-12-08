@@ -11,13 +11,7 @@ use App\Support\Time\Contracts\ServerClock;
 final readonly class RecordUserHeartbeatHandler implements CommandHandler
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        // ----------[ Dependencies ]----------
-
         private ServerClock $clock,
-
     ) {}
 
     public function handle(RecordUserHeartbeatCommand $command): void

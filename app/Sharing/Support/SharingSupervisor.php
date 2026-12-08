@@ -40,16 +40,10 @@ final class SharingSupervisor
     public readonly string $runId;
 
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        // ----------[ Dependencies ]----------
-
         private readonly JournalCommandDispatcher $dispatchers,
         private readonly ShareGatewayRegistry $gateways,
         private readonly LoggerInterface $log,
         private readonly Transaction $transaction,
-
     ) {
         $this->runId = Str::ulid()->toBase32();
     }

@@ -103,8 +103,12 @@ final class ResolverConstructorFormat
 
         $constructor = self::constructorIn($file);
 
-        if ($constructor === null || self::resolversOf($constructor) === []) {
+        if ($constructor === null) {
             return $file->code;
+        }
+
+        if (self::resolversOf($constructor) === []) {
+            return self::withoutParameterDividers($file->code, $constructor);
         }
 
         $code = self::withParameters($file->code, $constructor);
@@ -500,6 +504,34 @@ final class ResolverConstructorFormat
         }
 
         return $attributes;
+    }
+
+    /**
+     * The code with the dividers taken out of a constructor that holds no resolver, its parameters one to a line.
+     */
+    private static function withoutParameterDividers(string $code, ClassMethod $constructor): string
+    {
+        if ($constructor->params === []) {
+            return $code;
+        }
+
+        $first = $constructor->params[0];
+        $last = $constructor->params[count($constructor->params) - 1];
+        $open = (int) strrpos(substr($code, 0, $first->getStartFilePos()), '(') + 1;
+        $close = (int) strpos($code, ')', $last->getEndFilePos());
+        $parameters = substr($code, $open, $close - $open);
+
+        if (! str_contains($parameters, self::RESOLVERS) && ! str_contains($parameters, self::DEPENDENCIES)) {
+            return $code;
+        }
+
+        $lines = [];
+
+        foreach ($constructor->params as $parameter) {
+            array_push($lines, ...self::dependencyLines($code, $parameter));
+        }
+
+        return substr($code, 0, $open)."\n".implode("\n", $lines)."\n    ".substr($code, $close);
     }
 
     /**

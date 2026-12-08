@@ -21,14 +21,8 @@ use Illuminate\Contracts\Filesystem\Factory;
 final readonly class ActivityProjection
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        // ----------[ Dependencies ]----------
-
         private Factory $disks,
         private StoredOutput $output,
-
     ) {}
 
     /**

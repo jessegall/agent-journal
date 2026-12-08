@@ -46,16 +46,12 @@ final readonly class ReadShareHandler extends SharingCommandHandler
     private const int CHILDREN_PAGE = 50;
 
     public function __construct(
-
-        // ----------[ Dependencies ]----------
-
         private CurrentTransaction $currentTransaction,
         private ReadPermitIssuer $permits,
         private AdmittedAudience $recipients,
         private ShareRecordRegistry $records,
         private ShareCursorSigner $cursors,
         private ReadMeter $meter,
-
     ) {}
 
     /**

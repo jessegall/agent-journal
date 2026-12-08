@@ -20,11 +20,7 @@ use PhpOption\Option;
 final readonly class ShareLinkReader
 {
     public function __construct(
-
-        // ----------[ Dependencies ]----------
-
         private Gate $gate,
-
     ) {}
 
     /**

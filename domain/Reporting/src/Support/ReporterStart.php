@@ -32,15 +32,11 @@ final readonly class ReporterStart
     public const string AGENT_NAME = 'Reporter';
 
     public function __construct(
-
-        // ----------[ Dependencies ]----------
-
         private ReporterConfiguration $settings,
         private SettingsRepository $values,
         private AccountList $accounts,
         private DriverService $drivers,
         private ServerClock $clock,
-
     ) {}
 
     /**

@@ -27,13 +27,9 @@ final readonly class StoredSkillWriter
     public const string EVERYONE = '{"type":"everyone","version":1}';
 
     public function __construct(
-
-        // ----------[ Dependencies ]----------
-
         private CurrentActor $actors,
         private ConditionTree $conditions,
         private CanonicalRenderer $renderer,
-
     ) {}
 
     public function author(): ActorReference

@@ -26,12 +26,8 @@ use Spatie\LaravelData\Optional;
 final readonly class NotificationChangeReader
 {
     public function __construct(
-
-        // ----------[ Dependencies ]----------
-
         private NotificationScopeKeyFactory $scopes,
         private NotificationFeed $feed,
-
     ) {}
 
     /**

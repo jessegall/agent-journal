@@ -19,14 +19,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 final readonly class RunSnapshotReader
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        // ----------[ Dependencies ]----------
-
         private ActivityProjection $activity,
         private ResultReceiptGate $receipts,
-
     ) {}
 
     /**

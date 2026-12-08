@@ -28,13 +28,9 @@ use Illuminate\Contracts\Routing\UrlGenerator;
 final readonly class ProfileSettingsService
 {
     public function __construct(
-
-        // ----------[ Dependencies ]----------
-
         private DriverService $drivers,
         private PolicyCatalogue $policies,
         private UrlGenerator $urls,
-
     ) {}
 
     public function editorFor(Profile $profile): ProfileSettingsEditorData

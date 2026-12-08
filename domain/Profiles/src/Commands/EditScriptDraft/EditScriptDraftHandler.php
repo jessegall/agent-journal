@@ -49,6 +49,7 @@ final readonly class EditScriptDraftHandler extends ProfileCommandHandler
     public function handle(EditScriptDraftCommand $command): Generator
     {
         $profile = $this->profile->resolve();
+
         $profileKey = $profile->key->key;
 
         yield new OpenProfileDraftsCommand([$profileKey]);

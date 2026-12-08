@@ -38,15 +38,11 @@ final readonly class StartProcessHandler implements CommandHandler
     use InteractsWithBus;
 
     public function __construct(
-
-        // ----------[ Dependencies ]----------
-
         private CurrentSession $session,
         private RequestKey $requestKey,
         private ShellCommandParser $parser,
         private TreeParser $syntax,
         private AgentTextRenderer $texts,
-
     ) {}
 
     /**

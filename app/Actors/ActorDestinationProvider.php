@@ -20,12 +20,8 @@ use App\Support\Assign\AssigneeIdentity;
 final readonly class ActorDestinationProvider implements DestinationProvider
 {
     public function __construct(
-
-        // ----------[ Dependencies ]----------
-
         private AssignmentProviderRegistry $providers,
         private ActorSource $actors,
-
     ) {}
 
     public function destinationsFor(AssigneeIdentity $requested): AssignmentDestinationContract

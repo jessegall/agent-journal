@@ -20,11 +20,7 @@ use Illuminate\Container\Attributes\Scoped;
 final readonly class TaskProgressCounter implements TaskProgressCounterContract
 {
     public function __construct(
-
-        // ----------[ Dependencies ]----------
-
         private CurrentActor $actors,
-
     ) {}
 
     /**

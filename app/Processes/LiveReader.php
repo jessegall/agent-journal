@@ -33,16 +33,10 @@ final readonly class LiveReader
     public const int SLICE_LIMIT = 64;
 
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        // ----------[ Dependencies ]----------
-
         private ApprovedPairFinder $pairs,
         private StoredOutput $output,
         private RunUpdateSender $updates,
         private LoggerInterface $log,
-
     ) {}
 
     /**

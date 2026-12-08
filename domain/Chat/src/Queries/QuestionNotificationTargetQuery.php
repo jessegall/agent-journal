@@ -22,15 +22,9 @@ final readonly class QuestionNotificationTargetQuery implements NotificationTarg
     private const string CHAT_PAGE = 'chat.show';
 
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        // ----------[ Dependencies ]----------
-
         private DeclaredPageCatalogue $pages,
         private QuestionSummaryReader $questions,
         private CurrentActor $actors,
-
     ) {}
 
     /**

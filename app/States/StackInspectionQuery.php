@@ -21,11 +21,7 @@ final readonly class StackInspectionQuery implements StackInspectionQueryContrac
     use ReadsTargetStacks;
 
     public function __construct(
-
-        // ----------[ Dependencies ]----------
-
         private StackRestorer $restorer,
-
     ) {}
 
     public function forTarget(StackTarget $target): StackInspection

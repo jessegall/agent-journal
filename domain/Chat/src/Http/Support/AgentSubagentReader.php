@@ -17,11 +17,7 @@ use Domain\Chat\Support\ChatAgentReader;
 final readonly class AgentSubagentReader
 {
     public function __construct(
-
-        // ----------[ Dependencies ]----------
-
         private ChatAgentReader $agents,
-
     ) {}
 
     public function of(string $agentId): SubagentsData

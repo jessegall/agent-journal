@@ -29,12 +29,8 @@ use Spatie\LaravelData\Optional;
 final readonly class NotificationFeed
 {
     public function __construct(
-
-        // ----------[ Dependencies ]----------
-
         private NotificationScopeKeyFactory $scopes,
         private NotificationTargetRegistry $targets,
-
     ) {}
 
     /**

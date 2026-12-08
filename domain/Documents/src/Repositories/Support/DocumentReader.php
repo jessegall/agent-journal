@@ -33,13 +33,9 @@ final readonly class DocumentReader implements DocumentReaderContract
     private const int REVISIONS = 8;
 
     public function __construct(
-
-        // ----------[ Dependencies ]----------
-
         private ContinuationCodecContract $continuations,
         private PublicationChunker $chunks,
         private PublicationPageReader $pages,
-
     ) {}
 
     public function document(int|string $id, ToolArgumentSet $arguments): ToolResult

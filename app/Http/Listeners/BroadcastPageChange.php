@@ -28,11 +28,8 @@ use Psr\Log\LoggerInterface;
 final readonly class BroadcastPageChange implements Listener
 {
     public function __construct(
-        // ----------[ Dependencies ]----------
-
         private AdmittedAudience $recipients,
         private LoggerInterface $log,
-
     ) {}
 
     public function handle(ClientUpdate $fact): Generator

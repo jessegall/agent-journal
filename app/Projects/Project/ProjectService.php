@@ -19,13 +19,9 @@ use App\Sessions\Models\SessionProject;
 final readonly class ProjectService
 {
     public function __construct(
-
-        // ----------[ Dependencies ]----------
-
         private ProjectExportCatalogue $exports,
         private ProjectWorktreeService $worktrees,
         private ProjectFolderService $folders,
-
     ) {}
 
     /**

@@ -21,13 +21,9 @@ use PhpOption\Option;
 final readonly class OutputSummaryWriter
 {
     public function __construct(
-
-        // ----------[ Dependencies ]----------
-
         private ResultReceiptGate $receipts,
         private ActiveRuleSet $rules,
         private ApprovedPairFinder $pairs,
-
     ) {}
 
     /**

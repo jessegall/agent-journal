@@ -26,11 +26,7 @@ final readonly class AuthenticateHostMachineFolder
     public const string FOLDER = 'host_machine_folder';
 
     public function __construct(
-
-        // ----------[ Dependencies ]----------
-
         private OneTimeCode $codes,
-
     ) {}
 
     /**

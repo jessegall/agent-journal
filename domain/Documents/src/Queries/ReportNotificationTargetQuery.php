@@ -23,11 +23,7 @@ final readonly class ReportNotificationTargetQuery implements NotificationTarget
     private const string REPORT_PAGE = 'documents.report';
 
     public function __construct(
-
-        // ----------[ Dependencies ]----------
-
         private DeclaredPageCatalogue $pages,
-
     ) {}
 
     public function linksFor(array $ids): array

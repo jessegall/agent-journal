@@ -22,13 +22,9 @@ use Illuminate\Contracts\Bus\Dispatcher;
 final readonly class ProjectWorktreeService
 {
     public function __construct(
-
-        // ----------[ Dependencies ]----------
-
         private ProjectFolderService $folders,
         private ProjectExportCatalogue $exports,
         private Dispatcher $jobs,
-
     ) {}
 
     /**

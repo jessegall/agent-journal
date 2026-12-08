@@ -43,11 +43,7 @@ final readonly class GithubRepositoryReader
     private const int SEARCHED_PAGE_LIMIT = 10;
 
     public function __construct(
-
-        // ----------[ Dependencies ]----------
-
         private GithubCredentialClient $credentials,
-
     ) {}
 
     /**

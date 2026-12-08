@@ -26,11 +26,7 @@ final readonly class UpdateReportHomeSource implements HomeSource
     public const string REPORT_RECORD_TYPE = 'documents.report';
 
     public function __construct(
-
-        // ----------[ Dependencies ]----------
-
         private ReportRepository $reports,
-
     ) {}
 
     public function needs(): array
