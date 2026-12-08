@@ -8,7 +8,6 @@ use App\Installation\Dtos\InstallationFailure;
 use App\Installation\Dtos\InstallationProblemSnapshot;
 use App\Installation\Dtos\InstallationService;
 use App\Installation\Enums\InstallationFaultCode;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Problems\Data\ProblemObservation;
 use Domain\Problems\Data\ProblemSubject;
 use Domain\Problems\Dtos\ProblemCheck;
@@ -16,7 +15,7 @@ use Domain\Problems\Enums\ProblemReason;
 use Domain\Problems\Enums\ProblemSeverity;
 use Domain\Problems\Enums\ProblemType;
 use Domain\Problems\Models\Problem;
-use Domain\Problems\Resolvers\ProblemResolver;
+use Domain\Problems\Resolvers\ActiveProblemKeyResolver;
 
 /**
  * Turns the updater's snapshot into problems: a service the supervisor gave up on is an error with its log command
@@ -30,9 +29,6 @@ final readonly class InstallationProblemScanner
     public function __construct(
 
         // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ProblemResolver $problem,
 
     ) {}
 
@@ -159,7 +155,7 @@ final readonly class InstallationProblemScanner
             return [];
         }
 
-        return $this->problem->activeKeysAmong($keys)->resolve();
+        return ActiveProblemKeyResolver::among($keys)->resolve();
     }
 
     /** @param  array<array-key, mixed>  $keys */

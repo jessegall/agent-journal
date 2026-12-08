@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Fixtures;
 
-use Domain\Integrations\Resolvers\GithubHandoverResolver;
 use App\Http\Handover\OneTimeCode;
-use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Enums\GithubImportStatus;
-use Domain\Integrations\Models\GithubHandover;
+use Domain\Integrations\Enums\IntegrationProvider;
+use Domain\Integrations\Resolvers\WaitingHandoverResolver;
 use Domain\Integrations\Support\IntegrationCredentialStore;
 use Domain\Integrations\Tests\TestCase;
 use Illuminate\Support\Facades\Queue;
@@ -48,7 +47,7 @@ final class IntegrationFixturesTest extends TestCase
         $this->journal->owner()->fixtures(IntegrationFixtureBuilder::class)->githubHandover('Owner');
         $digest = $this->journal->service(OneTimeCode::class)->digestOf(IntegrationFixtureBuilder::HANDOVER_CODE);
 
-        $this->assertTrue(GithubHandoverResolver::isWaitingFor($digest)->resolve());
+        $this->assertTrue(WaitingHandoverResolver::on($digest)->resolve());
     }
 
     public function test_an_arranged_github_import_waits_and_with_a_credential_clones(): void

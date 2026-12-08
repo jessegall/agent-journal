@@ -101,27 +101,4 @@ class ProblemResolver extends ModelResolver
     {
         return $query->active()->hiddenFrom($owner)->count();
     }
-
-    /**
-     * Which of these keys an active problem holds.
-     *
-     * @param  list<string>  $keys
-     * @return ProblemResolver<list<string>>
-     */
-    public static function activeKeysAmong(array $keys): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readActiveKeysAmong($query, $keys));
-    }
-
-    /**
-     * @param  JournalBuilder<Problem>  $query
-     * @param  list<string>  $keys
-     * @return list<string>
-     */
-    private static function readActiveKeysAmong(JournalBuilder $query, array $keys): array
-    {
-        $activeKeys = $query->active()->ofActiveKeys($keys)->pluck('active_key')->all();
-
-        return self::idsOf($activeKeys);
-    }
 }

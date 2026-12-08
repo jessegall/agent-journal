@@ -6,8 +6,7 @@ namespace Domain\Integrations\Http\Support;
 
 use App\Http\Exceptions\ConnectionAddressMissing;
 use App\Http\Handover\OneTimeCode;
-use App\Support\Resolver\Attributes\Resolver;
-use Domain\Integrations\Resolvers\GithubHandoverResolver;
+use Domain\Integrations\Resolvers\WaitingHandoverResolver;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Contracts\View\Factory;
 use SensitiveParameter;
@@ -19,11 +18,6 @@ use SensitiveParameter;
 final readonly class GithubHandoverScript
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private GithubHandoverResolver $handover,
 
         // ----------[ Dependencies ]----------
 
@@ -38,7 +32,9 @@ final readonly class GithubHandoverScript
      */
     public function text(#[SensitiveParameter] string $code): string
     {
-        if (! $this->handover->isWaitingFor($this->codes->digestOf($code))->resolve()) {
+        $digest = $this->codes->digestOf($code);
+
+        if (! WaitingHandoverResolver::on($digest)->resolve()) {
             throw ConnectionAddressMissing::oneTimeCode();
         }
 
