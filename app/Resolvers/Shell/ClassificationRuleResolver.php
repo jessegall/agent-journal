@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Shell;
 
+use App\Models\Support\JournalBuilder;
 use App\Resolvers\Shell\Scopes\ClassificationRuleResolverScopes;
 use App\Shell\Models\ClassificationRule;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -62,5 +64,18 @@ class ClassificationRuleResolver extends ModelResolver
     public static function collection(string|iterable ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
+    }
+
+    /**
+     * The active rules with their active revisions, at most this many.
+     *
+     * @return ScopedRecordSelection<ClassificationRule>
+     */
+    public static function activeWithRevision(int $limit): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->active()
+            ->withActiveRevision()
+            ->limit($limit));
     }
 }

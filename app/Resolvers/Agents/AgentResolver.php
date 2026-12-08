@@ -7,10 +7,12 @@ namespace App\Resolvers\Agents;
 use App\Agents\Models\Agent;
 use App\Models\Support\JournalBuilder;
 use App\Resolvers\Agents\Scopes\AgentResolverScopes;
+use App\Support\IdListPage;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Support\Collection;
 use PhpOption\None;
 use PhpOption\Option;
@@ -84,5 +86,39 @@ class AgentResolver extends ModelResolver
     private static function readNamesById(JournalBuilder $query, array $ids): array
     {
         return $query->whereKey($ids)->limit(count($ids))->pluck('name', 'id')->all();
+    }
+
+    /**
+     * These agents, oldest first.
+     *
+     * @param  list<string>  $ids
+     * @return ScopedRecordSelection<Agent>
+     */
+    public static function oldestFirstAmong(array $ids): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->oldestFirst());
+    }
+
+    /**
+     * The agents not retired on this id page, oldest first.
+     *
+     * @return ScopedRecordSelection<Agent>
+     */
+    public static function unretiredOnPage(IdListPage $page): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->unretired()
+            ->oldestFirst()
+            ->onIdPage($page));
+    }
+
+    /**
+     * The agent when it is not retired.
+     *
+     * @return ScopedRecordSelection<Agent>
+     */
+    public static function unretiredWithId(string $id): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id)->unretired());
     }
 }

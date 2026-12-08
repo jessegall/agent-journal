@@ -9,6 +9,7 @@ use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Resolvers\Scopes\DocumentResolverScopes;
 use Illuminate\Support\Collection;
@@ -97,5 +98,40 @@ class DocumentResolver extends ModelResolver
     public function withCurrentRevision(): static
     {
         return $this->within(self::scopeWithCurrentRevision());
+    }
+
+    /**
+     * These documents with their current revision.
+     *
+     * @param  list<string>  $ids
+     * @return ScopedRecordSelection<Document>
+     */
+    public static function amongWithCurrentRevision(array $ids): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->withCurrentRevision());
+    }
+
+    /**
+     * These documents with their current revision's card.
+     *
+     * @param  list<string>  $ids
+     * @return ScopedRecordSelection<Document>
+     */
+    public static function amongWithRevisionCards(array $ids): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->withCurrentRevisionCard());
+    }
+
+    /**
+     * The published document with this number and its draft.
+     *
+     * @return ScopedRecordSelection<Document>
+     */
+    public static function publishedNumberedWithDraft(int $number): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->sharedPublished()
+            ->withDraft()
+            ->withNumber($number));
     }
 }

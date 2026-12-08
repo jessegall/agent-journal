@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Skills;
 
+use App\Models\Support\JournalBuilder;
 use App\Resolvers\Skills\Scopes\SkillGenerationResolverScopes;
 use App\Skills\Models\SkillGeneration;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -61,5 +63,15 @@ class SkillGenerationResolver extends ModelResolver
     public static function collection(string|iterable ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
+    }
+
+    /**
+     * The newest generation of any state, for status.
+     *
+     * @return ScopedRecordSelection<SkillGeneration>
+     */
+    public static function latest(): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->newestFirst());
     }
 }

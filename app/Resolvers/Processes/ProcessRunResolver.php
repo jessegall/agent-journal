@@ -11,6 +11,8 @@ use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\ScopedRecordSelection;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -120,5 +122,56 @@ class ProcessRunResolver extends ModelResolver
     private static function readIsFullyReadable(JournalBuilder $query, string $runId): bool
     {
         return $query->forActor()->whereKey($runId)->exists();
+    }
+
+    /**
+     * The run with this id whichever actor started it, within the chosen project.
+     *
+     * @return ScopedRecordSelection<ProcessRun>
+     */
+    public static function forAnyoneInProjectWithId(string $runId): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->whereKey($runId));
+    }
+
+    /**
+     * The runs of any actor that sent nothing since the moment, at most the limit.
+     *
+     * @return ScopedRecordSelection<ProcessRun>
+     */
+    public static function silentSince(CarbonImmutable $moment, int $limit): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->acrossActors()
+            ->silentSince($moment)
+            ->limit($limit));
+    }
+
+    /**
+     * The run, of any actor, when it still sent nothing since the moment.
+     *
+     * @return ScopedRecordSelection<ProcessRun>
+     */
+    public static function silentSinceWithId(CarbonImmutable $moment, string $runId): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->acrossActors()
+            ->silentSince($moment)
+            ->whereKey($runId));
+    }
+
+    /**
+     * These runs of any actor, with all their segments.
+     *
+     * @param  list<string>  $ids
+     * @return ScopedRecordSelection<ProcessRun>
+     */
+    public static function withAllSegmentsAmong(array $ids): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->acrossActors()
+            ->withAllSegments()
+            ->whereKey($ids)
+            ->limit(count($ids)));
     }
 }

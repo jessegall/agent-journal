@@ -148,4 +148,30 @@ class SignInAttemptResolver extends ModelResolver
 
         return array_values($attempts->all());
     }
+
+    /**
+     * The SignInAttempt records named liveOfAccount.
+     *
+     * @return ScopedRecordSelection<SignInAttempt>
+     */
+    public static function liveForAccount(string $accountId): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->live()
+            ->ofAccount($accountId)
+            ->newestFirst());
+    }
+
+    /**
+     * The sign-ins the Accounts page shows: the live ones and those that ended in the last minutes, newest first.
+     *
+     * @return ScopedRecordSelection<SignInAttempt>
+     */
+    public static function shown(): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->shown(CarbonImmutable::now())
+            ->newestFirst()
+            ->limit(50));
+    }
 }

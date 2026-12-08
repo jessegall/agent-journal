@@ -78,16 +78,6 @@ class AccountResolver extends ModelResolver
     }
 
     /**
-     * Every account, by label.
-     *
-     * @return ScopedRecordSelection<Account>
-     */
-    public static function listed(): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->byLabel());
-    }
-
-    /**
      * One page of the accounts, by label.
      *
      * @return AccountResolver<LengthAwarePaginator<int, Account>>
@@ -141,5 +131,15 @@ class AccountResolver extends ModelResolver
     private static function readIsKept(JournalBuilder $query, string $accountId): bool
     {
         return $query->withoutGlobalScope(AccountOwnerScope::class)->whereKey($accountId)->exists();
+    }
+
+    /**
+     * Every account, by label.
+     *
+     * @return ScopedRecordSelection<Account>
+     */
+    public static function listed(): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->byLabel());
     }
 }

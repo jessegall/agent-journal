@@ -90,16 +90,6 @@ class RuleResolver extends ModelResolver
     }
 
     /**
-     * Every rule, newest first.
-     *
-     * @return ScopedRecordSelection<Rule>
-     */
-    public static function newestFirst(): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->newestFirst());
-    }
-
-    /**
      * How many rules match the search and statuses.
      *
      * @param  list<RuleStatus>  $statuses
@@ -158,5 +148,40 @@ class RuleResolver extends ModelResolver
     protected static function missing(string $id): Exception
     {
         return RuleMissing::withId($id);
+    }
+
+    /**
+     * One page of the rules that match the search and statuses, newest first.
+     *
+     * @param  list<RuleStatus>  $statuses
+     * @return ScopedRecordSelection<Rule>
+     */
+    public static function listedPage(string $search, array $statuses, int $page, int $size): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->matching($search)
+            ->inStatuses($statuses)
+            ->orderByDesc('id')
+            ->forPage($page, $size));
+    }
+
+    /**
+     * Every rule, newest first.
+     *
+     * @return ScopedRecordSelection<Rule>
+     */
+    public static function newestFirst(): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->newestFirst());
+    }
+
+    /**
+     * The rule with this journal number.
+     *
+     * @return ScopedRecordSelection<Rule>
+     */
+    public static function numbered(int $number): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->numberedInJournal($number));
     }
 }

@@ -9,6 +9,7 @@ use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Documents\Enums\AttentionStatus;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Resolvers\Scopes\ReportResolverScopes;
@@ -144,5 +145,30 @@ class ReportResolver extends ModelResolver
     public function sharedPublished(): static
     {
         return $this->within(self::scopeSharedPublished());
+    }
+
+    /**
+     * The shared and published reports among these, with only the columns their cards show.
+     *
+     * @param  list<string>  $ids
+     * @param  list<string>  $columns
+     * @return ScopedRecordSelection<Report>
+     */
+    public static function sharedPublishedAmongWithColumns(array $ids, array $columns): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->sharedPublished()
+            ->whereKey($ids)
+            ->select($columns));
+    }
+
+    /**
+     * The report with this id when it is shared and published.
+     *
+     * @return ScopedRecordSelection<Report>
+     */
+    public static function sharedPublishedWithId(string $id): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->sharedPublished()->whereKey($id));
     }
 }

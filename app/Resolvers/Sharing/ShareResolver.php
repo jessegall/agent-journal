@@ -7,6 +7,7 @@ namespace App\Resolvers\Sharing;
 use App\Models\Support\JournalBuilder;
 use App\Resolvers\Exceptions\ShareUnavailable;
 use App\Resolvers\Sharing\Scopes\ShareResolverScopes;
+use App\Sharing\Exceptions\ShareProposalUnavailable;
 use App\Sharing\Models\Share;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Delegates\CollectionResolver;
@@ -132,5 +133,18 @@ class ShareResolver extends ModelResolver
     protected static function missing(string $id): Exception
     {
         return ShareUnavailable::for($id);
+    }
+
+    /**
+     * The unexpired proposal of this id, locked until the transaction ends.
+     *
+     * @return ScopedRecordSelection<Share>
+     */
+    public static function proposedWithId(string $id): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->whereKey($id)
+            ->proposedNow())
+            ->refusing(ShareProposalUnavailable::for($id));
     }
 }

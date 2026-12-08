@@ -16,6 +16,7 @@ use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\Scopes\TaskResolverScopes;
 use Exception;
+use Illuminate\Contracts\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -76,17 +77,6 @@ class TaskResolver extends ModelResolver
     }
 
     /**
-     * The task with this id, unlocked; none is refused as missing.
-     *
-     * @return ScopedRecordSelection<Task>
-     */
-    public static function forId(string $id): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id))
-            ->refusing(TaskMissing::forId($id));
-    }
-
-    /**
      * How many tasks finished since the moment.
      *
      * @return TaskResolver<int>
@@ -102,20 +92,6 @@ class TaskResolver extends ModelResolver
     private static function readFinishedCountSince(JournalBuilder $query, CarbonImmutable $since): int
     {
         return $query->finishedSince($since)->count();
-    }
-
-    /**
-     * The tasks that match the search and states, by id.
-     *
-     * @param  list<TaskStatus>  $states
-     * @return ScopedRecordSelection<Task>
-     */
-    public static function listed(string|null $search, array $states): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->matching($search)
-            ->inStates($states)
-            ->orderBy('id'));
     }
 
     /**
@@ -137,5 +113,86 @@ class TaskResolver extends ModelResolver
     private static function readExistingIdsAmong(JournalBuilder $query, array $ids): array
     {
         return array_values(array_map(strval(...), $query->whereKey($ids)->pluck('id')->all()));
+    }
+
+    /**
+     * The task with this id, unlocked; none is refused as missing.
+     *
+     * @return ScopedRecordSelection<Task>
+     */
+    public static function forId(string $id): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id))
+            ->refusing(TaskMissing::forId($id));
+    }
+
+    /**
+     * The tasks that match the search and states, by id.
+     *
+     * @param  list<TaskStatus>  $states
+     * @return ScopedRecordSelection<Task>
+     */
+    public static function listed(string|null $search, array $states): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->matching($search)
+            ->inStates($states)
+            ->orderBy('id'));
+    }
+
+    /**
+     * The tasks the subquery selects that match the search and states, by id.
+     *
+     * @param  list<TaskStatus>  $states
+     * @return ScopedRecordSelection<Task>
+     */
+    public static function listedAmong(QueryBuilder $ids, string|null $search, array $states): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->amongSelectedIds($ids)
+            ->matching($search)
+            ->inStates($states)
+            ->orderBy('id'));
+    }
+
+    /**
+     * These held tasks that match the search and states, by id.
+     *
+     * @param  list<string>  $ids
+     * @param  list<TaskStatus>  $states
+     * @return ScopedRecordSelection<Task>
+     */
+    public static function listedHeld(array $ids, string|null $search, array $states): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->amongIds($ids)
+            ->matching($search)
+            ->inStates($states)
+            ->orderBy('id'));
+    }
+
+    /**
+     * The tasks the subquery does not select that match the search and states, by id.
+     *
+     * @param  list<TaskStatus>  $states
+     * @return ScopedRecordSelection<Task>
+     */
+    public static function listedOutside(QueryBuilder $ids, string|null $search, array $states): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->outsideSelectedIds($ids)
+            ->matching($search)
+            ->inStates($states)
+            ->orderBy('id'));
+    }
+
+    /**
+     * The task with this journal number.
+     *
+     * @return ScopedRecordSelection<Task>
+     */
+    public static function numbered(int $number): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->numberedInJournal($number));
     }
 }

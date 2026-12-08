@@ -68,16 +68,6 @@ class SettingsRecordResolver extends ModelResolver
     }
 
     /**
-     * The owner's record, read for the runtime of the whole installation and not for any one actor; none while the owner has never stored an override.
-     *
-     * @return ScopedRecordSelection<SettingsRecord>
-     */
-    public static function sharedRuntimeForOwner(string $owner): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ownedBy($owner));
-    }
-
-    /**
      * Whether the settings table exists yet, which it does not while a fresh journal still migrates.
      *
      * @return SettingsRecordResolver<bool>
@@ -116,5 +106,15 @@ class SettingsRecordResolver extends ModelResolver
     private static function readSharedRuntimeForOwners(JournalBuilder $query, array $owners): array
     {
         return $query->ofOwners($owners)->limit(count($owners))->get()->keyBy('owner')->all();
+    }
+
+    /**
+     * The owner's record, read for the runtime of the whole installation and not for any one actor; none while the owner has never stored an override.
+     *
+     * @return ScopedRecordSelection<SettingsRecord>
+     */
+    public static function sharedRuntimeForOwner(string $owner): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ownedBy($owner));
     }
 }

@@ -12,7 +12,6 @@ use App\Projects\Exceptions\ProjectInUse;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Projects\ProjectResolver;
 use App\States\Data\StackTarget;
 use App\States\ProjectState;
 use App\States\StartPayloads\ProjectStart;
@@ -83,7 +82,7 @@ final class RemoveProjectTest extends TestCase
         $this->journal->asOwner(new RemoveProjectCommand($linked->project_id));
 
         $this->assertNotNull($linked->refresh()->removed_at);
-        $listed = array_map(fn (Project $project) => $project->id, array_values(ProjectResolver::listed()->many()->resolve()->all()));
+        $listed = array_map(fn (Project $project) => $project->id, Project::query()->withoutRemovedFolder()->inLabelOrder()->get()->all());
         $this->assertNotContains($linked->project_id, $listed);
     }
 }

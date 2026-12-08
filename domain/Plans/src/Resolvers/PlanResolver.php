@@ -200,4 +200,40 @@ class PlanResolver extends ModelResolver
 
         return self::idsOf($foundIds);
     }
+
+    /**
+     * These plans with only the columns their share cards show.
+     *
+     * @param  list<string>  $ids
+     * @param  list<string>  $columns
+     * @return ScopedRecordSelection<Plan>
+     */
+    public static function amongWithColumns(array $ids, array $columns): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->select($columns));
+    }
+
+    /**
+     * The plan with this journal number.
+     *
+     * @return ScopedRecordSelection<Plan>
+     */
+    public static function numbered(int $number): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->numberedInJournal($number));
+    }
+
+    /**
+     * The started plans among these, oldest first.
+     *
+     * @param  list<string>  $ids
+     * @return ScopedRecordSelection<Plan>
+     */
+    public static function startedAmong(array $ids): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->amongIds($ids)
+            ->inStates([PlanStatus::Started])
+            ->oldestFirst());
+    }
 }

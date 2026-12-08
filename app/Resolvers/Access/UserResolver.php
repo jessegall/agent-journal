@@ -100,16 +100,6 @@ class UserResolver extends ModelResolver
     }
 
     /**
-     * Whether a user of the id exists and is not disabled.
-     *
-     * @return UserResolver<bool>
-     */
-    public static function isEnabledUser(string $id): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readIsEnabledUser($query, $id));
-    }
-
-    /**
      * @param  JournalBuilder<User>  $query
      */
     private static function readIsEnabledUser(JournalBuilder $query, string $id): bool

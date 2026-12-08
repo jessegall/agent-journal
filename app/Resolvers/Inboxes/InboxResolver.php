@@ -9,6 +9,7 @@ use App\Inboxes\Models\Inbox;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Models\Support\JournalBuilder;
 use App\Resolvers\Inboxes\Scopes\InboxResolverScopes;
+use App\Support\IdListPage;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
@@ -70,6 +71,11 @@ class InboxResolver extends ModelResolver
         return self::delegateTo(CollectionResolver::byId(...$ids));
     }
 
+    protected static function missing(string $id): Exception
+    {
+        return InboxUnavailable::forId($id);
+    }
+
     /**
      * The inbox the member set's address names; none while no inbox holds it.
      *
@@ -80,8 +86,13 @@ class InboxResolver extends ModelResolver
         return self::withScope(static fn (JournalBuilder $query) => $query->addressedTo($members));
     }
 
-    protected static function missing(string $id): Exception
+    /**
+     * The named inboxes on this id page, oldest first.
+     *
+     * @return ScopedRecordSelection<Inbox>
+     */
+    public static function namedOnPage(IdListPage $page): ScopedRecordSelection
     {
-        return InboxUnavailable::forId($id);
+        return self::withScope(static fn (JournalBuilder $query) => $query->named()->oldestFirst()->onIdPage($page));
     }
 }

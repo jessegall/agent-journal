@@ -12,6 +12,7 @@ use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -118,5 +119,19 @@ class RequestLogEntryResolver extends ModelResolver
     private static function readCountAll(JournalBuilder $query): int
     {
         return $query->count();
+    }
+
+    /**
+     * A page of the requests the filter keeps, newest first, older than the request of this id when one is given.
+     *
+     * @return ScopedRecordSelection<RequestLogEntry>
+     */
+    public static function page(RequestLogFilter $filter, string|null $beforeId, int $limit): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->tap($filter->filter(...))
+            ->olderThan($beforeId)
+            ->newestFirst()
+            ->limit($limit));
     }
 }

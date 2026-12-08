@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Machinery;
 
-use App\Resolvers\Records\SettingsRecordResolver;
+use App\Records\Models\SettingsRecord;
 use App\Sessions\Data\ProfileBase;
 use App\Sessions\Support\StartProfileKey;
 use App\Settings\CoreSettingCatalogue;
@@ -75,7 +75,7 @@ final class TestJournalProfilesTest extends TestCase
 
         $this->journal->malformedStoredSetting('Library', '{"settings":"not a list"}');
         $this->assertThrows(
-            fn () => SettingsRecordResolver::sharedRuntimeForOwner('Library')->optional()->resolve()->get()->document,
+            fn () => SettingsRecord::query()->ownedBy('Library')->sole()->document,
             SettingsDocumentInvalid::class,
         );
     }

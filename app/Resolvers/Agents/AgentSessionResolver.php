@@ -12,6 +12,7 @@ use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -145,17 +146,6 @@ class AgentSessionResolver extends ModelResolver
     }
 
     /**
-     * Whether any of these agents still has a running session.
-     *
-     * @param  list<string>  $ids
-     * @return AgentSessionResolver<bool>
-     */
-    public static function isAnyRunningFor(array $ids): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readIsAnyRunningFor($query, $ids));
-    }
-
-    /**
      * @param  JournalBuilder<AgentSession>  $query
      * @param  list<string>  $ids
      */
@@ -195,5 +185,26 @@ class AgentSessionResolver extends ModelResolver
     private static function readTurnCountSince(CarbonImmutable $since): int
     {
         return SessionTurn::query()->createdSince($since)->count();
+    }
+
+    /**
+     * The failed sessions, the most recent first, at most the limit.
+     *
+     * @return ScopedRecordSelection<AgentSession>
+     */
+    public static function failedRecentFirst(int $limit): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->failedRecentFirst()->limit($limit));
+    }
+
+    /**
+     * The running sessions of these agents.
+     *
+     * @param  list<string>  $ids
+     * @return ScopedRecordSelection<AgentSession>
+     */
+    public static function runningForAgents(array $ids): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofAgents($ids)->running());
     }
 }

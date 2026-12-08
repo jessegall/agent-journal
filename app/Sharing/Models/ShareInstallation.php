@@ -33,6 +33,11 @@ final class ShareInstallation extends JournalModel implements RootModel
     public const string NAME = 'installation';
 
     /**
+     * The id of the one installation row, by which it is read.
+     */
+    public const string INSTALLATION_ID = '00000000000000000000000001';
+
+    /**
      * How long a supervisor run holds the gateways after its last claim, outcome or health report.
      */
     private const int RUN_LEASE_SECONDS = 90;
@@ -56,7 +61,7 @@ final class ShareInstallation extends JournalModel implements RootModel
     public static function create(): self
     {
         $installation = new self();
-        $installation->setRawAttributes(['id' => $installation->newUniqueId(), 'name' => self::NAME]);
+        $installation->setRawAttributes(['id' => self::INSTALLATION_ID, 'name' => self::NAME]);
         $installation->save();
 
         return $installation;

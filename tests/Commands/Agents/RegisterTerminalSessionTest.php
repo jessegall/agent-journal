@@ -10,12 +10,12 @@ use App\Agents\Exceptions\SessionSettingRefused;
 use App\Agents\Models\Agent;
 use App\Bus\Enums\CommandEntry;
 use App\Inboxes\Dtos\InboxMemberGroup;
+use App\Inboxes\Models\Inbox;
 use App\Projects\Commands\RemoveProject\RemoveProjectCommand;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\HostMachineFolder;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Inboxes\InboxResolver;
 use App\Sessions\Models\SessionToken;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommitsHookRecords;
@@ -64,7 +64,7 @@ final class RegisterTerminalSessionTest extends TestCase
         $session = AgentSessionResolver::one($this->register('haiku'))->resolve();
 
         $members = InboxMemberGroup::of([ActorReference::forAgent($session->agent_id), $this->folder->owningActor()]);
-        $chat = InboxResolver::addressedTo($members)->optional()->resolve()->getOrElse(null) ?? $this->fail('The owner has no chat with the terminal agent.');
+        $chat = Inbox::query()->addressedTo($members)->first() ?? $this->fail('The owner has no chat with the terminal agent.');
         $this->assertNull($chat->name);
     }
 

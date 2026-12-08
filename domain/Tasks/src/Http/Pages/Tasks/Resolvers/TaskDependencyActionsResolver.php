@@ -47,7 +47,7 @@ final class TaskDependencyActionsResolver extends PageDataResolver
      */
     private function waitActionsOf(TaskRequest $input, string $taskId): TaskDependencyActionsData
     {
-        $task = TaskResolver::forId($taskId)->one()->resolve();
+        $task = TaskResolver::one($taskId)->resolve();
 
         $canEdit = $this->gate->allows(AccessType::Edit->ability(), $task);
         $canSkip = $this->gate->allows(AccessType::Admin->ability(), $task);

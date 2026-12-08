@@ -12,6 +12,7 @@ use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -74,5 +75,18 @@ class ShellReceiptResolver extends ModelResolver
     public static function withRequestKey(string $requestKey): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withRequestKey($requestKey));
+    }
+
+    /**
+     * The next receipts past their retention, at most the batch given, locked for a change.
+     *
+     * @return ScopedRecordSelection<ShellReceipt>
+     */
+    public static function pastRetention(CarbonImmutable $now, int $batch): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->pastRetention($now)
+            ->oldestFirst()
+            ->limit($batch));
     }
 }

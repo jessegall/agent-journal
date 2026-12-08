@@ -6,6 +6,7 @@ namespace App\Resolvers\Sharing;
 
 use App\Models\Support\JournalBuilder;
 use App\Resolvers\Sharing\Scopes\ShareGatewayConfigurationResolverScopes;
+use App\Sharing\Exceptions\ShareGatewayUnavailable;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
@@ -118,5 +119,18 @@ class ShareGatewayConfigurationResolver extends ModelResolver
         $gatewayKeys = $query->whereKey($ids)->pluck('gateway_key', 'id')->all();
 
         return array_map(strval(...), $gatewayKeys);
+    }
+
+    /**
+     * The enabled configuration of this id.
+     *
+     * @return ScopedRecordSelection<ShareGatewayConfiguration>
+     */
+    public static function enabledWithId(string $configurationId): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->enabled()
+            ->whereKey($configurationId))
+            ->refusing(ShareGatewayUnavailable::forConfiguration($configurationId));
     }
 }

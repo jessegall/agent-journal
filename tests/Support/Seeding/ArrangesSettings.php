@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Support\Seeding;
 
 use App\Records\Models\SettingsRecord;
-use App\Resolvers\Records\SettingsRecordResolver;
 use App\Settings\Commands\SwitchSettingGroup\SwitchSettingGroupCommand;
 use App\Settings\Contracts\Setting;
 use App\Settings\Contracts\SettingCommandFactory;
@@ -19,6 +18,7 @@ use App\Settings\Dtos\Decimal;
 use App\Settings\Dtos\GroupReference;
 use App\Settings\Enums\GroupSwitch;
 use App\Settings\Setting\SettingRegistry;
+use PhpOption\Option;
 use PHPUnit\Framework\Assert;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 
@@ -86,7 +86,7 @@ trait ArrangesSettings
      */
     public function settingsRevision(string $owner): int
     {
-        return SettingsRecordResolver::sharedRuntimeForOwner($owner)->optional()->resolve()->map(
+        return Option::fromValue(SettingsRecord::query()->ownedBy($owner)->first())->map(
             fn (SettingsRecord $record) => $record->revision,
         )->getOrElse(0);
     }
@@ -107,7 +107,7 @@ trait ArrangesSettings
      */
     public function malformedStoredSetting(string $owner, string $storedText): self
     {
-        $existing = SettingsRecordResolver::sharedRuntimeForOwner($owner)->optional()->resolve();
+        $existing = Option::fromValue(SettingsRecord::query()->ownedBy($owner)->first());
         $existing->getOrCall(fn (): SettingsRecord => SettingsRecord::create($owner));
         SettingsRecord::withoutTimestamps(fn () => SettingsRecord::query()->ofOwners([$owner])
             ->update(['document' => $storedText]));

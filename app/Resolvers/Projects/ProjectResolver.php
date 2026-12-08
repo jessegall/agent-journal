@@ -67,26 +67,6 @@ class ProjectResolver extends ModelResolver
     }
 
     /**
-     * Every connected project, by label, without those whose folder the owner removed; an installation connects a handful.
-     *
-     * @return ScopedRecordSelection<Project>
-     */
-    public static function listed(): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->withoutRemovedFolder()->inLabelOrder());
-    }
-
-    /**
-     * The projects linked from a folder on another machine, newest first, with their folders.
-     *
-     * @return ScopedRecordSelection<Project>
-     */
-    public static function linkedFromHostMachines(): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->withLinkedFolder()->with('linkedFolder')->limit(100));
-    }
-
-    /**
      * The project under the key; none before it is made.
      *
      * @return ScopedRecordSelection<Project>
@@ -113,5 +93,28 @@ class ProjectResolver extends ModelResolver
     private static function readLocalWhenMade(JournalBuilder $query): Option
     {
         return Option::fromValue($query->withKey(Project::localKey())->first());
+    }
+
+    /**
+     * A page of the installation owner's projects in id order, after this id: the catalogue every agent may list, whatever its own project.
+     *
+     * @return ScopedRecordSelection<Project>
+     */
+    public static function cataloguePage(string|null $afterId, int $limit): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->inIdOrder()
+            ->afterId($afterId)
+            ->limit($limit));
+    }
+
+    /**
+     * Every connected project, by label, without those whose folder the owner removed; an installation connects a handful.
+     *
+     * @return ScopedRecordSelection<Project>
+     */
+    public static function listed(): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->withoutRemovedFolder()->inLabelOrder());
     }
 }

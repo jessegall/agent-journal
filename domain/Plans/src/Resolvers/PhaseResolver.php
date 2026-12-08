@@ -10,6 +10,7 @@ use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Plans\Exceptions\PhaseMissing;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Resolvers\Scopes\PhaseResolverScopes;
@@ -146,5 +147,26 @@ class PhaseResolver extends ModelResolver
         $foundIds = $query->whereKey($ids)->pluck('id')->all();
 
         return self::idsOf($foundIds);
+    }
+
+    /**
+     * The phases that hold any of these tasks, with their tasks.
+     *
+     * @param  list<string>  $ids
+     * @return ScopedRecordSelection<Phase>
+     */
+    public static function holdingAnyTask(array $ids): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->holdingAnyTask($ids)->with('phaseTasks'));
+    }
+
+    /**
+     * The phase that holds the task, with its plan.
+     *
+     * @return ScopedRecordSelection<Phase>
+     */
+    public static function holdingTask(string $taskId): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->holdingTask($taskId)->withPlan());
     }
 }

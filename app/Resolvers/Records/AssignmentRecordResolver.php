@@ -14,6 +14,7 @@ use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -146,5 +147,32 @@ class AssignmentRecordResolver extends ModelResolver
         $ids = $ordered->pluck('record_id')->map(static fn (mixed $id) => (string) $id);
 
         return array_values($ids->all());
+    }
+
+    /**
+     * The assignments of any of these records, oldest first, at most this many.
+     *
+     * @param  array<string, list<string>>  $idsByType
+     * @return ScopedRecordSelection<AssignmentRecord>
+     */
+    public static function forAnyRecordsOldest(array $idsByType, int $limit): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->ofAnyRecords($idsByType)
+            ->limit($limit)
+            ->oldestFirst());
+    }
+
+    /**
+     * The current assignments of these records of one type, read by a trusted provider path.
+     *
+     * @param  list<string>  $ids
+     * @return ScopedRecordSelection<AssignmentRecord>
+     */
+    public static function forRecords(string $type, array $ids): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->withoutGlobalScope(SignedInScope::class)
+            ->ofRecordIds($type, $ids));
     }
 }

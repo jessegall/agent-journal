@@ -77,7 +77,7 @@ final class TaskPageTargetResolver extends PageDataResolver
      */
     private function actionsOf(string $taskId): TaskActionsData
     {
-        $task = TaskResolver::forId($taskId)->one()->resolve();
+        $task = TaskResolver::one($taskId)->resolve();
 
         $canCreate = $this->gate->allows(AccessType::StartTaskRun->ability(), $task);
         $canEditRun = $this->gate->allows(AccessType::ChangeTaskRun->ability(), $task);

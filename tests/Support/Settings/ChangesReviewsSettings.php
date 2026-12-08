@@ -7,9 +7,9 @@ namespace Tests\Support\Settings;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Records\Models\SettingsRecord;
-use App\Resolvers\Records\SettingsRecordResolver;
 use App\Settings\Data\SettingsChange;
 use Closure;
+use PhpOption\Option;
 use Throwable;
 
 /**
@@ -42,7 +42,7 @@ trait ChangesReviewsSettings
 
     private function storeDirectly(Closure $change): void
     {
-        $existing = SettingsRecordResolver::sharedRuntimeForOwner('Reviews')->optional()->resolve();
+        $existing = Option::fromValue(SettingsRecord::query()->ownedBy('Reviews')->first());
         $record = $existing->getOrCall(fn (): SettingsRecord => SettingsRecord::create('Reviews'));
         $record->revise($change($record->document));
     }
