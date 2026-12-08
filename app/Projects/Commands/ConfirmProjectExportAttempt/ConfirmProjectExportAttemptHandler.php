@@ -6,6 +6,8 @@ namespace App\Projects\Commands\ConfirmProjectExportAttempt;
 
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
+use App\Bus\Results\Child;
+use App\Projects\Commands\CreateProject\CreateProjectCommand;
 use App\Projects\Commands\RequestProjectExport\RequestProjectExportCommand;
 use App\Projects\Data\ConfirmedProjectExport;
 use App\Projects\Exceptions\ProjectFolderRefused;
@@ -14,6 +16,7 @@ use App\Projects\Models\Project;
 use App\Projects\Models\ProjectExportAttempt;
 use App\Projects\Project\ProjectExportCatalogue;
 use App\Resolvers\Projects\ProjectExportAttemptResolver;
+use App\Resolvers\Projects\ProjectResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
@@ -44,7 +47,7 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
     ) {}
 
     /**
-     * @return Generator<int, RequestProjectExportCommand, mixed, ConfirmedProjectExport>
+     * @return Generator<int, CreateProjectCommand|RequestProjectExportCommand, mixed, ConfirmedProjectExport>
      *
      * @throws ProjectFolderRefused when the request ended or reported nothing
      */
@@ -53,7 +56,22 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
         $attempt = $this->attempt->resolve();
 
         if ($attempt->isFromHostMachine()) {
-            return $this->confirmedLink($attempt);
+            $linked = $this->linkedProjectId($attempt);
+
+            if ($linked->isDefined()) {
+                return ConfirmedProjectExport::linked($linked->get());
+            }
+
+            $key = "host-machine-folder:{$attempt->id}";
+            $folderName = basename((string) $attempt->reported_path);
+
+            $created = yield from Child::result(new CreateProjectCommand($key, $folderName));
+
+            $project = ProjectResolver::one($created->id)->resolve();
+
+            $attempt->createHostMachineFolder($project);
+
+            return ConfirmedProjectExport::linked($created->id);
         }
 
         $path = (string) $attempt->reported_path;
@@ -66,38 +84,25 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
         return ConfirmedProjectExport::requested($exportId);
     }
 
-    private function confirmedLink(ProjectExportAttempt $attempt): ConfirmedProjectExport
-    {
-        $project = $this->linkFromHostMachine($attempt);
-        $resource = $project->asResource();
-
-        return ConfirmedProjectExport::linked($resource->id);
-    }
-
     /**
-     * A folder on another machine becomes a project of its own, linked to that machine and path; nothing is added to
-     * the journal's machine.
+     * Confirms the link a folder on another machine reported, and the project it already became: a folder linked
+     * before keeps its project, when it is the same folder of the same actor.
      *
-     * @throws ProjectFolderRefused when nothing was reported, or the request ended
+     * @return Option<string>
+     *
+     * @throws ProjectFolderRefused when the request ended, reported nothing, or the folder is another one
      */
-    private function linkFromHostMachine(ProjectExportAttempt $attempt): Project
+    private function linkedProjectId(ProjectExportAttempt $attempt): Option
     {
         $attempt->confirmLink();
-        $path = (string) $attempt->reported_path;
 
         $found = Option::fromValue($attempt->linkedFolder);
 
         if ($found->isDefined()) {
-            $folder = $found->get();
-            $this->assertMatchesLink($attempt, $folder);
-
-            return $folder->project;
+            $this->assertMatchesLink($attempt, $found->get());
         }
 
-        $project = Project::create("host-machine-folder:{$attempt->id}", basename($path));
-        $attempt->createHostMachineFolder($project);
-
-        return $project;
+        return $found->map(static fn (HostMachineFolder $folder) => $folder->project_id);
     }
 
     private function assertMatchesLink(ProjectExportAttempt $attempt, HostMachineFolder $folder): void

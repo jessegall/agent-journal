@@ -66,10 +66,12 @@ final class ConnectionsServiceProvider extends ServiceProvider
     private function bindProjectAccess(): void
     {
         $this->app->bind(ProjectCheckoutsContract::class, ProjectCheckoutStore::class);
+
         $this->app->scoped(
             ProjectsResolver::class,
             static fn (): ProjectsResolver => ResolverFactory::make(ProjectsResolver::class),
         );
+
         $this->app->bind(ProjectJoinValidatorContract::class, ProjectJoinValidator::class);
         $this->app->bind(CurrentProjectContract::class, CurrentProject::class);
     }

@@ -30,7 +30,7 @@ final readonly class ModelReadScan implements FileScan
 
     public function key(): string
     {
-        return 'model-reads-6';
+        return 'model-reads-7';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -54,11 +54,22 @@ final readonly class ModelReadScan implements FileScan
         $name = (string) $class->name?->toString();
 
         return match (true) {
-            str_contains($file->path, '/Models/') => [...self::rootOf($class, $name), ...self::staticReadsOf($class, $name, $file->code)],
+            self::isModel($class, $file) => [...self::rootOf($class, $name), ...self::staticReadsOf($class, $name, $file->code)],
             self::isSelectionResolver($class, $file) => ["selection:{$name}"],
             str_ends_with($name, 'Resolver') && str_contains($file->path, '/Resolvers/') => self::resolverOf($class, $file, $name),
             default => [],
         };
+    }
+
+    /**
+     * Whether the class is a model: it extends a class and stands in a Models folder, outside the query machinery
+     * under Models/Support.
+     */
+    private static function isModel(Class_ $class, ParsedFile $file): bool
+    {
+        $isInModels = str_contains($file->path, '/Models/') && ! str_contains($file->path, '/Models/Support/');
+
+        return $isInModels && $class->extends !== null;
     }
 
     /**

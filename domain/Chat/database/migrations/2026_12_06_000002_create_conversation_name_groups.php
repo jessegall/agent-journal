@@ -16,7 +16,7 @@ return new class extends Migration
 
     public function up(): void
     {
-        $holder = GlobalGroup::findJournal();
+        $holder = GlobalGroup::query()->named(GlobalGroup::JOURNAL)->firstOrFail();
 
         foreach (self::SERIES as $name) {
             DB::table('number_groups')->insertOrIgnore([

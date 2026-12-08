@@ -10,7 +10,6 @@ use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Jobs\PrepareProjectFolder;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
-use App\Resolvers\Projects\ExportFolderResolver;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -38,7 +37,7 @@ final class ConnectProjectFolderTest extends TestCase
     {
         $this->journal->asOwner(new ConnectProjectFolderCommand('orchard', 'Orchard'));
 
-        $folder = ExportFolderResolver::of('orchard')->resolve()->getOrElse(null);
+        $folder = ProjectFolder::query()->ofExport('orchard')->first();
         $project = Project::query()->whereKey($folder?->project_id)->sole();
         $this->assertSame(['Orchard', ProjectFolderStatus::Preparing], [$project->label, $folder?->status]);
         Queue::assertPushed(PrepareProjectFolder::class, fn (PrepareProjectFolder $job) => $job->folderId === $folder?->id);
@@ -47,12 +46,12 @@ final class ConnectProjectFolderTest extends TestCase
     public function test_connecting_again_retries_a_failed_folder_without_a_second_project(): void
     {
         $this->journal->asOwner(new ConnectProjectFolderCommand('orchard', 'Orchard'));
-        $folder = ExportFolderResolver::of('orchard')->resolve()->getOrElse(null);
+        $folder = ProjectFolder::query()->ofExport('orchard')->first();
         $folder?->fail((string) $folder?->operation_id, 1, 'export_missing');
 
         $this->journal->asOwner(new ConnectProjectFolderCommand('orchard', 'Orchard again'));
 
-        $retried = ExportFolderResolver::of('orchard')->resolve()->getOrElse(null);
+        $retried = ProjectFolder::query()->ofExport('orchard')->first();
         $this->assertSame([ProjectFolderStatus::Preparing, 2], [$retried?->status, $retried?->generation]);
         $this->assertSame(1, ProjectFolder::query()->count());
     }
@@ -67,12 +66,12 @@ final class ConnectProjectFolderTest extends TestCase
     public function test_connecting_a_ready_folder_again_checks_it_again(): void
     {
         $this->journal->asOwner(new ConnectProjectFolderCommand('orchard', 'Orchard'));
-        $folder = ExportFolderResolver::of('orchard')->resolve()->getOrElse(null);
+        $folder = ProjectFolder::query()->ofExport('orchard')->first();
         $folder?->verify((string) $folder?->operation_id, 1, 'device:inode', 'export_not_writable', null);
 
         $this->journal->asOwner(new ConnectProjectFolderCommand('orchard', 'Orchard'));
 
-        $checked = ExportFolderResolver::of('orchard')->resolve()->getOrElse(null);
+        $checked = ProjectFolder::query()->ofExport('orchard')->first();
         $this->assertSame([ProjectFolderStatus::Preparing, 2], [$checked?->status, $checked?->generation]);
     }
 }

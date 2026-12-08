@@ -7,7 +7,6 @@ namespace App\Records\Models;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
-use App\Records\Exceptions\GlobalGroupMissing;
 use App\Records\RecordMetadata;
 use App\Records\Resources\GlobalGroupResource;
 use Carbon\CarbonImmutable;
@@ -29,6 +28,11 @@ final class GlobalGroup extends JournalModel implements RootModel
 
     public const string JOURNAL = 'journal';
 
+    /**
+     * The id of the journal's group: there is one, so it is read by this id.
+     */
+    public const string JOURNAL_ID = '00000000000000000000000000';
+
     // ----------[ Constructors ]----------
 
     /**
@@ -37,6 +41,7 @@ final class GlobalGroup extends JournalModel implements RootModel
     public static function create(): self
     {
         $group = new self();
+        $group->id = self::JOURNAL_ID;
         $group->name = self::JOURNAL;
         $group->saveAndAssert();
 
@@ -51,16 +56,6 @@ final class GlobalGroup extends JournalModel implements RootModel
     public function asResource(): GlobalGroupResource
     {
         return GlobalGroupResource::from($this);
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
-     * The journal's own group, which numbers:install creates before any numbered record is written.
-     */
-    public static function findJournal(): self
-    {
-        return self::query()->named(self::JOURNAL)->firstOr(GlobalGroupMissing::throwing()->named(self::JOURNAL));
     }
 
     // ----------[ Scopes ]----------

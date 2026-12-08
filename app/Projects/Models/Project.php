@@ -131,16 +131,34 @@ final class Project extends JournalModel implements RootModel
 
     // ----------[ Constructors ]----------
 
-    public static function create(string $key, string $label): self
+    /**
+     * A project of the key and label; its folder is named after the label, with the end of its id added when another
+     * project's folder already has that name or the name is reserved.
+     */
+    public static function create(string $key, string $label, bool $isFolderNameTaken): self
     {
         $project = new self();
         $project->key = $key;
         $project->label = $label;
-        $project->folder_name = self::freeFolderName($label, $project->getKey());
+        $project->folder_name = self::freeFolderName($label, $project->getKey(), $isFolderNameTaken);
         $project->saveAndAssert();
         $project->raise(new ProjectCreated($project->id, CarbonImmutable::now()));
 
         return $project;
+    }
+
+    /**
+     * The folder name a project of the label asks for, before it is made free of other projects' names.
+     */
+    public static function folderNameOf(string $label): string
+    {
+        $slug = Str::slug($label);
+
+        if ($slug === '') {
+            return self::UNNAMED_FOLDER_NAME;
+        }
+
+        return $slug;
     }
 
     // ----------[ Predicates ]----------
@@ -266,12 +284,11 @@ final class Project extends JournalModel implements RootModel
      * The label in plain letters, with the end of the id when the scratch folder or another project holds that name;
      * a later new label leaves the name as it is.
      */
-    private static function freeFolderName(string $label, string $id): string
+    private static function freeFolderName(string $label, string $id, bool $isFolderNameTaken): string
     {
-        $slug = Str::slug($label);
-        $name = $slug === '' ? self::UNNAMED_FOLDER_NAME : $slug;
+        $name = self::folderNameOf($label);
 
-        $isTaken = self::isReservedFolderName($name) || self::query()->withFolderName($name)->exists();
+        $isTaken = $isFolderNameTaken || self::isReservedFolderName($name);
 
         if ($isTaken) {
             return $name.'-'.strtolower(substr($id, -6));

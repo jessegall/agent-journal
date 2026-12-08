@@ -17,13 +17,10 @@ use App\Projects\Dtos\FolderOperation;
 use App\Projects\Enums\ProjectFolderOperationType;
 use App\Projects\Exceptions\ProjectFolderReceiptMissing;
 use App\Projects\Exceptions\ProjectFolderRefused;
-use App\Projects\Jobs\PrepareProjectFolder;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
-use App\Resolvers\Projects\ExportFolderResolver;
 use Closure;
 use Illuminate\Container\Attributes\Config;
-use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Str;
 use Spatie\LaravelData\Data;
 
@@ -48,7 +45,6 @@ final readonly class ProjectFolderService
         // ----------[ Dependencies ]----------
 
         private ProjectExportCatalogue $exports,
-        private Dispatcher $jobs,
         private DockerService $docker,
         #[Config('project-exports.manager_dockerfile')]
         private string $dockerfile,
@@ -58,25 +54,6 @@ final readonly class ProjectFolderService
         private string $journalAddress,
 
     ) {}
-
-    /**
-     * @throws ProjectFolderRefused
-     */
-    public function connect(string $export, string $label): ProjectFolder
-    {
-        $this->exports->find($export)->getOrThrow(ProjectFolderRefused::unknownExport($export));
-        $folder = ExportFolderResolver::of($export)->resolve()->getOrCall(fn () => $this->reserve($export, $label));
-
-        if ($folder->isRemoved()) {
-            throw ProjectFolderRefused::removed($export);
-        }
-
-        $folder->retry();
-        $folder->checkAgain();
-        $this->jobs->dispatch(new PrepareProjectFolder($folder->id));
-
-        return $folder;
-    }
 
     /**
      * Runs the operation on the export the daemon holds at the source, for the folder's generation and operation.
@@ -233,13 +210,6 @@ final readonly class ProjectFolderService
 
             sleep(1);
         }
-    }
-
-    private function reserve(string $export, string $label): ProjectFolder
-    {
-        $project = Project::create("folder-{$export}-".Str::lower(Str::random(6)), $label);
-
-        return $project->createProjectFolder($export);
     }
 
     /**
