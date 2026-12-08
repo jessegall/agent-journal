@@ -10,7 +10,7 @@ use App\Http\Pages\ListPage\Data\PageComponentData;
 use Domain\Chat\Data\ChatPageTargetData;
 use Domain\Chat\Data\ChatPanelData;
 use Domain\Chat\Http\Pages\Chat\ChatPage;
-use Domain\Chat\Http\Pages\Chat\Resolvers\ChatPageTargetResolver;
+use Domain\Chat\Http\Pages\Chat\Resolvers\ChatPageTargetDataResolver;
 use Domain\Chat\Http\Requests\ChatAgentPageRequest;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -25,7 +25,7 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  */
 abstract class ChatChildPageLayout extends ChatPage implements ChildPage
 {
-    #[ResolvedBy(ChatPageTargetResolver::class)]
+    #[ResolvedBy(ChatPageTargetDataResolver::class)]
     public ClosureLazy|ChatPageTargetData $target;
 
     #[Hidden, FromContainer(ChatAgentPageRequest::class)]

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Middleware\Web;
 
 use App\Http\Pages\AppContext\AppContextData;
-use App\Http\Pages\Resolvers\UserResolver;
+use App\Http\Pages\Resolvers\UserDataResolver;
 use App\Http\Responses\PrivateResponseHeaderSet;
 use App\Http\Sharing\PanelReadProvider;
 use App\Http\Sharing\ShellPropsBuilder;
@@ -32,7 +32,7 @@ class HandleInertiaRequest extends Middleware
     public function __construct(
         private readonly PanelReadProvider $panelReads,
         private readonly ShellPropsBuilder $shellProps,
-        private readonly UserResolver $users,
+        private readonly UserDataResolver $users,
         private readonly ResponseFactory $inertia,
     ) {}
 

@@ -7,7 +7,7 @@ namespace Domain\Documents\Http\Pages\Documents;
 use App\Http\Attributes\ResolvedBy;
 use Domain\Documents\Data\RecordInspection;
 use Domain\Documents\Http\Layouts\Documents\DocumentShowPageLayout;
-use Domain\Documents\Http\Pages\Documents\Resolvers\DocumentDetailsResolver;
+use Domain\Documents\Http\Pages\Documents\Resolvers\DocumentDetailsDataResolver;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -19,7 +19,7 @@ final class DocumentDetailsPage extends DocumentShowPageLayout
 {
     public const string ROUTE = 'documents.document-details';
 
-    #[ResolvedBy(DocumentDetailsResolver::class)]
+    #[ResolvedBy(DocumentDetailsDataResolver::class)]
     public ClosureLazy|RecordInspection $details;
 
     public static function key(): string

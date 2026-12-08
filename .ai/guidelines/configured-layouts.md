@@ -121,7 +121,7 @@ values. `tests/Architecture/ChildPagesTest.php` fails on a route with `{tab}`, `
   `TaskLogsPage`, is a final class with `ROUTE`, `key()`, `label()`, `route()`, `position()` and `countFor()`.
 - A tab is registered from its owner's service provider: `TaskShowPage::registerChild(TaskLogsPage::class)`. Any domain
   or plugin may register a child the same way; the parent never names its children.
-- The record a page is about comes from `<Page>PageTargetResolver` into `<Page>PageTargetData` (`TaskPageTargetData`),
+- The record a page is about comes from `<Page>PageTargetDataResolver` into `<Page>PageTargetData` (`TaskPageTargetData`),
   sent as the prop `target`, with its tabs from `ChildPageTabData::tabsOf(XShowPage::childPages(), ...)`. A tab's own
   content is one more prop with its own resolver, read only on that tab's page.
 - The request is a `TargetFormRequest`: `targetParameter()` names the route value, `targetId()` is the one id read,

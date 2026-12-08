@@ -8,8 +8,8 @@ use App\Domains\ScriptClassRegistry;
 use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
 use Domain\Sequences\Events\SequenceStarted;
 use Domain\Sequences\Events\SequenceStepReached;
-use Domain\Sequences\Http\Pages\Sequences\Resolvers\NamedSequenceResolver;
-use Domain\Sequences\Http\Pages\Sequences\Runs\Resolvers\SequenceRunResolver;
+use Domain\Sequences\Http\Pages\Sequences\Resolvers\NamedSequenceDataResolver;
+use Domain\Sequences\Http\Pages\Sequences\Runs\Resolvers\SequenceRunDataResolver;
 use Domain\Sequences\Models\SequenceRun;
 use Domain\Sequences\Support\SequenceRunSummaryProvider;
 use Illuminate\Support\ServiceProvider;
@@ -22,8 +22,8 @@ final class SequencesServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->scoped(SequenceRunResolver::class);
-        $this->app->scoped(NamedSequenceResolver::class);
+        $this->app->scoped(SequenceRunDataResolver::class);
+        $this->app->scoped(NamedSequenceDataResolver::class);
     }
 
     public function boot(ScriptClassRegistry $scriptClasses, RecordSummaryRegistryContract $summaries): void

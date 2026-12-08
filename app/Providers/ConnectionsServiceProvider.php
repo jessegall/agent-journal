@@ -9,7 +9,7 @@ use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Bus\JournalCommandDispatcher;
-use App\Http\Pages\Projects\Resolvers\ProjectsResolver;
+use App\Http\Pages\Projects\Resolvers\ProjectsDataResolver;
 use App\Projects\AgentProjectService;
 use App\Projects\Commands\QueueWorktreeRemovals\QueueWorktreeRemovalsCommand;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
@@ -68,8 +68,8 @@ final class ConnectionsServiceProvider extends ServiceProvider
         $this->app->bind(ProjectCheckoutsContract::class, ProjectCheckoutStore::class);
 
         $this->app->scoped(
-            ProjectsResolver::class,
-            static fn (): ProjectsResolver => ResolverFactory::make(ProjectsResolver::class),
+            ProjectsDataResolver::class,
+            static fn (): ProjectsDataResolver => ResolverFactory::make(ProjectsDataResolver::class),
         );
 
         $this->app->bind(ProjectJoinValidatorContract::class, ProjectJoinValidator::class);

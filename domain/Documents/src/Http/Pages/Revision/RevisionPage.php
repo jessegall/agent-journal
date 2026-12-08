@@ -8,9 +8,9 @@ use App\Http\Attributes\ResolvedBy;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\ReaderPage\ReaderPage;
 use Domain\Documents\Data\RevisionView;
-use Domain\Documents\Http\Pages\Revision\Resolvers\ReaderPageResolver;
-use Domain\Documents\Http\Pages\Revision\Resolvers\RevisionBodyHtmlResolver;
-use Domain\Documents\Http\Pages\Revision\Resolvers\RevisionResolver;
+use Domain\Documents\Http\Pages\Revision\Resolvers\ReaderPageDataResolver;
+use Domain\Documents\Http\Pages\Revision\Resolvers\RevisionBodyHtmlDataResolver;
+use Domain\Documents\Http\Pages\Revision\Resolvers\RevisionDataResolver;
 use Domain\Documents\Http\Requests\RevisionPageRequest;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -26,7 +26,7 @@ final class RevisionPage extends PageObject
 {
     public const string COMPONENT = 'documents/Revision';
 
-    #[ResolvedBy(ReaderPageResolver::class)]
+    #[ResolvedBy(ReaderPageDataResolver::class)]
     public ClosureLazy|ReaderPage $reader;
 
     #[Computed]
@@ -45,9 +45,9 @@ final class RevisionPage extends PageObject
     }
 
     public function __construct(
-        #[ResolvedBy(RevisionResolver::class)]
+        #[ResolvedBy(RevisionDataResolver::class)]
         public readonly ClosureLazy|RevisionView $revision,
-        #[ResolvedBy(RevisionBodyHtmlResolver::class)]
+        #[ResolvedBy(RevisionBodyHtmlDataResolver::class)]
         public readonly string $bodyHtml,
         #[Hidden, FromContainer(RevisionPageRequest::class)]
         public readonly RevisionPageRequest $request,

@@ -8,8 +8,8 @@ use App\Http\Attributes\ResolvedBy;
 use Domain\Comments\Data\CommentList;
 use Domain\Documents\Http\Layouts\Documents\ReportShowPageLayout;
 use Domain\Documents\Http\Pages\Documents\Data\ReportTextTabData;
-use Domain\Documents\Http\Pages\Documents\Resolvers\ReportCommentsResolver;
-use Domain\Documents\Http\Pages\Documents\Resolvers\ReportTextTabResolver;
+use Domain\Documents\Http\Pages\Documents\Resolvers\ReportCommentsDataResolver;
+use Domain\Documents\Http\Pages\Documents\Resolvers\ReportTextTabDataResolver;
 use Inertia\ScrollProp;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -22,11 +22,13 @@ final class ReportTextPage extends ReportShowPageLayout
 {
     public const string ROUTE = 'documents.report';
 
-    #[ResolvedBy(ReportTextTabResolver::class)]
+    #[ResolvedBy(ReportTextTabDataResolver::class)]
     public ClosureLazy|ReportTextTabData $text;
 
-    /** @var ScrollProp<CommentList>|CommentList */
-    #[ResolvedBy(ReportCommentsResolver::class)]
+    /**
+     * @var ScrollProp<CommentList>|CommentList
+     */
+    #[ResolvedBy(ReportCommentsDataResolver::class)]
     public ScrollProp|CommentList $comments;
 
     public static function key(): string

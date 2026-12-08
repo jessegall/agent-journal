@@ -15,12 +15,12 @@ use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\Enums\ItemMark;
 use App\Http\Pages\Projects\ProjectShowPage;
-use App\Http\Pages\Projects\Resolvers\GithubAccountResolver;
-use App\Http\Pages\Projects\Resolvers\MachineFoldersResolver;
-use App\Http\Pages\Projects\Resolvers\ProjectExportAttemptResolver;
-use App\Http\Pages\Projects\Resolvers\ProjectExportItemsResolver;
-use App\Http\Pages\Projects\Resolvers\ProjectExportRefusalResolver;
-use App\Http\Pages\Projects\Resolvers\ProjectsResolver;
+use App\Http\Pages\Projects\Resolvers\GithubAccountDataResolver;
+use App\Http\Pages\Projects\Resolvers\MachineFoldersDataResolver;
+use App\Http\Pages\Projects\Resolvers\ProjectExportAttemptDataResolver;
+use App\Http\Pages\Projects\Resolvers\ProjectExportItemsDataResolver;
+use App\Http\Pages\Projects\Resolvers\ProjectExportRefusalDataResolver;
+use App\Http\Pages\Projects\Resolvers\ProjectsDataResolver;
 use App\Http\View\Projects\ProjectListItemData;
 use App\Projects\Data\ProjectData;
 use App\Projects\Data\ProjectExportAttemptData;
@@ -48,20 +48,20 @@ abstract class ProjectsPageLayout extends ListPageLayout
 {
     public const string COMPONENT = 'projects/Index';
 
-    #[Hidden, FromContainer(ProjectExportRefusalResolver::class)]
-    public ProjectExportRefusalResolver $refusalReader;
+    #[Hidden, FromContainer(ProjectExportRefusalDataResolver::class)]
+    public ProjectExportRefusalDataResolver $refusalReader;
 
-    #[Hidden, FromContainer(ProjectsResolver::class)]
-    public ProjectsResolver $projectReader;
+    #[Hidden, FromContainer(ProjectsDataResolver::class)]
+    public ProjectsDataResolver $projectReader;
 
-    #[Hidden, FromContainer(ProjectExportItemsResolver::class)]
-    public ProjectExportItemsResolver $exportReader;
+    #[Hidden, FromContainer(ProjectExportItemsDataResolver::class)]
+    public ProjectExportItemsDataResolver $exportReader;
 
-    #[Hidden, FromContainer(MachineFoldersResolver::class)]
-    public MachineFoldersResolver $folderReader;
+    #[Hidden, FromContainer(MachineFoldersDataResolver::class)]
+    public MachineFoldersDataResolver $folderReader;
 
-    #[Hidden, FromContainer(GithubAccountResolver::class)]
-    public GithubAccountResolver $accountReader;
+    #[Hidden, FromContainer(GithubAccountDataResolver::class)]
+    public GithubAccountDataResolver $accountReader;
 
     /**
      * @param  list<ProjectData>  $projects
@@ -69,17 +69,17 @@ abstract class ProjectsPageLayout extends ListPageLayout
      * @param  list<HostMachineFolderResource>  $machineFolders
      */
     public function __construct(
-        #[DataCollectionOf(ProjectData::class), ResolvedBy(ProjectsResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+        #[DataCollectionOf(ProjectData::class), ResolvedBy(ProjectsDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
         public readonly LiveProp|array $projects,
-        #[DataCollectionOf(ProjectExportListItemData::class), ResolvedBy(ProjectExportItemsResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+        #[DataCollectionOf(ProjectExportListItemData::class), ResolvedBy(ProjectExportItemsDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
         public readonly LiveProp|array $exportItems,
-        #[ResolvedBy(ProjectExportRefusalResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+        #[ResolvedBy(ProjectExportRefusalDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
         public readonly LiveProp|string|null $exportRefusal,
-        #[ResolvedBy(ProjectExportAttemptResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+        #[ResolvedBy(ProjectExportAttemptDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
         public readonly LiveProp|ProjectExportAttemptData|null $exportAttempt,
-        #[ResolvedBy(GithubAccountResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+        #[ResolvedBy(GithubAccountDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
         public readonly LiveProp|RepositoryAccountData $githubAccount,
-        #[DataCollectionOf(HostMachineFolderResource::class), ResolvedBy(MachineFoldersResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+        #[DataCollectionOf(HostMachineFolderResource::class), ResolvedBy(MachineFoldersDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
         public readonly LiveProp|array $machineFolders,
     ) {}
 

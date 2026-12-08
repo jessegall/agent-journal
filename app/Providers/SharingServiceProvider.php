@@ -10,7 +10,7 @@ use App\Agents\Enums\AccessType;
 use App\Domains\DomainRegistry;
 use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Layouts\Share\SharePageLayout;
-use App\Http\Pages\Resolvers\ShareResolver;
+use App\Http\Pages\Resolvers\ShareDataResolver;
 use App\Http\Pages\Share\ShareAuditPage;
 use App\Http\Pages\Share\ShareDetailsPage;
 use App\Providers\Concerns\LoadsCoreRoutes;
@@ -35,7 +35,7 @@ final class SharingServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->app->scoped(ShareResolver::class);
+        $this->app->scoped(ShareDataResolver::class);
         $this->app->singleton(ShareGatewayRegistry::class);
 
         $this->app->singleton(ShareRecordRegistry::class);

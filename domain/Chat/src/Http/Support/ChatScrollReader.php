@@ -20,8 +20,8 @@ use Domain\Chat\Data\TerminalLinesPageData;
 use Domain\Chat\Data\TerminalScrollScopeData;
 use Domain\Chat\Data\TerminalStatusData;
 use Domain\Chat\Enums\ScrollReadStatus;
-use Domain\Chat\Http\Pages\Chat\Resolvers\ChatHistoryResolver;
-use Domain\Chat\Http\Pages\Chat\Resolvers\DockCardsResolver;
+use Domain\Chat\Http\Pages\Chat\Resolvers\ChatHistoryDataResolver;
+use Domain\Chat\Http\Pages\Chat\Resolvers\DockCardsDataResolver;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Requests\ChatScrollRequest;
 use Domain\Chat\Models\Chat;
@@ -179,7 +179,7 @@ final readonly class ChatScrollReader
         $requestId = $this->request->requestId();
         $historyAnchor = $position === null ? $anchor : null;
 
-        $history = ChatHistoryResolver::forInbox(
+        $history = ChatHistoryDataResolver::forInbox(
             $descriptor->inboxId,
             $before,
             $position,
@@ -220,7 +220,7 @@ final readonly class ChatScrollReader
         }
 
         $requestId = $this->request->requestId();
-        $cards = DockCardsResolver::forInbox($inbox, $scope, $token, $requestId);
+        $cards = DockCardsDataResolver::forInbox($inbox, $scope, $token, $requestId);
 
         return new ScrolledList($cards, 'entryId');
     }

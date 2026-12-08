@@ -6,7 +6,7 @@ namespace Domain\Plans\Http\Pages\Plans;
 
 use App\Http\Attributes\ResolvedBy;
 use Domain\Plans\Http\Layouts\Plans\PlanShowPageLayout;
-use Domain\Plans\Http\Pages\Plans\Resolvers\PlanGraphResolver;
+use Domain\Plans\Http\Pages\Plans\Resolvers\PlanGraphDataResolver;
 use Domain\Tasks\Data\TaskGraph;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -19,7 +19,7 @@ final class PlanGraphPage extends PlanShowPageLayout
 {
     public const string ROUTE = 'plans.plan-graph';
 
-    #[ResolvedBy(PlanGraphResolver::class)]
+    #[ResolvedBy(PlanGraphDataResolver::class)]
     public ClosureLazy|TaskGraph $graph;
 
     public static function key(): string

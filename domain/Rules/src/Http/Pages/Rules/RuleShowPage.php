@@ -10,7 +10,7 @@ use App\Http\Pages\ListPage\Data\PageComponentData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use Domain\Rules\Data\RuleView;
 use Domain\Rules\Http\Layouts\Rules\RulesPageLayout;
-use Domain\Rules\Http\Pages\Rules\Resolvers\RuleViewResolver;
+use Domain\Rules\Http\Pages\Rules\Resolvers\RuleViewDataResolver;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Optional;
@@ -26,11 +26,11 @@ final class RuleShowPage extends RulesPageLayout
 {
     public const string ROUTE = 'rules.rule';
 
-    #[ResolvedBy(RuleViewResolver::class)]
+    #[ResolvedBy(RuleViewDataResolver::class)]
     public ClosureLazy|RuleView|Optional $target;
 
-    #[Hidden, FromContainer(RuleViewResolver::class)]
-    public RuleViewResolver $rule;
+    #[Hidden, FromContainer(RuleViewDataResolver::class)]
+    public RuleViewDataResolver $rule;
 
     protected function slotComponent(): PageComponentData
     {

@@ -7,7 +7,7 @@ namespace Domain\Tasks\Http\Pages\Tasks;
 use App\Http\Attributes\ResolvedBy;
 use Domain\Comments\Data\CommentList;
 use Domain\Tasks\Http\Layouts\Tasks\TaskShowPageLayout;
-use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskCommentsResolver;
+use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskCommentsDataResolver;
 use Inertia\ScrollProp;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -19,8 +19,10 @@ final class TaskCommentsPage extends TaskShowPageLayout
 {
     public const string ROUTE = 'tasks.comments';
 
-    /** @var ScrollProp<CommentList>|CommentList */
-    #[ResolvedBy(TaskCommentsResolver::class)]
+    /**
+     * @var ScrollProp<CommentList>|CommentList
+     */
+    #[ResolvedBy(TaskCommentsDataResolver::class)]
     public ScrollProp|CommentList $comments;
 
     public static function key(): string

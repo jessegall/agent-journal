@@ -9,7 +9,7 @@ use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Data\AgentPageData;
 use Domain\Chat\Data\ChatScrollScopesData;
 use Domain\Chat\Data\ScrollReadFailureData;
-use Domain\Chat\Http\Pages\Chat\Resolvers\ChatScrollScopesResolver;
+use Domain\Chat\Http\Pages\Chat\Resolvers\ChatScrollScopesDataResolver;
 use Domain\Chat\Http\Support\AgentChoiceReader;
 use Domain\Chat\Http\Support\ChatScrollReader;
 use Inertia\OptionalProp;
@@ -41,6 +41,6 @@ trait HasChatScroll
         get => $this->choiceProps->tabAgents();
     }
 
-    #[ResolvedBy(ChatScrollScopesResolver::class)]
+    #[ResolvedBy(ChatScrollScopesDataResolver::class)]
     public ClosureLazy|ChatScrollScopesData $chatScrollScopes;
 }

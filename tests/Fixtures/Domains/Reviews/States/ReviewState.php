@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Domains\Reviews\States;
 
 use App\Settings\Contracts\EnabledSettingsGroup;
 use App\Settings\DisabledSettingsGroup;
-use App\Http\Pages\Resolvers\CurrentSettingsResolver;
+use App\Http\Pages\Resolvers\CurrentSettingsDataResolver;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\ConditionalState;
@@ -20,7 +20,7 @@ final class ReviewState extends AgentState implements ConditionalState
 {
     public function __construct(
         private readonly ReviewSetting $settings,
-        private readonly CurrentSettingsResolver $currentSettings,
+        private readonly CurrentSettingsDataResolver $currentSettings,
     ) {}
 
     public function isEnabled(): bool

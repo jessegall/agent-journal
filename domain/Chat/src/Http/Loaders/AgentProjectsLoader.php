@@ -6,7 +6,7 @@ namespace Domain\Chat\Http\Loaders;
 
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentProject;
-use App\Http\Pages\Projects\Resolvers\ProjectChoicesResolver;
+use App\Http\Pages\Projects\Resolvers\ProjectChoicesDataResolver;
 use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Contracts\AgentCatalogue;
 use Domain\Chat\Data\AgentInput;
@@ -20,7 +20,7 @@ final readonly class AgentProjectsLoader
 {
     public function __construct(
 
-        private ProjectChoicesResolver $choices,
+        private ProjectChoicesDataResolver $choices,
         private AgentCatalogue $agents,
 
     ) {}

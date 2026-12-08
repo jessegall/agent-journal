@@ -19,14 +19,20 @@ use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * Each page property filled by #[Resolver(...)], with whether the resolver is named for the property's type without
- * Data, Resource or Dto, or for the property's name, which may open with words of the page's name.
+ * Each page property filled by #[Resolver(...)], with whether the resolver is named, with DataResolver at its end, for
+ * the property's type without Data, Resource or Dto, or for the property's name, which may open with words of the
+ * page's name.
  *
  * @implements FileScan<array{line: int, resolver: string, fits: bool, expected: string}>
  */
 final readonly class ResolverNameScan implements FileScan
 {
     private const string VALUE_SUFFIX = '/(Data|Resource|Dto)$/';
+
+    /**
+     * The ending of every page data resolver's name (PageDataResolverNamesTest).
+     */
+    private const string SUFFIX = 'DataResolver';
 
     /**
      * The is, has or can that opens a yes-or-no property: its resolver is named for what follows, since a type never
@@ -164,11 +170,11 @@ final readonly class ResolverNameScan implements FileScan
     {
         $name = $holder instanceof Param ? (string) ($holder->var->name ?? '') : $holder->props[0]->name->toString();
         $target = preg_replace(self::QUESTION_OPENING, '', $name) ?? $name;
-        $names = [ucfirst($name).'Resolver', ucfirst($target).'Resolver'];
+        $names = [ucfirst($name).self::SUFFIX, ucfirst($target).self::SUFFIX];
         $type = self::valueTypeOf($holder->type);
 
         if ($type !== '') {
-            $names[] = preg_replace(self::VALUE_SUFFIX, '', $type).'Resolver';
+            $names[] = preg_replace(self::VALUE_SUFFIX, '', $type).self::SUFFIX;
         }
 
         return array_values(array_unique($names));

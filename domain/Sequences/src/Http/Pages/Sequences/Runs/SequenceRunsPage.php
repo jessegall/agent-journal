@@ -19,8 +19,8 @@ use App\Support\ActorNameRegistry;
 use Domain\Sequences\Enums\SequenceRunStatus;
 use Domain\Sequences\Http\Pages\Sequences\Resolvers\FollowerRunQueryResolver;
 use Domain\Sequences\Http\Pages\Sequences\Resolvers\SequenceFollowerResolver;
-use Domain\Sequences\Http\Pages\Sequences\Runs\Resolvers\SequenceRunItemResolver;
-use Domain\Sequences\Http\Pages\Sequences\Runs\Resolvers\SequenceRunResolver;
+use Domain\Sequences\Http\Pages\Sequences\Runs\Resolvers\SequenceRunDataResolver;
+use Domain\Sequences\Http\Pages\Sequences\Runs\Resolvers\SequenceRunItemDataResolver;
 use Domain\Sequences\Http\Requests\SequenceRunsRequest;
 use Domain\Sequences\Http\View\SequenceRunItem;
 use Domain\Sequences\Http\View\SequenceViewList;
@@ -49,16 +49,16 @@ final class SequenceRunsPage extends ListPageLayout
     private const string FOLLOWER_PARAMETER = 'actor';
 
     public function __construct(
-        #[ResolvedBy(SequenceRunItemResolver::class)]
+        #[ResolvedBy(SequenceRunItemDataResolver::class)]
         public readonly ClosureLazy|SequenceRunItem|Optional $run,
         #[Hidden, FromContainer(SequenceRunsRequest::class)]
         public readonly SequenceRunsRequest $request,
-        #[Hidden, FromContainer(SequenceRunResolver::class)]
-        public readonly SequenceRunResolver $requestedRun,
+        #[Hidden, FromContainer(SequenceRunDataResolver::class)]
+        public readonly SequenceRunDataResolver $requestedRun,
         #[Hidden, FromContainer(ActorVisibility::class)]
         public readonly ActorVisibility $visibility,
-        #[Hidden, FromContainer(SequenceRunResolver::class)]
-        public readonly SequenceRunResolver $requested,
+        #[Hidden, FromContainer(SequenceRunDataResolver::class)]
+        public readonly SequenceRunDataResolver $requested,
     ) {}
 
     public function component(): string

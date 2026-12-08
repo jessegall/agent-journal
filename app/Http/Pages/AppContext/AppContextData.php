@@ -27,8 +27,8 @@ use App\Http\Navigation\Data\NavigationCountsData;
 use App\Http\Navigation\Data\NavigationData;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Data\PageActionData;
-use App\Http\Pages\Projects\Resolvers\ProjectsResolver;
-use App\Http\Pages\Resolvers\UserResolver;
+use App\Http\Pages\Projects\Resolvers\ProjectsDataResolver;
+use App\Http\Pages\Resolvers\UserDataResolver;
 use App\Installation\Contracts\AppContext;
 use App\Notifications\Data\NotificationPage;
 use App\Notifications\Repositories\Support\NotificationFeed;
@@ -110,7 +110,7 @@ final class AppContextData extends Data
         public readonly SettingsRepository $settings,
         #[Hidden, FromContainer(CoreSettingCatalogue::class)]
         public readonly CoreSettingCatalogue $core,
-        #[Hidden, ResolvedBy(UserResolver::class)]
+        #[Hidden, ResolvedBy(UserDataResolver::class)]
         public readonly Option $user,
         #[Hidden, FromContainer(CurrentActor::class)]
         public readonly CurrentActor $actors,
@@ -126,8 +126,8 @@ final class AppContextData extends Data
         public readonly DriverService $driverService,
         #[Hidden, FromContainer(AccountList::class)]
         public readonly AccountList $accountList,
-        #[Hidden, FromContainer(ProjectsResolver::class)]
-        public readonly ProjectsResolver $projectChoices,
+        #[Hidden, FromContainer(ProjectsDataResolver::class)]
+        public readonly ProjectsDataResolver $projectChoices,
         #[Hidden, FromContainer(CurrentProject::class)]
         public readonly CurrentProject $selection,
         #[Hidden, FromContainer(NotificationFeed::class)]

@@ -7,7 +7,7 @@ namespace App\Http\Pages\Share;
 use App\Http\Attributes\ResolvedBy;
 use App\Http\Layouts\Share\SharePageLayout;
 use App\Http\Pages\ChildPages\Contracts\ChildPage;
-use App\Http\Pages\Share\Resolvers\ShareAuditResolver;
+use App\Http\Pages\Share\Resolvers\ShareAuditDataResolver;
 use App\Sharing\Data\ShareAuditData;
 use Inertia\ScrollProp;
 use Spatie\LaravelData\Optional;
@@ -21,8 +21,10 @@ final class ShareAuditPage extends SharePageLayout implements ChildPage
 {
     public const string ROUTE = 'sharing.share-audit';
 
-    /** @var ScrollProp<ShareAuditData>|ShareAuditData */
-    #[ResolvedBy(ShareAuditResolver::class, scrollIdentity: 'id')]
+    /**
+     * @var ScrollProp<ShareAuditData>|ShareAuditData
+     */
+    #[ResolvedBy(ShareAuditDataResolver::class, scrollIdentity: 'id')]
     public ScrollProp|ShareAuditData $audit;
 
     public static function key(): string

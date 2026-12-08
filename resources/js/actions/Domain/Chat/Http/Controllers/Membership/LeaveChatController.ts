@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\LeaveChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/LeaveChatController.php:20
+* @see domain/Chat/src/Http/Controllers/Membership/LeaveChatController.php:21
 * @route '/chat/chats/leave'
 */
 const LeaveChatController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ LeaveChatController.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\LeaveChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/LeaveChatController.php:20
+* @see domain/Chat/src/Http/Controllers/Membership/LeaveChatController.php:21
 * @route '/chat/chats/leave'
 */
 LeaveChatController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ LeaveChatController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\LeaveChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/LeaveChatController.php:20
+* @see domain/Chat/src/Http/Controllers/Membership/LeaveChatController.php:21
 * @route '/chat/chats/leave'
 */
 LeaveChatController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ LeaveChatController.post = (options?: RouteQueryOptions): RouteDefinition<'post'
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\LeaveChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/LeaveChatController.php:20
+* @see domain/Chat/src/Http/Controllers/Membership/LeaveChatController.php:21
 * @route '/chat/chats/leave'
 */
 const LeaveChatControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const LeaveChatControllerForm = (options?: RouteQueryOptions): RouteFormDefiniti
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\LeaveChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/LeaveChatController.php:20
+* @see domain/Chat/src/Http/Controllers/Membership/LeaveChatController.php:21
 * @route '/chat/chats/leave'
 */
 LeaveChatControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

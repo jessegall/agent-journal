@@ -7,11 +7,11 @@ namespace App\Http\Layouts\Share;
 use App\Http\Attributes\ResolvedBy;
 use App\Http\Pages\ChildPages\Contracts\TabPageProvider;
 use App\Http\Pages\PageObject;
-use App\Http\Pages\Resolvers\ShareResolver;
+use App\Http\Pages\Resolvers\ShareDataResolver;
 use App\Http\Pages\Share\Data\SharePageTargetData;
-use App\Http\Pages\Share\Resolvers\ShareControlsResolver;
-use App\Http\Pages\Share\Resolvers\SharePageTargetResolver;
-use App\Http\Pages\Share\Resolvers\ShareRuntimeResolver;
+use App\Http\Pages\Share\Resolvers\ShareControlsDataResolver;
+use App\Http\Pages\Share\Resolvers\SharePageTargetDataResolver;
+use App\Http\Pages\Share\Resolvers\ShareRuntimeDataResolver;
 use App\Sharing\Data\ShareControlsSectionData;
 use App\Sharing\Data\ShareRuntimeData;
 use Spatie\LaravelData\Attributes\Computed;
@@ -27,16 +27,16 @@ abstract class SharePageLayout extends PageObject implements TabPageProvider
 {
     public const string COMPONENT = 'sharing/Share';
 
-    #[ResolvedBy(SharePageTargetResolver::class)]
+    #[ResolvedBy(SharePageTargetDataResolver::class)]
     public ClosureLazy|SharePageTargetData $target;
 
-    #[Hidden, FromContainer(ShareResolver::class)]
-    public ShareResolver $shareRecord;
+    #[Hidden, FromContainer(ShareDataResolver::class)]
+    public ShareDataResolver $shareRecord;
 
-    #[ResolvedBy(ShareControlsResolver::class)]
+    #[ResolvedBy(ShareControlsDataResolver::class)]
     public ClosureLazy|ShareControlsSectionData $controls;
 
-    #[ResolvedBy(ShareRuntimeResolver::class)]
+    #[ResolvedBy(ShareRuntimeDataResolver::class)]
     public ClosureLazy|ShareRuntimeData $runtime;
 
     /**

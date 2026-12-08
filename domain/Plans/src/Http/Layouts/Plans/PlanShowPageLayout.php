@@ -9,7 +9,7 @@ use App\Http\Pages\ChildPages\Contracts\ChildPage;
 use App\Http\Pages\ChildPages\Contracts\TabPageProvider;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use Domain\Plans\Http\Pages\Plans\Data\PlanPageTargetData;
-use Domain\Plans\Http\Pages\Plans\Resolvers\PlanPageTargetResolver;
+use Domain\Plans\Http\Pages\Plans\Resolvers\PlanPageTargetDataResolver;
 use Domain\Plans\Http\Requests\PlanRequest;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -23,7 +23,7 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  */
 abstract class PlanShowPageLayout extends PlansPageLayout implements ChildPage, TabPageProvider
 {
-    #[ResolvedBy(PlanPageTargetResolver::class)]
+    #[ResolvedBy(PlanPageTargetDataResolver::class)]
     public ClosureLazy|PlanPageTargetData $target;
 
     #[Hidden, FromContainer(PlanRequest::class)]

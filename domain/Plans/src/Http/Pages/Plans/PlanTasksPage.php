@@ -10,8 +10,8 @@ use Domain\Plans\Data\PlanOutlineData;
 use Domain\Plans\Data\PlanTasksTabData;
 use Domain\Plans\Http\Layouts\Plans\PlanShowPageLayout;
 use Domain\Plans\Http\Pages\Plans\Resolvers\OutlinePhaseResolver;
-use Domain\Plans\Http\Pages\Plans\Resolvers\PhaseHeadingsResolver;
-use Domain\Plans\Http\Pages\Plans\Resolvers\PlanTasksTabResolver;
+use Domain\Plans\Http\Pages\Plans\Resolvers\PhaseHeadingsDataResolver;
+use Domain\Plans\Http\Pages\Plans\Resolvers\PlanTasksTabDataResolver;
 use Domain\Plans\Http\Support\PhaseTaskPageReader;
 use Inertia\ScrollProp;
 use Spatie\LaravelData\Attributes\Computed;
@@ -30,13 +30,13 @@ final class PlanTasksPage extends PlanShowPageLayout
 {
     public const string ROUTE = 'plans.plan';
 
-    #[ResolvedBy(PlanTasksTabResolver::class)]
+    #[ResolvedBy(PlanTasksTabDataResolver::class)]
     public ClosureLazy|PlanTasksTabData $outline;
 
     /**
      * @var ScrollProp<PlanOutlineData>|PlanOutlineData
      */
-    #[ResolvedBy(PhaseHeadingsResolver::class, scrollIdentity: 'number')]
+    #[ResolvedBy(PhaseHeadingsDataResolver::class, scrollIdentity: 'number')]
     public ScrollProp|PlanOutlineData $phaseHeadings;
 
     #[Hidden, FromContainer(PhaseTaskPageReader::class)]

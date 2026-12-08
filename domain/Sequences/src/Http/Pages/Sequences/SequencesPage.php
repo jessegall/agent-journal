@@ -13,11 +13,11 @@ use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use Domain\Sequences\Data\SequenceEditorSectionData;
-use Domain\Sequences\Http\Pages\Sequences\Resolvers\SequenceCanDraftResolver;
-use Domain\Sequences\Http\Pages\Sequences\Resolvers\SequenceCanReadRunsResolver;
-use Domain\Sequences\Http\Pages\Sequences\Resolvers\SequenceDetailResolver;
-use Domain\Sequences\Http\Pages\Sequences\Resolvers\SequenceEditorResolver;
-use Domain\Sequences\Http\Pages\Sequences\Resolvers\SequenceIdResolver;
+use Domain\Sequences\Http\Pages\Sequences\Resolvers\SequenceCanDraftDataResolver;
+use Domain\Sequences\Http\Pages\Sequences\Resolvers\SequenceCanReadRunsDataResolver;
+use Domain\Sequences\Http\Pages\Sequences\Resolvers\SequenceDetailDataResolver;
+use Domain\Sequences\Http\Pages\Sequences\Resolvers\SequenceEditorDataResolver;
+use Domain\Sequences\Http\Pages\Sequences\Resolvers\SequenceIdDataResolver;
 use Domain\Sequences\Http\View\SequenceDetail;
 use Domain\Sequences\Http\View\SequenceViewList;
 use Domain\Sequences\Models\Sequence;
@@ -44,16 +44,16 @@ final class SequencesPage extends ListPageLayout
     public const string NEW_SEQUENCE = 'sequence';
 
     public function __construct(
-        #[ResolvedBy(SequenceDetailResolver::class)]
+        #[ResolvedBy(SequenceDetailDataResolver::class)]
         public readonly ClosureLazy|SequenceDetail|Optional $selected,
-        #[ResolvedBy(SequenceEditorResolver::class)]
+        #[ResolvedBy(SequenceEditorDataResolver::class)]
         public readonly ClosureLazy|SequenceEditorSectionData|Optional $editor,
-        #[Hidden, ResolvedBy(SequenceCanDraftResolver::class)]
+        #[Hidden, ResolvedBy(SequenceCanDraftDataResolver::class)]
         public readonly bool $canDraft,
-        #[Hidden, ResolvedBy(SequenceCanReadRunsResolver::class)]
+        #[Hidden, ResolvedBy(SequenceCanReadRunsDataResolver::class)]
         public readonly bool $canReadRuns,
         #[Ulid]
-        #[Hidden, ResolvedBy(SequenceIdResolver::class)]
+        #[Hidden, ResolvedBy(SequenceIdDataResolver::class)]
         public readonly string|null $sequenceId = null,
     ) {}
 

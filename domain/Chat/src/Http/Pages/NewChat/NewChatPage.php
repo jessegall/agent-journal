@@ -10,18 +10,18 @@ use App\Agents\Resources\ProfileResource;
 use App\Http\Attributes\ResolvedBy;
 use App\Http\Enums\PageData;
 use App\Http\LiveEventList;
-use App\Http\Pages\Accounts\Resolvers\AccountAddFormResolver;
-use App\Http\Pages\Accounts\Resolvers\SignInReceiptResolver;
+use App\Http\Pages\Accounts\Resolvers\AccountAddFormDataResolver;
+use App\Http\Pages\Accounts\Resolvers\SignInReceiptDataResolver;
 use App\Http\Pages\PageObject;
-use App\Http\Pages\Projects\Resolvers\ProjectChoicesResolver;
+use App\Http\Pages\Projects\Resolvers\ProjectChoicesDataResolver;
 use App\Projects\Data\ProjectChoiceData;
 use App\Sessions\Support\StartProfileKey;
 use Domain\Chat\Data\ChatData;
 use Domain\Chat\Http\Pages\Chat\HasChatScroll;
-use Domain\Chat\Http\Pages\Chat\Resolvers\ChatWindowResolver;
-use Domain\Chat\Http\Pages\NewChat\Resolvers\SuggestedNameResolver;
-use Domain\Chat\Http\Pages\Resolvers\DefaultProfileKeyResolver;
-use Domain\Chat\Http\Pages\Resolvers\ProfilesResolver;
+use Domain\Chat\Http\Pages\Chat\Resolvers\ChatWindowDataResolver;
+use Domain\Chat\Http\Pages\NewChat\Resolvers\SuggestedNameDataResolver;
+use Domain\Chat\Http\Pages\Resolvers\DefaultProfileKeyDataResolver;
+use Domain\Chat\Http\Pages\Resolvers\ProfilesDataResolver;
 use Domain\Chat\Http\Projects\ProjectDialogProvider;
 use Illuminate\Support\Collection;
 use Inertia\LiveProp;
@@ -48,23 +48,23 @@ final class NewChatPage extends PageObject
      * @param  list<ProjectChoiceData>  $projectChoices
      */
     public function __construct(
-        #[DataCollectionOf(ProfileResource::class), ResolvedBy(ProfilesResolver::class)]
+        #[DataCollectionOf(ProfileResource::class), ResolvedBy(ProfilesDataResolver::class)]
         public readonly ClosureLazy|Collection $profiles,
-        #[ResolvedBy(DefaultProfileKeyResolver::class)]
+        #[ResolvedBy(DefaultProfileKeyDataResolver::class)]
         public readonly ClosureLazy|StartProfileKey $defaultProfileKey,
-        #[DataCollectionOf(ProjectChoiceData::class), ResolvedBy(ProjectChoicesResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+        #[DataCollectionOf(ProjectChoiceData::class), ResolvedBy(ProjectChoicesDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
         public readonly LiveProp|array $projectChoices,
-        #[Ulid, ResolvedBy(StartProjectIdResolver::class)]
+        #[Ulid, ResolvedBy(StartProjectIdDataResolver::class)]
         public readonly string|null $startProjectId,
-        #[ResolvedBy(ChatWindowResolver::class, invalidatedBy: LiveEventList::AGENT_ACTIVITY)]
+        #[ResolvedBy(ChatWindowDataResolver::class, invalidatedBy: LiveEventList::AGENT_ACTIVITY)]
         public readonly LiveProp|ChatData $chat,
-        #[ResolvedBy(SuggestedNameResolver::class)]
+        #[ResolvedBy(SuggestedNameDataResolver::class)]
         public readonly ClosureLazy|string $suggestedName,
         #[Hidden, FromContainer(ProjectDialogProvider::class)]
         public readonly ProjectDialogProvider $dialog,
-        #[ResolvedBy(AccountAddFormResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+        #[ResolvedBy(AccountAddFormDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
         public readonly OptionalProp|AccountListData $addAccountForm,
-        #[ResolvedBy(SignInReceiptResolver::class, invalidatedBy: [PageData::SignInReceipts])]
+        #[ResolvedBy(SignInReceiptDataResolver::class, invalidatedBy: [PageData::SignInReceipts])]
         public readonly LiveProp|SignInReceiptData|null $signInReceipt = null,
     ) {}
 

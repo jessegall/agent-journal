@@ -15,7 +15,7 @@ use Domain\Chat\Data\TerminalLinesPageData;
 use Domain\Chat\Data\TerminalScrollScopeData;
 use Domain\Chat\Data\TerminalStatusData;
 use Domain\Chat\Enums\ScrollReadStatus;
-use Domain\Chat\Http\Pages\Chat\Resolvers\TerminalOutputResolver;
+use Domain\Chat\Http\Pages\Chat\Resolvers\TerminalOutputDataResolver;
 use Domain\Chat\Http\Requests\ChatScrollRequest;
 use Domain\Chat\Support\VisibleRunQuery;
 use Illuminate\Contracts\Encryption\Encrypter;
@@ -150,7 +150,7 @@ final readonly class TerminalScrollReader
         $requestId = $this->request->requestId();
         $anchor = $this->terminalAnchor();
 
-        $resolver = TerminalOutputResolver::forOccurrence(
+        $resolver = TerminalOutputDataResolver::forOccurrence(
             $occurrence,
             $scope,
             $segment,

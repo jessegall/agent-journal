@@ -6,8 +6,8 @@ namespace App\Http\Pages\Run;
 
 use App\Http\Attributes\ResolvedBy;
 use App\Http\Pages\PageObject;
-use App\Http\Pages\Run\Resolvers\RunPageRunIdResolver;
-use App\Http\Pages\Run\Resolvers\RunWindowResolver;
+use App\Http\Pages\Run\Resolvers\RunPageRunIdDataResolver;
+use App\Http\Pages\Run\Resolvers\RunWindowDataResolver;
 use App\Processes\Data\RunWindowData;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Optional;
@@ -25,9 +25,9 @@ final class RunPage extends PageObject
 
     public function __construct(
         #[Ulid]
-        #[ResolvedBy(RunPageRunIdResolver::class)]
+        #[ResolvedBy(RunPageRunIdDataResolver::class)]
         public readonly string $runId,
-        #[ResolvedBy(RunWindowResolver::class)]
+        #[ResolvedBy(RunWindowDataResolver::class)]
         public readonly ClosureLazy|RunWindowData|Optional $run,
     ) {}
 

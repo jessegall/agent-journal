@@ -7,7 +7,7 @@ namespace Domain\Documents\Http\Pages\Documents;
 use App\Http\Attributes\ResolvedBy;
 use Domain\Documents\Data\RecordLinksSectionData;
 use Domain\Documents\Http\Layouts\Documents\ReportShowPageLayout;
-use Domain\Documents\Http\Pages\Documents\Resolvers\ReportLinksResolver;
+use Domain\Documents\Http\Pages\Documents\Resolvers\ReportLinksDataResolver;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -19,7 +19,7 @@ final class ReportLinksPage extends ReportShowPageLayout
 {
     public const string ROUTE = 'documents.report-links';
 
-    #[ResolvedBy(ReportLinksResolver::class)]
+    #[ResolvedBy(ReportLinksDataResolver::class)]
     public ClosureLazy|RecordLinksSectionData $links;
 
     public static function key(): string

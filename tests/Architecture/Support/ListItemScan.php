@@ -17,7 +17,7 @@ use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The properties that hold a list of list items (a DataCollectionOf a *ListItemData or ListPageItemData) but are not named
- * items or <subject>Items, and those whose resolver is not named <subject>ItemsResolver.
+ * items or <subject>Items, and those whose resolver is not named <subject>ItemsDataResolver.
  *
  * @implements FileScan<array{line: int, fault: string}>
  */
@@ -53,8 +53,8 @@ final readonly class ListItemScan implements FileScan
 
             $resolver = self::classNamedBy($holder, 'ResolvedBy');
 
-            if ($resolver !== '' && ! str_ends_with($resolver, 'ItemsResolver')) {
-                $fault = "{$resolver} resolves list items: name it <subject>ItemsResolver";
+            if ($resolver !== '' && ! str_ends_with($resolver, 'ItemsDataResolver')) {
+                $fault = "{$resolver} resolves list items: name it <subject>ItemsDataResolver";
                 $results[] = ['line' => $holder->getStartLine(), 'fault' => $fault];
             }
         }

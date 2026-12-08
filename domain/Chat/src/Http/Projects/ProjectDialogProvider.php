@@ -6,9 +6,9 @@ namespace Domain\Chat\Http\Projects;
 
 use App\Agents\Enums\AccessType;
 use App\Http\LiveValueMarker;
-use App\Http\Pages\Projects\Resolvers\GithubAccountResolver;
-use App\Http\Pages\Projects\Resolvers\ProjectExportAttemptResolver;
-use App\Http\Pages\Projects\Resolvers\ProjectExportItemsResolver;
+use App\Http\Pages\Projects\Resolvers\GithubAccountDataResolver;
+use App\Http\Pages\Projects\Resolvers\ProjectExportAttemptDataResolver;
+use App\Http\Pages\Projects\Resolvers\ProjectExportItemsDataResolver;
 use App\Projects\Models\Project;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Inertia\ResponseFactory;
@@ -22,9 +22,9 @@ final readonly class ProjectDialogProvider
         private ResponseFactory $inertia,
         private LiveValueMarker $live,
         private Gate $gate,
-        private ProjectExportItemsResolver $exports,
-        private ProjectExportAttemptResolver $attempt,
-        private GithubAccountResolver $github,
+        private ProjectExportItemsDataResolver $exports,
+        private ProjectExportAttemptDataResolver $attempt,
+        private GithubAccountDataResolver $github,
     ) {}
 
     /**

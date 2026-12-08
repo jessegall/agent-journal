@@ -7,8 +7,8 @@ namespace App\Http\Pages\ShellRequest;
 use App\Http\Attributes\ResolvedBy;
 use App\Http\Pages\Data\RequestWindowData;
 use App\Http\Pages\PageObject;
-use App\Http\Pages\ShellRequest\Resolvers\ShellRequestDetailResolver;
-use App\Http\Pages\ShellRequest\Resolvers\ShellRequestIdResolver;
+use App\Http\Pages\ShellRequest\Resolvers\ShellRequestDetailDataResolver;
+use App\Http\Pages\ShellRequest\Resolvers\ShellRequestIdDataResolver;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -19,9 +19,9 @@ final class ShellRequestPage extends PageObject
     public const string COMPONENT = 'processes/ShellRequest';
 
     public function __construct(
-        #[Ulid, ResolvedBy(ShellRequestIdResolver::class)]
+        #[Ulid, ResolvedBy(ShellRequestIdDataResolver::class)]
         public readonly string $requestId,
-        #[ResolvedBy(ShellRequestDetailResolver::class)]
+        #[ResolvedBy(ShellRequestDetailDataResolver::class)]
         public readonly ClosureLazy|RequestWindowData $detail,
     ) {}
 

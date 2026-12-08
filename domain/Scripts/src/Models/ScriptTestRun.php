@@ -34,8 +34,8 @@ use PhpOption\Option;
 
 /**
  * @property string $id
- * @property string $profile_key
- * @property int $profile_revision
+ * @property string $source_key
+ * @property int $source_revision
  * @property int $working_version
  * @property ScriptSource $script_source
  * @property CompiledScript $compiled
@@ -53,7 +53,6 @@ use PhpOption\Option;
  * @property-read RecordMetadata $record_metadata
  * @property-read Collection<int, ScriptTestStep> $steps
  * @property-read int|null $steps_count
- * @property-read int $source_revision
  *
  * @mixin \Eloquent
  */

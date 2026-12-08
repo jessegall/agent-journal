@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Seeding;
 
-use App\Http\Pages\Projects\Resolvers\ProjectExportRefusalResolver;
+use App\Http\Pages\Projects\Resolvers\ProjectExportRefusalDataResolver;
 use App\Installation\Contracts\AppContext;
 use App\Projects\Enums\ProjectFolderStatus;
 use App\Projects\Models\Project;
@@ -65,7 +65,7 @@ final class TestJournalProjectsTest extends TestCase
     {
         $this->journal->refuseRequestedFolders(self::REFUSAL);
 
-        $this->assertSame(self::REFUSAL, $this->app->make(ProjectExportRefusalResolver::class)->resolve());
+        $this->assertSame(self::REFUSAL, $this->app->make(ProjectExportRefusalDataResolver::class)->resolve());
     }
 
     public function test_a_hosted_journal_says_so(): void

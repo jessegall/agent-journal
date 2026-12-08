@@ -6,7 +6,7 @@ namespace App\Http\Pages\Shares\Preview;
 
 use App\Http\Attributes\ResolvedBy;
 use App\Http\Pages\PageObject;
-use App\Http\Pages\Shares\Preview\Resolvers\SharePreviewResolver;
+use App\Http\Pages\Shares\Preview\Resolvers\SharePreviewDataResolver;
 use App\Http\Requests\Sharing\SharePreviewPageRequest;
 use App\Records\Contracts\RecordRepository;
 use App\Sharing\Data\SharePreviewData;
@@ -26,7 +26,7 @@ final class SharePreviewPage extends PageObject
     public const string COMPONENT = 'sharing/SharePreview';
 
     public function __construct(
-        #[ResolvedBy(SharePreviewResolver::class)]
+        #[ResolvedBy(SharePreviewDataResolver::class)]
         public readonly ClosureLazy|SharePreviewData $preview,
         #[Hidden, FromContainer(SharePreviewPageRequest::class)]
         public readonly SharePreviewPageRequest $request,

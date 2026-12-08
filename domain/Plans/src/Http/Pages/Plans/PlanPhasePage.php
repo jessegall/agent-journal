@@ -9,7 +9,7 @@ use App\Http\Pages\ListPage\Data\PageComponentData;
 use Domain\Plans\Data\PhaseTaskPageData;
 use Domain\Plans\Data\PlanPhasePageTargetData;
 use Domain\Plans\Http\Layouts\Plans\PlansPageLayout;
-use Domain\Plans\Http\Pages\Plans\Resolvers\PlanPhasePageTargetResolver;
+use Domain\Plans\Http\Pages\Plans\Resolvers\PlanPhasePageTargetDataResolver;
 use Domain\Plans\Http\Requests\PhaseRequest;
 use Domain\Plans\Http\Support\PhaseTaskPageReader;
 use Inertia\ScrollProp;
@@ -27,7 +27,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class PlanPhasePage extends PlansPageLayout
 {
-    #[ResolvedBy(PlanPhasePageTargetResolver::class)]
+    #[ResolvedBy(PlanPhasePageTargetDataResolver::class)]
     public ClosureLazy|PlanPhasePageTargetData $target;
 
     #[Hidden, FromContainer(PhaseRequest::class)]

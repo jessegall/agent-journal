@@ -9,8 +9,8 @@ use App\Agents\Data\AgentToolCallsData;
 use App\Http\Attributes\ResolvedBy;
 use App\Http\Enums\PageData;
 use Domain\Chat\Http\Layouts\Chat\ChatChildPageLayout;
-use Domain\Chat\Http\Pages\Chat\Resolvers\AgentToolCallsResolver;
-use Domain\Chat\Http\Pages\Chat\Resolvers\ToolCallResolver;
+use Domain\Chat\Http\Pages\Chat\Resolvers\AgentToolCallsDataResolver;
+use Domain\Chat\Http\Pages\Chat\Resolvers\ToolCallDataResolver;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -23,13 +23,13 @@ final class ChatActivityPage extends ChatChildPageLayout
 {
     public const string ROUTE = 'chat.agent-activity';
 
-    #[ResolvedBy(AgentToolCallsResolver::class, invalidatedBy: [PageData::ToolCalls])]
+    #[ResolvedBy(AgentToolCallsDataResolver::class, invalidatedBy: [PageData::ToolCalls])]
     public LiveProp|AgentToolCallsData $activity;
 
     /**
      * The tool call a line opens, read only by the reload that opens it.
      */
-    #[ResolvedBy(ToolCallResolver::class)]
+    #[ResolvedBy(ToolCallDataResolver::class)]
     public OptionalProp|AgentToolCallDetailData $toolCall;
 
     public static function key(): string

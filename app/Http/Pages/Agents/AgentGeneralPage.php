@@ -7,7 +7,7 @@ namespace App\Http\Pages\Agents;
 use App\Http\Attributes\ResolvedBy;
 use App\Http\Layouts\Agents\AgentShowPageLayout;
 use App\Http\Pages\Agents\Data\AgentRunFactList;
-use App\Http\Pages\Agents\Resolvers\AgentRunFactListResolver;
+use App\Http\Pages\Agents\Resolvers\AgentRunFactListDataResolver;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use Spatie\LaravelData\Optional;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
@@ -21,7 +21,7 @@ class AgentGeneralPage extends AgentShowPageLayout
 {
     public const string ROUTE = 'agents.agent';
 
-    #[ResolvedBy(AgentRunFactListResolver::class)]
+    #[ResolvedBy(AgentRunFactListDataResolver::class)]
     public ClosureLazy|AgentRunFactList $facts;
 
     public static function key(): string

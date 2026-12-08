@@ -76624,10 +76624,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "bd48c0a8c712583ae9fd12ad42a783bcc4f4539f",
-        "old_path": "app/Http/Pages/Resolvers/CurrentSettingsResolver.php",
-        "old_class": "App\\Http\\Pages\\Resolvers\\CurrentSettingsResolver",
-        "final_path": "app/Http/Pages/Resolvers/CurrentSettingsResolver.php",
-        "final_class": "App\\Http\\Pages\\Resolvers\\CurrentSettingsResolver",
+        "old_path": "app/Http/Pages/Resolvers/CurrentSettingsDataResolver.php",
+        "old_class": "App\\Http\\Pages\\Resolvers\\CurrentSettingsDataResolver",
+        "final_path": "app/Http/Pages/Resolvers/CurrentSettingsDataResolver.php",
+        "final_class": "App\\Http\\Pages\\Resolvers\\CurrentSettingsDataResolver",
         "status": "stay",
         "kind": "class",
         "generator": {

@@ -1205,7 +1205,7 @@ transfer.form = transferForm
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\LeaveChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/LeaveChatController.php:20
+* @see domain/Chat/src/Http/Controllers/Membership/LeaveChatController.php:21
 * @route '/chat/chats/leave'
 */
 export const leave = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1220,7 +1220,7 @@ leave.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\LeaveChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/LeaveChatController.php:20
+* @see domain/Chat/src/Http/Controllers/Membership/LeaveChatController.php:21
 * @route '/chat/chats/leave'
 */
 leave.url = (options?: RouteQueryOptions) => {
@@ -1229,7 +1229,7 @@ leave.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\LeaveChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/LeaveChatController.php:20
+* @see domain/Chat/src/Http/Controllers/Membership/LeaveChatController.php:21
 * @route '/chat/chats/leave'
 */
 leave.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1239,7 +1239,7 @@ leave.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\LeaveChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/LeaveChatController.php:20
+* @see domain/Chat/src/Http/Controllers/Membership/LeaveChatController.php:21
 * @route '/chat/chats/leave'
 */
 const leaveForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1249,7 +1249,7 @@ const leaveForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\LeaveChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/LeaveChatController.php:20
+* @see domain/Chat/src/Http/Controllers/Membership/LeaveChatController.php:21
 * @route '/chat/chats/leave'
 */
 leaveForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -9,7 +9,7 @@ use App\Agents\Data\AgentItemPageData;
 use App\Agents\Data\AgentRecordListData;
 use App\Http\Attributes\ResolvedBy;
 use App\Http\ChildPages\ChildPageRegistry;
-use App\Http\Pages\Agents\Resolvers\AgentRecordsResolver;
+use App\Http\Pages\Agents\Resolvers\AgentRecordsDataResolver;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use Inertia\ScrollProp;
 use Spatie\LaravelData\Attributes\Computed;
@@ -42,7 +42,7 @@ abstract class AgentRecordsPageLayout extends AgentShowPageLayout
      *
      * @var ScrollProp<mixed>|AgentItemPageData
      */
-    #[ResolvedBy(AgentRecordsResolver::class, scrollIdentity: 'key')]
+    #[ResolvedBy(AgentRecordsDataResolver::class, scrollIdentity: 'key')]
     public ScrollProp|AgentItemPageData $records;
 
     /** @return class-string<AgentRecordList> */

@@ -8,8 +8,8 @@ use App\Http\Attributes\ResolvedBy;
 use Domain\Comments\Data\CommentList;
 use Domain\Documents\Http\Layouts\Documents\DocumentShowPageLayout;
 use Domain\Documents\Http\Pages\Documents\Data\DocumentTextTabData;
-use Domain\Documents\Http\Pages\Documents\Resolvers\DocumentCommentsResolver;
-use Domain\Documents\Http\Pages\Documents\Resolvers\DocumentTextTabResolver;
+use Domain\Documents\Http\Pages\Documents\Resolvers\DocumentCommentsDataResolver;
+use Domain\Documents\Http\Pages\Documents\Resolvers\DocumentTextTabDataResolver;
 use Inertia\ScrollProp;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -22,11 +22,13 @@ final class DocumentTextPage extends DocumentShowPageLayout
 {
     public const string ROUTE = 'documents.document';
 
-    #[ResolvedBy(DocumentTextTabResolver::class)]
+    #[ResolvedBy(DocumentTextTabDataResolver::class)]
     public ClosureLazy|DocumentTextTabData $text;
 
-    /** @var ScrollProp<CommentList>|CommentList */
-    #[ResolvedBy(DocumentCommentsResolver::class)]
+    /**
+     * @var ScrollProp<CommentList>|CommentList
+     */
+    #[ResolvedBy(DocumentCommentsDataResolver::class)]
     public ScrollProp|CommentList $comments;
 
     public static function key(): string

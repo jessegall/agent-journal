@@ -6,7 +6,7 @@ namespace App\Http\Pages\RunList;
 
 use App\Http\Attributes\ResolvedBy;
 use App\Http\Pages\PageObject;
-use App\Http\Pages\RunList\Resolvers\RunListItemsResolver;
+use App\Http\Pages\RunList\Resolvers\RunListItemsDataResolver;
 use App\Processes\Data\RunListItemData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
@@ -24,7 +24,7 @@ final class RunListPage extends PageObject
      * @param  ClosureLazy|list<RunListItemData>  $items
      */
     public function __construct(
-        #[DataCollectionOf(RunListItemData::class), ResolvedBy(RunListItemsResolver::class)]
+        #[DataCollectionOf(RunListItemData::class), ResolvedBy(RunListItemsDataResolver::class)]
         public readonly ClosureLazy|array $items,
     ) {}
 

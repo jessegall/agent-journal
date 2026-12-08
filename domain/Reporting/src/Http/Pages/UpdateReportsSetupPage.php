@@ -10,8 +10,8 @@ use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Settings\Data\IntegerChoiceOptionData;
 use Domain\Reporting\Http\Pages\Data\ReporterSwitchData;
-use Domain\Reporting\Http\Pages\Resolvers\ReporterSwitchResolver;
-use Domain\Reporting\Http\Pages\Resolvers\SwitchItemResolver;
+use Domain\Reporting\Http\Pages\Resolvers\ReporterSwitchDataResolver;
+use Domain\Reporting\Http\Pages\Resolvers\SwitchItemDataResolver;
 use Domain\Reporting\Settings\ReporterConfiguration;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Lazy;
@@ -27,7 +27,7 @@ final class UpdateReportsSetupPage extends SetupStepPageLayout
 {
     public const string COMPONENT = 'reporting/UpdateReportsSetup';
 
-    #[ResolvedBy(SwitchItemResolver::class)]
+    #[ResolvedBy(SwitchItemDataResolver::class)]
     public ClosureLazy|ListPageItemData $switchItem;
 
     public ClosureLazy|ListPageItemData $intervalItem;
@@ -39,7 +39,7 @@ final class UpdateReportsSetupPage extends SetupStepPageLayout
     public ClosureLazy|array $intervalOptions;
 
     public function __construct(
-        #[ResolvedBy(ReporterSwitchResolver::class)]
+        #[ResolvedBy(ReporterSwitchDataResolver::class)]
         public readonly ClosureLazy|ReporterSwitchData $reporter,
     ) {
         $this->intervalItem = Lazy::closure($this->intervalItemData(...));

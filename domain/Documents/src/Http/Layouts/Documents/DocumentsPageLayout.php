@@ -21,7 +21,7 @@ use Domain\Documents\Contracts\Reports\ReportRepository;
 use Domain\Documents\Data\PublicationCard;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Enums\AttentionFilter;
-use Domain\Documents\Http\Pages\Documents\Resolvers\DocumentCanDraftResolver;
+use Domain\Documents\Http\Pages\Documents\Resolvers\DocumentCanDraftDataResolver;
 use Domain\Documents\Http\View\LibrarySearch;
 use Domain\Documents\Models\LibraryEntry;
 use Domain\Documents\Support\DocumentType;
@@ -56,7 +56,7 @@ abstract class DocumentsPageLayout extends ListPageLayout
      */
     public function __construct(
         // Whether an agent can draft a new document after asking a few questions.
-        #[Hidden, ResolvedBy(DocumentCanDraftResolver::class)]
+        #[Hidden, ResolvedBy(DocumentCanDraftDataResolver::class)]
         public readonly bool $canDraft,
         #[Hidden, FromContainer(DocumentRepository::class)]
         public readonly DocumentRepository $documents,

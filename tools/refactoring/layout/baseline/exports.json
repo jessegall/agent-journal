@@ -1082,7 +1082,7 @@
     "App\\Skills\\Conditions\\SkillProfileCondition",
     "App\\Skills\\Conditions\\SkillProviderCondition",
     "App\\Agents\\ContainerManifest",
-    "App\\Http\\Pages\\Resolvers\\CurrentSettingsResolver",
+    "App\\Http\\Pages\\Resolvers\\CurrentSettingsDataResolver",
     "App\\Http\\Actors\\CurrentUser",
     "App\\States\\Decisions\\ContextLine",
     "App\\States\\Decisions\\StateReplyDecision",

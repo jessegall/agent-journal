@@ -21,7 +21,7 @@ final class ScriptExampleShowPage extends ScriptTemplatesPageLayout
 {
     public const string ROUTE = 'scripts.example';
 
-    #[ResolvedBy(ScriptExamplePageTargetResolver::class)]
+    #[ResolvedBy(ScriptExamplePageTargetDataResolver::class)]
     public ClosureLazy|ScriptTemplatePageTargetData $target;
 
     #[Hidden, FromContainer(ScriptExamplePageRequest::class)]

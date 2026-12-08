@@ -7,7 +7,7 @@ namespace Domain\Tasks\Http\Pages\Tasks;
 use App\Http\Attributes\ResolvedBy;
 use Domain\Tasks\Data\TaskProofsData;
 use Domain\Tasks\Http\Layouts\Tasks\TaskShowPageLayout;
-use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskProofsResolver;
+use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskProofsDataResolver;
 use Inertia\ScrollProp;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -19,8 +19,10 @@ final class TaskProofsPage extends TaskShowPageLayout
 {
     public const string ROUTE = 'tasks.proofs';
 
-    /** @var ScrollProp<TaskProofsData>|TaskProofsData */
-    #[ResolvedBy(TaskProofsResolver::class)]
+    /**
+     * @var ScrollProp<TaskProofsData>|TaskProofsData
+     */
+    #[ResolvedBy(TaskProofsDataResolver::class)]
     public ScrollProp|TaskProofsData $proofs;
 
     public static function key(): string

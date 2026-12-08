@@ -12,8 +12,8 @@ use Domain\Chat\Data\ChatData;
 use Domain\Chat\Data\ChatPanelData;
 use Domain\Chat\Data\ScriptEditorChatData;
 use Domain\Chat\Data\SubagentsData;
-use Domain\Chat\Http\Pages\Chat\Resolvers\ChatSubagentsResolver;
-use Domain\Chat\Http\Pages\Chat\Resolvers\ChatWindowResolver;
+use Domain\Chat\Http\Pages\Chat\Resolvers\ChatSubagentsDataResolver;
+use Domain\Chat\Http\Pages\Chat\Resolvers\ChatWindowDataResolver;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
 use Spatie\LaravelData\Attributes\Computed;
@@ -45,9 +45,9 @@ class ChatPage extends PageObject implements ChildPageProvider
     }
 
     public function __construct(
-        #[ResolvedBy(ChatWindowResolver::class, invalidatedBy: LiveEventList::AGENT_ACTIVITY)]
+        #[ResolvedBy(ChatWindowDataResolver::class, invalidatedBy: LiveEventList::AGENT_ACTIVITY)]
         public readonly LiveProp|ChatData $chat,
-        #[ResolvedBy(ChatSubagentsResolver::class, invalidatedBy: LiveEventList::AGENT_ACTIVITY)]
+        #[ResolvedBy(ChatSubagentsDataResolver::class, invalidatedBy: LiveEventList::AGENT_ACTIVITY)]
         public readonly LiveProp|SubagentsData $subagents,
     ) {}
 

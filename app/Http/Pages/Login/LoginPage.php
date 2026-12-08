@@ -6,7 +6,7 @@ namespace App\Http\Pages\Login;
 
 use App\Http\Attributes\ResolvedBy;
 use App\Http\Data\LoginInput;
-use App\Http\Pages\Login\Resolvers\LoginFormResolver;
+use App\Http\Pages\Login\Resolvers\LoginFormDataResolver;
 use App\Http\Pages\PageObject;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -20,7 +20,7 @@ final class LoginPage extends PageObject
     public const string COMPONENT = 'login/Index';
 
     public function __construct(
-        #[ResolvedBy(LoginFormResolver::class)]
+        #[ResolvedBy(LoginFormDataResolver::class)]
         public readonly ClosureLazy|LoginInput $form,
     ) {}
 

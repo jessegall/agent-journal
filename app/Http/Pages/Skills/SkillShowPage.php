@@ -7,7 +7,7 @@ namespace App\Http\Pages\Skills;
 use App\Http\Attributes\ResolvedBy;
 use App\Http\Layouts\Skills\SkillsPageLayout;
 use App\Http\Pages\ListPage\Data\PageComponentData;
-use App\Http\Pages\Skills\Resolvers\SkillPageTargetResolver;
+use App\Http\Pages\Skills\Resolvers\SkillPageTargetDataResolver;
 use App\Http\Requests\Skills\SkillsRequest;
 use App\Http\View\Skills\SkillPageTargetData;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -24,7 +24,7 @@ final class SkillShowPage extends SkillsPageLayout
 {
     public const string ROUTE = 'accounts.skill';
 
-    #[ResolvedBy(SkillPageTargetResolver::class)]
+    #[ResolvedBy(SkillPageTargetDataResolver::class)]
     public ClosureLazy|SkillPageTargetData $target;
 
     #[Hidden, FromContainer(SkillsRequest::class)]

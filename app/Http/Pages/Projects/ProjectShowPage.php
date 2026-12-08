@@ -8,7 +8,7 @@ use App\Http\Attributes\ResolvedBy;
 use App\Http\Layouts\Projects\ProjectsPageLayout;
 use App\Http\LiveEventList;
 use App\Http\Pages\ListPage\Data\PageComponentData;
-use App\Http\Pages\Projects\Resolvers\ProjectPageTargetResolver;
+use App\Http\Pages\Projects\Resolvers\ProjectPageTargetDataResolver;
 use App\Http\View\Projects\ProjectPageTargetData;
 use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -23,11 +23,11 @@ final class ProjectShowPage extends ProjectsPageLayout
 {
     public const string ROUTE = 'connections.project';
 
-    #[ResolvedBy(ProjectPageTargetResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+    #[ResolvedBy(ProjectPageTargetDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
     public LiveProp|ProjectPageTargetData $target;
 
-    #[Hidden, FromContainer(ProjectPageTargetResolver::class)]
-    public ProjectPageTargetResolver $targetReader;
+    #[Hidden, FromContainer(ProjectPageTargetDataResolver::class)]
+    public ProjectPageTargetDataResolver $targetReader;
 
     protected function selectedKey(): string
     {

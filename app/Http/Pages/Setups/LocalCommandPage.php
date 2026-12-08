@@ -8,7 +8,7 @@ use App\Http\Attributes\ResolvedBy;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\LiveEventList;
 use App\Http\Pages\Setups\Data\SetupActionData;
-use App\Http\Pages\Setups\Resolvers\AwaitedAttemptResolver;
+use App\Http\Pages\Setups\Resolvers\AwaitedAttemptDataResolver;
 use App\Installation\Contracts\AppContext;
 use App\Projects\Data\ProjectExportAttemptData;
 use Inertia\LiveProp;
@@ -46,7 +46,7 @@ final class LocalCommandPage extends SetupStepPageLayout
      */
     public ClosureLazy|array $notes;
 
-    #[ResolvedBy(AwaitedAttemptResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+    #[ResolvedBy(AwaitedAttemptDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
     public LiveProp|ProjectExportAttemptData|null $awaitedAttempt;
 
     public function __construct(

@@ -14,9 +14,9 @@ use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Projects\Data\RepositoryPageData;
 use Domain\Integrations\Data\GithubConnectionData;
 use Domain\Integrations\Enums\IntegrationProvider;
-use Domain\Integrations\Http\Pages\Integrations\Resolvers\GithubAccountResolver;
-use Domain\Integrations\Http\Pages\Integrations\Resolvers\GithubResolver;
-use Domain\Integrations\Http\Pages\Integrations\Resolvers\RepositoriesResolver;
+use Domain\Integrations\Http\Pages\Integrations\Resolvers\GithubAccountDataResolver;
+use Domain\Integrations\Http\Pages\Integrations\Resolvers\GithubDataResolver;
+use Domain\Integrations\Http\Pages\Integrations\Resolvers\RepositoriesDataResolver;
 use Domain\Integrations\Http\Requests\IntegrationsRequest;
 use Illuminate\Support\Collection;
 use Inertia\DeferProp;
@@ -41,14 +41,14 @@ final class IntegrationsPage extends ListPageLayout
      * @param  DeferProp|ScrollProp<RepositoryPageData>|RepositoryPageData  $repositories
      */
     public function __construct(
-        #[ResolvedBy(GithubResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+        #[ResolvedBy(GithubDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
         public readonly LiveProp|GithubConnectionData|null $github,
-        #[ResolvedBy(RepositoriesResolver::class)]
+        #[ResolvedBy(RepositoriesDataResolver::class)]
         public readonly DeferProp|ScrollProp|RepositoryPageData $repositories,
         #[Hidden, FromContainer(IntegrationsRequest::class)]
         public readonly IntegrationsRequest $request,
-        #[Hidden, FromContainer(GithubAccountResolver::class)]
-        public readonly GithubAccountResolver $account,
+        #[Hidden, FromContainer(GithubAccountDataResolver::class)]
+        public readonly GithubAccountDataResolver $account,
     ) {}
 
     public function component(): string

@@ -57,7 +57,7 @@ Declare a live value with its resolver on the page object. Choose the `LiveEvent
 property, as in `domain/Chat/src/Http/Pages/Chat/ChatPage.php`:
 
 ```php
-#[Resolver(ChatWindowResolver::class, invalidatedBy: LiveEvents::AGENT_ACTIVITY)]
+#[Resolver(ChatWindowDataResolver::class, invalidatedBy: LiveEvents::AGENT_ACTIVITY)]
 public readonly LiveProp|ChatWindowData $chat,
 ```
 
@@ -69,7 +69,7 @@ partial reloads. Read `value`, `loading`, and `loaded` with `useProp`. Hold a li
 Apply local changes through `replaceProp`, `appendToProp`, or `prependToProp` on the router.
 
 The opened tool call in `domain/Chat/src/Http/Pages/Chat/ChatActivityPage.php` is an
-`OptionalProp|AgentToolCallDetailData` resolved by `#[Resolver(ToolCallResolver::class)]`. Read it with
+`OptionalProp|AgentToolCallDetailData` resolved by `#[Resolver(ToolCallDataResolver::class)]`. Read it with
 a partial reload when the user opens a call:
 
 ```ts

@@ -7,7 +7,7 @@ namespace App\Http\Pages\Agents;
 use App\Agents\Data\AgentSessionListItemData;
 use App\Http\Attributes\ResolvedBy;
 use App\Http\Layouts\Agents\AgentShowPageLayout;
-use App\Http\Pages\Agents\Resolvers\AgentSessionItemsResolver;
+use App\Http\Pages\Agents\Resolvers\AgentSessionItemsDataResolver;
 use App\Http\Pages\Agents\Resolvers\SessionHistoryResolver;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -25,7 +25,7 @@ final class AgentSessionsPage extends AgentShowPageLayout
     /**
      * @var ClosureLazy|list<AgentSessionListItemData>
      */
-    #[ResolvedBy(AgentSessionItemsResolver::class), DataCollectionOf(AgentSessionListItemData::class)]
+    #[ResolvedBy(AgentSessionItemsDataResolver::class), DataCollectionOf(AgentSessionListItemData::class)]
     public ClosureLazy|array $sessionItems;
 
     public static function key(): string

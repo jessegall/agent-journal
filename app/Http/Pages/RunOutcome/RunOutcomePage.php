@@ -6,8 +6,8 @@ namespace App\Http\Pages\RunOutcome;
 
 use App\Http\Attributes\ResolvedBy;
 use App\Http\Pages\PageObject;
-use App\Http\Pages\RunOutcome\Resolvers\OutcomeRunIdResolver;
-use App\Http\Pages\RunOutcome\Resolvers\RunOutcomeSummaryResolver;
+use App\Http\Pages\RunOutcome\Resolvers\OutcomeRunIdDataResolver;
+use App\Http\Pages\RunOutcome\Resolvers\RunOutcomeSummaryDataResolver;
 use App\Processes\Data\RunOutcomeSummaryData;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Optional;
@@ -25,9 +25,9 @@ final class RunOutcomePage extends PageObject
 
     public function __construct(
         #[Ulid]
-        #[ResolvedBy(OutcomeRunIdResolver::class)]
+        #[ResolvedBy(OutcomeRunIdDataResolver::class)]
         public readonly string $runId,
-        #[ResolvedBy(RunOutcomeSummaryResolver::class)]
+        #[ResolvedBy(RunOutcomeSummaryDataResolver::class)]
         public readonly ClosureLazy|RunOutcomeSummaryData|Optional $summary,
     ) {}
 

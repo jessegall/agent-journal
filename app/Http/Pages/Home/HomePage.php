@@ -8,10 +8,10 @@ use App\Http\Attributes\ResolvedBy;
 use App\Http\Pages\Home\Data\HomeFigureData;
 use App\Http\Pages\Home\Data\HomeNeedData;
 use App\Http\Pages\Home\Data\HomeUnreadData;
-use App\Http\Pages\Home\Resolvers\HomeFiguresResolver;
-use App\Http\Pages\Home\Resolvers\HomeHeadlineResolver;
-use App\Http\Pages\Home\Resolvers\HomeNeedsResolver;
-use App\Http\Pages\Home\Resolvers\HomeUnreadResolver;
+use App\Http\Pages\Home\Resolvers\HomeFiguresDataResolver;
+use App\Http\Pages\Home\Resolvers\HomeHeadlineDataResolver;
+use App\Http\Pages\Home\Resolvers\HomeNeedsDataResolver;
+use App\Http\Pages\Home\Resolvers\HomeUnreadDataResolver;
 use App\Http\Pages\PageObject;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Computed;
@@ -28,24 +28,24 @@ final class HomePage extends PageObject
 {
     public const string COMPONENT = 'home/Index';
 
-    #[ResolvedBy(HomeHeadlineResolver::class)]
+    #[ResolvedBy(HomeHeadlineDataResolver::class)]
     public string $headline;
 
     /**
      * @var ClosureLazy|list<HomeNeedData>
      */
-    #[ResolvedBy(HomeNeedsResolver::class)]
+    #[ResolvedBy(HomeNeedsDataResolver::class)]
     #[DataCollectionOf(HomeNeedData::class)]
     public ClosureLazy|array $needs;
 
     /**
      * @var ClosureLazy|list<HomeFigureData>
      */
-    #[ResolvedBy(HomeFiguresResolver::class)]
+    #[ResolvedBy(HomeFiguresDataResolver::class)]
     #[DataCollectionOf(HomeFigureData::class)]
     public ClosureLazy|array $figures;
 
-    #[ResolvedBy(HomeUnreadResolver::class)]
+    #[ResolvedBy(HomeUnreadDataResolver::class)]
     public ClosureLazy|HomeUnreadData|Optional $unread;
 
     /**

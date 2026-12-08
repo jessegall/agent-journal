@@ -1,0 +1,103 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Pages\Projects\Resolvers;
+
+use App\Http\Pages\PageDataResolver;
+use App\Projects\Data\ProjectChoiceData;
+use App\Projects\Data\ProjectData;
+use App\Projects\Models\ProjectFolder;
+use App\Projects\Project\ProjectExportCatalogue;
+use App\Resolvers\Projects\ProjectFolderResolver;
+use App\Resolvers\Projects\ProjectResolver;
+use Illuminate\Container\Attributes\Scoped;
+
+/**
+ * @extends PageDataResolver<list<ProjectChoiceData>>
+ */
+#[Scoped]
+final class ProjectChoicesDataResolver extends PageDataResolver
+{
+    public function __construct(
+        private readonly ProjectsDataResolver $projects,
+        private readonly ProjectExportCatalogue $exports,
+    ) {}
+
+    /**
+     * @return list<ProjectChoiceData>
+     */
+    protected function resolveValue(): array
+    {
+        $projects = $this->projects->resolve();
+
+        if (! $this->hasProjects($projects)) {
+            return [];
+        }
+
+        $ids = array_map(fn (ProjectData $project) => $project->id, $projects);
+        $folders = ProjectFolderResolver::readyForProjects($ids)->resolve();
+        $paths = $this->folderPaths();
+        $machinePaths = $this->machineFolderPaths();
+
+        return array_map(
+            fn (ProjectData $project) => $this->choiceOf($project, $folders, $paths, $machinePaths),
+            $projects,
+        );
+    }
+
+    /**
+     * A project linked to a folder of another machine names that folder; one the journal reaches names its own.
+     *
+     * @param  array<string, ProjectFolder>  $folders
+     * @param  array<string, string>  $paths
+     * @param  array<string, string>  $machinePaths
+     */
+    private function choiceOf(
+        ProjectData $project,
+        array $folders,
+        array $paths,
+        array $machinePaths,
+    ): ProjectChoiceData {
+        $folder = $folders[$project->id] ?? null;
+        $folderPath = $folder === null ? null : ($paths[$folder->export_id] ?? null);
+        $shownPath = $folderPath ?? $machinePaths[$project->id] ?? null;
+
+        return ProjectChoiceData::forProject($project, $folder, $shownPath);
+    }
+
+    /**
+     * Where each project linked from another machine lives there, by project: the machine's name and its path.
+     *
+     * @return array<string, string>
+     */
+    private function machineFolderPaths(): array
+    {
+        $paths = [];
+
+        foreach (ProjectResolver::linkedFromHostMachines()->many()->resolve() as $project) {
+            $linked = $project->linkedFolder->asResource();
+            $paths[$linked->projectId] = "{$linked->hostMachineName}: {$linked->path}";
+        }
+
+        return $paths;
+    }
+
+    /**
+     * The path on the machine of each folder the journal can reach, by its export.
+     *
+     * @return array<string, string>
+     */
+    private function folderPaths(): array
+    {
+        return array_column($this->exports->all(), 'hostPath', 'id');
+    }
+
+    /**
+     * @phpstan-assert-if-true !array{} $projects
+     */
+    private function hasProjects(mixed $projects): bool
+    {
+        return $projects !== [];
+    }
+}

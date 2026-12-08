@@ -10,9 +10,9 @@ use Domain\Tasks\Data\SelectedTaskLogData;
 use Domain\Tasks\Data\TaskLogsData;
 use Domain\Tasks\Data\TaskStreamPageData;
 use Domain\Tasks\Http\Layouts\Tasks\TaskShowPageLayout;
-use Domain\Tasks\Http\Pages\Tasks\Resolvers\FoundLogResolver;
-use Domain\Tasks\Http\Pages\Tasks\Resolvers\OlderLogsResolver;
-use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskLogsResolver;
+use Domain\Tasks\Http\Pages\Tasks\Resolvers\FoundLogDataResolver;
+use Domain\Tasks\Http\Pages\Tasks\Resolvers\OlderLogsDataResolver;
+use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskLogsDataResolver;
 use Inertia\LiveProp;
 use Inertia\ScrollProp;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
@@ -26,16 +26,16 @@ final class TaskLogsPage extends TaskShowPageLayout
 {
     public const string ROUTE = 'tasks.logs';
 
-    #[ResolvedBy(TaskLogsResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+    #[ResolvedBy(TaskLogsDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
     public LiveProp|TaskLogsData $logs;
 
     /**
      * @var ScrollProp<TaskStreamPageData>|TaskStreamPageData
      */
-    #[ResolvedBy(OlderLogsResolver::class, scrollIdentity: 'id')]
+    #[ResolvedBy(OlderLogsDataResolver::class, scrollIdentity: 'id')]
     public ScrollProp|TaskStreamPageData $olderLogs;
 
-    #[ResolvedBy(FoundLogResolver::class)]
+    #[ResolvedBy(FoundLogDataResolver::class)]
     public ClosureLazy|SelectedTaskLogData|null $foundLog;
 
     public static function key(): string

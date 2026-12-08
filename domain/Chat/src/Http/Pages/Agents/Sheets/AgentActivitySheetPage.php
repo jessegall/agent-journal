@@ -10,8 +10,8 @@ use App\Http\Attributes\ResolvedBy;
 use App\Http\Enums\PageData;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use Domain\Chat\Http\Layouts\Agents\AgentSheetPageLayout;
-use Domain\Chat\Http\Pages\Chat\Resolvers\AgentToolCallsResolver;
-use Domain\Chat\Http\Pages\Chat\Resolvers\ToolCallResolver;
+use Domain\Chat\Http\Pages\Chat\Resolvers\AgentToolCallsDataResolver;
+use Domain\Chat\Http\Pages\Chat\Resolvers\ToolCallDataResolver;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -24,13 +24,13 @@ final class AgentActivitySheetPage extends AgentSheetPageLayout
 {
     public const string ROUTE = 'agents.activity';
 
-    #[ResolvedBy(AgentToolCallsResolver::class, invalidatedBy: [PageData::ToolCalls])]
+    #[ResolvedBy(AgentToolCallsDataResolver::class, invalidatedBy: [PageData::ToolCalls])]
     public LiveProp|AgentToolCallsData $activity;
 
     /**
      * The tool call a line opens, read only by the reload that opens it.
      */
-    #[ResolvedBy(ToolCallResolver::class)]
+    #[ResolvedBy(ToolCallDataResolver::class)]
     public OptionalProp|AgentToolCallDetailData $toolCall;
 
     public static function key(): string

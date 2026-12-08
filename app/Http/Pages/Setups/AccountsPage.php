@@ -10,11 +10,11 @@ use App\Http\Attributes\ResolvedBy;
 use App\Http\Enums\PageData;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\LiveEventList;
-use App\Http\Pages\Accounts\Resolvers\AccountAddFormResolver;
-use App\Http\Pages\Accounts\Resolvers\SignInReceiptResolver;
+use App\Http\Pages\Accounts\Resolvers\AccountAddFormDataResolver;
+use App\Http\Pages\Accounts\Resolvers\SignInReceiptDataResolver;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\Setups\Data\SetupActionData;
-use App\Http\Pages\Setups\Resolvers\AccountItemsResolver;
+use App\Http\Pages\Setups\Resolvers\AccountItemsDataResolver;
 use App\Installation\Contracts\AppContext;
 use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -43,17 +43,17 @@ final class AccountsPage extends SetupStepPageLayout
     /**
      * @var list<ListPageItemData>
      */
-    #[DataCollectionOf(ListPageItemData::class), ResolvedBy(AccountItemsResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+    #[DataCollectionOf(ListPageItemData::class), ResolvedBy(AccountItemsDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
     public LiveProp|array $accountItems;
 
-    #[ResolvedBy(AccountAddFormResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+    #[ResolvedBy(AccountAddFormDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
     public LiveProp|AccountListData $addForm;
 
-    #[ResolvedBy(SignInReceiptResolver::class, invalidatedBy: [PageData::SignInReceipts])]
+    #[ResolvedBy(SignInReceiptDataResolver::class, invalidatedBy: [PageData::SignInReceipts])]
     public LiveProp|SignInReceiptData|null $signInReceipt;
 
-    #[Hidden, FromContainer(AccountItemsResolver::class)]
-    public AccountItemsResolver $accountReader;
+    #[Hidden, FromContainer(AccountItemsDataResolver::class)]
+    public AccountItemsDataResolver $accountReader;
 
     public function __construct(
         #[Hidden, FromContainer(AppContext::class)]

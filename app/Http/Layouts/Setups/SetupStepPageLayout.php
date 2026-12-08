@@ -12,7 +12,7 @@ use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Pages\Setups\Data\SetupCursorData;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use App\Http\Pages\Setups\Data\SetupStepLayoutData;
-use App\Http\Pages\Setups\Resolvers\SetupCursorResolver;
+use App\Http\Pages\Setups\Resolvers\SetupCursorDataResolver;
 use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -25,7 +25,7 @@ use Spatie\LaravelData\Optional;
  */
 abstract class SetupStepPageLayout extends PageObject
 {
-    #[ResolvedBy(SetupCursorResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+    #[ResolvedBy(SetupCursorDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
     public LiveProp|SetupCursorData $cursor;
 
     #[Hidden, FromContainer(LiveValueMarker::class)]

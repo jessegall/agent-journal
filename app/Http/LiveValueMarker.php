@@ -8,7 +8,7 @@ use App\Http\Actors\CurrentUser;
 use App\Http\Contracts\LiveValueMarker as LivePagePropsContract;
 use App\Http\Dtos\LiveListenerList;
 use App\Http\Enums\PageData;
-use App\Http\Pages\Resolvers\UserResolver;
+use App\Http\Pages\Resolvers\UserDataResolver;
 use Closure;
 use Inertia\LiveProp;
 use Inertia\ResponseFactory;
@@ -21,7 +21,7 @@ use PhpOption\Option;
  */
 final readonly class LiveValueMarker implements LivePagePropsContract
 {
-    public function __construct(private UserResolver $users, private ResponseFactory $inertia) {}
+    public function __construct(private UserDataResolver $users, private ResponseFactory $inertia) {}
 
     /**
      * A prop read on every visit that does not leave it out.

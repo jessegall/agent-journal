@@ -11,7 +11,7 @@ use Domain\Chat\Data\AgentPageCursorData;
 use Domain\Chat\Data\AgentPageData;
 use Domain\Chat\Data\ScrollReadFailureData;
 use Domain\Chat\Enums\ScrollReadStatus;
-use Domain\Chat\Http\Pages\Chat\Resolvers\AgentChoicesResolver;
+use Domain\Chat\Http\Pages\Chat\Resolvers\AgentChoicesDataResolver;
 use Domain\Chat\Http\Requests\ChatScrollRequest;
 use Inertia\Inertia;
 use Inertia\OptionalProp;
@@ -39,7 +39,7 @@ final readonly class AgentChoiceReader
     /** @return ScrollProp<AgentPageData>|ScrollReadFailureData */
     private function read(): ScrollProp|ScrollReadFailureData
     {
-        $token = $this->request->cursor(AgentChoicesResolver::AFTER);
+        $token = $this->request->cursor(AgentChoicesDataResolver::AFTER);
         $scope = AgentChoiceScopeData::from($this->request->choiceFilter($this->actors->actor()->text()));
         $requestId = $this->request->requestId();
         $after = $this->cursor($scope, $token, $requestId);
@@ -48,7 +48,7 @@ final readonly class AgentChoiceReader
             return ScrollReadFailureData::from(['status' => ScrollReadStatus::Expired, 'requestId' => $requestId]);
         }
 
-        $choices = AgentChoicesResolver::forScope($scope, $after, $token, $requestId);
+        $choices = AgentChoicesDataResolver::forScope($scope, $after, $token, $requestId);
 
         return new ScrolledList($choices, 'id');
     }

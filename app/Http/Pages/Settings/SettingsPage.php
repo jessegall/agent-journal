@@ -14,19 +14,19 @@ use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Data\FormData;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
-use App\Http\Pages\Settings\Resolvers\FactoryResetPendingResolver;
-use App\Http\Pages\Settings\Resolvers\MachineCapacityResolver;
-use App\Http\Pages\Settings\Resolvers\OlderRequestsResolver;
-use App\Http\Pages\Settings\Resolvers\OpenedRequestResolver;
-use App\Http\Pages\Settings\Resolvers\RequestLogFiltersResolver;
-use App\Http\Pages\Settings\Resolvers\RequestLogResolver;
-use App\Http\Pages\Settings\Resolvers\ServiceLogResolver;
-use App\Http\Pages\Settings\Resolvers\ServiceReportsResolver;
-use App\Http\Pages\Settings\Resolvers\SettingsGroupsResolver;
-use App\Http\Pages\Settings\Resolvers\SettingsSectionResolver;
-use App\Http\Pages\Settings\Resolvers\SettingsServiceGroupResolver;
-use App\Http\Pages\Settings\Resolvers\SettingsServiceResolver;
-use App\Http\Pages\Settings\Resolvers\SetupRequiredResolver;
+use App\Http\Pages\Settings\Resolvers\FactoryResetPendingDataResolver;
+use App\Http\Pages\Settings\Resolvers\MachineCapacityDataResolver;
+use App\Http\Pages\Settings\Resolvers\OlderRequestsDataResolver;
+use App\Http\Pages\Settings\Resolvers\OpenedRequestDataResolver;
+use App\Http\Pages\Settings\Resolvers\RequestLogDataResolver;
+use App\Http\Pages\Settings\Resolvers\RequestLogFiltersDataResolver;
+use App\Http\Pages\Settings\Resolvers\ServiceLogDataResolver;
+use App\Http\Pages\Settings\Resolvers\ServiceReportsDataResolver;
+use App\Http\Pages\Settings\Resolvers\SettingsGroupsDataResolver;
+use App\Http\Pages\Settings\Resolvers\SettingsSectionDataResolver;
+use App\Http\Pages\Settings\Resolvers\SettingsServiceDataResolver;
+use App\Http\Pages\Settings\Resolvers\SettingsServiceGroupDataResolver;
+use App\Http\Pages\Settings\Resolvers\SetupRequiredDataResolver;
 use App\Http\Pages\Setups\SetupsPage;
 use App\Http\Requests\Log\Data\OlderRequestsData;
 use App\Http\Requests\Log\Data\RequestLogEntryData;
@@ -134,41 +134,41 @@ final class SettingsPage extends ListPageLayout
      *                                                                open
      */
     public function __construct(
-        #[ResolvedBy(SettingsSectionResolver::class)]
+        #[ResolvedBy(SettingsSectionDataResolver::class)]
         public readonly string $section,
-        #[ResolvedBy(SettingsServiceGroupResolver::class)]
+        #[ResolvedBy(SettingsServiceGroupDataResolver::class)]
         public readonly ClosureLazy|ServiceGroup $serviceGroup,
-        #[ResolvedBy(SettingsServiceResolver::class)]
+        #[ResolvedBy(SettingsServiceDataResolver::class)]
         public readonly string $service,
-        #[ResolvedBy(ServiceLogResolver::class)]
+        #[ResolvedBy(ServiceLogDataResolver::class)]
         public readonly OptionalProp|ServiceLogData|null $serviceLog,
-        #[ResolvedBy(SetupRequiredResolver::class)]
+        #[ResolvedBy(SetupRequiredDataResolver::class)]
         public readonly bool $isSetupRequired,
-        #[DataCollectionOf(SettingsGroupView::class), ResolvedBy(SettingsGroupsResolver::class)]
+        #[DataCollectionOf(SettingsGroupView::class), ResolvedBy(SettingsGroupsDataResolver::class)]
         public readonly ClosureLazy|array $groups,
-        #[DataCollectionOf(ServicesPageData::class), ResolvedBy(ServiceReportsResolver::class, invalidatedBy: [PageData::Services])]
+        #[DataCollectionOf(ServicesPageData::class), ResolvedBy(ServiceReportsDataResolver::class, invalidatedBy: [PageData::Services])]
         public readonly LiveProp|array|null $serviceReports,
-        #[ResolvedBy(RequestLogResolver::class, invalidatedBy: [PageData::RequestLog])]
+        #[ResolvedBy(RequestLogDataResolver::class, invalidatedBy: [PageData::RequestLog])]
         public readonly LiveProp|RequestLogPageData|null $requestLog,
-        #[ResolvedBy(RequestLogFiltersResolver::class)]
+        #[ResolvedBy(RequestLogFiltersDataResolver::class)]
         public readonly ClosureLazy|RequestLogPageInput|null $requestLogFilters,
-        #[ResolvedBy(OlderRequestsResolver::class, scrollIdentity: 'id')]
+        #[ResolvedBy(OlderRequestsDataResolver::class, scrollIdentity: 'id')]
         public readonly ScrollProp|OlderRequestsData|null $olderRequests,
-        #[ResolvedBy(OpenedRequestResolver::class)]
+        #[ResolvedBy(OpenedRequestDataResolver::class)]
         public readonly OptionalProp|RequestLogEntryData|null $openedRequest,
         #[Hidden, FromContainer(SettingsRequest::class)]
         public readonly SettingsRequest $request,
-        #[Hidden, FromContainer(SettingsGroupsResolver::class)]
-        public readonly SettingsGroupsResolver $groupReader,
-        #[ResolvedBy(FactoryResetPendingResolver::class, invalidatedBy: [
+        #[Hidden, FromContainer(SettingsGroupsDataResolver::class)]
+        public readonly SettingsGroupsDataResolver $groupReader,
+        #[ResolvedBy(FactoryResetPendingDataResolver::class, invalidatedBy: [
             PageData::InstallationUpdate,
             PageData::Services,
         ])]
         public readonly LiveProp|bool|null $factoryResetPending,
         #[Hidden, FromContainer(DomainRegistry::class)]
         public readonly DomainRegistry $domains,
-        #[Hidden, FromContainer(MachineCapacityResolver::class)]
-        public readonly MachineCapacityResolver $capacity,
+        #[Hidden, FromContainer(MachineCapacityDataResolver::class)]
+        public readonly MachineCapacityDataResolver $capacity,
     ) {}
 
     public function title(): string

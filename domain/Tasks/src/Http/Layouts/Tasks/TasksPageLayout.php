@@ -17,7 +17,7 @@ use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use Domain\Tasks\Dtos\TaskCard;
 use Domain\Tasks\Enums\TaskListFilter;
-use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskCanDraftResolver;
+use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskCanDraftDataResolver;
 use Domain\Tasks\Http\Pages\Tasks\TaskDependenciesPage;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Repositories\TaskRepository;
@@ -49,7 +49,7 @@ abstract class TasksPageLayout extends ListPageLayout
      */
     public function __construct(
         // Whether an agent can plan a new task after asking a few questions.
-        #[Hidden, ResolvedBy(TaskCanDraftResolver::class)]
+        #[Hidden, ResolvedBy(TaskCanDraftDataResolver::class)]
         public readonly bool $canDraft,
         #[Hidden, FromContainer(TaskRepository::class)]
         public readonly TaskRepository $tasks,

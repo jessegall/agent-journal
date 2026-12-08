@@ -8,13 +8,13 @@ use App\Http\Contracts\LiveValueMarker;
 use App\Http\LiveEventList;
 use App\Http\Pages\ChildPages\Contracts\PagePanel;
 use App\Http\Pages\ChildPages\Data\PagePanelData;
-use Domain\Chat\Http\Pages\Scripts\Resolvers\ScriptEditorChatResolver;
+use Domain\Chat\Http\Pages\Scripts\Resolvers\ScriptEditorChatDataResolver;
 use Inertia\OptionalProp;
 
 final readonly class ScriptEditorChatPanel implements PagePanel
 {
     public function __construct(
-        private ScriptEditorChatResolver $editor,
+        private ScriptEditorChatDataResolver $editor,
         private LiveValueMarker $live,
         private ChatScrollReader $scroll,
         private AgentChoiceReader $choices,

@@ -7,7 +7,7 @@ namespace Domain\Documents\Http\Pages\Documents;
 use App\Http\Attributes\ResolvedBy;
 use Domain\Documents\Data\RevisionCard;
 use Domain\Documents\Http\Layouts\Documents\DocumentShowPageLayout;
-use Domain\Documents\Http\Pages\Documents\Resolvers\DocumentHistoryResolver;
+use Domain\Documents\Http\Pages\Documents\Resolvers\DocumentHistoryDataResolver;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -23,7 +23,7 @@ final class DocumentHistoryPage extends DocumentShowPageLayout
     /**
      * @var ClosureLazy|list<RevisionCard>
      */
-    #[ResolvedBy(DocumentHistoryResolver::class), DataCollectionOf(RevisionCard::class)]
+    #[ResolvedBy(DocumentHistoryDataResolver::class), DataCollectionOf(RevisionCard::class)]
     public ClosureLazy|array $history;
 
     public static function key(): string

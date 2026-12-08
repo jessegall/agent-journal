@@ -7,7 +7,7 @@ namespace App\Providers;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
-use App\Http\Pages\Resolvers\CurrentSettingsResolver;
+use App\Http\Pages\Resolvers\CurrentSettingsDataResolver;
 use App\Settings\Contracts\SettingCommandFactory as SettingCommandsContract;
 use App\Settings\Contracts\SettingsCatalogue as SettingsCatalogueContract;
 use App\Settings\Contracts\SettingsRepository as SettingsResolverContract;
@@ -32,7 +32,7 @@ final class SettingsServiceProvider extends ServiceProvider
         $this->app->scoped(SettingsRepository::class);
         $this->app->alias(SettingsRepository::class, SettingsResolverContract::class);
 
-        $this->app->bind(CurrentSettingsResolver::class, self::currentSettingsResolver(...));
+        $this->app->bind(CurrentSettingsDataResolver::class, self::currentSettingsResolver(...));
 
         $this->app->scoped(SettingsCatalogueContract::class, SettingsCatalogue::class);
     }
@@ -45,9 +45,9 @@ final class SettingsServiceProvider extends ServiceProvider
         ));
     }
 
-    private static function currentSettingsResolver(): CurrentSettingsResolver
+    private static function currentSettingsResolver(): CurrentSettingsDataResolver
     {
-        return CurrentSettingsResolver::forSettings(self::settings(...));
+        return CurrentSettingsDataResolver::forSettings(self::settings(...));
     }
 
     private static function settings(): SettingsResolverContract

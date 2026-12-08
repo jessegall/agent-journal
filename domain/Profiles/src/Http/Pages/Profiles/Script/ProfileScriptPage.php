@@ -13,11 +13,11 @@ use App\Http\Pages\ChildPages\Data\PagePanelData;
 use App\Http\Pages\ListPage\Data\FormData;
 use App\Http\Pages\PageObject;
 use Domain\Profiles\Data\ProfileScriptData;
-use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\ProfileScriptResolver;
-use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\ScriptExamplesResolver;
-use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\ScriptProfileResolver;
-use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\ScriptTemplateChoiceListResolver;
-use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\ScriptTestPanelResolver;
+use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\ProfileScriptDataResolver;
+use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\ScriptExamplesDataResolver;
+use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\ScriptProfileDataResolver;
+use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\ScriptTemplateChoiceListDataResolver;
+use Domain\Profiles\Http\Pages\Profiles\Script\Resolvers\ScriptTestPanelDataResolver;
 use Domain\Scripts\Data\ScriptExample;
 use Domain\Scripts\Data\ScriptTemplateChoiceList;
 use Domain\Scripts\Data\ScriptTestPanelData;
@@ -92,17 +92,17 @@ final class ProfileScriptPage extends PageObject
      * @param  InertiaDeferred|list<ScriptExample>  $examples
      */
     public function __construct(
-        #[ResolvedBy(ScriptProfileResolver::class)]
+        #[ResolvedBy(ScriptProfileDataResolver::class)]
         public readonly string $profile,
-        #[ResolvedBy(ProfileScriptResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+        #[ResolvedBy(ProfileScriptDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
         public readonly LiveProp|InertiaDeferred|ProfileScriptData $script,
         #[TypeScriptOptional]
-        #[ResolvedBy(ScriptExamplesResolver::class)]
+        #[ResolvedBy(ScriptExamplesDataResolver::class)]
         #[LiteralTypeScriptType('import("@generated/types/scripts").ScriptExample[]')]
         public readonly InertiaDeferred|array $examples,
-        #[ResolvedBy(ScriptTemplateChoiceListResolver::class)]
+        #[ResolvedBy(ScriptTemplateChoiceListDataResolver::class)]
         public readonly InertiaLazy|ScriptTemplateChoiceList $templates,
-        #[ResolvedBy(ScriptTestPanelResolver::class)]
+        #[ResolvedBy(ScriptTestPanelDataResolver::class)]
         public readonly ClosureLazy|ScriptTestPanelData $tests,
         #[Hidden, FromContainer(ChildPageRegistry::class)]
         public readonly ChildPageRegistry $children,

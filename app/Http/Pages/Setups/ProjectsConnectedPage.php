@@ -7,7 +7,7 @@ namespace App\Http\Pages\Setups;
 use App\Http\Attributes\ResolvedBy;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\LiveEventList;
-use App\Http\Pages\Projects\Resolvers\ProjectChoicesResolver;
+use App\Http\Pages\Projects\Resolvers\ProjectChoicesDataResolver;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Projects\Data\ProjectChoiceData;
 use Inertia\LiveProp;
@@ -29,7 +29,7 @@ final class ProjectsConnectedPage extends SetupStepPageLayout
     /**
      * @var list<ProjectChoiceData>
      */
-    #[DataCollectionOf(ProjectChoiceData::class), ResolvedBy(ProjectChoicesResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+    #[DataCollectionOf(ProjectChoiceData::class), ResolvedBy(ProjectChoicesDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
     public LiveProp|array $projectChoices;
 
     public function __construct()

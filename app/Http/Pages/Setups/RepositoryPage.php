@@ -8,7 +8,7 @@ use App\Http\Attributes\ResolvedBy;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\LiveEventList;
 use App\Http\Pages\Setups\Data\SetupActionData;
-use App\Http\Pages\Setups\Resolvers\GithubAccountResolver;
+use App\Http\Pages\Setups\Resolvers\GithubAccountDataResolver;
 use App\Projects\Data\RepositoryAccountData;
 use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -28,11 +28,11 @@ final class RepositoryPage extends SetupStepPageLayout
 
     public string $commandChoice;
 
-    #[ResolvedBy(GithubAccountResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+    #[ResolvedBy(GithubAccountDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
     public LiveProp|RepositoryAccountData $githubAccount;
 
-    #[Hidden, FromContainer(GithubAccountResolver::class)]
-    public GithubAccountResolver $accountReader;
+    #[Hidden, FromContainer(GithubAccountDataResolver::class)]
+    public GithubAccountDataResolver $accountReader;
 
     public function __construct()
     {

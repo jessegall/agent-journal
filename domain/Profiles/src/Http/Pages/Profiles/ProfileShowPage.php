@@ -10,9 +10,9 @@ use Domain\Profiles\Data\ProfilePageTargetData;
 use Domain\Profiles\Data\ProfileSettingsEditorData;
 use Domain\Profiles\Data\ProfileSkillList;
 use Domain\Profiles\Http\Layouts\Profiles\ProfilesPageLayout;
-use Domain\Profiles\Http\Pages\Profiles\Resolvers\ProfilePageTargetResolver;
-use Domain\Profiles\Http\Pages\Profiles\Resolvers\ProfileSettingsEditorResolver;
-use Domain\Profiles\Http\Pages\Profiles\Resolvers\ProfileSkillsResolver;
+use Domain\Profiles\Http\Pages\Profiles\Resolvers\ProfilePageTargetDataResolver;
+use Domain\Profiles\Http\Pages\Profiles\Resolvers\ProfileSettingsEditorDataResolver;
+use Domain\Profiles\Http\Pages\Profiles\Resolvers\ProfileSkillsDataResolver;
 use Domain\Profiles\Http\Requests\ProfilesRequest;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -41,16 +41,16 @@ final class ProfileShowPage extends ProfilesPageLayout
         get => Lazy::closure($this->pageTexts(...));
     }
 
-    #[ResolvedBy(ProfilePageTargetResolver::class)]
+    #[ResolvedBy(ProfilePageTargetDataResolver::class)]
     public ClosureLazy|ProfilePageTargetData $target;
 
     #[Hidden, FromContainer(ProfilesRequest::class)]
     public ProfilesRequest $request;
 
-    #[ResolvedBy(ProfileSkillsResolver::class)]
+    #[ResolvedBy(ProfileSkillsDataResolver::class)]
     public ClosureLazy|ProfileSkillList|Optional $skills;
 
-    #[ResolvedBy(ProfileSettingsEditorResolver::class)]
+    #[ResolvedBy(ProfileSettingsEditorDataResolver::class)]
     public ClosureLazy|ProfileSettingsEditorData|Optional $editor;
 
     protected function slotComponent(): PageComponentData

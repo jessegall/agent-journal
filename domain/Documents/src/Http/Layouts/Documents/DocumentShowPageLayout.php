@@ -9,7 +9,7 @@ use App\Http\Pages\ChildPages\Contracts\ChildPage;
 use App\Http\Pages\ChildPages\Contracts\TabPageProvider;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use Domain\Documents\Http\Pages\Documents\Data\DocumentPageTargetData;
-use Domain\Documents\Http\Pages\Documents\Resolvers\DocumentPageTargetResolver;
+use Domain\Documents\Http\Pages\Documents\Resolvers\DocumentPageTargetDataResolver;
 use Domain\Documents\Http\Requests\DocumentPageRequest;
 use Domain\Documents\Models\LibraryEntry;
 use Spatie\LaravelData\Attributes\Computed;
@@ -24,7 +24,7 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  */
 abstract class DocumentShowPageLayout extends DocumentsPageLayout implements ChildPage, TabPageProvider
 {
-    #[ResolvedBy(DocumentPageTargetResolver::class)]
+    #[ResolvedBy(DocumentPageTargetDataResolver::class)]
     public ClosureLazy|DocumentPageTargetData $target;
 
     #[Hidden, FromContainer(DocumentPageRequest::class)]

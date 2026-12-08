@@ -7,7 +7,7 @@ namespace App\Http\Pages\Accounts;
 use App\Http\Attributes\ResolvedBy;
 use App\Http\Layouts\Accounts\AccountsPageLayout;
 use App\Http\LiveEventList;
-use App\Http\Pages\Accounts\Resolvers\AccountPageTargetResolver;
+use App\Http\Pages\Accounts\Resolvers\AccountPageTargetDataResolver;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use App\Http\View\Accounts\AccountPageTargetData;
 use Inertia\LiveProp;
@@ -23,11 +23,11 @@ final class AccountShowPage extends AccountsPageLayout
 {
     public const string ROUTE = 'accounts.account';
 
-    #[ResolvedBy(AccountPageTargetResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+    #[ResolvedBy(AccountPageTargetDataResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
     public LiveProp|AccountPageTargetData $target;
 
-    #[Hidden, FromContainer(AccountPageTargetResolver::class)]
-    public AccountPageTargetResolver $targetReader;
+    #[Hidden, FromContainer(AccountPageTargetDataResolver::class)]
+    public AccountPageTargetDataResolver $targetReader;
 
     protected function slotComponent(): PageComponentData
     {
