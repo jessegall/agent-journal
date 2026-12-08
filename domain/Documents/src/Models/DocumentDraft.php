@@ -248,15 +248,4 @@ final class DocumentDraft extends JournalModel
     {
         $query->where('author_type', $authorType);
     }
-
-    /**
-     * The rows with their document loaded.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function withDocument(Builder $query): void
-    {
-        $query->with('document');
-    }
 }

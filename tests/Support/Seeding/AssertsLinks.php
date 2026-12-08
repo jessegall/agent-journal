@@ -36,8 +36,8 @@ trait AssertsLinks
     {
         $touching = Link::query()
             ->where(fn (Builder $either) => $either
-                ->where(fn (Builder $source) => $source->withSource($record))
-                ->orWhere(fn (Builder $target) => $target->withTarget($record)))
+                ->where(fn (Builder $source) => $source->fromSource($record))
+                ->orWhere(fn (Builder $target) => $target->toTarget($record)))
             ->count();
 
         Assert::assertSame($count, $touching, 'A different number of links touch the record.');

@@ -21,13 +21,13 @@ trait ShareGatewayConfigurationResolverScopes
      * Reads runId (string) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
-    public const Closure WITH_OPEN_ENDPOINTS_OF = self::scopeWithOpenEndpointsOf(...);
+    public const Closure HAVING_OPEN_ENDPOINTS_OF = self::scopeHavingOpenEndpointsOf(...);
 
     /**
      * Reads runId (string) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
-    public const Closure WITH_ENDPOINTS_RUNNING_OUTSIDE = self::scopeWithEndpointsRunningOutside(...);
+    public const Closure HAVING_ENDPOINTS_RUNNING_OUTSIDE = self::scopeHavingEndpointsRunningOutside(...);
 
     /**
      * Reads configurationId (string) from the handler's input.
@@ -80,17 +80,17 @@ trait ShareGatewayConfigurationResolverScopes
     /**
      * @param  PropertyTarget<object>  $input
      */
-    public static function scopeWithOpenEndpointsOf(PropertyTarget $input): ClosureScope
+    public static function scopeHavingOpenEndpointsOf(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, string $runId) => $query->withOpenEndpointsOf($runId), $input->runId);
+        return new ClosureScope(static fn (JournalBuilder $query, string $runId) => $query->havingOpenEndpointsOf($runId), $input->runId);
     }
 
     /**
      * @param  PropertyTarget<object>  $input
      */
-    public static function scopeWithEndpointsRunningOutside(PropertyTarget $input): ClosureScope
+    public static function scopeHavingEndpointsRunningOutside(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, string $runId) => $query->withEndpointsRunningOutside($runId), $input->runId);
+        return new ClosureScope(static fn (JournalBuilder $query, string $runId) => $query->havingEndpointsRunningOutside($runId), $input->runId);
     }
 
     /**

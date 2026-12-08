@@ -39,8 +39,8 @@ final readonly class DocumentSummaryReader implements SummaryProvider
 
     public function visibleSummaries(array $ids): array
     {
-        $shared = DocumentResolver::collection($ids)->sharedPublished()->withCurrentRevision();
-        $documents = $shared->ignoringMissing()->resolve();
+        $shared = DocumentResolver::collection($ids)->sharedPublished();
+        $documents = $shared->ignoringMissing()->resolve()->load('currentRevision');
 
         return [...$documents->map(self::summary(...))];
     }

@@ -339,7 +339,7 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function withSource(Builder $query, Model $source): void
+    protected function fromSource(Builder $query, Model $source): void
     {
         $query->withSourceKey($source->getMorphClass(), (string) $source->getKey());
     }
@@ -348,7 +348,7 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function withTarget(Builder $query, Model $target): void
+    protected function toTarget(Builder $query, Model $target): void
     {
         $query->withTargetKey($target->getMorphClass(), (string) $target->getKey());
     }
@@ -451,8 +451,8 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
     protected function betweenEitherWay(Builder $query, Model $first, Model $second): void
     {
         $query
-            ->where(fn (Builder $forward) => $forward->withSource($first)->withTarget($second))
-            ->orWhere(fn (Builder $backward) => $backward->withSource($second)->withTarget($first));
+            ->where(fn (Builder $forward) => $forward->fromSource($first)->toTarget($second))
+            ->orWhere(fn (Builder $backward) => $backward->fromSource($second)->toTarget($first));
     }
 
     /**
@@ -475,8 +475,8 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
     protected function fromRecordToTypeEitherWay(Builder $query, Model $record, string $type): void
     {
         $query
-            ->where(fn (Builder $forward) => $forward->withSource($record)->where('target_type', $type))
-            ->orWhere(fn (Builder $backward) => $backward->withTarget($record)->where('source_type', $type));
+            ->where(fn (Builder $forward) => $forward->fromSource($record)->where('target_type', $type))
+            ->orWhere(fn (Builder $backward) => $backward->toTarget($record)->where('source_type', $type));
     }
 
     /**

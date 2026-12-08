@@ -95,7 +95,7 @@ trait ProblemResolverScopes
      */
     public const Closure WITH_MESSAGE = self::scopeWithMessage(...);
 
-    public const Closure WITH_HANDOFF_MESSAGE = self::scopeWithHandoffMessage(...);
+    public const Closure SELECT_HANDOFF_MESSAGE = self::scopeSelectHandoffMessage(...);
 
     public const Closure NEWEST_FIRST = self::scopeNewestFirst(...);
 
@@ -228,9 +228,9 @@ trait ProblemResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, RecordIdentity $message) => $query->withMessage($message), $input->message);
     }
 
-    public static function scopeWithHandoffMessage(): ClosureScope
+    public static function scopeSelectHandoffMessage(): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query) => $query->withHandoffMessage());
+        return new ClosureScope(static fn (JournalBuilder $query) => $query->selectHandoffMessage());
     }
 
     public static function scopeNewestFirst(): ClosureScope

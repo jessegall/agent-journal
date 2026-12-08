@@ -255,15 +255,6 @@ final class Comment extends JournalModel implements RootModel, Shareable
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function withAnchor(Builder $query): void
-    {
-        $query->with('anchor');
-    }
-
-    /**
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
     protected function laterThan(Builder $query, CarbonImmutable $writtenAt, string $id): void
     {
         $query

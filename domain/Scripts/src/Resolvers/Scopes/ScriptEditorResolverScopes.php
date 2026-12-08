@@ -36,8 +36,6 @@ trait ScriptEditorResolverScopes
      */
     public const Closure FOCUSED_ON_ANY_OF = self::scopeFocusedOnAnyOf(...);
 
-    public const Closure WITH_LATEST_SESSION = self::scopeWithLatestSession(...);
-
     /**
      * Reads profile (string) from the handler's input.
      * Give other properties right after the constant, in this order.
@@ -158,11 +156,6 @@ trait ScriptEditorResolverScopes
     public static function scopeFocusedOnAnyOf(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, array $records) => $query->focusedOnAnyOf($records), $input->records);
-    }
-
-    public static function scopeWithLatestSession(): ClosureScope
-    {
-        return new ClosureScope(static fn (JournalBuilder $query) => $query->withLatestSession());
     }
 
     /**

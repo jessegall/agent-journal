@@ -321,7 +321,7 @@ final class Project extends JournalModel implements RootModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function withLinkedFolder(Builder $query): void
+    protected function havingLinkedFolder(Builder $query): void
     {
         $query->has('linkedFolder')->latest();
     }

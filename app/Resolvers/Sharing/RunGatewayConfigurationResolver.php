@@ -28,7 +28,7 @@ final class RunGatewayConfigurationResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Load('runningEndpoints'), Scoped(ShareGatewayConfigurationResolver::WITH_OPEN_ENDPOINTS_OF)]
+        #[Many, Load('runningEndpoints'), Scoped(ShareGatewayConfigurationResolver::HAVING_OPEN_ENDPOINTS_OF)]
         private readonly ShareGatewayConfigurationResolver $configurations,
 
     ) {}

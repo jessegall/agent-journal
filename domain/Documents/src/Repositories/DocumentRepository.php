@@ -63,7 +63,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
         $documents = (clone $matches)
             ->when(
                 $filters->searches(),
-                fn (Builder $query) => $query->withCurrentRevision(),
+                fn (Builder $query) => $query->with('currentRevision'),
                 fn (Builder $query) => $query->withCurrentRevisionCard(),
             )
             ->when(

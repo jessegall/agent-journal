@@ -318,15 +318,4 @@ final class ProfileRun extends JournalModel implements RootModel
     {
         $query->orderByDesc('sequence');
     }
-
-    /**
-     * The rows with their results loaded.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function withResults(Builder $query): void
-    {
-        $query->with('results');
-    }
 }

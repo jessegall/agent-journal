@@ -38,8 +38,6 @@ trait CommentResolverScopes
      */
     public const Closure SUBMITTED_AS = self::scopeSubmittedAs(...);
 
-    public const Closure WITH_ANCHOR = self::scopeWithAnchor(...);
-
     /**
      * Reads writtenAt (CarbonImmutable) and id (string) from the handler's input.
      * Give other properties right after the constant, in this order.
@@ -90,11 +88,6 @@ trait CommentResolverScopes
     public static function scopeSubmittedAs(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, ActorReference $author, string $key) => $query->submittedAs($author, $key), $input->author, $input->key);
-    }
-
-    public static function scopeWithAnchor(): ClosureScope
-    {
-        return new ClosureScope(static fn (JournalBuilder $query) => $query->withAnchor());
     }
 
     /**

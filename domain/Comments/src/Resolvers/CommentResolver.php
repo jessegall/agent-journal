@@ -74,7 +74,7 @@ class CommentResolver extends ModelResolver
      */
     public static function amongWithAnchors(array $ids): ScopedRecordSelection
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->withAnchor());
+        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->with('anchor'));
     }
 
     /**
@@ -99,7 +99,7 @@ class CommentResolver extends ModelResolver
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->onTarget($type, $id)
-            ->withAnchor()
+            ->with('anchor')
             ->limit($limit));
     }
 
@@ -112,7 +112,7 @@ class CommentResolver extends ModelResolver
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->onTarget($type, $id)
-            ->withAnchor()
+            ->with('anchor')
             ->where('id', '>', $afterId)
             ->limit($limit));
     }
@@ -126,7 +126,7 @@ class CommentResolver extends ModelResolver
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->onTarget($type, $id)
-            ->withAnchor()
+            ->with('anchor')
             ->whereKey($commentId));
     }
 }

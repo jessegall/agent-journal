@@ -233,26 +233,6 @@ final class ClassificationRule extends JournalModel implements ProjectOwned, Roo
     }
 
     /**
-     * The rows with their activeRevision loaded.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function withActiveRevision(Builder $query): void
-    {
-        $query->with('activeRevision');
-    }
-
-    /**
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function withProject(Builder $query): void
-    {
-        $query->with('project');
-    }
-
-    /**
      * The project the record belongs to.
      *
      * @return BelongsTo<Project, $this>

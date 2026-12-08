@@ -446,17 +446,6 @@ final class Document extends JournalModel implements
     }
 
     /**
-     * The rows with their currentRevision loaded.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function withCurrentRevision(Builder $query): void
-    {
-        $query->with('currentRevision');
-    }
-
-    /**
      * The rows with their draft loaded.
      *
      * @param  Builder<self>  $query
@@ -465,15 +454,6 @@ final class Document extends JournalModel implements
     protected function withDraftHeldBy(Builder $query, ActorReference $author): void
     {
         $query->whereHas('draft', static fn (Builder $draft) => $draft->withAuthorType($author->type)->ofAuthor($author->id));
-    }
-
-    /**
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function withDraft(Builder $query): void
-    {
-        $query->with('draft');
     }
 
     /**

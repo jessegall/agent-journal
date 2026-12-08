@@ -19,7 +19,7 @@ trait ProjectResolverScopes
 {
     public const Closure HOLDING_REMOVING_WORKTREES = self::scopeHoldingRemovingWorktrees(...);
 
-    public const Closure WITH_LINKED_FOLDER = self::scopeWithLinkedFolder(...);
+    public const Closure HAVING_LINKED_FOLDER = self::scopeHavingLinkedFolder(...);
 
     /**
      * Reads digest (string) from the handler's input.
@@ -86,9 +86,9 @@ trait ProjectResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query) => $query->holdingRemovingWorktrees());
     }
 
-    public static function scopeWithLinkedFolder(): ClosureScope
+    public static function scopeHavingLinkedFolder(): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query) => $query->withLinkedFolder());
+        return new ClosureScope(static fn (JournalBuilder $query) => $query->havingLinkedFolder());
     }
 
     /**

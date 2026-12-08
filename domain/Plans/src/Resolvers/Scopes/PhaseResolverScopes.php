@@ -55,8 +55,6 @@ trait PhaseResolverScopes
 
     public const Closure IN_NUMBER_ORDER = self::scopeInNumberOrder(...);
 
-    public const Closure WITH_PLAN = self::scopeWithPlan(...);
-
     /**
      * Reads number (int) from the handler's input.
      * Give other properties right after the constant, in this order.
@@ -162,11 +160,6 @@ trait PhaseResolverScopes
     public static function scopeInNumberOrder(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->inNumberOrder());
-    }
-
-    public static function scopeWithPlan(): ClosureScope
-    {
-        return new ClosureScope(static fn (JournalBuilder $query) => $query->withPlan());
     }
 
     /**

@@ -34,15 +34,11 @@ trait DocumentResolverScopes
      */
     public const Closure WITH_NUMBER = self::scopeWithNumber(...);
 
-    public const Closure WITH_CURRENT_REVISION = self::scopeWithCurrentRevision(...);
-
     /**
      * Reads author (ActorReference) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure WITH_DRAFT_HELD_BY = self::scopeWithDraftHeldBy(...);
-
-    public const Closure WITH_DRAFT = self::scopeWithDraft(...);
 
     public const Closure WITH_CURRENT_REVISION_CARD = self::scopeWithCurrentRevisionCard(...);
 
@@ -134,22 +130,12 @@ trait DocumentResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, int $number) => $query->withNumber($number), $input->number);
     }
 
-    public static function scopeWithCurrentRevision(): ClosureScope
-    {
-        return new ClosureScope(static fn (JournalBuilder $query) => $query->withCurrentRevision());
-    }
-
     /**
      * @param  PropertyTarget<object>  $input
      */
     public static function scopeWithDraftHeldBy(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, ActorReference $author) => $query->withDraftHeldBy($author), $input->author);
-    }
-
-    public static function scopeWithDraft(): ClosureScope
-    {
-        return new ClosureScope(static fn (JournalBuilder $query) => $query->withDraft());
     }
 
     public static function scopeWithCurrentRevisionCard(): ClosureScope

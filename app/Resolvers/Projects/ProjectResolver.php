@@ -126,7 +126,7 @@ class ProjectResolver extends ModelResolver
     public static function linkedFromHostMachines(): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
-            ->withLinkedFolder()
+            ->havingLinkedFolder()
             ->with('linkedFolder')
             ->limit(100));
     }

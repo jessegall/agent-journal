@@ -27,7 +27,7 @@ final readonly class WatchUnwatchedTurnsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Load('unwatchedTurns'), Scoped(AgentSessionResolver::WITH_UNWATCHED_TURNS)]
+        #[Many, Load('unwatchedTurns'), Scoped(AgentSessionResolver::HAVING_UNWATCHED_TURNS)]
         private AgentSessionResolver $sessions,
 
     ) {}

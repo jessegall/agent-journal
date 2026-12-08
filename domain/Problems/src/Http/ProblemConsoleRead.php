@@ -163,7 +163,7 @@ final readonly class ProblemConsoleRead
         ProblemPage $page,
         ActorReference $owner,
     ): ProblemConsoleData {
-        $found = $items->withHandoffMessage()->offset($page->offset)->limit(ProblemPage::SIZE + 1)->get();
+        $found = $items->selectHandoffMessage()->offset($page->offset)->limit(ProblemPage::SIZE + 1)->get();
         $shown = $found->take(ProblemPage::SIZE)->values();
 
         return ProblemConsoleData::from([

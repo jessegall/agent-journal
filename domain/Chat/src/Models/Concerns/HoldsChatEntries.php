@@ -55,7 +55,7 @@ trait HoldsChatEntries
      */
     public function entryWithSource(string $id): ChatMessage
     {
-        return $this->chatMessages()->withSource()->findOrFail($id);
+        return $this->chatMessages()->with('source')->findOrFail($id);
     }
 
     /**
@@ -65,7 +65,7 @@ trait HoldsChatEntries
      */
     public function entriesAfter(ChatMessage $cursor, int $limit): Collection
     {
-        return $this->chatMessages()->pageAfter($cursor)->withSource()->limit($limit)->get();
+        return $this->chatMessages()->pageAfter($cursor)->with('source')->limit($limit)->get();
     }
 
     /**
@@ -75,7 +75,7 @@ trait HoldsChatEntries
      */
     public function entriesBefore(ChatMessage|null $cursor, int $limit): Collection
     {
-        return $this->chatMessages()->pageBefore($this->id, $cursor)->withSource()->limit($limit)->get();
+        return $this->chatMessages()->pageBefore($this->id, $cursor)->with('source')->limit($limit)->get();
     }
 
     /**
@@ -89,6 +89,6 @@ trait HoldsChatEntries
     {
         $limit = count($entryIds) + count($messageIds);
 
-        return $this->chatMessages()->entriesOrMessages($entryIds, $messageIds)->withSource()->limit($limit)->get();
+        return $this->chatMessages()->entriesOrMessages($entryIds, $messageIds)->with('source')->limit($limit)->get();
     }
 }

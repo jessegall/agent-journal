@@ -53,7 +53,7 @@ final readonly class RetireAgentHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Lock, Load('switch'), Scoped(AgentSessionResolver::WITH_SESSION_TOKEN)]
+        #[Many, Lock, Load('switch', 'sessionToken')]
         private AgentSessionResolver $sessions,
 
         #[Bind, Lock]

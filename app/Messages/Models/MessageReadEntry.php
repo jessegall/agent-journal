@@ -157,15 +157,4 @@ final class MessageReadEntry extends JournalModel
     {
         $query->whereIn('message_id', $ids);
     }
-
-    /**
-     * The rows with their message loaded.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function withMessage(Builder $query): void
-    {
-        $query->with('message');
-    }
 }

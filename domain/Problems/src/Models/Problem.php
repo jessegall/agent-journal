@@ -405,7 +405,7 @@ final class Problem extends JournalModel implements RootModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function withHandoffMessage(Builder $query): void
+    protected function selectHandoffMessage(Builder $query): void
     {
         $query->addSelect($this->qualifyColumn('*'))->selectSub($this->handoffMessage(), 'handoff_message');
     }

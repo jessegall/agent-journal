@@ -311,17 +311,6 @@ final class StopCheck extends JournalModel
     }
 
     /**
-     * The attempts with their results loaded, at most fifty of each, which is all a host reports.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function withResults(Builder $query): void
-    {
-        $query->with('results');
-    }
-
-    /**
      * The attempt whose conditions run under the run_limited order.
      *
      * @param  Builder<self>  $query

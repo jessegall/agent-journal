@@ -18,6 +18,7 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
 use PhpParser\NodeFinder;
 use PhpParser\PrettyPrinter\Standard;
+use RuntimeException;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\RefactoringTool;
 use Tools\Refactoring\SourceEdit;
@@ -117,6 +118,7 @@ final class ResolverScopeWriter extends RefactoringTool
         $scopes = [];
 
         foreach (array_filter($declaration->getMethods(), self::isScope(...)) as $method) {
+            self::assertNotNamedForRelation($declaration, $method, $class);
             $scopes[$method->name->toLowerString()] = $method;
         }
 
@@ -127,6 +129,21 @@ final class ResolverScopeWriter extends RefactoringTool
         }
 
         return array_values($scopes);
+    }
+
+    /**
+     * Refuses a scope named with<Relation> for one of the model's relationships: it reads like Eloquent's with(), which
+     * loads. A scope that filters by the relationship is named having<Relation>; loading is #[Load] on the property.
+     */
+    private static function assertNotNamedForRelation(Stmt\ClassLike $declaration, Stmt\ClassMethod $scope, string $class): void
+    {
+        $name = $scope->name->toString();
+        $relation = lcfirst(substr($name, 4));
+        $isNamedForRelation = str_starts_with($name, 'with') && $relation !== '' && $declaration->getMethod($relation) !== null;
+
+        if ($isNamedForRelation) {
+            throw new RuntimeException("{$class}::{$name} is named for its relationship {$relation}: name a filter having".ucfirst($relation).', and load with #[Load].');
+        }
     }
 
     /**

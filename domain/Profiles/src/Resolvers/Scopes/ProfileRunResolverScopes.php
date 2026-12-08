@@ -48,8 +48,6 @@ trait ProfileRunResolverScopes
 
     public const Closure NEWEST_SEQUENCE_FIRST = self::scopeNewestSequenceFirst(...);
 
-    public const Closure WITH_RESULTS = self::scopeWithResults(...);
-
     public const Closure ACROSS_ACTORS = self::scopeAcrossActors(...);
 
     /**
@@ -141,11 +139,6 @@ trait ProfileRunResolverScopes
     public static function scopeNewestSequenceFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->newestSequenceFirst());
-    }
-
-    public static function scopeWithResults(): ClosureScope
-    {
-        return new ClosureScope(static fn (JournalBuilder $query) => $query->withResults());
     }
 
     public static function scopeAcrossActors(): ClosureScope

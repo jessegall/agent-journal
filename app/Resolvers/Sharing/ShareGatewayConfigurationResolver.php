@@ -74,7 +74,7 @@ class ShareGatewayConfigurationResolver extends ModelResolver
      */
     public static function withEndpointsRunningOutside(string $runId): ScopedRecordSelection
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->withEndpointsRunningOutside($runId)->with('runningEndpoints'));
+        return self::withScope(static fn (JournalBuilder $query) => $query->havingEndpointsRunningOutside($runId)->with('runningEndpoints'));
     }
 
     /**

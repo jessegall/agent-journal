@@ -23,7 +23,7 @@ trait AgentSessionResolverScopes
 {
     public const Closure ONCE_PER_AGENT = self::scopeOncePerAgent(...);
 
-    public const Closure WITH_UNWATCHED_TURNS = self::scopeWithUnwatchedTurns(...);
+    public const Closure HAVING_UNWATCHED_TURNS = self::scopeHavingUnwatchedTurns(...);
 
     public const Closure DEPARTING = self::scopeDeparting(...);
 
@@ -161,10 +161,6 @@ trait AgentSessionResolverScopes
 
     public const Closure WITH_SESSION_TOKEN_AND_AGENT = self::scopeWithSessionTokenAndAgent(...);
 
-    public const Closure WITH_SESSION_TOKEN = self::scopeWithSessionToken(...);
-
-    public const Closure WITH_AGENT = self::scopeWithAgent(...);
-
     public const Closure NEVER_HAD_HEARTBEAT = self::scopeNeverHadHeartbeat(...);
 
     /**
@@ -224,9 +220,9 @@ trait AgentSessionResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query) => $query->oncePerAgent());
     }
 
-    public static function scopeWithUnwatchedTurns(): ClosureScope
+    public static function scopeHavingUnwatchedTurns(): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query) => $query->withUnwatchedTurns());
+        return new ClosureScope(static fn (JournalBuilder $query) => $query->havingUnwatchedTurns());
     }
 
     public static function scopeDeparting(): ClosureScope
@@ -441,16 +437,6 @@ trait AgentSessionResolverScopes
     public static function scopeWithSessionTokenAndAgent(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->withSessionTokenAndAgent());
-    }
-
-    public static function scopeWithSessionToken(): ClosureScope
-    {
-        return new ClosureScope(static fn (JournalBuilder $query) => $query->withSessionToken());
-    }
-
-    public static function scopeWithAgent(): ClosureScope
-    {
-        return new ClosureScope(static fn (JournalBuilder $query) => $query->withAgent());
     }
 
     public static function scopeNeverHadHeartbeat(): ClosureScope

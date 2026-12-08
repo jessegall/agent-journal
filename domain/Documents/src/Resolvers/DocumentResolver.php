@@ -93,14 +93,6 @@ class DocumentResolver extends ModelResolver
     }
 
     /**
-     * The documents with their current revision loaded.
-     */
-    public function withCurrentRevision(): static
-    {
-        return $this->within(self::scopeWithCurrentRevision());
-    }
-
-    /**
      * These documents with their current revision.
      *
      * @param  list<string>  $ids
@@ -108,7 +100,7 @@ class DocumentResolver extends ModelResolver
      */
     public static function amongWithCurrentRevision(array $ids): ScopedRecordSelection
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->withCurrentRevision());
+        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->with('currentRevision'));
     }
 
     /**
@@ -131,7 +123,7 @@ class DocumentResolver extends ModelResolver
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->sharedPublished()
-            ->withDraft()
+            ->with('draft')
             ->withNumber($number));
     }
 }

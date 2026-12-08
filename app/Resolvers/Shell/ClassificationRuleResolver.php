@@ -75,7 +75,7 @@ class ClassificationRuleResolver extends ModelResolver
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->active()
-            ->withActiveRevision()
+            ->with('activeRevision')
             ->limit($limit));
     }
 }

@@ -20,10 +20,6 @@ trait ClassificationRuleResolverScopes
 {
     public const Closure ACTIVE = self::scopeActive(...);
 
-    public const Closure WITH_ACTIVE_REVISION = self::scopeWithActiveRevision(...);
-
-    public const Closure WITH_PROJECT = self::scopeWithProject(...);
-
     /**
      * Reads scope (RuleScope) and ruleId (string) from the handler's input.
      * Give other properties right after the constant, in this order.
@@ -69,16 +65,6 @@ trait ClassificationRuleResolverScopes
     public static function scopeActive(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->active());
-    }
-
-    public static function scopeWithActiveRevision(): ClosureScope
-    {
-        return new ClosureScope(static fn (JournalBuilder $query) => $query->withActiveRevision());
-    }
-
-    public static function scopeWithProject(): ClosureScope
-    {
-        return new ClosureScope(static fn (JournalBuilder $query) => $query->withProject());
     }
 
     /**

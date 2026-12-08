@@ -18,8 +18,6 @@ use Closure;
  */
 trait AgentResolverScopes
 {
-    public const Closure WITH_LATEST_SESSION = self::scopeWithLatestSession(...);
-
     /**
      * Reads profile (string) from the handler's input.
      * Give other properties right after the constant, in this order.
@@ -141,11 +139,6 @@ trait AgentResolverScopes
      * Give other properties right after the constant, in this order.
      */
     public const Closure UPDATED_SINCE = self::scopeUpdatedSince(...);
-
-    public static function scopeWithLatestSession(): ClosureScope
-    {
-        return new ClosureScope(static fn (JournalBuilder $query) => $query->withLatestSession());
-    }
 
     /**
      * @param  PropertyTarget<object>  $input

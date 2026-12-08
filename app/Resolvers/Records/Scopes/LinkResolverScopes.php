@@ -63,13 +63,13 @@ trait LinkResolverScopes
      * Reads source (Model) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
-    public const Closure WITH_SOURCE = self::scopeWithSource(...);
+    public const Closure FROM_SOURCE = self::scopeFromSource(...);
 
     /**
      * Reads target (Model) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
-    public const Closure WITH_TARGET = self::scopeWithTarget(...);
+    public const Closure TO_TARGET = self::scopeToTarget(...);
 
     /**
      * Reads type (string) and id (string) from the handler's input.
@@ -218,17 +218,17 @@ trait LinkResolverScopes
     /**
      * @param  PropertyTarget<object>  $input
      */
-    public static function scopeWithSource(PropertyTarget $input): ClosureScope
+    public static function scopeFromSource(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, Model $source) => $query->withSource($source), $input->source);
+        return new ClosureScope(static fn (JournalBuilder $query, Model $source) => $query->fromSource($source), $input->source);
     }
 
     /**
      * @param  PropertyTarget<object>  $input
      */
-    public static function scopeWithTarget(PropertyTarget $input): ClosureScope
+    public static function scopeToTarget(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, Model $target) => $query->withTarget($target), $input->target);
+        return new ClosureScope(static fn (JournalBuilder $query, Model $target) => $query->toTarget($target), $input->target);
     }
 
     /**

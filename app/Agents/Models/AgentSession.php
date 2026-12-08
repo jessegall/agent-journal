@@ -629,7 +629,7 @@ final class AgentSession extends JournalModel implements RootModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function withUnwatchedTurns(Builder $query): void
+    protected function havingUnwatchedTurns(Builder $query): void
     {
         $query->has('unwatchedTurns');
     }
@@ -983,28 +983,6 @@ final class AgentSession extends JournalModel implements RootModel
     protected function withSessionTokenAndAgent(Builder $query): void
     {
         $query->with(['sessionToken', 'agent']);
-    }
-
-    /**
-     * The rows with their sessionToken loaded.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function withSessionToken(Builder $query): void
-    {
-        $query->with('sessionToken');
-    }
-
-    /**
-     * The rows with their agent loaded.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function withAgent(Builder $query): void
-    {
-        $query->with('agent');
     }
 
     /**

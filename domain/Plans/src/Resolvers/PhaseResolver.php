@@ -162,7 +162,7 @@ class PhaseResolver extends ModelResolver
      */
     public static function holdingTask(string $taskId): ScopedRecordSelection
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->holdingTask($taskId)->withPlan());
+        return self::withScope(static fn (JournalBuilder $query) => $query->holdingTask($taskId)->with('plan'));
     }
 
     /**
