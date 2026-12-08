@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Models;
 
 use App\Access\Data\SessionAuthorization;
+use App\Actors\ActorReference;
 use App\Actors\Concerns\HasDefaultInbox;
 use App\Actors\Contracts\DefaultInboxHolder;
 use App\Actors\Contracts\RecipientActor;
@@ -25,6 +26,7 @@ use App\Agents\Models\Concerns\Api\AgentRelationApi;
 use App\Agents\Policies\AgentPolicy;
 use App\Agents\Resources\AgentResource;
 use App\Assignments\Contracts\Assignee;
+use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Mcp\Concerns\Linkable;
@@ -98,6 +100,7 @@ use PhpOption\Option;
  * @property-read AgentSession|null $latestSession
  * @property-read AgentSession|null $liveSession
  * @property-read non-falsy-string $name_with_id
+ * @property-read Option<InboxMemberGroup> $parent_inbox_members
  * @property-read Collection<int, AgentToolCall> $newest_tool_calls
  * @property-read AgentRestart|null $openRestart
  * @property-read Agent|null $parentAgent
@@ -444,6 +447,16 @@ class Agent extends JournalModel implements
     // ----------[ Accessors ]----------
 
     /**
+     * The members of the inbox this subagent shares with the agent that dispatched it; none when no agent did.
+     *
+     * @return Attribute<Option<InboxMemberGroup>, never>
+     */
+    protected function parentInboxMembers(): Attribute
+    {
+        return Accessor::get(fn () => Option::fromValue($this->parent_agent_id)->map($this->membersWithParent(...)));
+    }
+
+    /**
      * The agent's name followed by its id, as refusals name it.
      *
      * @return Attribute<non-falsy-string, never>
@@ -658,6 +671,14 @@ class Agent extends JournalModel implements
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The parent agent and this one, as the members of the inbox they share.
+     */
+    private function membersWithParent(string $parentId): InboxMemberGroup
+    {
+        return InboxMemberGroup::of([ActorReference::forAgent($parentId), ActorReference::of($this)]);
+    }
 
     /**
      * Deletes the project records the set leaves and keeps the others as no longer main, by project.

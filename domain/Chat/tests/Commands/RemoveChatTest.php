@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
-use App\Agents\Models\Agent;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Models\Message;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxResolver;
+use App\Resolvers\Inboxes\ParentInboxResolver;
 use App\Sessions\Jobs\StopDepartingSession;
 use Domain\Chat\Commands\RemoveChat\RemoveChatCommand;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
@@ -32,8 +32,8 @@ final class RemoveChatTest extends TestCase
             ->agent('Lead')->subagent('Lead', 'Reader')->subagent('Reader', 'Scout')->idleAgent('Writer');
         $chat = $this->chatWith('Lead');
         $kept = $this->chatWith('Writer');
-        $childChat = InboxResolver::sharedWithParentFor($this->journal->agentCalled('Reader'))->resolve()->get();
-        $grandchildChat = InboxResolver::sharedWithParentFor($this->journal->agentCalled('Scout'))->resolve()->get();
+        $childChat = ParentInboxResolver::forAgent($this->journal->agentCalled('Reader'))->resolve()->get();
+        $grandchildChat = ParentInboxResolver::forAgent($this->journal->agentCalled('Scout'))->resolve()->get();
         $this->assertNotNull($childChat);
         $this->assertNotNull($grandchildChat);
 
@@ -59,6 +59,7 @@ final class RemoveChatTest extends TestCase
         $this->assertFalse(Inbox::query()->whereKey($removed)->exists());
         $this->assertFalse(Message::query()->inInboxes($removed)->exists());
         $this->assertTrue(Inbox::query()->whereKey($kept)->exists());
+
         foreach (['Lead', 'Reader', 'Scout'] as $name) {
             $this->assertTrue($this->journal->agentCalled($name)->refresh()->isDeleted());
             $this->assertNull(AgentResolver::one($this->journal->agentCalled($name)->id)->resolve()->liveSession);

@@ -285,6 +285,24 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
     }
 
     /**
+     * The inboxes addressed to the members when they are given; none when they are not.
+     *
+     * @param  Builder<self>  $query
+     * @param  Option<InboxMemberGroup>  $members
+     */
+    #[Scope]
+    protected function addressedToIfGiven(Builder $query, Option $members): void
+    {
+        if ($members->isEmpty()) {
+            $query->whereKey([]);
+
+            return;
+        }
+
+        $query->addressedTo($members->get());
+    }
+
+    /**
      * The inboxes whose current members are exactly these.
      *
      * @param  Builder<self>  $query

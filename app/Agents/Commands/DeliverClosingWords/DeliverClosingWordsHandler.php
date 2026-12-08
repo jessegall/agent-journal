@@ -15,8 +15,8 @@ use App\Bus\Results\AfterCommit;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxResolver;
+use App\Resolvers\Inboxes\ParentInboxResolver;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
 #[Atomic]
@@ -31,9 +31,6 @@ final readonly class DeliverClosingWordsHandler implements CommandHandler
 
         #[Bind('stack.agentId')]
         private AgentResolver $agent,
-
-        #[Resolver]
-        private InboxResolver $inbox,
 
         // ----------[ Dependencies ]----------
 
@@ -69,7 +66,7 @@ final readonly class DeliverClosingWordsHandler implements CommandHandler
             return $this->replyInInbox($agent, $reply);
         }
 
-        $inbox = $this->inbox->sharedWithParentFor($agent)->resolve();
+        $inbox = ParentInboxResolver::forAgent($agent)->resolve();
 
         if ($inbox->isEmpty()) {
             return null;

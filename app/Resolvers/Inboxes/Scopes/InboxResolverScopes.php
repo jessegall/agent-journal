@@ -12,6 +12,7 @@ use App\Support\Resolver\Scopes\ClosureScope;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
+use PhpOption\Option;
 
 /**
  * The scopes of InboxResolver by name, written by tools/refactoring/resolver-scopes.php.
@@ -31,6 +32,12 @@ trait InboxResolverScopes
      * Give other properties right after the constant, in this order.
      */
     public const Closure ADDRESSED_TO = self::scopeAddressedTo(...);
+
+    /**
+     * Reads members (Option) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure ADDRESSED_TO_IF_GIVEN = self::scopeAddressedToIfGiven(...);
 
     /**
      * Reads members (InboxMemberGroup) from the handler's input.
@@ -121,6 +128,14 @@ trait InboxResolverScopes
     public static function scopeAddressedTo(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, InboxMemberGroup $members) => $query->addressedTo($members), $input->members);
+    }
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeAddressedToIfGiven(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, Option $members) => $query->addressedToIfGiven($members), $input->members);
     }
 
     /**
