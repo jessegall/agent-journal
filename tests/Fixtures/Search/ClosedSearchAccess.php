@@ -36,7 +36,7 @@ final class ClosedSearchAccess implements SearchAccess
         return new OpenAction('logs_read', ['line_id' => $recordId]);
     }
 
-    public function pagePath(RecordLocation|null $location): string
+    public function pagePath(RecordLocation|null $location = null): string
     {
         return '';
     }

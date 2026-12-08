@@ -36,7 +36,7 @@ final class OpenSearchAccess implements SearchAccess
         return new OpenAction('tasks_read', ['task_id' => $recordId]);
     }
 
-    public function pagePath(RecordLocation|null $location): string
+    public function pagePath(RecordLocation|null $location = null): string
     {
         return '';
     }
