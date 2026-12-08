@@ -65,14 +65,14 @@ final readonly class RetryProcessRunHandler implements CommandHandler
 
     private function assertCanRetry(RetryProcessRunCommand $command, ProcessRun $lost): void
     {
-        if ($lost->lifecycle !== LifecycleStatus::Lost) {
-            $lostId = $lost->id;
+        $lostId = $lost->id;
 
+        if ($lost->lifecycle !== LifecycleStatus::Lost) {
             throw RetryRefused::notLost($lostId);
         }
 
         if (! $this->hasMatchingSource($lost, $command)) {
-            throw RetryRefused::otherLine($lost->id);
+            throw RetryRefused::otherLine($lostId);
         }
     }
 

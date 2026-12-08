@@ -89,13 +89,14 @@ final readonly class SubmitQuestionHandler extends QuestionCommandHandler
     /** @return list<string> */
     private function optionsFor(SubmitQuestionCommand $command): array
     {
+        $type = $command->type;
         $options = array_map(trim(...), $command->options);
 
-        if (self::hasUnexpectedOptions($command->type, $options)) {
+        if (self::hasUnexpectedOptions($type, $options)) {
             throw QuestionRefused::openTakesNoOptions();
         }
 
-        if (! self::hasRequiredOptions($command->type, $options)) {
+        if (! self::hasRequiredOptions($type, $options)) {
             throw QuestionRefused::choiceNeedsOptions();
         }
 

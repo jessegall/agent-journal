@@ -86,7 +86,6 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
         yield new OpenInboxCommand([$agentActor, $folder->owningActor()]);
 
         $driverKey = $this->offeredDriver($command)->key();
-
         $terminalAccount = new OpenTerminalAccountCommand($driverKey, $folder->host_machine_name);
 
         $account = yield from $this->childResult($terminalAccount);

@@ -67,15 +67,18 @@ final readonly class ChangeAgentRunSettingsHandler implements CommandHandler
 
     private function assertSettingsOffered(AgentSession $session, ChangeAgentRunSettingsCommand $command): void
     {
+        $model = $command->model;
+        $effort = $command->effort;
+
         $driver = $this->drivers->get($session->driver_key);
         $driver->assertChangeableByJournal();
 
-        if ($command->model !== null) {
-            $driver->assertOffersModel($command->model);
+        if ($model !== null) {
+            $driver->assertOffersModel($model);
         }
 
-        if ($command->effort !== null) {
-            $driver->assertOffersEffort($command->effort);
+        if ($effort !== null) {
+            $driver->assertOffersEffort($effort);
         }
     }
 

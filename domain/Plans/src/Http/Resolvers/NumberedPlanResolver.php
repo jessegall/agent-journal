@@ -11,8 +11,8 @@ use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Plans\Models\Plan;
-use PhpOption\Option;
 use Domain\Plans\Resolvers\PlanResolver;
+use PhpOption\Option;
 
 /**
  * The plan of this number; none when no plan has it.

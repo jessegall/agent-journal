@@ -64,6 +64,8 @@ final readonly class ReviseSettingsHandler implements CommandHandler
      */
     public function handle(ReviseSettingsCommand $command): Generator
     {
+        $owner = $command->owner;
+
         $record = $this->lockedRecordOf($command);
 
         $this->assertRevision($record, $command);
@@ -74,10 +76,10 @@ final readonly class ReviseSettingsHandler implements CommandHandler
         }
 
         $record->revise($this->documentAfter($record, $command));
-        $this->settings->forget($command->owner);
+        $this->settings->forget($owner);
 
         yield $this->afterCommit(new SettingsChanged(
-            $command->owner,
+            $owner,
             $command->target,
             $command->key,
             $record->revision,
@@ -117,7 +119,9 @@ final readonly class ReviseSettingsHandler implements CommandHandler
             return;
         }
 
-        $setting = $this->registry->settingAt($command->owner, $command->key);
+        $key = $command->key;
+        $recordOwner = $record->owner;
+        $setting = $this->registry->settingAt($command->owner, $key);
         $group = $this->registry->groupOf($setting);
 
         if (! $this->isToggleGroup($group)) {
@@ -125,7 +129,7 @@ final readonly class ReviseSettingsHandler implements CommandHandler
         }
 
         $stored = new StoredSettingSet(
-            $record->owner,
+            $recordOwner,
             $record->revision,
             $record->document,
             $this->codec,
@@ -133,7 +137,7 @@ final readonly class ReviseSettingsHandler implements CommandHandler
         );
 
         if ($this->isGroupDisabled($stored, $group)) {
-            throw SettingDisabled::for($record->owner, $command->key, $group->key);
+            throw SettingDisabled::for($recordOwner, $key, $group->key);
         }
     }
 
@@ -173,11 +177,13 @@ final readonly class ReviseSettingsHandler implements CommandHandler
      */
     private function entryOf(SettingsDocument $document, ReviseSettingsCommand $command): Option
     {
+        $key = $command->key;
+
         if ($command->target === SettingTarget::Setting) {
-            return $document->setting($command->key);
+            return $document->setting($key);
         }
 
-        return $document->toggle($command->key);
+        return $document->toggle($key);
     }
 
     private function documentAfter(SettingsRecord $record, ReviseSettingsCommand $command): SettingsDocument

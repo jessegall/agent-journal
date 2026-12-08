@@ -40,10 +40,13 @@ final readonly class CountPhaseTaskProgressHandler extends PlanCommandHandler
             return;
         }
 
+        $previousStatus = $command->previousStatus;
+        $enteredStatus = $command->enteredStatus;
+
         $phase = $holder->get();
         $plan = $phase->plan;
-        $phaseProgress = PlanProgressCount::afterMove($phase->progress, $command->previousStatus, $command->enteredStatus);
-        $planProgress = PlanProgressCount::afterMove($plan->progress, $command->previousStatus, $command->enteredStatus);
+        $phaseProgress = PlanProgressCount::afterMove($phase->progress, $previousStatus, $enteredStatus);
+        $planProgress = PlanProgressCount::afterMove($plan->progress, $previousStatus, $enteredStatus);
 
         $phase->recordProgress($phaseProgress);
         $plan->recordProgress($planProgress);

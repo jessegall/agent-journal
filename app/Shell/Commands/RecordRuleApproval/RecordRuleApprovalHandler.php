@@ -153,7 +153,9 @@ final readonly class RecordRuleApprovalHandler implements CommandHandler
         $proofs = $reader->getReaderProofs([$readers[0]->proofId]);
         $found = Option::fromValue($proofs->first());
 
-        $matching = $found->filter(fn (ReaderProof $candidate) => $this->provesSameDeclaration($candidate, $declaration));
+        $matching = $found->filter(
+            fn (ReaderProof $candidate) => $this->provesSameDeclaration($candidate, $declaration),
+        );
         $mismatch = ApprovalRefused::proofMismatch($readers[0]->proofId);
         $proof = $matching->getOrThrow($mismatch);
 
@@ -222,8 +224,12 @@ final readonly class RecordRuleApprovalHandler implements CommandHandler
         RuleProposalRevision $declaration,
         OwnerApproval $approval,
     ): ClassificationRule {
-        $existing = $proposal->project->classificationOf($declaration->payload);
-        $classification = $existing->getOrCall(fn (): ClassificationRule => $proposal->project->createClassificationRule($declaration->payload));
+        $payload = $declaration->payload;
+        $project = $proposal->project;
+        $existing = $project->classificationOf($payload);
+        $classification = $existing->getOrCall(
+            fn (): ClassificationRule => $project->createClassificationRule($payload),
+        );
         $classification->assertExpectedRevision($approval->expectedActiveRevision);
 
         return $classification;

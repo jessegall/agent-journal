@@ -33,7 +33,9 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
      */
     public function handle(PostChatMessageCommand $command): Generator
     {
-        $admit = $this->editors->admitPost($command->inboxId, $command->actor(), $command->editorSaveVersion);
+        $inboxId = $command->inboxId;
+
+        $admit = $this->editors->admitPost($inboxId, $command->actor(), $command->editorSaveVersion);
         $uploadIds = [];
 
         foreach ($command->files as $file) {
@@ -42,10 +44,12 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
             $uploadIds[] = $upload->id;
         }
 
-        $message = yield from $this->childResult(new SendMessageCommand($command->inboxId, $command->body, $command->targetMessageNumber));
+        $sent = new SendMessageCommand($inboxId, $command->body, $command->targetMessageNumber);
+
+        $message = yield from $this->childResult($sent);
 
         if ($this->hasUploadIds($uploadIds)) {
-            yield new AttachUploadsCommand($command->inboxId, $message->id, $uploadIds);
+            yield new AttachUploadsCommand($inboxId, $message->id, $uploadIds);
         }
 
         if ($admit !== null) {

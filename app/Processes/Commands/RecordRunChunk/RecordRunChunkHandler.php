@@ -42,15 +42,17 @@ final readonly class RecordRunChunkHandler implements CommandHandler
     public function handle(RecordRunChunkCommand $command): int
     {
         // The run's lock holds every chunk of it in turn, so one offset is published once.
+        $stream = $command->stream;
+
         $processRun = $this->run->resolve();
 
         $events = new RunEventSink($processRun, $this->recorder);
         $segment = new SegmentKey($command->node, $command->attempt, $command->operation);
-        $stored = $events->outputOffset($segment, $command->stream);
+        $stored = $events->outputOffset($segment, $stream);
         $tail = $this->newBytes($command, $processRun, $stored);
 
         if ($this->hasBufferedOutput($tail)) {
-            $events->output($segment, $command->stream, $tail);
+            $events->output($segment, $stream, $tail);
         }
 
         return $stored + strlen($tail);

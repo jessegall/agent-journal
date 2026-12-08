@@ -26,12 +26,14 @@ final readonly class RecordAgentStoppedHandler implements CommandHandler
 
     public function handle(RecordAgentStoppedCommand $command): void
     {
+        $turnId = $command->turnId;
+
         $agent = $this->agent->resolve();
 
-        if ($agent->hasAgentStop($command->turnId)) {
+        if ($agent->hasAgentStop($turnId)) {
             return;
         }
 
-        $agent->createAgentStop($command->turnId, $command->stack->sessionId);
+        $agent->createAgentStop($turnId, $command->stack->sessionId);
     }
 }

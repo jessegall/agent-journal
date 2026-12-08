@@ -32,7 +32,7 @@ final readonly class NotifyRunOutcome implements TransactionResultListener
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('runId'), Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
+        #[Bind, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
         private ProcessRunResolver $run,
 
     ) {}

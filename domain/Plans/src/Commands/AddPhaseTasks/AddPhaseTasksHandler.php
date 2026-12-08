@@ -49,16 +49,18 @@ final readonly class AddPhaseTasksHandler extends PlanCommandHandler
 
     public function handle(AddPhaseTasksCommand $command): void
     {
-        $phase = $this->phase->resolve();
-
         $taskIds = $command->taskIds;
 
-        $phase->plan->assertNotUnderReview();
+        $phase = $this->phase->resolve();
+
+        $plan = $phase->plan;
+
+        $plan->assertNotUnderReview();
         $phase->assertAtRevision($command->expectedRevision);
         $this->tasks->requireAllVisibleBeside($taskIds, $phase);
         $this->assertTasksUnplaced($taskIds);
         $this->insertTasks($phase, $taskIds);
-        $phase->plan->currentApproval?->markHistorical();
+        $plan->currentApproval?->markHistorical();
     }
 
     /**
@@ -79,8 +81,9 @@ final readonly class AddPhaseTasksHandler extends PlanCommandHandler
         $phaseProgress = $phase->progress->plus($added);
         $phase->recordProgress($phaseProgress);
         $phase->advanceRevision();
-        $planProgress = $phase->plan->progress->plus($added);
-        $phase->plan->recordProgress($planProgress);
+        $plan = $phase->plan;
+        $planProgress = $plan->progress->plus($added);
+        $plan->recordProgress($planProgress);
     }
 
     /**

@@ -46,13 +46,14 @@ final readonly class FailTurnHandler implements CommandHandler
             return;
         }
 
+        $sessionId = $session->id;
         $turn = $reserved->get();
 
-        yield new FailDeliveriesCommand($session->id, $turn->id);
+        yield new FailDeliveriesCommand($sessionId, $turn->id);
 
         $turn->fail();
 
-        yield new EndAgentSessionTurnCommand($session->id, false);
+        yield new EndAgentSessionTurnCommand($sessionId, false);
     }
 
     /** @param  \PhpOption\Option<*>  $reserved */
