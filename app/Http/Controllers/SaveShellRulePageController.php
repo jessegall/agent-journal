@@ -6,9 +6,9 @@ namespace App\Http\Controllers;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Http\Requests\Processes\EditRuleDeclarationRequest;
+use App\Http\Resolvers\SentRuleDeclarationResolver;
 use App\Http\Responses\Processes\ReviewResponder;
 use App\Shell\Commands\SaveShellRule\SaveShellRuleCommand;
-use App\Shell\Declarations\RuleDeclarationReader;
 use Illuminate\Http\RedirectResponse;
 
 final readonly class SaveShellRulePageController
@@ -16,10 +16,10 @@ final readonly class SaveShellRulePageController
     #[DispatchesCommand(SaveShellRuleCommand::class)]
     public function __invoke(
         EditRuleDeclarationRequest $form,
-        RuleDeclarationReader $declarations,
+        SentRuleDeclarationResolver $sent,
         ReviewResponder $review,
     ): RedirectResponse {
-        $declaration = $declarations->readSentFile($form->declaration());
+        $declaration = $sent->resolve();
         $revision = $form->expectedRevision();
         $reason = $form->reason();
 

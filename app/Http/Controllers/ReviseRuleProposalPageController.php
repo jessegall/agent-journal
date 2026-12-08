@@ -6,9 +6,9 @@ namespace App\Http\Controllers;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Http\Requests\Processes\EditRuleDeclarationRequest;
+use App\Http\Resolvers\SentRuleDeclarationResolver;
 use App\Http\Responses\Processes\ReviewResponder;
 use App\Shell\Commands\ReviseRuleProposal\ReviseRuleProposalCommand;
-use App\Shell\Declarations\RuleDeclarationReader;
 use Illuminate\Http\RedirectResponse;
 
 final readonly class ReviseRuleProposalPageController
@@ -17,10 +17,10 @@ final readonly class ReviseRuleProposalPageController
     public function __invoke(
         EditRuleDeclarationRequest $form,
         string $proposal,
-        RuleDeclarationReader $declarations,
+        SentRuleDeclarationResolver $sent,
         ReviewResponder $review,
     ): RedirectResponse {
-        $declaration = $declarations->readSentFile($form->declaration());
+        $declaration = $sent->resolve();
         $revision = $form->expectedRevision();
 
         return $review->run(new ReviseRuleProposalCommand(

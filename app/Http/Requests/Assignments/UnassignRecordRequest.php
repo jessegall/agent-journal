@@ -22,8 +22,9 @@ final class UnassignRecordRequest extends FormRequest
      */
     public function rules(ActorTypeRegistry $actorTypes): array
     {
+        $requestTypes = $actorTypes->requestTypes();
         $recordRules = $this->recordRules();
-        $expectedRules = $this->expectedRules($actorTypes);
+        $expectedRules = $this->expectedRules($requestTypes);
 
         return [
             ...$recordRules,

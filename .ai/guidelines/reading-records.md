@@ -276,8 +276,8 @@ with methods that take arguments.
   provider, built with `ResolverFactory::readersFor` in the request's `ResolverContextStack::current()`, as
   `ViewerChatResolver` is. Its scopes name who is signed in with `new Bind('actor', 'authentication')`.
 
-`ActorChatResolver` and `ViewerChatResolver` in `domain/Chat/src/Support` and `MemberChatResolver` in
-`domain/Chat/src/Http/Support` are the examples.
+`ActorChatResolver` in `domain/Chat/src/Http/Resolvers`, `ViewerChatResolver` in `domain/Chat/src/Support` and
+`MemberChatResolver` in `domain/Chat/src/Http/Support` are the examples.
 
 ## How such a class is laid out
 

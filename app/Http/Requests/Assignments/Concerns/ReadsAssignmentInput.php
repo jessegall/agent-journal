@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Assignments\Concerns;
 
-use App\Actors\Contracts\ActorTypeRegistry;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssignmentReference;
 use App\Support\Data\RecordIdentity;
@@ -41,14 +40,15 @@ trait ReadsAssignmentInput
     }
 
     /**
+     * @param  list<string>  $actorTypes  the actor type names a request may name
      * @return array<string, list<mixed>>
      */
-    protected function recipientRules(ActorTypeRegistry $actorTypes): array
+    protected function recipientRules(array $actorTypes): array
     {
         return [
             'recipientType' => [
                 'required',
-                Rule::in($actorTypes->requestTypes()),
+                Rule::in($actorTypes),
             ],
             'recipientId' => [
                 'required',
@@ -58,9 +58,10 @@ trait ReadsAssignmentInput
     }
 
     /**
+     * @param  list<string>  $actorTypes  the actor type names a request may name
      * @return array<string, list<mixed>>
      */
-    protected function expectedRules(ActorTypeRegistry $actorTypes): array
+    protected function expectedRules(array $actorTypes): array
     {
         return [
             'assignmentId' => [
@@ -69,7 +70,7 @@ trait ReadsAssignmentInput
             ],
             'holderType' => [
                 'required',
-                Rule::in($actorTypes->requestTypes()),
+                Rule::in($actorTypes),
             ],
             'holderId' => [
                 'required',
