@@ -7,6 +7,7 @@ namespace App\States;
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Resolvers\Agents\AgentResolver;
+use App\Resolvers\Agents\FocusingAgentResolver;
 use App\States\Contracts\Work\AgentFocusStore as AgentFocusStoreContract;
 use App\States\Contracts\Work\Focusable;
 
@@ -54,7 +55,9 @@ final readonly class AgentFocusStore implements AgentFocusStoreContract
 
         $focusingAgents = [];
 
-        foreach (AgentResolver::focusedOnAnyOf($records)->many()->resolve()->pluck('focus') as $focus) {
+        $focusing = FocusingAgentResolver::onAnyOf($records)->resolve();
+
+        foreach ($focusing->pluck('focus') as $focus) {
             $focusingAgents[$focus->record->reference()] = ActorReference::ofClass(Agent::class, $focus->agent_id);
         }
 

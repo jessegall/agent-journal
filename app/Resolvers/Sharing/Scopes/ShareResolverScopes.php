@@ -69,6 +69,12 @@ trait ShareResolverScopes
      */
     public const Closure SERVED_BY = self::scopeServedBy(...);
 
+    /**
+     * Reads configurationId (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure DEPENDING_ON = self::scopeDependingOn(...);
+
     public const Closure PROPOSED_NOW = self::scopeProposedNow(...);
 
     /**
@@ -251,6 +257,14 @@ trait ShareResolverScopes
     public static function scopeServedBy(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, string $configurationId) => $query->servedBy($configurationId), $input->configurationId);
+    }
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeDependingOn(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, string $configurationId) => $query->dependingOn($configurationId), $input->configurationId);
     }
 
     public static function scopeProposedNow(): ClosureScope

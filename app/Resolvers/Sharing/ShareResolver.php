@@ -202,28 +202,6 @@ class ShareResolver extends ModelResolver
         );
     }
 
-    /**
-     * Every share the configuration's gateway serves that has not ended, whatever its deadline, by id: what disabling
-     * the gateway would revoke.
-     *
-     * @return ShareResolver<list<Share>>
-     */
-    public static function openFor(string $configurationId): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readOpenFor($query, $configurationId));
-    }
-
-    /**
-     * @param  JournalBuilder<Share>  $query
-     * @return list<Share>
-     */
-    private static function readOpenFor(JournalBuilder $query, string $configurationId): array
-    {
-        $shares = $query->servedBy($configurationId)->stillOpen()->oldestFirst()->limit(Share::LIVE_LIMIT)->get();
-
-        return array_values($shares->all());
-    }
-
     protected static function missing(string $id): Exception
     {
         return ShareUnavailable::for($id);

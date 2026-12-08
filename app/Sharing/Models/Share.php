@@ -689,6 +689,17 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
     }
 
     /**
+     * The open shares the gateway configuration serves, oldest first, as many as can be live at once.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function dependingOn(Builder $query, string $configurationId): void
+    {
+        $query->servedBy($configurationId)->stillOpen()->oldestFirst()->limit(self::LIVE_LIMIT);
+    }
+
+    /**
      * @param  Builder<self>  $query
      */
     #[Scope]

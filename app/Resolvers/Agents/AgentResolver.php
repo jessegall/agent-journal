@@ -8,7 +8,6 @@ use App\Agents\Models\Agent;
 use App\Models\Support\JournalBuilder;
 use App\Projects\Models\Project;
 use App\Resolvers\Agents\Scopes\AgentResolverScopes;
-use App\Support\Data\RecordIdentity;
 use App\Support\IdListPage;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
@@ -76,17 +75,6 @@ class AgentResolver extends ModelResolver
     private const int CHILD_LIMIT = 100;
 
     private const int PROJECT_LIST_MAXIMUM = 100;
-
-    /**
-     * The agents whose focus is on any of these records, with their focus.
-     *
-     * @param  list<RecordIdentity>  $records
-     * @return ScopedRecordSelection<Agent>
-     */
-    public static function focusedOnAnyOf(array $records): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->focusedOnAnyOf($records)->with('focus'));
-    }
 
     /**
      * The parent's listed children, oldest first, with their own listed children counted.
