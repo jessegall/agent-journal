@@ -9,9 +9,7 @@ use App\Inboxes\Resources\InboxMemberSetResource;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
-use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
@@ -70,18 +68,7 @@ final class InboxMemberSet extends JournalModel
         return InboxMemberSetResource::from($this);
     }
 
-    // ----------[ Scopes ]----------
-
-    /**
-     * The address the inbox holds.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function forInbox(Builder $query, string $inboxId): void
-    {
-        $query->where('inbox_id', $inboxId);
-    }
+    // ----------[ Relations ]----------
 
     /**
      * The inbox the record belongs to.
