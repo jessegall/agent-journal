@@ -57,7 +57,7 @@ final readonly class CommentRecordProvider implements RecordProvider
     public function requireReadable(RecordIdentity $record): Comment
     {
         $unavailable = RecordUnavailable::forActor($record);
-        $comment = $this->comment->ofId($record->id)->refusing($unavailable)->one()->resolve();
+        $comment = CommentResolver::option($record->id)->resolve()->getOrThrow($unavailable);
 
         $this->records->requireReadable($comment->target);
 

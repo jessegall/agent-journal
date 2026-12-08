@@ -123,7 +123,7 @@ final readonly class PlanRepository implements PlanResolverContract
     {
         $this->actors->actor();
         $missing = PlanMissing::withId($planId);
-        $plan = $this->plan->ofId($planId)->refusing($missing)->one()->resolve();
+        $plan = PlanResolver::option($planId)->resolve()->getOrThrow($missing);
         $card = $this->cardOf($plan);
         [$phases, $nextTaskOffset] = $this->phaseWindow($plan, $taskOffset);
 
