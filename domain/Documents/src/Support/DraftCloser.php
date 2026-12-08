@@ -15,7 +15,7 @@ use Domain\Documents\Exceptions\DraftMarkdownInvalid;
 use Domain\Documents\Exceptions\DraftMissing;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentDraft;
-use Domain\Documents\Resolvers\LockedDocumentResolver;
+use Domain\Documents\Resolvers\DocumentResolver;
 
 /**
  * Closes a draft under its document's lock, the one way every close goes: a close already recorded for the token
@@ -34,9 +34,10 @@ final readonly class DraftCloser
     /**
      * The editor closes their own draft.
      */
-    public function closeOwned(DraftTarget $target): CloseResult
+    public function closeOwned(Document $document, DraftTarget $target): CloseResult
     {
         return $this->closeTarget(
+            $document,
             $target,
             fn (DocumentDraft $draft) => $this->assertDraftEditor($draft, $this->editors),
             CloseCause::Author,
@@ -46,9 +47,9 @@ final readonly class DraftCloser
     /**
      * A user closes someone else's abandoned draft; the revision keeps the draft's author.
      */
-    public function recover(DraftTarget $target, Actor $user, string $reason): CloseResult
+    public function recover(Document $document, DraftTarget $target, Actor $user, string $reason): CloseResult
     {
-        return $this->closeTarget($target, fn () => null, CloseCause::Recovery, $user, $reason);
+        return $this->closeTarget($document, $target, fn () => null, CloseCause::Recovery, $user, $reason);
     }
 
     /**
@@ -56,7 +57,7 @@ final readonly class DraftCloser
      */
     public function closeEnded(DocumentDraft $draft): void
     {
-        $document = LockedDocumentResolver::of($draft->document->id)->resolve();
+        $document = DocumentResolver::one($draft->document->id)->locked()->resolve();
         $stillHeld = $document->open_draft->filter(static fn (DocumentDraft $open) => $open->id === $draft->id);
 
         if ($stillHeld->isEmpty()) {
@@ -72,13 +73,13 @@ final readonly class DraftCloser
      * @param  callable(DocumentDraft): mixed  $requireCloser
      */
     private function closeTarget(
+        Document $document,
         DraftTarget $target,
         callable $requireCloser,
         CloseCause $cause,
         Actor|null $closer = null,
         string|null $reason = null,
     ): CloseResult {
-        $document = LockedDocumentResolver::of($target->documentNumber)->resolve();
         $closed = $document->closeWithToken($target->token);
 
         if ($closed->isDefined()) {

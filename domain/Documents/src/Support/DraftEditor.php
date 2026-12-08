@@ -12,7 +12,6 @@ use Domain\Documents\Exceptions\DraftConflict;
 use Domain\Documents\Exceptions\DraftMissing;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentDraft;
-use Domain\Documents\Resolvers\LockedDocumentResolver;
 
 /**
  * The one flow every draft edit follows: lock the document, find this editor's draft by its token, check the
@@ -29,13 +28,11 @@ final readonly class DraftEditor
     /**
      * @param  callable(DraftText): DraftText  $newText  the draft's text after the edit
      */
-    public function saveEdit(DraftTarget $target, callable $newText): DraftReference
+    public function saveEdit(Document $document, DraftTarget $target, callable $newText): DraftReference
     {
         if ($target->expectedVersion === null) {
             throw DraftConflict::withoutVersion();
         }
-
-        $document = LockedDocumentResolver::of($target->documentNumber)->resolve();
 
         $draft = $this->readTargetDraft($document, $target);
 

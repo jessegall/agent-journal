@@ -4,8 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\WriteDraftText;
 
+use App\Support\Resolver\Attributes\Load;
+use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Data\DraftReference;
+use Domain\Documents\Models\Document;
+use Domain\Documents\Resolvers\DocumentResolver;
+use Domain\Documents\Resolvers\Scopes\DocumentReferenceScope;
 use Domain\Documents\Support\DraftEditor;
 
 /**
@@ -13,10 +19,24 @@ use Domain\Documents\Support\DraftEditor;
  */
 final readonly class WriteDraftTextHandler extends DocumentCommandHandler
 {
-    public function __construct(private DraftEditor $edits) {}
+    /**
+     * @param  DocumentResolver<Document>  $document
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Lock, Load('currentRevision'), Scoped(new DocumentReferenceScope('target'))]
+        private DocumentResolver $document,
+
+        // ----------[ Dependencies ]----------
+
+        private DraftEditor $edits,
+
+    ) {}
 
     public function handle(WriteDraftTextCommand $command): DraftReference
     {
-        return $this->edits->saveEdit($command->target, fn () => $command->text);
+        return $this->edits->saveEdit($this->document->resolve(), $command->target, fn () => $command->text);
     }
 }

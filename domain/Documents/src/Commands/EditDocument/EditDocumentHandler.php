@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Documents\Commands\EditDocument;
 
 use App\Support\MarkdownText;
+use App\Support\Resolver\Attributes\Load;
+use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Data\DraftReference;
 use Domain\Documents\Dtos\BodyReplacement;
@@ -12,6 +15,9 @@ use Domain\Documents\Dtos\DetailsChange;
 use Domain\Documents\Dtos\SectionEdit;
 use Domain\Documents\Dtos\TextReplacement;
 use Domain\Documents\Enums\UploadType;
+use Domain\Documents\Models\Document;
+use Domain\Documents\Resolvers\DocumentResolver;
+use Domain\Documents\Resolvers\Scopes\DocumentReferenceScope;
 use Domain\Documents\Support\DraftEditor;
 use Domain\Documents\Support\DraftText;
 use Domain\Documents\Support\UploadStore;
@@ -21,13 +27,28 @@ use Domain\Documents\Support\UploadStore;
  */
 final readonly class EditDocumentHandler extends DocumentCommandHandler
 {
-    public function __construct(private DraftEditor $drafts, private UploadStore $uploads) {}
+    /**
+     * @param  DocumentResolver<Document>  $document
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Lock, Load('currentRevision'), Scoped(new DocumentReferenceScope('draft'))]
+        private DocumentResolver $document,
+
+        // ----------[ Dependencies ]----------
+
+        private DraftEditor $drafts,
+        private UploadStore $uploads,
+
+    ) {}
 
     public function handle(EditDocumentCommand $command): DraftReference
     {
         $change = $command->change;
 
-        return $this->drafts->saveEdit($command->draft, fn (DraftText $draft) => $this->edited($draft, $change));
+        return $this->drafts->saveEdit($this->document->resolve(), $command->draft, fn (DraftText $draft) => $this->edited($draft, $change));
     }
 
     /**

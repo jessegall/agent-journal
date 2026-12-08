@@ -4,17 +4,37 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\RecoverDocument;
 
+use App\Support\Resolver\Attributes\Load;
+use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Data\CloseResult;
+use Domain\Documents\Models\Document;
+use Domain\Documents\Resolvers\DocumentResolver;
+use Domain\Documents\Resolvers\Scopes\DocumentReferenceScope;
 use Domain\Documents\Support\DraftCloser;
 
 final readonly class RecoverDocumentHandler extends DocumentCommandHandler
 {
-    public function __construct(private DraftCloser $drafts) {}
+    /**
+     * @param  DocumentResolver<Document>  $document
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Lock, Load('currentRevision'), Scoped(new DocumentReferenceScope('draft'))]
+        private DocumentResolver $document,
+
+        // ----------[ Dependencies ]----------
+
+        private DraftCloser $drafts,
+
+    ) {}
 
     public function handle(RecoverDocumentCommand $command): CloseResult
     {
 
-        return $this->drafts->recover($command->draft, $command->actor(), $command->reason);
+        return $this->drafts->recover($this->document->resolve(), $command->draft, $command->actor(), $command->reason);
     }
 }
