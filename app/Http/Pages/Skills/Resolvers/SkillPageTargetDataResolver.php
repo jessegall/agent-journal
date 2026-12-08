@@ -11,7 +11,7 @@ use App\Http\View\Skills\SkillPageTargetData;
 use App\Http\View\Skills\SkillProfileAccess;
 use App\Resolvers\Skills\DisabledSkillKeysResolver;
 use App\Sessions\Contracts\ProfileSettingsReader;
-use App\Skills\Contracts\SkillRepository;
+use App\Skills\Contracts\SkillCatalogue;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\FrontMatter;
@@ -29,7 +29,7 @@ final class SkillPageTargetDataResolver extends PageDataResolver
 {
     public function __construct(
         private readonly SkillsRequest $request,
-        private readonly SkillRepository $catalogue,
+        private readonly SkillCatalogue $catalogue,
         private readonly SkillItemBuilder $records,
         private readonly ProfileSettingsReader $profiles,
     ) {}

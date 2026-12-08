@@ -6,7 +6,7 @@ namespace App\Console\Commands;
 
 use App\Agents\Models\Agent;
 use App\Resolvers\Agents\AgentResolver;
-use App\Skills\Contracts\SkillRepository;
+use App\Skills\Contracts\SkillCatalogue;
 use App\Skills\Data\SkillAgentSelection;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Exceptions\SkillAgentHidden;
@@ -31,12 +31,12 @@ final class SkillPreviewCommand extends Command
 
     protected $description = 'Show which agents a skill reaches and why';
 
-    public function handle(SkillRepository $skills, SkillAuthoringService $authoring, SkillPreview $preview): int
+    public function handle(SkillCatalogue $skills, SkillAuthoringService $authoring, SkillPreview $preview): int
     {
         return $authoring->within(fn () => $this->printPreview($skills, $preview));
     }
 
-    private function printPreview(SkillRepository $skills, SkillPreview $preview): int
+    private function printPreview(SkillCatalogue $skills, SkillPreview $preview): int
     {
         try {
             $resolver = $skills;

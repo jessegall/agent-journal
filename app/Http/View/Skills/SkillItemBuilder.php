@@ -6,7 +6,7 @@ namespace App\Http\View\Skills;
 
 use App\Resolvers\Skills\DisabledSkillKeysResolver;
 use App\Sessions\Contracts\ProfileSettingsReader;
-use App\Skills\Contracts\SkillRepository;
+use App\Skills\Contracts\SkillCatalogue;
 use App\Skills\Dtos\SkillEntry;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Enums\SkillOrigin;
@@ -22,7 +22,7 @@ final readonly class SkillItemBuilder
 {
     public function __construct(
 
-        private SkillRepository $catalogue,
+        private SkillCatalogue $catalogue,
         private ProfileSettingsReader $profiles,
 
     ) {}

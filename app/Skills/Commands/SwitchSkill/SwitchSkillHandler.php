@@ -6,7 +6,7 @@ namespace App\Skills\Commands\SwitchSkill;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Skills\DisabledSkillResolver;
-use App\Skills\Contracts\SkillRepository;
+use App\Skills\Contracts\SkillCatalogue;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Enums\SkillSwitch;
 use App\Skills\Models\DisabledSkill;
@@ -30,7 +30,7 @@ final readonly class SwitchSkillHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private SkillRepository $skills,
+        private SkillCatalogue $skills,
 
     ) {}
 

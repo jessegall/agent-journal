@@ -7,7 +7,7 @@ namespace App\Skills\Commands\CreateSkill;
 use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Skills\SkillResolver;
-use App\Skills\Contracts\SkillRepository;
+use App\Skills\Contracts\SkillCatalogue;
 use App\Skills\Data\SkillRecipient;
 use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Dtos\SkillDraft;
@@ -34,7 +34,7 @@ final readonly class CreateSkillHandler implements CommandHandler
         // ----------[ Dependencies ]----------
 
         private StoredSkillWriter $writes,
-        private SkillRepository $skills,
+        private SkillCatalogue $skills,
 
     ) {}
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Machinery;
 
-use App\Skills\Contracts\SkillRepository;
+use App\Skills\Contracts\SkillCatalogue;
 use Domain\Chat\Enums\ActivityMarkType;
 use Domain\Chat\Support\Cards\RichText;
 use Domain\Chat\Support\Marks\MarkContent;
@@ -23,7 +23,7 @@ final class MarkContentsTest extends TestCase
 
     public function test_a_skill_mark_shows_the_skill_and_its_dialog_inspects_the_skill_page(): void
     {
-        $skill = $this->app->make(SkillRepository::class)->all()[0];
+        $skill = $this->app->make(SkillCatalogue::class)->all()[0];
         $shown = ActivityMarkType::SkillRead->snapshotOf($skill->key->key);
         $contents = $this->app->make(MarkContent::class);
 

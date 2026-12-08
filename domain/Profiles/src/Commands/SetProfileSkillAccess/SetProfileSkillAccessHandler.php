@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\SetProfileSkillAccess;
 
-use App\Skills\Contracts\SkillRepository;
+use App\Skills\Contracts\SkillCatalogue;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\SwitchableSkillCheck;
 use App\Support\Resolver\Attributes\Lock;
@@ -28,7 +28,7 @@ final readonly class SetProfileSkillAccessHandler extends ProfileCommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private SkillRepository $skills,
+        private SkillCatalogue $skills,
 
     ) {}
 

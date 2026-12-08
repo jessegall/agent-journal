@@ -2,19 +2,18 @@
 
 declare(strict_types=1);
 
-namespace App\Skills\Repositories;
+namespace App\Skills\Support;
 
-use App\Skills\Contracts\SkillRepository as SkillRepositoryContract;
+use App\Skills\Contracts\SkillCatalogue as SkillCatalogueContract;
 use App\Skills\Dtos\SkillEntry;
 use App\Skills\Dtos\SkillKey;
-use App\Skills\Repositories\Support\SkillCatalogue;
 use Closure;
 
 /**
  * The skill catalogue of one request, built on its first read: building it reads the stored skills, so resolving a
- * class that takes a SkillRepository never touches the database by itself.
+ * class that takes the skill catalogue never touches the database by itself.
  */
-final class SkillRepository implements SkillRepositoryContract
+final class LazySkillCatalogue implements SkillCatalogueContract
 {
     private SkillCatalogue|null $catalogue = null;
 

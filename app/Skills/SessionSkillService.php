@@ -9,7 +9,7 @@ use App\Drivers\DriverService;
 use App\Resolvers\Skills\Scopes\ReadyGenerationScope;
 use App\Resolvers\Skills\SkillGenerationResolver;
 use App\Resolvers\Skills\SkillRecipientResolver;
-use App\Skills\Contracts\SkillRepository;
+use App\Skills\Contracts\SkillCatalogue;
 use App\Skills\Dtos\SkillEntry;
 use App\Skills\Models\SkillGeneration;
 use App\Support\Files\Contracts\FileService;
@@ -36,7 +36,7 @@ final readonly class SessionSkillService
         // ----------[ Dependencies ]----------
 
         private FileService $files,
-        private SkillRepository $skills,
+        private SkillCatalogue $skills,
         private SelectedSkillList $selection,
         private DriverService $drivers,
 

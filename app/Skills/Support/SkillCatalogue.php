@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Skills\Repositories\Support;
+namespace App\Skills\Support;
 
 use App\Resolvers\Skills\StoredSkillsResolver;
 use App\Skills\CanonicalRenderer;
 use App\Skills\ConditionTree;
 use App\Skills\Contracts\MandatorySkill;
 use App\Skills\Contracts\Skill;
-use App\Skills\Contracts\SkillRepository;
+use App\Skills\Contracts\SkillCatalogue as SkillCatalogueContract;
 use App\Skills\Dtos\SkillEntry;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Dtos\SkillOwner;
@@ -26,7 +26,7 @@ use Illuminate\Contracts\Container\Container;
  * The checked catalogue of one request: every declared skill built through the container, its key checked against its
  * owner and every other key, its condition checked as a tree, and rendered; then every stored skill visible here.
  */
-final readonly class SkillCatalogue implements SkillRepository
+final readonly class SkillCatalogue implements SkillCatalogueContract
 {
     /**
      * @param  array<string, SkillEntry>  $skillsByKey
@@ -64,7 +64,9 @@ final readonly class SkillCatalogue implements SkillRepository
         return $this->skillsByKey[$key->key] ?? throw SkillMissing::for($key);
     }
 
-    /** @return array<string, SkillEntry> */
+    /**
+     * @return array<string, SkillEntry>
+     */
     private static function shippedSkills(
         SkillRegistry $registry,
         Container $container,
@@ -146,13 +148,17 @@ final readonly class SkillCatalogue implements SkillRepository
         return $byKey;
     }
 
-    /** @param  array<array-key, mixed>  $skillsByKey */
+    /**
+     * @param  array<array-key, mixed>  $skillsByKey
+     */
     private static function hasDuplicateSkillKey(SkillKey $key, array $skillsByKey): bool
     {
         return array_key_exists($key->key, $skillsByKey);
     }
 
-    /** @param  array<array-key, mixed>  $byKey */
+    /**
+     * @param  array<array-key, mixed>  $byKey
+     */
     private static function hasDuplicateSelectedKey(SkillKey $key, array $byKey): bool
     {
         return array_key_exists($key->key, $byKey);

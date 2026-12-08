@@ -15,16 +15,16 @@ use App\Resolvers\Skills\StoredSkillsResolver;
 use App\Sessions\Contracts\CurrentSession;
 use App\Skills\CanonicalRenderer;
 use App\Skills\ConditionTree;
-use App\Skills\Contracts\SkillRepository as SkillRepositoryContract;
+use App\Skills\Contracts\SkillCatalogue as SkillCatalogueContract;
 use App\Skills\Data\SkillRecipient;
 use App\Skills\FileAccessPolicy;
 use App\Skills\FileMarkdownExcerptReader;
 use App\Skills\Policies\SkillPolicy;
-use App\Skills\Repositories\SkillRepository;
-use App\Skills\Repositories\Support\SkillCatalogue;
 use App\Skills\SkillRegistry;
 use App\Skills\SkillTablesExistenceCheck;
+use App\Skills\Support\LazySkillCatalogue;
 use App\Skills\Support\Reads\Contracts\MarkdownExcerptReader;
+use App\Skills\Support\SkillCatalogue;
 use App\Skills\Support\SkillReadCodec;
 use App\Support\Reads\ReadOnlyRange;
 use App\Support\Resolver\ResolverFactory;
@@ -52,7 +52,7 @@ final class SkillsServiceProvider extends ServiceProvider
 
         $this->app->bind(SkillTablesExistenceCheck::class, $this->skillTables(...));
 
-        $this->app->scoped(SkillRepositoryContract::class, $this->skillRepository(...));
+        $this->app->scoped(SkillCatalogueContract::class, $this->skillRepository(...));
     }
 
     public function boot(PolicyCatalogue $policies, FactCodecRegistry $codecs): void
@@ -73,9 +73,9 @@ final class SkillsServiceProvider extends ServiceProvider
 
     }
 
-    private function skillRepository(Application $app): SkillRepository
+    private function skillRepository(Application $app): LazySkillCatalogue
     {
-        return new SkillRepository(fn () => $this->catalogue($app));
+        return new LazySkillCatalogue(fn () => $this->catalogue($app));
     }
 
     private function catalogue(Application $app): SkillCatalogue

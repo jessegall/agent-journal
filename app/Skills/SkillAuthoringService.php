@@ -8,7 +8,7 @@ use App\Bus\ConsoleOwner;
 use App\Bus\Exceptions\ConsoleOwnerMissing;
 use App\Models\Support\JournalBuilder;
 use App\Resolvers\Skills\SkillResolver;
-use App\Skills\Contracts\SkillRepository;
+use App\Skills\Contracts\SkillCatalogue;
 use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Data\SkillSection;
 use App\Skills\Data\SkillWriteReceipt;
@@ -46,7 +46,7 @@ final readonly class SkillAuthoringService
         // ----------[ Dependencies ]----------
 
         private ConsoleOwner $console,
-        private SkillRepository $skills,
+        private SkillCatalogue $skills,
 
     ) {}
 

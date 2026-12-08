@@ -15,7 +15,7 @@ use App\Domains\DomainRegistry;
 use App\Models\Support\JournalBuilder;
 use App\Resolvers\Skills\SkillRefreshRequestResolver;
 use App\Skills\Commands\CreateSkill\CreateSkillCommand;
-use App\Skills\Contracts\SkillRepository;
+use App\Skills\Contracts\SkillCatalogue;
 use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Dtos\SectionDraft;
 use App\Skills\Dtos\SkillDraft;
@@ -242,7 +242,7 @@ final class CreateSkillTest extends TestCase
 
     public function test_copying_journal_plans_snapshots_its_text_and_source_digest(): void
     {
-        $source = $this->app->make(SkillRepository::class)->find(SkillKey::fromString('journal-plans'));
+        $source = $this->app->make(SkillCatalogue::class)->find(SkillKey::fromString('journal-plans'));
         $copied = $this->runCommand(new CreateSkillCommand('copy-1', 'user-plans', null, 'journal-plans'));
         $revision = Skill::query()->whereKey($copied->skillId)->firstOrFail()->currentRevision()->firstOrFail();
 

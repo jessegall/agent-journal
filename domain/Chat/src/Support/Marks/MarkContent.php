@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Marks;
 
-use App\Skills\Contracts\SkillRepository;
+use App\Skills\Contracts\SkillCatalogue;
 use App\Skills\Dtos\SkillEntry;
 use App\Skills\FrontMatter;
 use App\Support\MarkdownText;
@@ -25,7 +25,7 @@ final readonly class MarkContent
 {
     private const string SKILL_PAGE = 'accounts.skill';
 
-    public function __construct(private SkillRepository $skills) {}
+    public function __construct(private SkillCatalogue $skills) {}
 
     /**
      * @return list<DockElement>
