@@ -70,6 +70,12 @@ trait SetupRunResolverScopes
     public const Closure ON_ID_PAGE = self::scopeOnIdPage(...);
 
     /**
+     * Reads limit (int) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure AT_MOST = self::scopeAtMost(...);
+
+    /**
      * Reads moment (CarbonImmutable) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
@@ -161,6 +167,14 @@ trait SetupRunResolverScopes
     public static function scopeOnIdPage(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, IdListPage $page) => $query->onIdPage($page), $input->page);
+    }
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeAtMost(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, int $limit) => $query->atMost($limit), $input->limit);
     }
 
     /**

@@ -8,8 +8,8 @@ use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Enums\RunResultSource;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
-use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Resolvers\Processes\LockedSilentRunResolver;
+use App\Resolvers\Processes\SilentRunResolver;
 use Carbon\CarbonImmutable;
 
 /**
@@ -23,11 +23,6 @@ final readonly class RunReconciler
 
     public function __construct(
 
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ProcessRunResolver $run,
-
         // ----------[ Dependencies ]----------
 
         private RunOutcomeRecorder $outcomes,
@@ -40,7 +35,7 @@ final readonly class RunReconciler
     public function reconcile(CarbonImmutable $now): int
     {
         $moment = $now->subSeconds(self::REPLAY_WINDOW_SECONDS);
-        $runs = $this->run->silentSince($moment, 200)->many()->resolve();
+        $runs = SilentRunResolver::since($moment, 200)->resolve();
 
         $lost = 0;
 
@@ -69,7 +64,7 @@ final readonly class RunReconciler
     private function markLostIfSilent(CarbonImmutable $moment, ProcessRun $candidate): bool
     {
         // A heartbeat can arrive before the lock is acquired.
-        $stillSilent = $this->run->silentSinceWithId($moment, $candidate->id)->locked()->optional()->resolve();
+        $stillSilent = LockedSilentRunResolver::withId($candidate->id, $moment)->resolve();
 
         if ($stillSilent->isEmpty()) {
             return false;

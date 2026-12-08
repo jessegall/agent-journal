@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Repositories;
 
-use Domain\Documents\Resolvers\DraftedDocumentResolver;
 use App\Agents\Enums\AccessType;
-use App\Support\Resolver\Attributes\Resolver;
+use Domain\Documents\Contracts\Drafts\DraftRepository as DraftResolverContract;
 use Domain\Documents\Data\DraftState;
 use Domain\Documents\Data\DraftView;
 use Domain\Documents\Enums\EditingStatus;
 use Domain\Documents\Exceptions\DraftMissing;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentDraft;
+use Domain\Documents\Resolvers\DraftedDocumentResolver;
 use Domain\Documents\Support\RequestEditor;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Auth\Access\Gate;

@@ -13,6 +13,7 @@ use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Plans\Exceptions\PhaseMissing;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Resolvers\Scopes\PhaseResolverScopes;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 

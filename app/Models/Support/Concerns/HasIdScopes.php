@@ -9,7 +9,8 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * The scopes every journal model has for reading its records by id; a record a command names is read with #[Bind].
+ * The scopes every journal model has for reading its records by id and in bounded batches; a record a command names
+ * is read with #[Bind].
  */
 trait HasIdScopes
 {
@@ -40,5 +41,16 @@ trait HasIdScopes
         }
 
         $query->limit($page->limit + 1);
+    }
+
+    /**
+     * At most this many records.
+     *
+     * @param  Builder<static>  $query
+     */
+    #[Scope]
+    protected function atMost(Builder $query, int $limit): void
+    {
+        $query->limit($limit);
     }
 }
