@@ -12,6 +12,9 @@ use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 use PhpParser\Builder\Param;
 use PhpParser\BuilderFactory;
 use PhpParser\Comment\Doc;
@@ -320,8 +323,17 @@ final class ChangeCommandExtractor extends RefactoringTool
 
         $folder = self::folderOf($namespace);
         $callers = implode(', ', array_map(static fn (string $entry) => substr(class_basename(explode('::', $entry)[0]), 0, -7), $reaching));
+        $scopes = self::sharedScopesOf($reaching, $resolver);
+
+        if ($scopes->isEmpty()) {
+            echo "by hand: {$change}: its callers read the record under different scopes\n";
+
+            return null;
+        }
+
+        $handler = self::handlerCode($namespace, $name, $model, $resolver, $changeMethod, $scopes->get());
         $this->addNewFile("{$folder}/{$name}Command.php", self::commandCode($namespace, $name, $model, $changeMethod, $callers));
-        $this->addNewFile("{$folder}/{$name}Handler.php", self::handlerCode($namespace, $name, $model, $resolver, $changeMethod));
+        $this->addNewFile("{$folder}/{$name}Handler.php", $handler);
 
         return $class;
     }
@@ -584,7 +596,63 @@ final class ChangeCommandExtractor extends RefactoringTool
         return self::fileOf($factory->namespace($namespace)->addStmt($factory->use($base))->addStmt($class)->getNode());
     }
 
-    private static function handlerCode(string $namespace, string $name, string $model, string $resolver, ReflectionMethod $change): string
+    /**
+     * The Scoped attribute every caller puts on its resolver of the model, which the child keeps: an empty list when
+     * none puts one, none when the callers disagree.
+     *
+     * @param  list<string>  $reaching
+     * @return Option<list<Node\Attribute>>
+     */
+    private static function sharedScopesOf(array $reaching, string $resolver): Option
+    {
+        $found = array_map(static fn (string $entry) => self::scopesOn(explode('::', $entry)[0], $resolver), $reaching);
+        $printed = array_unique(array_map(self::printed(...), $found));
+
+        return count($printed) > 1 ? None::create() : Some::create($found[0] ?? []);
+    }
+
+    /**
+     * The Scoped attributes on the handler's constructor parameters of the resolver's type.
+     *
+     * @return list<Node\Attribute>
+     */
+    private static function scopesOn(string $handler, string $resolver): array
+    {
+        $file = ParsedFile::fromPath((string) new ReflectionClass($handler)->getFileName());
+        $constructor = new NodeFinder()->findFirst($file->statements, static fn (Node $node) => $node instanceof Stmt\ClassMethod
+            && $node->name->toString() === '__construct');
+        $scopes = [];
+
+        foreach ($constructor instanceof Stmt\ClassMethod ? $constructor->params : [] as $parameter) {
+            $isOfResolver = $parameter->type instanceof Node\Name && $parameter->type->toString() === $resolver;
+
+            foreach ($isOfResolver ? $parameter->attrGroups : [] as $group) {
+                array_push($scopes, ...array_filter($group->attrs, self::isScoped(...)));
+            }
+        }
+
+        return $scopes;
+    }
+
+    private static function isScoped(Node\Attribute $attribute): bool
+    {
+        return $attribute->name->getLast() === 'Scoped';
+    }
+
+    /**
+     * @param  list<Node\Attribute>  $attributes
+     */
+    private static function printed(array $attributes): string
+    {
+        return new Standard()->prettyPrint(array_map(static fn (Node\Attribute $attribute) => new Stmt\Expression(
+            new Expr\New_($attribute->name, $attribute->args),
+        ), $attributes));
+    }
+
+    /**
+     * @param  list<Node\Attribute>  $scopes
+     */
+    private static function handlerCode(string $namespace, string $name, string $model, string $resolver, ReflectionMethod $change, array $scopes): string
     {
         $factory = new BuilderFactory();
         $variable = lcfirst(class_basename($model));
@@ -593,6 +661,10 @@ final class ChangeCommandExtractor extends RefactoringTool
         $resolved = new Expr\MethodCall(new Expr\PropertyFetch(new Expr\Variable('this'), $variable), 'resolve');
         $resolverProperty = $factory->param($variable)->setType($resolverShort)->makePrivate()
             ->addAttribute($factory->attribute('Bind'))->addAttribute($factory->attribute('Lock'));
+
+        foreach ($scopes as $scope) {
+            $resolverProperty->addAttribute($scope);
+        }
         $handle = $factory->method('handle')->makePublic()
             ->addParam($factory->param('command')->setType("{$name}Command"))->setReturnType('void')
             ->addStmt(new Expr\Assign(new Expr\Variable($variable), $resolved))
