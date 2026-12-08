@@ -171,15 +171,4 @@ class ProcessRunResolver extends ModelResolver
             ->whereKey($ids)
             ->limit($limit));
     }
-
-    /**
-     * These runs with all their segments.
-     *
-     * @param  list<string>  $ids
-     * @return ScopedRecordSelection<ProcessRun>
-     */
-    public static function withAllSegmentsById(array $ids): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->withAllSegments()->whereKey($ids));
-    }
 }

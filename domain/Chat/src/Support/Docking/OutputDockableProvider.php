@@ -8,8 +8,7 @@ use App\Inboxes\Models\Inbox;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
-use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Resolvers\Processes\SegmentedRunResolver;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockableProvider;
@@ -38,9 +37,6 @@ final readonly class OutputDockableProvider implements DockableProvider
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private ProcessRunResolver $run,
-
     ) {}
 
     public function requireReadable(DockDefinition $definition, Inbox $inbox, string $id): Dockable
@@ -68,8 +64,7 @@ final readonly class OutputDockableProvider implements DockableProvider
         $keys = array_filter(array_map(self::parsed(...), $ids), fn (Option $key) => $key->isDefined());
         $runIds = array_values(array_unique(array_map(fn (Option $key) => $key->get()[0], $keys)));
 
-        $found = $this->run->withAllSegmentsById($runIds)->many()->resolve();
-        $runs = $found->keyBy('id');
+        $runs = SegmentedRunResolver::among($runIds)->resolve();
 
         $outputs = [];
 
