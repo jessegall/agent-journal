@@ -12,8 +12,6 @@ use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecordSelection;
-use Domain\Problems\Data\ProblemSubject;
 use Domain\Problems\Enums\ProblemStatus;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Resolvers\Scopes\ProblemResolverScopes;
@@ -68,16 +66,6 @@ class ProblemResolver extends ModelResolver
     public static function collection(string ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
-
-    /**
-     * The subject's active occurrence, locked for update; none when the subject has no open problem.
-     *
-     * @return ScopedRecordSelection<Problem>
-     */
-    public static function active(ProblemSubject $subject): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->activeFor($subject));
     }
 
     /**

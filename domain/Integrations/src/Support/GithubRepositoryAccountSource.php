@@ -13,13 +13,13 @@ use App\Projects\Data\RepositoryAccountData;
 use App\Projects\Data\RepositoryImportData;
 use App\Projects\Data\RepositoryPageData;
 use App\Projects\Data\RepositoryPageInput;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Integrations\Commands\ImportGithubRepository\ImportGithubRepositoryCommand;
 use Domain\Integrations\Http\Support\GithubDeviceLogin;
 use Domain\Integrations\Http\Support\LocalGithubLogin;
 use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Resolvers\ConnectedGithubAccountResolver;
-use Domain\Integrations\Resolvers\GithubImportResolver;
+use Domain\Integrations\Resolvers\LatestGithubImportResolver;
+use Domain\Integrations\Resolvers\ReservedExportResolver;
 use Domain\Integrations\Resources\GithubImportResource;
 use Spatie\LaravelData\Optional;
 
@@ -29,11 +29,6 @@ use Spatie\LaravelData\Optional;
 final readonly class GithubRepositoryAccountSource implements RepositoryAccountSource
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private GithubImportResolver $import,
 
         // ----------[ Dependencies ]----------
 
@@ -46,7 +41,7 @@ final readonly class GithubRepositoryAccountSource implements RepositoryAccountS
 
     public function reservedExports(ActorReference $owner, array $exports): array
     {
-        return $this->import->reservedExports($owner, $exports)->resolve();
+        return ReservedExportResolver::among($owner, $exports)->resolve();
     }
 
     public function github(ActorReference $owner): RepositoryAccountData
@@ -60,7 +55,7 @@ final readonly class GithubRepositoryAccountSource implements RepositoryAccountS
 
         $account = $found->get();
         $importAddress = route('integrations.github-imports', absolute: false);
-        $import = $this->import->latestFor($owner)->optional()->resolve();
+        $import = LatestGithubImportResolver::of($owner)->resolve();
         $latest = $import->map($this->latestImportView(...))->getOrCall(Optional::create(...));
 
         return RepositoryAccountData::connectedAs($account->login, $href, $importAddress, $latest);

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Resolvers;
 
-use App\Actors\ActorReference;
 use App\Models\Support\JournalBuilder;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
@@ -77,16 +76,6 @@ class GithubImportResolver extends ModelResolver
     }
 
     /**
-     * The GithubImport records named latestOf.
-     *
-     * @return ScopedRecordSelection<GithubImport>
-     */
-    public static function latestFor(ActorReference $owner): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ownedBy($owner)->newestFirst());
-    }
-
-    /**
      * The clone running with the credential of this digest, whoever asked for it.
      *
      * @return ScopedRecordSelection<GithubImport>
@@ -96,30 +85,5 @@ class GithubImportResolver extends ModelResolver
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->acrossActors()
             ->cloningWith($credentialDigest));
-    }
-
-    /**
-     * The exports among these that the owner's imports have reserved.
-     *
-     * @param  list<string>  $ids
-     * @return GithubImportResolver<list<string>>
-     */
-    public static function reservedExports(ActorReference $owner, array $ids): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readReservedExports($query, $owner, $ids));
-    }
-
-    /**
-     * @param  JournalBuilder<GithubImport>  $query
-     * @param  list<string>  $ids
-     * @return list<string>
-     */
-    private static function readReservedExports(JournalBuilder $query, ActorReference $owner, array $ids): array
-    {
-        $exports = $query->ownedBy($owner)->pendingExports($ids)->pluck('export_id')->all();
-
-        $unique = array_unique($exports);
-
-        return array_values($unique);
     }
 }

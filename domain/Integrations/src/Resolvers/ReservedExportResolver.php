@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Resolvers;
+
+use App\Actors\ActorReference;
+use App\Actors\Dtos\Support\ActorRecordSelection;
+use App\Support\Resolver\AbstractResolver;
+use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\ResolverContext;
+use App\Support\Resolver\ResolverFactory;
+use Domain\Integrations\Models\GithubImport;
+use Illuminate\Support\Collection;
+
+/**
+ * The exports among these that the owner's imports have reserved, by id.
+ *
+ * @extends AbstractResolver<list<string>>
+ */
+final class ReservedExportResolver extends AbstractResolver
+{
+    /**
+     * @param  GithubImportResolver<Collection<int, GithubImport>>  $imports
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Many, Scoped(GithubImportResolver::OWNED_BY), Scoped(GithubImportResolver::PENDING_EXPORTS)]
+        private readonly GithubImportResolver $imports,
+
+    ) {}
+
+    /**
+     * The resolver of the reserved exports among these.
+     *
+     * @param  list<string>  $ids
+     */
+    public static function among(ActorReference $owner, array $ids): self
+    {
+        $selection = new ActorRecordSelection($owner, $ids);
+        $context = ResolverContext::of(['page' => $selection]);
+
+        return ResolverFactory::build(self::class, $context);
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function resolveValue(): array
+    {
+        $exports = $this->imports->resolve()->pluck('export_id')->unique();
+
+        return array_values($exports->all());
+    }
+}

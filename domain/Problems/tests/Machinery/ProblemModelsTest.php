@@ -18,7 +18,7 @@ use Domain\Problems\Exceptions\ProblemRefused;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Models\ProblemChange;
 use Domain\Problems\Models\ProblemIgnore;
-use Domain\Problems\Resolvers\ProblemResolver;
+use Domain\Problems\Resolvers\ActiveProblemResolver;
 use Domain\Problems\Tests\TestCase;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -106,8 +106,8 @@ final class ProblemModelsTest extends TestCase
 
         [$byId, $active, $none] = DB::transaction(fn () => [
             Problem::locked()->findOrFail($problem->id),
-            ProblemResolver::active($subject)->locked()->optional()->resolve()->getOrElse(null),
-            ProblemResolver::active(new ProblemSubject(ProblemType::InstallationService, '01JHOST0000000000000000002'))->locked()->optional()->resolve()->getOrElse(null),
+            ActiveProblemResolver::of($subject)->resolve()->getOrElse(null),
+            ActiveProblemResolver::of(new ProblemSubject(ProblemType::InstallationService, '01JHOST0000000000000000002'))->resolve()->getOrElse(null),
         ]);
 
         $this->assertSame([$problem->id, $problem->id, null], [$byId->id, $active?->id, $none]);
