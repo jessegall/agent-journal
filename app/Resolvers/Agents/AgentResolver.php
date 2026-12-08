@@ -6,7 +6,6 @@ namespace App\Resolvers\Agents;
 
 use App\Agents\Models\Agent;
 use App\Models\Support\JournalBuilder;
-use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Models\Project;
 use App\Resolvers\Agents\Scopes\AgentResolverScopes;
 use App\Support\Data\RecordIdentity;
@@ -115,32 +114,6 @@ class AgentResolver extends ModelResolver
             ->all();
 
         return array_values($subagents);
-    }
-
-    /**
-     * The project owner of each of these agents, by agent id, in one query; an agent with no row is left out.
-     *
-     * @param  list<string>  $ids
-     * @return AgentResolver<array<string, ProjectOwner>>
-     */
-    public static function projectOwnersFor(array $ids): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readProjectOwnersFor($query, $ids));
-    }
-
-    /**
-     * @param  JournalBuilder<Agent>  $query
-     * @param  list<string>  $ids
-     * @return array<string, ProjectOwner>
-     */
-    private static function readProjectOwnersFor(JournalBuilder $query, array $ids): array
-    {
-        return $query
-            ->whereKey($ids)
-            ->limit(count($ids))
-            ->get()
-            ->mapWithKeys(fn (Agent $agent) => [$agent->id => $agent->projectOwner()])
-            ->all();
     }
 
     /**
