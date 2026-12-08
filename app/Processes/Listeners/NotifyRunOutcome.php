@@ -11,8 +11,7 @@ use App\Notifications\Dtos\NotificationTarget;
 use App\Notifications\Enums\NotificationSourceType;
 use App\Processes\Events\RunOutcomeRecorded;
 use App\Processes\Queries\RunNotificationTargetQuery;
-use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Resolvers\Processes\AnyProcessRunResolver;
 
 /**
  * Notifies the actor responsible for a run of its attempt's logical result, in the transaction that recorded it: one
@@ -23,21 +22,12 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class NotifyRunOutcome implements Listener
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ProcessRunResolver $run,
-
-        // ----------[ Dependencies ]----------
-
         private NotificationServiceContract $notifications,
-
     ) {}
 
     public function handle(RunOutcomeRecorded $fact): void
     {
-        $processRun = $this->run->forAnyoneWithId($fact->runId)->one()->resolve();
+        $processRun = AnyProcessRunResolver::withId($fact->runId)->resolve();
         $recipients = $processRun->outcomeRecipients($fact->result);
 
         if (! $this->hasRecipients($recipients)) {

@@ -20,7 +20,7 @@ use App\Processes\Enums\ShellDialect;
 use App\Processes\Exceptions\PhaseTimingRefused;
 use App\Processes\Models\ProcessRun;
 use App\Projects\SelectedProject;
-use App\Resolvers\Processes\ProcessRunResolver;
+use App\Resolvers\Processes\AnyProcessRunResolver;
 use App\Shell\Data\ShellRule;
 use App\Shell\Dtos\Classification;
 use App\Shell\Dtos\PermitLimit;
@@ -30,7 +30,6 @@ use App\Shell\Exceptions\EvidencePermitRefused;
 use App\Shell\Models\EvidencePermit;
 use App\Shell\Models\ShellRequest;
 use App\States\StackTransaction;
-use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Syntax\TreeParser;
 use App\Support\Time\Contracts\VerificationTiming;
 use App\Support\Time\Dtos\TimingVerdict;
@@ -43,14 +42,6 @@ use App\Support\Time\Dtos\TimingVerdict;
 final readonly class EvidenceRunIssuer
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ProcessRunResolver $run,
-
-        // ----------[ Dependencies ]----------
-
         private TreeParser $syntax,
         private CommandClassifier $classifier,
         private ExecutionPlanner $planner,
@@ -60,7 +51,6 @@ final readonly class EvidenceRunIssuer
         private VerificationTiming $timing,
         private AgentTextRenderer $texts,
         private StackTransaction $transaction,
-
     ) {}
 
     /**
@@ -112,7 +102,7 @@ final readonly class EvidenceRunIssuer
         $permit->assertUsable($runner, $requestId, $this->digestOf($classification));
 
         if ($permit->wasStartedBy($requestId)) {
-            return $this->run->forAnyoneWithId($permit->process_run_id)->one()->resolve();
+            return AnyProcessRunResolver::withId($permit->process_run_id)->resolve();
         }
 
         $this->checkedClassification(

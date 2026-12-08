@@ -9,8 +9,7 @@ use App\Processes\Events\RunChanged;
 use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\ReaderPosition;
 use App\Processes\Models\SegmentRun;
-use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Resolvers\Processes\AnyProcessRunResolver;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Events\Dispatcher;
 
@@ -23,17 +22,8 @@ final readonly class RunUpdateSender
     private const int UPDATE_INTERVAL_SECONDS = 1;
 
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ProcessRunResolver $run,
-
-        // ----------[ Dependencies ]----------
-
         private Dispatcher $events,
         private Repository $cache,
-
     ) {}
 
     /**
@@ -56,7 +46,7 @@ final readonly class RunUpdateSender
 
     private function send(SegmentRun $segment): void
     {
-        $run = $this->run->forAnyoneWithId($segment->process_run_id)->one()->resolve();
+        $run = AnyProcessRunResolver::withId($segment->process_run_id)->resolve();
         $position = $segment->newest_position;
         $result = $segment->currentAssessment();
         $revisionId = $position->map(static fn (ReaderPosition $read) => $read->reader_revision_id);

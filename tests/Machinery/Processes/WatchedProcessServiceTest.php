@@ -11,7 +11,7 @@ use App\Processes\Events\ProcessRunConsumed;
 use App\Processes\Watched\WatchedProcessService;
 use App\Projects\CurrentProject;
 use App\Projects\Dtos\ProjectSelection;
-use App\Resolvers\Processes\ProcessRunResolver;
+use App\Resolvers\Processes\AnyProcessRunResolver;
 use App\Shell\Enums\ShellCommandGroup;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
@@ -71,7 +71,7 @@ final class WatchedProcessServiceTest extends TestCase
 
         $this->assertSame(
             LifecycleStatus::Stopped,
-            ProcessRunResolver::forAnyoneWithId($runId)->one()->resolve()->lifecycle,
+            AnyProcessRunResolver::withId($runId)->resolve()->lifecycle,
         );
     }
 }

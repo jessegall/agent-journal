@@ -20,9 +20,8 @@ use App\Processes\Support\Docker\Dtos\ExecFrame;
 use App\Processes\Support\Docker\ExecFrameCollector;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Processes\AnyProcessRunResolver;
-use App\Resolvers\Processes\ProcessRunResolver;
+use App\Resolvers\Processes\LockedProcessRunResolver;
 use App\States\StackTransaction;
-use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Process\Factory as ProcessFactory;
 use Illuminate\Support\Sleep;
@@ -57,14 +56,6 @@ final readonly class WatchedProcessService
     private const int EXIT_LOOK_MILLISECONDS = 250;
 
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ProcessRunResolver $run,
-
-        // ----------[ Dependencies ]----------
-
         private Docker $docker,
         private JournalCommandDispatcher $commands,
         private ProcessFactory $processes,
@@ -73,7 +64,6 @@ final readonly class WatchedProcessService
         private DriverService $drivers,
         #[Config('app.key')]
         private string $appKey,
-
     ) {}
 
     /**
@@ -109,7 +99,7 @@ final readonly class WatchedProcessService
             return;
         }
 
-        $run = $this->run->forAnyoneWithId($runId)->one()->resolve();
+        $run = AnyProcessRunResolver::withId($runId)->resolve();
 
         $this->superviseClaimedRun($run);
     }
@@ -132,7 +122,7 @@ final readonly class WatchedProcessService
      */
     private function claim(string $runId): string|null
     {
-        $run = AnyProcessRunResolver::withId($runId)->resolve();
+        $run = LockedProcessRunResolver::withId($runId)->resolve();
 
         if ($run->isStale()) {
             return null;

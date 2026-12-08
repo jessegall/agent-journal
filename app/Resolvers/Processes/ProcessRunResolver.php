@@ -68,19 +68,6 @@ class ProcessRunResolver extends ModelResolver
     }
 
     /**
-     * The run of this id locked for a change, whoever started it; the system stops and moves any actor's runs.
-     *
-     * @return ScopedRecordSelection<ProcessRun>
-     */
-    public static function forAnyoneWithId(string $runId): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->acrossActors()
-            ->acrossProjects()
-            ->whereKey($runId));
-    }
-
-    /**
      * The actor's newest runs, with their segments, newest first.
      *
      * @return ScopedRecordSelection<ProcessRun>
