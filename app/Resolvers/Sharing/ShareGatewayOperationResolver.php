@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Sharing;
 
-use App\Models\Support\JournalBuilder;
 use App\Resolvers\Sharing\Scopes\ShareGatewayOperationResolverScopes;
 use App\Sharing\Exceptions\GatewayLeaseRefused;
 use App\Sharing\Models\ShareGatewayOperation;
@@ -12,7 +11,6 @@ use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecordSelection;
 use Exception;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -66,16 +64,6 @@ class ShareGatewayOperationResolver extends ModelResolver
     public static function collection(string|iterable ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
-
-    /**
-     * The unfinished operations another run holds, locked for a change.
-     *
-     * @return ScopedRecordSelection<ShareGatewayOperation>
-     */
-    public static function unfinishedClaimedByOtherThan(string $runId): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->unfinished()->claimedByOtherThan($runId));
     }
 
     protected static function missing(string $id): Exception

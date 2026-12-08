@@ -9,7 +9,6 @@ use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Sequences\Exceptions\SequenceRunMissing;
 use Domain\Sequences\Models\SequenceRun;
 use Domain\Sequences\Resolvers\Scopes\SequenceRunResolverScopes;
@@ -90,15 +89,5 @@ class SequenceRunResolver extends ModelResolver
     protected static function missing(string $id): Exception
     {
         return SequenceRunMissing::forId($id);
-    }
-
-    /**
-     * The run with this id, whoever follows it.
-     *
-     * @return ScopedRecordSelection<SequenceRun>
-     */
-    public static function forAnyoneWithId(string $id): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->whereKey($id));
     }
 }

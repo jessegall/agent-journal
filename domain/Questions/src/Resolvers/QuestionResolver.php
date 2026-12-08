@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Resolvers;
 
-use App\Models\Support\JournalBuilder;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Resolvers\Scopes\QuestionResolverScopes;
 use Illuminate\Support\Collection;
@@ -64,15 +62,5 @@ class QuestionResolver extends ModelResolver
     public static function collection(string|iterable ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
-
-    /**
-     * The unanswered questions, newest first, at most the limit.
-     *
-     * @return ScopedRecordSelection<Question>
-     */
-    public static function unansweredNewestFirst(int $limit): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->unansweredNewestFirst()->limit($limit));
     }
 }

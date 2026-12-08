@@ -77,16 +77,6 @@ class ProjectResolver extends ModelResolver
     }
 
     /**
-     * A page of the installation owner's projects in id order, after this id: the catalogue every agent may list, whatever its own project.
-     *
-     * @return ScopedRecordSelection<Project>
-     */
-    public static function cataloguePage(string|null $afterId, int $limit): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->inIdOrder()->afterId($afterId)->limit($limit));
-    }
-
-    /**
      * The projects linked from a folder on another machine, newest first, with their folders.
      *
      * @return ScopedRecordSelection<Project>

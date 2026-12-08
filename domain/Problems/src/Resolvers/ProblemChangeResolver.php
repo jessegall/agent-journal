@@ -9,7 +9,6 @@ use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Problems\Models\ProblemChange;
 use Domain\Problems\Resolvers\Scopes\ProblemChangeResolverScopes;
 use Illuminate\Support\Collection;
@@ -82,16 +81,6 @@ class ProblemChangeResolver extends ModelResolver
     private static function readLatestSequence(JournalBuilder $query): int
     {
         return (int) $query->max('sequence');
-    }
-
-    /**
-     * The changes after this sequence, at most the limit.
-     *
-     * @return ScopedRecordSelection<ProblemChange>
-     */
-    public static function afterSequence(int $sequence, int $limit): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->afterSequence($sequence)->limit($limit));
     }
 
     /**

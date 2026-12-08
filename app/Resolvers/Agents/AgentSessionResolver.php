@@ -12,7 +12,6 @@ use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -146,17 +145,6 @@ class AgentSessionResolver extends ModelResolver
     }
 
     /**
-     * The running sessions of these agents.
-     *
-     * @param  list<string>  $ids
-     * @return ScopedRecordSelection<AgentSession>
-     */
-    public static function runningForAgents(array $ids): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofAgents($ids)->running());
-    }
-
-    /**
      * Whether any of these agents still has a running session.
      *
      * @param  list<string>  $ids
@@ -174,28 +162,6 @@ class AgentSessionResolver extends ModelResolver
     private static function readIsAnyRunningFor(JournalBuilder $query, array $ids): bool
     {
         return $query->ofAgents($ids)->running()->exists();
-    }
-
-    /**
-     * The failed sessions, the most recent first, at most the limit.
-     *
-     * @return ScopedRecordSelection<AgentSession>
-     */
-    public static function failedRecentFirst(int $limit): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->failedRecentFirst()->limit($limit));
-    }
-
-    /**
-     * The session whose token has this digest, with its token and agent.
-     *
-     * @return ScopedRecordSelection<AgentSession>
-     */
-    public static function withTokenDigest(string $digest): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->withSessionTokenAndAgent()
-            ->withSessionTokenDigest($digest));
     }
 
     /**

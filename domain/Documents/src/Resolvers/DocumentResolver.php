@@ -9,7 +9,6 @@ use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Resolvers\Scopes\DocumentResolverScopes;
 use Illuminate\Support\Collection;
@@ -82,41 +81,6 @@ class DocumentResolver extends ModelResolver
     private static function readIsSharedPublished(JournalBuilder $query, string $id): bool
     {
         return $query->sharedPublished()->whereKey($id)->exists();
-    }
-
-    /**
-     * These documents with their current revision's card.
-     *
-     * @param  list<string>  $ids
-     * @return ScopedRecordSelection<Document>
-     */
-    public static function amongWithRevisionCards(array $ids): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->withCurrentRevisionCard());
-    }
-
-    /**
-     * These documents with their current revision.
-     *
-     * @param  list<string>  $ids
-     * @return ScopedRecordSelection<Document>
-     */
-    public static function amongWithCurrentRevision(array $ids): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->withCurrentRevision());
-    }
-
-    /**
-     * The published document with this number and its draft.
-     *
-     * @return ScopedRecordSelection<Document>
-     */
-    public static function publishedNumberedWithDraft(int $number): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->sharedPublished()
-            ->withDraft()
-            ->withNumber($number));
     }
 
     /**

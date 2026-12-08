@@ -70,19 +70,6 @@ class SignInAttemptResolver extends ModelResolver
     }
 
     /**
-     * The sign-ins the Accounts page shows: the live ones and those that ended in the last minutes, newest first.
-     *
-     * @return ScopedRecordSelection<SignInAttempt>
-     */
-    public static function shown(): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->shown(CarbonImmutable::now())
-            ->newestFirst()
-            ->limit(50));
-    }
-
-    /**
      * The sign-in of the driver by the method, for the account or a new one, that still runs; none when there is none.
      *
      * @return ScopedRecordSelection<SignInAttempt>
@@ -95,19 +82,6 @@ class SignInAttemptResolver extends ModelResolver
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->live()
             ->ofSignIn($driver, $method, $accountId)
-            ->newestFirst());
-    }
-
-    /**
-     * The SignInAttempt records named liveOfAccount.
-     *
-     * @return ScopedRecordSelection<SignInAttempt>
-     */
-    public static function liveForAccount(string $accountId): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->live()
-            ->ofAccount($accountId)
             ->newestFirst());
     }
 

@@ -9,7 +9,6 @@ use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Documents\Enums\AttentionStatus;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Resolvers\Scopes\ReportResolverScopes;
@@ -86,16 +85,6 @@ class ReportResolver extends ModelResolver
     }
 
     /**
-     * The report with this id when it is shared and published.
-     *
-     * @return ScopedRecordSelection<Report>
-     */
-    public static function sharedPublishedWithId(string $id): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->sharedPublished()->whereKey($id));
-    }
-
-    /**
      * Whether the report with this id is shared and published.
      *
      * @return ReportResolver<bool>
@@ -111,18 +100,6 @@ class ReportResolver extends ModelResolver
     private static function readIsSharedPublished(JournalBuilder $query, string $id): bool
     {
         return $query->sharedPublished()->whereKey($id)->exists();
-    }
-
-    /**
-     * The shared and published reports among these, with only the columns their cards show.
-     *
-     * @param  list<string>  $ids
-     * @param  list<string>  $columns
-     * @return ScopedRecordSelection<Report>
-     */
-    public static function sharedPublishedAmongWithColumns(array $ids, array $columns): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->sharedPublished()->whereKey($ids)->select($columns));
     }
 
     /**

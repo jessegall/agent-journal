@@ -12,7 +12,6 @@ use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -65,20 +64,6 @@ class RequestLogEntryResolver extends ModelResolver
     public static function collection(string|iterable ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
-
-    /**
-     * A page of the requests the filter keeps, newest first, older than the request of this id when one is given.
-     *
-     * @return ScopedRecordSelection<RequestLogEntry>
-     */
-    public static function page(RequestLogFilter $filter, string|null $beforeId, int $limit): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->tap($filter->filter(...))
-            ->olderThan($beforeId)
-            ->newestFirst()
-            ->limit($limit));
     }
 
     /**
