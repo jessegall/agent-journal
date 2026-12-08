@@ -57,8 +57,9 @@ final class AdvisoryEngineLock
 
         try {
             $connection = $this->connection();
+            $lockKey = $this->settings->lockKey;
 
-            return ConnectionStatements::holdsAdvisoryLock($connection, $this->ownerBackendId, $this->settings->lockKey);
+            return ConnectionStatements::holdsAdvisoryLock($connection, $this->ownerBackendId, $lockKey);
         } catch (EngineConnectionLost) {
             // A lost session has lost its lock with it; the next query on the connection fails the same way.
             $this->ownerBackendId = null;
