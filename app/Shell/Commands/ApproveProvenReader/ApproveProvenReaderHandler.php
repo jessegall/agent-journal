@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Shell\Commands\ApproveProvenReader;
 
 use App\Bus\Attributes\Atomic;
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Models\ReaderRevision;
 use App\Resolvers\Processes\ReaderRevisionResolver;
@@ -25,6 +25,8 @@ use Generator;
  */
 final readonly class ApproveProvenReaderHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  RuleProposalResolver<RuleProposal>  $proposal
      * @param  ReaderRevisionResolver<ReaderRevision>  $revision
@@ -51,6 +53,6 @@ final readonly class ApproveProvenReaderHandler implements CommandHandler
 
         $revision->getReaderProof($command->proofId);
 
-        return yield from Child::result(new RecordRuleApprovalCommand($proposal->id, $command->approval));
+        return yield from $this->childResult(new RecordRuleApprovalCommand($proposal->id, $command->approval));
     }
 }

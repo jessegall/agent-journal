@@ -6,7 +6,7 @@ namespace Domain\Chat\Commands\PostChatMessage;
 
 use App\Agents\Contracts\EditorInboxReader;
 use App\Bus\Attributes\Atomic;
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Results\AfterCommit;
 use App\Messages\Commands\AttachUploads\AttachUploadsCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
@@ -24,6 +24,8 @@ use Generator;
  */
 final readonly class PostChatMessageHandler extends ChatCommandHandler
 {
+    use InteractsWithBus;
+
     public function __construct(private EditorInboxReader $editors) {}
 
     /**
@@ -35,12 +37,12 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
         $uploadIds = [];
 
         foreach ($command->files as $file) {
-            $upload = yield from Child::result(new StoreUploadCommand($file));
+            $upload = yield from $this->childResult(new StoreUploadCommand($file));
 
             $uploadIds[] = $upload->id;
         }
 
-        $message = yield from Child::result(new SendMessageCommand($command->inboxId, $command->body, $command->targetMessageNumber));
+        $message = yield from $this->childResult(new SendMessageCommand($command->inboxId, $command->body, $command->targetMessageNumber));
 
         if ($this->hasUploadIds($uploadIds)) {
             yield new AttachUploadsCommand($command->inboxId, $message->id, $uploadIds);

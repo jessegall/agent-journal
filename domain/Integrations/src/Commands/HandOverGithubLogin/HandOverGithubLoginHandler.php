@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Commands\HandOverGithubLogin;
 
 use App\Bus\Attributes\Atomic;
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
@@ -20,6 +20,8 @@ use Generator;
 
 final readonly class HandOverGithubLoginHandler extends IntegrationCommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  GithubHandoverResolver<GithubHandover>  $handover
      */
@@ -43,6 +45,6 @@ final readonly class HandOverGithubLoginHandler extends IntegrationCommandHandle
 
         $handover->handOver();
 
-        return yield from Child::result(new HoldGithubCredentialCommand($handover->owningActor(), $command->credential));
+        return yield from $this->childResult(new HoldGithubCredentialCommand($handover->owningActor(), $command->credential));
     }
 }

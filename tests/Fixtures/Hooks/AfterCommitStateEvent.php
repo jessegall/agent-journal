@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks;
 
-use App\Bus\Results\DefersUntilCommit;
 use App\States\Contracts\Events\Event;
 use App\States\Data\StackTarget;
 
@@ -13,7 +12,6 @@ use App\States\Data\StackTarget;
  */
 final readonly class AfterCommitStateEvent implements Event
 {
-    use DefersUntilCommit;
 
     public function __construct(public StackTarget $claimedTarget) {}
 }

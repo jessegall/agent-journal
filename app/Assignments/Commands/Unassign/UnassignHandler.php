@@ -7,6 +7,7 @@ namespace App\Assignments\Commands\Unassign;
 use App\Assignments\Commands\Support\AssignmentCommandHandler;
 use App\Assignments\Enums\AssignmentReason;
 use App\Bus\Attributes\Atomic;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Results\AfterCommit;
 use App\Support\AssignmentResult;
 use App\Support\Data\RecordIdentity;
@@ -18,6 +19,8 @@ use Generator;
 #[Atomic]
 final readonly class UnassignHandler extends AssignmentCommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @return Generator<int, AfterCommit, mixed, AssignmentResult>
      */
@@ -29,7 +32,7 @@ final readonly class UnassignHandler extends AssignmentCommandHandler
         $fact = self::changeFact($command->actor(), AssignmentReason::Unassigned, $change);
 
         if ($fact->isDefined()) {
-            yield $fact->get()->afterCommit();
+            yield $this->afterCommit($fact->get());
         }
 
         return $change;

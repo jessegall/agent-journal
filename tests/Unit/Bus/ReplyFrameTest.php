@@ -79,7 +79,7 @@ final class ReplyFrameTest extends TestCase
         $plain = new InboxOpened('plain');
 
         $reply = $this->drive((function () use ($wrapped, $plain): Generator {
-            $sent = yield $wrapped->afterCommit();
+            $sent = yield new AfterCommit($wrapped);
 
             yield $plain;
 
@@ -93,7 +93,7 @@ final class ReplyFrameTest extends TestCase
 
     public function test_a_child_declared_after_commit_waits_for_publication(): void
     {
-        $this->drive(new WriteNoteCommand('later')->afterCommit());
+        $this->drive(new AfterCommit(new WriteNoteCommand('later')));
 
         $this->assertFalse($this->work->runNextCommand());
         $this->assertSame([], $this->origin->ran);
@@ -107,7 +107,7 @@ final class ReplyFrameTest extends TestCase
     public function test_a_job_waits_for_publication_and_is_discarded_on_rollback(): void
     {
         $job = new DeliverPendingFact([]);
-        $effect = AfterCommit::job($job);
+        $effect = new AfterCommit($job);
         $this->drive($effect);
         $this->assertFalse($this->work->runNextCommand());
         $this->assertSame([$job], $this->unit->takeDeferredWork());
@@ -120,7 +120,7 @@ final class ReplyFrameTest extends TestCase
 
     public function test_a_rolled_back_unit_discards_its_after_commit_commands(): void
     {
-        $this->drive(new WriteNoteCommand('rolled-back')->afterCommit());
+        $this->drive(new AfterCommit(new WriteNoteCommand('rolled-back')));
         $this->unit->erase();
 
         $this->assertSame([], $this->unit->takeDeferredWork());
@@ -129,7 +129,7 @@ final class ReplyFrameTest extends TestCase
 
     public function test_a_fact_or_a_command_in_the_business_slot_is_refused_naming_method_and_type(): void
     {
-        $fact = $this->refusal(HandlerResult::of(new InboxOpened('inbox')->afterCommit()));
+        $fact = $this->refusal(HandlerResult::of(new AfterCommit(new InboxOpened('inbox'))));
         $command = $this->refusal(HandlerResult::of(new WriteNoteCommand('result')));
 
         $this->assertSame(

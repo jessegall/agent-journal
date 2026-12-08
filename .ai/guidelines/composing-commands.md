@@ -262,9 +262,11 @@ final readonly class ReleaseSessionProjectsHandler implements CommandHandler
   `@return Generator<int, ReleaseSessionProjectsCommand|OpenSessionCommand, mixed, void>`, with the handler's result
   in the last place.
 - `yield new XCommand(...)` runs a child whose result the handler does not use.
-- `$id = yield from Child::result(new XCommand(...));` runs a child and gives its result, typed by that command. Write
-  `return yield from Child::result(new XCommand(...));` to hand the result on.
-- `Child::run` gives the result as an option. Use it only for a child whose result may be missing.
+- A handler, listener or state uses the trait `App\Bus\Concerns\InteractsWithBus` for what it yields beside its own
+  commands and facts.
+- `$id = yield from $this->childResult(new XCommand(...));` runs a child and gives its result, typed by that command.
+  Write `return yield from $this->childResult(new XCommand(...));` to hand the result on.
+- `$this->child(...)` gives the result as an option. Use it only for a child whose result may be missing.
 - Yield a child only in `handle`, never in a private method. When a step in a private method needs a child, move that
   step into `handle`.
 - Never inject another handler, and never run a command through the bus from inside a handler. The step is a yielded
@@ -273,8 +275,10 @@ final readonly class ReleaseSessionProjectsHandler implements CommandHandler
   them fails, everything is rolled back.
 - A child runs in its parent's transaction. A child marked `#[ReadsOneSnapshot]` needs its parent to have opened a
   snapshot; any other child runs either way.
-- A fact that others may only hear once the change is saved is yielded with `->afterCommit()`:
-  `yield BundleActivated::forApproval($approval)->afterCommit();`.
+- A fact, command or job that runs only once the change is saved is yielded with `$this->afterCommit(...)`:
+  `yield $this->afterCommit(BundleActivated::forApproval($approval));`. A job that implements Laravel's
+  `ShouldQueueAfterCommit` is yielded bare. `php tools/refactoring/interacts-with-bus.php --apply` rewrites the old
+  forms.
 
 ## How it is laid out
 

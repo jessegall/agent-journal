@@ -6,7 +6,7 @@ namespace Domain\Integrations\Commands\ImportGithubRepository;
 
 use App\Actors\ActorReference;
 use App\Bus\Attributes\Atomic;
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Results\AfterCommit;
 use App\Projects\Commands\RequestManagedProjectExport\RequestManagedProjectExportCommand;
 use App\Support\Resolver\Attributes\Lock;
@@ -33,6 +33,8 @@ use PhpOption\Some;
 
 final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  GithubImportResolver<Option<GithubImport>>  $import
      */
@@ -62,7 +64,7 @@ final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHan
         if ($exportId->isEmpty()) {
             $request = new RequestManagedProjectExportCommand($this->folderName($command));
 
-            $created = yield from Child::result($request);
+            $created = yield from $this->childResult($request);
 
             $exportId = Some::create($created->key);
         }
@@ -70,7 +72,7 @@ final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHan
         $import = GithubImport::create($owner, $command->repositoryId, $command->fullName, $exportId->get());
         $importId = $import->id;
 
-        yield AfterCommit::job(new CloneGithubRepository($importId));
+        yield new CloneGithubRepository($importId);
 
         return $import;
     }

@@ -7,7 +7,7 @@ namespace App\Agents\Commands\ResumeAgent;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\Atomic;
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
@@ -33,6 +33,8 @@ use PhpOption\Option;
  */
 final readonly class ResumeAgentHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  AgentSessionResolver<Option<AgentSession>>  $session
      * @param  AgentResolver<Agent>  $agent
@@ -68,7 +70,7 @@ final readonly class ResumeAgentHandler implements CommandHandler
             return $request;
         }
 
-        $opened = yield from Child::result($open);
+        $opened = yield from $this->childResult($open);
 
         return $request->inSession(AgentSessionResolver::one($opened->id)->resolve());
     }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Commands\ReplaceScriptEditorChat;
 
 use App\Bus\Attributes\Atomic;
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Support\Data\RecordIdentity;
 use Domain\Profiles\Commands\RemoveScriptEditor\RemoveScriptEditorCommand;
@@ -15,6 +15,8 @@ use Generator;
 #[Atomic]
 final readonly class ReplaceScriptEditorChatHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @return Generator<int, RemoveScriptEditorCommand|StartScriptEditorChatCommand, mixed, RecordIdentity>
      */
@@ -24,6 +26,6 @@ final readonly class ReplaceScriptEditorChatHandler implements CommandHandler
 
         yield new RemoveScriptEditorCommand($profile, $command->position);
 
-        return yield from Child::result(new StartScriptEditorChatCommand($profile));
+        return yield from $this->childResult(new StartScriptEditorChatCommand($profile));
     }
 }

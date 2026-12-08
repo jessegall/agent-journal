@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\EventProducers\Senders;
 
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Results\AfterCommit;
 use Generator;
 use Tests\Fixtures\EventProducers\Events\FixtureChanged;
@@ -14,6 +15,8 @@ use Tests\Fixtures\EventProducers\Events\FixtureChanged;
  */
 final readonly class YieldingSender
 {
+    use InteractsWithBus;
+
     /**
      * @return Generator<int, FixtureChanged|AfterCommit, mixed, void>
      */
@@ -25,7 +28,7 @@ final readonly class YieldingSender
 
         yield from $this->changesOf($taskId);
 
-        yield new AfterCommit(new FixtureChanged($taskId));
+        yield $this->afterCommit(new FixtureChanged($taskId));
     }
 
     /**

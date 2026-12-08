@@ -7,7 +7,7 @@ namespace App\Processes\Commands\StartProcess;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\Atomic;
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\RequestKey;
 use App\Processes\Commands\RecordProcessRun\RecordProcessRunCommand;
@@ -35,6 +35,8 @@ use Generator;
 #[Atomic]
 final readonly class StartProcessHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     public function __construct(
 
         // ----------[ Dependencies ]----------
@@ -70,7 +72,7 @@ final readonly class StartProcessHandler implements CommandHandler
             yield new WriteShellCommandReaderCommand(program: $program, reader: $command->reader);
         }
 
-        $result = yield from Child::result(new RecordProcessRunCommand(
+        $result = yield from $this->childResult(new RecordProcessRunCommand(
             line: $watched->line,
             dialect: ShellDialect::Bash,
             folder: $command->folder ?? '.',

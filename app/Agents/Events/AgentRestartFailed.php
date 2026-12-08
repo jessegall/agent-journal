@@ -6,7 +6,6 @@ namespace App\Agents\Events;
 
 use App\Agents\Contracts\AgentRestartEvent;
 use App\Agents\Events\Concerns\ChangesAgentRestart;
-use App\Bus\Results\DefersUntilCommit;
 
 /**
  * The restart failed, so the session goes on as it was.
@@ -14,7 +13,6 @@ use App\Bus\Results\DefersUntilCommit;
 final readonly class AgentRestartFailed implements AgentRestartEvent
 {
     use ChangesAgentRestart;
-    use DefersUntilCommit;
 
     public function __construct(public string $restartId, public string $agentId, public string $sessionId) {}
 }

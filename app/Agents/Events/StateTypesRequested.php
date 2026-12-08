@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Agents\Events;
 
 use App\Bus\Contracts\Events\RepliedAtOnce;
-use App\Bus\Results\DefersUntilCommit;
 use App\States\StateCatalog\Registration\Contracts\StateRegistration;
 
 /**
@@ -14,7 +13,5 @@ use App\States\StateCatalog\Registration\Contracts\StateRegistration;
  */
 final readonly class StateTypesRequested implements HookEvent, RepliedAtOnce
 {
-    use DefersUntilCommit;
-
     public function __construct(public StateRegistration $registry) {}
 }

@@ -10,7 +10,7 @@ use App\Agents\Data\AgentProjectSetData;
 use App\Agents\Enums\RestartSetting;
 use App\Agents\Models\Agent;
 use App\Bus\Attributes\Atomic;
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
 use App\Support\Resolver\Attributes\Bind;
@@ -20,6 +20,8 @@ use Generator;
 #[Atomic]
 final readonly class TakeProjectFromAgentHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  AgentResolver<Agent>  $agent
      */
@@ -42,7 +44,7 @@ final readonly class TakeProjectFromAgentHandler implements CommandHandler
         $agentId = $agent->id;
         $projects = AgentProjectSetData::ofAgent($agentId)->withoutProject($command->projectId);
 
-        $isChanged = yield from Child::result(new SetAgentProjectsCommand($agentId, $projects));
+        $isChanged = yield from $this->childResult(new SetAgentProjectsCommand($agentId, $projects));
 
         if ($isChanged) {
             yield new RestartAgentCommand($agentId, [RestartSetting::Projects]);

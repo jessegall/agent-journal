@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Sequences\Events;
 
 use App\Agents\Contracts\Events\PushesWork;
-use App\Bus\Results\DefersUntilCommit;
 use App\States\Data\StackTarget;
 use App\Support\Data\RecordIdentity;
 use Domain\Sequences\Models\SequenceRun;
@@ -16,8 +15,6 @@ use Domain\Sequences\Models\SequenceRun;
  */
 final readonly class SequenceWorkAccepted implements PushesWork, SequenceEvent
 {
-    use DefersUntilCommit;
-
     public function __construct(public StackTarget $target, public string $runId) {}
 
     public function requiredSubject(): RecordIdentity

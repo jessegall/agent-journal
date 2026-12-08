@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\StartChat;
 
 use App\Bus\Attributes\Atomic;
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Support\Data\RecordIdentity;
@@ -18,12 +18,14 @@ use Generator;
 #[Atomic]
 final readonly class StartChatHandler extends ChatCommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @return Generator<int, OpenInboxCommand|SendMessageCommand, mixed, RecordIdentity>
      */
     public function handle(StartChatCommand $command): Generator
     {
-        $inbox = yield from Child::result(new OpenInboxCommand($command->members, $command->title));
+        $inbox = yield from $this->childResult(new OpenInboxCommand($command->members, $command->title));
 
         $firstMessage = $command->firstMessage;
 

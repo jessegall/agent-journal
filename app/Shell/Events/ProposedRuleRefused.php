@@ -6,7 +6,6 @@ namespace App\Shell\Events;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorIdentity;
-use App\Bus\Results\DefersUntilCommit;
 use App\Shell\Models\RuleProposal;
 
 /**
@@ -14,8 +13,6 @@ use App\Shell\Models\RuleProposal;
  */
 final readonly class ProposedRuleRefused implements ShellEvent
 {
-    use DefersUntilCommit;
-
     public ActorReference $author;
 
     public function __construct(

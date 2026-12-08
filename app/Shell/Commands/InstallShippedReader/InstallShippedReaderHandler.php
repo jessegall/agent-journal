@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Shell\Commands\InstallShippedReader;
 
 use App\Bus\Attributes\Atomic;
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Shell\RuleProposalResolver;
 use App\Shell\ActiveRuleSet;
@@ -35,6 +35,8 @@ use Generator;
 #[Atomic]
 final readonly class InstallShippedReaderHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     public function __construct(
 
         // ----------[ Resolvers ]----------
@@ -64,19 +66,19 @@ final readonly class InstallShippedReaderHandler implements CommandHandler
             return false;
         }
 
-        $request = yield from Child::result($this->requestFor($command));
+        $request = yield from $this->childResult($this->requestFor($command));
         yield $this->proposalFor($reader, $core, $request->id);
 
         $runs = [];
 
         foreach ($this->branchSamples($reader) as $sample) {
-            $runs[] = (yield from Child::result(new RecordShippedSampleCommand($request->id, $reader, $sample)))->id;
+            $runs[] = (yield from $this->childResult(new RecordShippedSampleCommand($request->id, $reader, $sample)))->id;
         }
 
-        $revision = yield from Child::result(
+        $revision = yield from $this->childResult(
             new ProposeReaderCommand($request->id, declarationRevision: 1, definition: $reader->reader),
         );
-        $proof = yield from Child::result(new ProveReaderCommand($revision->id, $runs));
+        $proof = yield from $this->childResult(new ProveReaderCommand($revision->id, $runs));
 
         if (($approval = $this->approvalFor($request, $revision, $proof)) !== null) {
             yield $approval;

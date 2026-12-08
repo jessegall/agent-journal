@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\CommentOnReport;
 
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Support\Data\RecordIdentity;
 use App\Support\RecordReference;
 use App\Support\Resolver\Attributes\Resolver;
@@ -16,6 +16,8 @@ use Generator;
 
 final readonly class CommentOnReportHandler extends DocumentCommandHandler
 {
+    use InteractsWithBus;
+
     public function __construct(
 
         // ----------[ Resolvers ]----------
@@ -39,7 +41,7 @@ final readonly class CommentOnReportHandler extends DocumentCommandHandler
             CommentOnReportCommand::class,
         );
 
-        $posted = yield from Child::result($comment);
+        $posted = yield from $this->childResult($comment);
 
         return $posted->id;
     }

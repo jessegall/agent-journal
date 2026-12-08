@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Settings\Commands\ResetSettingsOverrides;
 
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Settings\Commands\SetSetting\SetSettingCommand;
 use App\Settings\Contracts\SettingsCatalogue;
@@ -22,6 +22,8 @@ use Generator;
  */
 final readonly class ResetSettingsOverridesHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     public function __construct(private SettingsCatalogue $catalogue) {}
 
     /**
@@ -34,7 +36,7 @@ final readonly class ResetSettingsOverridesHandler implements CommandHandler
         foreach ($this->changedSettings($command) as $setting) {
             $reference = new SettingReference($setting->identity->owner, $setting->identity->key);
 
-            $change = yield from Child::result(
+            $change = yield from $this->childResult(
                 new SetSettingCommand($reference, new InheritedSettingValue(), $revision),
             );
 

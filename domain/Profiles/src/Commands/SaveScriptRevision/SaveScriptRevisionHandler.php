@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Commands\SaveScriptRevision;
 
 use App\Bus\Attributes\Atomic;
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
@@ -26,6 +26,8 @@ use Generator;
  */
 final readonly class SaveScriptRevisionHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  ProfileResolver<Profile>  $profile
      * @param  ProfileDraftResolver<ProfileDraft>  $draft
@@ -59,7 +61,7 @@ final readonly class SaveScriptRevisionHandler implements CommandHandler
 
         $draft->assertWorkingVersion($workingVersion);
 
-        return yield from Child::result(new SaveProfileDraftCommand(
+        return yield from $this->childResult(new SaveProfileDraftCommand(
             $profile,
             expectedRevision: $command->savedRevision,
             source: $draft->workingSource(),

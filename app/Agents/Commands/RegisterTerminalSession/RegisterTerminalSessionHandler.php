@@ -13,7 +13,7 @@ use App\Agents\Exceptions\SessionSettingRefused;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\Atomic;
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\Contracts\TerminalDriver;
 use App\Drivers\DriverService;
@@ -42,6 +42,8 @@ use PhpOption\Option;
  */
 final readonly class RegisterTerminalSessionHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  ProjectResolver<Project>  $project
      */
@@ -86,7 +88,7 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
 
         $options = $this->sessionOptions($command, $folder);
 
-        $opened = yield from Child::result(new OpenSessionCommand($agent->id, $options));
+        $opened = yield from $this->childResult(new OpenSessionCommand($agent->id, $options));
 
         $session = AgentSessionResolver::one($opened->id)->resolve();
 

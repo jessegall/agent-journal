@@ -9,7 +9,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Agents\Data\DispatchedAgentData;
 use App\Agents\Exceptions\StartRefused;
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
@@ -17,6 +17,8 @@ use Generator;
 
 final readonly class DispatchSubagentHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     public function __construct(private CurrentActor $actors) {}
 
     /**
@@ -34,15 +36,15 @@ final readonly class DispatchSubagentHandler implements CommandHandler
 
         $dispatch = $command->dispatch;
 
-        $started = yield from Child::result(new StartAgentCommand($dispatch->start()));
+        $started = yield from $this->childResult(new StartAgentCommand($dispatch->start()));
 
         $child = ActorReference::forAgent($started->id);
 
-        $inbox = yield from Child::result(new OpenInboxCommand([$parent, $child]));
+        $inbox = yield from $this->childResult(new OpenInboxCommand([$parent, $child]));
 
         $inboxId = $inbox->id;
 
-        $message = yield from Child::result(new SendMessageCommand($inboxId, $dispatch->brief));
+        $message = yield from $this->childResult(new SendMessageCommand($inboxId, $dispatch->brief));
 
         return new DispatchedAgentData($started->id, $inboxId, $message->id);
     }

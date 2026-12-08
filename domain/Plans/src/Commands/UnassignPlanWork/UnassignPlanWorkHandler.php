@@ -6,7 +6,7 @@ namespace Domain\Plans\Commands\UnassignPlanWork;
 
 use App\Assignments\Commands\Unassign\UnassignCommand;
 use App\Bus\Attributes\Atomic;
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Support\AssignmentResult;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Support\PlanAssignmentGroup;
@@ -18,6 +18,8 @@ use Generator;
 #[Atomic]
 final readonly class UnassignPlanWorkHandler extends PlanCommandHandler
 {
+    use InteractsWithBus;
+
     public function __construct(
         private PlanAssignmentGroup $groups,
     ) {}
@@ -29,6 +31,6 @@ final readonly class UnassignPlanWorkHandler extends PlanCommandHandler
     {
         $group = $this->groups->for($command->root);
 
-        return yield from Child::result(new UnassignCommand($command->expectedRoot, $group));
+        return yield from $this->childResult(new UnassignCommand($command->expectedRoot, $group));
     }
 }

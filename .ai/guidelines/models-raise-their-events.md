@@ -8,7 +8,7 @@ A model method changes only its own row, and the fact of that change is raised b
 - A model never writes another row: not another model's row, not another row of its own class, not a bulk
   `update` or `delete`. Work across rows lives in a support class or the handler, which calls each row's own method.
 - Handlers and supports never dispatch a business event. A fact with no row to raise on, such as a command-level fact
-  carrying the command's operation or reason, is yielded as `new App\Bus\Results\AfterCommit($fact)`.
+  carrying the command's operation or reason, is yielded as `$this->afterCommit($fact)` of `InteractsWithBus`.
 - A listener whose writes must commit or roll back with the command is marked
   `#[App\Bus\Attributes\Listeners\InCommandTransaction]`; it runs inside the transaction. Every other listener hears the
   fact after the real commit. A domain's in-transaction listener on another domain's fact is admitted only when the

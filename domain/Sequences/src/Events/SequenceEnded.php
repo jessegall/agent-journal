@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Sequences\Events;
 
 use App\Actors\ActorReference;
-use App\Bus\Results\DefersUntilCommit;
 use App\Support\Data\RecordIdentity;
 use Domain\Sequences\Contracts\ChatLineSource;
 use Domain\Sequences\Contracts\SequenceRunEvent;
@@ -17,8 +16,6 @@ use Domain\Sequences\Models\SequenceRun;
  */
 final readonly class SequenceEnded implements ChatLineSource, SequenceEvent, SequenceRunEvent
 {
-    use DefersUntilCommit;
-
     public function __construct(
         public string $runId,
         public ActorReference $follower,

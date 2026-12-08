@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Commands\RecordToolCall;
 
 use App\Agents\Models\Agent;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Http\Enums\PageData;
@@ -19,6 +20,8 @@ use Generator;
  */
 final readonly class RecordToolCallHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  AgentResolver<Agent>  $agent
      */
@@ -46,6 +49,6 @@ final readonly class RecordToolCallHandler implements CommandHandler
 
         $changed = new PageDataChanged(PageData::ToolCalls, $agent->id);
 
-        yield $changed->afterCommit();
+        yield $this->afterCommit($changed);
     }
 }

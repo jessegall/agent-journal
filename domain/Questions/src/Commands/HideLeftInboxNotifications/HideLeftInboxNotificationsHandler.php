@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Questions\Commands\HideLeftInboxNotifications;
 
 use App\Bus\Attributes\Atomic;
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Models\Support\JournalBuilder;
 use App\Notifications\Commands\HideNotificationReceipts\HideNotificationReceiptsCommand;
 use App\Support\Resolver\Attributes\Resolve;
@@ -28,6 +28,8 @@ use Illuminate\Database\Eloquent\Model;
 
 final readonly class HideLeftInboxNotificationsHandler extends QuestionCommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  QuestionResolver<JournalBuilder<covariant Model>>  $question
      */
@@ -47,7 +49,7 @@ final readonly class HideLeftInboxNotificationsHandler extends QuestionCommandHa
     {
         $questionIds = $this->question->resolve()->pluck('id')->all();
 
-        return yield from Child::result(new HideNotificationReceiptsCommand(
+        return yield from $this->childResult(new HideNotificationReceiptsCommand(
             recipient: $command->recipient,
             targetType: QuestionNotificationKey::target(),
             targetIds: $questionIds,

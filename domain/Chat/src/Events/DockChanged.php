@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Events;
 
-use App\Bus\Results\DefersUntilCommit;
 use App\Http\Navigation\Contracts\ClientUpdate;
 
 /**
@@ -13,7 +12,5 @@ use App\Http\Navigation\Contracts\ClientUpdate;
  */
 final readonly class DockChanged implements ChatEvent, ClientUpdate
 {
-    use DefersUntilCommit;
-
     public function __construct(public string $inboxId) {}
 }

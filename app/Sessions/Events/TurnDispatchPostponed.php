@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sessions\Events;
 
-use App\Bus\Results\DefersUntilCommit;
 use App\Sessions\Contracts\TurnDispatchEvent;
 
 /**
@@ -12,7 +11,5 @@ use App\Sessions\Contracts\TurnDispatchEvent;
  */
 final readonly class TurnDispatchPostponed implements SessionEvent, TurnDispatchEvent
 {
-    use DefersUntilCommit;
-
     public function __construct(public string $requestId) {}
 }

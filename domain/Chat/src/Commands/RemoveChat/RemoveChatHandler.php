@@ -8,6 +8,7 @@ use App\Access\Models\User;
 use App\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use App\Agents\Models\Agent;
 use App\Bus\Attributes\Atomic;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Results\AfterCommit;
 use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
 use App\Inboxes\Models\Inbox;
@@ -40,6 +41,8 @@ use Illuminate\Support\Collection;
  */
 final readonly class RemoveChatHandler extends ChatCommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  ChatResolver<Chat>  $chat
      * @param  AgentResolver<Collection<int, Agent>>  $agents
@@ -78,7 +81,7 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
         $viewers = $inbox->activeActorsOfType(User::class);
 
         yield new RemoveInboxMembersCommand($inbox->id, $viewers);
-        yield AfterCommit::job($this->removalJob($inboxes));
+        yield $this->afterCommit($this->removalJob($inboxes));
     }
 
     /**

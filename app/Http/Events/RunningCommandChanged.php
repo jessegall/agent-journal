@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Events;
 
-use App\Bus\Results\DefersUntilCommit;
 use App\Http\Data\RunningCommandData;
 use App\Http\Events\Concerns\BroadcastsToUsers;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
@@ -16,7 +15,6 @@ use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 final readonly class RunningCommandChanged implements ShouldBroadcast, WebEvent
 {
     use BroadcastsToUsers;
-    use DefersUntilCommit;
 
     public const string NAME = 'agent.running-command';
 

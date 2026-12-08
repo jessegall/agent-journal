@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Problems\Commands\RequestProblemHelp;
 
 use App\Bus\Attributes\Atomic;
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\RequestKey;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Inboxes\Contracts\ProblemHandoff;
@@ -31,6 +31,8 @@ use Generator;
 #[Atomic]
 final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  ProblemResolver<Problem>  $problem
      */
@@ -66,11 +68,11 @@ final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
 
         $recipient = $this->handoffRecipient($command, $problem);
 
-        $inbox = yield from Child::result(new OpenInboxCommand([$command->actor(), $recipient->actor]));
+        $inbox = yield from $this->childResult(new OpenInboxCommand([$command->actor(), $recipient->actor]));
 
         $text = $this->recordHandoff($problem, $command, $recipient, $inbox->id, $key);
 
-        $message = yield from Child::result(new SendMessageCommand($inbox->id, $text));
+        $message = yield from $this->childResult(new SendMessageCommand($inbox->id, $text));
         yield new LinkRecordsCommand(
             new RecordIdentity(Problem::linkType(), $problem->id),
             $message,

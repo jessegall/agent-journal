@@ -42,6 +42,6 @@ final readonly class ReattachProjectFolderHandler implements CommandHandler
 
         $folder->reattach();
 
-        yield AfterCommit::job(new PrepareProjectFolder($folder->id));
+        yield new PrepareProjectFolder($folder->id);
     }
 }

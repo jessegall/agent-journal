@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Setups\Commands\IssueSetupCommandLine;
 
 use App\Bus\Attributes\Atomic;
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
 use App\Resolvers\Setups\SetupRunResolver;
@@ -18,6 +18,8 @@ use Generator;
 #[Atomic]
 final readonly class IssueSetupCommandLineHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  SetupRunResolver<SetupRun>  $run
      */
@@ -39,7 +41,7 @@ final readonly class IssueSetupCommandLineHandler implements CommandHandler
 
         $run->assertRevision($command->revision);
 
-        $attempt = yield from Child::result(new IssueProjectExportAttemptCommand($command->codeDigest));
+        $attempt = yield from $this->childResult(new IssueProjectExportAttemptCommand($command->codeDigest));
 
         $run->waitOn($attempt->id);
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Support;
 
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandAdmission;
 use Domain\Scripts\Contracts\ScriptCompilation;
@@ -21,6 +21,8 @@ use PhpOption\Option;
 
 final readonly class SequenceScriptRunner
 {
+    use InteractsWithBus;
+
     public function __construct(
         private ScriptCompilation $compiler,
         private ScriptMomentExecution $execution,
@@ -90,7 +92,7 @@ final readonly class SequenceScriptRunner
 
         foreach ($this->dispatches($script, $event, new ScriptTrace()) as $command) {
             if ($this->isAdmitted($command)) {
-                yield from Child::run($command);
+                yield from $this->child($command);
             }
         }
     }

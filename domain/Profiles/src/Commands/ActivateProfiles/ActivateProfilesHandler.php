@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\ActivateProfiles;
 
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use Domain\Profiles\Commands\ApplyProfileProposal\ApplyProfileProposalCommand;
 use Domain\Profiles\Data\ProfileActivation;
@@ -15,11 +15,13 @@ use Generator;
  */
 final readonly class ActivateProfilesHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @return Generator<int, ApplyProfileProposalCommand, ProfileActivation, ProfileActivation>
      */
     public function handle(ActivateProfilesCommand $command): Generator
     {
-        return yield from Child::result(new ApplyProfileProposalCommand($command->proposal, $command->drafts));
+        return yield from $this->childResult(new ApplyProfileProposalCommand($command->proposal, $command->drafts));
     }
 }

@@ -4,16 +4,12 @@ declare(strict_types=1);
 
 namespace App\Assignments\Events;
 
-use App\Bus\Results\DefersUntilCommit;
-
 /**
  * These assignments ended: released, replaced by a new one, or removed. Raised once the change has committed, so a
  * reader holding any of them knows it no longer stands.
  */
 final readonly class AssignmentsEnded implements AssignmentEvent
 {
-    use DefersUntilCommit;
-
     /**
      * @param  list<string>  $assignmentIds
      */

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Actors\Commands\ProvisionActorInbox;
 
 use App\Bus\Attributes\Atomic;
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Resolvers\Actors\DefaultInboxHolderResolver;
@@ -17,6 +17,8 @@ use Generator;
 #[Atomic]
 final readonly class ProvisionActorInboxHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @return Generator<int, OpenInboxCommand, mixed, void>
      */
@@ -29,7 +31,7 @@ final readonly class ProvisionActorInboxHandler implements CommandHandler
         $locked = $holder::findLockedHolder($actor->id);
 
         if (! $locked->hasDefaultInbox()) {
-            $inbox = yield from Child::result(new OpenInboxCommand([$actor], $command->label));
+            $inbox = yield from $this->childResult(new OpenInboxCommand([$actor], $command->label));
 
             $locked->nameDefaultInbox($inbox->id);
         }

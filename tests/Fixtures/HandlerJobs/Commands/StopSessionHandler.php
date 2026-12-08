@@ -19,6 +19,6 @@ final readonly class StopSessionHandler
 
     public function deferred(): \Generator
     {
-        yield AfterCommit::job(new StopDepartingSession('session'));
+        yield new StopDepartingSession('session');
     }
 }

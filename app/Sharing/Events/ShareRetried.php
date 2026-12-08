@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sharing\Events;
 
-use App\Bus\Results\DefersUntilCommit;
 use App\Sharing\Support\ShareFact;
 
 /**
@@ -12,7 +11,5 @@ use App\Sharing\Support\ShareFact;
  */
 final readonly class ShareRetried implements ShareEvent
 {
-    use DefersUntilCommit;
-
     public function __construct(public ShareFact $share) {}
 }

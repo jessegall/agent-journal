@@ -5,13 +5,15 @@ declare(strict_types=1);
 namespace Domain\Scripts\Listeners;
 
 use App\Agents\Commands\RetireAgent\RetireAgentCommand;
-use App\Bus\Contracts\Events\Listener;
+use App\Bus\Attributes\Listeners\InCommandTransaction;
+use App\Bus\Contracts\TransactionResultListener;
 use Domain\Scripts\Events\ScriptEditorRemoved;
 
 /**
- * Retires the agent of a removed script editor, which also takes it out of its chat.
+ * Retires the agent of a removed script editor in the removal's own transaction, which also takes it out of its chat.
  */
-final readonly class RetireEditorAgent implements Listener
+#[InCommandTransaction]
+final readonly class RetireEditorAgent implements TransactionResultListener
 {
     public function handle(ScriptEditorRemoved $removed): RetireAgentCommand
     {

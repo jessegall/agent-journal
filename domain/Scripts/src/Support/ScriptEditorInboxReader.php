@@ -10,6 +10,7 @@ use App\Agents\Dtos\AgentText;
 use App\Agents\Models\Agent;
 use App\Agents\Support\ClosingWordsAdmission;
 use App\Agents\Support\EditorInbox;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Results\AfterCommit;
 use App\Messages\Models\Message;
 use App\Models\Support\JournalBuilder;
@@ -28,6 +29,8 @@ use PhpOption\Option;
 /** Applies the editor's binding and idle deadline to its conversation. */
 final readonly class ScriptEditorInboxReader implements EditorInboxReader
 {
+    use InteractsWithBus;
+
     public function __construct(private ServerClock $clock) {}
 
     public function currentFor(string $agentId): EditorInbox|null
@@ -142,7 +145,7 @@ final readonly class ScriptEditorInboxReader implements EditorInboxReader
         $binding->admitMessage($this->clock->now());
         $stop = StopIdleScriptEditor::forBinding($binding)->delay($binding->due_at);
 
-        return AfterCommit::job($stop);
+        return $this->afterCommit($stop);
     }
 
     public function isPrivateInbox(string $inboxId): bool

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Events;
 
-use App\Bus\Results\DefersUntilCommit;
 use App\Http\Navigation\Contracts\AgentActivityUpdate;
 use App\Processes\Data\SegmentProjection;
 
@@ -14,8 +13,6 @@ use App\Processes\Data\SegmentProjection;
  */
 final readonly class RunChanged implements AgentActivityUpdate, ProcessEvent
 {
-    use DefersUntilCommit;
-
     /**
      * @param  list<SegmentProjection>  $segments
      */

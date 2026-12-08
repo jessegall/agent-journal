@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\RetireShellRule;
 
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Resolvers\Shell\ClassificationRuleResolver;
@@ -16,6 +17,8 @@ use Generator;
 
 final readonly class RetireShellRuleHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  ClassificationRuleResolver<ClassificationRule>  $rule
      */
@@ -43,7 +46,7 @@ final readonly class RetireShellRuleHandler implements CommandHandler
 
         $retired = RuleRetired::forRule($rule, $reason);
 
-        yield $retired->afterCommit();
+        yield $this->afterCommit($retired);
 
         return $rule;
     }

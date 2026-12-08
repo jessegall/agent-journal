@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Contracts;
 
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Results\AfterCommit;
 use App\Bus\Contracts\TransactionResultListener;
 use Generator;
@@ -13,12 +14,14 @@ use Generator;
  */
 final readonly class StagesProgress implements TransactionResultListener
 {
+    use InteractsWithBus;
+
     /**
      * @return Generator<int, AfterCommit, null, void>
      */
     public function handle(RecordRenamed $event): Generator
     {
-        yield new StreamedRenameNoticed(self::progressOf($event->name))->afterCommit();
+        yield $this->afterCommit(new StreamedRenameNoticed(self::progressOf($event->name)));
     }
 
     /**

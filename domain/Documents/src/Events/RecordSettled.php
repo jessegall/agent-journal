@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Events;
 
-use App\Bus\Results\DefersUntilCommit;
 use App\Http\Navigation\Contracts\ClientUpdate;
 use App\Models\Support\Contracts\Identifiable;
 use App\Records\Contracts\RecordChanged;
@@ -15,8 +14,6 @@ use App\Support\Data\RecordIdentity;
  */
 final readonly class RecordSettled implements ClientUpdate, DocumentEvent, RecordChanged
 {
-    use DefersUntilCommit;
-
     public RecordIdentity $record;
 
     public function __construct(Identifiable $record)

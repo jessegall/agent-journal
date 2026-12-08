@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ModelWrites\Models;
 
-use App\Bus\Results\DefersUntilCommit;
 use App\States\Contracts\Events\Event;
 
 /**
@@ -12,5 +11,4 @@ use App\States\Contracts\Events\Event;
  */
 final readonly class ForeignWriterChanged implements Event
 {
-    use DefersUntilCommit;
 }

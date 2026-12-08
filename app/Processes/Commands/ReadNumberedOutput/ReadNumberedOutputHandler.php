@@ -6,7 +6,7 @@ namespace App\Processes\Commands\ReadNumberedOutput;
 
 use App\Agents\Dtos\EvidenceRange;
 use App\Bus\Attributes\Atomic;
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Commands\ReadOutputTail\ReadOutputTailCommand;
 use App\Processes\Data\NumberedOutputRead;
@@ -28,6 +28,8 @@ use PhpOption\Option;
 #[Atomic]
 final readonly class ReadNumberedOutputHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     public function __construct(
         private ProcessOutputAccess $outputs,
         private OutputSummaryWriter $summaries,
@@ -49,7 +51,7 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
         $newest = Option::fromValue($run->newestSegment);
 
         if ($newest->isDefined()) {
-            $tail = yield from Child::result(new ReadOutputTailCommand(
+            $tail = yield from $this->childResult(new ReadOutputTailCommand(
                 $run->id,
                 segment: $newest->get()->syntax_node,
                 stream: $stream,

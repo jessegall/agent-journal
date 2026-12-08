@@ -7,6 +7,7 @@ namespace App\Shell\Commands\RecordRuleApproval;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Bus\Attributes\Atomic;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Processes\Data\ProvenBranch;
@@ -48,6 +49,8 @@ use PhpOption\Option;
  */
 final readonly class RecordRuleApprovalHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  RuleProposalResolver<RuleProposal>  $proposal
      */
@@ -90,7 +93,7 @@ final readonly class RecordRuleApprovalHandler implements CommandHandler
         $this->activateProposal($proposal, $classification, $approved, $approval);
         $this->approveRequest($proposal->shellRequest, $declaration->payload);
 
-        yield RuleActivated::forRevision($approved, $approval->reason)->afterCommit();
+        yield $this->afterCommit(RuleActivated::forRevision($approved, $approval->reason));
 
         return ApprovalReceipt::of($approved);
     }

@@ -14,6 +14,7 @@ use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\Ternary;
 use PhpParser\Node\Expr\Yield_;
 use PhpParser\Node\Expr\YieldFrom;
+use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Catch_;
@@ -40,6 +41,11 @@ final readonly class PublicMethodStoryScan implements FileScan
      * The most statements a public method's story holds.
      */
     public const int MOST_STATEMENTS = 8;
+
+    /**
+     * The InteractsWithBus methods that run a child command.
+     */
+    private const array CHILD_RUNNERS = ['child', 'childResult'];
 
     public const string LONG_METHOD = 'more statements than a story holds: name the steps as private methods';
 
@@ -79,7 +85,7 @@ final readonly class PublicMethodStoryScan implements FileScan
 
     public function key(): string
     {
-        return 'public-method-stories-4';
+        return 'public-method-stories-5';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -133,8 +139,8 @@ final readonly class PublicMethodStoryScan implements FileScan
     }
 
     /**
-     * Whether the statement yields a child command itself, alone or to use its result: a step of the story. A yield
-     * from a method of the class hands the steps on and counts.
+     * Whether the statement yields a child command itself, alone, to use its result or through child() and
+     * childResult(): a step of the story. A yield from another method of the class hands the steps on and counts.
      */
     private static function yieldsChildDirectly(Stmt $statement): bool
     {
@@ -154,7 +160,12 @@ final readonly class PublicMethodStoryScan implements FileScan
 
     private static function handsOnToMethod(YieldFrom $yielded): bool
     {
-        return $yielded->expr instanceof MethodCall;
+        $call = $yielded->expr;
+        $runsChild = $call instanceof MethodCall
+            && $call->name instanceof Identifier
+            && in_array($call->name->toString(), self::CHILD_RUNNERS, true);
+
+        return $call instanceof MethodCall && ! $runsChild;
     }
 
     /**

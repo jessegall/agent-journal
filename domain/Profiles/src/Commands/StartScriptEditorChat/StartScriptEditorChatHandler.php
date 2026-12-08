@@ -10,7 +10,7 @@ use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Agents\Dtos\AgentStart;
 use App\Agents\Dtos\AgentStartConfiguration;
 use App\Bus\Attributes\Atomic;
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Drivers\DriverService;
@@ -36,6 +36,8 @@ use PhpOption\Option;
 
 final readonly class StartScriptEditorChatHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  ScriptEditorResolver<Option<ScriptEditor>>  $editor
      * @param  ProfileResolver<Profile>  $profile
@@ -70,8 +72,8 @@ final readonly class StartScriptEditorChatHandler implements CommandHandler
             return $found->get();
         }
 
-        $agent = yield from Child::result(new StartAgentCommand($this->startFor($command->profile)));
-        $inbox = yield from Child::result($this->openEditorInbox($command, $agent->id));
+        $agent = yield from $this->childResult(new StartAgentCommand($this->startFor($command->profile)));
+        $inbox = yield from $this->childResult($this->openEditorInbox($command, $agent->id));
 
         $binding = $this->bindEditor($command, $agent->id, $inbox->id);
 
@@ -111,7 +113,7 @@ final readonly class StartScriptEditorChatHandler implements CommandHandler
     {
         $stop = StopIdleScriptEditor::forBinding($binding)->delay($binding->due_at);
 
-        return AfterCommit::job($stop);
+        return $this->afterCommit($stop);
     }
 
     private function startFor(StartProfileKey $profile): AgentStart

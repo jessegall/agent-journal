@@ -8,7 +8,7 @@ use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Commands\NotifyAgent\NotifyAgentCommand;
 use App\Agents\Dtos\AgentText;
 use App\Bus\Attributes\Atomic;
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
@@ -25,6 +25,8 @@ use Illuminate\Support\Collection;
 
 final readonly class DeliverWaitingQuestionAnswersHandler extends QuestionCommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  QuestionResolver<Collection<int, Question>>  $questions
      */
@@ -53,7 +55,7 @@ final readonly class DeliverWaitingQuestionAnswersHandler extends QuestionComman
         foreach ($waiting->flatMap(self::undeliveredNotice(...)) as $notice) {
             $text = $this->answeredText($notice);
 
-            $isDelivered = yield from Child::result(new NotifyAgentCommand($notice->recipient_id, $notice->delivery_key, $text));
+            $isDelivered = yield from $this->childResult(new NotifyAgentCommand($notice->recipient_id, $notice->delivery_key, $text));
 
             $this->markDelivered($notice, $isDelivered);
         }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Settings\Commands\ReviseSettings;
 
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Http\Navigation\Contracts\GroupDeclaration;
@@ -35,6 +36,8 @@ use PhpOption\Option;
  */
 final readonly class ReviseSettingsHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  SettingsRecordResolver<Option<SettingsRecord>>  $record
      */
@@ -73,9 +76,12 @@ final readonly class ReviseSettingsHandler implements CommandHandler
         $record->revise($this->documentAfter($record, $command));
         $this->settings->forget($command->owner);
 
-        $changed = new SettingsChanged($command->owner, $command->target, $command->key, $record->revision);
-
-        yield $changed->afterCommit();
+        yield $this->afterCommit(new SettingsChanged(
+            $command->owner,
+            $command->target,
+            $command->key,
+            $record->revision,
+        ));
 
         return $this->changeOf($record, SettingsOutcome::Changed);
     }

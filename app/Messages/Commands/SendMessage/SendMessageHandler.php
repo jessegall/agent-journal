@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Actors\Enums\ActorAbility;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Drivers\DriverKey;
@@ -32,6 +33,8 @@ use PhpOption\Option;
  */
 final readonly class SendMessageHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  InboxResolver<Inbox>  $inbox
      */
@@ -134,7 +137,9 @@ final readonly class SendMessageHandler implements CommandHandler
 
         foreach ($recipients as $agent) {
             if (self::needsAttention($sender, $agent, $running)) {
-                yield new RequestMessageAttentionCommand(agent: $agent, inboxId: $inbox->id, messageId: $messageId)->afterCommit();
+                $attention = new RequestMessageAttentionCommand(agent: $agent, inboxId: $inbox->id, messageId: $messageId);
+
+                yield $this->afterCommit($attention);
             }
         }
     }

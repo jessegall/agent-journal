@@ -7,7 +7,7 @@ namespace App\Messages\Commands\NotifyParentOfStop;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\AgentTextRenderer as AgentTextRendererContract;
 use App\Agents\Dtos\AgentText;
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Resolvers\Actors\DefaultInboxHolderResolver;
@@ -16,6 +16,8 @@ use Generator;
 
 final readonly class NotifyParentOfStopHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     public function __construct(private AgentTextRendererContract $texts) {}
 
     /**
@@ -31,6 +33,6 @@ final readonly class NotifyParentOfStopHandler implements CommandHandler
         ];
         $notice = $this->texts->render(AgentText::of('core.subagents.stopped', $values));
 
-        return yield from Child::result(new SendMessageCommand($inboxId, $notice));
+        return yield from $this->childResult(new SendMessageCommand($inboxId, $notice));
     }
 }

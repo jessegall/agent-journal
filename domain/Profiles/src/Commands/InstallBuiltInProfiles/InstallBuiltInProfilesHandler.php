@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\InstallBuiltInProfiles;
 
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use Domain\Profiles\Commands\ApplyProfileProposal\ApplyProfileProposalCommand;
 use Domain\Profiles\Data\ProfileActivation;
@@ -18,6 +18,8 @@ use Illuminate\Container\Attributes\Config;
  */
 final readonly class InstallBuiltInProfilesHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  array<string, mixed>  $profiles
      */
@@ -33,6 +35,6 @@ final readonly class InstallBuiltInProfilesHandler implements CommandHandler
     {
         $proposal = ProfileProposal::fromConfiguration($this->profiles)->withBuiltIns();
 
-        return yield from Child::result(new ApplyProfileProposalCommand($proposal));
+        return yield from $this->childResult(new ApplyProfileProposalCommand($proposal));
     }
 }

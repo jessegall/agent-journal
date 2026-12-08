@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Drivers\Events;
 
-use App\Bus\Results\DefersUntilCommit;
 use App\States\Data\StackTarget;
 use App\Support\Inputs\Data\ToolResult;
 
@@ -14,8 +13,6 @@ use App\Support\Inputs\Data\ToolResult;
  */
 final readonly class ToolCallFinished implements DriverEvent
 {
-    use DefersUntilCommit;
-
     public function __construct(
         public StackTarget $target,
         public ToolResult $finishedTool,

@@ -6,6 +6,7 @@ namespace Domain\Tasks\Commands\TakeTask;
 
 use App\Assignments\Contracts\AssignmentStorage;
 use App\Bus\Attributes\Atomic;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Results\AfterCommit;
 use App\Inboxes\Models\Inbox;
 use App\Support\Assign\AssigneeIdentity;
@@ -26,6 +27,8 @@ use Generator;
 #[Atomic]
 final readonly class TakeTaskHandler extends TaskCommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  TaskResolver<Task>  $task
      */
@@ -56,12 +59,12 @@ final readonly class TakeTaskHandler extends TaskCommandHandler
         $recipient = AssigneeIdentity::ofActorReference($actor);
         $assignment = $this->taken($task, $recipient);
 
-        yield new TaskHeld(
+        yield $this->afterCommit(new TaskHeld(
             $task->id,
             $command->runNumber,
             $actor,
             $assignment->reference->id,
-        )->afterCommit();
+        ));
     }
 
     /**

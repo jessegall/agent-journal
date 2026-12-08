@@ -9,7 +9,7 @@ use App\Accounts\Commands\SubmitSignInCode\SubmitSignInCodeCommand;
 use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Models\Account;
 use App\Bus\Attributes\Atomic;
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverKey;
 use App\Drivers\Scenario\ScenarioDriver;
@@ -27,6 +27,8 @@ use Illuminate\Support\Collection;
  */
 final readonly class EnsureScenarioAccountHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * The word the scenario sign-in takes in place of a key.
      */
@@ -55,7 +57,7 @@ final readonly class EnsureScenarioAccountHandler implements CommandHandler
 
         $scenarioDriver = DriverKey::fromString(ScenarioDriver::KEY);
 
-        $attempt = yield from Child::result(new StartSignInCommand($scenarioDriver, SignInMethod::ApiKey));
+        $attempt = yield from $this->childResult(new StartSignInCommand($scenarioDriver, SignInMethod::ApiKey));
         yield new SubmitSignInCodeCommand($attempt->id, self::PASTED_WORD);
     }
 }

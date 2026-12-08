@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\DispatchFixture\Commands\RunCommandPair;
 
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use Generator;
@@ -14,17 +14,19 @@ use Tests\Fixtures\Modules\DispatchFixture\Exceptions\CommandPairFailed;
 
 final class RunCommandPairHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @return Generator<int, ReadDispatchResultCommand|AfterCommit, string, list<string>>
      */
     public function handle(RunCommandPairCommand $command): Generator
     {
-        $first = (yield from Child::run(new ReadDispatchResultCommand($command->deck)))->get();
+        $first = (yield from $this->child(new ReadDispatchResultCommand($command->deck)))->get();
 
-        yield new DispatchResultProduced($first)->afterCommit();
-        $second = (yield from Child::run(new ReadDispatchResultCommand($command->deck)))->get();
+        yield $this->afterCommit(new DispatchResultProduced($first));
+        $second = (yield from $this->child(new ReadDispatchResultCommand($command->deck)))->get();
 
-        yield new DispatchResultProduced($second)->afterCommit();
+        yield $this->afterCommit(new DispatchResultProduced($second));
 
         if ($command->fails) {
             throw CommandPairFailed::afterTheSecondDispatch();

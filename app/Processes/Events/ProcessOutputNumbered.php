@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Processes\Events;
 
 use App\Actors\ActorReference;
-use App\Bus\Results\DefersUntilCommit;
 use App\Processes\Contracts\ProcessRunEvent;
 
 /**
@@ -13,7 +12,5 @@ use App\Processes\Contracts\ProcessRunEvent;
  */
 final readonly class ProcessOutputNumbered implements ProcessEvent, ProcessRunEvent
 {
-    use DefersUntilCommit;
-
     public function __construct(public string $runId, public int $number, public ActorReference $owner) {}
 }

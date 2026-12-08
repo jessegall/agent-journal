@@ -6,7 +6,6 @@ namespace App\Accounts\Events;
 
 use App\Accounts\Contracts\AccountsPageFact;
 use App\Accounts\Enums\SignInStatus;
-use App\Bus\Results\DefersUntilCommit;
 use App\Drivers\DriverKey;
 
 /**
@@ -14,8 +13,6 @@ use App\Drivers\DriverKey;
  */
 final readonly class SignInAttemptChanged implements AccountEvent, AccountsPageFact
 {
-    use DefersUntilCommit;
-
     public function __construct(
         public string $attemptId,
         public DriverKey $driver,

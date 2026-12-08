@@ -6,7 +6,7 @@ namespace Domain\Chat\Commands\StartAgentChat;
 
 use App\Actors\ActorReference;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Records\Models\GlobalGroup;
 use App\Records\Models\NumberGroup;
 use App\Resolvers\Records\GlobalGroupResolver;
@@ -21,6 +21,8 @@ use Generator;
  */
 final readonly class StartAgentChatHandler extends ChatCommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  GlobalGroupResolver<GlobalGroup>  $group
      */
@@ -46,14 +48,14 @@ final readonly class StartAgentChatHandler extends ChatCommandHandler
 
         $title = self::titleOf($command, $chatNumber);
 
-        $agent = yield from Child::result(new StartAgentCommand($start));
+        $agent = yield from $this->childResult(new StartAgentCommand($start));
 
         $members = [
             $command->actor(),
             ActorReference::forAgent($agent->id),
         ];
 
-        return yield from Child::result(new StartChatCommand($members, $title));
+        return yield from $this->childResult(new StartChatCommand($members, $title));
     }
 
     /**

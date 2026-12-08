@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sessions\Events;
 
-use App\Bus\Results\DefersUntilCommit;
 use App\Sessions\Contracts\SessionFact;
 
 /**
@@ -13,8 +12,6 @@ use App\Sessions\Contracts\SessionFact;
  */
 final readonly class StopHoldReleased implements SessionEvent, SessionFact
 {
-    use DefersUntilCommit;
-
     public function __construct(
         public string $agentId,
         public string $sessionId,

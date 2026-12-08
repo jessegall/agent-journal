@@ -13,6 +13,7 @@ use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Generator;
+use PhpOption\Option;
 
 /**
  * Runs the turn in its container while its reservation stands and its session takes turns, and watches it.
@@ -40,7 +41,7 @@ final readonly class ConfirmTurnStartHandler implements CommandHandler
 
         $reserved = $session->turnOf($command->turnId)->filter(static fn (SessionTurn $turn) => $turn->isReserved());
 
-        if ($reserved->isEmpty() || ! $session->isTakingTurns()) {
+        if ($this->hasNoTurnToConfirm($reserved, $session)) {
             return;
         }
 
@@ -51,6 +52,16 @@ final readonly class ConfirmTurnStartHandler implements CommandHandler
         $turn->run($containerId);
         $session->runIn($containerId);
 
-        yield AfterCommit::job(new WatchTurn($turn->session_id, $turn->id));
+        yield new WatchTurn($turn->session_id, $turn->id);
+    }
+
+    /**
+     * Whether the turn is no longer reserved or the session takes no turns any more.
+     *
+     * @param  Option<SessionTurn>  $reserved
+     */
+    private function hasNoTurnToConfirm(Option $reserved, AgentSession $session): bool
+    {
+        return $reserved->isEmpty() || ! $session->isTakingTurns();
     }
 }

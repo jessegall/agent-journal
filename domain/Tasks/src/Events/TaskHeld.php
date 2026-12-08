@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Tasks\Events;
 
 use App\Actors\ActorReference;
-use App\Bus\Results\DefersUntilCommit;
 use Domain\Tasks\Contracts\TaskRunEvent;
 
 /**
@@ -14,8 +13,6 @@ use Domain\Tasks\Contracts\TaskRunEvent;
  */
 final readonly class TaskHeld implements TaskEvent, TaskRunEvent
 {
-    use DefersUntilCommit;
-
     public function __construct(
         public string $taskId,
         public int $runNumber,

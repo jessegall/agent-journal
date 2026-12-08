@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Commands\ApplyPlanGraph;
 
 use App\Bus\Attributes\Atomic;
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
@@ -27,6 +27,8 @@ use Generator;
 #[Atomic]
 final readonly class ApplyPlanGraphHandler extends PlanCommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  PlanResolver<Plan>  $plan
      */
@@ -59,7 +61,7 @@ final readonly class ApplyPlanGraphHandler extends PlanCommandHandler
         $planId = $plan->id;
         $apply = $this->dependencyChange($plan, $actorId);
 
-        $graph = yield from Child::result($apply);
+        $graph = yield from $this->childResult($apply);
 
         $this->changes->keepUndo($planId, $actorId, new PlanGraphUndo($graph->version, $apply->removed, $apply->added));
     }

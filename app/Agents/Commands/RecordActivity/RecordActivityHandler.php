@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Actors\Enums\ActorAbility;
 use App\Agents\Events\ActivityRecorded;
 use App\Agents\Models\ActivityEntry;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Projects\Dtos\ProjectOwner;
@@ -20,6 +21,8 @@ use Generator;
  */
 final readonly class RecordActivityHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @return Generator<int, AfterCommit, mixed, void>
      */
@@ -31,7 +34,7 @@ final readonly class RecordActivityHandler implements CommandHandler
         $entry = ActivityEntry::create($agent, $command->type, $command->subject, $owner);
         $recorded = new ActivityRecorded($entry->id);
 
-        yield $recorded->afterCommit();
+        yield $this->afterCommit($recorded);
     }
 
     /**

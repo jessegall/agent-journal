@@ -56,6 +56,16 @@ trait StackMeasurementLogFrameTimesApi
     }
 
     /**
+     * Makes a engine frame time of the record through EngineFrameTime::create.
+     *
+     * @param  list<\App\Agents\Dtos\FrameSettlement>  $settlements
+     */
+    public function createEngineFrameTime(array $settlements): void
+    {
+        EngineFrameTime::create($this, $settlements);
+    }
+
+    /**
      * Deletes the engine frame time with this id; refused when the record does not have it.
      */
     public function deleteEngineFrameTime(string $id): void

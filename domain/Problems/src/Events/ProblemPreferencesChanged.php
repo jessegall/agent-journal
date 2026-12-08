@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Problems\Events;
 
 use App\Actors\ActorReference;
-use App\Bus\Results\DefersUntilCommit;
 use Domain\Problems\Contracts\ProblemTransitionEvent;
 use Domain\Problems\Dtos\ProblemTransition;
 use Domain\Problems\Enums\ProblemTransitionType;
@@ -15,8 +14,6 @@ use Domain\Problems\Enums\ProblemTransitionType;
  */
 final readonly class ProblemPreferencesChanged implements ProblemTransitionEvent
 {
-    use DefersUntilCommit;
-
     public function __construct(
         public ActorReference $owner,
     ) {}

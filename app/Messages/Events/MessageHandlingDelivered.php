@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Messages\Events;
 
-use App\Bus\Results\DefersUntilCommit;
 use App\Messages\Contracts\MessageHandlingEvent;
 
 /**
@@ -12,7 +11,5 @@ use App\Messages\Contracts\MessageHandlingEvent;
  */
 final readonly class MessageHandlingDelivered implements MessageEvent, MessageHandlingEvent
 {
-    use DefersUntilCommit;
-
     public function __construct(public string $messageId, public string $readerId) {}
 }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Shell\Commands\SaveShellRule;
 
 use App\Bus\Attributes\Atomic;
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\SelectedProject;
 use App\Shell\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
@@ -21,6 +21,8 @@ use Generator;
 #[Atomic]
 final readonly class SaveShellRuleHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     public function __construct(
 
         // ----------[ Resolvers ]----------
@@ -48,7 +50,7 @@ final readonly class SaveShellRuleHandler implements CommandHandler
 
         $approval = $this->approvalFor($proposal, $command);
 
-        return yield from Child::result($approval);
+        return yield from $this->childResult($approval);
     }
 
     private function approvalFor(RuleProposal $proposal, SaveShellRuleCommand $command): ApproveRuleProposalCommand

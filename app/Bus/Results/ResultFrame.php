@@ -17,6 +17,7 @@ use App\States\Decisions\ContextLine;
 use App\States\Decisions\MessageLine;
 use App\States\Decisions\StateReplyDecision;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Throwable;
 
 /**
@@ -41,6 +42,7 @@ final readonly class ResultFrame
             $piece instanceof HandlerResult => $this->acceptResult($piece, $slot),
             $piece instanceof Command => $this->acceptCommand($piece, $slot),
             $piece instanceof AfterCommit => $this->acceptAfterCommit($piece, $slot),
+            $piece instanceof ShouldQueueAfterCommit => $this->acceptQueuedJob($piece, $slot),
             $piece instanceof Event => $this->acceptFact($piece, $piece, $slot),
             $piece instanceof AgentState => $this->acceptState($piece, $slot),
             $piece instanceof StateReplyDecision, $piece instanceof ContextLine, $piece instanceof MessageLine => $this->acceptControl($piece, $slot),
@@ -108,6 +110,20 @@ final readonly class ResultFrame
         }
 
         $this->work->enqueueAfterCommit($this->origin, $this->deferredWork($piece->effect));
+
+        return null;
+    }
+
+    /**
+     * A job that queues itself once the transaction commits, yielded bare.
+     */
+    private function acceptQueuedJob(ShouldQueueAfterCommit $job, ResultSlot $slot): null
+    {
+        if ($slot === ResultSlot::Business) {
+            throw $this->refuse($job, 'a queued job is no business result');
+        }
+
+        $this->work->enqueueAfterCommit($this->origin, $job);
 
         return null;
     }

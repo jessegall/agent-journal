@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Tasks\Events;
 
 use App\Actors\ActorReference;
-use App\Bus\Results\DefersUntilCommit;
 use Domain\Tasks\Contracts\StartWaitEvent;
 
 /**
@@ -14,8 +13,6 @@ use Domain\Tasks\Contracts\StartWaitEvent;
  */
 final readonly class StartWaitRecorded implements StartWaitEvent, TaskEvent
 {
-    use DefersUntilCommit;
-
     /**
      * @param  list<string>  $unmet  the ids of the prerequisites not yet finished or skipped
      */

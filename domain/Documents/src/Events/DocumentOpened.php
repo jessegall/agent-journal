@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Documents\Events;
 
 use App\Actors\ActorReference;
-use App\Bus\Results\DefersUntilCommit;
 use App\Http\Navigation\Contracts\ClientUpdate;
 use Domain\Documents\Contracts\DraftEvent;
 
@@ -14,8 +13,6 @@ use Domain\Documents\Contracts\DraftEvent;
  */
 final readonly class DocumentOpened implements ClientUpdate, DocumentEvent, DraftEvent
 {
-    use DefersUntilCommit;
-
     public function __construct(
         public string $documentId,
         public int $number,

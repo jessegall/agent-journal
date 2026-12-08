@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Commands\AssessSegmentOutput;
 
 use App\Bus\Attributes\Atomic;
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Commands\RecordSegmentAssessment\RecordSegmentAssessmentCommand;
 use App\Support\Data\RecordIdentity;
@@ -21,11 +21,13 @@ use PhpOption\Option;
  */
 final readonly class AssessSegmentOutputHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @return Generator<int, RecordSegmentAssessmentCommand, mixed, Option<RecordIdentity>>
      */
     public function handle(AssessSegmentOutputCommand $command): Generator
     {
-        return yield from Child::run(new RecordSegmentAssessmentCommand($command->segmentRunId));
+        return yield from $this->child(new RecordSegmentAssessmentCommand($command->segmentRunId));
     }
 }

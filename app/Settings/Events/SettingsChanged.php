@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Settings\Events;
 
-use App\Bus\Results\DefersUntilCommit;
 use App\Settings\Enums\SettingTarget;
 
 /**
@@ -14,8 +13,6 @@ use App\Settings\Enums\SettingTarget;
  */
 final readonly class SettingsChanged implements SettingEvent
 {
-    use DefersUntilCommit;
-
     public function __construct(
         public string $owner,
         public SettingTarget $target,

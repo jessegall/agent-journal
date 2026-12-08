@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Events;
 
-use App\Bus\Results\DefersUntilCommit;
 use Domain\Problems\Contracts\ProblemTransitionEvent;
 use Domain\Problems\Dtos\ProblemTransition;
 use Domain\Problems\Enums\ProblemTransitionType;
@@ -15,8 +14,6 @@ use Domain\Problems\Enums\ProblemTransitionType;
  */
 final readonly class ProblemChanged implements ProblemTransitionEvent
 {
-    use DefersUntilCommit;
-
     public function __construct(
         public string $problemId,
         public ProblemTransitionType $type,

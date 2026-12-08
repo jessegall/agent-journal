@@ -12,7 +12,7 @@ use App\Agents\Enums\RestartSetting;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentRestart;
 use App\Bus\Attributes\Atomic;
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Commands\FollowAgentProjects\FollowAgentProjectsCommand;
 use App\Projects\Exceptions\ProjectFolderRefused;
@@ -24,6 +24,8 @@ use Generator;
 #[Atomic]
 final readonly class ApplyAgentRestartHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  AgentResolver<Agent>  $agent
      */
@@ -63,7 +65,7 @@ final readonly class ApplyAgentRestartHandler implements CommandHandler
         }
 
         $notice = $this->wakeNotice($restart);
-        $isWoken = $restart->turn_id === null || (yield from Child::result($notice));
+        $isWoken = $restart->turn_id === null || (yield from $this->childResult($notice));
 
         if ($this->settle($restart, $isWoken)) {
             yield new FollowAgentProjectsCommand($restart->session_id);

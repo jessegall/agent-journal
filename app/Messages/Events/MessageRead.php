@@ -6,7 +6,6 @@ namespace App\Messages\Events;
 
 use App\Actors\ActorReference;
 use App\Bus\Attributes\Listeners\TransactionListenerConsent;
-use App\Bus\Results\DefersUntilCommit;
 
 /**
  * An actor read a message for the first time.
@@ -14,8 +13,6 @@ use App\Bus\Results\DefersUntilCommit;
 #[TransactionListenerConsent]
 final readonly class MessageRead implements MessageEvent
 {
-    use DefersUntilCommit;
-
     public function __construct(
         public string $messageId,
         public string $inboxId,

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\ReactToMessage;
 
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Enums\MessagePurpose;
 use App\Support\Data\RecordIdentity;
@@ -17,6 +17,8 @@ use Generator;
 
 final readonly class ReactToMessageHandler extends ChatCommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  ChatResolver<Chat>  $chat
      */
@@ -43,7 +45,7 @@ final readonly class ReactToMessageHandler extends ChatCommandHandler
 
         $message = $this->chat->resolve()->getMessage($command->messageId);
 
-        return yield from Child::result(new SendMessageCommand(
+        return yield from $this->childResult(new SendMessageCommand(
             $message->inbox_id,
             $emoji,
             $message->number,

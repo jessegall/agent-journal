@@ -6,7 +6,6 @@ namespace App\Skills\Events;
 
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
-use App\Bus\Results\DefersUntilCommit;
 use App\Resolvers\Agents\AgentResolver;
 use App\Skills\Contracts\SkillSessionEvent;
 use App\Skills\Enums\ReadEvidence;
@@ -21,8 +20,6 @@ use App\Support\Data\RecordIdentity;
  */
 final readonly class SkillRead implements RecordedChange, SkillEvent, SkillSessionEvent
 {
-    use DefersUntilCommit;
-
     public function __construct(
         public string $sessionId,
         public string $skillKey,

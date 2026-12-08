@@ -6,7 +6,6 @@ namespace App\Processes\Events;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorIdentity;
-use App\Bus\Results\DefersUntilCommit;
 
 /**
  * A check's run gave no result: its assessment found problems. Raised once per assessment after it is stored, for the
@@ -14,8 +13,6 @@ use App\Bus\Results\DefersUntilCommit;
  */
 final readonly class EvidenceFoundInvalid implements ProcessEvent
 {
-    use DefersUntilCommit;
-
     public ActorReference $actor;
 
     /**

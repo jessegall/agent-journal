@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\RecoverDraft;
 
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Scoped;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
@@ -23,6 +23,8 @@ use Generator;
  */
 final readonly class RecoverDraftHandler extends DocumentCommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  RetainedDraftResolver<RetainedDraft>  $draft
      */
@@ -51,10 +53,10 @@ final readonly class RecoverDraftHandler extends DocumentCommandHandler
 
         $documentId = $document->id;
 
-        $opened = yield from Child::result(new OpenDocumentCommand($documentId, $command->expectedRevision));
+        $opened = yield from $this->childResult(new OpenDocumentCommand($documentId, $command->expectedRevision));
 
         $target = new DraftTarget($documentId, $opened->token, $opened->version);
 
-        return yield from Child::result(new WriteDraftTextCommand($target, $draft->workingText));
+        return yield from $this->childResult(new WriteDraftTextCommand($target, $draft->workingText));
     }
 }

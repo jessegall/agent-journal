@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\SaveDocumentDraft;
 
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use Domain\Documents\Commands\EditDocument\EditDocumentCommand;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Data\DraftReference;
@@ -17,15 +17,17 @@ use Generator;
  */
 final readonly class SaveDocumentDraftHandler extends DocumentCommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @return Generator<int, EditDocumentCommand|EditDocumentCommand, DraftReference, DraftReference>
      */
     public function handle(SaveDocumentDraftCommand $command): Generator
     {
-        $saved = yield from Child::result(
+        $saved = yield from $this->childResult(
             new EditDocumentCommand($command->draft, new DetailsChange($command->title, $command->abstract)),
         );
 
-        return yield from Child::result(new EditDocumentCommand($saved->target(), new BodyReplacement($command->body)));
+        return yield from $this->childResult(new EditDocumentCommand($saved->target(), new BodyReplacement($command->body)));
     }
 }

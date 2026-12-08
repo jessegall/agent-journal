@@ -6,7 +6,7 @@ namespace App\Shell\Commands\RecordShippedSample;
 
 use App\Agents\Dtos\EvidenceRange;
 use App\Bus\Attributes\Atomic;
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Dtos\CapturedChunk;
 use App\Processes\Dtos\SegmentKey;
@@ -33,6 +33,8 @@ use Generator;
 #[Atomic]
 final readonly class RecordShippedSampleHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  ShellRequestResolver<ShellRequest>  $request
      */
@@ -58,11 +60,11 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
 
         $requestId = $request->id;
 
-        $permit = yield from Child::result(new ApproveSampleCommand($requestId, 1, $request->source_digest));
+        $permit = yield from $this->childResult(new ApproveSampleCommand($requestId, 1, $request->source_digest));
 
         $sampleKey = $this->sampleKey($command);
 
-        $started = yield from Child::result(new StartSampleCommand($requestId, $permit->id, $sampleKey));
+        $started = yield from $this->childResult(new StartSampleCommand($requestId, $permit->id, $sampleKey));
 
         $run = ProcessRunResolver::one($started->id)->resolve();
 

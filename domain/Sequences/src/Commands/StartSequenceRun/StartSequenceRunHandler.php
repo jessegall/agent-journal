@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Sequences\Commands\StartSequenceRun;
 
 use App\Bus\Attributes\Atomic;
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Support\Resolver\Attributes\Bind;
 use Domain\Sequences\Commands\StartSequence\StartSequenceCommand;
 use Domain\Sequences\Commands\Support\SequenceCommandHandler;
@@ -16,6 +16,8 @@ use Generator;
 #[Atomic]
 final readonly class StartSequenceRunHandler extends SequenceCommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  SequenceResolver<Sequence>  $sequence
      */
@@ -36,7 +38,7 @@ final readonly class StartSequenceRunHandler extends SequenceCommandHandler
         $run = $sequence->createSequenceRunForDefinition();
         $runId = $run->id;
 
-        yield from Child::run(new StartSequenceCommand($runId, $command->sessionId));
+        yield from $this->child(new StartSequenceCommand($runId, $command->sessionId));
 
         return $runId;
     }

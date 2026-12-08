@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Commands\ReassessSegmentOutput;
 
 use App\Bus\Attributes\Atomic;
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\ApprovedPairFinder;
 use App\Processes\Commands\RecordSegmentAssessment\RecordSegmentAssessmentCommand;
@@ -30,6 +30,8 @@ use PhpOption\Option;
  */
 final readonly class ReassessSegmentOutputHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  SegmentRunResolver<SegmentRun>  $run
      */
@@ -65,7 +67,7 @@ final readonly class ReassessSegmentOutputHandler implements CommandHandler
 
         $this->assertSameContract($segment, $pairs[0]);
 
-        return yield from Child::run(new RecordSegmentAssessmentCommand($segment->id));
+        return yield from $this->child(new RecordSegmentAssessmentCommand($segment->id));
     }
 
     /**

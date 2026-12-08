@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Agents\Events;
 
 use App\Agents\Contracts\Work\AgentFocusEvent;
-use App\Bus\Results\DefersUntilCommit;
 use App\Models\Support\Contracts\Identifiable;
 use App\Support\Data\RecordIdentity;
 
@@ -14,8 +13,6 @@ use App\Support\Data\RecordIdentity;
  */
 final readonly class AgentFocusCleared implements AgentEvent, AgentFocusEvent
 {
-    use DefersUntilCommit;
-
     public RecordIdentity $focused;
 
     public function __construct(public string $agentId, Identifiable $focused)

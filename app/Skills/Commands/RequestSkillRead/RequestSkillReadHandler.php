@@ -6,6 +6,7 @@ namespace App\Skills\Commands\RequestSkillRead;
 
 use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\Atomic;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Resolvers\Agents\AgentSessionResolver;
@@ -20,6 +21,8 @@ use Illuminate\Support\Str;
 #[Atomic]
 final readonly class RequestSkillReadHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  AgentSessionResolver<AgentSession>  $session
      */
@@ -46,7 +49,7 @@ final readonly class RequestSkillReadHandler implements CommandHandler
         self::assertReadable($session, $keys);
 
         if ($this->hasKeys($keys)) {
-            yield self::readRequest($session, $keys)->afterCommit();
+            yield $this->afterCommit(self::readRequest($session, $keys));
         }
 
         return new RequestedSkillRead($keys);

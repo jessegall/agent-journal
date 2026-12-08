@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Records\Events;
 
 use App\Bus\Attributes\Listeners\TransactionListenerConsent;
-use App\Bus\Results\DefersUntilCommit;
 
 /**
  * A link between two records was removed. Listeners inside the transaction that removed it answer it, so whatever
@@ -14,8 +13,6 @@ use App\Bus\Results\DefersUntilCommit;
 #[TransactionListenerConsent]
 final readonly class LinkRemoved implements LinkEvent
 {
-    use DefersUntilCommit;
-
     public function __construct(
         public string $linkId,
     ) {}

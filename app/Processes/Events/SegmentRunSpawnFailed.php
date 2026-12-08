@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Events;
 
-use App\Bus\Results\DefersUntilCommit;
 use App\Processes\Contracts\SegmentRunEvent;
 
 /**
@@ -12,8 +11,6 @@ use App\Processes\Contracts\SegmentRunEvent;
  */
 final readonly class SegmentRunSpawnFailed implements ProcessEvent, SegmentRunEvent
 {
-    use DefersUntilCommit;
-
     public function __construct(
         public string $segmentId,
         public string $reason,

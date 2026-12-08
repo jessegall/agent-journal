@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\States;
 
 use App\Bus\Exceptions\HandlerResultRefused;
+use App\Bus\Results\AfterCommit;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\Inboxes\Events\InboxOpened;
 use App\States\AgentState;
@@ -55,7 +56,7 @@ final class HookReplyOriginTest extends TestCase
             yield $command;
         })());
         $wrapped = $this->reply((function () use ($fact, $command): Generator {
-            yield $fact->afterCommit();
+            yield new AfterCommit($fact);
 
             yield $command;
         })());

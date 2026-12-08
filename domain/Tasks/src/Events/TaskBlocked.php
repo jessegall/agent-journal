@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Events;
 
-use App\Bus\Results\DefersUntilCommit;
 use App\Http\Navigation\Contracts\ClientUpdate;
 use App\Records\Contracts\RecordChanged;
 use Domain\Tasks\Contracts\TaskDependencyEvent;
@@ -18,8 +17,6 @@ use Domain\Tasks\Models\Task;
  */
 final readonly class TaskBlocked implements ClientUpdate, RecordChanged, TaskDependencyEvent, TaskEvent, TaskRunEndEvent
 {
-    use DefersUntilCommit;
-
     public function __construct(
         public string $taskId,
         public TaskStatus $previousStatus,

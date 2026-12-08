@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Events;
 
-use App\Bus\Results\DefersUntilCommit;
 use Domain\Documents\Contracts\DraftEvent;
 
 /**
@@ -13,8 +12,6 @@ use Domain\Documents\Contracts\DraftEvent;
  */
 final readonly class DraftKept implements DocumentEvent, DraftEvent
 {
-    use DefersUntilCommit;
-
     public function __construct(
         public string $draftId,
         public string $documentId,

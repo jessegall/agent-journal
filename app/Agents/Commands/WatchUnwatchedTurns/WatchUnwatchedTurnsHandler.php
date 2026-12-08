@@ -39,7 +39,7 @@ final readonly class WatchUnwatchedTurnsHandler implements CommandHandler
     {
         foreach ($this->sessions->resolve() as $session) {
             foreach ($session->unwatchedTurns as $turn) {
-                yield AfterCommit::job(new WatchTurn($session->id, $turn->id));
+                yield new WatchTurn($session->id, $turn->id);
             }
         }
     }

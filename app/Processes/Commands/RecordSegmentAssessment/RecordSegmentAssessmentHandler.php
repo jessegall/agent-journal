@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Commands\RecordSegmentAssessment;
 
 use App\Bus\Attributes\Atomic;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Processes\ApprovedPairFinder;
@@ -40,6 +41,8 @@ use PhpOption\Some;
  */
 final readonly class RecordSegmentAssessmentHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  SegmentRunResolver<SegmentRun>  $run
      */
@@ -76,12 +79,12 @@ final readonly class RecordSegmentAssessmentHandler implements CommandHandler
         [$result, $validation] = $this->assessed($segment, $pairs[0]);
 
         if (! $validation->isValid()) {
-            yield new EvidenceFoundInvalid(
+            yield $this->afterCommit(new EvidenceFoundInvalid(
                 $result->id,
                 $segment->id,
                 $segment->run->author(),
                 $validation->problemCodes(),
-            )->afterCommit();
+            ));
 
             return None::create();
         }

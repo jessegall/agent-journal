@@ -105,7 +105,7 @@ final readonly class ResultFrameFactory
             return;
         }
 
-        $this->driveScoped(static fn (): Generator => yield $fact->afterCommit());
+        $this->driveScoped(static fn (): Generator => yield new AfterCommit($fact));
     }
 
     /**

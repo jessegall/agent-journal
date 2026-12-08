@@ -11,6 +11,7 @@ use App\Assignments\Contracts\AssignmentStorage;
 use App\Assignments\Enums\AssignmentReason;
 use App\Assignments\Events\AssignmentsChanged;
 use App\Bus\Attributes\Atomic;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Inboxes\Commands\EndActorInboxParticipation\EndActorInboxParticipationCommand;
@@ -42,6 +43,8 @@ use Illuminate\Support\Collection;
  */
 final readonly class RetireAgentHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  AgentSessionResolver<Collection<int, AgentSession>>  $sessions
      * @param  AgentResolver<Agent>  $agent
@@ -83,7 +86,7 @@ final readonly class RetireAgentHandler implements CommandHandler
         $released = $this->releaseAssignments($target);
 
         if ($released->hasChanges()) {
-            yield AssignmentsChanged::forChange($caller, AssignmentReason::Retired, $released)->afterCommit();
+            yield $this->afterCommit(AssignmentsChanged::forChange($caller, AssignmentReason::Retired, $released));
         }
 
         return $released;

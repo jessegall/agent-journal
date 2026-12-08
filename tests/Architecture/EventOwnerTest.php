@@ -31,7 +31,7 @@ final class EventOwnerTest extends TestCase
 
     /**
      * The file that releases migrated facts after the commit, the one place allowed to send them; a fact with no row
-     * to raise on defers itself with ->afterCommit(), which counts as its producer's send.
+     * to raise on is deferred with $this->afterCommit(...), which counts as its producer's send.
      */
     private const string BUS_PUBLISHER = 'app/Bus/Publication.php';
 
@@ -81,14 +81,14 @@ final class EventOwnerTest extends TestCase
 
         $this->assertSame([
             self::FIXTURES.'/Handlers/FinishFixtureHandler.php:21',
-            self::FIXTURES.'/Handlers/ReplyFixtureHandler.php:21',
+            self::FIXTURES.'/Handlers/ReplyFixtureHandler.php:24',
             self::FIXTURES.'/Models/FixtureTask.php:43',
             self::FIXTURES.'/Senders/OtherSender.php:20',
             self::FIXTURES.'/Senders/OtherSender.php:26',
             self::FIXTURES.'/Senders/OtherSender.php:31',
-            self::FIXTURES.'/Senders/YieldingSender.php:24',
-            self::FIXTURES.'/Senders/YieldingSender.php:28',
-            self::FIXTURES.'/Senders/YieldingSender.php:26',
+            self::FIXTURES.'/Senders/YieldingSender.php:31',
+            self::FIXTURES.'/Senders/YieldingSender.php:27',
+            self::FIXTURES.'/Senders/YieldingSender.php:29',
             'FixtureHeld:',
         ], $locations);
     }

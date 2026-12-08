@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Events;
 
-use App\Bus\Results\DefersUntilCommit;
 use App\Processes\Contracts\ReaderPositionEvent;
 
 /**
@@ -12,8 +11,6 @@ use App\Processes\Contracts\ReaderPositionEvent;
  */
 final readonly class ReaderPositionAdvanced implements ProcessEvent, ReaderPositionEvent
 {
-    use DefersUntilCommit;
-
     public function __construct(
         public string $positionId,
     ) {}

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Settings\Commands\SwitchSettingGroup;
 
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Settings\Commands\ReviseSettings\ReviseSettingsCommand;
 use App\Settings\Data\SettingsChange;
@@ -21,6 +21,8 @@ use Generator;
  */
 final readonly class SwitchSettingGroupHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     public function __construct(private SettingQuery $targets, private SettingRegistry $registry) {}
 
     /**
@@ -35,7 +37,7 @@ final readonly class SwitchSettingGroupHandler implements CommandHandler
         $owner = $this->registry->ownerOf($group)->owner;
         $value = $this->storedValueOf($switch);
 
-        return yield from Child::result(new ReviseSettingsCommand(
+        return yield from $this->childResult(new ReviseSettingsCommand(
             SettingTarget::Group,
             $owner,
             $group->key,

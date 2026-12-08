@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\ApproveRuleBundle;
 
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Projects\SelectedProject;
@@ -22,6 +23,8 @@ use Generator;
  */
 final readonly class ApproveRuleBundleHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     public function __construct(
 
         // ----------[ Resolvers ]----------
@@ -50,7 +53,7 @@ final readonly class ApproveRuleBundleHandler implements CommandHandler
 
         $approval = $existing->getOrCall(fn (): ModuleRuleBundle => $project->createModuleRuleBundle($bundle, $command->actor()));
 
-        yield BundleActivated::forApproval($approval)->afterCommit();
+        yield $this->afterCommit(BundleActivated::forApproval($approval));
 
         return $approval;
     }

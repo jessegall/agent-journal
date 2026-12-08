@@ -7,7 +7,6 @@ namespace App\Assignments\Events;
 use App\Actors\ActorReference;
 use App\Assignments\AssignmentChange;
 use App\Assignments\Enums\AssignmentReason;
-use App\Bus\Results\DefersUntilCommit;
 use App\Http\Navigation\Contracts\ClientUpdate;
 use App\Support\AssignmentResult;
 use Carbon\CarbonImmutable;
@@ -21,8 +20,6 @@ use Illuminate\Support\Str;
  */
 final readonly class AssignmentsChanged implements AssignmentEvent, ClientUpdate
 {
-    use DefersUntilCommit;
-
     /**
      * @param  list<AssignmentChange>  $changes
      */

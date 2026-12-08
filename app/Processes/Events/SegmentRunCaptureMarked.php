@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Events;
 
-use App\Bus\Results\DefersUntilCommit;
 use App\Processes\Contracts\SegmentRunEvent;
 use App\Processes\Enums\CaptureStatus;
 
@@ -13,8 +12,6 @@ use App\Processes\Enums\CaptureStatus;
  */
 final readonly class SegmentRunCaptureMarked implements ProcessEvent, SegmentRunEvent
 {
-    use DefersUntilCommit;
-
     public function __construct(
         public string $segmentId,
         public CaptureStatus $status,

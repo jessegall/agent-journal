@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Events;
 
-use App\Bus\Results\DefersUntilCommit;
 use App\Http\Enums\PageData;
 use App\Http\Navigation\Contracts\LiveValueChanged;
 
@@ -14,8 +13,6 @@ use App\Http\Navigation\Contracts\LiveValueChanged;
  */
 final readonly class PageDataChanged implements LiveValueChanged, WebEvent
 {
-    use DefersUntilCommit;
-
     public function __construct(public PageData $data, public string|null $subject = null) {}
 
     public function eventName(): string

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\EventProducers\Handlers;
 
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Results\AfterCommit;
 use Generator;
 use Tests\Fixtures\EventProducers\Events\FixtureChanged;
@@ -13,12 +14,14 @@ use Tests\Fixtures\EventProducers\Events\FixtureChanged;
  */
 final readonly class ReplyFixtureHandler
 {
+    use InteractsWithBus;
+
     /**
      * @return Generator<int, AfterCommit, null, null>
      */
     public function handle(string $taskId): Generator
     {
-        yield new FixtureChanged($taskId)->afterCommit();
+        yield $this->afterCommit(new FixtureChanged($taskId));
 
         return null;
     }

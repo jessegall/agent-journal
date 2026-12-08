@@ -9,7 +9,7 @@ use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Agents\Dtos\AgentText;
 use App\Bus\Attributes\Atomic;
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use Domain\Reporting\Commands\Support\ReportingCommandHandler;
@@ -21,6 +21,8 @@ use Generator;
 #[Atomic]
 final readonly class StartUpdateReportHandler extends ReportingCommandHandler
 {
+    use InteractsWithBus;
+
     public function __construct(
         private ReporterStart $start,
         private AgentTextRenderer $texts,
@@ -33,13 +35,13 @@ final readonly class StartUpdateReportHandler extends ReportingCommandHandler
     {
         $window = $this->start->window();
 
-        $agent = yield from Child::result(new StartAgentCommand($this->start->agent()));
+        $agent = yield from $this->childResult(new StartAgentCommand($this->start->agent()));
 
         $reporter = ActorReference::forAgent($agent->id);
         $run = ReporterRun::create($reporter, $window->from, $window->until);
         $job = $this->jobFor($window);
 
-        $inbox = yield from Child::result(new OpenInboxCommand([$command->actor(), $reporter]));
+        $inbox = yield from $this->childResult(new OpenInboxCommand([$command->actor(), $reporter]));
 
         $inboxId = $inbox->id;
 

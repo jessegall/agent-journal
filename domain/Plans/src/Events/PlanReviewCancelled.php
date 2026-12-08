@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Events;
 
-use App\Bus\Results\DefersUntilCommit;
 use App\Http\Navigation\Contracts\ClientUpdate;
 use Domain\Plans\Contracts\PlanReviewEvent;
 
@@ -13,8 +12,6 @@ use Domain\Plans\Contracts\PlanReviewEvent;
  */
 final readonly class PlanReviewCancelled implements ClientUpdate, PlanEvent, PlanReviewEvent
 {
-    use DefersUntilCommit;
-
     public function __construct(
         public string $planId,
         public string $editionId,

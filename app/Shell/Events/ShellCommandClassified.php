@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Shell\Events;
 
 use App\Actors\ActorReference;
-use App\Bus\Results\DefersUntilCommit;
 use App\Shell\Contracts\ShellCommandEvent;
 use App\Shell\Enums\ShellCommandGroup;
 
@@ -14,8 +13,6 @@ use App\Shell\Enums\ShellCommandGroup;
  */
 final readonly class ShellCommandClassified implements ShellCommandEvent
 {
-    use DefersUntilCommit;
-
     public function __construct(
         public string|null $projectId,
         public string $program,

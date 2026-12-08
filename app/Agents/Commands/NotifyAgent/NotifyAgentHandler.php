@@ -6,6 +6,7 @@ namespace App\Agents\Commands\NotifyAgent;
 
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Resolvers\Agents\AgentResolver;
@@ -20,6 +21,8 @@ use PhpOption\Option;
  */
 final readonly class NotifyAgentHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  AgentResolver<Option<Agent>>  $agent
      */
@@ -45,7 +48,7 @@ final readonly class NotifyAgentHandler implements CommandHandler
 
         $arrived = new TurnWorkArrived($command->agentId, $session->get()->id, "notice:{$command->key}", $command->text);
 
-        yield $arrived->afterCommit();
+        yield $this->afterCommit($arrived);
 
         return true;
     }

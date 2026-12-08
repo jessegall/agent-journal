@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Shell\Events;
 
-use App\Bus\Results\DefersUntilCommit;
 use App\Shell\Contracts\ClassificationRuleEvent;
 
 /**
@@ -12,7 +11,5 @@ use App\Shell\Contracts\ClassificationRuleEvent;
  */
 final readonly class ClassificationRuleRestored implements ClassificationRuleEvent, ShellEvent
 {
-    use DefersUntilCommit;
-
     public function __construct(public string $ruleId) {}
 }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Events;
 
-use App\Bus\Results\DefersUntilCommit;
 use App\States\Contracts\Events\RecordedChange;
 use App\States\Data\ChangeOrigin;
 use Domain\Chat\Contracts\ProcessCardEvent;
@@ -16,8 +15,6 @@ use Domain\Chat\Enums\RunPresentation;
  */
 final readonly class RunPresentationChanged implements ProcessCardEvent, RecordedChange
 {
-    use DefersUntilCommit;
-
     public function __construct(
         public string $runId,
         public int $revision,

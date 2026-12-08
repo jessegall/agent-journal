@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sharing\Events;
 
-use App\Bus\Results\DefersUntilCommit;
 use App\Sharing\Contracts\ShareGatewayEvent;
 use App\Sharing\Enums\GatewayOutcome;
 
@@ -13,8 +12,6 @@ use App\Sharing\Enums\GatewayOutcome;
  */
 final readonly class ShareGatewayOperationFinished implements ShareEvent, ShareGatewayEvent
 {
-    use DefersUntilCommit;
-
     public function __construct(
         public string $operationId,
         public GatewayOutcome $outcome,

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Notifications\Commands\HideNotificationReceipts;
 
 use App\Bus\Attributes\Atomic;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Messages\Events\NotificationsCancelled;
@@ -21,6 +22,8 @@ use Generator;
  */
 final readonly class HideNotificationReceiptsHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     public function __construct(private NotificationService $notifications) {}
 
     /**
@@ -38,7 +41,7 @@ final readonly class HideNotificationReceiptsHandler implements CommandHandler
         );
 
         if ($this->hasHiddenAny($hidden)) {
-            yield new NotificationsCancelled($recipient)->afterCommit();
+            yield $this->afterCommit(new NotificationsCancelled($recipient));
         }
 
         return $hidden;

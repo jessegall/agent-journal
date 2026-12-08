@@ -9,6 +9,7 @@ use App\Assignments\AssignmentGroup;
 use App\Assignments\Commands\Support\AssignmentCommandHandler;
 use App\Assignments\Enums\AssignmentReason;
 use App\Bus\Attributes\Atomic;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Results\AfterCommit;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\AssignmentResult;
@@ -22,6 +23,8 @@ use Generator;
 #[Atomic]
 final readonly class AssignHandler extends AssignmentCommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @return Generator<int, AfterCommit, mixed, AssignmentResult>
      */
@@ -35,7 +38,7 @@ final readonly class AssignHandler extends AssignmentCommandHandler
         $fact = self::changeFact($actor, AssignmentReason::Assigned, $change);
 
         if ($fact->isDefined()) {
-            yield $fact->get()->afterCommit();
+            yield $this->afterCommit($fact->get());
         }
 
         return $change;

@@ -7,6 +7,7 @@ namespace App\Sessions\Commands\ReleaseStopHold;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Resolvers\Agents\AgentResolver;
@@ -20,6 +21,8 @@ use PhpOption\Option;
 
 final readonly class ReleaseStopHoldHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  AgentResolver<Agent>  $agent
      * @param  AgentSessionResolver<Option<AgentSession>>  $session
@@ -44,8 +47,9 @@ final readonly class ReleaseStopHoldHandler implements CommandHandler
     public function handle(ReleaseStopHoldCommand $command): Generator
     {
         $session = $this->session->resolve()->getOrCall($this->refuseNotRunning(...));
+        $released = new StopHoldReleased($command->agentId, $session->id, $command->holdId);
 
-        yield new StopHoldReleased($command->agentId, $session->id, $command->holdId)->afterCommit();
+        yield $this->afterCommit($released);
     }
 
     private function refuseNotRunning(): never

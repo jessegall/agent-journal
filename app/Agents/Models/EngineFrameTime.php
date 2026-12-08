@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
+use App\Agents\Dtos\FrameSettlement;
 use App\Agents\Resources\EngineFrameTimeResource;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\JournalModel;
@@ -12,6 +13,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 
 /**
  * @property string $id
@@ -39,6 +41,21 @@ final class EngineFrameTime extends JournalModel
         ];
     }
 
+    // ----------[ Constructors ]----------
+
+    /**
+     * Settles the frames of the log's stack in one statement, moving a frame's checkpoint that is there already. The time is
+     * bound as its microsecond text, since an upsert skips the casts and a bound date keeps only whole seconds.
+     *
+     * @param  list<FrameSettlement>  $settlements
+     */
+    public static function create(StackMeasurementLog $log, array $settlements): void
+    {
+        $records = array_map(static fn (FrameSettlement $settlement) => self::recordOf($log, $settlement), $settlements);
+
+        new self()->newQuery()->upsert($records, ['frame_id'], ['stack_id', 'settled_at']);
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -47,6 +64,21 @@ final class EngineFrameTime extends JournalModel
     public function asResource(): EngineFrameTimeResource
     {
         return EngineFrameTimeResource::from($this);
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * @return array{id: string, frame_id: string, stack_id: string, settled_at: string}
+     */
+    private static function recordOf(StackMeasurementLog $log, FrameSettlement $settlement): array
+    {
+        return [
+            'id' => (string) Str::ulid(),
+            'frame_id' => $settlement->frameId,
+            'stack_id' => $log->stack_id,
+            'settled_at' => $settlement->settledAt,
+        ];
     }
 
     // ----------[ Scopes ]----------

@@ -6,7 +6,7 @@ namespace App\Agents\Commands\AdmitTurnDispatch;
 
 use App\Agents\Commands\PrepareAgentTurn\PrepareAgentTurnCommand;
 use App\Bus\Attributes\Atomic;
-use App\Bus\Child;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Sessions\TurnDispatchResolver;
 use App\Sessions\Enums\TurnAdmission;
@@ -30,6 +30,8 @@ use PhpOption\Some;
  */
 final readonly class AdmitTurnDispatchHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * How long a turn waits while its session's live turn goes on before it is admitted again.
      */
@@ -65,7 +67,7 @@ final readonly class AdmitTurnDispatchHandler implements CommandHandler
             return $settled->get();
         }
 
-        $admission = yield from Child::result(new PrepareAgentTurnCommand($dispatch->request));
+        $admission = yield from $this->childResult(new PrepareAgentTurnCommand($dispatch->request));
 
         return $this->applyAdmission($dispatch, $admission);
     }

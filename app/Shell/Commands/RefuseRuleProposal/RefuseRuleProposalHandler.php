@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\RefuseRuleProposal;
 
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Shell\Events\ProposedRuleRefused;
@@ -14,6 +15,8 @@ use Generator;
 
 final readonly class RefuseRuleProposalHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @return Generator<int, AfterCommit, null, RuleProposal>
      *
@@ -34,7 +37,7 @@ final readonly class RefuseRuleProposalHandler implements CommandHandler
 
         $refused = ProposedRuleRefused::forProposal($proposal, $command->reason);
 
-        yield $refused->afterCommit();
+        yield $this->afterCommit($refused);
 
         return $proposal;
     }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Projects\Events;
 
-use App\Bus\Results\DefersUntilCommit;
 use App\Http\Navigation\Contracts\ClientUpdate;
 use App\Projects\Contracts\ProjectFolderEvent;
 use DateTimeImmutable;
@@ -15,8 +14,6 @@ use DateTimeImmutable;
  */
 final readonly class ProjectFolderFailed implements ClientUpdate, ConnectionEvent, ProjectFolderEvent
 {
-    use DefersUntilCommit;
-
     public function __construct(
         public string $projectId,
         public DateTimeImmutable $occurredAt,

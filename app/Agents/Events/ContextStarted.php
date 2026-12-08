@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Agents\Events;
 
 use App\Bus\Contracts\Events\RepliedAtOnce;
-use App\Bus\Results\DefersUntilCommit;
 use App\Drivers\Hooks\Enums\ContextStartType;
 use App\States\Data\StackTarget;
 
@@ -16,8 +15,6 @@ use App\States\Data\StackTarget;
  */
 final readonly class ContextStarted implements HookEvent, RepliedAtOnce
 {
-    use DefersUntilCommit;
-
     public function __construct(
         public StackTarget $target,
         public string $hookId,
