@@ -87,24 +87,6 @@ class TaskResolver extends ModelResolver
     }
 
     /**
-     * The number the task with this id shows.
-     *
-     * @return TaskResolver<int>
-     */
-    public static function numberFor(string $id): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readNumberFor($query, $id));
-    }
-
-    /**
-     * @param  JournalBuilder<Task>  $query
-     */
-    private static function readNumberFor(JournalBuilder $query, string $id): int
-    {
-        return (int) $query->whereKey($id)->value('number');
-    }
-
-    /**
      * The task with this journal number.
      *
      * @return ScopedRecordSelection<Task>
@@ -200,27 +182,6 @@ class TaskResolver extends ModelResolver
             ->matching($search)
             ->inStates($states)
             ->orderBy('id'));
-    }
-
-    /**
-     * The status of each of these tasks, by id, oldest first; an id with no task is left out.
-     *
-     * @param  list<string>  $ids
-     * @return TaskResolver<array<string, TaskStatus>>
-     */
-    public static function statusesById(array $ids): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readStatusesById($query, $ids));
-    }
-
-    /**
-     * @param  JournalBuilder<Task>  $query
-     * @param  list<string>  $ids
-     * @return array<string, TaskStatus>
-     */
-    private static function readStatusesById(JournalBuilder $query, array $ids): array
-    {
-        return $query->whereKey($ids)->oldestFirst()->pluck('status', 'id')->all();
     }
 
     /**

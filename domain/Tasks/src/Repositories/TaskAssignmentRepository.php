@@ -6,13 +6,12 @@ namespace Domain\Tasks\Repositories;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Contracts\TaskAssignmentRepository as TaskAssignmentResolverContract;
 use Domain\Tasks\Dtos\TaskAssignmentCompletion;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Resolvers\TaskResolver;
+use Domain\Tasks\Resolvers\TaskStatusResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -23,11 +22,6 @@ use Illuminate\Container\Attributes\Scoped;
 final readonly class TaskAssignmentRepository implements TaskAssignmentResolverContract
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private TaskResolver $task,
 
         // ----------[ Dependencies ]----------
 
@@ -85,7 +79,7 @@ final readonly class TaskAssignmentRepository implements TaskAssignmentResolverC
         $this->actors->actor();
         $requestedTaskIds = array_values(array_unique($ids));
 
-        $states = $this->task->statusesById($requestedTaskIds)->resolve();
+        $states = TaskStatusResolver::among($requestedTaskIds)->resolve();
 
         foreach ($requestedTaskIds as $taskId) {
             if (! $this->hasTaskState($taskId, $states)) {
