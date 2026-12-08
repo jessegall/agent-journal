@@ -11,7 +11,6 @@ use App\Assignments\Contracts\AssigneeProvider;
 use App\Assignments\CursorPage;
 use App\Assignments\Exceptions\AssigneeUnavailable;
 use App\Messages\Contracts\AdmittedAudience;
-use App\Resolvers\Access\ListedUserResolver;
 use App\Resolvers\Access\UserResolver;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssigneeName;
@@ -80,7 +79,7 @@ final readonly class UserAssigneeProvider implements AssigneeProvider
         $uniqueIds = array_unique($userIds);
         $ids = array_values($uniqueIds);
 
-        $users = ListedUserResolver::among($ids)->resolve();
+        $users = UserResolver::collection(...$ids)->resolve();
 
         return [...$users->map(fn (User $user) => self::nameOf($user))];
     }
