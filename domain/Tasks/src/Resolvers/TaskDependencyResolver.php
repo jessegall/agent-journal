@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Resolvers;
 
-use App\Models\Support\JournalBuilder;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Tasks\Models\TaskDependency;
 use Domain\Tasks\Resolvers\Scopes\TaskDependencyResolverScopes;
 use Illuminate\Support\Collection;
@@ -63,44 +61,5 @@ class TaskDependencyResolver extends ModelResolver
     public static function collection(string ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
-
-    /**
-     * The waits of these dependent tasks.
-     *
-     * @param  list<string>  $ids
-     * @return ScopedRecordSelection<TaskDependency>
-     */
-    public static function forDependents(array $ids): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofDependents($ids));
-    }
-
-    /**
-     * The given tasks that wait on any task.
-     *
-     * @param  list<string>  $ids
-     * @return TaskDependencyResolver<list<string>>
-     */
-    public static function dependentIdsAmong(array $ids): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readDependentIdsAmong($query, $ids));
-    }
-
-    /**
-     * @param  JournalBuilder<TaskDependency>  $query
-     * @param  list<string>  $ids
-     * @return list<string>
-     */
-    private static function readDependentIdsAmong(JournalBuilder $query, array $ids): array
-    {
-        $waiting = $query
-            ->ofDependents($ids)
-            ->onePerDependent()
-            ->pluck('dependent_task_id');
-
-        $dependentIds = array_map(strval(...), $waiting->all());
-
-        return array_values($dependentIds);
     }
 }

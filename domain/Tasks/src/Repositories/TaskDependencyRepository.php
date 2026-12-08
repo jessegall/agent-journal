@@ -6,7 +6,6 @@ namespace Domain\Tasks\Repositories;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
-use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Contracts\TaskDependencyRepository as TaskDependencyResolverContract;
 use Domain\Tasks\Contracts\TaskVisibility;
@@ -15,8 +14,8 @@ use Domain\Tasks\Dtos\TaskDependencyRelationship;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependency;
 use Domain\Tasks\Resolvers\ExistingTaskResolver;
-use Domain\Tasks\Resolvers\TaskDependencyResolver;
 use Domain\Tasks\Resolvers\TaskResolver;
+use Domain\Tasks\Resolvers\WaitingTaskDependencyResolver;
 use Illuminate\Support\Collection;
 
 /**
@@ -28,17 +27,8 @@ final readonly class TaskDependencyRepository implements TaskDependencyResolverC
     public const int MOST_WAITS_SHOWN = 100;
 
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private TaskDependencyResolver $dependency,
-
-        // ----------[ Dependencies ]----------
-
         private CurrentActor $actors,
         private TaskVisibility $visibility,
-
     ) {}
 
     public function waitsOf(string $taskId): TaskDependencyRelationship
@@ -63,13 +53,31 @@ final readonly class TaskDependencyRepository implements TaskDependencyResolverC
     {
         $this->actors->actor();
 
-        return $this->dependency->dependentIdsAmong($ids)->resolve();
+        $waits = WaitingTaskDependencyResolver::of($ids)->resolve();
+        $dependentIds = $waits->pluck('dependent_task_id')->unique();
+
+        return array_values($dependentIds->all());
     }
 
     public function readyAmong(array $ids): array
     {
         $this->actors->actor();
-        $waits = $this->dependency->forDependents($ids)->many()->resolve();
+        $blocked = self::blockedIds($ids);
+
+        $ready = collect($ids)->reject(fn (string $id) => isset($blocked[$id]))->all();
+
+        return array_values($ready);
+    }
+
+    /**
+     * The tasks among these that still wait on a prerequisite, as keys.
+     *
+     * @param  list<string>  $ids
+     * @return array<string, true>
+     */
+    private static function blockedIds(array $ids): array
+    {
+        $waits = WaitingTaskDependencyResolver::of($ids)->resolve();
 
         $idsOfPrerequisites = self::prerequisiteIds($waits);
         $prerequisites = ExistingTaskResolver::among($idsOfPrerequisites)->resolve();
@@ -82,9 +90,7 @@ final readonly class TaskDependencyRepository implements TaskDependencyResolverC
             }
         }
 
-        $ready = collect($ids)->reject(fn (string $id) => isset($blocked[$id]))->all();
-
-        return array_values($ready);
+        return $blocked;
     }
 
     /**
