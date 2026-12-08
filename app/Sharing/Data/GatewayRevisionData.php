@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sharing\Data;
 
-use App\Resolvers\Sharing\DependentShareResolver;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayEndpoint;
 use App\Sharing\Support\Gateways\Data\GatewayConfigurationPin;
@@ -92,7 +91,7 @@ final class GatewayRevisionData extends Data
             'isDisabled' => $configuration->isDisabled(),
             'setupProblems' => $gateways->setupProblemsOf($configuration),
             'isHealthy' => self::endpointHealthOf($configuration),
-            'dependentShares' => DependentShareResolver::of($configuration->id)->resolve(),
+            'dependentShares' => array_values($configuration->loadMissing('openShares')->openShares->all()),
         ]);
     }
 

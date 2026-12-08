@@ -143,6 +143,14 @@ final class ShareGatewayConfiguration extends JournalModel implements RootModel
 
     // ----------[ Predicates ]----------
 
+    /**
+     * Whether the configuration still serves a live share.
+     */
+    public function servesLiveShare(): bool
+    {
+        return $this->liveShares()->exists();
+    }
+
     public function isDisabled(): bool
     {
         return $this->disabled_at !== null;

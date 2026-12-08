@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Sharing\Support;
 
 use App\Actors\ActorReference;
-use App\Resolvers\Sharing\ServedLiveShareResolver;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Enums\ShareAuditType;
@@ -63,8 +62,13 @@ final readonly class ShareEnding
 
         $configurationId = $share->share_gateway_configuration_id;
 
-        if ($this->hasLastLiveShareEnded($wasLive, $configurationId)) {
-            $configuration = ShareGatewayConfigurationResolver::one($share->share_gateway_configuration_id)->resolve();
+        if (! $wasLive || $configurationId === null) {
+            return true;
+        }
+
+        $configuration = ShareGatewayConfigurationResolver::one($configurationId)->resolve();
+
+        if (! $configuration->servesLiveShare()) {
             ShareGatewayOperation::create($configuration, GatewayOperationType::Close);
         }
 
@@ -80,11 +84,5 @@ final readonly class ShareEnding
         $share->createShareAudit($type, $actor);
 
         return true;
-    }
-
-    /** @phpstan-assert-if-true !=null $configurationId */
-    private function hasLastLiveShareEnded(bool $wasLive, string|null $configurationId = null): bool
-    {
-        return $wasLive && $configurationId !== null && ! ServedLiveShareResolver::on($configurationId)->resolve();
     }
 }
