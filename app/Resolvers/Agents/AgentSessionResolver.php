@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Agents;
 
-use App\Actors\PresenceWindow;
 use App\Agents\Models\AgentSession;
 use App\Agents\Resources\AgentSessionResource;
 use App\Models\Support\JournalBuilder;
@@ -231,27 +230,6 @@ class AgentSessionResolver extends ModelResolver
         $running = $query->runningFor($target->agentId)->whereKey($target->sessionId)->first();
 
         return $running !== null;
-    }
-
-    /**
-     * How many sessions are present at the moment within the window.
-     *
-     * @return AgentSessionResolver<int>
-     */
-    public static function presentCount(CarbonImmutable $observedAt, PresenceWindow $window): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readPresentCount($query, $observedAt, $window));
-    }
-
-    /**
-     * @param  JournalBuilder<AgentSession>  $query
-     */
-    private static function readPresentCount(
-        JournalBuilder $query,
-        CarbonImmutable $observedAt,
-        PresenceWindow $window,
-    ): int {
-        return $query->present($observedAt, $window)->count();
     }
 
     /**

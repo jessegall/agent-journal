@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Actors\Contracts\ActiveActorCounter;
+use App\Actors\Dtos\Support\PresenceSelection;
 use App\Actors\PresenceWindow;
 use App\Agents\Models\Agent;
-use App\Resolvers\Agents\AgentSessionResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Resolvers\Agents\PresentSessionResolver;
 use Carbon\CarbonImmutable;
 
 /**
@@ -16,18 +16,7 @@ use Carbon\CarbonImmutable;
  */
 final readonly class AgentSessionCounter implements ActiveActorCounter
 {
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private AgentSessionResolver $session,
-
-        // ----------[ Dependencies ]----------
-
-        private PresenceWindow $window,
-
-    ) {}
+    public function __construct(private PresenceWindow $window) {}
 
     public static function type(): string
     {
@@ -36,6 +25,8 @@ final readonly class AgentSessionCounter implements ActiveActorCounter
 
     public function count(CarbonImmutable $observedAt): int
     {
-        return $this->session->presentCount($observedAt, $this->window)->resolve();
+        $selection = new PresenceSelection($observedAt, $this->window);
+
+        return PresentSessionResolver::of($selection)->resolve()->count();
     }
 }

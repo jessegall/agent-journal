@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Actors;
 
+use App\Actors\Dtos\Support\PresenceSelection;
 use App\Agents\Status\Contracts\UserPresenceCounter as UserPresencesContract;
-use App\Resolvers\Access\UserResolver;
+use App\Resolvers\Access\PresentUserResolver;
 use Carbon\CarbonImmutable;
 
 /**
@@ -13,15 +14,7 @@ use Carbon\CarbonImmutable;
  */
 final readonly class UserPresenceCounter implements UserPresencesContract
 {
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        // ----------[ Dependencies ]----------
-
-        private PresenceWindow $window,
-
-    ) {}
+    public function __construct(private PresenceWindow $window) {}
 
     public function freshCountAmong(array $ids, CarbonImmutable $observedAt): int
     {
@@ -29,7 +22,9 @@ final readonly class UserPresenceCounter implements UserPresencesContract
             return 0;
         }
 
-        return UserResolver::countPresentAmong($ids, $observedAt, $this->window)->resolve();
+        $selection = new PresenceSelection($observedAt, $this->window, $ids);
+
+        return PresentUserResolver::of($selection)->resolve()->count();
     }
 
     /**

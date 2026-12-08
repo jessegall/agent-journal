@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Resolvers\Access;
 
 use App\Access\Models\User;
-use App\Actors\PresenceWindow;
 use App\Models\Support\JournalBuilder;
 use App\Resolvers\Access\Scopes\UserResolverScopes;
 use App\Support\Resolver\Delegates\CollectionResolver;
@@ -13,7 +12,6 @@ use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
-use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -64,17 +62,6 @@ class UserResolver extends ModelResolver
     public static function collection(string ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
-
-    /**
-     * How many of these users were present at the moment, within the window.
-     *
-     * @param  list<string>  $ids
-     * @return UserResolver<int>
-     */
-    public static function countPresentAmong(array $ids, CarbonImmutable $observedAt, PresenceWindow $window): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => $query->whereKey($ids)->presentAt($observedAt, $window)->count());
     }
 
     /**
