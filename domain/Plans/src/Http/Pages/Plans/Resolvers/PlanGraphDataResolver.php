@@ -10,7 +10,7 @@ use Domain\Plans\Http\Pages\Plans\PlanGraphPage;
 use Domain\Plans\Http\Requests\PlanRequest;
 use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Plans\Support\Plan\PlanGraphCache;
-use Domain\Tasks\Contracts\TaskGraphQuery;
+use Domain\Tasks\Contracts\TaskGraphSource;
 use Domain\Tasks\Data\TaskGraph;
 use Domain\Tasks\Data\TaskGraphNode;
 use Illuminate\Container\Attributes\Scoped;
@@ -25,7 +25,7 @@ final class PlanGraphDataResolver extends PageDataResolver
 {
     public function __construct(
         private readonly PlanRequest $request,
-        private readonly TaskGraphQuery $graphs,
+        private readonly TaskGraphSource $graphs,
         private readonly PlanGraphCache $changes,
         private readonly CurrentActor $actors,
     ) {}

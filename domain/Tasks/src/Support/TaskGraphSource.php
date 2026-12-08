@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Domain\Tasks\Queries;
+namespace Domain\Tasks\Support;
 
-use Domain\Tasks\Contracts\TaskGraphQuery as TaskGraphResolverContract;
+use Domain\Tasks\Contracts\TaskGraphSource as TaskGraphResolverContract;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Data\TaskGraph;
 use Domain\Tasks\Data\TaskGraphEdge;
@@ -12,15 +12,13 @@ use Domain\Tasks\Data\TaskGraphNode;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependency;
 use Domain\Tasks\Resolvers\TaskResolver;
-use Domain\Tasks\Support\TaskDependencyGuard;
-use Domain\Tasks\Support\TaskGraphVersion;
 use Spatie\LaravelData\Optional;
 
 /**
  * Builds the graph of a plan's tasks from the waits the task readers already use: the direct waits of those tasks,
  * kept when both ends are in the plan, and each task's own permission to change its waits.
  */
-final readonly class TaskGraphQuery implements TaskGraphResolverContract
+final readonly class TaskGraphSource implements TaskGraphResolverContract
 {
     public function __construct(
         private TaskVisibility $visibility,
@@ -39,8 +37,8 @@ final readonly class TaskGraphQuery implements TaskGraphResolverContract
 
         $edges = array_map(fn (TaskDependency $wait) => self::edgeOf($wait, $tasks), $waits);
 
-        $taskNodes = array_map(fn (Task $task) => $this->nodeOf($task), $tasks);
-        $nodes = array_values($taskNodes);
+        $taskNodes = $found->map(fn (Task $task) => $this->nodeOf($task));
+        $nodes = [...$taskNodes->values()];
 
         return TaskGraph::from(
             [

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Tasks\Repositories;
 
 use App\Actors\Contracts\CurrentActor;
+use App\Assignments\Contracts\AssignedIdSource;
 use App\Assignments\Contracts\AssigneeSource;
-use App\Assignments\Contracts\AssignmentQuery;
 use App\Assignments\Contracts\AssignmentRepository;
 use App\Assignments\Contracts\AssignmentTransaction;
 use App\Shell\Enums\ReadView;
@@ -49,7 +49,7 @@ final readonly class TaskRepository implements TaskResolverContract
 
         private CurrentActor $actors,
         private AssigneeSource $assignees,
-        private AssignmentQuery $assignments,
+        private AssignedIdSource $assignments,
         private TaskVisibility $visibility,
         private AssignmentTransaction $transaction,
         private AssignmentRepository $heldAssignments,

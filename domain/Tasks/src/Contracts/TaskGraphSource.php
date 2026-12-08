@@ -10,7 +10,7 @@ use Domain\Tasks\Exceptions\TaskMissing;
 /**
  * The graph of some tasks and the waits among them, for the caller: every task must be one they may read.
  */
-interface TaskGraphQuery
+interface TaskGraphSource
 {
     /**
      * @param  list<string>  $taskIds  the tasks of the plan

@@ -10,7 +10,7 @@ use App\States\Inspection\Data\StackInspection;
 /**
  * What other Core areas use of the Hooks area's StackInspectionQuery.
  */
-interface StackInspectionQuery
+interface StackInspector
 {
     /**
      * The stack of the target as the inspector shows it.

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Assignments\Storage;
 
-use App\Assignments\Contracts\AssignmentQuery as AssignmentQueryContract;
+use App\Assignments\Contracts\AssignedIdSource as AssignedIdSourceContract;
 use App\Assignments\Contracts\SharedHolderQuery;
 use App\Records\Models\AssignmentRecord;
 use App\Support\Assign\AssigneeIdentity;
@@ -14,7 +14,7 @@ use Illuminate\Contracts\Database\Query\Builder;
  * The assigned record ids as fresh subqueries on the assignments model, each selecting record_id only, for a domain
  * query on the same connection to filter by. Nothing here runs them.
  */
-final readonly class AssignmentQuery implements AssignmentQueryContract
+final readonly class AssignedIdSource implements AssignedIdSourceContract
 {
     public function __construct(private SharedHolderQuery $shared) {}
 

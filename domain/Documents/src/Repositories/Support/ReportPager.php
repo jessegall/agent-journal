@@ -11,7 +11,7 @@ use App\Mcp\Support\McpReadContinuation;
 use App\Mcp\Support\ToolArgumentSet;
 use App\Support\Data\RecordIdentity;
 use App\Support\MarkdownText;
-use Domain\Documents\Contracts\Reports\ReportReader as ReportReaderContract;
+use Domain\Documents\Contracts\Reports\ReportPager as ReportPagerContract;
 use Domain\Documents\Data\ReportReadCard;
 use Domain\Documents\Enums\PublicationView;
 use Domain\Documents\Models\Report;
@@ -19,7 +19,7 @@ use Domain\Documents\Resolvers\PublishedReportResolver;
 use Domain\Documents\Support\Mcp\PublicationChunker;
 use Domain\Documents\Support\Mcp\PublicationPageReader;
 
-final readonly class ReportReader implements ReportReaderContract
+final readonly class ReportPager implements ReportPagerContract
 {
     public const string TOOL = 'reports_read';
 

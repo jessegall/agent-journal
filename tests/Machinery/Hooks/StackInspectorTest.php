@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Hooks;
 
-use App\States\StackInspectionQuery;
+use App\States\StackInspector;
 use Tests\Fixtures\Hooks\ScriptedState;
 use Tests\Fixtures\Hooks\SubjectId;
 use Tests\Support\CommittedHookStack;
@@ -12,8 +12,8 @@ use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\TestId;
 use Tests\TestCase;
 
-#[TestsMachinery(StackInspectionQuery::class)]
-final class StackInspectionQueryTest extends TestCase
+#[TestsMachinery(StackInspector::class)]
+final class StackInspectorTest extends TestCase
 {
     use CommittedHookStack;
 

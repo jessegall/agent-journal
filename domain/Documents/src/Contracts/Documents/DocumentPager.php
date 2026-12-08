@@ -7,7 +7,7 @@ namespace Domain\Documents\Contracts\Documents;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArgumentSet;
 
-interface DocumentReader
+interface DocumentPager
 {
     /**
      * The document as a tool answer, in the part the arguments ask for.

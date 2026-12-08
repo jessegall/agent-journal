@@ -27,7 +27,7 @@ use Illuminate\Support\Collection;
 /**
  * Reads profiles from their stored revisions: the current revision of a profile that is not retired.
  */
-final readonly class StoredAgentProfileReader implements AgentProfileReader, ProfileScriptReader, ProfileSettingsReader
+final readonly class StoredAgentProfileSource implements AgentProfileReader, ProfileScriptReader, ProfileSettingsReader
 {
     public function snapshotFor(StartProfileKey $key): ProfileSnapshot
     {
@@ -83,7 +83,9 @@ final readonly class StoredAgentProfileReader implements AgentProfileReader, Pro
         return $this->revisionAt($key, $revision)->message_work ?? ReaderAction::Participate;
     }
 
-    /** @return array<string, SkillAccess> */
+    /**
+     * @return array<string, SkillAccess>
+     */
     public function skillAccesses(StartProfileKey $key): array
     {
         $profile = KeyedProfileResolver::withKey($key)->resolve();
@@ -91,7 +93,9 @@ final readonly class StoredAgentProfileReader implements AgentProfileReader, Pro
         return $profile->skillAccessByKey();
     }
 
-    /** @return list<SkillAccessesOfProfile> */
+    /**
+     * @return list<SkillAccessesOfProfile>
+     */
     public function skillChoices(): array
     {
         $profiles = ListedProfileResolver::all()->resolve();
@@ -107,7 +111,9 @@ final readonly class StoredAgentProfileReader implements AgentProfileReader, Pro
         return new SkillAccessesOfProfile($resource, $profile->skillAccessByKey());
     }
 
-    /** @return list<ProfileResource> */
+    /**
+     * @return list<ProfileResource>
+     */
     public function currentProfiles(): array
     {
         $profiles = CurrentProfileResolver::all()->resolve();
@@ -116,7 +122,9 @@ final readonly class StoredAgentProfileReader implements AgentProfileReader, Pro
         return [...$resources];
     }
 
-    /** @return Collection<int, ProfileResource> */
+    /**
+     * @return Collection<int, ProfileResource>
+     */
     public function startableMainProfiles(): Collection
     {
         $profiles = CurrentProfileResolver::all()->resolve();

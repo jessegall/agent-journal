@@ -40,9 +40,10 @@ final readonly class RunNotificationTargetQuery implements NotificationTargetQue
 
     private function linkOf(RunOutcomeSummaryData $summary): NotificationLink
     {
-        $address = $this->pages->addressOf(self::OUTCOME_PAGE, ['run' => $summary->runId]);
+        $arguments = ['run' => $summary->runId];
+        $title = $summary->label;
 
-        return new NotificationLink($summary->label, $address, $summary->projectId);
+        return NotificationLink::toPage($this->pages, self::OUTCOME_PAGE, $arguments, $title, $summary->projectId);
     }
 
     public function disclosesMissing(): bool

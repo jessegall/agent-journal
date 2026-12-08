@@ -6,7 +6,7 @@ namespace Domain\Plans\Support\Plan;
 
 use App\Actors\Contracts\CurrentActor;
 use Domain\Plans\Models\Plan;
-use Domain\Tasks\Contracts\TaskGraphQuery;
+use Domain\Tasks\Contracts\TaskGraphSource;
 use Domain\Tasks\Data\TaskGraphEdge;
 use Domain\Tasks\Dtos\TaskDependencyPair;
 
@@ -18,7 +18,7 @@ final readonly class PlanGraphEditor
 {
     public function __construct(
 
-        private TaskGraphQuery $graphs,
+        private TaskGraphSource $graphs,
         private PlanWaitSuggester $suggester,
         private PlanGraphCache $changes,
         private CurrentActor $actors,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications\Dtos;
 
+use App\Http\Navigation\Contracts\DeclaredPageCatalogue;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
@@ -18,4 +19,21 @@ final class NotificationLink extends Dto
         #[Ulid]
         public readonly string|null $projectId = null,
     ) {}
+
+    /**
+     * A link to a declared page of the journal, under the title the notification shows.
+     *
+     * @param  array<string, string>  $arguments
+     */
+    public static function toPage(
+        DeclaredPageCatalogue $pages,
+        string $page,
+        array $arguments,
+        string $title,
+        string|null $projectId = null,
+    ): self {
+        $url = $pages->addressOf($page, $arguments);
+
+        return new self($title, $url, $projectId);
+    }
 }

@@ -8,9 +8,9 @@ use App\Access\Contracts\ReadGrant;
 use App\Mcp\Contracts\JobPermissionReader;
 use App\Mcp\Exceptions\ToolArgumentInvalid;
 use App\Support\Reads\Data\ReadRequest;
-use Domain\Documents\Contracts\Documents\DocumentReader as DocumentReaderContract;
+use Domain\Documents\Contracts\Documents\DocumentPager as DocumentPagerContract;
 use Domain\Documents\Mcp\Tools\ReadDocumentTool;
-use Domain\Documents\Repositories\Support\DocumentReader;
+use Domain\Documents\Repositories\Support\DocumentPager;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -25,7 +25,7 @@ use Laravel\Mcp\Support\UriTemplate;
 final class DocumentRevisionResource extends PublicationResource implements HasUriTemplate
 {
     public function __construct(
-        private readonly DocumentReaderContract $documents,
+        private readonly DocumentPagerContract $documents,
         private readonly ReadGrant $reads,
     ) {}
 
@@ -50,9 +50,9 @@ final class DocumentRevisionResource extends PublicationResource implements HasU
             throw ToolArgumentInvalid::for('revision', 'a positive revision number');
         }
 
-        $this->reads->assertAllowed(new ReadRequest(DocumentReader::TOOL));
+        $this->reads->assertAllowed(new ReadRequest(DocumentPager::TOOL));
 
-        $page = $this->documents->document($id, $this->bodyArguments($request, DocumentReader::TOOL, $revision));
+        $page = $this->documents->document($id, $this->bodyArguments($request, DocumentPager::TOOL, $revision));
 
         return $this->markdown(
             $page,

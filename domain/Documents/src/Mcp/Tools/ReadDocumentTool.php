@@ -6,7 +6,7 @@ namespace Domain\Documents\Mcp\Tools;
 
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArgumentSet;
-use Domain\Documents\Contracts\Documents\DocumentReader;
+use Domain\Documents\Contracts\Documents\DocumentPager;
 use Domain\Documents\Enums\PublicationView;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -18,7 +18,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[Description('Read a document summary, body range, revisions or comments.')]
 final class ReadDocumentTool extends PublicationReadTool
 {
-    public function __construct(private readonly DocumentReader $documents) {}
+    public function __construct(private readonly DocumentPager $documents) {}
 
     public function schema(JsonSchema $schema): array
     {

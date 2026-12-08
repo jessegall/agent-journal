@@ -43,7 +43,6 @@ use Domain\Chat\Http\Support\ChatOfAgent;
 use Domain\Chat\Http\Support\ScriptEditorChatPanel;
 use Domain\Chat\Listeners\RecordChatMark;
 use Domain\Chat\Models\ActivityMark;
-use Domain\Chat\Queries\QuestionNotificationTargetQuery;
 use Domain\Chat\Support\ChatDepartureService;
 use Domain\Chat\Support\ChatProblemHandoff;
 use Domain\Chat\Support\Docking\ActivityMarkDockableProvider;
@@ -57,6 +56,7 @@ use Domain\Chat\Support\Docking\OutputDockableProvider;
 use Domain\Chat\Support\Docking\RestartDockableProvider;
 use Domain\Chat\Support\Docking\RunDockableProvider;
 use Domain\Chat\Support\Marks\ChatMarkRegistry;
+use Domain\Chat\Support\QuestionNotificationTargetSource;
 use Domain\Chat\Support\RunPresentationCodec;
 use Domain\Chat\Support\ViewerChatResolver;
 use Domain\Chat\Support\Wire\CardEncoder;
@@ -146,7 +146,7 @@ final class ChatServiceProvider extends ServiceProvider
     ): void {
         $members->allowAccesses(GrantRegistry::INBOX_MEMBER, InboxPolicy::class, [AccessType::PinMessages]);
         $routes->open('chat.');
-        $notificationTargets->register(QuestionNotificationKey::target(), QuestionNotificationTargetQuery::class);
+        $notificationTargets->register(QuestionNotificationKey::target(), QuestionNotificationTargetSource::class);
     }
 
     private function registerPages(ChildPageRegistry $children): void

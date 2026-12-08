@@ -13,7 +13,7 @@ use App\Mcp\Support\Text\TextPreview;
 use App\Mcp\Support\ToolArgumentSet;
 use App\Support\Data\RecordIdentity;
 use App\Support\MarkdownText;
-use Domain\Documents\Contracts\Documents\DocumentReader as DocumentReaderContract;
+use Domain\Documents\Contracts\Documents\DocumentPager as DocumentPagerContract;
 use Domain\Documents\Data\DocumentReadCard;
 use Domain\Documents\Enums\PublicationView;
 use Domain\Documents\Models\Document;
@@ -24,7 +24,7 @@ use Domain\Documents\Support\Mcp\PublicationChunker;
 use Domain\Documents\Support\Mcp\PublicationPageReader;
 use Illuminate\Database\Eloquent\Collection;
 
-final readonly class DocumentReader implements DocumentReaderContract
+final readonly class DocumentPager implements DocumentPagerContract
 {
     public const string TOOL = 'documents_read';
 

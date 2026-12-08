@@ -2,21 +2,23 @@
 
 declare(strict_types=1);
 
-namespace Domain\Documents\Queries;
+namespace Domain\Documents\Support;
 
 use App\Actors\ActorReference;
 use App\Http\Navigation\Contracts\DeclaredPageCatalogue;
 use App\Notifications\Contracts\NotificationTargetQuery;
 use App\Notifications\Dtos\NotificationLink;
 use App\Resolvers\Actors\ActorNameResolver;
+use App\Support\ActorNameRegistry;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Resolvers\NumberedReportResolver;
+use Illuminate\Support\Collection;
 
 /**
  * A report-ready notification leads to the report's own page while the reader may read the report: its title as
  * plain text with the name of the subagent that filed it. A report out of sight is never named.
  */
-final readonly class ReportNotificationTargetQuery implements NotificationTargetQuery
+final readonly class ReportNotificationTargetSource implements NotificationTargetQuery
 {
     public const string KEY = 'report';
 
@@ -31,31 +33,43 @@ final readonly class ReportNotificationTargetQuery implements NotificationTarget
         $numbers = self::reportNumbers($ids);
         $reports = NumberedReportResolver::among($numbers)->resolve();
 
-        $creators = $reports->map(
-            fn (Report $report) => ActorReference::fromStored($report->creator_type, $report->creator_id),
-        );
-
-        $actors = [...$creators];
-
-        $filers = ActorNameResolver::of($actors)->resolve();
-
+        $filers = self::filersOf($reports);
         $links = [];
 
         foreach ($reports as $report) {
-            $name = $filers->nameOf(ActorReference::fromStored($report->creator_type, $report->creator_id));
-
-            $title = $name === null ? $report->title : "{$report->title}, from {$name}";
-
-            $url = $this->pages->addressOf(self::REPORT_PAGE, ['report' => (string) $report->number]);
-
-            $links[(string) $report->number] = new NotificationLink(
-                $title,
-                $url,
-                $report->project_id,
-            );
+            $links[(string) $report->number] = $this->linkOf($report, $filers);
         }
 
         return $links;
+    }
+
+    /**
+     * The names of the actors who filed the reports.
+     *
+     * @param  Collection<int, Report>  $reports
+     */
+    private static function filersOf(Collection $reports): ActorNameRegistry
+    {
+        $creators = $reports->map(self::creatorOf(...));
+
+        return ActorNameResolver::of([...$creators])->resolve();
+    }
+
+    private static function creatorOf(Report $report): ActorReference
+    {
+        return ActorReference::fromStored($report->creator_type, $report->creator_id);
+    }
+
+    /**
+     * The link to the report's page, its title naming who filed it when the filer has a name.
+     */
+    private function linkOf(Report $report, ActorNameRegistry $filers): NotificationLink
+    {
+        $name = $filers->nameOf(self::creatorOf($report));
+        $title = $name === null ? $report->title : "{$report->title}, from {$name}";
+        $arguments = ['report' => (string) $report->number];
+
+        return NotificationLink::toPage($this->pages, self::REPORT_PAGE, $arguments, $title, $report->project_id);
     }
 
     public function disclosesMissing(): bool

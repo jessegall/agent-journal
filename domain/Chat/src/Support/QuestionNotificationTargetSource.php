@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Queries;
+namespace Domain\Chat\Support;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Navigation\Contracts\DeclaredPageCatalogue;
@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 /**
  * A question's notification opens the chat of the inbox it was asked in, where its card waits for the answer.
  */
-final readonly class QuestionNotificationTargetQuery implements NotificationTargetQuery
+final readonly class QuestionNotificationTargetSource implements NotificationTargetQuery
 {
     private const string CHAT_PAGE = 'chat.show';
 
@@ -37,12 +37,33 @@ final readonly class QuestionNotificationTargetQuery implements NotificationTarg
 
         $attached = $this->attachedInboxIds($questions);
 
+        return $this->linksOfAttached($questions, $attached);
+    }
+
+    /**
+     * The links of the questions whose inbox the reader is attached to.
+     *
+     * @param  list<QuestionSummary>  $questions
+     * @param  list<string>  $attached
+     * @return array<string, NotificationLink>
+     */
+    private function linksOfAttached(array $questions, array $attached): array
+    {
         $links = [];
 
         foreach ($questions as $question) {
-            if ($this->isAttachedInbox($question, $attached)) {
-                $links[$question->id] = $this->linkOf($question);
+            if (! $this->isAttachedInbox($question, $attached)) {
+                continue;
             }
+
+            $arguments = ['chat' => $question->inboxId];
+            $links[$question->id] = NotificationLink::toPage(
+                $this->pages,
+                self::CHAT_PAGE,
+                $arguments,
+                $question->firstLine,
+                $question->projectId,
+            );
         }
 
         return $links;
@@ -74,14 +95,9 @@ final readonly class QuestionNotificationTargetQuery implements NotificationTarg
         return array_values($attached->modelKeys());
     }
 
-    private function linkOf(QuestionSummary $question): NotificationLink
-    {
-        $url = $this->pages->addressOf(self::CHAT_PAGE, ['chat' => $question->inboxId]);
-
-        return new NotificationLink($question->firstLine, $url, $question->projectId);
-    }
-
-    /** @param  list<string>  $attached */
+    /**
+     * @param  list<string>  $attached
+     */
     private function isAttachedInbox(QuestionSummary $question, array $attached): bool
     {
         return in_array($question->inboxId, $attached, true);

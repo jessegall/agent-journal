@@ -20,9 +20,9 @@ use App\Console\Commands\InstallInboxesCommand;
 use App\Inboxes\Contracts\InboxMemberRouteRegistry;
 use App\Inboxes\InboxAssigneeProvider;
 use App\Inboxes\InboxDestinationProvider;
+use App\Inboxes\InboxSharedHolderSource;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Policies\InboxPolicy;
-use App\Inboxes\SharedHolderQuery;
 use App\Messages\Contracts\MessageReaderPolicy as MessageReaderPolicyContract;
 use App\Messages\Message\MessageParticipantSource;
 use App\Messages\MessageChangeSource;
@@ -94,7 +94,7 @@ final class CommunicationServiceProvider extends ServiceProvider
         $this->app->scoped(MessageParticipantSource::class);
         $this->app->bind(MessageReaderPolicyContract::class, MessageReaderPolicy::class);
         $this->app->scoped(ReaderWorkProfile::class);
-        $this->app->scoped(SharedHoldersContract::class, SharedHolderQuery::class);
+        $this->app->scoped(SharedHoldersContract::class, InboxSharedHolderSource::class);
     }
 
     private function bindDestinationsAndNotifications(): void

@@ -18,11 +18,11 @@ use App\Sessions\Contracts\SessionProvenance;
 use App\Support\ProjectCode;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\CreateReport\CreateReportCommand;
-use Domain\Documents\Contracts\Attachments\AttachmentReader as AttachmentReaderContract;
-use Domain\Documents\Contracts\Documents\DocumentReader as DocumentReaderContract;
+use Domain\Documents\Contracts\Attachments\AttachmentPager as AttachmentPagerContract;
+use Domain\Documents\Contracts\Documents\DocumentPager as DocumentPagerContract;
 use Domain\Documents\Contracts\Documents\DocumentRepository as DocumentResolverContract;
 use Domain\Documents\Contracts\Drafts\DraftRepository as DraftResolverContract;
-use Domain\Documents\Contracts\Reports\ReportReader as ReportReaderContract;
+use Domain\Documents\Contracts\Reports\ReportPager as ReportPagerContract;
 use Domain\Documents\Contracts\Reports\ReportRepository as ReportResolverContract;
 use Domain\Documents\Events\DocumentPublished;
 use Domain\Documents\Http\Layouts\Documents\DocumentShowPageLayout;
@@ -40,16 +40,16 @@ use Domain\Documents\Models\RetainedDraft;
 use Domain\Documents\Models\TextUpload;
 use Domain\Documents\Models\TextUploadChunk;
 use Domain\Documents\Policies\DocumentPolicy;
-use Domain\Documents\Queries\ReportNotificationTargetQuery;
 use Domain\Documents\Repositories\DocumentRepository;
 use Domain\Documents\Repositories\DraftRepository;
 use Domain\Documents\Repositories\ReportRepository;
-use Domain\Documents\Repositories\Support\AttachmentReader;
-use Domain\Documents\Repositories\Support\DocumentReader;
-use Domain\Documents\Repositories\Support\ReportReader;
+use Domain\Documents\Repositories\Support\AttachmentPager;
+use Domain\Documents\Repositories\Support\DocumentPager;
+use Domain\Documents\Repositories\Support\ReportPager;
 use Domain\Documents\Support\DocumentChangeSource;
 use Domain\Documents\Support\DocumentSummaryProvider;
 use Domain\Documents\Support\ReportChangeSource;
+use Domain\Documents\Support\ReportNotificationTargetSource;
 use Domain\Documents\Support\ReportSummaryProvider;
 use Domain\Documents\Support\UploadStore;
 use Illuminate\Console\Scheduling\CallbackEvent;
@@ -68,9 +68,9 @@ final class DocumentsServiceProvider extends ServiceProvider
         $this->app->bind(DocumentResolverContract::class, DocumentRepository::class);
         $this->app->bind(DraftResolverContract::class, DraftRepository::class);
         $this->app->bind(ReportResolverContract::class, ReportRepository::class);
-        $this->app->scoped(AttachmentReaderContract::class, AttachmentReader::class);
-        $this->app->scoped(DocumentReaderContract::class, DocumentReader::class);
-        $this->app->scoped(ReportReaderContract::class, ReportReader::class);
+        $this->app->scoped(AttachmentPagerContract::class, AttachmentPager::class);
+        $this->app->scoped(DocumentPagerContract::class, DocumentPager::class);
+        $this->app->scoped(ReportPagerContract::class, ReportPager::class);
     }
 
     public function boot(
@@ -150,7 +150,7 @@ final class DocumentsServiceProvider extends ServiceProvider
         NotificationTargetRegistryContract $notificationTargets,
         RecordSummaryRegistryContract $summaries,
     ): void {
-        $notificationTargets->register(ReportNotificationTargetQuery::KEY, ReportNotificationTargetQuery::class);
+        $notificationTargets->register(ReportNotificationTargetSource::KEY, ReportNotificationTargetSource::class);
         $summaries->register(Document::linkType(), DocumentSummaryProvider::class);
         $summaries->register(Report::linkType(), ReportSummaryProvider::class);
     }

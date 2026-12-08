@@ -37,7 +37,7 @@ use Domain\Scripts\Support\Keywords\YieldKeyword;
 use Domain\Scripts\Support\Objects\WorkspaceScriptObject;
 use Domain\Scripts\Support\ScriptChecker;
 use Domain\Scripts\Support\ScriptCompilation;
-use Domain\Scripts\Support\ScriptEditorInboxReader;
+use Domain\Scripts\Support\ScriptEditorInboxSource;
 use Domain\Scripts\Support\ScriptKeywordRegistry;
 use Domain\Scripts\Support\ScriptMomentExecution;
 use Domain\Scripts\Support\ScriptObjectRegistry;
@@ -66,7 +66,7 @@ final class ScriptsServiceProvider extends ServiceProvider
         $this->app->bind(ScriptMomentRunner::class, static fn (Container $app) => $app->make(DomainServiceSelection::class)
             ->choose(ScriptsDomain::class, ScriptMomentExecution::class, NoScriptMomentRunner::class));
 
-        $this->app->bind(EditorInboxReader::class, ScriptEditorInboxReader::class);
+        $this->app->bind(EditorInboxReader::class, ScriptEditorInboxSource::class);
         $this->app->bindIf(SessionScriptReader::class, EmptySessionScriptReader::class);
         $this->app->bindIf(ScriptRevisionStatus::class, UnretiredScriptStatus::class);
         $this->callAfterResolving(Schedule::class, $this->scheduleIdleEditors(...));

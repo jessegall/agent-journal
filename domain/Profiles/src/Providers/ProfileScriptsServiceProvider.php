@@ -23,7 +23,7 @@ use Domain\Profiles\ProfilesDomain;
 use Domain\Profiles\Scripts\ProfileScriptRevisionStatus;
 use Domain\Profiles\Scripts\ProfileSessionScriptSource;
 use Domain\Profiles\Scripts\ProfileStopPreparation;
-use Domain\Profiles\Support\StoredAgentProfileReader;
+use Domain\Profiles\Support\StoredAgentProfileSource;
 use Domain\Scripts\Contracts\ScriptRevisionStatus;
 use Domain\Scripts\Contracts\SessionScriptReader;
 use Domain\Scripts\Support\EmptySessionScriptReader;
@@ -36,13 +36,13 @@ final class ProfileScriptsServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bind(ProfileScriptReader::class, StoredAgentProfileReader::class);
+        $this->app->bind(ProfileScriptReader::class, StoredAgentProfileSource::class);
 
         $this->app->bind(AgentProfileReader::class, static fn (Container $app) => $app->make(DomainServiceSelection::class)
-            ->choose(ProfilesDomain::class, StoredAgentProfileReader::class, DefaultAgentProfile::class));
+            ->choose(ProfilesDomain::class, StoredAgentProfileSource::class, DefaultAgentProfile::class));
 
         $this->app->bind(ProfileSettingsReader::class, static fn (Container $app) => $app->make(DomainServiceSelection::class)
-            ->choose(ProfilesDomain::class, StoredAgentProfileReader::class, DefaultProfileSettings::class));
+            ->choose(ProfilesDomain::class, StoredAgentProfileSource::class, DefaultProfileSettings::class));
 
         $this->app->bind(SessionScriptReader::class, static fn (Container $app) => $app->make(DomainServiceSelection::class)
             ->choose(ProfilesDomain::class, ProfileSessionScriptSource::class, EmptySessionScriptReader::class));

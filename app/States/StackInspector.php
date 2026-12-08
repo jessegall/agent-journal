@@ -7,7 +7,7 @@ namespace App\States;
 use App\Drivers\Models\HookCall;
 use App\Resolvers\Exceptions\StackMissing;
 use App\States\Concerns\ReadsTargetStacks;
-use App\States\Contracts\StackInspectionQuery as StackInspectionQueryContract;
+use App\States\Contracts\StackInspector as StackInspectorContract;
 use App\States\Data\StackTarget;
 use App\States\Inspection\Data\InspectedCall;
 use App\States\Inspection\Data\StackInspection;
@@ -16,7 +16,7 @@ use App\States\Inspection\Data\StackInspection;
  * The named read a signed-in user makes of any agent's stack: an explicit authorized query, never the calling agent's
  * own scope.
  */
-final readonly class StackInspectionQuery implements StackInspectionQueryContract
+final readonly class StackInspector implements StackInspectorContract
 {
     use ReadsTargetStacks;
 

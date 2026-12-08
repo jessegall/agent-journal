@@ -14,7 +14,7 @@ use App\Support\Assign\AssigneeIdentity;
 /**
  * An actor shares the work of every inbox it is attached to.
  */
-final readonly class SharedHolderQuery implements SharedHoldersContract
+final readonly class InboxSharedHolderSource implements SharedHoldersContract
 {
     public function __construct(private ActorTypeRegistry $actorTypes) {}
 

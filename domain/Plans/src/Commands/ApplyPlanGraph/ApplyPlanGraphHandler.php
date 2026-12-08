@@ -17,7 +17,7 @@ use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Plans\Support\Plan\PlanGraphCache;
 use Domain\Plans\Support\Plan\PlanGraphEditor;
 use Domain\Tasks\Commands\ApplyTaskDependencies\ApplyTaskDependenciesCommand;
-use Domain\Tasks\Contracts\TaskGraphQuery;
+use Domain\Tasks\Contracts\TaskGraphSource;
 use Generator;
 
 /**
@@ -42,7 +42,7 @@ final readonly class ApplyPlanGraphHandler extends PlanCommandHandler
         // ----------[ Dependencies ]----------
 
         private PlanGraphCache $changes,
-        private TaskGraphQuery $graphs,
+        private TaskGraphSource $graphs,
         private PlanGraphEditor $editor,
 
     ) {}

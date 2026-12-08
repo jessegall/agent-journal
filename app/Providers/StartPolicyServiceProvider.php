@@ -6,7 +6,7 @@ namespace App\Providers;
 
 use App\Access\BuiltInAuthorizationCatalogue;
 use App\Access\CommandAdmissionService;
-use App\Access\CommandPermissionQuery;
+use App\Access\CommandPermissionSource;
 use App\Access\Contracts\GrantRegistry;
 use App\Access\Contracts\OperationNameCatalogue as OperationNamesContract;
 use App\Access\Contracts\PolicyCatalogue;
@@ -80,7 +80,7 @@ final class StartPolicyServiceProvider extends ServiceProvider
     {
         $this->app->bind(CommandAdmissionContract::class, CommandAdmissionService::class);
         $this->app->bind(ReadAdmissionContract::class, ReadAdmission::class);
-        $this->app->scoped(CommandPermissionResolverContract::class, CommandPermissionQuery::class);
+        $this->app->scoped(CommandPermissionResolverContract::class, CommandPermissionSource::class);
         $this->app->bind(OperationNamesContract::class, OperationNameCatalogue::class);
     }
 

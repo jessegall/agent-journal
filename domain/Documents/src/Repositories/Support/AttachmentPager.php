@@ -8,11 +8,11 @@ use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\McpReadContinuation;
 use App\Support\Resolver\Attributes\Resolver;
-use Domain\Documents\Contracts\Attachments\AttachmentReader as AttachmentReaderContract;
+use Domain\Documents\Contracts\Attachments\AttachmentPager as AttachmentPagerContract;
 use Domain\Documents\Resolvers\TextUploadResolver;
 use Domain\Documents\Support\Mcp\PublicationChunker;
 
-final readonly class AttachmentReader implements AttachmentReaderContract
+final readonly class AttachmentPager implements AttachmentPagerContract
 {
     public const string TOOL = 'attachments_read';
 
@@ -32,7 +32,8 @@ final readonly class AttachmentReader implements AttachmentReaderContract
 
     public function attachment(string $id, string|null $continuation = null): ToolResult
     {
-        $upload = $this->upload->sealedWithId($id)->one()->resolve();
+        $sealed = $this->upload->sealedWithId($id);
+        $upload = $sealed->one()->resolve();
 
         $position = $this->position($continuation, $id);
 

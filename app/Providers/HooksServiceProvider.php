@@ -41,7 +41,7 @@ use App\States\AgentState;
 use App\States\CallerStackTargetReader;
 use App\States\Contracts\FrameFactory as FrameFactoryContract;
 use App\States\Contracts\ScriptMomentRunner;
-use App\States\Contracts\StackInspectionQuery as StackInspectionQueryContract;
+use App\States\Contracts\StackInspector as StackInspectorContract;
 use App\States\Contracts\StateBuilder as StateBuilderContract;
 use App\States\Contracts\StateTypeCatalogue as StateTypeCatalogueContract;
 use App\States\Contracts\Work\AgentFocusStore as AgentFocusStoreContract;
@@ -55,7 +55,7 @@ use App\States\FrameFactory;
 use App\States\IncomingWorkRegistry;
 use App\States\NoScriptMomentRunner;
 use App\States\RootState;
-use App\States\StackInspectionQuery;
+use App\States\StackInspector;
 use App\States\StackStatePushService;
 use App\States\StackTransaction;
 use App\States\StartPayloads\SessionStart;
@@ -167,9 +167,9 @@ final class HooksServiceProvider extends ServiceProvider
         }
     }
 
-    private static function expiresWithinRetries(int $hookCallDays, int $retrySeconds): bool
+    private static function expiresWithinRetries(int $callDays, int $retrySeconds): bool
     {
-        return $hookCallDays * 86400 <= $retrySeconds;
+        return $callDays * 86400 <= $retrySeconds;
     }
 
     private static function entryName(mixed $entry): string
@@ -207,7 +207,7 @@ final class HooksServiceProvider extends ServiceProvider
 
     private function bindStateDeclarations(): void
     {
-        $this->app->bind(StackInspectionQueryContract::class, StackInspectionQuery::class);
+        $this->app->bind(StackInspectorContract::class, StackInspector::class);
         $this->app->bind(StackTransactionContract::class, StackTransaction::class);
         $this->app->bind(StateTypeCatalogueContract::class, StateTypeCatalogue::class);
 

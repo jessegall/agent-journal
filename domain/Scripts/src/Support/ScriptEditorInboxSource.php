@@ -26,8 +26,10 @@ use Illuminate\Database\Eloquent\Builder;
 use PhpOption\None;
 use PhpOption\Option;
 
-/** Applies the editor's binding and idle deadline to its conversation. */
-final readonly class ScriptEditorInboxReader implements EditorInboxReader
+/**
+ * Applies the editor's binding and idle deadline to its conversation.
+ */
+final readonly class ScriptEditorInboxSource implements EditorInboxReader
 {
     use InteractsWithBus;
 
@@ -51,7 +53,9 @@ final readonly class ScriptEditorInboxReader implements EditorInboxReader
         return $this->conversation($binding);
     }
 
-    /** @return Option<ScriptEditorBinding> */
+    /**
+     * @return Option<ScriptEditorBinding>
+     */
     private function lockedBindingIn(string $inboxId): Option
     {
         $binding = $this->bindingOfInbox($inboxId);
@@ -97,7 +101,9 @@ final readonly class ScriptEditorInboxReader implements EditorInboxReader
         return $this->activeConversation($found->getOrElse(null));
     }
 
-    /** @return (Closure(string): AfterCommit)|null */
+    /**
+     * @return (Closure(string): AfterCommit)|null
+     */
     public function admitPost(string $inboxId, ActorReference $sender, int|null $saveVersion = null): Closure|null
     {
         $found = $this->lockedBindingIn($inboxId);
@@ -112,8 +118,11 @@ final readonly class ScriptEditorInboxReader implements EditorInboxReader
         return fn (string $messageId): AfterCommit => $this->recordPost($binding, $messageId, $saveVersion);
     }
 
-    private function recordPost(ScriptEditorBinding $binding, string $messageId, int|null $saveVersion = null): AfterCommit
-    {
+    private function recordPost(
+        ScriptEditorBinding $binding,
+        string $messageId,
+        int|null $saveVersion = null,
+    ): AfterCommit {
         $followUp = $this->extendDeadline($binding);
 
         if ($saveVersion !== null) {
@@ -153,7 +162,9 @@ final readonly class ScriptEditorInboxReader implements EditorInboxReader
         return $this->bindingOfInbox($inboxId) instanceof ScriptEditorBinding;
     }
 
-    /** @param JournalBuilder<Message> $messages */
+    /**
+     * @param  JournalBuilder<Message>  $messages
+     */
     public function excludePrivateInboxes(JournalBuilder $messages): void
     {
         $messages->withoutPrivateEditorInbox();
@@ -176,7 +187,9 @@ final readonly class ScriptEditorInboxReader implements EditorInboxReader
         return null;
     }
 
-    /** @phpstan-assert-if-true ScriptEditorBinding $binding */
+    /**
+     * @phpstan-assert-if-true ScriptEditorBinding $binding
+     */
     private function isScriptEditorBinding(mixed $binding): bool
     {
         return $binding instanceof ScriptEditorBinding;

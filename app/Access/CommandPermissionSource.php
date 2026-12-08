@@ -27,7 +27,7 @@ use App\Support\Resolver\Attributes\Resolver;
  * target's live pin, so a caller's rights never widen another agent's ceiling. Revocations limit both. An owner or
  * trusted infrastructure acting without a profile runs under no profile ceiling.
  */
-final readonly class CommandPermissionQuery implements CommandPermissionResolverContract
+final readonly class CommandPermissionSource implements CommandPermissionResolverContract
 {
     public function __construct(
 
@@ -105,7 +105,9 @@ final readonly class CommandPermissionQuery implements CommandPermissionResolver
         return $this->revocation->afterRevocations($granted)->resolve();
     }
 
-    /** @phpstan-assert-if-true StartProfileAuthority $authority */
+    /**
+     * @phpstan-assert-if-true StartProfileAuthority $authority
+     */
     private function isStartProfileAuthority(AuthoritySource $authority): bool
     {
         return $authority instanceof StartProfileAuthority;

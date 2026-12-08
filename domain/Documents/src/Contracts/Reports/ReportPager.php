@@ -7,7 +7,7 @@ namespace Domain\Documents\Contracts\Reports;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArgumentSet;
 
-interface ReportReader
+interface ReportPager
 {
     /**
      * The report as a tool answer, in the part the arguments ask for.

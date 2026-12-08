@@ -6,7 +6,7 @@ namespace Domain\Documents\Contracts\Attachments;
 
 use App\Mcp\Data\ToolResult;
 
-interface AttachmentReader
+interface AttachmentPager
 {
     /**
      * The attachment's text as a tool answer, read on from the continuation when one is given.
