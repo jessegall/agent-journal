@@ -13,7 +13,7 @@ use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Agents\AgentsRequest;
 use App\Http\View\Agents\AgentListItemData;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Agents\NewestRunningSessionResolver;
 use App\States\AgentState;
 use App\States\Contracts\Work\CurrentState;
 use App\States\Data\StackTarget;
@@ -40,7 +40,7 @@ final class AgentRunFactListResolver extends PageDataResolver
         $agent = $this->agentWithSession();
         $resource = $agent->asResource();
         $session = $agent->latestSession?->asResource();
-        $liveSession = AgentSessionResolver::liveResourceFor($resource->id)->resolve();
+        $liveSession = NewestRunningSessionResolver::of($resource->id)->resolve()->getOrElse(null);
         $driverLabel = $this->driverLabelOf($session?->driverKey);
         $project = AgentListItemData::projectOf($agent);
         $parentName = $this->parentNameOf($agent);

@@ -11,7 +11,7 @@ use App\Http\Pages\Agents\Data\AgentPageTargetData;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Agents\AgentsRequest;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Agents\NewestRunningSessionResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -30,7 +30,7 @@ final class AgentPageTargetResolver extends PageDataResolver
     protected function resolveValue(): AgentPageTargetData
     {
         $agent = AgentResolver::one($this->request->targetId())->resolve()->asResource();
-        $liveSession = AgentSessionResolver::liveResourceFor($agent->id)->resolve();
+        $liveSession = NewestRunningSessionResolver::of($agent->id)->resolve()->getOrElse(null);
         $actions = $this->children->actionsOf(AgentShowPageLayout::class, $agent->id);
         $tabs = $this->children->tabsOf(AgentShowPageLayout::class, ['agent' => $agent->id], $agent->id);
 

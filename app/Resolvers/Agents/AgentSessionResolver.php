@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Resolvers\Agents;
 
 use App\Agents\Models\AgentSession;
-use App\Agents\Resources\AgentSessionResource;
 use App\Models\Support\JournalBuilder;
 use App\Resolvers\Agents\Scopes\AgentSessionResolverScopes;
 use App\Sessions\Models\SessionTurn;
@@ -122,30 +121,6 @@ class AgentSessionResolver extends ModelResolver
     {
         return $query->running()->ofAccounts($accountIds)->countedByAccount()
             ->pluck('running_count', 'account_id')->map(fn (mixed $count) => (int) $count)->all();
-    }
-
-    /**
-     * The resource of the agent's newest running session; none when it runs none.
-     *
-     * @return AgentSessionResolver<AgentSessionResource|null>
-     */
-    public static function liveResourceFor(string $agentId): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readLiveResourceFor($query, $agentId));
-    }
-
-    /**
-     * @param  JournalBuilder<AgentSession>  $query
-     */
-    private static function readLiveResourceFor(JournalBuilder $query, string $agentId): AgentSessionResource|null
-    {
-        $session = $query->runningFor($agentId)->newestFirst()->first();
-
-        if ($session === null) {
-            return null;
-        }
-
-        return $session->asResource();
     }
 
     /**
