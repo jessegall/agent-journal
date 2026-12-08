@@ -417,6 +417,16 @@ final class AgentSession extends JournalModel implements RootModel
         return Accessor::get(fn () => new StackTarget($this->agent_id, $this->id));
     }
 
+    /**
+     * The numbered page the session kept under this id, none when it kept no such page.
+     *
+     * @return Option<RetainedPage>
+     */
+    public function retainedPageOf(string $pageId): Option
+    {
+        return Option::fromValue($this->retainedPages()->find($pageId));
+    }
+
     // ----------[ Relations ]----------
 
     /**

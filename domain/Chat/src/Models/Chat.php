@@ -160,6 +160,16 @@ final class Chat extends Inbox implements RootModel
     }
 
     /**
+     * The chat's mark of this id, none when the chat has no such mark.
+     *
+     * @return Option<ActivityMark>
+     */
+    public function activityMarkOf(string $id): Option
+    {
+        return Option::fromValue($this->marks()->find($id));
+    }
+
+    /**
      * The card the run shows in this chat, none when the run has no card here.
      *
      * @return Option<ProcessCard>

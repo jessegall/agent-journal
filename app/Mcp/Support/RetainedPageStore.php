@@ -10,7 +10,6 @@ use App\Mcp\Models\RetainedPage;
 use App\Resolvers\Agents\AgentSessionResolver;
 use Carbon\CarbonImmutable;
 use Closure;
-use PhpOption\Option;
 
 /**
  * Keeps the ordered references of a numbered page the byte budget shortened, and resolves the omitted ones again under
@@ -59,10 +58,9 @@ final readonly class RetainedPageStore
     private function unexpiredPage(string $pageId): RetainedPage
     {
         $session = AgentSessionResolver::one($this->agent->sessionId)->resolve();
-        $page = $session->retainedPages()->find($pageId);
         $stale = ContinuationStale::expired();
 
-        return Option::fromValue($page)->filterNot($this->isExpired(...))->getOrThrow($stale);
+        return $session->retainedPageOf($pageId)->filterNot($this->isExpired(...))->getOrThrow($stale);
     }
 
     private function isExpired(RetainedPage $page): bool

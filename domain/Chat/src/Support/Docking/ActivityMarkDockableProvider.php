@@ -15,7 +15,6 @@ use Domain\Chat\Models\Chat;
 use Domain\Chat\Resolvers\ChatResolver;
 use Domain\Chat\Support\Cards\ComposedCard;
 use Domain\Chat\Support\Marks\MarkContent;
-use PhpOption\Option;
 
 /**
  * Reads the activity marks an agent's chat shows.
@@ -37,7 +36,7 @@ final readonly class ActivityMarkDockableProvider implements DockableProvider
 
         $cards = [];
 
-        foreach ($chat->marks()->findMany($ids) as $mark) {
+        foreach ($chat->getActivityMarks($ids) as $mark) {
             $docked = new DockedActivityMark($mark, $this->contents);
             $cards[] = new ComposedCard($docked->identifyFor($definition), $docked->composeDockCard($context));
         }
@@ -50,9 +49,8 @@ final readonly class ActivityMarkDockableProvider implements DockableProvider
      */
     private function markOf(DockDefinition $definition, Chat $chat, string $id): ActivityMark
     {
-        $mark = $chat->marks()->find($id);
         $unavailable = DockSourceUnavailable::of($definition->type, $id);
 
-        return Option::fromValue($mark)->getOrThrow($unavailable);
+        return $chat->activityMarkOf($id)->getOrThrow($unavailable);
     }
 }
