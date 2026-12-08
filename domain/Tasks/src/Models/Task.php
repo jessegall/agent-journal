@@ -754,7 +754,7 @@ final class Task extends JournalModel implements
     #[Scope]
     protected function inListedOrder(Builder $query, OrderedRecordIdList $ids): void
     {
-        $query->orderByListedPlace('id', $ids->ids);
+        $query->orderByListPosition('id', $ids->ids);
     }
 
     /**

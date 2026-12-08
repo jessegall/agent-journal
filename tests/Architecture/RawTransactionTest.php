@@ -21,19 +21,19 @@ final class RawTransactionTest extends TestCase
     private const array CALLS = ['transaction', 'beginTransaction', 'commit', 'rollBack', 'transactionLevel'];
 
     /**
-     * The two classes that own the database's transactions and advisory locks.
+     * The two classes that own the database's transactions and advisory locks, and the query machinery that speaks
+     * their SQL for them.
      */
     private const array OWNERS = [
         'app/Bus/Transaction.php',
         'app/Bus/AdvisoryLock.php',
+        'app/Models/Support/ConnectionControl.php',
     ];
 
     /**
      * Places that write such SQL for a reason the owners do not cover, each with that reason.
      */
-    private const array ALLOWED = [
-        'app/States/Engine/Engine/AdvisoryEngineLock.php' => 'the engine\'s lock on its own connection, held for its whole life and checked for loss',
-    ];
+    private const array ALLOWED = [];
 
     public function test_no_code_outside_the_owners_touches_a_transaction_or_its_sql(): void
     {

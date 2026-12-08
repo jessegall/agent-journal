@@ -7,10 +7,10 @@ namespace App\Models\Support;
 use Illuminate\Database\ConnectionInterface;
 
 /**
- * The statements the journal sends a database connection that Eloquent has no words for: lock and statement
- * timeouts, a transaction's isolation, and advisory locks.
+ * The control of a database connection that Eloquent has no words for: its lock and statement timeouts, a
+ * transaction's isolation, and advisory locks, each as the one statement that sets or asks it.
  */
-final class ConnectionStatements
+final class ConnectionControl
 {
     /**
      * Whether the process serving the connection holds a granted advisory lock of the key's two halves.

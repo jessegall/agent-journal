@@ -237,7 +237,7 @@ final class Comment extends JournalModel implements RootModel, Shareable
         }
 
         $query->select(['id', 'created_at'])
-            ->selectPart('body', 1, $characters, 'excerpt')
+            ->selectSubstring('body', 1, $characters, 'excerpt')
             ->with('anchor:comment_id,quote')
             ->limit($count);
     }

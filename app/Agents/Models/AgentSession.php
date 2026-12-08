@@ -674,7 +674,7 @@ final class AgentSession extends JournalModel implements RootModel
     protected function recentOfEachAccount(Builder $query, array $ids, int $limit): void
     {
         $placed = self::query()->ofAccounts($ids)->select('*')
-            ->selectRowNumber('account_place', 'account_id', ['created_at' => 'desc', 'id' => 'desc']);
+            ->selectPositionInGroup('account_place', 'account_id', ['created_at' => 'desc', 'id' => 'desc']);
 
         $query->fromSub($placed, $this->getTable())->where('account_place', '<=', $limit)
             ->orderByDesc('created_at')->orderByDesc('id');

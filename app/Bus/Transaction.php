@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Bus;
 
 use App\Bus\Dtos\TransactionSetup;
-use App\Models\Support\ConnectionStatements;
+use App\Models\Support\ConnectionControl;
 use Closure;
 use Illuminate\Database\Connection;
 use Illuminate\Database\ConnectionInterface;
@@ -78,7 +78,7 @@ final readonly class Transaction
      */
     public function isolation(): string
     {
-        return ConnectionStatements::transactionIsolation($this->databases->connection());
+        return ConnectionControl::transactionIsolation($this->databases->connection());
     }
 
     /**
@@ -86,20 +86,20 @@ final readonly class Transaction
      */
     public function hasLimits(): bool
     {
-        return ConnectionStatements::lockTimeout($this->databases->connection()) !== self::NO_LIMIT;
+        return ConnectionControl::lockTimeout($this->databases->connection()) !== self::NO_LIMIT;
     }
 
     private function apply(ConnectionInterface $connection, TransactionSetup $options): void
     {
         if ($options->isolation->isDefined()) {
             $level = $options->isolation->get()->value;
-            ConnectionStatements::setTransactionIsolation($connection, $level, $options->isReadOnly);
+            ConnectionControl::setTransactionIsolation($connection, $level, $options->isReadOnly);
         }
 
         $lockMilliseconds = $options->lockMilliseconds;
         $statementMilliseconds = $options->statementMilliseconds;
 
-        ConnectionStatements::setTransactionTimeouts($connection, $lockMilliseconds, $statementMilliseconds);
+        ConnectionControl::setTransactionTimeouts($connection, $lockMilliseconds, $statementMilliseconds);
     }
 
     private function runWith(ConnectionInterface $connection, TransactionSetup $options, Closure $work): mixed

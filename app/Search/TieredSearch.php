@@ -564,7 +564,7 @@ final readonly class TieredSearch implements TieredSearchContract
             ->orderBy($source->idColumn)
             ->limit($recordLimit)
             ->select($source->columns)
-            ->selectPart($body->column, $start, self::SEGMENT_CHARACTER_LIMIT, self::SEGMENT)
+            ->selectSubstring($body->column, $start, self::SEGMENT_CHARACTER_LIMIT, self::SEGMENT)
             ->selectLength($body->column, self::LENGTH)
             ->selectLineBreaksBefore($body->column, $start - 1, self::LINES_BEFORE)
             ->get();

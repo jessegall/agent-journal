@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Bus;
 
 use App\Access\Exceptions\StackLockTimedOut;
-use App\Models\Support\ConnectionStatements;
+use App\Models\Support\ConnectionControl;
 use App\Support\StackOperationDeadline;
 use Closure;
 use Illuminate\Database\Connection;
@@ -83,7 +83,7 @@ final readonly class AdvisoryLock
         $connection = $this->databases->connection();
 
         if ($this->transaction->isOpen()) {
-            ConnectionStatements::takeTransactionAdvisoryLock($connection, self::SPACE, $name);
+            ConnectionControl::takeTransactionAdvisoryLock($connection, self::SPACE, $name);
 
             return $work();
         }
@@ -105,10 +105,10 @@ final readonly class AdvisoryLock
      */
     private function takeSessionLock(Connection $connection, string $name, StackOperationDeadline $deadline): void
     {
-        ConnectionStatements::setLockTimeout($connection, $deadline->lockMilliseconds());
+        ConnectionControl::setLockTimeout($connection, $deadline->lockMilliseconds());
 
         try {
-            ConnectionStatements::takeNamedAdvisoryLock($connection, self::SPACE, $name);
+            ConnectionControl::takeNamedAdvisoryLock($connection, self::SPACE, $name);
         } catch (QueryException $failure) {
             if ($failure->getCode() === self::LOCK_NOT_AVAILABLE) {
                 throw StackLockTimedOut::locked($deadline->lockMilliseconds(), $failure);
@@ -116,7 +116,7 @@ final readonly class AdvisoryLock
 
             throw $failure;
         } finally {
-            ConnectionStatements::resetLockTimeout($connection);
+            ConnectionControl::resetLockTimeout($connection);
         }
     }
 
@@ -125,7 +125,7 @@ final readonly class AdvisoryLock
      */
     private function releaseSessionLock(Connection $connection, string $name): void
     {
-        if (! ConnectionStatements::releaseNamedAdvisoryLock($connection, self::SPACE, $name)) {
+        if (! ConnectionControl::releaseNamedAdvisoryLock($connection, self::SPACE, $name)) {
             $connection->disconnect();
         }
     }

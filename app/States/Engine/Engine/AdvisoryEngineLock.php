@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States\Engine\Engine;
 
-use App\Models\Support\ConnectionStatements;
+use App\Models\Support\ConnectionControl;
 use App\States\Engine\Exceptions\EngineConnectionLost;
 use Closure;
 use Illuminate\Database\Connection;
@@ -45,8 +45,8 @@ final class AdvisoryEngineLock
     private function acquire(): void
     {
         $connection = $this->connection();
-        ConnectionStatements::takeAdvisoryLock($connection, $this->settings->lockKey);
-        $this->ownerBackendId = ConnectionStatements::backendId($connection);
+        ConnectionControl::takeAdvisoryLock($connection, $this->settings->lockKey);
+        $this->ownerBackendId = ConnectionControl::backendId($connection);
     }
 
     public function isHeld(): bool
@@ -59,7 +59,7 @@ final class AdvisoryEngineLock
             $connection = $this->connection();
             $lockKey = $this->settings->lockKey;
 
-            return ConnectionStatements::holdsAdvisoryLock($connection, $this->ownerBackendId, $lockKey);
+            return ConnectionControl::holdsAdvisoryLock($connection, $this->ownerBackendId, $lockKey);
         } catch (EngineConnectionLost) {
             // A lost session has lost its lock with it; the next query on the connection fails the same way.
             $this->ownerBackendId = null;
@@ -74,7 +74,7 @@ final class AdvisoryEngineLock
             return;
         }
 
-        ConnectionStatements::releaseAdvisoryLock($this->connection(), $this->settings->lockKey);
+        ConnectionControl::releaseAdvisoryLock($this->connection(), $this->settings->lockKey);
         $this->ownerBackendId = null;
     }
 

@@ -15,7 +15,7 @@ trait BuildsSqlExpressions
      *
      * @param  array<string, 'asc'|'desc'>  $order  each column with its direction
      */
-    public function selectRowNumber(string $alias, string $partitionBy, array $order): static
+    public function selectPositionInGroup(string $alias, string $partitionBy, array $order): static
     {
         $orderings = [];
 
@@ -63,7 +63,7 @@ trait BuildsSqlExpressions
     /**
      * Adds the part of the text column that starts at the character given, counted from 1.
      */
-    public function selectPart(string $column, int $start, int $characters, string $alias): static
+    public function selectSubstring(string $column, int $start, int $characters, string $alias): static
     {
         return $this->selectRaw("substr({$column}, ?, ?) as {$alias}", [$start, $characters]);
     }
@@ -112,8 +112,10 @@ trait BuildsSqlExpressions
         $bindings = [];
 
         foreach ($matches as $match) {
-            $columns = array_map(static fn (string $column) => "{$column} = ?", array_keys($match));
-            $conditions[] = '('.implode(' and ', $columns).')';
+            $matchedColumns = array_keys($match);
+            $columns = array_map(static fn (string $column) => "{$column} = ?", $matchedColumns);
+            $condition = implode(' and ', $columns);
+            $conditions[] = "({$condition})";
             array_push($bindings, ...array_values($match));
         }
 
@@ -155,17 +157,18 @@ trait BuildsSqlExpressions
     }
 
     /**
-     * Orders the rows by the place their column's value has in the list.
+     * Orders the rows by the position their column's value has in the list.
      *
      * @param  list<string>  $values
      */
-    public function orderByListedPlace(string $column, array $values): static
+    public function orderByListPosition(string $column, array $values): static
     {
-        $cases = implode(' ', array_fill(0, count($values), 'when ? then cast(? as integer)'));
+        $caseClauses = array_fill(0, count($values), 'when ? then cast(? as integer)');
+        $cases = implode(' ', $caseClauses);
         $bindings = [];
 
-        foreach ($values as $place => $value) {
-            array_push($bindings, $value, $place);
+        foreach ($values as $position => $value) {
+            array_push($bindings, $value, $position);
         }
 
         return $this->orderByRaw("case {$column} {$cases} end", $bindings);
@@ -177,5 +180,18 @@ trait BuildsSqlExpressions
     public function orderByDescNullsLast(string $column): static
     {
         return $this->orderByRaw("{$column} desc nulls last");
+    }
+
+    /**
+     * Keeps the rows whose column holds the highest value among the rows of their group with a value in it.
+     */
+    public function whereHighestInGroup(string $column, string $groupColumn): static
+    {
+        $table = $this->getModel()->getTable();
+
+        return $this->whereRaw(
+            "{$column} = (select max(others.{$column}) from {$table} as others"
+            ." where others.{$groupColumn} = {$table}.{$groupColumn} and others.{$column} is not null)",
+        );
     }
 }
