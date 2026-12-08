@@ -1,7 +1,7 @@
 # Handoff: plan 107 "doc 259 remainders"
 
-Read this whole file first. Then make a memory of how to continue (see the last section), and delete this file
-in a commit of its own.
+Read this whole file first, then make a memory of how to continue (see the last section). Keep this file until
+every task of plan 107 is done; only then delete it, in a commit of its own.
 
 ## What this is
 
@@ -53,10 +53,10 @@ Read the plan with `journal plan show 107` and a task with `journal task show <n
 - If Docker is down, run `orb start`.
 - Read a command's stored output with `journal output read <n>`, never by running it again.
 
-## Make a memory, then delete this file
+## Make a memory now, delete this file when the plan is done
 
 1. Run `journal memory make --weight 9 "<how to continue>"` (400 characters at most). Say: plan 107 holds what is
    left of doc 259, one rule per task, no task waits on another, test once per 50 changes, no selection resolvers
    outside Http, one resolver per root model.
-2. Delete this file: `git rm HANDOFF.md`, and commit it with a message that says the handoff was read and kept as a
-   memory.
+2. Keep this file while the plan runs. When every task of plan 107 is done (`journal plan show 107`), delete it with
+   `git rm HANDOFF.md` and commit that on its own, with a message saying plan 107 is finished.
