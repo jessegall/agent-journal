@@ -104,6 +104,7 @@ $exitCode = (int) run(
         'test',
         '--parallel',
         "--processes={$processes}",
+        ...PARALLEL_RUNNER_OPTIONS,
         "--configuration={$configuration}",
         "--filter={$selection->filter()}",
     ],

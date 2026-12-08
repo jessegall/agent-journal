@@ -167,7 +167,7 @@
             "@php artisan config:clear --ansi",
             "@lint:check",
             "@types:check",
-            "@php artisan test --parallel --recreate-databases"
+            "@php artisan test --parallel --recreate-databases --runner=Tests\\\\Support\\\\Parallel\\\\CrashTolerantParallelRunner --max-batch-size=100"
         ],
         "test:wire": [
             "Composer\\Config::disableProcessTimeout",

@@ -10,6 +10,13 @@ const DEFAULT_PROCESSES = 8;
 // The tests one worker takes before the run starts another.
 const TESTS_PER_PROCESS = 25;
 
+// The runner that fails a crashed worker's tests and goes on; a worker restarts after this many tests, so a crash loses
+// the results of at most so many.
+const PARALLEL_RUNNER_OPTIONS = [
+    '--runner=Tests\\Support\\Parallel\\CrashTolerantParallelRunner',
+    '--max-batch-size=100',
+];
+
 /**
  * Runs a command in the given environment: its output answered when kept, otherwise shown as it comes and its exit
  * code answered.

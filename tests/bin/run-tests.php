@@ -22,7 +22,7 @@ $paths = array_values(array_filter($arguments, fn (string $argument) => ! str_st
 $options = array_values(array_filter($arguments, fn (string $argument) => str_starts_with($argument, '-')));
 $processes = processesFor($root, $options, $paths);
 $otherOptions = array_values(array_filter($options, fn (string $option) => ! str_starts_with($option, '--processes=')));
-$command = ['php', 'artisan', 'test', '--parallel', "--processes={$processes}", ...$otherOptions];
+$command = ['php', 'artisan', 'test', '--parallel', "--processes={$processes}", ...PARALLEL_RUNNER_OPTIONS, ...$otherOptions];
 $heldDatabases = prepareWorkerDatabases($root, $environment, $processes);
 
 if (count($paths) <= 1) {

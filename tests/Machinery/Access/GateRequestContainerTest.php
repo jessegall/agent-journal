@@ -24,7 +24,7 @@ final class GateRequestContainerTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_the_gate_answers_for_the_actor_of_the_request_container(): void
+    public function test_the_gate_decides_for_the_actor_of_the_request_container(): void
     {
         $owner = $this->journal->owner()->ownerUser();
         $gate = $this->app->make(Gate::class);
@@ -33,7 +33,7 @@ final class GateRequestContainerTest extends TestCase
         Container::setInstance($request);
 
         try {
-            $answers = $request->make(CurrentActorSetter::class)->within(
+            $decisions = $request->make(CurrentActorSetter::class)->within(
                 ActorReference::of($owner),
                 new OwnerAuthority('the web sign-in'),
                 fn (): array => [
@@ -45,6 +45,6 @@ final class GateRequestContainerTest extends TestCase
             Container::setInstance($this->app);
         }
 
-        $this->assertSame([true, true], $answers);
+        $this->assertSame([true, true], $decisions);
     }
 }
