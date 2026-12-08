@@ -121,7 +121,8 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
             $valid[0],
         ];
 
-        $scoped = new ModelResolverConfiguration($options->lock, $scopes, $options->context);
+        $context = $options->context->orElse(self::emptyEntry());
+        $scoped = new ModelResolverConfiguration($options->lock, $scopes, $context);
 
         return $this->carrying($scoped);
     }
@@ -500,6 +501,18 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
         }
 
         return None::create();
+    }
+
+    /**
+     * The entry of a read made by id, outside any running entry: it gives its narrowings' scopes no value.
+     *
+     * @return Option<ResolverContext>
+     */
+    private static function emptyEntry(): Option
+    {
+        $context = ResolverContext::of([]);
+
+        return Some::create($context);
     }
 
     /**
