@@ -4728,12 +4728,6 @@
         "module": "generated/types/reporting/index.ts"
     },
     {
-        "class": "Domain\\Rules\\Data\\RuleList",
-        "owner": "rules",
-        "symbol": "RuleList",
-        "module": "generated/types/rules/index.ts"
-    },
-    {
         "class": "Domain\\Rules\\Data\\RuleView",
         "owner": "rules",
         "symbol": "RuleView",

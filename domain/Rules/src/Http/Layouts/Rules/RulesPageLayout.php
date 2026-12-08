@@ -11,7 +11,7 @@ use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use Domain\Rules\Http\View\RuleListSearch;
 use Domain\Rules\Models\Rule;
-use Domain\Rules\Repositories\RuleRepository;
+use Domain\Rules\Resolvers\RuleResolver;
 use Illuminate\Database\Eloquent\Builder;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -32,14 +32,6 @@ abstract class RulesPageLayout extends ListPageLayout
     #[Hidden, FromContainer(RuleListSearch::class)]
     public RuleListSearch $search;
 
-    /**
-     * Takes the repository the list of rules is read from.
-     */
-    public function __construct(
-        #[Hidden, FromContainer(RuleRepository::class)]
-        public readonly RuleRepository $ruleItems,
-    ) {}
-
     public function component(): string
     {
         return self::COMPONENT;
@@ -52,7 +44,7 @@ abstract class RulesPageLayout extends ListPageLayout
 
     protected function query(): Builder
     {
-        return $this->ruleItems->query();
+        return Rule::query()->newestFirst();
     }
 
     /**
@@ -80,7 +72,7 @@ abstract class RulesPageLayout extends ListPageLayout
 
     protected function note(): string|null
     {
-        if ($this->ruleItems->isAwaitingReview()) {
+        if (RuleResolver::isAnyAwaitingReview()->resolve()) {
             return null;
         }
 

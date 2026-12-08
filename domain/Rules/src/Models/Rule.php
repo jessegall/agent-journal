@@ -6,6 +6,7 @@ namespace Domain\Rules\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Accessor;
 use App\Models\Support\Concerns\HasNumber;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
@@ -31,6 +32,7 @@ use Domain\Rules\Resources\RuleResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
@@ -42,6 +44,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property RuleStatus $status
  * @property string|null $reason
  * @property string|null $replaces_rule_id
+ * @property-read RuleDetail $details
  * @property string|null $proposer_type
  * @property string|null $proposer_id
  * @property CarbonImmutable|null $created_at
@@ -171,10 +174,12 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned, RootMod
 
     /**
      * The rule as a read shows it, with the number of the rule it replaces, if any.
+     *
+     * @return Attribute<RuleDetail, never>
      */
-    public function details(int|null $replacedNumber = null): RuleDetail
+    protected function details(): Attribute
     {
-        return new RuleDetail($this->asResource(), $replacedNumber);
+        return Accessor::get(fn () => new RuleDetail($this->asResource(), $this->replacedRule?->number));
     }
 
     // ----------[ Asserts ]----------
@@ -298,6 +303,16 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned, RootMod
     protected function remindedOldestFirst(Builder $query): void
     {
         $query->active()->oldestFirst()->select(['id', 'number', 'text']);
+    }
+
+    /**
+     * The rule this one replaces, when it replaces one that is still there.
+     *
+     * @return BelongsTo<self, $this>
+     */
+    public function replacedRule(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'replaces_rule_id');
     }
 
     /**

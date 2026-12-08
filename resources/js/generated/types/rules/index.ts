@@ -1,12 +1,4 @@
 import { ListPageLayoutData, ReaderPage } from '../core';
-export type RuleList = {
-readonly rules: RuleView[],
-readonly page: number,
-readonly lastPage: number,
-readonly total: number,
-readonly selected?: RuleView,
-readonly isSelectionMissing: boolean,
-};
 export type RuleResource = {
 readonly projectId: string | null,
 readonly text: string,

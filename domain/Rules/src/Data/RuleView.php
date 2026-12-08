@@ -6,6 +6,7 @@ namespace Domain\Rules\Data;
 
 use App\Http\Pages\ReaderPage\ReaderPage;
 use Domain\Rules\Enums\RuleStatus;
+use Domain\Rules\Models\Rule;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
@@ -33,4 +34,20 @@ final class RuleView extends Data
         public readonly RuleStatus $status,
         public readonly bool $canReview,
     ) {}
+
+    /**
+     * The rule as one line of the rules page, with whether it can be reviewed now.
+     */
+    public static function of(Rule $rule): self
+    {
+        $resource = $rule->asResource();
+
+        return self::from([
+            'id' => $resource->id,
+            'number' => $resource->number,
+            'text' => $resource->text,
+            'status' => $resource->status,
+            'canReview' => $rule->canBeReviewed(),
+        ]);
+    }
 }

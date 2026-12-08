@@ -8,15 +8,15 @@ use App\Mcp\Contracts\NumberedPageReader as NumberedPageReaderContract;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ListedPage;
 use App\Mcp\Support\ToolArgumentSet;
-use Domain\Rules\Contracts\RuleRepository;
 use Domain\Rules\Dtos\RuleListSelection;
 use Domain\Rules\Enums\RuleStatus;
+use Domain\Rules\Resolvers\RuleResolver;
 
 final readonly class RulesListResult
 {
     public const string TOOL = 'rules_list';
 
-    public function __construct(private RuleRepository $rules, private NumberedPageReaderContract $pages) {}
+    public function __construct(private NumberedPageReaderContract $pages) {}
 
     public function read(ToolArgumentSet $arguments): ToolResult
     {
@@ -41,18 +41,47 @@ final readonly class RulesListResult
 
     private function page(RuleListSelection $filters): ListedPage
     {
-        $page = $this->rules->list($filters);
+        $statuses = self::statusesOf($filters);
+        $total = RuleResolver::countListed($filters->search, $statuses)->resolve();
+        $page = self::pageWithin($filters, $total);
+        $listed = RuleResolver::listedPage($filters->search, $statuses, $page, RuleListSelection::PAGE_SIZE);
         $cards = [];
 
-        foreach ($page->rules as $rule) {
-            $cards[$rule->id] = [
-                'rule_id' => $rule->id,
-                'number' => $rule->number,
-                'status' => $rule->status->value,
-                'preview' => mb_strimwidth($rule->text, 0, 180, '…'),
+        foreach ($listed->many()->resolve() as $rule) {
+            $resource = $rule->asResource();
+            $cards[$resource->id] = [
+                'rule_id' => $resource->id,
+                'number' => $resource->number,
+                'status' => $resource->status->value,
+                'preview' => mb_strimwidth($resource->text, 0, 180, '…'),
             ];
         }
 
-        return new ListedPage($cards, $page->page, RuleListSelection::PAGE_SIZE, $page->total);
+        return new ListedPage($cards, $page, RuleListSelection::PAGE_SIZE, $total);
+    }
+
+    /**
+     * The statuses the filters name: one, or none for every status.
+     *
+     * @return list<RuleStatus>
+     */
+    private static function statusesOf(RuleListSelection $filters): array
+    {
+        if ($filters->status === null) {
+            return [];
+        }
+
+        return [$filters->status];
+    }
+
+    /**
+     * The page the filters ask for, kept between the first and the last page of this many rules.
+     */
+    private static function pageWithin(RuleListSelection $filters, int $total): int
+    {
+        $pageCount = (int) ceil($total / RuleListSelection::PAGE_SIZE);
+        $lastPage = max(1, $pageCount);
+
+        return min(max(1, $filters->page), $lastPage);
     }
 }
