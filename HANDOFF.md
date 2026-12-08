@@ -16,8 +16,10 @@ Read the plan with `journal plan show 107` and a task with `journal task show <n
 
 - No task waits on another, and none is ever blocked (owner 63675, 63683). Every task is marked waits-on-nothing.
   Take any task in any order.
-- Do not run tests while working. Work in batches of 50 changes, then test once (owner 63633, 63642). You may always
-  run an architecture test to see what it still finds (owner 63679).
+- Test once per task, at its end, never while working on it. When a task is done, run its rule's test and
+  `composer test:affected` for the files it changed, then rerun only the failed tests by name until they pass. This
+  replaces the earlier batches of 50. You may always run an architecture test to see what it still finds
+  (owner 63679).
 - Create a new task for new work you find, so the journal does not hand you other work (owner 63676).
 - Do the plan's work yourself or with workers. Each brief is written so that it can be worked on its own.
 
@@ -56,7 +58,7 @@ Read the plan with `journal plan show 107` and a task with `journal task show <n
 ## Make a memory now, delete this file when the plan is done
 
 1. Run `journal memory make --weight 9 "<how to continue>"` (400 characters at most). Say: plan 107 holds what is
-   left of doc 259, one rule per task, no task waits on another, test once per 50 changes, no selection resolvers
+   left of doc 259, one rule per task, no task waits on another, test once at the end of each task, no selection resolvers
    outside Http, one resolver per root model.
 2. Keep this file while the plan runs. When every task of plan 107 is done (`journal plan show 107`), delete it with
    `git rm HANDOFF.md` and commit that on its own, with a message saying plan 107 is finished.
