@@ -10,6 +10,7 @@ use App\Messages\Models\Message;
 use App\Models\Support\BelongsToOneActor;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Events\MessagePinRemoved;
 use Domain\Chat\Models\Concerns\BelongsToChat;
@@ -22,10 +23,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $id
  * @property string $actor_type
  * @property string $actor_id
+ * @property string $chat_id
  * @property string $message_id
  * @property CarbonImmutable $pinned_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read Chat $chat
+ * @property-read Message $message
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */

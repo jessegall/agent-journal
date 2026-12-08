@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\Skills\ConditionTree;
 use App\Skills\Contracts\SkillCondition;
 use App\Skills\Data\Conditions\StoredConditionData;
@@ -38,7 +39,9 @@ use Spatie\LaravelData\DataCollection;
  * @property string|null $source_digest
  * @property string $input_digest
  * @property CarbonImmutable $created_at
- * @property-read mixed $draft
+ * @property-read SkillDraft $draft
+ * @property-read RecordMetadata $record_metadata
+ * @property-read Skill $skill
  *
  * @mixin \Eloquent
  */

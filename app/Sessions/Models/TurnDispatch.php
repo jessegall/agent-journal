@@ -7,6 +7,7 @@ namespace App\Sessions\Models;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Events\TurnDispatchClaimed;
 use App\Sessions\Events\TurnDispatchFinished;
@@ -31,6 +32,8 @@ use Illuminate\Support\Str;
  * @property string|null $claim
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read RecordMetadata $record_metadata
+ * @property-read SessionTurn|null $turn
  *
  * @mixin \Eloquent
  */

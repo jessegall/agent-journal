@@ -10,6 +10,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\Casts\StringValueCast;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\Sessions\Concerns\BelongsToSession;
 use App\Sessions\Contracts\SessionRecord;
 use App\Sessions\Data\ExecutionPolicy;
@@ -32,10 +33,13 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property StopConditionList $stop_conditions
  * @property ExecutionPolicy $execution_policy
  * @property string $policy_digest
- * @property string|null $scratch_identity
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read mixed $policy
+ * @property string|null $scratch_identity
+ * @property int $workspace_generation
+ * @property-read StartPolicy $policy
+ * @property-read RecordMetadata $record_metadata
+ * @property-read AgentSession $session
  *
  * @mixin \Eloquent
  */

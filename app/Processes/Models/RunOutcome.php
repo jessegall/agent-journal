@@ -10,6 +10,7 @@ use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Enums\RunResultSource;
 use App\Processes\Events\RunOutcomeRecorded;
 use App\Processes\Resources\RunOutcomeResource;
+use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -25,6 +26,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $version
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read RecordMetadata $record_metadata
+ * @property-read ProcessRun $run
  *
  * @mixin \Eloquent
  */

@@ -10,6 +10,7 @@ use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\Shell\Data\ShellClassSet;
 use App\Shell\Data\ShellPattern;
 use App\Shell\Data\ShellPatternSet;
@@ -31,6 +32,7 @@ use Spatie\LaravelData\DataCollection;
  * @property CarbonImmutable $revoked_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */

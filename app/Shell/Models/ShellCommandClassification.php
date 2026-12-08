@@ -13,6 +13,7 @@ use App\Models\Support\Project\ProjectMembership;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Models\Project;
 use App\Records\Concerns\RaisesEvents;
+use App\Records\RecordMetadata;
 use App\Shell\Data\ReaderDefinition;
 use App\Shell\Enums\ShellCommandGroup;
 use App\Shell\Events\ShellCommandClassified;
@@ -32,9 +33,11 @@ use Illuminate\Database\Eloquent\Builder;
  * @property ShellCommandGroup $group
  * @property string $actor_type
  * @property string $actor_id
- * @property ReaderDefinition|null $reader
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property ReaderDefinition|null $reader
+ * @property-read Project|null $project
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */

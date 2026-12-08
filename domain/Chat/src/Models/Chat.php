@@ -8,11 +8,16 @@ use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Inboxes\Models\Inbox;
+use App\Inboxes\Models\InboxMember;
+use App\Inboxes\Models\InboxMemberSet;
 use App\Inboxes\Policies\InboxPolicy;
 use App\Messages\Models\Message;
+use App\Messages\Models\Upload;
 use App\Models\Support\Concerns\IsReadOnly;
 use App\Models\Support\Contracts\RootModel;
+use App\Records\RecordMetadata;
 use App\Support\Data\RecordIdentity;
+use Carbon\CarbonImmutable;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Models\Concerns\Api\ChatRelationApi;
 use Domain\Chat\Models\Concerns\HoldsChatEntries;
@@ -30,9 +35,39 @@ use PhpOption\Option;
 /**
  * An inbox seen as a chat: the same record, with the records a chat has of its own, such as the marks shown in it.
  *
- * @property-read Collection<int, ActivityMark> $marks
+ * @property string $id
+ * @property string|null $name
+ * @property string $label
+ * @property bool $forwards_members
+ * @property int $last_message_number
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ * @property bool $is_removing
+ * @property-read Collection<int, InboxMember> $activeMembers
+ * @property-read int|null $active_members_count
+ * @property-read Collection<int, ChatMessage> $chatMessages
+ * @property-read int|null $chat_messages_count
+ * @property-read Collection<int, Agent> $defaultingAgents
+ * @property-read int|null $defaulting_agents_count
+ * @property-read Collection<int, User> $defaultingUsers
+ * @property-read int|null $defaulting_users_count
  * @property-read Collection<int, DockEntry> $dockEntries
- * @property-read Inbox $inbox
+ * @property-read int|null $dock_entries_count
+ * @property-read Inbox|null $inbox
+ * @property-read Collection<int, ActivityMark> $marks
+ * @property-read int|null $marks_count
+ * @property-read InboxMemberSet|null $memberSet
+ * @property-read Collection<int, InboxMember> $members
+ * @property-read int|null $members_count
+ * @property-read Collection<int, Message> $messages
+ * @property-read int|null $messages_count
+ * @property-read Collection<int, MessagePin> $pins
+ * @property-read int|null $pins_count
+ * @property-read RecordMetadata $record_metadata
+ * @property-read Collection<int, Upload> $uploads
+ * @property-read int|null $uploads_count
+ *
+ * @mixin \Eloquent
  */
 #[UsePolicy(InboxPolicy::class)]
 final class Chat extends Inbox implements RootModel

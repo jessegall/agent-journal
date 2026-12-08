@@ -10,6 +10,7 @@ use App\Agents\Resources\AgentFocusResource;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -24,7 +25,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property CarbonImmutable $focused_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read mixed $record
+ * @property-read RecordIdentity $record
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */

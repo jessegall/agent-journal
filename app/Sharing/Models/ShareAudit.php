@@ -10,6 +10,7 @@ use App\Models\Support\Accessor;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalBuilder;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\Sharing\Enums\ShareAuditActor;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Resources\ShareAuditResource;
@@ -29,7 +30,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $actor_id
  * @property string|null $reason_code
  * @property CarbonImmutable $created_at
- * @property-read mixed $entry
+ * @property-read ShareAuditEntry $entry
+ * @property-read RecordMetadata $record_metadata
+ * @property-read Share|null $share
  *
  * @mixin \Eloquent
  */

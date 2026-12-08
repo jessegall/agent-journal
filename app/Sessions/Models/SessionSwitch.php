@@ -11,22 +11,31 @@ use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\Casts\StringValueCast;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\Sessions\Concerns\BelongsToSession;
 use App\Sessions\Contracts\SessionRecord;
 use App\Sessions\Dtos\SessionOptions;
 use App\Sessions\Events\SessionSwitchRemembered;
 use App\Sessions\Resources\SessionSwitchResource;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
+ * @property string $id
  * @property string $session_id
  * @property string $account_id
  * @property DriverKey $driver
  * @property string $model
  * @property string $effort
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ * @property-read Account $account
+ * @property-read SessionOptions $options
+ * @property-read RecordMetadata $record_metadata
+ * @property-read AgentSession $session
  *
  * @mixin \Eloquent
  */

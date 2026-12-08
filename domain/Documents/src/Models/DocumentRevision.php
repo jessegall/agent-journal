@@ -12,6 +12,7 @@ use App\Models\Support\Contracts\LockingModel;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\Numbered;
 use App\Records\Models\NumberGroup;
+use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Data\RevisionCard;
 use Domain\Documents\Data\RevisionView;
@@ -40,8 +41,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $closed_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read mixed $card
+ * @property-read RevisionCard $card
  * @property-read Document $document
+ * @property-read NumberGroup $numberGroup
+ * @property-read PublicationText $publication_text
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */

@@ -8,6 +8,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\Sharing\Enums\GatewayEndpointStatus;
 use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Events\ShareGatewayChanged;
@@ -36,8 +37,29 @@ use PhpOption\Option;
  * @property CarbonImmutable|null $disabled_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read mixed $source_address_rule
- * @property-read mixed $to_configuration
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, ShareGatewayEndpoint> $endpoints
+ * @property-read int|null $endpoints_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Share> $liveShares
+ * @property-read int|null $live_shares_count
+ * @property-read int $next_endpoint_version
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Share> $openShares
+ * @property-read int|null $open_shares_count
+ * @property-read RecordMetadata $record_metadata
+ * @property-read Option<ShareGatewayEndpoint> $running_endpoint
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, ShareGatewayEndpoint> $runningEndpoints
+ * @property-read int|null $running_endpoints_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, ShareGatewayOperation> $shareGatewayOperations
+ * @property-read int|null $share_gateway_operations_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, SharePreview> $sharePreviews
+ * @property-read int|null $share_previews_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Share> $shares
+ * @property-read int|null $shares_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Share> $sharesAwaitingGateway
+ * @property-read int|null $shares_awaiting_gateway_count
+ * @property-read SourceAddressRule $source_address_rule
+ * @property-read GatewayConfiguration $to_configuration
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, ShareGatewayOperation> $unfinishedOpens
+ * @property-read int|null $unfinished_opens_count
  *
  * @mixin \Eloquent
  */

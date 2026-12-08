@@ -16,6 +16,8 @@ use App\Models\Support\JournalModel;
 use App\Models\Support\Project\ProjectMembership;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
+use App\Projects\Models\Project;
+use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -36,6 +38,8 @@ use Illuminate\Database\Eloquent\Model;
  * @property CarbonImmutable $occurred_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read Project|null $project
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */

@@ -19,6 +19,7 @@ use App\Models\Support\Casts\StringValueCast;
 use App\Models\Support\Contracts\EventSource;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -38,18 +39,21 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $address
  * @property string|null $code
  * @property string|null $container_id
+ * @property string|null $refusal
+ * @property CarbonImmutable $expires_at
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ * @property CarbonImmutable|null $cleaned_at
+ * @property CarbonImmutable|null $credentials_pruned_at
  * @property string|null $uid_probe_run_id
  * @property int|null $volume_uid
  * @property string|null $container_run_id
  * @property string|null $observation_digest
- * @property string|null $refusal
- * @property CarbonImmutable $expires_at
- * @property CarbonImmutable|null $cleaned_at
- * @property CarbonImmutable|null $credentials_pruned_at
- * @property CarbonImmutable $created_at
- * @property CarbonImmutable $updated_at
- * @property-read SignInType $type
+ * @property-read RoutineRun|null $containerRun
  * @property-read SignInProgress $progress
+ * @property-read RecordMetadata $record_metadata
+ * @property-read SignInType $type
+ * @property-read RoutineRun|null $uidProbeRun
  *
  * @mixin \Eloquent
  */

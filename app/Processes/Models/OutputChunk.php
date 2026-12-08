@@ -9,6 +9,7 @@ use App\Models\Support\JournalModel;
 use App\Processes\Dtos\CapturedChunk;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Resources\OutputChunkResource;
+use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -27,6 +28,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $storage_path
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read RecordMetadata $record_metadata
+ * @property-read SegmentRun $segmentRun
  *
  * @mixin \Eloquent
  */

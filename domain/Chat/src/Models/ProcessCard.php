@@ -9,6 +9,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Processes\Models\ProcessRun;
+use App\Records\RecordMetadata;
 use App\States\Data\ChangeOrigin;
 use App\States\Data\FactAddress;
 use App\Support\Data\RecordIdentity;
@@ -27,6 +28,10 @@ use Illuminate\Support\Str;
  * @property CarbonImmutable|null $first_visible_at
  * @property RunPresentation|null $presentation
  * @property int $revision
+ * @property-read Inbox $inbox
+ * @property-read RecordMetadata $record_metadata
+ *
+ * @mixin \Eloquent
  */
 final class ProcessCard extends JournalModel implements RootModel
 {

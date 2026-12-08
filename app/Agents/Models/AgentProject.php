@@ -17,6 +17,7 @@ use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
+use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -32,6 +33,11 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property WorkspaceMode $mode
  * @property bool $is_main
  * @property CarbonImmutable $created_at
+ * @property-read Agent $agent
+ * @property-read Project $project
+ * @property-read AgentProjectChoiceData $project_choice
+ * @property-read ProjectFolder|null $readyFolder
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */

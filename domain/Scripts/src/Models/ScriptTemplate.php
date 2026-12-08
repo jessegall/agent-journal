@@ -9,7 +9,9 @@ use App\Mcp\Concerns\Linkable;
 use App\Models\Support\BelongsToOneActor;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\Support\Data\RecordIdentity;
+use Carbon\CarbonImmutable;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Events\ScriptTemplateChanged;
 use Domain\Scripts\Policies\ScriptTemplatePolicy;
@@ -20,9 +22,16 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * @property string $id
+ * @property string $actor_type
+ * @property string $actor_id
  * @property string $name
  * @property string $description
  * @property ScriptSource $script_source
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ * @property-read RecordMetadata $record_metadata
+ *
+ * @mixin \Eloquent
  */
 #[UsePolicy(ScriptTemplatePolicy::class)]
 final class ScriptTemplate extends JournalModel implements RootModel

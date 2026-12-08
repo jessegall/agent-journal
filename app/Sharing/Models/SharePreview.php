@@ -8,6 +8,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\Sharing\Concerns\BelongsToOneRoot;
 use App\Sharing\Events\SharePreviewConsumed;
 use App\Sharing\Exceptions\SharePreviewRefused;
@@ -36,7 +37,9 @@ use Spatie\LaravelData\DataCollection;
  * @property CarbonImmutable|null $consumed_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read mixed $root
+ * @property-read RecordMetadata $record_metadata
+ * @property-read RecordIdentity $root
+ * @property-read ShareGatewayConfiguration $shareGatewayConfiguration
  *
  * @mixin \Eloquent
  */

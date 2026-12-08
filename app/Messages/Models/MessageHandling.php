@@ -10,6 +10,7 @@ use App\Messages\Events\MessageHandlingDelivered;
 use App\Messages\Events\MessageHandlingGranted;
 use App\Messages\Resources\MessageHandlingResource;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -26,6 +27,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $reader_id
  * @property CarbonImmutable $granted_at
  * @property CarbonImmutable|null $delivered_at
+ * @property-read Message $message
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */

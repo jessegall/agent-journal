@@ -13,6 +13,7 @@ use App\Models\Support\Attributes\ReadOnlyRelation;
 use App\Models\Support\Casts\StringValueCast;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\Sessions\Data\ProfileBase;
 use App\Sessions\Exceptions\ProfileMissing;
 use App\Sessions\Support\StartProfileKey;
@@ -29,6 +30,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use PhpOption\Option;
@@ -42,6 +44,17 @@ use PhpOption\Option;
  * @property CarbonImmutable|null $retired_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read ProfileRevision|null $currentRevision
+ * @property-read int $next_revision_number
+ * @property-read RecordMetadata $record_metadata
+ * @property-read Collection<int, ProfileRevisionRetirement> $retirements
+ * @property-read int|null $retirements_count
+ * @property-read Collection<int, ProfileRevision> $revisions
+ * @property-read int|null $revisions_count
+ * @property-read Collection<int, ScriptEditorBinding> $scriptEditorBindings
+ * @property-read int|null $script_editor_bindings_count
+ * @property-read Collection<int, ProfileSkill> $skillAccesses
+ * @property-read int|null $skill_accesses_count
  *
  * @mixin \Eloquent
  */

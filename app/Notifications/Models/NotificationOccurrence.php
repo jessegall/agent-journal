@@ -11,10 +11,12 @@ use App\Notifications\Dtos\NotificationTarget;
 use App\Notifications\Enums\NotificationSourceType;
 use App\Notifications\Models\Concerns\Api\NotificationOccurrenceRelationApi;
 use App\Notifications\Resources\NotificationOccurrenceResource;
+use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -24,6 +26,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $target_key
  * @property string $target_id
  * @property CarbonImmutable|null $created_at
+ * @property-read Collection<int, NotificationReceipt> $notificationReceipts
+ * @property-read int|null $notification_receipts_count
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */

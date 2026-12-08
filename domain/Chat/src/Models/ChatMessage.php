@@ -12,6 +12,7 @@ use App\Messages\Models\Message;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\AuthoredModel;
+use App\Records\RecordMetadata;
 use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Enums\ChatMessageType;
@@ -37,7 +38,9 @@ use PhpOption\Option;
  * @property string $author_id
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read mixed $author
+ * @property-read ActorReference $author
+ * @property-read Inbox $inbox
+ * @property-read RecordMetadata $record_metadata
  * @property-read Model $source
  *
  * @mixin \Eloquent

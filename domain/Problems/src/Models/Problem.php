@@ -10,6 +10,7 @@ use App\Messages\Models\Message;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\Models\Link;
+use App\Records\RecordMetadata;
 use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
 use Domain\Problems\Data\ProblemObservation;
@@ -46,12 +47,13 @@ use PhpOption\Option;
  * @property string|null $recipient_type
  * @property string|null $recipient_id
  * @property string|null $inbox_id
- * @property-read string|null $handoff_message
- * @property-read Collection<int, ProblemIgnore> $ignores
  * @property string|null $handoff_request_id
  * @property int|null $handoff_version
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read Collection<int, ProblemIgnore> $ignores
+ * @property-read int|null $ignores_count
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */

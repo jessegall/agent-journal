@@ -12,6 +12,7 @@ use App\Inboxes\Models\Inbox;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\BelongsToOneActor;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\Sessions\Models\SessionTurn;
 use Carbon\CarbonImmutable;
 use Domain\Scripts\Events\ScriptEditorBindingChanged;
@@ -23,12 +24,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use PhpOption\Option;
 
 /**
- * @property-read Agent $agent
  * @property string $id
- * @property string $source_key
+ * @property string $profile_key
  * @property string $owner_id
- * @property string $actor_type
- * @property string $actor_id
+ * @property string $agent_id
  * @property string $chat_id
  * @property int $generation
  * @property CarbonImmutable $due_at
@@ -36,6 +35,14 @@ use PhpOption\Option;
  * @property CarbonImmutable|null $removed_at
  * @property int|null $save_version
  * @property string|null $save_message_id
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ * @property-read Agent $agent
+ * @property-read Inbox $chat
+ * @property-read User $owner
+ * @property-read RecordMetadata $record_metadata
+ *
+ * @mixin \Eloquent
  */
 final class ScriptEditorBinding extends JournalModel
 {

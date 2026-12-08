@@ -9,6 +9,7 @@ use App\Agents\Models\Agent;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\Support\MarkdownText;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Data\DraftReference;
@@ -41,7 +42,10 @@ use Illuminate\Support\Str;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read Document $document
- * @property-read mixed $holder_label
+ * @property-read DraftBase $draft_base
+ * @property-read non-falsy-string $holder_label
+ * @property-read PublicationText $publication_text
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */

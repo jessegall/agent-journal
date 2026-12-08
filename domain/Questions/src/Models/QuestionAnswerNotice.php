@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Domain\Questions\Events\QuestionAnswerNoticeDelivered;
 use Domain\Questions\Events\QuestionAnswerNoticeWritten;
@@ -24,11 +25,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $recipient_type
  * @property string $recipient_id
  * @property CarbonImmutable|null $delivered_at
- * @property CarbonImmutable|null $read_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read mixed $delivery_key
+ * @property CarbonImmutable|null $read_at
+ * @property-read non-falsy-string $delivery_key
  * @property-read Question $question
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */

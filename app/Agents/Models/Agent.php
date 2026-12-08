@@ -30,6 +30,7 @@ use App\Inboxes\Models\InboxMember;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
+use App\Messages\Models\Message;
 use App\Models\Support\Accessor;
 use App\Models\Support\Casts\StringValueCast;
 use App\Models\Support\Contracts\EventSource;
@@ -43,6 +44,7 @@ use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectWorktree;
+use App\Records\RecordMetadata;
 use App\Sessions\Exceptions\AgentNotAvailable;
 use App\Sessions\Support\StartProfileKey;
 use App\Skills\Models\SkillReadEntry;
@@ -67,32 +69,57 @@ use PhpOption\Option;
 
 /**
  * @property string $id
- * @property int|null $name_number
  * @property string $name
  * @property string|null $project_id
  * @property StartProfileKey $profile_key
- * @property int $workspace_revision
- * @property string|null $parent_agent_id
- * @property-read int $children_count
  * @property int $project_revision
- * @property-read Collection<int, AgentProject> $projectRecords
+ * @property int $workspace_revision
  * @property CarbonImmutable|null $retired_at
- * @property CarbonImmutable|null $deleted_at
  * @property string|null $current_session_id
- * @property string|null $default_inbox_id
- * @property-read AgentSession|null $latestSession
  * @property int $runtime_generation
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property string|null $parent_agent_id
+ * @property string|null $default_inbox_id
  * @property bool|null $dispatch_override
  * @property bool|null $native_dispatch_override
- * @property-read Project|null $project
+ * @property CarbonImmutable|null $deleted_at
+ * @property int|null $name_number
+ * @property-read Collection<int, ActivityEntry> $activityEntries
+ * @property-read int|null $activity_entries_count
+ * @property-read Collection<int, Agent> $children
+ * @property-read int|null $children_count
+ * @property-read Inbox|null $defaultInbox
+ * @property-read AgentFocus|null $focus
  * @property-read Collection<int, InboxMember> $inboxMemberships
  * @property-read int|null $inbox_memberships_count
- * @property-read JournalModel|null $currentScriptEditorBinding
- *
- * @method HasMany<JournalModel, $this> scriptEditorBindings()
- * @method HasOne<JournalModel, $this> currentScriptEditorBinding()
+ * @property-read Collection<int, Message> $inboxMessages
+ * @property-read int|null $inbox_messages_count
+ * @property-read AgentSession|null $latestSession
+ * @property-read AgentSession|null $liveSession
+ * @property-read non-falsy-string $name_with_id
+ * @property-read Collection<int, AgentToolCall> $newest_tool_calls
+ * @property-read AgentRestart|null $openRestart
+ * @property-read Agent|null $parentAgent
+ * @property-read Project|null $project
+ * @property-read Collection<int, AgentProject> $projectRecords
+ * @property-read int|null $project_records_count
+ * @property-read Collection<int, ProjectWorktree> $projectWorktrees
+ * @property-read int|null $project_worktrees_count
+ * @property-read RecordMetadata $record_metadata
+ * @property-read Collection<int, AgentRestart> $restarts
+ * @property-read int|null $restarts_count
+ * @property-read Collection<int, AgentSession> $runningSessions
+ * @property-read int|null $running_sessions_count
+ * @property-read AgentRunningTool|null $runningTool
+ * @property-read Collection<int, SkillReadEntry> $skillReads
+ * @property-read int|null $skill_reads_count
+ * @property-read AgentStartChoice|null $startChoice
+ * @property-read Collection<int, AgentStop> $stops
+ * @property-read int|null $stops_count
+ * @property-read Collection<int, AgentToolCall> $toolCalls
+ * @property-read int|null $tool_calls_count
+ * @property-read Collection<int, AgentToolCall> $tool_calls_past_limit
  *
  * @mixin \Eloquent
  */
@@ -608,6 +635,16 @@ final class Agent extends JournalModel implements
         $this->runningTool?->clear();
     }
 
+    /**
+     * Every inbox membership the agent held, those it left included.
+     *
+     * @return HasMany<InboxMember, $this>
+     */
+    public function inboxMemberships(): HasMany
+    {
+        return $this->hasMany(InboxMember::class, 'actor_id')->ofActorType(self::storedType());
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -710,16 +747,6 @@ final class Agent extends JournalModel implements
         $agent->workspace_revision = 0;
 
         return $agent;
-    }
-
-    /**
-     * Every inbox membership the agent held, those it left included.
-     *
-     * @return HasMany<InboxMember, $this>
-     */
-    public function inboxMemberships(): HasMany
-    {
-        return $this->hasMany(InboxMember::class, 'actor_id')->ofActorType(self::storedType());
     }
 
     #[Override]

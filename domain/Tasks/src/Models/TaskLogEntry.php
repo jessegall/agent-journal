@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\Support\Concerns\OrdersById;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Dtos\TaskLogLine;
@@ -30,7 +31,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $text
  * @property int $sequence
  * @property CarbonImmutable $created_at
- * @property-read mixed $line
+ * @property-read TaskLogLine $line
+ * @property-read RecordMetadata $record_metadata
+ * @property-read Task $task
+ * @property-read TaskRun $taskRun
  *
  * @mixin \Eloquent
  */

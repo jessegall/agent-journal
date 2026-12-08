@@ -8,6 +8,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
 use App\Records\Models\Link;
+use App\Records\RecordMetadata;
 use App\Sharing\Resources\ShareMemberResource;
 use App\Sharing\Support\Share\ConsumedPreview;
 use App\Sharing\Support\Share\Data\ShareSelectedTarget;
@@ -32,7 +33,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $invalidated_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read mixed $target
+ * @property-read Link $link
+ * @property-read RecordMetadata $record_metadata
+ * @property-read Share $share
+ * @property-read RecordIdentity $target
  *
  * @mixin \Eloquent
  */

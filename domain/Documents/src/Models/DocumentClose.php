@@ -8,6 +8,7 @@ use App\Actors\Contracts\Actor;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Data\CloseCard;
 use Domain\Documents\Data\CloseResult;
@@ -37,8 +38,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable $closed_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read mixed $card
- * @property-read mixed $result
+ * @property-read CloseCard $card
+ * @property-read Document $document
+ * @property-read RecordMetadata $record_metadata
+ * @property-read CloseResult $result
  *
  * @mixin \Eloquent
  */

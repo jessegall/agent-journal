@@ -13,6 +13,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Messages\Contracts\MessageParticipant;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\Support\Concerns\OrdersById;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -27,6 +28,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $actor_id
  * @property CarbonImmutable $joined_at
  * @property CarbonImmutable|null $left_at
+ * @property-read ActorReference $actor
+ * @property-read Inbox $inbox
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */

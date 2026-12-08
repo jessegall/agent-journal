@@ -7,6 +7,7 @@ namespace App\Sharing\Models;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\Sharing\Enums\GatewayEndpointStatus;
 use App\Sharing\Events\ShareGatewayEndpointFoundHealthy;
 use App\Sharing\Events\ShareGatewayEndpointMoved;
@@ -29,7 +30,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $last_health_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read mixed $to_gateway_endpoint
+ * @property-read RecordMetadata $record_metadata
+ * @property-read ShareGatewayConfiguration $shareGatewayConfiguration
+ * @property-read GatewayEndpoint $to_gateway_endpoint
  *
  * @mixin \Eloquent
  */

@@ -11,6 +11,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Messages\Enums\ReaderAction;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\Sessions\Data\ProfileBase;
 use App\Sessions\Data\ProfileDriverDefaultSet;
 use App\Sessions\Data\ProfileSnapshot;
@@ -34,9 +35,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $id
  * @property string $profile_id
  * @property int $revision
- * @property ProfileDriverDefaultSet|null $driver_defaults
- * @property string|null $label
- * @property string|null $description
  * @property ProfileBase $base
  * @property string|null $instructions
  * @property ModelTier $preferred_tier
@@ -48,7 +46,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $author_type
  * @property string $author_id
  * @property CarbonImmutable $created_at
- * @property-read mixed $script
+ * @property ProfileDriverDefaultSet|null $driver_defaults
+ * @property string|null $label
+ * @property string|null $description
+ * @property-read Profile $profile
+ * @property-read RecordMetadata $record_metadata
+ * @property-read CompiledSource $script
  *
  * @mixin \Eloquent
  */

@@ -11,9 +11,11 @@ use App\Projects\Events\HostMachineFolderConnected;
 use App\Projects\Events\HostMachineFolderRemoved;
 use App\Projects\Models\Concerns\Api\HostMachineFolderRelationApi;
 use App\Projects\Resources\HostMachineFolderResource;
+use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -23,15 +25,18 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @property string $id
  * @property string $project_id
- * @property-read Project $project
  * @property string $actor_type
  * @property string $actor_id
  * @property string $host_machine_name
  * @property string $path
- * @property string|null $key_digest
  * @property CarbonImmutable|null $removed_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property string|null $key_digest
+ * @property-read Project $project
+ * @property-read RecordMetadata $record_metadata
+ * @property-read Collection<int, ProjectExportAttempt> $reportingAttempts
+ * @property-read int|null $reporting_attempts_count
  *
  * @mixin \Eloquent
  */

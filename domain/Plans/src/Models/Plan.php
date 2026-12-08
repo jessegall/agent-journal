@@ -18,12 +18,14 @@ use App\Models\Support\JournalModel;
 use App\Models\Support\Project\ProjectMembership;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
+use App\Projects\Models\Project;
 use App\Records\Concerns\HasProjectRecordMetadata;
 use App\Records\Concerns\HasRecordDescription;
 use App\Records\Contracts\Numbered;
 use App\Records\Contracts\Shareable;
 use App\Records\Dtos\ShareRelationSet;
 use App\Records\Models\NumberGroup;
+use App\Records\RecordMetadata;
 use App\Records\WorkCard;
 use App\Support\Assign\AssignmentHolder;
 use App\Support\Concerns\OrdersById;
@@ -90,16 +92,25 @@ use PhpOption\Option;
  * @property int $started_tasks
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read Collection<int, Phase> $phases
- * @property-read Collection<int, PhaseTask> $phaseTasks
- * @property-read PlanReviewEdition|null $requestedReview
- * @property-read PlanReviewEdition|null $latestReview
- * @property-read PlanReviewEdition|null $latestApproval
+ * @property-read ActorReference $creator
  * @property-read PlanReviewEdition|null $currentApproval
+ * @property-read PlanReviewEdition|null $latestApproval
+ * @property-read PlanReviewEdition|null $latestReview
+ * @property-read NumberGroup $numberGroup
+ * @property-read Collection<int, PhaseTask> $phaseTasks
+ * @property-read int|null $phase_tasks_count
+ * @property-read Collection<int, Phase> $phases
  * @property-read int|null $phases_count
- * @property-read mixed $progress
- * @property-read mixed $share_card
- * @property-read mixed $share_summary
+ * @property-read PlanProgress $progress
+ * @property-read Project $project
+ * @property-read ProjectRecordMetadata $project_record
+ * @property-read RecordDescription $record_description
+ * @property-read RecordMetadata $record_metadata
+ * @property-read PlanReviewEdition|null $requestedReview
+ * @property-read Collection<int, PlanReviewEdition> $reviewEditions
+ * @property-read int|null $review_editions_count
+ * @property-read ShareRecordCard $share_card
+ * @property-read non-falsy-string $share_summary
  *
  * @method static \Domain\Plans\Database\Factories\PlanFactory factory($count = null, $state = [])
  *

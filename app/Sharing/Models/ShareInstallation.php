@@ -7,6 +7,7 @@ namespace App\Sharing\Models;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\Sharing\Events\ShareInstallationHeld;
 use App\Sharing\Exceptions\GatewayRunStale;
 use App\Sharing\Resources\ShareInstallationResource;
@@ -21,6 +22,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property CarbonImmutable|null $run_lease_ends_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */

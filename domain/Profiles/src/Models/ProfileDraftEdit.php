@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use Domain\Profiles\Dtos\DraftReplacement;
 use Domain\Profiles\Resources\ProfileDraftEditResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -24,7 +25,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $after
  * @property string $author_type
  * @property string $author_id
+ * @property-read ProfileDraft $draft
+ * @property-read RecordMetadata $record_metadata
  * @property-read DraftReplacement $replacement
+ *
+ * @mixin \Eloquent
  */
 final class ProfileDraftEdit extends JournalModel
 {

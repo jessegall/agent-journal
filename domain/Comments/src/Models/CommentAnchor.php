@@ -7,6 +7,7 @@ namespace Domain\Comments\Models;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use Domain\Comments\Data\TextAnchor;
 use Domain\Comments\Enums\TextAnchorType;
 use Domain\Comments\Exceptions\CommentAnchorCorrupt;
@@ -27,7 +28,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $quote
  * @property int|null $start_offset
  * @property int|null $end_offset
+ * @property-read TextAnchor $anchor_text
  * @property-read Comment $comment
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */

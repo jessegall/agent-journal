@@ -7,6 +7,7 @@ namespace App\Agents\Models;
 use App\Agents\Resources\EngineFrameTimeResource;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -19,6 +20,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable $settled_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read RecordMetadata $record_metadata
+ * @property-read AgentStackRecord $stack
  *
  * @mixin \Eloquent
  */

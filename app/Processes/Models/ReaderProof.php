@@ -13,6 +13,8 @@ use App\Processes\Exceptions\RevisionImmutable;
 use App\Processes\Models\Concerns\HasReaderRequest;
 use App\Processes\Resources\ReaderProofResource;
 use App\Projects\Contracts\ProjectOwned;
+use App\Projects\Models\Project;
+use App\Records\RecordMetadata;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\ShellRequest;
 use Carbon\CarbonImmutable;
@@ -31,6 +33,13 @@ use Spatie\LaravelData\DataCollection;
  * @property string $actor_type
  * @property string $actor_id
  * @property CarbonImmutable $created_at
+ * @property-read ActorReference $actor
+ * @property-read Project $project
+ * @property-read RuleProposalRevision $proposalRevision
+ * @property-read ReaderRequest $reader_request
+ * @property-read ReaderRevision $readerRevision
+ * @property-read RecordMetadata $record_metadata
+ * @property-read ShellRequest $shellRequest
  *
  * @mixin \Eloquent
  */

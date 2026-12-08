@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\HasActorColumns;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Domain\Problems\Events\ProblemPreferencesChanged;
 use Domain\Problems\Resources\ProblemIgnoreResource;
@@ -25,6 +26,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $fingerprint
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read Problem $problem
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */

@@ -13,6 +13,7 @@ use App\Messages\Events\MessageRead;
 use App\Messages\Events\MessageReadAgain;
 use App\Messages\Resources\MessageReadEntryResource;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -28,6 +29,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable $read_at
  * @property CarbonImmutable $last_read_at
  * @property-read Message $message
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */

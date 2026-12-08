@@ -7,6 +7,7 @@ namespace Domain\Plans\Models;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Domain\Plans\Enums\PlanReviewStatus;
 use Domain\Plans\Events\PlanReviewEditionApproved;
@@ -35,6 +36,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property bool $is_historical
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read Plan $plan
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */

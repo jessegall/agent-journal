@@ -8,6 +8,7 @@ use App\Agents\Events\AgentStopped;
 use App\Agents\Resources\AgentStopResource;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -22,6 +23,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $session_id
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read Agent $agent
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */

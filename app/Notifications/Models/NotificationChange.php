@@ -8,6 +8,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Models\Support\JournalModel;
 use App\Notifications\Enums\NotificationMutationType;
 use App\Notifications\Resources\NotificationChangeResource;
+use App\Records\RecordMetadata;
 use App\Support\Concerns\OrdersByCreation;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -25,6 +26,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property NotificationMutationType $mutation_type
  * @property int $sequence
  * @property CarbonImmutable|null $created_at
+ * @property-read RecordMetadata $record_metadata
+ * @property-read NotificationScope $scope
  *
  * @mixin \Eloquent
  */

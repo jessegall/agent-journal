@@ -9,6 +9,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\HasActorColumns;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\Skills\Resources\SkillRequestResource;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -25,6 +26,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $skill_revision_id
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read RecordMetadata $record_metadata
+ * @property-read SkillRevision $revision
+ * @property-read Skill $skill
  *
  * @mixin \Eloquent
  */

@@ -13,6 +13,7 @@ use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\Numbered;
 use App\Records\Models\NumberGroup;
+use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Domain\Memory\Enums\MemoryWeightLimit;
 use Domain\Memory\Events\MemoryRevised;
@@ -36,6 +37,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $revision
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read NumberGroup $numberGroup
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */

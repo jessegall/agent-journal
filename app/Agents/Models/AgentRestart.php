@@ -17,6 +17,7 @@ use App\Agents\Resources\AgentRestartResource;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\AuthoredModel;
+use App\Records\RecordMetadata;
 use App\Sessions\Models\SessionTurn;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -36,8 +37,6 @@ use PhpOption\Option;
  * @property string $session_id
  * @property string|null $turn_id
  * @property Collection<int, RestartSetting> $settings
- * @property AgentProjectChangeData|null $project_change
- * @property bool|null $projects_restored
  * @property RestartStage $stage
  * @property CarbonImmutable $requested_at
  * @property CarbonImmutable $kill_due_at
@@ -47,6 +46,12 @@ use PhpOption\Option;
  * @property string|null $failure
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property AgentProjectChangeData|null $project_change
+ * @property bool|null $projects_restored
+ * @property-read Agent $agent
+ * @property-read RecordMetadata $record_metadata
+ * @property-read AgentSession $session
+ * @property-read SessionTurn|null $turn
  *
  * @mixin \Eloquent
  */

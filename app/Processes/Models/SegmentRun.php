@@ -31,6 +31,7 @@ use App\Processes\Exceptions\SegmentTransitionRefused;
 use App\Processes\Models\Concerns\Api\SegmentRunRelationApi;
 use App\Processes\Policies\SegmentRunPolicy;
 use App\Processes\Resources\SegmentRunResource;
+use App\Records\RecordMetadata;
 use App\Shell\Enums\EvidenceSource;
 use App\Shell\Models\EvidenceRead;
 use Carbon\CarbonImmutable;
@@ -71,8 +72,21 @@ use PhpOption\Option;
  * @property-read int|null $assessments_count
  * @property-read Collection<int, OutputChunk> $chunks
  * @property-read int|null $chunks_count
- * @property-read mixed $end
+ * @property-read SegmentEnd $end
+ * @property-read Collection<int, EvidenceRead> $evidenceReads
+ * @property-read int|null $evidence_reads_count
+ * @property-read OutputAssessment|null $latestAssessment
+ * @property-read Option<ReaderPosition> $live_position
+ * @property-read Option<OutputChunk> $newest_chunk
+ * @property-read Option<ReaderPosition> $newest_position
+ * @property-read SegmentRun|null $parentSegmentRun
+ * @property-read Collection<int, ReaderPosition> $positions
+ * @property-read int|null $positions_count
+ * @property-read RecordMetadata $record_metadata
+ * @property-read Collection<int, ResultReceipt> $resultReceipts
+ * @property-read int|null $result_receipts_count
  * @property-read ProcessRun $run
+ * @property-read RunStatus $run_status
  *
  * @mixin \Eloquent
  */

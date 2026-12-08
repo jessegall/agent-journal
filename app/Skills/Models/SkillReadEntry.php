@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Agents\Models\AgentSession;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\Sessions\Concerns\BelongsToSession;
 use App\Sessions\Contracts\SessionRecord;
 use App\Skills\Enums\ReadEvidence;
@@ -32,6 +33,8 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $skill_key
  * @property ReadEvidence $evidence
  * @property CarbonImmutable $read_at
+ * @property-read RecordMetadata $record_metadata
+ * @property-read AgentSession $session
  *
  * @mixin \Eloquent
  */

@@ -13,9 +13,11 @@ use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Models\Support\Project\ProjectMembership;
 use App\Projects\Contracts\ProjectOwned;
+use App\Projects\Models\Project;
 use App\Records\Concerns\HasProjectRecordMetadata;
 use App\Records\Contracts\Numbered;
 use App\Records\Models\NumberGroup;
+use App\Records\RecordMetadata;
 use App\Support\Concerns\OrdersById;
 use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
@@ -50,9 +52,16 @@ use PhpOption\Option;
  * @property int $started_tasks
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read Plan $plan
+ * @property-read Collection<int, PhaseCheck> $checks
+ * @property-read int|null $checks_count
+ * @property-read NumberGroup $numberGroup
  * @property-read Collection<int, PhaseTask> $phaseTasks
- * @property-read mixed $progress
+ * @property-read int|null $phase_tasks_count
+ * @property-read Plan $plan
+ * @property-read PlanProgress $progress
+ * @property-read Project $project
+ * @property-read ProjectRecordMetadata $project_record
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */

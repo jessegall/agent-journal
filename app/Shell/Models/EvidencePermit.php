@@ -11,6 +11,7 @@ use App\Models\Support\Project\ProjectMembership;
 use App\Processes\Models\ProcessRun;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Models\Project;
+use App\Records\RecordMetadata;
 use App\Shell\Data\ShellRule;
 use App\Shell\Dtos\PermitLimit;
 use App\Shell\Dtos\PermittedLine;
@@ -44,6 +45,10 @@ use Spatie\LaravelData\DataCollection;
  * @property DataCollection<int, ShellRule> $candidate_rules
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read ProcessRun|null $processRun
+ * @property-read Project|null $project
+ * @property-read RecordMetadata $record_metadata
+ * @property-read ShellRequest|null $shellRequest
  *
  * @mixin \Eloquent
  */

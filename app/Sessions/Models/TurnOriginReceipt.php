@@ -6,6 +6,7 @@ namespace App\Sessions\Models;
 
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\Sessions\Resources\TurnOriginReceiptResource;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -22,6 +23,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $origin_key
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read RecordMetadata $record_metadata
+ * @property-read SessionTurn $turn
  *
  * @mixin \Eloquent
  */

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\ModelDocs;
 
+use App\Models\Support\Casts\StringValueCast;
 use App\Support\Reflection\Reflector;
 use Barryvdh\LaravelIdeHelper\Console\ModelsCommand;
 use Barryvdh\LaravelIdeHelper\Contracts\ModelHookInterface;
@@ -27,6 +28,8 @@ use Spatie\LaravelData\DataCollection;
 final class CastPropertyType implements ModelHookInterface
 {
     private const string COLLECTION_PREFIX = DataCollection::class.':';
+
+    private const string STRING_VALUE_PREFIX = StringValueCast::class.':';
 
     public function run(ModelsCommand $command, Model $model): void
     {
@@ -55,9 +58,17 @@ final class CastPropertyType implements ModelHookInterface
 
     private function isDataCast(string $cast): bool
     {
-        return $this->isDataCollectionCast($cast) || Reflector::find($cast)
+        return $this->isDataCollectionCast($cast) || $this->isStringValueCast($cast) || Reflector::find($cast)
             ->map(fn (Reflector $type) => $type->implements(BaseData::class))
             ->getOrElse(false);
+    }
+
+    /**
+     * Whether the cast stores a string value class, such as DriverKey, named after the cast.
+     */
+    private function isStringValueCast(string $cast): bool
+    {
+        return str_starts_with($cast, self::STRING_VALUE_PREFIX);
     }
 
     private function isDataCollectionCast(string $cast): bool
@@ -69,6 +80,10 @@ final class CastPropertyType implements ModelHookInterface
     {
         if ($this->isDataCollectionCast($cast)) {
             return '\\'.DataCollection::class.'<int, \\'.substr($cast, strlen(self::COLLECTION_PREFIX)).'>';
+        }
+
+        if ($this->isStringValueCast($cast)) {
+            return '\\'.substr($cast, strlen(self::STRING_VALUE_PREFIX));
         }
 
         return '\\'.$cast;

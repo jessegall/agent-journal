@@ -8,6 +8,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\Skills\Data\GeneratedSkillData;
 use App\Skills\Dtos\GenerationReport;
 use App\Skills\Enums\GenerationStatus;
@@ -30,6 +31,8 @@ use Spatie\LaravelData\DataCollection;
  * @property string|null $error_reason
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read RecordMetadata $record_metadata
+ * @property-read GenerationReport $report
  *
  * @mixin \Eloquent
  */

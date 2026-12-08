@@ -8,6 +8,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Models\Support\JournalModel;
 use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Resources\RunResultConflictResource;
+use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,6 +20,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property RunLogicalResult $kept_result
  * @property RunLogicalResult $offered_result
  * @property CarbonImmutable|null $created_at
+ * @property-read RecordMetadata $record_metadata
+ * @property-read ProcessRun $run
  *
  * @mixin \Eloquent
  */

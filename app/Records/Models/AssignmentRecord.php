@@ -41,7 +41,7 @@ use Illuminate\Database\Eloquent\Relations\MorphPivot;
  * @property string $holder_id
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read mixed $to_assignment
+ * @property-read Assignment $to_assignment
  *
  * @mixin \Eloquent
  */

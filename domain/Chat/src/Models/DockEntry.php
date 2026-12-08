@@ -9,6 +9,7 @@ use App\Inboxes\Models\Inbox;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Events\DockChanged;
@@ -21,6 +22,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 
 /**
  * @property string $id
+ * @property string|null $project_id
+ * @property string $chat_id
  * @property string $dockable_type
  * @property string $dockable_id
  * @property string $presentation
@@ -29,7 +32,9 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property CarbonImmutable $assigned_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read mixed $source
+ * @property-read Chat $chat
+ * @property-read RecordMetadata $record_metadata
+ * @property-read DockIdentity $source
  *
  * @mixin \Eloquent
  */

@@ -6,6 +6,7 @@ namespace App\Sessions\Models;
 
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\Sessions\Dtos\StopConditionResultLine;
 use App\Sessions\Enums\StopConditionResultType;
 use App\Sessions\Resources\StopConditionResultResource;
@@ -31,6 +32,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read StopCheck $attempt
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */

@@ -7,6 +7,7 @@ namespace Domain\Problems\Models;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Domain\Problems\Dtos\ProblemTransition;
 use Domain\Problems\Enums\ProblemTransitionType;
@@ -23,7 +24,8 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string|null $problem_id
  * @property ProblemTransitionType $transition
  * @property string|null $label
- * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable $created_at
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */

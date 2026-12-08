@@ -20,12 +20,14 @@ use App\Models\Support\JournalModel;
 use App\Models\Support\Project\ProjectMembership;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
+use App\Projects\Models\Project;
 use App\Records\Concerns\HasProjectRecordMetadata;
 use App\Records\Concerns\HasRecordDescription;
 use App\Records\Contracts\Commentable;
 use App\Records\Contracts\Numbered;
 use App\Records\Models\AssignmentRecord;
 use App\Records\Models\NumberGroup;
+use App\Records\RecordMetadata;
 use App\Records\WorkCard;
 use App\States\Contracts\Work\Focusable;
 use App\Support\ActorNameRegistry;
@@ -87,9 +89,35 @@ use PhpOption\Option;
  * @property CarbonImmutable|null $updated_at
  * @property string $project_id
  * @property-read AssignmentRecord|null $assignment
+ * @property-read Collection<int, TaskCheck> $checks
+ * @property-read int|null $checks_count
+ * @property-read ActorReference $creator
+ * @property-read Option<TaskRun> $current_run
+ * @property-read Collection<int, TaskDependency> $dependentWaits
+ * @property-read int|null $dependent_waits_count
+ * @property-read Collection<int, TaskHistoryEntry> $historyEntries
+ * @property-read int|null $history_entries_count
+ * @property-read Collection<int, TaskLogEntry> $logEntries
+ * @property-read int|null $log_entries_count
+ * @property-read int $next_history_sequence
+ * @property-read int $next_log_sequence
+ * @property-read NumberGroup $numberGroup
+ * @property-read Collection<int, TaskStartWait> $openStartWaits
+ * @property-read int|null $open_start_waits_count
+ * @property-read Project $project
+ * @property-read ProjectRecordMetadata $project_record
+ * @property-read RecordDescription $record_description
+ * @property-read RecordMetadata $record_metadata
  * @property-read Collection<int, TaskRun> $runs
- * @property-read mixed $state_text
- * @property-read mixed $summary
+ * @property-read int|null $runs_count
+ * @property-read Collection<int, TaskStartWait> $startWaits
+ * @property-read int|null $start_waits_count
+ * @property-read Collection<int, TaskStartWait> $startWaitsForReview
+ * @property-read int|null $start_waits_for_review_count
+ * @property-read string|null $state_text
+ * @property-read TaskSummary $summary
+ * @property-read Collection<int, TaskDependency> $waits
+ * @property-read int|null $waits_count
  *
  * @method static \Domain\Tasks\Database\Factories\TaskFactory factory($count = null, $state = [])
  *

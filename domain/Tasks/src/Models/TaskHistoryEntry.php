@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\Support\Concerns\OrdersById;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Dtos\TaskTransition;
@@ -31,7 +32,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $text
  * @property int $sequence
  * @property CarbonImmutable $created_at
- * @property-read mixed $transition
+ * @property-read RecordMetadata $record_metadata
+ * @property-read Task $task
+ * @property-read TaskRun|null $taskRun
+ * @property-read TaskTransition $transition
  *
  * @mixin \Eloquent
  */

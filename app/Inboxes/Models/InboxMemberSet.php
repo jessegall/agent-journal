@@ -9,6 +9,7 @@ use App\Inboxes\Resources\InboxMemberSetResource;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -19,6 +20,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @property string $member_key
  * @property string $inbox_id
+ * @property-read Inbox $inbox
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */

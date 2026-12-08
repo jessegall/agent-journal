@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\HasActorColumns;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Resources\ProfileSkillResource;
@@ -29,6 +30,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $actor_id
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read Profile $profile
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */

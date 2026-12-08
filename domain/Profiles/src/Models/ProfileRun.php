@@ -11,6 +11,7 @@ use App\Models\Support\Casts\StringValueCast;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\HasActorColumns;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\Sessions\Support\StartProfileKey;
 use App\States\Dtos\WorkReference;
 use App\States\Engine\Dtos\StepOutcome;
@@ -47,6 +48,7 @@ use PhpOption\Some;
  * @property int $sequence
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read RecordMetadata $record_metadata
  * @property-read Collection<int, ProfileStepResult> $results
  * @property-read int|null $results_count
  *

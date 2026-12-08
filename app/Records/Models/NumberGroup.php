@@ -11,12 +11,14 @@ use App\Records\Events\NumberGroupRetired;
 use App\Records\Events\NumberTaken;
 use App\Records\Exceptions\NumberLimitReached;
 use App\Records\Models\Concerns\Api\NumberGroupRelationApi;
+use App\Records\RecordMetadata;
 use App\Records\Resources\NumberGroupResource;
 use App\Sharing\Models\Share;
 use App\Skills\Models\Skill;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -28,6 +30,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable|null $retired_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read RecordMetadata $record_metadata
+ * @property-read Collection<int, Share> $shares
+ * @property-read int|null $shares_count
+ * @property-read Collection<int, Skill> $skills
+ * @property-read int|null $skills_count
  *
  * @mixin \Eloquent
  */

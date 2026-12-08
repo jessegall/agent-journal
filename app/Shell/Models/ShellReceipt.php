@@ -10,6 +10,7 @@ use App\Models\Support\Accessor;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Processes\Data\RecoveryCall;
+use App\Records\RecordMetadata;
 use App\Shell\Enums\ReceiptStatus;
 use App\Shell\Events\CommandReceiptCompleted;
 use App\Shell\Events\CommandReceiptExpired;
@@ -50,7 +51,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property string|null $target
- * @property-read mixed $to_operation
+ * @property-read RecordMetadata $record_metadata
+ * @property-read RecordedWrite $to_operation
  *
  * @mixin \Eloquent
  */

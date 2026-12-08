@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\JournalModel;
 use App\Processes\Dtos\PublishedResult;
+use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Domain\Plans\Resources\PhaseCheckResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -23,6 +24,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $actor_type
  * @property string $actor_id
  * @property CarbonImmutable $recorded_at
+ * @property-read Phase $phase
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */

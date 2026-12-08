@@ -13,6 +13,7 @@ use App\Models\Support\Accessor;
 use App\Models\Support\BelongsToOneActor;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\Support\Concerns\InsertsRecordSets;
 use App\Support\Concerns\OrdersByCreation;
 use Carbon\CarbonImmutable;
@@ -28,7 +29,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property bool $requests_attention
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read string $receipt_key
+ * @property-read non-falsy-string $receipt_key
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */

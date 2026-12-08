@@ -14,6 +14,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -40,6 +41,9 @@ use Spatie\LaravelData\DataCollection;
  * @property string|null $response_body
  * @property bool $is_response_body_cut
  * @property CarbonImmutable $created_at
+ * @property-read RequestLogListItemData $list_item
+ * @property-read RecordMetadata $record_metadata
+ * @property-read RequestLogLine $request_line
  *
  * @mixin \Eloquent
  */

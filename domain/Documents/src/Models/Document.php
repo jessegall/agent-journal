@@ -17,11 +17,13 @@ use App\Models\Support\JournalModel;
 use App\Models\Support\Project\ProjectOrGlobalMembership;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
+use App\Projects\Models\Project;
 use App\Records\Contracts\Commentable;
 use App\Records\Contracts\Numbered;
 use App\Records\Contracts\Shareable;
 use App\Records\Models\NumberGroup;
 use App\Records\Reads\Contracts\TextContent;
+use App\Records\RecordMetadata;
 use App\Support\Concerns\OrdersById;
 use App\Support\ShareRecordCard;
 use App\Support\Text\Dtos\TextVersion;
@@ -54,24 +56,36 @@ use PhpOption\Option;
 
 /**
  * @property string $id
- * @property string|null $project_id
  * @property string $number_group_id
  * @property int $number
+ * @property string|null $project_id
  * @property string $creator_type
  * @property string $creator_id
  * @property AttentionStatus $attention
  * @property string|null $current_revision_id
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read mixed $card
+ * @property-read PublicationCard $card
+ * @property-read Collection<int, DocumentClose> $closes
+ * @property-read int|null $closes_count
+ * @property-read Collection<int, DocumentClose> $closesLastFirst
+ * @property-read int|null $closes_last_first_count
+ * @property-read ActorReference $creator
  * @property-read DocumentRevision|null $currentPublishedRevision
  * @property-read DocumentRevision|null $currentRevision
- * @property-read mixed $dock_card
+ * @property-read DockSuggestion $dock_card
  * @property-read DocumentDraft|null $draft
- * @property-read ShareRecordCard $share_card
+ * @property-read RecordSettlement|null $lastSettlement
+ * @property-read NumberGroup $numberGroup
+ * @property-read Option<DocumentDraft> $open_draft
+ * @property-read Project|null $project
+ * @property-read RecordMetadata $record_metadata
+ * @property-read Collection<int, RetainedDraft> $retainedDrafts
+ * @property-read int|null $retained_drafts_count
  * @property-read Collection<int, DocumentRevision> $revisions
  * @property-read int|null $revisions_count
- * @property-read mixed $view
+ * @property-read ShareRecordCard $share_card
+ * @property-read DocumentView $view
  *
  * @mixin \Eloquent
  */

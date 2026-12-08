@@ -7,6 +7,7 @@ namespace Domain\Profiles\Models;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\States\Engine\Dtos\StepOutcome;
 use App\States\Engine\Enums\StepStatus;
 use Carbon\CarbonImmutable;
@@ -26,7 +27,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $evidence
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read mixed $outcome
+ * @property-read StepOutcome $outcome
+ * @property-read ProfileRun $profileRun
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */

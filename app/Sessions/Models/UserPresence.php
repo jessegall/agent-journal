@@ -7,6 +7,7 @@ namespace App\Sessions\Models;
 use App\Actors\PresenceWindow;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\Sessions\Events\UserPresenceConfirmed;
 use App\Sessions\Resources\UserPresenceResource;
 use Carbon\CarbonImmutable;
@@ -21,6 +22,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property CarbonImmutable $last_heartbeat_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */

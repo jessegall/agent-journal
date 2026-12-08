@@ -20,6 +20,7 @@ use App\Models\Support\AgentSessionScope;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalBuilder;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\Sessions\Enums\SessionStatus;
 use App\States\Data\StackTarget;
 use App\Support\Concerns\OrdersById;
@@ -29,6 +30,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -43,7 +45,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable|null $held_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read mixed $target
+ * @property-read Collection<int, EngineFrameTime> $engineFrameTimes
+ * @property-read int|null $engine_frame_times_count
+ * @property-read RecordMetadata $record_metadata
+ * @property-read StackTarget $target
  *
  * @mixin \Eloquent
  */

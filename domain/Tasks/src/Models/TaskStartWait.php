@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\BelongsToOneActor;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Enums\TaskStartWaitEnd;
 use Domain\Tasks\Events\StartWaitRecorded;
@@ -23,9 +24,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @property string $id
  * @property string $task_id
+ * @property string $actor_type
+ * @property string $actor_id
  * @property int $version
  * @property TaskStartWaitEnd|null $end_reason
  * @property CarbonImmutable|null $ended_at
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ * @property-read RecordMetadata $record_metadata
+ * @property-read Task $task
+ *
+ * @mixin \Eloquent
  */
 final class TaskStartWait extends JournalModel
 {

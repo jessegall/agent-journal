@@ -9,6 +9,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
 use App\Processes\Dtos\PublishedResult;
+use App\Records\RecordMetadata;
 use App\Support\Concerns\OrdersById;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Dtos\TaskProof;
@@ -32,7 +33,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $outcome
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable|null $bound_at
- * @property-read mixed $proof
+ * @property-read TaskProof $proof
+ * @property-read RecordMetadata $record_metadata
+ * @property-read Task $task
+ * @property-read TaskRun $taskRun
  *
  * @mixin \Eloquent
  */

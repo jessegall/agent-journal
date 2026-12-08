@@ -9,6 +9,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\HasActorColumns;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Events\SkillDisabled;
 use App\Skills\Events\SkillEnabled;
@@ -26,6 +27,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $actor_id
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */

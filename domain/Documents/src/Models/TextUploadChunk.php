@@ -7,6 +7,7 @@ namespace Domain\Documents\Models;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Resources\TextUploadChunkResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -21,7 +22,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $encoded_text
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read mixed $text
+ * @property-read RecordMetadata $record_metadata
+ * @property-read string $text
  * @property-read TextUpload $upload
  *
  * @mixin \Eloquent

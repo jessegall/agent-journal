@@ -12,6 +12,7 @@ use App\Models\Support\JournalModel;
 use App\Records\Contracts\Commentable;
 use App\Records\Contracts\Shareable;
 use App\Records\Dtos\ShareRelationSet;
+use App\Records\RecordMetadata;
 use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
 use Domain\Comments\Data\TextAnchor;
@@ -44,8 +45,9 @@ use PhpOption\Option;
  * @property CarbonImmutable $created_at
  * @property-read CommentAnchor|null $anchor
  * @property-read ActorReference $author
- * @property-read mixed $location_label
- * @property-read mixed $target
+ * @property-read non-falsy-string $location_label
+ * @property-read RecordMetadata $record_metadata
+ * @property-read RecordIdentity $target
  *
  * @mixin \Eloquent
  */

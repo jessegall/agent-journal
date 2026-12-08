@@ -12,6 +12,7 @@ use App\Models\Support\JournalModel;
 use App\Models\Support\Project\ProjectMembership;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Models\Project;
+use App\Records\RecordMetadata;
 use App\Shell\Data\RuleReference;
 use App\Shell\Data\RuleScope;
 use App\Shell\Data\ShellRule;
@@ -56,9 +57,11 @@ use Spatie\LaravelData\DataCollection;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property RuleScope $scope
- * @property-read ShellRequest|null $shellRequest
+ * @property-read Project $project
+ * @property-read RecordMetadata $record_metadata
  * @property-read Collection<int, RuleProposalRevision> $revisions
  * @property-read int|null $revisions_count
+ * @property-read ShellRequest|null $shellRequest
  *
  * @mixin \Eloquent
  */

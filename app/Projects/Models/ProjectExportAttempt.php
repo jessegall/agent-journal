@@ -17,6 +17,7 @@ use App\Projects\Exceptions\FolderReportRefused;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\Concerns\Api\ProjectExportAttemptRelationApi;
 use App\Projects\Resources\ProjectExportAttemptResource;
+use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -31,16 +32,18 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string $actor_type
  * @property string $actor_id
  * @property string|null $code_digest
- * @property string|null $report_status_digest
  * @property ProjectExportAttemptStatus $status
  * @property string|null $folder_name
  * @property string|null $reported_path
  * @property string|null $export_id
- * @property string|null $host_machine_name
- * @property string|null $folder_key_digest
  * @property CarbonImmutable $expires_at
- * @property CarbonImmutable $created_at
- * @property CarbonImmutable $updated_at
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ * @property string|null $host_machine_name
+ * @property string|null $report_status_digest
+ * @property string|null $folder_key_digest
+ * @property-read HostMachineFolder|null $linkedFolder
+ * @property-read RecordMetadata $record_metadata
  * @property-read FolderReportStatus $report_status
  *
  * @mixin \Eloquent

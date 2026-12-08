@@ -7,6 +7,7 @@ namespace App\Sharing\Models;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Enums\GatewayOutcome;
 use App\Sharing\Events\ShareGatewayLeaseReleased;
@@ -35,6 +36,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property GatewayOutcome|null $outcome_code
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read RecordMetadata $record_metadata
+ * @property-read ShareGatewayConfiguration $shareGatewayConfiguration
+ * @property-read ShareGatewayEndpoint|null $shareGatewayEndpoint
  *
  * @mixin \Eloquent
  */

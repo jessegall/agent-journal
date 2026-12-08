@@ -8,6 +8,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\Support\MarkdownText;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Dtos\DraftBase;
@@ -36,8 +37,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $author_id
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read mixed $view
- * @property-read mixed $working_text
+ * @property-read Document $document
+ * @property-read DraftBase $draft_base
+ * @property-read PublicationText $publication_text
+ * @property-read RecordMetadata $record_metadata
+ * @property-read RetainedDraftView $view
+ * @property-read DraftText $working_text
  *
  * @mixin \Eloquent
  */

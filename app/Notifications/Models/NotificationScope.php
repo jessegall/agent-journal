@@ -16,6 +16,7 @@ use App\Notifications\Events\NotificationsMarkAllFinished;
 use App\Notifications\Events\NotificationsMarkAllStarted;
 use App\Notifications\Models\Concerns\Api\NotificationScopeRelationApi;
 use App\Notifications\Resources\NotificationScopeResource;
+use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -37,6 +38,12 @@ use PhpOption\Option;
  * @property int $mark_all_after
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read Collection<int, NotificationChange> $changes
+ * @property-read int|null $changes_count
+ * @property-read Option<int> $oldest_change_version
+ * @property-read Collection<int, NotificationReceipt> $receipts
+ * @property-read int|null $receipts_count
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */

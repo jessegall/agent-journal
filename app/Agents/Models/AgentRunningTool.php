@@ -10,6 +10,7 @@ use App\Agents\Resources\AgentRunningToolResource;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -25,9 +26,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $line
  * @property bool $is_running
  * @property CarbonImmutable $changed_at
- * @property-read non-falsy-string $changed_at_text
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read Agent $agent
+ * @property-read non-falsy-string $changed_at_text
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */

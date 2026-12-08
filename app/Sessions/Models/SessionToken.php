@@ -7,6 +7,7 @@ namespace App\Sessions\Models;
 use App\Agents\Models\AgentSession;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\Sessions\Events\SessionTokenIssued;
 use App\Sessions\Events\SessionTokenRevoked;
 use App\Sessions\Events\SessionTokenRotated;
@@ -22,7 +23,8 @@ use SensitiveParameter;
  * @property CarbonImmutable|null $revoked_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read AgentSession|null $session
+ * @property-read RecordMetadata $record_metadata
+ * @property-read AgentSession $session
  *
  * @mixin \Eloquent
  */

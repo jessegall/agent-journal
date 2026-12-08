@@ -7,6 +7,7 @@ namespace App\Skills\Models;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\Skills\Events\SkillRefreshPublished;
 use App\Skills\Resources\SkillRefreshRequestResource;
 use Carbon\CarbonImmutable;
@@ -19,6 +20,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $skill_revision_id
  * @property bool $is_retirement
  * @property CarbonImmutable|null $published_at
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ * @property-read RecordMetadata $record_metadata
+ * @property-read SkillRevision $skillRevision
  *
  * @mixin \Eloquent
  */

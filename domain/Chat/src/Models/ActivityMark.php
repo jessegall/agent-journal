@@ -10,6 +10,7 @@ use App\Models\Support\Accessor;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\AuthoredModel;
+use App\Records\RecordMetadata;
 use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\MarkSnapshot;
@@ -32,16 +33,19 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property string $actor_id
  * @property ActivityMarkType|null $type
  * @property string|null $subject
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ * @property string|null $chat_id
  * @property string|null $source_type
  * @property string|null $source_id
  * @property int|null $version
  * @property CarbonImmutable|null $occurred_at
  * @property CarbonImmutable|null $first_visible_at
  * @property MarkSnapshot|null $snapshot
- * @property-read MarkSnapshot $shown
- * @property CarbonImmutable|null $created_at
- * @property CarbonImmutable|null $updated_at
+ * @property-read Chat|null $chat
  * @property-read string $line
+ * @property-read RecordMetadata $record_metadata
+ * @property-read MarkSnapshot $shown
  *
  * @mixin \Eloquent
  */

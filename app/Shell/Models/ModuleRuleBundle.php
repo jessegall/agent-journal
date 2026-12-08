@@ -12,6 +12,7 @@ use App\Models\Support\JournalModel;
 use App\Models\Support\Project\ProjectMembership;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Models\Project;
+use App\Records\RecordMetadata;
 use App\Shell\Dtos\RuleBundle;
 use App\Shell\Resources\ModuleRuleBundleResource;
 use Carbon\CarbonImmutable;
@@ -27,6 +28,9 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $approver_type
  * @property string $approver_id
  * @property CarbonImmutable $approved_at
+ * @property-read ActorReference $approver
+ * @property-read Project $project
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */

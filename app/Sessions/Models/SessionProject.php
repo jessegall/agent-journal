@@ -13,6 +13,7 @@ use App\Projects\Data\GitObservationReceiptData;
 use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Models\Project;
+use App\Records\RecordMetadata;
 use App\Sessions\Concerns\BelongsToSession;
 use App\Sessions\Contracts\SessionRecord;
 use App\Sessions\Data\SessionProjectVersion;
@@ -39,13 +40,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $folder_id
  * @property WorkspaceMode $mode
  * @property bool $is_main
- * @property int $revision
  * @property string|null $worktree
  * @property CarbonImmutable|null $admitted_at
  * @property CarbonImmutable|null $released_at
  * @property string|null $start_commit
  * @property string|null $start_branch
  * @property CarbonImmutable $created_at
+ * @property int $revision
+ * @property-read Project $project
+ * @property-read AgentProjectChoiceData $project_choice
+ * @property-read RecordMetadata $record_metadata
+ * @property-read AgentSession $session
  * @property-read SessionProjectVersion $version
  *
  * @mixin \Eloquent

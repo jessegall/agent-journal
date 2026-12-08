@@ -16,6 +16,8 @@ use App\Processes\Enums\ResultOutcome;
 use App\Processes\Events\ResultReceiptSuperseded;
 use App\Processes\Resources\ResultReceiptResource;
 use App\Projects\Contracts\ProjectOwned;
+use App\Projects\Models\Project;
+use App\Records\RecordMetadata;
 use App\Shell\Models\RuleRevision;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -38,6 +40,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property ResultOutcome $outcome
  * @property string|null $superseded_by_id
  * @property CarbonImmutable $published_at
+ * @property-read OutputAssessment $outputAssessment
+ * @property-read ProcessRun $processRun
+ * @property-read Project|null $project
+ * @property-read ReaderRevision $readerRevision
+ * @property-read RecordMetadata $record_metadata
+ * @property-read ResultSource $result_source
+ * @property-read RuleRevision $ruleRevision
+ * @property-read SegmentRun $segmentRun
+ * @property-read ResultReceipt|null $supersededBy
  *
  * @mixin \Eloquent
  */

@@ -13,8 +13,10 @@ use App\Models\Support\Project\ProjectOrGlobalMembership;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Exceptions\CrossProjectEdge;
+use App\Projects\Models\Project;
 use App\Records\Contracts\Numbered;
 use App\Records\Models\NumberGroup;
+use App\Records\RecordMetadata;
 use App\Support\Concerns\OrdersById;
 use App\Support\TextSearch;
 use Carbon\CarbonImmutable;
@@ -44,6 +46,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $proposer_id
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read NumberGroup $numberGroup
+ * @property-read Project|null $project
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */

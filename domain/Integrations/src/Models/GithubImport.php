@@ -11,6 +11,8 @@ use App\Models\Support\BelongsToOneActor;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Projects\Data\CloneProgressData;
+use App\Records\RecordMetadata;
+use Carbon\CarbonImmutable;
 use Domain\Integrations\Data\GithubCloneOutputData;
 use Domain\Integrations\Enums\GithubImportStatus;
 use Domain\Integrations\Events\GithubImportChanged;
@@ -25,17 +27,25 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * into, and while it clones, the digest of the one-clone credential the relay admits.
  *
  * @property string $id
+ * @property string $actor_type
+ * @property string $actor_id
  * @property string $repository_id
  * @property string $full_name
  * @property string $export_id
  * @property GithubImportStatus $status
  * @property string|null $credential_digest
- * @property string|null $clone_run_id
- * @property string|null $credential_generation
  * @property string|null $failure
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
  * @property GithubCloneOutputData|null $failure_output
  * @property int|null $progress_percent
  * @property string|null $progress_received
+ * @property string|null $clone_run_id
+ * @property string|null $credential_generation
+ * @property-read RoutineRun|null $cloneRun
+ * @property-read RecordMetadata $record_metadata
+ *
+ * @mixin \Eloquent
  */
 final class GithubImport extends JournalModel implements RootModel
 {

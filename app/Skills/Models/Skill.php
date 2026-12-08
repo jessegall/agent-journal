@@ -12,6 +12,7 @@ use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\Numbered;
 use App\Records\Models\NumberGroup;
+use App\Records\RecordMetadata;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Events\SkillsChanged;
 use App\Skills\Exceptions\SkillMissing;
@@ -41,7 +42,15 @@ use Illuminate\Support\Collection;
  * @property CarbonImmutable|null $retired_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read mixed $skill_key
+ * @property-read SkillRevision|null $currentRevision
+ * @property-read int $next_revision_number
+ * @property-read NumberGroup $numberGroup
+ * @property-read RecordMetadata $record_metadata
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, SkillRequest> $requests
+ * @property-read int|null $requests_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, SkillRevision> $revisions
+ * @property-read int|null $revisions_count
+ * @property-read SkillKey $skill_key
  *
  * @mixin \Eloquent
  */

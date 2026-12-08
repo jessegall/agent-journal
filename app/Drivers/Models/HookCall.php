@@ -15,6 +15,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Models\Support\AgentSessionScope;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\States\Data\StackTarget;
 use App\Support\Inputs\Data\HookIdentity;
 use Carbon\CarbonImmutable;
@@ -31,6 +32,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property RecordedStepList $steps
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */

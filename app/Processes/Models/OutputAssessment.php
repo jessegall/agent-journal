@@ -18,6 +18,8 @@ use App\Processes\Enums\ResultOutcome;
 use App\Processes\Exceptions\RevisionImmutable;
 use App\Processes\Resources\OutputAssessmentResource;
 use App\Projects\Contracts\ProjectOwned;
+use App\Projects\Models\Project;
+use App\Records\RecordMetadata;
 use App\Shell\Models\RuleRevision;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -40,6 +42,13 @@ use Spatie\LaravelData\DataCollection;
  * @property array<string,int> $final_offsets
  * @property string|null $replaces_assessment_id
  * @property CarbonImmutable $created_at
+ * @property-read Project|null $project
+ * @property-read ReaderRevision $readerRevision
+ * @property-read RecordMetadata $record_metadata
+ * @property-read OutputAssessment|null $replacesAssessment
+ * @property-read ResultSource $result_source
+ * @property-read RuleRevision $ruleRevision
+ * @property-read SegmentRun $segmentRun
  *
  * @mixin \Eloquent
  */

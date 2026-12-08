@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Casts\StringValueCast;
 use App\Models\Support\JournalModel;
+use App\Records\RecordMetadata;
 use App\Sessions\Support\StartProfileKey;
 use Carbon\CarbonImmutable;
 use Domain\Profiles\Concerns\PreventsRevisionUpdates;
@@ -23,6 +24,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $author_type
  * @property string $author_id
  * @property CarbonImmutable $created_at
+ * @property-read ProfileDraft $profile
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */

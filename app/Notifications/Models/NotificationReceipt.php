@@ -9,6 +9,7 @@ use App\Models\Support\JournalModel;
 use App\Notifications\Events\NotificationReceiptHidden;
 use App\Notifications\Events\NotificationReceiptRead;
 use App\Notifications\Resources\NotificationReceiptResource;
+use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -24,6 +25,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $hidden_at
  * @property CarbonImmutable|null $created_at
  * @property-read NotificationOccurrence $occurrence
+ * @property-read RecordMetadata $record_metadata
+ * @property-read NotificationScope $scope
  *
  * @mixin \Eloquent
  */

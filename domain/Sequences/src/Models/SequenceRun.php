@@ -14,6 +14,7 @@ use App\Models\Support\JournalModel;
 use App\Records\Contracts\AuthoredModel;
 use App\Records\Contracts\Numbered;
 use App\Records\Models\NumberGroup;
+use App\Records\RecordMetadata;
 use App\States\Data\StackTarget;
 use Carbon\CarbonImmutable;
 use Domain\Sequences\Data\SequenceStepData;
@@ -40,15 +41,17 @@ use Spatie\LaravelData\DataCollection;
  * @property int $number
  * @property string|null $sequence_id
  * @property string $name
- * @property non-empty-list<string> $steps
- * @property DataCollection<int, SequenceStepScriptPair> $step_scripts
- * @property-read Option<SequenceStepScriptPair> $current_step_scripts
+ * @property list<string> $steps
  * @property int $current_step
  * @property SequenceRunStatus $status
  * @property string|null $actor_type
  * @property string|null $actor_id
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property DataCollection<int, SequenceStepScriptPair> $step_scripts
+ * @property-read Option<SequenceStepScriptPair> $current_step_scripts
+ * @property-read NumberGroup $numberGroup
+ * @property-read RecordMetadata $record_metadata
  * @property-read Sequence|null $sequence
  *
  * @mixin \Eloquent

@@ -18,6 +18,7 @@ use App\Processes\Models\SegmentRun;
 use App\Processes\Policies\ProcessPolicy;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Models\Project;
+use App\Records\RecordMetadata;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Dtos\NextStep;
 use App\Shell\Enums\EvidenceSource;
@@ -54,7 +55,22 @@ use PhpOption\Option;
  * @property RequestStatus $status
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read mixed $next_step
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, EvidencePermit> $consumedSamplingPermitsNewestFirst
+ * @property-read int|null $consumed_sampling_permits_newest_first_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, EvidencePermit> $evidencePermits
+ * @property-read int|null $evidence_permits_count
+ * @property-read NextStep $next_step
+ * @property-read Project $project
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, RuleProposalRevision> $proposalRevisions
+ * @property-read int|null $proposal_revisions_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, ReaderProof> $readerProofs
+ * @property-read int|null $reader_proofs_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, ReaderRevision> $readerRevisions
+ * @property-read int|null $reader_revisions_count
+ * @property-read RecordMetadata $record_metadata
+ * @property-read RuleProposal|null $ruleProposal
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, RuleProposal> $ruleProposals
+ * @property-read int|null $rule_proposals_count
  *
  * @mixin \Eloquent
  */

@@ -13,6 +13,7 @@ use App\Projects\Enums\ProjectWorktreeStatus;
 use App\Projects\Events\ProjectWorktreeChanged;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Resources\ProjectWorktreeResource;
+use App\Records\RecordMetadata;
 use App\Support\Files\Dtos\RelativeWorkspacePath;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
@@ -37,6 +38,9 @@ use Illuminate\Support\Str;
  * @property string|null $diagnostic
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read Agent $agent
+ * @property-read Project $project
+ * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */
