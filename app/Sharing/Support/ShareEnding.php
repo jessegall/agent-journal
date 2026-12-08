@@ -5,14 +5,13 @@ declare(strict_types=1);
 namespace App\Sharing\Support;
 
 use App\Actors\ActorReference;
+use App\Resolvers\Sharing\ServedLiveShareResolver;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
-use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareGatewayOperation;
-use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Ends a locked share once, revoked by the owner or expired by the system: its token can no longer be read back, a
@@ -21,15 +20,6 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class ShareEnding
 {
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ShareResolver $share,
-
-    ) {}
-
     /**
      * Revokes a live share or dismisses a proposal; returns whether anything changed.
      */
@@ -95,6 +85,6 @@ final readonly class ShareEnding
     /** @phpstan-assert-if-true !=null $configurationId */
     private function hasLastLiveShareEnded(bool $wasLive, string|null $configurationId = null): bool
     {
-        return $wasLive && $configurationId !== null && ! $this->share->hasAnyLiveOn($configurationId)->resolve();
+        return $wasLive && $configurationId !== null && ! ServedLiveShareResolver::on($configurationId)->resolve();
     }
 }

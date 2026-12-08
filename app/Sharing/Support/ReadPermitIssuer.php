@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support;
 
-use App\Resolvers\Sharing\ShareResolver;
+use App\Resolvers\Sharing\TokenShareResolver;
 use App\Sharing\Exceptions\ReadPermitMissing;
 use App\Sharing\Exceptions\ShareLinkRefused;
 use App\Sharing\Models\Share;
 use App\Sharing\Support\Share\ShareToken;
 use App\Support\Registry;
-use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -27,14 +26,8 @@ final class ReadPermitIssuer
      */
     private readonly Registry $permits;
 
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private readonly ShareResolver $share,
-
-    ) {
+    public function __construct()
+    {
         $this->permits = Registry::replacing(ReadPermitMissing::forReference(...));
     }
 
@@ -50,7 +43,9 @@ final class ReadPermitIssuer
             throw ShareLinkRefused::malformed();
         }
 
-        $share = $this->share->forTokenDigest(ShareToken::digestOf($token))->resolve()->getOrThrow(ShareLinkRefused::unknown());
+        $digest = ShareToken::digestOf($token);
+        $unknown = ShareLinkRefused::unknown();
+        $share = TokenShareResolver::of($digest)->resolve()->getOrThrow($unknown);
         $permit = new ReadPermit($share->id, $share->scope_version, bin2hex(random_bytes(self::REFERENCE_BYTES)));
         $this->permits->put($permit->reference, $permit);
 

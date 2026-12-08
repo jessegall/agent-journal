@@ -16,7 +16,6 @@ use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Exception;
-use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -116,24 +115,6 @@ class ShareResolver extends ModelResolver
     }
 
     /**
-     * Whether any live, unexpired share is served by the configuration.
-     *
-     * @return ShareResolver<bool>
-     */
-    public static function hasAnyLiveOn(string $configurationId): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readHasAnyLiveOn($query, $configurationId));
-    }
-
-    /**
-     * @param  JournalBuilder<Share>  $query
-     */
-    private static function readHasAnyLiveOn(JournalBuilder $query, string $configurationId): bool
-    {
-        return $query->liveNow()->servedBy($configurationId)->exists();
-    }
-
-    /**
      * How many live, unexpired shares the installation holds now, whatever their state column has caught up with;
      * counted under the installation lock.
      *
@@ -171,35 +152,6 @@ class ShareResolver extends ModelResolver
         $shares = $query->ofRoot($root)->proposedNow()->newestFirst()->limit(Share::PROPOSED_LIMIT)->get();
 
         return array_values($shares->all());
-    }
-
-    /**
-     * The share a token digest opens, with only its id, state, scope version and deadline: the one query the share
-     * bridge runs, as the system, before any read.
-     *
-     * @return ShareResolver<Option<Share>>
-     */
-    public static function forTokenDigest(string $digest): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readForTokenDigest($query, $digest));
-    }
-
-    /**
-     * @param  JournalBuilder<Share>  $query
-     * @return Option<Share>
-     */
-    private static function readForTokenDigest(JournalBuilder $query, string $digest): Option
-    {
-        $share = $query->acrossProjects()->openedByDigest($digest)->first([
-            'id',
-            'status',
-            'scope_version',
-            'expires_at',
-        ]);
-
-        return Option::fromValue(
-            $share,
-        );
     }
 
     protected static function missing(string $id): Exception
