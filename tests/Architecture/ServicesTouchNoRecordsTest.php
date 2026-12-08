@@ -8,8 +8,8 @@ use App\Support\Reflection\Reflector;
 use App\Support\Resolver\ModelResolver;
 use Tests\Architecture\Support\ModelChangeCallerCheck;
 use Tests\Architecture\Support\ModelQueryOwnershipScan;
+use Tests\Architecture\Support\NamedTypeScan;
 use Tests\Architecture\Support\QueryStartCheck;
-use Tests\Architecture\Support\ServiceTypeScan;
 use Tests\Fixtures\ServicesTouchNoRecords\NoteResolver;
 use Tests\Fixtures\ServicesTouchNoRecords\NoteService;
 use Tests\Support\ScanCache\DomainFileReader;
@@ -59,10 +59,10 @@ final class ServicesTouchNoRecordsTest extends TestCase
     {
         $found = [];
 
-        foreach (ScanCache::findingsInFolders(new ServiceTypeScan(), $folders) as $uses) {
+        foreach (ScanCache::findingsInFolders(new NamedTypeScan(), $folders) as $uses) {
             foreach ($uses as $use) {
-                if (Reflector::extendsType($use['type'], ModelResolver::class)) {
-                    $found[] = self::resolverFindingOf($use['service'], $use['type']);
+                if (self::isInService($use['class']) && Reflector::extendsType($use['type'], ModelResolver::class)) {
+                    $found[] = self::resolverFindingOf($use['class'], $use['type']);
                 }
             }
         }

@@ -15,16 +15,16 @@ use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * Every class a class named Service names as the type of a property or parameter, or makes a static call on: what
- * ServicesTouchNoRecordsTest reads to find a service that reads records through a resolver.
+ * Every class each class names as the type of a property or parameter, or makes a static call on: what
+ * ServicesTouchNoRecordsTest and SupportClassesReadNoRecordsTest read to find a class that reads through a resolver.
  *
- * @implements FileScan<array{service: string, line: int, type: string}>
+ * @implements FileScan<array{class: string, line: int, type: string}>
  */
-final readonly class ServiceTypeScan implements FileScan
+final readonly class NamedTypeScan implements FileScan
 {
     public function key(): string
     {
-        return 'service-types-1';
+        return 'named-types-1';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -33,15 +33,11 @@ final readonly class ServiceTypeScan implements FileScan
         $finder = new NodeFinder();
 
         foreach ($finder->findInstanceOf($file->statements, Class_::class) as $class) {
-            $service = $class->namespacedName?->toString() ?? '';
-
-            if (! str_ends_with($service, 'Service')) {
-                continue;
-            }
+            $name = $class->namespacedName?->toString() ?? '';
 
             foreach ($finder->find($class->stmts, self::namesAType(...)) as $node) {
                 foreach (self::typeNamesOf($node) as $type) {
-                    $found[] = ['service' => $service, 'line' => $node->getStartLine(), 'type' => $type];
+                    $found[] = ['class' => $name, 'line' => $node->getStartLine(), 'type' => $type];
                 }
             }
         }
