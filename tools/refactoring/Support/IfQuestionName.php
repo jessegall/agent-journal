@@ -17,13 +17,19 @@ final class IfQuestionName
         $numericInput = self::invalidNumericInput($condition);
 
         if ($numericInput !== null) {
-            return ['name' => 'isValid'.ucfirst($numericInput), 'negated' => true];
+            return [
+                'name' => 'isValid'.ucfirst($numericInput),
+                'negated' => true,
+            ];
         }
 
         $negated = $condition instanceof Expr\BooleanNot;
         $question = $negated ? $condition->expr : $condition;
 
-        return ['name' => self::suggest($question), 'negated' => $negated];
+        return [
+            'name' => self::suggest($question),
+            'negated' => $negated,
+        ];
     }
 
     private static function suggest(Expr $condition): string
@@ -86,11 +92,19 @@ final class IfQuestionName
         }
 
         if ($condition instanceof Expr\BinaryOp\Greater || $condition instanceof Expr\BinaryOp\GreaterOrEqual) {
-            return $condition instanceof Expr\BinaryOp\Greater ? 'exceeds'.$other : 'is'.$subject.'AtLeast'.$other;
+            if ($condition instanceof Expr\BinaryOp\Greater) {
+                return 'exceeds'.$other;
+            }
+
+            return 'is'.$subject.'AtLeast'.$other;
         }
 
         if ($condition instanceof Expr\BinaryOp\Smaller || $condition instanceof Expr\BinaryOp\SmallerOrEqual) {
-            return $condition instanceof Expr\BinaryOp\Smaller ? 'is'.$subject.'Below'.$other : 'is'.$subject.'AtMost'.$other;
+            if ($condition instanceof Expr\BinaryOp\Smaller) {
+                return 'is'.$subject.'Below'.$other;
+            }
+
+            return 'is'.$subject.'AtMost'.$other;
         }
 
         return '';
@@ -136,6 +150,10 @@ final class IfQuestionName
             && $argument instanceof Arg && $argument->value instanceof Expr\Variable
             && $argument->value->name === $input->name;
 
-        return $matches ? $input->name : null;
+        if ($matches) {
+            return $input->name;
+        }
+
+        return null;
     }
 }

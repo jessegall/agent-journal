@@ -19,9 +19,9 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  *
  * @extends ChatCommand<RecordIdentity>
  */
-#[HandledBy(PostChatMessageHandler::class)]
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
+#[HandledBy(PostChatMessageHandler::class)]
 final readonly class PostChatMessageCommand extends ChatCommand
 {
     /**

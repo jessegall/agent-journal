@@ -16,8 +16,8 @@ use Domain\Scripts\ScriptCommand;
 /**
  * @extends ScriptCommand<RecordIdentity>
  */
-#[HandledBy(SaveScriptTemplateHandler::class)]
 #[RetainedActorRequestKey]
+#[HandledBy(SaveScriptTemplateHandler::class)]
 #[Authorize(ScriptTemplatePolicy::class, AccessType::Create)]
 final readonly class SaveScriptTemplateCommand extends ScriptCommand
 {

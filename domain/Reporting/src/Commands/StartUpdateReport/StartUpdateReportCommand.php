@@ -18,7 +18,7 @@ use Domain\Reporting\ReportingCommand;
  *
  * @extends ReportingCommand<RecordIdentity>
  */
-#[HandledBy(StartUpdateReportHandler::class)]
 #[ReadsOneSnapshot]
+#[HandledBy(StartUpdateReportHandler::class)]
 #[Authorize(ReporterRunPolicy::class, AccessType::Create)]
 final readonly class StartUpdateReportCommand extends ReportingCommand {}

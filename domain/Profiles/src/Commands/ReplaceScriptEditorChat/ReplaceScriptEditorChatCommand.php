@@ -17,9 +17,9 @@ use Domain\Profiles\ProfileCommand;
 /**
  * @extends ProfileCommand<RecordIdentity>
  */
-#[HandledBy(ReplaceScriptEditorChatHandler::class)]
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
+#[HandledBy(ReplaceScriptEditorChatHandler::class)]
 #[Authorize(ProfilePolicy::class, AccessType::AdministerProfiles)]
 final readonly class ReplaceScriptEditorChatCommand extends ProfileCommand
 {

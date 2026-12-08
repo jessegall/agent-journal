@@ -24,8 +24,7 @@ trait MovesGatewayDefault
         ShareGatewayRegistry $gateways,
         ShareGatewayConfiguration $configuration,
         Collection $previousDefaults,
-    ): void
-    {
+    ): void {
         $setupCheck = $gateways->setupCheckOf($configuration);
 
         if (! $setupCheck->isComplete()) {

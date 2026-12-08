@@ -71,7 +71,11 @@ final readonly class ScopedArgumentList
         $first = $this->firstArgument();
         $isModelList = $first !== [] && array_all($first, self::isScopedClass(...));
 
-        return $isModelList ? $first : [];
+        if ($isModelList) {
+            return $first;
+        }
+
+        return [];
     }
 
     /**
@@ -101,7 +105,10 @@ final readonly class ScopedArgumentList
         $declared = $this->declaredScopes();
         $methods = $this->methodScopes();
 
-        return [...$declared, ...$methods];
+        return [
+            ...$declared,
+            ...$methods,
+        ];
     }
 
     /**
@@ -152,7 +159,10 @@ final readonly class ScopedArgumentList
     private static function withEntry(array $generated, mixed $entry): array
     {
         if (self::isScopeConstant($entry)) {
-            return [...$generated, new GeneratedScope($entry)];
+            return [
+                ...$generated,
+                new GeneratedScope($entry),
+            ];
         }
 
         $isTarget = ! $entry instanceof Closure && ! self::isScope($entry) && $generated !== [];
@@ -163,7 +173,10 @@ final readonly class ScopedArgumentList
 
         $last = array_pop($generated);
 
-        return [...$generated, new GeneratedScope($last->build, [...$last->targets, $entry])];
+        return [
+            ...$generated,
+            new GeneratedScope($last->build, [...$last->targets, $entry]),
+        ];
     }
 
     /**

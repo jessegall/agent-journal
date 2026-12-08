@@ -15,8 +15,8 @@ use App\Projects\ProjectCommand;
 /**
  * @extends ProjectCommand<null>
  */
-#[HandledBy(ChangeAgentProjectsHandler::class)]
 #[RetainedActorRequestKey]
+#[HandledBy(ChangeAgentProjectsHandler::class)]
 #[Authorize(AgentPolicy::class, AccessType::Edit)]
 final readonly class ChangeAgentProjectsCommand extends ProjectCommand
 {

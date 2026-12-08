@@ -18,9 +18,9 @@ use Domain\Tasks\TaskCommand;
  *
  * @extends TaskCommand<int>
  */
-#[HandledBy(ResumeTaskRunHandler::class)]
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
+#[HandledBy(ResumeTaskRunHandler::class)]
 #[Authorize(TaskPolicy::class, AccessType::StartTaskRun)]
 final readonly class ResumeTaskRunCommand extends TaskCommand
 {

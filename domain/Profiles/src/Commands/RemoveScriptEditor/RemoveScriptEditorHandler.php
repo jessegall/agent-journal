@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\RemoveScriptEditor;
 
-use Domain\Scripts\Models\ScriptEditor;
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Support\JournalModel;
-use Domain\Scripts\Resolvers\ScriptEditorResolver;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
@@ -16,7 +14,9 @@ use App\Support\Time\Contracts\ServerClock;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resolvers\ProfileResolver;
+use Domain\Scripts\Models\ScriptEditor;
 use Domain\Scripts\Models\ScriptEditorBinding;
+use Domain\Scripts\Resolvers\ScriptEditorResolver;
 use PhpOption\Option;
 
 /**

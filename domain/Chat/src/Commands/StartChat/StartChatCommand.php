@@ -17,8 +17,8 @@ use Domain\Chat\ChatCommand;
  *
  * @extends ChatCommand<RecordIdentity>
  */
-#[HandledBy(StartChatHandler::class)]
 #[ReadsOneSnapshot]
+#[HandledBy(StartChatHandler::class)]
 final readonly class StartChatCommand extends ChatCommand
 {
     /**

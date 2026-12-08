@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Dtos;
 
-use Spatie\LaravelData\Dto;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\ScriptSource;
+use Spatie\LaravelData\Dto;
 
 /**
  * The script an activated profile revision runs: the source it was written in and what it compiled to. A revision

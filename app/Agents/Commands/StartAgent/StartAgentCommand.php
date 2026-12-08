@@ -21,8 +21,8 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends AgentCommand<RecordIdentity>
  */
-#[HandledBy(StartAgentHandler::class)]
 #[ReadsOneSnapshot]
+#[HandledBy(StartAgentHandler::class)]
 #[Authorize(AgentPolicy::class, AccessType::Create, AgentCreationAccess::class)]
 final readonly class StartAgentCommand extends AgentCommand
 {

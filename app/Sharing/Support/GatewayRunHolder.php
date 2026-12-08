@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support;
 
-use App\Sharing\Concerns\LocksShareInstallation;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Resolvers\Sharing\ShareGatewayOperationResolver;
+use App\Sharing\Concerns\LocksShareInstallation;
 use App\Sharing\Enums\GatewayEndpointStatus;
 use App\Sharing\Exceptions\GatewayRunStale;
 use App\Sharing\Models\ShareGatewayOperation;

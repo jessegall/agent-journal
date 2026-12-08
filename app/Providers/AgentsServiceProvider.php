@@ -145,9 +145,11 @@ final class AgentsServiceProvider extends ServiceProvider
     private function scheduleActivityPruning(Schedule $schedule): void
     {
         $schedule->call(fn (AccountSignInService $signIns) => $signIns->queuePending())->everyMinute();
+
         $schedule->call(
             fn (JournalCommandDispatcher $commands) => $commands->run(new WatchUnwatchedTurnsCommand()),
         )->everyMinute();
+
         $schedule->call(fn (AgentStopService $stops) => $stops->queueDeparting())->everyMinute();
 
         $schedule->call(fn (AgentContainerService $containers) => $containers->removeLeftBehind(CarbonImmutable::now()))

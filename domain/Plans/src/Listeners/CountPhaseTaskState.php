@@ -7,8 +7,8 @@ namespace Domain\Plans\Listeners;
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\TransactionResultListener;
 use Domain\Plans\Commands\CountPhaseTaskProgress\CountPhaseTaskProgressCommand;
-use Generator;
 use Domain\Tasks\Contracts\TaskStateEvent;
+use Generator;
 
 // ----------[ Attributes ]----------
 

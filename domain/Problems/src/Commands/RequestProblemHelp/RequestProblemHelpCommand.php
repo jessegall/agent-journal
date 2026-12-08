@@ -22,9 +22,9 @@ use Domain\Problems\ProblemCommand;
  *
  * @extends ProblemCommand<ProblemHelpAddress>
  */
-#[HandledBy(RequestProblemHelpHandler::class)]
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
+#[HandledBy(RequestProblemHelpHandler::class)]
 #[Authorize(ProblemPolicy::class, AccessType::Edit)]
 final readonly class RequestProblemHelpCommand extends ProblemCommand
 {

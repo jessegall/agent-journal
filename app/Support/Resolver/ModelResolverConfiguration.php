@@ -113,6 +113,10 @@ final readonly class ModelResolverConfiguration
 
     private function pageBinding(Scope $scope): Bind|null
     {
-        return $scope instanceof PageScope && $scope->source instanceof Bind ? $scope->source : null;
+        if ($scope instanceof PageScope && $scope->source instanceof Bind) {
+            return $scope->source;
+        }
+
+        return null;
     }
 }

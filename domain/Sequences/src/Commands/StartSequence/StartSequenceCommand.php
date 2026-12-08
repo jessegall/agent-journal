@@ -17,8 +17,8 @@ use Domain\Sequences\SequenceCommand;
  *
  * @extends SequenceCommand<null>
  */
-#[HandledBy(StartSequenceHandler::class)]
 #[ReadsOneSnapshot]
+#[HandledBy(StartSequenceHandler::class)]
 #[Authorize(SequenceRunPolicy::class, AccessType::Create)]
 final readonly class StartSequenceCommand extends SequenceCommand
 {

@@ -16,8 +16,8 @@ use Domain\Chat\ChatCommand;
  *
  * @extends ChatCommand<null>
  */
-#[HandledBy(DockRestartHandler::class)]
 #[ReadsOneSnapshot]
+#[HandledBy(DockRestartHandler::class)]
 final readonly class DockRestartCommand extends ChatCommand
 {
     public function __construct(

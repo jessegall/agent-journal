@@ -608,7 +608,11 @@ final class ChangeCommandExtractor extends RefactoringTool
         $found = array_map(static fn (string $entry) => self::scopesOn(explode('::', $entry)[0], $resolver), $reaching);
         $printed = array_unique(array_map(self::printed(...), $found));
 
-        return count($printed) > 1 ? None::create() : Some::create($found[0] ?? []);
+        if (count($printed) > 1) {
+            return None::create();
+        }
+
+        return Some::create($found[0] ?? []);
     }
 
     /**

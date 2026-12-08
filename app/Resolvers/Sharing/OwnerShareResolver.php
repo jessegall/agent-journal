@@ -28,7 +28,7 @@ final class OwnerShareResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Bind('shareId'), Scoped(ShareResolver::GRANTED_BY_OWNER)]
+        #[Optional, Bind, Scoped(ShareResolver::GRANTED_BY_OWNER)]
         private readonly ShareResolver $share,
 
     ) {}

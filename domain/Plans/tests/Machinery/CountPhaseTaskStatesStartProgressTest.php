@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Plans\Tests\Machinery;
 
 use App\Agents\Models\AgentSession;
+use Domain\Plans\Commands\AddPhaseTasks\AddPhaseTasksCommand;
 use Domain\Plans\Events\PlanProgressChanged;
 use Domain\Plans\Listeners\CountPhaseTaskState;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\PlansDomain;
-use Domain\Plans\Commands\AddPhaseTasks\AddPhaseTasksCommand;
 use Domain\Plans\Tests\TestCase;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Enums\TaskStatus;

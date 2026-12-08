@@ -68,10 +68,16 @@ final readonly class BroadcastPageChange implements Listener
         }
 
         if (self::isActivityUpdate($fact)) {
-            return [...$facts, new AgentActivityChanged($userIds)];
+            return [
+                ...$facts,
+                new AgentActivityChanged($userIds),
+            ];
         }
 
-        return [...$facts, new PageChanged($userIds)];
+        return [
+            ...$facts,
+            new PageChanged($userIds),
+        ];
     }
 
     /**

@@ -18,8 +18,8 @@ use Domain\Problems\ProblemCommand;
  *
  * @extends ProblemCommand<null>
  */
-#[HandledBy(ChangeProblemHandler::class)]
 #[RetainedActorRequestKey]
+#[HandledBy(ChangeProblemHandler::class)]
 #[Authorize(ProblemPolicy::class, AccessType::Edit)]
 final readonly class ChangeProblemCommand extends ProblemCommand
 {

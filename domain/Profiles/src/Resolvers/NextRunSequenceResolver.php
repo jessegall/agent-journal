@@ -30,9 +30,9 @@ final class NextRunSequenceResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Optional]
-        #[Scoped(ProfileRunResolver::ACROSS_ACTORS)]
-        #[Scoped(ProfileRunResolver::OWNED_BY)]
         #[Scoped(ProfileRunResolver::OF_WORK)]
+        #[Scoped(ProfileRunResolver::OWNED_BY)]
+        #[Scoped(ProfileRunResolver::ACROSS_ACTORS)]
         #[Scoped(ProfileRunResolver::NEWEST_SEQUENCE_FIRST)]
         private readonly ProfileRunResolver $run,
 

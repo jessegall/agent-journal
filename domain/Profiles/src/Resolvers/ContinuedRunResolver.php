@@ -32,17 +32,17 @@ final class ContinuedRunResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Optional]
-        #[Scoped(ProfileRunResolver::ACROSS_ACTORS)]
-        #[Scoped(ProfileRunResolver::OWNED_BY)]
         #[Scoped(ProfileRunResolver::OF_WORK)]
+        #[Scoped(ProfileRunResolver::OWNED_BY)]
+        #[Scoped(ProfileRunResolver::ACROSS_ACTORS)]
         #[Scoped(ProfileRunResolver::UNDER_TRIGGER)]
         private readonly ProfileRunResolver $started,
 
         #[Optional]
-        #[Scoped(ProfileRunResolver::ACROSS_ACTORS)]
-        #[Scoped(ProfileRunResolver::OWNED_BY)]
         #[Scoped(ProfileRunResolver::OF_WORK)]
+        #[Scoped(ProfileRunResolver::OWNED_BY)]
         #[Scoped(ProfileRunResolver::UNFINISHED)]
+        #[Scoped(ProfileRunResolver::ACROSS_ACTORS)]
         private readonly ProfileRunResolver $unfinished,
 
     ) {}

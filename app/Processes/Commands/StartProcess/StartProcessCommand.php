@@ -24,8 +24,8 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  *
  * @extends ProcessCommand<StartedProcess|ProcessRefusalData>
  */
-#[HandledBy(StartProcessHandler::class)]
 #[RetainedActorRequestKey]
+#[HandledBy(StartProcessHandler::class)]
 #[Authorize(ProcessPolicy::class, AccessType::Execute)]
 final readonly class StartProcessCommand extends ProcessCommand
 {

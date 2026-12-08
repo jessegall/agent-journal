@@ -19,9 +19,9 @@ use Domain\Chat\ChatCommand;
  *
  * @extends ChatCommand<RecordIdentity>
  */
-#[HandledBy(ReactToMessageHandler::class)]
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
+#[HandledBy(ReactToMessageHandler::class)]
 #[Authorize(InboxPolicy::class, AccessType::SendMessages)]
 final readonly class ReactToMessageCommand extends ChatCommand
 {

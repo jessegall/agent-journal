@@ -22,9 +22,9 @@ use App\Bus\Attributes\RetainedActorRequestKey;
  *
  * @extends AgentCommand<DispatchedAgentData>
  */
-#[HandledBy(DispatchSubagentHandler::class)]
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
+#[HandledBy(DispatchSubagentHandler::class)]
 #[Authorize(AgentPolicy::class, AccessType::Create, AgentCreationAccess::class)]
 final readonly class DispatchSubagentCommand extends AgentCommand
 {

@@ -16,8 +16,8 @@ use Domain\Chat\ChatCommand;
  *
  * @extends ChatCommand<null>
  */
-#[HandledBy(PinMessageHandler::class)]
 #[RetainedActorRequestKey]
+#[HandledBy(PinMessageHandler::class)]
 #[Authorize(InboxPolicy::class, AccessType::PinMessages)]
 final readonly class PinMessageCommand extends ChatCommand
 {

@@ -21,9 +21,9 @@ use Domain\Plans\Policies\PlanPolicy;
  *
  * @extends PlanCommand<AssignmentResult>
  */
-#[HandledBy(AssignPlanWorkHandler::class)]
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
+#[HandledBy(AssignPlanWorkHandler::class)]
 #[Authorize(PlanPolicy::class, AccessType::Edit)]
 final readonly class AssignPlanWorkCommand extends PlanCommand
 {

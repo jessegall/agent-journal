@@ -62,6 +62,7 @@ final class ScriptsServiceProvider extends ServiceProvider
     private function registerRuntime(): void
     {
         $this->registerEditorRelations();
+
         $this->app->bind(ScriptMomentRunner::class, static fn (Container $app) => $app->make(DomainServiceSelection::class)
             ->choose(ScriptsDomain::class, ScriptMomentExecution::class, NoScriptMomentRunner::class));
 

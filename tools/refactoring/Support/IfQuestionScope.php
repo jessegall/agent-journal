@@ -98,7 +98,11 @@ final readonly class IfQuestionScope
     {
         $allowed = '/^\??[A-Za-z_\\\\][A-Za-z_0-9\\\\]*(?:[|&][A-Za-z_\\\\][A-Za-z_0-9\\\\]*)*$/D';
 
-        return preg_match($allowed, $type) === 1 ? $type : null;
+        if (preg_match($allowed, $type) === 1) {
+            return $type;
+        }
+
+        return null;
     }
 
     private static function typeOf(Expr\Variable $variable, FunctionLike $function): string|null
@@ -161,7 +165,11 @@ final readonly class IfQuestionScope
         if ($value instanceof Expr\BinaryOp\Coalesce && $value->right instanceof Expr\Throw_) {
             $type = self::assignedType($value->left);
 
-            return $type === null ? null : self::withoutNull($type);
+            if ($type === null) {
+                return null;
+            }
+
+            return self::withoutNull($type);
         }
 
         if ($value instanceof Expr\FuncCall && $value->name instanceof Name) {
@@ -171,7 +179,11 @@ final readonly class IfQuestionScope
                 $function = $name(...);
                 $type = Reflector::closureSignature($function)->returnType->getOrElse(null);
 
-                return $type === null ? null : self::typeCode($type, '');
+                if ($type === null) {
+                    return null;
+                }
+
+                return self::typeCode($type, '');
             }
         }
 
@@ -188,7 +200,10 @@ final readonly class IfQuestionScope
             $value instanceof Node\Scalar\Int_ || $value instanceof Expr\Cast\Int_ => 'int',
             $value instanceof Node\Scalar\Float_ || $value instanceof Expr\Cast\Double => 'float',
             $value instanceof Expr\BooleanNot || $value instanceof Expr\Cast\Bool_ => 'bool',
-            $value instanceof Expr\ConstFetch && in_array($value->name->toLowerString(), ['true', 'false'], true) => 'bool',
+            $value instanceof Expr\ConstFetch && in_array($value->name->toLowerString(), [
+                'true',
+                'false',
+            ], true) => 'bool',
             default => null,
         };
     }
@@ -216,7 +231,11 @@ final readonly class IfQuestionScope
 
         $reply = $type->method($method)->returnType()->getOrElse(null);
 
-        return $reply === null ? null : self::typeCode($reply, $class);
+        if ($reply === null) {
+            return null;
+        }
+
+        return self::typeCode($reply, $class);
     }
 
     private static function receiverClass(Node $receiver): string|null
@@ -244,7 +263,11 @@ final readonly class IfQuestionScope
         $reader = new DeclaredTypeReader(static fn () => null);
         $types = array_values(array_diff($reader->typesOf($receiver), ['null']));
 
-        return count($types) === 1 ? $types[0] : null;
+        if (count($types) === 1) {
+            return $types[0];
+        }
+
+        return null;
     }
 
     private static function typeCode(DeclaredType $type, string $receiver): string|null
@@ -263,7 +286,11 @@ final readonly class IfQuestionScope
             return '\\'.$name;
         }, $type->text);
 
-        return in_array($native, ['never', 'void'], true) ? null : $native;
+        if (in_array($native, ['never', 'void'], true)) {
+            return null;
+        }
+
+        return $native;
     }
 
     private static function acceptsAnyValue(Expr\Variable $variable): bool
@@ -373,8 +400,14 @@ final readonly class IfQuestionScope
 
         $function = self::knownFunction($call->name);
 
-        if ($function === null || in_array($function, ['compact', 'extract', 'get_defined_vars', 'func_get_arg',
-            'func_get_args', 'func_num_args'], true)) {
+        if ($function === null || in_array($function, [
+            'compact',
+            'extract',
+            'get_defined_vars',
+            'func_get_arg',
+            'func_get_args',
+            'func_num_args',
+        ], true)) {
             return true;
         }
 
@@ -404,6 +437,10 @@ final readonly class IfQuestionScope
 
         $fallback = $name->toString();
 
-        return function_exists($fallback) ? strtolower($fallback) : null;
+        if (function_exists($fallback)) {
+            return strtolower($fallback);
+        }
+
+        return null;
     }
 }

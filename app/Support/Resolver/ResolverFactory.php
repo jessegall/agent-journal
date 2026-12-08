@@ -54,7 +54,11 @@ final class ResolverFactory
     public static function build(string $class, ResolverContext $context, array $inputs = []): object
     {
         $readers = self::readersFor($class, $context);
-        $parameters = [...$inputs, ...$readers];
+
+        $parameters = [
+            ...$inputs,
+            ...$readers,
+        ];
 
         return Container::getInstance()->makeWith($class, $parameters);
     }

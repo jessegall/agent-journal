@@ -103,8 +103,10 @@ final class SentValueTypeProcessor implements ClassPropertyProcessor
 
     private static function classReference(TypeScriptNode $type): ClassStringReference|null
     {
-        return $type instanceof TypeScriptReference && $type->reference instanceof ClassStringReference
-            ? $type->reference
-            : null;
+        if ($type instanceof TypeScriptReference && $type->reference instanceof ClassStringReference) {
+            return $type->reference;
+        }
+
+        return null;
     }
 }

@@ -15,8 +15,8 @@ use Domain\Profiles\ProfileCommand;
 /**
  * @extends ProfileCommand<null>
  */
-#[HandledBy(RemoveScriptEditorHandler::class)]
 #[RetainedActorRequestKey]
+#[HandledBy(RemoveScriptEditorHandler::class)]
 #[Authorize(ProfilePolicy::class, AccessType::AdministerProfiles)]
 final readonly class RemoveScriptEditorCommand extends ProfileCommand
 {

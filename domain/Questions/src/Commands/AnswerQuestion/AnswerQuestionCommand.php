@@ -19,9 +19,9 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  *
  * @extends QuestionCommand<null>
  */
-#[HandledBy(AnswerQuestionHandler::class)]
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
+#[HandledBy(AnswerQuestionHandler::class)]
 #[Authorize(QuestionPolicy::class, AccessType::AnswerQuestion)]
 final readonly class AnswerQuestionCommand extends QuestionCommand
 {

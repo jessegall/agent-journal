@@ -22,9 +22,9 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends AssignmentCommand<AssignmentResult>
  */
-#[HandledBy(UnassignHandler::class)]
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
+#[HandledBy(UnassignHandler::class)]
 #[Authorize(AssignmentPolicy::class, AccessType::Delete)]
 final readonly class UnassignCommand extends AssignmentCommand
 {

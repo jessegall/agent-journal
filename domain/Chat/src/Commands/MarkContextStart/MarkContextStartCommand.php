@@ -16,8 +16,8 @@ use Domain\Chat\ChatCommand;
  *
  * @extends ChatCommand<null>
  */
-#[HandledBy(MarkContextStartHandler::class)]
 #[ReadsOneSnapshot]
+#[HandledBy(MarkContextStartHandler::class)]
 final readonly class MarkContextStartCommand extends ChatCommand
 {
     public function __construct(public ActorReference $agent, public ContextStartType $type) {}

@@ -22,9 +22,9 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  *
  * @extends MessageCommand<RecordIdentity>
  */
-#[HandledBy(SendMessageHandler::class)]
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
+#[HandledBy(SendMessageHandler::class)]
 #[Authorize(InboxPolicy::class, AccessType::SendMessages)]
 final readonly class SendMessageCommand extends MessageCommand
 {

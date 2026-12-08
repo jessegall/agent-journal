@@ -15,8 +15,8 @@ use Domain\Profiles\ProfileCommand;
 /**
  * @extends ProfileCommand<int>
  */
-#[HandledBy(SaveScriptRevisionHandler::class)]
 #[RetainedActorRequestKey]
+#[HandledBy(SaveScriptRevisionHandler::class)]
 #[Authorize(ProfilePolicy::class, AccessType::Create)]
 final readonly class SaveScriptRevisionCommand extends ProfileCommand
 {

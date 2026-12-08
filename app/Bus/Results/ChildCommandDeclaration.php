@@ -92,6 +92,7 @@ final readonly class ChildCommandDeclaration
     {
         $isApplicationInCleanup = $context->entry === CommandEntry::Application
             && $this->entrance->current() === CommandEntry::EngineCleanup;
+
         $isChildOnly = $this->commands->authorizeOf($command::class) === null;
 
         $isAdmitted = $this->entrance->admits($context->entry) && ! $isApplicationInCleanup;

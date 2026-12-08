@@ -30,8 +30,8 @@ final class RetiringHolderAssignmentResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Many, Lock]
-        #[Scoped(AssignmentRecordResolver::HELD_FOR_RETIREMENT, 'assignee')]
         #[Scoped(AssignmentRecordResolver::OLDEST_FIRST)]
+        #[Scoped(AssignmentRecordResolver::HELD_FOR_RETIREMENT, 'assignee')]
         private readonly AssignmentRecordResolver $records,
 
     ) {}

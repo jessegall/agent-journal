@@ -15,8 +15,8 @@ use Domain\Profiles\ProfileCommand;
 /**
  * @extends ProfileCommand<int>
  */
-#[HandledBy(ApplyProfileSettingsHandler::class)]
 #[RetainedActorRequestKey]
+#[HandledBy(ApplyProfileSettingsHandler::class)]
 #[Authorize(ProfilePolicy::class, AccessType::AdministerProfiles)]
 final readonly class ApplyProfileSettingsCommand extends ProfileCommand
 {

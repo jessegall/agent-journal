@@ -24,9 +24,9 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends AssignmentCommand<AssignmentResult>
  */
-#[HandledBy(AssignHandler::class)]
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
+#[HandledBy(AssignHandler::class)]
 #[Authorize(AssignmentPolicy::class, AccessType::Create)]
 #[CommandEffectAttribute(CommandEffectType::AssignmentChange)]
 final readonly class AssignCommand extends AssignmentCommand

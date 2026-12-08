@@ -74,31 +74,46 @@ final readonly class SetSettingHandler implements CommandHandler
         $owner = $address->owner;
 
         if ($this->isInheritedSettingValue($value)) {
-            return [$this->targets->anySetting($address), null];
+            return [
+                $this->targets->anySetting($address),
+                null,
+            ];
         }
 
         if ($this->isChoiceValue($value)) {
             $setting = $this->targets->setting($address, OptionSetting::class, SettingType::Choice);
 
-            return [$setting, $this->codec->encodeOption($owner, $setting, $value->key)];
+            return [
+                $setting,
+                $this->codec->encodeOption($owner, $setting, $value->key),
+            ];
         }
 
         if ($this->isBooleanSettingValue($value)) {
             $setting = $this->targets->setting($address, BooleanSetting::class, SettingType::Boolean);
 
-            return [$setting, $this->codec->encodeBoolean($value->isEnabled)];
+            return [
+                $setting,
+                $this->codec->encodeBoolean($value->isEnabled),
+            ];
         }
 
         if ($this->isDecimalSettingValue($value)) {
             $setting = $this->targets->setting($address, DecimalSetting::class, SettingType::Decimal);
 
-            return [$setting, $this->codec->encodeDecimal($owner, $setting, $value->decimal)];
+            return [
+                $setting,
+                $this->codec->encodeDecimal($owner, $setting, $value->decimal),
+            ];
         }
 
         if ($this->isIntegerSettingValue($value)) {
             $setting = $this->targets->setting($address, IntegerSetting::class, SettingType::Integer);
 
-            return [$setting, $this->codec->encodeInteger($owner, $setting, $value->number)];
+            return [
+                $setting,
+                $this->codec->encodeInteger($owner, $setting, $value->number),
+            ];
         }
 
         if (! $this->isTextSettingValue($value)) {
@@ -107,7 +122,10 @@ final readonly class SetSettingHandler implements CommandHandler
 
         $setting = $this->targets->setting($address, StringSetting::class, SettingType::String);
 
-        return [$setting, $this->codec->encodeString($owner, $setting, $value->text)];
+        return [
+            $setting,
+            $this->codec->encodeString($owner, $setting, $value->text),
+        ];
     }
 
     /** @phpstan-assert-if-true InheritedSettingValue $value */

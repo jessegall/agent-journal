@@ -67,7 +67,10 @@ final class BusInteractionFixer extends RefactoringTool
         $childImportEdits = $this->unusedImportEdits($file, Child::class, $this->childCalls($class));
 
         if (! $this->callsTheTrait($edits)) {
-            return [...$edits, ...$childImportEdits];
+            return [
+                ...$edits,
+                ...$childImportEdits,
+            ];
         }
 
         return [

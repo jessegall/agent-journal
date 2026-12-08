@@ -16,8 +16,8 @@ use Domain\Profiles\ProfileCommand;
 /**
  * @extends ProfileCommand<ProfileDraftData>
  */
-#[HandledBy(ReadScriptDraftHandler::class)]
 #[RetainedActorRequestKey]
+#[HandledBy(ReadScriptDraftHandler::class)]
 #[Authorize(ProfilePolicy::class, AccessType::Read)]
 final readonly class ReadScriptDraftCommand extends ProfileCommand
 {

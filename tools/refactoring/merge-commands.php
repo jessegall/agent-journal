@@ -47,7 +47,11 @@ final class CommandMergeFixer extends RefactoringTool
         foreach (file($listFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
             $fields = array_map(trim(...), explode('|', $line));
             $imports = array_values(array_filter(array_map(trim(...), explode(',', $fields[3] ?? ''))));
-            $merges[$fields[0]] = ['replacement' => $fields[1], 'template' => $fields[2], 'imports' => $imports];
+            $merges[$fields[0]] = [
+                'replacement' => $fields[1],
+                'template' => $fields[2],
+                'imports' => $imports,
+            ];
         }
 
         return $merges;
@@ -89,14 +93,27 @@ final class CommandMergeFixer extends RefactoringTool
 
         foreach ($usedMerges as $retired => $merge) {
             if ($retired !== $merge['replacement']) {
-                $edits = [...$edits, ...$this->unusedImportEdits($file, $retired, $replaced)];
-                $edits = [...$edits, ...$this->commentNameEdits($file, $retired, $merge['replacement'])];
+                $edits = [
+                    ...$edits,
+                    ...$this->unusedImportEdits($file, $retired, $replaced),
+                ];
+                $edits = [
+                    ...$edits,
+                    ...$this->commentNameEdits($file, $retired, $merge['replacement']),
+                ];
             }
-            $imports = [...$imports, $merge['replacement'], ...$merge['imports']];
+            $imports = [
+                ...$imports,
+                $merge['replacement'],
+                ...$merge['imports'],
+            ];
         }
 
         foreach (array_unique($imports) as $class) {
-            $edits = [...$edits, ...$this->importEdits($file, $class)];
+            $edits = [
+                ...$edits,
+                ...$this->importEdits($file, $class),
+            ];
         }
 
         return $edits;
@@ -145,7 +162,11 @@ final class CommandMergeFixer extends RefactoringTool
             return $parent;
         }
 
-        return $isType ? $name : $parent;
+        if ($isType) {
+            return $name;
+        }
+
+        return $parent;
     }
 
     /**

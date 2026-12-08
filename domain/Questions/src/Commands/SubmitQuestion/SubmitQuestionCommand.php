@@ -24,9 +24,9 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  *
  * @extends QuestionCommand<RecordIdentity>
  */
-#[HandledBy(SubmitQuestionHandler::class)]
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
+#[HandledBy(SubmitQuestionHandler::class)]
 #[Authorize(InboxPolicy::class, AccessType::SendMessages)]
 final readonly class SubmitQuestionCommand extends QuestionCommand implements ProjectTarget
 {

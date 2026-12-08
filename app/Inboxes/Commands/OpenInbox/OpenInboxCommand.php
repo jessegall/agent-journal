@@ -24,9 +24,9 @@ use Spatie\LaravelData\Attributes\Validation\Min;
  *
  * @extends InboxCommand<RecordIdentity>
  */
-#[HandledBy(OpenInboxHandler::class)]
 #[ReadsOneSnapshot]
 #[ReceiptPartition(['members'])]
+#[HandledBy(OpenInboxHandler::class)]
 #[Authorize(InboxPolicy::class, AccessType::Create, argument: 'members')]
 final readonly class OpenInboxCommand extends InboxCommand
 {

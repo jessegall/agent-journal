@@ -21,7 +21,10 @@ final class IfQuestionAssertion
         $no = self::typesWhen($question, $isInverted);
         $tags = [];
 
-        foreach (['true' => $yes, 'false' => $no] as $answer => $assertions) {
+        foreach ([
+            'true' => $yes,
+            'false' => $no,
+        ] as $answer => $assertions) {
             $opposite = $answer === 'true' ? $no : $yes;
 
             foreach ($assertions as $subject => $type) {
@@ -64,7 +67,11 @@ final class IfQuestionAssertion
         $comment = Reflector::of($name)->documentationComment()->getOrElse('');
         $arity = preg_match_all('/@template(?:-covariant|-contravariant)?\s+\w+/', $comment);
 
-        return $arity > 0 ? $type.'<'.implode(', ', array_fill(0, $arity, '*')).'>' : $type;
+        if ($arity > 0) {
+            return $type.'<'.implode(', ', array_fill(0, $arity, '*')).'>';
+        }
+
+        return $type;
     }
 
     private static function negates(string $type, string|null $other): bool
@@ -124,7 +131,11 @@ final class IfQuestionAssertion
             default => null,
         };
 
-        return $type === null ? [] : self::assertion($argument->value, $holds ? $type : '!'.$type);
+        if ($type === null) {
+            return [];
+        }
+
+        return self::assertion($argument->value, $holds ? $type : '!'.$type);
     }
 
     /** @return array<string, string> */
@@ -157,7 +168,11 @@ final class IfQuestionAssertion
             return "''";
         }
 
-        if ($value instanceof Expr\ConstFetch && in_array($value->name->toLowerString(), ['null', 'true', 'false'], true)) {
+        if ($value instanceof Expr\ConstFetch && in_array($value->name->toLowerString(), [
+            'null',
+            'true',
+            'false',
+        ], true)) {
             return $value->name->toLowerString();
         }
 

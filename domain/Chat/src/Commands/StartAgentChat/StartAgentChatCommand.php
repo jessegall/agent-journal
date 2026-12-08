@@ -20,9 +20,9 @@ use Domain\Chat\Dtos\StartAgentChatInput;
  *
  * @extends ChatCommand<RecordIdentity>
  */
-#[HandledBy(StartAgentChatHandler::class)]
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
+#[HandledBy(StartAgentChatHandler::class)]
 #[Authorize(AgentPolicy::class, AccessType::Create)]
 final readonly class StartAgentChatCommand extends ChatCommand
 {

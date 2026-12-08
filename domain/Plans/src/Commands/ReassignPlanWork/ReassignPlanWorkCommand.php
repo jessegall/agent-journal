@@ -22,9 +22,9 @@ use Domain\Plans\Policies\PlanPolicy;
  *
  * @extends PlanCommand<AssignmentResult>
  */
-#[HandledBy(ReassignPlanWorkHandler::class)]
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
+#[HandledBy(ReassignPlanWorkHandler::class)]
 #[Authorize(PlanPolicy::class, AccessType::Edit)]
 final readonly class ReassignPlanWorkCommand extends PlanCommand
 {
