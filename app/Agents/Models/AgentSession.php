@@ -121,6 +121,11 @@ final class AgentSession extends JournalModel implements RootModel
     public const int REVOCATION_BATCH = 100;
 
     /**
+     * The most departing sessions one pass stops.
+     */
+    private const int MOST_DEPARTING = 100;
+
+    /**
      * A session's skills are none until its start records the keys it handed.
      *
      * @var array<string, mixed>
@@ -586,6 +591,17 @@ final class AgentSession extends JournalModel implements RootModel
     protected function departing(Builder $query): void
     {
         $query->whereNotNull('departure_requested_at')->orderBy('departure_requested_at');
+    }
+
+    /**
+     * The running sessions asked to leave, oldest request first, as many as one pass stops.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function departingBatch(Builder $query): void
+    {
+        $query->running()->departing()->limit(self::MOST_DEPARTING);
     }
 
     /**

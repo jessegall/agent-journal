@@ -25,6 +25,8 @@ trait AgentSessionResolverScopes
 
     public const Closure DEPARTING = self::scopeDeparting(...);
 
+    public const Closure DEPARTING_BATCH = self::scopeDepartingBatch(...);
+
     /**
      * Reads ids (array) from the handler's input.
      * Give other properties right after the constant, in this order.
@@ -212,6 +214,11 @@ trait AgentSessionResolverScopes
     public static function scopeDeparting(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->departing());
+    }
+
+    public static function scopeDepartingBatch(): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query) => $query->departingBatch());
     }
 
     /**

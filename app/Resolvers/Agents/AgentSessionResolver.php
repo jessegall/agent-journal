@@ -126,27 +126,6 @@ class AgentSessionResolver extends ModelResolver
     }
 
     /**
-     * The running sessions asked to depart, at most a hundred.
-     *
-     * @return AgentSessionResolver<list<string>>
-     */
-    public static function departingIds(): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readDepartingIds($query));
-    }
-
-    /**
-     * @param  JournalBuilder<AgentSession>  $query
-     * @return list<string>
-     */
-    private static function readDepartingIds(JournalBuilder $query): array
-    {
-        $ids = $query->running()->departing()->limit(100)->pluck('id');
-
-        return array_values($ids->all());
-    }
-
-    /**
      * The agent's sessions, newest first, at most HISTORY_MAXIMUM of them.
      *
      * @return AgentSessionResolver<list<AgentSession>>

@@ -4,26 +4,32 @@ declare(strict_types=1);
 
 namespace App\Agents;
 
+use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Drivers\DriverService;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\EndAgentSession\EndAgentSessionCommand;
 use App\Sessions\Jobs\StopDepartingSession;
 use App\Sessions\SessionDriverLock;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Scoped;
 use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Support\Collection;
 
 /**
  * Stops the driver of a session that was asked to leave and settles the session.
  */
 final readonly class AgentStopService
 {
+    /**
+     * @param  AgentSessionResolver<Collection<int, AgentSession>>  $sessions
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private AgentSessionResolver $session,
+        #[Many, Scoped(AgentSessionResolver::DEPARTING_BATCH)]
+        private AgentSessionResolver $sessions,
 
         // ----------[ Dependencies ]----------
 
@@ -41,8 +47,8 @@ final readonly class AgentStopService
 
     public function queueDeparting(): void
     {
-        foreach ($this->session->departingIds()->resolve() as $sessionId) {
-            $this->jobs->dispatch(new StopDepartingSession($sessionId));
+        foreach ($this->sessions->resolve() as $session) {
+            $this->jobs->dispatch(new StopDepartingSession($session->id));
         }
     }
 
