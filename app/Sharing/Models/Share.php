@@ -441,8 +441,8 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
     }
 
     /**
-     * One page of the share's audit, newest first, after the named row; one row more than the page holds tells
-     * whether another page follows.
+     * One page of the share's audit, newest first, after the named row, with one row more than the page holds when
+     * another page follows.
      *
      * @return Collection<int, ShareAudit>
      */
