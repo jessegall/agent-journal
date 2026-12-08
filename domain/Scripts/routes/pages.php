@@ -10,8 +10,7 @@ use Domain\Scripts\Http\Controllers\Pages\SaveScriptTemplateController;
 use Domain\Scripts\Http\Controllers\Pages\ScriptTemplatesController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Scripts'])
-    ->middleware('can:read,'.Account::class)
+Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Scripts', 'can:read,'.Account::class])
     ->group(function (): void {
         Route::get('scripts', [ScriptTemplatesController::class, 'index'])
             ->name('scripts.templates')
