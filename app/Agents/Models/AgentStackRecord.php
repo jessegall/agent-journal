@@ -14,6 +14,7 @@ use App\Agents\Models\Concerns\Api\AgentStackRecordRelationApi;
 use App\Agents\Resources\AgentStackRecordResource;
 use App\Agents\Storage\Data\StoredFrameList;
 use App\Agents\Storage\FrameRecordsCast;
+use App\Drivers\Models\HookCall;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\AgentSessionScope;
@@ -33,6 +34,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use PhpOption\Option;
 
 /**
  * @property string $id
@@ -48,6 +50,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property CarbonImmutable|null $updated_at
  * @property-read Collection<int, EngineFrameTime> $engineFrameTimes
  * @property-read StackMeasurementLog|null $measurementLog
+ * @property-read Collection<int, HookCall> $hookCalls
  * @property-read int|null $engine_frame_times_count
  * @property-read RecordMetadata $record_metadata
  * @property-read StackTarget $target
@@ -167,6 +170,18 @@ final class AgentStackRecord extends JournalModel implements RootModel
     public function frameSettlements(): array
     {
         return $this->engineFrameTimes->mapWithKeys(static fn (EngineFrameTime $time) => [$time->frame_id => $time->settled_at])->all();
+    }
+
+    /**
+     * The call recorded under this hook id in the stack's session; none before it was recorded.
+     *
+     * @return Option<HookCall>
+     */
+    public function recordedHookCall(string $hookId): Option
+    {
+        $call = $this->hookCalls()->forHookId($hookId)->first();
+
+        return Option::fromValue($call);
     }
 
     // ----------[ Accessors ]----------
@@ -395,5 +410,15 @@ final class AgentStackRecord extends JournalModel implements RootModel
     public function measurementLog(): HasOne
     {
         return $this->hasOne(StackMeasurementLog::class, 'stack_id');
+    }
+
+    /**
+     * The hook calls recorded in the stack's session.
+     *
+     * @return HasMany<HookCall, $this>
+     */
+    public function hookCalls(): HasMany
+    {
+        return $this->hasMany(HookCall::class, 'session_id', 'session_id');
     }
 }

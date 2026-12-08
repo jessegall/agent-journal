@@ -11,4 +11,5 @@ trait AgentStackRecordRelationApi
 {
     use AgentStackRecordEngineFrameTimesApi;
     use AgentStackRecordMeasurementLogApi;
+    use AgentStackRecordHookCallsApi;
 }
