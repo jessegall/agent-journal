@@ -7,7 +7,10 @@ namespace App\Messages\Commands\ReadUnreadMessages;
 use App\Actors\ActorReference;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
+use App\Inboxes\Models\Inbox;
 use App\Messages\Commands\GrantMessageWork\GrantMessageWorkCommand;
+use App\Messages\Contracts\MessageReceiver;
+use App\Messages\Contracts\MessageSender;
 use App\Messages\Message\MessageParticipantSource;
 use App\Messages\Models\Message;
 use App\Messages\ShownMessage;
@@ -16,6 +19,7 @@ use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection as SupportCollection;
 
 /**
  * Returns the reader's unread messages and records a read of each one it returns, and only of those: the messages are
@@ -37,51 +41,55 @@ final readonly class ReadUnreadMessagesHandler implements CommandHandler
     {
         $reader = $this->participants->reader($command->actor());
         $unread = $reader->unreadMessages(ReadUnreadMessagesCommand::LIMIT);
-
-        $this->lockInboxesOf($unread);
-
-        $actor = ActorReference::of($reader);
-        $readable = $this->inAttachedInboxes($unread, $actor);
-        $at = $this->clock->now();
+        $readable = $this->inAttachedInboxes($unread, ActorReference::of($reader));
 
         foreach ($readable as $message) {
-            if ($message->readEntryOf($reader)->isDefined()) {
-                continue;
+            if ($this->markRead($message, $reader)) {
+                yield new GrantMessageWorkCommand($message->inbox_id, $message->id);
             }
-
-            $message->createMessageReadEntry($reader, $at);
-
-            yield new GrantMessageWorkCommand($message->inbox_id, $message->id);
         }
 
         return $this->shown($readable);
     }
 
     /**
-     * Locks the inboxes of the messages in id order, so two reads of one reader record each read once.
+     * Locks the inboxes of the messages in id order, so two reads of one reader record each read once, by id.
      *
      * @param  Collection<int, Message>  $unread
+     * @return SupportCollection<string, Inbox>
      */
-    private function lockInboxesOf(Collection $unread): void
+    private function lockedInboxesOf(Collection $unread): SupportCollection
     {
         $inboxIds = $unread->pluck('inbox_id')->unique()->sort()->values()->all();
+        $inboxes = InboxResolver::collection(...$inboxIds)->locked()->resolve();
 
-        InboxResolver::collection(...$inboxIds)->locked()->resolve();
+        return $inboxes->keyBy('id');
     }
 
     /**
+     * The messages whose inbox, locked, the actor is still an active member of.
+     *
      * @param  Collection<int, Message>  $unread
      * @return Collection<int, Message>
      */
     private function inAttachedInboxes(Collection $unread, ActorReference $actor): Collection
     {
-        $inboxIds = $unread->pluck('inbox_id')->all();
-        $uniqueIds = array_unique($inboxIds);
-        $ids = array_values($uniqueIds);
+        $inboxes = $this->lockedInboxesOf($unread);
+        $attached = $unread->filter(fn (Message $message) => $this->isInAttachedInbox($message, $inboxes, $actor));
 
-        $attached = InboxResolver::attachedIdsAmong($actor, $ids)->resolve();
+        return $attached->values();
+    }
 
-        return $unread->filter(fn (Message $message) => in_array($message->inbox_id, $attached, true))->values();
+    /**
+     * Whether the message's locked inbox has the actor as an active member.
+     *
+     * @param  SupportCollection<string, Inbox>  $inboxes
+     */
+    private function isInAttachedInbox(Message $message, SupportCollection $inboxes, ActorReference $actor): bool
+    {
+        $inbox = $inboxes->get($message->inbox_id);
+
+        return $inbox instanceof Inbox && $inbox->hasActiveMember($actor);
     }
 
     /** @param Collection<int, Message> $readable */
@@ -90,5 +98,20 @@ final readonly class ReadUnreadMessagesHandler implements CommandHandler
         $messages = $readable->map(ShownMessage::of(...))->all();
 
         return new ShownMessageList(array_values($messages));
+    }
+
+    /**
+     * Records the reader's first read of the message, and answers whether this was it.
+     */
+    private function markRead(Message $message, MessageSender&MessageReceiver $reader): bool
+    {
+        if ($message->readEntryOf($reader)->isDefined()) {
+            return false;
+        }
+
+        $at = $this->clock->now();
+        $message->createMessageReadEntry($reader, $at);
+
+        return true;
     }
 }
