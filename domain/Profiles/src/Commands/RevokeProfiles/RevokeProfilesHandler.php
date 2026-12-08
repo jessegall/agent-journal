@@ -5,10 +5,15 @@ declare(strict_types=1);
 namespace Domain\Profiles\Commands\RevokeProfiles;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Sessions\Exceptions\ProfileMissing;
+use App\Sessions\Support\StartProfileKey;
+use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Time\Contracts\ServerClock;
+use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resolvers\ProfileResolver;
-use Domain\Profiles\Resolvers\Scopes\ProfileKeyScope;
+use Illuminate\Support\Collection;
 
 /**
  * Retires each profile under its lock and its current revision exactly, in one transaction: sessions started from that
@@ -16,12 +21,15 @@ use Domain\Profiles\Resolvers\Scopes\ProfileKeyScope;
  */
 final readonly class RevokeProfilesHandler implements CommandHandler
 {
+    /**
+     * @param  ProfileResolver<Collection<int, Profile>>  $profiles
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private ProfileResolver $profile,
+        #[Many, Lock, Scoped(ProfileResolver::WITH_KEYS, ProfileResolver::IN_KEY_ORDER)]
+        private ProfileResolver $profiles,
 
         // ----------[ Dependencies ]----------
 
@@ -29,24 +37,64 @@ final readonly class RevokeProfilesHandler implements CommandHandler
 
     ) {}
 
+    /**
+     * @throws ProfileMissing
+     */
     public function handle(RevokeProfilesCommand $command): int
     {
         $keys = $command->keys;
 
-        foreach ($keys as $key) {
-            $profile = $this->profile->withScope(new ProfileKeyScope($key))->locked()->one()->resolve();
+        $profiles = $this->profiles->resolve();
 
-            $profile->assertHasRevision();
+        $this->assertEveryKeyFound($keys, $profiles);
 
-            $revision = $profile->currentRevision;
-
-            $profile->retire();
-
-            if (! $profile->hasRetired($revision)) {
-                $profile->createProfileRevisionRetirement($revision, $this->clock->now());
-            }
+        foreach ($profiles as $profile) {
+            $this->retire($profile);
         }
 
         return count($keys);
+    }
+
+    /**
+     * Retires the profile and records the retirement of its current revision once.
+     */
+    private function retire(Profile $profile): void
+    {
+        $profile->assertHasRevision();
+
+        $revision = $profile->currentRevision;
+
+        $profile->retire();
+
+        if (! $profile->hasRetired($revision)) {
+            $profile->createProfileRevisionRetirement($revision, $this->clock->now());
+        }
+    }
+
+    /**
+     * Refuses the first key no profile has.
+     *
+     * @param  list<StartProfileKey>  $keys
+     * @param  Collection<int, Profile>  $profiles
+     *
+     * @throws ProfileMissing
+     */
+    private function assertEveryKeyFound(array $keys, Collection $profiles): void
+    {
+        $found = $profiles->map(static fn (Profile $profile) => (string) $profile->key)->all();
+
+        foreach ($keys as $key) {
+            if (! $this->isFound($key, $found)) {
+                throw ProfileMissing::for($key);
+            }
+        }
+    }
+
+    /**
+     * @param  list<string>  $found
+     */
+    private function isFound(StartProfileKey $key, array $found): bool
+    {
+        return in_array((string) $key, $found, true);
     }
 }

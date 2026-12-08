@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resolvers;
 
-use App\Actors\ActorReference;
 use App\Models\Support\JournalBuilder;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
@@ -65,16 +64,6 @@ class DocumentResolver extends ModelResolver
     public static function collection(string ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
-
-    /**
-     * The document whose open draft the author holds, with that draft.
-     *
-     * @return ScopedRecordSelection<Document>
-     */
-    public static function withDraftHeldBy(ActorReference $author): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->withDraftHeldBy($author)->with('draft'));
     }
 
     /**

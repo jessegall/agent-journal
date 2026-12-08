@@ -6,8 +6,10 @@ namespace Domain\Documents\Commands\OpenDocument;
 
 use App\Actors\ActorReference;
 use App\Sessions\Contracts\SessionProvenance;
-use App\Support\RecordReference;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Data\DraftReference;
 use Domain\Documents\Exceptions\DraftHeld;
@@ -17,6 +19,7 @@ use Domain\Documents\Models\DocumentRevision;
 use Domain\Documents\Resolvers\DocumentResolver;
 use Domain\Documents\Support\DocumentRevisionReader;
 use Domain\Documents\Support\RequestEditor;
+use PhpOption\Option;
 
 /**
  * Opens a draft of the document for the editor, or returns the one it holds, and puts an agent's new draft on its
@@ -26,13 +29,17 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
 {
     /**
      * @param  DocumentResolver<Document>  $document
+     * @param  DocumentResolver<Option<Document>>  $held
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Lock, Load('currentRevision'), Scoped(DocumentResolver::WITH_REFERENCE, 'documentReference')]
         private DocumentResolver $document,
+
+        #[Optional, Scoped(DocumentResolver::WITH_DRAFT_HELD_BY, 'actor', reset: true)]
+        private DocumentResolver $held,
 
         // ----------[ Dependencies ]----------
 
@@ -43,7 +50,7 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
 
     public function handle(OpenDocumentCommand $command): DraftReference
     {
-        $document = $this->document->forReferenceWithCurrentRevision(RecordReference::idOrNumber($command->documentNumber))->locked()->resolve();
+        $document = $this->document->resolve();
 
         $expectedRevision = $command->expectedRevision;
 
@@ -52,9 +59,8 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
         }
 
         $baseRevision = DocumentRevisionReader::current($document);
-        $editor = $this->editors->editor();
 
-        return $this->openForEditor($document, $baseRevision, $editor);
+        return $this->openForEditor($document, $baseRevision, $command->actor());
     }
 
     private function openForEditor(Document $document, DocumentRevision $baseRevision, ActorReference $editor): DraftReference
@@ -65,10 +71,10 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
             return $this->rejoined($open->get(), $document);
         }
 
-        $heldElsewhere = DocumentResolver::withDraftHeldBy($editor)->optional()->resolve()->map(static fn (Document $held) => $held->draft);
+        $heldElsewhere = $this->held->resolve();
 
         if ($heldElsewhere->isDefined()) {
-            throw DraftHeld::elsewhere($heldElsewhere->get()->document->number);
+            throw DraftHeld::elsewhere($heldElsewhere->get()->number);
         }
 
         $draft = $document->createDocumentDraft($baseRevision, $editor);

@@ -14,7 +14,6 @@ use Domain\Documents\Enums\EditingStatus;
 use Domain\Documents\Exceptions\DraftHeld;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentDraft;
-use Domain\Documents\Resolvers\DocumentResolver;
 use Domain\Documents\Support\States\StartPayloads\DocumentEditStart;
 use Domain\Documents\Tests\TestCase;
 use Tests\Support\Assertions\StateAssert;
@@ -94,7 +93,7 @@ final class OpenDocumentTest extends TestCase
         $this->journal->owner()->agent('Writer')->actAs('Writer');
 
         $opened = $this->bus()->run(new OpenDocumentCommand('1'))->get();
-        $draft = DocumentDraft::query()->ofDocument(DocumentResolver::forReferenceWithCurrentRevision(1)->locked()->resolve()->id)->withToken($opened->token)->sole();
+        $draft = DocumentDraft::query()->ofDocument(Document::query()->numberedInJournal(1)->sole()->id)->withToken($opened->token)->sole();
         $editing = $this->app->make(StateBuilder::class)->make(new DocumentEditStart($draft->id, 1, 1));
 
         $this->journal->stateOn('Writer', $editing, fn (StateHandle $state) => $state
