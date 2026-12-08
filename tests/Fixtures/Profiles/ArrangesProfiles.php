@@ -25,13 +25,13 @@ use Domain\Profiles\ProfilesDomain;
 use Domain\Profiles\Resolvers\CurrentProfileResolver;
 use Domain\Profiles\Resolvers\InUseProfileResolver;
 use Domain\Profiles\Resolvers\KeyedProfileResolver;
-use Domain\Profiles\Resolvers\SavedDraftResolver;
 use Domain\Profiles\Resolvers\WorkingDraftResolver;
 use Domain\Profiles\Support\ProfileProposal;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Models\ScriptEditorBinding;
 use Domain\Scripts\Resolvers\ScriptEditorAgentResolver;
 use PHPUnit\Framework\Assert;
+use PhpOption\Option;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 
 /**
@@ -157,7 +157,9 @@ trait ArrangesProfiles
 
     public function profileDraftOf(StartProfileKey $key): ProfileDraft
     {
-        return SavedDraftResolver::of($key)->resolve()->getOrThrow(FixtureRefused::missingAlias(
+        $draft = ProfileDraft::query()->ofProfile($key)->with('currentRevision')->first();
+
+        return Option::fromValue($draft)->getOrThrow(FixtureRefused::missingAlias(
             'profile draft',
             $key->key,
             self::OWNER,
