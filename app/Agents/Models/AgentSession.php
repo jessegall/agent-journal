@@ -11,6 +11,7 @@ use App\Agents\Models\Concerns\Api\AgentSessionRelationApi;
 use App\Agents\Resources\AgentSessionResource;
 use App\Drivers\DriverKey;
 use App\Mcp\Concerns\Linkable;
+use App\Mcp\Models\RetainedPage;
 use App\Models\Support\Accessor;
 use App\Models\Support\Casts\StringValueCast;
 use App\Models\Support\Contracts\RootModel;
@@ -78,6 +79,7 @@ use PhpOption\Option;
  * @property string|null $terminal_name
  * @property-read Agent $agent
  * @property-read Collection<int, AgentRestart> $agentRestarts
+ * @property-read Collection<int, RetainedPage> $retainedPages
  * @property-read int|null $agent_restarts_count
  * @property-read Option<StartPolicy> $frozen_policy
  * @property-read HostMachineFolder|null $hostMachineFolder
@@ -1033,5 +1035,15 @@ final class AgentSession extends JournalModel implements RootModel
     public function skillReadEntries(): HasMany
     {
         return $this->hasMany(SkillReadEntry::class, 'session_id');
+    }
+
+    /**
+     * The numbered pages the session's calls kept to continue later.
+     *
+     * @return HasMany<RetainedPage, $this>
+     */
+    public function retainedPages(): HasMany
+    {
+        return $this->hasMany(RetainedPage::class, 'session_id');
     }
 }

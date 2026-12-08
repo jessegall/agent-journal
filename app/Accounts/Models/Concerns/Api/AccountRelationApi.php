@@ -16,4 +16,5 @@ trait AccountRelationApi
     use AccountAgentSessionUnwatchedSessionTurnsApi;
     use AccountAgentSessionAgentRestartsApi;
     use AccountAgentSessionSkillReadEntriesApi;
+    use AccountAgentSessionRetainedPagesApi;
 }

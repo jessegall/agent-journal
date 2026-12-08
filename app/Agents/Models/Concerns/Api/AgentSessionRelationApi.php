@@ -18,6 +18,7 @@ trait AgentSessionRelationApi
     use AgentSessionLiveTurnApi;
     use AgentSessionAgentRestartsApi;
     use AgentSessionSkillReadEntriesApi;
+    use AgentSessionRetainedPagesApi;
     use AgentSessionProjectApi;
     use AgentSessionProjectActivityEntriesApi;
     use AgentSessionProjectAgentProjectsApi;

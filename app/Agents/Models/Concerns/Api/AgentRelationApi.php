@@ -29,6 +29,7 @@ trait AgentRelationApi
     use AgentAgentSessionSessionProjectsApi;
     use AgentAgentSessionSessionTurnsApi;
     use AgentAgentSessionUnwatchedSessionTurnsApi;
+    use AgentAgentSessionRetainedPagesApi;
     use AgentProjectApi;
     use AgentProjectAgentProjectsApi;
     use AgentProjectAgentsApi;

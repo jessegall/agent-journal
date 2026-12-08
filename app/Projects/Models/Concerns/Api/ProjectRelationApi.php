@@ -46,4 +46,5 @@ trait ProjectRelationApi
     use ProjectAgentSessionApi;
     use ProjectAgentSessionSessionTurnsApi;
     use ProjectAgentSessionUnwatchedSessionTurnsApi;
+    use ProjectAgentSessionRetainedPagesApi;
 }

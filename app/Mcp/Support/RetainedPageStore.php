@@ -7,10 +7,10 @@ namespace App\Mcp\Support;
 use App\Agents\AgentContext;
 use App\Mcp\Exceptions\ContinuationStale;
 use App\Mcp\Models\RetainedPage;
-use App\Resolvers\Mcp\RetainedPageResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Resolvers\Agents\AgentSessionResolver;
 use Carbon\CarbonImmutable;
 use Closure;
+use PhpOption\Option;
 
 /**
  * Keeps the ordered references of a numbered page the byte budget shortened, and resolves the omitted ones again under
@@ -19,18 +19,7 @@ use Closure;
  */
 final readonly class RetainedPageStore
 {
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private RetainedPageResolver $page,
-
-        // ----------[ Dependencies ]----------
-
-        private AgentContext $agent,
-
-    ) {}
+    public function __construct(private AgentContext $agent) {}
 
     /**
      * @param  list<string>  $references
@@ -69,10 +58,18 @@ final readonly class RetainedPageStore
      */
     private function unexpiredPage(string $pageId): RetainedPage
     {
-        $now = CarbonImmutable::now();
+        $session = AgentSessionResolver::one($this->agent->sessionId)->resolve();
+        $page = $session->retainedPages()->find($pageId);
         $stale = ContinuationStale::expired();
 
-        return $this->page->unexpiredWithId($pageId, $now)->refusing($stale)->one()->resolve();
+        return Option::fromValue($page)->filterNot($this->isExpired(...))->getOrThrow($stale);
+    }
+
+    private function isExpired(RetainedPage $page): bool
+    {
+        $now = CarbonImmutable::now();
+
+        return $page->isExpiredAt($now);
     }
 
     /**

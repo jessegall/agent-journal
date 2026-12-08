@@ -88,6 +88,14 @@ final class RetainedPage extends JournalModel implements Prunable
     }
 
     /**
+     * Whether the page had expired at the moment.
+     */
+    public function isExpiredAt(CarbonImmutable $moment): bool
+    {
+        return $this->expires_at->lessThan($moment);
+    }
+
+    /**
      * Pages past their expiry, of every session, for the daily prune.
      *
      * @return Builder<self>
@@ -108,16 +116,5 @@ final class RetainedPage extends JournalModel implements Prunable
     protected function expired(Builder $query): void
     {
         $query->where('expires_at', '<', CarbonImmutable::now());
-    }
-
-    /**
-     * The pages that have not expired at the moment.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function unexpiredAt(Builder $query, CarbonImmutable $moment): void
-    {
-        $query->where('expires_at', '>=', $moment);
     }
 }
