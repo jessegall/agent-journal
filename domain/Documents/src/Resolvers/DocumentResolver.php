@@ -95,34 +95,6 @@ class DocumentResolver extends ModelResolver
     }
 
     /**
-     * The document of this number, locked for the transaction: the one lock every writer of a document takes first.
-     *
-     * @return DocumentResolver<Document>
-     *
-     * @throws DocumentMissing
-     */
-    public static function forReferenceWithCurrentRevision(int|string $number): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readForReferenceWithCurrentRevision($query, $number));
-    }
-
-    /**
-     * @param  JournalBuilder<Document>  $query
-     *
-     * @throws DocumentMissing
-     */
-    private static function readForReferenceWithCurrentRevision(JournalBuilder $query, int|string $number): Document
-    {
-        $query = $query->with('currentRevision');
-
-        if (self::isNumberInteger($number)) {
-            return $query->numberedInJournal($number)->firstOr(DocumentMissing::throwing()->numbered($number));
-        }
-
-        return $query->whereKey($number)->firstOr(DocumentMissing::throwing()->identified($number));
-    }
-
-    /**
      * Whether the document with this id is shared and published.
      *
      * @return DocumentResolver<bool>
@@ -182,8 +154,4 @@ class DocumentResolver extends ModelResolver
     }
 
     /** @phpstan-assert-if-true int $number */
-    private static function isNumberInteger(int|string $number): bool
-    {
-        return is_int($number);
-    }
 }

@@ -16,7 +16,7 @@ use Domain\Documents\Exceptions\DraftMissing;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Models\RetainedDraft;
-use Domain\Documents\Resolvers\DocumentResolver;
+use Domain\Documents\Resolvers\LockedDocumentResolver;
 
 /**
  * Closes a draft under its document's lock, the one way every close goes: a close already recorded for the token
@@ -27,21 +27,9 @@ final readonly class DraftCloser
 {
     use RefusesOtherDrafts;
 
-    /**
-     * @param  DocumentResolver<Document>  $document
-     */
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Lock]
-        private DocumentResolver $document,
-
-        // ----------[ Dependencies ]----------
-
         private RequestEditor $editors,
         private SessionProvenance $provenance,
-
     ) {}
 
     /**
@@ -69,7 +57,7 @@ final readonly class DraftCloser
      */
     public function closeEnded(DocumentDraft $draft): void
     {
-        $document = $this->document->forReferenceWithCurrentRevision($draft->document->number)->locked()->resolve();
+        $document = LockedDocumentResolver::of($draft->document->id)->resolve();
         $stillHeld = $document->open_draft->filter(static fn (DocumentDraft $open) => $open->id === $draft->id);
 
         if ($stillHeld->isEmpty()) {
@@ -91,7 +79,7 @@ final readonly class DraftCloser
         Actor|null $closer = null,
         string|null $reason = null,
     ): CloseResult {
-        $document = $this->document->forReferenceWithCurrentRevision($target->documentKey())->locked()->resolve();
+        $document = LockedDocumentResolver::of($target->documentNumber)->resolve();
         $closed = $document->closeWithToken($target->token);
 
         if ($closed->isDefined()) {
