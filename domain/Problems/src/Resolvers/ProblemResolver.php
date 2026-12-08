@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Domain\Problems\Resolvers;
 
 use App\Actors\ActorReference;
-use App\Messages\Models\Message;
 use App\Models\Support\JournalBuilder;
-use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
@@ -66,26 +64,6 @@ class ProblemResolver extends ModelResolver
     public static function collection(string ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
-
-    /**
-     * Whether the message is a problem handoff sent to the reader.
-     *
-     * @return ProblemResolver<bool>
-     */
-    public static function isHandoffMessage(ActorReference $reader, string $messageId): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readIsHandoffMessage($query, $reader, $messageId));
-    }
-
-    /**
-     * @param  JournalBuilder<Problem>  $query
-     */
-    private static function readIsHandoffMessage(JournalBuilder $query, ActorReference $reader, string $messageId): bool
-    {
-        $message = new RecordIdentity(Message::linkType(), $messageId);
-
-        return $query->handedTo($reader)->withMessage($message)->exists();
     }
 
     /**
