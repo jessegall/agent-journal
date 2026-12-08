@@ -61,7 +61,8 @@ final class MakeResolverCommand extends Command
     }
 
     /**
-     * The resolver the model already has: the file where this command writes it, or any resolver whose model it is.
+     * The resolver the model already has: the file where this command writes it, or any resolver of its area whose
+     * model it is.
      *
      * @param  class-string  $model
      * @return Option<string>
@@ -74,13 +75,28 @@ final class MakeResolverCommand extends Command
             return Some::create($path);
         }
 
-        $coreResolvers = ProjectCode::in(app_path('Resolvers/*'), ModelResolver::class);
-        $domainResolvers = ProjectCode::in(base_path('domain/*/src/Resolvers'), ModelResolver::class);
-        $resolvers = [...$coreResolvers, ...$domainResolvers];
+        $resolvers = ProjectCode::in($this->resolverFoldersOf($model), ModelResolver::class);
 
         $existing = Arr::first($resolvers, static fn (string $resolver) => self::reads($resolver, $model));
 
         return Option::fromValue($existing);
+    }
+
+    /**
+     * The folders where the model's area keeps its resolvers: its domain's, or core's.
+     *
+     * @param  class-string  $model
+     */
+    private function resolverFoldersOf(string $model): string
+    {
+        $resolverFile = $this->pathOf($model);
+        $folder = dirname($resolverFile);
+
+        if ($this->isDomainModel($model)) {
+            return base_path($folder);
+        }
+
+        return app_path('Resolvers/*');
     }
 
     /**
