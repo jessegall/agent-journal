@@ -47,7 +47,7 @@ final readonly class ShareGrantWriter
 
         // ----------[ Dependencies ]----------
 
-        private ShareScopeFinder $scope,
+        private ShareScopeDiscovery $scope,
         private ReadMeter $meter,
         private ShareRecordRegistry $shareable,
 

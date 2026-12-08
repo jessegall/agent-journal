@@ -33,7 +33,7 @@ use App\Sharing\Support\Share\ShareDuration;
 use App\Sharing\Support\Share\ShareGrant;
 use App\Sharing\Support\Share\ShareLinkedCandidate;
 use App\Sharing\Support\Share\ShareRecordRegistry;
-use App\Sharing\Support\Share\ShareScopeFinder;
+use App\Sharing\Support\Share\ShareScopeDiscovery;
 use App\Sharing\Support\Share\ShareToken;
 use App\Sharing\Support\ShareLinkRevealer;
 use App\Sharing\Support\ShareSummary;
@@ -349,7 +349,7 @@ final class CreateShareTest extends SharingTestCase
             );
         }
 
-        $candidates = $this->app->make(ShareScopeFinder::class)->discover(
+        $candidates = $this->app->make(ShareScopeDiscovery::class)->discover(
             $this->root,
             ShareBudget::forPreview($this->app->make(ReadMeter::class)),
         );

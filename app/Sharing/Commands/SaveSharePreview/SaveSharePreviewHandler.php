@@ -10,7 +10,7 @@ use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Support\SavedSharePreview;
 use App\Sharing\Support\Share\ShareBudget;
-use App\Sharing\Support\Share\ShareScopeFinder;
+use App\Sharing\Support\Share\ShareScopeDiscovery;
 use App\Support\Reads\Contracts\ReadMeter;
 use App\Support\Resolver\Attributes\Scoped;
 
@@ -28,7 +28,7 @@ final readonly class SaveSharePreviewHandler extends SharingCommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private ShareScopeFinder $scope,
+        private ShareScopeDiscovery $scope,
         private ReadMeter $meter,
 
     ) {}

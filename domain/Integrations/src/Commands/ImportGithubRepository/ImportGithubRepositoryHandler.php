@@ -18,7 +18,7 @@ use Domain\Integrations\Exceptions\IntegrationNotConnected;
 use Domain\Integrations\Jobs\CloneGithubRepository;
 use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Resolvers\GithubImportResolver;
-use Domain\Integrations\Support\GithubRepositoryReader;
+use Domain\Integrations\Support\GithubRepositoryClient;
 use Generator;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -47,7 +47,7 @@ final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHan
 
         // ----------[ Dependencies ]----------
 
-        private GithubRepositoryReader $repositories,
+        private GithubRepositoryClient $repositories,
 
     ) {}
 

@@ -8,16 +8,16 @@ use App\Agents\Models\Agent;
 use Domain\Chat\Data\SubagentData;
 use Domain\Chat\Data\SubagentsData;
 use Domain\Chat\Http\Resolvers\ListedChildResolver;
-use Domain\Chat\Support\ChatAgentReader;
+use Domain\Chat\Support\ChatAgentCatalogue;
 
 /**
  * The agents one agent dispatched that the viewer may see, each with its status and how many it dispatched in turn; an
  * agent the viewer cannot see has none to read.
  */
-final readonly class AgentSubagentReader
+final readonly class SubagentListSource
 {
     public function __construct(
-        private ChatAgentReader $agents,
+        private ChatAgentCatalogue $agents,
     ) {}
 
     public function of(string $agentId): SubagentsData

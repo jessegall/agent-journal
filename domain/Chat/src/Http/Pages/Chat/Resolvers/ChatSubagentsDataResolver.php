@@ -10,8 +10,8 @@ use App\Http\Pages\PageDataResolver;
 use Domain\Chat\Data\SubagentsData;
 use Domain\Chat\Dtos\Support\AttachedChatSelection;
 use Domain\Chat\Http\Requests\ChatRequest;
-use Domain\Chat\Http\Support\AgentSubagentReader;
 use Domain\Chat\Http\Support\AttachedChatResolver;
+use Domain\Chat\Http\Support\SubagentListSource;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -26,7 +26,7 @@ final class ChatSubagentsDataResolver extends PageDataResolver
     public function __construct(
         private readonly ChatRequest $request,
         private readonly CurrentActor $actors,
-        private readonly AgentSubagentReader $subagents,
+        private readonly SubagentListSource $subagents,
     ) {}
 
     protected function resolveValue(): SubagentsData

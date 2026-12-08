@@ -10,7 +10,7 @@ use Domain\Integrations\Enums\GitRead;
 use Domain\Integrations\Exceptions\GitRelayRefused;
 use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Resolvers\GithubImportResolver;
-use Domain\Integrations\Support\GithubRepositoryReader;
+use Domain\Integrations\Support\GithubRepositoryClient;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -34,7 +34,7 @@ final readonly class GithubCloneRelay
 
         // ----------[ Dependencies ]----------
 
-        private GithubRepositoryReader $repositories,
+        private GithubRepositoryClient $repositories,
 
     ) {}
 

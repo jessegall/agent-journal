@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Docking;
 
-use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Inboxes\Models\Inbox;
 use Domain\Chat\Contracts\Docking\CardContext;
@@ -30,7 +29,7 @@ use Illuminate\Support\Collection;
  * batches, each type's cards composed by its owner in one batch, then put back in entry order. A page stops at its
  * card limit, its scan limit or its byte budget, and never says what it left out or why.
  */
-final readonly class DockPageReader
+final readonly class DockPager
 {
     public const int CARD_LIMIT = 50;
 
@@ -66,16 +65,14 @@ final readonly class DockPageReader
         $actor = $this->actors->actor();
         $viewer = "{$actor->type}:{$actor->id}";
         $inboxKey = $inbox === null ? self::UNOPENED_CHAT : $inbox->id;
-        $first = DockCursor::start($viewer, $inboxKey);
         $end = DockCursor::end($viewer, $inboxKey);
-
-        $start = $this->start($token, $first, $viewer, $inboxKey);
+        $start = $this->start($token, $viewer, $inboxKey);
 
         if ($this->hasNoDockPage($inbox, $start)) {
             return new DockPageData([], $end->token($this->encrypter), false);
         }
 
-        return $this->readFrom($inbox, $start, $end, $actor, $limit);
+        return $this->readFrom($inbox, $start, $end, $limit);
     }
 
     /**
@@ -169,7 +166,9 @@ final readonly class DockPageReader
             }
 
             $definition = $this->registry->definition($dockType);
-            /** @var DockableProvider $provider */
+            /**
+             * @var DockableProvider $provider
+             */
             $provider = $this->container->make($definition->provider);
             $ids = array_values($ofType->map(fn (DockIdentity $source) => $source->id)->all());
 
@@ -194,8 +193,10 @@ final readonly class DockPageReader
         ]);
     }
 
-    private function start(string|null $token, DockCursor $first, string $viewer, string $inboxKey): DockCursor
+    private function start(string|null $token, string $viewer, string $inboxKey): DockCursor
     {
+        $first = DockCursor::start($viewer, $inboxKey);
+
         if ($token === null) {
             return $first;
         }
@@ -207,7 +208,6 @@ final readonly class DockPageReader
         Inbox $inbox,
         DockCursor $start,
         DockCursor $end,
-        ActorReference $actor,
         int $limit,
     ): DockPageData {
         $context = $this->gate->context();
@@ -261,13 +261,17 @@ final readonly class DockPageReader
         return new DockPageData($cards, $location->token($this->encrypter), true);
     }
 
-    /** @param  array<array-key, mixed>  $cards */
+    /**
+     * @param  array<array-key, mixed>  $cards
+     */
     private function fillsPage(array $cards, mixed $wanted): bool
     {
         return count($cards) === $wanted;
     }
 
-    /** @phpstan-assert-if-false !=null $inbox */
+    /**
+     * @phpstan-assert-if-false !=null $inbox
+     */
     private function hasNoDockPage(
         Inbox|null $inbox,
         DockCursor $start,
@@ -275,7 +279,9 @@ final readonly class DockPageReader
         return $inbox === null || $start->hasEnded;
     }
 
-    /** @phpstan-assert-if-true EncodedCard $card */
+    /**
+     * @phpstan-assert-if-true EncodedCard $card
+     */
     private function isEncodedCard(
         OversizedDockCardData|EncodedCard $card,
     ): bool {

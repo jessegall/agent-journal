@@ -29,7 +29,7 @@ use Spatie\LaravelData\Optional;
 final readonly class GithubRepositoryAccountSource implements RepositoryAccountSource
 {
     public function __construct(
-        private GithubRepositoryReader $repositories,
+        private GithubRepositoryClient $repositories,
         private GithubDeviceLogin $device,
         private LocalGithubLogin $local,
         private AppContext $installation,

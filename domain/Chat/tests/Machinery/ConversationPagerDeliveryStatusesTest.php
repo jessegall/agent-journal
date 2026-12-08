@@ -11,7 +11,7 @@ use App\Support\MarkdownText;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\MessageEntryData;
 use Domain\Chat\Enums\DeliveryStatus;
-use Domain\Chat\Http\Support\ChatWindowReader;
+use Domain\Chat\Http\Support\ConversationPager;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Domain\Chat\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
@@ -21,8 +21,8 @@ use Tests\Support\Entries\Attributes\TestsMachinery;
  * Each of the user's messages shows how far it got: sent, arrived in the agent's session, read by the agent, or not
  * delivered with its reason; it only moves forward.
  */
-#[TestsMachinery(ChatWindowReader::class)]
-final class ChatWindowReaderDeliveryStatusesTest extends TestCase
+#[TestsMachinery(ConversationPager::class)]
+final class ConversationPagerDeliveryStatusesTest extends TestCase
 {
     use CommitsHookRecords;
 
@@ -101,7 +101,7 @@ final class ChatWindowReaderDeliveryStatusesTest extends TestCase
 
     private function shown(Inbox $chat): MessageEntryData
     {
-        $entries = $this->app->make(ChatWindowReader::class)->entriesBefore($chat->id, null)->entries;
+        $entries = $this->app->make(ConversationPager::class)->entriesBefore($chat->id, null)->entries;
 
         return $entries[array_key_last($entries)]->message;
     }

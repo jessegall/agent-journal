@@ -7,7 +7,7 @@ namespace App\Http\Loaders\Shell;
 use App\Actors\Contracts\CurrentActor;
 use App\Notifications\Data\NotificationChangePage;
 use App\Notifications\Data\NotificationChangesInput;
-use App\Notifications\Repositories\Support\NotificationChangeReader;
+use App\Notifications\Repositories\Support\NotificationChangeFeed;
 
 /**
  * What changed in the viewer's own notifications since a cursor; a cursor of another scope is refused as an invalid
@@ -15,7 +15,7 @@ use App\Notifications\Repositories\Support\NotificationChangeReader;
  */
 final readonly class NotificationChangesLoader
 {
-    public function __construct(private NotificationChangeReader $changes, private CurrentActor $actors) {}
+    public function __construct(private NotificationChangeFeed $changes, private CurrentActor $actors) {}
 
     public function __invoke(NotificationChangesInput $input): NotificationChangePage
     {

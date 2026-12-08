@@ -12,7 +12,7 @@ use Domain\Integrations\Exceptions\GithubHandoverRefused;
 use Domain\Integrations\IntegrationsDomain;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Resolvers\ConnectedGithubAccountResolver;
-use Domain\Integrations\Support\GithubRepositoryReader;
+use Domain\Integrations\Support\GithubRepositoryClient;
 use Domain\Integrations\Tests\Fixtures\IntegrationFixtureBuilder;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
@@ -46,7 +46,7 @@ final class HandOverGithubLoginControllerGithubHandoverPostTest extends RouteEnt
 
         $this->handOver(IntegrationFixtureBuilder::HANDOVER_CODE)->assertOk();
 
-        $account = $this->app->make(GithubRepositoryReader::class)->connectedAccountOf($journal->actorCalled('Owner'));
+        $account = $this->app->make(GithubRepositoryClient::class)->connectedAccountOf($journal->actorCalled('Owner'));
         $this->assertSame(['octo-owner', CredentialSource::CliHandover], [$account->login, $account->source]);
     }
 

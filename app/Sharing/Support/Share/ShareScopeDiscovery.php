@@ -25,7 +25,7 @@ use Illuminate\Support\Collection;
  * read by their own providers in batches of at most 100, up to the budget's hops. A target that lacks the needed
  * capabilities or that its provider calls ineligible is dropped, and the walk never leaves the root's project.
  */
-final readonly class ShareScopeFinder
+final readonly class ShareScopeDiscovery
 {
     private const int TARGET_BATCH = 100;
 
@@ -204,7 +204,9 @@ final readonly class ShareScopeFinder
      */
     private function touchingLinks(RecordIdentity $source, int $limit): Collection
     {
-        return $this->link->touchingKeyOldest($source->type, $source->id, $limit)->many()->resolve();
+        $touching = $this->link->touchingKeyOldest($source->type, $source->id, $limit);
+
+        return $touching->many()->resolve();
     }
 
     /**
@@ -232,7 +234,9 @@ final readonly class ShareScopeFinder
             && $this->records->get($type)->advertisesAnyOf($capabilities);
     }
 
-    /** @param  array<array-key, mixed>  $ofId */
+    /**
+     * @param  array<array-key, mixed>  $ofId
+     */
     private function hasMatchingLink(ShareRecordCard $card, string $type, array $ofId): bool
     {
         return $card->record->type === $type && array_key_exists($card->record->id, $ofId);

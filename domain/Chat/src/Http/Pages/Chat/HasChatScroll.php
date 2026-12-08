@@ -10,8 +10,8 @@ use Domain\Chat\Data\AgentPageData;
 use Domain\Chat\Data\ChatScrollScopesData;
 use Domain\Chat\Data\ScrollReadFailureData;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ChatScrollScopesDataResolver;
-use Domain\Chat\Http\Support\AgentChoiceReader;
-use Domain\Chat\Http\Support\ChatScrollReader;
+use Domain\Chat\Http\Support\AgentChoiceSource;
+use Domain\Chat\Http\Support\ChatScrollSource;
 use Inertia\OptionalProp;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -23,18 +23,20 @@ use Spatie\TypeScriptTransformer\Attributes\Optional as TypeScriptOptional;
 
 trait HasChatScroll
 {
-    #[Hidden, FromContainer(ChatScrollReader::class)]
-    public ChatScrollReader $scroll;
+    #[Hidden, FromContainer(ChatScrollSource::class)]
+    public ChatScrollSource $scroll;
 
-    #[Hidden, FromContainer(AgentChoiceReader::class)]
-    public AgentChoiceReader $choiceProps;
+    #[Hidden, FromContainer(AgentChoiceSource::class)]
+    public AgentChoiceSource $choiceProps;
 
     #[Computed, TypeScriptOptional]
     public OptionalProp|AgentPageData|ScrollReadFailureData $agentChoices {
         get => $this->choiceProps->choices();
     }
 
-    /** @var OptionalProp|list<AgentOptionData> */
+    /**
+     * @var OptionalProp|list<AgentOptionData>
+     */
     #[Computed, TypeScriptOptional, DataCollectionOf(AgentOptionData::class)]
     #[LiteralTypeScriptType('%AgentOptionData%[]', references: ['AgentOptionData' => AgentOptionData::class])]
     public OptionalProp|array $chatTabAgents {

@@ -25,7 +25,7 @@ use Illuminate\Http\Client\Response;
  * The repositories the owner's connected GitHub account can read, a page at a time, narrowed to those whose name holds
  * the words searched for; the token is opened only for the request and never leaves this read.
  */
-final readonly class GithubRepositoryReader
+final readonly class GithubRepositoryClient
 {
     /**
      * The repositories one page of the list shows.
@@ -178,7 +178,9 @@ final readonly class GithubRepositoryReader
         return trim($words) === '';
     }
 
-    /** @param  array<array-key, mixed>  $matching */
+    /**
+     * @param  array<array-key, mixed>  $matching
+     */
     private function hasEnoughRepositories(
         GithubRepositoryPage $listed,
         array $matching,

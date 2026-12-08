@@ -12,7 +12,7 @@ use Domain\Chat\Contracts\Docking\DockableProvider;
 use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Exceptions\DockSourceUnavailable;
 use Domain\Chat\Support\Cards\ComposedCard;
-use Domain\Chat\Support\VisibleRunQuery;
+use Domain\Chat\Support\VisibleRunSource;
 
 /**
  * Reads the process runs to dock that the viewer may see, with the last lines each printed; a run docks under its
@@ -20,7 +20,7 @@ use Domain\Chat\Support\VisibleRunQuery;
  */
 final readonly class RunDockableProvider implements DockableProvider
 {
-    public function __construct(private VisibleRunQuery $runs) {}
+    public function __construct(private VisibleRunSource $runs) {}
 
     public function requireReadable(DockDefinition $definition, Inbox $inbox, string $id): Dockable
     {

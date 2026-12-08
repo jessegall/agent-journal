@@ -19,7 +19,7 @@ use App\Sharing\Support\Share\Data\ShareSelectedTarget;
 use App\Sharing\Support\Share\ShareBudget;
 use App\Sharing\Support\Share\ShareCandidateReader;
 use App\Sharing\Support\Share\ShareRecordRegistry;
-use App\Sharing\Support\Share\ShareScopeFinder;
+use App\Sharing\Support\Share\ShareScopeDiscovery;
 use App\Support\Data\RecordIdentity;
 use App\Support\Reads\Contracts\ReadMeter;
 use Tests\Fixtures\Domains\Binders\BinderPublication;
@@ -178,7 +178,7 @@ final class SaveSharePreviewTest extends SharingTestCase
 
     private function current(): ShareCandidateReader
     {
-        return $this->app->make(ShareScopeFinder::class)->discover(
+        return $this->app->make(ShareScopeDiscovery::class)->discover(
             $this->root,
             ShareBudget::forPreview($this->app->make(ReadMeter::class)),
         );

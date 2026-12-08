@@ -19,9 +19,9 @@ use Domain\Chat\Dtos\Support\ChatAgent;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Support\AgentList;
 use Domain\Chat\Http\Support\AttachedChatResolver;
-use Domain\Chat\Http\Support\ChatWindowReader;
+use Domain\Chat\Http\Support\ConversationPager;
 use Domain\Chat\Models\Chat;
-use Domain\Chat\Support\ChatAgentReader;
+use Domain\Chat\Support\ChatAgentCatalogue;
 use Domain\Chat\Support\Exceptions\PrivateRecordMissing;
 use Domain\Chat\Support\ViewerChatResolver;
 use Illuminate\Container\Attributes\Scoped as ContainerScoped;
@@ -42,8 +42,8 @@ final class ChatWindowDataResolver extends PageDataResolver
         private readonly ChatRequest $request,
         private readonly CurrentActor $actors,
         private readonly Gate $gate,
-        private readonly ChatAgentReader $agents,
-        private readonly ChatWindowReader $pages,
+        private readonly ChatAgentCatalogue $agents,
+        private readonly ConversationPager $pages,
         private readonly AgentList $listing,
 
     ) {}

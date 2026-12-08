@@ -10,7 +10,7 @@ use App\Http\Pages\PageDataResolver;
 use App\Projects\Data\RepositoryPageData;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Http\Requests\IntegrationsRequest;
-use Domain\Integrations\Support\GithubRepositoryReader;
+use Domain\Integrations\Support\GithubRepositoryClient;
 use Illuminate\Container\Attributes\Scoped;
 use Inertia\ScrollMetadata;
 
@@ -29,7 +29,7 @@ final class RepositoriesDataResolver extends PageDataResolver implements ScrollP
         private readonly IntegrationsRequest $request,
         private readonly GithubAccountDataResolver $account,
         private readonly CurrentActor $actors,
-        private readonly GithubRepositoryReader $repositories,
+        private readonly GithubRepositoryClient $repositories,
     ) {}
 
     protected function resolveValue(): RepositoryPageData

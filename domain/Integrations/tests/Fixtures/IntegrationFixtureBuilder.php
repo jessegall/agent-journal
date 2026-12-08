@@ -15,7 +15,7 @@ use Domain\Integrations\Enums\CredentialSource;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Models\IntegrationAccount;
-use Domain\Integrations\Support\GithubRepositoryReader;
+use Domain\Integrations\Support\GithubRepositoryClient;
 use Domain\Integrations\Support\IntegrationCredentialStore;
 use SensitiveParameter;
 use Tests\Support\Seeding\TestJournal;
@@ -93,6 +93,6 @@ final readonly class IntegrationFixtureBuilder
 
     public function githubAccountOf(string $owner): IntegrationAccount
     {
-        return app(GithubRepositoryReader::class)->connectedAccountOf($this->journal->actorCalled($owner));
+        return app(GithubRepositoryClient::class)->connectedAccountOf($this->journal->actorCalled($owner));
     }
 }

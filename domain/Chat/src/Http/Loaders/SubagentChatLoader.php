@@ -11,8 +11,8 @@ use App\Resolvers\Agents\AgentResolver;
 use Domain\Chat\Data\AgentInput;
 use Domain\Chat\Data\ChatItemsPageData;
 use Domain\Chat\Exceptions\SubagentViewRefused;
-use Domain\Chat\Http\Support\ChatWindowReader;
-use Domain\Chat\Support\ChatAgentReader;
+use Domain\Chat\Http\Support\ConversationPager;
+use Domain\Chat\Support\ChatAgentCatalogue;
 
 /**
  * The newest page of the conversation in the inbox a subagent shares with its parent, its brief first, read when the
@@ -20,7 +20,7 @@ use Domain\Chat\Support\ChatAgentReader;
  */
 final readonly class SubagentChatLoader
 {
-    public function __construct(private ChatAgentReader $agents, private ChatWindowReader $pages) {}
+    public function __construct(private ChatAgentCatalogue $agents, private ConversationPager $pages) {}
 
     public function __invoke(AgentInput $input): ChatItemsPageData
     {

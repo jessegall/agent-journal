@@ -29,7 +29,7 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
  * The agents the actor may see as the chat shows them, each with its live session, read in two queries: the agents,
  * and their running sessions.
  */
-final readonly class ChatAgentReader
+final readonly class ChatAgentCatalogue
 {
     /**
      * How many agents the chat lists; more agents than this is not a working setup.
@@ -110,7 +110,8 @@ final readonly class ChatAgentReader
     private function optionsOf(EloquentCollection $agents): array
     {
         $agentIds = array_values(array_map(strval(...), $agents->modelKeys()));
-        $sessions = $this->session->runningForAgents($agentIds)->many()->resolve()->keyBy('agent_id');
+        $running = $this->session->runningForAgents($agentIds)->many();
+        $sessions = $running->resolve()->keyBy('agent_id');
         $nextStarts = $this->nextStartsOf($agents);
         $read = [];
         $options = [];

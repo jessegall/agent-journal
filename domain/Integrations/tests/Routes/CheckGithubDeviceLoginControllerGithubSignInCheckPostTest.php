@@ -11,7 +11,7 @@ use Domain\Integrations\Commands\ConnectGithubAccount\ConnectGithubAccountComman
 use Domain\Integrations\Http\Support\GithubDeviceLogin;
 use Domain\Integrations\IntegrationsDomain;
 use Domain\Integrations\Models\IntegrationAccount;
-use Domain\Integrations\Support\GithubRepositoryReader;
+use Domain\Integrations\Support\GithubRepositoryClient;
 use Illuminate\Support\Facades\Http;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -59,7 +59,7 @@ final class CheckGithubDeviceLoginControllerGithubSignInCheckPostTest extends Gu
         $this->journal->moveServerClockTo($this->started->addSeconds(15));
         $this->postJson($address)->assertOk()->assertJson(['isConnected' => true, 'waitSeconds' => 0]);
 
-        $account = $this->app->make(GithubRepositoryReader::class)->connectedAccountOf($this->journal->actorCalled('Owner'));
+        $account = $this->app->make(GithubRepositoryClient::class)->connectedAccountOf($this->journal->actorCalled('Owner'));
         $this->assertSame('octo-owner', $account->login);
         $this->assertDatabaseMissing('integration_accounts', ['credential_ref' => self::TOKEN]);
     }

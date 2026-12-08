@@ -23,7 +23,7 @@ use Domain\Chat\Http\Resolvers\QuestionChatResolver;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Support\AgentChatSummary;
-use Domain\Chat\Support\ChatAgentReader;
+use Domain\Chat\Support\ChatAgentCatalogue;
 use Domain\Chat\Support\ViewerChatResolver;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Resolvers\QuestionResolver;
@@ -58,7 +58,7 @@ final readonly class AgentList
     public function __construct(
 
         private ViewerChatResolver $chats,
-        private ChatAgentReader $agents,
+        private ChatAgentCatalogue $agents,
         private CurrentActor $actors,
         private MessageParticipantSource $participants,
         private AccessConfiguration $access,
@@ -223,7 +223,9 @@ final readonly class AgentList
         }, $agents);
     }
 
-    /** @param array<string, int> $unread */
+    /**
+     * @param  array<string, int>  $unread
+     */
     private function unreadCount(array $unread, string|null $inboxId = null): int
     {
         if ($inboxId === null) {
@@ -440,7 +442,9 @@ final readonly class AgentList
         return $missing !== [];
     }
 
-    /** @param  array<array-key, mixed>  $read */
+    /**
+     * @param  array<array-key, mixed>  $read
+     */
     private function hasAnotherAgentPage(array $read): bool
     {
         return count($read) > self::PAGE_SIZE;

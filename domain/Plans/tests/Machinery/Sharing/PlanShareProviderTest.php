@@ -6,7 +6,7 @@ namespace Domain\Plans\Tests\Machinery\Sharing;
 
 use App\Sharing\Support\Share\ShareBudget;
 use App\Sharing\Support\Share\ShareRecordRegistry;
-use App\Sharing\Support\Share\ShareScopeFinder;
+use App\Sharing\Support\Share\ShareScopeDiscovery;
 use App\Support\Reads\Contracts\ReadMeter;
 use App\Support\ShareContentRequest;
 use Domain\Plans\Enums\PlanType;
@@ -46,7 +46,7 @@ final class PlanShareProviderTest extends TestCase
         Phase::create($plan, self::SECRET_PHASE);
         $budget = ShareBudget::forPreview($this->app->make(ReadMeter::class));
 
-        $candidates = $this->app->make(ShareScopeFinder::class)->discover($plan->shareIdentity(), $budget);
+        $candidates = $this->app->make(ShareScopeDiscovery::class)->discover($plan->shareIdentity(), $budget);
 
         $content = $this->app->make(ShareRecordRegistry::class)->provider(Plan::linkType())->content(
             new ShareContentRequest($plan->shareIdentity()),

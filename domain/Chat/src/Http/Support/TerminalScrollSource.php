@@ -17,21 +17,23 @@ use Domain\Chat\Data\TerminalStatusData;
 use Domain\Chat\Enums\ScrollReadStatus;
 use Domain\Chat\Http\Pages\Chat\Resolvers\TerminalOutputDataResolver;
 use Domain\Chat\Http\Requests\ChatScrollRequest;
-use Domain\Chat\Support\VisibleRunQuery;
+use Domain\Chat\Support\VisibleRunSource;
 use Illuminate\Contracts\Encryption\Encrypter;
 use Inertia\ScrollProp;
 
-final readonly class TerminalScrollReader
+final readonly class TerminalScrollSource
 {
     public function __construct(
         private CurrentActor $actors,
         private ChatScrollRequest $request,
         private Encrypter $encryption,
         private ScrollTokenReader $tokens,
-        private VisibleRunQuery $runs,
+        private VisibleRunSource $runs,
     ) {}
 
-    /** @return list<TerminalScrollScopeData> */
+    /**
+     * @return list<TerminalScrollScopeData>
+     */
     public function scopes(ChatScrollSubject|null $subject = null): array
     {
         $slots = array_filter($this->request->slots(), fn (array $slot) => isset($slot['runId']));
@@ -84,7 +86,9 @@ final readonly class TerminalScrollReader
         return $current->descriptor($this->encryption->encrypt($current));
     }
 
-    /** @return ScrollProp<TerminalLinesPageData>|TerminalStatusData|ScrollReadFailureData */
+    /**
+     * @return ScrollProp<TerminalLinesPageData>|TerminalStatusData|ScrollReadFailureData
+     */
     public function read(
         string $property,
         ChatScrollSubject|null $subject = null,
@@ -307,7 +311,9 @@ final readonly class TerminalScrollReader
         return ScrollReadFailureData::from(['status' => $status, 'requestId' => $this->request->requestId()]);
     }
 
-    /** @phpstan-assert-if-true TerminalOccurrence $occurrence */
+    /**
+     * @phpstan-assert-if-true TerminalOccurrence $occurrence
+     */
     private function isTerminalOccurrence(mixed $occurrence): bool
     {
         return $occurrence instanceof TerminalOccurrence;
@@ -323,19 +329,25 @@ final readonly class TerminalScrollReader
         return $slots !== [];
     }
 
-    /** @phpstan-assert-if-true !'' $token */
+    /**
+     * @phpstan-assert-if-true !'' $token
+     */
     private function hasToken(string $token): bool
     {
         return $token !== '';
     }
 
-    /** @param  array<array-key, mixed>  $slot */
+    /**
+     * @param  array<array-key, mixed>  $slot
+     */
     private function hasPiece(array $slot): bool
     {
         return isset($slot['piece']);
     }
 
-    /** @param  array<array-key, mixed>  $slot */
+    /**
+     * @param  array<array-key, mixed>  $slot
+     */
     private function hasStream(array $slot): bool
     {
         return isset($slot['stream']);
@@ -367,7 +379,9 @@ final readonly class TerminalScrollReader
         return $token !== null && $previous !== null && $previous->matches($current);
     }
 
-    /** @phpstan-assert-if-false !=null $occurrence */
+    /**
+     * @phpstan-assert-if-false !=null $occurrence
+     */
     private function hasNoCurrentOccurrence(
         TerminalOccurrence|null $occurrence = null,
         ChatScrollSubject|null $subject = null,
@@ -382,7 +396,9 @@ final readonly class TerminalScrollReader
         return $property !== $scope->output && $property !== $scope->status;
     }
 
-    /** @phpstan-assert-if-true =null $segment */
+    /**
+     * @phpstan-assert-if-true =null $segment
+     */
     private function hasMissingSegment(
         TerminalOccurrence $occurrence,
         SegmentRun|null $segment = null,
@@ -412,7 +428,9 @@ final readonly class TerminalScrollReader
         return $token === null || $segment === null;
     }
 
-    /** @phpstan-assert-if-true =\Domain\Chat\Http\Support\TerminalPosition $position */
+    /**
+     * @phpstan-assert-if-true =\Domain\Chat\Http\Support\TerminalPosition $position
+     */
     private function hasMatchingTerminalPosition(
         mixed $position,
         TerminalOccurrence $occurrence,

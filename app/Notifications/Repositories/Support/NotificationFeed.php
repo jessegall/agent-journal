@@ -65,7 +65,7 @@ final readonly class NotificationFeed
             'version' => (string) $scopeResource->mutationVersion,
             'unread' => $scopeResource->unreadCount,
             'nextCursor' => $this->nextCursor($hasOlder, $scope, $last),
-            'changesCursor' => NotificationChangeReader::cursorAt($scope),
+            'changesCursor' => NotificationChangeFeed::cursorAt($scope),
             'items' => array_values($this->itemsOf($receipts)),
         ]);
     }
@@ -168,7 +168,9 @@ final readonly class NotificationFeed
         return $links;
     }
 
-    /** @param  \PhpOption\Option<*>  $link */
+    /**
+     * @param  \PhpOption\Option<*>  $link
+     */
     private function shouldHideReceipt(
         NotificationReceipt $receipt,
         Option $link,
@@ -177,7 +179,9 @@ final readonly class NotificationFeed
         return $receipt->isHidden() || ($link->isEmpty() && ! $resolver->disclosesMissing());
     }
 
-    /** @phpstan-assert-if-false !=false $last */
+    /**
+     * @phpstan-assert-if-false !=false $last
+     */
     private function hasNoOlderPage(bool $hasOlder, NotificationReceipt|false $last): bool
     {
         return ! $hasOlder || $last === false;

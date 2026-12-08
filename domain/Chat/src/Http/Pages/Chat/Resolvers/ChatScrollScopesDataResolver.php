@@ -6,7 +6,7 @@ namespace Domain\Chat\Http\Pages\Chat\Resolvers;
 
 use App\Http\Pages\PageDataResolver;
 use Domain\Chat\Data\ChatScrollScopesData;
-use Domain\Chat\Http\Support\ChatScrollReader;
+use Domain\Chat\Http\Support\ChatScrollSource;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -15,7 +15,7 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final class ChatScrollScopesDataResolver extends PageDataResolver
 {
-    public function __construct(private readonly ChatScrollReader $props) {}
+    public function __construct(private readonly ChatScrollSource $props) {}
 
     protected function resolveValue(): ChatScrollScopesData
     {

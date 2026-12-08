@@ -10,7 +10,7 @@ use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Data\ChatItemsPageData;
 use Domain\Chat\Enums\ScrollReadStatus;
 use Domain\Chat\Http\Support\ChatHistoryPosition;
-use Domain\Chat\Http\Support\ChatWindowReader;
+use Domain\Chat\Http\Support\ConversationPager;
 use Illuminate\Container\Attributes\Scoped;
 use Inertia\ScrollMetadata;
 
@@ -23,7 +23,7 @@ use Inertia\ScrollMetadata;
 final class ChatHistoryDataResolver extends PageDataResolver implements ScrollPageResolver
 {
     private function __construct(
-        private readonly ChatWindowReader $reader,
+        private readonly ConversationPager $reader,
         private readonly string $inboxId,
         private readonly string|null $token,
         private readonly ChatHistoryPosition|null $position,

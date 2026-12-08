@@ -41,7 +41,7 @@ use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Resolvers\ChatResolver;
 use Domain\Chat\Resources\ChatMessageResource;
 use Domain\Chat\Support\Cards\DockIdentity;
-use Domain\Chat\Support\Docking\DockPageReader;
+use Domain\Chat\Support\Docking\DockPager;
 use Domain\Chat\Support\Wire\EncodedCard;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Resolvers\QuestionResolver;
@@ -56,12 +56,12 @@ use Spatie\LaravelData\Optional;
  * What a chat window reads: one chat's members, capabilities and newest entries, a page of older entries, and the
  * chats the viewer is in. Reading changes no read state.
  */
-final readonly class ChatWindowReader
+final readonly class ConversationPager
 {
     public function __construct(
 
         private CurrentActor $actors,
-        private DockPageReader $dock,
+        private DockPager $dock,
         private AccessConfiguration $access,
         private MessageParticipantSource $participants,
 
@@ -176,10 +176,8 @@ final readonly class ChatWindowReader
         MessageParticipant $reader,
     ): ChatItemsPageData {
         $chat = ChatResolver::one($inboxId)->resolve();
-        $cursor = $this->cursor($beforeId, $chat);
-
         $pageSize = ChatMessage::PAGE_SIZE + 1;
-        $records = $chat->entriesBefore($cursor, $pageSize);
+        $records = $chat->entriesBeforeId($beforeId, $pageSize);
 
         $shown = $records->take(ChatMessage::PAGE_SIZE)->reverse()->values();
 
@@ -400,8 +398,12 @@ final readonly class ChatWindowReader
         $messageIds = array_values(array_map(strval(...), $sourceIds));
 
         $inbox = $this->inboxOfRecords($records);
-        $read = $inbox->map(static fn (Inbox $held) => $held->messageIdsReadByOthersThan($reader, $messageIds))->getOrElse([]);
-        $replied = $inbox->map(static fn (Inbox $held) => $held->messageIdsRepliedToByOthersThan($reader, $messageIds))->getOrElse([]);
+        $readIds = $inbox->map(static fn (Inbox $held) => $held->messageIdsReadByOthersThan($reader, $messageIds));
+        $repliedIds = $inbox->map(
+            static fn (Inbox $held) => $held->messageIdsRepliedToByOthersThan($reader, $messageIds),
+        );
+        $read = $readIds->getOrElse([]);
+        $replied = $repliedIds->getOrElse([]);
 
         return array_values(array_unique([...$read, ...$replied]));
     }
@@ -437,15 +439,6 @@ final readonly class ChatWindowReader
         return $this->runningCommandOf($agent);
     }
 
-    private function cursor(string|null $beforeId, Chat $chat): ChatMessage|null
-    {
-        if ($beforeId === null) {
-            return null;
-        }
-
-        return $chat->getChatMessage($beforeId);
-    }
-
     /**
      * The dock a message was sent from, keyed by the message's id.
      *
@@ -456,7 +449,9 @@ final readonly class ChatWindowReader
         return [$message->id => new DockIdentity($message->source_type, $message->source_id)];
     }
 
-    /** @return list<ActorReference> */
+    /**
+     * @return list<ActorReference>
+     */
     private function membersOf(Inbox $inbox): array
     {
         return [
@@ -481,13 +476,17 @@ final readonly class ChatWindowReader
         ]), $members);
     }
 
-    /** @phpstan-assert-if-true Message $message */
+    /**
+     * @phpstan-assert-if-true Message $message
+     */
     private function isMessage(mixed $message): bool
     {
         return $message instanceof Message;
     }
 
-    /** @phpstan-assert-if-true !=null $event */
+    /**
+     * @phpstan-assert-if-true !=null $event
+     */
     private function isEventMessage(
         ChatMessageResource $resource,
         EncodedCard|null $event = null,

@@ -23,7 +23,7 @@ use Domain\Integrations\Exceptions\GithubTokenRefused;
 use Domain\Integrations\Exceptions\IntegrationNotConnected;
 use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Resolvers\GithubImportResolver;
-use Domain\Integrations\Support\GithubRepositoryReader;
+use Domain\Integrations\Support\GithubRepositoryClient;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Foundation\Queue\Queueable;
 
@@ -50,7 +50,7 @@ final class CloneGithubRepository implements ShouldQueueAfterCommit
 
     public function handle(
         ProjectCheckoutStore $checkouts,
-        GithubRepositoryReader $repositories,
+        GithubRepositoryClient $repositories,
         JournalCommandDispatcher $commands,
     ): void {
         $found = GithubImportResolver::option($this->importId)->resolve();

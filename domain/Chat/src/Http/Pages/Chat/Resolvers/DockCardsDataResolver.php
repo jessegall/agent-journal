@@ -10,7 +10,7 @@ use App\Inboxes\Models\Inbox;
 use Domain\Chat\Data\ChatScrollScopeData;
 use Domain\Chat\Data\DockPageData;
 use Domain\Chat\Enums\ScrollReadStatus;
-use Domain\Chat\Support\Docking\DockPageReader;
+use Domain\Chat\Support\Docking\DockPager;
 use Illuminate\Container\Attributes\Scoped;
 use Inertia\ScrollMetadata;
 
@@ -23,7 +23,7 @@ use Inertia\ScrollMetadata;
 final class DockCardsDataResolver extends PageDataResolver implements ScrollPageResolver
 {
     private function __construct(
-        private readonly DockPageReader $dock,
+        private readonly DockPager $dock,
         private readonly Inbox $inbox,
         private readonly ChatScrollScopeData $scope,
         private readonly string|null $token,

@@ -79,6 +79,22 @@ trait HoldsChatEntries
     }
 
     /**
+     * Up to the limit of entries before the entry of this id, newest first; the newest when no id is named.
+     *
+     * @return Collection<int, ChatMessage>
+     */
+    public function entriesBeforeId(string|null $beforeId, int $limit): Collection
+    {
+        if ($beforeId === null) {
+            return $this->entriesBefore(null, $limit);
+        }
+
+        $cursor = $this->getChatMessage($beforeId);
+
+        return $this->entriesBefore($cursor, $limit);
+    }
+
+    /**
      * The entries of these ids and the entries showing these messages, with their sources.
      *
      * @param  list<string>  $entryIds

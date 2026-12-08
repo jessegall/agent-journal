@@ -10,7 +10,7 @@ use Domain\Integrations\Commands\ConnectGithubAccount\ConnectGithubAccountComman
 use Domain\Integrations\IntegrationsDomain;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Resolvers\ConnectedGithubAccountResolver;
-use Domain\Integrations\Support\GithubRepositoryReader;
+use Domain\Integrations\Support\GithubRepositoryClient;
 use Illuminate\Support\Facades\Http;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -46,7 +46,7 @@ final class ConnectGithubTokenControllerGithubTokenPostTest extends GuardedRoute
             ->assertRedirect()
             ->assertSessionHasNoErrors();
 
-        $account = $this->app->make(GithubRepositoryReader::class)->connectedAccountOf($journal->actorCalled('Owner'));
+        $account = $this->app->make(GithubRepositoryClient::class)->connectedAccountOf($journal->actorCalled('Owner'));
         $this->assertSame(['octo-owner', '4242424'], [$account->login, $account->remote_id]);
         $this->assertDatabaseMissing('integration_accounts', ['credential_ref' => self::TOKEN]);
     }

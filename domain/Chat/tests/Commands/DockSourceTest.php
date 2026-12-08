@@ -18,7 +18,7 @@ use Domain\Chat\Commands\UndockSource\UndockSourceCommand;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Enums\DockOutcome;
 use Domain\Chat\Models\DockEntry;
-use Domain\Chat\Support\Docking\DockPageReader;
+use Domain\Chat\Support\Docking\DockPager;
 use Domain\Chat\Support\Wire\EncodedCard;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Domain\Chat\Tests\TestCase;
@@ -213,8 +213,8 @@ final class DockSourceTest extends TestCase
 
         $inbox = Inbox::query()->findOrFail($this->chatInboxId);
 
-        $listed = $this->app->make(DockPageReader::class)
-            ->of($inbox, DockPageReader::LARGEST_CARD_LIMIT)
+        $listed = $this->app->make(DockPager::class)
+            ->of($inbox, DockPager::LARGEST_CARD_LIMIT)
             ->toArray();
 
         $this->assertSame(
@@ -264,7 +264,7 @@ final class DockSourceTest extends TestCase
      */
     private function dockedTitles(Inbox $inbox): array
     {
-        $cards = $this->journal->service(DockPageReader::class)->page($inbox, null)->cards;
+        $cards = $this->journal->service(DockPager::class)->page($inbox, null)->cards;
 
         return array_map(fn (EncodedCard $card) => $card->accessibleName, $cards);
     }

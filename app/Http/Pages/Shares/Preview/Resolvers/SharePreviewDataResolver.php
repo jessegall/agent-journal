@@ -17,7 +17,7 @@ use App\Sharing\Data\SharePreviewData;
 use App\Sharing\Models\Share;
 use App\Sharing\Support\Share\ShareBudget;
 use App\Sharing\Support\Share\ShareLinkedCandidate;
-use App\Sharing\Support\Share\ShareScopeFinder;
+use App\Sharing\Support\Share\ShareScopeDiscovery;
 use App\Support\Reads\Contracts\ReadMeter;
 use App\Support\RecordReference;
 use Illuminate\Container\Attributes\Scoped;
@@ -33,7 +33,7 @@ final class SharePreviewDataResolver extends PageDataResolver
 {
     public function __construct(
         private readonly SharePreviewPageRequest $request,
-        private readonly ShareScopeFinder $scope,
+        private readonly ShareScopeDiscovery $scope,
         private readonly ReadMeter $meter,
         private readonly CurrentActor $actors,
         private readonly RecordRepository $records,

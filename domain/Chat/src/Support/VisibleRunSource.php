@@ -14,7 +14,7 @@ use Illuminate\Support\Collection;
  * The process runs the viewer may see in a chat: its own, and those of the agents it can see, whose chats show what
  * they ran; inbox membership alone grants nothing. Each run is read with its parts.
  */
-final readonly class VisibleRunQuery
+final readonly class VisibleRunSource
 {
     public function __construct(
 
@@ -25,7 +25,7 @@ final readonly class VisibleRunQuery
 
         // ----------[ Dependencies ]----------
 
-        private ChatAgentReader $agents,
+        private ChatAgentCatalogue $agents,
 
     ) {}
 
@@ -37,10 +37,23 @@ final readonly class VisibleRunQuery
      */
     public function among(array $ids): array
     {
-        $runs = $this->run->withAllSegmentsAmong($ids)->many()->resolve();
+        $withSegments = $this->run->withAllSegmentsAmong($ids);
+        $runs = $withSegments->many()->resolve();
         $ownedRunIds = $this->run->callerIdsAmong($ids)->resolve();
-        $agentIds = $this->agentIds($runs);
-        $seenAgentIds = array_map(fn (ChatAgent $agent) => $agent->agentId, $this->agents->visibleAmong($agentIds));
+
+        return $this->visibleOf($runs, $ownedRunIds);
+    }
+
+    /**
+     * The runs the caller owns or whose agent it may see.
+     *
+     * @param  Collection<int, ProcessRun>  $runs
+     * @param  array<array-key, mixed>  $ownedRunIds
+     * @return list<ProcessRun>
+     */
+    private function visibleOf(Collection $runs, array $ownedRunIds): array
+    {
+        $seenAgentIds = $this->seenAgentIdsOf($runs);
         $visible = [];
 
         foreach ($runs as $run) {
@@ -50,6 +63,20 @@ final readonly class VisibleRunQuery
         }
 
         return $visible;
+    }
+
+    /**
+     * The ids of the runs' agents that the viewer may see.
+     *
+     * @param  Collection<int, ProcessRun>  $runs
+     * @return list<string>
+     */
+    private function seenAgentIdsOf(Collection $runs): array
+    {
+        $agentIds = $this->agentIds($runs);
+        $visible = $this->agents->visibleAmong($agentIds);
+
+        return array_map(static fn (ChatAgent $agent) => $agent->agentId, $visible);
     }
 
     /**

@@ -10,7 +10,7 @@ use App\Records\Models\Link;
 use App\Sharing\Exceptions\UnknownShareRecordType;
 use App\Sharing\Support\Share\ShareBudget;
 use App\Sharing\Support\Share\ShareRecordRegistry;
-use App\Sharing\Support\Share\ShareScopeFinder;
+use App\Sharing\Support\Share\ShareScopeDiscovery;
 use App\Support\Data\RecordIdentity;
 use App\Support\Reads\Contracts\ReadMeter;
 use Carbon\CarbonImmutable;
@@ -62,9 +62,9 @@ final class ShareScopeTest extends SharingTestCase
         );
     }
 
-    private function scope(): ShareScopeFinder
+    private function scope(): ShareScopeDiscovery
     {
-        return $this->app->make(ShareScopeFinder::class);
+        return $this->app->make(ShareScopeDiscovery::class);
     }
 
     private function budget(): ShareBudget

@@ -23,7 +23,7 @@ use Spatie\LaravelData\Optional;
  * each receipt reauthorized against its current state: a receipt hidden or out of sight now reads as a removal. The
  * cursor moves over every examined version; one older than the kept changes answers reset.
  */
-final readonly class NotificationChangeReader
+final readonly class NotificationChangeFeed
 {
     public function __construct(
         private NotificationScopeKeyFactory $scopes,
@@ -87,7 +87,8 @@ final readonly class NotificationChangeReader
      */
     private function itemsOf(NotificationScope $scope, array $changes): array
     {
-        $receiptIds = array_values(array_unique(array_map(static fn (NotificationChange $change) => $change->receipt_id, $changes)));
+        $allReceiptIds = array_map(static fn (NotificationChange $change) => $change->receipt_id, $changes);
+        $receiptIds = array_values(array_unique($allReceiptIds));
         $receipts = $scope->receiptsAmong($receiptIds);
 
         $items = $this->feed->itemsOf(array_values($receipts));
@@ -126,10 +127,14 @@ final readonly class NotificationChangeReader
         return NotificationChangeCursor::at($scope->id, $after, $upper)->text();
     }
 
-    private function readPage(NotificationScope $record, NotificationChangeCursor $read, int $upper): NotificationChangePage
-    {
+    private function readPage(
+        NotificationScope $record,
+        NotificationChangeCursor $read,
+        int $upper,
+    ): NotificationChangePage {
         $scope = $record->asResource();
-        $examined = array_values($record->changesBetween($read->afterVersion, $upper, NotificationChangePage::SIZE)->all());
+        $changes = $record->changesBetween($read->afterVersion, $upper, NotificationChangePage::SIZE);
+        $examined = array_values($changes->all());
 
         $last = $this->last($examined, $upper);
         $isDone = $examined === [] || $last >= $upper || count($examined) < NotificationChangePage::SIZE;

@@ -16,8 +16,8 @@ final readonly class ScriptEditorChatPanel implements PagePanel
     public function __construct(
         private ScriptEditorChatDataResolver $editor,
         private LiveValueMarker $live,
-        private ChatScrollReader $scroll,
-        private AgentChoiceReader $choices,
+        private ChatScrollSource $scroll,
+        private AgentChoiceSource $choices,
     ) {}
 
     public static function descriptor(): PagePanelData

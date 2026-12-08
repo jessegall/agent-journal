@@ -17,7 +17,7 @@ use Inertia\Inertia;
 use Inertia\OptionalProp;
 use Inertia\ScrollProp;
 
-final readonly class AgentChoiceReader
+final readonly class AgentChoiceSource
 {
     public function __construct(
         private CurrentActor $actors,
@@ -36,7 +36,9 @@ final readonly class AgentChoiceReader
         return Inertia::optional(fn () => $this->listing->selected($this->request->tabAgents()));
     }
 
-    /** @return ScrollProp<AgentPageData>|ScrollReadFailureData */
+    /**
+     * @return ScrollProp<AgentPageData>|ScrollReadFailureData
+     */
     private function read(): ScrollProp|ScrollReadFailureData
     {
         $token = $this->request->cursor(AgentChoicesDataResolver::AFTER);
@@ -79,7 +81,9 @@ final readonly class AgentChoiceReader
         return $token !== null && $after === null;
     }
 
-    /** @phpstan-assert-if-false =\Domain\Chat\Http\Support\AgentChoiceCursor $cursor */
+    /**
+     * @phpstan-assert-if-false =\Domain\Chat\Http\Support\AgentChoiceCursor $cursor
+     */
     private function hasUnmatchedCursor(
         mixed $cursor,
         AgentChoiceScopeData $scope,
