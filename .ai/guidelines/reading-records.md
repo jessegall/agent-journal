@@ -262,7 +262,7 @@ domain's resolvers, such as `Domain\Questions\Resolvers\Scopes\QuestionScope` an
   4. Records read by an id the class holds: a static read, `XResolver::one($id)`, `option`, `collection`, with
      `->locked()` to lock.
   5. A change: the command that already makes it.
-- Behaviour that several models or commands share is a trait or a base class method, never a helper class that reads
+- Behaviour that several models or commands share is a trait or a base class method, never a class of its own that reads
   or changes records; a class a handler uses only works from what it is handed (see "What a command handler may use").
 
 ## A class handed its values

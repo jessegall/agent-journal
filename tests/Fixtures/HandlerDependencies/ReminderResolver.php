@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Fixtures\HandlerHelpers;
+namespace Tests\Fixtures\HandlerDependencies;
 
 use App\Support\Resolver\ModelResolver;
 

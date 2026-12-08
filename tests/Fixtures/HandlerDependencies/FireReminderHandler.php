@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Tests\Fixtures\HandlerHelpers;
+namespace Tests\Fixtures\HandlerDependencies;
 
 use App\Bus\Contracts\CommandHandler;
 
 /**
  * A handler that uses three classes the rule refuses (one that queries, one that reads through a resolver, one that
- * reads through another helper) and three
+ * reads through another class) and three
  * it allows: a checker and a calculator that work only from what they are handed, and a service on the outside.
  */
 final readonly class FireReminderHandler implements CommandHandler

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Fixtures\HandlerHelpers;
+namespace Tests\Fixtures\HandlerDependencies;
 
 /**
  * Reads a reminder through its resolver for a handler, which the rule refuses: its answer rests on records the

@@ -16,7 +16,7 @@ use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Every class each class names as the type of a property or parameter, or makes a static call on: what
- * HandlerHelpersTest reads to find the classes a handler uses and the ones that name a resolver.
+ * HandlerDependenciesTest reads to find the classes a handler uses and the ones that name a resolver.
  *
  * @implements FileScan<array{class: string, line: int, type: string}>
  */

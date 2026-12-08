@@ -120,6 +120,6 @@ final readonly class CalendarService
 }
 ```
 
-`tests/Architecture/HandlerHelpersTest.php` walks the graph of every class a handler uses, injected or called
+`tests/Architecture/HandlerDependenciesTest.php` walks the graph of every class a handler uses, injected or called
 statically, and fails on one that starts a model query or names a model resolver, itself or through any class it uses. Models, resolvers, commands, value classes, enums, exceptions,
 policies and framework classes are left out. A model change outside a handler is refused by `ModelChangeCallersTest`.

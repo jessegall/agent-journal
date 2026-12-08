@@ -15,10 +15,10 @@ use Spatie\LaravelData\Data;
 use Tests\Architecture\Support\ModelQueryOwnershipScan;
 use Tests\Architecture\Support\NamedTypeScan;
 use Tests\Architecture\Support\QueryStartCheck;
-use Tests\Fixtures\HandlerHelpers\FireReminderHandler;
-use Tests\Fixtures\HandlerHelpers\ReminderFinder;
-use Tests\Fixtures\HandlerHelpers\ReminderLookup;
-use Tests\Fixtures\HandlerHelpers\ReminderSummary;
+use Tests\Fixtures\HandlerDependencies\FireReminderHandler;
+use Tests\Fixtures\HandlerDependencies\ReminderFinder;
+use Tests\Fixtures\HandlerDependencies\ReminderLookup;
+use Tests\Fixtures\HandlerDependencies\ReminderSummary;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -28,12 +28,12 @@ use UnitEnum;
 /**
  * A class a command handler uses is deterministic: given the same input it gives the same output, so it reads no
  * records, neither through a query nor through a model resolver; it works only from what the handler hands it, or acts
- * on the outside. Model changes outside handlers are ModelChangeCallersTest's (owner 65008; .ai/guidelines/handler-helpers.md). It fails on every place.
+ * on the outside. Model changes outside handlers are ModelChangeCallersTest's (owner 65008; .ai/guidelines/handler-dependencies.md). It fails on every place.
  */
 #[TimeLimit(seconds: 45, reason: 'It parses every PHP file of the app and the domains.')]
-final class HandlerHelpersTest extends TestCase
+final class HandlerDependenciesTest extends TestCase
 {
-    private const string FIXTURES = 'tests/Fixtures/HandlerHelpers';
+    private const string FIXTURES = 'tests/Fixtures/HandlerDependencies';
 
     /**
      * The types a handler uses that are not judged: records and their resolvers, commands, policies, value classes,
@@ -53,7 +53,7 @@ final class HandlerHelpersTest extends TestCase
     /**
      * The namespaces of the journal's code and of this test's fixture; a framework class is not judged.
      */
-    private const array JOURNAL_NAMESPACES = ['App\\', 'Domain\\', 'Tests\\Fixtures\\HandlerHelpers\\'];
+    private const array JOURNAL_NAMESPACES = ['App\\', 'Domain\\', 'Tests\\Fixtures\\HandlerDependencies\\'];
 
     public function test_a_class_that_queries_or_names_a_resolver_is_found_and_a_checker_a_calculator_and_the_outside_are_not(): void
     {
@@ -148,17 +148,17 @@ final class HandlerHelpersTest extends TestCase
             }
         }
 
-        return self::withHelpersOfReaders($readers, $uses);
+        return self::withUsersOfReaders($readers, $uses);
     }
 
     /**
-     * The readers and every class that reaches one through a helper it uses, followed until no class is added.
+     * The readers and every class that reaches one through a class it uses, followed until no class is added.
      *
      * @param  array<string, true>  $readers
      * @param  array<string, list<string>>  $uses
      * @return array<string, true>
      */
-    private static function withHelpersOfReaders(array $readers, array $uses): array
+    private static function withUsersOfReaders(array $readers, array $uses): array
     {
         do {
             $added = false;

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Tests\Fixtures\HandlerHelpers;
+namespace Tests\Fixtures\HandlerDependencies;
 
 /**
- * Reads records only through another helper, which the rule refuses as well: the walk finds it.
+ * Reads records only through another class, which the rule refuses as well: the walk finds it.
  */
 final readonly class ReminderSummary
 {
