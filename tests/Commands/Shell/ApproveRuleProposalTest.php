@@ -133,7 +133,7 @@ final class ApproveRuleProposalTest extends TestCase
             $reader,
             $this->journal->runAsStart(
                 $this->start,
-                new ProveReaderCommand($reader, [$passed, $results]),
+                new ProveReaderCommand($this->requestId, $reader, [$passed, $results]),
             )->get()->id,
         ];
     }

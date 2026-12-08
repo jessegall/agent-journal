@@ -6,7 +6,6 @@ namespace App\Processes;
 
 use App\Processes\Dtos\ApprovedPair;
 use App\Processes\Models\SegmentRun;
-use App\Resolvers\Processes\ReaderRevisionResolver;
 use App\Shell\ActiveRuleSet;
 
 /**
@@ -30,7 +29,9 @@ final readonly class ApprovedPairFinder
         }
 
         $readerRevisionId = $approved[0]->reader_approvals->items()[0]->readerRevisionId;
-        $reader = ReaderRevisionResolver::one($readerRevisionId)->resolve();
+        $proposal = $approved[0]->proposalRevision->proposal;
+        $proposal->assertHasShellRequest();
+        $reader = $proposal->shellRequest->getReaderRevision($readerRevisionId);
 
         return [new ApprovedPair($approved[0], $approved[0]->payload->contracts[0], $reader)];
     }

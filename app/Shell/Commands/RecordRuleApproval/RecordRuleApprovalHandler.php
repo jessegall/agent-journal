@@ -12,7 +12,6 @@ use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Processes\Data\ProvenBranch;
 use App\Processes\Models\ReaderProof;
-use App\Resolvers\Processes\ReaderRevisionResolver;
 use App\Resolvers\Shell\ProjectRuleClassificationResolver;
 use App\Resolvers\Shell\RuleProposalResolver;
 use App\Shell\Data\ApprovalReceipt;
@@ -132,7 +131,12 @@ final readonly class RecordRuleApprovalHandler implements CommandHandler
      *
      * @throws ApprovalRefused
      */
-    private function assertReaders(ShellRule $rule, RuleProposalRevision $declaration, array $readers): void
+    private function assertReaders(
+        RuleProposal $proposal,
+        ShellRule $rule,
+        RuleProposalRevision $declaration,
+        array $readers,
+    ): void
     {
         if (! $rule->hasContract()) {
             if ($this->hasReaderDeclarations($readers)) {
@@ -146,7 +150,8 @@ final readonly class RecordRuleApprovalHandler implements CommandHandler
             throw ApprovalRefused::proofMissing($rule->id);
         }
 
-        $reader = ReaderRevisionResolver::one($readers[0]->readerRevisionId)->resolve();
+        $proposal->assertHasShellRequest();
+        $reader = $proposal->shellRequest->getReaderRevision($readers[0]->readerRevisionId);
         $proofs = $reader->getReaderProofs([$readers[0]->proofId]);
         $found = Option::fromValue($proofs->first());
 
@@ -184,7 +189,7 @@ final readonly class RecordRuleApprovalHandler implements CommandHandler
         $declaration = $proposal->revisions()->numbered($proposal->current_revision)->sole();
         $rule = $declaration->payload;
         $this->checkConflicts($rule);
-        $this->assertReaders($rule, $declaration, $approval->readers);
+        $this->assertReaders($proposal, $rule, $declaration, $approval->readers);
 
         return $declaration;
     }

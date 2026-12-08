@@ -204,6 +204,12 @@ final class RuleProposal extends JournalModel implements ProjectOwned, RootModel
 
     // ----------[ Asserts ]----------
 
+    /** @phpstan-assert !null $this->shellRequest */
+    public function assertHasShellRequest(): void
+    {
+        $this->assertRelatedRecord('shellRequest', ShellRequest::class);
+    }
+
     /**
      * Refuses a revision made against a revision that is no longer current.
      *

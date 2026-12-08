@@ -9,7 +9,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Processes\Models\ReaderProof;
 use App\Processes\Models\ReaderRevision;
 use App\Processes\ReaderProofCheck;
-use App\Resolvers\Processes\ReaderRevisionResolver;
+use App\Resolvers\Shell\ShellRequestResolver;
 use App\Resolvers\Shell\ProjectRuleClassificationResolver;
 use App\Shell\ActiveRuleSet;
 use App\Shell\Commands\ApproveProvenReader\ApproveProvenReaderCommand;
@@ -37,14 +37,14 @@ use Generator;
 final readonly class ProveReaderHandler implements CommandHandler
 {
     /**
-     * @param  ReaderRevisionResolver<ReaderRevision>  $revision
+     * @param  ShellRequestResolver<ShellRequest>  $request
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('readerRevisionId'), Lock, Load('shellRequest')]
-        private ReaderRevisionResolver $revision,
+        #[Bind('requestId'), Lock, Load('project')]
+        private ShellRequestResolver $request,
 
         // ----------[ Dependencies ]----------
 
@@ -62,9 +62,9 @@ final readonly class ProveReaderHandler implements CommandHandler
      */
     public function handle(ProveReaderCommand $command): Generator
     {
-        $reader = $this->revision->resolve();
+        $request = $this->request->resolve();
 
-        $request = $reader->shellRequest->loadMissing('project');
+        $reader = $request->getReaderRevision($command->readerRevisionId);
         $declaration = $this->declarationForProof($request, $reader);
         $branches = $this->check->prove($request, $reader, $declaration->payload->contracts[0], $command->runIds);
         $proof = $reader->createReaderProof($declaration, $branches, $command->actor());

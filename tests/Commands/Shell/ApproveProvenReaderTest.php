@@ -40,7 +40,7 @@ final class ApproveProvenReaderTest extends TestCase
         $this->reader = $this->reader();
         $this->proof = $this->journal->runAsStart(
             $this->start,
-            new ProveReaderCommand($this->reader, [$passed, $results]),
+            new ProveReaderCommand($this->requestId, $this->reader, [$passed, $results]),
         )->get()->id;
     }
 

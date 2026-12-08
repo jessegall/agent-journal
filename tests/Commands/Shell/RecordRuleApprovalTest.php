@@ -73,7 +73,7 @@ final class RecordRuleApprovalTest extends TestCase
         $passed = $this->sample(0, self::PASSED_OUTPUT, isRead: true);
         $results = $this->sample(1, self::RESULTS_OUTPUT, isRead: true);
         $reader = $this->reader();
-        $prove = new ProveReaderCommand($reader, [$passed, $results]);
+        $prove = new ProveReaderCommand($this->requestId, $reader, [$passed, $results]);
         $proof = $this->journal->runAsStart($this->start, $prove)->get()->id;
 
         return new OwnerApproval($expectedRevision, 0, [new ReaderApproval($reader, $proof)], 'proven on real samples');
