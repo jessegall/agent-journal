@@ -818,6 +818,17 @@ final class AgentSession extends JournalModel implements RootModel
     }
 
     /**
+     * The sessions oldest first, as many as a stack reads.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function firstRunningBatch(Builder $query): void
+    {
+        $query->oldestFirst()->limit(self::RUNNING_READ);
+    }
+
+    /**
      * The running sessions of one agent, oldest first, as many as a stack reads.
      *
      * @param  Builder<self>  $query

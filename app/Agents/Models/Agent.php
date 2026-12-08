@@ -378,6 +378,18 @@ class Agent extends JournalModel implements
     // ----------[ Getters ]----------
 
     /**
+     * The ids of the agent's running sessions, oldest first, at most one read's worth.
+     *
+     * @return list<string>
+     */
+    public function runningSessionIds(): array
+    {
+        $ids = $this->runningSessions()->firstRunningBatch()->pluck('id');
+
+        return $ids->map(strval(...))->values()->all();
+    }
+
+    /**
      * This agent, every agent it dispatched and those dispatched below, read through the children relation, so each
      * is read under this agent's lock.
      *
