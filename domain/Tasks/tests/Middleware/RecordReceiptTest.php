@@ -14,6 +14,7 @@ use App\Http\Middleware\Web\ReadIdempotencyKey;
 use App\Mcp\Support\OperationResolver;
 use App\Records\Commands\PruneModels\PruneModelsCommand;
 use App\Records\Models\AssignmentRecord;
+use App\Shell\Commands\ExpireReceipts\ExpireReceiptsCommand;
 use App\Shell\Enums\ReceiptStatus;
 use App\Shell\Exceptions\RequestKeyExpired;
 use App\Shell\Models\ShellReceipt;
@@ -21,7 +22,6 @@ use App\Skills\Exceptions\RequestKeyConflict;
 use App\Support\Assign\AssigneeIdentity;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;
-use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Tests\Fixtures\Agents\TestStart;
@@ -291,7 +291,7 @@ final class RecordReceiptTest extends TestCase
 
     private function prune(): void
     {
-        $this->assertSame(0, $this->app->make(Kernel::class)->call('bus:expire-receipts'));
+        $this->journal->asSystem(new ExpireReceiptsCommand());
         $this->journal->asSystem(new PruneModelsCommand());
     }
 

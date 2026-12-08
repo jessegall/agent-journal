@@ -310,6 +310,17 @@ final class ShellReceipt extends JournalModel implements Prunable, RootModel
     }
 
     /**
+     * The oldest receipts past their retention now, at most this many, for one pass of the expiry.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function dueForExpiry(Builder $query, int $limit): void
+    {
+        $query->pastRetention(CarbonImmutable::now())->oldestFirst()->limit($limit);
+    }
+
+    /**
      * Receipts of every caller whose key is refused no longer, for the prune.
      *
      * @param  Builder<self>  $query

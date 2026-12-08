@@ -27,6 +27,12 @@ trait ShellReceiptResolverScopes
     public const Closure PAST_RETENTION = self::scopePastRetention(...);
 
     /**
+     * Reads limit (int) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure DUE_FOR_EXPIRY = self::scopeDueForExpiry(...);
+
+    /**
      * Reads now (CarbonImmutable) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
@@ -107,6 +113,14 @@ trait ShellReceiptResolverScopes
     public static function scopePastRetention(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $now) => $query->pastRetention($now), $input->now);
+    }
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeDueForExpiry(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, int $limit) => $query->dueForExpiry($limit), $input->limit);
     }
 
     /**

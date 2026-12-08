@@ -39,9 +39,9 @@ use App\Bus\RefusalMapper;
 use App\Bus\RequestKey;
 use App\Bus\TransactionObserver;
 use App\Bus\TrustedChildren;
-use App\Console\Commands\ExpireReceiptsCommand;
 use App\CoreCommandCatalogue;
 use App\Records\Commands\PruneModels\PruneModelsCommand;
+use App\Shell\Commands\ExpireReceipts\ExpireReceiptsCommand;
 use App\Support\ActiveEventUnitRegistry;
 use App\Support\CommandRegistry;
 use App\Support\Reads\Contracts\RecordCapture;
@@ -81,7 +81,6 @@ final class CommandBusServiceProvider extends ServiceProvider
     public function boot(DatabaseManager $databases, Dispatcher $events): void
     {
         $this->callAfterResolving(Schedule::class, $this->scheduleFactDeliveries(...));
-        $this->commands([ExpireReceiptsCommand::class]);
         self::refuseExplicitTransactionsOn($databases->connection());
 
         $events->listen(
@@ -125,6 +124,11 @@ final class CommandBusServiceProvider extends ServiceProvider
             ->name('durable fact deliveries')
             ->withoutOverlapping();
 
+        $schedule->call($this->expireReceipts(...))
+            ->everyMinute()
+            ->name('receipt expiry')
+            ->withoutOverlapping();
+
         $schedule->call(fn (JournalCommandDispatcher $commands) => $commands->run(new PruneModelsCommand()))
             ->everyMinute()
             ->name('prune models')
@@ -166,5 +170,10 @@ final class CommandBusServiceProvider extends ServiceProvider
             TrustedChildren::class,
             fn ($app) => TrustedChildren::checked(CoreCommandCatalogue::trustedChildren(), $app->make(CommandRegistry::class)),
         );
+    }
+
+    private function expireReceipts(JournalCommandDispatcher $commands): void
+    {
+        $commands->run(new ExpireReceiptsCommand());
     }
 }
