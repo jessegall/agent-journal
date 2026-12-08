@@ -113,7 +113,7 @@ final readonly class ReportRepository implements ReportResolverContract
             'label' => "report {$number}",
             'attention' => $report->attention,
             'editing' => ['status' => EditingStatus::Free],
-            'settlements' => DocumentRepository::settlementCardsOf($report::linkType(), $report->id),
+            'settlements' => $report->settlementCards(),
             'closes' => [],
             'links' => $this->records->linkedCards($report),
         ]);

@@ -15,6 +15,7 @@ trait DocumentRelationApi
     use DocumentClosesApi;
     use DocumentRetainedDraftsApi;
     use DocumentLastSettlementApi;
+    use DocumentSettlementsApi;
     use DocumentNumberGroupApi;
     use DocumentNumberGroupSharesApi;
     use DocumentNumberGroupSkillsApi;

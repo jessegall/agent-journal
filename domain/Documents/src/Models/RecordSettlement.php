@@ -14,8 +14,6 @@ use Domain\Documents\Data\SettlementCard;
 use Domain\Documents\Exceptions\RecordImmutable;
 use Domain\Documents\Resources\RecordSettlementResource;
 use Domain\Documents\Support\RecordViewFactory;
-use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 
 /**
@@ -115,18 +113,5 @@ final class RecordSettlement extends JournalModel
         $this->reason = $reason;
         $this->revision_number = $revisionNumber;
         $this->settled_at = CarbonImmutable::now();
-    }
-
-    // ----------[ Scopes ]----------
-
-    /**
-     * The settlements of one record, newest first.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function onRecord(Builder $query, string $type, string $id): void
-    {
-        $query->where('parent_type', $type)->where('parent_id', $id)->orderByDesc('settled_at')->orderByDesc('id');
     }
 }

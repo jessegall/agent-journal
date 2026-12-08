@@ -8,7 +8,9 @@ use App\Actors\Contracts\Actor;
 use Domain\Documents\Enums\AttentionStatus;
 use Domain\Documents\Events\RecordSettled;
 use Domain\Documents\Exceptions\SettlementRefused;
+use Domain\Documents\Data\SettlementCard;
 use Domain\Documents\Models\RecordSettlement;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use PhpOption\Option;
 
@@ -49,6 +51,18 @@ trait Settles
         return $this->creator_type === $actor->actorType() && $this->creator_id === $actor->actorId();
     }
 
+    /**
+     * How the record was settled, newest first.
+     *
+     * @return list<SettlementCard>
+     */
+    public function settlementCards(): array
+    {
+        $cards = $this->settlements->map(static fn (RecordSettlement $settlement) => $settlement->card);
+
+        return array_values($cards->all());
+    }
+
     private function recordSettlement(): void
     {
         $this->attention = AttentionStatus::Settled;
@@ -68,6 +82,19 @@ trait Settles
     public function lastSettlement(): HasOne
     {
         return $this->hasOne(RecordSettlement::class, 'parent_id')
+            ->where('parent_type', static::linkType())
+            ->orderByDesc('settled_at')
+            ->orderByDesc('id');
+    }
+
+    /**
+     * Every settlement of the record, newest first.
+     *
+     * @return HasMany<RecordSettlement, $this>
+     */
+    public function settlements(): HasMany
+    {
+        return $this->hasMany(RecordSettlement::class, 'parent_id')
             ->where('parent_type', static::linkType())
             ->orderByDesc('settled_at')
             ->orderByDesc('id');

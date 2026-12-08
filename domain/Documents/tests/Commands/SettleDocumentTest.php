@@ -26,7 +26,6 @@ use Domain\Documents\Events\ReportFiled;
 use Domain\Documents\Exceptions\SettlementRefused;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\Report;
-use Domain\Documents\Repositories\DocumentRepository;
 use Domain\Documents\Tests\TestCase;
 use Illuminate\Contracts\Events\Dispatcher;
 use Tests\Support\CommitsHookRecords;
@@ -197,7 +196,7 @@ final class SettleDocumentTest extends TestCase
         );
 
         $document = Document::query()->sole();
-        $this->assertCount(1, DocumentRepository::settlementCardsOf($document::linkType(), $document->id));
+        $this->assertCount(1, $document->settlementCards());
     }
 
     private function documents(): DocumentRepositoryContract

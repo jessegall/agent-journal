@@ -23,10 +23,8 @@ use Domain\Documents\Exceptions\StaleRead;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentClose;
 use Domain\Documents\Models\DocumentRevision;
-use Domain\Documents\Models\RecordSettlement;
 use Domain\Documents\Resolvers\DocumentResolver;
 use Domain\Documents\Resolvers\PublishedDocumentResolver;
-use Domain\Documents\Resolvers\RecordSettlementResolver;
 use Domain\Documents\Support\DocumentRevisionReader;
 use Domain\Documents\Support\Repositories\TextRepository;
 use Illuminate\Container\Attributes\Scoped;
@@ -185,7 +183,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
             'label' => "doc {$number}",
             'attention' => $document->attention,
             'editing' => $this->drafts->stateOf($number),
-            'settlements' => self::settlementCardsOf($document::linkType(), $document->id),
+            'settlements' => $document->settlementCards(),
             'closes' => self::closeCardsOf($document->id),
             'links' => $this->records->linkedCards($document),
         ]);
@@ -268,18 +266,6 @@ final readonly class DocumentRepository implements DocumentResolverContract
         $total = $matches->count();
 
         return PublicationList::ofPage($listed, $filters->page, $fetchedCount, $size, $lastId, $total);
-    }
-
-    /**
-     * How a document or report was settled, in order.
-     *
-     * @return list<SettlementCard>
-     */
-    public static function settlementCardsOf(string $type, string $id): array
-    {
-        $settlements = RecordSettlementResolver::onRecord($type, $id)->many()->resolve();
-
-        return [...$settlements->map(static fn (RecordSettlement $settlement) => $settlement->card)];
     }
 
     /**

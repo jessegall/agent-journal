@@ -10,4 +10,5 @@ namespace Domain\Documents\Models\Concerns\Api;
 trait ReportRelationApi
 {
     use ReportLastSettlementApi;
+    use ReportSettlementsApi;
 }
