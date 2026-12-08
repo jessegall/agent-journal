@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Support\Reflection\Reflector;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Resolve;
 use Illuminate\Database\Eloquent\Model;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use PhpOption\Option;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
@@ -33,13 +35,18 @@ final class MethodTypeReader
      * The calls that take one value out of a list or an option.
      */
     private const array UNWRAPS = [
-        'get', 'getOrElse', 'getOrCall', 'getOrThrow', 'first', 'firstOrFail', 'sole', 'last', 'find', 'findOrFail',
+        'get', 'getOrElse', 'getOrCall', 'getOrThrow', 'first', 'firstOrFail', 'firstOr', 'sole', 'last', 'find', 'findOrFail',
     ];
+
+    /**
+     * The functions that give back the list they are handed.
+     */
+    private const array LIST_FUNCTIONS = ['array_values', 'array_filter', 'array_reverse', 'array_slice', 'array_unique'];
 
     /**
      * The calls that give back a list or an option of the same class.
      */
-    private const array KEEPS = ['filter', 'filterNot', 'reject', 'where', 'sortBy', 'values', 'unique', 'orElse'];
+    private const array KEEPS = ['filter', 'filterNot', 'reject', 'where', 'sortBy', 'values', 'unique', 'orElse', 'option', 'all'];
 
     /**
      * The relations that give one record; every other relation gives a list.
@@ -93,6 +100,12 @@ final class MethodTypeReader
             $this->addParameter($parameter);
         }
 
+        $this->addDocumentedItems((string) $method->getDocComment()?->getText(), '@param');
+
+        foreach ($finder->find($method->stmts ?? [], self::hasCommentBlock(...)) as $documented) {
+            $this->addDocumentedItems((string) $documented->getDocComment()?->getText(), '@var');
+        }
+
         foreach ($finder->findInstanceOf($method->stmts ?? [], Expr\Assign::class) as $assign) {
             $this->addAssignment($assign->var, $assign->expr, false);
         }
@@ -125,11 +138,12 @@ final class MethodTypeReader
             $expression instanceof Expr\NullsafePropertyFetch => $this->propertyFetchTypeOf($expression, $next),
             $expression instanceof Expr\MethodCall,
             $expression instanceof Expr\NullsafeMethodCall => $this->methodCallTypeOf($expression, $next),
-            $expression instanceof Expr\StaticCall => $this->staticCallTypeOf($expression),
+            $expression instanceof Expr\StaticCall => $this->staticCallTypeOf($expression, $next),
             $expression instanceof Expr\New_ => $this->classNameOf($expression->class),
             $expression instanceof Expr\BinaryOp\Coalesce => $this->typeOf($expression->left, $next),
             $expression instanceof Expr\Ternary => $this->typeOf($expression->else, $next),
             $expression instanceof Expr\Clone_ => $this->typeOf($expression->expr, $next),
+            $expression instanceof Expr\FuncCall => $this->functionCallTypeOf($expression, $next),
             default => null,
         };
     }
@@ -160,6 +174,49 @@ final class MethodTypeReader
         if ($parameter->var instanceof Expr\Variable && is_string($parameter->var->name) && $type !== null) {
             $this->parameters[$parameter->var->name] = $type;
         }
+    }
+
+    /**
+     * Gives a parameter its documented item where its doc type is a list or an option of a class: Option<X> or
+     * Collection<int, X> is X[].
+     */
+    private function addDocumentedItems(string $comment, string $tag): void
+    {
+        $file = $this->fileOfClass();
+        preg_match_all('/'.$tag.'\s+\??([\\\\\w]+)\s+\$(\w+)/', $comment, $plain, PREG_SET_ORDER);
+
+        foreach ($plain as [, $type, $name]) {
+            $class = self::fullNameOf($type, $this->class, $file);
+
+            if ($class !== null && ! isset($this->parameters[$name]) && Reflector::exists($class)) {
+                $this->parameters[$name] = $class;
+            }
+        }
+
+        preg_match_all('/'.$tag.'\s+\??([\\\\\w]+)<([^<>]+)>\s+\$(\w+)/', $comment, $matches, PREG_SET_ORDER);
+
+        foreach ($matches as [, $container, $arguments, $name]) {
+            $item = self::itemArgumentOf(array_map(trim(...), explode(',', $arguments)));
+            $containerClass = in_array($container, ['list', 'array', 'iterable'], true)
+                ? $container
+                : (self::fullNameOf($container, $this->class, $file) ?? $container);
+            $isItemList = $item !== null && self::isContainer($containerClass);
+            $class = $isItemList ? self::fullNameOf($item, $this->class, $file) : null;
+
+            if ($class !== null) {
+                $this->parameters[$name] = "{$class}[]";
+            }
+        }
+    }
+
+    private function fileOfClass(): string
+    {
+        return Reflector::exists($this->class) ? Reflector::of($this->class)->fileName()->getOrElse('') : '';
+    }
+
+    private static function hasCommentBlock(Node $node): bool
+    {
+        return $node instanceof Stmt && $node->getDocComment() !== null;
     }
 
     private function addAssignment(Expr $variable, Expr $value, bool $isLoop): void
@@ -204,8 +261,9 @@ final class MethodTypeReader
 
         [, $value, $isLoop] = $assignment;
         $type = $this->typeOf($value, $depth);
+        $found = $isLoop && $type !== null && self::isList($type) ? self::itemOf($type) : ($isLoop ? null : $type);
 
-        return $isLoop && $type !== null && self::isList($type) ? self::itemOf($type) : ($isLoop ? null : $type);
+        return $found ?? $this->parameters[$name] ?? null;
     }
 
     /**
@@ -245,6 +303,10 @@ final class MethodTypeReader
 
         $method = $call->name->toString();
 
+        if (self::isList($receiver) && in_array($method, ['map', 'flatMap'], true)) {
+            return $this->mappedTypeOf($call, $method === 'flatMap', $depth);
+        }
+
         if (self::isList($receiver)) {
             return match (true) {
                 in_array($method, self::UNWRAPS, true) => self::itemOf($receiver),
@@ -253,14 +315,58 @@ final class MethodTypeReader
             };
         }
 
-        if ($method === 'resolve' && is_subclass_of($receiver, AbstractResolver::class)) {
+        if ($method === 'resolve' && Reflector::extendsType($receiver, AbstractResolver::class)) {
             return $this->resolvedTypeOf($receiver, $call->var);
         }
 
-        return self::returnTypeOf($receiver, $method);
+        return self::relationQueryOf($receiver, $method) ?? self::returnTypeOf($receiver, $method);
     }
 
-    private function staticCallTypeOf(Expr\StaticCall $call): string|null
+    /**
+     * What a map or flatMap with an arrow function gives: a list of what the function answers.
+     */
+    private function mappedTypeOf(Expr\MethodCall|Expr\NullsafeMethodCall $call, bool $isFlat, int $depth): string|null
+    {
+        $function = $call->getArgs()[0]->value ?? null;
+        $mapped = $function instanceof Expr\ArrowFunction ? $this->typeOf($function->expr, $depth) : null;
+
+        if ($mapped === null) {
+            return null;
+        }
+
+        return $isFlat || self::isList($mapped) ? $mapped : "{$mapped}[]";
+    }
+
+    /**
+     * What a model's relation method gives when it is called: a query of its related records, X[] for HasOne<X, $this>.
+     */
+    private static function relationQueryOf(string $model, string $method): string|null
+    {
+        if (! Reflector::matchesType($model, Model::class) || ! method_exists($model, $method)) {
+            return null;
+        }
+
+        $related = self::relationTypeOf(new ReflectionMethod($model, $method));
+
+        return $related === null || self::isList($related) ? $related : "{$related}[]";
+    }
+
+    /**
+     * What a list function gives: the list it is handed, for array_values, array_filter and the like.
+     */
+    private function functionCallTypeOf(Expr\FuncCall $call, int $depth): string|null
+    {
+        $name = $call->name instanceof Node\Name ? $call->name->toString() : '';
+        $first = $call->getArgs()[0]->value ?? null;
+
+        if (! in_array($name, self::LIST_FUNCTIONS, true) || $first === null) {
+            return null;
+        }
+
+        return $this->typeOf($first, $depth);
+    }
+
+    private function staticCallTypeOf(Expr\StaticCall $call, int $depth): string|null
     {
         $class = $this->classNameOf($call->class);
 
@@ -268,7 +374,54 @@ final class MethodTypeReader
             return null;
         }
 
-        return self::returnTypeOf($class, $call->name->toString());
+        if ($this->isOptionOfValue($class, $call)) {
+            return $this->optionOf($call->getArgs()[0]->value, $depth);
+        }
+
+        return self::returnTypeOf($class, $call->name->toString()) ?? $this->templatedClassOf($class, $call);
+    }
+
+    /**
+     * The class a static call is handed as X::class first, when the method gives back the class it is handed: a
+     * class-string<T> parameter and a T return, as ResolverFactory::build does.
+     */
+    private function templatedClassOf(string $class, Expr\StaticCall $call): string|null
+    {
+        if (! Reflector::exists($class)) {
+            return null;
+        }
+
+        $first = $call->getArgs()[0]->value ?? null;
+        $name = $call->name instanceof Node\Identifier ? $call->name->toString() : '';
+        $isClassArgument = $first instanceof Expr\ClassConstFetch && $first->name instanceof Node\Identifier
+            && $first->name->toString() === 'class';
+
+        if (! $isClassArgument || ! Reflector::of($class)->hasMethod($name)) {
+            return null;
+        }
+
+        $comment = Reflector::of($class)->method($name)->documentationComment()->getOrElse('');
+        $template = preg_match('/@return\s+(\w+)\s*$/m', $comment, $match) === 1 ? $match[1] : null;
+        $isHandedClass = $template !== null && str_contains($comment, "class-string<{$template}>");
+
+        return $isHandedClass ? $this->classNameOf($first->class) : null;
+    }
+
+    /**
+     * Whether the call is Option::fromValue($value), an option of its value's class.
+     */
+    private function isOptionOfValue(string $class, Expr\StaticCall $call): bool
+    {
+        $isOption = Reflector::matchesType($class, Option::class) && $call->name instanceof Node\Identifier;
+
+        return $isOption && $call->name->toString() === 'fromValue' && $call->getArgs() !== [];
+    }
+
+    private function optionOf(Expr $value, int $depth): string|null
+    {
+        $type = $this->typeOf($value, $depth);
+
+        return $type === null || self::isList($type) ? null : "{$type}[]";
     }
 
     /**
@@ -289,6 +442,10 @@ final class MethodTypeReader
 
     private function resolvesMany(Expr $source): bool
     {
+        while ($source instanceof Expr\MethodCall && $source->args === []) {
+            $source = $source->var;
+        }
+
         $isBuiltForMany = $source instanceof Expr\StaticCall && $source->name instanceof Node\Identifier
             && in_array($source->name->toString(), ['option', 'collection', 'paginator'], true);
 
@@ -464,7 +621,7 @@ final class MethodTypeReader
 
     private static function isContainer(string $type): bool
     {
-        return in_array($type, ['array', 'iterable', 'Generator'], true) || str_starts_with($type, 'PhpOption\\')
+        return in_array($type, ['array', 'list', 'iterable', 'Generator'], true) || str_starts_with($type, 'PhpOption\\')
             || str_ends_with($type, 'Collection') || str_ends_with($type, 'Paginator');
     }
 
@@ -486,15 +643,36 @@ final class MethodTypeReader
     private static function documentedItemOf(ReflectionMethod $method): string|null
     {
         $comment = (string) $method->getDocComment();
-        $pattern = '/@return\s+[\\\\\w]+<(?:[^,<>]+,\s*)?\\\\?([A-Z][\\\\\w]*|self|static|\$this)/';
 
-        if (preg_match($pattern, $comment, $match) !== 1) {
+        if (preg_match('/@return\s+[\\\\\w]+<([^<>]+)>/', $comment, $match) !== 1) {
             return null;
         }
 
+        $arguments = array_map(trim(...), explode(',', $match[1]));
+        $item = self::itemArgumentOf($arguments);
         $class = $method->getDeclaringClass();
 
-        return self::fullNameOf($match[1], $class->getName(), (string) $method->getFileName());
+        return $item === null ? null : self::fullNameOf($item, $class->getName(), (string) $method->getFileName());
+    }
+
+    /**
+     * The generic argument that names the item: the first class, else self or static, else $this; the key of a
+     * collection and the $this of a relation are passed over.
+     *
+     * @param  list<string>  $arguments
+     */
+    private static function itemArgumentOf(array $arguments): string|null
+    {
+        $classes = array_filter($arguments, self::isClassName(...));
+        $selves = array_intersect($arguments, ['self', 'static', '$this']);
+        $found = [...array_values($classes), ...array_values($selves)];
+
+        return $found === [] ? null : ltrim($found[0], '\\\\');
+    }
+
+    private static function isClassName(string $argument): bool
+    {
+        return preg_match('/^\\\\?[A-Z][\\\\\w]*$/', $argument) === 1;
     }
 
     /**

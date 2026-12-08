@@ -75,6 +75,9 @@ final readonly class NotificationReceiptService
      */
     public function markAllThrough(ActorReference $actor, int $through, CarbonImmutable $at): bool
     {
+        /**
+         * @var NotificationScope $scope
+         */
         $scope = RecipientScopeResolver::of($this->scopes->keyFor($actor), $actor)->resolve()
             ->map(fn (NotificationScope $found) => NotificationScopeResolver::ofId($found->id)->locked()->one()->resolve())
             ->getOrThrow(NotificationUnavailable::create());
@@ -139,6 +142,9 @@ final readonly class NotificationReceiptService
      */
     private function change(NotificationReceipt $receipt, callable $mutation): bool
     {
+        /**
+         * @var NotificationScope $scope
+         */
         $scope = NotificationScopeResolver::ofId($receipt->scope_id)->locked()->one()->resolve();
         $locked = $scope->getNotificationReceipt($receipt->id);
         $wasCounted = $locked->isCounted();

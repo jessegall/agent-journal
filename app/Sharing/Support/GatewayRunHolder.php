@@ -9,8 +9,10 @@ use App\Resolvers\Sharing\ShareGatewayOperationResolver;
 use App\Sharing\Concerns\LocksShareInstallation;
 use App\Sharing\Enums\GatewayEndpointStatus;
 use App\Sharing\Exceptions\GatewayRunStale;
+use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayOperation;
 use App\Support\Resolver\Attributes\Lock;
+use Illuminate\Support\Collection;
 
 /**
  * The supervisor run that holds the installation's gateways: a run newer than the holder takes them over, after which
@@ -55,10 +57,17 @@ final readonly class GatewayRunHolder
      */
     private function stopAllButRun(string $runId): void
     {
-        $configurations = ShareGatewayConfigurationResolver::withEndpointsRunningOutside($runId)->locked()->many()->resolve();
+        $outside = ShareGatewayConfigurationResolver::withEndpointsRunningOutside($runId)->locked();
+
+        /**
+         * @var Collection<int, ShareGatewayConfiguration> $configurations
+         */
+        $configurations = $outside->many()->resolve();
 
         foreach ($configurations as $configuration) {
-            $configuration->endpointsRunningOutside($runId)->each->moveTo(GatewayEndpointStatus::Closed);
+            foreach ($configuration->endpointsRunningOutside($runId) as $endpoint) {
+                $endpoint->moveTo(GatewayEndpointStatus::Closed);
+            }
         }
     }
 
@@ -68,7 +77,14 @@ final readonly class GatewayRunHolder
      */
     private function releaseAllButRun(string $runId): void
     {
-        foreach ($this->operation->unfinishedClaimedByOtherThan($runId)->locked()->many()->resolve() as $operation) {
+        $claimed = $this->operation->unfinishedClaimedByOtherThan($runId)->locked();
+
+        /**
+         * @var Collection<int, ShareGatewayOperation> $operations
+         */
+        $operations = $claimed->many()->resolve();
+
+        foreach ($operations as $operation) {
             $operation->releaseLease();
         }
     }

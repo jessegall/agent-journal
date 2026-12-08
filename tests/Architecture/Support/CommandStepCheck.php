@@ -128,7 +128,7 @@ final class CommandStepCheck
         foreach ($commandsByChange as $change => $commands) {
             if (count($commands) > 1) {
                 sort($commands);
-                $findings[] = self::shortNameOf($change).' is made by '.implode(', ', $commands);
+                $findings[] = self::changeFindingOf(self::shortNameOf($change), $commands);
             }
         }
 
@@ -254,7 +254,7 @@ final class CommandStepCheck
             $name = self::methodOf($callee);
 
             if (str_starts_with($callee, '?::') && isset($this->changeNames[$name])) {
-                $marks['unknown:'.self::shortNameOf($method)." calls {$name}() on a value whose class it does not show"] = true;
+                $marks['unknown:'.self::unknownReceiverOf(self::shortNameOf($method), $name)] = true;
             }
         }
 
@@ -274,6 +274,24 @@ final class CommandStepCheck
     private static function methodOf(string $method): string
     {
         return explode('::', $method)[1] ?? $method;
+    }
+
+    /**
+     * The finding of a change two or more commands make: Order::ship is made by HandOverOrder, ShipOrder.
+     *
+     * @param  list<string>  $commands
+     */
+    public static function changeFindingOf(string $change, array $commands): string
+    {
+        return "{$change} is made by ".implode(', ', $commands);
+    }
+
+    /**
+     * The finding of a change named call on a receiver the walk cannot type.
+     */
+    public static function unknownReceiverOf(string $method, string $call): string
+    {
+        return "{$method} calls {$call}() on a value whose class it does not show";
     }
 
     private static function shortNameOf(string $method): string

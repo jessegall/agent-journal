@@ -12,6 +12,7 @@ use App\Records\Dtos\SummaryPage;
 use App\Records\Exceptions\RecordUnavailable;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Resolvers\DocumentResolver;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 
 /**
  * Published documents as a short card shows them: the current title, the revision and where the document stands, with
@@ -40,7 +41,8 @@ final readonly class DocumentSummaryReader implements SummaryProvider
     public function visibleSummaries(array $ids): array
     {
         $shared = DocumentResolver::collection($ids)->sharedPublished();
-        $documents = $shared->ignoringMissing()->resolve()->load('currentRevision');
+        $resolved = $shared->ignoringMissing()->resolve();
+        $documents = EloquentCollection::make($resolved->all())->load('currentRevision');
 
         return [...$documents->map(self::summary(...))];
     }

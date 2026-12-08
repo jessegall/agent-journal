@@ -29,11 +29,11 @@ final class CommandStepsTest extends TestCase
         $check = new CommandStepCheck([base_path(self::FIXTURES)]);
 
         $this->assertSame([
-            'Order::ship is made by HandOverOrder, ShipOrder',
-            'Order::unpack is made by HandOverOrder, PackOrder',
+            CommandStepCheck::changeFindingOf('Order::ship', ['HandOverOrder', 'ShipOrder']),
+            CommandStepCheck::changeFindingOf('Order::unpack', ['HandOverOrder', 'PackOrder']),
         ], $check->findings());
         $this->assertSame([
-            'GuessOrderHandler::handle calls ship() on a value whose class it does not show',
+            CommandStepCheck::unknownReceiverOf('GuessOrderHandler::handle', 'ship'),
         ], $check->unknownReceivers());
     }
 

@@ -37,7 +37,7 @@ final readonly class CallGraphScan implements FileScan
      */
     public function key(): string
     {
-        return 'call-graph-5-'.ModelFileList::digest();
+        return 'call-graph-7-'.ModelFileList::digest();
     }
 
     /**

@@ -53,6 +53,9 @@ final readonly class UploadStore
 
     public function append(string $uploadId, int $index, string $text, string $digest): void
     {
+        /**
+         * @var TextUpload $upload
+         */
         $upload = $this->upload->unexpiredWithId($uploadId)->locked()->one()->resolve();
 
         $storedText = $upload->storedTextAt($index);
@@ -77,6 +80,9 @@ final readonly class UploadStore
 
     public function seal(string $uploadId): TextUpload
     {
+        /**
+         * @var TextUpload $textUpload
+         */
         $textUpload = $this->upload->unexpiredWithId($uploadId)->locked()->one()->resolve();
         $body = $textUpload->body;
         $textUpload->seal($body);
@@ -86,6 +92,9 @@ final readonly class UploadStore
 
     public function discard(string $uploadId): void
     {
+        /**
+         * @var TextUpload $textUpload
+         */
         $textUpload = $this->upload->unexpiredWithId($uploadId)->locked()->one()->resolve();
         $textUpload->delete();
     }
@@ -94,6 +103,9 @@ final readonly class UploadStore
     {
         $this->transaction->assertRunning($this->database->connection());
 
+        /**
+         * @var TextUpload $textUpload
+         */
         $textUpload = $this->upload->unexpiredWithId($uploadId)->locked()->one()->resolve();
 
         $body = $textUpload->body;
