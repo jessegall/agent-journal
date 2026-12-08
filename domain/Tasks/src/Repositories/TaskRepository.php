@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Repositories;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Assignments\Contracts\AssigneeRepository;
+use App\Assignments\Contracts\AssigneeSource;
 use App\Assignments\Contracts\AssignmentQuery;
 use App\Assignments\Contracts\AssignmentRepository;
 use App\Assignments\Contracts\AssignmentTransaction;
@@ -48,7 +48,7 @@ final readonly class TaskRepository implements TaskResolverContract
         // ----------[ Dependencies ]----------
 
         private CurrentActor $actors,
-        private AssigneeRepository $assignees,
+        private AssigneeSource $assignees,
         private AssignmentQuery $assignments,
         private TaskVisibility $visibility,
         private AssignmentTransaction $transaction,

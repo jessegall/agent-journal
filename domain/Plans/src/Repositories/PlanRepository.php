@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Repositories;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Assignments\Contracts\AssigneeRepository;
+use App\Assignments\Contracts\AssigneeSource;
 use App\Assignments\Contracts\AssignmentRepository;
 use App\Assignments\Contracts\AssignmentTransaction;
 use App\Shell\Enums\ReadView;
@@ -56,7 +56,7 @@ final readonly class PlanRepository implements PlanResolverContract
 
         private CurrentActor $actors,
         private AssignmentRepository $assignments,
-        private AssigneeRepository $assignees,
+        private AssigneeSource $assignees,
         private AssignmentTransaction $transaction,
         private CurrentState $states,
 

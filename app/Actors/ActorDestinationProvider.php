@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actors;
 
-use App\Actors\Contracts\ActorRepository;
+use App\Actors\Contracts\ActorSource;
 use App\Assignments\Contracts\AssignmentProviderRegistry;
 use App\Inboxes\Models\Inbox;
 use App\Records\AssignmentDestination;
@@ -24,7 +24,7 @@ final readonly class ActorDestinationProvider implements DestinationProvider
         // ----------[ Dependencies ]----------
 
         private AssignmentProviderRegistry $providers,
-        private ActorRepository $actors,
+        private ActorSource $actors,
 
     ) {}
 

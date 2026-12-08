@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Inboxes\Commands\OpenInbox;
 
 use App\Actors\ActorReference;
-use App\Actors\Contracts\ActorRepository;
+use App\Actors\Contracts\ActorSource;
 use App\Actors\Exceptions\ActorUnavailable;
 use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\Dtos\InboxMemberGroup;
@@ -41,7 +41,7 @@ final readonly class OpenInboxHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private ActorRepository $actors,
+        private ActorSource $actors,
         private ServerClock $clock,
 
     ) {}

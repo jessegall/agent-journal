@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
-use App\Assignments\Contracts\AssigneeRepository;
+use App\Assignments\Contracts\AssigneeSource;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArgumentSet;
 use App\Records\Contracts\RecordRepository;
@@ -25,7 +25,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 final class AssignmentReadTool extends JournalReadTool
 {
     public function __construct(
-        private readonly AssigneeRepository $assignees,
+        private readonly AssigneeSource $assignees,
         private readonly RecordRepository $records,
     ) {}
 

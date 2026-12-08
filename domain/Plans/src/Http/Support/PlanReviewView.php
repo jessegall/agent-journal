@@ -6,7 +6,7 @@ namespace Domain\Plans\Http\Support;
 
 use App\Agents\Enums\AccessType;
 use App\Assignments\AssignmentGroup;
-use App\Assignments\Contracts\AssigneeRepository;
+use App\Assignments\Contracts\AssigneeSource;
 use App\Support\Assign\AssigneeName;
 use App\Support\IdListPage;
 use Domain\Plans\Data\PlanReviewData;
@@ -33,7 +33,7 @@ final readonly class PlanReviewView
     public function __construct(
 
         private Gate $gate,
-        private AssigneeRepository $assignees,
+        private AssigneeSource $assignees,
 
     ) {}
 

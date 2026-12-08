@@ -15,8 +15,8 @@ use App\Actors\ActorProviderRegistry;
 use App\Actors\ActorReference;
 use App\Actors\ActorStore;
 use App\Actors\Contracts\ActorProviderRegistration;
-use App\Actors\Contracts\ActorRepository;
 use App\Actors\Contracts\ActorRunner;
+use App\Actors\Contracts\ActorSource;
 use App\Actors\Contracts\ActorTypeRegistry;
 use App\Actors\Contracts\ActorVisibility;
 use App\Actors\Contracts\CurrentActor;
@@ -88,7 +88,7 @@ final class ActorsServiceProvider extends ServiceProvider
     private function bindActorProviders(): void
     {
         $this->app->singleton(ActorProviderRegistry::class);
-        $this->app->alias(ActorProviderRegistry::class, ActorRepository::class);
+        $this->app->alias(ActorProviderRegistry::class, ActorSource::class);
         $this->app->alias(ActorProviderRegistry::class, ActorProviderRegistration::class);
         $this->app->alias(ActorProviderRegistry::class, ActorVisibility::class);
         $this->app->alias(ActorProviderRegistry::class, ActorStackSessionReader::class);

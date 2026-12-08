@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Assignments;
 
-use App\Assignments\Contracts\AssigneeRepository;
+use App\Assignments\Contracts\AssigneeSource;
 use App\Assignments\Data\RecordHolder;
 use App\Http\Requests\Assignments\ShowAssignmentRequest;
 use Illuminate\Http\JsonResponse;
@@ -14,7 +14,7 @@ use Illuminate\Http\JsonResponse;
  */
 final readonly class ShowAssignmentController
 {
-    public function __invoke(ShowAssignmentRequest $request, AssigneeRepository $assignees): JsonResponse
+    public function __invoke(ShowAssignmentRequest $request, AssigneeSource $assignees): JsonResponse
     {
         $record = $request->record();
         $holders = $assignees->holdersOfRecords([$record]);

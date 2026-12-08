@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Support;
 
 use App\Agents\Enums\AccessType;
-use App\Assignments\Contracts\AssigneeRepository;
+use App\Assignments\Contracts\AssigneeSource;
 use App\Http\Navigation\Enums\Icon;
 use App\Records\Contracts\SummaryProvider;
 use App\Records\Dtos\RecordSummary;
@@ -25,7 +25,7 @@ use Illuminate\Support\Collection;
 final readonly class TaskSummaryReader implements SummaryProvider
 {
     public function __construct(
-        private AssigneeRepository $assignees,
+        private AssigneeSource $assignees,
         private Gate $gate,
     ) {}
 

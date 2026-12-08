@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Actors\Repositories\Support;
+namespace App\Actors\Support;
 
 use App\Assignments\AssignmentSet;
-use App\Assignments\Contracts\AssigneeRepository as AssigneeResolverContract;
+use App\Assignments\Contracts\AssigneeSource;
 use App\Assignments\Contracts\AssignmentProviderRegistry;
 use App\Assignments\Contracts\AssignmentRepository;
 use App\Assignments\CursorPage;
@@ -20,9 +20,12 @@ use App\Support\IdListPage;
 /**
  * Reads actors' names and eligible actors through the owner of each actor type, one call per type.
  */
-final readonly class ActorNameReader implements AssigneeResolverContract
+final readonly class ActorNameReader implements AssigneeSource
 {
-    public function __construct(private AssignmentProviderRegistry $providers, private AssignmentRepository $assignments) {}
+    public function __construct(
+        private AssignmentProviderRegistry $providers,
+        private AssignmentRepository $assignments,
+    ) {}
 
     /**
      * @param  list<AssigneeIdentity>  $actors

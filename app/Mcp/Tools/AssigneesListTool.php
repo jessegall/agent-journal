@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp\Tools;
 
 use App\Actors\Contracts\ActorTypeRegistry;
-use App\Assignments\Contracts\AssigneeRepository;
+use App\Assignments\Contracts\AssigneeSource;
 use App\Assignments\CursorPage;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
@@ -30,7 +30,7 @@ final class AssigneesListTool extends JournalReadTool
     private const int DEFAULT_LIMIT = 20;
 
     public function __construct(
-        private readonly AssigneeRepository $assignees,
+        private readonly AssigneeSource $assignees,
         private readonly ContinuationCodec $continuations,
         private readonly ActorTypeRegistry $actorTypes,
     ) {}

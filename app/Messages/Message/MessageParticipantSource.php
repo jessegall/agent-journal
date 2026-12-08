@@ -6,7 +6,7 @@ namespace App\Messages\Message;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
-use App\Actors\Contracts\ActorRepository;
+use App\Actors\Contracts\ActorSource;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
 use App\Messages\Exceptions\MessageParticipantRefused;
@@ -22,7 +22,7 @@ final class MessageParticipantSource
      */
     private array $models = [];
 
-    public function __construct(private readonly ActorRepository $actors) {}
+    public function __construct(private readonly ActorSource $actors) {}
 
     /**
      * @throws MessageParticipantRefused

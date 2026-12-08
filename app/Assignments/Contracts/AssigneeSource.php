@@ -13,9 +13,9 @@ use App\Support\Data\RecordIdentity;
 use App\Support\IdListPage;
 
 /**
- * The names actors are shown by and the actors of one type work may be given to, read through each type's owner.
+ * The names actors are shown by and the actors of one type work may be given to, asked of each type's owner.
  */
-interface AssigneeRepository
+interface AssigneeSource
 {
     /**
      * @param  list<AssigneeIdentity>  $actors

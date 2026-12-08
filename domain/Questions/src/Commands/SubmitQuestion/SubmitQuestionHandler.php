@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Questions\Commands\SubmitQuestion;
 
 use App\Actors\ActorReference;
-use App\Actors\Contracts\ActorRepository;
+use App\Actors\Contracts\ActorSource;
 use App\Actors\Contracts\RecipientActor;
 use App\Bus\Attributes\Atomic;
 use App\Inboxes\Models\Inbox;
@@ -40,7 +40,7 @@ final readonly class SubmitQuestionHandler extends QuestionCommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private ActorRepository $actors,
+        private ActorSource $actors,
 
     ) {}
 

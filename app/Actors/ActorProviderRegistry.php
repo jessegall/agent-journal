@@ -8,7 +8,7 @@ use App\Access\Contracts\AuthoritySource;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\ActorProvider;
 use App\Actors\Contracts\ActorProviderRegistration;
-use App\Actors\Contracts\ActorRepository;
+use App\Actors\Contracts\ActorSource;
 use App\Actors\Contracts\ActorTypeRegistry;
 use App\Actors\Contracts\ActorVisibility;
 use App\Actors\Contracts\ActorVisibilityProvider;
@@ -37,7 +37,7 @@ use PhpOption\Option;
  */
 final class ActorProviderRegistry implements
     ActorProviderRegistration,
-    ActorRepository,
+    ActorSource,
     ActorStackSessionReader,
     ActorTypeRegistry,
     ActorVisibility
