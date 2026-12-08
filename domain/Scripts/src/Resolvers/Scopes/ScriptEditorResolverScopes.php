@@ -6,7 +6,6 @@ namespace Domain\Scripts\Resolvers\Scopes;
 
 use App\Models\Support\JournalBuilder;
 use App\Projects\Dtos\ProjectSelection;
-use App\Support\IdListPage;
 use App\Support\Resolver\PropertyTarget;
 use App\Support\Resolver\Scopes\ClosureScope;
 use Carbon\CarbonImmutable;
@@ -65,18 +64,6 @@ trait ScriptEditorResolverScopes
      */
     public const Closure CHILDREN_OF = self::scopeChildrenOf(...);
 
-    /**
-     * Reads agentId (string) from the handler's input.
-     * Give other properties right after the constant, in this order.
-     */
-    public const Closure LISTED_CHILDREN_OF = self::scopeListedChildrenOf(...);
-
-    /**
-     * Reads agentId (string) from the handler's input.
-     * Give other properties right after the constant, in this order.
-     */
-    public const Closure SUBAGENT_LIST_OF = self::scopeSubagentListOf(...);
-
     public const Closure NOT_DELETED = self::scopeNotDeleted(...);
 
     public const Closure NOT_SUBAGENTS = self::scopeNotSubagents(...);
@@ -110,18 +97,6 @@ trait ScriptEditorResolverScopes
     public const Closure LISTED_WITH_PROJECT = self::scopeListedWithProject(...);
 
     /**
-     * Reads projectId (string) from the handler's input.
-     * Give other properties right after the constant, in this order.
-     */
-    public const Closure ASSIGNED_LISTING_IN = self::scopeAssignedListingIn(...);
-
-    /**
-     * Reads projectId (string) from the handler's input.
-     * Give other properties right after the constant, in this order.
-     */
-    public const Closure OTHER_LISTING_OUTSIDE = self::scopeOtherListingOutside(...);
-
-    /**
      * Reads inboxId (string) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
@@ -152,18 +127,6 @@ trait ScriptEditorResolverScopes
      * Give other properties right after the constant, in this order.
      */
     public const Closure WITH_ID = self::scopeWithId(...);
-
-    /**
-     * Reads page (IdListPage) from the handler's input.
-     * Give other properties right after the constant, in this order.
-     */
-    public const Closure ON_ID_PAGE = self::scopeOnIdPage(...);
-
-    /**
-     * Reads limit (int) from the handler's input.
-     * Give other properties right after the constant, in this order.
-     */
-    public const Closure AT_MOST = self::scopeAtMost(...);
 
     /**
      * Reads moment (CarbonImmutable) from the handler's input.
@@ -242,22 +205,6 @@ trait ScriptEditorResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, array $parentIds) => $query->childrenOf($parentIds), $input->parentIds);
     }
 
-    /**
-     * @param  PropertyTarget<object>  $input
-     */
-    public static function scopeListedChildrenOf(PropertyTarget $input): ClosureScope
-    {
-        return new ClosureScope(static fn (JournalBuilder $query, string $agentId) => $query->listedChildrenOf($agentId), $input->agentId);
-    }
-
-    /**
-     * @param  PropertyTarget<object>  $input
-     */
-    public static function scopeSubagentListOf(PropertyTarget $input): ClosureScope
-    {
-        return new ClosureScope(static fn (JournalBuilder $query, string $agentId) => $query->subagentListOf($agentId), $input->agentId);
-    }
-
     public static function scopeNotDeleted(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->notDeleted());
@@ -313,22 +260,6 @@ trait ScriptEditorResolverScopes
     /**
      * @param  PropertyTarget<object>  $input
      */
-    public static function scopeAssignedListingIn(PropertyTarget $input): ClosureScope
-    {
-        return new ClosureScope(static fn (JournalBuilder $query, string $projectId) => $query->assignedListingIn($projectId), $input->projectId);
-    }
-
-    /**
-     * @param  PropertyTarget<object>  $input
-     */
-    public static function scopeOtherListingOutside(PropertyTarget $input): ClosureScope
-    {
-        return new ClosureScope(static fn (JournalBuilder $query, string $projectId) => $query->otherListingOutside($projectId), $input->projectId);
-    }
-
-    /**
-     * @param  PropertyTarget<object>  $input
-     */
     public static function scopeHoldingDefaultInbox(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, string $inboxId) => $query->holdingDefaultInbox($inboxId), $input->inboxId);
@@ -376,22 +307,6 @@ trait ScriptEditorResolverScopes
     public static function scopeWithId(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, array|string $ids) => $query->withId($ids), $input->ids);
-    }
-
-    /**
-     * @param  PropertyTarget<object>  $input
-     */
-    public static function scopeOnIdPage(PropertyTarget $input): ClosureScope
-    {
-        return new ClosureScope(static fn (JournalBuilder $query, IdListPage $page) => $query->onIdPage($page), $input->page);
-    }
-
-    /**
-     * @param  PropertyTarget<object>  $input
-     */
-    public static function scopeAtMost(PropertyTarget $input): ClosureScope
-    {
-        return new ClosureScope(static fn (JournalBuilder $query, int $limit) => $query->atMost($limit), $input->limit);
     }
 
     /**

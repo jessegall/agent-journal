@@ -9,6 +9,8 @@ use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\ScopedRecordSelection;
+use Domain\Documents\Exceptions\UploadExpired;
 use Domain\Documents\Models\TextUpload;
 use Domain\Documents\Resolvers\Scopes\TextUploadResolverScopes;
 use Illuminate\Support\Collection;
@@ -62,6 +64,30 @@ class TextUploadResolver extends ModelResolver
     public static function collection(string ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
+    }
+
+    /**
+     * The TextUpload records named all.
+     *
+     * @return ScopedRecordSelection<TextUpload>
+     */
+    public static function unexpiredWithId(string $id): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->unexpired()
+            ->whereKey($id))
+            ->refusing(UploadExpired::forUpload());
+    }
+
+    /**
+     * The TextUpload records named sealed.
+     *
+     * @return ScopedRecordSelection<TextUpload>
+     */
+    public static function sealedWithId(string $id): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->unexpired()->alreadySealed()->whereKey($id))
+            ->refusing(UploadExpired::forUpload());
     }
 
     /**

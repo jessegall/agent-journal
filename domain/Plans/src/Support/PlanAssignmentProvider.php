@@ -26,12 +26,18 @@ use PhpOption\Some;
 #[Scoped]
 final readonly class PlanAssignmentProvider implements AssignableProvider
 {
+    /**
+     * @param  PlanResolver<Plan>  $assignablePlans
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
         #[Resolver]
         private PlanResolver $planResolver,
+
+        #[Lock(ReadLock::KeyShare)]
+        private PlanResolver $assignablePlans,
 
         // ----------[ Dependencies ]----------
 
@@ -45,7 +51,7 @@ final readonly class PlanAssignmentProvider implements AssignableProvider
 
         $unavailable = RecordUnavailable::for($record);
 
-        return PlanResolver::option($record->id)->locked(ReadLock::KeyShare)->resolve()->getOrThrow($unavailable);
+        return $this->assignablePlans->option($record->id)->locked(ReadLock::KeyShare)->resolve()->getOrThrow($unavailable);
     }
 
     /**

@@ -258,6 +258,19 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     }
 
     /**
+     * This target's record with this id, refused as missing by that id; the answer comes from one(), optional() or
+     * many(), each after locked() when the read must lock.
+     *
+     * @return ScopedRecordSelection<TModel>
+     */
+    public static function ofId(string $id): ScopedRecordSelection
+    {
+        $missing = static::missing($id);
+
+        return static::withScope(static fn (JournalBuilder $query) => $query->whereKey($id))->refusing($missing);
+    }
+
+    /**
      * This target reading with the closure, given the target's query: a hand-written read, such as a count.
      *
      * @param  Closure(JournalBuilder<TModel>): mixed  $read

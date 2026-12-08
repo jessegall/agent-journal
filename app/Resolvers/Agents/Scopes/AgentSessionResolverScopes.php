@@ -8,7 +8,6 @@ use App\Actors\PresenceWindow;
 use App\Models\Support\JournalBuilder;
 use App\Sessions\Enums\SessionStatus;
 use App\Sessions\Support\StartProfileKey;
-use App\Support\IdListPage;
 use App\Support\Resolver\PropertyTarget;
 use App\Support\Resolver\Scopes\ClosureScope;
 use Carbon\CarbonImmutable;
@@ -82,10 +81,6 @@ trait AgentSessionResolverScopes
      */
     public const Closure RUNNING_IN_INBOX = self::scopeRunningInInbox(...);
 
-    /**
-     * Reads limit (int) from the handler's input.
-     * Give other properties right after the constant, in this order.
-     */
     public const Closure FAILED_RECENT_FIRST = self::scopeFailedRecentFirst(...);
 
     public const Closure RUNNING = self::scopeRunning(...);
@@ -213,18 +208,6 @@ trait AgentSessionResolverScopes
     public const Closure WITH_ID = self::scopeWithId(...);
 
     /**
-     * Reads page (IdListPage) from the handler's input.
-     * Give other properties right after the constant, in this order.
-     */
-    public const Closure ON_ID_PAGE = self::scopeOnIdPage(...);
-
-    /**
-     * Reads limit (int) from the handler's input.
-     * Give other properties right after the constant, in this order.
-     */
-    public const Closure AT_MOST = self::scopeAtMost(...);
-
-    /**
      * Reads moment (CarbonImmutable) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
@@ -336,12 +319,9 @@ trait AgentSessionResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, string $inboxId) => $query->runningInInbox($inboxId), $input->inboxId);
     }
 
-    /**
-     * @param  PropertyTarget<object>  $input
-     */
-    public static function scopeFailedRecentFirst(PropertyTarget $input): ClosureScope
+    public static function scopeFailedRecentFirst(): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, int $limit) => $query->failedRecentFirst($limit), $input->limit);
+        return new ClosureScope(static fn (JournalBuilder $query) => $query->failedRecentFirst());
     }
 
     public static function scopeRunning(): ClosureScope
@@ -526,22 +506,6 @@ trait AgentSessionResolverScopes
     public static function scopeWithId(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, array|string $ids) => $query->withId($ids), $input->ids);
-    }
-
-    /**
-     * @param  PropertyTarget<object>  $input
-     */
-    public static function scopeOnIdPage(PropertyTarget $input): ClosureScope
-    {
-        return new ClosureScope(static fn (JournalBuilder $query, IdListPage $page) => $query->onIdPage($page), $input->page);
-    }
-
-    /**
-     * @param  PropertyTarget<object>  $input
-     */
-    public static function scopeAtMost(PropertyTarget $input): ClosureScope
-    {
-        return new ClosureScope(static fn (JournalBuilder $query, int $limit) => $query->atMost($limit), $input->limit);
     }
 
     /**

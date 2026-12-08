@@ -6,6 +6,7 @@ namespace Domain\Chat\Support\Docking;
 
 use App\Agents\Models\Agent;
 use App\Inboxes\Models\Inbox;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockableProvider;
@@ -23,6 +24,11 @@ final readonly class ActivityMarkDockableProvider implements DockableProvider
 {
     public function __construct(
 
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ActivityMarkResolver $mark,
+
         // ----------[ Dependencies ]----------
 
         private MarkContent $contents,
@@ -38,7 +44,7 @@ final readonly class ActivityMarkDockableProvider implements DockableProvider
     {
         $cards = [];
 
-        foreach (ActivityMarkResolver::collection(...$ids)->resolve() as $mark) {
+        foreach ($this->mark->collection(...$ids)->resolve() as $mark) {
             $docked = new DockedActivityMark($mark, $this->contents);
             $cards[] = new ComposedCard($docked->identifyFor($definition), $docked->composeDockCard($context));
         }
@@ -50,6 +56,6 @@ final readonly class ActivityMarkDockableProvider implements DockableProvider
     {
         $unavailable = DockSourceUnavailable::of($definition->type, $id);
 
-        return ActivityMarkResolver::option($id)->resolve()->getOrThrow($unavailable);
+        return $this->mark->ofId($id)->refusing($unavailable)->one()->resolve();
     }
 }

@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Repositories\Support;
 
-use Domain\Documents\Resolvers\SealedUploadResolver;
-use Domain\Documents\Exceptions\UploadExpired;
 use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\McpReadContinuation;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Contracts\Attachments\AttachmentReader as AttachmentReaderContract;
+use Domain\Documents\Resolvers\TextUploadResolver;
 use Domain\Documents\Support\Mcp\PublicationChunker;
 
 final readonly class AttachmentReader implements AttachmentReaderContract
@@ -18,6 +17,11 @@ final readonly class AttachmentReader implements AttachmentReaderContract
     public const string TOOL = 'attachments_read';
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private TextUploadResolver $upload,
 
         // ----------[ Dependencies ]----------
 
@@ -28,8 +32,7 @@ final readonly class AttachmentReader implements AttachmentReaderContract
 
     public function attachment(string $id, string|null $continuation = null): ToolResult
     {
-        $expired = UploadExpired::forUpload();
-        $upload = SealedUploadResolver::withId($id)->resolve()->getOrThrow($expired);
+        $upload = $this->upload->sealedWithId($id)->one()->resolve();
 
         $position = $this->position($continuation, $id);
 

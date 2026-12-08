@@ -176,6 +176,16 @@ class AgentSessionResolver extends ModelResolver
     }
 
     /**
+     * The failed sessions, the most recent first, at most the limit.
+     *
+     * @return ScopedRecordSelection<AgentSession>
+     */
+    public static function failedRecentFirst(int $limit): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->failedRecentFirst()->limit($limit));
+    }
+
+    /**
      * The session whose token has this digest, with its token and agent.
      *
      * @return ScopedRecordSelection<AgentSession>

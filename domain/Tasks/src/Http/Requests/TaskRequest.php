@@ -9,11 +9,12 @@ use App\Http\Requests\Web\Concerns\ReadsCommentsPage;
 use App\Http\Requests\Web\Concerns\ReadsRouteValue;
 use App\Http\Requests\Web\TargetFormRequest;
 use App\Http\RouteNumber;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Dtos\TaskBriefLocation;
 use Domain\Tasks\Exceptions\TaskLocationUnavailable;
 use Domain\Tasks\Http\Requests\Concerns\ReadsTaskFilters;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Resolvers\NumberedTaskResolver;
+use Domain\Tasks\Resolvers\TaskResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -21,6 +22,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * The task a record page shows, named by its number in the route; a number no task has is not found. Its query may ask
  * for the task's Logs, with an older page, or a page of its Proofs.
  */
+#[Scoped]
 final class TaskRequest extends TargetFormRequest
 {
     /**
@@ -34,6 +36,15 @@ final class TaskRequest extends TargetFormRequest
     use ReadsOptionalInput;
     use ReadsRouteValue;
     use ReadsTaskFilters;
+
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private readonly TaskResolver $task,
+
+    ) {}
 
     protected function targetParameter(): string
     {
@@ -127,8 +138,6 @@ final class TaskRequest extends TargetFormRequest
     {
         $number = RouteNumber::of($value);
 
-        $found = NumberedTaskResolver::withNumber($number)->resolve();
-
-        return $found->getOrThrow(new NotFoundHttpException())->id;
+        return $this->task->numbered($number)->resolveOrThrow(new NotFoundHttpException())->id;
     }
 }

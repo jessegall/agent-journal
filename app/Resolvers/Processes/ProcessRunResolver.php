@@ -12,6 +12,7 @@ use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -63,6 +64,32 @@ class ProcessRunResolver extends ModelResolver
     public static function collection(string ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
+    }
+
+    /**
+     * The runs of any actor that sent nothing since the moment, at most the limit.
+     *
+     * @return ScopedRecordSelection<ProcessRun>
+     */
+    public static function silentSince(CarbonImmutable $moment, int $limit): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->acrossActors()
+            ->silentSince($moment)
+            ->limit($limit));
+    }
+
+    /**
+     * The run, of any actor, when it still sent nothing since the moment.
+     *
+     * @return ScopedRecordSelection<ProcessRun>
+     */
+    public static function silentSinceWithId(CarbonImmutable $moment, string $runId): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->acrossActors()
+            ->silentSince($moment)
+            ->whereKey($runId));
     }
 
     /**

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Support;
 
-use Domain\Integrations\Resolvers\CloningImportResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Integrations\Enums\GitBodyEncoding;
 use Domain\Integrations\Enums\GitRead;
 use Domain\Integrations\Exceptions\GitRelayRefused;
 use Domain\Integrations\Models\GithubImport;
+use Domain\Integrations\Resolvers\GithubImportResolver;
 use Domain\Integrations\Support\GithubRepositoryReader;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -26,6 +26,11 @@ final readonly class GithubCloneRelay
     private const int BODY_LIMIT = 8 * 1024 * 1024;
 
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private GithubImportResolver $import,
 
         // ----------[ Dependencies ]----------
 
@@ -86,7 +91,7 @@ final readonly class GithubCloneRelay
     private function cloningImport(Request $request, string $importId): GithubImport
     {
         $digest = hash('sha256', (string) $request->bearerToken());
-        $found = CloningImportResolver::withDigest($digest)->resolve();
+        $found = $this->import->cloningByDigest($digest)->optional()->resolve();
 
         if ($found->isEmpty()) {
             throw GitRelayRefused::notCloning();

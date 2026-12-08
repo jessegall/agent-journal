@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace App\Resolvers\Mcp;
 
 use App\Mcp\Models\RetainedPage;
+use App\Models\Support\JournalBuilder;
 use App\Resolvers\Mcp\Scopes\RetainedPageResolverScopes;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\ScopedRecordSelection;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -61,5 +64,15 @@ class RetainedPageResolver extends ModelResolver
     public static function collection(string ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
+    }
+
+    /**
+     * The retained page when it has not expired at the moment.
+     *
+     * @return ScopedRecordSelection<RetainedPage>
+     */
+    public static function unexpiredWithId(string $pageId, CarbonImmutable $moment): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($pageId)->unexpiredAt($moment));
     }
 }

@@ -46,8 +46,7 @@ final readonly class DocumentShareProvider implements ShareRecordProvider
      */
     public function ownerOf(RecordIdentity $record): ProjectOwner
     {
-        $unavailable = RecordUnavailable::forActor($record);
-        $document = DocumentResolver::option($record->id)->resolve()->getOrThrow($unavailable);
+        $document = $this->document->ofId($record->id)->refusing(RecordUnavailable::forActor($record))->one()->resolve();
 
         return $document->projectOwner();
     }

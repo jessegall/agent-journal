@@ -4,51 +4,53 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resolvers;
 
-use App\Records\Dtos\Support\IdSelection;
+use App\Records\Dtos\Support\RecordIdSelection;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Documents\Models\Report;
-use PhpOption\Option;
+use Illuminate\Support\Collection;
 
 /**
- * The shared, published report of this id; none when there is no such report.
+ * The shared and published reports among these ids.
  *
- * @extends AbstractResolver<Option<Report>>
+ * @extends AbstractResolver<Collection<int, Report>>
  */
 final class SharedReportResolver extends AbstractResolver
 {
     /**
-     * @param  ReportResolver<Option<Report>>  $report
+     * @param  ReportResolver<Collection<int, Report>>  $reports
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Bind('id'), Scoped(ReportResolver::SHARED_PUBLISHED)]
-        private readonly ReportResolver $report,
+        #[Many, Bind('ids'), Scoped(ReportResolver::SHARED_PUBLISHED)]
+        private readonly ReportResolver $reports,
 
     ) {}
 
     /**
-     * The resolver of the shared, published report of this id.
+     * The resolver of the shared reports among these ids.
+     *
+     * @param  list<string>  $ids
      */
-    public static function withId(string $id): self
+    public static function among(array $ids): self
     {
-        $selection = new IdSelection($id);
+        $selection = new RecordIdSelection($ids);
         $context = ResolverContext::of(['page' => $selection]);
 
         return ResolverFactory::build(self::class, $context);
     }
 
     /**
-     * @return Option<Report>
+     * @return Collection<int, Report>
      */
-    protected function resolveValue(): Option
+    protected function resolveValue(): Collection
     {
-        return $this->report->resolve();
+        return $this->reports->resolve();
     }
 }

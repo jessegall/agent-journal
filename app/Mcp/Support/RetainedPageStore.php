@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Mcp\Support;
 
-use App\Resolvers\Mcp\UnexpiredRetainedPageResolver;
 use App\Agents\AgentContext;
 use App\Mcp\Exceptions\ContinuationStale;
 use App\Mcp\Models\RetainedPage;
+use App\Resolvers\Mcp\RetainedPageResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -20,6 +20,11 @@ use Closure;
 final readonly class RetainedPageStore
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private RetainedPageResolver $page,
 
         // ----------[ Dependencies ]----------
 
@@ -67,7 +72,7 @@ final readonly class RetainedPageStore
         $now = CarbonImmutable::now();
         $stale = ContinuationStale::expired();
 
-        return UnexpiredRetainedPageResolver::withId($pageId, $now)->resolve()->getOrThrow($stale);
+        return $this->page->unexpiredWithId($pageId, $now)->refusing($stale)->one()->resolve();
     }
 
     /**

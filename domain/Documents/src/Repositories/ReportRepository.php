@@ -68,7 +68,7 @@ final readonly class ReportRepository implements ReportResolverContract
      */
     public function cardsOf(array $ids, string $words): array
     {
-        $reports = ReportResolver::collection(...$ids)->resolve();
+        $reports = $this->report->collection(...$ids)->resolve();
 
         if (! $this->hasWords($words)) {
             return $reports->mapWithKeys(fn (Report $report) => [$report->id => $report->card])->all();

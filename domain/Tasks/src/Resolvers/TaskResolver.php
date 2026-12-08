@@ -87,6 +87,16 @@ class TaskResolver extends ModelResolver
     }
 
     /**
+     * The task with this journal number.
+     *
+     * @return ScopedRecordSelection<Task>
+     */
+    public static function numbered(int $number): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->numberedInJournal($number));
+    }
+
+    /**
      * How many tasks finished since the moment.
      *
      * @return TaskResolver<int>

@@ -104,4 +104,20 @@ class DocumentResolver extends ModelResolver
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->withCurrentRevision());
     }
+
+    /**
+     * The published document with this number and its draft.
+     *
+     * @return ScopedRecordSelection<Document>
+     */
+    public static function publishedNumberedWithDraft(int $number): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->sharedPublished()
+            ->withDraft()
+            ->withNumber($number));
+    }
+
+    /** @phpstan-assert-if-true int $reference */
+    /** @phpstan-assert-if-true int $number */
 }

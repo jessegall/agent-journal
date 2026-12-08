@@ -9,8 +9,8 @@ use App\Projects\Enums\ProjectSelectionType;
 use App\Projects\Exceptions\ModelMissing;
 use App\Projects\Exceptions\ProjectNotSelected;
 use App\Projects\Models\Project;
-use App\Resolvers\Projects\KeyedProjectResolver;
 use App\Resolvers\Projects\ProjectResolver;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * The project a write of the journal's own records names: the selected one, or the journal's own project while every
@@ -19,6 +19,11 @@ use App\Resolvers\Projects\ProjectResolver;
 final readonly class SelectedProject
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ProjectResolver $project,
 
         // ----------[ Dependencies ]----------
 
@@ -35,9 +40,9 @@ final readonly class SelectedProject
         $selection = $this->projects->selection();
 
         if ($selection->type === ProjectSelectionType::All) {
-            return KeyedProjectResolver::of(Project::localKey())->resolve();
+            return $this->project->withKey(Project::localKey())->one()->resolve();
         }
 
-        return ProjectResolver::one($selection->projectId())->resolve();
+        return $this->project->one($selection->projectId())->resolve();
     }
 }

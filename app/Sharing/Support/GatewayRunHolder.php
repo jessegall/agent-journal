@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Sharing\Support;
 
 use App\Sharing\Concerns\LocksShareInstallation;
-use App\Resolvers\Sharing\StrayEndpointGatewayResolver;
-use App\Resolvers\Sharing\StrayOperationResolver;
+use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
+use App\Resolvers\Sharing\ShareGatewayOperationResolver;
 use App\Sharing\Enums\GatewayEndpointStatus;
 use App\Sharing\Exceptions\GatewayRunStale;
+use App\Sharing\Models\ShareGatewayOperation;
+use App\Support\Resolver\Attributes\Lock;
 
 /**
  * The supervisor run that holds the installation's gateways: a run newer than the holder takes them over, after which
@@ -18,6 +20,18 @@ use App\Sharing\Exceptions\GatewayRunStale;
 final readonly class GatewayRunHolder
 {
     use LocksShareInstallation;
+
+    /**
+     * @param  ShareGatewayOperationResolver<ShareGatewayOperation>  $operation
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Lock]
+        private ShareGatewayOperationResolver $operation,
+
+    ) {}
 
     /**
      * Locks the installation and holds it for the run.
@@ -41,7 +55,7 @@ final readonly class GatewayRunHolder
      */
     private function stopAllButRun(string $runId): void
     {
-        $configurations = StrayEndpointGatewayResolver::outside($runId)->resolve();
+        $configurations = ShareGatewayConfigurationResolver::withEndpointsRunningOutside($runId)->locked()->many()->resolve();
 
         foreach ($configurations as $configuration) {
             $configuration->endpointsRunningOutside($runId)->each->moveTo(GatewayEndpointStatus::Closed);
@@ -54,9 +68,7 @@ final readonly class GatewayRunHolder
      */
     private function releaseAllButRun(string $runId): void
     {
-        $operations = StrayOperationResolver::outside($runId)->resolve();
-
-        foreach ($operations as $operation) {
+        foreach ($this->operation->unfinishedClaimedByOtherThan($runId)->locked()->many()->resolve() as $operation) {
             $operation->releaseLease();
         }
     }

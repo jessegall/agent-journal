@@ -96,6 +96,16 @@ class ProjectResolver extends ModelResolver
     }
 
     /**
+     * The project under the key; none before it is made.
+     *
+     * @return ScopedRecordSelection<Project>
+     */
+    public static function withKey(string $key): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->withKey($key));
+    }
+
+    /**
      * The journal's own project, none before it is made.
      *
      * @return ProjectResolver<Option<Project>>

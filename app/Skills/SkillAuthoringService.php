@@ -6,8 +6,7 @@ namespace App\Skills;
 
 use App\Bus\ConsoleOwner;
 use App\Bus\Exceptions\ConsoleOwnerMissing;
-use App\Resolvers\Skills\KeyedSkillResolver;
-use App\Resolvers\Skills\NumberedSkillResolver;
+use App\Models\Support\JournalBuilder;
 use App\Resolvers\Skills\SkillResolver;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Data\SkillRevisionResult;
@@ -25,6 +24,7 @@ use App\Skills\Exceptions\SkillMissing;
 use App\Skills\Models\Skill;
 use App\Skills\Models\SkillRevision;
 use App\Support\MarkdownText;
+use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Text\Data\Section;
 use Closure;
 use Illuminate\Support\Str;
@@ -37,6 +37,11 @@ use Illuminate\Support\Str;
 final readonly class SkillAuthoringService
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private SkillResolver $skill,
 
         // ----------[ Dependencies ]----------
 
@@ -71,14 +76,14 @@ final readonly class SkillAuthoringService
         if ($this->isSkillNumber($numberOrKey)) {
             $number = (int) $numberOrKey;
 
-            $missing = SkillMissing::forNumber($number);
-
-            return NumberedSkillResolver::withNumber($number)->resolve()->getOrThrow($missing);
+            return $this->skill->numbered($number)->refusing(SkillMissing::forNumber($number))->one()->resolve();
         }
 
         $key = SkillKey::fromString($numberOrKey);
 
-        $stored = KeyedSkillResolver::withKey($key)->resolve();
+        $stored = $this->skill->withScope(fn (JournalBuilder $query) => $query->withKey($key))
+            ->optional()
+            ->resolve();
 
         if ($stored->isDefined()) {
             return $stored->get();
