@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Shell;
 
-use App\Models\Support\JournalBuilder;
 use App\Resolvers\Shell\Scopes\ShellRequestResolverScopes;
 use App\Shell\Models\ShellRequest;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -63,15 +61,5 @@ class ShellRequestResolver extends ModelResolver
     public static function collection(string ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
-
-    /**
-     * The caller's open request of the operation, such as the one a run without a reader opened, if there is one.
-     *
-     * @return ScopedRecordSelection<ShellRequest>
-     */
-    public static function openForOperation(string $operation): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->withOperation($operation)->stillOpen()->newestFirst());
     }
 }

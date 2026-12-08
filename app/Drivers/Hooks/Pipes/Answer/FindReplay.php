@@ -8,8 +8,7 @@ use App\Bus\Contracts\Pipe;
 use App\Drivers\Hooks\CallStages\LockedCall;
 use App\Drivers\Hooks\DriverReply;
 use App\Drivers\Hooks\Exceptions\HookDigestChanged;
-use App\Resolvers\Drivers\HookCallResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Resolvers\Drivers\HookIdCallResolver;
 use Closure;
 
 /**
@@ -22,9 +21,6 @@ final readonly class FindReplay implements Pipe
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private HookCallResolver $call,
-
     ) {}
 
     /**
@@ -35,7 +31,7 @@ final readonly class FindReplay implements Pipe
     public function handle(LockedCall $locked, Closure $next): DriverReply
     {
         $identity = $locked->call->identity;
-        $found = $this->call->forHookId($identity->hookId)->optional()->resolve();
+        $found = HookIdCallResolver::of($identity->hookId)->resolve();
 
         if ($found->isEmpty()) {
             return $next($locked);

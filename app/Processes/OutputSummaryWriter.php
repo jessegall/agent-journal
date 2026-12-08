@@ -10,9 +10,8 @@ use App\Processes\Dtos\SegmentSummary;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\Run\SegmentResult;
-use App\Resolvers\Shell\ShellRequestResolver;
+use App\Resolvers\Shell\PendingOperationRequestResolver;
 use App\Shell\ActiveRuleSet;
-use App\Support\Resolver\Attributes\Resolver;
 use PhpOption\Option;
 
 /**
@@ -22,11 +21,6 @@ use PhpOption\Option;
 final readonly class OutputSummaryWriter
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ShellRequestResolver $request,
 
         // ----------[ Dependencies ]----------
 
@@ -76,7 +70,7 @@ final readonly class OutputSummaryWriter
                 return SegmentResult::reading();
             }
 
-            $request = $this->request->openForOperation($segment->operation)->optional()->resolve();
+            $request = PendingOperationRequestResolver::of($segment->operation)->resolve();
 
             if ($this->hasUnapprovedReaderRequest($segment, $request)) {
                 return SegmentResult::noReader($request->get()->id);

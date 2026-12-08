@@ -7,9 +7,8 @@ namespace App\Processes;
 use App\Processes\Exceptions\OutputNumberUnknown;
 use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
-use App\Resolvers\Processes\ProcessOutputResolver;
+use App\Resolvers\Processes\NumberedOutputResolver;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Resolver;
 use PhpOption\Option;
 
 /**
@@ -22,9 +21,6 @@ final readonly class ProcessOutputAccess
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private ProcessOutputResolver $output,
-
     ) {}
 
     /**
@@ -32,7 +28,7 @@ final readonly class ProcessOutputAccess
      */
     public function runOf(int $number): ProcessRun
     {
-        $output = $this->output->byNumber($number)->optional()->resolve();
+        $output = NumberedOutputResolver::of($number)->resolve();
         $run = $output->flatMap($this->runOfOutput(...));
         $unknown = OutputNumberUnknown::number($number);
 

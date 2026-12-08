@@ -116,17 +116,6 @@ class UserResolver extends ModelResolver
         return $query->whereKey($id)->enabled()->exists();
     }
 
-    /**
-     * These users, in id order.
-     *
-     * @param  list<string>  $ids
-     * @return ScopedRecordSelection<User>
-     */
-    public static function byIdAmong(array $ids): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->byId());
-    }
-
     /** @phpstan-assert-if-true string $id */
     private static function isIdText(mixed $id): bool
     {

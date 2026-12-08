@@ -74,14 +74,4 @@ class ProcessOutputResolver extends ModelResolver
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofRun($runId));
     }
-
-    /**
-     * The ProcessOutput records named byNumber.
-     *
-     * @return ScopedRecordSelection<ProcessOutput>
-     */
-    public static function byNumber(int $number): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->numbered($number));
-    }
 }

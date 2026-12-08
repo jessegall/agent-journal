@@ -11,11 +11,11 @@ use App\Assignments\Contracts\AssigneeProvider;
 use App\Assignments\CursorPage;
 use App\Assignments\Exceptions\AssigneeUnavailable;
 use App\Messages\Contracts\AdmittedAudience;
+use App\Resolvers\Access\ListedUserResolver;
 use App\Resolvers\Access\UserResolver;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssigneeName;
 use App\Support\IdListPage;
-use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Contracts\Auth\Access\Gate;
 use PhpOption\Option;
 
@@ -26,11 +26,6 @@ use PhpOption\Option;
 final readonly class UserAssigneeProvider implements AssigneeProvider
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private UserResolver $user,
 
         // ----------[ Dependencies ]----------
 
@@ -85,7 +80,7 @@ final readonly class UserAssigneeProvider implements AssigneeProvider
         $uniqueIds = array_unique($userIds);
         $ids = array_values($uniqueIds);
 
-        $users = $this->user->byIdAmong($ids)->many()->resolve();
+        $users = ListedUserResolver::among($ids)->resolve();
 
         return [...$users->map(fn (User $user) => self::nameOf($user))];
     }
