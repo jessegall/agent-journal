@@ -29,10 +29,8 @@ use App\Messages\MessageChangeReader;
 use App\Messages\MessageReaderPolicy;
 use App\Messages\Models\Message;
 use App\Messages\ReaderWorkProfile;
-use App\Notifications\Contracts\NotificationDelivery as NotificationDeliveryContract;
 use App\Notifications\Contracts\NotificationService as NotificationServiceContract;
 use App\Notifications\Contracts\NotificationTargetRegistry as NotificationTargetRegistryContract;
-use App\Notifications\NotificationDelivery;
 use App\Notifications\NotificationReceiptService;
 use App\Notifications\NotificationService;
 use App\Notifications\NotificationTargetRegistry;
@@ -53,7 +51,6 @@ final class CommunicationServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->app->bind(NotificationDeliveryContract::class, NotificationDelivery::class);
         $this->bindInboxAccess();
         $this->bindDestinationsAndNotifications();
 

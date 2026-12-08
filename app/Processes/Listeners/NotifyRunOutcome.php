@@ -6,12 +6,12 @@ namespace App\Processes\Listeners;
 
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
-use App\Notifications\Contracts\NotificationService as NotificationServiceContract;
-use App\Notifications\Dtos\NotificationTarget;
+use App\Notifications\Commands\DeliverNotification\DeliverNotificationCommand;
 use App\Notifications\Enums\NotificationSourceType;
 use App\Processes\Events\RunOutcomeRecorded;
 use App\Processes\Queries\RunNotificationTargetQuery;
 use App\Resolvers\Processes\AnyProcessRunResolver;
+use Generator;
 
 /**
  * Notifies the actor responsible for a run of its attempt's logical result, in the transaction that recorded it: one
@@ -21,11 +21,10 @@ use App\Resolvers\Processes\AnyProcessRunResolver;
 #[InCommandTransaction]
 final readonly class NotifyRunOutcome implements Listener
 {
-    public function __construct(
-        private NotificationServiceContract $notifications,
-    ) {}
-
-    public function handle(RunOutcomeRecorded $fact): void
+    /**
+     * @return Generator<int, DeliverNotificationCommand, mixed, void>
+     */
+    public function handle(RunOutcomeRecorded $fact): Generator
     {
         $processRun = AnyProcessRunResolver::withId($fact->runId)->resolve();
         $recipients = $processRun->outcomeRecipients($fact->result);
@@ -34,11 +33,12 @@ final readonly class NotifyRunOutcome implements Listener
             return;
         }
 
-        $this->notifications->deliver(
-            "run:{$fact->attemptId}",
-            NotificationSourceType::RunOutcome,
-            new NotificationTarget(RunNotificationTargetQuery::KEY, $fact->runId),
-            $recipients,
+        yield new DeliverNotificationCommand(
+            source: NotificationSourceType::RunOutcome,
+            occurrenceKey: "run:{$fact->attemptId}",
+            targetKey: RunNotificationTargetQuery::KEY,
+            targetId: $fact->runId,
+            recipients: $recipients,
         );
     }
 

@@ -4,18 +4,20 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\DeliverQuestion;
 
-use App\Notifications\Contracts\NotificationDelivery;
-use App\Notifications\Dtos\NotificationTarget;
+use App\Bus\Attributes\Atomic;
+use App\Notifications\Commands\DeliverNotification\DeliverNotificationCommand;
 use App\Notifications\Enums\NotificationSourceType;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Contracts\QuestionTargetHandler;
 use Domain\Questions\Dtos\QuestionNotificationKey;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Resolvers\QuestionResolver;
+use Generator;
 
 /**
  * The question becomes one notification for its target alone.
  */
+#[Atomic]
 final readonly class DeliverQuestionHandler extends QuestionCommandHandler implements QuestionTargetHandler
 {
     /**
@@ -27,21 +29,26 @@ final readonly class DeliverQuestionHandler extends QuestionCommandHandler imple
 
         private QuestionResolver $question,
 
-        // ----------[ Dependencies ]----------
-
-        private NotificationDelivery $delivery,
-
     ) {}
 
-    public function handle(DeliverQuestionCommand $command): void
+    /**
+     * @return Generator<int, DeliverNotificationCommand, mixed, void>
+     */
+    public function handle(DeliverQuestionCommand $command): Generator
     {
         $question = $this->question->resolve();
 
         $questionId = $command->questionId;
 
         $occurrenceKey = QuestionNotificationKey::occurrenceKey($questionId);
-        $target = new NotificationTarget(QuestionNotificationKey::target(), $questionId);
+        $targetKey = QuestionNotificationKey::target();
 
-        $this->delivery->deliver($occurrenceKey, NotificationSourceType::Question, $target, [$question->target]);
+        yield new DeliverNotificationCommand(
+            source: NotificationSourceType::Question,
+            occurrenceKey: $occurrenceKey,
+            targetKey: $targetKey,
+            targetId: $questionId,
+            recipients: [$question->target],
+        );
     }
 }

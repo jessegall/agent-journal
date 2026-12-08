@@ -7,15 +7,13 @@ namespace App\Notifications;
 use App\Actors\ActorReference;
 use App\Notifications\Contracts\NotificationService as NotificationServiceContract;
 use App\Notifications\Dtos\NotificationTarget;
-use App\Notifications\Enums\NotificationSourceType;
 use App\Notifications\Models\NotificationReceipt;
 use App\Notifications\Models\NotificationScope;
 use App\Resolvers\Notifications\RecipientScopeResolver;
 use Carbon\CarbonImmutable;
 
 /**
- * The notifications other areas send: delivery through NotificationDelivery, and a target's receipts withdrawn or
- * settled one by one through NotificationReceiptService, so every change holds its scope's lock.
+ * A target's receipts withdrawn or settled one by one through NotificationReceiptService, so every change holds its scope's lock.
  */
 final readonly class NotificationService implements NotificationServiceContract
 {
@@ -28,20 +26,10 @@ final readonly class NotificationService implements NotificationServiceContract
 
         // ----------[ Dependencies ]----------
 
-        private NotificationDelivery $delivery,
         private NotificationReceiptService $receipts,
         private NotificationScopeKeyFactory $scopes,
 
     ) {}
-
-    public function deliver(
-        string $occurrenceKey,
-        NotificationSourceType $source,
-        NotificationTarget $target,
-        array $recipients,
-    ): void {
-        $this->delivery->deliver($occurrenceKey, $source, $target, $recipients);
-    }
 
     /**
      * Hides up to the limit of the recipient's visible receipts of one target type whose target id is one of these, and

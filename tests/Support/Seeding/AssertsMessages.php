@@ -7,11 +7,11 @@ namespace Tests\Support\Seeding;
 use App\Actors\ActorReference;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Models\Message;
+use App\Notifications\Commands\DeliverNotification\DeliverNotificationCommand;
 use App\Notifications\Dtos\NotificationTarget;
 use App\Notifications\Enums\NotificationSourceType;
 use App\Notifications\Models\NotificationReceipt;
 use App\Notifications\Models\NotificationScope;
-use App\Notifications\NotificationDelivery;
 use App\Notifications\NotificationScopeKeyFactory;
 use App\Processes\Queries\RunNotificationTargetQuery;
 use App\Resolvers\Notifications\RecipientScopeResolver;
@@ -58,7 +58,13 @@ trait AssertsMessages
         NotificationTarget $target,
     ): self {
         $actor = $this->actorCalled($recipient);
-        $this->app->make(NotificationDelivery::class)->deliver($occurrenceKey, $source, $target, [$actor]);
+        $this->asSystem(new DeliverNotificationCommand(
+            source: $source,
+            occurrenceKey: $occurrenceKey,
+            targetKey: $target->key,
+            targetId: $target->id,
+            recipients: [$actor],
+        ));
         $receipt = $this->scopeOf($actor)->receiptForSubject($target->key, $target->id)->get();
 
         return $this->rememberNotification($name, $receipt);

@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Commands\Notifications;
+
+use App\Notifications\Commands\DeliverNotification\DeliverNotificationCommand;
+use App\Notifications\Enums\NotificationSourceType;
+use App\Notifications\Models\NotificationOccurrence;
+use App\Notifications\Models\NotificationReceipt;
+use App\Processes\Queries\RunNotificationTargetQuery;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\RefreshHookDatabase;
+use Tests\TestCase;
+
+/**
+ * An occurrence gives each distinct recipient one unread receipt; delivering the same occurrence again changes nothing.
+ */
+#[TestsCommand(DeliverNotificationCommand::class)]
+final class DeliverNotificationTest extends TestCase
+{
+    use RefreshHookDatabase;
+
+    public function test_each_distinct_recipient_gets_one_receipt_once(): void
+    {
+        $this->journal->owner()->idleAgent('Reader');
+        $owner = $this->journal->actorCalled('Owner');
+        $reader = $this->journal->actorCalled('Reader');
+        $delivery = new DeliverNotificationCommand(
+            source: NotificationSourceType::RunOutcome,
+            occurrenceKey: 'run:1',
+            targetKey: RunNotificationTargetQuery::KEY,
+            targetId: '1',
+            recipients: [$owner, $reader, $owner],
+        );
+
+        $this->journal->asSystem($delivery);
+        $this->journal->asSystem($delivery);
+
+        $this->assertSame(1, NotificationOccurrence::query()->count());
+        $this->assertSame(2, NotificationReceipt::query()->count());
+        $this->journal->assertUnreadNotifications('Owner', 1);
+    }
+}
