@@ -12,8 +12,8 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * A project's folder is named after its label; a second project of the same label gets the end of its id added, so
- * no two projects share a folder name.
+ * A project of a new key is made with its folder named after its label, and a second project of the same label gets
+ * the end of its id added; a key that already has a project finds it and makes nothing twice.
  */
 #[TestsCommand(CreateProjectCommand::class)]
 final class CreateProjectTest extends TestCase
@@ -25,6 +25,14 @@ final class CreateProjectTest extends TestCase
         $this->create('orchard-one', 'Orchard');
 
         $this->assertSame('orchard', Project::query()->withKey('orchard-one')->sole()->folder_name);
+    }
+
+    public function test_creating_a_key_again_finds_its_project_and_makes_nothing_twice(): void
+    {
+        $this->create('orchard-one', 'Orchard');
+        $this->create('orchard-one', 'Orchard');
+
+        $this->assertSame(1, Project::query()->withKey('orchard-one')->count());
     }
 
     public function test_a_taken_folder_name_gets_the_end_of_the_id(): void

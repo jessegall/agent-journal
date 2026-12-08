@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Projects\Commands\ProvisionLocalProject\ProvisionLocalProjectCommand as ProvisionLocalProject;
+use App\Projects\Commands\CreateProject\CreateProjectCommand;
 use Illuminate\Console\Command;
 use Illuminate\Container\Attributes\Config;
 
@@ -33,7 +33,7 @@ final class ProvisionLocalProjectCommand extends Command
             return self::SUCCESS;
         }
 
-        $commands->run(new ProvisionLocalProject(
+        $commands->run(new CreateProjectCommand(
             $projectKey,
             $label,
         ));
