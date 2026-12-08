@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\RegisterTerminalSession;
 
-use App\Accounts\Dtos\Support\TerminalAccountSelection;
-use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Models\Account;
 use App\Actors\ActorReference;
 use App\Actors\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
@@ -23,7 +21,6 @@ use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\Project;
-use App\Resolvers\Accounts\TerminalAccountResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Projects\ProjectResolver;
 use App\Sessions\Commands\OpenSession\OpenSessionCommand;
@@ -66,7 +63,7 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
      * under the host machine's terminal account, signed in with the token the launcher made, and an inbox shared with
      * the folder's owner, so the owner can talk with it; answers the session id and the skills it was handed.
      *
-     * @return Generator<int, ProvisionActorInboxCommand|OpenInboxCommand|OpenSessionCommand, mixed, TerminalRegistration>
+     * @return Generator<int, ProvisionActorInboxCommand|OpenInboxCommand|OpenTerminalAccountCommand|OpenSessionCommand, mixed, TerminalRegistration>
      *
      * @throws ProjectFolderRefused when the folder is no longer linked
      * @throws DriverUnknown when no terminal driver runs the command
@@ -83,7 +80,11 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
         yield new ProvisionActorInboxCommand($agentActor, $agent->name);
         yield new OpenInboxCommand([$agentActor, $folder->owningActor()]);
 
-        $options = $this->sessionOptions($command, $folder);
+        $driverKey = $this->offeredDriver($command)->key();
+
+        $account = yield from $this->childResult(new OpenTerminalAccountCommand($driverKey, $folder->host_machine_name));
+
+        $options = new SessionOptions($driverKey, $account->id, $command->model, $command->effort);
 
         $opened = yield from $this->childResult(new OpenSessionCommand($agent->id, $options));
 
@@ -110,18 +111,6 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
         $agent = Agent::create($command->agentName, $profileKey, $project);
 
         return $agent;
-    }
-
-    /**
-     * What the session runs on: the offered driver, its account on the folder's host, and the model and effort asked.
-     */
-    private function sessionOptions(RegisterTerminalSessionCommand $command, HostMachineFolder $folder): SessionOptions
-    {
-        $driver = $this->offeredDriver($command);
-        $account = $this->terminalAccountOf($driver, $folder->host_machine_name);
-        $driverKey = $driver->key();
-
-        return new SessionOptions($driverKey, $account->id, $command->model, $command->effort);
     }
 
     /**
@@ -154,21 +143,5 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
         $files = $this->skills->handToTerminal($session);
 
         return new TerminalRegistration($session->id, $files->files);
-    }
-
-    /**
-     * The terminal account of the driver on the host, made the first time the host runs a terminal session.
-     */
-    private function terminalAccountOf(TerminalDriver $driver, string $hostMachineName): Account
-    {
-        $driverKey = $driver->key();
-        $selection = new TerminalAccountSelection($driverKey, $hostMachineName);
-        $existing = TerminalAccountResolver::of($selection)->resolve();
-
-        if ($existing->isDefined()) {
-            return $existing->get();
-        }
-
-        return Account::create($driverKey, $hostMachineName, SignInMethod::Terminal);
     }
 }
