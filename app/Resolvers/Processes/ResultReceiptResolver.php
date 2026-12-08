@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Processes;
 
-use App\Models\Support\JournalBuilder;
 use App\Processes\Models\ResultReceipt;
 use App\Resolvers\Processes\Scopes\ResultReceiptResolverScopes;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -63,15 +61,5 @@ class ResultReceiptResolver extends ModelResolver
     public static function collection(string ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
-
-    /**
-     * The receipt when it is still the current one.
-     *
-     * @return ScopedRecordSelection<ResultReceipt>
-     */
-    public static function current(string $receiptId): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->current()->whereKey($receiptId));
     }
 }

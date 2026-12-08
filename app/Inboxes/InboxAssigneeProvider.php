@@ -12,6 +12,7 @@ use App\Assignments\Exceptions\AssigneeUnavailable;
 use App\Inboxes\Models\Inbox;
 use App\Resolvers\Inboxes\AssigneeInboxResolver;
 use App\Resolvers\Inboxes\InboxResolver;
+use App\Resolvers\Inboxes\LockedNamedInboxResolver;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssigneeName;
 use App\Support\IdListPage;
@@ -69,7 +70,7 @@ final readonly class InboxAssigneeProvider implements AssigneeProvider
         $uniqueIds = array_unique($inboxIds);
         $ids = array_values($uniqueIds);
 
-        $inboxes = $this->inbox->namedAmong($ids)->locked()->many()->resolve();
+        $inboxes = LockedNamedInboxResolver::among($ids)->resolve();
 
         return [...$inboxes->map(fn (Inbox $inbox) => self::nameOf($inbox))];
     }

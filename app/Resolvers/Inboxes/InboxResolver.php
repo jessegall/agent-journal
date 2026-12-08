@@ -81,17 +81,6 @@ class InboxResolver extends ModelResolver
     }
 
     /**
-     * The named inboxes among these, oldest first.
-     *
-     * @param  list<string>  $ids
-     * @return ScopedRecordSelection<Inbox>
-     */
-    public static function namedAmong(array $ids): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->named()->whereKey($ids)->oldestFirst());
-    }
-
-    /**
      * The named inboxes on this id page, oldest first.
      *
      * @return ScopedRecordSelection<Inbox>

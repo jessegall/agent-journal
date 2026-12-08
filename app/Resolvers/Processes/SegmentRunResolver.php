@@ -67,24 +67,6 @@ class SegmentRunResolver extends ModelResolver
     }
 
     /**
-     * The canonical operation of the segment.
-     *
-     * @return SegmentRunResolver<string>
-     */
-    public static function operationFor(string $runId): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readOperationFor($query, $runId));
-    }
-
-    /**
-     * @param  JournalBuilder<SegmentRun>  $query
-     */
-    private static function readOperationFor(JournalBuilder $query, string $runId): string
-    {
-        return (string) $query->whereKey($runId)->value('operation');
-    }
-
-    /**
      * The exit codes the request's complete samples ended with so far.
      *
      * @return SegmentRunResolver<list<int>>

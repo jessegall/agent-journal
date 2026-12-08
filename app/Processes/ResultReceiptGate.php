@@ -9,8 +9,6 @@ use App\Processes\Dtos\PublishedResult;
 use App\Processes\Models\ResultReceipt;
 use App\Resolvers\Processes\ResultReceiptResolver;
 use App\Resolvers\Processes\SegmentReceiptResolver;
-use App\Resolvers\Processes\SegmentRunResolver;
-use App\Support\Resolver\Attributes\Resolver;
 use PhpOption\Option;
 
 /**
@@ -18,21 +16,9 @@ use PhpOption\Option;
  */
 final readonly class ResultReceiptGate implements ResultReceiptsContract
 {
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ResultReceiptResolver $receipt,
-
-        #[Resolver]
-        private SegmentRunResolver $run,
-
-    ) {}
-
     public function find(string $receiptId): Option
     {
-        $receipt = $this->receipt->current($receiptId)->optional()->resolve();
+        $receipt = ResultReceiptResolver::option($receiptId)->resolve()->filter(self::isCurrent(...));
 
         return $receipt->map($this->publishedOf(...));
     }
@@ -46,8 +32,13 @@ final readonly class ResultReceiptGate implements ResultReceiptsContract
 
     private function publishedOf(ResultReceipt $receipt): PublishedResult
     {
-        $operation = $this->run->operationFor($receipt->segment_run_id)->resolve();
+        $operation = $receipt->segmentRun->operation;
 
         return $receipt->published($operation);
+    }
+
+    private static function isCurrent(ResultReceipt $receipt): bool
+    {
+        return $receipt->isCurrent();
     }
 }
