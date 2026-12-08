@@ -20,7 +20,6 @@ use App\Drivers\Dtos\RunExit;
 use App\Projects\Dtos\ProjectMountConfiguration;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Project\ProjectService;
-use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Data\ExecutionPolicy;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\TurnTokenFactory;
@@ -123,15 +122,25 @@ final readonly class AgentContainerService
             return None::create();
         }
 
-        if ($exitCode === 0) {
-            return Some::create(RunExit::clean());
+        $exit = $this->exitWith($turn->container_id, $exitCode);
+
+        return Some::create($exit);
+    }
+
+    /**
+     * How a container that exited with the code ended: cleanly, or failed with the last line it wrote.
+     */
+    private function exitWith(string $containerId, int $code): RunExit
+    {
+        $isClean = $code === 0;
+
+        if ($isClean) {
+            return RunExit::clean();
         }
 
-        $output = $this->docker->outputOf($turn->container_id);
+        $output = $this->docker->outputOf($containerId);
 
-        $failure = self::lastLineOf($output);
-
-        return Some::create(RunExit::failed($failure));
+        return RunExit::failed(self::lastLineOf($output));
     }
 
     /**
@@ -139,20 +148,31 @@ final readonly class AgentContainerService
      */
     public function stop(AgentSession $session): void
     {
-        $live = Option::fromValue($session->liveTurn);
-        $starting = $live->filter(self::isStartingWithoutContainer(...));
-
-        if ($starting->isDefined()) {
-            $turn = $starting->get();
-            $found = $this->docker->inspectNamed($turn->container_name);
-
-            if ($found !== null && $found->hasLabel(self::TURN_LABEL, $turn->id)) {
-                $this->docker->stopContainer($found->id);
-            }
-        }
+        $this->stopStartingTurn($session);
 
         if ($session->container_id !== null) {
             $this->docker->stopContainer($session->container_id);
+        }
+    }
+
+    /**
+     * Stops the container of a turn that claimed its start but has no container recorded yet.
+     */
+    private function stopStartingTurn(AgentSession $session): void
+    {
+        $live = Option::fromValue($session->liveTurn);
+        $starting = $live->filter(self::isStartingWithoutContainer(...));
+
+        if (! $starting->isDefined()) {
+            return;
+        }
+
+        $turn = $starting->get();
+        $found = $this->docker->inspectNamed($turn->container_name);
+        $isTurnContainer = $found !== null && $found->hasLabel(self::TURN_LABEL, $turn->id);
+
+        if ($isTurnContainer) {
+            $this->docker->stopContainer($found->id);
         }
     }
 
@@ -166,7 +186,9 @@ final readonly class AgentContainerService
         $name = self::workContainerName($session);
         $found = $this->docker->inspectNamed($name);
 
-        if ($found !== null && $this->docker->isRunning($found->id)) {
+        $isRunning = $found !== null && $this->docker->isRunning($found->id);
+
+        if ($isRunning) {
             return new Container($found->id, $name);
         }
 
@@ -174,10 +196,19 @@ final readonly class AgentContainerService
             $this->docker->removeContainer($found->id);
         }
 
+        return $this->startWorkContainer($driver, $session, $name);
+    }
+
+    /**
+     * Builds the driver's image and starts the session's work container under the name.
+     */
+    private function startWorkContainer(ContainerDriver $driver, AgentSession $session, string $name): Container
+    {
         $image = $this->images->prepare($driver);
         $this->docker->buildImage($image);
+        $start = $this->workStartOf($driver, $session, $name);
 
-        return $this->docker->startContainer($this->workStartOf($driver, $session, $name));
+        return $this->docker->startContainer($start);
     }
 
     /**
@@ -191,7 +222,9 @@ final readonly class AgentContainerService
 
         $found = $this->docker->inspectNamed(self::workContainerName($session));
 
-        if ($found === null || ! $found->hasLabel(self::WORK_LABEL, $session->id)) {
+        $isWorkContainer = $found !== null && $found->hasLabel(self::WORK_LABEL, $session->id);
+
+        if (! $isWorkContainer) {
             return;
         }
 
@@ -199,18 +232,22 @@ final readonly class AgentContainerService
     }
 
     /**
-     * Removes every agent container an hour old whose session does not run here, such as one a session of another
-     * journal on the same engine left behind; a younger one may belong to a session still starting.
+     * The agent containers made before the time, each container's id with the session it was started for.
+     *
+     * @return array<string, string>
      */
-    public function removeLeftBehind(CarbonImmutable $now): void
+    public function agentContainersMadeBefore(CarbonImmutable $time): array
     {
-        $madeBefore = $now->subHour()->getTimestamp();
+        $madeBefore = $time->getTimestamp();
+        $sessions = [];
 
         foreach ($this->docker->containers() as $container) {
-            if ($this->isLeftBehind($container, $madeBefore)) {
-                $this->docker->removeContainer($container->id);
+            if (self::isAgentContainerMadeBefore($container, $madeBefore)) {
+                $sessions[$container->id] = $container->labels[self::SESSION_LABEL];
             }
         }
+
+        return $sessions;
     }
 
     /**
@@ -284,7 +321,9 @@ final readonly class AgentContainerService
             self::SESSION_LABEL => $run->session,
         ];
 
-        if ($projects !== []) {
+        $hasProjects = $projects !== [];
+
+        if ($hasProjects) {
             $placements = array_map(self::mountDigestOf(...), $projects);
             $labels['journal.placement'] = hash('sha256', implode(':', $placements));
         }
@@ -318,7 +357,9 @@ final readonly class AgentContainerService
      */
     private function workspaceMountsOf(array $projects, string $sessionId): array
     {
-        if ($projects === []) {
+        $hasProjects = $projects !== [];
+
+        if (! $hasProjects) {
             return [$this->scratchOf($sessionId)];
         }
 
@@ -393,14 +434,18 @@ final readonly class AgentContainerService
         AgentSession $session,
         SessionTurn $turn,
     ): Container {
-        if (! $found->hasLabel(self::TURN_LABEL, $turn->id)
-            || ! $found->hasLabel(self::SESSION_LABEL, $session->id)) {
+        $isOwnContainer = $found->hasLabel(self::TURN_LABEL, $turn->id)
+            && $found->hasLabel(self::SESSION_LABEL, $session->id);
+
+        if (! $isOwnContainer) {
             throw StartRefused::foreignContainer($turn->container_name);
         }
 
         $digest = $turn->container_start_digest;
 
-        if ($digest === null || ! $found->matchesStart($digest)) {
+        $isSameStart = $digest !== null && $found->matchesStart($digest);
+
+        if (! $isSameStart) {
             $this->refuseChanged($found, $turn);
         }
 
@@ -413,7 +458,9 @@ final readonly class AgentContainerService
                 throw $refusal;
             }
 
-            if ($current !== $digest) {
+            $isChanged = $current !== $digest;
+
+            if ($isChanged) {
                 $this->refuseChanged($found, $turn);
             }
 
@@ -529,24 +576,20 @@ final readonly class AgentContainerService
     {
         $lines = array_values(array_filter(array_map(trim(...), explode("\n", $output)), fn (string $line) => $line !== ''));
 
-        if ($lines === []) {
+        $hasLines = $lines !== [];
+
+        if (! $hasLines) {
             return 'The agent stopped without saying why.';
         }
 
         return $lines[count($lines) - 1];
     }
 
-    private function isLeftBehind(ContainerSummary $container, int $madeBefore): bool
+    private static function isAgentContainerMadeBefore(ContainerSummary $container, int $before): bool
     {
         $isAgentContainer = array_key_exists(self::SESSION_LABEL, $container->labels);
 
-        if (! $isAgentContainer || $container->created > $madeBefore) {
-            return false;
-        }
-
-        $sessionId = $container->labels[self::SESSION_LABEL];
-
-        return ! self::isActiveSession($sessionId);
+        return $isAgentContainer && $container->created <= $before;
     }
 
     private static function mountDigestOf(ProjectMountConfiguration $project): string
@@ -560,12 +603,5 @@ final readonly class AgentContainerService
     private static function isStartingWithoutContainer(SessionTurn $turn): bool
     {
         return $turn->launch_claimed_at !== null && $turn->container_id === null;
-    }
-
-    private static function isActiveSession(string $sessionId): bool
-    {
-        $session = AgentSessionResolver::option($sessionId)->resolve();
-
-        return $session->filter(static fn (AgentSession $found) => $found->isActive())->isDefined();
     }
 }

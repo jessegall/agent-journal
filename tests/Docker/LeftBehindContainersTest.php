@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Docker;
 
+use App\Bus\Enums\CommandEntry;
 use App\Docker\Contracts\DockerService as Docker;
 use App\Docker\Dtos\ContainerStart;
 use App\Drivers\AgentContainerService;
-use Carbon\CarbonImmutable;
+use App\Drivers\Commands\RemoveLeftBehindContainers\RemoveLeftBehindContainersCommand;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
@@ -58,15 +59,22 @@ final class LeftBehindContainersTest extends TestCase
         $this->journal->owner()->idleAgent('Builder')->startSession('Builder', 'Builder', TestDriver::KEY);
         $running = $this->containerOfSession($this->journal->sessionOf('Builder')->id);
         $leftBehind = $this->containerOfSession((string) Str::ulid());
-        $containers = $this->app->make(AgentContainerService::class);
 
-        $containers->removeLeftBehind(CarbonImmutable::now());
+        $this->removeLeftBehind();
         $isYoungKept = $this->exists($leftBehind);
-        $containers->removeLeftBehind(CarbonImmutable::now()->addHours(2));
+        $this->travel(2)->hours();
+        $this->removeLeftBehind();
 
         $this->assertTrue($isYoungKept);
         $this->assertFalse($this->exists($leftBehind));
         $this->assertTrue($this->exists($running));
+    }
+
+    private function removeLeftBehind(): void
+    {
+        $sweep = new RemoveLeftBehindContainersCommand();
+
+        $this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'left behind containers', $sweep);
     }
 
     private function containerOfSession(string $sessionId): string

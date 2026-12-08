@@ -31,7 +31,7 @@ use App\Agents\TurnStartService;
 use App\Assignments\AssigneeDefinition;
 use App\Assignments\Contracts\AssignmentRegistration;
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Drivers\AgentContainerService;
+use App\Drivers\Commands\RemoveLeftBehindContainers\RemoveLeftBehindContainersCommand;
 use App\Inboxes\Contracts\DepartingInboxSource;
 use App\Inboxes\KeptInboxParticipation;
 use App\Providers\Concerns\LoadsCoreRoutes;
@@ -46,7 +46,6 @@ use App\Sessions\Exceptions\AgentContextMissing;
 use App\Sessions\SessionProvenance;
 use App\Sessions\SessionTokenSource;
 use App\Sessions\StartEnvironment;
-use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -147,8 +146,9 @@ final class AgentsServiceProvider extends ServiceProvider
             fn (JournalCommandDispatcher $commands) => $commands->run(new StopDepartingSessionsCommand()),
         )->everyMinute();
 
-        $schedule->call(fn (AgentContainerService $containers) => $containers->removeLeftBehind(CarbonImmutable::now()))
-            ->everyTenMinutes();
+        $schedule->call(
+            fn (JournalCommandDispatcher $commands) => $commands->run(new RemoveLeftBehindContainersCommand()),
+        )->everyTenMinutes();
     }
 
     private function bindAgentReads(): void
