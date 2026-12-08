@@ -54,7 +54,6 @@ use App\Support\Assign\AssigneeIdentity;
 use App\Support\Concerns\OrdersByCreation;
 use App\Support\Concerns\OrdersById;
 use App\Support\Concerns\ParticipatesInMessages;
-use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -787,18 +786,6 @@ class Agent extends JournalModel implements
     }
 
     // ----------[ Scopes ]----------
-
-    /**
-     * The agents whose focus is on any of these records.
-     *
-     * @param  Builder<self>  $query
-     * @param  list<RecordIdentity>  $records
-     */
-    #[Scope]
-    protected function focusedOnAnyOf(Builder $query, array $records): void
-    {
-        $query->whereHas('focus', static fn (Builder $focus) => $focus->onRecords($records));
-    }
 
     /**
      * The agents with their newest session loaded.

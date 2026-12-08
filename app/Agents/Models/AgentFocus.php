@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
+use App\Actors\ActorReference;
 use App\Agents\Events\AgentFocusCleared;
 use App\Agents\Events\AgentFocusMoved;
 use App\Agents\Resources\AgentFocusResource;
@@ -98,6 +99,14 @@ final class AgentFocus extends JournalModel
     // ----------[ Getters ]----------
 
     /**
+     * The agent that holds this focus.
+     */
+    public function focusingAgent(): ActorReference
+    {
+        return ActorReference::ofClass(Agent::class, $this->agent_id);
+    }
+
+    /**
      * The row as its one Resource, the value it is sent out as.
      */
     public function asResource(): AgentFocusResource
@@ -118,18 +127,6 @@ final class AgentFocus extends JournalModel
     // ----------[ Scopes ]----------
 
     /**
-     * The focuses on any of the records.
-     *
-     * @param  Builder<self>  $query
-     * @param  list<RecordIdentity>  $records
-     */
-    #[Scope]
-    protected function onRecords(Builder $query, array $records): void
-    {
-        $query->where(fn (Builder $any) => $any->focusedOnAnyOf($records));
-    }
-
-    /**
      * The agent's focus.
      *
      * @param  Builder<self>  $query
@@ -138,19 +135,6 @@ final class AgentFocus extends JournalModel
     protected function ofAgent(Builder $query, string $agentId): void
     {
         $query->where('agent_id', $agentId);
-    }
-
-    /**
-     * @param  Builder<self>  $query
-     * @param  list<RecordIdentity>  $records
-     */
-    #[Scope]
-    protected function focusedOnAnyOf(Builder $query, array $records): void
-    {
-        foreach ($records as $record) {
-            $query->orWhere(fn (Builder $one) => $one->where('focused_type', $record->type)
-                ->where('focused_id', $record->id));
-        }
     }
 
     private function isFocusingOn(RecordIdentity $record): bool

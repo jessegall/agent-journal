@@ -7,11 +7,13 @@ namespace Domain\Tasks\Models;
 use App\Actors\ActorReference;
 use App\Actors\Concerns\HasCreator;
 use App\Actors\Contracts\Actor;
+use App\Agents\Models\AgentFocus;
 use App\Assignments\Contracts\Assignable;
 use App\Inboxes\Models\Inbox;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\AssignableListing;
+use App\Models\Support\Attributes\ReadOnlyRelation;
 use App\Models\Support\Concerns\FindsChangedRecords;
 use App\Models\Support\Concerns\HasNumber;
 use App\Models\Support\Contracts\EventSource;
@@ -69,6 +71,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Str;
 use PhpOption\None;
 use PhpOption\Option;
@@ -506,6 +509,17 @@ final class Task extends JournalModel implements
     }
 
     // ----------[ Relations ]----------
+
+    /**
+     * The focus of each agent that works on this task now.
+     *
+     * @return MorphMany<AgentFocus, $this>
+     */
+    #[ReadOnlyRelation]
+    public function agentFocuses(): MorphMany
+    {
+        return $this->morphMany(AgentFocus::class, 'focused');
+    }
 
     /**
      * The task's assignment row, when anyone holds it.

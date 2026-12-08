@@ -9,6 +9,7 @@ namespace Domain\Tasks\Models\Concerns\Api;
  */
 trait TaskRelationApi
 {
+    use TaskAgentFocusesApi;
     use TaskAssignmentApi;
     use TaskRunsApi;
     use TaskChecksApi;

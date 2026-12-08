@@ -16,12 +16,6 @@ use Closure;
  */
 trait AgentResolverScopes
 {
-    /**
-     * Reads records (array) from the handler's input.
-     * Give other properties right after the constant, in this order.
-     */
-    public const Closure FOCUSED_ON_ANY_OF = self::scopeFocusedOnAnyOf(...);
-
     public const Closure WITH_LATEST_SESSION = self::scopeWithLatestSession(...);
 
     /**
@@ -145,14 +139,6 @@ trait AgentResolverScopes
      * Give other properties right after the constant, in this order.
      */
     public const Closure UPDATED_SINCE = self::scopeUpdatedSince(...);
-
-    /**
-     * @param  PropertyTarget<object>  $input
-     */
-    public static function scopeFocusedOnAnyOf(PropertyTarget $input): ClosureScope
-    {
-        return new ClosureScope(static fn (JournalBuilder $query, array $records) => $query->focusedOnAnyOf($records), $input->records);
-    }
 
     public static function scopeWithLatestSession(): ClosureScope
     {

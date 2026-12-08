@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Tasks\Repositories\Support;
 
 use App\Actors\ActorReference;
+use App\Agents\Models\AgentFocus;
 use App\Resolvers\Actors\ActorNameResolver;
-use App\States\Contracts\Work\AgentFocusStore;
 use App\Support\ActorNameRegistry;
 use App\Support\Resolver\AbstractResolver;
 use Domain\Tasks\Dtos\TaskExecution;
@@ -33,7 +33,6 @@ final class TaskExecutionResolver extends AbstractResolver
     public function __construct(
         private readonly Collection $tasks,
         private readonly array $runs,
-        private readonly AgentFocusStore $focuses,
     ) {}
 
     /**
@@ -59,9 +58,7 @@ final class TaskExecutionResolver extends AbstractResolver
 
         $runners = array_map(fn (TaskRun $run) => $holders[$run->task_id] ?? $run->starter, $runs);
 
-        $focusingAgents = $this->focuses->focusingAgentsOf(
-            array_values($tasks->map(fn (Task $task) => $task->focusIdentity())->all()),
-        );
+        $focusingAgents = self::focusingAgentsOf($tasks);
 
         $labels = $this->labelsOf($runners, $focusingAgents);
 
@@ -159,5 +156,28 @@ final class TaskExecutionResolver extends AbstractResolver
         }
 
         return $holders;
+    }
+
+    /**
+     * The agent focusing on each task, keyed by the task's reference; a task in no focus is left out.
+     *
+     * @param  Collection<int, Task>  $tasks
+     * @return array<string, ActorReference>
+     */
+    private static function focusingAgentsOf(Collection $tasks): array
+    {
+        $records = EloquentCollection::make($tasks->all());
+        $records->loadMissing('agentFocuses');
+        $focuses = $records->flatMap(static fn (Task $task) => $task->agentFocuses);
+
+        return $focuses->mapWithKeys(self::focusingAgentOf(...))->all();
+    }
+
+    /**
+     * @return array<string, ActorReference>
+     */
+    private static function focusingAgentOf(AgentFocus $focus): array
+    {
+        return [$focus->record->reference() => $focus->focusingAgent()];
     }
 }
