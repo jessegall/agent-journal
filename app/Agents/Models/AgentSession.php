@@ -847,6 +847,17 @@ final class AgentSession extends JournalModel implements RootModel
     }
 
     /**
+     * The agent's sessions, newest first, as many as its history shows.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function historyOf(Builder $query, string $agentId): void
+    {
+        $query->ofAgent($agentId)->newestFirst()->limit(self::HISTORY_MAXIMUM);
+    }
+
+    /**
      * The rows of any of the given ids.
      *
      * @param  Builder<self>  $query

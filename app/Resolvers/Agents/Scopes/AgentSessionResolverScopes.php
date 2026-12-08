@@ -128,6 +128,12 @@ trait AgentSessionResolverScopes
     public const Closure OF_AGENT = self::scopeOfAgent(...);
 
     /**
+     * Reads agentId (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure HISTORY_OF = self::scopeHistoryOf(...);
+
+    /**
      * Reads ids (array|Builder|Closure) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
@@ -371,6 +377,14 @@ trait AgentSessionResolverScopes
     public static function scopeOfAgent(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, string $agentId) => $query->ofAgent($agentId), $input->agentId);
+    }
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeHistoryOf(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, string $agentId) => $query->historyOf($agentId), $input->agentId);
     }
 
     /**

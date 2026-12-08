@@ -1,0 +1,13 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Access\Dtos\Support;
+
+/**
+ * The user a caller asks for, by email address.
+ */
+final readonly class EmailSelection
+{
+    public function __construct(public string $email) {}
+}

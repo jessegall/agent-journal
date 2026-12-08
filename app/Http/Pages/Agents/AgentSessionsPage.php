@@ -9,7 +9,7 @@ use App\Http\Attributes\ResolvedBy;
 use App\Http\Layouts\Agents\AgentShowPageLayout;
 use App\Http\Pages\Agents\Resolvers\AgentSessionItemsResolver;
 use App\Http\Pages\ListPage\Data\PageComponentData;
-use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Agents\SessionHistoryResolver;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -50,7 +50,7 @@ final class AgentSessionsPage extends AgentShowPageLayout
 
     public static function countFor(string $targetId): int
     {
-        return count(AgentSessionResolver::historyFor($targetId)->resolve());
+        return count(SessionHistoryResolver::ofAgent($targetId)->resolve());
     }
 
     protected function tabComponent(): PageComponentData

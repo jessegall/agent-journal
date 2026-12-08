@@ -126,27 +126,6 @@ class AgentSessionResolver extends ModelResolver
     }
 
     /**
-     * The agent's sessions, newest first, at most HISTORY_MAXIMUM of them.
-     *
-     * @return AgentSessionResolver<list<AgentSession>>
-     */
-    public static function historyFor(string $agentId): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readHistoryFor($query, $agentId));
-    }
-
-    /**
-     * @param  JournalBuilder<AgentSession>  $query
-     * @return list<AgentSession>
-     */
-    private static function readHistoryFor(JournalBuilder $query, string $agentId): array
-    {
-        $sessions = $query->ofAgent($agentId)->newestFirst()->limit(AgentSession::HISTORY_MAXIMUM)->get()->all();
-
-        return array_values($sessions);
-    }
-
-    /**
      * The resource of the agent's newest running session; none when it runs none.
      *
      * @return AgentSessionResolver<AgentSessionResource|null>

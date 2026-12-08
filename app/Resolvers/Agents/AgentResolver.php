@@ -89,34 +89,6 @@ class AgentResolver extends ModelResolver
     }
 
     /**
-     * The subagents the agent started that are not deleted, newest first, at most SUBAGENT_LIST_MAXIMUM of them.
-     *
-     * @return AgentResolver<list<Agent>>
-     */
-    public static function subagentsFor(string $id): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readSubagentsFor($query, $id));
-    }
-
-    /**
-     * @param  JournalBuilder<Agent>  $query
-     * @return list<Agent>
-     */
-    private static function readSubagentsFor(JournalBuilder $query, string $id): array
-    {
-        $subagents = $query
-            ->childrenOf([$id])
-            ->notDeleted()
-            ->withListItemRelations()
-            ->lastWorkedFirst()
-            ->limit(Agent::SUBAGENT_LIST_MAXIMUM)
-            ->get()
-            ->all();
-
-        return array_values($subagents);
-    }
-
-    /**
      * The parent's listed children, oldest first, with their own listed children counted.
      *
      * @return AgentResolver<list<Agent>>
