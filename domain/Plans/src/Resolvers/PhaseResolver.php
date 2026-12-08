@@ -12,6 +12,7 @@ use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
+use Domain\Plans\Exceptions\PhaseMissing;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Resolvers\Scopes\PhaseResolverScopes;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -66,6 +67,11 @@ class PhaseResolver extends ModelResolver
     public static function collection(string ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
+    }
+
+    protected static function missing(string $id): PhaseMissing
+    {
+        return PhaseMissing::withId($id);
     }
 
     /**

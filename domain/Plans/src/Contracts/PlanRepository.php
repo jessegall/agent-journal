@@ -8,11 +8,9 @@ use App\Shell\Enums\ReadView;
 use App\Support\Exceptions\AgentActorRequired;
 use Domain\Plans\Dtos\AssignedPlanList;
 use Domain\Plans\Dtos\AssignedPlanSelection;
-use Domain\Plans\Dtos\PhaseDetail;
 use Domain\Plans\Dtos\PlanDetail;
 use Domain\Plans\Dtos\PlanList;
 use Domain\Plans\Dtos\PlanListSelection;
-use Domain\Plans\Exceptions\PhaseMissing;
 use Domain\Plans\Exceptions\PlanMissing;
 
 /**
@@ -42,9 +40,4 @@ interface PlanRepository
      * @throws PlanMissing
      */
     public function plan(string $planId, ReadView $view, int $taskOffset = 0): PlanDetail;
-
-    /**
-     * @throws PhaseMissing
-     */
-    public function phase(string $phaseId): PhaseDetail;
 }

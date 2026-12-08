@@ -23,7 +23,6 @@ use Domain\Plans\Dtos\PlanDetail;
 use Domain\Plans\Dtos\PlanList;
 use Domain\Plans\Dtos\PlanListSelection;
 use Domain\Plans\Dtos\PlanSelection;
-use Domain\Plans\Exceptions\PhaseMissing;
 use Domain\Plans\Exceptions\PlanMissing;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
@@ -128,15 +127,6 @@ final readonly class PlanRepository implements PlanResolverContract
         [$phases, $nextTaskOffset] = $this->phaseWindow($plan, $taskOffset);
 
         return $plan->details($card, $phases, $nextTaskOffset, $view->includesText());
-    }
-
-    public function phase(string $phaseId): PhaseDetail
-    {
-        $this->actors->actor();
-        $missing = PhaseMissing::withId($phaseId);
-        $phase = $this->phase->ofId($phaseId)->refusing($missing)->one()->resolve();
-
-        return $phase->details($phase->taskIds());
     }
 
     /**

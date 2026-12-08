@@ -12,6 +12,7 @@ use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalReadTool;
 use Domain\Plans\Contracts\PlanRepository;
 use Domain\Plans\Dtos\PhaseDetail;
+use Domain\Plans\Resolvers\PhaseDetailResolver;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -22,10 +23,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[Description('Read a phase and its ordered task references.')]
 final class PhaseReadTool extends JournalReadTool
 {
-    public function __construct(
-        private readonly PlanRepository $plans,
-        private readonly ContinuationCodecContract $continuations,
-    ) {}
+    public function __construct(private readonly ContinuationCodecContract $continuations) {}
 
     public function schema(JsonSchema $schema): array
     {
@@ -37,7 +35,7 @@ final class PhaseReadTool extends JournalReadTool
 
     protected function read(ToolArgumentSet $arguments): ToolResult
     {
-        $phase = $this->plans->phase($arguments->ulid('phase_id'));
+        $phase = PhaseDetailResolver::forPhase($arguments->ulid('phase_id'))->resolve();
         $cursor = $arguments->continuation();
         $offset = $this->startOffset($cursor, $phase->id, $phase->revision);
         $next = $offset + PlanRepository::TASKS_PER_READ;
