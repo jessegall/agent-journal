@@ -11,8 +11,8 @@ use App\Processes\Enums\Tone;
 use Domain\Documents\Contracts\Reports\ReportRepository;
 use Domain\Documents\Data\PublicationCard;
 use Domain\Documents\Enums\AttentionStatus;
+use Domain\Reporting\Http\Resolvers\NewestFiledRunResolver;
 use Domain\Reporting\Models\ReporterRun;
-use Domain\Reporting\Resolvers\NewestFiledRunResolver;
 
 /**
  * Home's card for the newest update report the reporter filed, while that report is still open: Read opens it in a

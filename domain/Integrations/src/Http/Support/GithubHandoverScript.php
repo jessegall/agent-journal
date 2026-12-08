@@ -6,7 +6,7 @@ namespace Domain\Integrations\Http\Support;
 
 use App\Http\Exceptions\ConnectionAddressMissing;
 use App\Http\Handover\OneTimeCode;
-use Domain\Integrations\Resolvers\WaitingHandoverResolver;
+use Domain\Integrations\Http\Resolvers\WaitingHandoverResolver;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Contracts\View\Factory;
 use SensitiveParameter;

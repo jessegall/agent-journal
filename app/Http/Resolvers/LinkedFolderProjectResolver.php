@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Resolvers\Projects;
+namespace App\Http\Resolvers;
 
 use App\Projects\Dtos\Support\FolderKeySelection;
 use App\Projects\Models\Project;
@@ -13,6 +13,7 @@ use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use PhpOption\Option;
+use App\Resolvers\Projects\ProjectResolver;
 
 /**
  * The project whose linked folder holds the key of this digest, with that folder; none when no folder holds it.

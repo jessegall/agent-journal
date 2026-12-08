@@ -6,8 +6,8 @@ namespace App\Http\Projects;
 
 use App\Http\Exceptions\ConnectionAddressMissing;
 use App\Http\Handover\OneTimeCode;
+use App\Http\Resolvers\WaitingExportAttemptResolver;
 use App\Projects\Models\ProjectExportAttempt;
-use App\Resolvers\Projects\WaitingExportAttemptResolver;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;

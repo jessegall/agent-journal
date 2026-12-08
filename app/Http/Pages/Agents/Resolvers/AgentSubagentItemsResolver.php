@@ -10,7 +10,6 @@ use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Agents\AgentsRequest;
 use App\Http\View\Agents\AgentListItemData;
-use App\Resolvers\Agents\SubagentListResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**

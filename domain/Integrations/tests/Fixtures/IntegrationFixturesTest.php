@@ -7,7 +7,7 @@ namespace Domain\Integrations\Tests\Fixtures;
 use App\Http\Handover\OneTimeCode;
 use Domain\Integrations\Enums\GithubImportStatus;
 use Domain\Integrations\Enums\IntegrationProvider;
-use Domain\Integrations\Resolvers\WaitingHandoverResolver;
+use Domain\Integrations\Http\Resolvers\WaitingHandoverResolver;
 use Domain\Integrations\Support\IntegrationCredentialStore;
 use Domain\Integrations\Tests\TestCase;
 use Illuminate\Support\Facades\Queue;

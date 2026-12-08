@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\Seeding;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Resolvers\Shell\CallerReceiptResolver;
+use App\Http\Resolvers\CallerReceiptResolver;
 use App\Shell\Dtos\Support\CallerRequestSelection;
 use App\Shell\Enums\ReceiptStatus;
 use App\Shell\Models\ShellReceipt;

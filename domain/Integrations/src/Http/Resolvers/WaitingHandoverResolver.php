@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Integrations\Resolvers;
+namespace Domain\Integrations\Http\Resolvers;
 
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
@@ -12,6 +12,7 @@ use App\Support\Resolver\ResolverFactory;
 use Domain\Integrations\Dtos\Support\CodeDigestSelection;
 use Domain\Integrations\Models\GithubHandover;
 use PhpOption\Option;
+use Domain\Integrations\Resolvers\GithubHandoverResolver;
 
 /**
  * Whether a GitHub handover, whoever started it, waits on the one-time code with this digest.

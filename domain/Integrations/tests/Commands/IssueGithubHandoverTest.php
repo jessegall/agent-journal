@@ -6,8 +6,8 @@ namespace Domain\Integrations\Tests\Commands;
 
 use Domain\Integrations\Commands\IssueGithubHandover\IssueGithubHandoverCommand;
 use Domain\Integrations\Enums\GithubHandoverStatus;
+use Domain\Integrations\Http\Resolvers\WaitingHandoverResolver;
 use Domain\Integrations\Models\GithubHandover;
-use Domain\Integrations\Resolvers\WaitingHandoverResolver;
 use Domain\Integrations\Tests\TestCase;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;

@@ -13,8 +13,8 @@ use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Inboxes\Models\Inbox;
 use App\Support\NumberedPage;
 use Domain\Chat\Dtos\Support\ActorChatSelection;
+use Domain\Chat\Http\Resolvers\ActorChatResolver;
 use Domain\Chat\Models\Chat;
-use Domain\Chat\Support\ActorChatResolver;
 use Illuminate\Support\Collection;
 
 /**

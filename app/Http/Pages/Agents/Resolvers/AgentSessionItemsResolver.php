@@ -9,7 +9,6 @@ use App\Agents\Models\AgentSession;
 use App\Drivers\DriverService;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Agents\AgentsRequest;
-use App\Resolvers\Agents\SessionHistoryResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**

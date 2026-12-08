@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Reporting\Resolvers;
+namespace Domain\Reporting\Http\Resolvers;
 
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
@@ -11,6 +11,7 @@ use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Reporting\Models\ReporterRun;
 use PhpOption\Option;
+use Domain\Reporting\Resolvers\ReporterRunResolver;
 
 /**
  * The filed reporter run with the newest window; none before the first is filed.

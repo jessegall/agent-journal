@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Connections;
 
 use App\Http\Handover\OneTimeCode;
+use App\Http\Resolvers\ReportedExportAttemptResolver;
 use App\Http\Responses\PlainTextResponse;
 use App\Projects\Enums\FolderReportStatus;
 use App\Projects\Models\ProjectExportAttempt;
-use App\Resolvers\Projects\ReportedExportAttemptResolver;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 

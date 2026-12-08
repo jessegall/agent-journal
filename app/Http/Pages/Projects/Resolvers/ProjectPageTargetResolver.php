@@ -14,8 +14,6 @@ use App\Projects\Data\ProjectData;
 use App\Projects\Enums\ProjectFolderDiagnostic;
 use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\Project;
-use App\Resolvers\Agents\AssignedAgentPageResolver;
-use App\Resolvers\Agents\OtherAgentPageResolver;
 use App\Resolvers\Projects\ProjectResolver;
 use App\Resolvers\Projects\ReadyFolderResolver;
 use Illuminate\Container\Attributes\Scoped;

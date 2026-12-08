@@ -13,7 +13,6 @@ use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Agents\AgentsRequest;
 use App\Http\View\Agents\AgentListItemData;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Agents\NewestRunningSessionResolver;
 use App\States\AgentState;
 use App\States\Contracts\Work\CurrentState;
 use App\States\Data\StackTarget;

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Accounts;
 
 use App\Bus\Dtos\ReceiptResult;
-use App\Resolvers\Shell\CallerReceiptResolver;
+use App\Http\Resolvers\CallerReceiptResolver;
 use App\Shell\Dtos\Support\CallerRequestSelection;
 use App\Shell\Models\ShellReceipt;
 use App\Shell\ReceiptCallerFinder;

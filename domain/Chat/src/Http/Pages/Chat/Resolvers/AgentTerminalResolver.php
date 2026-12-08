@@ -6,10 +6,10 @@ namespace Domain\Chat\Http\Pages\Chat\Resolvers;
 
 use App\Http\Pages\PageDataResolver;
 use App\Processes\Models\ProcessRun;
-use App\Resolvers\Processes\TerminalRunResolver;
 use Domain\Chat\Data\AgentTerminalData;
 use Domain\Chat\Data\TerminalCommandData;
 use Domain\Chat\Http\Requests\ChatAgentPageRequest;
+use Domain\Chat\Http\Resolvers\TerminalRunResolver;
 use Domain\Chat\Support\ChatAgentReader;
 use Illuminate\Container\Attributes\Scoped;
 

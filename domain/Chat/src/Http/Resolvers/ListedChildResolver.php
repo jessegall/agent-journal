@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Resolvers\Agents;
+namespace Domain\Chat\Http\Resolvers;
 
 use App\Agents\Dtos\Support\AgentSelection;
 use App\Agents\Models\Agent;
@@ -12,13 +12,14 @@ use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Collection;
+use App\Resolvers\Agents\AgentResolver;
 
 /**
- * The agent's subagents that are not deleted, last worked first, as many as its subagent list shows.
+ * The parent's listed children, oldest first, with their own listed children counted.
  *
  * @extends AbstractResolver<list<Agent>>
  */
-final class SubagentListResolver extends AbstractResolver
+final class ListedChildResolver extends AbstractResolver
 {
     /**
      * @param  AgentResolver<Collection<int, Agent>>  $agents
@@ -27,17 +28,17 @@ final class SubagentListResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(AgentResolver::SUBAGENT_LIST_OF, 'agentId')]
+        #[Many, Scoped(AgentResolver::LISTED_CHILDREN_OF)]
         private readonly AgentResolver $agents,
 
     ) {}
 
     /**
-     * The resolver of the agent's subagent list.
+     * The resolver of the parent's listed children.
      */
-    public static function ofAgent(string $agentId): self
+    public static function of(string $parentId): self
     {
-        $selection = new AgentSelection($agentId);
+        $selection = new AgentSelection($parentId);
         $context = ResolverContext::of(['page' => $selection]);
 
         return ResolverFactory::build(self::class, $context);

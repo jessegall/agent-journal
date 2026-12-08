@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Resolvers\Agents;
+namespace App\Http\Pages\Agents\Resolvers;
 
 use App\Agents\Dtos\Support\AgentSelection;
 use App\Agents\Models\AgentSession;
@@ -12,6 +12,7 @@ use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Collection;
+use App\Resolvers\Agents\AgentSessionResolver;
 
 /**
  * The agent's sessions, newest first, as many as its history shows.

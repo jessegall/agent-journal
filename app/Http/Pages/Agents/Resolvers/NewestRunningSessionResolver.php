@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Resolvers\Agents;
+namespace App\Http\Pages\Agents\Resolvers;
 
 use App\Agents\Dtos\Support\AgentSelection;
 use App\Agents\Models\AgentSession;
@@ -13,6 +13,7 @@ use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use PhpOption\Option;
+use App\Resolvers\Agents\AgentSessionResolver;
 
 /**
  * The resource of the agent's newest running session; none when it runs none.

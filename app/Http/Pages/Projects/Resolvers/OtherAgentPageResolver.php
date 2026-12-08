@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Resolvers\Agents;
+namespace App\Http\Pages\Projects\Resolvers;
 
 use App\Agents\Models\Agent;
 use App\Projects\Dtos\Support\ProjectPageSelection;
@@ -14,13 +14,14 @@ use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use App\Support\Resolver\Scopes\PageScope;
 use Illuminate\Pagination\LengthAwarePaginator;
+use App\Resolvers\Agents\AgentResolver;
 
 /**
- * One page of the agents the project page lists with the project, oldest first, never past the last page.
+ * One page of the agents the project page lists outside the project, oldest first, never past the last page.
  *
  * @extends AbstractResolver<LengthAwarePaginator<int, Agent>>
  */
-final class AssignedAgentPageResolver extends AbstractResolver
+final class OtherAgentPageResolver extends AbstractResolver
 {
     /**
      * The most agents one page of a project's list shows.
@@ -34,13 +35,13 @@ final class AssignedAgentPageResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Paged, Scoped(AgentResolver::ASSIGNED_LISTING_IN), Scoped(new PageScope('page'))]
+        #[Paged, Scoped(AgentResolver::OTHER_LISTING_OUTSIDE), Scoped(new PageScope('page'))]
         private readonly AgentResolver $agents,
 
     ) {}
 
     /**
-     * The resolver of this page of the project's assigned agents.
+     * The resolver of this page of the project's other agents.
      */
     public static function of(string $projectId, int $number): self
     {

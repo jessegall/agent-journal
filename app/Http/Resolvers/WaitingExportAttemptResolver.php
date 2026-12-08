@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Resolvers\Projects;
+namespace App\Http\Resolvers;
 
 use App\Projects\Dtos\Support\ReportCodeSelection;
 use App\Projects\Models\ProjectExportAttempt;
@@ -12,6 +12,7 @@ use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use PhpOption\Option;
+use App\Resolvers\Projects\ProjectExportAttemptResolver;
 
 /**
  * The live export attempt that waits on this code, whoever owns it; none when no live attempt waits on it.

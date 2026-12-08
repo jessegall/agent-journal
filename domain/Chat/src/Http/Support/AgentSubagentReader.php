@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Support;
 
 use App\Agents\Models\Agent;
-use App\Resolvers\Agents\ListedChildResolver;
 use Domain\Chat\Data\SubagentData;
 use Domain\Chat\Data\SubagentsData;
+use Domain\Chat\Http\Resolvers\ListedChildResolver;
 use Domain\Chat\Support\ChatAgentReader;
 
 /**

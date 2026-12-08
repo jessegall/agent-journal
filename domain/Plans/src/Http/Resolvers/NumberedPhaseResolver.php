@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Plans\Resolvers;
+namespace Domain\Plans\Http\Resolvers;
 
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Optional;
@@ -12,6 +12,7 @@ use App\Support\Resolver\ResolverFactory;
 use Domain\Plans\Dtos\Support\PlanPhaseSelection;
 use Domain\Plans\Models\Phase;
 use PhpOption\Option;
+use Domain\Plans\Resolvers\PhaseResolver;
 
 /**
  * The phase of this number in the plan; none when the plan has no such phase.

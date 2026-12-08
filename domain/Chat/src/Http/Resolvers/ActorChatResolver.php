@@ -2,23 +2,27 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Resolvers;
+namespace Domain\Chat\Http\Resolvers;
 
-use App\Records\Dtos\Support\RecordIdSelection;
+use App\Inboxes\Models\InboxMember;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
+use Domain\Chat\Dtos\Support\ActorChatSelection;
 use Domain\Chat\Models\Chat;
+use Domain\Chat\Resolvers\ChatResolver;
+use Domain\Chat\Resolvers\Scopes\AttachedToScope;
 use Illuminate\Support\Collection;
 
 /**
- * The chats among these, each with its question entries.
- *
  * @extends AbstractResolver<Collection<int, Chat>>
  */
-final class QuestionChatResolver extends AbstractResolver
+// ----------[ Scopes ]----------
+
+#[Scoped(Chat::class, new AttachedToScope())]
+final class ActorChatResolver extends AbstractResolver
 {
     /**
      * @param  ChatResolver<Collection<int, Chat>>  $chats
@@ -27,19 +31,17 @@ final class QuestionChatResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(ChatResolver::WITH_QUESTION_ENTRIES, 'ids')]
+        #[Many]
+        #[Scoped(ChatResolver::CONVERSATIONS, ChatResolver::LABEL_HOLDING, 'search', ChatResolver::NEWEST_UP_TO, InboxMember::ATTACHED_LIMIT)]
         private readonly ChatResolver $chats,
 
     ) {}
 
     /**
-     * The resolver of these chats with their question entries.
-     *
-     * @param  list<string>  $ids
+     * The resolver of the selection's chats.
      */
-    public static function among(array $ids): self
+    public static function of(ActorChatSelection $selection): self
     {
-        $selection = new RecordIdSelection($ids);
         $context = ResolverContext::of(['page' => $selection]);
 
         return ResolverFactory::build(self::class, $context);

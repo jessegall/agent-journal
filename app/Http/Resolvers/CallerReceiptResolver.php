@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Resolvers\Shell;
+namespace App\Http\Resolvers;
 
 use App\Shell\Dtos\Support\CallerRequestSelection;
 use App\Shell\Models\ShellReceipt;
@@ -12,6 +12,7 @@ use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use PhpOption\Option;
+use App\Resolvers\Shell\ShellReceiptResolver;
 
 /**
  * The receipt the caller wrote in its own session for a command under a request key; none before it ran.

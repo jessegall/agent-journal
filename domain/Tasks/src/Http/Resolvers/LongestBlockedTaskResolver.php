@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Tasks\Resolvers;
+namespace Domain\Tasks\Http\Resolvers;
 
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
@@ -11,6 +11,7 @@ use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Tasks\Models\Task;
 use Illuminate\Support\Collection;
+use Domain\Tasks\Resolvers\TaskResolver;
 
 /**
  * The tasks blocked longest, as many as the home page shows.

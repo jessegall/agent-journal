@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Sharing;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Resolvers\Sharing\ProposedSharesResolver;
+use App\Http\Resolvers\ProposedSharesResolver;
 use App\Sharing\Models\Share;
 use App\Sharing\Support\ShareProposalStatus;
 

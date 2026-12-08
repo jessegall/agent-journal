@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Middleware\Terminal;
 
 use App\Http\Handover\OneTimeCode;
+use App\Http\Resolvers\LinkedFolderProjectResolver;
 use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\Project;
-use App\Resolvers\Projects\LinkedFolderProjectResolver;
 use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

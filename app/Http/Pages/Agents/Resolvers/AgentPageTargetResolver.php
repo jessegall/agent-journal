@@ -11,7 +11,6 @@ use App\Http\Pages\Agents\Data\AgentPageTargetData;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Agents\AgentsRequest;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Agents\NewestRunningSessionResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**

@@ -10,8 +10,8 @@ use App\Http\Pages\Home\Data\HomeNeedData;
 use App\Processes\Enums\Tone;
 use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
+use Domain\Tasks\Http\Resolvers\LongestBlockedTaskResolver;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Resolvers\LongestBlockedTaskResolver;
 use Domain\Tasks\Resolvers\TaskResolver;
 
 /**
