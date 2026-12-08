@@ -6,6 +6,7 @@ namespace App\Agents\States\EventDelivery;
 
 use App\Access\StateEvents\StateEventDispatch;
 use App\Agents\Models\AgentStackRecord;
+use App\Resolvers\Agents\ActiveStackResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Agents\AgentStackRecordResolver;
 use App\States\AgentStack;
@@ -81,7 +82,7 @@ final readonly class StateEventStackRestorer
     {
         $type = StateTypeKeys::keyOf(ScriptState::class);
 
-        return AgentStackRecordResolver::activeFor($target)->resolve()
+        return ActiveStackResolver::forTarget($target)->resolve()
             ->map(fn (AgentStackRecord $record) => $record->frames->holdAnyOf([$type]))
             ->getOrElse(false);
     }

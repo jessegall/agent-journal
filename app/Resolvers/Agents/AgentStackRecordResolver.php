@@ -149,27 +149,6 @@ class AgentStackRecordResolver extends ModelResolver
     }
 
     /**
-     * The active stack of the target as the caller may read it, unlocked; none when it is missing or closed.
-     *
-     * @return AgentStackRecordResolver<Option<AgentStackRecord>>
-     */
-    public static function activeFor(StackTarget $target): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readActiveFor($query, $target));
-    }
-
-    /**
-     * @param  JournalBuilder<AgentStackRecord>  $query
-     * @return Option<AgentStackRecord>
-     */
-    private static function readActiveFor(JournalBuilder $query, StackTarget $target): Option
-    {
-        $record = $query->forTarget($target)->first();
-
-        return self::activeRecord($record);
-    }
-
-    /**
      * The active stack of a target the caller was authorized for, locked; none when it is missing or closed.
      *
      * @return AgentStackRecordResolver<Option<AgentStackRecord>>

@@ -11,12 +11,11 @@ use App\Drivers\Hooks\DriverReply;
 use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Http\Hooks\AgentStateMachine;
 use App\Http\Responses\PlainTextResponse;
+use App\Resolvers\Agents\ActiveStackResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Agents\AgentStackRecordResolver;
 use App\States\HookReply;
 use App\States\StackAccess;
 use App\States\StackRestorer;
-use App\Support\Resolver\Attributes\Resolver;
 use App\Support\StackOperationDeadline;
 use Illuminate\Http\Response;
 use Illuminate\Support\Sleep;
@@ -24,20 +23,11 @@ use Illuminate\Support\Sleep;
 final readonly class TerminalWake
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private AgentStackRecordResolver $record,
-
-        // ----------[ Dependencies ]----------
-
         private StackAccess $access,
         private StackRestorer $restorer,
         private AgentStateMachine $machine,
         private StackOperationDeadline $deadline,
         private int $waitSeconds = 240,
-
     ) {}
 
     /**
@@ -66,7 +56,7 @@ final readonly class TerminalWake
         $until = hrtime(true) + $this->waitSeconds * 1_000_000_000;
 
         do {
-            $record = $this->record->activeFor($target)->resolve();
+            $record = ActiveStackResolver::forTarget($target)->resolve();
 
             if ($record->isEmpty()) {
                 return null;

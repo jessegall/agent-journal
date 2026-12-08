@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Agents\Models\AgentStackRecord;
-use App\Resolvers\Agents\AgentStackRecordResolver;
+use App\Resolvers\Agents\ActiveStackResolver;
 use App\States\Contracts\Work\CurrentState as CurrentStateContract;
 use App\States\Contracts\Work\WorkState;
 use App\States\Data\StackTarget;
@@ -46,12 +46,12 @@ final readonly class CurrentState implements CurrentStateContract
 
     public function top(StackTarget $target): Option
     {
-        return AgentStackRecordResolver::activeFor($target)->resolve()->map($this->topOf(...));
+        return ActiveStackResolver::forTarget($target)->resolve()->map($this->topOf(...));
     }
 
     public function record(StackTarget $target): Option
     {
-        return AgentStackRecordResolver::activeFor($target)->resolve()->flatMap($this->recordOf(...));
+        return ActiveStackResolver::forTarget($target)->resolve()->flatMap($this->recordOf(...));
     }
 
     /**
@@ -72,7 +72,7 @@ final readonly class CurrentState implements CurrentStateContract
      */
     private function highestLive(StackTarget $target, Closure $matches): Option
     {
-        $stacks = AgentStackRecordResolver::activeFor($target)->resolve();
+        $stacks = ActiveStackResolver::forTarget($target)->resolve();
 
         return $stacks->flatMap(function (AgentStackRecord $stack) use ($matches): Option {
             $restored = $this->restorer->restore($stack->frames, $stack->target);
