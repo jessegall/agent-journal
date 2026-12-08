@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Projects\Commands\ConnectProjectFolder;
 
 use App\Bus\Attributes\Atomic;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
-use App\Bus\Results\Child;
 use App\Projects\Commands\CreateProject\CreateProjectCommand;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Jobs\PrepareProjectFolder;
@@ -27,6 +27,8 @@ use PhpOption\Option;
 #[Atomic]
 final readonly class ConnectProjectFolderHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  ProjectFolderResolver<Option<ProjectFolder>>  $folder
      */
@@ -61,7 +63,7 @@ final readonly class ConnectProjectFolderHandler implements CommandHandler
         if ($found->isEmpty()) {
             $key = 'folder-'.$exportId.'-'.bin2hex(random_bytes(3));
 
-            $created = yield from Child::result(new CreateProjectCommand($key, $command->label));
+            $created = yield from $this->childResult(new CreateProjectCommand($key, $command->label));
 
             $project = ProjectResolver::one($created->id)->resolve();
 

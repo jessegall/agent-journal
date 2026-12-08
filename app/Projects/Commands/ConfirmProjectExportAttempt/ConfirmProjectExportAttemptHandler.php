@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Projects\Commands\ConfirmProjectExportAttempt;
 
 use App\Bus\Attributes\Atomic;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
-use App\Bus\Results\Child;
 use App\Projects\Commands\CreateProject\CreateProjectCommand;
 use App\Projects\Commands\RequestProjectExport\RequestProjectExportCommand;
 use App\Projects\Data\ConfirmedProjectExport;
@@ -30,6 +30,8 @@ use PhpOption\Option;
  */
 final readonly class ConfirmProjectExportAttemptHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  ProjectExportAttemptResolver<ProjectExportAttempt>  $attempt
      */
@@ -65,7 +67,7 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
             $key = "host-machine-folder:{$attempt->id}";
             $folderName = basename((string) $attempt->reported_path);
 
-            $created = yield from Child::result(new CreateProjectCommand($key, $folderName));
+            $created = yield from $this->childResult(new CreateProjectCommand($key, $folderName));
 
             $project = ProjectResolver::one($created->id)->resolve();
 
