@@ -112,10 +112,7 @@ trait BuildsSqlExpressions
         $bindings = [];
 
         foreach ($matches as $match) {
-            $matchedColumns = array_keys($match);
-            $columns = array_map(static fn (string $column) => "{$column} = ?", $matchedColumns);
-            $condition = implode(' and ', $columns);
-            $conditions[] = "({$condition})";
+            $conditions[] = self::conditionOf($match);
             $values = array_values($match);
             array_push($bindings, ...$values);
         }
@@ -123,6 +120,20 @@ trait BuildsSqlExpressions
         $anyMatch = implode(' or ', $conditions);
 
         return $this->havingRaw("sum(case when {$anyMatch} then 1 else 0 end) = ?", [...$bindings, $count]);
+    }
+
+    /**
+     * The condition that a row holds each of the match's columns at a bound value.
+     *
+     * @param  array<string, string>  $match
+     */
+    private static function conditionOf(array $match): string
+    {
+        $matchedColumns = array_keys($match);
+        $columns = array_map(static fn (string $column) => "{$column} = ?", $matchedColumns);
+        $condition = implode(' and ', $columns);
+
+        return "({$condition})";
     }
 
     /**
