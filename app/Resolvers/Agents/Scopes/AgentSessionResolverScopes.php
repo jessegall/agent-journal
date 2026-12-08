@@ -16,6 +16,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * The scopes of AgentSessionResolver by name, written by tools/refactoring/resolver-scopes.php.
+ *
+ * @code-commandments-generated
  */
 trait AgentSessionResolverScopes
 {

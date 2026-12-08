@@ -13,6 +13,8 @@ use Closure;
 
 /**
  * The scopes of AgentResolver by name, written by tools/refactoring/resolver-scopes.php.
+ *
+ * @code-commandments-generated
  */
 trait AgentResolverScopes
 {

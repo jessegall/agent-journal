@@ -13,6 +13,8 @@ use Closure;
 
 /**
  * The scopes of GithubImportResolver by name, written by tools/refactoring/resolver-scopes.php.
+ *
+ * @code-commandments-generated
  */
 trait GithubImportResolverScopes
 {

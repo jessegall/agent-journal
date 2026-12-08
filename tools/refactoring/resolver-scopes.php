@@ -241,7 +241,7 @@ final class ResolverScopeWriter extends RefactoringTool
     private function traitCode(string $resolver, string $trait, array $scopes): string
     {
         $this->imports = [];
-        $summary = '/**'."\n".' * The scopes of '.class_basename($resolver).' by name, written by tools/refactoring/resolver-scopes.php.'."\n".' */';
+        $summary = '/**'."\n".' * The scopes of '.class_basename($resolver).' by name, written by tools/refactoring/resolver-scopes.php.'."\n".' *'."\n".' * @code-commandments-generated'."\n".' */';
         $builder = $this->factory->trait(class_basename($trait))->setDocComment(new Doc($summary));
 
         foreach ($scopes as $scope) {

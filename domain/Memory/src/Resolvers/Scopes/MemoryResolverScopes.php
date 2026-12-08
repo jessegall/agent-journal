@@ -13,6 +13,8 @@ use Closure;
 
 /**
  * The scopes of MemoryResolver by name, written by tools/refactoring/resolver-scopes.php.
+ *
+ * @code-commandments-generated
  */
 trait MemoryResolverScopes
 {

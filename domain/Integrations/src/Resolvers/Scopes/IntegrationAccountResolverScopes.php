@@ -14,6 +14,8 @@ use Domain\Integrations\Enums\IntegrationProvider;
 
 /**
  * The scopes of IntegrationAccountResolver by name, written by tools/refactoring/resolver-scopes.php.
+ *
+ * @code-commandments-generated
  */
 trait IntegrationAccountResolverScopes
 {

@@ -14,6 +14,8 @@ use Closure;
 
 /**
  * The scopes of ShellRequestResolver by name, written by tools/refactoring/resolver-scopes.php.
+ *
+ * @code-commandments-generated
  */
 trait ShellRequestResolverScopes
 {

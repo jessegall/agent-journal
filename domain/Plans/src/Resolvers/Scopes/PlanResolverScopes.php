@@ -13,6 +13,8 @@ use PhpOption\Option;
 
 /**
  * The scopes of PlanResolver by name, written by tools/refactoring/resolver-scopes.php.
+ *
+ * @code-commandments-generated
  */
 trait PlanResolverScopes
 {

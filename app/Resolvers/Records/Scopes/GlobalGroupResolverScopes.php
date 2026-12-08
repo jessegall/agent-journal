@@ -12,6 +12,8 @@ use Closure;
 
 /**
  * The scopes of GlobalGroupResolver by name, written by tools/refactoring/resolver-scopes.php.
+ *
+ * @code-commandments-generated
  */
 trait GlobalGroupResolverScopes
 {

@@ -15,6 +15,8 @@ use Domain\Documents\Enums\AttentionStatus;
 
 /**
  * The scopes of DocumentResolver by name, written by tools/refactoring/resolver-scopes.php.
+ *
+ * @code-commandments-generated
  */
 trait DocumentResolverScopes
 {

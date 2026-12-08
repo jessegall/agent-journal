@@ -16,6 +16,8 @@ use PhpOption\Option;
 
 /**
  * The scopes of InboxResolver by name, written by tools/refactoring/resolver-scopes.php.
+ *
+ * @code-commandments-generated
  */
 trait InboxResolverScopes
 {

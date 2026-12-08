@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * The scopes of ReportResolver by name, written by tools/refactoring/resolver-scopes.php.
+ *
+ * @code-commandments-generated
  */
 trait ReportResolverScopes
 {

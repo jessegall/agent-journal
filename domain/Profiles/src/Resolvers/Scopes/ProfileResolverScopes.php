@@ -14,6 +14,8 @@ use Closure;
 
 /**
  * The scopes of ProfileResolver by name, written by tools/refactoring/resolver-scopes.php.
+ *
+ * @code-commandments-generated
  */
 trait ProfileResolverScopes
 {

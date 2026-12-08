@@ -15,6 +15,8 @@ use Illuminate\Contracts\Database\Query\Builder;
 
 /**
  * The scopes of TaskResolver by name, written by tools/refactoring/resolver-scopes.php.
+ *
+ * @code-commandments-generated
  */
 trait TaskResolverScopes
 {

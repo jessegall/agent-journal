@@ -18,6 +18,8 @@ use Domain\Problems\Enums\ProblemType;
 
 /**
  * The scopes of ProblemResolver by name, written by tools/refactoring/resolver-scopes.php.
+ *
+ * @code-commandments-generated
  */
 trait ProblemResolverScopes
 {

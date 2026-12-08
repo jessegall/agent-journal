@@ -12,6 +12,8 @@ use Closure;
 
 /**
  * The scopes of SkillRefreshRequestResolver by name, written by tools/refactoring/resolver-scopes.php.
+ *
+ * @code-commandments-generated
  */
 trait SkillRefreshRequestResolverScopes
 {

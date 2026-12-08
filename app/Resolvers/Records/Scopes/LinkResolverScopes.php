@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * The scopes of LinkResolver by name, written by tools/refactoring/resolver-scopes.php.
+ *
+ * @code-commandments-generated
  */
 trait LinkResolverScopes
 {
