@@ -55,7 +55,7 @@ final readonly class ProfileStopPreparation implements StopPlanner
     public function prepare(StopPreparationRequest $request): StopPreparation
     {
         $profile = $request->profileKey;
-        $script = $this->profiles->scriptAt($profile, $request->profileRevision);
+        $script = $this->profiles->scriptAt($profile, $request->startRevision);
 
         if (! $script->handles(self::TRIGGER)) {
             return StopPreparation::finalChecks();
@@ -75,7 +75,7 @@ final readonly class ProfileStopPreparation implements StopPlanner
             $request->actor,
             $request->work,
             $request->profileKey,
-            $request->profileRevision,
+            $request->startRevision,
             $definitionDigest,
             $request->trigger,
             $sequence,

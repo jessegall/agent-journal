@@ -22,7 +22,7 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  * @extends TaskCommand<null>
  */
 #[HandledBy(CancelTaskHandler::class)]
-#[Authorize(TaskPolicy::class, AccessType::ChangeTaskRun)]
+#[Authorize(TaskPolicy::class, AccessType::ChangeRun)]
 final readonly class CancelTaskCommand extends TaskCommand
 {
     public function __construct(

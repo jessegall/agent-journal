@@ -18,7 +18,7 @@ use Spatie\LaravelData\Attributes\Validation\Max;
  * @extends TaskCommand<null>
  */
 #[HandledBy(FinishTaskHandler::class)]
-#[Authorize(TaskPolicy::class, AccessType::ChangeTaskRun)]
+#[Authorize(TaskPolicy::class, AccessType::ChangeRun)]
 final readonly class FinishTaskCommand extends TaskCommand
 {
     public function __construct(

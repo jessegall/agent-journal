@@ -111,8 +111,8 @@ final readonly class StoredPolicyGrant
             AccessType::Edit->value => AccessType::EditSkills->value,
         ],
         'TaskRunPolicy' => [
-            AccessType::Create->value => AccessType::StartTaskRun->value,
-            AccessType::Edit->value => AccessType::ChangeTaskRun->value,
+            AccessType::Create->value => AccessType::StartRun->value,
+            AccessType::Edit->value => AccessType::ChangeRun->value,
         ],
     ];
 

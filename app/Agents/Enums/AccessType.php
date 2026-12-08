@@ -56,8 +56,8 @@ enum AccessType: string
     case VerifyRestoredOutput = 'verify_restored_output';
     case CreateSkills = 'create_skills';
     case EditSkills = 'edit_skills';
-    case StartTaskRun = 'start_task_run';
-    case ChangeTaskRun = 'change_task_run';
+    case StartRun = 'start_task_run';
+    case ChangeRun = 'change_task_run';
     case ChangeShellRequest = 'change_shell_request';
     case AnswerQuestion = 'answer_question';
     case ApproveRule = 'approve_rule';
@@ -138,7 +138,7 @@ enum AccessType: string
             self::CreateShares,
             self::ConfigureProcesses,
             self::CreateSkills,
-            self::StartTaskRun,
+            self::StartRun,
             self::AnswerQuestion => self::Create,
             self::ChangeAgentCleanup,
             self::ControlAgentTerminal,
@@ -155,7 +155,7 @@ enum AccessType: string
             self::EditShares,
             self::AdministerProcesses,
             self::EditSkills,
-            self::ChangeTaskRun,
+            self::ChangeRun,
             self::ChangeShellRequest,
             self::ApproveRule,
             self::RetireSkills => self::Edit,

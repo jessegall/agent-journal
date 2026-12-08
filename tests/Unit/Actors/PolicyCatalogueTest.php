@@ -152,7 +152,7 @@ final class PolicyCatalogueTest extends TestCase
         $text = PolicyGrant::from(['policy' => 'TaskPolicy', 'access' => AccessType::Edit->value]);
 
         $this->assertSame($text->policy, $run->policy);
-        $this->assertSame(AccessType::ChangeTaskRun, $run->access);
+        $this->assertSame(AccessType::ChangeRun, $run->access);
         $this->assertSame(AccessType::Edit, $text->access);
     }
 

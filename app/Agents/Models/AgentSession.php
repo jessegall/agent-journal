@@ -890,7 +890,7 @@ final class AgentSession extends JournalModel implements RootModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function fromProfileRevision(Builder $query, StartProfileKey $key, int $revision): void
+    protected function fromStartRevision(Builder $query, StartProfileKey $key, int $revision): void
     {
         $query->where('profile_key', $key->key)->where('profile_revision', $revision);
     }
@@ -903,7 +903,7 @@ final class AgentSession extends JournalModel implements RootModel
     #[Scope]
     protected function revocationBatch(Builder $query, StartProfileKey $key, int $revision): void
     {
-        $query->running()->fromProfileRevision($key, $revision)->limit(self::REVOCATION_BATCH);
+        $query->running()->fromStartRevision($key, $revision)->limit(self::REVOCATION_BATCH);
     }
 
     /**

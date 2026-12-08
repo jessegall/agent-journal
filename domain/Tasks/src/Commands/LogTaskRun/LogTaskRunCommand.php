@@ -19,7 +19,7 @@ use Spatie\LaravelData\Attributes\Validation\Max;
  * @extends TaskCommand<RecordIdentity>
  */
 #[HandledBy(LogTaskRunHandler::class)]
-#[Authorize(TaskPolicy::class, AccessType::ChangeTaskRun)]
+#[Authorize(TaskPolicy::class, AccessType::ChangeRun)]
 final readonly class LogTaskRunCommand extends TaskCommand
 {
     public function __construct(

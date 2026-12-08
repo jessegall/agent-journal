@@ -20,7 +20,7 @@ final class StopPreparationRequest extends Dto
         public readonly ActorReference $actor,
         public readonly WorkReference $work,
         public readonly StartProfileKey $profileKey,
-        public readonly int $profileRevision,
+        public readonly int $startRevision,
         public readonly AccessPolicy $access,
         public readonly string $trigger,
     ) {}

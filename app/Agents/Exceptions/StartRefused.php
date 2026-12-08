@@ -73,7 +73,7 @@ final class StartRefused extends RuntimeException implements CodedRefusal, Comma
         return new self($retired->getMessage(), previous: $retired);
     }
 
-    public static function retiredProfileRevision(StartProfileKey $profile, int $revision): self
+    public static function retiredStartRevision(StartProfileKey $profile, int $revision): self
     {
         return new self("Revision {$revision} of the profile {$profile} was retired, so it starts no session.");
     }

@@ -6,6 +6,7 @@ namespace App\Sessions\Resources;
 
 use App\Sessions\Support\StartProfileKey;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -20,7 +21,8 @@ final class SessionPolicyResource extends Resource
         #[Ulid]
         public readonly string $id,
         public readonly StartProfileKey|null $profileKey,
-        public readonly int|null $profileRevision,
+        #[MapInputName('profile_revision')]
+        public readonly int|null $startRevision,
         public readonly string|null $scratchIdentity,
         public readonly int $workspaceGeneration,
         public readonly CarbonImmutable|null $createdAt = null,

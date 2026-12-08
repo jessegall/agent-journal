@@ -23,7 +23,7 @@ final readonly class SignedCall
 
     public const string PROFILE_HEADER = 'X-Journal-Profile';
 
-    public const string PROFILE_REVISION_HEADER = 'X-Journal-Profile-Revision';
+    public const string START_REVISION_HEADER = 'X-Journal-Profile-Revision';
 
     public function __construct(
         public string $callId,

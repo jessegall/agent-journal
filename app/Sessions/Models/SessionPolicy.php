@@ -126,7 +126,7 @@ final class SessionPolicy extends JournalModel implements SessionRecord
     {
         $this->session_id = $session->id;
         $this->profile_key = $snapshot->profileKey;
-        $this->profile_revision = $snapshot->profileRevision;
+        $this->profile_revision = $snapshot->startRevision;
         $this->configuration_hash = $snapshot->configurationDigest;
         $this->access_policy = $snapshot->access;
         $this->stop_conditions = $snapshot->stopConditions;

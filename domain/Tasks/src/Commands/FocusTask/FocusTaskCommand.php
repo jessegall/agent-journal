@@ -17,7 +17,7 @@ use Domain\Tasks\TaskCommand;
  * @extends TaskCommand<null>
  */
 #[HandledBy(FocusTaskHandler::class)]
-#[Authorize(TaskPolicy::class, AccessType::ChangeTaskRun)]
+#[Authorize(TaskPolicy::class, AccessType::ChangeRun)]
 final readonly class FocusTaskCommand extends TaskCommand
 {
     public function __construct(public string $taskId) {}

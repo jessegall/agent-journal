@@ -22,7 +22,7 @@ final readonly class AgentClientConfiguration
 
     public const string PROFILE = 'JOURNAL_PROFILE';
 
-    public const string PROFILE_REVISION = 'JOURNAL_PROFILE_REVISION';
+    public const string START_REVISION = 'JOURNAL_PROFILE_REVISION';
 
     public function __construct(
         public string $journalUrl,
@@ -59,7 +59,7 @@ final readonly class AgentClientConfiguration
             self::JOURNAL_URL => $this->journalUrl,
             self::START_TOKEN => $this->token,
             self::PROFILE => $this->profile->key->key,
-            self::PROFILE_REVISION => (string) $this->profile->revision,
+            self::START_REVISION => (string) $this->profile->revision,
         ];
     }
 }

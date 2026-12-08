@@ -25,7 +25,7 @@ final class StartPolicy extends Dto
         public readonly StopConditionList $stopConditions,
         public readonly ExecutionPolicy $execution,
         public readonly StartProfileKey|null $profileKey = null,
-        public readonly int|null $profileRevision = null,
+        public readonly int|null $startRevision = null,
         public readonly string|null $configurationDigest = null,
     ) {}
 
@@ -93,6 +93,14 @@ final class StartPolicy extends Dto
     }
 
     /**
+     * Whether the policy names no start profile revision to freeze, such as a session started without a profile.
+     */
+    public function hasNoFrozenRevision(): bool
+    {
+        return $this->profileKey === null || $this->startRevision === null;
+    }
+
+    /**
      * Whether a session under this policy runs in a container of its own.
      */
     public function runsInSeparateContainer(): bool
@@ -110,7 +118,7 @@ final class StartPolicy extends Dto
             $this->stopConditions,
             $this->execution,
             $this->profileKey,
-            $this->profileRevision,
+            $this->startRevision,
             $this->configurationDigest,
         ];
 

@@ -79,8 +79,8 @@ final class TaskPageTargetDataResolver extends PageDataResolver
     {
         $task = TaskResolver::one($taskId)->resolve();
 
-        $canCreate = $this->gate->allows(AccessType::StartTaskRun->ability(), $task);
-        $canEditRun = $this->gate->allows(AccessType::ChangeTaskRun->ability(), $task);
+        $canCreate = $this->gate->allows(AccessType::StartRun->ability(), $task);
+        $canEditRun = $this->gate->allows(AccessType::ChangeRun->ability(), $task);
         $isWaiting = $this->waits->readyAmong([$task->id]) === [];
 
         $offersStart = ! $task->status->hasEnded() && $task->status !== TaskStatus::Started;

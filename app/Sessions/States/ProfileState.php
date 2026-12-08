@@ -213,7 +213,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
      */
     private function prepare(HookIdentity $stop, StartPolicy $policy): StopPreparation
     {
-        if ($this->hasNoFrozenProfileRevision($policy)) {
+        if ($policy->hasNoFrozenRevision()) {
             return StopPreparation::finalChecks();
         }
 
@@ -223,7 +223,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
             new StackTarget($this->agentId, $this->sessionId)->actorReference(),
             $work,
             $policy->profileKey,
-            $policy->profileRevision,
+            $policy->startRevision,
             $policy->access,
             $stop->hookId,
         ));
@@ -331,11 +331,6 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
 
     private function matchesFrozenRevision(StartPolicy $policy, StartProfileKey $key, int $revision): bool
     {
-        return $policy->profileKey?->equals($key) === true && $policy->profileRevision === $revision;
-    }
-
-    private function hasNoFrozenProfileRevision(StartPolicy $policy): bool
-    {
-        return $policy->profileKey === null || $policy->profileRevision === null;
+        return $policy->profileKey?->equals($key) === true && $policy->startRevision === $revision;
     }
 }

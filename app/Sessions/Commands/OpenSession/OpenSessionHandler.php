@@ -67,7 +67,7 @@ final readonly class OpenSessionHandler implements CommandHandler
         $revision = $profile->revision;
 
         if ($this->profiles->isRevisionRetired($key, $revision)) {
-            throw StartRefused::retiredProfileRevision($key, $revision);
+            throw StartRefused::retiredStartRevision($key, $revision);
         }
 
         $pin = new StartProfilePin($key, $revision);

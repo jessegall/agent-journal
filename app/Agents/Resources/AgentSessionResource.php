@@ -12,6 +12,7 @@ use App\Sessions\Enums\TurnStatus;
 use App\Sessions\Support\StartProfileKey;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -33,7 +34,8 @@ final class AgentSessionResource extends Resource
         public readonly string $model,
         public readonly string $effort,
         public readonly StartProfileKey $profileKey,
-        public readonly int $profileRevision,
+        #[MapInputName('profile_revision')]
+        public readonly int $startRevision,
         public readonly string|null $turnFailure,
         #[Ulid]
         public readonly string|null $skillGenerationId,

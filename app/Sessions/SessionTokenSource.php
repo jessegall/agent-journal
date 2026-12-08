@@ -59,10 +59,10 @@ final readonly class SessionTokenSource implements SessionTokenSourceContract
     private function profile(): StartProfilePin
     {
         $key = $this->usable(AgentClientConfiguration::PROFILE);
-        $revision = $this->usable(AgentClientConfiguration::PROFILE_REVISION);
+        $revision = $this->usable(AgentClientConfiguration::START_REVISION);
 
         if ($this->hasValidRevision($revision)) {
-            throw SessionTokenRefused::placeholder(AgentClientConfiguration::PROFILE_REVISION);
+            throw SessionTokenRefused::placeholder(AgentClientConfiguration::START_REVISION);
         }
 
         return new StartProfilePin(StartProfileKey::fromString($key), (int) $revision);

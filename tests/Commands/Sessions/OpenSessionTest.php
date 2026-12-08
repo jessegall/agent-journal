@@ -34,7 +34,7 @@ final class OpenSessionTest extends TestCase
 
         $policy = AgentSessionResolver::one($session->id)->resolve()->frozen_policy->get();
 
-        $this->assertSame(['agent', $current], [$policy->profileKey?->key, $policy->profileRevision]);
+        $this->assertSame(['agent', $current], [$policy->profileKey?->key, $policy->startRevision]);
     }
 
     public function test_a_session_opens_in_every_project_its_agent_works_in_the_main_one_first(): void

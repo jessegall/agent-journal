@@ -119,7 +119,7 @@ trait AgentSessionResolverScopes
      * Reads key (StartProfileKey) and revision (int) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
-    public const Closure FROM_PROFILE_REVISION = self::scopeFromProfileRevision(...);
+    public const Closure FROM_START_REVISION = self::scopeFromStartRevision(...);
 
     /**
      * Reads key (StartProfileKey) and revision (int) from the handler's input.
@@ -376,9 +376,9 @@ trait AgentSessionResolverScopes
     /**
      * @param  PropertyTarget<object>  $input
      */
-    public static function scopeFromProfileRevision(PropertyTarget $input): ClosureScope
+    public static function scopeFromStartRevision(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, StartProfileKey $key, int $revision) => $query->fromProfileRevision($key, $revision), $input->key, $input->revision);
+        return new ClosureScope(static fn (JournalBuilder $query, StartProfileKey $key, int $revision) => $query->fromStartRevision($key, $revision), $input->key, $input->revision);
     }
 
     /**
