@@ -11,10 +11,11 @@ use App\Http\Pages\PageDataResolver;
 use App\Resolvers\Actors\ActorNameResolver;
 use App\Shell\Enums\ReadView;
 use App\Support\Data\RecordIdentity;
-use Domain\Tasks\Contracts\TaskDependencyRepository;
-use Domain\Tasks\Contracts\TaskRepository;
+use Domain\Tasks\Contracts\TaskDependencySource;
+use Domain\Tasks\Contracts\TaskSource;
 use Domain\Tasks\Data\TaskActionsData;
 use Domain\Tasks\Data\TaskDependenciesData;
+use Domain\Tasks\Dtos\TaskDependencyRelationship;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Http\Layouts\Tasks\TaskShowPageLayout;
@@ -38,9 +39,9 @@ final class TaskPageTargetDataResolver extends PageDataResolver
     public function __construct(
         private readonly ChildPageRegistry $children,
         private readonly TaskRequest $request,
-        private readonly TaskRepository $tasks,
+        private readonly TaskSource $tasks,
         private readonly RecordHolderLabel $holders,
-        private readonly TaskDependencyRepository $waits,
+        private readonly TaskDependencySource $waits,
         private readonly Gate $gate,
     ) {}
 
@@ -56,17 +57,16 @@ final class TaskPageTargetDataResolver extends PageDataResolver
             throw new NotFoundHttpException(previous: $missing);
         }
 
-        $actions = $this->actionsOf($taskId);
+        $relationship = $this->waits->waitsOf($taskId);
+        $actions = $this->actionsOf($taskId, $relationship);
         $planLabel = $this->holders->labelOf(new RecordIdentity(Task::linkType(), $taskId));
-        $waits = $this->waitsOf($taskId);
+        $waits = self::waitsOf($relationship);
 
         return TaskPageTargetData::fromDetails($details, $actions, $planLabel, $waits, $tabs);
     }
 
-    private function waitsOf(string $taskId): TaskDependenciesData
+    private static function waitsOf(TaskDependencyRelationship $waits): TaskDependenciesData
     {
-        $waits = $this->waits->waitsOf($taskId);
-
         return TaskDependenciesData::ofWaits($waits, ActorNameResolver::of($waits->skippedBy())->resolve());
     }
 
@@ -75,13 +75,13 @@ final class TaskPageTargetDataResolver extends PageDataResolver
      * or blocked and its waits are met; block its started run and cancel it while it has not ended when they hold the
      * run's edit; the reason when start is not offered.
      */
-    private function actionsOf(string $taskId): TaskActionsData
+    private function actionsOf(string $taskId, TaskDependencyRelationship $waits): TaskActionsData
     {
         $task = TaskResolver::one($taskId)->resolve();
 
         $canCreate = $this->gate->allows(AccessType::StartRun->ability(), $task);
         $canEditRun = $this->gate->allows(AccessType::ChangeRun->ability(), $task);
-        $isWaiting = $this->waits->readyAmong([$task->id]) === [];
+        $isWaiting = $waits->unmetTaskIds() !== [];
 
         $offersStart = ! $task->status->hasEnded() && $task->status !== TaskStatus::Started;
 

@@ -7,7 +7,7 @@ namespace Domain\Tasks\Http\Pages\Tasks\Resolvers;
 use App\Agents\Enums\AccessType;
 use App\Http\Pages\PageDataResolver;
 use App\Support\NumberedPage;
-use Domain\Tasks\Contracts\TaskRepository;
+use Domain\Tasks\Contracts\TaskSource;
 use Domain\Tasks\Data\TaskDependencyActionsData;
 use Domain\Tasks\Data\TaskDependencyChoiceData;
 use Domain\Tasks\Dtos\TaskCard;
@@ -32,7 +32,7 @@ final class TaskDependencyActionsDataResolver extends PageDataResolver
 
     public function __construct(
         private readonly TaskRequest $request,
-        private readonly TaskRepository $tasks,
+        private readonly TaskSource $tasks,
         private readonly Gate $gate,
     ) {}
 

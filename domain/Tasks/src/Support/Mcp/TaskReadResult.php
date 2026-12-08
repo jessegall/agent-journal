@@ -11,7 +11,7 @@ use App\Mcp\Support\McpReadContinuation;
 use App\Mcp\Support\ToolArgumentSet;
 use App\Shell\Enums\ReadView;
 use App\Support\Reads\Data\ReadRequest;
-use Domain\Tasks\Contracts\TaskRepository;
+use Domain\Tasks\Contracts\TaskSource;
 use Domain\Tasks\Dtos\TaskBriefLocation;
 use Domain\Tasks\Dtos\TaskDetail;
 use Domain\Tasks\Dtos\TaskText;
@@ -29,7 +29,7 @@ final readonly class TaskReadResult
     private const int INLINE_TEXT_BYTES = 3000;
 
     public function __construct(
-        private TaskRepository $tasks,
+        private TaskSource $tasks,
         private ContinuationCodecContract $continuations,
         private TextFieldPagerContract $fields,
     ) {}

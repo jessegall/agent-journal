@@ -9,7 +9,7 @@ use App\Shell\Enums\ReadView;
 use Domain\Plans\Http\Pages\Plans\Data\PlanTaskPageTargetData;
 use Domain\Plans\Http\Requests\PlanTaskRequest;
 use Domain\Plans\Resolvers\PlanResolver;
-use Domain\Tasks\Contracts\TaskRepository;
+use Domain\Tasks\Contracts\TaskSource;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Dtos\TaskSummary;
 use Domain\Tasks\Dtos\TaskText;
@@ -26,7 +26,7 @@ final class PlanTaskPageTargetDataResolver extends PageDataResolver
 {
     public function __construct(
         private readonly PlanTaskRequest $request,
-        private readonly TaskRepository $tasks,
+        private readonly TaskSource $tasks,
         private readonly TaskVisibility $visible,
     ) {}
 

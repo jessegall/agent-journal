@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Tasks\Repositories\Support;
+namespace Domain\Tasks\Support;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Contracts\Assignable;
@@ -50,7 +50,9 @@ final readonly class TaskAssignmentProvider implements AssignableProvider
 
         $unavailable = RecordUnavailable::for($record);
 
-        return $this->assignableTasks->option($record->id)->locked(ReadLock::KeyShare)->resolve()->getOrThrow($unavailable);
+        $locked = $this->assignableTasks->option($record->id)->locked(ReadLock::KeyShare);
+
+        return $locked->resolve()->getOrThrow($unavailable);
     }
 
     /**

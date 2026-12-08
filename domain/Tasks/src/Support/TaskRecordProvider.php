@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Tasks\Repositories\Support;
+namespace Domain\Tasks\Support;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Models\Support\JournalBuilder;

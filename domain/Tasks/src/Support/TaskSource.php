@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Tasks\Repositories;
+namespace Domain\Tasks\Support;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Contracts\AssignedIdSource;
@@ -14,7 +14,7 @@ use App\Support\Assign\AssigneeIdentity;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Domain\Tasks\Contracts\TaskRepository as TaskResolverContract;
+use Domain\Tasks\Contracts\TaskSource as TaskSourceContract;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Dtos\TaskCard;
 use Domain\Tasks\Dtos\TaskDetail;
@@ -24,9 +24,7 @@ use Domain\Tasks\Enums\TaskHolderChoice;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
-use Domain\Tasks\Repositories\Support\TaskExecutionResolver;
 use Domain\Tasks\Resolvers\TaskResolver;
-use Domain\Tasks\Support\TaskType;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -36,7 +34,7 @@ use Illuminate\Support\Collection;
  * The tasks every signed-in actor sees, ordered by id: a page of them, where the holder filter is a subquery of Core's
  * assignments, one task, the tasks the calling agent holds, read in one snapshot, and the task it works on now.
  */
-final readonly class TaskRepository implements TaskResolverContract
+final readonly class TaskSource implements TaskSourceContract
 {
     public function __construct(
 

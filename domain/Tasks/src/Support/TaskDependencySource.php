@@ -2,12 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Domain\Tasks\Repositories;
+namespace Domain\Tasks\Support;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
-use Carbon\CarbonImmutable;
-use Domain\Tasks\Contracts\TaskDependencyRepository as TaskDependencyResolverContract;
+use Domain\Tasks\Contracts\TaskDependencySource as TaskDependencySourceContract;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Dtos\TaskDependencyLink;
 use Domain\Tasks\Dtos\TaskDependencyRelationship;
@@ -21,7 +20,7 @@ use Illuminate\Support\Collection;
  * Reads the waits between tasks with a fixed number of queries: the waits, then the other tasks of the page in one
  * batch; each wait is judged by TaskDependency's one rule.
  */
-final readonly class TaskDependencyRepository implements TaskDependencyResolverContract
+final readonly class TaskDependencySource implements TaskDependencySourceContract
 {
     public const int MOST_WAITS_SHOWN = 100;
 
@@ -58,16 +57,6 @@ final readonly class TaskDependencyRepository implements TaskDependencyResolverC
         return array_values($dependentIds->all());
     }
 
-    public function readyAmong(array $ids): array
-    {
-        $this->actors->actor();
-        $blocked = self::blockedIds($ids);
-
-        $ready = collect($ids)->reject(fn (string $id) => isset($blocked[$id]))->all();
-
-        return array_values($ready);
-    }
-
     /**
      * The waits of these tasks.
      *
@@ -84,31 +73,6 @@ final readonly class TaskDependencyRepository implements TaskDependencyResolverC
     }
 
     /**
-     * The tasks among these that still wait on a prerequisite, as keys.
-     *
-     * @param  list<string>  $ids
-     * @return array<string, true>
-     */
-    private static function blockedIds(array $ids): array
-    {
-        $waits = self::waitsOfTasks($ids);
-
-        $idsOfPrerequisites = self::prerequisiteIds($waits);
-        $found = TaskResolver::collection($idsOfPrerequisites)->resolve();
-        $prerequisites = $found->keyBy('id')->all();
-
-        $blocked = [];
-
-        foreach ($waits as $wait) {
-            if (! $wait->isSatisfiedBy(($prerequisites[$wait->prerequisite_task_id] ?? null)?->status)) {
-                $blocked[$wait->dependent_task_id] = true;
-            }
-        }
-
-        return $blocked;
-    }
-
-    /**
      * The link to the other task of the wait; the wait is judged by its prerequisite, whichever side is shown.
      */
     private static function linkOf(
@@ -122,7 +86,7 @@ final readonly class TaskDependencyRepository implements TaskDependencyResolverC
         $status = $other?->status;
         $isSatisfied = $wait->isSatisfiedBy($prerequisite?->status);
 
-        $skippedAt = self::skippedAt($wait);
+        $skippedAt = $wait->skipped_at;
 
         $skippedBy = self::skippedBy($wait);
 
@@ -136,15 +100,6 @@ final readonly class TaskDependencyRepository implements TaskDependencyResolverC
             $skippedAt,
             $skippedBy,
         );
-    }
-
-    private static function skippedAt(TaskDependency $wait): CarbonImmutable|null
-    {
-        if ($wait->skipped_at === null) {
-            return null;
-        }
-
-        return CarbonImmutable::parse($wait->skipped_at);
     }
 
     private static function skippedBy(TaskDependency $wait): ActorReference|null

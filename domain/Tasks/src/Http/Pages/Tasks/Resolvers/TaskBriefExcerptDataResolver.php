@@ -6,7 +6,7 @@ namespace Domain\Tasks\Http\Pages\Tasks\Resolvers;
 
 use App\Http\Pages\PageDataResolver;
 use App\Shell\Enums\ReadView;
-use Domain\Tasks\Contracts\TaskRepository;
+use Domain\Tasks\Contracts\TaskSource;
 use Domain\Tasks\Dtos\TaskText;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Http\Requests\TaskRequest;
@@ -24,7 +24,7 @@ final class TaskBriefExcerptDataResolver extends PageDataResolver
 {
     public function __construct(
         private readonly TaskRequest $request,
-        private readonly TaskRepository $tasks,
+        private readonly TaskSource $tasks,
         private readonly TaskBriefLocationDataResolver $location,
     ) {}
 

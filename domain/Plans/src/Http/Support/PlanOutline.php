@@ -9,7 +9,7 @@ use Domain\Plans\Data\PhaseTaskData;
 use Domain\Plans\Data\PhaseTaskPageData;
 use Domain\Plans\Data\PlanOutlineData;
 use Domain\Plans\Models\Phase;
-use Domain\Tasks\Contracts\TaskDependencyRepository;
+use Domain\Tasks\Contracts\TaskDependencySource;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Dtos\TaskSummary;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -28,7 +28,7 @@ final readonly class PlanOutline
 
     public function __construct(
         private TaskVisibility $tasks,
-        private TaskDependencyRepository $waits,
+        private TaskDependencySource $waits,
     ) {}
 
     /**

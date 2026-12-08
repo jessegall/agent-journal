@@ -7,7 +7,7 @@ namespace Domain\Tasks\Tests\Commands;
 use Domain\Tasks\Commands\AddTaskDependency\AddTaskDependencyCommand;
 use Domain\Tasks\Commands\CancelTask\CancelTaskCommand;
 use Domain\Tasks\Commands\RemoveTaskDependency\RemoveTaskDependencyCommand;
-use Domain\Tasks\Contracts\TaskDependencyRepository;
+use Domain\Tasks\Contracts\TaskDependencySource;
 use Domain\Tasks\Enums\TaskDependencyChange;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependencyHistory;
@@ -62,7 +62,7 @@ final class RemoveTaskDependencyTest extends TestCase
         $this->runCommand(new AddTaskDependencyCommand($this->second->id, $this->first->id));
         $this->runCommand(new CancelTaskCommand($this->first->id, 'Not needed.'));
 
-        $this->assertSame([], $this->waits()->readyAmong([$this->second->id]));
+        $this->assertSame([$this->first->id], $this->waits()->waitsOf($this->second->id)->unmetTaskIds());
         $waits = $this->waits()->waitsOf($this->second->id);
         $this->assertFalse($waits->waitsFor[0]->isSatisfied);
         $this->assertSame($this->second->id, $this->waits()->waitsOf($this->first->id)->holdsUp[0]->taskId);
@@ -76,12 +76,12 @@ final class RemoveTaskDependencyTest extends TestCase
             $taskDependencyHistory->all(),
         );
 
-        $this->assertSame([$this->second->id], $this->waits()->readyAmong([$this->second->id]));
+        $this->assertSame([], $this->waits()->waitsOf($this->second->id)->unmetTaskIds());
     }
 
-    private function waits(): TaskDependencyRepository
+    private function waits(): TaskDependencySource
     {
-        return $this->app->make(TaskDependencyRepository::class);
+        return $this->app->make(TaskDependencySource::class);
     }
 
     private function runCommand(object $command): void

@@ -16,10 +16,10 @@ use App\Records\Contracts\ChangeFeed;
 use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\LogTaskRun\LogTaskRunCommand;
-use Domain\Tasks\Contracts\TaskDependencyRepository as TaskDependencyResolverContract;
+use Domain\Tasks\Contracts\TaskDependencySource as TaskDependencySourceContract;
 use Domain\Tasks\Contracts\TaskGraphSource as TaskGraphResolverContract;
 use Domain\Tasks\Contracts\TaskProgressCounter as TaskProgressCounterContract;
-use Domain\Tasks\Contracts\TaskRepository as TaskResolverContract;
+use Domain\Tasks\Contracts\TaskSource as TaskSourceContract;
 use Domain\Tasks\Contracts\TaskVisibility as TaskVisibilityContract;
 use Domain\Tasks\Events\TaskBlocked;
 use Domain\Tasks\Events\TaskCancelled;
@@ -37,13 +37,13 @@ use Domain\Tasks\Http\TaskPanelReader;
 use Domain\Tasks\Listeners\BindTaskCheckResult;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Policies\TaskPolicy;
-use Domain\Tasks\Repositories\Support\TaskProgressCounter;
-use Domain\Tasks\Repositories\Support\TaskVisibility;
-use Domain\Tasks\Repositories\TaskDependencyRepository;
-use Domain\Tasks\Repositories\TaskRepository;
 use Domain\Tasks\Support\TaskChangeSource;
+use Domain\Tasks\Support\TaskDependencySource;
 use Domain\Tasks\Support\TaskGraphSource;
+use Domain\Tasks\Support\TaskProgressCounter;
+use Domain\Tasks\Support\TaskSource;
 use Domain\Tasks\Support\TaskSummaryProvider;
+use Domain\Tasks\Support\TaskVisibility;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -55,10 +55,10 @@ final class TasksServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(TaskProgressCounterContract::class, TaskProgressCounter::class);
-        $this->app->bind(TaskDependencyResolverContract::class, TaskDependencyRepository::class);
+        $this->app->bind(TaskDependencySourceContract::class, TaskDependencySource::class);
         $this->app->bind(TaskGraphResolverContract::class, TaskGraphSource::class);
         $this->app->bind(TaskVisibilityContract::class, TaskVisibility::class);
-        $this->app->scoped(TaskResolverContract::class, TaskRepository::class);
+        $this->app->scoped(TaskSourceContract::class, TaskSource::class);
     }
 
     public function boot(

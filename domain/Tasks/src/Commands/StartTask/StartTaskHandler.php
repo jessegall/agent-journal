@@ -12,7 +12,7 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Commands\TakeTask\TakeTaskCommand;
-use Domain\Tasks\Contracts\TaskDependencyRepository;
+use Domain\Tasks\Contracts\TaskDependencySource;
 use Domain\Tasks\Dtos\TaskDependencyLink;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskWorkAccepted;
@@ -46,7 +46,7 @@ final readonly class StartTaskHandler extends TaskCommandHandler
         // ----------[ Dependencies ]----------
 
         private CommandFactCollector $facts,
-        private TaskDependencyRepository $waits,
+        private TaskDependencySource $waits,
         private TaskGraphLock $graphLock,
         private CallerStackTargetReader $targets,
 
@@ -75,14 +75,22 @@ final readonly class StartTaskHandler extends TaskCommandHandler
             $this->assertWaitsMet($task);
         }
 
-        $this->facts->holdUntilReturn(fn (): Generator => $this->startAndTake($task, $actor));
-        $this->facts->runTransactionListeners();
+        $this->startHoldingFacts($task, $actor);
 
         foreach ($this->targets->ofCaller() as $target) {
             yield new TaskWorkAccepted($target, $task->id);
         }
 
         return $task->run_number;
+    }
+
+    /**
+     * Starts and takes the task with its facts held until the start returns, then runs their listeners.
+     */
+    private function startHoldingFacts(Task $task, ActorReference $actor): void
+    {
+        $this->facts->holdUntilReturn(fn (): Generator => $this->startAndTake($task, $actor));
+        $this->facts->runTransactionListeners();
     }
 
     /**

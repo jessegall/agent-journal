@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Tasks\Repositories\Support;
+namespace Domain\Tasks\Support;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Projects\Contracts\ProjectOwned;
@@ -102,7 +102,9 @@ final readonly class TaskVisibility implements TaskVisibilityContract
         }
     }
 
-    /** @phpstan-assert-if-true !array{} $ids */
+    /**
+     * @phpstan-assert-if-true !array{} $ids
+     */
     private function hasUnavailableTaskIds(mixed $ids): bool
     {
         return $ids !== [];

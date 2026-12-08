@@ -7,7 +7,7 @@ namespace Domain\Tasks\Commands\RecordTaskStartWait;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
-use Domain\Tasks\Contracts\TaskDependencyRepository;
+use Domain\Tasks\Contracts\TaskDependencySource;
 use Domain\Tasks\Enums\TaskStartWaitEnd;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
@@ -33,7 +33,7 @@ final readonly class RecordTaskStartWaitHandler extends TaskCommandHandler
         // ----------[ Dependencies ]----------
 
         private TaskGraphLock $lock,
-        private TaskDependencyRepository $waits,
+        private TaskDependencySource $waits,
 
     ) {}
 

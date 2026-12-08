@@ -6,7 +6,7 @@ namespace Domain\Tasks\Http\Loaders;
 
 use App\Agents\Models\Agent;
 use App\Resolvers\Agents\AgentResolver;
-use Domain\Tasks\Contracts\TaskRepository;
+use Domain\Tasks\Contracts\TaskSource;
 use Domain\Tasks\Data\AgentTasksInput;
 use Domain\Tasks\Dtos\TaskListSelection;
 use Domain\Tasks\Http\Support\TaskListPage;
@@ -20,7 +20,7 @@ final readonly class AgentTasksLoader
 {
     public function __construct(
 
-        private TaskRepository $tasks,
+        private TaskSource $tasks,
         private TaskListPage $views,
 
     ) {}

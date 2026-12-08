@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Mcp\Tools;
 
 use App\Mcp\Contracts\NumberedPageReader as NumberedPageReaderContract;
-use Domain\Tasks\Contracts\TaskRepository;
+use Domain\Tasks\Contracts\TaskSource;
 use Domain\Tasks\Dtos\TaskList;
 use Domain\Tasks\Dtos\TaskListSelection;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -17,7 +17,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[Description('List visible tasks by title or state, 20 at a time by default.')]
 final class TasksListTool extends TaskListTool
 {
-    public function __construct(NumberedPageReaderContract $pages, private readonly TaskRepository $reader)
+    public function __construct(NumberedPageReaderContract $pages, private readonly TaskSource $reader)
     {
         parent::__construct($pages);
     }

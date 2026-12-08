@@ -14,7 +14,7 @@ use App\Support\Assign\AssigneeIdentity;
 use App\Support\NumberedPage;
 use Domain\Tasks\Dtos\TaskCard;
 use Domain\Tasks\Dtos\TaskListSelection;
-use Domain\Tasks\Repositories\TaskRepository;
+use Domain\Tasks\Support\TaskSource;
 
 /**
  * The tasks an agent holds, as the Tasks tab of its page lists them.
@@ -25,7 +25,7 @@ final readonly class AgentTasksList implements AgentRecordList
 
     public const string LABEL = 'Tasks';
 
-    public function __construct(private TaskRepository $tasks) {}
+    public function __construct(private TaskSource $tasks) {}
 
     public function key(): string
     {

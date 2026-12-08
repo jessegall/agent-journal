@@ -20,7 +20,7 @@ use Domain\Tasks\Enums\TaskListFilter;
 use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskCanDraftDataResolver;
 use Domain\Tasks\Http\Pages\Tasks\TaskDependenciesPage;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Repositories\TaskRepository;
+use Domain\Tasks\Support\TaskSource;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
@@ -51,8 +51,8 @@ abstract class TasksPageLayout extends ListPageLayout
         // Whether an agent can plan a new task after asking a few questions.
         #[Hidden, ResolvedBy(TaskCanDraftDataResolver::class)]
         public readonly bool $canDraft,
-        #[Hidden, FromContainer(TaskRepository::class)]
-        public readonly TaskRepository $tasks,
+        #[Hidden, FromContainer(TaskSource::class)]
+        public readonly TaskSource $tasks,
         #[Hidden, FromContainer(ProjectItemLabel::class)]
         public readonly ProjectItemLabel $projectLabels,
     ) {}

@@ -6,7 +6,7 @@ namespace Domain\Tasks\Tests\Commands;
 
 use Domain\Tasks\Commands\AddTaskDependency\AddTaskDependencyCommand;
 use Domain\Tasks\Commands\SkipTaskDependency\SkipTaskDependencyCommand;
-use Domain\Tasks\Contracts\TaskDependencyRepository;
+use Domain\Tasks\Contracts\TaskDependencySource;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\TestCase;
@@ -75,12 +75,12 @@ final class SkipTaskDependencyTest extends TestCase
             $wait->skip_reason,
         ]);
 
-        $this->assertSame([$this->second->id], $this->waits()->readyAmong([$this->second->id]));
+        $this->assertSame([], $this->waits()->waitsOf($this->second->id)->unmetTaskIds());
     }
 
-    private function waits(): TaskDependencyRepository
+    private function waits(): TaskDependencySource
     {
-        return $this->app->make(TaskDependencyRepository::class);
+        return $this->app->make(TaskDependencySource::class);
     }
 
     private function runCommand(object $command): void

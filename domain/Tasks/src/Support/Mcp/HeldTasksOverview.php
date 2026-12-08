@@ -7,7 +7,7 @@ namespace Domain\Tasks\Support\Mcp;
 use App\Mcp\Contracts\OverviewContribution;
 use App\Mcp\Data\OverviewSection;
 use App\Support\NumberedPage;
-use Domain\Tasks\Contracts\TaskRepository;
+use Domain\Tasks\Contracts\TaskSource;
 use Domain\Tasks\Dtos\TaskListSelection;
 use Domain\Tasks\Enums\TaskStatus;
 
@@ -16,7 +16,7 @@ use Domain\Tasks\Enums\TaskStatus;
  */
 final readonly class HeldTasksOverview implements OverviewContribution
 {
-    public function __construct(private TaskRepository $tasks) {}
+    public function __construct(private TaskSource $tasks) {}
 
     public function section(): string
     {

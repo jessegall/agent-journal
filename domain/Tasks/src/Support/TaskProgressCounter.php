@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Tasks\Repositories\Support;
+namespace Domain\Tasks\Support;
 
 use App\Actors\Contracts\CurrentActor;
 use Domain\Tasks\Contracts\TaskProgressCounter as TaskProgressCounterContract;
@@ -39,9 +39,7 @@ final readonly class TaskProgressCounter implements TaskProgressCounterContract
     public function progressOfPlaced(array $ids): TaskProgress
     {
         $found = TaskResolver::collection($ids)->resolve();
-        $statuses = $found->pluck('status', 'id')->all();
-        $states = array_map(fn (TaskStatus $status) => $status->value, $statuses);
-        $countByState = array_count_values($states);
+        $countByState = $found->countBy(fn (Task $task) => $task->status->value)->all();
 
         return self::progressOfStates($countByState);
     }

@@ -31,8 +31,6 @@ use Domain\Tasks\Mcp\Resources\TaskResource;
 use Domain\Tasks\Middleware\RememberRefusedTaskStart;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Policies\TaskPolicy;
-use Domain\Tasks\Repositories\Support\TaskAssignmentProvider;
-use Domain\Tasks\Repositories\Support\TaskRecordProvider;
 use Domain\Tasks\Support\Mcp\HeldTasksOverview;
 use Domain\Tasks\Support\Skills\TasksSkill;
 use Domain\Tasks\Support\States\LogDueState;
@@ -42,9 +40,11 @@ use Domain\Tasks\Support\States\WorkOnTasksState;
 use Domain\Tasks\Support\Task\TaskReferenceRecognizer;
 use Domain\Tasks\Support\Task\TaskSearchAccess;
 use Domain\Tasks\Support\Task\TaskSearchProvider;
+use Domain\Tasks\Support\TaskAssignmentProvider;
 use Domain\Tasks\Support\TaskDraftBuilder;
 use Domain\Tasks\Support\TaskLogSearchAccess;
 use Domain\Tasks\Support\TaskLogSearchProvider;
+use Domain\Tasks\Support\TaskRecordProvider;
 
 final class TasksDomain extends Domain implements
     AssignableContributor,

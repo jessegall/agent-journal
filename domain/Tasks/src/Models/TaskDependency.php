@@ -24,7 +24,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read Collection<int, TaskDependencyHistory> $history
  * @property-read int|null $history_count
  * @property-read RecordMetadata $record_metadata
- * @property-read CarbonImmutable $skipped_at
+ * @property-read CarbonImmutable|null $skipped_at
  *
  * @mixin \Eloquent
  */
