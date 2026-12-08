@@ -8,7 +8,7 @@ use App\Accounts\AccountList;
 use App\Accounts\Data\AccountSummaryData;
 use App\Accounts\Data\SignInReceiptData;
 use App\Accounts\Models\Account;
-use App\Http\Attributes\Resolver;
+use App\Http\Attributes\ResolvedBy;
 use App\Http\Enums\PageData;
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\Navigation\Enums\Icon;
@@ -38,14 +38,14 @@ abstract class AccountsPageLayout extends ListPageLayout
 {
     public const string COMPONENT = 'accounts/Index';
 
-    #[Resolver(SignInReceiptResolver::class, invalidatedBy: [PageData::SignInReceipts])]
+    #[ResolvedBy(SignInReceiptResolver::class, invalidatedBy: [PageData::SignInReceipts])]
     public LiveProp|SignInReceiptData|null $signInReceipt;
 
     /**
      * The accounts page, with the request and the account list it reads.
      */
     public function __construct(
-        #[Resolver(AccountsBackResolver::class)]
+        #[ResolvedBy(AccountsBackResolver::class)]
         public readonly string|null $back,
         #[Hidden, FromContainer(AccountList::class)]
         public readonly AccountList $accounts,

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Pages\Tasks;
 
-use App\Http\Attributes\Resolver;
+use App\Http\Attributes\ResolvedBy;
 use App\Http\LiveEventList;
 use Domain\Tasks\Data\SelectedTaskLogData;
 use Domain\Tasks\Data\TaskLogsData;
@@ -26,16 +26,16 @@ final class TaskLogsPage extends TaskShowPageLayout
 {
     public const string ROUTE = 'tasks.logs';
 
-    #[Resolver(TaskLogsResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+    #[ResolvedBy(TaskLogsResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
     public LiveProp|TaskLogsData $logs;
 
     /**
      * @var ScrollProp<TaskStreamPageData>|TaskStreamPageData
      */
-    #[Resolver(OlderLogsResolver::class, scrollIdentity: 'id')]
+    #[ResolvedBy(OlderLogsResolver::class, scrollIdentity: 'id')]
     public ScrollProp|TaskStreamPageData $olderLogs;
 
-    #[Resolver(FoundLogResolver::class)]
+    #[ResolvedBy(FoundLogResolver::class)]
     public ClosureLazy|SelectedTaskLogData|null $foundLog;
 
     public static function key(): string

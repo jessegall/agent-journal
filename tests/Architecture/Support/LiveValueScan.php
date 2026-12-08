@@ -30,7 +30,7 @@ final readonly class LiveValueScan implements FileScan
 
     public function key(): string
     {
-        return 'live-values-4';
+        return 'live-values-6';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -126,7 +126,7 @@ final readonly class LiveValueScan implements FileScan
                     return true;
                 }
 
-                if ($name === 'Resolver' && array_any($attribute->args, self::isLiveArgument(...))) {
+                if ($name === 'ResolvedBy' && array_any($attribute->args, self::isLiveArgument(...))) {
                     return true;
                 }
             }

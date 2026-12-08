@@ -38,7 +38,7 @@ final readonly class ResolverNameScan implements FileScan
 
     public function key(): string
     {
-        return 'resolver-names-6';
+        return 'resolver-names-8';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -146,7 +146,7 @@ final readonly class ResolverNameScan implements FileScan
     private static function resolverClassOf(Attribute $attribute): string
     {
         $argument = $attribute->args[0]->value ?? null;
-        $isResolver = $attribute->name->getLast() === 'Resolver';
+        $isResolver = $attribute->name->getLast() === 'ResolvedBy';
 
         if (! $isResolver || ! $argument instanceof ClassConstFetch || ! $argument->class instanceof Name) {
             return '';

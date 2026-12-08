@@ -6,7 +6,7 @@ namespace Domain\Chat\Http\Pages\Chat;
 
 use App\Agents\Data\AgentToolCallDetailData;
 use App\Agents\Data\AgentToolCallsData;
-use App\Http\Attributes\Resolver;
+use App\Http\Attributes\ResolvedBy;
 use App\Http\Enums\PageData;
 use Domain\Chat\Http\Layouts\Chat\ChatChildPageLayout;
 use Domain\Chat\Http\Pages\Chat\Resolvers\AgentToolCallsResolver;
@@ -23,13 +23,13 @@ final class ChatActivityPage extends ChatChildPageLayout
 {
     public const string ROUTE = 'chat.agent-activity';
 
-    #[Resolver(AgentToolCallsResolver::class, invalidatedBy: [PageData::ToolCalls])]
+    #[ResolvedBy(AgentToolCallsResolver::class, invalidatedBy: [PageData::ToolCalls])]
     public LiveProp|AgentToolCallsData $activity;
 
     /**
      * The tool call a line opens, read only by the reload that opens it.
      */
-    #[Resolver(ToolCallResolver::class)]
+    #[ResolvedBy(ToolCallResolver::class)]
     public OptionalProp|AgentToolCallDetailData $toolCall;
 
     public static function key(): string

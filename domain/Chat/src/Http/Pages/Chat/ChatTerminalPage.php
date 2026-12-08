@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Chat;
 
-use App\Http\Attributes\Resolver;
+use App\Http\Attributes\ResolvedBy;
 use Domain\Chat\Data\AgentTerminalData;
 use Domain\Chat\Http\Layouts\Chat\ChatChildPageLayout;
 use Domain\Chat\Http\Pages\Chat\Resolvers\AgentTerminalResolver;
@@ -19,7 +19,7 @@ final class ChatTerminalPage extends ChatChildPageLayout
 {
     public const string ROUTE = 'chat.agent-terminal';
 
-    #[Resolver(AgentTerminalResolver::class)]
+    #[ResolvedBy(AgentTerminalResolver::class)]
     public ClosureLazy|AgentTerminalData $terminal;
 
     public static function key(): string

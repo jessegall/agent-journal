@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Pages\Plans;
 
-use App\Http\Attributes\Resolver;
+use App\Http\Attributes\ResolvedBy;
 use Domain\Plans\Data\PhaseTaskPageData;
 use Domain\Plans\Data\PlanOutlineData;
 use Domain\Plans\Data\PlanTasksTabData;
@@ -30,13 +30,13 @@ final class PlanTasksPage extends PlanShowPageLayout
 {
     public const string ROUTE = 'plans.plan';
 
-    #[Resolver(PlanTasksTabResolver::class)]
+    #[ResolvedBy(PlanTasksTabResolver::class)]
     public ClosureLazy|PlanTasksTabData $outline;
 
     /**
      * @var ScrollProp<PlanOutlineData>|PlanOutlineData
      */
-    #[Resolver(PhaseHeadingsResolver::class, scrollIdentity: 'number')]
+    #[ResolvedBy(PhaseHeadingsResolver::class, scrollIdentity: 'number')]
     public ScrollProp|PlanOutlineData $phaseHeadings;
 
     #[Hidden, FromContainer(PhaseTaskPageReader::class)]

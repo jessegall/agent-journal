@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Accounts;
 
-use App\Http\Attributes\Resolver;
+use App\Http\Attributes\ResolvedBy;
 use App\Http\Pages\Accounts\Resolvers\AccountRenewedResolver;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -16,7 +16,7 @@ final class AccountRenewalPage extends AccountsNewPage
 {
     public const string ROUTE = 'accounts.renewal';
 
-    #[Resolver(AccountRenewedResolver::class)]
+    #[ResolvedBy(AccountRenewedResolver::class)]
     public string $renewed;
 
     protected function selectedKey(): string

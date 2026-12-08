@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Share;
 
-use App\Http\Attributes\Resolver;
+use App\Http\Attributes\ResolvedBy;
 use App\Http\Layouts\Share\SharePageLayout;
 use App\Http\Pages\ChildPages\Contracts\ChildPage;
 use App\Http\Pages\Share\Resolvers\ShareDetailsResolver;
@@ -21,7 +21,7 @@ final class ShareDetailsPage extends SharePageLayout implements ChildPage
 {
     public const string ROUTE = 'sharing.share';
 
-    #[Resolver(ShareDetailsResolver::class)]
+    #[ResolvedBy(ShareDetailsResolver::class)]
     public ClosureLazy|ShareDetailsView $details;
 
     public static function key(): string

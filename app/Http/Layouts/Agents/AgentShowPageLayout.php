@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts\Agents;
 
-use App\Http\Attributes\Resolver;
+use App\Http\Attributes\ResolvedBy;
 use App\Http\Pages\Agents\Data\AgentPageTargetData;
 use App\Http\Pages\Agents\Data\AgentSheetData;
 use App\Http\Pages\Agents\Resolvers\AgentPageTargetResolver;
@@ -27,7 +27,7 @@ abstract class AgentShowPageLayout extends AgentsPageLayout implements ChildPage
     /**
      * The agent the page is about: its header, actions and tabs, loaded once and kept while its pages change.
      */
-    #[Resolver(AgentPageTargetResolver::class)]
+    #[ResolvedBy(AgentPageTargetResolver::class)]
     public ClosureLazy|AgentPageTargetData $target;
 
     #[Hidden, FromContainer(AgentsRequest::class)]

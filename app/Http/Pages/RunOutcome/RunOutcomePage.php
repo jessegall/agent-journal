@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\RunOutcome;
 
-use App\Http\Attributes\Resolver;
+use App\Http\Attributes\ResolvedBy;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\RunOutcome\Resolvers\OutcomeRunIdResolver;
 use App\Http\Pages\RunOutcome\Resolvers\RunOutcomeSummaryResolver;
@@ -25,9 +25,9 @@ final class RunOutcomePage extends PageObject
 
     public function __construct(
         #[Ulid]
-        #[Resolver(OutcomeRunIdResolver::class)]
+        #[ResolvedBy(OutcomeRunIdResolver::class)]
         public readonly string $runId,
-        #[Resolver(RunOutcomeSummaryResolver::class)]
+        #[ResolvedBy(RunOutcomeSummaryResolver::class)]
         public readonly ClosureLazy|RunOutcomeSummaryData|Optional $summary,
     ) {}
 

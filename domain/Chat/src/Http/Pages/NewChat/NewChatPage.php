@@ -7,7 +7,7 @@ namespace Domain\Chat\Http\Pages\NewChat;
 use App\Accounts\Data\AccountListData;
 use App\Accounts\Data\SignInReceiptData;
 use App\Agents\Resources\ProfileResource;
-use App\Http\Attributes\Resolver;
+use App\Http\Attributes\ResolvedBy;
 use App\Http\Enums\PageData;
 use App\Http\LiveEventList;
 use App\Http\Pages\Accounts\Resolvers\AccountAddFormResolver;
@@ -48,23 +48,23 @@ final class NewChatPage extends PageObject
      * @param  list<ProjectChoiceData>  $projectChoices
      */
     public function __construct(
-        #[DataCollectionOf(ProfileResource::class), Resolver(ProfilesResolver::class)]
+        #[DataCollectionOf(ProfileResource::class), ResolvedBy(ProfilesResolver::class)]
         public readonly ClosureLazy|Collection $profiles,
-        #[Resolver(DefaultProfileKeyResolver::class)]
+        #[ResolvedBy(DefaultProfileKeyResolver::class)]
         public readonly ClosureLazy|StartProfileKey $defaultProfileKey,
-        #[DataCollectionOf(ProjectChoiceData::class), Resolver(ProjectChoicesResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+        #[DataCollectionOf(ProjectChoiceData::class), ResolvedBy(ProjectChoicesResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
         public readonly LiveProp|array $projectChoices,
-        #[Ulid, Resolver(StartProjectIdResolver::class)]
+        #[Ulid, ResolvedBy(StartProjectIdResolver::class)]
         public readonly string|null $startProjectId,
-        #[Resolver(ChatWindowResolver::class, invalidatedBy: LiveEventList::AGENT_ACTIVITY)]
+        #[ResolvedBy(ChatWindowResolver::class, invalidatedBy: LiveEventList::AGENT_ACTIVITY)]
         public readonly LiveProp|ChatData $chat,
-        #[Resolver(SuggestedNameResolver::class)]
+        #[ResolvedBy(SuggestedNameResolver::class)]
         public readonly ClosureLazy|string $suggestedName,
         #[Hidden, FromContainer(ProjectDialogProvider::class)]
         public readonly ProjectDialogProvider $dialog,
-        #[Resolver(AccountAddFormResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+        #[ResolvedBy(AccountAddFormResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
         public readonly OptionalProp|AccountListData $addAccountForm,
-        #[Resolver(SignInReceiptResolver::class, invalidatedBy: [PageData::SignInReceipts])]
+        #[ResolvedBy(SignInReceiptResolver::class, invalidatedBy: [PageData::SignInReceipts])]
         public readonly LiveProp|SignInReceiptData|null $signInReceipt = null,
     ) {}
 

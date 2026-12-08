@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Skills;
 
-use App\Http\Attributes\Resolver;
+use App\Http\Attributes\ResolvedBy;
 use App\Http\Layouts\Skills\SkillsPageLayout;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use App\Http\Pages\Skills\Resolvers\SkillPageTargetResolver;
@@ -24,7 +24,7 @@ final class SkillShowPage extends SkillsPageLayout
 {
     public const string ROUTE = 'accounts.skill';
 
-    #[Resolver(SkillPageTargetResolver::class)]
+    #[ResolvedBy(SkillPageTargetResolver::class)]
     public ClosureLazy|SkillPageTargetData $target;
 
     #[Hidden, FromContainer(SkillsRequest::class)]

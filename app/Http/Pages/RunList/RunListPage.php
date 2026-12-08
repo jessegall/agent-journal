@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\RunList;
 
-use App\Http\Attributes\Resolver;
+use App\Http\Attributes\ResolvedBy;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\RunList\Resolvers\RunListItemsResolver;
 use App\Processes\Data\RunListItemData;
@@ -24,7 +24,7 @@ final class RunListPage extends PageObject
      * @param  ClosureLazy|list<RunListItemData>  $items
      */
     public function __construct(
-        #[DataCollectionOf(RunListItemData::class), Resolver(RunListItemsResolver::class)]
+        #[DataCollectionOf(RunListItemData::class), ResolvedBy(RunListItemsResolver::class)]
         public readonly ClosureLazy|array $items,
     ) {}
 

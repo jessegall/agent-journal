@@ -12,7 +12,7 @@ final class NoteListPage
     public function __construct(
         #[DataCollectionOf(NoteListItemData::class)]
         public array $records,
-        #[DataCollectionOf(NoteListItemData::class), Resolver(NotesResolver::class)]
+        #[DataCollectionOf(NoteListItemData::class), ResolvedBy(NotesResolver::class)]
         public array $noteItems,
         #[DataCollectionOf(NoteListItemData::class), Resolver(NoteListItemsResolver::class)]
         public array $items,

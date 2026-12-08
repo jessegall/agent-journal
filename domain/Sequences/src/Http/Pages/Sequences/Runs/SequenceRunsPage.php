@@ -7,7 +7,7 @@ namespace Domain\Sequences\Http\Pages\Sequences\Runs;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorVisibility;
 use App\Actors\Exceptions\InvalidActorText;
-use App\Http\Attributes\Resolver;
+use App\Http\Attributes\ResolvedBy;
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Concerns\MakesItemsOneByOne;
@@ -49,7 +49,7 @@ final class SequenceRunsPage extends ListPageLayout
     private const string FOLLOWER_PARAMETER = 'actor';
 
     public function __construct(
-        #[Resolver(SequenceRunItemResolver::class)]
+        #[ResolvedBy(SequenceRunItemResolver::class)]
         public readonly ClosureLazy|SequenceRunItem|Optional $run,
         #[Hidden, FromContainer(SequenceRunsRequest::class)]
         public readonly SequenceRunsRequest $request,

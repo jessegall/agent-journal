@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Pages\ScriptTemplates;
 
-use App\Http\Attributes\Resolver;
+use App\Http\Attributes\ResolvedBy;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use Domain\Scripts\Http\Layouts\ScriptTemplates\ScriptTemplatesPageLayout;
 use Domain\Scripts\Http\Requests\Scripts\ScriptTemplatePageRequest;
@@ -21,7 +21,7 @@ final class ScriptTemplateShowPage extends ScriptTemplatesPageLayout
 {
     public const string ROUTE = 'scripts.template';
 
-    #[Resolver(ScriptTemplatePageTargetResolver::class)]
+    #[ResolvedBy(ScriptTemplatePageTargetResolver::class)]
     public ClosureLazy|ScriptTemplatePageTargetData $target;
 
     #[Hidden, FromContainer(ScriptTemplatePageRequest::class)]

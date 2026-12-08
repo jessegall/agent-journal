@@ -40,7 +40,7 @@ final readonly class ResolverValueScan implements FileScan
 
     public function key(): string
     {
-        return 'resolver-values-3';
+        return 'resolver-values-5';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -134,7 +134,7 @@ final readonly class ResolverValueScan implements FileScan
     {
         foreach ($holder->attrGroups as $group) {
             foreach ($group->attrs as $attribute) {
-                if ($attribute->name->getLast() === 'Resolver') {
+                if ($attribute->name->getLast() === 'ResolvedBy') {
                     return true;
                 }
             }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\ShellRequests;
 
-use App\Http\Attributes\Resolver;
+use App\Http\Attributes\ResolvedBy;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\ShellRequests\Resolvers\ShellRequestBundlesResolver;
 use App\Http\Pages\ShellRequests\Resolvers\ShellRequestRuleItemsResolver;
@@ -33,17 +33,17 @@ final class ShellRequestsPage extends PageObject
      * @param  ClosureLazy|list<ClassificationRuleListItemData>  $ruleItems
      */
     public function __construct(
-        #[Resolver(ShellRequestSearchResolver::class)]
+        #[ResolvedBy(ShellRequestSearchResolver::class)]
         public readonly string|null $search,
-        #[Resolver(ShellRequestStatusResolver::class)]
+        #[ResolvedBy(ShellRequestStatusResolver::class)]
         public readonly ClosureLazy|RequestStatus|null $status,
-        #[Resolver(ShellRequestSortResolver::class)]
+        #[ResolvedBy(ShellRequestSortResolver::class)]
         public readonly ClosureLazy|RequestSort $sort,
-        #[Resolver(ShellRequestsResolver::class)]
+        #[ResolvedBy(ShellRequestsResolver::class)]
         public readonly ClosureLazy|RequestList $requests,
-        #[DataCollectionOf(ClassificationRuleListItemData::class), Resolver(ShellRequestRuleItemsResolver::class)]
+        #[DataCollectionOf(ClassificationRuleListItemData::class), ResolvedBy(ShellRequestRuleItemsResolver::class)]
         public readonly ClosureLazy|array $ruleItems,
-        #[Resolver(ShellRequestBundlesResolver::class)]
+        #[ResolvedBy(ShellRequestBundlesResolver::class)]
         public readonly ClosureLazy|BundleListSectionData $bundles,
     ) {}
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Layouts\Tasks;
 
-use App\Http\Attributes\Resolver;
+use App\Http\Attributes\ResolvedBy;
 use App\Http\Pages\ChildPages\Contracts\ChildPage;
 use App\Http\Pages\ChildPages\Contracts\TabPageProvider;
 use App\Http\Pages\ListPage\Data\PageComponentData;
@@ -24,7 +24,7 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  */
 abstract class TaskShowPageLayout extends TasksPageLayout implements ChildPage, TabPageProvider
 {
-    #[Resolver(TaskPageTargetResolver::class)]
+    #[ResolvedBy(TaskPageTargetResolver::class)]
     public ClosureLazy|TaskPageTargetData $target;
 
     #[Hidden, FromContainer(TaskRequest::class)]

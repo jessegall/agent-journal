@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Pages\Documents;
 
-use App\Http\Attributes\Resolver;
+use App\Http\Attributes\ResolvedBy;
 use Domain\Documents\Data\RecordInspection;
 use Domain\Documents\Http\Layouts\Documents\DocumentShowPageLayout;
 use Domain\Documents\Http\Pages\Documents\Resolvers\DocumentDetailsResolver;
@@ -19,7 +19,7 @@ final class DocumentDetailsPage extends DocumentShowPageLayout
 {
     public const string ROUTE = 'documents.document-details';
 
-    #[Resolver(DocumentDetailsResolver::class)]
+    #[ResolvedBy(DocumentDetailsResolver::class)]
     public ClosureLazy|RecordInspection $details;
 
     public static function key(): string

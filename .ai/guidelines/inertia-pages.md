@@ -11,10 +11,10 @@ node_modules, and this project's rule for pages.
   answers with a redirect back through `App\Http\Responses\PageActionResponder` (`back()`, `backWithNotice()`,
   `backWith()`), never with JSON; a refusal comes back as the page's errors. A flashed `notice` shows as a toast.
 - Declare on-demand data belonging to one page as an `OptionalProp|T` property on that page object, with
-  `#[Resolver(Reader::class)]`. The component reads it with `router.reload({ only: ["propName"], preserveErrors: true })`.
+  `#[ResolvedBy(Reader::class)]`. The component reads it with `router.reload({ only: ["propName"], preserveErrors: true })`.
   Use the generated loader descriptor through `@shared/loaders` for reads that must be callable from any page.
 - Have the controller render a `#[TypeScript]` page object. Declare the prop's generated type and use its
-  `#[Resolver(Reader::class)]` to resolve it. Use `ClosureLazy|T` for values included with the page,
+  `#[ResolvedBy(Reader::class)]` to resolve it. Use `ClosureLazy|T` for values included with the page,
   `OptionalProp|T` for values requested explicitly, and `DeferProp|T` for values fetched after the initial render.
   The server sends what is
   shown, texts and layout configuration included (see "Pages are configured by the backend"); the Vue page draws it,
@@ -29,7 +29,7 @@ node_modules, and this project's rule for pages.
 - Use `router.visit` when code navigates to a journal page and `router.reload({ only })` when it refreshes props.
   Keep location and history writes in the framework. Page code may read the current address.
 - Declare live data as a `LiveProp|T` page property with
-  `#[Resolver(Reader::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]`. Choose the event group that changes the value.
+  `#[ResolvedBy(Reader::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]`. Choose the event group that changes the value.
 - Configure Echo once with `configureEcho` when using Laravel's Vue Echo package and pass the built-in
   `echo()` transport to `createInertiaApp({ live: echo() })`. When the bootstrap already owns an Echo instance,
   give that instance to Inertia's Echo adapter. Inertia manages subscriptions and refreshes the affected props.

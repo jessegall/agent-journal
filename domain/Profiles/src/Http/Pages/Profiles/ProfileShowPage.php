@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Pages\Profiles;
 
-use App\Http\Attributes\Resolver;
+use App\Http\Attributes\ResolvedBy;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use Domain\Profiles\Data\ProfilePageTargetData;
 use Domain\Profiles\Data\ProfileSettingsEditorData;
@@ -41,16 +41,16 @@ final class ProfileShowPage extends ProfilesPageLayout
         get => Lazy::closure($this->pageTexts(...));
     }
 
-    #[Resolver(ProfilePageTargetResolver::class)]
+    #[ResolvedBy(ProfilePageTargetResolver::class)]
     public ClosureLazy|ProfilePageTargetData $target;
 
     #[Hidden, FromContainer(ProfilesRequest::class)]
     public ProfilesRequest $request;
 
-    #[Resolver(ProfileSkillsResolver::class)]
+    #[ResolvedBy(ProfileSkillsResolver::class)]
     public ClosureLazy|ProfileSkillList|Optional $skills;
 
-    #[Resolver(ProfileSettingsEditorResolver::class)]
+    #[ResolvedBy(ProfileSettingsEditorResolver::class)]
     public ClosureLazy|ProfileSettingsEditorData|Optional $editor;
 
     protected function slotComponent(): PageComponentData

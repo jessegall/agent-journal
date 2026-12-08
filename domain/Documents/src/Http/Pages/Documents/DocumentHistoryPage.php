@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Pages\Documents;
 
-use App\Http\Attributes\Resolver;
+use App\Http\Attributes\ResolvedBy;
 use Domain\Documents\Data\RevisionCard;
 use Domain\Documents\Http\Layouts\Documents\DocumentShowPageLayout;
 use Domain\Documents\Http\Pages\Documents\Resolvers\DocumentHistoryResolver;
@@ -23,7 +23,7 @@ final class DocumentHistoryPage extends DocumentShowPageLayout
     /**
      * @var ClosureLazy|list<RevisionCard>
      */
-    #[Resolver(DocumentHistoryResolver::class), DataCollectionOf(RevisionCard::class)]
+    #[ResolvedBy(DocumentHistoryResolver::class), DataCollectionOf(RevisionCard::class)]
     public ClosureLazy|array $history;
 
     public static function key(): string

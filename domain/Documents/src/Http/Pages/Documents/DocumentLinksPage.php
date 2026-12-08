@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Pages\Documents;
 
-use App\Http\Attributes\Resolver;
+use App\Http\Attributes\ResolvedBy;
 use Domain\Documents\Data\RecordLinksSectionData;
 use Domain\Documents\Http\Layouts\Documents\DocumentShowPageLayout;
 use Domain\Documents\Http\Pages\Documents\Resolvers\DocumentLinksResolver;
@@ -19,7 +19,7 @@ final class DocumentLinksPage extends DocumentShowPageLayout
 {
     public const string ROUTE = 'documents.document-links';
 
-    #[Resolver(DocumentLinksResolver::class)]
+    #[ResolvedBy(DocumentLinksResolver::class)]
     public ClosureLazy|RecordLinksSectionData $links;
 
     public static function key(): string

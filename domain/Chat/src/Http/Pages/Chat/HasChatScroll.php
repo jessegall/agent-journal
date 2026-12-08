@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Chat;
 
-use App\Http\Attributes\Resolver;
+use App\Http\Attributes\ResolvedBy;
 use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Data\AgentPageData;
 use Domain\Chat\Data\ChatScrollScopesData;
@@ -41,6 +41,6 @@ trait HasChatScroll
         get => $this->choiceProps->tabAgents();
     }
 
-    #[Resolver(ChatScrollScopesResolver::class)]
+    #[ResolvedBy(ChatScrollScopesResolver::class)]
     public ClosureLazy|ChatScrollScopesData $chatScrollScopes;
 }

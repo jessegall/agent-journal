@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\ShellRequest;
 
-use App\Http\Attributes\Resolver;
+use App\Http\Attributes\ResolvedBy;
 use App\Http\Pages\Data\RequestWindowData;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\ShellRequest\Resolvers\ShellRequestDetailResolver;
@@ -19,9 +19,9 @@ final class ShellRequestPage extends PageObject
     public const string COMPONENT = 'processes/ShellRequest';
 
     public function __construct(
-        #[Ulid, Resolver(ShellRequestIdResolver::class)]
+        #[Ulid, ResolvedBy(ShellRequestIdResolver::class)]
         public readonly string $requestId,
-        #[Resolver(ShellRequestDetailResolver::class)]
+        #[ResolvedBy(ShellRequestDetailResolver::class)]
         public readonly ClosureLazy|RequestWindowData $detail,
     ) {}
 

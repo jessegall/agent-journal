@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Pages\Revision;
 
-use App\Http\Attributes\Resolver;
+use App\Http\Attributes\ResolvedBy;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\ReaderPage\ReaderPage;
 use Domain\Documents\Data\RevisionView;
@@ -26,7 +26,7 @@ final class RevisionPage extends PageObject
 {
     public const string COMPONENT = 'documents/Revision';
 
-    #[Resolver(ReaderPageResolver::class)]
+    #[ResolvedBy(ReaderPageResolver::class)]
     public ClosureLazy|ReaderPage $reader;
 
     #[Computed]
@@ -45,9 +45,9 @@ final class RevisionPage extends PageObject
     }
 
     public function __construct(
-        #[Resolver(RevisionResolver::class)]
+        #[ResolvedBy(RevisionResolver::class)]
         public readonly ClosureLazy|RevisionView $revision,
-        #[Resolver(RevisionBodyHtmlResolver::class)]
+        #[ResolvedBy(RevisionBodyHtmlResolver::class)]
         public readonly string $bodyHtml,
         #[Hidden, FromContainer(RevisionPageRequest::class)]
         public readonly RevisionPageRequest $request,

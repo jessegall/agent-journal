@@ -6,21 +6,21 @@ namespace Tests\Fixtures\ResolverNames\Http\Pages;
 
 final class NotePage extends Data
 {
-    #[Resolver(NoteTextResolver::class)]
+    #[ResolvedBy(NoteTextResolver::class)]
     public NoteTextData $text;
 
-    #[Resolver(RecordsResolver::class)]
+    #[ResolvedBy(RecordsResolver::class)]
     public array $records;
 
-    #[Resolver(ChatNoteHistoryResolver::class)]
+    #[ResolvedBy(ChatNoteHistoryResolver::class)]
     public NoteHistoryData $history;
 
-    #[Resolver(SharedCountResolver::class)]
+    #[ResolvedBy(SharedCountResolver::class)]
     public int $count;
 }
 
 final class OtherNotePage extends Data
 {
-    #[Resolver(SharedCountResolver::class)]
+    #[ResolvedBy(SharedCountResolver::class)]
     public int $total;
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Layouts\Plans;
 
-use App\Http\Attributes\Resolver;
+use App\Http\Attributes\ResolvedBy;
 use App\Http\Pages\ChildPages\Contracts\ChildPage;
 use App\Http\Pages\ChildPages\Contracts\TabPageProvider;
 use App\Http\Pages\ListPage\Data\PageComponentData;
@@ -23,7 +23,7 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  */
 abstract class PlanShowPageLayout extends PlansPageLayout implements ChildPage, TabPageProvider
 {
-    #[Resolver(PlanPageTargetResolver::class)]
+    #[ResolvedBy(PlanPageTargetResolver::class)]
     public ClosureLazy|PlanPageTargetData $target;
 
     #[Hidden, FromContainer(PlanRequest::class)]

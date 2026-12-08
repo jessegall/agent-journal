@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Shares;
 
-use App\Http\Attributes\Resolver;
+use App\Http\Attributes\ResolvedBy;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Shares\Resolvers\ShareFiltersResolver;
 use App\Http\Pages\Shares\Resolvers\SharesResolver;
@@ -25,9 +25,9 @@ final class SharesPage extends PageObject
 
     /** @param ScrollProp<ShareList>|ShareList $shares */
     public function __construct(
-        #[Resolver(ShareFiltersResolver::class)]
+        #[ResolvedBy(ShareFiltersResolver::class)]
         public readonly ClosureLazy|ShareFiltersData $filters,
-        #[Resolver(SharesResolver::class, scrollIdentity: 'id')]
+        #[ResolvedBy(SharesResolver::class, scrollIdentity: 'id')]
         public readonly ScrollProp|ShareList $shares,
     ) {}
 

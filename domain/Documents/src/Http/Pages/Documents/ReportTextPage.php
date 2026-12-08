@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Pages\Documents;
 
-use App\Http\Attributes\Resolver;
+use App\Http\Attributes\ResolvedBy;
 use Domain\Comments\Data\CommentList;
 use Domain\Documents\Http\Layouts\Documents\ReportShowPageLayout;
 use Domain\Documents\Http\Pages\Documents\Data\ReportTextTabData;
@@ -22,11 +22,11 @@ final class ReportTextPage extends ReportShowPageLayout
 {
     public const string ROUTE = 'documents.report';
 
-    #[Resolver(ReportTextTabResolver::class)]
+    #[ResolvedBy(ReportTextTabResolver::class)]
     public ClosureLazy|ReportTextTabData $text;
 
     /** @var ScrollProp<CommentList>|CommentList */
-    #[Resolver(ReportCommentsResolver::class)]
+    #[ResolvedBy(ReportCommentsResolver::class)]
     public ScrollProp|CommentList $comments;
 
     public static function key(): string

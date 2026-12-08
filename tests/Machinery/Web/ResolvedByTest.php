@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Web;
 
-use App\Http\Attributes\Resolver;
+use App\Http\Attributes\ResolvedBy;
 use Inertia\AlwaysProp;
 use Inertia\DeferProp;
 use Inertia\LiveProp;
@@ -22,11 +22,11 @@ use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
 /**
- * The Resolver attribute wraps a property's value in the prop type its type names, and makes the resolver only when
+ * The ResolvedBy attribute wraps a property's value in the prop type its type names, and makes the resolver only when
  * that prop is sent; a property with no prop type gets the value at once.
  */
-#[TestsMachinery(Resolver::class)]
-final class ResolverPropsTest extends TestCase
+#[TestsMachinery(ResolvedBy::class)]
+final class ResolvedByTest extends TestCase
 {
     public function test_only_the_plain_property_resolves_when_the_page_is_made(): void
     {

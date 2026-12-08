@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Pages\Plans;
 
-use App\Http\Attributes\Resolver;
+use App\Http\Attributes\ResolvedBy;
 use Domain\Plans\Http\Layouts\Plans\PlanShowPageLayout;
 use Domain\Plans\Http\Pages\Plans\Resolvers\PlanGraphResolver;
 use Domain\Tasks\Data\TaskGraph;
@@ -19,7 +19,7 @@ final class PlanGraphPage extends PlanShowPageLayout
 {
     public const string ROUTE = 'plans.plan-graph';
 
-    #[Resolver(PlanGraphResolver::class)]
+    #[ResolvedBy(PlanGraphResolver::class)]
     public ClosureLazy|TaskGraph $graph;
 
     public static function key(): string

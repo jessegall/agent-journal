@@ -38,9 +38,9 @@ final class NoteTagsResolver extends Resolver
 final class NotePage
 {
     public function __construct(
-        #[Resolver(NoteTitleResolver::class)]
+        #[ResolvedBy(NoteTitleResolver::class)]
         public Lazy|string $title,
-        #[Resolver(NoteBodyResolver::class)]
+        #[ResolvedBy(NoteBodyResolver::class)]
         public InertiaLazy|string $body,
     ) {}
 }

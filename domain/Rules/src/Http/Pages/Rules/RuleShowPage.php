@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Http\Pages\Rules;
 
-use App\Http\Attributes\Resolver;
+use App\Http\Attributes\ResolvedBy;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
@@ -26,7 +26,7 @@ final class RuleShowPage extends RulesPageLayout
 {
     public const string ROUTE = 'rules.rule';
 
-    #[Resolver(RuleViewResolver::class)]
+    #[ResolvedBy(RuleViewResolver::class)]
     public ClosureLazy|RuleView|Optional $target;
 
     #[Hidden, FromContainer(RuleViewResolver::class)]

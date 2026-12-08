@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts\Share;
 
-use App\Http\Attributes\Resolver;
+use App\Http\Attributes\ResolvedBy;
 use App\Http\Pages\ChildPages\Contracts\TabPageProvider;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Resolvers\ShareResolver;
@@ -27,16 +27,16 @@ abstract class SharePageLayout extends PageObject implements TabPageProvider
 {
     public const string COMPONENT = 'sharing/Share';
 
-    #[Resolver(SharePageTargetResolver::class)]
+    #[ResolvedBy(SharePageTargetResolver::class)]
     public ClosureLazy|SharePageTargetData $target;
 
     #[Hidden, FromContainer(ShareResolver::class)]
     public ShareResolver $shareRecord;
 
-    #[Resolver(ShareControlsResolver::class)]
+    #[ResolvedBy(ShareControlsResolver::class)]
     public ClosureLazy|ShareControlsSectionData $controls;
 
-    #[Resolver(ShareRuntimeResolver::class)]
+    #[ResolvedBy(ShareRuntimeResolver::class)]
     public ClosureLazy|ShareRuntimeData $runtime;
 
     /**

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Home;
 
-use App\Http\Attributes\Resolver;
+use App\Http\Attributes\ResolvedBy;
 use App\Http\Pages\Home\Data\HomeFigureData;
 use App\Http\Pages\Home\Data\HomeNeedData;
 use App\Http\Pages\Home\Data\HomeUnreadData;
@@ -28,24 +28,24 @@ final class HomePage extends PageObject
 {
     public const string COMPONENT = 'home/Index';
 
-    #[Resolver(HomeHeadlineResolver::class)]
+    #[ResolvedBy(HomeHeadlineResolver::class)]
     public string $headline;
 
     /**
      * @var ClosureLazy|list<HomeNeedData>
      */
-    #[Resolver(HomeNeedsResolver::class)]
+    #[ResolvedBy(HomeNeedsResolver::class)]
     #[DataCollectionOf(HomeNeedData::class)]
     public ClosureLazy|array $needs;
 
     /**
      * @var ClosureLazy|list<HomeFigureData>
      */
-    #[Resolver(HomeFiguresResolver::class)]
+    #[ResolvedBy(HomeFiguresResolver::class)]
     #[DataCollectionOf(HomeFigureData::class)]
     public ClosureLazy|array $figures;
 
-    #[Resolver(HomeUnreadResolver::class)]
+    #[ResolvedBy(HomeUnreadResolver::class)]
     public ClosureLazy|HomeUnreadData|Optional $unread;
 
     /**

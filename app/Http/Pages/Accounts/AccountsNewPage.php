@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Accounts;
 
 use App\Accounts\Data\AccountListData;
-use App\Http\Attributes\Resolver;
+use App\Http\Attributes\ResolvedBy;
 use App\Http\Layouts\Accounts\AccountsPageLayout;
 use App\Http\LiveEventList;
 use App\Http\Pages\Accounts\Resolvers\AccountAddFormResolver;
@@ -21,7 +21,7 @@ class AccountsNewPage extends AccountsPageLayout
 {
     public const string ROUTE = 'accounts.new';
 
-    #[Resolver(AccountAddFormResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+    #[ResolvedBy(AccountAddFormResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
     public LiveProp|AccountListData $addForm;
 
     protected function slotComponent(): PageComponentData

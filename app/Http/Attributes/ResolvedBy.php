@@ -50,7 +50,7 @@ use Spatie\LaravelData\Support\Lazy\InertiaLazy;
  * @extends ResolverBase<mixed>
  */
 #[Attribute(Attribute::TARGET_PROPERTY)]
-final class Resolver extends ResolverBase implements InjectsPropertyValue
+final class ResolvedBy extends ResolverBase implements InjectsPropertyValue
 {
     /**
      * The Inertia props a property can be typed with; each takes the callable that works out its value first. The

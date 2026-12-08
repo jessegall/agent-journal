@@ -25,7 +25,7 @@ final readonly class ListItemScan implements FileScan
 {
     public function key(): string
     {
-        return 'list-items-1';
+        return 'list-items-3';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -51,7 +51,7 @@ final readonly class ListItemScan implements FileScan
                 $results[] = ['line' => $holder->getStartLine(), 'fault' => $fault];
             }
 
-            $resolver = self::classNamedBy($holder, 'Resolver');
+            $resolver = self::classNamedBy($holder, 'ResolvedBy');
 
             if ($resolver !== '' && ! str_ends_with($resolver, 'ItemsResolver')) {
                 $fault = "{$resolver} resolves list items: name it <subject>ItemsResolver";

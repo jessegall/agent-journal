@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Projects;
 
-use App\Http\Attributes\Resolver;
+use App\Http\Attributes\ResolvedBy;
 use App\Http\Layouts\Projects\ProjectsPageLayout;
 use App\Http\LiveEventList;
 use App\Http\Pages\ListPage\Data\PageComponentData;
@@ -23,7 +23,7 @@ final class ProjectShowPage extends ProjectsPageLayout
 {
     public const string ROUTE = 'connections.project';
 
-    #[Resolver(ProjectPageTargetResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
+    #[ResolvedBy(ProjectPageTargetResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
     public LiveProp|ProjectPageTargetData $target;
 
     #[Hidden, FromContainer(ProjectPageTargetResolver::class)]
