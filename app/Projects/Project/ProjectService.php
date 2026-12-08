@@ -9,10 +9,9 @@ use App\Projects\Dtos\ProjectMountConfiguration;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\ProjectFolder;
-use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Resolvers\Projects\ProjectResolver;
+use App\Resolvers\Projects\ReadyFolderResolver;
 use App\Sessions\Models\SessionProject;
-use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * The mounts a session's container starts with: each project it works in from its verified export, writable when its
@@ -21,11 +20,6 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class ProjectService
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ProjectFolderResolver $folder,
 
         // ----------[ Dependencies ]----------
 
@@ -57,7 +51,7 @@ final readonly class ProjectService
     private function mountsOfRecord(AgentSession $session, SessionProject $record): ProjectMountConfiguration
     {
         $refusal = ProjectFolderRefused::notReady($record->project_id);
-        $folder = $this->folder->readyForProject($record->project_id)->resolveOrThrow($refusal);
+        $folder = ReadyFolderResolver::of($record->project_id)->resolve()->getOrThrow($refusal);
 
         // The start is recorded from the folder first, so a checkout is made at that commit even when the folder moved
         // on since.

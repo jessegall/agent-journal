@@ -66,16 +66,6 @@ class ProjectFolderResolver extends ModelResolver
     }
 
     /**
-     * The project's folder, locked for the change; a project made otherwise has none, and asking for it fails.
-     *
-     * @return ScopedRecordSelection<ProjectFolder>
-     */
-    public static function forProject(string $projectId): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->forProject($projectId));
-    }
-
-    /**
      * The folder of the export, whichever project holds it.
      *
      * @return ScopedRecordSelection<ProjectFolder>
@@ -83,16 +73,6 @@ class ProjectFolderResolver extends ModelResolver
     public static function forExport(string $export): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofExport($export));
-    }
-
-    /**
-     * The project's folder an agent may read now: verified and ready; none while it prepares, failed or was removed.
-     *
-     * @return ScopedRecordSelection<ProjectFolder>
-     */
-    public static function readyForProject(string $projectId): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->forProject($projectId)->ready());
     }
 
     /**
