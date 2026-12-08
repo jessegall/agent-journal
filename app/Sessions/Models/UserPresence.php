@@ -66,6 +66,16 @@ final class UserPresence extends JournalModel
         $this->raise(new UserPresenceConfirmed($this->id));
     }
 
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the user's last heartbeat falls within the window before this moment.
+     */
+    public function isFreshAt(CarbonImmutable $observedAt, PresenceWindow $window): bool
+    {
+        return $this->last_heartbeat_at > $observedAt->subSeconds($window->presenceSeconds);
+    }
+
     // ----------[ Getters ]----------
 
     /**

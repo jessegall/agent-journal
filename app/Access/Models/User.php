@@ -26,6 +26,7 @@ use App\Sessions\Models\UserPresence;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Concerns\ParticipatesInMessages;
 use Carbon\CarbonImmutable;
+use PhpOption\Option;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -191,6 +192,16 @@ class User extends Authenticatable implements
     }
 
     // ----------[ Predicates ]----------
+
+    /**
+     * Whether the user's loaded presence is fresh at this moment.
+     */
+    public function isPresentAt(CarbonImmutable $observedAt, PresenceWindow $window): bool
+    {
+        return Option::fromValue($this->presence)->filter(
+            static fn (UserPresence $presence) => $presence->isFreshAt($observedAt, $window),
+        )->isDefined();
+    }
 
     public function isDisabled(): bool
     {
