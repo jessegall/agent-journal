@@ -6,7 +6,6 @@ namespace App\Providers;
 
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Dtos\PolicyDefinition;
-use App\Actors\Contracts\IdentityLinkService;
 use App\Agents\Enums\AccessType;
 use App\Http\Contracts\RecordHolderLabel;
 use App\Http\NoRecordHolderLabel;
@@ -18,7 +17,6 @@ use App\Records\Contracts\RecordProviderRegistration;
 use App\Records\Contracts\RecordRegistry as RecordRegistryContract;
 use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
 use App\Records\Policies\RecordLinkPolicy;
-use App\Records\RecordIdentityLinkService;
 use App\Records\RecordLinker;
 use App\Records\RecordSummaryRegistry;
 use App\Records\Support\RecordRegistry;
@@ -35,7 +33,6 @@ final class RecordsServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(RecordLinkerContract::class, RecordLinker::class);
-        $this->app->bind(IdentityLinkService::class, RecordIdentityLinkService::class);
         $this->app->bind(RecordProviderRegistration::class, RecordRegistry::class);
         $this->app->bind(RecordRegistryContract::class, RecordRegistry::class);
         $this->app->bind(RecordSummaryRegistryContract::class, RecordSummaryRegistry::class);

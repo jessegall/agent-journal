@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Domain\Documents\Tests\Commands;
 
 use App\Access\Exceptions\ActorNotAllowed;
-use App\Actors\Contracts\IdentityLinkService;
 use App\Bus\Contracts\CommandBus;
+use App\Records\Models\Link;
+use App\Resolvers\Records\TypedLinkResolver;
 use App\Support\Data\RecordIdentity;
 use Domain\Comments\Models\Comment;
 use Domain\Documents\Commands\AppendUpload\AppendUploadCommand;
@@ -151,13 +152,8 @@ final class CloseReportTest extends TestCase
         $this->assertSame($results, $report->body);
         $this->assertSame(AttentionStatus::Settled, $report->attention);
         $this->assertSame($reviewer->agent->id, $report->creator_id);
-        $links = $this->app->make(IdentityLinkService::class);
-        $this->assertSame([$source->id], array_column($links->linkedOfType($report, 'documents.document'), 'id'));
-
-        $this->assertSame(
-            [$reviewer->session->id],
-            array_column($links->linkedOfType($report, 'core.agents.agent-session'), 'id'),
-        );
+        $this->assertSame([$source->id], $this->linkedIds($report, 'documents.document'));
+        $this->assertSame([$reviewer->session->id], $this->linkedIds($report, 'core.agents.agent-session'));
 
         $reviewer->startRequest($this->app);
         $inspection = $this->app->make(ReportSource::class)->inspect($report->number);
@@ -168,5 +164,15 @@ final class CloseReportTest extends TestCase
     private function bus(): CommandBus
     {
         return $this->app->make(CommandBus::class);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function linkedIds(Report $report, string $type): array
+    {
+        $links = TypedLinkResolver::from($report, $type)->resolve();
+
+        return array_values($links->map(fn (Link $link) => $link->otherSideFrom($report)[1])->all());
     }
 }
