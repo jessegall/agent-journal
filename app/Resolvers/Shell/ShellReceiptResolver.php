@@ -81,32 +81,6 @@ class ShellReceiptResolver extends ModelResolver
     }
 
     /**
-     * The request keys of those receipts the current caller may read back, keyed by receipt id; another caller's
-     * receipts are left out.
-     *
-     * @param  list<string>  $ids
-     * @return ShellReceiptResolver<array<string, string>>
-     */
-    public static function readableKeysFor(array $ids): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readReadableKeysFor($query, $ids));
-    }
-
-    /**
-     * @param  JournalBuilder<ShellReceipt>  $query
-     * @param  list<string>  $ids
-     * @return array<string, string>
-     */
-    private static function readReadableKeysFor(JournalBuilder $query, array $ids): array
-    {
-        if (! self::hasRecordIds($ids)) {
-            return [];
-        }
-
-        return $query->whereKey($ids)->pluck('request_key', 'id')->all();
-    }
-
-    /**
      * The caller's receipt of the command under the key, read without a lock, if it has one.
      *
      * @return ShellReceiptResolver<ShellReceipt|null>
@@ -168,15 +142,5 @@ class ShellReceiptResolver extends ModelResolver
     public static function withRequestKey(string $requestKey): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withRequestKey($requestKey));
-    }
-
-    /**
-     * @param  array<array-key, mixed>  $ids
-     *
-     * @phpstan-assert-if-true !array{} $ids
-     */
-    private static function hasRecordIds(array $ids): bool
-    {
-        return $ids !== [];
     }
 }
