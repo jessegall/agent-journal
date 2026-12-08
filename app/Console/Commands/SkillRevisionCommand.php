@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Bus\ConsoleOwner;
+use App\Console\Concerns\AuthorsSkills;
 use App\Console\Concerns\NamesStoredSkill;
 use App\Console\Concerns\PrintsSkillRefusals;
+use App\Skills\Contracts\SkillCatalogue;
 use App\Skills\Data\SkillSection;
-use App\Skills\SkillAuthoringService;
 use Illuminate\Console\Command;
 
 /**
@@ -15,6 +17,7 @@ use Illuminate\Console\Command;
  */
 final class SkillRevisionCommand extends Command
 {
+    use AuthorsSkills;
     use NamesStoredSkill;
     use PrintsSkillRefusals;
 
@@ -22,17 +25,17 @@ final class SkillRevisionCommand extends Command
 
     protected $description = 'Show one revision of a stored skill';
 
-    public function handle(SkillAuthoringService $console): int
+    public function handle(ConsoleOwner $owner, SkillCatalogue $skills): int
     {
-        return $this->printRefusals($console, fn () => $this->printRevision($console));
+        return $this->printRefusals($owner, fn () => $this->printRevision($skills));
     }
 
     /**
      * @return non-empty-list<non-falsy-string>
      */
-    private function printRevision(SkillAuthoringService $console): array
+    private function printRevision(SkillCatalogue $skills): array
     {
-        $skill = $console->storedSkill($this->skillNumber());
+        $skill = $this->storedSkill($this->skillNumber(), $skills);
 
         $revision = $skill->revisions()->atRevision((int) $this->argument('revision'))->firstOrFail();
 

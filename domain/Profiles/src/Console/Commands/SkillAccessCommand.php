@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Console\Commands;
 
+use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\CommandBus;
 use App\Console\Concerns\PrintsSkillRefusals;
 use App\Sessions\Support\StartProfileKey;
 use App\Skills\Enums\SkillAccess;
-use App\Skills\SkillAuthoringService;
 use Domain\Profiles\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use Illuminate\Console\Command;
 
@@ -23,9 +23,9 @@ final class SkillAccessCommand extends Command
 
     protected $description = 'Set the access a profile has to a skill';
 
-    public function handle(SkillAuthoringService $console, CommandBus $commands): int
+    public function handle(ConsoleOwner $owner, CommandBus $commands): int
     {
-        return $this->printRefusals($console, fn (): mixed => $this->setAccess($commands));
+        return $this->printRefusals($owner, fn (): mixed => $this->setAccess($commands));
     }
 
     private function setAccess(CommandBus $commands): mixed

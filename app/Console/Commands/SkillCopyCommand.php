@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\CommandBus;
+use App\Console\Concerns\AuthorsSkills;
 use App\Console\Concerns\PrintsSkillRefusals;
 use App\Skills\Commands\CreateSkill\CreateSkillCommand;
-use App\Skills\SkillAuthoringService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
 
@@ -16,6 +17,7 @@ use Illuminate\Support\Str;
  */
 final class SkillCopyCommand extends Command
 {
+    use AuthorsSkills;
     use PrintsSkillRefusals;
 
     protected $signature = 'skill:copy {key : The skill to copy} {new-key : A new user- key}
@@ -23,15 +25,15 @@ final class SkillCopyCommand extends Command
 
     protected $description = 'Copy a skill into a new stored skill';
 
-    public function handle(SkillAuthoringService $console, CommandBus $commands): int
+    public function handle(ConsoleOwner $owner, CommandBus $commands): int
     {
         $requestId = (string) ($this->option('request-id') ?? Str::ulid());
         $this->line("Request id: {$requestId}");
 
-        return $this->printRefusals($console, fn (): mixed => $this->copySkill($console, $commands, $requestId));
+        return $this->printRefusals($owner, fn (): mixed => $this->copySkill($commands, $requestId));
     }
 
-    private function copySkill(SkillAuthoringService $console, CommandBus $commands, string $requestId): mixed
+    private function copySkill(CommandBus $commands, string $requestId): mixed
     {
         $revision = $commands->run(
             new CreateSkillCommand(
@@ -42,6 +44,6 @@ final class SkillCopyCommand extends Command
             ),
         )->get();
 
-        return $console->savedLines($revision);
+        return $this->savedLines($revision);
     }
 }

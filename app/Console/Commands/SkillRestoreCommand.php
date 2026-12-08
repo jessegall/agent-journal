@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\CommandBus;
+use App\Console\Concerns\AuthorsSkills;
 use App\Console\Concerns\NamesStoredSkill;
 use App\Console\Concerns\PrintsSkillRefusals;
 use App\Skills\Commands\ReviseSkill\ReviseSkillCommand;
-use App\Skills\SkillAuthoringService;
+use App\Skills\Contracts\SkillCatalogue;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
 
@@ -17,6 +19,7 @@ use Illuminate\Support\Str;
  */
 final class SkillRestoreCommand extends Command
 {
+    use AuthorsSkills;
     use NamesStoredSkill;
     use PrintsSkillRefusals;
 
@@ -24,17 +27,17 @@ final class SkillRestoreCommand extends Command
 
     protected $description = 'Restore an earlier revision of a stored skill';
 
-    public function handle(SkillAuthoringService $console, CommandBus $commands): int
+    public function handle(ConsoleOwner $owner, SkillCatalogue $skills, CommandBus $commands): int
     {
         $requestId = (string) ($this->option('request-id') ?? Str::ulid());
         $this->line("Request id: {$requestId}");
 
-        return $this->printRefusals($console, fn (): mixed => $this->restoreSkill($console, $commands, $requestId));
+        return $this->printRefusals($owner, fn (): mixed => $this->restoreSkill($skills, $commands, $requestId));
     }
 
-    private function restoreSkill(SkillAuthoringService $console, CommandBus $commands, string $requestId): mixed
+    private function restoreSkill(SkillCatalogue $skills, CommandBus $commands, string $requestId): mixed
     {
-        $skill = $console->storedSkill($this->skillNumber());
+        $skill = $this->storedSkill($this->skillNumber(), $skills);
 
         $revision = $commands->run(
             new ReviseSkillCommand(
@@ -46,6 +49,6 @@ final class SkillRestoreCommand extends Command
             ),
         )->get();
 
-        return $console->savedLines($revision);
+        return $this->savedLines($revision);
     }
 }

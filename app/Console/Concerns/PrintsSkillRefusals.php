@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Concerns;
 
+use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\CommandRefusal;
 use App\Skills\Exceptions\ContentMissing;
 use App\Skills\Exceptions\ContentTooLarge;
@@ -12,7 +13,6 @@ use App\Skills\Exceptions\SkillConditionInvalid;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\Exceptions\SkillKeyInvalid;
 use App\Skills\Exceptions\SkillMissing;
-use App\Skills\SkillAuthoringService;
 use App\Support\Exceptions\SkillPreviewRefused;
 use App\Support\Exceptions\UserActorRequired;
 use Closure;
@@ -28,10 +28,10 @@ trait PrintsSkillRefusals
     /**
      * @param  Closure(): list<string>  $work  the lines to print when it succeeds
      */
-    private function printRefusals(SkillAuthoringService $console, Closure $work): int
+    private function printRefusals(ConsoleOwner $owner, Closure $work): int
     {
         try {
-            foreach ($console->within($work) as $line) {
+            foreach ($owner->within($work) as $line) {
                 $this->line($line);
             }
         } catch (

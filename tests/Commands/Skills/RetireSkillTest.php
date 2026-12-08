@@ -66,7 +66,7 @@ final class RetireSkillTest extends TestCase
         );
         $this->assertCount(
             1,
-            array_values(Skill::query()->whereKey($created->skillId)->firstOrFail()->newestRevisions(10)->all()),
+            Skill::query()->whereKey($created->skillId)->firstOrFail()->revisions,
         );
     }
 

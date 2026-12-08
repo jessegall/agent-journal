@@ -19,17 +19,14 @@ use Tests\Architecture\Support\ModelQueryOwnershipScan;
 use Tests\Architecture\Support\NamedTypeScan;
 use Tests\Architecture\Support\QueryStartCheck;
 use Tests\Fixtures\SupportClassesReadNoRecords\NoteResolver;
-use Tests\Fixtures\SupportClassesReadNoRecords\NoteTitleLookup;
+use Tests\Fixtures\SupportClassesReadNoRecords\NoteTitleQuery;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * A class beside the models, the resolvers and the classes that act reads no records: it is handed values or models
- * and gives back a value, a yes or no or a refusal (a validator, a client of the outside, a parser, a registry, a
- * lock). It names no resolver and starts no model query; a read is a model's own method or its caller's. The classes
- * that act are command handlers, states, MCP tools, pages, jobs, console commands, controllers, listeners,
- * middleware and providers; a service is judged by ServicesTouchNoRecordsTest. It fails on every place it finds.
+ * A class beside the models, resolvers and the classes that act names no resolver and starts no model query: it is
+ * handed values or models and gives back a value, a yes or no, or a refusal. It fails on every place it finds.
  */
 #[TimeLimit(seconds: 45, reason: 'It parses every PHP file of the app and the domains.')]
 final class SupportClassesReadNoRecordsTest extends TestCase
@@ -56,11 +53,11 @@ final class SupportClassesReadNoRecordsTest extends TestCase
      */
     private const array ACTING_FOLDERS = ['\\Http\\Controllers\\', '\\Listeners\\', '\\Middleware\\'];
 
-    public function test_a_lookup_that_reads_a_note_is_found_and_a_validator_handed_one_is_not(): void
+    public function test_a_query_that_reads_a_note_is_found_and_a_validator_handed_one_is_not(): void
     {
         $found = self::findingsIn([base_path(self::FIXTURES)]);
 
-        $this->assertSame([self::resolverFindingOf(NoteTitleLookup::class, NoteResolver::class)], $found);
+        $this->assertSame([self::resolverFindingOf(NoteTitleQuery::class, NoteResolver::class)], $found);
     }
 
     public function test_no_support_class_reads_records(): void

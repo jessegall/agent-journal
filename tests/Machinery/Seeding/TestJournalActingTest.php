@@ -77,7 +77,7 @@ final class TestJournalActingTest extends TestCase
         );
     }
 
-    public function test_an_agent_acting_works_in_its_own_project(): void
+    public function test_an_agent_acting_works_in_the_project_it_belongs_to(): void
     {
         $this->journal->owner()->project('Shop')->agent('Cy', 'agent', 'Shop')->actAs('Cy');
 

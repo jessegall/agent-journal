@@ -26,9 +26,9 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Collection;
 
 /**
  * @property string $id
@@ -46,9 +46,9 @@ use Illuminate\Support\Collection;
  * @property-read int $next_revision_number
  * @property-read NumberGroup $numberGroup
  * @property-read RecordMetadata $record_metadata
- * @property-read \Illuminate\Database\Eloquent\Collection<int, SkillRequest> $requests
+ * @property-read Collection<int, SkillRequest> $requests
  * @property-read int|null $requests_count
- * @property-read \Illuminate\Database\Eloquent\Collection<int, SkillRevision> $revisions
+ * @property-read Collection<int, SkillRevision> $revisions
  * @property-read int|null $revisions_count
  * @property-read SkillKey $skill_key
  *
@@ -133,16 +133,6 @@ final class Skill extends JournalModel implements Numbered, RootModel
     public function asResource(): SkillResource
     {
         return SkillResource::from($this);
-    }
-
-    /**
-     * The newest revisions, newest first, at most this many.
-     *
-     * @return Collection<int, SkillRevision>
-     */
-    public function newestRevisions(int $limit): Collection
-    {
-        return $this->revisions()->newestRevisionFirst()->limit($limit)->get();
     }
 
     // ----------[ Accessors ]----------
@@ -289,5 +279,24 @@ final class Skill extends JournalModel implements Numbered, RootModel
     private function hasChangedRevision(int $latest, int $expectedRevision): bool
     {
         return $latest !== $expectedRevision;
+    }
+
+    /**
+     * Source, current revision, targets, availability and delivery, each on its own line.
+     *
+     * @return list<string>
+     */
+    public function statusLines(): array
+    {
+        $this->assertHasRevision();
+        $current = $this->currentRevision;
+
+        return [
+            'Source: stored',
+            "Current revision: {$current->revision}",
+            'Targets: '.$current->condition->toJson(JSON_UNESCAPED_SLASHES),
+            'Availability: '.($this->isRetired() ? 'retired' : 'available'),
+            'Delivery: not yet delivered to any agent',
+        ];
     }
 }

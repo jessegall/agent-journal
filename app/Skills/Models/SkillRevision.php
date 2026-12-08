@@ -197,17 +197,6 @@ final class SkillRevision extends JournalModel
     }
 
     /**
-     * The revisions newest first.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function newestRevisionFirst(Builder $query): void
-    {
-        $query->orderByDesc('revision');
-    }
-
-    /**
      * The skill the record belongs to.
      *
      * @return BelongsTo<Skill, $this>

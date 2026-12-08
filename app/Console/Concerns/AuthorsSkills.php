@@ -2,86 +2,46 @@
 
 declare(strict_types=1);
 
-namespace App\Skills;
+namespace App\Console\Concerns;
 
-use App\Bus\ConsoleOwner;
-use App\Bus\Exceptions\ConsoleOwnerMissing;
 use App\Models\Support\JournalBuilder;
 use App\Resolvers\Skills\SkillResolver;
 use App\Skills\Contracts\SkillCatalogue;
 use App\Skills\Data\SkillRevisionResult;
-use App\Skills\Data\SkillSection;
-use App\Skills\Data\SkillWriteReceipt;
 use App\Skills\Dtos\SectionDraft;
-use App\Skills\Dtos\SkillDraft;
 use App\Skills\Dtos\SkillKey;
-use App\Skills\Dtos\SkillRevisionRecord;
-use App\Skills\Dtos\SkillRevisionView;
 use App\Skills\Enums\SkillOrigin;
 use App\Skills\Exceptions\ShippedSkillReadOnly;
 use App\Skills\Exceptions\SkillConditionInvalid;
 use App\Skills\Exceptions\SkillMissing;
 use App\Skills\Models\Skill;
-use App\Skills\Models\SkillRevision;
 use App\Support\MarkdownText;
-use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Text\Data\Section;
-use Closure;
 use Illuminate\Support\Str;
 
 /**
- * What every skill authoring entry point shares, on the command line and over MCP: acting as the journal owner on
- * the command line, finding a stored skill by number or key,
- * turning a Markdown body and audience flags into a draft, and the plain lines a save prints.
+ * What the skill console commands share: finding a stored skill by number or key, turning a Markdown body and
+ * audience flags into a draft, and the lines a save prints.
  */
-final readonly class SkillAuthoringService
+trait AuthorsSkills
 {
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private SkillResolver $skill,
-
-        // ----------[ Dependencies ]----------
-
-        private ConsoleOwner $console,
-        private SkillCatalogue $skills,
-
-    ) {}
-
-    /**
-     * Runs the work as the configured owner, then gives back the actor held before.
-     *
-     * @template TResult
-     *
-     * @param  Closure(): TResult  $work
-     * @return TResult
-     *
-     * @throws ConsoleOwnerMissing
-     */
-    public function within(Closure $work): mixed
-    {
-        return $this->console->within(fn (): mixed => $work());
-    }
-
     /**
      * The stored skill a number or key names; a shipped key is refused with the offer to copy it.
      *
      * @throws ShippedSkillReadOnly
      * @throws SkillMissing
      */
-    public function storedSkill(string $numberOrKey): Skill
+    private function storedSkill(string $numberOrKey, SkillCatalogue $skills): Skill
     {
         if ($this->isSkillNumber($numberOrKey)) {
             $number = (int) $numberOrKey;
 
-            return $this->skill->numbered($number)->refusing(SkillMissing::forNumber($number))->one()->resolve();
+            return SkillResolver::numbered($number)->refusing(SkillMissing::forNumber($number))->one()->resolve();
         }
 
         $key = SkillKey::fromString($numberOrKey);
 
-        $stored = $this->skill->withScope(fn (JournalBuilder $query) => $query->withKey($key))
+        $stored = SkillResolver::withScope(fn (JournalBuilder $query) => $query->withKey($key))
             ->optional()
             ->resolve();
 
@@ -89,7 +49,7 @@ final readonly class SkillAuthoringService
             return $stored->get();
         }
 
-        $this->refuseUnstoredSkill($key);
+        $this->refuseUnstoredSkill($key, $skills);
     }
 
     /**
@@ -98,7 +58,7 @@ final readonly class SkillAuthoringService
      *
      * @return list<SectionDraft>
      */
-    public function sectionsOf(string $bodyOption): array
+    private function sectionsOf(string $bodyOption): array
     {
         $text = MarkdownText::body(self::bodyOf($bodyOption));
         $sections = array_filter($text->sections, fn (Section $section) => $section->level > 0);
@@ -126,7 +86,7 @@ final readonly class SkillAuthoringService
      *
      * @throws SkillConditionInvalid
      */
-    public function conditionOf(string|null $conditions, array $audience): string
+    private function conditionOf(string|null $conditions, array $audience): string
     {
         $named = array_filter($audience, fn (array $audienceMembers) => $audienceMembers !== []);
 
@@ -151,110 +111,15 @@ final readonly class SkillAuthoringService
      *
      * @return list<string>
      */
-    public function savedLines(SkillRevisionResult $revision): array
+    private function savedLines(SkillRevisionResult $revision): array
     {
         $skill = SkillResolver::one($revision->skillId)->resolve();
 
         return [
             "Skill {$revision->number} ({$skill->key}): revision {$revision->revision} saved;"
             .' publication pending.',
-            ...$this->statusLines($skill),
+            ...$skill->statusLines(),
         ];
-    }
-
-    /**
-     * What a write answers over MCP: the request id, the saved revision and the skill's status.
-     *
-     * @return array<string, mixed>
-     */
-    public function receipt(SkillRevisionResult $savedRevision, string $requestId): array
-    {
-        $skill = SkillResolver::one($savedRevision->skillId)->resolve();
-
-        return SkillWriteReceipt::from([
-            'requestId' => $requestId,
-            'skillId' => $savedRevision->skillId,
-            'number' => $savedRevision->number,
-            'key' => $skill->key,
-            'revision' => $savedRevision->revision,
-            'status' => $this->statusLines($skill),
-        ])->toArray();
-    }
-
-    /**
-     * Source, current revision, targets, availability and delivery, each on its own line.
-     *
-     * @return list<string>
-     */
-    public function statusLines(Skill $skill): array
-    {
-        $skill->assertHasRevision();
-        $current = $skill->currentRevision;
-
-        return [
-            'Source: stored',
-            "Current revision: {$current->revision}",
-            'Targets: '.json_encode($current->condition, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES),
-            'Availability: '.($skill->isRetired() ? 'retired' : 'available'),
-            'Delivery: not yet delivered to any agent',
-        ];
-    }
-
-    /**
-     * The current revision of a stored skill as a draft, the starting point of an edit.
-     */
-    public function currentDraft(Skill $skill): SkillDraft
-    {
-        $skill->assertHasRevision();
-        $current = $skill->currentRevision;
-
-        return $current->draft;
-    }
-
-    /**
-     * One numbered revision of a stored skill, as a reader shows it.
-     */
-    public function revisionView(Skill $skill, int $number): SkillRevisionView
-    {
-        $revision = $skill->revisions()->atRevision($number)->firstOrFail();
-
-        return SkillRevisionView::from([
-            'revision' => $revision->revision,
-            'name' => $revision->name,
-            'description' => $revision->description,
-            'condition' => $revision->condition,
-            'sections' => array_map(
-                fn (SkillSection $section) => [
-                    'key' => $section->key,
-                    'heading' => $section->heading,
-                    'markdown' => $section->storedText(),
-                ],
-                $revision->sections->items(),
-            ),
-        ]);
-    }
-
-    /**
-     * The latest revisions of a stored skill, newest first, as a history shows them.
-     *
-     * @return array<int, SkillRevisionRecord>
-     */
-    public function historyRecords(Skill $skill, int $limit): array
-    {
-        $history = $skill->newestRevisions($limit);
-
-        return $history->map(self::recordOf(...))->values()->all();
-    }
-
-    private static function recordOf(SkillRevision $revision): SkillRevisionRecord
-    {
-        return new SkillRevisionRecord(
-            revision: $revision->revision,
-            name: $revision->name,
-            author: "{$revision->author_type}:{$revision->author_id}",
-            copiedFrom: $revision->source_key,
-            savedAt: $revision->created_at,
-        );
     }
 
     /**
@@ -293,7 +158,9 @@ final readonly class SkillAuthoringService
         return array_values($drafts);
     }
 
-    /** @param array<string, list<string>> $audience */
+    /**
+     * @param  array<string, list<string>>  $audience
+     */
     private function assertAudienceHasValues(array $audience): void
     {
         foreach ($audience as $type => $audienceMembers) {
@@ -303,13 +170,17 @@ final readonly class SkillAuthoringService
         }
     }
 
-    /** @param list<string> $members */
+    /**
+     * @param  list<string>  $members
+     */
     private function hasBlankAudienceMember(array $members): bool
     {
         return in_array('', $members, true);
     }
 
-    /** @param array<string, list<string>> $named */
+    /**
+     * @param  array<string, list<string>>  $named
+     */
     private function encodedAudience(array $named): string
     {
         $children = [];
@@ -334,16 +205,18 @@ final readonly class SkillAuthoringService
         );
     }
 
-    private function refuseUnstoredSkill(SkillKey $key): never
+    private function refuseUnstoredSkill(SkillKey $key, SkillCatalogue $skills): never
     {
-        if ($this->skills->find($key)->origin === SkillOrigin::Shipped) {
+        if ($skills->find($key)->origin === SkillOrigin::Shipped) {
             throw ShippedSkillReadOnly::for($key->key);
         }
 
         throw SkillMissing::for($key);
     }
 
-    /** @phpstan-assert-if-true !array{} $headings */
+    /**
+     * @phpstan-assert-if-true !array{} $headings
+     */
     private function hasHeadings(mixed $headings): bool
     {
         return $headings !== [];

@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\CommandBus;
+use App\Console\Concerns\AuthorsSkills;
 use App\Console\Concerns\NamesStoredSkill;
 use App\Console\Concerns\PrintsSkillRefusals;
 use App\Console\Concerns\ReadsAudienceOptions;
 use App\Skills\Commands\ReviseSkill\ReviseSkillCommand;
+use App\Skills\Contracts\SkillCatalogue;
 use App\Skills\Dtos\SectionDraft;
 use App\Skills\Dtos\SkillDraft;
-use App\Skills\SkillAuthoringService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
 
@@ -20,6 +22,7 @@ use Illuminate\Support\Str;
  */
 final class SkillEditCommand extends Command
 {
+    use AuthorsSkills;
     use NamesStoredSkill;
     use PrintsSkillRefusals;
     use ReadsAudienceOptions;
@@ -28,45 +31,45 @@ final class SkillEditCommand extends Command
 
     protected $description = 'Save a new revision of a stored skill';
 
-    public function handle(SkillAuthoringService $console, CommandBus $commands): int
+    public function handle(ConsoleOwner $owner, SkillCatalogue $skills, CommandBus $commands): int
     {
         $requestId = (string) ($this->option('request-id') ?? Str::ulid());
         $this->line("Request id: {$requestId}");
 
-        return $this->printRefusals($console, fn (): mixed => $this->editSkill($console, $commands, $requestId));
+        return $this->printRefusals($owner, fn (): mixed => $this->editSkill($skills, $commands, $requestId));
     }
 
     /**
      * @return list<SectionDraft>
      */
-    private function draftSections(string|null $body, SkillDraft $current, SkillAuthoringService $console): array
+    private function draftSections(string|null $body, SkillDraft $current): array
     {
         if ($body === null) {
             return $current->sections;
         }
 
-        return $console->sectionsOf($body);
+        return $this->sectionsOf($body);
     }
 
-    private function draftCondition(SkillAuthoringService $console, SkillDraft $current): string
+    private function draftCondition(SkillDraft $current): string
     {
         if (! $this->hasAudienceOptions()) {
             return $current->condition;
         }
 
-        return $console->conditionOf($this->conditionsOption(), $this->audience());
+        return $this->conditionOf($this->conditionsOption(), $this->audience());
     }
 
-    private function editSkill(SkillAuthoringService $console, CommandBus $commands, string $requestId): mixed
+    private function editSkill(SkillCatalogue $skills, CommandBus $commands, string $requestId): mixed
     {
-        $skill = $console->storedSkill($this->skillNumber());
+        $skill = $this->storedSkill($this->skillNumber(), $skills);
         $skill->assertHasRevision();
         $current = $skill->currentRevision->draft;
 
         $body = $this->bodyOption();
-        $draftSections = $this->draftSections($body, $current, $console);
+        $draftSections = $this->draftSections($body, $current);
 
-        $draftCondition = $this->draftCondition($console, $current);
+        $draftCondition = $this->draftCondition($current);
 
         $draft = new SkillDraft(
             (string) ($this->option('name') ?? $current->name),
@@ -79,6 +82,6 @@ final class SkillEditCommand extends Command
             new ReviseSkillCommand($requestId, $skill->id, (int) $this->option('expected-revision'), $draft),
         )->get();
 
-        return $console->savedLines($revision);
+        return $this->savedLines($revision);
     }
 }

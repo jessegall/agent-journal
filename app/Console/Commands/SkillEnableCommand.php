@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\CommandBus;
 use App\Console\Concerns\PrintsSkillRefusals;
 use App\Skills\Commands\SwitchSkill\SwitchSkillCommand;
 use App\Skills\Enums\SkillSwitch;
-use App\Skills\SkillAuthoringService;
 use Illuminate\Console\Command;
 
 /**
@@ -22,9 +22,9 @@ final class SkillEnableCommand extends Command
 
     protected $description = 'Switch a skill on again';
 
-    public function handle(SkillAuthoringService $console, CommandBus $commands): int
+    public function handle(ConsoleOwner $owner, CommandBus $commands): int
     {
-        return $this->printRefusals($console, fn (): mixed => $this->enableSkill($commands));
+        return $this->printRefusals($owner, fn (): mixed => $this->enableSkill($commands));
     }
 
     private function enableSkill(CommandBus $commands): mixed

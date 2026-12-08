@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\CommandBus;
+use App\Console\Concerns\AuthorsSkills;
 use App\Console\Concerns\PrintsSkillRefusals;
 use App\Console\Concerns\ReadsAudienceOptions;
 use App\Skills\Commands\CreateSkill\CreateSkillCommand;
 use App\Skills\Dtos\SkillDraft;
-use App\Skills\SkillAuthoringService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
 
@@ -19,6 +20,7 @@ use Illuminate\Support\Str;
  */
 final class SkillMakeCommand extends Command
 {
+    use AuthorsSkills;
     use PrintsSkillRefusals;
     use ReadsAudienceOptions;
 
@@ -26,25 +28,25 @@ final class SkillMakeCommand extends Command
 
     protected $description = 'Store a new skill';
 
-    public function handle(SkillAuthoringService $console, CommandBus $commands): int
+    public function handle(ConsoleOwner $owner, CommandBus $commands): int
     {
         $requestId = (string) ($this->option('request-id') ?? Str::ulid());
         $this->line("Request id: {$requestId}");
 
-        return $this->printRefusals($console, fn (): mixed => $this->makeSkill($console, $commands, $requestId));
+        return $this->printRefusals($owner, fn (): mixed => $this->makeSkill($commands, $requestId));
     }
 
-    private function makeSkill(SkillAuthoringService $console, CommandBus $commands, string $requestId): mixed
+    private function makeSkill(CommandBus $commands, string $requestId): mixed
     {
         $key = (string) $this->argument('key');
 
         $name = (string) ($this->option('name') ?? $key);
         $description = (string) $this->option('description');
-        $sections = $console->sectionsOf($this->bodyOption() ?? '-');
-        $condition = $console->conditionOf($this->conditionsOption(), $this->audience());
+        $sections = $this->sectionsOf($this->bodyOption() ?? '-');
+        $condition = $this->conditionOf($this->conditionsOption(), $this->audience());
         $draft = new SkillDraft($name, $description, $sections, $condition);
 
-        return $console->savedLines(
+        return $this->savedLines(
             $commands->run(new CreateSkillCommand($requestId, $key, $draft))->get(),
         );
     }

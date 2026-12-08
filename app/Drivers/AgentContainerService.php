@@ -434,10 +434,10 @@ final readonly class AgentContainerService
         AgentSession $session,
         SessionTurn $turn,
     ): Container {
-        $isOwnContainer = $found->hasLabel(self::TURN_LABEL, $turn->id)
+        $isTurnContainer = $found->hasLabel(self::TURN_LABEL, $turn->id)
             && $found->hasLabel(self::SESSION_LABEL, $session->id);
 
-        if (! $isOwnContainer) {
+        if (! $isTurnContainer) {
             throw StartRefused::foreignContainer($turn->container_name);
         }
 
