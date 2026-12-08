@@ -8,7 +8,7 @@ use App\Sessions\Support\StartProfileKey;
 use App\Skills\Enums\SkillAccess;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileRevision;
-use Domain\Profiles\Resolvers\ProfileResolver;
+use Domain\Profiles\Resolvers\KeyedProfileResolver;
 use Illuminate\Console\Command;
 
 /**
@@ -22,7 +22,7 @@ final class ProfileShowCommand extends Command
 
     public function handle(): int
     {
-        $profile = ProfileResolver::byKey(StartProfileKey::fromString((string) $this->argument('key')))->one()->resolve();
+        $profile = KeyedProfileResolver::withKey(StartProfileKey::fromString((string) $this->argument('key')))->resolve();
 
         $revision = $this->revision($profile);
 

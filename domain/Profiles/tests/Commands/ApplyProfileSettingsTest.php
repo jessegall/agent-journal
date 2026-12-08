@@ -13,8 +13,8 @@ use Domain\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
 use Domain\Profiles\Commands\SaveProfileSettingsDraft\SaveProfileSettingsDraftCommand;
 use Domain\Profiles\Data\ProfileSettingsData;
 use Domain\Profiles\Dtos\DraftReplacement;
+use Domain\Profiles\Resolvers\KeyedProfileResolver;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
-use Domain\Profiles\Resolvers\ProfileResolver;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -29,7 +29,7 @@ final class ApplyProfileSettingsTest extends TestCase
     {
         $this->journal->owner()->installProfiles();
         $key = StartProfileKey::fromString('agent');
-        $current = ProfileResolver::byKey($key)->one()->resolve()->currentRevision;
+        $current = KeyedProfileResolver::withKey($key)->resolve()->currentRevision;
         $working = 'CHECK-NOT-A-VALID-SCRIPT';
         $this->journal->asOwner(new EditScriptDraftCommand($key, new DraftReplacement(0, 0, '', $working)));
         $settings = ProfileSettingsData::from([
@@ -47,7 +47,7 @@ final class ApplyProfileSettingsTest extends TestCase
 
         $this->journal->asOwner(new ApplyProfileSettingsCommand($key, $version, $current->revision));
 
-        $profile = ProfileResolver::byKey($key)->one()->resolve();
+        $profile = KeyedProfileResolver::withKey($key)->resolve();
         $this->assertSame('Writer', $profile->label);
         $active = $profile->currentRevision;
         $this->assertEquals($current->script_source, $active->script_source);

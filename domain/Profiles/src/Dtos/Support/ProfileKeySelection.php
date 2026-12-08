@@ -1,0 +1,15 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Profiles\Dtos\Support;
+
+use App\Sessions\Support\StartProfileKey;
+
+/**
+ * The profile a caller asks for, by its key.
+ */
+final readonly class ProfileKeySelection
+{
+    public function __construct(public StartProfileKey $profile) {}
+}

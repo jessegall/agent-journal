@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Profiles\Resolvers;
 
 use App\Models\Support\JournalBuilder;
-use App\Sessions\Exceptions\ProfileMissing;
 use App\Sessions\Support\StartProfileKey;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
@@ -64,17 +63,6 @@ class ProfileResolver extends ModelResolver
     public static function collection(string ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
-
-    /**
-     * The profile with this key, retired or not, locked until the transaction ends.
-     *
-     * @return ScopedRecordSelection<Profile>
-     */
-    public static function byKey(StartProfileKey $key): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->withKey($key))
-            ->refusing(ProfileMissing::for($key));
     }
 
     /**

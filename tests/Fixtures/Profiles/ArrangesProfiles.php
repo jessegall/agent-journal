@@ -23,6 +23,7 @@ use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileDraft;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
+use Domain\Profiles\Resolvers\KeyedProfileResolver;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Profiles\Support\ProfileProposal;
 use Domain\Scripts\Data\ScriptSource;
@@ -149,7 +150,7 @@ trait ArrangesProfiles
 
     public function profileCalled(StartProfileKey $key): Profile
     {
-        return ProfileResolver::byKey($key)->one()->resolve();
+        return KeyedProfileResolver::withKey($key)->resolve();
     }
 
     public function profileDraftOf(StartProfileKey $key): ProfileDraft

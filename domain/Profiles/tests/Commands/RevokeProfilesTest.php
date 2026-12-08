@@ -7,7 +7,7 @@ namespace Domain\Profiles\Tests\Commands;
 use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
 use Domain\Profiles\Models\ProfileRevisionRetirement;
-use Domain\Profiles\Resolvers\ProfileResolver;
+use Domain\Profiles\Resolvers\KeyedProfileResolver;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -34,8 +34,8 @@ final class RevokeProfilesTest extends TestCase
         $this->assertSame(
             [true, false],
             [
-                ProfileResolver::byKey(StartProfileKey::fromString('agent'))->one()->resolve()->isRevisionRetired($current),
-                ProfileResolver::byKey(StartProfileKey::fromString('agent'))->one()->resolve()->isRevisionRetired($current - 1),
+                KeyedProfileResolver::withKey(StartProfileKey::fromString('agent'))->resolve()->isRevisionRetired($current),
+                KeyedProfileResolver::withKey(StartProfileKey::fromString('agent'))->resolve()->isRevisionRetired($current - 1),
             ],
         );
     }

@@ -17,8 +17,8 @@ use App\Support\Resolver\Attributes\Resolver;
 use Domain\Profiles\Contracts\ProfileScriptReader;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileRevision;
+use Domain\Profiles\Resolvers\KeyedProfileResolver;
 use Domain\Profiles\Resolvers\ProfileResolver;
-use Domain\Profiles\Resolvers\Scopes\ProfileKeyScope;
 use Domain\Scripts\Dtos\CompiledSource;
 use Illuminate\Support\Collection;
 
@@ -80,7 +80,7 @@ final readonly class StoredAgentProfileReader implements AgentProfileReader, Pro
 
     public function isRevisionRetired(StartProfileKey $key, int $revision): bool
     {
-        $profile = $this->profile->byKey($key)->one()->resolve();
+        $profile = KeyedProfileResolver::withKey($key)->resolve();
 
         return $profile->isRevisionRetired($revision);
     }
@@ -93,7 +93,7 @@ final readonly class StoredAgentProfileReader implements AgentProfileReader, Pro
     /** @return array<string, SkillAccess> */
     public function skillAccesses(StartProfileKey $key): array
     {
-        $profile = $this->profile->byKey($key)->one()->resolve();
+        $profile = KeyedProfileResolver::withKey($key)->resolve();
 
         return $profile->skillAccessByKey();
     }
@@ -147,7 +147,7 @@ final readonly class StoredAgentProfileReader implements AgentProfileReader, Pro
      */
     private function revisionAt(StartProfileKey $key, int $revision): ProfileRevision
     {
-        $profile = $this->profile->withScope(new ProfileKeyScope($key))->one()->resolve();
+        $profile = KeyedProfileResolver::withKey($key)->resolve();
 
         return $profile->revisions()->atRevision($revision)->firstOrFail();
     }
@@ -157,7 +157,7 @@ final readonly class StoredAgentProfileReader implements AgentProfileReader, Pro
      */
     private function admitted(StartProfileKey $key): Profile
     {
-        $profile = $this->profile->withScope(new ProfileKeyScope($key))->one()->resolve();
+        $profile = KeyedProfileResolver::withKey($key)->resolve();
 
         if ($profile->isRetired()) {
             throw ProfileRetired::for($key);

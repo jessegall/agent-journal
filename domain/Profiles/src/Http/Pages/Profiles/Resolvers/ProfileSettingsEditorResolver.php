@@ -9,7 +9,7 @@ use App\Http\Pages\PageDataResolver;
 use Domain\Profiles\Data\ProfileSettingsEditorData;
 use Domain\Profiles\Http\Requests\ProfilesRequest;
 use Domain\Profiles\Models\Profile;
-use Domain\Profiles\Resolvers\ProfileResolver;
+use Domain\Profiles\Resolvers\KeyedProfileResolver;
 use Domain\Profiles\Support\ProfileSettingsService;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Auth\Access\Gate;
@@ -34,7 +34,7 @@ final class ProfileSettingsEditorResolver extends PageDataResolver
         }
 
         $key = $this->request->targetProfileKey()->start;
-        $profile = ProfileResolver::byKey($key)->one()->resolve();
+        $profile = KeyedProfileResolver::withKey($key)->resolve();
 
         if ($profile->isRetired()) {
             return Optional::create();

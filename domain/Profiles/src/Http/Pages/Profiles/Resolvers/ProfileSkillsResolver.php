@@ -11,7 +11,7 @@ use Domain\Profiles\Data\GivenSkill;
 use Domain\Profiles\Data\ProfileSkillList;
 use Domain\Profiles\Http\Requests\ProfilesRequest;
 use Domain\Profiles\Models\Profile;
-use Domain\Profiles\Resolvers\ProfileResolver;
+use Domain\Profiles\Resolvers\KeyedProfileResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -30,7 +30,7 @@ final class ProfileSkillsResolver extends PageDataResolver
     protected function resolveValue(): ProfileSkillList
     {
         $key = $this->request->targetProfileKey()->start;
-        $profile = ProfileResolver::byKey($key)->one()->resolve();
+        $profile = KeyedProfileResolver::withKey($key)->resolve();
         $accesses = $profile->skillAccessByKey();
         $given = [];
         $addable = [];

@@ -11,7 +11,7 @@ use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\ApplyProfileProposal\ApplyProfileProposalCommand;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileRevision;
-use Domain\Profiles\Resolvers\ProfileResolver;
+use Domain\Profiles\Resolvers\KeyedProfileResolver;
 use Domain\Profiles\Support\ProfileProposal;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -84,7 +84,7 @@ final class ApplyProfileProposalTest extends TestCase
 
     private function authorizationOf(StartProfileKey $key): SessionAuthorization
     {
-        $profile = ProfileResolver::byKey($key)->one()->resolve();
+        $profile = KeyedProfileResolver::withKey($key)->resolve();
 
         return $profile->currentRevision->authorization;
     }

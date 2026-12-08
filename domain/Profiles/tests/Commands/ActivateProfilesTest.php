@@ -10,7 +10,7 @@ use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileRevision;
-use Domain\Profiles\Resolvers\ProfileResolver;
+use Domain\Profiles\Resolvers\KeyedProfileResolver;
 use Domain\Profiles\Support\ProfileProposal;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -38,7 +38,7 @@ final class ActivateProfilesTest extends TestCase
         $proposal = $this->proposal(['can_dispatch_subagents' => false]);
         $activation = $this->journal->asOwner(new ActivateProfilesCommand($proposal))->get();
 
-        $scribe = ProfileResolver::byKey(StartProfileKey::fromString('scribe'))->one()->resolve();
+        $scribe = KeyedProfileResolver::withKey(StartProfileKey::fromString('scribe'))->resolve();
         $this->assertNotSame('', $activation->configurationDigest);
         $this->assertSame(1, $scribe->currentRevision->revision);
     }

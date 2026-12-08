@@ -10,7 +10,7 @@ use App\Skills\Enums\SkillAccess;
 use App\Skills\Exceptions\SkillAlwaysOn;
 use Domain\Profiles\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use Domain\Profiles\Models\Profile;
-use Domain\Profiles\Resolvers\ProfileResolver;
+use Domain\Profiles\Resolvers\KeyedProfileResolver;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -89,7 +89,7 @@ final class SetProfileSkillAccessTest extends TestCase
      */
     private function accessesOfMainAgent(): array
     {
-        return ProfileResolver::byKey(StartProfileKey::fromString('agent'))->one()->resolve()->skillAccessByKey();
+        return KeyedProfileResolver::withKey(StartProfileKey::fromString('agent'))->resolve()->skillAccessByKey();
     }
 
     protected static function bootedDomains(): array

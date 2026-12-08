@@ -11,7 +11,7 @@ use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Data\ProfilePageTargetData;
 use Domain\Profiles\Http\Requests\ProfilesRequest;
 use Domain\Profiles\Models\Profile;
-use Domain\Profiles\Resolvers\ProfileResolver;
+use Domain\Profiles\Resolvers\KeyedProfileResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -31,7 +31,7 @@ final class ProfilePageTargetResolver extends PageDataResolver
     protected function resolveValue(): ProfilePageTargetData
     {
         $key = $this->request->targetProfileKey()->start;
-        $profile = ProfileResolver::byKey($key)->one()->resolve();
+        $profile = KeyedProfileResolver::withKey($key)->resolve();
 
         if ($profile->isRetired()) {
             $resource = $profile->asResource();

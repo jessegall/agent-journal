@@ -9,8 +9,8 @@ use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\SaveProfileSettingsDraft\SaveProfileSettingsDraftCommand;
 use Domain\Profiles\Data\ProfileSettingsData;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
+use Domain\Profiles\Resolvers\KeyedProfileResolver;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
-use Domain\Profiles\Resolvers\ProfileResolver;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -25,7 +25,7 @@ final class SaveProfileSettingsDraftTest extends TestCase
     {
         $this->journal->owner()->installProfiles();
         $key = StartProfileKey::fromString('agent');
-        $active = ProfileResolver::byKey($key)->one()->resolve()->currentRevision->revision;
+        $active = KeyedProfileResolver::withKey($key)->resolve()->currentRevision->revision;
         $settings = new ProfileSettingsData('Writer', '', new ProfileDriverDefaultSet(), [], []);
 
         $command = new SaveProfileSettingsDraftCommand(
