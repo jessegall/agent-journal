@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Concerns;
 
 use App\Projects\Models\Project;
-use App\Resolvers\Projects\ProjectResolver;
+use App\Resolvers\Projects\KeyedProjectResolver;
 
 /**
  * The project a command's --project option names by its key, or the local project when the option is left out.
@@ -17,10 +17,10 @@ trait ReadsProjectOption
         $key = $this->option('project');
 
         if (! $this->isKeyText($key)) {
-            return ProjectResolver::withKey(Project::localKey())->one()->resolve();
+            return KeyedProjectResolver::of(Project::localKey())->resolve();
         }
 
-        return ProjectResolver::withKey($key)->one()->resolve();
+        return KeyedProjectResolver::of($key)->resolve();
     }
 
     /** @phpstan-assert-if-true string $key */
