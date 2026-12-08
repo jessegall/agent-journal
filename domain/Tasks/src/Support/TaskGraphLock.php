@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Tasks\Support;
 
 use App\Bus\AdvisoryLock;
-use App\Support\Resolver\Attributes\Lock;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Resolvers\ExistingTaskResolver;
 use Domain\Tasks\Resolvers\TaskResolver;
 
 /**
@@ -20,16 +20,7 @@ final readonly class TaskGraphLock
      * @param  TaskResolver<Task>  $task
      */
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Lock]
-        private TaskResolver $task,
-
-        // ----------[ Dependencies ]----------
-
         private AdvisoryLock $advisoryLock,
-
     ) {}
 
     /**
@@ -67,11 +58,17 @@ final readonly class TaskGraphLock
         $distinct = array_unique($ids);
         $unique = array_values($distinct);
 
-        $projectOf = $this->task->projectIdsFor($unique)->locked()->resolve();
+        $tasks = ExistingTaskResolver::among($unique)->resolve();
+        $projectOf = array_map(self::projectIdOf(...), $tasks);
         $graphs = $this->graphKeys($projectOf);
         sort($graphs);
 
         return $this->advisoryLock->lockAll($graphs, fn (): array => $this->lockedTasks($projectOf));
+    }
+
+    private static function projectIdOf(Task $task): string|null
+    {
+        return $task->project_id;
     }
 
     /**

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Queries;
 
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Contracts\TaskGraphQuery as TaskGraphResolverContract;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Data\TaskGraph;
@@ -12,8 +11,8 @@ use Domain\Tasks\Data\TaskGraphEdge;
 use Domain\Tasks\Data\TaskGraphNode;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependency;
-use Domain\Tasks\Resolvers\TaskDependencyResolver;
-use Domain\Tasks\Resolvers\TaskResolver;
+use Domain\Tasks\Resolvers\ExistingTaskResolver;
+use Domain\Tasks\Resolvers\InnerTaskDependencyResolver;
 use Domain\Tasks\Support\TaskDependencyGuard;
 use Domain\Tasks\Support\TaskGraphVersion;
 use Spatie\LaravelData\Optional;
@@ -25,30 +24,18 @@ use Spatie\LaravelData\Optional;
 final readonly class TaskGraphQuery implements TaskGraphResolverContract
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private TaskResolver $task,
-
-        #[Resolver]
-        private TaskDependencyResolver $dependency,
-
-        // ----------[ Dependencies ]----------
-
         private TaskVisibility $visibility,
         private TaskDependencyGuard $rules,
         private TaskGraphVersion $version,
-
     ) {}
 
     public function graphOf(string $planId, array $ids, string $selectedId, string $returnAddress): TaskGraph
     {
         $this->visibility->requireAllVisible($ids);
 
-        $tasks = $this->task->forIds($ids)->resolve();
+        $tasks = ExistingTaskResolver::among($ids)->resolve();
 
-        $waits = $this->dependency->amongTasks($ids)->resolve();
+        $waits = InnerTaskDependencyResolver::between($ids)->resolve();
 
         $edges = array_map(fn (TaskDependency $wait) => self::edgeOf($wait, $tasks), $waits);
 

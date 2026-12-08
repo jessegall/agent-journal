@@ -14,6 +14,7 @@ use Domain\Tasks\Dtos\TaskDependencyLink;
 use Domain\Tasks\Dtos\TaskDependencyRelationship;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependency;
+use Domain\Tasks\Resolvers\ExistingTaskResolver;
 use Domain\Tasks\Resolvers\TaskDependencyResolver;
 use Domain\Tasks\Resolvers\TaskResolver;
 use Illuminate\Support\Collection;
@@ -32,9 +33,6 @@ final readonly class TaskDependencyRepository implements TaskDependencyResolverC
 
         #[Resolver]
         private TaskDependencyResolver $dependency,
-
-        #[Resolver]
-        private TaskResolver $task,
 
         // ----------[ Dependencies ]----------
 
@@ -74,7 +72,7 @@ final readonly class TaskDependencyRepository implements TaskDependencyResolverC
         $waits = $this->dependency->forDependents($ids)->many()->resolve();
 
         $idsOfPrerequisites = self::prerequisiteIds($waits);
-        $prerequisites = $this->task->forIds($idsOfPrerequisites)->resolve();
+        $prerequisites = ExistingTaskResolver::among($idsOfPrerequisites)->resolve();
 
         $blocked = [];
 
@@ -148,7 +146,7 @@ final readonly class TaskDependencyRepository implements TaskDependencyResolverC
         $dependents = array_map(strval(...), $holds->pluck('dependent_task_id')->all());
         $ids = array_values([...$prerequisites, ...$dependents]);
 
-        return $this->task->forIds($ids)->resolve();
+        return ExistingTaskResolver::among($ids)->resolve();
     }
 
     /**

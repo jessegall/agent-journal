@@ -87,35 +87,6 @@ class TaskResolver extends ModelResolver
     }
 
     /**
-     * The tasks with these ids, each with the columns a list of waits shows, by id; an id with no task is left out.
-     *
-     * @param  list<string>  $ids
-     * @return TaskResolver<array<string, Task>>
-     */
-    public static function forIds(array $ids): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readForIds($query, $ids));
-    }
-
-    /**
-     * @param  JournalBuilder<Task>  $query
-     * @param  list<string>  $ids
-     * @return array<string, Task>
-     */
-    private static function readForIds(JournalBuilder $query, array $ids): array
-    {
-        if (! self::hasRecordIds($ids)) {
-            return [];
-        }
-
-        $distinct = array_unique($ids);
-        $unique = array_values($distinct);
-
-        // Whole rows, as each one is read through its Resource.
-        return $query->whereKey($unique)->get()->keyBy('id')->all();
-    }
-
-    /**
      * The number the task with this id shows.
      *
      * @return TaskResolver<int>
@@ -169,27 +140,6 @@ class TaskResolver extends ModelResolver
     public static function blockedLongestFirst(int $limit): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->blockedLongestFirst()->limit($limit));
-    }
-
-    /**
-     * The project id of each of these tasks, by task id.
-     *
-     * @param  list<string>  $ids
-     * @return TaskResolver<array<string, string>>
-     */
-    public static function projectIdsFor(array $ids): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readProjectIdsFor($query, $ids));
-    }
-
-    /**
-     * @param  JournalBuilder<Task>  $query
-     * @param  list<string>  $ids
-     * @return array<string, string>
-     */
-    private static function readProjectIdsFor(JournalBuilder $query, array $ids): array
-    {
-        return $query->whereKey($ids)->pluck('project_id', 'id')->all();
     }
 
     /**
@@ -292,15 +242,5 @@ class TaskResolver extends ModelResolver
     private static function readExistingIdsAmong(JournalBuilder $query, array $ids): array
     {
         return array_values(array_map(strval(...), $query->whereKey($ids)->pluck('id')->all()));
-    }
-
-    /**
-     * @param  array<array-key, mixed>  $ids
-     *
-     * @phpstan-assert-if-true !array{} $ids
-     */
-    private static function hasRecordIds(array $ids): bool
-    {
-        return $ids !== [];
     }
 }

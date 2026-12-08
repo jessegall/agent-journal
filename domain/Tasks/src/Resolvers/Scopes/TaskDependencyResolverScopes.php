@@ -22,6 +22,18 @@ trait TaskDependencyResolverScopes
     public const Closure OF_DEPENDENTS = self::scopeOfDependents(...);
 
     /**
+     * Reads ids (array) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure WALKED_FROM = self::scopeWalkedFrom(...);
+
+    /**
+     * Reads ids (array) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure BETWEEN = self::scopeBetween(...);
+
+    /**
      * Reads prerequisiteId (string) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
@@ -69,6 +81,22 @@ trait TaskDependencyResolverScopes
     public static function scopeOfDependents(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, array $ids) => $query->ofDependents($ids), $input->ids);
+    }
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeWalkedFrom(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, array $ids) => $query->walkedFrom($ids), $input->ids);
+    }
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeBetween(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, array $ids) => $query->between($ids), $input->ids);
     }
 
     /**

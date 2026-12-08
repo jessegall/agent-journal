@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support;
 
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependency;
-use Domain\Tasks\Resolvers\TaskDependencyResolver;
-use Domain\Tasks\Resolvers\TaskResolver;
+use Domain\Tasks\Resolvers\ExistingTaskResolver;
+use Domain\Tasks\Resolvers\InnerTaskDependencyResolver;
 
 /**
  * The version of a plan's task graph: it changes when a task's state or a wait does, so a change made against an older
@@ -16,18 +15,6 @@ use Domain\Tasks\Resolvers\TaskResolver;
  */
 final readonly class TaskGraphVersion
 {
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private TaskResolver $task,
-
-        #[Resolver]
-        private TaskDependencyResolver $dependency,
-
-    ) {}
-
     /**
      * @param  array<string, Task>  $tasks  the plan's tasks by id, in the graph's order
      * @param  list<TaskDependency>  $waits  the waits between them
@@ -59,7 +46,10 @@ final readonly class TaskGraphVersion
      */
     public function current(array $ids): string
     {
-        return $this->of($this->task->forIds($ids)->resolve(), $this->dependency->amongTasks($ids)->resolve());
+        $tasks = ExistingTaskResolver::among($ids)->resolve();
+        $waits = InnerTaskDependencyResolver::between($ids)->resolve();
+
+        return $this->of($tasks, $waits);
     }
 
     /**

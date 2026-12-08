@@ -77,37 +77,6 @@ class TaskDependencyResolver extends ModelResolver
     }
 
     /**
-     * The ids of the tasks the given tasks wait on directly, at most limit of them.
-     *
-     * @param  list<string>  $dependentIds
-     * @return TaskDependencyResolver<list<string>>
-     */
-    public static function prerequisiteIdsFor(array $dependentIds, int $limit): self
-    {
-        return self::reading(
-            static fn (JournalBuilder $query) => self::readPrerequisiteIdsFor($query, $dependentIds, $limit),
-        );
-    }
-
-    /**
-     * @param  JournalBuilder<TaskDependency>  $query
-     * @param  list<string>  $dependentIds
-     * @return list<string>
-     */
-    private static function readPrerequisiteIdsFor(JournalBuilder $query, array $dependentIds, int $limit): array
-    {
-        $ids = $query
-            ->ofDependents($dependentIds)
-            ->onePerPrerequisite()
-            ->limit($limit)
-            ->pluck('prerequisite_task_id');
-
-        $prerequisiteIds = array_map(strval(...), $ids->all());
-
-        return array_values($prerequisiteIds);
-    }
-
-    /**
      * The given tasks that wait on any task.
      *
      * @param  list<string>  $ids
@@ -133,46 +102,5 @@ class TaskDependencyResolver extends ModelResolver
         $dependentIds = array_map(strval(...), $waiting->all());
 
         return array_values($dependentIds);
-    }
-
-    /**
-     * The waits among these tasks only: both the task that waits and the task it waits on are among them.
-     *
-     * @param  list<string>  $ids
-     * @return TaskDependencyResolver<list<TaskDependency>>
-     */
-    public static function amongTasks(array $ids): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readWithin($query, $ids));
-    }
-
-    /**
-     * @param  JournalBuilder<TaskDependency>  $query
-     * @param  list<string>  $ids
-     * @return list<TaskDependency>
-     */
-    private static function readWithin(JournalBuilder $query, array $ids): array
-    {
-        if (! self::hasRecordIds($ids)) {
-            return [];
-        }
-
-        $among = array_flip($ids);
-
-        $waits = $query->ofDependents($ids)->get();
-
-        $within = array_filter($waits->all(), fn (TaskDependency $wait) => isset($among[$wait->prerequisite_task_id]));
-
-        return array_values($within);
-    }
-
-    /**
-     * @param  array<array-key, mixed>  $ids
-     *
-     * @phpstan-assert-if-true !array{} $ids
-     */
-    private static function hasRecordIds(array $ids): bool
-    {
-        return $ids !== [];
     }
 }

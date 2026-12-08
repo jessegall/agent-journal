@@ -5,14 +5,13 @@ declare(strict_types=1);
 namespace Domain\Tasks\Support;
 
 use App\Agents\Enums\AccessType;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskDependencyRefused;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependency;
-use Domain\Tasks\Resolvers\TaskDependencyResolver;
 use Domain\Tasks\Resolvers\TaskResolver;
+use Domain\Tasks\Resolvers\WalkedPrerequisiteIdResolver;
 use Illuminate\Contracts\Auth\Access\Gate;
 
 /**
@@ -21,19 +20,8 @@ use Illuminate\Contracts\Auth\Access\Gate;
  */
 final readonly class TaskDependencyGuard
 {
-    public const int MOST_TASKS_WALKED = 5000;
-
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private TaskDependencyResolver $dependency,
-
-        // ----------[ Dependencies ]----------
-
         private Gate $gate,
-
     ) {}
 
     /**
@@ -106,7 +94,7 @@ final readonly class TaskDependencyGuard
         $lastShown = [$prerequisite->id];
 
         while ($lastShown !== []) {
-            $prerequisiteIds = $this->dependency->prerequisiteIdsFor($lastShown, self::MOST_TASKS_WALKED)->resolve();
+            $prerequisiteIds = WalkedPrerequisiteIdResolver::from($lastShown)->resolve();
             $next = $this->notSeenYet($prerequisiteIds, $seen);
 
             $this->assertNotCycling($dependent, $prerequisite, $next);
@@ -165,6 +153,6 @@ final readonly class TaskDependencyGuard
     /** @param  array<array-key, mixed>  $seen */
     private function exceedsTaskWalkLimit(array $seen): bool
     {
-        return count($seen) > self::MOST_TASKS_WALKED;
+        return count($seen) > TaskDependency::MOST_WALKED;
     }
 }
