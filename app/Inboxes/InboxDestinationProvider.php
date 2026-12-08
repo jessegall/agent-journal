@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Inboxes;
 
+use App\Inboxes\Concerns\ReadsNamedInboxes;
 use App\Inboxes\Models\Inbox;
 use App\Records\AssignmentDestination;
 use App\Records\Contracts\AssignmentDestination as AssignmentDestinationContract;
 use App\Records\Contracts\DestinationProvider;
-use App\Resolvers\Inboxes\AssigneeInboxResolver;
 use App\Support\Assign\AssigneeIdentity;
 
 /**
@@ -16,9 +16,11 @@ use App\Support\Assign\AssigneeIdentity;
  */
 final readonly class InboxDestinationProvider implements DestinationProvider
 {
+    use ReadsNamedInboxes;
+
     public function destinationsFor(AssigneeIdentity $requested): AssignmentDestinationContract
     {
-        $inbox = AssigneeInboxResolver::of($requested)->resolve();
+        $inbox = self::lockedNamedInboxOf($requested);
 
         return AssignmentDestination::resolved($inbox, $inbox);
     }

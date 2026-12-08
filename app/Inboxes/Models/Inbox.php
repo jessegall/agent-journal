@@ -164,6 +164,14 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
 
     // ----------[ Predicates ]----------
 
+    /**
+     * Whether the inbox is bound to an operational name, so it may hold work.
+     */
+    public function isNamed(): bool
+    {
+        return $this->name !== null;
+    }
+
     public function hasActiveMember(ActorReference $actor): bool
     {
         return $this->activeMemberOf($actor)->isDefined();

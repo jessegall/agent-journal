@@ -9,10 +9,9 @@ use App\Assignments\Contracts\Assignee;
 use App\Assignments\Contracts\AssigneeProvider;
 use App\Assignments\CursorPage;
 use App\Assignments\Exceptions\AssigneeUnavailable;
+use App\Inboxes\Concerns\ReadsNamedInboxes;
 use App\Inboxes\Models\Inbox;
-use App\Resolvers\Inboxes\AssigneeInboxResolver;
 use App\Resolvers\Inboxes\InboxResolver;
-use App\Resolvers\Inboxes\LockedNamedInboxResolver;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssigneeName;
 use App\Support\IdListPage;
@@ -23,6 +22,8 @@ use App\Support\Resolver\Attributes\Lock;
  */
 final readonly class InboxAssigneeProvider implements AssigneeProvider
 {
+    use ReadsNamedInboxes;
+
     /**
      * @param  InboxResolver<Inbox>  $inbox
      */
@@ -46,7 +47,7 @@ final readonly class InboxAssigneeProvider implements AssigneeProvider
     {
         $this->actors->actor();
 
-        return AssigneeInboxResolver::of($recipient)->resolve();
+        return self::lockedNamedInboxOf($recipient);
     }
 
     /**
@@ -56,7 +57,7 @@ final readonly class InboxAssigneeProvider implements AssigneeProvider
     {
         $this->actors->actor();
 
-        return AssigneeInboxResolver::of($recipient)->resolve();
+        return self::lockedNamedInboxOf($recipient);
     }
 
     /**
@@ -70,9 +71,10 @@ final readonly class InboxAssigneeProvider implements AssigneeProvider
         $uniqueIds = array_unique($inboxIds);
         $ids = array_values($uniqueIds);
 
-        $inboxes = LockedNamedInboxResolver::among($ids)->resolve();
+        $inboxes = InboxResolver::collection(...$ids)->locked()->resolve();
+        $named = $inboxes->filter(static fn (Inbox $inbox) => $inbox->isNamed())->sortBy('created_at');
 
-        return [...$inboxes->map(fn (Inbox $inbox) => self::nameOf($inbox))];
+        return [...$named->map(fn (Inbox $inbox) => self::nameOf($inbox))];
     }
 
     /**
