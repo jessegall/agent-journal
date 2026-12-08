@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\SetAgentProjects\SetAgentProjectsCommand;
-use App\Agents\Data\AgentProjectSetData;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Resolvers\Agents\AgentResolver;
@@ -34,8 +33,9 @@ final class SetAgentProjectsTest extends TestCase
 
     public function test_the_agent_works_in_the_set_and_the_same_set_again_changes_nothing(): void
     {
-        $readerId = $this->journal->agentCalled('Reader')->id;
-        $projects = AgentProjectSetData::ofAgent($readerId)->withProject($this->projectId, WorkspaceMode::Direct);
+        $reader = $this->journal->agentCalled('Reader');
+        $readerId = $reader->id;
+        $projects = $reader->project_set->withProject($this->projectId, WorkspaceMode::Direct);
 
         $isChanged = $this->journal->asSystem(new SetAgentProjectsCommand($readerId, $projects))->get();
         $isChangedAgain = $this->journal->asSystem(new SetAgentProjectsCommand($readerId, $projects))->get();
@@ -48,8 +48,9 @@ final class SetAgentProjectsTest extends TestCase
 
     public function test_a_project_without_a_ready_folder_is_refused(): void
     {
-        $readerId = $this->journal->agentCalled('Reader')->id;
-        $projects = AgentProjectSetData::ofAgent($readerId)->withProject('01kz0000000000000000000000', WorkspaceMode::Direct);
+        $reader = $this->journal->agentCalled('Reader');
+        $readerId = $reader->id;
+        $projects = $reader->project_set->withProject('01kz0000000000000000000000', WorkspaceMode::Direct);
 
         $this->assertThrows(
             fn () => $this->journal->asSystem(new SetAgentProjectsCommand($readerId, $projects)),
