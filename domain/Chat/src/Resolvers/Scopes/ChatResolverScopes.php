@@ -7,12 +7,14 @@ namespace Domain\Chat\Resolvers\Scopes;
 use App\Actors\ActorReference;
 use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Models\Support\JournalBuilder;
+use App\Support\Assign\AssigneeIdentity;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\PropertyTarget;
 use App\Support\Resolver\Scopes\ClosureScope;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
+use PhpOption\Option;
 
 /**
  * The scopes of ChatResolver by name, written by tools/refactoring/resolver-scopes.php.
@@ -30,6 +32,12 @@ trait ChatResolverScopes
      * Give other properties right after the constant, in this order.
      */
     public const Closure SHOWING_SOURCE = self::scopeShowingSource(...);
+
+    /**
+     * Reads runId (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure HOLDING_RUN_CARD = self::scopeHoldingRunCard(...);
 
     /**
      * Reads type (string) and id (string) from the handler's input.
@@ -74,6 +82,12 @@ trait ChatResolverScopes
     public const Closure ADDRESSED_TO = self::scopeAddressedTo(...);
 
     /**
+     * Reads members (Option) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure ADDRESSED_TO_IF_GIVEN = self::scopeAddressedToIfGiven(...);
+
+    /**
      * Reads members (InboxMemberGroup) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
@@ -82,6 +96,12 @@ trait ChatResolverScopes
     public const Closure FORWARDING = self::scopeForwarding(...);
 
     public const Closure NAMED = self::scopeNamed(...);
+
+    /**
+     * Reads assignee (AssigneeIdentity) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure NAMED_FOR = self::scopeNamedFor(...);
 
     public const Closure UNNAMED = self::scopeUnnamed(...);
 
@@ -96,6 +116,12 @@ trait ChatResolverScopes
      * Give other properties right after the constant, in this order.
      */
     public const Closure WITH_MESSAGES_SENT_BETWEEN = self::scopeWithMessagesSentBetween(...);
+
+    /**
+     * Reads actor (ActorReference) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure FORWARDING_FOR = self::scopeForwardingFor(...);
 
     /**
      * Reads actor (ActorReference) from the handler's input.
@@ -157,6 +183,14 @@ trait ChatResolverScopes
     public static function scopeShowingSource(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, RecordIdentity $source) => $query->showingSource($source), $input->source);
+    }
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeHoldingRunCard(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, string $runId) => $query->holdingRunCard($runId), $input->runId);
     }
 
     /**
@@ -225,6 +259,14 @@ trait ChatResolverScopes
     /**
      * @param  PropertyTarget<object>  $input
      */
+    public static function scopeAddressedToIfGiven(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, Option $members) => $query->addressedToIfGiven($members), $input->members);
+    }
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
     public static function scopeWithExactly(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, InboxMemberGroup $members) => $query->withExactly($members), $input->members);
@@ -238,6 +280,14 @@ trait ChatResolverScopes
     public static function scopeNamed(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->named());
+    }
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeNamedFor(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, AssigneeIdentity $assignee) => $query->namedFor($assignee), $input->assignee);
     }
 
     public static function scopeUnnamed(): ClosureScope
@@ -259,6 +309,14 @@ trait ChatResolverScopes
     public static function scopeWithMessagesSentBetween(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $from, CarbonImmutable $until) => $query->withMessagesSentBetween($from, $until), $input->from, $input->until);
+    }
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeForwardingFor(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, ActorReference $actor) => $query->forwardingFor($actor), $input->actor);
     }
 
     /**

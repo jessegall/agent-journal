@@ -16,4 +16,5 @@ trait ChatRelationApi
     use ChatDefaultingAgentsApi;
     use ChatDefaultingUsersApi;
     use ChatMarksApi;
+    use ChatProcessCardsApi;
 }

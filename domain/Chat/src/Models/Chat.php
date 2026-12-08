@@ -55,6 +55,7 @@ use PhpOption\Option;
  * @property-read int|null $dock_entries_count
  * @property-read Inbox|null $inbox
  * @property-read Collection<int, ActivityMark> $marks
+ * @property-read Collection<int, ProcessCard> $processCards
  * @property-read int|null $marks_count
  * @property-read InboxMemberSet|null $memberSet
  * @property-read Collection<int, InboxMember> $members
@@ -158,6 +159,16 @@ final class Chat extends Inbox implements RootModel
         return Option::fromValue($this->marks()->forSource($source)->first());
     }
 
+    /**
+     * The card the run shows in this chat, none when the run has no card here.
+     *
+     * @return Option<ProcessCard>
+     */
+    public function processCardOf(string $runId): Option
+    {
+        return Option::fromValue($this->processCards()->find($runId));
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -225,6 +236,16 @@ final class Chat extends Inbox implements RootModel
     }
 
     /**
+     * The cards of the runs that show in this chat.
+     *
+     * @return HasMany<ProcessCard, $this>
+     */
+    public function processCards(): HasMany
+    {
+        return $this->hasMany(ProcessCard::class, 'inbox_id');
+    }
+
+    /**
      * Whether the actor is a member of this chat while it stays: not being removed and no script editor's inbox.
      */
     public function isAttachedTo(ActorReference $actor): bool
@@ -276,6 +297,17 @@ final class Chat extends Inbox implements RootModel
     protected function showingSource(Builder $query, RecordIdentity $source): void
     {
         $query->whereHas('chatMessages', static fn (Builder $entries) => $entries->forSourceKey($source->type, $source->id));
+    }
+
+    /**
+     * The chat that holds the run's card.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function holdingRunCard(Builder $query, string $runId): void
+    {
+        $query->whereHas('processCards', static fn (Builder $cards) => $cards->whereKey($runId));
     }
 
     /**

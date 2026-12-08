@@ -21,8 +21,9 @@ use Carbon\CarbonImmutable;
 use Domain\Chat\Commands\OpenProcessCard\OpenProcessCardCommand;
 use Domain\Chat\Commands\PresentProcessCard\PresentProcessCardCommand;
 use Domain\Chat\Enums\RunPresentation;
+use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\ProcessCard;
-use Domain\Chat\Resolvers\ProcessCardResolver;
+use Domain\Chat\Resolvers\ChatResolver;
 use Generator;
 use PhpOption\Option;
 
@@ -33,15 +34,15 @@ final readonly class PresentProcessCard implements TransactionResultListener
     public const int QUICK_RUN_SECONDS_LIMIT = 10;
 
     /**
-     * @param  ProcessCardResolver<Option<ProcessCard>>  $card
+     * @param  ChatResolver<Option<Chat>>  $chat
      * @param  ProcessRunResolver<ProcessRun>  $run
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Bind('runId')]
-        private ProcessCardResolver $card,
+        #[Optional, Scoped(ChatResolver::HOLDING_RUN_CARD, 'runId')]
+        private ChatResolver $chat,
 
         #[Bind, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
         private ProcessRunResolver $run,
@@ -58,7 +59,7 @@ final readonly class PresentProcessCard implements TransactionResultListener
      */
     public function handleWatched(ProcessRunWatched $event): Generator
     {
-        if ($this->card->exists()) {
+        if ($this->chat->exists()) {
             yield new PresentProcessCardCommand($event->runId, RunPresentation::Starting);
         }
     }
@@ -68,7 +69,7 @@ final readonly class PresentProcessCard implements TransactionResultListener
      */
     public function handleSpawn(ProcessRunSpawned $event): Generator
     {
-        if ($this->isShown()) {
+        if ($this->isShown($event->runId)) {
             yield new PresentProcessCardCommand($event->runId, RunPresentation::Running);
         }
     }
@@ -80,7 +81,7 @@ final readonly class PresentProcessCard implements TransactionResultListener
      */
     public function handleHeartbeat(ProcessRunHeartbeatRecorded $event): Generator
     {
-        $isHidden = $this->card->exists() && ! $this->isShown();
+        $isHidden = $this->chat->exists() && ! $this->isShown($event->runId);
         $visibleAt = $this->run->resolve()->started_at?->addSeconds(self::QUICK_RUN_SECONDS_LIMIT);
 
         $isDue = $isHidden && $this->isVisibleNow($visibleAt);
@@ -95,7 +96,7 @@ final readonly class PresentProcessCard implements TransactionResultListener
      */
     public function handleLost(ProcessRunLost $event): Generator
     {
-        if ($this->isShown()) {
+        if ($this->isShown($event->runId)) {
             yield new PresentProcessCardCommand($event->runId, RunPresentation::Lost);
         }
     }
@@ -107,14 +108,16 @@ final readonly class PresentProcessCard implements TransactionResultListener
     {
         $next = RunPresentation::ofResult($event->result);
 
-        if ($this->isShown()) {
+        if ($this->isShown($event->runId)) {
             yield new PresentProcessCardCommand($event->runId, $next);
         }
     }
 
-    private function isShown(): bool
+    private function isShown(string $runId): bool
     {
-        return $this->card->resolve()->filter(self::hasShown(...))->isDefined();
+        $card = $this->chat->resolve()->flatMap(static fn (Chat $chat) => $chat->processCardOf($runId));
+
+        return $card->filter(self::hasShown(...))->isDefined();
     }
 
     private static function hasShown(ProcessCard $card): bool

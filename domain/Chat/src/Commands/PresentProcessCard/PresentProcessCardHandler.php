@@ -10,8 +10,8 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
-use Domain\Chat\Models\ProcessCard;
-use Domain\Chat\Resolvers\ProcessCardResolver;
+use Domain\Chat\Models\Chat;
+use Domain\Chat\Resolvers\ChatResolver;
 
 /**
  * Shows the run's card as the given presentation, with what the run holds now.
@@ -19,15 +19,15 @@ use Domain\Chat\Resolvers\ProcessCardResolver;
 final readonly class PresentProcessCardHandler extends ChatCommandHandler
 {
     /**
-     * @param  ProcessCardResolver<ProcessCard>  $card
+     * @param  ChatResolver<Chat>  $chat
      * @param  ProcessRunResolver<ProcessRun>  $run
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('runId'), Lock]
-        private ProcessCardResolver $card,
+        #[Lock, Scoped(ChatResolver::HOLDING_RUN_CARD, 'runId', reset: true)]
+        private ChatResolver $chat,
 
         #[Bind, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
         private ProcessRunResolver $run,
@@ -36,6 +36,8 @@ final readonly class PresentProcessCardHandler extends ChatCommandHandler
 
     public function handle(PresentProcessCardCommand $command): void
     {
-        $this->card->resolve()->present($this->run->resolve(), $command->next);
+        $card = $this->chat->resolve()->getProcessCard($command->runId);
+
+        $card->present($this->run->resolve(), $command->next);
     }
 }
