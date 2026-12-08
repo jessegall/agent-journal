@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Profiles\Processes\Readers;
+namespace Domain\Profiles\Support;
 
 use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Data\ProfileDraftData;
@@ -14,7 +14,7 @@ use Domain\Scripts\Data\ScriptSource;
 /**
  * Reads a profile's shared draft with what checking it finds now, the same for the editor, the CLI and MCP.
  */
-final readonly class ProfileDraftReader
+final readonly class ProfileDraftChecker
 {
     public function __construct(
         private ScriptCheckerContract $checks,
@@ -32,7 +32,9 @@ final readonly class ProfileDraftReader
         $source = $draft->workingSource();
         $check = $this->checks->check($source);
 
-        return ProfileDraftData::fromCheck($draft->profile_key, $draft->revision, $source, $check, $draft->working_version);
+        $workingVersion = $draft->working_version;
+
+        return ProfileDraftData::fromCheck($draft->profile_key, $draft->revision, $source, $check, $workingVersion);
     }
 
     /**

@@ -9,9 +9,9 @@ use App\Records\Contracts\RecordRepository;
 use App\Support\RecordReference;
 use Domain\Comments\Data\RecordCommentsSectionData;
 use Domain\Documents\Http\Pages\Documents\Data\ReportTextTabData;
+use Domain\Documents\Http\Pages\Documents\Resolvers\Concerns\ReadsShareStatus;
 use Domain\Documents\Http\Requests\ReportPageRequest;
 use Domain\Documents\Http\Resolvers\ReportReadsResolver;
-use Domain\Documents\Http\Sharing\ShareStatusQuery;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -22,6 +22,8 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final class ReportTextTabDataResolver extends PageDataResolver
 {
+    use ReadsShareStatus;
+
     /**
      * A report is never revised, so its comments are all on its one version.
      */
@@ -30,7 +32,6 @@ final class ReportTextTabDataResolver extends PageDataResolver
     public function __construct(
         private readonly ReportPageRequest $request,
         private readonly RecordRepository $records,
-        private readonly ShareStatusQuery $shares,
         private readonly ReportReadsResolver $reads,
     ) {}
 
@@ -44,6 +45,6 @@ final class ReportTextTabDataResolver extends PageDataResolver
         $reads = $this->reads->resolve();
         $comments = RecordCommentsSectionData::ofVersion($target, $reads, self::REPORT_VERSION);
 
-        return new ReportTextTabData($this->shares->isPubliclyShared($identity), $comments);
+        return new ReportTextTabData(self::isPubliclyShared($identity), $comments);
     }
 }

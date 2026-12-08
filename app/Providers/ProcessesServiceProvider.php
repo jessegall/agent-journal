@@ -33,7 +33,7 @@ use App\Shell\ActiveRuleSet;
 use App\Shell\Commands\ApproveProvenReader\ApproveProvenReaderCommand;
 use App\Shell\Policies\RuleProposalPolicy;
 use App\Shell\ProgramClassifierRegistry;
-use App\Shell\ProjectRuleReader;
+use App\Shell\ProjectRuleStore;
 use App\Shell\ShellRuleRegistry;
 use App\Support\Syntax\TreeParser;
 use App\Support\Time\Contracts\VerificationTiming;
@@ -101,7 +101,7 @@ final class ProcessesServiceProvider extends ServiceProvider
         $this->app->scoped(ShellCommandParserContract::class, ShellCommandParser::class);
         $this->app->singleton(TreeParser::class);
         $this->app->scoped(CommandClassifierContract::class, CommandClassifier::class);
-        $this->app->scoped(ProjectRuleReader::class);
+        $this->app->scoped(ProjectRuleStore::class);
         $this->app->scoped(ActiveRuleSet::class);
         $this->app->scoped(ShellAdmissionContract::class, ShellAdmission::class);
 

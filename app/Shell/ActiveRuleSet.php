@@ -22,7 +22,7 @@ final readonly class ActiveRuleSet
 {
     public function __construct(
         private ShellRuleRegistry $startup,
-        private ProjectRuleReader $project,
+        private ProjectRuleStore $project,
         private AgentTextRenderer $texts,
     ) {}
 

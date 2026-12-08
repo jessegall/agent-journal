@@ -6,8 +6,8 @@ namespace Domain\Profiles\Http\Controllers\Pages;
 
 use App\Http\Responses\PageActionResponder;
 use Domain\Profiles\Dtos\CheckProfileScriptPayload;
-use Domain\Profiles\Processes\Readers\ProfileDraftReader;
 use Domain\Profiles\Resolvers\WorkingDraftResolver;
+use Domain\Profiles\Support\ProfileDraftChecker;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -23,7 +23,7 @@ final readonly class CheckDraftPageController
 
     public function __invoke(
         CheckProfileScriptPayload $call,
-        ProfileDraftReader $drafts,
+        ProfileDraftChecker $drafts,
         PageActionResponder $responses,
     ): RedirectResponse {
         $revision = WorkingDraftResolver::of($call->profile)->resolve()->revision;

@@ -14,9 +14,9 @@ use Domain\Profiles\Data\ProfileDraftData;
 use Domain\Profiles\Dtos\DraftReplacement;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\ProfileDraft;
-use Domain\Profiles\Processes\Readers\ProfileDraftReader;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Profiles\Resolvers\Scopes\ProfileDraftScope;
+use Domain\Profiles\Support\ProfileDraftChecker;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Enums\TemplateInsertion;
 use Domain\Scripts\Resolvers\ScriptTemplateResolver;
@@ -41,7 +41,7 @@ final readonly class LoadScriptTemplateHandler extends ProfileCommandHandler
         // ----------[ Dependencies ]----------
 
         private ScriptExampleLibrary $examples,
-        private ProfileDraftReader $drafts,
+        private ProfileDraftChecker $drafts,
 
     ) {}
 

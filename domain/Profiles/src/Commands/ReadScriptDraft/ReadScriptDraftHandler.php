@@ -9,8 +9,8 @@ use App\Support\Resolver\Attributes\Scoped;
 use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Data\ProfileDraftData;
 use Domain\Profiles\Models\Profile;
-use Domain\Profiles\Processes\Readers\ProfileDraftReader;
 use Domain\Profiles\Resolvers\ProfileResolver;
+use Domain\Profiles\Support\ProfileDraftChecker;
 
 final readonly class ReadScriptDraftHandler extends ProfileCommandHandler
 {
@@ -26,7 +26,7 @@ final readonly class ReadScriptDraftHandler extends ProfileCommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private ProfileDraftReader $drafts,
+        private ProfileDraftChecker $drafts,
 
     ) {}
 

@@ -8,7 +8,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Pages\Resolvers\ShareDataResolver;
 use App\Sharing\Data\ShareControlsSectionData;
-use App\Sharing\Support\ShareLinkReader;
+use App\Sharing\Support\ShareLinkRevealer;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -21,7 +21,7 @@ final class ShareControlsDataResolver extends PageDataResolver
 {
     public function __construct(
         private readonly ShareDataResolver $share,
-        private readonly ShareLinkReader $links,
+        private readonly ShareLinkRevealer $links,
         private readonly CurrentActor $actors,
     ) {}
 

@@ -18,7 +18,7 @@ use Illuminate\Database\QueryException;
  * The selected project's active rule revisions, with the reader and proof each check was approved with, and its
  * approved module bundles, read through named scopes; a store that cannot be read refuses classification.
  */
-final readonly class ProjectRuleReader
+final readonly class ProjectRuleStore
 {
     public function __construct(
 
@@ -44,7 +44,8 @@ final readonly class ProjectRuleReader
     public function activeRevisions(): array
     {
         try {
-            $rules = $this->rule->activeWithRevision(1_000)->many()->resolve();
+            $active = $this->rule->activeWithRevision(1_000);
+            $rules = $active->many()->resolve();
             $revisions = $rules->map(fn (ClassificationRule $rule) => $rule->activeRevision);
 
             return [...$revisions];
@@ -61,7 +62,10 @@ final readonly class ProjectRuleReader
     public function approvedBundles(): array
     {
         try {
-            return [...$this->bundle->atMost(500)->many()->resolve()->values()];
+            $approved = $this->bundle->atMost(500);
+            $bundles = $approved->many()->resolve();
+
+            return [...$bundles->values()];
         } catch (QueryException $failure) {
             throw ClassificationUnavailable::storeFailed($failure, $this->texts);
         }

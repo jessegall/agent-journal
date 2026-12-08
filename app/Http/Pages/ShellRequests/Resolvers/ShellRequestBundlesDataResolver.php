@@ -8,7 +8,7 @@ use App\Http\Pages\PageDataResolver;
 use App\Processes\Data\BundleListSectionData;
 use App\Shell\Dtos\RuleBundle;
 use App\Shell\Models\ModuleRuleBundle;
-use App\Shell\ProjectRuleReader;
+use App\Shell\ProjectRuleStore;
 use App\Shell\ShellRuleRegistry;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -20,7 +20,7 @@ final class ShellRequestBundlesDataResolver extends PageDataResolver
 {
     public function __construct(
         private readonly ShellRuleRegistry $registry,
-        private readonly ProjectRuleReader $approved,
+        private readonly ProjectRuleStore $approved,
     ) {}
 
     protected function resolveValue(): BundleListSectionData

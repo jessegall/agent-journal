@@ -13,10 +13,10 @@ use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Data\ProfileDraftData;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileDraft;
-use Domain\Profiles\Processes\Readers\ProfileDraftReader;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Profiles\Resolvers\Scopes\ProfileDraftScope;
+use Domain\Profiles\Support\ProfileDraftChecker;
 use Generator;
 
 #[Atomic]
@@ -39,7 +39,7 @@ final readonly class CheckScriptDraftHandler extends ProfileCommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private ProfileDraftReader $drafts,
+        private ProfileDraftChecker $drafts,
 
     ) {}
 

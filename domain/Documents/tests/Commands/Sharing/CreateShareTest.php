@@ -35,7 +35,7 @@ use App\Sharing\Support\Share\ShareLinkedCandidate;
 use App\Sharing\Support\Share\ShareRecordRegistry;
 use App\Sharing\Support\Share\ShareScopeFinder;
 use App\Sharing\Support\Share\ShareToken;
-use App\Sharing\Support\ShareLinkReader;
+use App\Sharing\Support\ShareLinkRevealer;
 use App\Sharing\Support\ShareSummary;
 use App\Shell\Models\ShellReceipt;
 use App\Skills\Exceptions\RequestKeyConflict;
@@ -170,7 +170,7 @@ final class CreateShareTest extends SharingTestCase
             5,
         );
 
-        $links = $this->app->make(ShareLinkReader::class);
+        $links = $this->app->make(ShareLinkRevealer::class);
 
         $this->assertTrue(
             $links->linkFor(ActorReference::of($this->journal->ownerUser()), $share->id)->isEmpty(),

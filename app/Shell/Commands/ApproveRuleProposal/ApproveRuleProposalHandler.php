@@ -29,7 +29,7 @@ use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\RuleRevision;
 use App\Shell\Models\ShellRequest;
-use App\Shell\ProjectRuleReader;
+use App\Shell\ProjectRuleStore;
 use App\Shell\ShellRuleRegistry;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
@@ -61,7 +61,7 @@ final readonly class ApproveRuleProposalHandler implements CommandHandler
         // ----------[ Dependencies ]----------
 
         private ShellRuleRegistry $rules,
-        private ProjectRuleReader $projectRules,
+        private ProjectRuleStore $projectRules,
         private AgentTextRenderer $texts,
 
     ) {}

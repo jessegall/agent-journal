@@ -8,7 +8,7 @@ use App\Http\Pages\PageDataResolver;
 use Domain\Profiles\Data\ProfileScriptData;
 use Domain\Profiles\Http\Profiles\Script\ProfileLanguage;
 use Domain\Profiles\Http\Requests\Scripts\ProfileScriptRequest;
-use Domain\Profiles\Processes\Readers\ProfileDraftReader;
+use Domain\Profiles\Support\ProfileDraftChecker;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -21,7 +21,7 @@ use Illuminate\Container\Attributes\Scoped;
 final class ProfileScriptDataResolver extends PageDataResolver
 {
     public function __construct(
-        private readonly ProfileDraftReader $drafts,
+        private readonly ProfileDraftChecker $drafts,
         private readonly ProfileLanguage $language,
         private readonly ProfileScriptRequest $request,
     ) {}

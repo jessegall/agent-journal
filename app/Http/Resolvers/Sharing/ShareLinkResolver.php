@@ -7,7 +7,7 @@ namespace App\Http\Resolvers\Sharing;
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Requests\Sharing\ShareRequest;
 use App\Sharing\Exceptions\ShareLinkRefused;
-use App\Sharing\Support\ShareLinkReader;
+use App\Sharing\Support\ShareLinkRevealer;
 use App\Support\Resolver\AbstractResolver;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -22,7 +22,7 @@ final class ShareLinkResolver extends AbstractResolver
     public function __construct(
         private readonly ShareRequest $request,
         private readonly CurrentActor $actors,
-        private readonly ShareLinkReader $links,
+        private readonly ShareLinkRevealer $links,
     ) {}
 
     protected function resolveValue(): string

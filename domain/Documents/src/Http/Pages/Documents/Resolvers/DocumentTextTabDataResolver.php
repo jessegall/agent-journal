@@ -15,10 +15,10 @@ use Domain\Documents\Contracts\Documents\DocumentRepository;
 use Domain\Documents\Data\DocumentCommentsSectionData;
 use Domain\Documents\Data\DocumentView;
 use Domain\Documents\Http\Pages\Documents\Data\DocumentTextTabData;
+use Domain\Documents\Http\Pages\Documents\Resolvers\Concerns\ReadsShareStatus;
 use Domain\Documents\Http\Requests\DocumentPageRequest;
 use Domain\Documents\Http\Requests\RecordPageRequest;
 use Domain\Documents\Http\Resolvers\DocumentReadsResolver;
-use Domain\Documents\Http\Sharing\ShareStatusQuery;
 use Domain\Documents\Http\Support\DocumentFeedbackOffer;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -30,13 +30,14 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final class DocumentTextTabDataResolver extends PageDataResolver
 {
+    use ReadsShareStatus;
+
     public function __construct(
         private readonly DocumentPageRequest $request,
         private readonly RecordPageRequest $page,
         private readonly DocumentRepository $documents,
         private readonly CommentRepository $comments,
         private readonly RecordRepository $records,
-        private readonly ShareStatusQuery $shares,
         private readonly DocumentReadsResolver $reads,
         private readonly DocumentFeedbackOffer $feedback,
     ) {}
@@ -52,7 +53,7 @@ final class DocumentTextTabDataResolver extends PageDataResolver
 
         $recordComments = $this->recordComments($label, $document);
 
-        return new DocumentTextTabData($this->shares->isPubliclyShared($identity), $lines, $recordComments);
+        return new DocumentTextTabData(self::isPubliclyShared($identity), $lines, $recordComments);
     }
 
     private function documentIdentity(int $number): RecordIdentity
