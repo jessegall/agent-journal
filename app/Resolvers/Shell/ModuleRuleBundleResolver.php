@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Shell;
 
 use App\Models\Support\JournalBuilder;
-use App\Projects\Models\Project;
 use App\Resolvers\Shell\Scopes\ModuleRuleBundleResolverScopes;
-use App\Shell\Dtos\RuleBundle;
 use App\Shell\Models\ModuleRuleBundle;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
@@ -65,16 +63,6 @@ class ModuleRuleBundleResolver extends ModelResolver
     public static function collection(string ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
-
-    /**
-     * The project's approval of this bundle.
-     *
-     * @return ScopedRecordSelection<ModuleRuleBundle>
-     */
-    public static function forBundle(Project $project, RuleBundle $bundle): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->inProject($project->id)->ofBundle($bundle));
     }
 
     /**

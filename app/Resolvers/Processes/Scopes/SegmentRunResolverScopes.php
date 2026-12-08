@@ -28,6 +28,12 @@ trait SegmentRunResolverScopes
     public const Closure OF_RUNS = self::scopeOfRuns(...);
 
     /**
+     * Reads shellRequestId (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure SAMPLED_FOR = self::scopeSampledFor(...);
+
+    /**
      * Reads ids (array) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
@@ -121,6 +127,14 @@ trait SegmentRunResolverScopes
     public static function scopeOfRuns(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, array $ids) => $query->ofRuns($ids), $input->ids);
+    }
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeSampledFor(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, string $shellRequestId) => $query->sampledFor($shellRequestId), $input->shellRequestId);
     }
 
     /**

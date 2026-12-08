@@ -33,7 +33,9 @@ use App\Processes\Policies\SegmentRunPolicy;
 use App\Processes\Resources\SegmentRunResource;
 use App\Records\RecordMetadata;
 use App\Shell\Enums\EvidenceSource;
+use App\Shell\Models\EvidencePermit;
 use App\Shell\Models\EvidenceRead;
+use App\Shell\Models\ShellRequest;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
@@ -551,6 +553,20 @@ final class SegmentRun extends JournalModel implements RootModel
     protected function ofRuns(Builder $query, array $ids): void
     {
         $query->whereIn('process_run_id', $ids);
+    }
+
+    /**
+     * The segments of the request's operation in the runs its sampling permits started, at most 500.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function sampledFor(Builder $query, string $shellRequestId): void
+    {
+        $runIds = EvidencePermit::query()->runIdsOfShellRequest($shellRequestId);
+        $operation = ShellRequest::query()->operationOf($shellRequestId);
+
+        $query->whereIn('process_run_id', $runIds)->whereIn('operation', $operation)->limit(500);
     }
 
     /**

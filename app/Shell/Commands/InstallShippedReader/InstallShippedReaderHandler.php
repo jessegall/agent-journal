@@ -7,7 +7,7 @@ namespace App\Shell\Commands\InstallShippedReader;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
-use App\Resolvers\Shell\RuleProposalResolver;
+use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\ActiveRuleSet;
 use App\Shell\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
@@ -25,7 +25,6 @@ use App\Shell\Enums\RequestPauseReason;
 use App\Shell\Exceptions\ShippedReaderUnmatched;
 use App\Shell\ShellRuleRegistry;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
 /**
@@ -37,19 +36,7 @@ final readonly class InstallShippedReaderHandler implements CommandHandler
 {
     use InteractsWithBus;
 
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private RuleProposalResolver $proposal,
-
-        // ----------[ Dependencies ]----------
-
-        private ActiveRuleSet $rules,
-        private ShellRuleRegistry $coreRules,
-
-    ) {}
+    public function __construct(private ActiveRuleSet $rules, private ShellRuleRegistry $coreRules) {}
 
     /**
      * @return Generator<int, OpenShellRequestCommand|ProposeShellRuleCommand|RecordShippedSampleCommand|ProposeReaderCommand|ProveReaderCommand|ApproveRuleProposalCommand, mixed, bool>
@@ -120,7 +107,7 @@ final readonly class InstallShippedReaderHandler implements CommandHandler
         RecordIdentity $revision,
         RecordIdentity $proof,
     ): ApproveRuleProposalCommand|null {
-        $proposal = $this->proposal->forShellRequest($request->id)->one()->resolve();
+        $proposal = ShellRequestResolver::one($request->id)->resolve()->ruleProposal;
 
         if ($proposal->status === ProposalStatus::Approved) {
             return null;

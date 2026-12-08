@@ -430,6 +430,17 @@ final class ShellRequest extends JournalModel implements ProjectOwned, RootModel
     }
 
     /**
+     * The operation of the request with this id, as a subquery.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function operationOf(Builder $query, string $id): void
+    {
+        $query->whereKey($id)->select('operation');
+    }
+
+    /**
      * @param  Collection<int, EvidenceRead>  $reads
      */
     private function hasReadEvidenceFor(SegmentRun $segment, Collection $reads): bool

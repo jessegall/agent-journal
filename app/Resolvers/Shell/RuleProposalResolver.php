@@ -81,14 +81,4 @@ class RuleProposalResolver extends ModelResolver
             ->inProject($project->id)
             ->requestedBy($author, $requestId));
     }
-
-    /**
-     * The request's rule proposal.
-     *
-     * @return ScopedRecordSelection<RuleProposal>
-     */
-    public static function forShellRequest(string $requestId): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofShellRequest($requestId));
-    }
 }

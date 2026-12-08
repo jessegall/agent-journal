@@ -25,6 +25,7 @@ use App\Records\Models\Link;
 use App\Records\RecordMetadata;
 use App\Sessions\Models\SessionProject;
 use App\Sharing\Models\Share;
+use App\Shell\Dtos\RuleBundle;
 use App\Shell\Models\ClassificationRule;
 use App\Shell\Models\EvidencePermit;
 use App\Shell\Models\EvidenceRead;
@@ -43,6 +44,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
+use PhpOption\Option;
 
 /**
  * @property string $id
@@ -154,6 +156,18 @@ final class Project extends JournalModel implements RootModel
     public function asResource(): ProjectResource
     {
         return ProjectResource::from($this);
+    }
+
+    /**
+     * The project's approval of the bundle; none before the owner approved it here.
+     *
+     * @return Option<ModuleRuleBundle>
+     */
+    public function approvalOf(RuleBundle $bundle): Option
+    {
+        $approval = $this->moduleRuleBundles->first(static fn (ModuleRuleBundle $held) => $held->approves($bundle));
+
+        return Option::fromValue($approval);
     }
 
     // ----------[ Accessors ]----------

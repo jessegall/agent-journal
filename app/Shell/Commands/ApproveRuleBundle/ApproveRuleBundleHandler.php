@@ -8,13 +8,11 @@ use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Projects\SelectedProject;
-use App\Resolvers\Shell\ModuleRuleBundleResolver;
 use App\Shell\Dtos\RuleBundle;
 use App\Shell\Events\BundleActivated;
 use App\Shell\Exceptions\ApprovalRefused;
 use App\Shell\Models\ModuleRuleBundle;
 use App\Shell\ShellRuleRegistry;
-use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
 /**
@@ -25,19 +23,7 @@ final readonly class ApproveRuleBundleHandler implements CommandHandler
 {
     use InteractsWithBus;
 
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ModuleRuleBundleResolver $bundle,
-
-        // ----------[ Dependencies ]----------
-
-        private ShellRuleRegistry $rules,
-        private SelectedProject $projects,
-
-    ) {}
+    public function __construct(private ShellRuleRegistry $rules, private SelectedProject $projects) {}
 
     /**
      * @return Generator<int, AfterCommit, null, ModuleRuleBundle>
@@ -48,9 +34,7 @@ final readonly class ApproveRuleBundleHandler implements CommandHandler
     {
         $bundle = $this->installedBundle($command);
         $project = $this->projects->find();
-
-        $existing = $this->bundle->forBundle($project, $bundle)->optional()->resolve();
-
+        $existing = $project->approvalOf($bundle);
         $approval = $existing->getOrCall(fn (): ModuleRuleBundle => $project->createModuleRuleBundle($bundle, $command->actor()));
 
         yield $this->afterCommit(BundleActivated::forApproval($approval));

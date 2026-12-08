@@ -40,6 +40,12 @@ trait ShellRequestResolverScopes
     public const Closure STILL_OPEN = self::scopeStillOpen(...);
 
     /**
+     * Reads id (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure OPERATION_OF = self::scopeOperationOf(...);
+
+    /**
      * Reads actor (ActorReference) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
@@ -111,6 +117,14 @@ trait ShellRequestResolverScopes
     public static function scopeStillOpen(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->stillOpen());
+    }
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeOperationOf(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, string $id) => $query->operationOf($id), $input->id);
     }
 
     /**
