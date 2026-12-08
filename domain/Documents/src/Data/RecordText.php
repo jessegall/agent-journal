@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Data;
 
+use App\Support\Data\TextSelection;
+use App\Support\MarkdownText;
+use Domain\Documents\Models\DocumentRevision;
+use Domain\Documents\Models\Report;
+use Domain\Documents\Support\Text\TextReading;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -28,4 +33,30 @@ final class RecordText extends Data
         public readonly string|Optional $lines = new Optional(),
         public readonly string|Optional $continuation = new Optional(),
     ) {}
+
+    /**
+     * A bounded read of a document revision, or of a report, which has one revision only: its outline, the selected
+     * part and the exact continuation.
+     */
+    public static function of(string $label, DocumentRevision|Report $record, TextSelection $selection): self
+    {
+        $revision = $record instanceof DocumentRevision ? $record->number : 1;
+        $body = MarkdownText::body($record->body);
+
+        $fields = [
+            'label' => $label,
+            'revision' => (string) $revision,
+            'title' => $record->title,
+            'abstract' => $record->abstract,
+            'outline' => $body->outlineWithLines(),
+        ];
+
+        if ($selection->isOutlineOnly()) {
+            return self::from($fields);
+        }
+
+        $read = TextReading::read($body, $selection, $revision);
+
+        return self::from([...$fields, ...$read]);
+    }
 }

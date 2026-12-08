@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Resolvers;
 
-use App\Http\Resolvers\Text\TextRepository;
+use App\Http\Resolvers\Text\RecordTextSource;
 use App\Records\Contracts\RecordRepository;
 use App\Support\Data\RecordIdentity;
 use App\Support\RecordReference;
@@ -24,7 +24,7 @@ final class ReportReadsResolver extends RecordReadsResolver
         private readonly RecordRepository $records,
         RecordPageRequest $page,
         CommentRepository $comments,
-        TextRepository $text,
+        RecordTextSource $text,
     ) {
         parent::__construct($page, $comments, $text);
     }

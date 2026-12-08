@@ -20,7 +20,7 @@ final class TextSectionsResolver extends AbstractResolver
 {
     public function __construct(
         private readonly TextSectionsRequest $request,
-        private readonly TextRepository $text,
+        private readonly RecordTextSource $text,
         private readonly RecordRepository $records,
     ) {}
 

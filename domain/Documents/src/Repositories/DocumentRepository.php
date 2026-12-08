@@ -25,7 +25,6 @@ use Domain\Documents\Models\DocumentRevision;
 use Domain\Documents\Resolvers\DocumentResolver;
 use Domain\Documents\Resolvers\PublishedDocumentResolver;
 use Domain\Documents\Support\DocumentRevisionReader;
-use Domain\Documents\Support\Repositories\TextRepository;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as ModelCollection;
@@ -156,7 +155,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
             DocumentMissing::throwing()->numbered($number),
         );
 
-        return TextRepository::read("doc {$number}", $publishedRevision, $selection);
+        return RecordText::of("doc {$number}", $publishedRevision, $selection);
     }
 
     public function show(int $number): DocumentView

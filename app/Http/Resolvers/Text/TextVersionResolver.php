@@ -20,7 +20,7 @@ final class TextVersionResolver extends AbstractResolver
 {
     public function __construct(
         private readonly TextVersionRequest $request,
-        private readonly TextRepository $text,
+        private readonly RecordTextSource $text,
         private readonly RecordRepository $records,
     ) {}
 

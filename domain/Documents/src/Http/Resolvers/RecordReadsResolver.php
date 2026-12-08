@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Resolvers;
 
-use App\Http\Resolvers\Text\TextRepository;
+use App\Http\Resolvers\Text\RecordTextSource;
 use App\Support\Data\RecordIdentity;
 use App\Support\Data\TextSelection;
 use App\Support\Resolver\AbstractResolver;
@@ -26,7 +26,7 @@ abstract class RecordReadsResolver extends AbstractResolver
     public function __construct(
         private readonly RecordPageRequest $page,
         private readonly CommentRepository $comments,
-        private readonly TextRepository $text,
+        private readonly RecordTextSource $text,
     ) {}
 
     protected function resolveValue(): RecordReadsData

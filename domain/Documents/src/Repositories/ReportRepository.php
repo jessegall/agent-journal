@@ -18,7 +18,6 @@ use Domain\Documents\Enums\EditingStatus;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Resolvers\PublishedReportResolver;
 use Domain\Documents\Resolvers\ReportResolver;
-use Domain\Documents\Support\Repositories\TextRepository;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as ModelCollection;
@@ -92,7 +91,7 @@ final readonly class ReportRepository implements ReportResolverContract
     {
         $report = PublishedReportResolver::of($number)->resolve();
 
-        return TextRepository::read("report {$number}", $report, $selection);
+        return RecordText::of("report {$number}", $report, $selection);
     }
 
     public function openCount(): int

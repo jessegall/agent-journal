@@ -22,7 +22,7 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * Reads a record's text through the record: it is authorized first, then only the version asked for is loaded.
  */
-final readonly class TextRepository
+final readonly class RecordTextSource
 {
     public function __construct(private RecordRepository $records) {}
 
