@@ -171,14 +171,28 @@ final class NotificationScope extends JournalModel implements RootModel
     }
 
     /**
-     * The visible unread receipts after one sequence and up to another, in sequence order, at most this many.
+     * The next visible unread receipts the Mark all under way marks, after where it reached and up to its watermark,
+     * in sequence order, at most this many; none while no Mark all waits.
      *
-     * @return Collection<int, NotificationReceipt>
+     * @return list<NotificationReceipt>
      */
-    public function unreadReceiptsThrough(int $afterSequence, int $through, int $limit): Collection
+    public function nextMarkAllBatch(int $limit): array
     {
-        return $this->receipts()->unread()->visible()->inSequenceRange($afterSequence, $through)->inSequenceOrder()
-            ->limit($limit)->get();
+        $through = $this->mark_all_through;
+
+        if ($through === null) {
+            return [];
+        }
+
+        $receipts = $this->receipts()->unread()->visible()->inSequenceRange($this->mark_all_after, $through)
+            ->inSequenceOrder()->limit($limit)->get();
+
+        return array_values($receipts->all());
+    }
+
+    public function isMarkingAll(): bool
+    {
+        return $this->mark_all_through !== null;
     }
 
     /**

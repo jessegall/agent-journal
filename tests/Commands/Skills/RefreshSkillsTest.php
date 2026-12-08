@@ -9,8 +9,6 @@ use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandNotRegistered;
 use App\Domains\DomainRegistry;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Skills\Scopes\ReadyGenerationScope;
-use App\Resolvers\Skills\SkillGenerationResolver;
 use App\Skills\Commands\CreateSkill\CreateSkillCommand;
 use App\Skills\Commands\RefreshSkills\RefreshSkillsCommand;
 use App\Skills\CoreSkillCatalogue;
@@ -90,7 +88,7 @@ final class RefreshSkillsTest extends TestCase
             GenerationStatus::Failed,
             SkillGeneration::query()->whereKey($failed->generationId)->firstOrFail()->status,
         );
-        $latestReady = SkillGenerationResolver::withScope(new ReadyGenerationScope())->one()->resolve();
+        $latestReady = SkillGeneration::query()->inState(GenerationStatus::Ready)->newestFirst()->firstOrFail();
         $this->assertSame($ready->generationId, $latestReady->id);
     }
 

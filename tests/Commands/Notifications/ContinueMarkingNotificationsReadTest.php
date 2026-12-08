@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Commands\Notifications;
 
 use App\Notifications\Commands\ContinueMarkingNotificationsRead\ContinueMarkingNotificationsReadCommand;
+use App\Notifications\Commands\ContinueMarkingNotificationsRead\ContinueMarkingNotificationsReadHandler;
 use App\Notifications\Commands\MarkNotificationsRead\MarkNotificationsReadCommand;
 use App\Notifications\Dtos\NotificationWatermark;
-use App\Notifications\NotificationReceiptService;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -21,7 +21,7 @@ final class ContinueMarkingNotificationsReadTest extends TestCase
     public function test_a_saved_batch_resumes_only_through_the_requested_watermark(): void
     {
         Queue::fake();
-        $limit = NotificationReceiptService::MARK_ALL_BATCH;
+        $limit = ContinueMarkingNotificationsReadHandler::MARK_ALL_BATCH;
         $firstPending = 'Run '.($limit + 1);
         $later = 'Run '.($limit + 2);
 

@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace App\Projects\Commands\RemoveProjectWorktree;
 
 use App\Bus\Contracts\CommandHandler;
+use App\Projects\Enums\ProjectWorktreeStatus;
+use App\Projects\Exceptions\ProjectFolderRefused;
+use App\Projects\Jobs\RemoveProjectCheckout;
 use App\Projects\Models\Project;
-use App\Projects\Project\ProjectWorktreeService;
 use App\Resolvers\Projects\ProjectResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use Generator;
 
 final readonly class RemoveProjectWorktreeHandler implements CommandHandler
 {
@@ -23,16 +26,25 @@ final readonly class RemoveProjectWorktreeHandler implements CommandHandler
         #[Bind, Lock]
         private ProjectResolver $project,
 
-        // ----------[ Dependencies ]----------
-
-        private ProjectWorktreeService $worktrees,
-
     ) {}
 
-    public function handle(RemoveProjectWorktreeCommand $command): void
+    /**
+     * @return Generator<int, RemoveProjectCheckout, mixed, void>
+     *
+     * @throws ProjectFolderRefused when a session of the agent still runs
+     */
+    public function handle(RemoveProjectWorktreeCommand $command): Generator
     {
         $tree = $this->project->resolve()->getProjectWorktree($command->worktreeId);
 
-        $this->worktrees->remove($tree);
+        if ($tree->agent->liveSession !== null) {
+            throw ProjectFolderRefused::worktreeInUse($tree->id);
+        }
+
+        $tree->startRemoving();
+
+        if ($tree->status === ProjectWorktreeStatus::Removing) {
+            yield new RemoveProjectCheckout($tree->project_id, $tree->id, $tree->operation_id);
+        }
     }
 }

@@ -18,6 +18,11 @@ use App\Notifications\NotificationCommand;
 final readonly class HideNotificationReceiptsCommand extends NotificationCommand
 {
     /**
+     * The most receipts of one target a recipient holds: one per occurrence, and a target has few.
+     */
+    public const int RECEIPTS_PER_TARGET_LIMIT = 50;
+
+    /**
      * @param  list<string>  $targetIds
      */
     public function __construct(

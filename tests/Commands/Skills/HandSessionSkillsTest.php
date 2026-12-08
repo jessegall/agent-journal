@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Commands\Skills;
 
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Skills\Scopes\ReadyGenerationScope;
-use App\Resolvers\Skills\SkillGenerationResolver;
 use App\Sessions\Events\SessionSkillsHanded;
 use App\Skills\Commands\HandSessionSkills\HandSessionSkillsCommand;
 use App\Skills\Dtos\SectionDraft;
 use App\Skills\Dtos\SkillDraft;
+use App\Skills\Enums\GenerationStatus;
+use App\Skills\Models\SkillGeneration;
 use App\Skills\SessionSkillService;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
@@ -56,7 +56,7 @@ final class HandSessionSkillsTest extends TestCase
             '',
         ))->refreshSkills();
         $session = $this->journal->sessionCalled('Writer');
-        $generation = SkillGenerationResolver::withScope(new ReadyGenerationScope())->one()->resolve();
+        $generation = SkillGeneration::query()->inState(GenerationStatus::Ready)->newestFirst()->firstOrFail();
 
         $folder = $this->journal->handSkillsTo($session);
         $this->journal->handSkillsTo($session->refresh());
@@ -79,7 +79,7 @@ final class HandSessionSkillsTest extends TestCase
         $this->journal->actAs('Owner')
             ->skill('user-release-notes', new SkillDraft('Release notes', 'Read before a release.', $notes, ''))
             ->refreshSkills();
-        $newer = SkillGenerationResolver::withScope(new ReadyGenerationScope())->one()->resolve();
+        $newer = SkillGeneration::query()->inState(GenerationStatus::Ready)->newestFirst()->firstOrFail();
 
         $folder = $this->journal->handSkillsTo($session->refresh());
 

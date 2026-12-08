@@ -5,61 +5,81 @@ declare(strict_types=1);
 namespace App\Notifications\Commands\MarkNotificationsRead;
 
 use App\Actors\ActorReference;
+use App\Bus\Attributes\Atomic;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
+use App\Notifications\Commands\ChangeNotificationReceipt\ChangeNotificationReceiptCommand;
+use App\Notifications\Commands\ContinueMarkingNotificationsRead\ContinueMarkingNotificationsReadCommand;
 use App\Notifications\Dtos\NotificationReceiptReference;
 use App\Notifications\Dtos\NotificationTarget;
 use App\Notifications\Dtos\NotificationWatermark;
+use App\Notifications\Enums\ReceiptChange;
 use App\Notifications\Exceptions\NotificationUnavailable;
 use App\Notifications\Models\NotificationReceipt;
 use App\Notifications\Models\NotificationScope;
-use App\Notifications\NotificationReceiptService;
-use Carbon\CarbonImmutable;
-use Closure;
+use App\Notifications\NotificationScopeKeyFactory;
+use App\Resolvers\Notifications\NotificationScopeResolver;
+use App\Resolvers\Notifications\RecipientScopeResolver;
+use Generator;
 use PhpOption\Option;
 
+// ----------[ Attributes ]----------
+
+#[Atomic]
+
 /**
- * Marks the selected receipts of the actor read now; a batch up to a watermark answers whether every one is done.
+ * Marks the selected receipt of the actor read, or starts a Mark all up to a watermark and marks its first batch,
+ * answering whether every receipt is done.
  */
 final readonly class MarkNotificationsReadHandler implements CommandHandler
 {
-    public function __construct(private NotificationReceiptService $receipts) {}
+    use InteractsWithBus;
+
+    public function __construct(
+        private NotificationScopeKeyFactory $scopes,
+    ) {}
 
     /**
+     * @return Generator<int, ChangeNotificationReceiptCommand|ContinueMarkingNotificationsReadCommand, mixed, bool>
+     *
      * @throws NotificationUnavailable
      */
-    public function handle(MarkNotificationsReadCommand $command): bool
+    public function handle(MarkNotificationsReadCommand $command): Generator
     {
         $selection = $command->selection;
-        $actor = $command->actor();
 
-        $now = CarbonImmutable::now();
+        $scope = $this->scopeOf($command->actor());
 
         if ($this->isNotificationWatermark($selection)) {
-            return $this->receipts->markAllThrough($actor, $selection->through, $now);
+            $this->beginMarkAll($scope, $selection->through);
+
+            return yield from $this->childResult(new ContinueMarkingNotificationsReadCommand($scope->id));
         }
 
-        $receipt = $this->receiptFor($actor, $selection);
+        $receipt = $this->receiptIn($scope, $selection)->getOrThrow(NotificationUnavailable::create());
 
-        $this->receipts->markRead($receipt, $now);
+        yield new ChangeNotificationReceiptCommand($scope->id, $receipt->id, ReceiptChange::MarkRead);
 
         return true;
     }
 
-    private function receiptFor(ActorReference $actor, NotificationReceiptReference|NotificationTarget $selection): NotificationReceipt
+    /**
+     * The actor's own notification scope; an actor with none has nothing to mark.
+     *
+     * @throws NotificationUnavailable
+     */
+    private function scopeOf(ActorReference $actor): NotificationScope
     {
-        $findReceipt = $this->receiptFinder($selection);
+        $key = $this->scopes->keyFor($actor);
 
-        return $this->receipts->ownedBy($actor, $findReceipt);
+        return RecipientScopeResolver::of($key, $actor)->resolve()->getOrThrow(NotificationUnavailable::create());
     }
 
-    /**
-     * What finds the selection's receipt in a scope of the actor.
-     *
-     * @return Closure(NotificationScope): Option<NotificationReceipt>
-     */
-    private function receiptFinder(NotificationReceiptReference|NotificationTarget $selection): Closure
+    private function beginMarkAll(NotificationScope $scope, int $through): void
     {
-        return fn (NotificationScope $scope): Option => $this->receiptIn($scope, $selection);
+        $locked = NotificationScopeResolver::one($scope->id)->locked()->resolve();
+
+        $locked->beginMarkAll($through);
     }
 
     /**

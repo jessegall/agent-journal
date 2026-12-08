@@ -9,7 +9,6 @@ use App\Actors\ActorReference;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Notifications\Commands\HideNotificationReceipts\HideNotificationReceiptsCommand;
-use App\Notifications\NotificationService;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Queries\RunNotificationTargetQuery;
 use App\Resolvers\Processes\ProcessRunResolver;
@@ -55,7 +54,7 @@ final readonly class RevokeRunOutcomeAccessHandler implements CommandHandler
             recipient: $user,
             targetType: RunNotificationTargetQuery::KEY,
             targetIds: [$run->id],
-            limit: NotificationService::RECEIPTS_PER_TARGET_LIMIT,
+            limit: HideNotificationReceiptsCommand::RECEIPTS_PER_TARGET_LIMIT,
         );
     }
 }

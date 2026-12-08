@@ -20,6 +20,10 @@ use App\Inboxes\Commands\HandOverInbox\HandOverInboxHandler;
 use App\Inboxes\Commands\JoinInbox\JoinInboxCommand;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
+use App\Notifications\Commands\ChangeNotificationReceipt\ChangeNotificationReceiptCommand;
+use App\Notifications\Commands\ContinueMarkingNotificationsRead\ContinueMarkingNotificationsReadCommand;
+use App\Notifications\Commands\HideNotificationReceipts\HideNotificationReceiptsHandler;
+use App\Notifications\Commands\MarkNotificationsRead\MarkNotificationsReadHandler;
 use App\Projects\Commands\ConfirmProjectExportAttempt\ConfirmProjectExportAttemptHandler;
 use App\Projects\Commands\ConnectProjectFolder\ConnectProjectFolderHandler;
 use App\Projects\Commands\CreateProject\CreateProjectCommand;
@@ -76,8 +80,27 @@ final class CoreCommandCatalogue
 
         $projectOfFolder = new TrustedChild(CommandEntry::HostControl, 'A connected or linked folder becomes a project.');
 
+        $receiptChange = new TrustedChild(CommandEntry::EngineCleanup, 'A receipt changes under its scope\'s lock.');
+
+        $firstMarkAllBatch = new TrustedChild(CommandEntry::EngineCleanup, 'A Mark all marks its first batch at once.');
+
         return [
             new TrustedChildEdge(ApplyAgentRestartHandler::class.'::handle', NotifyAgentCommand::class, $wakeAfterRestart),
+            new TrustedChildEdge(
+                MarkNotificationsReadHandler::class.'::handle',
+                ContinueMarkingNotificationsReadCommand::class,
+                $firstMarkAllBatch,
+            ),
+            new TrustedChildEdge(
+                MarkNotificationsReadHandler::class.'::handle',
+                ChangeNotificationReceiptCommand::class,
+                $receiptChange,
+            ),
+            new TrustedChildEdge(
+                HideNotificationReceiptsHandler::class.'::handle',
+                ChangeNotificationReceiptCommand::class,
+                $receiptChange,
+            ),
             new TrustedChildEdge(ProvisionActorInboxHandler::class.'::handle', OpenInboxCommand::class, $defaultInbox),
             new TrustedChildEdge(HandOverInboxHandler::class.'::handle', JoinInboxCommand::class, $membership),
             new TrustedChildEdge(HandOverInboxHandler::class.'::handle', RemoveInboxMembersCommand::class, $membership),

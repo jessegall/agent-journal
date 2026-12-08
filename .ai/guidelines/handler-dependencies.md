@@ -7,7 +7,7 @@ uses. The handler alone reads the records its action needs, through its resolver
 
 - **Deterministic**: given the same input it gives the same output. It works out anything from the values and models
   the handler hands it, a yes or no included, and the handler may branch on its answer. It reads no records (no query
-  and no model resolver), keeps no state and changes no records. A checker, a calculator, a formatter or a parser is
+  and no model resolver), keeps no state and changes no records. A validator, a calculator, a formatter or a parser is
   such a class.
 - **On the outside**: it acts on the world with what the handler gives it. It sends an HTTP request, writes or reads a
   file, runs a Docker command or talks to a program, and hands back what the outside answered.
@@ -21,104 +21,103 @@ uses. The handler alone reads the records its action needs, through its resolver
 
 ## Example
 
-Wrong: the handler asks a lookup that reads the records itself, so the answer rests on rows the handler did not lock
-or hand it.
+Both versions issue an invoice for an order: the order's lines are summed, the customer's active discounts taken
+off and tax added. Working out the total is a good job for a class of its own.
+
+Wrong: the calculator reads the customer's discounts itself, so the total rests on rows the handler did not lock or
+hand it, and the same order can come out at a different total on the next call.
 
 ```php
-final readonly class FireReminderHandler implements CommandHandler
-{
-    public function __construct(
-        #[Bind, Lock]
-        private ReminderResolver $reminder,
-        private ReminderLookup $lookup,
-    ) {}
-
-    public function handle(FireReminderCommand $command): Reminder
-    {
-        $reminder = $this->reminder->resolve();
-
-        if ($this->lookup->hasEarlierDueReminder($reminder->owner_id)) {
-            return $reminder;
-        }
-
-        $reminder->fire();
-
-        return $reminder;
-    }
-}
-
-final readonly class ReminderLookup
-{
-    public function hasEarlierDueReminder(string $ownerId): bool
-    {
-        return Reminder::query()->ownedBy($ownerId)->dueBefore(CarbonImmutable::now())->exists();
-    }
-}
-```
-
-Right: the handler reads what it needs and hands it on. The checker and the calculator only work from what they are
-handed, and the service acts on the outside with the time the handler gives it.
-
-```php
-final readonly class FireReminderHandler implements CommandHandler
-{
-    public function __construct(
-        #[Bind, Lock, Load('owner.dueReminders')]
-        private ReminderResolver $reminder,
-        private ReminderChecker $checker,
-        private SnoozeCalculator $snoozes,
-        private CalendarService $calendar,
-    ) {}
-
-    public function handle(FireReminderCommand $command): Reminder
-    {
-        $reminder = $this->reminder->resolve();
-
-        if (! $this->checker->isDue($reminder, $reminder->owner->dueReminders)) {
-            return $reminder;
-        }
-
-        $dueAt = $this->snoozes->nextDueAt($reminder);
-        $reminder->fireAndSnoozeUntil($dueAt);
-        $this->calendar->moveEvent($reminder->calendar_event_id, $dueAt);
-
-        return $reminder;
-    }
-}
-
-final readonly class ReminderChecker
+final readonly class IssueInvoiceHandler implements CommandHandler
 {
     /**
-     * @param  Collection<int, Reminder>  $dueReminders
+     * @param  OrderResolver<Order>  $order
      */
-    public function isDue(Reminder $reminder, Collection $dueReminders): bool
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Bind, Lock, Load('lines', 'customer')]
+        private OrderResolver $order,
+
+        // ----------[ Dependencies ]----------
+
+        private InvoiceCalculator $calculator,
+
+    ) {}
+
+    public function handle(IssueInvoiceCommand $command): Invoice
     {
-        return ! $reminder->isFired() && $dueReminders->first()?->is($reminder) === true;
+        $order = $this->order->resolve();
+
+        $total = $this->calculator->totalOf($order);
+
+        return $order->issueInvoice($total);
     }
 }
 
-final readonly class SnoozeCalculator
+final readonly class InvoiceCalculator
 {
-    public function nextDueAt(Reminder $reminder): CarbonImmutable
+    public function totalOf(Order $order): Money
     {
-        $minutes = min($reminder->snooze_minutes * 2, Reminder::LONGEST_SNOOZE_MINUTES);
+        $discounts = Discount::query()->ofCustomer($order->customer_id)->active()->get();
+        $subtotal = Money::sum($order->lines->map->price());
+        $discounted = $subtotal->minusPercent($discounts->sum('percent'));
 
-        return $reminder->due_at->addMinutes($minutes);
-    }
-}
-
-final readonly class CalendarService
-{
-    public function __construct(private Factory $http) {}
-
-    public function moveEvent(string $eventId, CarbonImmutable $startsAt): void
-    {
-        $url = "https://calendar.example.com/events/{$eventId}";
-
-        $this->http->patch($url, ['starts_at' => $startsAt->toIso8601String()])->throw();
+        return $discounted->plusPercent($order->customer->tax_percent);
     }
 }
 ```
+
+Right: the handler reads the customer's active discounts through its resolver and hands them to the calculator,
+which only does the arithmetic on what it is handed.
+
+```php
+final readonly class IssueInvoiceHandler implements CommandHandler
+{
+    /**
+     * @param  OrderResolver<Order>  $order
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Bind, Lock, Load('lines', 'customer.activeDiscounts')]
+        private OrderResolver $order,
+
+        // ----------[ Dependencies ]----------
+
+        private InvoiceCalculator $calculator,
+
+    ) {}
+
+    public function handle(IssueInvoiceCommand $command): Invoice
+    {
+        $order = $this->order->resolve();
+
+        $total = $this->calculator->totalOf($order, $order->customer->activeDiscounts);
+
+        return $order->issueInvoice($total);
+    }
+}
+
+final readonly class InvoiceCalculator
+{
+    /**
+     * @param  Collection<int, Discount>  $discounts
+     */
+    public function totalOf(Order $order, Collection $discounts): Money
+    {
+        $subtotal = Money::sum($order->lines->map->price());
+        $discounted = $subtotal->minusPercent($discounts->sum('percent'));
+
+        return $discounted->plusPercent($order->customer->tax_percent);
+    }
+}
+```
+
+A class that acts on the outside is used the same way: the handler hands it what it needs, such as sending the
+issued invoice to the customer with `$this->mailer->send($invoice)`.
 
 `tests/Architecture/HandlerDependenciesTest.php` walks the graph of every class a handler uses, injected or called
 statically, and fails on one that starts a model query or names a model resolver, itself or through any class it uses. Models, resolvers, commands, value classes, enums, exceptions,

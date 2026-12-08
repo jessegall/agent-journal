@@ -5,14 +5,11 @@ declare(strict_types=1);
 namespace App\Projects\Project;
 
 use App\Projects\Data\WorktreeReceiptData;
-use App\Projects\Enums\ProjectWorktreeStatus;
 use App\Projects\Exceptions\ProjectFolderRefused;
-use App\Projects\Jobs\RemoveProjectCheckout;
 use App\Projects\Models\ProjectFolder;
 use App\Projects\Models\ProjectWorktree;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Projects\ProjectResolver;
-use Illuminate\Contracts\Bus\Dispatcher;
 
 /**
  * Gives an agent its own linked Git worktree of an exported project: reserved once per agent and environment, made by
@@ -24,7 +21,6 @@ final readonly class ProjectWorktreeService
     public function __construct(
         private ProjectFolderService $folders,
         private ProjectExportCatalogue $exports,
-        private Dispatcher $jobs,
     ) {}
 
     /**
@@ -50,44 +46,11 @@ final readonly class ProjectWorktreeService
         return $tree;
     }
 
-    /**
-     * Removes an agent's checkout for the owner, keeping its branch, while the agent runs no session: the manager
-     * removes it only when nothing in it would be lost, and otherwise it stays with the reason.
-     *
-     * @throws ProjectFolderRefused when a session of the agent still runs
-     */
-    public function remove(ProjectWorktree $tree): ProjectWorktree
-    {
-        if ($tree->agent->liveSession !== null) {
-            throw ProjectFolderRefused::worktreeInUse($tree->id);
-        }
-
-        $tree->startRemoving();
-
-        if ($tree->status === ProjectWorktreeStatus::Removing) {
-            $this->jobs->dispatch(new RemoveProjectCheckout($tree->project_id, $tree->id, $tree->operation_id));
-        }
-
-        return $tree;
-    }
-
     public function removalReceipt(ProjectWorktree $tree): WorktreeReceiptData
     {
         $folder = ProjectResolver::one($tree->project_id)->resolve()->attached_folder;
 
         return $this->receiptOf($folder, $tree, 'remove');
-    }
-
-    /**
-     * Queues the removal of each worktree waiting to be removed.
-     *
-     * @param  iterable<ProjectWorktree>  $trees
-     */
-    public function queueRemovals(iterable $trees): void
-    {
-        foreach ($trees as $tree) {
-            $this->jobs->dispatch(new RemoveProjectCheckout($tree->project_id, $tree->id, $tree->operation_id));
-        }
     }
 
     /**

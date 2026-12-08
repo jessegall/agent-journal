@@ -16,6 +16,7 @@ use App\Assignments\AssigneeDefinition;
 use App\Assignments\Contracts\AssignmentRegistration;
 use App\Assignments\Contracts\SharedHolderQuery as SharedHoldersContract;
 use App\Assignments\DestinationRegistry;
+use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Console\Commands\InstallInboxesCommand;
 use App\Inboxes\Contracts\InboxMemberRouteRegistry;
 use App\Inboxes\InboxAssigneeProvider;
@@ -30,8 +31,8 @@ use App\Messages\MessageChangeSource;
 use App\Messages\MessageReaderPolicy;
 use App\Messages\Models\Message;
 use App\Messages\ReaderWorkProfile;
+use App\Notifications\Commands\ResumeMarkingNotificationsRead\ResumeMarkingNotificationsReadCommand;
 use App\Notifications\Contracts\NotificationTargetRegistry as NotificationTargetRegistryContract;
-use App\Notifications\NotificationReceiptService;
 use App\Notifications\NotificationTargetRegistry;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Records\Contracts\ChangeFeed;
@@ -87,7 +88,12 @@ final class CommunicationServiceProvider extends ServiceProvider
 
     private function scheduleNotificationMaintenance(Schedule $schedule): void
     {
-        $schedule->call(fn (NotificationReceiptService $receipts) => $receipts->queuePendingMarkAll())->everyMinute();
+        $schedule->call($this->resumeMarkingNotificationsRead(...))->everyMinute();
+    }
+
+    private function resumeMarkingNotificationsRead(JournalCommandDispatcher $commands): void
+    {
+        $commands->run(new ResumeMarkingNotificationsReadCommand());
     }
 
     private function bindInboxAccess(): void
