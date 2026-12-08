@@ -6,13 +6,13 @@ namespace Domain\Chat\Http\Resolvers;
 
 use App\Agents\Dtos\Support\AgentSelection;
 use App\Agents\Models\Agent;
+use App\Resolvers\Agents\AgentResolver;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Collection;
-use App\Resolvers\Agents\AgentResolver;
 
 /**
  * The parent's listed children, oldest first, with their own listed children counted.

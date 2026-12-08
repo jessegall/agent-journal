@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Commands\Inboxes;
 
 use App\Bus\Enums\CommandEntry;
-use App\Inboxes\BuiltInInboxCatalogue;
 use App\Inboxes\Commands\InstallInboxes\InstallInboxesCommand;
 use App\Inboxes\Commands\JoinInbox\JoinInboxCommand;
 use App\Inboxes\Models\Inbox;
@@ -59,7 +58,7 @@ final class InstallInboxesTest extends TestCase
      */
     private function namedInboxIds(): array
     {
-        $names = [Inbox::MAIN, ...array_keys(BuiltInInboxCatalogue::SOURCES)];
+        $names = [Inbox::MAIN, Inbox::SYSTEM];
 
         return array_map(static fn (string $name): string => Inbox::query()->withName($name)->firstOrFail()->id, $names);
     }

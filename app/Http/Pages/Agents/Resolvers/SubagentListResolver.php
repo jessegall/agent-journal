@@ -6,13 +6,13 @@ namespace App\Http\Pages\Agents\Resolvers;
 
 use App\Agents\Dtos\Support\AgentSelection;
 use App\Agents\Models\Agent;
+use App\Resolvers\Agents\AgentResolver;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Collection;
-use App\Resolvers\Agents\AgentResolver;
 
 /**
  * The agent's subagents that are not deleted, last worked first, as many as its subagent list shows.

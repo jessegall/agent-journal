@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications\Dtos;
 
+use App\Support\Data\RecordIdentity;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -12,4 +13,12 @@ use Spatie\LaravelData\Dto;
 final class NotificationTarget extends Dto
 {
     public function __construct(public readonly string $key, public readonly string $id) {}
+
+    /**
+     * The target a record identity names: its type is the target's key.
+     */
+    public static function of(RecordIdentity $record): self
+    {
+        return new self($record->type, $record->id);
+    }
 }

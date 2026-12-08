@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Bus\Attributes\HandledBy;
 use App\Notifications\Enums\NotificationSourceType;
 use App\Notifications\NotificationCommand;
+use App\Support\Data\RecordIdentity;
 
 /**
  * Delivers one occurrence to each recipient once: an occurrence already delivered is left as it is. Only the
@@ -23,9 +24,8 @@ final readonly class DeliverNotificationCommand extends NotificationCommand
      */
     public function __construct(
         public NotificationSourceType $source,
+        public RecordIdentity $target,
         public string $occurrenceKey,
-        public string $targetKey,
-        public string $targetId,
         public array $recipients,
     ) {}
 }

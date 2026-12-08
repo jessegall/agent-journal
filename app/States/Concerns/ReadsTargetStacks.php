@@ -7,7 +7,6 @@ namespace App\States\Concerns;
 use App\Agents\Models\AgentSession;
 use App\Agents\Models\AgentStackRecord;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Agents\AgentStackRecordResolver;
 use App\Resolvers\Exceptions\StackMissing;
 use App\States\Data\StackTarget;
 use PhpOption\Option;
@@ -51,9 +50,8 @@ trait ReadsTargetStacks
     private static function lockedStackOf(StackTarget $target): Option
     {
         $session = AgentSessionResolver::option($target->sessionId)->resolve();
-        $stack = $session->flatMap(static fn (AgentSession $found) => $found->stackFor($target));
 
-        return $stack->map(self::locked(...));
+        return $session->flatMap(static fn (AgentSession $found) => $found->lockedStackFor($target));
     }
 
     /**
@@ -63,7 +61,9 @@ trait ReadsTargetStacks
      */
     private static function lockedAuthorizedStackOf(StackTarget $target): Option
     {
-        return self::authorizedStackOf($target)->map(self::locked(...));
+        $session = AgentSessionResolver::option($target->sessionId)->resolve();
+
+        return $session->flatMap(static fn (AgentSession $found) => $found->lockedAuthorizedStackFor($target));
     }
 
     /**
@@ -88,10 +88,5 @@ trait ReadsTargetStacks
         $stack->assertOpen($target);
 
         return $stack;
-    }
-
-    private static function locked(AgentStackRecord $stack): AgentStackRecord
-    {
-        return AgentStackRecordResolver::one($stack->id)->locked()->resolve();
     }
 }

@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace App\Processes\Listeners;
 
 use App\Bus\Attributes\Listeners\InCommandTransaction;
-use App\Bus\Contracts\Events\Listener;
+use App\Bus\Contracts\TransactionResultListener;
 use App\Notifications\Commands\DeliverNotification\DeliverNotificationCommand;
 use App\Notifications\Enums\NotificationSourceType;
 use App\Processes\Events\RunOutcomeRecorded;
 use App\Processes\Queries\RunNotificationTargetQuery;
 use App\Resolvers\Processes\AnyProcessRunResolver;
+use App\Support\Data\RecordIdentity;
 use Generator;
 
 /**
@@ -19,7 +20,7 @@ use Generator;
  * result with its read state kept; scheduled successes, unowned failures and stops stay in the run's history.
  */
 #[InCommandTransaction]
-final readonly class NotifyRunOutcome implements Listener
+final readonly class NotifyRunOutcome implements TransactionResultListener
 {
     /**
      * @return Generator<int, DeliverNotificationCommand, mixed, void>
@@ -36,8 +37,7 @@ final readonly class NotifyRunOutcome implements Listener
         yield new DeliverNotificationCommand(
             source: NotificationSourceType::RunOutcome,
             occurrenceKey: "run:{$fact->attemptId}",
-            targetKey: RunNotificationTargetQuery::KEY,
-            targetId: $fact->runId,
+            target: new RecordIdentity(RunNotificationTargetQuery::KEY, $fact->runId),
             recipients: $recipients,
         );
     }

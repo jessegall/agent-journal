@@ -8,6 +8,7 @@ use App\Actors\PresenceWindow;
 use App\Agents\Events\SessionDepartureRequested;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Concerns\Api\AgentSessionRelationApi;
+use App\Agents\Models\Concerns\HasSessionStack;
 use App\Agents\Resources\AgentSessionResource;
 use App\Drivers\DriverKey;
 use App\Mcp\Concerns\Linkable;
@@ -110,6 +111,7 @@ use PhpOption\Option;
 final class AgentSession extends JournalModel implements RootModel
 {
     use AgentSessionRelationApi;
+    use HasSessionStack;
     use Linkable;
     use OrdersById;
 
@@ -374,30 +376,6 @@ final class AgentSession extends JournalModel implements RootModel
     // ----------[ Getters ]----------
 
     /**
-     * The session's stack for the target, as the current request sees stacks; none when it has none.
-     *
-     * @return Option<AgentStackRecord>
-     */
-    public function stackFor(StackTarget $target): Option
-    {
-        $stack = $this->stack()->first();
-
-        return Option::fromValue($stack)->filter(static fn (AgentStackRecord $found) => $found->isFor($target));
-    }
-
-    /**
-     * The session's stack for the target whoever asks, as the engine and the system read it; none when it has none.
-     *
-     * @return Option<AgentStackRecord>
-     */
-    public function authorizedStackFor(StackTarget $target): Option
-    {
-        $stack = $this->authorizedStack()->first();
-
-        return Option::fromValue($stack)->filter(static fn (AgentStackRecord $found) => $found->isFor($target));
-    }
-
-    /**
      * The row as its one Resource, the value it is sent out as.
      */
     public function asResource(): AgentSessionResource
@@ -470,26 +448,6 @@ final class AgentSession extends JournalModel implements RootModel
     }
 
     // ----------[ Relations ]----------
-
-    /**
-     * The session's stack, as the current request sees stacks.
-     *
-     * @return HasOne<AgentStackRecord, $this>
-     */
-    public function stack(): HasOne
-    {
-        return $this->hasOne(AgentStackRecord::class, 'session_id');
-    }
-
-    /**
-     * The session's stack whoever asks.
-     *
-     * @return HasOne<AgentStackRecord, $this>
-     */
-    public function authorizedStack(): HasOne
-    {
-        return $this->hasOne(AgentStackRecord::class, 'session_id')->withoutGlobalScope(AgentSessionScope::class);
-    }
 
     /**
      * @return HasOne<SessionToken, $this>

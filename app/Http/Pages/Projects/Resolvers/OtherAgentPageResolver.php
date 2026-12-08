@@ -6,6 +6,7 @@ namespace App\Http\Pages\Projects\Resolvers;
 
 use App\Agents\Models\Agent;
 use App\Projects\Dtos\Support\ProjectPageSelection;
+use App\Resolvers\Agents\AgentResolver;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Paged;
 use App\Support\Resolver\Attributes\Scoped;
@@ -14,7 +15,6 @@ use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use App\Support\Resolver\Scopes\PageScope;
 use Illuminate\Pagination\LengthAwarePaginator;
-use App\Resolvers\Agents\AgentResolver;
 
 /**
  * One page of the agents the project page lists outside the project, oldest first, never past the last page.

@@ -10,8 +10,8 @@ use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Tasks\Models\Task;
-use Illuminate\Support\Collection;
 use Domain\Tasks\Resolvers\TaskResolver;
+use Illuminate\Support\Collection;
 
 /**
  * The tasks blocked longest, as many as the home page shows.

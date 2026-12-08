@@ -11,8 +11,8 @@ use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Integrations\Dtos\Support\CodeDigestSelection;
 use Domain\Integrations\Models\GithubHandover;
-use PhpOption\Option;
 use Domain\Integrations\Resolvers\GithubHandoverResolver;
+use PhpOption\Option;
 
 /**
  * Whether a GitHub handover, whoever started it, waits on the one-time code with this digest.

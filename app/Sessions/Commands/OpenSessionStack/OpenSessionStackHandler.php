@@ -38,9 +38,7 @@ final readonly class OpenSessionStackHandler implements CommandHandler
 
         $states = $this->baseStates->statesFor($target);
         $frames = $this->baseStates->framesFor($states);
-
         $existing = self::lockedAuthorizedStackOf($target);
-
         $record = $existing->getOrCall(fn (): AgentStackRecord => AgentStackRecord::create($target, $frames, $this->types->ticking()));
 
         $record->assertOpen($target);

@@ -39,12 +39,27 @@ final readonly class InstallInboxesHandler implements CommandHandler
         $main = $this->main->resolve();
         $system = $this->system->resolve();
 
-        $mainInbox = $main->isDefined() ? $main->get() : self::installNamed(Inbox::MAIN, 'Main inbox');
+        $mainInbox = self::mainInboxOf($main);
+
         $mainInbox->forwardToMembers();
 
         if ($system->isEmpty()) {
             self::installNamed(Inbox::SYSTEM, 'System');
         }
+    }
+
+    /**
+     * The main inbox: the one bound to its name, or a new one.
+     *
+     * @param  Option<Inbox>  $main
+     */
+    private static function mainInboxOf(Option $main): Inbox
+    {
+        if ($main->isDefined()) {
+            return $main->get();
+        }
+
+        return self::installNamed(Inbox::MAIN, 'Main inbox');
     }
 
     /**

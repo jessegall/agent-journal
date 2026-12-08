@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resolvers;
 
 use App\Actors\ActorReference;
+use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Dtos\Support\RequesterSelection;
 use App\Sharing\Models\Share;
 use App\Support\Resolver\AbstractResolver;
@@ -13,7 +14,6 @@ use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Collection;
-use App\Resolvers\Sharing\ShareResolver;
 
 /**
  * The requester's newest share proposals, whatever became of them.

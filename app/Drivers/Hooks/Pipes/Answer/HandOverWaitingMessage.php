@@ -18,7 +18,7 @@ final readonly class HandOverWaitingMessage implements Pipe
     public function handle(WalkedCall $walked): WalkedCall
     {
         $agentId = $walked->agent()->id;
-        $messages = AgentResolver::one($agentId)->resolve()->lockedWaitingMessages();
+        $messages = AgentResolver::one($agentId)->resolve()->locked_waiting_messages;
         $lines = [];
         $receipts = [];
 

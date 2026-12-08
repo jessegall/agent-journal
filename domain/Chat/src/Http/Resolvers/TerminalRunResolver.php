@@ -6,13 +6,13 @@ namespace Domain\Chat\Http\Resolvers;
 
 use App\Agents\Dtos\Support\AgentSelection;
 use App\Processes\Models\ProcessRun;
+use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Collection;
-use App\Resolvers\Processes\ProcessRunResolver;
 
 /**
  * The agent's newest runs with all their segments, as many as its terminal lists.

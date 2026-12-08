@@ -59,10 +59,10 @@ final readonly class SettleDocumentHandler extends DocumentCommandHandler
 
         if ($document->settle($reason, Option::fromValue($document->lastSettlement))) {
             yield new AddRecordSettlementCommand(
-                Document::linkType(),
-                $document->id,
-                $reason,
-                $expectedRevision,
+                parentType: Document::linkType(),
+                parentId: $document->id,
+                reason: $reason,
+                revisionNumber: $expectedRevision,
             );
         }
     }

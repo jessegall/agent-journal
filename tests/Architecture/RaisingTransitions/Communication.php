@@ -17,5 +17,4 @@ return [
     'NotificationReceipt::hide',
     'Inbox::takeMessageNumber',
     'UserPresence::heartbeatAt',
-    'InboxMemberSet::detach',
 ];

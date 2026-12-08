@@ -11,8 +11,8 @@ use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Chat\Models\Chat;
-use Illuminate\Support\Collection;
 use Domain\Chat\Resolvers\ChatResolver;
+use Illuminate\Support\Collection;
 
 /**
  * The chats among these, each with its question entries.

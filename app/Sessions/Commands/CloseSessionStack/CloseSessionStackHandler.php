@@ -27,7 +27,6 @@ final readonly class CloseSessionStackHandler implements CommandHandler
         $this->transaction->assertOpen($target);
 
         $closedAt = CarbonImmutable::now();
-
         $stack = self::lockedActiveStackOf($target);
 
         $stack->forAll(static fn (AgentStackRecord $open) => $open->closeAt($closedAt));

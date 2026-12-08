@@ -102,6 +102,7 @@ use PhpOption\Option;
  * @property-read AgentSession|null $liveSession
  * @property-read non-falsy-string $name_with_id
  * @property-read Option<InboxMemberGroup> $parent_inbox_members
+ * @property-read Collection<int, PendingAgentMessage> $locked_waiting_messages
  * @property-read Collection<int, AgentToolCall> $newest_tool_calls
  * @property-read AgentRestart|null $openRestart
  * @property-read Agent|null $parentAgent
@@ -390,16 +391,6 @@ class Agent extends JournalModel implements
     }
 
     /**
-     * The messages waiting for the agent, oldest first, as many as one answer hands over, locked to be handed over.
-     *
-     * @return Collection<int, PendingAgentMessage>
-     */
-    public function lockedWaitingMessages(): Collection
-    {
-        return $this->waitingMessages()->locked()->get();
-    }
-
-    /**
      * The ids of the agent's running sessions, oldest first, at most one read's worth.
      *
      * @return list<string>
@@ -489,6 +480,16 @@ class Agent extends JournalModel implements
     }
 
     // ----------[ Accessors ]----------
+
+    /**
+     * The messages waiting for the agent, oldest first, as many as one answer hands over, locked to be handed over.
+     *
+     * @return Attribute<Collection<int, PendingAgentMessage>, never>
+     */
+    protected function lockedWaitingMessages(): Attribute
+    {
+        return Accessor::get(fn () => $this->waitingMessages()->locked()->get());
+    }
 
     /**
      * The members of the inbox this subagent shares with the agent that dispatched it; none when no agent did.

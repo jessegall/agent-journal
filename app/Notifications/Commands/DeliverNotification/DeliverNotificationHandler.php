@@ -54,7 +54,7 @@ final readonly class DeliverNotificationHandler implements CommandHandler
             return;
         }
 
-        $target = new NotificationTarget($command->targetKey, $command->targetId);
+        $target = NotificationTarget::of($command->target);
         $occurrence = NotificationOccurrence::create($command->occurrenceKey, $command->source, $target);
 
         foreach ($this->inLockOrder($command->recipients) as [$key, $recipient]) {

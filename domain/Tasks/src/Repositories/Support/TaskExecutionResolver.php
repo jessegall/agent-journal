@@ -178,6 +178,6 @@ final class TaskExecutionResolver extends AbstractResolver
      */
     private static function focusingAgentOf(AgentFocus $focus): array
     {
-        return [$focus->record->reference() => $focus->focusingAgent()];
+        return [$focus->record->reference() => $focus->focusing_agent];
     }
 }

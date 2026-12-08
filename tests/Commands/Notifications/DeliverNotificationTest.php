@@ -9,6 +9,7 @@ use App\Notifications\Enums\NotificationSourceType;
 use App\Notifications\Models\NotificationOccurrence;
 use App\Notifications\Models\NotificationReceipt;
 use App\Processes\Queries\RunNotificationTargetQuery;
+use App\Support\Data\RecordIdentity;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -29,8 +30,7 @@ final class DeliverNotificationTest extends TestCase
         $delivery = new DeliverNotificationCommand(
             source: NotificationSourceType::RunOutcome,
             occurrenceKey: 'run:1',
-            targetKey: RunNotificationTargetQuery::KEY,
-            targetId: '1',
+            target: new RecordIdentity(RunNotificationTargetQuery::KEY, '1'),
             recipients: [$owner, $reader, $owner],
         );
 

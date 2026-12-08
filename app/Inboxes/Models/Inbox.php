@@ -171,7 +171,7 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
      */
     public function isAddressedTo(InboxMemberGroup $members): bool
     {
-        return $this->memberSet?->id === $members->key();
+        return $this->memberSet?->member_key === $members->key();
     }
 
     /**

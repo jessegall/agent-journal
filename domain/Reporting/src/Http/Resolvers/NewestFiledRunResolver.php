@@ -10,8 +10,8 @@ use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Reporting\Models\ReporterRun;
-use PhpOption\Option;
 use Domain\Reporting\Resolvers\ReporterRunResolver;
+use PhpOption\Option;
 
 /**
  * The filed reporter run with the newest window; none before the first is filed.

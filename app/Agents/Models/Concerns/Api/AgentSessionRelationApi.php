@@ -9,8 +9,6 @@ namespace App\Agents\Models\Concerns\Api;
  */
 trait AgentSessionRelationApi
 {
-    use AgentSessionStackApi;
-    use AgentSessionAuthorizedStackApi;
     use AgentSessionSessionTokenApi;
     use AgentSessionSwitchApi;
     use AgentSessionProjectsApi;
@@ -23,6 +21,8 @@ trait AgentSessionRelationApi
     use AgentSessionRetainedPagesApi;
     use AgentSessionStopChecksApi;
     use AgentSessionPassedUncertifiedStopChecksApi;
+    use AgentSessionStackApi;
+    use AgentSessionAuthorizedStackApi;
     use AgentSessionProjectApi;
     use AgentSessionProjectActivityEntriesApi;
     use AgentSessionProjectAgentProjectsApi;

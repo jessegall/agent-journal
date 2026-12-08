@@ -11,8 +11,8 @@ use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Plans\Dtos\Support\PlanPhaseSelection;
 use Domain\Plans\Models\Phase;
-use PhpOption\Option;
 use Domain\Plans\Resolvers\PhaseResolver;
+use PhpOption\Option;
 
 /**
  * The phase of this number in the plan; none when the plan has no such phase.

@@ -7,6 +7,7 @@ namespace Domain\Questions\Commands\DeliverQuestion;
 use App\Bus\Attributes\Atomic;
 use App\Notifications\Commands\DeliverNotification\DeliverNotificationCommand;
 use App\Notifications\Enums\NotificationSourceType;
+use App\Support\Data\RecordIdentity;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Contracts\QuestionTargetHandler;
 use Domain\Questions\Dtos\QuestionNotificationKey;
@@ -46,8 +47,7 @@ final readonly class DeliverQuestionHandler extends QuestionCommandHandler imple
         yield new DeliverNotificationCommand(
             source: NotificationSourceType::Question,
             occurrenceKey: $occurrenceKey,
-            targetKey: $targetKey,
-            targetId: $questionId,
+            target: new RecordIdentity($targetKey, $questionId),
             recipients: [$question->target],
         );
     }

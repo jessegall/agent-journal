@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Inboxes\Models;
 
-use App\Inboxes\Events\InboxMemberSetDetached;
 use App\Inboxes\Resources\InboxMemberSetResource;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\JournalModel;
@@ -45,17 +44,6 @@ final class InboxMemberSet extends JournalModel
         $address->save();
 
         return $address;
-    }
-
-    // ----------[ Mutations ]----------
-
-    /**
-     * Takes the address away from its inbox; the inbox keeps its members and messages.
-     */
-    public function detach(): void
-    {
-        $this->deleteAndAssert();
-        $this->raise(new InboxMemberSetDetached($this->inbox_id, $this->member_key));
     }
 
     // ----------[ Getters ]----------

@@ -123,7 +123,11 @@ final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements
 
         $mark = $existing->get();
 
-        return $mark->show($change) ? Some::create($mark) : None::create();
+        if ($mark->show($change)) {
+            return Some::create($mark);
+        }
+
+        return None::create();
     }
 
     private function hasNewUndockedMark(

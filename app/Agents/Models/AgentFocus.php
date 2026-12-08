@@ -27,6 +27,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read RecordIdentity $record
+ * @property-read ActorReference $focusing_agent
  * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
@@ -99,14 +100,6 @@ final class AgentFocus extends JournalModel
     // ----------[ Getters ]----------
 
     /**
-     * The agent that holds this focus.
-     */
-    public function focusingAgent(): ActorReference
-    {
-        return ActorReference::ofClass(Agent::class, $this->agent_id);
-    }
-
-    /**
      * The row as its one Resource, the value it is sent out as.
      */
     public function asResource(): AgentFocusResource
@@ -115,6 +108,16 @@ final class AgentFocus extends JournalModel
     }
 
     // ----------[ Accessors ]----------
+
+    /**
+     * The agent that holds this focus.
+     *
+     * @return Attribute<ActorReference, never>
+     */
+    protected function focusingAgent(): Attribute
+    {
+        return Accessor::get(fn () => ActorReference::ofClass(Agent::class, $this->agent_id));
+    }
 
     /**
      * @return Attribute<RecordIdentity, never>

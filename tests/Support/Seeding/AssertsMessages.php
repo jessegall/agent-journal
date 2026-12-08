@@ -15,6 +15,7 @@ use App\Notifications\Models\NotificationScope;
 use App\Notifications\NotificationScopeKeyFactory;
 use App\Processes\Queries\RunNotificationTargetQuery;
 use App\Resolvers\Notifications\RecipientScopeResolver;
+use App\Support\Data\RecordIdentity;
 use PHPUnit\Framework\Assert;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 
@@ -61,8 +62,7 @@ trait AssertsMessages
         $this->asSystem(new DeliverNotificationCommand(
             source: $source,
             occurrenceKey: $occurrenceKey,
-            targetKey: $target->key,
-            targetId: $target->id,
+            target: new RecordIdentity($target->key, $target->id),
             recipients: [$actor],
         ));
         $receipt = $this->scopeOf($actor)->receiptForSubject($target->key, $target->id)->get();
