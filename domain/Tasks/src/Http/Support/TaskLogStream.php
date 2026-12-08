@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Support;
 
-use Domain\Tasks\Contracts\TaskActivityRepository;
+use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Data\TaskStreamEntryData;
 use Domain\Tasks\Data\TaskStreamPageData;
 use Domain\Tasks\Dtos\TaskLogLine;
 use Domain\Tasks\Dtos\TaskLogPage;
 use Domain\Tasks\Dtos\TaskTransition;
+use Domain\Tasks\Models\Task;
+use Domain\Tasks\Resolvers\TaskResolver;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -19,7 +21,7 @@ final readonly class TaskLogStream
 {
     private const int PAGE = 30;
 
-    public function __construct(private TaskActivityRepository $activity) {}
+    public function __construct(private TaskVisibility $visibility) {}
 
     public function page(string $taskId, string $before): TaskStreamPageData
     {
@@ -129,7 +131,7 @@ final readonly class TaskLogStream
             ];
         }
 
-        $page = $this->activity->historyOf($taskId, $before, self::PAGE);
+        $page = $this->visibleTask($taskId)->historyPage($before, self::PAGE);
 
         return [
             'entries' => $page->entries,
@@ -219,11 +221,23 @@ final readonly class TaskLogStream
 
     private function logPage(int|null $before, string $taskId): TaskLogPage
     {
+        $task = $this->visibleTask($taskId);
+
         if ($before === null) {
-            return $this->activity->newestLog($taskId, self::PAGE);
+            return $task->newestLogPage(self::PAGE);
         }
 
-        return $this->activity->logBefore($taskId, $before, self::PAGE);
+        return $task->logPageBefore($before, self::PAGE);
+    }
+
+    /**
+     * The task, once the caller may see it.
+     */
+    private function visibleTask(string $taskId): Task
+    {
+        $this->visibility->requireVisible($taskId);
+
+        return TaskResolver::one($taskId)->resolve();
     }
 
     /**

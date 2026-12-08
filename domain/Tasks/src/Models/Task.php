@@ -56,6 +56,7 @@ use Domain\Tasks\Events\TaskStarted;
 use Domain\Tasks\Exceptions\TaskChangedSinceRead;
 use Domain\Tasks\Exceptions\TaskRestartRefused;
 use Domain\Tasks\Models\Concerns\Api\TaskRelationApi;
+use Domain\Tasks\Models\Concerns\PagesTaskActivity;
 use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\Support\OrderedRecordIdList;
@@ -153,6 +154,7 @@ final class Task extends JournalModel implements
     use HasRecordDescription;
     use Linkable;
     use OrdersById;
+    use PagesTaskActivity;
     use ProjectMembership;
     use TaskRelationApi;
 

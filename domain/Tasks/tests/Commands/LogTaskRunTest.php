@@ -7,7 +7,6 @@ namespace Domain\Tasks\Tests\Commands;
 use App\Bus\Contracts\CommandBus;
 use Domain\Tasks\Commands\LogTaskRun\LogTaskRunCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
-use Domain\Tasks\Contracts\TaskActivityRepository;
 use Domain\Tasks\Dtos\TaskLogLine;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskLogEntry;
@@ -58,10 +57,10 @@ final class LogTaskRunTest extends TestCase
             $this->runCommand(new LogTaskRunCommand($task->id, 1, self::lineText($line)));
         }
 
-        $log = $this->app->make(TaskActivityRepository::class);
-        $newest = $log->newestLog($task->id, 2);
-        $older = $log->logBefore($task->id, (int) $newest->olderBefore, 2);
-        $newer = $log->logAfter($task->id, 3, 10);
+        $log = Task::query()->findOrFail($task->id);
+        $newest = $log->newestLogPage(2);
+        $older = $log->logPageBefore((int) $newest->olderBefore, 2);
+        $newer = $log->logPageAfter(3, 10);
 
         $this->assertSame([self::lineText(4), self::lineText(5)], self::texts($newest->lines));
 

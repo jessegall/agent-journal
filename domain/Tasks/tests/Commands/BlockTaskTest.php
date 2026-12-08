@@ -8,7 +8,6 @@ use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandInputInvalid;
 use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
-use Domain\Tasks\Contracts\TaskActivityRepository;
 use Domain\Tasks\Dtos\TaskTransition;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskRunOfAnotherActor;
@@ -98,7 +97,7 @@ final class BlockTaskTest extends TestCase
         $this->runCommand(new BlockTaskCommand($task->id, 1, $reason));
         $this->runCommand(new StartTaskCommand($task->id));
 
-        $history = $this->app->make(TaskActivityRepository::class)->historyOf($task->id, null, 10);
+        $history = Task::query()->findOrFail($task->id)->historyPage(null, 10);
 
         $this->assertSame(
             [

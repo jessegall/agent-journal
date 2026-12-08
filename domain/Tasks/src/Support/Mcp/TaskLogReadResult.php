@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Tasks\Support\Mcp;
 
 use App\Mcp\Data\ToolResult;
-use Domain\Tasks\Contracts\TaskActivityRepository;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Dtos\TaskLogLine;
 use Domain\Tasks\Dtos\TaskLogLocation;
@@ -28,7 +27,6 @@ final readonly class TaskLogReadResult
 
     public function __construct(
         private TaskVisibility $visibility,
-        private TaskActivityRepository $log,
     ) {}
 
     /**
@@ -49,8 +47,8 @@ final readonly class TaskLogReadResult
             'number' => $task->number,
             'location' => TaskLogLocation::of($line)->label(),
             'entry' => self::lineOf($line),
-            'before' => self::linesOf($this->log->logBefore($taskId, $line->sequence, self::CONTEXT_LINES)->lines),
-            'after' => self::linesOf($this->log->logAfter($taskId, $line->sequence, self::CONTEXT_LINES)->lines),
+            'before' => self::linesOf($task->logPageBefore($line->sequence, self::CONTEXT_LINES)->lines),
+            'after' => self::linesOf($task->logPageAfter($line->sequence, self::CONTEXT_LINES)->lines),
         ]);
     }
 

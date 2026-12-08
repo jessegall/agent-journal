@@ -13,7 +13,6 @@ use Carbon\CarbonImmutable;
 use Domain\Tasks\Commands\BindTaskCheck\BindTaskCheckCommand;
 use Domain\Tasks\Commands\RunTaskCheck\RunTaskCheckCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
-use Domain\Tasks\Contracts\TaskActivityRepository;
 use Domain\Tasks\Dtos\TaskProof;
 use Domain\Tasks\Events\TaskCheckRecorded;
 use Domain\Tasks\Exceptions\TaskCheckRefused;
@@ -114,7 +113,7 @@ final class BindTaskCheckTest extends TestCase
 
         Event::assertDispatchedTimes(TaskCheckRecorded::class, 1);
 
-        $proofs = $this->app->make(TaskActivityRepository::class)->proofsOf($task->id, null, 10)->proofs;
+        $proofs = Task::query()->findOrFail($task->id)->proofPage(null, 10)->proofs;
 
         $this->assertSame(
             [[$command, 'passed', 1]],

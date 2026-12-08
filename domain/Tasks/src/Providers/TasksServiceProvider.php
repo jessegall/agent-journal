@@ -16,7 +16,6 @@ use App\Records\Contracts\ChangeFeed;
 use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\LogTaskRun\LogTaskRunCommand;
-use Domain\Tasks\Contracts\TaskActivityRepository as TaskActivityResolverContract;
 use Domain\Tasks\Contracts\TaskDependencyRepository as TaskDependencyResolverContract;
 use Domain\Tasks\Contracts\TaskGraphSource as TaskGraphResolverContract;
 use Domain\Tasks\Contracts\TaskProgressCounter as TaskProgressCounterContract;
@@ -40,7 +39,6 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\Repositories\Support\TaskProgressCounter;
 use Domain\Tasks\Repositories\Support\TaskVisibility;
-use Domain\Tasks\Repositories\TaskActivityRepository;
 use Domain\Tasks\Repositories\TaskDependencyRepository;
 use Domain\Tasks\Repositories\TaskRepository;
 use Domain\Tasks\Support\TaskChangeSource;
@@ -57,7 +55,6 @@ final class TasksServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(TaskProgressCounterContract::class, TaskProgressCounter::class);
-        $this->app->bind(TaskActivityResolverContract::class, TaskActivityRepository::class);
         $this->app->bind(TaskDependencyResolverContract::class, TaskDependencyRepository::class);
         $this->app->bind(TaskGraphResolverContract::class, TaskGraphSource::class);
         $this->app->bind(TaskVisibilityContract::class, TaskVisibility::class);
