@@ -14,8 +14,7 @@ use App\Notifications\Models\NotificationScope;
 use App\Notifications\NotificationChangeCursor;
 use App\Notifications\NotificationScopeKeyFactory;
 use App\Notifications\Resources\NotificationScopeResource;
-use App\Resolvers\Notifications\NotificationScopeResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Resolvers\Notifications\RecipientScopeResolver;
 use PhpOption\Option;
 use Spatie\LaravelData\Optional;
 
@@ -27,11 +26,6 @@ use Spatie\LaravelData\Optional;
 final readonly class NotificationChangeReader
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private NotificationScopeResolver $scope,
 
         // ----------[ Dependencies ]----------
 
@@ -45,7 +39,7 @@ final readonly class NotificationChangeReader
      */
     public function since(ActorReference $actor, string $cursor): NotificationChangePage
     {
-        $scope = $this->scope->for($this->scopes->keyFor($actor), $actor)->optional()->resolve()
+        $scope = RecipientScopeResolver::of($this->scopes->keyFor($actor), $actor)->resolve()
             ->getOrThrow(NotificationCursorInvalid::create());
 
         $read = NotificationChangeCursor::read($cursor, $scope->id);

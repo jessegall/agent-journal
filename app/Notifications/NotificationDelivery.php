@@ -11,8 +11,8 @@ use App\Notifications\Enums\NotificationMutationType;
 use App\Notifications\Enums\NotificationSourceType;
 use App\Notifications\Models\NotificationOccurrence;
 use App\Notifications\Models\NotificationScope;
-use App\Resolvers\Notifications\NotificationOccurrenceResolver;
-use App\Resolvers\Notifications\NotificationScopeResolver;
+use App\Resolvers\Notifications\KeyedOccurrenceResolver;
+use App\Resolvers\Notifications\LockedRecipientScopeResolver;
 
 /**
  * Records one occurrence and one receipt for each distinct recipient, inside the caller's transaction. A replay of
@@ -32,7 +32,7 @@ final readonly class NotificationDelivery implements NotificationDeliveryContrac
         NotificationTarget $target,
         array $recipients,
     ): void {
-        $delivered = NotificationOccurrenceResolver::keyed($occurrenceKey)->optional()->resolve();
+        $delivered = KeyedOccurrenceResolver::of($occurrenceKey)->resolve();
 
         if ($delivered->isDefined()) {
             return;
@@ -71,7 +71,7 @@ final readonly class NotificationDelivery implements NotificationDeliveryContrac
 
     private function deliverReceipt(NotificationOccurrence $occurrence, string $key, ActorReference $recipient): void
     {
-        $existing = NotificationScopeResolver::for($key, $recipient)->locked()->optional()->resolve();
+        $existing = LockedRecipientScopeResolver::of($key, $recipient)->resolve();
         $scope = $existing->getOrCall(fn (): NotificationScope => NotificationScope::create($key, $recipient));
         $receipt = $occurrence->createNotificationReceipt($scope);
 

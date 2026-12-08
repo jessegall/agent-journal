@@ -11,6 +11,7 @@ use App\Notifications\Jobs\ContinueMarkingNotificationsRead;
 use App\Notifications\Models\NotificationReceipt;
 use App\Notifications\Models\NotificationScope;
 use App\Resolvers\Notifications\NotificationScopeResolver;
+use App\Resolvers\Notifications\RecipientScopeResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -52,7 +53,7 @@ final readonly class NotificationReceiptService
      */
     public function ownedBy(ActorReference $actor, Closure $find): NotificationReceipt
     {
-        return $this->scope->for($this->scopes->keyFor($actor), $actor)->optional()->resolve()
+        return RecipientScopeResolver::of($this->scopes->keyFor($actor), $actor)->resolve()
             ->flatMap($find)
             ->getOrThrow(NotificationUnavailable::create());
     }
@@ -74,7 +75,7 @@ final readonly class NotificationReceiptService
      */
     public function markAllThrough(ActorReference $actor, int $through, CarbonImmutable $at): bool
     {
-        $scope = $this->scope->for($this->scopes->keyFor($actor), $actor)->optional()->resolve()
+        $scope = RecipientScopeResolver::of($this->scopes->keyFor($actor), $actor)->resolve()
             ->map(fn (NotificationScope $found) => NotificationScopeResolver::ofId($found->id)->locked()->one()->resolve())
             ->getOrThrow(NotificationUnavailable::create());
 

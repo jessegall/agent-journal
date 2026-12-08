@@ -14,7 +14,7 @@ use App\Notifications\Models\NotificationScope;
 use App\Notifications\NotificationDelivery;
 use App\Notifications\NotificationScopeKeyFactory;
 use App\Processes\Queries\RunNotificationTargetQuery;
-use App\Resolvers\Notifications\NotificationScopeResolver;
+use App\Resolvers\Notifications\RecipientScopeResolver;
 use PHPUnit\Framework\Assert;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 
@@ -132,6 +132,6 @@ trait AssertsMessages
 
     private function scopeOf(ActorReference $actor): NotificationScope
     {
-        return NotificationScopeResolver::for($this->app->make(NotificationScopeKeyFactory::class)->keyFor($actor), $actor)->optional()->resolve()->get();
+        return RecipientScopeResolver::of($this->app->make(NotificationScopeKeyFactory::class)->keyFor($actor), $actor)->resolve()->get();
     }
 }

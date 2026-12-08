@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Notifications;
 
-use App\Actors\ActorReference;
 use App\Models\Support\JournalBuilder;
 use App\Notifications\Models\NotificationScope;
 use App\Resolvers\Notifications\Scopes\NotificationScopeResolverScopes;
@@ -12,8 +11,6 @@ use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -68,16 +65,6 @@ class NotificationScopeResolver extends ModelResolver
     }
 
     private const int PENDING_MARK_ALL_LIMIT = 100;
-
-    /**
-     * The recipient's scope, when it has ever received a notification.
-     *
-     * @return ScopedRecordSelection<NotificationScope>
-     */
-    public static function for(string $key, ActorReference $recipient): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofRecipient($key, $recipient));
-    }
 
     /**
      * The notification scopes waiting to be marked all read.

@@ -31,14 +31,15 @@ final class PlansControllerListGetTest extends GuardedRouteEntryTestCase
     {
         $journal = $this->journal->owner()->installProfiles();
         $plans = $journal->fixtures(PlanFixtureBuilder::class);
-        $plans->createPlan('An example');
+        $example = $plans->createPlan('An example');
         $plans->createPlan('Something else');
+        $label = "Plan {$example->number} · An example";
 
         $this->actingAs($journal->ownerUser())->get(route('plans.list', ['q' => 'example']))->assertInertia(
             fn (AssertableInertia $page) => $page->component(PlansPageLayout::COMPONENT)
                 ->where('layout.search.words', 'example')
                 ->where('layout.total', 1)
-                ->where('layout.items.0.label', 'Plan 1 · An example')
+                ->where('layout.items.0.label', $label)
                 ->where('layout.items.0.line', 'Journal · No tasks')
                 ->where('layout.actions.primary.dialog', 'plan')
                 ->missing('types')

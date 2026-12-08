@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Notifications;
 
-use App\Models\Support\JournalBuilder;
 use App\Notifications\Models\NotificationOccurrence;
 use App\Resolvers\Notifications\Scopes\NotificationOccurrenceResolverScopes;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -63,15 +61,5 @@ class NotificationOccurrenceResolver extends ModelResolver
     public static function collection(string ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
-
-    /**
-     * The occurrence of the key, when it was delivered before.
-     *
-     * @return ScopedRecordSelection<NotificationOccurrence>
-     */
-    public static function keyed(string $key): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->keyed($key));
     }
 }

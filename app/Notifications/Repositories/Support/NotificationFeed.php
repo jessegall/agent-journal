@@ -16,8 +16,7 @@ use App\Notifications\Models\NotificationScope;
 use App\Notifications\NotificationCursor;
 use App\Notifications\NotificationScopeKeyFactory;
 use App\Notifications\NotificationTargetRegistry;
-use App\Resolvers\Notifications\NotificationScopeResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Resolvers\Notifications\RecipientScopeResolver;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -31,11 +30,6 @@ final readonly class NotificationFeed
 {
     public function __construct(
 
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private NotificationScopeResolver $scope,
-
         // ----------[ Dependencies ]----------
 
         private NotificationScopeKeyFactory $scopes,
@@ -48,7 +42,7 @@ final readonly class NotificationFeed
      */
     public function page(ActorReference $actor, string|null $cursor = null): NotificationPage
     {
-        return $this->scope->for($this->scopes->keyFor($actor), $actor)->optional()->resolve()
+        return RecipientScopeResolver::of($this->scopes->keyFor($actor), $actor)->resolve()
             ->map(fn (NotificationScope $scope) => $this->pageOf($scope, $cursor))
             ->getOrCall(fn () => NotificationPage::from([
                 'through' => null,
