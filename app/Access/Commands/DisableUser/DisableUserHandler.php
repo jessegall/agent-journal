@@ -10,8 +10,8 @@ use App\Actors\ActorReference;
 use App\Bus\Attributes\Atomic;
 use App\Inboxes\Commands\EndActorInboxParticipation\EndActorInboxParticipationCommand;
 use App\Resolvers\Access\UserResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
 use Carbon\CarbonImmutable;
 use Generator;
 
@@ -28,7 +28,7 @@ final readonly class DisableUserHandler extends AccessCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Lock, Scoped(UserResolver::WITH_EMAIL, 'email')]
         private UserResolver $user,
 
     ) {}

@@ -90,7 +90,7 @@ final class OpenInboxTest extends TestCase
     {
         $this->journal->user('Guest');
         $guest = $this->journal->actorCalled('Guest');
-        $this->journal->asOwner(new DisableUserCommand($guest->id));
+        $this->journal->asOwner(new DisableUserCommand($guest->email));
         $members = [$this->journal->actorCalled('Planner'), $guest];
 
         $this->assertThrows(

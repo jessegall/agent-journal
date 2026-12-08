@@ -39,7 +39,7 @@ final class DisableUserTest extends TestCase
 
         $chat = $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatOf('Owner', 'Guest');
 
-        $this->journal->run(new DisableUserCommand($guest->id));
+        $this->journal->run(new DisableUserCommand($guest->email));
 
         $this->assertNotNull($guest->refresh()->disabled_at);
         $this->assertFalse(InboxResolver::one($chat->id)->resolve()->hasActiveMember(ActorReference::of($guest)));
