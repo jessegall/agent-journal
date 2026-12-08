@@ -66,15 +66,6 @@ class AgentResolver extends ModelResolver
         return self::delegateTo(CollectionResolver::byId(...$ids));
     }
 
-    /**
-     * The agent when it is not retired.
-     *
-     * @return ScopedRecordSelection<Agent>
-     */
-    public static function unretiredWithId(string $id): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id)->unretired());
-    }
 
     /**
      * These agents, oldest first.

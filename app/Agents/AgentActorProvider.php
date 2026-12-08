@@ -15,7 +15,6 @@ use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Http\Agents\StartProfileAdmission;
 use App\Resolvers\Agents\AgentResolver;
-use App\Support\Resolver\Attributes\Resolver;
 use PhpOption\Option;
 use PhpOption\Some;
 
@@ -25,11 +24,6 @@ use PhpOption\Some;
 final readonly class AgentActorProvider implements ActorProvider
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private AgentResolver $agent,
 
         // ----------[ Dependencies ]----------
 
@@ -41,7 +35,9 @@ final readonly class AgentActorProvider implements ActorProvider
     {
         $unavailable = ActorUnavailable::forIdentity($identity);
 
-        return $this->agent->unretiredWithId($identity->id)->refusing($unavailable)->one()->resolve();
+        $agent = AgentResolver::option($identity->id)->resolve();
+
+        return $agent->filterNot(self::isRetired(...))->getOrThrow($unavailable);
     }
 
     /**
@@ -53,6 +49,11 @@ final readonly class AgentActorProvider implements ActorProvider
         $agent = AgentResolver::option($actor->actorId())->resolve();
 
         return $agent->flatMap(self::liveSessionOf(...))->flatMap($this->pinnedAuthority(...));
+    }
+
+    private static function isRetired(Agent $agent): bool
+    {
+        return $agent->isRetired();
     }
 
     /**
