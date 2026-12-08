@@ -17,17 +17,17 @@ use Domain\Documents\Resolvers\ReportResolver;
  * Filed reports as a short card shows them: the title, where the report stands and the start of its abstract, with its
  * page. One is read by its id, a batch in one query.
  */
-final readonly class ReportSummaryReader implements SummaryProvider
+final readonly class ReportSummaryProvider implements SummaryProvider
 {
-    public function icon(): Icon
-    {
-        return Icon::Report;
-    }
-
     /**
      * The most characters of a report's abstract its short card shows.
      */
     private const int ABSTRACT_CHARACTER_LIMIT = 120;
+
+    public function icon(): Icon
+    {
+        return Icon::Report;
+    }
 
     public function requireReadable(string $id): RecordSummary
     {

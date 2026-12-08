@@ -47,10 +47,10 @@ use Domain\Documents\Repositories\ReportRepository;
 use Domain\Documents\Repositories\Support\AttachmentReader;
 use Domain\Documents\Repositories\Support\DocumentReader;
 use Domain\Documents\Repositories\Support\ReportReader;
-use Domain\Documents\Support\DocumentChangeReader;
-use Domain\Documents\Support\DocumentSummaryReader;
-use Domain\Documents\Support\ReportChangeReader;
-use Domain\Documents\Support\ReportSummaryReader;
+use Domain\Documents\Support\DocumentChangeSource;
+use Domain\Documents\Support\DocumentSummaryProvider;
+use Domain\Documents\Support\ReportChangeSource;
+use Domain\Documents\Support\ReportSummaryProvider;
 use Domain\Documents\Support\UploadStore;
 use Illuminate\Console\Scheduling\CallbackEvent;
 use Illuminate\Console\Scheduling\Schedule;
@@ -142,8 +142,8 @@ final class DocumentsServiceProvider extends ServiceProvider
 
     private function registerChangeFeeds(ChangeFeed $changes): void
     {
-        $changes->register(DocumentChangeReader::class);
-        $changes->register(ReportChangeReader::class);
+        $changes->register(DocumentChangeSource::class);
+        $changes->register(ReportChangeSource::class);
     }
 
     private function registerRecordReaders(
@@ -151,8 +151,8 @@ final class DocumentsServiceProvider extends ServiceProvider
         RecordSummaryRegistryContract $summaries,
     ): void {
         $notificationTargets->register(ReportNotificationTargetQuery::KEY, ReportNotificationTargetQuery::class);
-        $summaries->register(Document::linkType(), DocumentSummaryReader::class);
-        $summaries->register(Report::linkType(), ReportSummaryReader::class);
+        $summaries->register(Document::linkType(), DocumentSummaryProvider::class);
+        $summaries->register(Report::linkType(), ReportSummaryProvider::class);
     }
 
     private function registerUploadScopes(): void

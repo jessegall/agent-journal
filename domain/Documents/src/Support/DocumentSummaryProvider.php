@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
  * Published documents as a short card shows them: the current title, the revision and where the document stands, with
  * its page. One is read by its id, a batch in one query with their current revisions.
  */
-final readonly class DocumentSummaryReader implements SummaryProvider
+final readonly class DocumentSummaryProvider implements SummaryProvider
 {
     public function icon(): Icon
     {

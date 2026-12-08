@@ -10,7 +10,7 @@ use App\Support\Reflection\Reflector;
 use Illuminate\Container\Container;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Modules\Notes\NoteRecordReader;
-use Tests\Fixtures\Modules\Notes\Support\NoteSummaryReader;
+use Tests\Fixtures\Modules\Notes\Support\NoteSummaryProvider;
 
 /**
  * The registry of record summaries: a registered type is covered and its provider made when asked, a type nobody
@@ -24,11 +24,11 @@ final class SummaryProvidersTest extends TestCase
     {
         $summaries = new RecordSummaryRegistry(new Container(), Reflector::factory());
 
-        $summaries->register(self::TYPE, NoteSummaryReader::class);
+        $summaries->register(self::TYPE, NoteSummaryProvider::class);
 
         $this->assertTrue($summaries->covers(self::TYPE));
         $this->assertSame([self::TYPE], $summaries->types());
-        $this->assertInstanceOf(NoteSummaryReader::class, $summaries->providerOf(self::TYPE));
+        $this->assertInstanceOf(NoteSummaryProvider::class, $summaries->providerOf(self::TYPE));
     }
 
     public function test_a_type_nobody_registered_is_not_covered_and_has_no_provider(): void
@@ -51,10 +51,10 @@ final class SummaryProvidersTest extends TestCase
     public function test_a_type_registered_twice_is_refused(): void
     {
         $summaries = new RecordSummaryRegistry(new Container(), Reflector::factory());
-        $summaries->register(self::TYPE, NoteSummaryReader::class);
+        $summaries->register(self::TYPE, NoteSummaryProvider::class);
 
         $this->expectExceptionObject(RecordProviderInvalid::repeated(self::TYPE));
 
-        $summaries->register(self::TYPE, NoteSummaryReader::class);
+        $summaries->register(self::TYPE, NoteSummaryProvider::class);
     }
 }

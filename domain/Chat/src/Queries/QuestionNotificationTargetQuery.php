@@ -10,8 +10,9 @@ use App\Inboxes\Models\Inbox;
 use App\Notifications\Contracts\NotificationTargetQuery;
 use App\Notifications\Dtos\NotificationLink;
 use App\Resolvers\Inboxes\InboxResolver;
-use Domain\Questions\Contracts\QuestionSummaryReader;
 use Domain\Questions\Dtos\QuestionSummary;
+use Domain\Questions\Models\Question;
+use Domain\Questions\Resolvers\QuestionResolver;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 
 /**
@@ -23,7 +24,6 @@ final readonly class QuestionNotificationTargetQuery implements NotificationTarg
 
     public function __construct(
         private DeclaredPageCatalogue $pages,
-        private QuestionSummaryReader $questions,
         private CurrentActor $actors,
     ) {}
 
@@ -32,7 +32,8 @@ final readonly class QuestionNotificationTargetQuery implements NotificationTarg
      */
     public function linksFor(array $ids): array
     {
-        $questions = $this->questions->byIds($ids);
+        $found = QuestionResolver::collection($ids)->resolve();
+        $questions = [...$found->map(static fn (Question $question) => $question->summary)->values()];
 
         $attached = $this->attachedInboxIds($questions);
 

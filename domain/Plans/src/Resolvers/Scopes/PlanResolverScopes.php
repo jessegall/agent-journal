@@ -55,6 +55,12 @@ trait PlanResolverScopes
     public const Closure IN_STATES = self::scopeInStates(...);
 
     /**
+     * Reads from (CarbonImmutable) and until (CarbonImmutable) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure CHANGED_BETWEEN = self::scopeChangedBetween(...);
+
+    /**
      * Reads number (int) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
@@ -148,6 +154,14 @@ trait PlanResolverScopes
     public static function scopeInStates(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, array $states) => $query->inStates($states), $input->states);
+    }
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeChangedBetween(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $from, CarbonImmutable $until) => $query->changedBetween($from, $until), $input->from, $input->until);
     }
 
     /**

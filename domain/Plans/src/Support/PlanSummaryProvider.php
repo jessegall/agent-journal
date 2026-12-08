@@ -23,7 +23,7 @@ use Illuminate\Database\Eloquent\Collection;
  * reads it) and how many of its tasks are done, with its page; a plan with no phases shows no progress at all. One
  * plan is read by its id, a batch in one query with the titles of their phases.
  */
-final readonly class PlanSummaryReader implements SummaryProvider
+final readonly class PlanSummaryProvider implements SummaryProvider
 {
     public function __construct(
         private PlanRepository $plans,

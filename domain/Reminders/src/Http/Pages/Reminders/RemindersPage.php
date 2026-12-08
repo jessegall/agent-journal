@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Http\Pages\Reminders;
 
+use App\Access\Exceptions\ActorNotAllowed;
+use App\Actors\Contracts\CurrentActor;
+use App\Agents\Enums\AccessType;
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Concerns\MakesItemsOneByOne;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
-use Domain\Reminders\Http\Support\ReminderReader;
 use Domain\Reminders\Http\View\ReminderListItemData;
 use Domain\Reminders\Models\Reminder;
+use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Database\Eloquent\Builder;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -30,8 +33,10 @@ final class RemindersPage extends ListPageLayout
     public const string COMPONENT = 'reminders/Index';
 
     public function __construct(
-        #[Hidden, FromContainer(ReminderReader::class)]
-        public readonly ReminderReader $reminders,
+        #[Hidden, FromContainer(CurrentActor::class)]
+        public readonly CurrentActor $actors,
+        #[Hidden, FromContainer(Gate::class)]
+        public readonly Gate $gate,
     ) {}
 
     public function component(): string
@@ -44,9 +49,18 @@ final class RemindersPage extends ListPageLayout
         return 'Reminders';
     }
 
+    /**
+     * The calling actor's own reminders, once the actor may read reminders at all; nobody reads another actor's.
+     *
+     * @throws ActorNotAllowed
+     */
     protected function query(): Builder
     {
-        return $this->reminders->owned();
+        if ($this->gate->denies(AccessType::Read->ability(), Reminder::class)) {
+            throw ActorNotAllowed::to(AccessType::Read, 'reminder');
+        }
+
+        return Reminder::query()->ownedBy($this->actors->actor())->inDueOrder();
     }
 
     protected function emptyNotice(): PageNoticeData

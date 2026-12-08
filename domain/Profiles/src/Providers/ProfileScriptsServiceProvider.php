@@ -21,7 +21,7 @@ use Domain\Profiles\Contracts\ProfileScriptReader;
 use Domain\Profiles\Policies\ProfilePolicy;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Profiles\Scripts\ProfileScriptRevisionStatus;
-use Domain\Profiles\Scripts\ProfileSessionScriptReader;
+use Domain\Profiles\Scripts\ProfileSessionScriptSource;
 use Domain\Profiles\Scripts\ProfileStopPreparation;
 use Domain\Profiles\Support\StoredAgentProfileReader;
 use Domain\Scripts\Contracts\ScriptRevisionStatus;
@@ -45,7 +45,7 @@ final class ProfileScriptsServiceProvider extends ServiceProvider
             ->choose(ProfilesDomain::class, StoredAgentProfileReader::class, DefaultProfileSettings::class));
 
         $this->app->bind(SessionScriptReader::class, static fn (Container $app) => $app->make(DomainServiceSelection::class)
-            ->choose(ProfilesDomain::class, ProfileSessionScriptReader::class, EmptySessionScriptReader::class));
+            ->choose(ProfilesDomain::class, ProfileSessionScriptSource::class, EmptySessionScriptReader::class));
 
         $this->app->bind(ScriptRevisionStatus::class, static fn (Container $app) => $app->make(DomainServiceSelection::class)
             ->choose(ProfilesDomain::class, ProfileScriptRevisionStatus::class, UnretiredScriptStatus::class));

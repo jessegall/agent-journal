@@ -55,6 +55,12 @@ trait DocumentResolverScopes
     public const Closure OWNED_BY = self::scopeOwnedBy(...);
 
     /**
+     * Reads from (CarbonImmutable) and until (CarbonImmutable) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure CHANGED_BETWEEN = self::scopeChangedBetween(...);
+
+    /**
      * Reads number (int) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
@@ -157,6 +163,14 @@ trait DocumentResolverScopes
     public static function scopeOwnedBy(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, Actor $actor) => $query->ownedBy($actor), $input->actor);
+    }
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeChangedBetween(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $from, CarbonImmutable $until) => $query->changedBetween($from, $until), $input->from, $input->until);
     }
 
     /**

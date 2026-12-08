@@ -9,7 +9,7 @@ use Illuminate\Support\ServiceProvider;
 use Tests\Fixtures\Modules\Notes\Contracts\NoteResolver;
 use Tests\Fixtures\Modules\Notes\Models\Note;
 use Tests\Fixtures\Modules\Notes\NoteRecordReader;
-use Tests\Fixtures\Modules\Notes\Support\NoteSummaryReader;
+use Tests\Fixtures\Modules\Notes\Support\NoteSummaryProvider;
 
 /**
  * Binds the module's reader and registers its note's summary, which a conversation docks; the module registers its
@@ -24,7 +24,7 @@ final class NotesServiceProvider extends ServiceProvider
 
     public function boot(RecordSummaryRegistryContract $summaries): void
     {
-        $summaries->register(Note::linkType(), NoteSummaryReader::class);
+        $summaries->register(Note::linkType(), NoteSummaryProvider::class);
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
     }
 }

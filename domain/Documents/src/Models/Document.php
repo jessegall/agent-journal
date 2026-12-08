@@ -31,6 +31,7 @@ use Carbon\CarbonImmutable;
 use Domain\Documents\Data\DockSuggestion;
 use Domain\Documents\Data\DocumentView;
 use Domain\Documents\Data\PublicationCard;
+use Domain\Documents\Dtos\RetainedDraftView;
 use Domain\Documents\Enums\AttentionStatus;
 use Domain\Documents\Events\DocumentCreated;
 use Domain\Documents\Events\DocumentFirstRevisionSet;
@@ -224,6 +225,16 @@ final class Document extends JournalModel implements
     public function retainedDraftOf(string $draftId): Option
     {
         return Option::fromValue($this->retainedDrafts()->forRecovery()->find($draftId));
+    }
+
+    /**
+     * The view recovery reads of the draft kept on this document under this id; none when it kept no such draft.
+     *
+     * @return Option<RetainedDraftView>
+     */
+    public function retainedDraftViewOf(string $draftId): Option
+    {
+        return $this->retainedDraftOf($draftId)->map(static fn (RetainedDraft $draft) => $draft->view);
     }
 
     // ----------[ Accessors ]----------

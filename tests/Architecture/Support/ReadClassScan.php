@@ -24,13 +24,23 @@ final readonly class ReadClassScan implements FileScan
 {
     private const string READ_NAME = '/(Reader|Query|Finder|Repository)$/';
 
+    /**
+     * Folders of classes that are no reads whatever their name: a job that clones a GitHub repository, a value that
+     * describes one.
+     */
+    private const string NO_READ_FOLDER = '#/(Jobs|Data)/#';
+
     public function key(): string
     {
-        return 'read-classes-2';
+        return 'read-classes-3';
     }
 
     public function resultsIn(ParsedFile $file): array
     {
+        if (preg_match(self::NO_READ_FOLDER, $file->path) === 1) {
+            return [];
+        }
+
         $classes = new NodeFinder()->findInstanceOf($file->statements, Class_::class);
         $readClasses = array_filter($classes, self::isNamedForARead(...));
 

@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Tests\Commands;
 
-use App\Agents\Dtos\AgentText;
 use App\Agents\Models\Agent;
 use App\Bus\Exceptions\CommandInputInvalid;
 use Domain\Rules\Commands\ProposeRule\ProposeRuleCommand;
 use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Exceptions\RuleMissing;
-use Domain\Rules\Http\Support\ActiveRuleReader;
 use Domain\Rules\Models\Rule;
+use Domain\Rules\Resolvers\ActiveRuleResolver;
 use Domain\Rules\Tests\Fixtures\RuleFixtureBuilder;
 use Domain\Rules\Tests\TestCase;
 use Illuminate\Support\Str;
@@ -19,7 +18,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\TestProjectFactory;
-use Tests\Support\TestText;
 
 /**
  * An agent proposes a rule: it keeps its text, reason, proposer and the rule it would replace, and holds only once
@@ -90,10 +88,9 @@ final class ProposeRuleTest extends TestCase
             [$rule->status, $rule->reason, $rule->replaces_rule_id, $rule->proposer_type, $rule->proposer_id],
         );
 
-        $this->assertSame(
-            [TestText::words(AgentText::of('rules.reminder', ['number' => $old->number, 'text' => $old->text]))],
-            array_map(TestText::words(...), $this->app->make(ActiveRuleReader::class)->reminders()),
-        );
+        $active = array_map(static fn (Rule $rule) => $rule->id, ActiveRuleResolver::now()->resolve());
+
+        $this->assertSame([$old->id], $active);
     }
 
     public function test_a_rule_to_replace_that_is_not_there_is_refused(): void

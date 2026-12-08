@@ -6,24 +6,31 @@ namespace App\Models\Support\Concerns;
 
 use App\Records\Dtos\RecordChange;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Finds the rows made or changed in a window, newest change first, and gives each as a change for a source to list.
+ * Keeps the rows made or changed in a window, newest change first, and gives each as a change for a source to list.
  */
 trait FindsChangedRecords
 {
     /**
-     * @return Collection<int, self>
+     * The most changes of one record type a change source lists.
      */
-    public static function findChangedBetween(CarbonImmutable $from, CarbonImmutable $until, int $limit): Collection
+    public const int CHANGE_LIMIT = 200;
+
+    /**
+     * The rows changed in the window, newest first, at most the change limit.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function changedBetween(Builder $query, CarbonImmutable $from, CarbonImmutable $until): void
     {
-        return self::query()
-            ->where('updated_at', '>=', $from)
+        $query->where('updated_at', '>=', $from)
             ->where('updated_at', '<', $until)
             ->orderByDesc('updated_at')
-            ->limit($limit)
-            ->get();
+            ->limit(self::CHANGE_LIMIT);
     }
 
     /**

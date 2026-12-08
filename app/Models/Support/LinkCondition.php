@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Records;
+namespace App\Models\Support;
 
 use App\Records\Models\Link;
 use Illuminate\Database\Eloquent\Builder;
@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 /**
  * Narrows a query of records the caller may read to those linked, in either direction, to one record.
  */
-final readonly class LinkedRecordQuery
+final readonly class LinkCondition
 {
     /**
      * @template TBuilder of Builder<*>

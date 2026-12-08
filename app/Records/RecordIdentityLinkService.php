@@ -6,6 +6,7 @@ namespace App\Records;
 
 use App\Actors\Contracts\IdentityLinkService;
 use App\Bus\Contracts\CommandTransaction;
+use App\Models\Support\LinkCondition;
 use App\Records\Models\Link;
 use App\Resolvers\Records\KeyedLinkResolver;
 use App\Resolvers\Records\TypedLinkResolver;
@@ -43,6 +44,6 @@ final readonly class RecordIdentityLinkService implements IdentityLinkService
 
     public function among(Builder $records, RecordIdentity $other): Builder
     {
-        return LinkedRecordQuery::linkedTo($records, $other->type, $other->id);
+        return LinkCondition::linkedTo($records, $other->type, $other->id);
     }
 }

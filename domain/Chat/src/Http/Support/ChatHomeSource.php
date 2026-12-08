@@ -10,8 +10,9 @@ use App\Http\Pages\Home\Data\HomeNeedData;
 use App\Http\Pages\Home\Data\HomeUnreadData;
 use App\Messages\Message\MessageParticipantSource;
 use App\Processes\Enums\Tone;
-use Domain\Questions\Contracts\QuestionSummaryReader;
 use Domain\Questions\Dtos\QuestionSummary;
+use Domain\Questions\Models\Question;
+use Domain\Questions\Resolvers\QuestionResolver;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -22,8 +23,6 @@ final readonly class ChatHomeSource implements HomeUnreadSource
     private const int QUESTIONS_SHOWN_LIMIT = 3;
 
     public function __construct(
-
-        private QuestionSummaryReader $questions,
         private MessageParticipantSource $participants,
         private CurrentActor $actors,
 
@@ -31,9 +30,9 @@ final readonly class ChatHomeSource implements HomeUnreadSource
 
     public function needs(): array
     {
-        $waiting = $this->questions->unanswered(self::QUESTIONS_SHOWN_LIMIT);
+        $waiting = QuestionResolver::unansweredNewestFirst(self::QUESTIONS_SHOWN_LIMIT)->many()->resolve();
 
-        return array_map($this->needOf(...), $waiting);
+        return [...$waiting->map(static fn (Question $question) => $question->summary)->map($this->needOf(...))];
     }
 
     public function figures(): array

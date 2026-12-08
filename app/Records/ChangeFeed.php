@@ -7,9 +7,11 @@ namespace App\Records;
 use App\Records\Contracts\ChangeFeed as ChangeFeedContract;
 use App\Records\Contracts\ChangeSource;
 use App\Records\Dtos\RecordChange;
+use App\Records\Dtos\Support\ChangeWindow;
 use App\Records\Exceptions\ChangeSourceInvalid;
+use App\Support\Resolver\ResolverContext;
+use App\Support\Resolver\ResolverFactory;
 use Carbon\CarbonImmutable;
-use Illuminate\Container\Container;
 
 /**
  * Holds the class of each subject's change source, registered at boot, and builds each one in the request's own
@@ -33,13 +35,13 @@ final class ChangeFeed implements ChangeFeedContract
 
     public function changesBetween(CarbonImmutable $from, CarbonImmutable $until): array
     {
-        $container = Container::getInstance();
+        $context = ResolverContext::of(['window' => new ChangeWindow($from, $until)]);
         $changes = [];
 
         foreach ($this->sources as $source) {
             $changes = [
                 ...$changes,
-                ...$container->make($source)->changesBetween($from, $until),
+                ...ResolverFactory::build($source, $context)->changesBetween($from, $until),
             ];
         }
 

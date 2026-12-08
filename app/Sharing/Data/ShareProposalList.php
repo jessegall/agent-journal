@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Sharing\Data;
 
+use App\Sharing\Models\Share;
+use Illuminate\Support\Collection;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 
@@ -19,4 +21,16 @@ final class ShareProposalList extends Data
         #[DataCollectionOf(ShareProposalStatusData::class)]
         public readonly array $proposals,
     ) {}
+
+    /**
+     * The proposals as number and state only: never a token, address or configuration.
+     *
+     * @param  Collection<int, Share>  $proposals
+     */
+    public static function of(Collection $proposals): self
+    {
+        $statuses = $proposals->map(static fn (Share $proposal) => $proposal->proposal_status)->values();
+
+        return self::from(['proposals' => $statuses->all()]);
+    }
 }

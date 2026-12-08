@@ -25,12 +25,12 @@ use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Support\AgentChatSummary;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Chat\Support\ViewerChatResolver;
-use Domain\Questions\Contracts\QuestionSummaryReader;
+use Domain\Questions\Models\Question;
+use Domain\Questions\Resolvers\QuestionResolver;
 use Domain\Questions\Support\ShownQuestion;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
-use Illuminate\Support\Collection;
 use PhpOption\Option;
 use Spatie\LaravelData\Optional;
 
@@ -61,7 +61,6 @@ final readonly class AgentList
         private ChatAgentReader $agents,
         private CurrentActor $actors,
         private MessageParticipantSource $participants,
-        private QuestionSummaryReader $questions,
         private AccessConfiguration $access,
         private Gate $gate,
         private EditorInboxReader $editors,
@@ -316,13 +315,17 @@ final readonly class AgentList
 
         $questionIds = self::newestQuestionIds($inboxIds);
 
-        $open = new Collection($this->questions->shownByIds($questionIds))->filter(
+        $questions = QuestionResolver::collection($questionIds)->resolve();
+        $shown = $questions->map(static fn (Question $question) => $question->shown);
+        $open = $shown->filter(
             fn (ShownQuestion $question) => $question->answer === null
                 && $question->targetType === $viewer->type
                 && $question->targetId === $viewer->id,
         );
 
-        return array_values($open->map(fn (ShownQuestion $question) => $question->inboxId)->unique()->all());
+        $waitingInboxIds = $open->map(fn (ShownQuestion $question) => $question->inboxId)->unique();
+
+        return [...$waitingInboxIds->values()];
     }
 
     /**

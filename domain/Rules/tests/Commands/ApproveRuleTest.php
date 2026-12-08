@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Rules\Tests\Commands;
 
 use App\Actors\ActorReference;
-use App\Agents\Dtos\AgentText;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Http\Events\PageChanged;
@@ -17,8 +16,8 @@ use Domain\Rules\Commands\DenyRule\DenyRuleCommand;
 use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Events\RuleApproved;
 use Domain\Rules\Exceptions\RuleNotProposed;
-use Domain\Rules\Http\Support\ActiveRuleReader;
 use Domain\Rules\Models\Rule;
+use Domain\Rules\Resolvers\ActiveRuleResolver;
 use Domain\Rules\Tests\Fixtures\RuleFixtureBuilder;
 use Domain\Rules\Tests\TestCase;
 use Illuminate\Support\Facades\Event;
@@ -26,7 +25,6 @@ use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestId;
 use Tests\Support\TestProjectFactory;
-use Tests\Support\TestText;
 
 /**
  * The user approves a proposed rule for its project or as Global, and it then holds; an agent may not approve one, a
@@ -64,10 +62,7 @@ final class ApproveRuleTest extends TestCase
 
         $this->assertSame(RuleStatus::Active, $this->proposed->refresh()->status);
 
-        $this->assertSame(
-            [TestText::words(self::reminderOf($this->proposed))],
-            array_map(TestText::words(...), $this->app->make(ActiveRuleReader::class)->reminders()),
-        );
+        $this->assertSame([$this->proposed->id], self::activeRuleIds());
 
         Event::assertDispatched(
             RuleApproved::class,
@@ -165,9 +160,12 @@ final class ApproveRuleTest extends TestCase
     /**
      * The reminder an agent is given of the rule while it holds.
      */
-    private static function reminderOf(Rule $rule): AgentText
+    /**
+     * @return list<string>
+     */
+    private static function activeRuleIds(): array
     {
-        return AgentText::of('rules.reminder', ['number' => $rule->number, 'text' => $rule->text]);
+        return array_map(static fn (Rule $rule) => $rule->id, ActiveRuleResolver::now()->resolve());
     }
 
     private function approval(Rule $rule, ProjectOwner $owner): ApproveRuleCommand

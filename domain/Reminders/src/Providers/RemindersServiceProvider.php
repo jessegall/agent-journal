@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Providers;
 
-use Domain\Reminders\Http\Support\ReminderReader;
 use Domain\Reminders\Models\Reminder;
 use Illuminate\Support\ServiceProvider;
 
@@ -13,11 +12,6 @@ use Illuminate\Support\ServiceProvider;
  */
 final class RemindersServiceProvider extends ServiceProvider
 {
-    public function register(): void
-    {
-        $this->app->scoped(ReminderReader::class);
-    }
-
     public function boot(): void
     {
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/reminders.php');

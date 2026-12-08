@@ -9,8 +9,10 @@ use Domain\Profiles\Contracts\ProfileScriptReader;
 use Domain\Scripts\Contracts\SessionScriptReader;
 use Domain\Scripts\Data\CompiledScript;
 
-/** Reads the compiled script frozen by a session's selected profile revision. */
-final readonly class ProfileSessionScriptReader implements SessionScriptReader
+/**
+ * The compiled script frozen by a session's selected profile revision.
+ */
+final readonly class ProfileSessionScriptSource implements SessionScriptReader
 {
     public function __construct(private ProfileScriptReader $scripts) {}
 

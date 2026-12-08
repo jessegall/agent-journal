@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Sharing\Api;
 
-use App\Http\Sharing\ShareProposalReader;
+use App\Actors\Contracts\CurrentActor;
+use App\Http\Resolvers\ProposedSharesResolver;
 use App\Sharing\Data\ShareProposalList;
 
 /**
@@ -12,8 +13,13 @@ use App\Sharing\Data\ShareProposalList;
  */
 final readonly class ShareStatusController
 {
-    public function __invoke(ShareProposalReader $proposals): ShareProposalList
+    /**
+     * The calling agent's own share proposals, newest first; never another agent's.
+     */
+    public function __invoke(CurrentActor $actors): ShareProposalList
     {
-        return ShareProposalList::from(['proposals' => $proposals->ownedProposals()]);
+        $proposals = ProposedSharesResolver::by($actors->actor())->resolve();
+
+        return ShareProposalList::of($proposals);
     }
 }

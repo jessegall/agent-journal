@@ -25,7 +25,7 @@ use App\Inboxes\Policies\InboxPolicy;
 use App\Inboxes\SharedHolderQuery;
 use App\Messages\Contracts\MessageReaderPolicy as MessageReaderPolicyContract;
 use App\Messages\Message\MessageParticipantSource;
-use App\Messages\MessageChangeReader;
+use App\Messages\MessageChangeSource;
 use App\Messages\MessageReaderPolicy;
 use App\Messages\Models\Message;
 use App\Messages\ReaderWorkProfile;
@@ -110,7 +110,7 @@ final class CommunicationServiceProvider extends ServiceProvider
         ChangeFeed $changes,
     ): void {
         $routes->open('communication.');
-        $changes->register(MessageChangeReader::class);
+        $changes->register(MessageChangeSource::class);
         $grants->allowAccesses(GrantRegistry::INBOX_MEMBER, InboxPolicy::class, InboxPolicy::MEMBER_ACCESSES);
         $grants->allowAccesses('inbox membership', InboxPolicy::class, [AccessType::Edit]);
         $grants->allowAccesses('An actor is given its own inbox by the journal.', InboxPolicy::class, [AccessType::Create]);

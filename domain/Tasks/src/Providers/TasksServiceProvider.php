@@ -46,8 +46,8 @@ use Domain\Tasks\Repositories\TaskActivityRepository;
 use Domain\Tasks\Repositories\TaskAssignmentRepository;
 use Domain\Tasks\Repositories\TaskDependencyRepository;
 use Domain\Tasks\Repositories\TaskRepository;
-use Domain\Tasks\Support\TaskChangeReader;
-use Domain\Tasks\Support\TaskSummaryReader;
+use Domain\Tasks\Support\TaskChangeSource;
+use Domain\Tasks\Support\TaskSummaryProvider;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -87,7 +87,7 @@ final class TasksServiceProvider extends ServiceProvider
         );
 
         $shellProps->add(TaskPanelReader::class);
-        $changes->register(TaskChangeReader::class);
+        $changes->register(TaskChangeSource::class);
 
         $this->registerRecordReads($reads, $summaries);
         $systemEntries->allowAccesses(BindTaskCheckResult::ENTRY, TaskPolicy::class, TaskPolicy::AUTHOR_ACCESSES);
@@ -102,7 +102,7 @@ final class TasksServiceProvider extends ServiceProvider
     private function registerRecordReads(ReadEntitlementRegistry $reads, RecordSummaryRegistryContract $summaries): void
     {
         $readGrant = ReadEntitlement::grant(TaskPolicy::class);
-        $summaries->register(Task::linkType(), TaskSummaryReader::class);
+        $summaries->register(Task::linkType(), TaskSummaryProvider::class);
         $this->declareReads($reads, $readGrant);
     }
 

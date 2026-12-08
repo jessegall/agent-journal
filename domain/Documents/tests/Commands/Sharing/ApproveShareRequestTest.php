@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace Domain\Documents\Tests\Commands\Sharing;
 
 use App\Access\Models\User;
+use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\RequestKey;
-use App\Http\Sharing\ShareProposalReader;
+use App\Http\Resolvers\ProposedSharesResolver;
 use App\Sharing\Commands\ApproveShareRequest\ApproveShareRequestCommand;
 use App\Sharing\Commands\RequestShare\RequestShareCommand;
 use App\Sharing\Commands\SaveSharePreview\SaveSharePreviewCommand;
@@ -171,7 +172,7 @@ final class ApproveShareRequestTest extends SharingTestCase
 
         $this->assertEquals(
             [new ShareProposalStatus($granted->number, ShareStatus::Pending)],
-            $this->app->make(ShareProposalReader::class)->ownedProposals(),
+            $this->ownedProposals(),
         );
     }
 
@@ -191,5 +192,18 @@ final class ApproveShareRequestTest extends SharingTestCase
         return $this->app->make(CommandBus::class)->run(
             new SaveSharePreviewCommand($this->root, [], $this->configuration->id),
         )->get();
+    }
+
+    /**
+     * The signed-in agent's own share proposals as number and state.
+     *
+     * @return list<ShareProposalStatus>
+     */
+    private function ownedProposals(): array
+    {
+        $proposer = $this->app->make(CurrentActor::class)->actor();
+        $proposals = ProposedSharesResolver::by($proposer)->resolve();
+
+        return $proposals->map(static fn (Share $proposal) => $proposal->proposal_status)->values()->all();
     }
 }

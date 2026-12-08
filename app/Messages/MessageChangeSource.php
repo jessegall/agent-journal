@@ -12,13 +12,14 @@ use App\Records\Dtos\RecordChange;
 use App\Records\Enums\RecordChangeType;
 use App\Resolvers\Actors\ActorNameResolver;
 use App\Resolvers\Inboxes\MessageWindowInboxResolver;
+use App\Support\ActorNameRegistry;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
 /**
  * The messages sent in a window, between agents and with the owner, each with who sent it and the start of its text.
  */
-final readonly class MessageChangeReader implements ChangeSource
+final readonly class MessageChangeSource implements ChangeSource
 {
     public const int CHANGE_LIMIT = 300;
 
@@ -32,13 +33,22 @@ final readonly class MessageChangeReader implements ChangeSource
         $changes = [];
 
         foreach ($messages as $message) {
-            $sender = self::senderOf($message);
-            $name = $names->nameOf($sender) ?? $sender->text();
-            $text = mb_strimwidth($message->body, 0, self::TEXT_LIMIT, '…');
-            $changes[] = new RecordChange("message {$message->number}", RecordChangeType::Created, "{$name}: {$text}", $message->created_at);
+            $changes[] = self::changeOf($message, $names);
         }
 
         return $changes;
+    }
+
+    /**
+     * The message as a change made by its sender, under the sender's name and the start of its text.
+     */
+    private static function changeOf(Message $message, ActorNameRegistry $names): RecordChange
+    {
+        $sender = self::senderOf($message);
+        $name = $names->nameOf($sender) ?? $sender->text();
+        $text = mb_strimwidth($message->body, 0, self::TEXT_LIMIT, '…');
+
+        return new RecordChange("message {$message->number}", RecordChangeType::Created, "{$name}: {$text}", $message->created_at);
     }
 
     /**

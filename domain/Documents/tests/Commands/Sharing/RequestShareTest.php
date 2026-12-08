@@ -6,11 +6,12 @@ namespace Domain\Documents\Tests\Commands\Sharing;
 
 use App\Access\Models\User;
 use App\Actors\ActorReference;
+use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Bus\RequestKey;
-use App\Http\Sharing\ShareProposalReader;
+use App\Http\Resolvers\ProposedSharesResolver;
 use App\Sharing\Commands\CreateShare\CreateShareCommand;
 use App\Sharing\Commands\RequestShare\RequestShareCommand;
 use App\Sharing\Enums\ShareAuditType;
@@ -172,7 +173,7 @@ final class RequestShareTest extends SharingTestCase
 
         $this->journal->actAsAgentIds($other->agent->id, $other->session->id);
 
-        $this->assertSame([], $this->app->make(ShareProposalReader::class)->ownedProposals());
+        $this->assertSame([], $this->ownedProposals());
     }
 
     public function test_the_hundred_and_first_proposal_is_refused_and_an_expired_one_frees_a_slot(): void
@@ -233,5 +234,18 @@ final class RequestShareTest extends SharingTestCase
         }
 
         Share::query()->insert($records);
+    }
+
+    /**
+     * The signed-in agent's own share proposals as number and state.
+     *
+     * @return list<ShareProposalStatus>
+     */
+    private function ownedProposals(): array
+    {
+        $proposer = $this->app->make(CurrentActor::class)->actor();
+        $proposals = ProposedSharesResolver::by($proposer)->resolve();
+
+        return $proposals->map(static fn (Share $proposal) => $proposal->proposal_status)->values()->all();
     }
 }

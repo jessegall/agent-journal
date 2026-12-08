@@ -15,7 +15,7 @@ use Tests\Fixtures\Modules\Notes\Models\Note;
  * Notes as a short card shows them, its text and the word Note: one read by its id, and a batch in one query; the
  * global scope decides which notes a viewer of the fixture may read.
  */
-final readonly class NoteSummaryReader implements SummaryProvider
+final readonly class NoteSummaryProvider implements SummaryProvider
 {
 
     public function icon(): Icon

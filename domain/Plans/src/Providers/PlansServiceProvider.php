@@ -28,8 +28,8 @@ use Domain\Plans\Models\Plan;
 use Domain\Plans\Policies\PlanPolicy;
 use Domain\Plans\Repositories\PlanRepository;
 use Domain\Plans\Support\PhaseTiming;
-use Domain\Plans\Support\PlanChangeReader;
-use Domain\Plans\Support\PlanSummaryReader;
+use Domain\Plans\Support\PlanChangeSource;
+use Domain\Plans\Support\PlanSummaryProvider;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Routing\Redirector;
@@ -63,9 +63,9 @@ final class PlansServiceProvider extends ServiceProvider
             PlanStarted::class,
         );
 
-        $changes->register(PlanChangeReader::class);
+        $changes->register(PlanChangeSource::class);
 
-        $summaries->register(Plan::linkType(), PlanSummaryReader::class);
+        $summaries->register(Plan::linkType(), PlanSummaryProvider::class);
         $this->declareReads($reads);
 
         $this->registerExceptionResponses($exceptions);

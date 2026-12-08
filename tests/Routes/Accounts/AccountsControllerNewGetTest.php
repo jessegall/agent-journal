@@ -53,6 +53,19 @@ final class AccountsControllerNewGetTest extends GuardedRouteEntryTestCase
                 === [$listenedTo]);
     }
 
+    public function test_a_followed_renewal_with_no_receipt_reads_as_unknown(): void
+    {
+        $owner = $this->journal->owner()->account('Work');
+        $account = $this->journal->accountCalled('Work')->id;
+        $address = route('accounts.new', ['receiptKey' => 'never-sent', 'receiptAccount' => $account]);
+
+        $this->actingAs($owner->ownerUser())->get($address)
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('signInReceipt.status', SignInReceiptStatus::Unknown->value)
+                ->where('signInReceipt.attemptId', null)
+                ->etc());
+    }
+
     public function test_no_start_followed_reads_no_receipt(): void
     {
         $this->actingAs($this->journal->owner()->ownerUser())->get(route('accounts.new'))

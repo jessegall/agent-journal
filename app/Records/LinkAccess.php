@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Records;
 
+use App\Models\Support\LinkCondition;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -24,6 +25,6 @@ final readonly class LinkAccess
      */
     public function among(Builder $visibleModels): Builder
     {
-        return LinkedRecordQuery::linkedTo($visibleModels, $this->model->getMorphClass(), (string) $this->model->getKey());
+        return LinkCondition::linkedTo($visibleModels, $this->model->getMorphClass(), (string) $this->model->getKey());
     }
 }

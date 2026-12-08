@@ -43,7 +43,8 @@ use Domain\Chat\Resources\ChatMessageResource;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\Docking\DockPageReader;
 use Domain\Chat\Support\Wire\EncodedCard;
-use Domain\Questions\Contracts\QuestionSummaryReader;
+use Domain\Questions\Models\Question;
+use Domain\Questions\Resolvers\QuestionResolver;
 use Domain\Questions\Support\ShownQuestion;
 use Illuminate\Database\Eloquent\Collection as ModelCollection;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
@@ -63,7 +64,6 @@ final readonly class ChatWindowReader
         private DockPageReader $dock,
         private AccessConfiguration $access,
         private MessageParticipantSource $participants,
-        private QuestionSummaryReader $questions,
 
     ) {}
 
@@ -352,8 +352,8 @@ final readonly class ChatWindowReader
 
         $questions = [];
 
-        foreach ($this->questions->shownByIds($ids) as $question) {
-            $questions[$question->id] = $question;
+        foreach (QuestionResolver::collection($ids)->resolve() as $question) {
+            $questions[$question->id] = $question->shown;
         }
 
         return $questions;

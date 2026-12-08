@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Tests\Machinery;
 
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
-use Domain\Documents\Support\DocumentSummaryReader;
+use Domain\Documents\Support\DocumentSummaryProvider;
 use Domain\Documents\Tests\TestCase;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
@@ -14,8 +14,8 @@ use Tests\Support\TestProjectFactory;
 /**
  * A document asked for by its id is summed up from its current revision, which the read loads with it.
  */
-#[TestsMachinery(DocumentSummaryReader::class)]
-final class DocumentSummaryReaderTest extends TestCase
+#[TestsMachinery(DocumentSummaryProvider::class)]
+final class DocumentSummaryProviderTest extends TestCase
 {
     use RefreshHookDatabase;
 
@@ -27,7 +27,7 @@ final class DocumentSummaryReaderTest extends TestCase
             new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjectFactory::local()->id),
         )->get();
 
-        $summary = $this->app->make(DocumentSummaryReader::class)->requireReadable($document->id);
+        $summary = $this->app->make(DocumentSummaryProvider::class)->requireReadable($document->id);
 
         $this->assertSame([$document->id, 'Design'], [$summary->id, $summary->title]);
     }
