@@ -7,6 +7,7 @@ namespace App\Projects\Jobs;
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Projects\Commands\SettleWorktreeRemoval\SettleWorktreeRemovalCommand;
 use App\Projects\Data\WorktreeReceiptData;
+use App\Projects\Models\ProjectWorktree;
 use App\Projects\Project\ProjectWorktreeService;
 use App\Resolvers\Projects\ProjectWorktreeResolver;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
@@ -32,7 +33,7 @@ final class RemoveProjectCheckout implements ShouldQueueAfterCommit
 
     public function handle(ProjectWorktreeService $worktrees, JournalCommandDispatcher $commands): void
     {
-        $found = ProjectWorktreeResolver::removingByOperation($this->treeId, $this->operationId)->optional()->resolve();
+        $found = ProjectWorktreeResolver::option($this->treeId)->resolve()->filter($this->isRemovedHere(...));
 
         if ($found->isEmpty()) {
             return;
@@ -59,5 +60,13 @@ final class RemoveProjectCheckout implements ShouldQueueAfterCommit
         );
 
         $commands->run($command);
+    }
+
+    /**
+     * Whether this operation is the one removing the worktree.
+     */
+    private function isRemovedHere(ProjectWorktree $tree): bool
+    {
+        return $tree->isRemovingFor($this->operationId);
     }
 }

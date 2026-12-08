@@ -19,6 +19,7 @@ use App\Processes\Models\ProcessRun;
 use App\Processes\Support\Docker\Dtos\ExecFrame;
 use App\Processes\Support\Docker\ExecFrameCollector;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Processes\AnyProcessRunResolver;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\States\StackTransaction;
 use App\Support\Resolver\Attributes\Resolver;
@@ -131,7 +132,7 @@ final readonly class WatchedProcessService
      */
     private function claim(string $runId): string|null
     {
-        $run = $this->run->lockedForAnyActor($runId)->resolve();
+        $run = AnyProcessRunResolver::withId($runId)->resolve();
 
         if ($run->isStale()) {
             return null;

@@ -157,6 +157,14 @@ final class ProjectWorktree extends JournalModel implements RootModel
     // ----------[ Predicates ]----------
 
     /**
+     * Whether the worktree is being removed by this operation.
+     */
+    public function isRemovingFor(string $operationId): bool
+    {
+        return $this->status === ProjectWorktreeStatus::Removing && $this->operation_id === $operationId;
+    }
+
+    /**
      * Whether the worktree is ready for the folder as it is now, so a start uses it as it is.
      */
     public function isReadyFor(ProjectFolder $folder): bool

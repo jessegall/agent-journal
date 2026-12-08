@@ -85,19 +85,6 @@ class ProjectWorktreeResolver extends ModelResolver
     }
 
     /**
-     * The ProjectWorktree records named removal.
-     *
-     * @return ScopedRecordSelection<ProjectWorktree>
-     */
-    public static function removingByOperation(string $treeId, string $operationId): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->whereKey($treeId)
-            ->removing()
-            ->forOperation($operationId));
-    }
-
-    /**
      * One page of the project's worktrees, newest first, with their agents loaded.
      *
      * @return ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>>

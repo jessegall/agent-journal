@@ -8,7 +8,7 @@ use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Enums\RunResultSource;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\RunOutcome;
-use App\Resolvers\Processes\ProcessRunResolver;
+use App\Resolvers\Processes\AnyProcessRunResolver;
 
 /**
  * Records a run attempt's logical result once, under the attempt's own lock: the first authoritative result wins over
@@ -19,7 +19,7 @@ final readonly class RunOutcomeRecorder
 {
     public function record(ProcessRun $run, RunLogicalResult $result, RunResultSource $source): void
     {
-        $locked = ProcessRunResolver::lockedForAnyActor($run->id)->resolve();
+        $locked = AnyProcessRunResolver::withId($run->id)->resolve();
 
         $locked->outcome
             ->map(fn (RunOutcome $outcome) => $this->settle($locked, $outcome, $result, $source))

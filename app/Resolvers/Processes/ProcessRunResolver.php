@@ -96,24 +96,6 @@ class ProcessRunResolver extends ModelResolver
     }
 
     /**
-     * The run under its row lock, whichever actor owns it, so its result and its output are each recorded once.
-     *
-     * @return ProcessRunResolver<ProcessRun>
-     */
-    public static function lockedForAnyActor(string $id): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readLockedForAnyActor($query, $id));
-    }
-
-    /**
-     * @param  JournalBuilder<ProcessRun>  $query
-     */
-    private static function readLockedForAnyActor(JournalBuilder $query, string $id): ProcessRun
-    {
-        return $query->locked()->acrossActors()->acrossProjects()->whereKey($id)->firstOrFail();
-    }
-
-    /**
      * The runs of any actor that sent nothing since the moment, at most the limit.
      *
      * @return ScopedRecordSelection<ProcessRun>

@@ -78,14 +78,4 @@ class StopCheckResolver extends ModelResolver
             ->withoutGlobalScope(AgentSessionScope::class)
             ->ofStop($stop));
     }
-
-    /**
-     * The stop check with this id and its results.
-     *
-     * @return ScopedRecordSelection<StopCheck>
-     */
-    public static function withIdAndResults(string $attemptId): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->withResults()->whereKey($attemptId));
-    }
 }
