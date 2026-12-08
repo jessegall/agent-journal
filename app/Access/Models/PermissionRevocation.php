@@ -8,6 +8,7 @@ use App\Access\Data\RevokedPatternData;
 use App\Access\Resources\PermissionRevocationResource;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
 use App\Shell\Data\ShellClassSet;
@@ -35,7 +36,7 @@ use Spatie\LaravelData\DataCollection;
  *
  * @mixin \Eloquent
  */
-final class PermissionRevocation extends JournalModel
+final class PermissionRevocation extends JournalModel implements RootModel
 {
     use Linkable;
     use OrdersById;

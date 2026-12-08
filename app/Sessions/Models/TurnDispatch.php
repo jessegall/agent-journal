@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Sessions\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
 use App\Sessions\Data\TurnRequest;
@@ -37,7 +38,7 @@ use Illuminate\Support\Str;
  * @mixin \Eloquent
  */
 #[Table('turn_dispatches')]
-final class TurnDispatch extends JournalModel
+final class TurnDispatch extends JournalModel implements RootModel
 {
     use Linkable;
     use TurnDispatchRelationApi;
