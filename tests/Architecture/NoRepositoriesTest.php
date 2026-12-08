@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture;
+
+use Tests\Architecture\Support\RepositoryNameScan;
+use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\ScanCache;
+use Tests\Support\TimeLimits\TimeLimit;
+
+/**
+ * No class or interface keeps records for others as a repository: a read goes to its caller as a relationship, a
+ * model method, a resolver property or a read by id, and a write is the command that makes it. A value or a job
+ * about a git repository, in a Data or Jobs folder, is not one.
+ */
+#[TimeLimit(seconds: 45, reason: 'It parses every PHP file of the app and the domains.')]
+final class NoRepositoriesTest extends TestCase
+{
+    private const string FIXTURES = 'tests/Fixtures/Repositories';
+
+    public function test_a_repository_is_found_and_a_git_repository_value_is_not(): void
+    {
+        $found = self::repositoriesIn([base_path(self::FIXTURES)]);
+
+        $this->assertSame(['tests/Fixtures/Repositories/NoteRepository.php: NoteRepository'], $found);
+    }
+
+    public function test_no_repository_is_left(): void
+    {
+        $folders = [app_path(), ...DomainFileReader::domainCode()];
+
+        $this->assertNoResults(self::repositoriesIn($folders));
+    }
+
+    /**
+     * @param  list<string>  $folders
+     * @return list<string>
+     */
+    private static function repositoriesIn(array $folders): array
+    {
+        $found = [];
+
+        foreach (ScanCache::findingsInFolders(new RepositoryNameScan(), $folders) as $path => $names) {
+            $relative = str_replace(base_path().'/', '', $path);
+
+            if (self::namesGitRepository($relative)) {
+                continue;
+            }
+
+            foreach ($names as $name) {
+                $found[] = "{$relative}: {$name}";
+            }
+        }
+
+        sort($found);
+
+        return $found;
+    }
+
+    private static function namesGitRepository(string $path): bool
+    {
+        return str_contains($path, '/Data/') || str_contains($path, '/Jobs/');
+    }
+}
