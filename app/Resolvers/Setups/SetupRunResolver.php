@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Setups;
 
-use App\Models\Support\JournalBuilder;
 use App\Resolvers\Setups\Scopes\SetupRunResolverScopes;
 use App\Setups\Models\SetupRun;
 use App\Support\Resolver\Delegates\CollectionResolver;
@@ -62,23 +61,5 @@ class SetupRunResolver extends ModelResolver
     public static function collection(string ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
-
-    /**
-     * The acting owner's run.
-     *
-     * @return SetupRunResolver<SetupRun>
-     */
-    public static function ownedWithId(string $id): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readOwnedWithId($query, $id));
-    }
-
-    /**
-     * @param  JournalBuilder<SetupRun>  $query
-     */
-    private static function readOwnedWithId(JournalBuilder $query, string $id): SetupRun
-    {
-        return $query->whereKey($id)->firstOrFail();
     }
 }

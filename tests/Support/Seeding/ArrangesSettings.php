@@ -6,6 +6,7 @@ namespace Tests\Support\Seeding;
 
 use App\Records\Models\SettingsRecord;
 use App\Resolvers\Records\SettingsRecordResolver;
+use App\Settings\Commands\SwitchSettingGroup\SwitchSettingGroupCommand;
 use App\Settings\Contracts\Setting;
 use App\Settings\Contracts\SettingCommandFactory;
 use App\Settings\Contracts\SettingsRepository;
@@ -15,7 +16,9 @@ use App\Settings\Declarations\IntegerSetting;
 use App\Settings\Declarations\StringSetting;
 use App\Settings\Declarations\ToggleGroup;
 use App\Settings\Dtos\Decimal;
+use App\Settings\Dtos\GroupReference;
 use App\Settings\Enums\GroupSwitch;
+use App\Settings\Setting\SettingRegistry;
 use PHPUnit\Framework\Assert;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 
@@ -53,9 +56,10 @@ trait ArrangesSettings
      */
     public function switchGroupOff(string $owner, ToggleGroup $group): self
     {
-        $commands = $this->app->make(SettingCommandFactory::class);
+        $address = $this->app->make(SettingRegistry::class)->ownerOf($group);
+        $reference = new GroupReference($address->owner, $address->key);
         $revision = $this->settingsRevision($owner);
-        $this->run($commands->switchGroup($group, GroupSwitch::Off, $revision));
+        $this->run(new SwitchSettingGroupCommand($reference, GroupSwitch::Off, $revision));
 
         return $this;
     }

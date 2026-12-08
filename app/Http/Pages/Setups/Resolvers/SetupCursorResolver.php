@@ -26,7 +26,7 @@ final class SetupCursorResolver extends PageDataResolver
 
     protected function resolveValue(): SetupCursorData
     {
-        $run = SetupRunResolver::ownedWithId($this->request->runId())->resolve();
+        $run = SetupRunResolver::one($this->request->runId())->resolve();
         $setup = $this->setups->find($run->setup_key);
         $step = $setup->step($run->step_key);
         $stageCount = $setup->stageCount();

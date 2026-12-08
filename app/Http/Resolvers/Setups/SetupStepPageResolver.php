@@ -29,7 +29,7 @@ final class SetupStepPageResolver extends AbstractResolver
      */
     protected function resolveValue(): string
     {
-        $run = SetupRunResolver::ownedWithId($this->request->runId())->resolve();
+        $run = SetupRunResolver::one($this->request->runId())->resolve();
 
         $setup = $this->setups->find($run->setup_key);
 
