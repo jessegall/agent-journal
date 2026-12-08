@@ -63,9 +63,9 @@ final class ScriptStateTest extends TestCase
         $original = $this->journal->postMessage('Owner', $inbox, 'Review');
         $script = $this->app->make(StateBuilder::class)->makeAs(ScriptState::class, new SessionStart($session->target));
 
-        $this->journal->runAsStart($start, new ReadMessageCommand($original->id));
+        $this->journal->runAsStart($start, new ReadMessageCommand($original->inbox_id, $original->id));
         $other = $this->journal->postMessage('Writer', $inbox, 'For the owner');
-        $this->journal->asOwner(new ReadMessageCommand($other->id));
+        $this->journal->asOwner(new ReadMessageCommand($other->inbox_id, $other->id));
         $this->assertSame(1, Message::query()->inInbox($inbox->id)->where('body', 'Read')->count());
         $driver = new DriverCapability('journal', 'journal/narration-v1', ['onAgentNarrated'], RewriteSupport::NeedsApproval);
 

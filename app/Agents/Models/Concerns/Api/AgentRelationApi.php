@@ -19,11 +19,11 @@ trait AgentRelationApi
     use AgentLatestSessionApi;
     use AgentLiveSessionApi;
     use AgentRunningSessionsApi;
+    use AgentInboxMembershipsApi;
     use AgentProjectWorktreesApi;
     use AgentStopsApi;
     use AgentToolCallsApi;
     use AgentActivityEntriesApi;
-    use AgentInboxMembershipsApi;
     use AgentInboxMessagesApi;
     use AgentAgentSessionApi;
     use AgentAgentSessionSessionProjectsApi;

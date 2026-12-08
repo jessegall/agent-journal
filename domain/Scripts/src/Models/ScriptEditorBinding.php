@@ -16,6 +16,7 @@ use App\Records\RecordMetadata;
 use App\Sessions\Models\SessionTurn;
 use Carbon\CarbonImmutable;
 use Domain\Scripts\Events\ScriptEditorBindingChanged;
+use Domain\Scripts\Events\ScriptEditorRemoved;
 use Domain\Scripts\Exceptions\ScriptEditorRefused;
 use Domain\Scripts\Resources\ScriptEditorBindingResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -38,6 +39,7 @@ use PhpOption\Option;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read Agent $agent
+ * @property-read ScriptEditor $editor
  * @property-read Inbox $chat
  * @property-read User $owner
  * @property-read RecordMetadata $record_metadata
@@ -65,15 +67,15 @@ final class ScriptEditorBinding extends JournalModel
     // ----------[ Constructors ]----------
 
     public static function create(
+        ScriptEditor $editor,
         string $sourceKey,
         ActorReference $owner,
-        Agent $editor,
         string $inbox,
         CarbonImmutable $now,
     ): self {
         $binding = new self();
         $binding->prepare($sourceKey, $owner, $editor, $inbox, $now);
-        $binding->setRelation('agent', $editor);
+        $binding->setRelation('editor', $editor);
         $binding->saveChange();
 
         return $binding;
@@ -82,7 +84,7 @@ final class ScriptEditorBinding extends JournalModel
     private function prepare(
         string $sourceKey,
         ActorReference $owner,
-        Agent $editor,
+        ScriptEditor $editor,
         string $inbox,
         CarbonImmutable $now,
     ): void {
@@ -136,21 +138,21 @@ final class ScriptEditorBinding extends JournalModel
     }
 
     /**
-     * Retires the binding and marks the editor stopped.
+     * Retires the binding and marks the editor stopped; the editor's agent is retired once that is saved.
      */
     public function remove(CarbonImmutable $now): void
     {
         $this->removed_at = $now;
         $this->stop($now);
+
+        $editor = $this->owningActor();
+
+        $this->raise(new ScriptEditorRemoved($this->id, $editor->id));
     }
 
     private function saveChange(): void
     {
-        if ($this->hasSavedBinding()) {
-            $this->saveAndAssert();
-        } else {
-            $this->agent->createScriptEditorBinding($this);
-        }
+        $this->saveAndAssert();
 
         $this->raise(new ScriptEditorBindingChanged($this->id, $this->source_key));
     }
@@ -331,6 +333,16 @@ final class ScriptEditorBinding extends JournalModel
     }
 
     /**
+     * The agent the record belongs to, seen as a script editor.
+     *
+     * @return BelongsTo<ScriptEditor, $this>
+     */
+    public function editor(): BelongsTo
+    {
+        return $this->belongsTo(ScriptEditor::class, 'actor_id');
+    }
+
+    /**
      * The chat the record belongs to.
      *
      * @return BelongsTo<Inbox, $this>
@@ -348,11 +360,6 @@ final class ScriptEditorBinding extends JournalModel
     public function owner(): BelongsTo
     {
         return $this->belongsTo(User::class, 'owner_id');
-    }
-
-    private function hasSavedBinding(): bool
-    {
-        return (bool) ($this->exists);
     }
 
     /**

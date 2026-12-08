@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Agents\Models\Concerns\Api;
 
-use App\Projects\Models\ProjectFolder;
 use App\Projects\Models\ProjectWorktree;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -59,7 +58,7 @@ trait AgentProjectWorktreesApi
     /**
      * Makes a project worktree of the record through ProjectWorktree::create.
      */
-    public function createProjectWorktree(ProjectFolder $folder): ProjectWorktree
+    public function createProjectWorktree(\App\Projects\Models\ProjectFolder $folder): ProjectWorktree
     {
         return ProjectWorktree::create($folder, $this->getKey());
     }

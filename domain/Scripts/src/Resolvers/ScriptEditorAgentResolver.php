@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Resolvers;
 
-use App\Agents\Models\Agent;
-use App\Resolvers\Agents\AgentResolver;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
@@ -14,21 +12,22 @@ use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Scripts\Dtos\Support\EditorSource;
+use Domain\Scripts\Models\ScriptEditor;
 use PhpOption\Option;
 
-/** @extends AbstractResolver<Option<Agent>> */
+/** @extends AbstractResolver<Option<ScriptEditor>> */
 final class ScriptEditorAgentResolver extends AbstractResolver
 {
     /**
-     * @param  AgentResolver<Option<Agent>>  $agent
+     * @param  ScriptEditorResolver<Option<ScriptEditor>>  $editor
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
         #[Optional, Load('currentScriptEditorBinding')]
-        #[Scoped(AgentResolver::EDITING_SCRIPT, new Bind('key', 'selection'), new Bind('ownerId', 'selection'))]
-        private readonly AgentResolver $agent,
+        #[Scoped(ScriptEditorResolver::EDITING_SCRIPT, new Bind('key', 'selection'), new Bind('ownerId', 'selection'))]
+        private readonly ScriptEditorResolver $editor,
 
     ) {}
 
@@ -38,14 +37,14 @@ final class ScriptEditorAgentResolver extends AbstractResolver
         $context = ResolverContext::of(['selection' => $selection]);
         $readers = ResolverFactory::readersFor(self::class, $context);
 
-        /** @var AgentResolver<Option<Agent>> $agent */
-        $agent = $readers['agent'];
+        /** @var ScriptEditorResolver<Option<ScriptEditor>> $editor */
+        $editor = $readers['editor'];
 
-        return new self($agent);
+        return new self($editor);
     }
 
     protected function resolveValue(): Option
     {
-        return $this->agent->resolve();
+        return $this->editor->resolve();
     }
 }

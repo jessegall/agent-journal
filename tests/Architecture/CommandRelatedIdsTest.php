@@ -11,27 +11,29 @@ use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 use Tests\Architecture\Support\CommandIdScan;
+use Tests\Architecture\Support\ModelIndex;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * A command never carries the ids of two root models where one belongs to the other: its handler reads the one
- * through the other, so the two can never disagree (owner 62816). A child's id beside its root's stays, and so does
- * the project a project target names for its access check.
+ * A command never carries the ids of two related root models, and never a child's id without its root's; a handler
+ * reads one record through the other. The project a project target names for its access check stays.
  */
 #[TimeLimit(seconds: 30, reason: 'It parses every PHP file of app and the domains.')]
 final class CommandRelatedIdsTest extends TestCase
 {
     private const string FIXTURES = 'tests/Fixtures/CommandRelatedIds';
 
-    private const string ADVICE = 'Drop the id the handler can read through the other record, and read it there.';
+    private const string ADVICE = 'Drop an id the handler can read through another record, and give a child\'s id with its root\'s.';
 
     public function test_a_command_carrying_the_ids_of_two_related_models_is_found(): void
     {
         $found = self::faultsIn([base_path(self::FIXTURES)], [app_path(), ...DomainFileReader::domainCode()]);
 
-        $this->assertSame(['SessionOfAgentCommand: agentId and sessionId'], array_map(self::shortOf(...), $found));
+        $expected = ['MessageAloneCommand: messageId without its root', 'SessionOfAgentCommand: agentId and sessionId'];
+
+        $this->assertSame($expected, array_map(self::shortOf(...), $found));
     }
 
     public function test_no_command_carries_the_ids_of_two_related_models(): void
@@ -48,7 +50,7 @@ final class CommandRelatedIdsTest extends TestCase
      */
     private static function faultsIn(array $commandFolders, array $modelFolders): array
     {
-        $models = self::modelsByName($modelFolders);
+        $models = ModelIndex::in($modelFolders);
         $faults = [];
 
         foreach (ScanCache::findingsInFolders(new CommandIdScan(), $commandFolders) as $facts) {
@@ -64,19 +66,24 @@ final class CommandRelatedIdsTest extends TestCase
 
     /**
      * @param  list<string>  $ids
-     * @param  array<string, string>  $models
      * @return list<string>
      */
-    private static function faultsOf(string $command, array $ids, array $models): array
+    private static function faultsOf(string $command, array $ids, ModelIndex $models): array
     {
         $faults = [];
 
         $ids = array_values(array_filter($ids, static fn (string $id) => ! self::isProjectOfTarget($command, $id)));
 
+        foreach ($ids as $id) {
+            if (self::isChildWithoutRoot($id, $ids, $models)) {
+                $faults[] = "{$command}: {$id} without its root";
+            }
+        }
+
         foreach ($ids as $index => $first) {
             foreach (array_slice($ids, $index + 1) as $second) {
-                $firstModel = self::modelOf($first, $models);
-                $secondModel = self::modelOf($second, $models);
+                $firstModel = $models->modelOf($first);
+                $secondModel = $models->modelOf($second);
                 $isRelated = self::areRoots($firstModel, $secondModel)
                     && (self::belongsTo($firstModel, $secondModel) || self::belongsTo($secondModel, $firstModel));
 
@@ -90,18 +97,29 @@ final class CommandRelatedIdsTest extends TestCase
     }
 
     /**
-     * The model an id property names, such as Inbox for inboxIds and AgentSession for sessionId; empty when no model,
-     * or more than one, has that name.
+     * Whether the id names a model that is no root while no other id of the command names a root it belongs to.
      *
-     * @param  array<string, string>  $models
+     * @param  list<string>  $ids
      */
-    private static function modelOf(string $id, array $models): string
+    private static function isChildWithoutRoot(string $id, array $ids, ModelIndex $models): bool
     {
-        $subject = Str::studly(Str::singular(Str::beforeLast($id, 'Id')));
-        $matching = array_filter($models, static fn (string $model, string $short) => str_ends_with($short, $subject), ARRAY_FILTER_USE_BOTH);
-        $exact = $models[$subject] ?? '';
+        if (! $models->namesChild($id)) {
+            return false;
+        }
 
-        return $exact !== '' ? $exact : (count($matching) === 1 ? array_values($matching)[0] : '');
+        $model = $models->modelOf($id);
+
+        foreach ($ids as $other) {
+            $root = $models->modelOf($other);
+
+            $isRoot = $root !== '' && Reflector::matchesType($root, RootModel::class);
+
+            if ($isRoot && self::belongsTo($model, $root)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
@@ -146,27 +164,6 @@ final class CommandRelatedIdsTest extends TestCase
             && $type->isDefined()
             && $type->get()->isNamed()
             && Reflector::matchesType($type->get()->name(), BelongsTo::class);
-    }
-
-    /**
-     * Each model by its short name.
-     *
-     * @param  list<string>  $folders
-     * @return array<string, string>
-     */
-    private static function modelsByName(array $folders): array
-    {
-        $models = [];
-
-        foreach (ScanCache::findingsInFolders(new CommandIdScan(), $folders) as $facts) {
-            foreach ($facts as $fact) {
-                if ($fact['fact'] === 'model') {
-                    $models[class_basename($fact['class'])] = $fact['class'];
-                }
-            }
-        }
-
-        return $models;
     }
 
     private static function shortOf(string $fault): string

@@ -36,6 +36,7 @@ use Domain\Documents\Data\ReportView;
 use Domain\Documents\Enums\AttentionStatus;
 use Domain\Documents\Events\ReportFiled;
 use Domain\Documents\Exceptions\RecordImmutable;
+use Domain\Documents\Models\Concerns\Api\ReportRelationApi;
 use Domain\Documents\Models\Concerns\CreatedWithAttention;
 use Domain\Documents\Models\Concerns\HasPublicationText;
 use Domain\Documents\Models\Concerns\MeasuresBody;
@@ -98,6 +99,7 @@ final class Report extends JournalModel implements
     use MeasuresBody;
     use OrdersById;
     use ProjectMembership;
+    use ReportRelationApi;
     use SearchesText;
     use Settles;
     use SharedWithComments;

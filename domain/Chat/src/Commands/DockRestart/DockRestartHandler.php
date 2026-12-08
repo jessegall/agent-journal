@@ -7,6 +7,7 @@ namespace Domain\Chat\Commands\DockRestart;
 use App\Agents\Models\Agent;
 use App\Bus\Attributes\Atomic;
 use App\Resolvers\Agents\AgentResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
@@ -35,7 +36,7 @@ final readonly class DockRestartHandler extends ChatCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Scoped(AgentResolver::HOLDING_RESTART)]
+        #[Bind, Lock]
         private AgentResolver $agent,
 
         #[Optional, Scoped(ChatResolver::ADDRESSED_TO, 'memberGroup', ChatResolver::WITHOUT_SCRIPT_EDITOR, reset: true)]

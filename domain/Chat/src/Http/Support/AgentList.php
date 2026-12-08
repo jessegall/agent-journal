@@ -6,6 +6,7 @@ namespace Domain\Chat\Http\Support;
 
 use App\Access\AccessConfiguration;
 use App\Actors\Contracts\CurrentActor;
+use App\Agents\Contracts\EditorInboxReader;
 use App\Agents\Enums\AccessType;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentRestart;
@@ -63,6 +64,7 @@ final readonly class AgentList
         private QuestionSummaryReader $questions,
         private AccessConfiguration $access,
         private Gate $gate,
+        private EditorInboxReader $editors,
 
     ) {}
 
@@ -249,9 +251,10 @@ final readonly class AgentList
             ->latestActivityPerInbox()
             ->limit(count($pairIds));
 
-        return $this->agents->visibleQuery()
-            ->notDeleted()
-            ->withoutScriptEditorBinding()
+        $agents = $this->agents->visibleQuery()->notDeleted();
+        $this->editors->excludeEditors($agents);
+
+        return $agents
             ->leftJoinSub($members, 'members', 'members.actor_id', '=', 'agents.id')
             ->leftJoinSub($activity, 'activity', 'activity.inbox_id', '=', 'members.inbox_id')
             ->select(['agents.id', 'members.inbox_id', 'activity.last_active_at'])

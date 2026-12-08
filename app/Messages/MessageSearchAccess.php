@@ -4,20 +4,15 @@ declare(strict_types=1);
 
 namespace App\Messages;
 
-use App\Access\Contracts\ReadGrant;
-use App\Agents\Contracts\EditorInboxReader;
-use App\Inboxes\Models\Inbox;
-use App\Resolvers\Inboxes\InboxResolver;
 use App\Search\Data\OpenAction;
 use App\Search\Data\RecordLocation;
-use App\Search\Dtos\SearchReader;
 use App\Search\ReadToolSearchAccess;
 use Illuminate\Support\Str;
 
 /**
  * Who may search messages: an agent whose grant holds messages_read, for the messages it holds it for, and every
- * signed-in user, each limited by the message visibility scope. A hit opens through messages_read with a request key of
- * its own, since reading a message marks it read.
+ * signed-in user, each limited by the message visibility scope. A hit, located in the inbox that holds it, opens
+ * through messages_read with that inbox and a request key of its own, since reading a message marks it read.
  */
 final readonly class MessageSearchAccess extends ReadToolSearchAccess
 {
@@ -25,39 +20,25 @@ final readonly class MessageSearchAccess extends ReadToolSearchAccess
 
     public const string ID_ARGUMENT = 'message_id';
 
-    private const string REQUEST_KEY_ARGUMENT = 'request_key';
-
-    public function __construct(ReadGrant $reads, private EditorInboxReader $editors)
-    {
-        parent::__construct($reads);
-    }
-
-    public function admitsOpen(SearchReader $reader, string $recordId): bool
-    {
-        return parent::admitsOpen($reader, $recordId)
-            && ! $this->isInEditorInbox($recordId);
-    }
+    public const string INBOX_ARGUMENT = 'inbox_id';
 
     /**
-     * Whether the message is in an editor inbox, which search never opens.
+     * The label of a hit's location, the inbox that holds the message.
      */
-    private function isInEditorInbox(string $messageId): bool
-    {
-        $inbox = InboxResolver::holdingMessage($messageId)->optional()->resolve();
+    public const string INBOX_LABEL = 'Inbox';
 
-        return $inbox->filter($this->hasScriptEditor(...))->isDefined();
-    }
-
-    private function hasScriptEditor(Inbox $inbox): bool
-    {
-        return $this->editors->isPrivateInbox($inbox->id);
-    }
+    private const string REQUEST_KEY_ARGUMENT = 'request_key';
 
     public function openAction(string $recordId, RecordLocation|null $location = null): OpenAction
     {
         $requestKey = Str::ulid()->toString();
+        $inbox = $location === null ? [] : [self::INBOX_ARGUMENT => $location->id];
 
-        return new OpenAction(self::READ, [self::ID_ARGUMENT => $recordId, self::REQUEST_KEY_ARGUMENT => $requestKey]);
+        return new OpenAction(self::READ, [
+            ...$inbox,
+            self::ID_ARGUMENT => $recordId,
+            self::REQUEST_KEY_ARGUMENT => $requestKey,
+        ]);
     }
 
     protected function readName(): string

@@ -12,7 +12,6 @@ use App\Mcp\Contracts\JobPermissionReader as JobPermissionReaderContract;
 use App\Mcp\Contracts\McpCall as McpCallContract;
 use App\Mcp\Contracts\NumberedPageReader as NumberedPageReaderContract;
 use App\Mcp\Contracts\TextFieldPager as TextFieldPagerContract;
-use App\Mcp\Models\RetainedPage;
 use App\Mcp\Support\ContinuationCodec;
 use App\Mcp\Support\JobPermissionReader;
 use App\Mcp\Support\McpCall;
@@ -21,7 +20,6 @@ use App\Mcp\Support\NumberedPageReader;
 use App\Mcp\Support\TextFieldPager;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Cache\RateLimiting\Limit;
-use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Container\Container;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -51,11 +49,6 @@ final class McpServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(dirname(__DIR__).'/Routes/mcp.php');
 
         $this->commands([ContractSnapshotCommand::class]);
-
-        $this->callAfterResolving(
-            Schedule::class,
-            fn (Schedule $schedule) => $schedule->command('model:prune', ['--model' => [RetainedPage::class]])->daily(),
-        );
 
         // The calling agent lives in the container of the request in hand, which under a long-lived worker is not
         // the one this provider was booted with.

@@ -8,6 +8,7 @@ use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArgumentSet;
 use App\Messages\Commands\RetryDelivery\RetryDeliveryCommand;
+use App\Messages\MessageSearchAccess;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -25,14 +26,19 @@ final class RetryMessageDeliveryTool extends JournalWriteTool
     protected function writeSchema(JsonSchema $schema): array
     {
         return [
-            'message_id' => $this->recordIdArgument($schema),
+            MessageSearchAccess::INBOX_ARGUMENT => $this->recordIdArgument($schema),
+            MessageSearchAccess::ID_ARGUMENT => $this->recordIdArgument($schema),
         ];
     }
 
     protected function command(ToolArgumentSet $arguments): RetryDeliveryCommand
     {
+        $inboxId = $arguments->ulid(MessageSearchAccess::INBOX_ARGUMENT);
+        $messageId = $arguments->ulid(MessageSearchAccess::ID_ARGUMENT);
+
         return new RetryDeliveryCommand(
-            messageId: $arguments->ulid('message_id'),
+            inboxId: $inboxId,
+            messageId: $messageId,
         );
     }
 

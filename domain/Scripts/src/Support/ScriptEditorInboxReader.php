@@ -13,13 +13,15 @@ use App\Agents\Support\EditorInbox;
 use App\Bus\Results\AfterCommit;
 use App\Messages\Models\Message;
 use App\Models\Support\JournalBuilder;
-use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Time\Contracts\ServerClock;
 use Closure;
 use Domain\Scripts\Jobs\StopIdleScriptEditor;
+use Domain\Scripts\Models\ScriptEditor;
 use Domain\Scripts\Models\ScriptEditorBinding;
 use Domain\Scripts\Resolvers\ScriptEditorAgentResolver;
+use Domain\Scripts\Resolvers\ScriptEditorResolver;
+use Illuminate\Database\Eloquent\Builder;
 use PhpOption\None;
 use PhpOption\Option;
 
@@ -30,12 +32,12 @@ final readonly class ScriptEditorInboxReader implements EditorInboxReader
 
     public function currentFor(string $agentId): EditorInbox|null
     {
-        $agent = AgentResolver::option($agentId)->resolve()->getOrElse(null);
+        $agent = ScriptEditorResolver::option($agentId)->resolve()->getOrElse(null);
 
         return $this->activeConversation($agent);
     }
 
-    private function activeConversation(Agent|null $agent = null): EditorInbox|null
+    private function activeConversation(ScriptEditor|null $agent = null): EditorInbox|null
     {
         $binding = $agent?->currentScriptEditorBinding;
 
@@ -55,10 +57,13 @@ final readonly class ScriptEditorInboxReader implements EditorInboxReader
             return None::create();
         }
 
-        $agent = AgentResolver::one($binding->actor_id)->locked()->resolve();
-        $held = $agent->scriptEditorBinding($binding->id);
+        $editor = ScriptEditorResolver::one($binding->actor_id)->locked()->resolve();
 
-        return Option::fromValue($held instanceof ScriptEditorBinding ? $held : null);
+        if (! $editor->hasScriptEditorBinding($binding->id)) {
+            return None::create();
+        }
+
+        return Option::fromValue($editor->getScriptEditorBinding($binding->id));
     }
 
     private function conversation(ScriptEditorBinding $binding): EditorInbox
@@ -149,6 +154,11 @@ final readonly class ScriptEditorInboxReader implements EditorInboxReader
     public function excludePrivateInboxes(JournalBuilder $messages): void
     {
         $messages->withoutPrivateEditorInbox();
+    }
+
+    public function excludeEditors(Builder $agents): void
+    {
+        $agents->doesntHave('scriptEditorBindings');
     }
 
     private function bindingOfInbox(string $inboxId): ScriptEditorBinding|null

@@ -20,5 +20,5 @@ use App\Messages\ShownMessage;
 #[Authorize(InboxPolicy::class, AccessType::ReadMessages)]
 final readonly class ReadMessageCommand extends MessageCommand
 {
-    public function __construct(public string $messageId) {}
+    public function __construct(public string $inboxId, public string $messageId) {}
 }

@@ -386,15 +386,13 @@ final class Problem extends JournalModel implements RootModel
     }
 
     /**
-     * The occurrences handed over in this message.
+     * The occurrences handed over in this linked message.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function withMessage(Builder $query, string $messageId): void
+    protected function withMessage(Builder $query, RecordIdentity $message): void
     {
-        $message = new RecordIdentity(Message::linkType(), $messageId);
-
         $handoffs = Link::query()
             ->fromSourceType(self::linkType())
             ->toTargets([Message::linkType() => [$message]])

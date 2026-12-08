@@ -59,6 +59,6 @@ final class GrantMessageWorkTest extends TestCase
 
     private function handle(string $name): bool
     {
-        return $this->journal->actAs($name)->run(new GrantMessageWorkCommand($this->message->id))->get();
+        return $this->journal->actAs($name)->run(new GrantMessageWorkCommand($this->message->inbox_id, $this->message->id))->get();
     }
 }

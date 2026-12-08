@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Problems\Resolvers;
 
 use App\Actors\ActorReference;
+use App\Messages\Models\Message;
 use App\Models\Support\JournalBuilder;
+use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
@@ -93,7 +95,9 @@ class ProblemResolver extends ModelResolver
      */
     private static function readIsHandoffMessage(JournalBuilder $query, ActorReference $reader, string $messageId): bool
     {
-        return $query->handedTo($reader)->withMessage($messageId)->exists();
+        $message = new RecordIdentity(Message::linkType(), $messageId);
+
+        return $query->handedTo($reader)->withMessage($message)->exists();
     }
 
     /**

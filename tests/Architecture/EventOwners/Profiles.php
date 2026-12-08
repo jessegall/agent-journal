@@ -23,6 +23,7 @@ use Domain\Profiles\Events\ProfileRunFinished;
 use Domain\Profiles\Events\ProfileRunStarted;
 use Domain\Profiles\Events\ProfileRunSuspended;
 use Domain\Scripts\Events\ScriptEditorBindingChanged;
+use Domain\Scripts\Events\ScriptEditorRemoved;
 use Domain\Scripts\Events\ScriptTemplateChanged;
 use Domain\Scripts\Events\ScriptTestProgressed;
 use Domain\Scripts\Events\ScriptTestQueued;
@@ -166,6 +167,13 @@ return [
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new ScriptEditorBindingChanged('binding', 'agent'),
+    ],
+    ScriptEditorRemoved::class => [
+        'role' => EventRole::RecordFact,
+        'owner' => 'ScriptEditorBinding::remove',
+        'migrated' => true,
+        'builders' => [],
+        'sample' => fn () => new ScriptEditorRemoved('binding', 'agent'),
     ],
     ProfileActivated::class => [
         'role' => EventRole::RecordFact,

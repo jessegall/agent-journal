@@ -65,8 +65,8 @@ final class AbandonTaskDependencyTest extends TestCase
 
     public function test_its_agent_drops_the_wait_and_dropping_it_again_keeps_the_first_reason(): void
     {
-        $this->journal->actAs('Ada')->run(new AbandonTaskDependencyCommand($this->tasks->startWaitOf('Ship')->id));
-        $this->journal->actAs('Ada')->run(new AbandonTaskDependencyCommand($this->tasks->startWaitOf('Ship')->id));
+        $this->journal->actAs('Ada')->run(new AbandonTaskDependencyCommand($this->tasks->startWaitOf('Ship')->task_id, $this->tasks->startWaitOf('Ship')->id));
+        $this->journal->actAs('Ada')->run(new AbandonTaskDependencyCommand($this->tasks->startWaitOf('Ship')->task_id, $this->tasks->startWaitOf('Ship')->id));
 
         $this->tasks->withTask('Ship', fn (TestTask $task) => $task
             ->assertStartWaitEnd(TaskStartWaitEnd::Abandoned)
@@ -77,7 +77,7 @@ final class AbandonTaskDependencyTest extends TestCase
     {
         $this->journal->actAs('Grace')->assertRefused(
             RecordUnavailable::class,
-            fn () => $this->journal->run(new AbandonTaskDependencyCommand($this->tasks->startWaitOf('Ship')->id)),
+            fn () => $this->journal->run(new AbandonTaskDependencyCommand($this->tasks->startWaitOf('Ship')->task_id, $this->tasks->startWaitOf('Ship')->id)),
         );
 
         $this->tasks->withTask('Ship', fn (TestTask $task) => $task->assertOpenStartWaits(1));

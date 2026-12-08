@@ -51,18 +51,6 @@ trait InboxResolverScopes
     public const Closure WITHOUT_IDS = self::scopeWithoutIds(...);
 
     /**
-     * Reads messageId (string) from the handler's input.
-     * Give other properties right after the constant, in this order.
-     */
-    public const Closure HOLDING_MESSAGE = self::scopeHoldingMessage(...);
-
-    /**
-     * Reads ids (array) from the handler's input.
-     * Give other properties right after the constant, in this order.
-     */
-    public const Closure HOLDING_MESSAGES_WITH_READS = self::scopeHoldingMessagesWithReads(...);
-
-    /**
      * Reads from (CarbonImmutable) and until (CarbonImmutable) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
@@ -164,22 +152,6 @@ trait InboxResolverScopes
     public static function scopeWithoutIds(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, Builder $ids) => $query->withoutIds($ids), $input->ids);
-    }
-
-    /**
-     * @param  PropertyTarget<object>  $input
-     */
-    public static function scopeHoldingMessage(PropertyTarget $input): ClosureScope
-    {
-        return new ClosureScope(static fn (JournalBuilder $query, string $messageId) => $query->holdingMessage($messageId), $input->messageId);
-    }
-
-    /**
-     * @param  PropertyTarget<object>  $input
-     */
-    public static function scopeHoldingMessagesWithReads(PropertyTarget $input): ClosureScope
-    {
-        return new ClosureScope(static fn (JournalBuilder $query, array $ids) => $query->holdingMessagesWithReads($ids), $input->ids);
     }
 
     /**

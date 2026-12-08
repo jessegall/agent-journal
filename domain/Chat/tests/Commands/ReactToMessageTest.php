@@ -41,7 +41,7 @@ final class ReactToMessageTest extends TestCase
 
     public function test_a_reaction_is_one_emoji_sent_as_a_reply_to_the_message(): void
     {
-        $replyId = $this->journal->run(new ReactToMessageCommand($this->message->id, '👍'))->get()->id;
+        $replyId = $this->journal->run(new ReactToMessageCommand($this->message->inbox_id, $this->message->id, '👍'))->get()->id;
 
         $reply = Message::query()->findOrFail($replyId);
 
@@ -53,7 +53,7 @@ final class ReactToMessageTest extends TestCase
         $chatId = $this->message->inbox_id;
         $planner = $this->journal->agentCalled('Planner');
 
-        $this->journal->runAs('Owner', new ReactToMessageCommand($this->message->id, '👍'));
+        $this->journal->runAs('Owner', new ReactToMessageCommand($this->message->inbox_id, $this->message->id, '👍'));
 
         $this->assertSame(1, Message::query()->inInbox($chatId)->unreadBy($planner)->count());
     }
@@ -66,7 +66,7 @@ final class ReactToMessageTest extends TestCase
             '',
         ] as $emoji) {
             $this->assertThrows(
-                fn () => $this->journal->run(new ReactToMessageCommand($this->message->id, $emoji)),
+                fn () => $this->journal->run(new ReactToMessageCommand($this->message->inbox_id, $this->message->id, $emoji)),
                 ReactionRefused::class,
             );
         }

@@ -640,24 +640,6 @@ final class Task extends JournalModel implements
     }
 
     /**
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function hasStartWait(Builder $query, string $waitId, ActorReference $actor): void
-    {
-        $query->whereHas('startWaits', static fn (Builder $waits) => $waits->ownedBy($actor)->whereKey($waitId));
-    }
-
-    /**
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function hasStartWaitForReview(Builder $query, string $waitId): void
-    {
-        $query->whereHas('startWaitsForReview', static fn (Builder $waits) => $waits->whereKey($waitId));
-    }
-
-    /**
      * Tasks whose brief matches the LIKE pattern without regard to case, served by the brief trigram index.
      *
      * @param  Builder<self>  $query

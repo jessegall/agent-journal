@@ -147,8 +147,8 @@ replaceForm.post = (args: { profile: string | number, placement: string | number
 replace.form = replaceForm
 
 /**
-* @see \Domain\Profiles\Http\Controllers\RemoveScriptEditorChatController::__invoke
-* @see domain/Profiles/src/Http/Controllers/RemoveScriptEditorChatController.php:17
+* @see \Domain\Profiles\Http\Controllers\RemoveScriptEditorController::__invoke
+* @see domain/Profiles/src/Http/Controllers/RemoveScriptEditorController.php:17
 * @route '/scripts/{profile}/chat/{placement}/remove'
 */
 export const remove = (args: { profile: string | number, placement: string | number } | [profile: string | number, placement: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -162,8 +162,8 @@ remove.definition = {
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \Domain\Profiles\Http\Controllers\RemoveScriptEditorChatController::__invoke
-* @see domain/Profiles/src/Http/Controllers/RemoveScriptEditorChatController.php:17
+* @see \Domain\Profiles\Http\Controllers\RemoveScriptEditorController::__invoke
+* @see domain/Profiles/src/Http/Controllers/RemoveScriptEditorController.php:17
 * @route '/scripts/{profile}/chat/{placement}/remove'
 */
 remove.url = (args: { profile: string | number, placement: string | number } | [profile: string | number, placement: string | number ], options?: RouteQueryOptions) => {
@@ -188,8 +188,8 @@ remove.url = (args: { profile: string | number, placement: string | number } | [
 }
 
 /**
-* @see \Domain\Profiles\Http\Controllers\RemoveScriptEditorChatController::__invoke
-* @see domain/Profiles/src/Http/Controllers/RemoveScriptEditorChatController.php:17
+* @see \Domain\Profiles\Http\Controllers\RemoveScriptEditorController::__invoke
+* @see domain/Profiles/src/Http/Controllers/RemoveScriptEditorController.php:17
 * @route '/scripts/{profile}/chat/{placement}/remove'
 */
 remove.post = (args: { profile: string | number, placement: string | number } | [profile: string | number, placement: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -198,8 +198,8 @@ remove.post = (args: { profile: string | number, placement: string | number } | 
 })
 
 /**
-* @see \Domain\Profiles\Http\Controllers\RemoveScriptEditorChatController::__invoke
-* @see domain/Profiles/src/Http/Controllers/RemoveScriptEditorChatController.php:17
+* @see \Domain\Profiles\Http\Controllers\RemoveScriptEditorController::__invoke
+* @see domain/Profiles/src/Http/Controllers/RemoveScriptEditorController.php:17
 * @route '/scripts/{profile}/chat/{placement}/remove'
 */
 const removeForm = (args: { profile: string | number, placement: string | number } | [profile: string | number, placement: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -208,8 +208,8 @@ const removeForm = (args: { profile: string | number, placement: string | number
 })
 
 /**
-* @see \Domain\Profiles\Http\Controllers\RemoveScriptEditorChatController::__invoke
-* @see domain/Profiles/src/Http/Controllers/RemoveScriptEditorChatController.php:17
+* @see \Domain\Profiles\Http\Controllers\RemoveScriptEditorController::__invoke
+* @see domain/Profiles/src/Http/Controllers/RemoveScriptEditorController.php:17
 * @route '/scripts/{profile}/chat/{placement}/remove'
 */
 removeForm.post = (args: { profile: string | number, placement: string | number } | [profile: string | number, placement: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

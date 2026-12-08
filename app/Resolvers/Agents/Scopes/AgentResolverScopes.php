@@ -22,18 +22,6 @@ trait AgentResolverScopes
      */
     public const Closure FOCUSED_ON_ANY_OF = self::scopeFocusedOnAnyOf(...);
 
-    /**
-     * Reads restartId (string) from the handler's input.
-     * Give other properties right after the constant, in this order.
-     */
-    public const Closure HOLDING_RESTART = self::scopeHoldingRestart(...);
-
-    /**
-     * Reads ids (array) from the handler's input.
-     * Give other properties right after the constant, in this order.
-     */
-    public const Closure HOLDING_RESTARTS = self::scopeHoldingRestarts(...);
-
     public const Closure WITH_LATEST_SESSION = self::scopeWithLatestSession(...);
 
     /**
@@ -69,20 +57,6 @@ trait AgentResolverScopes
     public const Closure NOT_SUBAGENTS = self::scopeNotSubagents(...);
 
     public const Closure WITH_LIST_ITEM_RELATIONS = self::scopeWithListItemRelations(...);
-
-    /**
-     * Reads source (string) and owner (string) from the handler's input.
-     * Give other properties right after the constant, in this order.
-     */
-    public const Closure EDITING_SCRIPT = self::scopeEditingScript(...);
-
-    /**
-     * Reads now (CarbonImmutable) and limit (int) from the handler's input.
-     * Give other properties right after the constant, in this order.
-     */
-    public const Closure DUE_SCRIPT_EDITOR = self::scopeDueScriptEditor(...);
-
-    public const Closure WITHOUT_SCRIPT_EDITOR_BINDING = self::scopeWithoutScriptEditorBinding(...);
 
     public const Closure LAST_WORKED_FIRST = self::scopeLastWorkedFirst(...);
 
@@ -156,22 +130,6 @@ trait AgentResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, array $records) => $query->focusedOnAnyOf($records), $input->records);
     }
 
-    /**
-     * @param  PropertyTarget<object>  $input
-     */
-    public static function scopeHoldingRestart(PropertyTarget $input): ClosureScope
-    {
-        return new ClosureScope(static fn (JournalBuilder $query, string $restartId) => $query->holdingRestart($restartId), $input->restartId);
-    }
-
-    /**
-     * @param  PropertyTarget<object>  $input
-     */
-    public static function scopeHoldingRestarts(PropertyTarget $input): ClosureScope
-    {
-        return new ClosureScope(static fn (JournalBuilder $query, array $ids) => $query->holdingRestarts($ids), $input->ids);
-    }
-
     public static function scopeWithLatestSession(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->withLatestSession());
@@ -232,27 +190,6 @@ trait AgentResolverScopes
     public static function scopeWithListItemRelations(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->withListItemRelations());
-    }
-
-    /**
-     * @param  PropertyTarget<object>  $input
-     */
-    public static function scopeEditingScript(PropertyTarget $input): ClosureScope
-    {
-        return new ClosureScope(static fn (JournalBuilder $query, string $source, string $owner) => $query->editingScript($source, $owner), $input->source, $input->owner);
-    }
-
-    /**
-     * @param  PropertyTarget<object>  $input
-     */
-    public static function scopeDueScriptEditor(PropertyTarget $input): ClosureScope
-    {
-        return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $now, int $limit) => $query->dueScriptEditor($now, $limit), $input->now, $input->limit);
-    }
-
-    public static function scopeWithoutScriptEditorBinding(): ClosureScope
-    {
-        return new ClosureScope(static fn (JournalBuilder $query) => $query->withoutScriptEditorBinding());
     }
 
     public static function scopeLastWorkedFirst(): ClosureScope

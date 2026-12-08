@@ -12,14 +12,9 @@ use App\Messages\Enums\ReaderAction;
 use App\Messages\Message\MessageParticipantSource;
 use App\Messages\Models\Message;
 use App\Resolvers\Inboxes\InboxResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\MessageScope;
 use App\Support\Time\Contracts\ServerClock;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(Inbox::class, new MessageScope())]
 
 /**
  * Admits the dispatching actor's independent grant on the message; a reader never takes part for someone else, and
@@ -34,7 +29,7 @@ final readonly class GrantMessageWorkHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock]
         private InboxResolver $inbox,
 
         // ----------[ Dependencies ]----------

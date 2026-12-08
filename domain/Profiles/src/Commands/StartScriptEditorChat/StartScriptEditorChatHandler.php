@@ -9,14 +9,12 @@ use App\Actors\ActorReference;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Agents\Dtos\AgentStart;
 use App\Agents\Dtos\AgentStartConfiguration;
-use App\Agents\Models\Agent;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Drivers\DriverService;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
-use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Data\ProfileBase;
 use App\Sessions\Support\StartProfileKey;
 use App\Support\Resolver\Attributes\Load;
@@ -28,7 +26,9 @@ use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Scripts\Jobs\StopIdleScriptEditor;
+use Domain\Scripts\Models\ScriptEditor;
 use Domain\Scripts\Models\ScriptEditorBinding;
+use Domain\Scripts\Resolvers\ScriptEditorResolver;
 use Generator;
 use PhpOption\Option;
 
@@ -37,7 +37,7 @@ use PhpOption\Option;
 final readonly class StartScriptEditorChatHandler implements CommandHandler
 {
     /**
-     * @param  AgentResolver<Option<Agent>>  $agent
+     * @param  ScriptEditorResolver<Option<ScriptEditor>>  $editor
      * @param  ProfileResolver<Profile>  $profile
      */
     public function __construct(
@@ -45,8 +45,8 @@ final readonly class StartScriptEditorChatHandler implements CommandHandler
         // ----------[ Resolvers ]----------
 
         #[Optional, Lock, Load('currentScriptEditorBinding')]
-        #[Scoped(AgentResolver::EDITING_SCRIPT, 'profile.key', 'actor.id')]
-        private AgentResolver $agent,
+        #[Scoped(ScriptEditorResolver::EDITING_SCRIPT, 'profile.key', 'actor.id')]
+        private ScriptEditorResolver $editor,
 
         #[Lock, Scoped(ProfileResolver::WITH_KEY, 'profile')]
         private ProfileResolver $profile,
@@ -85,7 +85,7 @@ final readonly class StartScriptEditorChatHandler implements CommandHandler
     {
         $this->assertProfileActive();
 
-        $agent = $this->agent->resolve()->getOrElse(null);
+        $agent = $this->editor->resolve()->getOrElse(null);
         $binding = $agent?->currentScriptEditorBinding;
 
         return Option::fromValue($binding instanceof ScriptEditorBinding ? $binding : null);
@@ -100,11 +100,11 @@ final readonly class StartScriptEditorChatHandler implements CommandHandler
 
     private function bindEditor(StartScriptEditorChatCommand $command, string $agentId, string $inboxId): ScriptEditorBinding
     {
-        $editor = AgentResolver::one($agentId)->locked()->resolve();
+        $editor = ScriptEditorResolver::one($agentId)->locked()->resolve();
         $owner = $command->actor();
         $now = $this->clock->now();
 
-        return ScriptEditorBinding::create($command->profile->key, $owner, $editor, $inboxId, $now);
+        return $editor->createScriptEditorBinding($command->profile->key, $owner, $inboxId, $now);
     }
 
     private function scheduleIdleStop(ScriptEditorBinding $binding): AfterCommit

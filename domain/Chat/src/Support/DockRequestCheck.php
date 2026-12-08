@@ -93,6 +93,7 @@ final readonly class DockRequestCheck
      * @throws DockSourceUnavailable
      */
     public function assertReadable(
+        Inbox $inbox,
         DockIdentity $source,
         string $presentation = DockDefinition::DEFAULT_PRESENTATION,
     ): void {
@@ -106,7 +107,7 @@ final readonly class DockRequestCheck
             throw DockSourceUnavailable::unsupported($source->type, $presentation);
         }
 
-        $definition->assertOwns($this->providerOf($definition)->requireReadable($definition, $source->id));
+        $definition->assertOwns($this->providerOf($definition)->requireReadable($definition, $inbox, $source->id));
     }
 
     private function providerOf(DockDefinition $definition): DockableProvider

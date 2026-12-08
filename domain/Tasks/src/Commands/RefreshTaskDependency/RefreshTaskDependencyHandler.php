@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Tasks\Commands\RefreshTaskDependency;
 
 use App\Projects\Exceptions\ModelMissing;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Contracts\TaskDependencyRepository;
 use Domain\Tasks\Enums\TaskStartWaitEnd;
@@ -26,7 +26,7 @@ final readonly class RefreshTaskDependencyHandler extends TaskCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Scoped(TaskResolver::HAS_START_WAIT_FOR_REVIEW)]
+        #[Optional, Bind]
         private TaskResolver $task,
 
         // ----------[ Dependencies ]----------

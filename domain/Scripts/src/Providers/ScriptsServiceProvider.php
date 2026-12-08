@@ -23,6 +23,7 @@ use Domain\Scripts\Contracts\ScriptRevisionStatus;
 use Domain\Scripts\Contracts\SessionScriptReader;
 use Domain\Scripts\Dtos\ScriptKeywordDefinition;
 use Domain\Scripts\Jobs\StopIdleScriptEditor;
+use Domain\Scripts\Models\ScriptEditor;
 use Domain\Scripts\Models\ScriptEditorBinding;
 use Domain\Scripts\Providers\Support\ScriptDefinitionsBootstrapper;
 use Domain\Scripts\ScriptsDomain;
@@ -43,7 +44,6 @@ use Domain\Scripts\Support\ScriptObjectRegistry;
 use Domain\Scripts\Support\UnretiredScriptStatus;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Container\Container;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\ServiceProvider;
 
 final class ScriptsServiceProvider extends ServiceProvider
@@ -96,21 +96,8 @@ final class ScriptsServiceProvider extends ServiceProvider
 
         Agent::resolveRelationUsing(
             'scriptEditorBindings',
-            static fn (Agent $agent) => self::editorBindings($agent),
+            static fn (Agent $agent) => ScriptEditor::createForAgent($agent)->scriptEditorBindings(),
         );
-
-        Agent::resolveRelationUsing(
-            'currentScriptEditorBinding',
-            static fn (Agent $agent) => self::editorBindings($agent)->one()->current(),
-        );
-    }
-
-    /** @return HasMany<ScriptEditorBinding, Agent> */
-    private static function editorBindings(Agent $agent): HasMany
-    {
-        return $agent->hasMany(ScriptEditorBinding::class, 'actor_id')
-            ->acrossActors()
-            ->where('actor_type', Agent::storedType());
     }
 
     private function registerDomainDefinitions(DomainRegistry $domains, ScriptDefinitionsBootstrapper $definitions): void

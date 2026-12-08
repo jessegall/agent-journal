@@ -130,7 +130,7 @@ final readonly class ChatWindowReader
         $records = $chat->entriesAfter($cursor, $pageSize);
 
         return ChatItemsPageData::from([
-            'entries' => $this->entriesOf($records->take(ChatMessage::PAGE_SIZE), $this->viewerModel()),
+            'entries' => $this->entriesOf($chat, $records->take(ChatMessage::PAGE_SIZE), $this->viewerModel()),
             'hasOlder' => true,
             'hasNewer' => $records->count() > ChatMessage::PAGE_SIZE,
         ]);
@@ -146,7 +146,7 @@ final readonly class ChatWindowReader
         $window = $before->take($half)->reverse()->values()->push($anchor)->merge($after->take($half));
 
         return ChatItemsPageData::from([
-            'entries' => $this->entriesOf($window, $this->viewerModel()),
+            'entries' => $this->entriesOf($chat, $window, $this->viewerModel()),
             'hasOlder' => $before->count() > $half,
             'hasNewer' => $after->count() > $half,
         ]);
@@ -162,7 +162,7 @@ final readonly class ChatWindowReader
         $records = $chat->entriesOrMessages($entryIds, $messageIds);
 
         return ChatItemsPageData::from([
-            'entries' => $this->entriesOf($records, $this->viewerModel()),
+            'entries' => $this->entriesOf($chat, $records, $this->viewerModel()),
             'hasOlder' => false,
         ]);
     }
@@ -184,7 +184,7 @@ final readonly class ChatWindowReader
         $shown = $records->take(ChatMessage::PAGE_SIZE)->reverse()->values();
 
         return ChatItemsPageData::from([
-            'entries' => $this->entriesOf($shown, $reader),
+            'entries' => $this->entriesOf($chat, $shown, $reader),
             'hasOlder' => $records->count() > ChatMessage::PAGE_SIZE,
         ]);
     }
@@ -213,7 +213,7 @@ final readonly class ChatWindowReader
      * @param  Collection<int, ChatMessage>  $records
      * @return list<ChatEntryData>
      */
-    private function entriesOf(Collection $records, MessageParticipant $reader): array
+    private function entriesOf(Chat $chat, Collection $records, MessageParticipant $reader): array
     {
         $authors = array_values($records->map(fn (ChatMessage $record) => $record->author)->all());
         $names = ActorNameResolver::of($authors)->resolve();
@@ -223,7 +223,7 @@ final readonly class ChatWindowReader
             ->mapWithKeys($this->dockIdentityOf(...))
             ->all();
 
-        $events = $this->dock->cardsOf($sources);
+        $events = $this->dock->cardsOf($chat, $sources);
 
         $viewer = $this->actors->actor();
         $readIds = $this->readIdsAmong($records, $reader);

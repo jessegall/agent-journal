@@ -31,18 +31,6 @@ trait TaskResolverScopes
     public const Closure HAS_RUN = self::scopeHasRun(...);
 
     /**
-     * Reads waitId (string) and actor (ActorReference) from the handler's input.
-     * Give other properties right after the constant, in this order.
-     */
-    public const Closure HAS_START_WAIT = self::scopeHasStartWait(...);
-
-    /**
-     * Reads waitId (string) from the handler's input.
-     * Give other properties right after the constant, in this order.
-     */
-    public const Closure HAS_START_WAIT_FOR_REVIEW = self::scopeHasStartWaitForReview(...);
-
-    /**
      * Reads pattern (string) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
@@ -180,22 +168,6 @@ trait TaskResolverScopes
     public static function scopeHasRun(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, string $runId) => $query->hasRun($runId), $input->runId);
-    }
-
-    /**
-     * @param  PropertyTarget<object>  $input
-     */
-    public static function scopeHasStartWait(PropertyTarget $input): ClosureScope
-    {
-        return new ClosureScope(static fn (JournalBuilder $query, string $waitId, ActorReference $actor) => $query->hasStartWait($waitId, $actor), $input->waitId, $input->actor);
-    }
-
-    /**
-     * @param  PropertyTarget<object>  $input
-     */
-    public static function scopeHasStartWaitForReview(PropertyTarget $input): ClosureScope
-    {
-        return new ClosureScope(static fn (JournalBuilder $query, string $waitId) => $query->hasStartWaitForReview($waitId), $input->waitId);
     }
 
     /**

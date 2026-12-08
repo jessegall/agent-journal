@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Support\Docking;
 
 use App\Agents\Models\Agent;
+use App\Inboxes\Models\Inbox;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
@@ -34,12 +35,12 @@ final readonly class ActivityMarkDockableProvider implements DockableProvider
 
     ) {}
 
-    public function requireReadable(DockDefinition $definition, string $id): Dockable
+    public function requireReadable(DockDefinition $definition, Inbox $inbox, string $id): Dockable
     {
         return new DockedActivityMark($this->markOf($definition, $id), $this->contents);
     }
 
-    public function cardsFor(DockDefinition $definition, array $ids, CardContext $context): array
+    public function cardsFor(DockDefinition $definition, Inbox $inbox, array $ids, CardContext $context): array
     {
         $cards = [];
 

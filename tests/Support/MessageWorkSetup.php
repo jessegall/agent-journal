@@ -47,6 +47,6 @@ trait MessageWorkSetup
 
     private function read(string $name): void
     {
-        $this->journal->actAs($name)->run(new ReadMessageCommand($this->message->id));
+        $this->journal->actAs($name)->run(new ReadMessageCommand($this->message->inbox_id, $this->message->id));
     }
 }

@@ -6,6 +6,7 @@ namespace Domain\Problems\Resolvers\Scopes;
 
 use App\Actors\ActorReference;
 use App\Models\Support\JournalBuilder;
+use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\PropertyTarget;
 use App\Support\Resolver\Scopes\ClosureScope;
 use Carbon\CarbonImmutable;
@@ -87,7 +88,7 @@ trait ProblemResolverScopes
     public const Closure HANDED_TO = self::scopeHandedTo(...);
 
     /**
-     * Reads messageId (string) from the handler's input.
+     * Reads message (RecordIdentity) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
     public const Closure WITH_MESSAGE = self::scopeWithMessage(...);
@@ -222,7 +223,7 @@ trait ProblemResolverScopes
      */
     public static function scopeWithMessage(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, string $messageId) => $query->withMessage($messageId), $input->messageId);
+        return new ClosureScope(static fn (JournalBuilder $query, RecordIdentity $message) => $query->withMessage($message), $input->message);
     }
 
     public static function scopeWithHandoffMessage(): ClosureScope

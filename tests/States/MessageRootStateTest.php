@@ -50,7 +50,7 @@ final class MessageRootStateTest extends TestCase
         $replying = $states->make(new ReplyMessageStart($message, $agent->id));
         $this->journal->assertNoFrame('Planner', $replying);
 
-        $this->journal->actAs('Planner')->run(new ReadMessageCommand($messageId));
+        $this->journal->actAs('Planner')->run(new ReadMessageCommand($inbox->id, $messageId));
 
         $this->journal->stateOn('Planner', $replying, fn (StateHandle $state) => $state);
         $this->journal->run(new SendMessageCommand($inbox->id, 'The release is planned.', $message->number));
@@ -67,7 +67,7 @@ final class MessageRootStateTest extends TestCase
         $replying = $states->make(new ReplyMessageStart($message, $agent->id));
         $this->journal->pushState('Planner', $replying)->observeEvents(MessageHandlingDelivered::class);
 
-        $this->journal->actAs('Planner')->run(new ReadMessageCommand($message->id));
+        $this->journal->actAs('Planner')->run(new ReadMessageCommand($message->inbox_id, $message->id));
 
         $this->journal->stateOn('Planner', $replying, fn (StateHandle $state) => $state->steps(
             [],

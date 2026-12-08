@@ -69,16 +69,6 @@ class ChatResolver extends ModelResolver
     }
 
     /**
-     * The chat that holds the message.
-     *
-     * @return ScopedRecordSelection<Chat>
-     */
-    public static function holdingMessage(string $messageId): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->holdingMessage($messageId));
-    }
-
-    /**
      * The chat that shows an entry of the source.
      *
      * @return ScopedRecordSelection<Chat>

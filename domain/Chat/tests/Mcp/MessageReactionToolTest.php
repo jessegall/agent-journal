@@ -35,8 +35,8 @@ final class MessageReactionToolTest extends McpToolEntryTestCase
         $message = $journal->postMessage('Owner', $chats->pairChatOf('Owner', 'Builder'), 'The build is green.');
 
         return ToolCall::by($start)
-            ->arguments(['message_id' => $message->id, 'emoji' => '👍', 'request_key' => 'react-1'])
+            ->arguments(['inbox_id' => $message->inbox_id, 'message_id' => $message->id, 'emoji' => '👍', 'request_key' => 'react-1'])
             ->reply(ReactToMessageCommand::class, RecordIdentity::read(new Message()->getMorphClass(), strtolower((string) Str::ulid())))
-            ->expects(ReactToMessageCommand::class, ['messageId' => $message->id, 'emoji' => '👍']);
+            ->expects(ReactToMessageCommand::class, ['inboxId' => $message->inbox_id, 'messageId' => $message->id, 'emoji' => '👍']);
     }
 }

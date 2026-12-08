@@ -13,6 +13,7 @@ use App\Agents\Support\EditorInbox;
 use App\Messages\Models\Message;
 use App\Models\Support\JournalBuilder;
 use Closure;
+use Illuminate\Database\Eloquent\Builder;
 
 /** Uses no inbox when script editing is unavailable. */
 final readonly class NoEditorInboxReader implements EditorInboxReader
@@ -49,4 +50,7 @@ final readonly class NoEditorInboxReader implements EditorInboxReader
 
     /** @param JournalBuilder<Message> $messages */
     public function excludePrivateInboxes(JournalBuilder $messages): void {}
+
+    /** @param Builder<Agent> $agents */
+    public function excludeEditors(Builder $agents): void {}
 }

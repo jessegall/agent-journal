@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Contracts\Docking;
 
+use App\Inboxes\Models\Inbox;
 use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Exceptions\DockSourceUnavailable;
 use Domain\Chat\Support\Cards\ComposedCard;
@@ -15,15 +16,17 @@ use Domain\Chat\Support\Cards\ComposedCard;
 interface DockableProvider
 {
     /**
+     * The source docked in the inbox, which may read it through the inbox's members.
+     *
      * @throws DockSourceUnavailable
      */
-    public function requireReadable(DockDefinition $definition, string $id): Dockable;
+    public function requireReadable(DockDefinition $definition, Inbox $inbox, string $id): Dockable;
 
     /**
-     * The card of each source the viewer may read; one it may not read has none.
+     * The card of each source docked in the inbox that the viewer may read; one it may not read has none.
      *
      * @param  list<string>  $ids
      * @return list<ComposedCard>
      */
-    public function cardsFor(DockDefinition $definition, array $ids, CardContext $context): array;
+    public function cardsFor(DockDefinition $definition, Inbox $inbox, array $ids, CardContext $context): array;
 }

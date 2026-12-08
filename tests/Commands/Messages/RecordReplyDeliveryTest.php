@@ -26,13 +26,13 @@ final class RecordReplyDeliveryTest extends TestCase
         $inbox = $this->journal->sharedInboxOf('Owner', 'Planner');
         $actor = ActorReference::of($this->journal->agentCalled('Planner'));
         $message = $this->journal->postMessage('Owner', $inbox, 'Plan the release.');
-        $record = new RecordReplyDeliveryCommand($message->id, $actor);
+        $record = new RecordReplyDeliveryCommand($message->inbox_id, $message->id, $actor);
         $this->journal->observeEvents(MessageHandlingDelivered::class);
 
         $this->journal->actAs('Planner')->run($record);
         $this->journal->assertEventCount(MessageHandlingDelivered::class, 0);
 
-        $this->journal->run(new ReadMessageCommand($message->id));
+        $this->journal->run(new ReadMessageCommand($message->inbox_id, $message->id));
         $grant = MessageHandling::query()->sole();
         $this->assertNotNull($grant->delivered_at);
 

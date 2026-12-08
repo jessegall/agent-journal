@@ -13,14 +13,6 @@ use Illuminate\Database\Eloquent\Collection;
 trait ShellRequestRuleProposalsApi
 {
     /**
-     * The rule proposal with this id; refused when the record does not have it, so ask hasRuleProposal first.
-     */
-    public function getRuleProposal(string $id): RuleProposal
-    {
-        return $this->ruleProposals()->findOrFail($id);
-    }
-
-    /**
      * The rule proposals of the record with these ids.
      *
      * @param  list<string>  $ids
@@ -29,14 +21,6 @@ trait ShellRequestRuleProposalsApi
     public function getRuleProposals(array $ids): Collection
     {
         return $this->ruleProposals()->whereKey($ids)->get();
-    }
-
-    /**
-     * Whether the record has the rule proposal with this id.
-     */
-    public function hasRuleProposal(string $id): bool
-    {
-        return $this->ruleProposals()->whereKey($id)->exists();
     }
 
     /**
@@ -53,13 +37,5 @@ trait ShellRequestRuleProposalsApi
     public function countRuleProposals(): int
     {
         return $this->ruleProposals()->count();
-    }
-
-    /**
-     * Makes a rule proposal of the record through RuleProposal::create.
-     */
-    public function createRuleProposal(\App\Projects\Models\Project $project, \App\Actors\ActorReference $author, string $requestId, \App\Shell\Dtos\ProposedRule $proposed): RuleProposal
-    {
-        return RuleProposal::create($project, $author, $requestId, $proposed, $this);
     }
 }

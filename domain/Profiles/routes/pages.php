@@ -16,7 +16,7 @@ use Domain\Profiles\Http\Controllers\Pages\SaveProfileSettingsController;
 use Domain\Profiles\Http\Controllers\Pages\SaveScriptRevisionPageController;
 use Domain\Profiles\Http\Controllers\ProfilesController;
 use Domain\Profiles\Http\Controllers\ProfileScriptController;
-use Domain\Profiles\Http\Controllers\RemoveScriptEditorChatController;
+use Domain\Profiles\Http\Controllers\RemoveScriptEditorController;
 use Domain\Profiles\Http\Controllers\ReplaceScriptEditorChatController;
 use Domain\Profiles\Http\Controllers\Skills\SetSkillAccessController;
 use Domain\Profiles\Http\Controllers\StartScriptEditorChatController;
@@ -96,6 +96,6 @@ Route::middleware([
         Route::post('{placement}/replace', ReplaceScriptEditorChatController::class)
             ->whereUlid('placement')->name('replace');
 
-        Route::post('{placement}/remove', RemoveScriptEditorChatController::class)
+        Route::post('{placement}/remove', RemoveScriptEditorController::class)
             ->whereUlid('placement')->name('remove');
     });

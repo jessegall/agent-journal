@@ -127,27 +127,6 @@ class InboxResolver extends ModelResolver
     }
 
     /**
-     * The inbox that holds the message.
-     *
-     * @return ScopedRecordSelection<Inbox>
-     */
-    public static function holdingMessage(string $messageId): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->holdingMessage($messageId));
-    }
-
-    /**
-     * The inboxes that hold these messages, with those messages and their reads.
-     *
-     * @param  list<string>  $ids
-     * @return ScopedRecordSelection<Inbox>
-     */
-    public static function holdingMessagesWithReads(array $ids): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->holdingMessagesWithReads($ids));
-    }
-
-    /**
      * The inboxes with messages sent in the window, with those messages.
      *
      * @return ScopedRecordSelection<Inbox>

@@ -16,7 +16,7 @@ final readonly class ChatDepartureService implements DepartingInboxSource
     public function inboxesOf(ActorReference $actor): array
     {
         $selection = new ActorChatSelection($actor);
-        $ids = ActorChatResolver::of($selection)->resolve()->pluck('id');
+        $ids = DepartingChatResolver::of($selection)->resolve()->pluck('id');
 
         $inboxIds = array_map(strval(...), $ids->all());
 

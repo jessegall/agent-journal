@@ -25,5 +25,5 @@ use Domain\Chat\ChatCommand;
 #[Authorize(InboxPolicy::class, AccessType::SendMessages)]
 final readonly class ReactToMessageCommand extends ChatCommand
 {
-    public function __construct(public string $messageId, public string $emoji) {}
+    public function __construct(public string $inboxId, public string $messageId, public string $emoji) {}
 }

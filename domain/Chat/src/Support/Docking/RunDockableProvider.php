@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Docking;
 
+use App\Inboxes\Models\Inbox;
 use App\Processes\Models\ProcessRun;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
@@ -21,14 +22,14 @@ final readonly class RunDockableProvider implements DockableProvider
 {
     public function __construct(private VisibleRunQuery $runs) {}
 
-    public function requireReadable(DockDefinition $definition, string $id): Dockable
+    public function requireReadable(DockDefinition $definition, Inbox $inbox, string $id): Dockable
     {
         $run = $this->runOf($definition, $id);
 
         return new DockedRun($run);
     }
 
-    public function cardsFor(DockDefinition $definition, array $ids, CardContext $context): array
+    public function cardsFor(DockDefinition $definition, Inbox $inbox, array $ids, CardContext $context): array
     {
         $cards = [];
 

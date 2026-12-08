@@ -6,11 +6,9 @@ namespace Domain\Profiles\Commands\SaveProfileDraft;
 
 use App\Actors\ActorReference;
 use App\Actors\Enums\ActorAbility;
-use App\Agents\Models\Agent;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Support\JournalModel;
-use App\Resolvers\Agents\AgentResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
@@ -23,7 +21,9 @@ use Domain\Profiles\Resolvers\Scopes\ProfileDraftScope;
 use Domain\Scripts\Contracts\ScriptCompilation;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Exceptions\ScriptEditorRefused;
+use Domain\Scripts\Models\ScriptEditor;
 use Domain\Scripts\Models\ScriptEditorBinding;
+use Domain\Scripts\Resolvers\ScriptEditorResolver;
 use Generator;
 
 #[Atomic]
@@ -31,7 +31,7 @@ use Generator;
 final readonly class SaveProfileDraftHandler implements CommandHandler
 {
     /**
-     * @param  AgentResolver<Agent>  $agent
+     * @param  ScriptEditorResolver<ScriptEditor>  $editor
      * @param  ProfileDraftResolver<ProfileDraft>  $draft
      */
     public function __construct(
@@ -39,7 +39,7 @@ final readonly class SaveProfileDraftHandler implements CommandHandler
         // ----------[ Resolvers ]----------
 
         #[Bind('actor.id'), Lock, Load('currentScriptEditorBinding')]
-        private AgentResolver $agent,
+        private ScriptEditorResolver $editor,
 
         #[Lock, Load('currentRevision'), Scoped(new ProfileDraftScope())]
         private ProfileDraftResolver $draft,
@@ -78,7 +78,7 @@ final readonly class SaveProfileDraftHandler implements CommandHandler
     private function consumeBoundSave(SaveProfileDraftCommand $command): void
     {
         $version = $command->expectedWorkingVersion ?? throw ScriptEditorRefused::savePermissionExpired();
-        $binding = $this->agent->resolve()->currentScriptEditorBinding;
+        $binding = $this->editor->resolve()->currentScriptEditorBinding;
 
         if ($this->hasUnrelatedEditor($binding, $command)) {
             throw ScriptEditorRefused::notBound();

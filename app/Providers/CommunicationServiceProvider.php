@@ -32,7 +32,6 @@ use App\Messages\ReaderWorkProfile;
 use App\Notifications\Contracts\NotificationDelivery as NotificationDeliveryContract;
 use App\Notifications\Contracts\NotificationService as NotificationServiceContract;
 use App\Notifications\Contracts\NotificationTargetRegistry as NotificationTargetRegistryContract;
-use App\Notifications\NotificationChangeRetention;
 use App\Notifications\NotificationDelivery;
 use App\Notifications\NotificationReceiptService;
 use App\Notifications\NotificationService;
@@ -42,7 +41,6 @@ use App\Records\Contracts\ChangeFeed;
 use App\Records\Contracts\RecordProviderRegistration;
 use App\Records\MessageLinkSource;
 use App\States\Data\ReplyBudget;
-use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
 
@@ -94,7 +92,6 @@ final class CommunicationServiceProvider extends ServiceProvider
     private function scheduleNotificationMaintenance(Schedule $schedule): void
     {
         $schedule->call(fn (NotificationReceiptService $receipts) => $receipts->queuePendingMarkAll())->everyMinute();
-        $schedule->call(fn (NotificationChangeRetention $pruning) => $pruning->prune(CarbonImmutable::now()))->hourly();
     }
 
     private function bindInboxAccess(): void

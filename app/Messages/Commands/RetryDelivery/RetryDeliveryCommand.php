@@ -20,5 +20,5 @@ use App\Messages\MessageCommand;
 #[Authorize(InboxPolicy::class, AccessType::SendMessages)]
 final readonly class RetryDeliveryCommand extends MessageCommand
 {
-    public function __construct(public string $messageId) {}
+    public function __construct(public string $inboxId, public string $messageId) {}
 }

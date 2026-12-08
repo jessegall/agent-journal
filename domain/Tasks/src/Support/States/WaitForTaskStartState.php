@@ -137,6 +137,6 @@ final class WaitForTaskStartState extends AgentState implements FinishingState, 
 
     private function refresh(): RefreshTaskDependencyCommand
     {
-        return new RefreshTaskDependencyCommand($this->waitId);
+        return new RefreshTaskDependencyCommand($this->taskId, $this->waitId);
     }
 }

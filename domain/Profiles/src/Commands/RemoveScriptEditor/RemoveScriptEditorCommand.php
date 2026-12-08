@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Profiles\Commands\RemoveScriptEditorChat;
+namespace Domain\Profiles\Commands\RemoveScriptEditor;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
@@ -15,10 +15,10 @@ use Domain\Profiles\ProfileCommand;
 /**
  * @extends ProfileCommand<null>
  */
-#[HandledBy(RemoveScriptEditorChatHandler::class)]
+#[HandledBy(RemoveScriptEditorHandler::class)]
 #[RetainedActorRequestKey]
 #[Authorize(ProfilePolicy::class, AccessType::AdministerProfiles)]
-final readonly class RemoveScriptEditorChatCommand extends ProfileCommand
+final readonly class RemoveScriptEditorCommand extends ProfileCommand
 {
     public function __construct(public StartProfileKey $profile, public string $position) {}
 }

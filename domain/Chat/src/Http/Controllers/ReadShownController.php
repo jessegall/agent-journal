@@ -19,7 +19,7 @@ final readonly class ReadShownController
     #[DispatchesCommand(ReadShownMessagesCommand::class)]
     public function __invoke(ReadShownInput $input, CommandBus $commands, Redirector $redirect): RedirectResponse
     {
-        $commands->run(new ReadShownMessagesCommand($input->messageIds));
+        $commands->run(new ReadShownMessagesCommand($input->inboxId, $input->messageIds));
 
         $home = $redirect->getUrlGenerator()->route('home', absolute: false);
 

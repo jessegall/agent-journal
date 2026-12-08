@@ -23,7 +23,7 @@ final class RetryMessageDeliveryToolTest extends McpToolEntryTestCase
         $message->failDelivery('The delivery failed.', CarbonImmutable::now());
 
         return ToolCall::by($start)
-            ->arguments(['message_id' => $message->id, 'request_key' => 'tool-1'])
-            ->expects(RetryDeliveryCommand::class, ['messageId' => $message->id]);
+            ->arguments(['inbox_id' => $message->inbox_id, 'message_id' => $message->id, 'request_key' => 'tool-1'])
+            ->expects(RetryDeliveryCommand::class, ['inboxId' => $message->inbox_id, 'messageId' => $message->id]);
     }
 }

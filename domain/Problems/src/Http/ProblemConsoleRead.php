@@ -186,9 +186,7 @@ final readonly class ProblemConsoleRead
     {
         $recipients = array_values($problems->map(fn (Problem $problem) => $problem->recipient())->filter()->all());
         $names = ActorNameResolver::of($recipients)->resolve();
-        $messages = $problems->pluck('handoff_message')->filter()->values()->all();
-
-        $read = $this->read($messages);
+        $read = $this->read($problems);
 
         $isHelpAvailable = $this->handoff->isAvailable();
 
@@ -210,30 +208,46 @@ final readonly class ProblemConsoleRead
     }
 
     /**
-     * @return Collection<int, MessageReadEntry>
-     */
-    private static function readsOf(Inbox $inbox): Collection
-    {
-        return $inbox->messages->flatMap(static fn (Message $message) => $message->reads);
-    }
-
-    /**
-     * @param  array<int, mixed>  $messages
+     * Who read each problem's handoff message, as message, reader type and reader id; each message is read through the
+     * inbox the problem was handed over in.
+     *
+     * @param  Collection<int, Problem>  $problems
      * @return array<int, non-falsy-string>
      */
-    private function read(array $messages): array
+    private function read(Collection $problems): array
     {
-        if (! $this->hasMessages($messages)) {
+        $handedOver = $problems->filter(self::isHandedOver(...));
+
+        if ($handedOver->isEmpty()) {
             return [];
         }
 
-        $messageIds = array_values(array_map(strval(...), $messages));
-        $inboxes = InboxResolver::holdingMessagesWithReads($messageIds)->many()->resolve();
-        $entries = $inboxes->flatMap(self::readsOf(...));
+        $inboxIds = array_values(array_unique($handedOver->pluck('inbox_id')->all()));
+        $inboxes = InboxResolver::collection(...$inboxIds)->resolve();
+        $entries = $inboxes->flatMap(fn (Inbox $inbox) => self::readsOf($inbox, $handedOver));
 
         return $entries
             ->map(fn (MessageReadEntry $entry) => "{$entry->message_id}|{$entry->reader_type}|{$entry->reader_id}")
             ->all();
+    }
+
+    private static function isHandedOver(Problem $problem): bool
+    {
+        return $problem->inbox_id !== null && $problem->handoff_message !== null;
+    }
+
+    /**
+     * The reads of the handoff messages of the problems handed over in the inbox.
+     *
+     * @param  Collection<int, Problem>  $handedOver
+     * @return Collection<int, MessageReadEntry>
+     */
+    private static function readsOf(Inbox $inbox, Collection $handedOver): Collection
+    {
+        $messageIds = array_values($handedOver->where('inbox_id', $inbox->id)->pluck('handoff_message')->all());
+        $messages = $inbox->getMessages($messageIds)->load('reads');
+
+        return $messages->flatMap(static fn (Message $message) => $message->reads);
     }
 
     private function recipient(ActorReference|null $recipient, ActorNameRegistry $names): string|null
@@ -318,11 +332,5 @@ final readonly class ProblemConsoleRead
         }
 
         return $this->page($items->latestClosedFirst(), $view->section, null, $view->page, $owner);
-    }
-
-    /** @param  array<array-key, mixed>  $messages */
-    private function hasMessages(array $messages): bool
-    {
-        return $messages !== [];
     }
 }

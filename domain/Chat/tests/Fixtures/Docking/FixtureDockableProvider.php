@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Fixtures\Docking;
 
+use App\Inboxes\Models\Inbox;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockableProvider;
@@ -15,12 +16,12 @@ use Domain\Chat\Dtos\DockDefinition;
  */
 final readonly class FixtureDockableProvider implements DockableProvider
 {
-    public function requireReadable(DockDefinition $definition, string $id): Dockable
+    public function requireReadable(DockDefinition $definition, Inbox $inbox, string $id): Dockable
     {
         return new FixtureDockable($id);
     }
 
-    public function cardsFor(DockDefinition $definition, array $ids, CardContext $context): array
+    public function cardsFor(DockDefinition $definition, Inbox $inbox, array $ids, CardContext $context): array
     {
         $cards = [];
 

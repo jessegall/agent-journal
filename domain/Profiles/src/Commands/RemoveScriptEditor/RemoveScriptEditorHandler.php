@@ -2,16 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Domain\Profiles\Commands\RemoveScriptEditorChat;
+namespace Domain\Profiles\Commands\RemoveScriptEditor;
 
-use App\Agents\Commands\RetireAgent\RetireAgentCommand;
-use App\Agents\Models\Agent;
-use App\Bus\Attributes\Atomic;
+use Domain\Scripts\Models\ScriptEditor;
 use App\Bus\Contracts\CommandHandler;
-use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
 use App\Models\Support\JournalModel;
-use App\Resolvers\Agents\AgentResolver;
-use App\Support\AssignmentResult;
+use Domain\Scripts\Resolvers\ScriptEditorResolver;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
@@ -21,16 +17,17 @@ use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Scripts\Models\ScriptEditorBinding;
-use Generator;
 use PhpOption\Option;
 
-#[Atomic]
-
-final readonly class RemoveScriptEditorChatHandler implements CommandHandler
+/**
+ * Removes the owner's script editor of a profile at the position the owner saw; its agent is retired once the removal
+ * is saved, which takes it out of its chat.
+ */
+final readonly class RemoveScriptEditorHandler implements CommandHandler
 {
     /**
      * @param  ProfileResolver<Profile>  $profile
-     * @param  AgentResolver<Option<Agent>>  $agent
+     * @param  ScriptEditorResolver<Option<ScriptEditor>>  $editor
      */
     public function __construct(
 
@@ -40,8 +37,8 @@ final readonly class RemoveScriptEditorChatHandler implements CommandHandler
         private ProfileResolver $profile,
 
         #[Optional, Lock, Load('currentScriptEditorBinding')]
-        #[Scoped(AgentResolver::EDITING_SCRIPT, 'profile.key', 'actor.id')]
-        private AgentResolver $agent,
+        #[Scoped(ScriptEditorResolver::EDITING_SCRIPT, 'profile.key', 'actor.id')]
+        private ScriptEditorResolver $editor,
 
         // ----------[ Dependencies ]----------
 
@@ -49,20 +46,11 @@ final readonly class RemoveScriptEditorChatHandler implements CommandHandler
 
     ) {}
 
-    /**
-     * @return Generator<int, RetireAgentCommand|RemoveInboxMembersCommand, AssignmentResult|null, void>
-     */
-    public function handle(RemoveScriptEditorChatCommand $command): Generator
+    public function handle(RemoveScriptEditorCommand $command): void
     {
         $this->profile->resolve();
 
-        $owner = $command->actor();
-
         $binding = $this->boundEditorAt($command);
-        $editor = $binding->owningActor();
-
-        yield new RetireAgentCommand($editor->id);
-        yield new RemoveInboxMembersCommand($binding->chat_id, [$owner, $editor]);
 
         $binding->remove($this->clock->now());
     }
@@ -72,9 +60,9 @@ final readonly class RemoveScriptEditorChatHandler implements CommandHandler
      *
      * @throws ProfileDraftRefused when the owner binds no editor there
      */
-    private function boundEditorAt(RemoveScriptEditorChatCommand $command): ScriptEditorBinding
+    private function boundEditorAt(RemoveScriptEditorCommand $command): ScriptEditorBinding
     {
-        $agent = $this->agent->resolve()->getOrElse(null);
+        $agent = $this->editor->resolve()->getOrElse(null);
         $binding = $agent?->currentScriptEditorBinding;
 
         if ($this->hasUnrelatedEditor($binding, $command)) {
@@ -87,7 +75,7 @@ final readonly class RemoveScriptEditorChatHandler implements CommandHandler
     /** @phpstan-assert-if-false =\Domain\Scripts\Models\ScriptEditorBinding $binding */
     private function hasUnrelatedEditor(
         JournalModel|null $binding,
-        RemoveScriptEditorChatCommand $command,
+        RemoveScriptEditorCommand $command,
     ): bool {
         return ! $binding instanceof ScriptEditorBinding || $binding->id !== $command->position;
     }

@@ -25,12 +25,10 @@ use App\Projects\Project\ProjectWorktreeService;
 use App\Projects\ProjectDestination;
 use App\Projects\ProjectJoinValidator;
 use App\Projects\Support\NoRepositoryAccountSource;
-use App\Projects\Support\ProjectExportAttemptRetention;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Resolvers\Projects\ProjectResolver;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
-use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Collection;
 use Illuminate\Support\ServiceProvider;
@@ -53,9 +51,6 @@ final class ConnectionsServiceProvider extends ServiceProvider
     private function scheduleAttemptPruning(Schedule $schedule): void
     {
         $schedule->call(fn (ProjectWorktreeService $worktrees) => $worktrees->queuePendingRemovals())->everyMinute();
-
-        $schedule->call(fn (ProjectExportAttemptRetention $pruning) => $pruning->prune(CarbonImmutable::now()))
-            ->everyMinute();
     }
 
     public function boot(PolicyCatalogue $policies, GrantRegistry $entries): void

@@ -62,8 +62,8 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
         $actor = $command->actor();
 
         if ($this->hasAcceptedAsSessionActor($turn, $actor)) {
-            foreach ($this->acceptedEditorMessageIds($turn, $actor) as $messageId) {
-                yield new ReadMessageCommand($messageId);
+            foreach ($this->acceptedEditorMessages($turn, $actor) as $message) {
+                yield new ReadMessageCommand($message->inbox_id, $message->id);
             }
         }
     }
@@ -78,9 +78,9 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
     }
 
     /**
-     * @return list<string>
+     * @return list<Message>
      */
-    private function acceptedEditorMessageIds(SessionTurn $turn, ActorReference $actor): array
+    private function acceptedEditorMessages(SessionTurn $turn, ActorReference $actor): array
     {
         $editor = $this->editors->currentFor($actor->id);
 
@@ -91,7 +91,7 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
         $reader = AgentResolver::one($actor->id)->resolve();
         $inbox = InboxResolver::one($editor->inboxId)->resolve();
         $messages = $inbox->unreadMessagesOf($reader, self::EDITOR_MESSAGE_LIMIT);
-        $origins = $messages->mapWithKeys(fn (Message $message) => [AttentionOrigin::message($message->id)->keyFor($actor) => $message->id]);
+        $origins = $messages->mapWithKeys(fn (Message $message) => [AttentionOrigin::message($message->id)->keyFor($actor) => $message]);
         $accepted = $turn->receivedOrigins([...$origins->keys()->values()]);
 
         return array_map(static fn (string $key) => $origins[$key], $accepted);

@@ -10,7 +10,6 @@ use App\Http\Events\PageDataChanged;
 use App\Http\Models\RequestLogEntry;
 use App\Http\Requests\Log\Dtos\RecordedRequest;
 use App\Http\Requests\Log\RequestLogReading;
-use App\Http\Requests\Log\RequestLogRetention;
 use App\Http\Requests\Log\RequestMask;
 use App\Support\Reads\Contracts\ReadMeter;
 use App\Support\Reads\Dtos\ReadCount;
@@ -38,7 +37,6 @@ final readonly class RecordRequest
         private CurrentActor $actors,
         private ReadMeter $meter,
         private RequestMask $mask,
-        private RequestLogRetention $retention,
         private ExceptionHandler $exceptions,
         private Dispatcher $events,
         #[Config('journal.request_log.body_character_limit')]
@@ -93,8 +91,6 @@ final readonly class RecordRequest
         );
 
         RequestLogEntry::create($recordedRequest);
-
-        $this->retention->prune();
 
         if (! RequestLogReading::isMarked($request)) {
             $this->events->dispatch(new PageDataChanged(PageData::RequestLog));

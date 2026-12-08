@@ -76,9 +76,13 @@ Then the class calls only three things on the property:
 - An agent, a session, an inbox, a task and a project are roots. A session belongs to an agent and is still a root:
   belonging to something does not make a model a child, having no life of its own does.
 - Every other model is a child and has no resolver: a session's turn and its waiting switch, an agent's restart, an
-  inbox's members. A command may carry a child's id, such as `restartId`; the child is still read through its root,
-  which the class already holds: `$session->switch`, `$session->liveTurn`,
-  `$agent->restarts()->findOrFail($command->restartId)`.
+  inbox's members, a message. A command may carry a child's id, such as `restartId`, but never alone: it carries the
+  id of the child's root beside it (`agentId` with `restartId`, `inboxId` with `messageId`), binds the root, and reads
+  the child through it: `$session->switch`, `$session->liveTurn`,
+  `$agent->restarts()->findOrFail($command->restartId)`, `$inbox->getMessage($command->messageId)`.
+  `CommandRelatedIdsTest` fails on a child's id without its root's.
+- No scope reads a child's id: a scope class never takes one from what the method is handed, and a root model's
+  `#[Scope]` never takes one as its value. `ScopeRootIdsTest` fails on one.
 - A domain's records that belong to a core root hang on a root of that domain over the same table, because core may
   not name a domain. `Domain\Chat\Models\Chat` extends `Inbox` and is the same record: it holds the chat's marks and
   dock entries as relationships (`$chat->markOf($source)`, `$chat->dockEntryOf($source)`). Such a model uses the trait
@@ -163,7 +167,7 @@ A class scope never picks out the record the command is about, and never stands 
   them, on every read.
 - A scope takes its value from what the method is handed, by name: `new ActorScope('actor')` reads the command's
   `actor`. Given nothing, a scope reads its usual name: `new SessionScope()` reads `sessionId`, `new AgentScope()`
-  `agentId`, `new InboxScope()` `inboxId`, `new MessageScope()` `messageId`, and `new ProjectScope()` `owner`.
+  `agentId`, `new InboxScope()` `inboxId`, and `new ProjectScope()` `owner`.
 - A path that holds null is refused. A value that may be missing is read through a getter of what the method is
   handed that gives an option, and the scope reads the option: `SaveSharePreviewCommand::chosenGatewayId()` lets
   `GatewayConfigurationScope` keep the chosen gateway, or the default when none was chosen.
@@ -181,7 +185,7 @@ A class scope never picks out the record the command is about, and never stands 
 
 The scopes to pick from are in `app/Support/Resolver/Scopes`:
 
-- by whom or where: `ActorScope`, `ProjectScope`, `AgentScope`, `SessionScope`, `InboxScope`, `MessageScope`;
+- by whom or where: `ActorScope`, `ProjectScope`, `AgentScope`, `SessionScope`, `InboxScope`;
 - by who is signed in: `AuthenticatedActor`, `AuthenticatedUser`, `AuthenticatedAgent`, and `ProjectTargetScope` for
   the project a command targets;
 - by a value: `IdScope`, `VersionScope`, `PageScope`, `NameScope`, `StatusScope`, `TypeScope`, `DeletedScope`;

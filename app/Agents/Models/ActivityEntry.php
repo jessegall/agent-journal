@@ -10,6 +10,7 @@ use App\Agents\Enums\ActivityType;
 use App\Agents\Policies\ActivityPolicy;
 use App\Agents\Resources\ActivityEntryResource;
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Contracts\Prunable;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\HasActorColumns;
 use App\Models\Support\JournalModel;
@@ -24,6 +25,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -45,10 +47,11 @@ use Illuminate\Database\Eloquent\Model;
  */
 #[Table('activity_entries')]
 #[UsePolicy(ActivityPolicy::class)]
-final class ActivityEntry extends JournalModel implements ProjectOwned, RootModel
+final class ActivityEntry extends JournalModel implements ProjectOwned, Prunable, RootModel
 {
     use HasActorColumns;
     use Linkable;
+    use MassPrunable;
     use ProjectMembership;
 
     /**
@@ -209,5 +212,15 @@ final class ActivityEntry extends JournalModel implements ProjectOwned, RootMode
     private static function hasActivityEntries(array $found): bool
     {
         return $found !== [];
+    }
+
+    /**
+     * Each environment's entries past its kept limit, the oldest first.
+     *
+     * @return Builder<self>
+     */
+    public function prunable(): Builder
+    {
+        return self::query()->pastKeptLimit();
     }
 }

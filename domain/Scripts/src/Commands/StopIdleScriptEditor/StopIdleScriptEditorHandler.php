@@ -5,18 +5,18 @@ declare(strict_types=1);
 namespace Domain\Scripts\Commands\StopIdleScriptEditor;
 
 use App\Agents\Commands\StopAgent\StopAgentCommand;
-use App\Agents\Models\Agent;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Support\JournalModel;
-use App\Resolvers\Agents\AgentResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Time\Contracts\ServerClock;
 use Carbon\CarbonImmutable;
 use Domain\Scripts\Commands\StopScriptEditorBinding\StopScriptEditorBindingCommand;
+use Domain\Scripts\Models\ScriptEditor;
 use Domain\Scripts\Models\ScriptEditorBinding;
+use Domain\Scripts\Resolvers\ScriptEditorResolver;
 use Generator;
 
 #[Atomic]
@@ -24,14 +24,14 @@ use Generator;
 final readonly class StopIdleScriptEditorHandler implements CommandHandler
 {
     /**
-     * @param  AgentResolver<Agent>  $agent
+     * @param  ScriptEditorResolver<ScriptEditor>  $editor
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock, Load('currentScriptEditorBinding')]
-        private AgentResolver $agent,
+        #[Bind('agentId'), Lock, Load('currentScriptEditorBinding')]
+        private ScriptEditorResolver $editor,
 
         // ----------[ Dependencies ]----------
 
@@ -44,7 +44,7 @@ final readonly class StopIdleScriptEditorHandler implements CommandHandler
      */
     public function handle(StopIdleScriptEditorCommand $command): Generator
     {
-        $agent = $this->agent->resolve();
+        $agent = $this->editor->resolve();
 
         $now = $this->clock->now();
         $binding = $agent->currentScriptEditorBinding;

@@ -85,9 +85,9 @@ final readonly class DockPageReader
      * @param  array<string, DockIdentity>  $sources  each record by the key of the line that shows it
      * @return array<string, EncodedCard>
      */
-    public function cardsOf(array $sources): array
+    public function cardsOf(Inbox $inbox, array $sources): array
     {
-        $composed = $this->composedSources(array_values($sources), $this->gate->context());
+        $composed = $this->composedSources($inbox, array_values($sources), $this->gate->context());
         $cards = [];
 
         foreach ($sources as $key => $source) {
@@ -143,11 +143,12 @@ final readonly class DockPageReader
      *
      * @param  Collection<int, DockEntry>  $entries
      */
-    private function composed(Collection $entries, CardContext $context): DockCardRegistry
+    private function composed(Inbox $inbox, Collection $entries, CardContext $context): DockCardRegistry
     {
         $sources = array_values($entries->map(fn (DockEntry $entry) => $entry->source)->all());
 
         return $this->composedSources(
+            $inbox,
             $sources,
             $context,
         );
@@ -156,7 +157,7 @@ final readonly class DockPageReader
     /**
      * @param  list<DockIdentity>  $sources
      */
-    private function composedSources(array $sources, CardContext $context): DockCardRegistry
+    private function composedSources(Inbox $inbox, array $sources, CardContext $context): DockCardRegistry
     {
         $cards = new DockCardRegistry();
 
@@ -172,7 +173,7 @@ final readonly class DockPageReader
             $provider = $this->container->make($definition->provider);
             $ids = array_values($ofType->map(fn (DockIdentity $source) => $source->id)->all());
 
-            foreach ($provider->cardsFor($definition, $ids, $context) as $composed) {
+            foreach ($provider->cardsFor($definition, $inbox, $ids, $context) as $composed) {
                 $cards->add($composed);
             }
         }
@@ -218,7 +219,7 @@ final readonly class DockPageReader
 
         while ($scanned < self::SCAN_LIMIT) {
             $batch = $this->batchAfter($inbox, $location);
-            $composed = $this->composed($batch, $context);
+            $composed = $this->composed($inbox, $batch, $context);
 
             foreach ($batch as $entry) {
                 $scanned++;

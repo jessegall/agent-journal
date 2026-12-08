@@ -41,7 +41,7 @@ use App\Bus\TransactionObserver;
 use App\Bus\TrustedChildren;
 use App\Console\Commands\PruneReceiptsCommand;
 use App\CoreCommandCatalogue;
-use App\Records\Models\PendingFactDelivery;
+use App\Records\Commands\PruneModels\PruneModelsCommand;
 use App\Support\ActiveEventUnitRegistry;
 use App\Support\CommandRegistry;
 use App\Support\Reads\Contracts\RecordCapture;
@@ -125,7 +125,10 @@ final class CommandBusServiceProvider extends ServiceProvider
             ->name('durable fact deliveries')
             ->withoutOverlapping();
 
-        $schedule->command('model:prune', ['--model' => [PendingFactDelivery::class]])->daily();
+        $schedule->call(fn (JournalCommandDispatcher $commands) => $commands->run(new PruneModelsCommand()))
+            ->everyMinute()
+            ->name('prune models')
+            ->withoutOverlapping();
     }
 
     private function bindReceiptsAndRefusals(): void

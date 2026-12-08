@@ -41,7 +41,7 @@ final class ReadMessageTest extends TestCase
     {
         $message = $this->journal->postMessage('Owner', $this->journal->sharedInboxOf('Owner', 'Planner'), 'Start the build.');
 
-        $shown = $this->journal->actAs('Planner')->run(new ReadMessageCommand($message->id))->get();
+        $shown = $this->journal->actAs('Planner')->run(new ReadMessageCommand($message->inbox_id, $message->id))->get();
 
         $this->assertSame($message->id, $shown->id);
         $entry = MessageReadEntry::query()->sole();
@@ -56,7 +56,7 @@ final class ReadMessageTest extends TestCase
         $message = $this->journal->postMessage('Owner', $this->journal->sharedInboxOf('Owner', 'Planner'), 'Start the build.');
 
         $this->assertThrows(
-            fn () => $this->journal->actAs('Stranger')->run(new ReadMessageCommand($message->id)),
+            fn () => $this->journal->actAs('Stranger')->run(new ReadMessageCommand($message->inbox_id, $message->id)),
             InboxUnavailable::class,
         );
         $this->assertSame(0, MessageReadEntry::query()->count());
@@ -69,8 +69,8 @@ final class ReadMessageTest extends TestCase
         $message = $this->journal->postMessage('Owner', $inbox, 'Start the build.');
         Event::fake([MessageRead::class]);
 
-        $this->journal->actAs('Planner')->run(new ReadMessageCommand($message->id));
-        $this->journal->actAs('Reviewer')->run(new ReadMessageCommand($message->id));
+        $this->journal->actAs('Planner')->run(new ReadMessageCommand($message->inbox_id, $message->id));
+        $this->journal->actAs('Reviewer')->run(new ReadMessageCommand($message->inbox_id, $message->id));
 
         Event::assertDispatchedTimes(MessageRead::class, 2);
         $this->assertEqualsCanonicalizing(
@@ -85,10 +85,10 @@ final class ReadMessageTest extends TestCase
         Event::fake([MessageRead::class]);
 
         $this->journal->useServerClockAt(CarbonImmutable::parse('2026-11-28 12:00:00'));
-        $this->journal->actAs('Planner')->run(new ReadMessageCommand($message->id));
+        $this->journal->actAs('Planner')->run(new ReadMessageCommand($message->inbox_id, $message->id));
         $first = MessageReadEntry::query()->sole();
         $this->journal->moveServerClockTo(CarbonImmutable::parse('2026-11-28 12:05:00'));
-        $this->journal->actAs('Planner')->run(new ReadMessageCommand($message->id));
+        $this->journal->actAs('Planner')->run(new ReadMessageCommand($message->inbox_id, $message->id));
 
         Event::assertDispatchedTimes(MessageRead::class, 1);
         $again = MessageReadEntry::query()->sole();
@@ -103,7 +103,7 @@ final class ReadMessageTest extends TestCase
         $this->journal->run(new RemoveInboxMembersCommand($chat->id, [$this->journal->actorCalled('Planner')]));
 
         $this->assertThrows(
-            fn () => $this->journal->actAs('Planner')->run(new ReadMessageCommand($message->id)),
+            fn () => $this->journal->actAs('Planner')->run(new ReadMessageCommand($message->inbox_id, $message->id)),
             InboxUnavailable::class,
         );
         $this->assertSame(0, MessageReadEntry::query()->count());
@@ -113,7 +113,7 @@ final class ReadMessageTest extends TestCase
     {
         $message = $this->journal->postMessage('Planner', $this->journal->sharedInboxOf('Owner', 'Planner'), 'Look.');
 
-        $this->journal->actAs('Owner')->run(new ReadMessageCommand($message->id));
+        $this->journal->actAs('Owner')->run(new ReadMessageCommand($message->inbox_id, $message->id));
 
         $this->assertSame(0, MessageHandling::query()->count());
     }
@@ -122,8 +122,8 @@ final class ReadMessageTest extends TestCase
     {
         $message = $this->journal->postMessage('Owner', $this->journal->sharedInboxOf('Owner', 'Planner'), 'Build it.');
 
-        $this->journal->actAs('Planner')->run(new ReadMessageCommand($message->id));
-        $this->journal->actAs('Planner')->run(new ReadMessageCommand($message->id));
+        $this->journal->actAs('Planner')->run(new ReadMessageCommand($message->inbox_id, $message->id));
+        $this->journal->actAs('Planner')->run(new ReadMessageCommand($message->inbox_id, $message->id));
 
         $grant = MessageHandling::query()->sole();
         $this->assertNotNull($grant->delivered_at);

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Models\Concerns\Api;
 
-use Carbon\CarbonImmutable;
-use Domain\Profiles\Models\ProfileRevision;
 use Domain\Profiles\Models\ProfileRevisionRetirement;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -60,7 +58,7 @@ trait ProfileRetirementsApi
     /**
      * Makes a profile revision retirement of the record through ProfileRevisionRetirement::create.
      */
-    public function createProfileRevisionRetirement(ProfileRevision $revision, CarbonImmutable $retiredAt): void
+    public function createProfileRevisionRetirement(\Domain\Profiles\Models\ProfileRevision $revision, \Carbon\CarbonImmutable $retiredAt): void
     {
         ProfileRevisionRetirement::create($this, $revision, $retiredAt);
     }

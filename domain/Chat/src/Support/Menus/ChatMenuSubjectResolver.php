@@ -6,6 +6,10 @@ namespace Domain\Chat\Support\Menus;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
+use App\Messages\Models\Message;
+use App\Records\Contracts\RecordRepository;
+use App\Records\Exceptions\RecordUnavailable;
+use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\AbstractResolver;
 use Domain\Chat\Dtos\Support\AttachedChatSelection;
 use Domain\Chat\Exceptions\ChatUnavailable;
@@ -29,16 +33,19 @@ final class ChatMenuSubjectResolver extends AbstractResolver
 
         private readonly RecordMenuTargetData $target,
         private readonly CurrentActor $actors,
+        private readonly RecordRepository $records,
 
     ) {}
 
     /**
      * @throws ChatUnavailable
      * @throws NotFoundHttpException
+     * @throws RecordUnavailable
      */
     protected function resolveValue(): ChatMenuSubject
     {
-        $chat = ChatResolver::holdingMessage($this->target->id)->optional()->resolve();
+        $message = $this->message();
+        $chat = ChatResolver::option($message->inbox_id)->resolve();
         $found = $chat->flatMap(fn (Chat $held) => $held->entryOfMessage($this->target->id));
 
         if ($found->filter(static fn (ChatMessage $record) => $record->isOrdinaryMessage())->isEmpty()) {
@@ -49,5 +56,25 @@ final class ChatMenuSubjectResolver extends AbstractResolver
         AttachedChatResolver::of($selection)->resolve();
 
         return new ChatMenuSubject($this->target->id);
+    }
+
+    /**
+     * The message the menu was asked for, as the viewer may read it.
+     *
+     * @throws NotFoundHttpException
+     * @throws RecordUnavailable
+     */
+    private function message(): Message
+    {
+        $identity = new RecordIdentity(Message::linkType(), $this->target->id);
+        $record = $this->records->requireReadable($identity);
+
+        $isMessage = $record instanceof Message;
+
+        if (! $isMessage) {
+            throw new NotFoundHttpException();
+        }
+
+        return $record;
     }
 }

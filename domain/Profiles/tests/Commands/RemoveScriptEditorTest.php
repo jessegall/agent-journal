@@ -6,15 +6,15 @@ namespace Domain\Profiles\Tests\Commands;
 
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Sessions\Support\StartProfileKey;
-use Domain\Profiles\Commands\RemoveScriptEditorChat\RemoveScriptEditorChatCommand;
+use Domain\Profiles\Commands\RemoveScriptEditor\RemoveScriptEditorCommand;
 use Domain\Profiles\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
-#[TestsCommand(RemoveScriptEditorChatCommand::class)]
-final class RemoveScriptEditorChatTest extends TestCase
+#[TestsCommand(RemoveScriptEditorCommand::class)]
+final class RemoveScriptEditorTest extends TestCase
 {
     use CommitsHookRecords;
 
@@ -32,7 +32,7 @@ final class RemoveScriptEditorChatTest extends TestCase
         $first = $this->journal->asOwner(new StartScriptEditorChatCommand($profile))->get()->id;
         $firstEditor = $this->journal->scriptEditorOf($profile);
 
-        $this->journal->asOwner(new RemoveScriptEditorChatCommand($profile, $first));
+        $this->journal->asOwner(new RemoveScriptEditorCommand($profile, $first));
 
         $binding = $this->journal->scriptEditorBinding($firstEditor, $first);
         $this->assertNotNull($binding->removed_at);

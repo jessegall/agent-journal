@@ -22,5 +22,5 @@ final readonly class ReadShownMessagesCommand extends ChatCommand
     /**
      * @param  list<string>  $messageIds
      */
-    public function __construct(public array $messageIds) {}
+    public function __construct(public string $inboxId, public array $messageIds) {}
 }

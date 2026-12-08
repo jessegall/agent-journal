@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Problems\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Contracts\Prunable;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
@@ -14,6 +15,7 @@ use Domain\Problems\Enums\ProblemTransitionType;
 use Domain\Problems\Resources\ProblemChangeResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\MassPrunable;
 
 /**
  * One numbered change of the problems console the browser replays after its cursor; pruned after a day, while the
@@ -29,9 +31,15 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class ProblemChange extends JournalModel implements RootModel
+final class ProblemChange extends JournalModel implements Prunable, RootModel
 {
     use Linkable;
+    use MassPrunable;
+
+    /**
+     * How long a change is kept for a browser to replay.
+     */
+    public const int KEPT_HOURS = 24;
 
     public const null UPDATED_AT = null;
 
@@ -122,5 +130,15 @@ final class ProblemChange extends JournalModel implements RootModel
         }
 
         return mb_strimwidth($label, 0, ProblemTransition::LABEL_MAXIMUM, '…');
+    }
+
+    /**
+     * The changes older than a browser may replay.
+     *
+     * @return Builder<self>
+     */
+    public function prunable(): Builder
+    {
+        return self::query()->madeBefore(CarbonImmutable::now()->subHours(self::KEPT_HOURS));
     }
 }

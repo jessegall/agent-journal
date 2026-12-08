@@ -9,6 +9,7 @@ use App\Agents\Contracts\EditorInboxReader;
 use App\Messages\Models\Message;
 use App\Models\Support\JournalBuilder;
 use App\Search\Contracts\MessageSearch as MessageSearchContract;
+use App\Search\Data\RecordLocation;
 use App\Search\Dtos\AdmittedConstraint;
 use App\Search\Dtos\RefreshCandidateQuery;
 use App\Search\Dtos\SearchBatch;
@@ -45,7 +46,7 @@ final readonly class MessageSearch implements MessageSearchContract
             admitted: fn () => $this->admitted($constraints, $query->reader),
             idColumn: 'id',
             titleColumn: 'body',
-            columns: ['id', 'number', 'body'],
+            columns: ['id', 'inbox_id', 'number', 'body'],
             titleOf: fn (Message $message): string => $message->body,
             hitOf: self::hitOf(...),
             admitsOpen: fn (string $messageId) => $this->access->admitsOpen($query->reader, $messageId),
@@ -70,11 +71,15 @@ final readonly class MessageSearch implements MessageSearchContract
     {
         $firstLine = strtok(ltrim($message->body), "\n");
 
+        $inboxId = (string) $message->inbox()->getParentKey();
+        $inbox = new RecordLocation($inboxId, MessageSearchAccess::INBOX_LABEL);
+
         return SearchResult::shortened(
             (string) $firstLine,
             $message->body,
             new RecordIdentity(Message::linkType(), $message->id),
             $tier,
+            $inbox,
         );
     }
 }

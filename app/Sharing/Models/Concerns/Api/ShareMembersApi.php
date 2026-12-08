@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Sharing\Models\Concerns\Api;
 
 use App\Sharing\Models\ShareMember;
-use App\Sharing\Support\Share\ConsumedPreview;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -59,7 +58,7 @@ trait ShareMembersApi
     /**
      * Makes a share member of the record through ShareMember::createMany.
      */
-    public function createShareMembers(ConsumedPreview $consumed): array
+    public function createShareMembers(\App\Sharing\Support\Share\ConsumedPreview $consumed): array
     {
         return ShareMember::createMany($this, $consumed);
     }

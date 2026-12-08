@@ -105,7 +105,7 @@ final class ReplyMessageState extends AgentState implements DurableState, Finish
     {
         $reader = ActorReference::forAgent($this->agentId);
 
-        return new RecordReplyDeliveryCommand($this->messageId, $reader);
+        return new RecordReplyDeliveryCommand($this->inboxId, $this->messageId, $reader);
     }
 
     // ----------[ Hooks ]----------

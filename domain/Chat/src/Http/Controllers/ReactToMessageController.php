@@ -19,7 +19,7 @@ final readonly class ReactToMessageController
     #[DispatchesCommand(ReactToMessageCommand::class)]
     public function __invoke(ReactToMessageInput $input, CommandBus $commands, PageActionResponder $responses): RedirectResponse
     {
-        $commands->run(new ReactToMessageCommand($input->messageId, $input->emoji));
+        $commands->run(new ReactToMessageCommand($input->inboxId, $input->messageId, $input->emoji));
 
         return $responses->back();
     }

@@ -69,7 +69,6 @@ final readonly class ProveReaderHandler implements CommandHandler
         $reader = $this->revision->resolve();
 
         $request = $reader->shellRequest->loadMissing('project');
-
         $declaration = $this->declarationForProof($request, $reader);
         $branches = $this->check->prove($request, $reader, $declaration->payload->contracts[0], $command->runIds);
         $proof = $reader->createReaderProof($declaration, $branches, $command->actor());

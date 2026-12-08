@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\States\Engine\Dtos;
 
+use App\States\Data\StackTarget;
 use App\States\Engine\References\TickSubjectLock;
 use App\Support\References\WorkOccurrence;
 use Spatie\LaravelData\Dto;
@@ -17,9 +18,16 @@ final class WorkLockSet extends Dto
     /**
      * @param  list<WorkOccurrence>  $others
      */
-    private function __construct(public readonly WorkOccurrence $origin, public readonly array $others) {}
+    private function __construct(
+        public readonly StackTarget $target,
+        public readonly WorkOccurrence $origin,
+        public readonly array $others,
+    ) {}
 
-    public static function for(WorkOccurrence $origin, object $command): self
+    /**
+     * The locks of a command the tick of a frame on the target's stack returned, with that frame's work as its origin.
+     */
+    public static function for(StackTarget $target, WorkOccurrence $origin, object $command): self
     {
         $declared = new TickSubjectLock($command)->lockedSubjects();
 
@@ -31,7 +39,7 @@ final class WorkLockSet extends Dto
             fn (WorkOccurrence $first, WorkOccurrence $second) => $first->lockKey() <=> $second->lockKey(),
         );
 
-        return new self($origin, $others);
+        return new self($target, $origin, $others);
     }
 
     /**

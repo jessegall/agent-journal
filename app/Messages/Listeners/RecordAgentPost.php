@@ -36,6 +36,7 @@ final readonly class RecordAgentPost implements Listener
         }
 
         $label = $inbox->get()->label;
+
         yield new RecordActivityCommand($fact->sender, ActivityType::Posted, $label);
     }
 

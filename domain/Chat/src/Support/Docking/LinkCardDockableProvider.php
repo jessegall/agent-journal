@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Docking;
 
+use App\Inboxes\Models\Inbox;
 use App\Records\Contracts\RecordRepository;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Records\Pages\Data\RecordCard;
@@ -23,7 +24,7 @@ final readonly class LinkCardDockableProvider implements DockableProvider
 {
     public function __construct(private RecordRepository $records, private DeclaredPageRouteMatcher $pages) {}
 
-    public function requireReadable(DockDefinition $definition, string $id): Dockable
+    public function requireReadable(DockDefinition $definition, Inbox $inbox, string $id): Dockable
     {
         $identity = new RecordIdentity($definition->type, $id);
 
@@ -36,7 +37,7 @@ final readonly class LinkCardDockableProvider implements DockableProvider
         }
     }
 
-    public function cardsFor(DockDefinition $definition, array $ids, CardContext $context): array
+    public function cardsFor(DockDefinition $definition, Inbox $inbox, array $ids, CardContext $context): array
     {
         $identities = array_map(fn (string $id) => new RecordIdentity($definition->type, $id), $ids);
 

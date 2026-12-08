@@ -13,6 +13,7 @@ use App\Bus\Results\AfterCommit;
 use App\Messages\Models\Message;
 use App\Models\Support\JournalBuilder;
 use Closure;
+use Illuminate\Database\Eloquent\Builder;
 
 /** Reads the optional editor inbox and prepares its closing-word reply. */
 interface EditorInboxReader
@@ -37,4 +38,11 @@ interface EditorInboxReader
 
     /** @param JournalBuilder<Message> $messages */
     public function excludePrivateInboxes(JournalBuilder $messages): void;
+
+    /**
+     * Leaves out the agents that are script editors.
+     *
+     * @param  Builder<Agent>  $agents
+     */
+    public function excludeEditors(Builder $agents): void;
 }

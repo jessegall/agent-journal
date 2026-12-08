@@ -432,10 +432,10 @@ final class FolderReportScriptTest extends TestCase
 
     public function test_a_prompt_that_arrives_first_can_read_the_message_without_a_second_delivery(): void
     {
-        [$headers, $agent, $message] = $this->terminalWithWaitingMessage(self::SECOND_BUILD_REQUEST);
+        [$headers, $agent, $message, $inbox] = $this->terminalWithWaitingMessage(self::SECOND_BUILD_REQUEST);
         $this->recordedClaudeHook('prompt', $headers)->assertOk();
         $this->post(route(self::WAKE_ROUTE), [], $headers)->assertNoContent();
-        $this->journal->runAsAgentId($agent, new ReadMessageCommand($message));
+        $this->journal->runAsAgentId($agent, new ReadMessageCommand($inbox, $message));
         $this->recordedClaudeHook('stop', $headers)->assertOk()
             ->assertDontSee(self::SECOND_BUILD_REQUEST);
         $this->post(route(self::WAKE_ROUTE), [], $headers)->assertNoContent();
@@ -465,14 +465,14 @@ final class FolderReportScriptTest extends TestCase
     }
 
     /**
-     * @return array{array<string, string>, string, string}
+     * @return array{array<string, string>, string, string, string}
      */
     private function terminalWithWaitingMessage(string $body): array
     {
         [$headers, $agent, $inbox] = $this->terminalForWake(0);
         $message = $this->journal->asOwner(new SendMessageCommand($inbox, $body))->get()->id;
 
-        return [$headers, $agent, $message];
+        return [$headers, $agent, $message, $inbox];
     }
 
     /**

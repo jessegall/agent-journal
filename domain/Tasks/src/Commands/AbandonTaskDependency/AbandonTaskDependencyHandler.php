@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Commands\AbandonTaskDependency;
 
 use App\Projects\Exceptions\ModelMissing;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
@@ -24,7 +25,7 @@ final readonly class AbandonTaskDependencyHandler extends TaskCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock, Scoped(TaskResolver::ACROSS_PROJECTS, TaskResolver::HAS_START_WAIT)]
+        #[Optional, Bind, Lock, Scoped(TaskResolver::ACROSS_PROJECTS)]
         private TaskResolver $task,
 
     ) {}

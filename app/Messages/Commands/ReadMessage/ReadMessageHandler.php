@@ -16,17 +16,10 @@ use App\Messages\Message\MessageParticipantSource;
 use App\Messages\Models\Message;
 use App\Messages\ShownMessage;
 use App\Resolvers\Inboxes\InboxResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\MessageScope;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(Inbox::class, new MessageScope())]
-
-// ----------[ Attributes ]----------
 
 #[Atomic]
 
@@ -43,7 +36,7 @@ final readonly class ReadMessageHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock]
         private InboxResolver $inbox,
 
         // ----------[ Dependencies ]----------
@@ -68,7 +61,7 @@ final readonly class ReadMessageHandler implements CommandHandler
         $this->assertActiveMember($message, $reader);
 
         if ($this->markRead($message, $reader)) {
-            yield new GrantMessageWorkCommand($message->id);
+            yield new GrantMessageWorkCommand($message->inbox_id, $message->id);
         }
 
         return ShownMessage::of($message);

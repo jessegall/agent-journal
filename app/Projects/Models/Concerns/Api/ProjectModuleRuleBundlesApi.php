@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Projects\Models\Concerns\Api;
 
-use App\Actors\ActorReference;
-use App\Shell\Dtos\RuleBundle;
 use App\Shell\Models\ModuleRuleBundle;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -60,7 +58,7 @@ trait ProjectModuleRuleBundlesApi
     /**
      * Makes a module rule bundle of the record through ModuleRuleBundle::create.
      */
-    public function createModuleRuleBundle(RuleBundle $bundle, ActorReference $approver): ModuleRuleBundle
+    public function createModuleRuleBundle(\App\Shell\Dtos\RuleBundle $bundle, \App\Actors\ActorReference $approver): ModuleRuleBundle
     {
         return ModuleRuleBundle::create($this, $bundle, $approver);
     }

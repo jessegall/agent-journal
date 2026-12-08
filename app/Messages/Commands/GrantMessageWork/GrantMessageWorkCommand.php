@@ -20,5 +20,5 @@ use App\Messages\MessageCommand;
 #[Authorize(InboxPolicy::class, AccessType::ReadMessages)]
 final readonly class GrantMessageWorkCommand extends MessageCommand
 {
-    public function __construct(public string $messageId) {}
+    public function __construct(public string $inboxId, public string $messageId) {}
 }

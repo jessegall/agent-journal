@@ -6,7 +6,7 @@ namespace Domain\Profiles\Tests\Commands;
 
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Sessions\Support\StartProfileKey;
-use Domain\Profiles\Commands\RemoveScriptEditorChat\RemoveScriptEditorChatCommand;
+use Domain\Profiles\Commands\RemoveScriptEditor\RemoveScriptEditorCommand;
 use Domain\Profiles\Commands\RunScriptTest\RunScriptTestCommand;
 use Domain\Profiles\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
 use Domain\Profiles\Tests\TestCase;
@@ -114,7 +114,7 @@ final class AdvanceScriptTestStepTest extends TestCase
         $first = new AdvanceScriptTestStepCommand($run->id);
         $this->assertTrue($journal->run($first)->get());
 
-        $this->journal->asOwner(new RemoveScriptEditorChatCommand($profile, $bindingId));
+        $this->journal->asOwner(new RemoveScriptEditorCommand($profile, $bindingId));
         $next = new AdvanceScriptTestStepCommand($run->id);
         $this->assertFalse($journal->run($next)->get());
         $this->assertTrue(ScriptTestRunResolver::one($run->id)->resolve()->cancelled);

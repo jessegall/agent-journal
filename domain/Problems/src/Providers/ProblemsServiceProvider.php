@@ -7,11 +7,9 @@ namespace Domain\Problems\Providers;
 use App\Http\Sharing\ShellPropsRegistry;
 use App\Inboxes\Contracts\ProblemHandoff;
 use App\Records\Contracts\RecordProviderRegistration;
-use Carbon\CarbonImmutable;
 use Domain\Problems\Http\Middleware\Support\CheckProblemOwner;
 use Domain\Problems\Http\ProblemPillReader;
 use Domain\Problems\Models\Problem;
-use Domain\Problems\Support\ProblemChangePrune;
 use Domain\Problems\Support\ProblemLinkSource;
 use Domain\Problems\Support\ProblemScan;
 use Domain\Problems\Support\UnavailableProblemHandoff;
@@ -48,12 +46,6 @@ final class ProblemsServiceProvider extends ServiceProvider
             ->call(fn (ProblemScan $problems) => $problems->scan())
             ->name('problem scan')
             ->everyFifteenSeconds()
-            ->withoutOverlapping();
-
-        $schedule
-            ->call(fn (ProblemChangePrune $changes) => $changes->prune(CarbonImmutable::now()))
-            ->name('problem change prune')
-            ->hourly()
             ->withoutOverlapping();
     }
 }

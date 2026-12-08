@@ -51,7 +51,7 @@ final readonly class ReadUnreadMessagesHandler implements CommandHandler
 
             $message->createMessageReadEntry($reader, $at);
 
-            yield new GrantMessageWorkCommand($message->id);
+            yield new GrantMessageWorkCommand($message->inbox_id, $message->id);
         }
 
         return $this->shown($readable);

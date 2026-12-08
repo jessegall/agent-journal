@@ -42,7 +42,7 @@ trait AgentSessionRelationApi
     use AgentSessionProjectProjectLinksApi;
     use AgentSessionAgentRecordAgentProjectsApi;
     use AgentSessionAgentRunningAgentSessionsApi;
+    use AgentSessionAgentMembershipInboxMembersApi;
     use AgentSessionAgentAgentStopsApi;
     use AgentSessionAgentAgentToolCallsApi;
-    use AgentSessionAgentMembershipInboxMembersApi;
 }

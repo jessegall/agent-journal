@@ -29,7 +29,7 @@ final class ReadShownMessagesTest extends TestCase
         $second = $this->journal->postMessage('Planner', $inbox, 'Which host?');
         $unshown = $this->journal->postMessage('Planner', $inbox, 'Which user?');
 
-        $this->journal->actAs('Owner')->run(new ReadShownMessagesCommand([$first->id, $second->id, $first->id]));
+        $this->journal->actAs('Owner')->run(new ReadShownMessagesCommand($inbox->id, [$first->id, $second->id, $first->id]));
 
         $this->assertSame(2, MessageReadEntry::query()->whereIn('message_id', [$first->id, $second->id])->count());
         $this->assertSame(0, MessageReadEntry::query()->where('message_id', $unshown->id)->count());

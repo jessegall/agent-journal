@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Notifications\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Models\Support\Contracts\Prunable;
 use App\Models\Support\JournalModel;
 use App\Notifications\Enums\NotificationMutationType;
 use App\Notifications\Resources\NotificationChangeResource;
@@ -15,6 +16,7 @@ use Closure;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -32,9 +34,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @mixin \Eloquent
  */
 #[Table('notification_changes')]
-final class NotificationChange extends JournalModel
+final class NotificationChange extends JournalModel implements Prunable
 {
     use Linkable;
+    use MassPrunable;
     use OrdersByCreation;
 
     public const ?string UPDATED_AT = null;
@@ -154,5 +157,15 @@ final class NotificationChange extends JournalModel
     public function scope(): BelongsTo
     {
         return $this->belongsTo(NotificationScope::class, 'scope_id');
+    }
+
+    /**
+     * The changes older than they are kept; a cursor older than what is left takes a fresh snapshot.
+     *
+     * @return Builder<self>
+     */
+    public function prunable(): Builder
+    {
+        return self::query()->createdBefore(CarbonImmutable::now()->subHours(self::RETAINED_HOURS));
     }
 }

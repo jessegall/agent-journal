@@ -11,12 +11,7 @@ use App\Messages\Exceptions\InboxUnavailable;
 use App\Messages\Message\MessageParticipantSource;
 use App\Messages\Models\Message;
 use App\Resolvers\Inboxes\InboxResolver;
-use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\MessageScope;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(Inbox::class, new MessageScope())]
+use App\Support\Resolver\Attributes\Bind;
 
 /**
  * Only the message's own sender may queue it again; anyone else is refused as if the message were not there.
@@ -30,6 +25,7 @@ final readonly class RetryDeliveryHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
+        #[Bind]
         private InboxResolver $inbox,
 
         // ----------[ Dependencies ]----------

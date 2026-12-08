@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks\Ticks;
 
+use App\States\Data\StackTarget;
 use App\States\Engine\References\Exceptions\WorkOccurrenceStale;
 use App\States\Contracts\Work\WorkOccurrenceGuard;
 use App\Support\References\WorkOccurrence;
@@ -23,7 +24,7 @@ final class ScriptedOccurrenceGuard implements WorkOccurrenceGuard
      */
     public array $checked = [];
 
-    public function lockAndRequireLive(WorkOccurrence $occurrence): void
+    public function lockAndRequireLive(WorkOccurrence $occurrence, StackTarget $target): void
     {
         $this->checked[] = $occurrence;
 

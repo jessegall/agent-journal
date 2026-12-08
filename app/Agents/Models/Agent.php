@@ -124,7 +124,7 @@ use PhpOption\Option;
  * @mixin \Eloquent
  */
 #[UsePolicy(AgentPolicy::class)]
-final class Agent extends JournalModel implements
+class Agent extends JournalModel implements
     Assignee,
     DefaultInboxHolder,
     EventSource,
@@ -201,12 +201,6 @@ final class Agent extends JournalModel implements
     }
 
     // ----------[ Mutations ]----------
-
-    /** Saves the binding that makes this agent the editor of a script. */
-    public function createScriptEditorBinding(JournalModel $binding): void
-    {
-        $this->createRegisteredChild('scriptEditorBindings', $binding);
-    }
 
     /**
      * The agent is deleted at the time given: it leaves every list, while its row, sessions and history stay for the
@@ -395,12 +389,6 @@ final class Agent extends JournalModel implements
         }
 
         return $line;
-    }
-
-    /** The editor binding of this agent, if it still has the given binding. */
-    public function scriptEditorBinding(string $id): JournalModel|null
-    {
-        return $this->scriptEditorBindings()->find($id);
     }
 
     /**
@@ -770,29 +758,6 @@ final class Agent extends JournalModel implements
     }
 
     /**
-     * The agent that holds the restart.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function holdingRestart(Builder $query, string $restartId): void
-    {
-        $query->whereHas('restarts', static fn (Builder $restart) => $restart->whereKey($restartId));
-    }
-
-    /**
-     * The agents that hold any of these restarts.
-     *
-     * @param  Builder<self>  $query
-     * @param  list<string>  $ids
-     */
-    #[Scope]
-    protected function holdingRestarts(Builder $query, array $ids): void
-    {
-        $query->whereHas('restarts', static fn (Builder $restart) => $restart->whereKey($ids));
-    }
-
-    /**
      * The agents with their newest session loaded.
      *
      * @param  Builder<self>  $query
@@ -899,40 +864,6 @@ final class Agent extends JournalModel implements
     protected function withListItemRelations(Builder $query): void
     {
         $query->with(['latestSession', 'project']);
-    }
-
-    /** @param Builder<self> $query */
-    #[Scope]
-    protected function editingScript(Builder $query, string $source, string $owner): void
-    {
-        $query->whereHas('currentScriptEditorBinding', static fn (Builder $binding) => $binding->scopes([
-            'forSource' => [$source],
-            'ofOwner' => [$owner],
-        ]));
-    }
-
-    /** @param Builder<self> $query */
-    #[Scope]
-    protected function dueScriptEditor(Builder $query, CarbonImmutable $now, int $limit): void
-    {
-        $query->whereHas('currentScriptEditorBinding', static fn (Builder $binding) => $binding->scopes([
-            'running',
-            'dueAt' => [$now],
-        ]))
-            ->withMin('currentScriptEditorBinding as editor_due_at', 'due_at')
-            ->oldest('editor_due_at')
-            ->limit($limit);
-    }
-
-    /** @param Builder<self> $query */
-    #[Scope]
-    protected function withoutScriptEditorBinding(Builder $query): void
-    {
-        if ($this->relationResolver(self::class, 'scriptEditorBindings') === null) {
-            return;
-        }
-
-        $query->doesntHave('scriptEditorBindings');
     }
 
     /**

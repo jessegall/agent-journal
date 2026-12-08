@@ -17,7 +17,6 @@ use App\Actors\ActiveActorCounterRegistry;
 use App\Actors\ActorAttention;
 use App\Actors\Contracts\ActorAttention as ActorAttentionContract;
 use App\Actors\Contracts\ActorProviderRegistration;
-use App\Agents\ActivityRetention;
 use App\Agents\AgentActorProvider;
 use App\Agents\AgentAssigneeProvider;
 use App\Agents\AgentCatalogue;
@@ -150,7 +149,6 @@ final class AgentsServiceProvider extends ServiceProvider
             fn (JournalCommandDispatcher $commands) => $commands->run(new WatchUnwatchedTurnsCommand()),
         )->everyMinute();
         $schedule->call(fn (AgentStopService $stops) => $stops->queueDeparting())->everyMinute();
-        $schedule->call(fn (ActivityRetention $pruning) => $pruning->prune())->hourly();
 
         $schedule->call(fn (AgentContainerService $containers) => $containers->removeLeftBehind(CarbonImmutable::now()))
             ->everyTenMinutes();

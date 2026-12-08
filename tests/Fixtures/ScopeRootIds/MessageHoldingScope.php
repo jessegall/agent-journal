@@ -2,20 +2,19 @@
 
 declare(strict_types=1);
 
-namespace App\Support\Resolver\Scopes;
+namespace Tests\Fixtures\ScopeRootIds;
 
 use App\Inboxes\Models\Inbox;
 use App\Models\Support\JournalBuilder;
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\Contracts\ClassScope;
 use App\Support\Resolver\Contracts\SourcedScope;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\Scopes\Concerns\RestrictsBySourceValue;
 
 /**
- * Keeps the inbox that holds the message its source gives, so a message is read through its inbox.
+ * A scope that keeps the inbox holding the message its source names: it reads a message's id, and a message is no root.
  */
-final readonly class MessageScope implements ClassScope, SourcedScope
+final readonly class MessageHoldingScope implements SourcedScope
 {
     use RestrictsBySourceValue;
 

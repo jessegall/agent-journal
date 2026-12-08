@@ -8,6 +8,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Concerns\BuildsJournalQueries;
 use App\Models\Support\Contracts\Identifiable;
 use App\Models\Support\Contracts\LockingModel;
+use App\Models\Support\Contracts\Prunable;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\HasUlidKey;
 use App\Records\Data\DeliveredFieldSet;
@@ -41,7 +42,7 @@ use Throwable;
  *
  * @mixin \Eloquent
  */
-final class PendingFactDelivery extends Model implements Identifiable, LockingModel, RootModel
+final class PendingFactDelivery extends Model implements Identifiable, LockingModel, Prunable, RootModel
 {
     use BuildsJournalQueries;
     use HasUlidKey;

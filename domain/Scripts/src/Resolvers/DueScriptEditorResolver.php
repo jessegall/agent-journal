@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Resolvers;
 
-use App\Agents\Models\Agent;
-use App\Resolvers\Agents\AgentResolver;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
@@ -15,21 +13,22 @@ use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Carbon\CarbonImmutable;
 use Domain\Scripts\Dtos\Support\EditorDeadline;
+use Domain\Scripts\Models\ScriptEditor;
 use Illuminate\Support\Collection;
 
-/** @extends AbstractResolver<Collection<int, Agent>> */
+/** @extends AbstractResolver<Collection<int, ScriptEditor>> */
 final class DueScriptEditorResolver extends AbstractResolver
 {
     /**
-     * @param  AgentResolver<Collection<int, Agent>>  $agents
+     * @param  ScriptEditorResolver<Collection<int, ScriptEditor>>  $editors
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
         #[Many, Load('currentScriptEditorBinding')]
-        #[Scoped(AgentResolver::DUE_SCRIPT_EDITOR, new Bind('now', 'selection'), new Bind('limit', 'selection'))]
-        private readonly AgentResolver $agents,
+        #[Scoped(ScriptEditorResolver::DUE_SCRIPT_EDITOR, new Bind('now', 'selection'), new Bind('limit', 'selection'))]
+        private readonly ScriptEditorResolver $editors,
 
     ) {}
 
@@ -39,14 +38,14 @@ final class DueScriptEditorResolver extends AbstractResolver
         $context = ResolverContext::of(['selection' => $selection]);
         $readers = ResolverFactory::readersFor(self::class, $context);
 
-        /** @var AgentResolver<Collection<int, Agent>> $agents */
-        $agents = $readers['agents'];
+        /** @var ScriptEditorResolver<Collection<int, ScriptEditor>> $editors */
+        $agents = $readers['editors'];
 
         return new self($agents);
     }
 
     protected function resolveValue(): Collection
     {
-        return $this->agents->resolve();
+        return $this->editors->resolve();
     }
 }

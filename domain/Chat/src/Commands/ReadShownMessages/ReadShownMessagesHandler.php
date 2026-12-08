@@ -20,8 +20,10 @@ final readonly class ReadShownMessagesHandler extends ChatCommandHandler
      */
     public function handle(ReadShownMessagesCommand $command): Generator
     {
+        $inboxId = $command->inboxId;
+
         foreach (array_unique($command->messageIds) as $messageId) {
-            yield new ReadMessageCommand($messageId);
+            yield new ReadMessageCommand($inboxId, $messageId);
         }
     }
 }

@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Commands\StopScriptEditorBinding;
 
-use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Support\JournalModel;
-use App\Resolvers\Agents\AgentResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Carbon\CarbonImmutable;
-use Domain\Scripts\Models\ScriptEditorBinding;
+use Domain\Scripts\Models\ScriptEditor;
+use Domain\Scripts\Resolvers\ScriptEditorResolver;
 
 /**
  * Makes the one change of the script editor binding its command names.
@@ -19,31 +17,27 @@ use Domain\Scripts\Models\ScriptEditorBinding;
 final readonly class StopScriptEditorBindingHandler implements CommandHandler
 {
     /**
-     * @param  AgentResolver<Agent>  $agent
+     * @param  ScriptEditorResolver<ScriptEditor>  $editor
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
-        private AgentResolver $agent,
+        #[Bind('agentId'), Lock]
+        private ScriptEditorResolver $editor,
 
     ) {}
 
     public function handle(StopScriptEditorBindingCommand $command): void
     {
-        $agent = $this->agent->resolve();
+        $editor = $this->editor->resolve();
 
-        $binding = $agent->scriptEditorBinding($command->bindingId);
+        $bindingId = $command->bindingId;
 
-        if ($this->isEditorBinding($binding)) {
-            $binding->stop(CarbonImmutable::now());
+        if (! $editor->hasScriptEditorBinding($bindingId)) {
+            return;
         }
-    }
 
-    /** @phpstan-assert-if-true ScriptEditorBinding $binding */
-    private function isEditorBinding(JournalModel|null $binding = null): bool
-    {
-        return $binding instanceof ScriptEditorBinding;
+        $editor->getScriptEditorBinding($bindingId)->stop(CarbonImmutable::now());
     }
 }

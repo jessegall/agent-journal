@@ -49,7 +49,7 @@ final class ReadMessageStateTest extends TestCase
         $id = $this->journal->actAs('Owner')->run(new SendMessageCommand($inbox->id, 'Plan the release.'))->get()->id;
         $this->journal->stateOn('Planner', $reading, fn (StateHandle $state) => $state);
 
-        $this->journal->actAs('Planner')->run(new ReadMessageCommand($id));
+        $this->journal->actAs('Planner')->run(new ReadMessageCommand($inbox->id, $id));
         $this->journal->assertNoFrame('Planner', $reading);
     }
 

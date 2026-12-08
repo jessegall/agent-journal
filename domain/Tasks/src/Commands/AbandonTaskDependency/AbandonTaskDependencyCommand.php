@@ -19,5 +19,5 @@ use Domain\Tasks\TaskCommand;
 #[Authorize(TaskPolicy::class, AccessType::ChangeStartWaits)]
 final readonly class AbandonTaskDependencyCommand extends TaskCommand
 {
-    public function __construct(public string $waitId) {}
+    public function __construct(public string $taskId, public string $waitId) {}
 }

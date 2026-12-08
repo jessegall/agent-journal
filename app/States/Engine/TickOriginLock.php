@@ -61,7 +61,7 @@ final class TickOriginLock
             }
 
             foreach ($locks->inLockOrder() as $subject) {
-                $this->types->occurrenceGuardOf($subject->typeKey)->lockAndRequireLive($subject);
+                $this->types->occurrenceGuardOf($subject->typeKey)->lockAndRequireLive($subject, $locks->target);
             }
         }
     }

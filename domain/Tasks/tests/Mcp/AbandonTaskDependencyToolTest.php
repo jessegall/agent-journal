@@ -35,7 +35,7 @@ final class AbandonTaskDependencyToolTest extends McpToolEntryTestCase
         $wait = $tasks->startWaitOf('Ship');
 
         return ToolCall::by($start)
-            ->arguments(['wait_id' => $wait->id, 'request_key' => 'tool-1'])
-            ->expects(AbandonTaskDependencyCommand::class, ['waitId' => $wait->id]);
+            ->arguments(['task_id' => $wait->task_id, 'wait_id' => $wait->id, 'request_key' => 'tool-1'])
+            ->expects(AbandonTaskDependencyCommand::class, ['taskId' => $wait->task_id, 'waitId' => $wait->id]);
     }
 }

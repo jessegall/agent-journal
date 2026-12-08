@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Docking;
 
+use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentRestart;
+use App\Inboxes\Models\Inbox;
 use App\Resolvers\Agents\AgentResolver;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
@@ -13,28 +15,25 @@ use Domain\Chat\Contracts\Docking\DockableProvider;
 use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Exceptions\DockSourceUnavailable;
 use Domain\Chat\Support\Cards\ComposedCard;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
- * Reads the restarts an agent's chat docks under their own record type, so the chat mark reads the same card.
+ * Reads the restarts a chat docks through the chat's agents, under their own record type, so the chat mark reads the
+ * same card.
  */
 final readonly class RestartDockableProvider implements DockableProvider
 {
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-    ) {}
-
-    public function requireReadable(DockDefinition $definition, string $id): Dockable
+    public function requireReadable(DockDefinition $definition, Inbox $inbox, string $id): Dockable
     {
-        return new DockedRestart($this->restartOf($definition, $id));
+        return new DockedRestart($this->restartOf($definition, $inbox, $id));
     }
 
-    public function cardsFor(DockDefinition $definition, array $ids, CardContext $context): array
+    public function cardsFor(DockDefinition $definition, Inbox $inbox, array $ids, CardContext $context): array
     {
         $cards = [];
 
-        foreach ($this->restartsAmong($ids) as $restart) {
+        foreach ($this->restartsAmong($inbox, $ids) as $restart) {
             $docked = new DockedRestart($restart);
             $cards[] = new ComposedCard($docked->identifyFor($definition), $docked->composeDockCard($context));
         }
@@ -42,26 +41,37 @@ final readonly class RestartDockableProvider implements DockableProvider
         return $cards;
     }
 
-    private function restartOf(DockDefinition $definition, string $id): AgentRestart
+    private function restartOf(DockDefinition $definition, Inbox $inbox, string $id): AgentRestart
     {
         $unavailable = DockSourceUnavailable::of($definition->type, $id);
+        $found = Option::fromValue($this->restartsOf($inbox)->firstWhere('id', $id));
 
-        $agent = AgentResolver::holdingRestart($id)->optional()->resolve()->getOrThrow($unavailable);
-
-        return $agent->restarts->findOrFail($id);
+        return $found->getOrThrow($unavailable);
     }
 
     /**
-     * The restarts among these ids, whichever agents hold them.
+     * The restarts among these ids that belong to an agent of the inbox.
      *
      * @param  list<string>  $ids
      * @return list<AgentRestart>
      */
-    private function restartsAmong(array $ids): array
+    private function restartsAmong(Inbox $inbox, array $ids): array
     {
-        $agents = AgentResolver::holdingRestarts($ids)->many()->resolve();
-        $restarts = $agents->flatMap(static fn (Agent $agent) => $agent->restarts)->filter(static fn (AgentRestart $restart) => in_array($restart->id, $ids, true));
+        $restarts = $this->restartsOf($inbox)->whereIn('id', $ids);
 
-        return [...$restarts];
+        return array_values($restarts->all());
+    }
+
+    /**
+     * Every restart of the agents that are members of the inbox.
+     *
+     * @return Collection<int, AgentRestart>
+     */
+    private function restartsOf(Inbox $inbox): Collection
+    {
+        $agentIds = array_map(static fn (ActorReference $agent) => $agent->id, $inbox->activeActorsOfType(Agent::class));
+        $agents = AgentResolver::collection(...$agentIds)->resolve();
+
+        return $agents->flatMap(static fn (Agent $agent) => $agent->restarts);
     }
 }

@@ -7,6 +7,7 @@ namespace Domain\Chat\Mcp\Tools;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\MessageWriteTool;
+use App\Messages\MessageSearchAccess;
 use App\Support\Data\RecordIdentity;
 use Domain\Chat\Commands\ReactToMessage\ReactToMessageCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -32,14 +33,23 @@ final class MessageReactionTool extends MessageWriteTool
     protected function writeSchema(JsonSchema $schema): array
     {
         return [
-            'message_id' => $this->recordIdArgument($schema),
+            MessageSearchAccess::INBOX_ARGUMENT => $this->recordIdArgument($schema),
+            MessageSearchAccess::ID_ARGUMENT => $this->recordIdArgument($schema),
             'emoji' => $schema->string()->max(self::EMOJI_CHARACTER_LIMIT)->required(),
         ];
     }
 
     protected function command(ToolArgumentSet $arguments): ReactToMessageCommand
     {
-        return new ReactToMessageCommand($arguments->ulid('message_id'), $arguments->text('emoji'));
+        $inboxId = $arguments->ulid(MessageSearchAccess::INBOX_ARGUMENT);
+        $messageId = $arguments->ulid(MessageSearchAccess::ID_ARGUMENT);
+        $emoji = $arguments->text('emoji');
+
+        return new ReactToMessageCommand(
+            $inboxId,
+            $messageId,
+            $emoji,
+        );
     }
 
     /**

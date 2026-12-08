@@ -339,30 +339,6 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
     }
 
     /**
-     * The inbox that holds the message.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function holdingMessage(Builder $query, string $messageId): void
-    {
-        $query->whereRelation('messages', 'id', $messageId);
-    }
-
-    /**
-     * The inboxes that hold these messages, each with only those messages and their reads loaded.
-     *
-     * @param  Builder<self>  $query
-     * @param  list<string>  $ids
-     */
-    #[Scope]
-    protected function holdingMessagesWithReads(Builder $query, array $ids): void
-    {
-        $query->whereHas('messages', static fn (Builder $messages) => $messages->whereKey($ids))
-            ->with(['messages' => static fn (HasMany $messages) => $messages->whereKey($ids)->with('reads')]);
-    }
-
-    /**
      * The inboxes with messages sent in the window, each with only those messages loaded.
      *
      * @param  Builder<self>  $query

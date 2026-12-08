@@ -12,6 +12,7 @@ use App\Http\Requests\Log\Dtos\Support\RequestLogLine;
 use App\Http\Resources\RequestLogEntryResource;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
+use App\Models\Support\Contracts\Prunable;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
@@ -19,6 +20,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\MassPrunable;
 use Spatie\LaravelData\DataCollection;
 
 /**
@@ -47,9 +49,10 @@ use Spatie\LaravelData\DataCollection;
  *
  * @mixin \Eloquent
  */
-final class RequestLogEntry extends JournalModel implements RootModel
+final class RequestLogEntry extends JournalModel implements Prunable, RootModel
 {
     use Linkable;
+    use MassPrunable;
 
     public const null UPDATED_AT = null;
 
@@ -197,5 +200,17 @@ final class RequestLogEntry extends JournalModel implements RootModel
         $query->where(fn (Builder $either) => $either
             ->whereLike('path', '%'.$filter->search.'%', caseSensitive: false)
             ->orWhereLike('route_name', '%'.$filter->search.'%', caseSensitive: false));
+    }
+
+    /**
+     * The entries past the newest ones the request log keeps.
+     *
+     * @return Builder<self>
+     */
+    public function prunable(): Builder
+    {
+        $limit = (int) config('journal.request_log.limit');
+
+        return self::query()->pastNewest($limit);
     }
 }

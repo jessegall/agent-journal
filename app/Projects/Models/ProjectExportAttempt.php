@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\BelongsToOneActor;
+use App\Models\Support\Contracts\Prunable;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Projects\Enums\FolderReportStatus;
@@ -22,6 +23,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
@@ -48,10 +50,11 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  *
  * @mixin \Eloquent
  */
-final class ProjectExportAttempt extends JournalModel implements RootModel
+final class ProjectExportAttempt extends JournalModel implements Prunable, RootModel
 {
     use BelongsToOneActor;
     use Linkable;
+    use MassPrunable;
     use ProjectExportAttemptRelationApi;
 
     /**
@@ -349,5 +352,15 @@ final class ProjectExportAttempt extends JournalModel implements RootModel
     private function isExportConfirmationUnavailable(): bool
     {
         return ! $this->isLive() || $this->status !== ProjectExportAttemptStatus::Reported;
+    }
+
+    /**
+     * Every request to add a folder whose ten minutes have passed, so nothing of its code stays behind.
+     *
+     * @return Builder<self>
+     */
+    public function prunable(): Builder
+    {
+        return self::query()->acrossActors()->expiredAt(CarbonImmutable::now());
     }
 }

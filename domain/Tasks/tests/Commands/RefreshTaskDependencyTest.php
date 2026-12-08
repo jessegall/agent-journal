@@ -68,10 +68,10 @@ final class RefreshTaskDependencyTest extends TestCase
     {
         $before = $this->tasks->startWaitOf('Ship')->version;
 
-        $this->journal->actAs('Ada')->run(new RefreshTaskDependencyCommand($this->tasks->startWaitOf('Ship')->id));
+        $this->journal->actAs('Ada')->run(new RefreshTaskDependencyCommand($this->tasks->startWaitOf('Ship')->task_id, $this->tasks->startWaitOf('Ship')->id));
         $this->tasks->startRun('Design', 'Grace');
         $this->journal->actAs('Grace')->run(new FinishTaskCommand($this->tasks->taskCalled('Design')->id, 1, 'Done.'));
-        $this->journal->actAs('Ada')->run(new RefreshTaskDependencyCommand($this->tasks->startWaitOf('Ship')->id));
+        $this->journal->actAs('Ada')->run(new RefreshTaskDependencyCommand($this->tasks->startWaitOf('Ship')->task_id, $this->tasks->startWaitOf('Ship')->id));
 
         $this->assertGreaterThanOrEqual($before + 2, $this->tasks->startWaitOf('Ship')->version);
         $this->tasks->withTask('Ship', fn (TestTask $task) => $task->assertStartWaitEnd()->assertRunCount(0));
@@ -83,7 +83,7 @@ final class RefreshTaskDependencyTest extends TestCase
         $this->journal->actAs('Grace')->run(new FinishTaskCommand($this->tasks->taskCalled('Design')->id, 1, 'Done.'));
         $this->journal->actAs('Ada')->run(new StartTaskCommand($this->tasks->taskCalled('Ship')->id));
 
-        $this->journal->actAs('Ada')->run(new RefreshTaskDependencyCommand($this->tasks->startWaitOf('Ship')->id));
+        $this->journal->actAs('Ada')->run(new RefreshTaskDependencyCommand($this->tasks->startWaitOf('Ship')->task_id, $this->tasks->startWaitOf('Ship')->id));
 
         $this->tasks->withTask('Ship', fn (TestTask $task) => $task
             ->assertStartWaitEnd(TaskStartWaitEnd::Started)

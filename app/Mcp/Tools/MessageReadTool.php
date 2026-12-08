@@ -8,6 +8,7 @@ use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\Command;
 use App\Mcp\Support\ToolArgumentSet;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
+use App\Messages\MessageSearchAccess;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -23,12 +24,21 @@ final class MessageReadTool extends MessageWriteTool
 {
     protected function writeSchema(JsonSchema $schema): array
     {
-        return ['message_id' => $this->recordIdArgument($schema)];
+        return [
+            MessageSearchAccess::INBOX_ARGUMENT => $this->recordIdArgument($schema),
+            MessageSearchAccess::ID_ARGUMENT => $this->recordIdArgument($schema),
+        ];
     }
 
     protected function command(ToolArgumentSet $arguments): Command
     {
-        return new ReadMessageCommand($arguments->text('message_id'));
+        $inboxId = $arguments->text(MessageSearchAccess::INBOX_ARGUMENT);
+        $messageId = $arguments->text(MessageSearchAccess::ID_ARGUMENT);
+
+        return new ReadMessageCommand(
+            $inboxId,
+            $messageId,
+        );
     }
 
     protected function payload(mixed $message): array

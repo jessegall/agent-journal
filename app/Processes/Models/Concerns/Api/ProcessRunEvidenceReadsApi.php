@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Models\Concerns\Api;
 
-use App\Actors\ActorReference;
-use App\Agents\Dtos\EvidenceRange;
 use App\Shell\Models\EvidenceRead;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -60,9 +58,9 @@ trait ProcessRunEvidenceReadsApi
     /**
      * Makes a evidence read of the record through EvidenceRead::createMany.
      *
-     * @param  list<EvidenceRange>  $ranges
+     * @param  list<\App\Agents\Dtos\EvidenceRange>  $ranges
      */
-    public function createEvidenceReads(ActorReference $reader, array $ranges, int $shownRevision): array
+    public function createEvidenceReads(\App\Actors\ActorReference $reader, array $ranges, int $shownRevision): array
     {
         return EvidenceRead::createMany($this, $reader, $ranges, $shownRevision);
     }

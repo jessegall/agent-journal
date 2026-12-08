@@ -87,7 +87,7 @@ final readonly class TickDelivery
             $commands = $candidate->state->onTick($context);
 
             foreach ($commands->all() as $command) {
-                $locks = WorkLockSet::for($candidate->occurrence, $command);
+                $locks = WorkLockSet::for($candidate->target, $candidate->occurrence, $command);
                 $this->origins->runWith($locks, fn () => $this->runAsApplication($command));
             }
 

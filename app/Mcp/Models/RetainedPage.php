@@ -9,6 +9,7 @@ use App\Agents\AgentContext;
 use App\Mcp\Concerns\Linkable;
 use App\Mcp\Resources\RetainedPageResource;
 use App\Models\Support\AgentSessionScope;
+use App\Models\Support\Contracts\Prunable;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
@@ -30,7 +31,7 @@ use Illuminate\Database\Eloquent\MassPrunable;
  *
  * @mixin \Eloquent
  */
-final class RetainedPage extends JournalModel implements RootModel
+final class RetainedPage extends JournalModel implements Prunable, RootModel
 {
     use Linkable;
     use MassPrunable;

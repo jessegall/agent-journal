@@ -36,9 +36,9 @@ trait ProjectRelationApi
     use ProjectAgentAgentRestartsApi;
     use ProjectAgentRecordAgentProjectsApi;
     use ProjectAgentRunningAgentSessionsApi;
+    use ProjectAgentMembershipInboxMembersApi;
     use ProjectAgentAgentStopsApi;
     use ProjectAgentAgentToolCallsApi;
-    use ProjectAgentMembershipInboxMembersApi;
     use ProjectProcessRunRunOutcomesApi;
     use ProjectProcessRunSegmentRunsApi;
     use ProjectProcessRunProcessEventsApi;
