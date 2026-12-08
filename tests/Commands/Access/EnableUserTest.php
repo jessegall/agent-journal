@@ -19,7 +19,7 @@ final class EnableUserTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_a_disabled_account_may_sign_in_again(): void
+    public function test_a_disabled_account_is_enabled_again(): void
     {
         $this->journal->owner()->user('Guest');
         $guest = $this->journal->userCalled('Guest');
