@@ -18,7 +18,6 @@ use App\Agents\AgentActorProvider;
 use App\Agents\AgentAssigneeProvider;
 use App\Agents\AgentCatalogue;
 use App\Agents\AgentContext;
-use App\Agents\AgentStopService;
 use App\Agents\AgentVisibility;
 use App\Agents\Commands\WatchUnwatchedTurns\WatchUnwatchedTurnsCommand;
 use App\Agents\Contracts\EditorInboxReader;
@@ -37,6 +36,7 @@ use App\Inboxes\Contracts\DepartingInboxSource;
 use App\Inboxes\KeptInboxParticipation;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Sessions\AgentClientConfiguration;
+use App\Sessions\Commands\StopDepartingSessions\StopDepartingSessionsCommand;
 use App\Sessions\Contracts\AgentCallContext;
 use App\Sessions\Contracts\AgentCatalogue as AgentCatalogueContract;
 use App\Sessions\Contracts\CurrentSession;
@@ -143,7 +143,9 @@ final class AgentsServiceProvider extends ServiceProvider
             fn (JournalCommandDispatcher $commands) => $commands->run(new WatchUnwatchedTurnsCommand()),
         )->everyMinute();
 
-        $schedule->call(fn (AgentStopService $stops) => $stops->queueDeparting())->everyMinute();
+        $schedule->call(
+            fn (JournalCommandDispatcher $commands) => $commands->run(new StopDepartingSessionsCommand()),
+        )->everyMinute();
 
         $schedule->call(fn (AgentContainerService $containers) => $containers->removeLeftBehind(CarbonImmutable::now()))
             ->everyTenMinutes();

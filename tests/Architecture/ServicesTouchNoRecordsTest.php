@@ -8,7 +8,7 @@ use App\Support\Reflection\Reflector;
 use App\Support\Resolver\ModelResolver;
 use Tests\Architecture\Support\ModelChangeCallerCheck;
 use Tests\Architecture\Support\ModelQueryOwnershipScan;
-use Tests\Architecture\Support\ModelQueryStarts;
+use Tests\Architecture\Support\QueryStartCheck;
 use Tests\Architecture\Support\ServiceTypeScan;
 use Tests\Fixtures\ServicesTouchNoRecords\NoteResolver;
 use Tests\Fixtures\ServicesTouchNoRecords\NoteService;
@@ -80,7 +80,7 @@ final class ServicesTouchNoRecordsTest extends TestCase
 
         foreach (ScanCache::findingsInFolders(new ModelQueryOwnershipScan(), $folders) as $starts) {
             foreach ($starts as $start) {
-                $signature = ModelQueryStarts::signatureOf($start);
+                $signature = QueryStartCheck::signatureOf($start);
 
                 if ($signature !== null && self::isInService($start['location'])) {
                     $found[] = $signature;

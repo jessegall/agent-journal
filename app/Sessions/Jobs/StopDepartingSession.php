@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace App\Sessions\Jobs;
 
-use App\Agents\AgentStopService;
+use App\Bus\Contracts\JournalCommandDispatcher;
+use App\Drivers\DriverService;
+use App\Resolvers\Agents\AgentSessionResolver;
+use App\Sessions\Commands\EndAgentSession\EndAgentSessionCommand;
+use App\Sessions\SessionDriverLock;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Foundation\Queue\Queueable;
 
@@ -17,8 +21,24 @@ final class StopDepartingSession implements ShouldQueueAfterCommit
 
     public function __construct(public readonly string $sessionId) {}
 
-    public function handle(AgentStopService $stops): void
+    public function handle(SessionDriverLock $locks, DriverService $drivers, JournalCommandDispatcher $commands): void
     {
-        $stops->finish($this->sessionId);
+        $locks->within($this->sessionId, fn () => $this->stopDriver($drivers, $commands));
+    }
+
+    /**
+     * Stops the driver of a session still departing, then ends the session.
+     */
+    private function stopDriver(DriverService $drivers, JournalCommandDispatcher $commands): void
+    {
+        $session = AgentSessionResolver::one($this->sessionId)->resolve();
+
+        if (! $session->isDeparting()) {
+            return;
+        }
+
+        $drivers->get($session->driver_key)->stop($session);
+
+        $commands->run(new EndAgentSessionCommand($this->sessionId));
     }
 }

@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Model;
  * Whether a static call ModelQueryOwnershipScan found starts a model query where none may start: outside a resolver,
  * its makers, the query builder and the models. ModelQueryOwnershipTest and ServicesTouchNoRecordsTest judge by it.
  */
-final class ModelQueryStarts
+final class QueryStartCheck
 {
     private const array STARTERS = ['query', 'locked', 'newQuery', 'newModelQuery', 'all', 'with', 'on'];
 
