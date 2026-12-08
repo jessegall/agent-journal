@@ -10,17 +10,10 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Resolvers\GithubImportResolver;
 use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(GithubImport::class, new PredicateScope('acrossActors'))]
-
-// ----------[ Attributes ]----------
 
 #[RunContext(CommandEntry::DriverWorker, 'repository clone')]
 
@@ -33,7 +26,7 @@ final readonly class RecordGithubCloneProgressHandler extends IntegrationCommand
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Bind, Lock]
+        #[Optional, Bind, Lock, Scoped(GithubImportResolver::ACROSS_ACTORS)]
         private GithubImportResolver $import,
 
     ) {}

@@ -16,15 +16,8 @@ use App\Sharing\Support\AuditPruning;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(ShareAudit::class, new PredicateScope('pruneBatch'))]
-
-// ----------[ Attributes ]----------
 
 #[RunContext(CommandEntry::ShareGateway, 'sharing supervisor')]
 
@@ -42,7 +35,7 @@ final readonly class PruneShareAuditHandler extends SharingCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Lock]
+        #[Many, Lock, Scoped(ShareAuditResolver::PRUNE_BATCH)]
         private ShareAuditResolver $audits,
 
     ) {}

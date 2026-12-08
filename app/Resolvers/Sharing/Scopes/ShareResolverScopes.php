@@ -97,18 +97,12 @@ trait ShareResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, RecordIdentity $record) => $query->approvingMember($record), $input->record);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeStillOpen(InputProxy $input): ClosureScope
+    public static function scopeStillOpen(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->stillOpen());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeAwaitingGateway(InputProxy $input): ClosureScope
+    public static function scopeAwaitingGateway(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->awaitingGateway());
     }
@@ -145,18 +139,12 @@ trait ShareResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, string $id) => $query->olderThan($id), $input->id);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeExpiryBatch(InputProxy $input): ClosureScope
+    public static function scopeExpiryBatch(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->expiryBatch());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopePastDeadline(InputProxy $input): ClosureScope
+    public static function scopePastDeadline(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->pastDeadline());
     }
@@ -169,10 +157,7 @@ trait ShareResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, string $configurationId) => $query->servedBy($configurationId), $input->configurationId);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeProposedNow(InputProxy $input): ClosureScope
+    public static function scopeProposedNow(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->proposedNow());
     }
@@ -193,10 +178,7 @@ trait ShareResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, string $userId) => $query->grantedByOwner($userId), $input->userId);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeLiveNow(InputProxy $input): ClosureScope
+    public static function scopeLiveNow(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->liveNow());
     }
@@ -217,10 +199,7 @@ trait ShareResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $cutoff) => $query->endedBy($cutoff), $input->cutoff);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeThroughGateway(InputProxy $input): ClosureScope
+    public static function scopeThroughGateway(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->throughGateway());
     }
@@ -265,26 +244,17 @@ trait ShareResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, int|string $reference) => $query->withReference($reference), $input->reference);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeOldestFirst(InputProxy $input): ClosureScope
+    public static function scopeOldestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeNewestFirst(InputProxy $input): ClosureScope
+    public static function scopeNewestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeAcrossProjects(InputProxy $input): ClosureScope
+    public static function scopeAcrossProjects(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->acrossProjects());
     }

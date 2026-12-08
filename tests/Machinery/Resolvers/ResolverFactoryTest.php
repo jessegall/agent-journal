@@ -15,6 +15,7 @@ use Illuminate\Support\Str;
 use PhpOption\Option;
 use Tests\Fixtures\Resolvers\AgentPick;
 use Tests\Fixtures\Resolvers\BoundUserReader;
+use Tests\Fixtures\Resolvers\EmailUserReader;
 use Tests\Fixtures\Resolvers\EveryUserReader;
 use Tests\Fixtures\Resolvers\LoadedAgentReader;
 use Tests\Fixtures\Resolvers\MisloadedAgentReader;
@@ -66,14 +67,23 @@ final class ResolverFactoryTest extends TestCase
         $this->assertTrue($this->missingRecordOf(PickedUserReader::class, $entry)->isEmpty());
     }
 
-    public function test_scopes_declared_on_a_parameter_replace_the_class_scopes(): void
+    public function test_scopes_declared_on_a_parameter_add_to_the_class_scopes_unless_they_reset_them(): void
     {
         $ada = $this->journal->createUser('Ada');
         $this->journal->createUser('Grace');
         $entry = ResolverContext::of(['command' => new UserPick($ada->id)]);
         $reader = ResolverFactory::build(PickedUserReader::class, $entry);
 
+        $this->assertSame(1, $reader->namedUserCount());
         $this->assertGreaterThan(1, $reader->everyUserCount());
+    }
+
+    public function test_a_generated_scope_reading_a_field_its_command_lacks_is_refused_when_checked(): void
+    {
+        $this->assertThrows(
+            fn () => ResolverFactory::checkScopes(EmailUserReader::class, ['command' => UserPick::class]),
+            ResolverInjectionRefused::class,
+        );
     }
 
     public function test_a_bound_parameter_with_no_delegate_named_reads_one_record_by_the_commands_id(): void

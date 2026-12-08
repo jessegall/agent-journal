@@ -36,7 +36,7 @@ final readonly class ChangeProblemHandler extends ProblemCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('change.problemId'), Lock, Scoped]
+        #[Bind('change.problemId'), Lock, Scoped(reset: true)]
         private ProblemResolver $problem,
 
         #[Many, Lock]

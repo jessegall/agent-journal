@@ -14,12 +14,7 @@ use App\Sessions\Models\StopCheck;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(StopCheck::class, new PredicateScope('ofStopInAnySession', new Bind('stop')))]
 
 final readonly class OpenStopCheckHandler implements CommandHandler
 {
@@ -36,7 +31,7 @@ final readonly class OpenStopCheckHandler implements CommandHandler
         #[Bind]
         private AgentSessionResolver $session,
 
-        #[Optional]
+        #[Optional, Scoped(StopCheckResolver::OF_STOP_IN_ANY_SESSION)]
         private StopCheckResolver $check,
 
     ) {}

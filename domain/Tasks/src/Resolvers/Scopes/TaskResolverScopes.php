@@ -142,10 +142,7 @@ trait TaskResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, ActorReference $creator) => $query->madeBy($creator), $input->creator);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeOldestMadeFirst(InputProxy $input): ClosureScope
+    public static function scopeOldestMadeFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->oldestMadeFirst());
     }
@@ -158,10 +155,7 @@ trait TaskResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $from, CarbonImmutable $until) => $query->createdBetween($from, $until), $input->from, $input->until);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeUnfinished(InputProxy $input): ClosureScope
+    public static function scopeUnfinished(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->unfinished());
     }
@@ -174,18 +168,12 @@ trait TaskResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, OrderedRecordIdList $ids) => $query->inListedOrder($ids), $input->ids);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeOpen(InputProxy $input): ClosureScope
+    public static function scopeOpen(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->open());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeBlockedLongestFirst(InputProxy $input): ClosureScope
+    public static function scopeBlockedLongestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->blockedLongestFirst());
     }
@@ -198,10 +186,7 @@ trait TaskResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $since) => $query->finishedSince($since), $input->since);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeFinished(InputProxy $input): ClosureScope
+    public static function scopeFinished(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->finished());
     }
@@ -254,26 +239,17 @@ trait TaskResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, int|string $reference) => $query->withReference($reference), $input->reference);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeOldestFirst(InputProxy $input): ClosureScope
+    public static function scopeOldestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeNewestFirst(InputProxy $input): ClosureScope
+    public static function scopeNewestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeAcrossProjects(InputProxy $input): ClosureScope
+    public static function scopeAcrossProjects(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->acrossProjects());
     }

@@ -19,7 +19,7 @@ use Domain\Chat\Resolvers\Scopes\AttachedToScope;
  */
 // ----------[ Scopes ]----------
 
-#[Scoped(Chat::class, [new IdScope('inboxId'), new AttachedToScope()])]
+#[Scoped(Chat::class, new AttachedToScope())]
 final class AttachedChatResolver extends AbstractResolver
 {
     /**
@@ -29,6 +29,7 @@ final class AttachedChatResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
+        #[Scoped(new IdScope('inboxId'))]
         private readonly ChatResolver $chat,
 
     ) {}

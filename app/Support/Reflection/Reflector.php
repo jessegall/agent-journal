@@ -444,6 +444,22 @@ final class Reflector implements ReflectorContract
     }
 
     /**
+     * Whether a name names one of the types or one of their subtypes.
+     *
+     * @param  list<string>  $types
+     */
+    public static function matchesAnyType(string $name, array $types): bool
+    {
+        foreach ($types as $type) {
+            if (self::matchesType($name, $type)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Whether it implements this interface, itself or through a parent or another interface.
      *
      * @template S of object

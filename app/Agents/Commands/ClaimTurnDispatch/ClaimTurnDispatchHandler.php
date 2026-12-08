@@ -14,14 +14,7 @@ use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Enums\ReadLock;
-use App\Support\Resolver\Scopes\PredicateScope;
 use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(TurnDispatch::class, new PredicateScope('nextDue'))]
-
-// ----------[ Attributes ]----------
 
 #[RunContext(CommandEntry::DriverWorker, 'turn dispatch claim')]
 
@@ -37,7 +30,7 @@ final readonly class ClaimTurnDispatchHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock(ReadLock::SkipLocked)]
+        #[Optional, Lock(ReadLock::SkipLocked), Scoped(TurnDispatchResolver::NEXT_DUE)]
         private TurnDispatchResolver $dispatch,
 
     ) {}

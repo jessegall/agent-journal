@@ -42,10 +42,7 @@ trait SharePreviewResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, string $ownerUserId) => $query->ownedBy($ownerUserId), $input->ownerUserId);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeStillOpen(InputProxy $input): ClosureScope
+    public static function scopeStillOpen(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->stillOpen());
     }
@@ -58,18 +55,12 @@ trait SharePreviewResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, RecordIdentity $root) => $query->ofRoot($root), $input->root);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeOldestFirst(InputProxy $input): ClosureScope
+    public static function scopeOldestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeNewestFirst(InputProxy $input): ClosureScope
+    public static function scopeNewestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst());
     }

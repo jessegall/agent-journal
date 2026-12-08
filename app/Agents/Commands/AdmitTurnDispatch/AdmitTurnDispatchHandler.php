@@ -18,18 +18,11 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Carbon\CarbonImmutable;
 use Generator;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(TurnDispatch::class, new PredicateScope('heldBy', new Bind('claim')))]
-
-// ----------[ Attributes ]----------
 
 #[Atomic]
 #[RunContext(CommandEntry::DriverWorker, 'turn preparation')]
@@ -52,7 +45,7 @@ final readonly class AdmitTurnDispatchHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Bind('id'), Lock]
+        #[Optional, Bind('id'), Lock, Scoped(TurnDispatchResolver::HELD_BY)]
         private TurnDispatchResolver $dispatch,
 
     ) {}

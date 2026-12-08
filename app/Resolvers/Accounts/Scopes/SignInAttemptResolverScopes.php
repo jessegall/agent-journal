@@ -59,34 +59,22 @@ trait SignInAttemptResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $before) => $query->lastSeenBefore($before), $input->before);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeNeedsCleanup(InputProxy $input): ClosureScope
+    public static function scopeNeedsCleanup(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->needsCleanup());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeOrphanedGeneration(InputProxy $input): ClosureScope
+    public static function scopeOrphanedGeneration(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->orphanedGeneration());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeOldestFirst(InputProxy $input): ClosureScope
+    public static function scopeOldestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeLive(InputProxy $input): ClosureScope
+    public static function scopeLive(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->live());
     }
@@ -107,10 +95,7 @@ trait SignInAttemptResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $now) => $query->shown($now), $input->now);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeNewestFirst(InputProxy $input): ClosureScope
+    public static function scopeNewestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst());
     }

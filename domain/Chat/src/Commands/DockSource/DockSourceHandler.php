@@ -7,7 +7,6 @@ namespace Domain\Chat\Commands\DockSource;
 use App\Actors\ActorReference;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Contracts\ActiveChatHandler;
 use Domain\Chat\Data\DockResult;
@@ -19,7 +18,7 @@ use Domain\Chat\Support\DockRequestCheck;
 
 // ----------[ Scopes ]----------
 
-#[Scoped(Chat::class, [new AttachedToScope(), new PredicateScope('withoutScriptEditor')])]
+#[Scoped(Chat::class, new AttachedToScope())]
 
 /**
  * Docks the source in the chat, or answers the entry it has there already; the locked chat keeps two docks of one
@@ -34,7 +33,7 @@ final readonly class DockSourceHandler extends ChatCommandHandler implements Act
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Lock, Scoped(ChatResolver::WITHOUT_SCRIPT_EDITOR)]
         private ChatResolver $chat,
 
         // ----------[ Dependencies ]----------

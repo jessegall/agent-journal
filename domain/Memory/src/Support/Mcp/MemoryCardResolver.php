@@ -21,7 +21,7 @@ use Domain\Memory\Resolvers\MemoryResolver;
  */
 // ----------[ Scopes ]----------
 
-#[Scoped(Memory::class, [new ActorScope('owner'), new IdScope(new Bind('memoryId'))])]
+#[Scoped(Memory::class, new ActorScope('owner'))]
 final class MemoryCardResolver extends AbstractResolver
 {
     /**
@@ -31,6 +31,7 @@ final class MemoryCardResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
+        #[Scoped(new IdScope(new Bind('memoryId')))]
         private readonly MemoryResolver $memory,
 
     ) {}

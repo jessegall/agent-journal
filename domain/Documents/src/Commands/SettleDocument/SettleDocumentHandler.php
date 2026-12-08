@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace Domain\Documents\Commands\SettleDocument;
 
 use App\Bus\Attributes\Atomic;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Documents\Commands\AddRecordSettlement\AddRecordSettlementCommand;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Exceptions\SettlementRefused;
@@ -18,12 +16,6 @@ use Domain\Documents\Resolvers\DocumentResolver;
 use Domain\Documents\Support\RecordChangeGuard;
 use Generator;
 use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(Document::class, new PredicateScope('numberedInJournal', new Bind('documentNumber')))]
-
-// ----------[ Attributes ]----------
 
 #[Atomic]
 
@@ -37,6 +29,7 @@ final readonly class SettleDocumentHandler extends DocumentCommandHandler
         // ----------[ Resolvers ]----------
 
         #[Lock, Load('currentRevision', 'lastSettlement')]
+        #[Scoped(DocumentResolver::NUMBERED_IN_JOURNAL, number: 'documentNumber')]
         private DocumentResolver $document,
 
         // ----------[ Dependencies ]----------

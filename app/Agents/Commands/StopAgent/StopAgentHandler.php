@@ -16,15 +16,8 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
 use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(AgentSession::class, new PredicateScope('liveForAgent', new Bind('agentId')))]
-
-// ----------[ Attributes ]----------
 
 #[Atomic]
 
@@ -38,7 +31,7 @@ final readonly class StopAgentHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock]
+        #[Optional, Lock, Scoped(AgentSessionResolver::LIVE_FOR_AGENT)]
         private AgentSessionResolver $session,
 
         #[Bind, Lock]

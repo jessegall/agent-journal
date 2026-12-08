@@ -39,10 +39,7 @@ trait PendingFactDeliveryResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->due($moment), $input->moment);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeOldestDueFirst(InputProxy $input): ClosureScope
+    public static function scopeOldestDueFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->oldestDueFirst());
     }

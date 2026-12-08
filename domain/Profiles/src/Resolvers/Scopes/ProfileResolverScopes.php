@@ -75,26 +75,17 @@ trait ProfileResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, array $keys) => $query->withKeys($keys), $input->keys);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeUnretired(InputProxy $input): ClosureScope
+    public static function scopeUnretired(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->unretired());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeListed(InputProxy $input): ClosureScope
+    public static function scopeListed(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->listed());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeInKeyOrder(InputProxy $input): ClosureScope
+    public static function scopeInKeyOrder(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->inKeyOrder());
     }
@@ -115,18 +106,12 @@ trait ProfileResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdAfter($moment), $input->moment);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeOldestFirst(InputProxy $input): ClosureScope
+    public static function scopeOldestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeNewestFirst(InputProxy $input): ClosureScope
+    public static function scopeNewestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst());
     }

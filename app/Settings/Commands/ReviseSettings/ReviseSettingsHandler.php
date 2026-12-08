@@ -22,18 +22,12 @@ use App\Settings\Setting\SettingCodec;
 use App\Settings\Setting\SettingRegistry;
 use App\Settings\Storage\EncodedEntry;
 use App\Settings\StoredSettingSet;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use App\Support\Storage\SettingsDocument;
 use Generator;
 use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(SettingsRecord::class, new PredicateScope('ownedBy', new Bind('owner')))]
 
 /**
  * Locks the owner's settings, made on first use, checks the revision the caller saw, and stores the one setting or
@@ -48,7 +42,7 @@ final readonly class ReviseSettingsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock]
+        #[Optional, Lock, Scoped(SettingsRecordResolver::OWNED_BY)]
         private SettingsRecordResolver $record,
 
         // ----------[ Dependencies ]----------

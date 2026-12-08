@@ -18,14 +18,6 @@ use Domain\Profiles\Resolvers\Scopes\ProfileScope;
 use Domain\Profiles\Support\ProfileSettingsService;
 use Generator;
 
-// ----------[ Scopes ]----------
-
-#[Scoped(Profile::class, new ProfileScope())]
-
-#[Scoped(ProfileDraft::class, new ProfileDraftScope())]
-
-// ----------[ Attributes ]----------
-
 #[Atomic]
 
 final readonly class SaveProfileSettingsDraftHandler implements CommandHandler
@@ -38,10 +30,10 @@ final readonly class SaveProfileSettingsDraftHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Lock, Scoped(new ProfileScope())]
         private ProfileResolver $profile,
 
-        #[Lock]
+        #[Lock, Scoped(new ProfileDraftScope())]
         private ProfileDraftResolver $draft,
 
         // ----------[ Dependencies ]----------

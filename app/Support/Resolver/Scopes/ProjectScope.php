@@ -8,6 +8,7 @@ use App\Models\Support\JournalBuilder;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Models\Project;
 use App\Support\Reflection\Reflector;
+use App\Support\Resolver\Contracts\ClassScope;
 use App\Support\Resolver\Contracts\SourcedScope;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\Scopes\Concerns\RestrictsBySourceValue;
@@ -16,7 +17,7 @@ use App\Support\Resolver\Scopes\Concerns\RestrictsBySourceValue;
  * Keeps the records of the project its source gives, through the model's inProject predicate, which reads Global as
  * Global and never as every project.
  */
-readonly class ProjectScope implements SourcedScope
+readonly class ProjectScope implements ClassScope, SourcedScope
 {
     use RestrictsBySourceValue;
 

@@ -9,17 +9,9 @@ use App\Bus\Contracts\CommandHandler;
 use App\Bus\Enums\CommandEntry;
 use App\Projects\Models\Project;
 use App\Resolvers\Projects\ProjectResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Illuminate\Database\Eloquent\Collection;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(Project::class, new PredicateScope('withKey', new Bind('key')))]
-
-// ----------[ Attributes ]----------
 
 #[RunContext(CommandEntry::HostControl, 'projects local-provision')]
 
@@ -35,7 +27,7 @@ final readonly class ProvisionLocalProjectHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many]
+        #[Many, Scoped(ProjectResolver::WITH_KEY)]
         private ProjectResolver $projects,
 
     ) {}

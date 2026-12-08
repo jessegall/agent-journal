@@ -16,13 +16,6 @@ use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(ProcessRun::class, [new PredicateScope('acrossActors'), new PredicateScope('acrossProjects')])]
-
-// ----------[ Attributes ]----------
 
 #[RunContext(CommandEntry::Application, 'watched process supervisor')]
 
@@ -35,7 +28,7 @@ final readonly class RecordRunChunkHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('processRunId'), Lock]
+        #[Bind('processRunId'), Lock, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
         private ProcessRunResolver $run,
 
         // ----------[ Dependencies ]----------

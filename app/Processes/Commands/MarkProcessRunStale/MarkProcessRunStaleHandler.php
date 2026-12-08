@@ -10,11 +10,6 @@ use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(ProcessRun::class, [new PredicateScope('acrossActors'), new PredicateScope('acrossProjects')])]
 
 /**
  * Marks the run stale, whoever started it and in whichever project: the commands that yield it chose the run.
@@ -28,7 +23,7 @@ final readonly class MarkProcessRunStaleHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('processRunId'), Lock]
+        #[Bind('processRunId'), Lock, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
         private ProcessRunResolver $run,
 
     ) {}

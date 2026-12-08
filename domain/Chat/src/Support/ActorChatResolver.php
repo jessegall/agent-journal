@@ -6,12 +6,10 @@ namespace Domain\Chat\Support;
 
 use App\Inboxes\Models\InboxMember;
 use App\Support\Resolver\AbstractResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Chat\Dtos\Support\ActorChatSelection;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Resolvers\ChatResolver;
@@ -23,12 +21,7 @@ use Illuminate\Support\Collection;
  */
 // ----------[ Scopes ]----------
 
-#[Scoped(Chat::class, [
-    new PredicateScope('conversations'),
-    new AttachedToScope(),
-    new PredicateScope('labelHolding', new Bind('search')),
-    new PredicateScope('newestUpTo', InboxMember::ATTACHED_LIMIT),
-])]
+#[Scoped(Chat::class, new AttachedToScope())]
 final class ActorChatResolver extends AbstractResolver
 {
     /**
@@ -39,6 +32,7 @@ final class ActorChatResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Many]
+        #[Scoped(ChatResolver::CONVERSATIONS, ChatResolver::LABEL_HOLDING, ChatResolver::NEWEST_UP_TO, words: 'search', limit: InboxMember::ATTACHED_LIMIT)]
         private readonly ChatResolver $chats,
 
     ) {}

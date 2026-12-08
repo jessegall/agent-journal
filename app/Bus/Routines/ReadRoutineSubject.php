@@ -6,16 +6,10 @@ namespace App\Bus\Routines;
 
 use App\Bus\Routines\Models\RoutineRun;
 use App\Resolvers\Bus\RoutineRunResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\SourcedPredicateScope;
 use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(RoutineRun::class, [new SourcedPredicateScope('forSubject', new Bind('selection'), RoutineSubject::class)])]
 
 final readonly class ReadRoutineSubject
 {
@@ -26,7 +20,7 @@ final readonly class ReadRoutineSubject
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock]
+        #[Optional, Lock, Scoped(RoutineRunResolver::FOR_SUBJECT, subject: 'selection')]
         private RoutineRunResolver $run,
 
     ) {}

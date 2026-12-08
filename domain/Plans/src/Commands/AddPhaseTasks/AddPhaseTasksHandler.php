@@ -9,7 +9,6 @@ use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Exceptions\TaskAlreadyInAPhase;
 use Domain\Plans\Models\Phase;
@@ -19,10 +18,6 @@ use Domain\Tasks\Contracts\TaskProgressCounter;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(Phase::class, new PredicateScope('holdingAnyTask', new Bind('taskIds')))]
 
 /**
  * Adds the tasks to the phase at the revision the caller read, once Tasks confirmed in one read that every one exists
@@ -39,10 +34,10 @@ final readonly class AddPhaseTasksHandler extends PlanCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock, Load('plan'), Scoped]
+        #[Bind, Lock, Load('plan')]
         private PhaseResolver $phase,
 
-        #[Many]
+        #[Many, Scoped(PhaseResolver::HOLDING_ANY_TASK, ids: 'taskIds')]
         private PhaseResolver $holders,
 
         // ----------[ Dependencies ]----------

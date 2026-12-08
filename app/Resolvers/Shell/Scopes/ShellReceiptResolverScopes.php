@@ -43,10 +43,7 @@ trait ShellReceiptResolverScopes
 
     public const Closure UPDATED_SINCE = self::scopeUpdatedSince(...);
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeOldestFirst(InputProxy $input): ClosureScope
+    public static function scopeOldestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst());
     }
@@ -107,10 +104,7 @@ trait ShellReceiptResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, int $major) => $query->withContractMajor($major), $input->major);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeNewestCreatedFirst(InputProxy $input): ClosureScope
+    public static function scopeNewestCreatedFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->newestCreatedFirst());
     }
@@ -131,10 +125,7 @@ trait ShellReceiptResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdAfter($moment), $input->moment);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeNewestFirst(InputProxy $input): ClosureScope
+    public static function scopeNewestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst());
     }

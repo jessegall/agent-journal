@@ -23,17 +23,8 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
 use Illuminate\Support\Collection;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(SegmentRun::class, new PredicateScope('assessmentBatch', new Bind('processRunId')))]
-
-#[Scoped(ProcessRun::class, [new PredicateScope('acrossActors'), new PredicateScope('acrossProjects')])]
-
-// ----------[ Attributes ]----------
 
 #[Atomic]
 #[RunContext(CommandEntry::Application, 'watched process supervisor')]
@@ -48,10 +39,10 @@ final readonly class RecordRunEventsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('processRunId'), Lock]
+        #[Bind('processRunId'), Lock, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
         private ProcessRunResolver $run,
 
-        #[Many]
+        #[Many, Scoped(SegmentRunResolver::ASSESSMENT_BATCH, runId: 'processRunId')]
         private SegmentRunResolver $runs,
 
         // ----------[ Dependencies ]----------

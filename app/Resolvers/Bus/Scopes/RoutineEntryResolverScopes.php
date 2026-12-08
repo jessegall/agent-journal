@@ -22,10 +22,7 @@ trait RoutineEntryResolverScopes
 
     public const Closure INVERSES_BEFORE = self::scopeInversesBefore(...);
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeOnWriter(InputProxy $input): ClosureScope
+    public static function scopeOnWriter(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->onWriter());
     }

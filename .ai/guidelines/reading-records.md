@@ -165,8 +165,8 @@ A class scope never picks out the record the command is about, and never stands 
 - A value that is not on what the method is handed, such as who is signed in, is named with
   `Bind::inEntry('authentication', 'actor')`.
 - A scope may be given by its class name when it needs no value: `AuthenticatedActor::class`.
-- Scopes stand on the class. Only a property that needs other scopes than its class states a list of its own, which
-  replaces the class's for that property: `#[Scoped([AuthenticatedActor::class])]`, or `#[Scoped]` for none.
+- A property's own `#[Scoped]` adds to its class's scopes. A property that must read outside them says so:
+  `#[Scoped(ChatResolver::ADDRESSED_TO, reset: true)]`.
 - A scope is inherited. A scope on a base class or on an interface holds for every class under it, so a rule that
   every class of a group needs is written once. `ChatCommandHandler` carries `#[Scoped(Chat::class, new InboxScope())]`,
   so every chat handler reads the chat of the inbox its command names, and a chat command names that inbox `inboxId`.
@@ -180,8 +180,7 @@ The scopes to pick from are in `app/Support/Resolver/Scopes`:
 - by who is signed in: `AuthenticatedActor`, `AuthenticatedUser`, `AuthenticatedAgent`, and `ProjectTargetScope` for
   the project a command targets;
 - by a value: `IdScope`, `VersionScope`, `PageScope`, `NameScope`, `StatusScope`, `TypeScope`, `DeletedScope`;
-- `PredicateScope('active')` for a condition of the model; it also takes the condition's values, and a value may be
-  read from what the method is handed: `new PredicateScope('attachedTo', new Bind('actor'))`.
+- a condition of the model by its resolver's constant: `InboxResolver::ATTACHED_TO` (see "Scopes by name").
 - `Active` for records that are active, such as an inbox that is not being removed.
 
 A scope applies a named condition that the model itself declares (a `#[Scope]` method), such as `ownedBy` for
@@ -260,7 +259,7 @@ with methods that take arguments.
 - Put the values in one selection value, such as `ActorChatSelection` (the actor and the words searched).
 - The resolver extends `AbstractResolver`, and its resolver properties and `#[Scoped]` lists read from that
   selection, the way a handler's read from its command: `new AttachedToScope()` reads the selection's `actor`,
-  `new PredicateScope('labelHolding', new Bind('search'))` its words.
+  `ChatResolver::LABEL_HOLDING` its words.
 - Its static `of($selection)` builds it:
   `ResolverFactory::build(self::class, ResolverContext::of(['page' => $selection]))`.
 - The caller reads it: `ActorChatResolver::of($selection)->resolve()`.

@@ -13,19 +13,11 @@ use App\Bus\Attributes\Atomic;
 use App\Bus\Attributes\RunContext;
 use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Access\UserResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
 use Illuminate\Contracts\Hashing\Hasher;
 use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(User::class, new PredicateScope('withEmail', new Bind('email')))]
-
-// ----------[ Attributes ]----------
 
 #[Atomic]
 #[RunContext(CommandEntry::HostControl, 'installation owner')]
@@ -43,7 +35,7 @@ final readonly class EnsureInstallationOwnerHandler extends AccessCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional]
+        #[Optional, Scoped(UserResolver::WITH_EMAIL)]
         private UserResolver $user,
 
         // ----------[ Dependencies ]----------

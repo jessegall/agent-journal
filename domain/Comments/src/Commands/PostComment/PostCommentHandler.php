@@ -21,10 +21,6 @@ use Domain\Comments\Resolvers\Scopes\SubmissionScope;
 use Illuminate\Database\Eloquent\Model;
 use PhpOption\Option;
 
-// ----------[ Scopes ]----------
-
-#[Scoped(Comment::class, SubmissionScope::class)]
-
 /**
  * Submits the comment for its author, anchored to its place when it is about a place in the text. A retry under the
  * same submission key gives the first comment back, and a different comment under that key is refused.
@@ -38,7 +34,7 @@ final readonly class PostCommentHandler extends CommentCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional]
+        #[Optional, Scoped(SubmissionScope::class)]
         private CommentResolver $comment,
 
         // ----------[ Dependencies ]----------

@@ -10,12 +10,7 @@ use App\Resolvers\Projects\ProjectExportAttemptResolver;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Illuminate\Database\Eloquent\Collection;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(ProjectExportAttempt::class, new PredicateScope('openBatch'))]
 
 /**
  * Issues a new export request of the actor, cancelling the requests it still has open.
@@ -29,7 +24,7 @@ final readonly class IssueProjectExportAttemptHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Lock]
+        #[Many, Lock, Scoped(ProjectExportAttemptResolver::OPEN_BATCH)]
         private ProjectExportAttemptResolver $attempts,
 
     ) {}

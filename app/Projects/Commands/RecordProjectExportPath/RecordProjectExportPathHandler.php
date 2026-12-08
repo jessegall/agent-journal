@@ -14,12 +14,6 @@ use App\Resolvers\Projects\Scopes\WaitingCodeScope;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
 
-// ----------[ Scopes ]----------
-
-#[Scoped(ProjectExportAttempt::class, [new WaitingCodeScope('codeDigest')])]
-
-// ----------[ Attributes ]----------
-
 #[RunContext(CommandEntry::FolderReport, 'folder report')]
 
 final readonly class RecordProjectExportPathHandler implements CommandHandler
@@ -31,7 +25,7 @@ final readonly class RecordProjectExportPathHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Lock, Scoped(new WaitingCodeScope('codeDigest'))]
         private ProjectExportAttemptResolver $attempt,
 
     ) {}

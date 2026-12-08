@@ -14,11 +14,7 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(Skill::class, new PredicateScope('visibleIn', SkillRecipient::ENVIRONMENT))]
+use App\Support\Resolver\FixedValue;
 
 final readonly class RetireSkillHandler implements CommandHandler
 {
@@ -30,6 +26,7 @@ final readonly class RetireSkillHandler implements CommandHandler
         // ----------[ Resolvers ]----------
 
         #[Bind('skill'), Lock, Load('currentRevision')]
+        #[Scoped(SkillResolver::VISIBLE_IN, environment: new FixedValue(SkillRecipient::ENVIRONMENT))]
         private SkillResolver $skill,
 
         // ----------[ Dependencies ]----------

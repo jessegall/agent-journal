@@ -12,19 +12,11 @@ use App\Processes\Events\RunChanged;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Tasks\Commands\BindTaskCheck\BindTaskCheckCommand;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskCheck;
 use Domain\Tasks\Resolvers\TaskResolver;
 use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(Task::class, [
-    new PredicateScope('acrossProjects'),
-    new PredicateScope('checkedByProcessRun', new Bind('runId')),
-])]
 
 /**
  * Receives a process run's committed change and, when a segment of it has a current result receipt and the run is a task
@@ -56,7 +48,7 @@ final readonly class BindTaskCheckResult implements Listener
 
         // ----------[ Resolvers ]----------
 
-        #[Optional]
+        #[Optional, Scoped(TaskResolver::ACROSS_PROJECTS, TaskResolver::CHECKED_BY_PROCESS_RUN)]
         private TaskResolver $task,
 
         // ----------[ Dependencies ]----------

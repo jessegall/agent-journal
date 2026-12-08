@@ -9,12 +9,10 @@ use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Bus\Results\AfterCommit;
 use App\Projects\Commands\RequestManagedProjectExport\RequestManagedProjectExportCommand;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\ActorScope;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Domain\Integrations\Exceptions\IntegrationNotConnected;
 use Domain\Integrations\Jobs\CloneGithubRepository;
@@ -27,11 +25,7 @@ use PhpOption\Some;
 
 // ----------[ Scopes ]----------
 
-#[Scoped(GithubImport::class, [
-    new ActorScope('actor'),
-    new PredicateScope('ofRepository', new Bind('repositoryId')),
-    new PredicateScope('newestFirst'),
-])]
+#[Scoped(GithubImport::class, new ActorScope('actor'))]
 
 // ----------[ Attributes ]----------
 
@@ -46,7 +40,7 @@ final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHan
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock]
+        #[Optional, Lock, Scoped(GithubImportResolver::OF_REPOSITORY, GithubImportResolver::NEWEST_FIRST)]
         private GithubImportResolver $import,
 
         // ----------[ Dependencies ]----------

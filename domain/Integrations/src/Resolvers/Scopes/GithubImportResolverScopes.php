@@ -44,10 +44,7 @@ trait GithubImportResolverScopes
 
     public const Closure UPDATED_SINCE = self::scopeUpdatedSince(...);
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeNewestFirst(InputProxy $input): ClosureScope
+    public static function scopeNewestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst());
     }
@@ -76,10 +73,7 @@ trait GithubImportResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, string $credentialDigest) => $query->cloningWith($credentialDigest), $input->credentialDigest);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeAcrossActors(InputProxy $input): ClosureScope
+    public static function scopeAcrossActors(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->acrossActors());
     }
@@ -100,18 +94,12 @@ trait GithubImportResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, ActorReference $actor) => $query->byActor($actor), $input->actor);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeForActor(InputProxy $input): ClosureScope
+    public static function scopeForActor(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->forActor());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeAcrossOwners(InputProxy $input): ClosureScope
+    public static function scopeAcrossOwners(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->acrossOwners());
     }
@@ -132,10 +120,7 @@ trait GithubImportResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdAfter($moment), $input->moment);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeOldestFirst(InputProxy $input): ClosureScope
+    public static function scopeOldestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst());
     }

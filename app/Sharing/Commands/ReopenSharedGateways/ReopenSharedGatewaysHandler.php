@@ -16,14 +16,7 @@ use App\Sharing\Support\GatewayRunHolder;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Illuminate\Support\Collection;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(ShareGatewayConfiguration::class, new PredicateScope('reopenBatch'))]
-
-// ----------[ Attributes ]----------
 
 #[RunContext(CommandEntry::ShareGateway, 'sharing supervisor')]
 
@@ -40,7 +33,7 @@ final readonly class ReopenSharedGatewaysHandler extends SharingCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Lock]
+        #[Many, Lock, Scoped(ShareGatewayConfigurationResolver::REOPEN_BATCH)]
         private ShareGatewayConfigurationResolver $configurations,
 
         // ----------[ Dependencies ]----------

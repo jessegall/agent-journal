@@ -17,12 +17,11 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\AgentScope;
-use App\Support\Resolver\Scopes\PredicateScope;
 use PhpOption\Option;
 
 // ----------[ Scopes ]----------
 
-#[Scoped(AgentSession::class, [new AgentScope('request.agentId'), new PredicateScope('newestFirst')])]
+#[Scoped(AgentSession::class, new AgentScope('request.agentId'))]
 
 // ----------[ Attributes ]----------
 
@@ -42,7 +41,7 @@ final readonly class ResumeAgentHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional]
+        #[Optional, Scoped(AgentSessionResolver::NEWEST_FIRST)]
         private AgentSessionResolver $session,
 
         #[Bind('request.agentId')]

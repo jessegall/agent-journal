@@ -14,10 +14,6 @@ use App\Sharing\Support\Share\ShareScopeFinder;
 use App\Support\Reads\Contracts\ReadMeter;
 use App\Support\Resolver\Attributes\Scoped;
 
-// ----------[ Scopes ]----------
-
-#[Scoped(ShareGatewayConfiguration::class, new GatewayConfigurationScope())]
-
 final readonly class SaveSharePreviewHandler extends SharingCommandHandler
 {
     /**
@@ -27,6 +23,7 @@ final readonly class SaveSharePreviewHandler extends SharingCommandHandler
 
         // ----------[ Resolvers ]----------
 
+        #[Scoped(new GatewayConfigurationScope())]
         private ShareGatewayConfigurationResolver $configuration,
 
         // ----------[ Dependencies ]----------

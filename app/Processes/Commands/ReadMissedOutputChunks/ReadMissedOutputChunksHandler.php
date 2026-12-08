@@ -13,14 +13,7 @@ use App\Resolvers\Processes\SegmentRunResolver;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Illuminate\Database\Eloquent\Collection;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(SegmentRun::class, new PredicateScope('writtenRecently'))]
-
-// ----------[ Attributes ]----------
 
 #[RunContext(CommandEntry::HostControl, 'process catch-up readers')]
 
@@ -36,7 +29,7 @@ final readonly class ReadMissedOutputChunksHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Lock]
+        #[Many, Lock, Scoped(SegmentRunResolver::WRITTEN_RECENTLY)]
         private SegmentRunResolver $runs,
 
         // ----------[ Dependencies ]----------

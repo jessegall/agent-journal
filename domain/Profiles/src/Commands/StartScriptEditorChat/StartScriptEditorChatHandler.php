@@ -19,12 +19,10 @@ use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Data\ProfileBase;
 use App\Sessions\Support\StartProfileKey;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\Profile;
@@ -33,14 +31,6 @@ use Domain\Scripts\Jobs\StopIdleScriptEditor;
 use Domain\Scripts\Models\ScriptEditorBinding;
 use Generator;
 use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(Profile::class, new PredicateScope('withKey', new Bind('profile')))]
-
-#[Scoped(Agent::class, new PredicateScope('editingScript', new Bind('profile.key'), new Bind('actor.id')))]
-
-// ----------[ Attributes ]----------
 
 #[Atomic]
 
@@ -55,9 +45,10 @@ final readonly class StartScriptEditorChatHandler implements CommandHandler
         // ----------[ Resolvers ]----------
 
         #[Optional, Lock, Load('currentScriptEditorBinding')]
+        #[Scoped(AgentResolver::EDITING_SCRIPT, source: 'profile.key', owner: 'actor.id')]
         private AgentResolver $agent,
 
-        #[Lock]
+        #[Lock, Scoped(ProfileResolver::WITH_KEY, key: 'profile')]
         private ProfileResolver $profile,
 
         // ----------[ Dependencies ]----------

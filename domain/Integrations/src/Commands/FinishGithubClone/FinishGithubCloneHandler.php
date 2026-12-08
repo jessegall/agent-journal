@@ -11,18 +11,11 @@ use App\Projects\Commands\ConnectProjectFolder\ConnectProjectFolderCommand;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Domain\Integrations\Exceptions\GithubImportRefused;
 use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Resolvers\GithubImportResolver;
 use Generator;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(GithubImport::class, new PredicateScope('acrossActors'))]
-
-// ----------[ Attributes ]----------
 
 #[Atomic]
 #[RunContext(CommandEntry::DriverWorker, 'repository clone')]
@@ -36,7 +29,7 @@ final readonly class FinishGithubCloneHandler extends IntegrationCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Bind, Lock, Scoped(GithubImportResolver::ACROSS_ACTORS)]
         private GithubImportResolver $import,
 
     ) {}

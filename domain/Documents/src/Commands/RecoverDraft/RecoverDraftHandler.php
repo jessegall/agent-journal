@@ -7,7 +7,6 @@ namespace Domain\Documents\Commands\RecoverDraft;
 use App\Bus\Child;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Commands\WriteDraftText\WriteDraftTextCommand;
@@ -18,9 +17,6 @@ use Domain\Documents\Models\RetainedDraft;
 use Domain\Documents\Resolvers\DocumentResolver;
 use Domain\Documents\Resolvers\RetainedDraftResolver;
 use Generator;
-
-/**
-#[Scoped(RetainedDraft::class, new PredicateScope('forRecovery'))]
 
 /**
  * Opens the document at the checked revision while no one holds it, then writes the retained text in one edit.
@@ -34,7 +30,7 @@ final readonly class RecoverDraftHandler extends DocumentCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind]
+        #[Bind, Scoped(RetainedDraftResolver::FOR_RECOVERY)]
         private RetainedDraftResolver $draft,
 
     ) {}

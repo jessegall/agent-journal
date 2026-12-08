@@ -9,14 +9,9 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Resolvers\GithubImportResolver;
 use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(GithubImport::class, [new PredicateScope('acrossActors')])]
 
 /**
  * Reads the GitHub import a clone belongs to, whoever started it.
@@ -30,7 +25,7 @@ final readonly class ReadGithubClone
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Bind('selection.id'), Lock]
+        #[Optional, Bind('selection.id'), Lock, Scoped(GithubImportResolver::ACROSS_ACTORS)]
         private GithubImportResolver $import,
 
     ) {}

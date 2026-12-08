@@ -10,20 +10,15 @@ use App\Agents\Models\AgentSession;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Models\SessionToken;
 use App\Support\Resolver\AbstractResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
-use App\Support\Resolver\Scopes\PredicateScope;
 use PhpOption\Option;
 
 /**
  * @extends AbstractResolver<AgentSession>
  */
-// ----------[ Scopes ]----------
-
-#[Scoped(AgentSession::class, new PredicateScope('withSessionTokenDigest', new Bind('digest')))]
 final class SessionCredentialResolver extends AbstractResolver
 {
     use RefusesUnusableSessions;
@@ -35,7 +30,7 @@ final class SessionCredentialResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Optional]
+        #[Optional, Scoped(AgentSessionResolver::WITH_SESSION_TOKEN_DIGEST)]
         private readonly AgentSessionResolver $session,
 
     ) {}

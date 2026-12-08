@@ -15,7 +15,8 @@ use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\IdScope;
 
 /**
- * A class whose users are scoped to the one its entry picks, with a second parameter that declares no scope of its own.
+ * A class whose users are scoped to the one its entry picks, with a parameter that resets that scope and one that adds
+ * a scope of its own to it.
  */
 #[Scoped(User::class, [new IdScope('userId')])]
 final readonly class PickedUserReader
@@ -23,13 +24,17 @@ final readonly class PickedUserReader
     /**
      * @param  UserResolver<Collection<int, User>>  $users
      * @param  UserResolver<Collection<int, User>>  $everyUser
+     * @param  UserResolver<Collection<int, User>>  $namedUsers
      */
     public function __construct(
         #[Resolve(Resolve::COLLECTION)]
         private UserResolver $users,
-        #[Scoped]
+        #[Scoped(reset: true)]
         #[Resolve(Resolve::COLLECTION)]
         private UserResolver $everyUser,
+        #[Scoped(UserResolver::BY_NAME)]
+        #[Resolve(Resolve::COLLECTION)]
+        private UserResolver $namedUsers,
     ) {}
 
     /**
@@ -50,5 +55,10 @@ final readonly class PickedUserReader
     public function everyUserCount(): int
     {
         return $this->everyUser->resolve()->count();
+    }
+
+    public function namedUserCount(): int
+    {
+        return $this->namedUsers->resolve()->count();
     }
 }

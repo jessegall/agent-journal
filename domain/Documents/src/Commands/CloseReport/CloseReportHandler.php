@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace Domain\Documents\Commands\CloseReport;
 
 use App\Bus\Attributes\Atomic;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Documents\Commands\AddRecordSettlement\AddRecordSettlementCommand;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Models\Report;
@@ -17,12 +15,6 @@ use Domain\Documents\Resolvers\ReportResolver;
 use Domain\Documents\Support\RecordChangeGuard;
 use Generator;
 use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(Report::class, new PredicateScope('withReference', new Bind('report')))]
-
-// ----------[ Attributes ]----------
 
 #[Atomic]
 
@@ -35,7 +27,7 @@ final readonly class CloseReportHandler extends DocumentCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('lastSettlement')]
+        #[Lock, Load('lastSettlement'), Scoped(ReportResolver::WITH_REFERENCE, reference: 'report')]
         private ReportResolver $report,
 
         // ----------[ Dependencies ]----------

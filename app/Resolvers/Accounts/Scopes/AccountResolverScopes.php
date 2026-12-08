@@ -45,10 +45,7 @@ trait AccountResolverScopes
 
     public const Closure UPDATED_SINCE = self::scopeUpdatedSince(...);
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeByLabel(InputProxy $input): ClosureScope
+    public static function scopeByLabel(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->byLabel());
     }
@@ -93,18 +90,12 @@ trait AccountResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, string $label) => $query->labelled($label), $input->label);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeStartDefault(InputProxy $input): ClosureScope
+    public static function scopeStartDefault(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->startDefault());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeResultOfOuterAttempt(InputProxy $input): ClosureScope
+    public static function scopeResultOfOuterAttempt(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->resultOfOuterAttempt());
     }
@@ -125,18 +116,12 @@ trait AccountResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdAfter($moment), $input->moment);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeOldestFirst(InputProxy $input): ClosureScope
+    public static function scopeOldestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeNewestFirst(InputProxy $input): ClosureScope
+    public static function scopeNewestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst());
     }

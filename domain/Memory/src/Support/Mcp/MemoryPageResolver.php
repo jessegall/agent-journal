@@ -11,7 +11,6 @@ use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use App\Support\Resolver\Scopes\ActorScope;
 use App\Support\Resolver\Scopes\PageScope;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Memory\Dtos\MemoryCard;
 use Domain\Memory\Dtos\MemoryPage;
 use Domain\Memory\Dtos\Support\MemoryPageSelection;
@@ -24,11 +23,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
  */
 // ----------[ Scopes ]----------
 
-#[Scoped(Memory::class, [
-    new ActorScope('owner'),
-    new PredicateScope('byWeightDescendingThenId'),
-    new PageScope('page'),
-])]
+#[Scoped(Memory::class, new ActorScope('owner'))]
 final class MemoryPageResolver extends AbstractResolver
 {
     public const int PER_PAGE = 50;
@@ -40,7 +35,7 @@ final class MemoryPageResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Paged]
+        #[Paged, Scoped(MemoryResolver::BY_WEIGHT_DESCENDING_THEN_ID, new PageScope('page'))]
         private readonly MemoryResolver $memories,
 
     ) {}

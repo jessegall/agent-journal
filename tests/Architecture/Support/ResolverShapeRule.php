@@ -7,7 +7,9 @@ namespace Tests\Architecture\Support;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
+use App\Support\Resolver\Contracts\ClassScope;
 use App\Support\Resolver\Contracts\Resolver;
+use App\Support\Resolver\Contracts\Scope;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\KeyQueryResolver;
 use App\Support\Resolver\Delegates\OneResolver;
@@ -67,7 +69,7 @@ final class ResolverShapeRule
                 'call' => self::callFaults($fact, $typed),
                 'thrown' => self::thrownFaults($fact, $facts),
                 'static' => self::staticFaults($fact),
-                'namedClassScope' => ["shape 15: #[Scoped({$fact['scope']})] above {$fact['class']} narrows what one class reads: put it on the property"],
+                'namedClassScope' => self::classScopeFaults($fact),
                 'scope' => self::scopeFaults($fact),
                 'method' => self::definitionFaults($fact),
                 default => [],
@@ -154,6 +156,28 @@ final class ResolverShapeRule
         }
 
         return $faults;
+    }
+
+    /**
+     * Shape 15: above a class that is not abstract only a ClassScope stands; any other scope narrows what one class
+     * reads and stands on the property that reads it.
+     *
+     * @param  array<string, mixed>  $fact
+     * @return list<string>
+     */
+    private static function classScopeFaults(array $fact): array
+    {
+        $scope = (string) $fact['scope'];
+        $isConstant = str_contains($scope, '::');
+        $isPropertyScope = is_a($scope, Scope::class, true) && ! is_a($scope, ClassScope::class, true);
+
+        if (! $isConstant && ! $isPropertyScope) {
+            return [];
+        }
+
+        $short = class_basename($scope);
+
+        return ["shape 15: #[Scoped({$short})] above {$fact['class']} is no ClassScope: put it on the property"];
     }
 
     /**

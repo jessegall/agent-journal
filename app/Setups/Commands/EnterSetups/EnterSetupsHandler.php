@@ -13,12 +13,7 @@ use App\Setups\SetupCatalogue;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\ActorScope;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Illuminate\Support\Collection;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(SetupRun::class, new PredicateScope('openInSetupOrder'))]
 
 /**
  * Offers the actor every setup it has no run of yet, then answers its open runs in setup order.
@@ -33,7 +28,7 @@ final readonly class EnterSetupsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many]
+        #[Many, Scoped(SetupRunResolver::OPEN_IN_SETUP_ORDER)]
         private SetupRunResolver $runs,
 
         #[Many, Scoped([new ActorScope('actor')])]

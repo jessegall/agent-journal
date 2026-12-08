@@ -13,7 +13,6 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\ActorScope;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Carbon\CarbonImmutable;
 use PhpOption\None;
 use PhpOption\Option;
@@ -22,8 +21,6 @@ use PhpOption\Some;
 // ----------[ Scopes ]----------
 
 #[Scoped(ProcessRun::class, new ActorScope('actor'))]
-
-#[Scoped(ProcessRun::class, [new PredicateScope('acrossActors'), new PredicateScope('acrossProjects')])]
 
 /**
  * Under the run's lock: a run already numbered answers its number again, a run that ended first answers none, and
@@ -38,7 +35,7 @@ final readonly class MoveOutputHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Bind, Lock, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
         private ProcessRunResolver $run,
 
     ) {}

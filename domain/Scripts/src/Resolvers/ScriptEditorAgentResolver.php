@@ -13,18 +13,10 @@ use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Scripts\Dtos\Support\EditorSource;
 use PhpOption\Option;
 
 /** @extends AbstractResolver<Option<Agent>> */
-// ----------[ Scopes ]----------
-
-#[Scoped(Agent::class, new PredicateScope(
-    'editingScript',
-    new Bind('key', 'selection'),
-    new Bind('ownerId', 'selection'),
-))]
 final class ScriptEditorAgentResolver extends AbstractResolver
 {
     /**
@@ -35,6 +27,7 @@ final class ScriptEditorAgentResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Optional, Load('currentScriptEditorBinding')]
+        #[Scoped(AgentResolver::EDITING_SCRIPT, source: new Bind('key', 'selection'), owner: new Bind('ownerId', 'selection'))]
         private readonly AgentResolver $agent,
 
     ) {}

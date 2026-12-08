@@ -17,7 +17,6 @@ use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Commands\OpenProcessCard\OpenProcessCardCommand;
 use Domain\Chat\Commands\PresentProcessCard\PresentProcessCardCommand;
@@ -26,12 +25,6 @@ use Domain\Chat\Models\ProcessCard;
 use Domain\Chat\Resolvers\ProcessCardResolver;
 use Generator;
 use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(ProcessRun::class, [new PredicateScope('acrossActors'), new PredicateScope('acrossProjects')])]
-
-// ----------[ Attributes ]----------
 
 #[InCommandTransaction]
 
@@ -50,7 +43,7 @@ final readonly class PresentProcessCard implements TransactionResultListener
         #[Optional, Bind('runId')]
         private ProcessCardResolver $card,
 
-        #[Bind]
+        #[Bind, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
         private ProcessRunResolver $run,
 
     ) {}

@@ -15,13 +15,8 @@ use App\Sessions\Events\StopHoldReleased;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
 use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(AgentSession::class, new PredicateScope('liveForAgent', new Bind('agentId')))]
 
 final readonly class ReleaseStopHoldHandler implements CommandHandler
 {
@@ -36,7 +31,7 @@ final readonly class ReleaseStopHoldHandler implements CommandHandler
         #[Bind]
         private AgentResolver $agent,
 
-        #[Optional]
+        #[Optional, Scoped(AgentSessionResolver::LIVE_FOR_AGENT)]
         private AgentSessionResolver $session,
 
     ) {}

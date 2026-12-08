@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Models\Support\JournalBuilder;
 use App\Support\Reflection\Reflector;
+use App\Support\Resolver\Contracts\ClassScope;
 use App\Support\Resolver\Contracts\SourcedScope;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\Scopes\Concerns\RestrictsBySourceValue;
@@ -15,7 +16,7 @@ use App\Support\Resolver\Scopes\Concerns\RestrictsBySourceValue;
 /**
  * Keeps the records of the actor its source gives, through the model's ownedBy predicate.
  */
-readonly class ActorScope implements SourcedScope
+readonly class ActorScope implements ClassScope, SourcedScope
 {
     use RestrictsBySourceValue;
 

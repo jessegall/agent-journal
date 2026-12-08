@@ -9,18 +9,10 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskCheck;
 use Domain\Tasks\Resolvers\TaskResolver;
 use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(Task::class, [
-    new PredicateScope('acrossProjects'),
-    new PredicateScope('checkedByProcessRun', new Bind('runId', 'result')),
-])]
 
 /**
  * Reads the check of a published result through its locked task.
@@ -35,6 +27,7 @@ final readonly class TaskForResult
         // ----------[ Resolvers ]----------
 
         #[Optional, Lock]
+        #[Scoped(TaskResolver::ACROSS_PROJECTS, TaskResolver::CHECKED_BY_PROCESS_RUN, runId: new Bind('runId', 'result'))]
         private TaskResolver $task,
 
     ) {}

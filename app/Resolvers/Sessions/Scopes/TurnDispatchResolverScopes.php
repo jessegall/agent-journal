@@ -39,26 +39,17 @@ trait TurnDispatchResolverScopes
 
     public const Closure UPDATED_SINCE = self::scopeUpdatedSince(...);
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeNextDue(InputProxy $input): ClosureScope
+    public static function scopeNextDue(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->nextDue());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeDue(InputProxy $input): ClosureScope
+    public static function scopeDue(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->due());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeOldestDueFirst(InputProxy $input): ClosureScope
+    public static function scopeOldestDueFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->oldestDueFirst());
     }
@@ -71,10 +62,7 @@ trait TurnDispatchResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, string $claim) => $query->heldBy($claim), $input->claim);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeClaimed(InputProxy $input): ClosureScope
+    public static function scopeClaimed(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->claimed());
     }
@@ -103,18 +91,12 @@ trait TurnDispatchResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdAfter($moment), $input->moment);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeOldestFirst(InputProxy $input): ClosureScope
+    public static function scopeOldestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeNewestFirst(InputProxy $input): ClosureScope
+    public static function scopeNewestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst());
     }

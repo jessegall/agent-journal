@@ -7,13 +7,7 @@ namespace App\Sessions\Commands\CertifyStopCheck;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Sessions\StopCheckResolver;
 use App\Sessions\Models\StopCheck;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(StopCheck::class, new PredicateScope('ofStopInAnySession', new Bind('stop')))]
 
 final readonly class CertifyStopCheckHandler implements CommandHandler
 {
@@ -24,6 +18,7 @@ final readonly class CertifyStopCheckHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
+        #[Scoped(StopCheckResolver::OF_STOP_IN_ANY_SESSION)]
         private StopCheckResolver $check,
 
     ) {}

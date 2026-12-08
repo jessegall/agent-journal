@@ -7,11 +7,9 @@ namespace Domain\Profiles\Commands\SaveScriptRevision;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Profiles\Commands\OpenProfileDrafts\OpenProfileDraftsCommand;
 use Domain\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
 use Domain\Profiles\Models\Profile;
@@ -20,14 +18,6 @@ use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Profiles\Resolvers\Scopes\ProfileDraftScope;
 use Generator;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(ProfileDraft::class, new ProfileDraftScope())]
-
-#[Scoped(Profile::class, new PredicateScope('scriptsEditableBy', new Bind('profile'), new Bind('actor')))]
-
-// ----------[ Attributes ]----------
 
 #[Atomic]
 
@@ -44,10 +34,10 @@ final readonly class SaveScriptRevisionHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Lock, Scoped(ProfileResolver::SCRIPTS_EDITABLE_BY, key: 'profile')]
         private ProfileResolver $profile,
 
-        #[Lock, Load('currentRevision')]
+        #[Lock, Load('currentRevision'), Scoped(new ProfileDraftScope())]
         private ProfileDraftResolver $draft,
 
     ) {}

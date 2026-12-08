@@ -14,14 +14,7 @@ use App\Sharing\Support\ShareExpiry;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Illuminate\Database\Eloquent\Collection;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(Share::class, new PredicateScope('expiryBatch'))]
-
-// ----------[ Attributes ]----------
 
 #[RunContext(CommandEntry::ShareGateway, 'sharing supervisor')]
 
@@ -37,7 +30,7 @@ final readonly class ExpireSharesHandler extends SharingCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Lock]
+        #[Many, Lock, Scoped(ShareResolver::EXPIRY_BATCH)]
         private ShareResolver $shares,
 
         // ----------[ Dependencies ]----------

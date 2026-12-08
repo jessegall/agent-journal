@@ -9,19 +9,11 @@ use App\Bus\Contracts\CommandHandler;
 use App\Processes\Commands\MarkProcessRunStale\MarkProcessRunStaleCommand;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
 use Illuminate\Database\Eloquent\Collection;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(ProcessRun::class, new PredicateScope('unfinishedInProject', new Bind('projectId')))]
-
-// ----------[ Attributes ]----------
 
 #[Atomic]
 
@@ -37,7 +29,7 @@ final readonly class MarkRunsStaleHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Lock]
+        #[Many, Lock, Scoped(ProcessRunResolver::UNFINISHED_IN_PROJECT)]
         private ProcessRunResolver $runs,
 
     ) {}

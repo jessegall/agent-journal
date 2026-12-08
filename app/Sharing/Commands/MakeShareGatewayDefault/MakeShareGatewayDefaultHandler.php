@@ -16,15 +16,8 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
 use Illuminate\Support\Collection;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(ShareGatewayConfiguration::class, new PredicateScope('enabled'))]
-
-// ----------[ Attributes ]----------
 
 #[Atomic]
 
@@ -45,10 +38,10 @@ final readonly class MakeShareGatewayDefaultHandler extends SharingCommandHandle
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Bind, Lock, Scoped(ShareGatewayConfigurationResolver::ENABLED)]
         private ShareGatewayConfigurationResolver $configuration,
 
-        #[Many, Lock, Scoped([new PredicateScope('defaultOtherThan', new Bind('configurationId'))])]
+        #[Many, Lock, Scoped(ShareGatewayConfigurationResolver::DEFAULT_OTHER_THAN)]
         private ShareGatewayConfigurationResolver $previousDefaults,
 
     ) {}

@@ -5,24 +5,15 @@ declare(strict_types=1);
 namespace Domain\Tasks\Commands\AbandonTaskDependency;
 
 use App\Projects\Exceptions\ModelMissing;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Enums\TaskStartWaitEnd;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskStartWait;
 use Domain\Tasks\Resolvers\TaskResolver;
 use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(Task::class, [
-    new PredicateScope('acrossProjects'),
-    new PredicateScope('hasStartWait', new Bind('waitId'), new Bind('actor')),
-])]
 
 final readonly class AbandonTaskDependencyHandler extends TaskCommandHandler
 {
@@ -33,7 +24,7 @@ final readonly class AbandonTaskDependencyHandler extends TaskCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock]
+        #[Optional, Lock, Scoped(TaskResolver::ACROSS_PROJECTS, TaskResolver::HAS_START_WAIT)]
         private TaskResolver $task,
 
     ) {}

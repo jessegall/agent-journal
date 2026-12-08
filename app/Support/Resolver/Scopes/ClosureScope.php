@@ -18,16 +18,18 @@ use PhpOption\Option;
 final readonly class ClosureScope implements Scope
 {
     /**
-     * @var list<Bind>
+     * The values the narrowing takes, each a bind read from what the method is handed or a value as it is.
+     *
+     * @var list<mixed>
      */
-    private array $binds;
+    private array $values;
 
     /**
      * @param  Closure(JournalBuilder<*>, mixed...): mixed  $narrowing
      */
-    public function __construct(private Closure $narrowing, Bind ...$binds)
+    public function __construct(private Closure $narrowing, mixed ...$values)
     {
-        $this->binds = array_values($binds);
+        $this->values = array_values($values);
     }
 
     public function predicate(): string
@@ -39,10 +41,12 @@ final readonly class ClosureScope implements Scope
     {
         $values = [];
 
-        foreach ($this->binds as $bind) {
-            $value = $context->value($bind);
+        foreach ($this->values as $given) {
+            $value = self::valueOf($given, $context);
 
-            if ($value instanceof Option && $value->isEmpty()) {
+            $isEmptyOption = $value instanceof Option && $value->isEmpty();
+
+            if ($isEmptyOption) {
                 return;
             }
 
@@ -50,5 +54,19 @@ final readonly class ClosureScope implements Scope
         }
 
         ($this->narrowing)($query, ...$values);
+    }
+
+    /**
+     * The value as the narrowing takes it: a bind read from what the method is handed, else the value as given.
+     */
+    private static function valueOf(mixed $given, ResolverContext $context): mixed
+    {
+        $isBind = $given instanceof Bind;
+
+        if ($isBind) {
+            return $context->value($given);
+        }
+
+        return $given;
     }
 }

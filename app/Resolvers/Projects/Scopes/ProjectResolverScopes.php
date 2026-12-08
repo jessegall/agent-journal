@@ -45,10 +45,7 @@ trait ProjectResolverScopes
 
     public const Closure UPDATED_SINCE = self::scopeUpdatedSince(...);
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeWithLinkedFolder(InputProxy $input): ClosureScope
+    public static function scopeWithLinkedFolder(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->withLinkedFolder());
     }
@@ -61,26 +58,17 @@ trait ProjectResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, string $digest) => $query->holdingLinkedFolderKey($digest), $input->digest);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeWithoutRemovedFolder(InputProxy $input): ClosureScope
+    public static function scopeWithoutRemovedFolder(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->withoutRemovedFolder());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeInLabelOrder(InputProxy $input): ClosureScope
+    public static function scopeInLabelOrder(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->inLabelOrder());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeListed(InputProxy $input): ClosureScope
+    public static function scopeListed(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->listed());
     }
@@ -101,10 +89,7 @@ trait ProjectResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, string $folderName) => $query->withFolderName($folderName), $input->folderName);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeInIdOrder(InputProxy $input): ClosureScope
+    public static function scopeInIdOrder(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->inIdOrder());
     }
@@ -133,18 +118,12 @@ trait ProjectResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdAfter($moment), $input->moment);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeOldestFirst(InputProxy $input): ClosureScope
+    public static function scopeOldestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeNewestFirst(InputProxy $input): ClosureScope
+    public static function scopeNewestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst());
     }

@@ -24,12 +24,6 @@ use Domain\Scripts\Support\ScriptExampleLibrary;
 use Generator;
 use Illuminate\Support\Str;
 
-// ----------[ Scopes ]----------
-
-#[Scoped(ProfileDraft::class, new ProfileDraftScope())]
-
-// ----------[ Attributes ]----------
-
 #[Atomic]
 
 final readonly class LoadScriptTemplateHandler implements CommandHandler
@@ -41,7 +35,7 @@ final readonly class LoadScriptTemplateHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('currentRevision')]
+        #[Lock, Load('currentRevision'), Scoped(new ProfileDraftScope())]
         private ProfileDraftResolver $draft,
 
         // ----------[ Dependencies ]----------

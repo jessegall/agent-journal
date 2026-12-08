@@ -79,14 +79,24 @@ final readonly class ClassScopeDeclaration
             return $scopes;
         }
 
-        $scope = self::readsMany($parameter)
-            ? $bound->get()->listScopeFor($parameter->name())
-            : $bound->get()->scopeFor($parameter->name());
+        $scope = self::bindScopeOf($parameter, $bound->get());
 
         return [
             ...$scopes,
             $scope,
         ];
+    }
+
+    /**
+     * The scope of a parameter's #[Bind]: by the list of ids for a collection, else by the one id.
+     */
+    private static function bindScopeOf(ReflectedParameter $parameter, Bind $bind): Scope
+    {
+        if (self::readsMany($parameter)) {
+            return $bind->listScopeFor($parameter->name());
+        }
+
+        return $bind->scopeFor($parameter->name());
     }
 
     /**
@@ -118,27 +128,71 @@ final readonly class ClassScopeDeclaration
     }
 
     /**
-     * The parameter's own scopes when it declares them, else those the class declares for the target's model, and
-     * with them the scope that loads what its #[Load] names.
+     * The scopes the class declares for the target's model unless the parameter's #[Scoped] resets them, the parameter's own on
+     * top of them, and the scope that loads what its #[Load] names.
      *
      * @param  class-string<ModelResolver<mixed, Model>>  $target
      * @return list<Scope | class-string<Scope>>
      */
     private function declaredScopesFor(ReflectedParameter $parameter, string $target): array
     {
+        $declarations = [...$parameter->attributes(Scoped::class)];
+        $classScopes = $this->classScopesUnlessReset($declarations, $target);
+        $parameterScopes = $this->parameterScopesOf($declarations, $target);
         $loading = self::loadScopesFor($parameter, $target);
 
-        foreach ($parameter->attributes(Scoped::class)->first() as $scoped) {
-            return [
-                ...$scoped->scopesOf($target::modelClass(), $this->input),
-                ...$loading,
-            ];
-        }
-
         return [
-            ...$this->classScopesFor($target),
+            ...$classScopes,
+            ...$parameterScopes,
             ...$loading,
         ];
+    }
+
+    /**
+     * The scopes the class declares for the target's model, none when a parameter's #[Scoped] resets them.
+     *
+     * @param  list<Scoped>  $declarations
+     * @param  class-string<ModelResolver<mixed, Model>>  $target
+     * @return list<Scope | class-string<Scope>>
+     */
+    private function classScopesUnlessReset(array $declarations, string $target): array
+    {
+        foreach ($declarations as $declaration) {
+            if ($declaration->resets()) {
+                return [];
+            }
+        }
+
+        return $this->classScopesFor($target);
+    }
+
+    /**
+     * The scopes a parameter's own #[Scoped] declare for the target's model.
+     *
+     * @param  list<Scoped>  $declarations
+     * @param  class-string<ModelResolver<mixed, Model>>  $target
+     * @return list<Scope | class-string<Scope>>
+     */
+    private function parameterScopesOf(array $declarations, string $target): array
+    {
+        $scopes = [];
+
+        foreach ($declarations as $declaration) {
+            array_push($scopes, ...$this->scopesOf($declaration, $target));
+        }
+
+        return $scopes;
+    }
+
+    /**
+     * The scopes one #[Scoped] declares for the target's model, its generated ones built for the handler's input.
+     *
+     * @param  class-string<ModelResolver<mixed, Model>>  $target
+     * @return list<Scope | class-string<Scope>>
+     */
+    private function scopesOf(Scoped $scoped, string $target): array
+    {
+        return $scoped->scopesOf($target::modelClass(), $this->input);
     }
 
     /**
@@ -153,7 +207,7 @@ final readonly class ClassScopeDeclaration
 
         foreach ($this->declarations as $declaration) {
             if ($declaration->appliesTo($target::modelClass())) {
-                array_push($scopes, ...$declaration->scopesOf($target::modelClass(), $this->input));
+                array_push($scopes, ...$this->scopesOf($declaration, $target));
             }
         }
 

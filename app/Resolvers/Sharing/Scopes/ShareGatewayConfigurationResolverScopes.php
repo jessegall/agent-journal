@@ -65,18 +65,12 @@ trait ShareGatewayConfigurationResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, string $configurationId) => $query->defaultOtherThan($configurationId), $input->configurationId);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeEnabled(InputProxy $input): ClosureScope
+    public static function scopeEnabled(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->enabled());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeReopenBatch(InputProxy $input): ClosureScope
+    public static function scopeReopenBatch(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->reopenBatch());
     }
@@ -89,26 +83,17 @@ trait ShareGatewayConfigurationResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, string $gatewayKey) => $query->forGateway($gatewayKey), $input->gatewayKey);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeMarkedDefault(InputProxy $input): ClosureScope
+    public static function scopeMarkedDefault(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->markedDefault());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeOldestFirst(InputProxy $input): ClosureScope
+    public static function scopeOldestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeNewestFirst(InputProxy $input): ClosureScope
+    public static function scopeNewestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst());
     }

@@ -52,26 +52,17 @@ trait ProjectFolderResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, array $ids) => $query->forProjects($ids), $input->ids);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeRemovedProjectIds(InputProxy $input): ClosureScope
+    public static function scopeRemovedProjectIds(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->removedProjectIds());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeAllowingWorktrees(InputProxy $input): ClosureScope
+    public static function scopeAllowingWorktrees(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->allowingWorktrees());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeReady(InputProxy $input): ClosureScope
+    public static function scopeReady(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->ready());
     }
@@ -124,18 +115,12 @@ trait ProjectFolderResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdAfter($moment), $input->moment);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeOldestFirst(InputProxy $input): ClosureScope
+    public static function scopeOldestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeNewestFirst(InputProxy $input): ClosureScope
+    public static function scopeNewestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst());
     }

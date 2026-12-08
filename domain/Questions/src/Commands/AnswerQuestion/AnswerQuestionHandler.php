@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace Domain\Questions\Commands\AnswerQuestion;
 
 use App\Bus\Attributes\Atomic;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Questions\Commands\RecordQuestionAnswerNotice\RecordQuestionAnswerNoticeCommand;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
@@ -17,12 +15,6 @@ use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Resolvers\QuestionResolver;
 use Generator;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(Question::class, new PredicateScope('inInboxOf', new Bind('actor')))]
-
-// ----------[ Attributes ]----------
 
 #[Atomic]
 
@@ -39,7 +31,7 @@ final readonly class AnswerQuestionHandler extends QuestionCommandHandler implem
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Lock, Scoped(QuestionResolver::IN_INBOX_OF, member: 'actor')]
         private QuestionResolver $question,
 
         // ----------[ Dependencies ]----------

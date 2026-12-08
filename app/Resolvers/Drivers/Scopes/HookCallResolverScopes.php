@@ -46,10 +46,7 @@ trait HookCallResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, string $hookId) => $query->forHookId($hookId), $input->hookId);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeAcrossEveryAgent(InputProxy $input): ClosureScope
+    public static function scopeAcrossEveryAgent(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->acrossEveryAgent());
     }
@@ -94,18 +91,12 @@ trait HookCallResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdAfter($moment), $input->moment);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeOldestFirst(InputProxy $input): ClosureScope
+    public static function scopeOldestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeNewestFirst(InputProxy $input): ClosureScope
+    public static function scopeNewestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst());
     }

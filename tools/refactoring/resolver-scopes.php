@@ -23,10 +23,9 @@ use Tools\Refactoring\RefactoringTool;
 use Tools\Refactoring\SourceEdit;
 
 /**
- * Writes for each model resolver a trait of its model's scopes by name: for every #[Scope] method of the model a
- * static scopeX(InputProxy $input) building a ClosureScope that binds each value by its parameter's name, and a
- * constant X naming it as a first-class callable, so #[Scoped(InboxResolver::ATTACHED_TO)] reads it. The resolver
- * uses the trait.
+ * Writes each model resolver's trait of scopes by name: per #[Scope] method of its model a static scopeX building a
+ * ClosureScope that binds each value by its parameter's name, and a constant X naming it, so that
+ * #[Scoped(InboxResolver::ATTACHED_TO)] reads it.
  *
  *   php tools/refactoring/resolver-scopes.php [--apply] app domain
  */
@@ -288,15 +287,21 @@ final class ResolverScopeWriter extends RefactoringTool
         $closure = new Expr\ArrowFunction(['static' => true, 'params' => $parameters, 'expr' => $call]);
         $binds = array_map(self::bindOf(...), $values);
         $scopeClass = $this->nameFor(ClosureScope::class);
-        $proxy = $this->nameFor(InputProxy::class);
 
-        return $this->factory->method(self::methodNameOf($scope))
+        $method = $this->factory->method(self::methodNameOf($scope))
             ->makePublic()
             ->makeStatic()
-            ->addParam($this->factory->param('input')->setType($proxy))
             ->setReturnType($scopeClass)
+            ->addStmt(new Stmt\Return_(new Expr\New_($scopeClass, [new Node\Arg($closure), ...$binds])));
+
+        if ($values === []) {
+            return $method->getNode();
+        }
+
+        $proxy = $this->nameFor(InputProxy::class);
+
+        return $method->addParam($this->factory->param('input')->setType($proxy))
             ->setDocComment(new Doc('/**'."\n".' * @param  InputProxy<object>  $input'."\n".' */'))
-            ->addStmt(new Stmt\Return_(new Expr\New_($scopeClass, [new Node\Arg($closure), ...$binds])))
             ->getNode();
     }
 

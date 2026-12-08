@@ -13,13 +13,11 @@ use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
 use App\Inboxes\Models\Inbox;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Jobs\FinishChatRemoval;
 use Domain\Chat\Models\Chat;
@@ -30,9 +28,7 @@ use Illuminate\Support\Collection;
 
 // ----------[ Scopes ]----------
 
-#[Scoped(Chat::class, [new PredicateScope('conversations'), new AttachedToScope()])]
-
-#[Scoped(Agent::class, new PredicateScope('activeMemberOfInbox', new Bind('inboxId')))]
+#[Scoped(Chat::class, new AttachedToScope())]
 
 // ----------[ Attributes ]----------
 
@@ -52,10 +48,10 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('inbox')]
+        #[Lock, Load('inbox'), Scoped(ChatResolver::CONVERSATIONS)]
         private ChatResolver $chat,
 
-        #[Many, Lock]
+        #[Many, Lock, Scoped(AgentResolver::ACTIVE_MEMBER_OF_INBOX)]
         private AgentResolver $agents,
 
         #[Resolver]

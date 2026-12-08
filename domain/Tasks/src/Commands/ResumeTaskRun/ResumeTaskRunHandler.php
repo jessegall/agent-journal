@@ -7,10 +7,8 @@ namespace Domain\Tasks\Commands\ResumeTaskRun;
 use App\Bus\Attributes\Atomic;
 use App\Projects\Exceptions\ModelMissing;
 use App\States\Contracts\Work\CallerStackTargetReader;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Commands\TakeTask\TakeTaskCommand;
 use Domain\Tasks\Enums\TaskStatus;
@@ -23,12 +21,6 @@ use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Resolvers\TaskResolver;
 use Generator;
 
-// ----------[ Scopes ]----------
-
-#[Scoped(Task::class, new PredicateScope('hasRun', new Bind('runId')))]
-
-// ----------[ Attributes ]----------
-
 #[Atomic]
 
 final readonly class ResumeTaskRunHandler extends TaskCommandHandler
@@ -40,7 +32,7 @@ final readonly class ResumeTaskRunHandler extends TaskCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Lock, Scoped(TaskResolver::HAS_RUN)]
         private TaskResolver $task,
 
         // ----------[ Dependencies ]----------

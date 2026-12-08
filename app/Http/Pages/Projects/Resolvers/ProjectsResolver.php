@@ -10,7 +10,6 @@ use App\Projects\Models\Project;
 use App\Resolvers\Projects\ProjectResolver;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Illuminate\Container\Attributes\Scoped as ContainerScoped;
 use Illuminate\Support\Collection;
 
@@ -19,12 +18,6 @@ use Illuminate\Support\Collection;
  *
  * @extends PageDataResolver<list<ProjectData>>
  */
-// ----------[ Scopes ]----------
-
-#[Scoped(Project::class, new PredicateScope('listed'))]
-
-// ----------[ Attributes ]----------
-
 #[ContainerScoped]
 final class ProjectsResolver extends PageDataResolver
 {
@@ -35,7 +28,7 @@ final class ProjectsResolver extends PageDataResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many]
+        #[Many, Scoped(ProjectResolver::LISTED)]
         private readonly ProjectResolver $projects,
 
     ) {}

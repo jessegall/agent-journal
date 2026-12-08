@@ -14,10 +14,6 @@ use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Profiles\Resolvers\Scopes\ProfileScope;
 
-// ----------[ Scopes ]----------
-
-#[Scoped(Profile::class, new ProfileScope())]
-
 final readonly class SetProfileSkillAccessHandler implements CommandHandler
 {
     /**
@@ -27,7 +23,7 @@ final readonly class SetProfileSkillAccessHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Lock, Scoped(new ProfileScope())]
         private ProfileResolver $profile,
 
         // ----------[ Dependencies ]----------

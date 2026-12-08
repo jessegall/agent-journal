@@ -20,12 +20,6 @@ use Domain\Problems\Resolvers\Scopes\ProblemSubjectScope;
 use Domain\Problems\Support\InstallationProblemScanner;
 use PhpOption\Option;
 
-// ----------[ Scopes ]----------
-
-#[Scoped(Problem::class, [new ProblemSubjectScope()])]
-
-// ----------[ Attributes ]----------
-
 #[RunContext(CommandEntry::EngineCleanup, 'problem scan')]
 
 /**
@@ -42,7 +36,7 @@ final readonly class ReconcileProblemHandler extends ProblemCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock]
+        #[Optional, Lock, Scoped(new ProblemSubjectScope())]
         private ProblemResolver $problem,
 
         // ----------[ Dependencies ]----------

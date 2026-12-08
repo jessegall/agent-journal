@@ -24,14 +24,13 @@ use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\AgentScope;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Carbon\CarbonImmutable;
 use Generator;
 use Illuminate\Support\Collection;
 
 // ----------[ Scopes ]----------
 
-#[Scoped(AgentSession::class, [new AgentScope(), new PredicateScope('withSessionToken')])]
+#[Scoped(AgentSession::class, new AgentScope())]
 
 // ----------[ Attributes ]----------
 
@@ -51,7 +50,7 @@ final readonly class RetireAgentHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Lock, Load('switch')]
+        #[Many, Lock, Load('switch'), Scoped(AgentSessionResolver::WITH_SESSION_TOKEN)]
         private AgentSessionResolver $sessions,
 
         #[Bind, Lock]

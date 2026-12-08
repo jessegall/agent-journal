@@ -8,18 +8,26 @@ use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Contracts\Scope;
 use App\Support\Resolver\Exceptions\ResolverInjectionRefused;
 use App\Support\Resolver\InputProxy;
+use App\Support\Resolver\ScopedArgumentList;
 use Attribute;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * The scopes a class's resolvers read inside. On the class it names what is scoped (a model, a list of models or an
- * interface) and then the scopes; on one parameter it names only the scopes that replace the class's, or none.
+ * The scopes a class's resolvers read inside. Above a class it may first name what is scoped (a model, a list of
+ * models or an interface); on a parameter it adds scopes to the class's, or with reset: true replaces them.
  */
 #[Attribute(Attribute::TARGET_CLASS | Attribute::TARGET_PARAMETER | Attribute::IS_REPEATABLE)]
 final readonly class Scoped
 {
     /**
+     * Whether a parameter reads without the scopes its class declares.
+     */
+    private bool $resets;
+
+    /**
+     * The models named first, whose resolvers the declared scopes cover; none on a parameter.
+     *
      * @var list<class-string>
      */
     private array $models;
@@ -35,56 +43,29 @@ final readonly class Scoped
      *
      * @var list<Closure(InputProxy<object>): Scope>
      */
-    private array $named;
+    private array $generated;
 
     /**
-     * The path a name reads instead of itself, given as named arguments: actor: 'request.owner'.
+     * By name what a value of a generated scope reads instead: a path (actor: 'request.owner'), a bind, or a value.
      *
-     * @var array<string, string>
+     * @var array<string, mixed>
      */
     private array $paths;
 
-    /**
-     * @param  class-string | list<class-string> | list<Scope | class-string<Scope>> | Closure  $modelsOrScopes  what is
-     *                                                                                                           scoped when scopes follow, else the scopes, or a generated scope
-     * @param  Scope | class-string<Scope> | list<Scope | class-string<Scope>> | Closure  $scopes
-     * @param  Closure | string  ...$more  further generated scopes, and by name the path a name reads instead
-     */
-    public function __construct(
-        string|array|Closure $modelsOrScopes = [],
-        Scope|string|array|Closure $scopes = [],
-        Closure|string ...$more,
-    ) {
-        $given = [$modelsOrScopes, $scopes, ...array_values($more)];
-        $this->named = array_values(array_filter($given, self::isClosure(...)));
+    public function __construct(mixed ...$given)
+    {
+        $arguments = new ScopedArgumentList($given);
 
-        $this->paths = array_filter($more, is_string(...));
-
-        if ($modelsOrScopes instanceof Closure) {
-            $this->models = array_map(self::modelOf(...), $this->named);
-            $this->scopes = [];
-
-            return;
-        }
-
-        $given = is_array($scopes) ? $scopes : [$scopes];
-
-        if ($this->hasEmptyScopes($modelsOrScopes, $given)) {
-            /** @var list<Scope | class-string<Scope>> $modelsOrScopes */
-            $this->models = [];
-            $this->scopes = $modelsOrScopes;
-
-            return;
-        }
-
-        /** @var class-string | list<class-string> $modelsOrScopes */
-        $this->models = is_array($modelsOrScopes) ? $modelsOrScopes : [$modelsOrScopes];
-        $this->scopes = $given;
+        $this->resets = $arguments->resets();
+        $this->models = $arguments->models();
+        $this->scopes = $arguments->scopes();
+        $this->generated = $arguments->generatedScopes();
+        $this->paths = $arguments->paths();
     }
 
     /**
-     * The scopes for resolvers of the model: the declared ones, or the generated ones of that model built for the
-     * class the handler is handed.
+     * The scopes for resolvers of the model: the declared ones when they cover the model, and the generated ones of
+     * that model built for the class the handler is handed.
      *
      * @param  class-string<Model>  $model
      * @param  class-string|''  $input
@@ -92,15 +73,13 @@ final readonly class Scoped
      */
     public function scopesOf(string $model, string $input): array
     {
-        if ($this->named === []) {
-            return $this->scopes;
-        }
-
+        $scopes = $this->coversDeclared($model) ? $this->scopes : [];
         $proxy = new InputProxy($input, $this->paths);
-        $scopes = [];
 
-        foreach ($this->named as $build) {
-            if (self::modelOf($build) === $model) {
+        foreach ($this->generated as $build) {
+            $isOfModel = self::modelOf($build) === $model;
+
+            if ($isOfModel) {
                 $scopes[] = $build($proxy);
             }
         }
@@ -108,9 +87,32 @@ final readonly class Scoped
         return $scopes;
     }
 
-    private static function isClosure(mixed $value): bool
+    /**
+     * Whether the declaration scopes resolvers of the model: it names the model, an interface or parent of it, or
+     * holds a generated scope of it.
+     *
+     * @param  class-string<Model>  $model
+     */
+    public function appliesTo(string $model): bool
     {
-        return $value instanceof Closure;
+        $generatedModels = array_map(self::modelOf(...), $this->generated);
+
+        return Reflector::matchesAnyType($model, [...$this->models, ...$generatedModels]);
+    }
+
+    public function resets(): bool
+    {
+        return $this->resets;
+    }
+
+    /**
+     * Whether the declared scopes cover resolvers of the model: no model is named, or one it matches.
+     *
+     * @param  class-string<Model>  $model
+     */
+    private function coversDeclared(string $model): bool
+    {
+        return $this->models === [] || Reflector::matchesAnyType($model, $this->models);
     }
 
     /**
@@ -123,35 +125,5 @@ final readonly class Scoped
         $resolver = Reflector::closureClass($build)->getOrThrow(ResolverInjectionRefused::notBound());
 
         return $resolver::modelClass();
-    }
-
-    /**
-     * Whether the declaration scopes resolvers of the model: it names the model, or an interface or parent of it.
-     *
-     * @param  class-string<Model>  $model
-     */
-    public function appliesTo(string $model): bool
-    {
-        return array_any($this->models, static fn (string $named) => Reflector::matchesType($model, $named));
-    }
-
-    /**
-     * @return list<Scope | class-string<Scope>>
-     */
-    public function scopes(): array
-    {
-        return $this->scopes;
-    }
-
-    /**
-     * @param  string|list<Scope|class-string>  $modelsOrScopes
-     * @param  array<array-key, mixed>  $given
-     *
-     * @phpstan-assert-if-true =array<array-key, mixed> $modelsOrScopes
-     * @phpstan-assert-if-true =array{} $given
-     */
-    private function hasEmptyScopes(string|array $modelsOrScopes, array $given): bool
-    {
-        return is_array($modelsOrScopes) && $given === [];
     }
 }

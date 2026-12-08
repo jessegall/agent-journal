@@ -14,15 +14,8 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
 use Illuminate\Support\Collection;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(AgentSession::class, new PredicateScope('withUnwatchedTurns'))]
-
-// ----------[ Attributes ]----------
 
 #[RunContext(CommandEntry::DriverWorker, 'turn watch')]
 
@@ -38,7 +31,7 @@ final readonly class WatchUnwatchedTurnsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Load('unwatchedTurns')]
+        #[Many, Load('unwatchedTurns'), Scoped(AgentSessionResolver::WITH_UNWATCHED_TURNS)]
         private AgentSessionResolver $sessions,
 
     ) {}

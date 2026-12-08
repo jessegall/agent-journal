@@ -99,18 +99,12 @@ trait ChatResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, string $type, string $id) => $query->dockingRecord($type, $id), $input->type, $input->id);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeConversations(InputProxy $input): ClosureScope
+    public static function scopeConversations(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->conversations());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeWithoutScriptEditor(InputProxy $input): ClosureScope
+    public static function scopeWithoutScriptEditor(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->withoutScriptEditor());
     }
@@ -147,10 +141,7 @@ trait ChatResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, int $count) => $query->withMemberCount($count), $input->count);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeActive(InputProxy $input): ClosureScope
+    public static function scopeActive(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->active());
     }
@@ -171,26 +162,17 @@ trait ChatResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, InboxMemberGroup $members) => $query->withExactly($members), $input->members);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeForwarding(InputProxy $input): ClosureScope
+    public static function scopeForwarding(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->forwarding());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeNamed(InputProxy $input): ClosureScope
+    public static function scopeNamed(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->named());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeUnnamed(InputProxy $input): ClosureScope
+    public static function scopeUnnamed(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->unnamed());
     }
@@ -251,18 +233,12 @@ trait ChatResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, string $words) => $query->labelHolding($words), $input->words);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeOldestFirst(InputProxy $input): ClosureScope
+    public static function scopeOldestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeNewestFirst(InputProxy $input): ClosureScope
+    public static function scopeNewestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst());
     }

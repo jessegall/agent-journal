@@ -14,15 +14,8 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Carbon\CarbonImmutable;
 use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(TurnDispatch::class, new PredicateScope('heldBy', new Bind('claim')))]
-
-// ----------[ Attributes ]----------
 
 #[RunContext(CommandEntry::DriverWorker, 'turn dispatch settlement')]
 
@@ -44,7 +37,7 @@ final readonly class SettleTurnDispatchHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Bind('id'), Lock]
+        #[Optional, Bind('id'), Lock, Scoped(TurnDispatchResolver::HELD_BY)]
         private TurnDispatchResolver $dispatch,
 
     ) {}

@@ -11,14 +11,7 @@ use App\Records\Models\GlobalGroup;
 use App\Resolvers\Records\GlobalGroupResolver;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(GlobalGroup::class, new PredicateScope('journal'))]
-
-// ----------[ Attributes ]----------
 
 #[RunContext(CommandEntry::HostControl, 'number install')]
 
@@ -34,7 +27,7 @@ final readonly class InstallNumbersHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional]
+        #[Optional, Scoped(GlobalGroupResolver::JOURNAL)]
         private GlobalGroupResolver $group,
 
     ) {}

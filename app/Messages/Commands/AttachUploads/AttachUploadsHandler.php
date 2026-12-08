@@ -8,16 +8,10 @@ use App\Bus\Contracts\CommandHandler;
 use App\Messages\Exceptions\UploadUnavailable;
 use App\Messages\Models\Upload;
 use App\Resolvers\Messages\UploadResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Illuminate\Database\Eloquent\Collection;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(Upload::class, new PredicateScope('unsentAmong', new Bind('uploadIds')))]
 
 /**
  * Gives each upload to the message; an upload of another actor, or one a message carries already, is refused.
@@ -31,7 +25,7 @@ final readonly class AttachUploadsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Lock]
+        #[Many, Lock, Scoped(UploadResolver::UNSENT_AMONG, ids: 'uploadIds')]
         private UploadResolver $uploads,
 
     ) {}

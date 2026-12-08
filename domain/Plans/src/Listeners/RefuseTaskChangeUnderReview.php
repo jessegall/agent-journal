@@ -6,23 +6,15 @@ namespace Domain\Plans\Listeners;
 
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Plans\Exceptions\PlanUnderReview;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Resolvers\PhaseResolver;
 use Domain\Tasks\Events\TaskDescribed;
 use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(Phase::class, new PredicateScope('holdingTask', new Bind('taskId')))]
-
-// ----------[ Attributes ]----------
 
 #[InCommandTransaction]
 
@@ -39,7 +31,7 @@ final readonly class RefuseTaskChangeUnderReview implements Listener
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock, Load('plan')]
+        #[Optional, Lock, Load('plan'), Scoped(PhaseResolver::HOLDING_TASK)]
         private PhaseResolver $phase,
 
     ) {}

@@ -26,12 +26,6 @@ use Domain\Scripts\Exceptions\ScriptEditorRefused;
 use Domain\Scripts\Models\ScriptEditorBinding;
 use Generator;
 
-// ----------[ Scopes ]----------
-
-#[Scoped(ProfileDraft::class, new ProfileDraftScope())]
-
-// ----------[ Attributes ]----------
-
 #[Atomic]
 
 final readonly class SaveProfileDraftHandler implements CommandHandler
@@ -47,7 +41,7 @@ final readonly class SaveProfileDraftHandler implements CommandHandler
         #[Bind('actor.id'), Lock, Load('currentScriptEditorBinding')]
         private AgentResolver $agent,
 
-        #[Lock, Load('currentRevision')]
+        #[Lock, Load('currentRevision'), Scoped(new ProfileDraftScope())]
         private ProfileDraftResolver $draft,
 
         // ----------[ Dependencies ]----------

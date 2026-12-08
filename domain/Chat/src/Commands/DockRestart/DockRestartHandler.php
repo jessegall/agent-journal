@@ -7,11 +7,9 @@ namespace Domain\Chat\Commands\DockRestart;
 use App\Agents\Models\Agent;
 use App\Bus\Attributes\Atomic;
 use App\Resolvers\Agents\AgentResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Commands\DockSource\DockSourceCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
@@ -20,12 +18,6 @@ use Domain\Chat\Models\Chat;
 use Domain\Chat\Resolvers\ChatResolver;
 use Generator;
 use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(Agent::class, [new PredicateScope('holdingRestart', new Bind('restartId'))])]
-
-// ----------[ Attributes ]----------
 
 #[Atomic]
 
@@ -43,14 +35,11 @@ final readonly class DockRestartHandler extends ChatCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Lock, Scoped(AgentResolver::HOLDING_RESTART)]
         private AgentResolver $agent,
 
         #[Optional]
-        #[Scoped([
-            new PredicateScope('addressedTo', new Bind('memberGroup')),
-            new PredicateScope('withoutScriptEditor'),
-        ])]
+        #[Scoped(ChatResolver::ADDRESSED_TO, ChatResolver::WITHOUT_SCRIPT_EDITOR, reset: true, members: 'memberGroup')]
         private ChatResolver $chat,
 
     ) {}

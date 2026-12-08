@@ -16,7 +16,6 @@ use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -75,7 +74,7 @@ class AgentSessionResolver extends ModelResolver
      */
     public function running(): static
     {
-        return $this->within(new PredicateScope('running'));
+        return $this->within(self::scopeRunning());
     }
 
     /**

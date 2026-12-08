@@ -14,7 +14,6 @@ use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
@@ -45,11 +44,7 @@ final readonly class MarkContextStartHandler extends ChatCommandHandler
         // ----------[ Resolvers ]----------
 
         #[Many]
-        #[Scoped([
-            new AttachedToScope(new Bind('agent')),
-            new PredicateScope('conversations'),
-            new PredicateScope('oldestUpTo', self::CHAT_LIMIT),
-        ])]
+        #[Scoped(new AttachedToScope(new Bind('agent')), ChatResolver::CONVERSATIONS, ChatResolver::OLDEST_UP_TO, reset: true, limit: self::CHAT_LIMIT)]
         private ChatResolver $chats,
 
     ) {}

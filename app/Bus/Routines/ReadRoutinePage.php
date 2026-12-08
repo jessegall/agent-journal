@@ -11,10 +11,6 @@ use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use Illuminate\Support\Collection;
 
-// ----------[ Scopes ]----------
-
-#[Scoped(RoutineRun::class, [new RoutineScanScope('selection')])]
-
 final readonly class ReadRoutinePage
 {
     /**
@@ -24,7 +20,7 @@ final readonly class ReadRoutinePage
 
         // ----------[ Resolvers ]----------
 
-        #[Many]
+        #[Many, Scoped(new RoutineScanScope('selection'))]
         private RoutineRunResolver $runs,
 
     ) {}

@@ -18,12 +18,6 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 
-// ----------[ Scopes ]----------
-
-#[Scoped(AgentSession::class, LiveAgentSessionScope::class)]
-
-// ----------[ Attributes ]----------
-
 #[Atomic]
 
 final readonly class ChangeAgentRunSettingsHandler implements CommandHandler
@@ -35,7 +29,7 @@ final readonly class ChangeAgentRunSettingsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind]
+        #[Bind, Scoped(LiveAgentSessionScope::class)]
         private AgentSessionResolver $session,
 
         // ----------[ Dependencies ]----------

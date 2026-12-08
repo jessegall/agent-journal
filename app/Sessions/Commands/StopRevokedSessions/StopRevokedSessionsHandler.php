@@ -12,18 +12,10 @@ use App\Bus\Contracts\CommandHandler;
 use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Contracts\AgentProfileReader;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
 use Illuminate\Support\Collection;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(AgentSession::class, new PredicateScope('revocationBatch', new Bind('profileKey'), new Bind('revision')))]
-
-// ----------[ Attributes ]----------
 
 #[Atomic]
 #[RunContext(CommandEntry::DriverWorker, 'retired profile revision')]
@@ -40,7 +32,7 @@ final readonly class StopRevokedSessionsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many]
+        #[Many, Scoped(AgentSessionResolver::REVOCATION_BATCH, key: 'profileKey')]
         private AgentSessionResolver $sessions,
 
         // ----------[ Dependencies ]----------

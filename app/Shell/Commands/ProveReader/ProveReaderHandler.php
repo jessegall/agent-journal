@@ -30,17 +30,7 @@ use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
-
-// ----------[ Scopes ]----------
-
-#[Scoped([
-    RuleProposal::class,
-    ReaderRevision::class,
-], new PredicateScope('ofShellRequest', new Bind('shellRequestId')))]
-
-// ----------[ Attributes ]----------
 
 #[Atomic]
 
@@ -63,10 +53,10 @@ final readonly class ProveReaderHandler implements CommandHandler
         #[Bind('shellRequestId'), Lock, Load('project')]
         private ShellRequestResolver $request,
 
-        #[Lock]
+        #[Lock, Scoped(RuleProposalResolver::OF_SHELL_REQUEST, requestId: 'shellRequestId')]
         private RuleProposalResolver $proposal,
 
-        #[Bind('readerRevisionId')]
+        #[Bind('readerRevisionId'), Scoped(ReaderRevisionResolver::OF_SHELL_REQUEST, requestId: 'shellRequestId')]
         private ReaderRevisionResolver $revision,
 
         #[Resolver]

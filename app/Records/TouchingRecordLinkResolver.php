@@ -12,14 +12,10 @@ use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
-use App\Support\Resolver\Scopes\SourcedPredicateScope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
 /** @extends AbstractResolver<Collection<int, Link>> */
-// ----------[ Scopes ]----------
-
-#[Scoped(Link::class, [new SourcedPredicateScope('touchingRecords', new Bind('all', 'records'), 'array')])]
 final class TouchingRecordLinkResolver extends AbstractResolver
 {
     /**
@@ -29,7 +25,7 @@ final class TouchingRecordLinkResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many]
+        #[Many, Scoped(LinkResolver::TOUCHING_RECORDS, records: new Bind('all', 'records'))]
         private readonly LinkResolver $links,
 
     ) {}

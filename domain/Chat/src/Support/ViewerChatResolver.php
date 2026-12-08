@@ -12,7 +12,6 @@ use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Resolvers\ChatResolver;
 use Domain\Chat\Resolvers\Scopes\AttachedToScope;
@@ -23,11 +22,7 @@ use Illuminate\Support\Collection;
  */
 // ----------[ Scopes ]----------
 
-#[Scoped(Chat::class, [
-    new PredicateScope('conversations'),
-    new AttachedToScope(new Bind('actor', 'authentication')),
-    new PredicateScope('oldestUpTo', InboxMember::ATTACHED_LIMIT),
-])]
+#[Scoped(Chat::class, new AttachedToScope(new Bind('actor', 'authentication')))]
 final class ViewerChatResolver extends AbstractResolver
 {
     /**
@@ -38,6 +33,7 @@ final class ViewerChatResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Many, Load('activeMembers')]
+        #[Scoped(ChatResolver::CONVERSATIONS, ChatResolver::OLDEST_UP_TO, limit: InboxMember::ATTACHED_LIMIT)]
         private readonly ChatResolver $chats,
 
     ) {}

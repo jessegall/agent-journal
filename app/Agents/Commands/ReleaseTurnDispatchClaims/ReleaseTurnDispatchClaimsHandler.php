@@ -11,19 +11,11 @@ use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Sessions\TurnDispatchResolver;
 use App\Sessions\Commands\WaitTurnDispatchUntil\WaitTurnDispatchUntilCommand;
 use App\Sessions\Models\TurnDispatch;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
 use Illuminate\Support\Collection;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(TurnDispatch::class, new PredicateScope('claimedBatch', new Bind('limit')))]
-
-// ----------[ Attributes ]----------
 
 #[Atomic]
 #[RunContext(CommandEntry::DriverWorker, 'turn dispatch claims release')]
@@ -37,7 +29,7 @@ final readonly class ReleaseTurnDispatchClaimsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Lock]
+        #[Many, Lock, Scoped(TurnDispatchResolver::CLAIMED_BATCH)]
         private TurnDispatchResolver $dispatches,
 
     ) {}

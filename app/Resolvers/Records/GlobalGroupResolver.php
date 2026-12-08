@@ -10,7 +10,6 @@ use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -69,6 +68,6 @@ class GlobalGroupResolver extends ModelResolver
      */
     public function journal(): static
     {
-        return $this->within(new PredicateScope('journal'));
+        return $this->within(self::scopeJournal());
     }
 }

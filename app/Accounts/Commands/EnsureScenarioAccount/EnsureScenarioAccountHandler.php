@@ -18,15 +18,9 @@ use App\Drivers\Scenario\ScenarioDriver;
 use App\Resolvers\Accounts\AccountResolver;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
+use App\Support\Resolver\FixedValue;
 use Generator;
 use Illuminate\Support\Collection;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(Account::class, new PredicateScope('ofDriverAcrossOwners', ScenarioDriver::KEY))]
-
-// ----------[ Attributes ]----------
 
 #[Atomic]
 #[RunContext(CommandEntry::HostControl, 'scenario account')]
@@ -48,7 +42,7 @@ final readonly class EnsureScenarioAccountHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many]
+        #[Many, Scoped(AccountResolver::OF_DRIVER_ACROSS_OWNERS, driver: new FixedValue(ScenarioDriver::KEY))]
         private AccountResolver $accounts,
 
     ) {}

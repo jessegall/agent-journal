@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace Domain\Questions\Commands\ReadQuestion;
 
 use App\Actors\ActorReference;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Carbon\CarbonImmutable;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Contracts\QuestionTargetHandler;
@@ -18,10 +16,6 @@ use Domain\Questions\Models\Question;
 use Domain\Questions\Models\QuestionAnswerNotice;
 use Domain\Questions\Resolvers\QuestionResolver;
 use Domain\Questions\Support\ShownQuestion;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(Question::class, new PredicateScope('involving', new Bind('actor')))]
 
 /**
  * Only the question's sender and its target read it.
@@ -35,7 +29,7 @@ final readonly class ReadQuestionHandler extends QuestionCommandHandler implemen
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('answerNotice')]
+        #[Lock, Load('answerNotice'), Scoped(QuestionResolver::INVOLVING)]
         private QuestionResolver $question,
 
     ) {}

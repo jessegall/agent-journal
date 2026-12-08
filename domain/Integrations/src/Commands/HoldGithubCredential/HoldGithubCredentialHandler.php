@@ -8,7 +8,6 @@ use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\ActorScope;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Domain\Integrations\Contracts\GithubCredentialClient;
 use Domain\Integrations\Data\HeldCredentialData;
@@ -20,7 +19,7 @@ use PhpOption\Option;
 
 // ----------[ Scopes ]----------
 
-#[Scoped(IntegrationAccount::class, [new ActorScope('owner'), new PredicateScope('of', IntegrationProvider::Github)])]
+#[Scoped(IntegrationAccount::class, new ActorScope('owner'))]
 
 final readonly class HoldGithubCredentialHandler extends IntegrationCommandHandler
 {
@@ -31,7 +30,7 @@ final readonly class HoldGithubCredentialHandler extends IntegrationCommandHandl
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock]
+        #[Optional, Lock, Scoped(IntegrationAccountResolver::OF, provider: IntegrationProvider::Github)]
         private IntegrationAccountResolver $account,
 
         // ----------[ Dependencies ]----------

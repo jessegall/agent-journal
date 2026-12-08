@@ -12,10 +12,6 @@ use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use PhpOption\Option;
 
-// ----------[ Scopes ]----------
-
-#[Scoped(RoutineCommandReceipt::class, [new RoutineReceiptScope('selection')])]
-
 final readonly class ReadRoutineCommandReceipt
 {
     /**
@@ -25,7 +21,7 @@ final readonly class ReadRoutineCommandReceipt
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock]
+        #[Optional, Lock, Scoped(new RoutineReceiptScope('selection'))]
         private RoutineCommandReceiptResolver $receipt,
 
     ) {}

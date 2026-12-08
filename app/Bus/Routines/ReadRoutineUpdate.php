@@ -12,10 +12,6 @@ use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use PhpOption\Option;
 
-// ----------[ Scopes ]----------
-
-#[Scoped(RoutineUpdate::class, [new RoutineUpdateScope('selection')])]
-
 final readonly class ReadRoutineUpdate
 {
     /**
@@ -25,7 +21,7 @@ final readonly class ReadRoutineUpdate
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock]
+        #[Optional, Lock, Scoped(new RoutineUpdateScope('selection'))]
         private RoutineUpdateResolver $update,
 
     ) {}

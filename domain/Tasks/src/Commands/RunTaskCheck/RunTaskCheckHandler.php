@@ -11,7 +11,6 @@ use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\ActorScope;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Exceptions\TaskCheckRefused;
 use Domain\Tasks\Exceptions\TaskRunMissing;
@@ -26,11 +25,6 @@ use PhpOption\Option;
 
 #[Scoped(ProcessRun::class, new ActorScope('actor'))]
 
-#[Scoped(Task::class, [
-    new PredicateScope('acrossProjects'),
-    new PredicateScope('checkedByProcessRun', new Bind('processRunId')),
-])]
-
 final readonly class RunTaskCheckHandler extends TaskCommandHandler
 {
     /**
@@ -42,10 +36,10 @@ final readonly class RunTaskCheckHandler extends TaskCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock, Scoped]
+        #[Bind, Lock]
         private TaskResolver $task,
 
-        #[Optional]
+        #[Optional, Scoped(TaskResolver::ACROSS_PROJECTS, TaskResolver::CHECKED_BY_PROCESS_RUN, runId: 'processRunId')]
         private TaskResolver $checkedTask,
 
         #[Optional, Bind('processRunId')]

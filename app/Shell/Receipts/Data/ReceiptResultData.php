@@ -21,7 +21,7 @@ final class ReceiptResultData extends Data
 
     public static function of(mixed $reply): self
     {
-        $result = $reply instanceof Option ? $reply->getOrElse(null) : $reply;
+        $result = self::resultOf($reply);
         $value = PlainValue::of($result);
         $serialized = serialize($reply);
 
@@ -36,5 +36,19 @@ final class ReceiptResultData extends Data
         $serialized = base64_decode($this->php);
 
         return unserialize($serialized);
+    }
+
+    /**
+     * The reply as its handler gave it: the value an option holds, nothing for an empty one, else the reply itself.
+     */
+    private static function resultOf(mixed $reply): mixed
+    {
+        $isOption = $reply instanceof Option;
+
+        if ($isOption) {
+            return $reply->getOrElse(null);
+        }
+
+        return $reply;
     }
 }

@@ -46,26 +46,17 @@ trait UserResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, string $email) => $query->withEmail($email), $input->email);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeEnabled(InputProxy $input): ClosureScope
+    public static function scopeEnabled(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->enabled());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeByName(InputProxy $input): ClosureScope
+    public static function scopeByName(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->byName());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeById(InputProxy $input): ClosureScope
+    public static function scopeById(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->byId());
     }
@@ -78,10 +69,7 @@ trait UserResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, string $inboxId) => $query->holdingDefaultInbox($inboxId), $input->inboxId);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeDefaultInboxIds(InputProxy $input): ClosureScope
+    public static function scopeDefaultInboxIds(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->defaultInboxIds());
     }

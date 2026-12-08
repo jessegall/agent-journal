@@ -5,18 +5,12 @@ declare(strict_types=1);
 namespace Domain\Profiles\Commands\ReadScriptDraft;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Profiles\Data\ProfileDraftData;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Processes\Readers\ProfileDraftReader;
 use Domain\Profiles\Resolvers\ProfileResolver;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(Profile::class, new PredicateScope('scriptsEditableBy', new Bind('profile'), new Bind('actor')))]
 
 final readonly class ReadScriptDraftHandler implements CommandHandler
 {
@@ -27,7 +21,7 @@ final readonly class ReadScriptDraftHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Lock, Scoped(ProfileResolver::SCRIPTS_EDITABLE_BY, key: 'profile')]
         private ProfileResolver $profile,
 
         // ----------[ Dependencies ]----------

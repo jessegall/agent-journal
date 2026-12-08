@@ -9,23 +9,12 @@ use App\Bus\Contracts\Events\Listener;
 use App\Records\Events\LinkRemoved;
 use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Models\Share;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(Share::class, [
-    new PredicateScope('withMemberOnLink', new Bind('linkId')),
-    new PredicateScope('acrossProjects'),
-])]
-
-// ----------[ Attributes ]----------
 
 #[InCommandTransaction]
 
@@ -42,7 +31,7 @@ final readonly class InvalidateRemovedLinkMember implements Listener
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Lock, Load('members')]
+        #[Many, Lock, Load('members'), Scoped(ShareResolver::WITH_MEMBER_ON_LINK, ShareResolver::ACROSS_PROJECTS)]
         private ShareResolver $shares,
 
     ) {}

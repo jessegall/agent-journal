@@ -9,24 +9,15 @@ use App\Resolvers\Shell\ShellReceiptResolver;
 use App\Shell\Models\ShellReceipt;
 use App\Support\RecordedWrite;
 use App\Support\Resolver\AbstractResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
-use App\Support\Resolver\Scopes\PredicateScope;
 use PhpOption\Option;
 
 /**
  * @extends AbstractResolver<RecordedWrite>
  */
-// ----------[ Scopes ]----------
-
-#[Scoped(ShellReceipt::class, [
-    new PredicateScope('withContractMajor', ShellReceipt::CONTRACT_MAJOR),
-    new PredicateScope('withRequestKey', new Bind('requestKey')),
-    new PredicateScope('newestCreatedFirst'),
-])]
 final class OperationResolver extends AbstractResolver
 {
     /**
@@ -37,6 +28,7 @@ final class OperationResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Optional]
+        #[Scoped(ShellReceiptResolver::WITH_CONTRACT_MAJOR, ShellReceiptResolver::WITH_REQUEST_KEY, ShellReceiptResolver::NEWEST_CREATED_FIRST, major: ShellReceipt::CONTRACT_MAJOR)]
         private readonly ShellReceiptResolver $receipt,
 
         // ----------[ Dependencies ]----------

@@ -20,16 +20,9 @@ use App\Sharing\Support\GatewayRunHolder;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(ShareGatewayOperation::class, new PredicateScope('nextClaimable'))]
-
-// ----------[ Attributes ]----------
 
 #[RunContext(CommandEntry::ShareGateway, 'sharing supervisor')]
 
@@ -48,10 +41,10 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Bind('namedOperationId'), Scoped]
+        #[Optional, Bind('namedOperationId')]
         private ShareGatewayOperationResolver $named,
 
-        #[Optional]
+        #[Optional, Scoped(ShareGatewayOperationResolver::NEXT_CLAIMABLE)]
         private ShareGatewayOperationResolver $next,
 
         // ----------[ Dependencies ]----------

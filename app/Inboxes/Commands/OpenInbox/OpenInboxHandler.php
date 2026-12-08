@@ -14,17 +14,11 @@ use App\Inboxes\Models\Inbox;
 use App\Resolvers\Actors\ActorNameResolver;
 use App\Resolvers\Inboxes\InboxMemberSetResolver;
 use App\Resolvers\Inboxes\InboxResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use App\Support\Time\Contracts\ServerClock;
 use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(Inbox::class, [new PredicateScope('withExactly', new Bind('memberGroup')), new PredicateScope('oldestFirst')])]
 
 /**
  * Checks the members, then finds the members' inbox: the one holding their address, else the oldest
@@ -39,7 +33,7 @@ final readonly class OpenInboxHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock]
+        #[Optional, Lock, Scoped(InboxResolver::WITH_EXACTLY, InboxResolver::OLDEST_FIRST, members: 'memberGroup')]
         private InboxResolver $inbox,
 
         // ----------[ Dependencies ]----------

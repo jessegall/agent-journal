@@ -95,10 +95,7 @@ trait SegmentRunResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, int $node) => $query->atNode($node), $input->node);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeNewestAttemptFirst(InputProxy $input): ClosureScope
+    public static function scopeNewestAttemptFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->newestAttemptFirst());
     }
@@ -119,10 +116,7 @@ trait SegmentRunResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, int $attempt) => $query->withAttempt($attempt), $input->attempt);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeStartedLastFirst(InputProxy $input): ClosureScope
+    public static function scopeStartedLastFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->startedLastFirst());
     }
@@ -135,10 +129,7 @@ trait SegmentRunResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, string $runId) => $query->ofProcessRun($runId), $input->runId);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeWrittenRecently(InputProxy $input): ClosureScope
+    public static function scopeWrittenRecently(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->writtenRecently());
     }
@@ -151,18 +142,12 @@ trait SegmentRunResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $since) => $query->withOutputSince($since), $input->since);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeBySyntaxNodeThenAttempt(InputProxy $input): ClosureScope
+    public static function scopeBySyntaxNodeThenAttempt(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->bySyntaxNodeThenAttempt());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeLastAttemptFirst(InputProxy $input): ClosureScope
+    public static function scopeLastAttemptFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->lastAttemptFirst());
     }
@@ -183,18 +168,12 @@ trait SegmentRunResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdAfter($moment), $input->moment);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeOldestFirst(InputProxy $input): ClosureScope
+    public static function scopeOldestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeNewestFirst(InputProxy $input): ClosureScope
+    public static function scopeNewestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst());
     }

@@ -9,12 +9,7 @@ use App\Resolvers\Bus\RoutineEntryResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(RoutineEntry::class, [new PredicateScope('onWriter')])]
 
 final readonly class ReadRoutineOwnership
 {
@@ -25,7 +20,7 @@ final readonly class ReadRoutineOwnership
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Bind('selection.id')]
+        #[Optional, Bind('selection.id'), Scoped(RoutineEntryResolver::ON_WRITER)]
         private RoutineEntryResolver $entry,
 
     ) {}

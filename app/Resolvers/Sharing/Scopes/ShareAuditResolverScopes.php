@@ -62,10 +62,7 @@ trait ShareAuditResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, string|null $after) => $query->olderThanWhenNamed($after), $input->after);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopePruneBatch(InputProxy $input): ClosureScope
+    public static function scopePruneBatch(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->pruneBatch());
     }
@@ -86,18 +83,12 @@ trait ShareAuditResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, array $reads, CarbonImmutable $readCutoff, JournalBuilder $endedLongAgo) => $query->expiredRecords($reads, $readCutoff, $endedLongAgo), $input->reads, $input->readCutoff, $input->endedLongAgo);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeOldestFirst(InputProxy $input): ClosureScope
+    public static function scopeOldestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeNewestFirst(InputProxy $input): ClosureScope
+    public static function scopeNewestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst());
     }

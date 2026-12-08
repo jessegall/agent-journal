@@ -11,16 +11,10 @@ use App\Skills\Dtos\SkillKey;
 use App\Skills\Enums\SkillSwitch;
 use App\Skills\Models\DisabledSkill;
 use App\Skills\SwitchableSkillCheck;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(DisabledSkill::class, new PredicateScope('ofSkill', new Bind('skill')))]
 
 final readonly class SwitchSkillHandler implements CommandHandler
 {
@@ -31,7 +25,7 @@ final readonly class SwitchSkillHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock]
+        #[Optional, Lock, Scoped(DisabledSkillResolver::OF_SKILL, skillKey: 'skill')]
         private DisabledSkillResolver $skill,
 
         // ----------[ Dependencies ]----------

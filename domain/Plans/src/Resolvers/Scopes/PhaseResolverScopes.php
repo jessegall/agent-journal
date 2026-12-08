@@ -103,26 +103,17 @@ trait PhaseResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, int $number) => $query->numberedAfter($number), $input->number);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeInNumberOrder(InputProxy $input): ClosureScope
+    public static function scopeInNumberOrder(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->inNumberOrder());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopePerPlan(InputProxy $input): ClosureScope
+    public static function scopePerPlan(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->perPlan());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeWithPlan(InputProxy $input): ClosureScope
+    public static function scopeWithPlan(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->withPlan());
     }
@@ -151,26 +142,17 @@ trait PhaseResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, int|string $reference) => $query->withReference($reference), $input->reference);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeOldestFirst(InputProxy $input): ClosureScope
+    public static function scopeOldestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeNewestFirst(InputProxy $input): ClosureScope
+    public static function scopeNewestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeAcrossProjects(InputProxy $input): ClosureScope
+    public static function scopeAcrossProjects(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->acrossProjects());
     }

@@ -24,7 +24,7 @@ final class RequestScopeScan implements FileScan
 {
     public function key(): string
     {
-        return 'request-scope-4';
+        return 'request-scope-5';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -48,17 +48,29 @@ final class RequestScopeScan implements FileScan
             }
 
             $attributes = $finder->findInstanceOf($class->attrGroups, Attribute::class);
+            $everyAttribute = $finder->findInstanceOf([$class], Attribute::class);
 
-            if (array_any($attributes, self::isAttributeMark(...)) || array_any($attributes, self::isResolverScope(...))) {
+            $isAttributeClass = array_any($attributes, self::isAttributeMark(...));
+            $declaresResolverScopes = array_any($everyAttribute, self::isResolverScope(...));
+
+            if ($isAttributeClass || $declaresResolverScopes) {
                 continue;
             }
 
-            if (! array_any($attributes, fn (Attribute $attribute) => $attribute->name->toString() === Scoped::class)) {
+            if (! array_any($attributes, self::isScopedMark(...))) {
                 $findings[] = ['line' => $class->getStartLine(), 'fault' => "Add #[Scoped] to {$name}."];
             }
         }
 
         return $findings;
+    }
+
+    /**
+     * Whether the attribute is the container's #[Scoped], which builds the class once per request.
+     */
+    private static function isScopedMark(Attribute $attribute): bool
+    {
+        return $attribute->name->toString() === Scoped::class;
     }
 
     /**

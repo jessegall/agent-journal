@@ -11,20 +11,10 @@ use App\Projects\Exceptions\ProjectInUse;
 use App\Projects\Exceptions\ProjectOccupancyUncertain;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
 use Illuminate\Support\Collection;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(AgentSession::class, [
-    new PredicateScope('staying'),
-    new PredicateScope('holdingProject', new Bind('projectId')),
-    new PredicateScope('withTakenTurns'),
-])]
 
 /**
  * Asks every session that holds the project and refuses when one works in it or did not answer.
@@ -39,6 +29,7 @@ final readonly class RequestProjectRemovalHandler implements CommandHandler
         // ----------[ Resolvers ]----------
 
         #[Many]
+        #[Scoped(AgentSessionResolver::STAYING, AgentSessionResolver::HOLDING_PROJECT, AgentSessionResolver::WITH_TAKEN_TURNS)]
         private AgentSessionResolver $sessions,
 
     ) {}

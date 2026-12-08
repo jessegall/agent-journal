@@ -7,6 +7,7 @@ namespace App\Support\Resolver\Scopes;
 use App\Inboxes\Models\Inbox;
 use App\Models\Support\JournalBuilder;
 use App\Support\Reflection\Reflector;
+use App\Support\Resolver\Contracts\ClassScope;
 use App\Support\Resolver\Contracts\SourcedScope;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\Scopes\Concerns\RestrictsBySourceValue;
@@ -14,7 +15,7 @@ use App\Support\Resolver\Scopes\Concerns\RestrictsBySourceValue;
 /**
  * Keeps the records of the inbox its source gives, such as its members, through the model's forInbox predicate.
  */
-final readonly class InboxScope implements SourcedScope
+final readonly class InboxScope implements ClassScope, SourcedScope
 {
     use RestrictsBySourceValue;
 

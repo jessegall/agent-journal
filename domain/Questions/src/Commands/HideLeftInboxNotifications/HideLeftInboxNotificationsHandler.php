@@ -10,11 +10,9 @@ use App\Bus\Child;
 use App\Bus\Enums\CommandEntry;
 use App\Models\Support\JournalBuilder;
 use App\Notifications\Commands\HideNotificationReceipts\HideNotificationReceiptsCommand;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\InboxScope;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Dtos\QuestionNotificationKey;
 use Domain\Questions\Models\Question;
@@ -24,7 +22,7 @@ use Illuminate\Database\Eloquent\Model;
 
 // ----------[ Scopes ]----------
 
-#[Scoped(Question::class, [new InboxScope(), new PredicateScope('targetedTo', new Bind('recipient'))])]
+#[Scoped(Question::class, new InboxScope())]
 
 // ----------[ Attributes ]----------
 
@@ -40,7 +38,7 @@ final readonly class HideLeftInboxNotificationsHandler extends QuestionCommandHa
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::KEY_QUERY)]
+        #[Resolve(Resolve::KEY_QUERY), Scoped(QuestionResolver::TARGETED_TO)]
         private QuestionResolver $question,
 
     ) {}

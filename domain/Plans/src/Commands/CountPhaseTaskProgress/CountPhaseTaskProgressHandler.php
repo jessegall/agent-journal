@@ -6,23 +6,15 @@ namespace Domain\Plans\Commands\CountPhaseTaskProgress;
 
 use App\Bus\Attributes\RunContext;
 use App\Bus\Enums\CommandEntry;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Resolvers\PhaseResolver;
 use Domain\Plans\Support\Plan\PlanProgressCount;
 use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(Phase::class, new PredicateScope('holdingTask', new Bind('taskId')))]
-
-// ----------[ Attributes ]----------
 
 #[RunContext(CommandEntry::Application, 'fact delivery')]
 
@@ -39,7 +31,7 @@ final readonly class CountPhaseTaskProgressHandler extends PlanCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock, Load('plan')]
+        #[Optional, Lock, Load('plan'), Scoped(PhaseResolver::HOLDING_TASK)]
         private PhaseResolver $phase,
 
     ) {}

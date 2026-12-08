@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace Domain\Tasks\Commands\RefreshTaskDependency;
 
 use App\Projects\Exceptions\ModelMissing;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Contracts\TaskDependencyRepository;
 use Domain\Tasks\Enums\TaskStartWaitEnd;
@@ -19,10 +17,6 @@ use Domain\Tasks\Resolvers\TaskResolver;
 use Domain\Tasks\Support\TaskGraphLock;
 use PhpOption\Option;
 
-// ----------[ Scopes ]----------
-
-#[Scoped(Task::class, new PredicateScope('hasStartWaitForReview', new Bind('waitId')))]
-
 final readonly class RefreshTaskDependencyHandler extends TaskCommandHandler
 {
     /**
@@ -32,7 +26,7 @@ final readonly class RefreshTaskDependencyHandler extends TaskCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional]
+        #[Optional, Scoped(TaskResolver::HAS_START_WAIT_FOR_REVIEW)]
         private TaskResolver $task,
 
         // ----------[ Dependencies ]----------

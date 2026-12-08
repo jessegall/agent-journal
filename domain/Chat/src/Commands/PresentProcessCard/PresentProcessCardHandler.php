@@ -11,16 +11,9 @@ use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Models\ProcessCard;
 use Domain\Chat\Resolvers\ProcessCardResolver;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(ProcessRun::class, [new PredicateScope('acrossActors'), new PredicateScope('acrossProjects')])]
-
-// ----------[ Attributes ]----------
 
 #[RunContext(CommandEntry::Application, 'fact delivery')]
 
@@ -40,7 +33,7 @@ final readonly class PresentProcessCardHandler extends ChatCommandHandler
         #[Bind('runId'), Lock]
         private ProcessCardResolver $card,
 
-        #[Bind]
+        #[Bind, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
         private ProcessRunResolver $run,
 
     ) {}

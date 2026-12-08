@@ -8,11 +8,9 @@ use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Sessions\Contracts\AgentProfileReader;
 use App\Sessions\Data\ProfileSnapshot;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Profiles\Commands\OpenProfileDrafts\OpenProfileDraftsCommand;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\Profile;
@@ -31,14 +29,6 @@ use Domain\Scripts\Support\ScriptExampleLibrary;
 use Domain\Scripts\Support\ScriptTestStart;
 use Generator;
 
-// ----------[ Scopes ]----------
-
-#[Scoped(ProfileDraft::class, new ProfileDraftScope())]
-
-#[Scoped(Profile::class, new PredicateScope('scriptsEditableBy', new Bind('profile'), new Bind('actor')))]
-
-// ----------[ Attributes ]----------
-
 #[Atomic]
 
 final readonly class RunScriptTestHandler implements CommandHandler
@@ -51,10 +41,10 @@ final readonly class RunScriptTestHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Lock, Scoped(ProfileResolver::SCRIPTS_EDITABLE_BY, key: 'profile')]
         private ProfileResolver $profile,
 
-        #[Lock, Load('currentRevision')]
+        #[Lock, Load('currentRevision'), Scoped(new ProfileDraftScope())]
         private ProfileDraftResolver $draft,
 
         // ----------[ Dependencies ]----------

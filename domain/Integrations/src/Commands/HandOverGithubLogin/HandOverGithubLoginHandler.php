@@ -9,25 +9,14 @@ use App\Bus\Attributes\RunContext;
 use App\Bus\Child;
 use App\Bus\Enums\CommandEntry;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Integrations\Commands\HoldGithubCredential\HoldGithubCredentialCommand;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Domain\Integrations\Exceptions\GithubHandoverRefused;
 use Domain\Integrations\Models\GithubHandover;
 use Domain\Integrations\Resolvers\GithubHandoverResolver;
 use Generator;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(GithubHandover::class, [
-    new PredicateScope('acrossActors'),
-    new PredicateScope('waitingOn', new Bind('codeDigest')),
-])]
-
-// ----------[ Attributes ]----------
 
 #[Atomic]
 #[RunContext(CommandEntry::GithubHandover, 'github handover')]
@@ -41,7 +30,7 @@ final readonly class HandOverGithubLoginHandler extends IntegrationCommandHandle
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Lock, Scoped(GithubHandoverResolver::ACROSS_ACTORS, GithubHandoverResolver::WAITING_ON)]
         private GithubHandoverResolver $handover,
 
     ) {}

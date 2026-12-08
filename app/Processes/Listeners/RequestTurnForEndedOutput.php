@@ -18,16 +18,7 @@ use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Illuminate\Support\Collection;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(ProcessRun::class, [new PredicateScope('acrossActors'), new PredicateScope('acrossProjects')])]
-
-#[Scoped(ProcessOutput::class, [new PredicateScope('ofRun', new Bind('runId')), new PredicateScope('movedOn')])]
-
-// ----------[ Attributes ]----------
 
 #[InCommandTransaction]
 
@@ -45,10 +36,10 @@ final readonly class RequestTurnForEndedOutput implements Listener
 
         // ----------[ Resolvers ]----------
 
-        #[Bind]
+        #[Bind, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
         private ProcessRunResolver $run,
 
-        #[Many]
+        #[Many, Scoped(ProcessOutputResolver::OF_RUN, ProcessOutputResolver::MOVED_ON)]
         private ProcessOutputResolver $outputs,
 
         // ----------[ Dependencies ]----------

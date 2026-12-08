@@ -7,7 +7,6 @@ namespace Domain\Chat\Commands\RenameChat;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Resolvers\ChatResolver;
@@ -15,7 +14,7 @@ use Domain\Chat\Resolvers\Scopes\AttachedToScope;
 
 // ----------[ Scopes ]----------
 
-#[Scoped(Chat::class, [new PredicateScope('conversations'), new AttachedToScope()])]
+#[Scoped(Chat::class, new AttachedToScope())]
 
 /**
  * Renames a chat the caller is a member of.
@@ -29,7 +28,7 @@ final readonly class RenameChatHandler extends ChatCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('inbox')]
+        #[Lock, Load('inbox'), Scoped(ChatResolver::CONVERSATIONS)]
         private ChatResolver $chat,
 
     ) {}

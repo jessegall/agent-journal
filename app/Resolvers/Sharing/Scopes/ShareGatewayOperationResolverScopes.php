@@ -42,26 +42,17 @@ trait ShareGatewayOperationResolverScopes
 
     public const Closure UPDATED_SINCE = self::scopeUpdatedSince(...);
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeNextClaimable(InputProxy $input): ClosureScope
+    public static function scopeNextClaimable(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->nextClaimable());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeClaimable(InputProxy $input): ClosureScope
+    public static function scopeClaimable(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->claimable());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeUnfinished(InputProxy $input): ClosureScope
+    public static function scopeUnfinished(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->unfinished());
     }
@@ -98,18 +89,12 @@ trait ShareGatewayOperationResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, array $ids) => $query->ofConfigurations($ids), $input->ids);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeOldestFirst(InputProxy $input): ClosureScope
+    public static function scopeOldestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeNewestFirst(InputProxy $input): ClosureScope
+    public static function scopeNewestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst());
     }

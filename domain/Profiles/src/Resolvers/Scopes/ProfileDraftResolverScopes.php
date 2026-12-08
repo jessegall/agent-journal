@@ -50,10 +50,7 @@ trait ProfileDraftResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, array $profiles) => $query->ofProfiles($profiles), $input->profiles);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeInProfileOrder(InputProxy $input): ClosureScope
+    public static function scopeInProfileOrder(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->inProfileOrder());
     }
@@ -74,18 +71,12 @@ trait ProfileDraftResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdAfter($moment), $input->moment);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeOldestFirst(InputProxy $input): ClosureScope
+    public static function scopeOldestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeNewestFirst(InputProxy $input): ClosureScope
+    public static function scopeNewestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst());
     }

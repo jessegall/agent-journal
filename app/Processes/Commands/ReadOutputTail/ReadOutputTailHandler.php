@@ -15,11 +15,6 @@ use App\Resolvers\Processes\SegmentRunResolver;
 use App\Shell\Enums\EvidenceSource;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(SegmentRun::class, new PredicateScope('latestAttemptAt', new Bind('processRunId'), new Bind('segment')))]
 
 final readonly class ReadOutputTailHandler implements CommandHandler
 {
@@ -34,6 +29,7 @@ final readonly class ReadOutputTailHandler implements CommandHandler
         #[Bind('processRunId')]
         private ProcessRunResolver $run,
 
+        #[Scoped(SegmentRunResolver::LATEST_ATTEMPT_AT, runId: 'processRunId', node: 'segment')]
         private SegmentRunResolver $segment,
 
         // ----------[ Dependencies ]----------

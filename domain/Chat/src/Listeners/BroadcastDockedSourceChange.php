@@ -7,19 +7,13 @@ namespace Domain\Chat\Listeners;
 use App\Bus\Contracts\Events\Listener;
 use App\Http\Navigation\Contracts\ClientUpdate;
 use App\Records\Contracts\RecordChanged;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Chat\Events\DockedSourceChanged;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Resolvers\ChatResolver;
 use Generator;
 use Illuminate\Database\Eloquent\Collection;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(Chat::class, new PredicateScope('dockingRecord', new Bind('recordType'), new Bind('recordId')))]
 
 /**
  * Turns a committed change of a docked source into a change of each chat docking it, so the docks showing it read
@@ -34,7 +28,7 @@ final readonly class BroadcastDockedSourceChange implements Listener
 
         // ----------[ Resolvers ]----------
 
-        #[Many]
+        #[Many, Scoped(ChatResolver::DOCKING_RECORD, type: 'recordType', id: 'recordId')]
         private ChatResolver $chats,
 
     ) {}

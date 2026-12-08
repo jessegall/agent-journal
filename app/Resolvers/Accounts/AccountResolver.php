@@ -15,7 +15,6 @@ use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -76,7 +75,7 @@ class AccountResolver extends ModelResolver
      */
     public function startDefault(): static
     {
-        return $this->within(new PredicateScope('startDefault'));
+        return $this->within(self::scopeStartDefault());
     }
 
     /**

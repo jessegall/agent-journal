@@ -74,26 +74,17 @@ trait AgentStackRecordResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, StackTarget $target) => $query->forTarget($target), $input->target);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeTickingOpen(InputProxy $input): ClosureScope
+    public static function scopeTickingOpen(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->tickingOpen());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeRunningOpen(InputProxy $input): ClosureScope
+    public static function scopeRunningOpen(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->runningOpen());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeAcrossEveryAgent(InputProxy $input): ClosureScope
+    public static function scopeAcrossEveryAgent(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->acrossEveryAgent());
     }
@@ -130,10 +121,7 @@ trait AgentStackRecordResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, StackStatus $status) => $query->inStatus($status), $input->status);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeLastClosedFirst(InputProxy $input): ClosureScope
+    public static function scopeLastClosedFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->lastClosedFirst());
     }
@@ -146,10 +134,7 @@ trait AgentStackRecordResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, array $sessions) => $query->ofSessions($sessions), $input->sessions);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeInSessionOrder(InputProxy $input): ClosureScope
+    public static function scopeInSessionOrder(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->inSessionOrder());
     }
@@ -162,26 +147,17 @@ trait AgentStackRecordResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, string $id) => $query->fromKey($id), $input->id);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeHeldForOuterHookCall(InputProxy $input): ClosureScope
+    public static function scopeHeldForOuterHookCall(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->heldForOuterHookCall());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeOldestFirst(InputProxy $input): ClosureScope
+    public static function scopeOldestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeNewestFirst(InputProxy $input): ClosureScope
+    public static function scopeNewestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst());
     }

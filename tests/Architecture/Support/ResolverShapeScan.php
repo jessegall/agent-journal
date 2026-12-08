@@ -52,7 +52,7 @@ final readonly class ResolverShapeScan implements FileScan
 
     public function key(): string
     {
-        return 'resolver-shapes-8';
+        return 'resolver-shapes-9';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -92,8 +92,8 @@ final readonly class ResolverShapeScan implements FileScan
     }
 
     /**
-     * The resolver scope constants, such as AgentSessionResolver::OF_AGENTS, a class that is not abstract names in its
-     * #[Scoped]: those narrow what one class reads, so they stand on its properties.
+     * What a class that is not abstract names in its #[Scoped]: each class, such as a model or InboxScope, and each
+     * resolver scope constant, such as AgentSessionResolver::OF_AGENTS, for the rule to judge which may stand there.
      *
      * @return list<string>
      */
@@ -107,23 +107,49 @@ final readonly class ResolverShapeScan implements FileScan
 
         foreach ($class->attrGroups as $group) {
             foreach ($group->attrs as $attribute) {
-                if ($attribute->name->toString() !== Scoped::class) {
-                    continue;
-                }
-
-                foreach ($attribute->args as $argument) {
-                    $value = $argument->value;
-                    $isConstant = $value instanceof ClassConstFetch && $value->class instanceof Name
-                        && $value->name instanceof Identifier && $value->name->toString() !== 'class';
-
-                    if ($isConstant) {
-                        $scopes[] = $value->class->toString().'::'.$value->name->toString();
-                    }
+                if ($attribute->name->toString() === Scoped::class) {
+                    array_push($scopes, ...self::scopeNamesIn($attribute->args));
                 }
             }
         }
 
         return $scopes;
+    }
+
+    /**
+     * @param  list<Arg|Node\VariadicPlaceholder>  $arguments
+     * @return list<string>
+     */
+    private static function scopeNamesIn(array $arguments): array
+    {
+        $names = [];
+
+        foreach ($arguments as $argument) {
+            $value = $argument instanceof Arg ? $argument->value : null;
+            $values = $value instanceof Array_ ? array_column($value->items, 'value') : [$value];
+            array_push($names, ...array_filter(array_map(self::scopeNameOf(...), $values)));
+        }
+
+        return $names;
+    }
+
+    /**
+     * The class a scope expression builds or names, or Resolver::CONSTANT for a resolver scope constant.
+     */
+    private static function scopeNameOf(Expr|null $value): string
+    {
+        return match (true) {
+            $value instanceof Expr\New_ && $value->class instanceof Name => $value->class->toString(),
+            $value instanceof ClassConstFetch && $value->class instanceof Name && $value->name instanceof Identifier => self::constantNameOf($value->class, $value->name),
+            default => '',
+        };
+    }
+
+    private static function constantNameOf(Name $class, Identifier $name): string
+    {
+        $constant = $name->toString();
+
+        return $constant === 'class' ? $class->toString() : $class->toString().'::'.$constant;
     }
 
     /**

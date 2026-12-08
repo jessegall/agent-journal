@@ -13,19 +13,11 @@ use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Carbon\CarbonImmutable;
 use Domain\Scripts\Dtos\Support\EditorDeadline;
 use Illuminate\Support\Collection;
 
 /** @extends AbstractResolver<Collection<int, Agent>> */
-// ----------[ Scopes ]----------
-
-#[Scoped(Agent::class, new PredicateScope(
-    'dueScriptEditor',
-    new Bind('now', 'selection'),
-    new Bind('limit', 'selection'),
-))]
 final class DueScriptEditorResolver extends AbstractResolver
 {
     /**
@@ -36,6 +28,7 @@ final class DueScriptEditorResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Many, Load('currentScriptEditorBinding')]
+        #[Scoped(AgentResolver::DUE_SCRIPT_EDITOR, now: new Bind('now', 'selection'), limit: new Bind('limit', 'selection'))]
         private readonly AgentResolver $agents,
 
     ) {}

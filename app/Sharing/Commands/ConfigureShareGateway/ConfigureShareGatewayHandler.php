@@ -22,7 +22,6 @@ use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
 use Illuminate\Support\Collection;
 
@@ -47,7 +46,7 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
         #[Resolver]
         private ShareGatewayConfigurationResolver $configuration,
 
-        #[Many, Lock, Scoped([new PredicateScope('markedDefault')])]
+        #[Many, Lock, Scoped(ShareGatewayConfigurationResolver::MARKED_DEFAULT)]
         private ShareGatewayConfigurationResolver $previousDefaults,
 
         // ----------[ Dependencies ]----------

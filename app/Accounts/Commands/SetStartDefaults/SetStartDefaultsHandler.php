@@ -14,10 +14,6 @@ use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use Illuminate\Support\Collection;
 
-// ----------[ Scopes ]----------
-
-#[Scoped(Account::class, [new AccountDriverScope('accountId')])]
-
 final readonly class SetStartDefaultsHandler implements CommandHandler
 {
     /**
@@ -28,10 +24,10 @@ final readonly class SetStartDefaultsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Bind, Lock, Scoped(new AccountDriverScope('accountId'))]
         private AccountResolver $account,
 
-        #[Many, Lock]
+        #[Many, Lock, Scoped(new AccountDriverScope('accountId'))]
         private AccountResolver $accounts,
 
     ) {}

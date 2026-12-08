@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace Domain\Comments\Support;
 
 use App\Support\Resolver\AbstractResolver;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Comments\Dtos\Support\CommentCursor;
 use Domain\Comments\Dtos\Support\PublicCommentSelection;
 use Domain\Comments\Models\Comment;
@@ -23,15 +21,6 @@ use Illuminate\Support\Collection;
  *
  * @extends AbstractResolver<PublicCommentPage>
  */
-// ----------[ Scopes ]----------
-
-#[Scoped(Comment::class, new PredicateScope(
-    'publicExcerpts',
-    new Bind('parent'),
-    new Bind('cursor'),
-    PublicCommentPageResolver::EXCERPT_CHARACTERS,
-    new Bind('fetched'),
-))]
 final class PublicCommentPageResolver extends AbstractResolver
 {
     public const int EXCERPT_CHARACTERS = 280;
@@ -44,6 +33,7 @@ final class PublicCommentPageResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Many]
+        #[Scoped(CommentResolver::PUBLIC_EXCERPTS, characters: PublicCommentPageResolver::EXCERPT_CHARACTERS, count: 'fetched')]
         private readonly CommentResolver $comments,
 
         // ----------[ Dependencies ]----------

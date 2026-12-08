@@ -12,10 +12,6 @@ use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use PhpOption\Option;
 
-// ----------[ Scopes ]----------
-
-#[Scoped(RoutineAttempt::class, [new RoutineAttemptScope('selection')])]
-
 final readonly class ReadRoutineAttempt
 {
     /**
@@ -25,7 +21,7 @@ final readonly class ReadRoutineAttempt
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock]
+        #[Optional, Lock, Scoped(new RoutineAttemptScope('selection'))]
         private RoutineAttemptResolver $attempt,
 
     ) {}

@@ -12,10 +12,6 @@ use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use PhpOption\Option;
 
-// ----------[ Scopes ]----------
-
-#[Scoped(RoutineEntry::class, [new RoutineUndoScope('selection')])]
-
 final readonly class ReadRoutineInverse
 {
     /**
@@ -25,7 +21,7 @@ final readonly class ReadRoutineInverse
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock]
+        #[Optional, Lock, Scoped(new RoutineUndoScope('selection'))]
         private RoutineEntryResolver $entry,
 
     ) {}

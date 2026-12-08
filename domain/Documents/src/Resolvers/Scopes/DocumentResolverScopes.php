@@ -60,34 +60,22 @@ trait DocumentResolverScopes
 
     public const Closure UPDATED_SINCE = self::scopeUpdatedSince(...);
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeLibraryEntries(InputProxy $input): ClosureScope
+    public static function scopeLibraryEntries(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->libraryEntries());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeAsLibraryEntries(InputProxy $input): ClosureScope
+    public static function scopeAsLibraryEntries(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->asLibraryEntries());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeSharedPublished(InputProxy $input): ClosureScope
+    public static function scopeSharedPublished(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->sharedPublished());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeWithPublishedRevision(InputProxy $input): ClosureScope
+    public static function scopeWithPublishedRevision(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->withPublishedRevision());
     }
@@ -100,10 +88,7 @@ trait DocumentResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, int $number) => $query->withNumber($number), $input->number);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeWithCurrentRevision(InputProxy $input): ClosureScope
+    public static function scopeWithCurrentRevision(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->withCurrentRevision());
     }
@@ -116,18 +101,12 @@ trait DocumentResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, ActorReference $author) => $query->withDraftHeldBy($author), $input->author);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeWithDraft(InputProxy $input): ClosureScope
+    public static function scopeWithDraft(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->withDraft());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeWithCurrentRevisionCard(InputProxy $input): ClosureScope
+    public static function scopeWithCurrentRevisionCard(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->withCurrentRevisionCard());
     }
@@ -164,26 +143,17 @@ trait DocumentResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, int|string $reference) => $query->withReference($reference), $input->reference);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeOldestFirst(InputProxy $input): ClosureScope
+    public static function scopeOldestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeNewestFirst(InputProxy $input): ClosureScope
+    public static function scopeNewestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeAcrossProjects(InputProxy $input): ClosureScope
+    public static function scopeAcrossProjects(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->acrossProjects());
     }

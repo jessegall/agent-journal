@@ -46,10 +46,7 @@ trait SequenceRunResolverScopes
 
     public const Closure UPDATED_SINCE = self::scopeUpdatedSince(...);
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeNewestFirst(InputProxy $input): ClosureScope
+    public static function scopeNewestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst());
     }
@@ -62,18 +59,12 @@ trait SequenceRunResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, ActorReference $actor) => $query->followedBy($actor), $input->actor);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeOnePerFollower(InputProxy $input): ClosureScope
+    public static function scopeOnePerFollower(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->onePerFollower());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeAcrossActors(InputProxy $input): ClosureScope
+    public static function scopeAcrossActors(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->acrossActors());
     }
@@ -94,18 +85,12 @@ trait SequenceRunResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, ActorReference $actor) => $query->byActor($actor), $input->actor);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeForActor(InputProxy $input): ClosureScope
+    public static function scopeForActor(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->forActor());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeAcrossOwners(InputProxy $input): ClosureScope
+    public static function scopeAcrossOwners(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->acrossOwners());
     }
@@ -142,10 +127,7 @@ trait SequenceRunResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdAfter($moment), $input->moment);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeOldestFirst(InputProxy $input): ClosureScope
+    public static function scopeOldestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst());
     }

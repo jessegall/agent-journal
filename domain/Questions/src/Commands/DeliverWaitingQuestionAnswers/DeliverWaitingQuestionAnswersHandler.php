@@ -11,12 +11,10 @@ use App\Bus\Attributes\Atomic;
 use App\Bus\Attributes\RunContext;
 use App\Bus\Child;
 use App\Bus\Enums\CommandEntry;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Models\Question;
@@ -24,15 +22,6 @@ use Domain\Questions\Models\QuestionAnswerNotice;
 use Domain\Questions\Resolvers\QuestionResolver;
 use Generator;
 use Illuminate\Support\Collection;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(Question::class, [
-    new PredicateScope('acrossProjects'),
-    new PredicateScope('withWaitingAnswer', new Bind('recipient'), DeliverWaitingQuestionAnswersCommand::BATCH),
-])]
-
-// ----------[ Attributes ]----------
 
 #[Atomic]
 #[RunContext(CommandEntry::EngineCleanup, 'deliver waiting question answers')]
@@ -47,6 +36,7 @@ final readonly class DeliverWaitingQuestionAnswersHandler extends QuestionComman
         // ----------[ Resolvers ]----------
 
         #[Many, Lock, Load('answerNotice')]
+        #[Scoped(QuestionResolver::ACROSS_PROJECTS, QuestionResolver::WITH_WAITING_ANSWER, limit: DeliverWaitingQuestionAnswersCommand::BATCH)]
         private QuestionResolver $questions,
 
         // ----------[ Dependencies ]----------

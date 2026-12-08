@@ -16,14 +16,7 @@ use App\Shell\Models\RuleProposal;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
-
-// ----------[ Scopes ]----------
-
-#[Scoped([RuleProposal::class, ReaderRevision::class], new PredicateScope('ofShellRequest', new Bind('requestId')))]
-
-// ----------[ Attributes ]----------
 
 #[Atomic]
 
@@ -40,10 +33,10 @@ final readonly class ApproveProvenReaderHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Lock, Scoped(RuleProposalResolver::OF_SHELL_REQUEST)]
         private RuleProposalResolver $proposal,
 
-        #[Bind('readerId')]
+        #[Bind('readerId'), Scoped(ReaderRevisionResolver::OF_SHELL_REQUEST)]
         private ReaderRevisionResolver $revision,
 
     ) {}

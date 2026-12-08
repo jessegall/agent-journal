@@ -24,22 +24,8 @@ use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(ProjectFolder::class, new PredicateScope('forProject', new Bind('projectId')))]
-
-#[Scoped(Agent::class, new PredicateScope('projectRemovalBatch', new Bind('projectId')))]
-
-#[Scoped(ProjectWorktree::class, [
-    new PredicateScope('inProject', new Bind('projectId')),
-    new PredicateScope('retained'),
-])]
-
-// ----------[ Attributes ]----------
 
 #[Atomic]
 
@@ -55,16 +41,16 @@ final readonly class RemoveProjectHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock]
+        #[Optional, Lock, Scoped(ProjectFolderResolver::FOR_PROJECT)]
         private ProjectFolderResolver $folder,
 
         #[Bind, Lock, Load('linkedFolder')]
         private ProjectResolver $project,
 
-        #[Many]
+        #[Many, Scoped(ProjectWorktreeResolver::IN_PROJECT, ProjectWorktreeResolver::RETAINED)]
         private ProjectWorktreeResolver $worktrees,
 
-        #[Many]
+        #[Many, Scoped(AgentResolver::PROJECT_REMOVAL_BATCH)]
         private AgentResolver $agents,
 
     ) {}

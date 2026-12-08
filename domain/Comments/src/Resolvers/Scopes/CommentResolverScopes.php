@@ -62,10 +62,7 @@ trait CommentResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, ActorReference $author, string $key) => $query->submittedAs($author, $key), $input->author, $input->key);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeWithAnchor(InputProxy $input): ClosureScope
+    public static function scopeWithAnchor(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->withAnchor());
     }
@@ -94,18 +91,12 @@ trait CommentResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdAfter($moment), $input->moment);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeOldestFirst(InputProxy $input): ClosureScope
+    public static function scopeOldestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeNewestFirst(InputProxy $input): ClosureScope
+    public static function scopeNewestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst());
     }

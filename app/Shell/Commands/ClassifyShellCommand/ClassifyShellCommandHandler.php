@@ -9,16 +9,10 @@ use App\Projects\CurrentProject;
 use App\Projects\SelectedProject;
 use App\Resolvers\Shell\ShellCommandClassificationResolver;
 use App\Shell\Models\ShellCommandClassification;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(ShellCommandClassification::class, new PredicateScope('ofProgram', new Bind('program')))]
 
 final readonly class ClassifyShellCommandHandler implements CommandHandler
 {
@@ -29,7 +23,7 @@ final readonly class ClassifyShellCommandHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock]
+        #[Optional, Lock, Scoped(ShellCommandClassificationResolver::OF_PROGRAM)]
         private ShellCommandClassificationResolver $classification,
 
         // ----------[ Dependencies ]----------

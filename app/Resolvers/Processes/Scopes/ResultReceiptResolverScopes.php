@@ -33,10 +33,7 @@ trait ResultReceiptResolverScopes
 
     public const Closure WITH_ID = self::scopeWithId(...);
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeCurrent(InputProxy $input): ClosureScope
+    public static function scopeCurrent(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->current());
     }
@@ -49,10 +46,7 @@ trait ResultReceiptResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, string $runId) => $query->ofSegmentRun($runId), $input->runId);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeAcrossProjects(InputProxy $input): ClosureScope
+    public static function scopeAcrossProjects(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->acrossProjects());
     }
@@ -81,18 +75,12 @@ trait ResultReceiptResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdAfter($moment), $input->moment);
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeOldestFirst(InputProxy $input): ClosureScope
+    public static function scopeOldestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst());
     }
 
-    /**
-     * @param  InputProxy<object>  $input
-     */
-    public static function scopeNewestFirst(InputProxy $input): ClosureScope
+    public static function scopeNewestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst());
     }

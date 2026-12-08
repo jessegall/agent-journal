@@ -17,20 +17,10 @@ use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(AgentSession::class, [
-    new PredicateScope('runningFor', new Bind('agentId')),
-    new PredicateScope('newestFirst'),
-])]
-
-// ----------[ Attributes ]----------
 
 #[Atomic]
 
@@ -51,7 +41,7 @@ final readonly class RestartAgentHandler implements CommandHandler
         #[Bind, Lock, Load('openRestart')]
         private AgentResolver $agent,
 
-        #[Optional]
+        #[Optional, Scoped(AgentSessionResolver::RUNNING_FOR, AgentSessionResolver::NEWEST_FIRST)]
         private AgentSessionResolver $session,
 
     ) {}
