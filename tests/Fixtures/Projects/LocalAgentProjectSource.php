@@ -8,7 +8,6 @@ use App\Agents\Models\Agent;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\Dtos\ProjectOwner;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Agents\AgentResolver;
 
 /**
  * Agent projects for a test whose agents are ids with no agent row: such an agent works in the local project, and an
