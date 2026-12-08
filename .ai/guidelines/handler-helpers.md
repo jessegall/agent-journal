@@ -1,7 +1,9 @@
 # What a command handler may use
 
-A command handler reads the records its action needs, through its resolvers, and makes every change. A class it uses
-helps with what the handler hands it, and is one of two kinds.
+A class a command handler uses is idempotent: given the same input it always gives the same output, and nothing else
+it does changes what the command reads, decides or writes. Its only other effect may be on the outside: an HTTP request,
+a file, Docker or a program. Whether a class is so is judged by walking its whole call graph, through every class it
+uses. The handler alone reads the records its action needs, through its resolvers, and makes every change.
 
 - **Deterministic**: given the same input it gives the same output. It works out anything from the values and models
   the handler hands it, a yes or no included, and the handler may branch on its answer. It reads no records (no query
@@ -118,6 +120,6 @@ final readonly class CalendarService
 }
 ```
 
-`tests/Architecture/HandlerHelpersTest.php` fails on a class a handler uses, injected or called statically, that
-starts a model query or names a model resolver. Models, resolvers, commands, value classes, enums, exceptions,
+`tests/Architecture/HandlerHelpersTest.php` walks the graph of every class a handler uses, injected or called
+statically, and fails on one that starts a model query or names a model resolver, itself or through any class it uses. Models, resolvers, commands, value classes, enums, exceptions,
 policies and framework classes are left out. A model change outside a handler is refused by `ModelChangeCallersTest`.

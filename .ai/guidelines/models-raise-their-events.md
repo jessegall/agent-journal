@@ -6,7 +6,7 @@ A model method changes only its own row, and the fact of that change is raised b
   `App\Records\Concerns\RaisesEvents` trait on a model that implements `App\Models\Support\Contracts\EventSource`. A refused or
   repeated transition raises nothing.
 - A model never writes another row: not another model's row, not another row of its own class, not a bulk
-  `update` or `delete`. Work across rows lives in a support class or the handler, which calls each row's own method.
+  `update` or `delete`. Work across rows lives in the handler, which calls each row's own method.
 - Handlers and supports never dispatch a business event. A fact with no row to raise on, such as a command-level fact
   carrying the command's operation or reason, is yielded as `$this->afterCommit($fact)` of `InteractsWithBus`.
 - A listener whose writes must commit or roll back with the command is marked
