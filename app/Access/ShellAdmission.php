@@ -31,7 +31,7 @@ use App\Processes\RunnerCapability;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\SelectedProject;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Processes\ProcessRunResolver;
+use App\Resolvers\Processes\AdmittedRunResolver;
 use App\Resolvers\Shell\ShellCommandClassificationResolver;
 use App\Sessions\Data\ExecutionPolicy;
 use App\Shell\ActiveRuleSet;
@@ -70,9 +70,6 @@ final readonly class ShellAdmission implements ShellAdmissionContract
 
         #[Resolver]
         private ShellCommandClassificationResolver $classification,
-
-        #[Resolver]
-        private ProcessRunResolver $run,
 
         // ----------[ Dependencies ]----------
 
@@ -122,7 +119,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
 
         $actor = $this->actors->actor();
         // A request key answers once for its own actor in the selected project; another's same key is its own.
-        $previousRun = $this->run->forAdmission($actor, $requestKey)->optional()->resolve();
+        $previousRun = AdmittedRunResolver::of($actor, $requestKey)->resolve();
 
         if ($previousRun->isDefined()) {
             return $this->repeated($previousRun->get(), $tree, $line, $admitting, $actor);
@@ -413,7 +410,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
                 fn () => $this->createdRun($actor, $requestKey, $tree, $classification, $context, $plan, $policy),
             );
         } catch (UniqueConstraintViolationException) {
-            $previousRun = $this->run->forAdmission($actor, $requestKey)->one()->resolve();
+            $previousRun = AdmittedRunResolver::of($actor, $requestKey)->resolve()->get();
 
             return $this->repeated($previousRun, $tree, $tree->source, $context, $actor);
         }

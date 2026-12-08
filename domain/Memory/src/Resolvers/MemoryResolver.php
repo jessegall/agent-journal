@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Resolvers;
 
-use App\Actors\ActorReference;
-use App\Models\Support\JournalBuilder;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Memory\Models\Memory;
 use Domain\Memory\Resolvers\Scopes\MemoryResolverScopes;
 use Exception;
@@ -66,48 +63,6 @@ class MemoryResolver extends ModelResolver
     public static function collection(string ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
-
-    /**
-     * One page of the owner's memories, heaviest first.
-     *
-     * @return ScopedRecordSelection<Memory>
-     */
-    public static function ownedPage(ActorReference $owner, int $page, int $size): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->ownedBy($owner)
-            ->orderByDesc('weight')
-            ->orderBy('id')
-            ->forPage($page, $size));
-    }
-
-    /**
-     * How many memories the owner keeps.
-     *
-     * @return MemoryResolver<int>
-     */
-    public static function countOwned(ActorReference $owner): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readCountOwned($query, $owner));
-    }
-
-    /**
-     * @param  JournalBuilder<Memory>  $query
-     */
-    private static function readCountOwned(JournalBuilder $query, ActorReference $owner): int
-    {
-        return $query->ownedBy($owner)->count();
-    }
-
-    /**
-     * The owner's memory with this id.
-     *
-     * @return ScopedRecordSelection<Memory>
-     */
-    public static function ownedWithId(ActorReference $owner, string $id): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ownedBy($owner)->whereKey($id));
     }
 
     /**

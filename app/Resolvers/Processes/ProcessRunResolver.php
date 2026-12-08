@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Processes;
 
-use App\Actors\ActorReference;
 use App\Models\Support\JournalBuilder;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\Scopes\ProcessRunResolverScopes;
@@ -91,16 +90,6 @@ class ProcessRunResolver extends ModelResolver
             ->acrossActors()
             ->silentSince($moment)
             ->whereKey($runId));
-    }
-
-    /**
-     * The actor's run admitted under this request key.
-     *
-     * @return ScopedRecordSelection<ProcessRun>
-     */
-    public static function forAdmission(ActorReference $actor, string $requestKey): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ownedBy($actor)->ofAdmission($requestKey));
     }
 
     /**
