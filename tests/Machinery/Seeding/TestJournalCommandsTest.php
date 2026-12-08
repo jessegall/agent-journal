@@ -12,7 +12,7 @@ use App\Bus\RequestKey;
 use App\Inboxes\Commands\InstallInboxes\InstallInboxesCommand;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
-use App\Resolvers\Inboxes\InboxResolver;
+use App\Resolvers\Inboxes\NamedInboxResolver;
 use App\Settings\Commands\SetSetting\SetSettingCommand;
 use App\Settings\Dtos\SettingReference;
 use App\Settings\Dtos\TextSettingValue;
@@ -88,7 +88,7 @@ final class TestJournalCommandsTest extends TestCase
 
         $this->journal->runAtTrustedEntry(CommandEntry::HostControl, 'inbox install', new InstallInboxesCommand());
 
-        $this->assertTrue(InboxResolver::named(Inbox::MAIN)->optional()->resolve()->get()->exists);
+        $this->assertTrue(NamedInboxResolver::withName(Inbox::MAIN)->resolve()->get()->exists);
         $this->assertSame($this->journal->ownerUser()->id, $this->app->make(CurrentActor::class)->actor()->id);
     }
 
@@ -98,7 +98,7 @@ final class TestJournalCommandsTest extends TestCase
 
         $this->journal->throughEntry(new InstallInboxesCommand());
 
-        $this->assertTrue(InboxResolver::named(Inbox::MAIN)->optional()->resolve()->get()->exists);
+        $this->assertTrue(NamedInboxResolver::withName(Inbox::MAIN)->resolve()->get()->exists);
         $this->assertSame($this->journal->ownerUser()->id, $this->app->make(CurrentActor::class)->actor()->id);
     }
 
@@ -108,7 +108,7 @@ final class TestJournalCommandsTest extends TestCase
 
         $this->journal->asSystem(new InstallInboxesCommand());
 
-        $this->assertTrue(InboxResolver::named(Inbox::MAIN)->optional()->resolve()->get()->exists);
+        $this->assertTrue(NamedInboxResolver::withName(Inbox::MAIN)->resolve()->get()->exists);
         $this->assertSame($this->journal->ownerUser()->id, $this->app->make(CurrentActor::class)->actor()->id);
     }
 
@@ -120,7 +120,7 @@ final class TestJournalCommandsTest extends TestCase
 
         $this->journal->runInside($entry, fn () => $this->app->make(CommandBus::class)->run($install));
 
-        $this->assertTrue(InboxResolver::named(Inbox::MAIN)->optional()->resolve()->get()->exists);
+        $this->assertTrue(NamedInboxResolver::withName(Inbox::MAIN)->resolve()->get()->exists);
     }
 
     public function test_a_journal_command_from_the_wrong_entry_is_refused(): void

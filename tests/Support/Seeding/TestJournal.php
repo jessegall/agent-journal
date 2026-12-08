@@ -37,6 +37,7 @@ use App\Projects\Models\ProjectFolder;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Inboxes\InboxResolver;
+use App\Resolvers\Inboxes\NamedInboxResolver;
 use App\Sessions\Commands\OpenSession\OpenSessionCommand;
 use App\Sessions\Commands\ReplaceSessionToken\ReplaceSessionTokenCommand;
 use App\Sessions\Dtos\SessionOptions;
@@ -297,7 +298,7 @@ final class TestJournal
      */
     public function assignMainAgent(Agent $agent): self
     {
-        $mainId = InboxResolver::named(Inbox::MAIN)->one()->resolve()->id;
+        $mainId = NamedInboxResolver::withName(Inbox::MAIN)->resolve()->get()->id;
         $actor = ActorReference::of($agent);
 
         if (! InboxResolver::one($mainId)->resolve()->hasActiveMember($actor)) {

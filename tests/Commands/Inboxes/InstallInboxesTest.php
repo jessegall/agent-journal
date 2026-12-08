@@ -9,7 +9,7 @@ use App\Inboxes\BuiltInInboxCatalogue;
 use App\Inboxes\Commands\InstallInboxes\InstallInboxesCommand;
 use App\Inboxes\Commands\JoinInbox\JoinInboxCommand;
 use App\Inboxes\Models\Inbox;
-use App\Resolvers\Inboxes\InboxResolver;
+use App\Resolvers\Inboxes\NamedInboxResolver;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -31,14 +31,14 @@ final class InstallInboxesTest extends TestCase
         $installed = $this->namedInboxIds();
         $this->install();
 
-        $this->assertTrue(InboxResolver::named(Inbox::MAIN)->optional()->resolve()->get()->forwards_members);
+        $this->assertTrue(NamedInboxResolver::withName(Inbox::MAIN)->resolve()->get()->forwards_members);
         $this->assertSame($installed, $this->namedInboxIds());
     }
 
     public function test_the_main_name_still_finds_its_inbox_after_a_member_joins(): void
     {
         $this->install();
-        $main = InboxResolver::named(Inbox::MAIN)->optional()->resolve()->get()->id;
+        $main = NamedInboxResolver::withName(Inbox::MAIN)->resolve()->get()->id;
         $this->journal->owner()->agent('Planner');
 
         $this->journal->runAtTrustedEntry(
@@ -47,7 +47,7 @@ final class InstallInboxesTest extends TestCase
             new JoinInboxCommand($main, $this->journal->actorCalled('Planner')),
         );
 
-        $this->assertSame($main, InboxResolver::named(Inbox::MAIN)->optional()->resolve()->get()->id);
+        $this->assertSame($main, NamedInboxResolver::withName(Inbox::MAIN)->resolve()->get()->id);
     }
 
     private function install(): void
@@ -62,6 +62,6 @@ final class InstallInboxesTest extends TestCase
     {
         $names = [Inbox::MAIN, ...array_keys(BuiltInInboxCatalogue::SOURCES)];
 
-        return array_map(static fn (string $name): string => InboxResolver::named($name)->optional()->resolve()->get()->id, $names);
+        return array_map(static fn (string $name): string => NamedInboxResolver::withName($name)->resolve()->get()->id, $names);
     }
 }

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Resolvers\Inboxes;
 
 use App\Actors\ActorReference;
-use App\Agents\Models\Agent;
 use App\Assignments\Exceptions\AssigneeUnavailable;
 use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
@@ -76,16 +75,6 @@ class InboxResolver extends ModelResolver
     }
 
     /**
-     * The Inbox records named named.
-     *
-     * @return ScopedRecordSelection<Inbox>
-     */
-    public static function named(string $name): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->withName($name));
-    }
-
-    /**
      * The named inbox an assignment goes to, locked until the transaction ends; one that is gone refuses the assignee.
      *
      * @return ScopedRecordSelection<Inbox>
@@ -145,35 +134,6 @@ class InboxResolver extends ModelResolver
     public static function namedAmong(array $ids): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->named()->whereKey($ids)->oldestFirst());
-    }
-
-    /**
-     * The inbox a subagent shares with the agent that dispatched it, opened with the brief; none for an agent no other
-     * agent dispatched.
-     *
-     * @return InboxResolver<Option<Inbox>>
-     */
-    public static function sharedWithParentFor(Agent $agent): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readSharedWithParentFor($query, $agent));
-    }
-
-    /**
-     * @param  JournalBuilder<Inbox>  $query
-     * @return Option<Inbox>
-     */
-    private static function readSharedWithParentFor(JournalBuilder $query, Agent $agent): Option
-    {
-        if (! $agent->isSubagent()) {
-            return None::create();
-        }
-
-        $members = InboxMemberGroup::of([
-            ActorReference::forAgent($agent->parent_agent_id),
-            ActorReference::of($agent),
-        ]);
-
-        return Option::fromValue($query->addressedTo($members)->first());
     }
 
     /**
