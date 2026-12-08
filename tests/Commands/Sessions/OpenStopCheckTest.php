@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Sessions;
 
-use App\Resolvers\Sessions\AnySessionStopCheckResolver;
 use App\Sessions\Commands\OpenStopCheck\OpenStopCheckCommand;
-use App\Sessions\Dtos\StopIdentity;
 use App\Sessions\Enums\StopCheckStatus;
 use App\Sessions\Models\StopCheck;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -35,7 +33,7 @@ final class OpenStopCheckTest extends TestCase
     {
         $this->journal->asOwner($this->openCommand());
 
-        $check = AnySessionStopCheckResolver::of($this->stop())->resolve()->get();
+        $check = $this->journal->sessionCalled('Writer')->stopCheckOf(self::STOP)->get();
         $this->assertSame(StopCheckStatus::Passed, $check->status);
         $this->assertTrue($check->isCertified());
     }
@@ -53,12 +51,5 @@ final class OpenStopCheckTest extends TestCase
         $session = $this->journal->sessionCalled('Writer');
 
         return new OpenStopCheckCommand($session->id, self::STOP);
-    }
-
-    private function stop(): StopIdentity
-    {
-        $session = $this->journal->sessionCalled('Writer');
-
-        return new StopIdentity($session->id, self::STOP);
     }
 }

@@ -11,6 +11,7 @@ use App\Models\Support\AgentSessionScope;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
 use App\Sessions\Dtos\StartPolicy;
+use App\Processes\Dtos\StopCheckResult;
 use App\Sessions\Dtos\StopCheckReference;
 use App\Sessions\Dtos\StopIdentity;
 use App\Sessions\Enums\StopCheckStatus;
@@ -158,6 +159,22 @@ final class StopCheck extends JournalModel
         ]);
 
         return hash('sha256', $outcome);
+    }
+
+    /**
+     * The attempt's status with how each of its conditions ended and its summary.
+     */
+    public function result(): StopCheckResult
+    {
+        $statuses = [];
+        $summaries = [];
+
+        foreach ($this->results as $result) {
+            $statuses[$result->condition_key] = $result->status;
+            $summaries[$result->condition_key] = $result->summary;
+        }
+
+        return new StopCheckResult($this->status, $statuses, $summaries);
     }
 
     // ----------[ Accessors ]----------

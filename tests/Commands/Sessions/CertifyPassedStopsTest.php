@@ -6,9 +6,7 @@ namespace Tests\Commands\Sessions;
 
 use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Sessions\AnySessionStopCheckResolver;
 use App\Sessions\Commands\CertifyPassedStops\CertifyPassedStopsCommand;
-use App\Sessions\Dtos\StopIdentity;
 use App\Sessions\Enums\StopCheckStatus;
 use App\Sessions\Models\StopCheck;
 use App\States\Engine\Engine\EngineAccess;
@@ -49,9 +47,9 @@ final class CertifyPassedStopsTest extends TestCase
 
         $this->pass($this->sweep(...));
 
-        $this->assertTrue(AnySessionStopCheckResolver::of($this->stop('stop-passed'))->resolve()->get()->isCertified());
-        $this->assertFalse(AnySessionStopCheckResolver::of($this->stop('stop-failed'))->resolve()->get()->isCertified());
-        $this->assertFalse(AnySessionStopCheckResolver::of($this->stop('stop-pending'))->resolve()->get()->isCertified());
+        $this->assertTrue($this->journal->sessionCalled('Writer')->stopCheckOf('stop-passed')->get()->isCertified());
+        $this->assertFalse($this->journal->sessionCalled('Writer')->stopCheckOf('stop-failed')->get()->isCertified());
+        $this->assertFalse($this->journal->sessionCalled('Writer')->stopCheckOf('stop-pending')->get()->isCertified());
     }
 
     private function sweep(): void
@@ -71,17 +69,10 @@ final class CertifyPassedStopsTest extends TestCase
         $session = $this->journal->sessionCalled('Writer');
         $record = AgentSessionResolver::one($session->id)->resolve();
         StopCheck::create($record, $stopId, $record->frozen_policy->get());
-        $check = AnySessionStopCheckResolver::of($this->stop($stopId))->resolve()->get();
+        $check = $this->journal->sessionCalled('Writer')->stopCheckOf($stopId)->get();
 
         if ($status !== StopCheckStatus::Pending) {
             $check->settle($status, 'submission', '');
         }
-    }
-
-    private function stop(string $stopId): StopIdentity
-    {
-        $session = $this->journal->sessionCalled('Writer');
-
-        return new StopIdentity($session->id, $stopId);
     }
 }

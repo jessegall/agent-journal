@@ -26,12 +26,10 @@ use App\Drivers\Hooks\Hook\HookRetryWindow;
 use App\Drivers\Hooks\Hook\RetentionPeriod;
 use App\Drivers\Models\HookCall;
 use App\Models\Support\AgentSessionScope;
-use App\Processes\Contracts\StopEvidence as StopEvidenceContract;
 use App\Processes\Contracts\StopPlanner;
 use App\Processes\NoStopPreparation;
 use App\Processes\Readers\Contracts\Work\WorkProgress as WorkProgressContract;
 use App\Processes\Readers\WorkProgress;
-use App\Processes\Repositories\Support\StopEvidence;
 use App\Projects\Contracts\Work\StackTransaction as StackTransactionContract;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Sessions\Exceptions\InvalidBaseState;
@@ -226,7 +224,6 @@ final class HooksServiceProvider extends ServiceProvider
 
         $this->app->bind(DriverAdapterRegistryContract::class, DriverAdapterRegistry::class);
         $this->app->scoped(StackAdmissionContract::class, StackAdmission::class);
-        $this->app->scoped(StopEvidenceContract::class, StopEvidence::class);
         $this->app->bindIf(StopPlanner::class, NoStopPreparation::class);
         $this->app->bindIf(ScriptMomentRunner::class, NoScriptMomentRunner::class);
         $this->app->bind(ActorGuidanceContract::class, ActorGuidance::class);

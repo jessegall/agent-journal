@@ -6,9 +6,7 @@ namespace Tests\Commands\Sessions;
 
 use App\Records\Exceptions\RecordUnavailable;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Sessions\AnySessionStopCheckResolver;
 use App\Sessions\Commands\CertifyStopCheck\CertifyStopCheckCommand;
-use App\Sessions\Dtos\StopIdentity;
 use App\Sessions\Enums\StopCheckStatus;
 use App\Sessions\Models\StopCheck;
 use Carbon\CarbonImmutable;
@@ -39,12 +37,12 @@ final class CertifyStopCheckTest extends TestCase
         $this->passedCheck(self::STOP);
         $this->travelTo(CarbonImmutable::parse('2026-12-05 10:00:00'));
         $this->journal->asOwner($this->certifyCommand(self::STOP));
-        $first = AnySessionStopCheckResolver::of($this->stop(self::STOP))->resolve()->get()->certified_at;
+        $first = $this->journal->sessionCalled('Writer')->stopCheckOf(self::STOP)->get()->certified_at;
 
         $this->travel(5)->minutes();
         $this->journal->asOwner($this->certifyCommand(self::STOP));
 
-        $this->assertEquals($first, AnySessionStopCheckResolver::of($this->stop(self::STOP))->resolve()->get()->certified_at);
+        $this->assertEquals($first, $this->journal->sessionCalled('Writer')->stopCheckOf(self::STOP)->get()->certified_at);
         $this->assertEquals(CarbonImmutable::parse('2026-12-05 10:00:00'), $first);
     }
 
@@ -60,7 +58,7 @@ final class CertifyStopCheckTest extends TestCase
         $session = $this->journal->sessionCalled('Writer');
         $record = AgentSessionResolver::one($session->id)->resolve();
         StopCheck::create($record, $stopId, $record->frozen_policy->get());
-        $check = AnySessionStopCheckResolver::of($this->stop($stopId))->resolve()->get();
+        $check = $this->journal->sessionCalled('Writer')->stopCheckOf($stopId)->get();
         $check->settle(StopCheckStatus::Passed, 'submission', '');
     }
 
@@ -69,12 +67,5 @@ final class CertifyStopCheckTest extends TestCase
         $session = $this->journal->sessionCalled('Writer');
 
         return new CertifyStopCheckCommand($session->id, $stopId);
-    }
-
-    private function stop(string $stopId): StopIdentity
-    {
-        $session = $this->journal->sessionCalled('Writer');
-
-        return new StopIdentity($session->id, $stopId);
     }
 }

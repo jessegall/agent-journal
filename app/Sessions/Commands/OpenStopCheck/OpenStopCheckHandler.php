@@ -7,14 +7,10 @@ namespace App\Sessions\Commands\OpenStopCheck;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Sessions\StopCheckResolver;
 use App\Sessions\Dtos\StartPolicy;
 use App\Sessions\Enums\StopCheckStatus;
 use App\Sessions\Models\StopCheck;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
-use PhpOption\Option;
 
 final readonly class OpenStopCheckHandler implements CommandHandler
 {
@@ -22,7 +18,6 @@ final readonly class OpenStopCheckHandler implements CommandHandler
 
     /**
      * @param  AgentSessionResolver<AgentSession>  $session
-     * @param  StopCheckResolver<Option<StopCheck>>  $check
      */
     public function __construct(
 
@@ -30,9 +25,6 @@ final readonly class OpenStopCheckHandler implements CommandHandler
 
         #[Bind]
         private AgentSessionResolver $session,
-
-        #[Optional, Scoped(StopCheckResolver::OF_STOP_IN_ANY_SESSION)]
-        private StopCheckResolver $check,
 
     ) {}
 
@@ -42,7 +34,7 @@ final readonly class OpenStopCheckHandler implements CommandHandler
 
         $session->assertPolicyFrozen();
 
-        if ($this->check->exists()) {
+        if ($session->stopCheckOf($command->stopId)->isDefined()) {
             return;
         }
 

@@ -5,27 +5,31 @@ declare(strict_types=1);
 namespace App\Sessions\Commands\CertifyStopCheck;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Resolvers\Sessions\StopCheckResolver;
-use App\Sessions\Models\StopCheck;
-use App\Support\Resolver\Attributes\Scoped;
+use App\Agents\Models\AgentSession;
+use App\Processes\Support\Exceptions\StopCheckMissing;
+use App\Resolvers\Agents\AgentSessionResolver;
+use App\Support\Resolver\Attributes\Bind;
 
 final readonly class CertifyStopCheckHandler implements CommandHandler
 {
     /**
-     * @param  StopCheckResolver<StopCheck>  $check
+     * @param  AgentSessionResolver<AgentSession>  $session
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Scoped(StopCheckResolver::OF_STOP_IN_ANY_SESSION)]
-        private StopCheckResolver $check,
+        #[Bind]
+        private AgentSessionResolver $session,
 
     ) {}
 
     public function handle(CertifyStopCheckCommand $command): void
     {
-        $stopCheck = $this->check->resolve();
+        $session = $this->session->resolve();
+
+        $missing = StopCheckMissing::for($command->stopId);
+        $stopCheck = $session->stopCheckOf($command->stopId)->getOrThrow($missing);
 
         $stopCheck->certify();
     }

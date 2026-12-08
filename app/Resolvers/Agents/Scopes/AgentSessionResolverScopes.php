@@ -55,6 +55,8 @@ trait AgentSessionResolverScopes
 
     public const Closure OLDEST_FIRST = self::scopeOldestFirst(...);
 
+    public const Closure HOLDING_PASSED_UNCERTIFIED_STOPS = self::scopeHoldingPassedUncertifiedStops(...);
+
     public const Closure IDS = self::scopeIds(...);
 
     /**
@@ -280,6 +282,11 @@ trait AgentSessionResolverScopes
     public static function scopeOldestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst());
+    }
+
+    public static function scopeHoldingPassedUncertifiedStops(): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query) => $query->holdingPassedUncertifiedStops());
     }
 
     public static function scopeIds(): ClosureScope

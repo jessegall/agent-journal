@@ -30,6 +30,8 @@ trait AgentRelationApi
     use AgentAgentSessionSessionTurnsApi;
     use AgentAgentSessionUnwatchedSessionTurnsApi;
     use AgentAgentSessionRetainedPagesApi;
+    use AgentAgentSessionStopChecksApi;
+    use AgentAgentSessionPassedUncertifiedStopChecksApi;
     use AgentProjectApi;
     use AgentProjectAgentProjectsApi;
     use AgentProjectAgentsApi;

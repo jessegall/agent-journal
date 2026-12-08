@@ -6,8 +6,9 @@ namespace App\Sessions\Commands\CertifyPassedStops;
 
 use App\Access\Contracts\CleanupAdmission;
 use App\Bus\Contracts\CommandHandler;
-use App\Resolvers\Sessions\StopCheckResolver;
-use App\Sessions\Models\StopCheck;
+use App\Agents\Models\AgentSession;
+use App\Resolvers\Agents\AgentSessionResolver;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use Illuminate\Support\Collection;
@@ -18,14 +19,14 @@ use Illuminate\Support\Collection;
 final readonly class CertifyPassedStopsHandler implements CommandHandler
 {
     /**
-     * @param  StopCheckResolver<Collection<int, StopCheck>>  $checks
+     * @param  AgentSessionResolver<Collection<int, AgentSession>>  $sessions
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(StopCheckResolver::CERTIFICATION_BATCH)]
-        private StopCheckResolver $checks,
+        #[Many, Load('passedUncertifiedStopChecks'), Scoped(AgentSessionResolver::HOLDING_PASSED_UNCERTIFIED_STOPS)]
+        private AgentSessionResolver $sessions,
 
         // ----------[ Dependencies ]----------
 
@@ -37,7 +38,14 @@ final readonly class CertifyPassedStopsHandler implements CommandHandler
     {
         $this->access->assertCleanupGranted(CertifyPassedStopsCommand::CLEANUP_SCOPE);
 
-        foreach ($this->checks->resolve() as $attempt) {
+        foreach ($this->sessions->resolve() as $session) {
+            $this->certifyPassedStops($session);
+        }
+    }
+
+    private function certifyPassedStops(AgentSession $session): void
+    {
+        foreach ($session->passedUncertifiedStopChecks as $attempt) {
             $attempt->certify();
         }
     }

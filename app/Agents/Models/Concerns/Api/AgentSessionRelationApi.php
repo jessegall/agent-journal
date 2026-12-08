@@ -19,6 +19,8 @@ trait AgentSessionRelationApi
     use AgentSessionAgentRestartsApi;
     use AgentSessionSkillReadEntriesApi;
     use AgentSessionRetainedPagesApi;
+    use AgentSessionStopChecksApi;
+    use AgentSessionPassedUncertifiedStopChecksApi;
     use AgentSessionProjectApi;
     use AgentSessionProjectActivityEntriesApi;
     use AgentSessionProjectAgentProjectsApi;

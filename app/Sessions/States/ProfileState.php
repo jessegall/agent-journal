@@ -11,18 +11,15 @@ use App\Agents\Inputs\FileEditRequested;
 use App\Agents\Inputs\StopRequested;
 use App\Agents\Inputs\ToolRequested;
 use App\Bus\Command;
-use App\Processes\Contracts\StopEvidence;
 use App\Processes\Contracts\StopPlanner;
 use App\Processes\Dtos\StopPreparation;
 use App\Processes\Dtos\StopPreparationRequest;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Sessions\AnySessionStopCheckResolver;
 use App\Sessions\Commands\CertifyStopCheck\CertifyStopCheckCommand;
 use App\Sessions\Commands\OpenStopCheck\OpenStopCheckCommand;
 use App\Sessions\Contracts\SessionFact;
 use App\Sessions\Contracts\SessionRevisionRevoked;
 use App\Sessions\Dtos\StartPolicy;
-use App\Sessions\Dtos\StopIdentity;
 use App\Sessions\Enums\StopCheckStatus;
 use App\Sessions\Events\StopHoldReleased;
 use App\Sessions\Models\StopCheck;
@@ -75,7 +72,6 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
 
     public function __construct(
         SessionStart $start,
-        private readonly StopEvidence $evidence,
         private readonly StopPlanner $stopPlanner,
         private readonly ScriptMomentRunner $scripts,
     ) {
@@ -247,7 +243,9 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
             return [$open];
         }
 
-        return AnySessionStopCheckResolver::of(StopIdentity::ofHook($stop))->resolve()
+        $session = AgentSessionResolver::one($stop->sessionId)->resolve();
+
+        return $session->stopCheckOf($stop->hookId)
             ->map(fn (StopCheck $attempt) => $this->checkedReplies($attempt, $stop))
             ->getOrElse([$open, new MessageLine('core.stop.checks_running')]);
     }
@@ -259,7 +257,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
      */
     private function checkedReplies(StopCheck $attempt, HookIdentity $stop): array
     {
-        $stopOutcome = $this->evidence->result($attempt->reference);
+        $stopOutcome = $attempt->result();
 
         return match ($stopOutcome->status) {
             StopCheckStatus::Pending => [
