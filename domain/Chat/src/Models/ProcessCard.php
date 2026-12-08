@@ -27,6 +27,10 @@ use Illuminate\Support\Str;
  * @property CarbonImmutable|null $first_visible_at
  * @property RunPresentation|null $presentation
  * @property int $revision
+ * @property-read Inbox $inbox
+ * @property-read mixed $record_metadata
+ *
+ * @mixin \Eloquent
  */
 final class ProcessCard extends JournalModel implements RootModel
 {

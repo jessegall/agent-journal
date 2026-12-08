@@ -25,6 +25,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property NotificationMutationType $mutation_type
  * @property int $sequence
  * @property CarbonImmutable|null $created_at
+ * @property-read mixed $record_metadata
+ * @property-read NotificationScope $scope
  *
  * @mixin \Eloquent
  */

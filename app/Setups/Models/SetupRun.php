@@ -37,9 +37,10 @@ use Illuminate\Database\Eloquent\Builder;
  * @property CarbonImmutable|null $restarted_at
  * @property CarbonImmutable|null $dismissed_at
  * @property CarbonImmutable|null $completed_at
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
  * @property string|null $wait_id
- * @property CarbonImmutable $created_at
- * @property CarbonImmutable $updated_at
+ * @property-read mixed $record_metadata
  *
  * @mixin \Eloquent
  */

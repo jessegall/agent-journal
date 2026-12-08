@@ -40,6 +40,9 @@ use Spatie\LaravelData\DataCollection;
  * @property string|null $response_body
  * @property bool $is_response_body_cut
  * @property CarbonImmutable $created_at
+ * @property-read mixed $list_item
+ * @property-read mixed $record_metadata
+ * @property-read mixed $request_line
  *
  * @mixin \Eloquent
  */

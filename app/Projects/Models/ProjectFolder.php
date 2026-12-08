@@ -38,16 +38,17 @@ use Illuminate\Support\Str;
  * @property string|null $source_identity
  * @property int $generation
  * @property string $operation_id
- * @property-read FolderOperation $operation
  * @property ProjectFolderStatus $status
  * @property string|null $diagnostic
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
  * @property bool $allows_direct_write
  * @property string|null $write_diagnostic
  * @property bool $allows_worktrees
  * @property string|null $worktree_diagnostic
- * @property CarbonImmutable|null $created_at
- * @property CarbonImmutable|null $updated_at
+ * @property-read mixed $operation
  * @property-read Project $project
+ * @property-read mixed $record_metadata
  *
  * @mixin \Eloquent
  */

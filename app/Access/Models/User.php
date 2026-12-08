@@ -17,6 +17,7 @@ use App\Inboxes\Models\InboxMember;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
+use App\Messages\Models\Message;
 use App\Models\Support\Concerns\BuildsJournalQueries;
 use App\Models\Support\Contracts\LockingModel;
 use App\Models\Support\Contracts\RootModel;
@@ -56,16 +57,22 @@ use Override;
  * @property string|null $two_factor_recovery_codes
  * @property CarbonImmutable|null $two_factor_confirmed_at
  * @property CarbonImmutable|null $disabled_at
- * @property string|null $default_inbox_id
  * @property string|null $remember_token
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property string|null $default_inbox_id
+ * @property-read Collection<int, ActivityEntry> $activityEntries
+ * @property-read int|null $activity_entries_count
+ * @property-read Inbox|null $defaultInbox
  * @property-read Collection<int, InboxMember> $inboxMemberships
  * @property-read int|null $inbox_memberships_count
+ * @property-read Collection<int, Message> $inboxMessages
+ * @property-read int|null $inbox_messages_count
  * @property-read DatabaseNotificationCollection<int, DatabaseNotification> $notifications
  * @property-read int|null $notifications_count
  * @property-read Collection<int, Passkey> $passkeys
  * @property-read int|null $passkeys_count
+ * @property-read UserPresence|null $presence
  *
  * @method static \Database\Factories\UserFactory factory($count = null, $state = [])
  *

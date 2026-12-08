@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $encoded_text
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read mixed $record_metadata
  * @property-read mixed $text
  * @property-read TextUpload $upload
  *

@@ -13,16 +13,16 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * The engine's measurements of one agent stack: every measurement of the stack, such as when each frame settled,
  * hangs under it.
  *
- * @property string $id
- * @property string $stack_id
- * @property CarbonImmutable|null $created_at
- * @property CarbonImmutable|null $updated_at
+ * @property-read Collection<int, EngineFrameTime> $frameTimes
+ * @property-read int|null $frame_times_count
+ * @property-read mixed $record_metadata
  *
  * @mixin \Eloquent
  */

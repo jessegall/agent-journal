@@ -14,6 +14,7 @@ use App\Processes\Models\Concerns\Api\ReaderRevisionRelationApi;
 use App\Processes\Models\Concerns\HasReaderRequest;
 use App\Processes\Resources\ReaderRevisionResource;
 use App\Projects\Contracts\ProjectOwned;
+use App\Projects\Models\Project;
 use App\Shell\Data\ReaderDefinition;
 use App\Shell\Models\ShellRequest;
 use Carbon\CarbonImmutable;
@@ -34,9 +35,19 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $actor_type
  * @property string $actor_id
  * @property CarbonImmutable $created_at
- * @property-read ShellRequest $shellRequest
+ * @property-read mixed $actor
+ * @property-read Collection<int, OutputAssessment> $outputAssessments
+ * @property-read int|null $output_assessments_count
+ * @property-read Project $project
  * @property-read Collection<int, ReaderProof> $proofs
  * @property-read int|null $proofs_count
+ * @property-read Collection<int, ReaderPosition> $readerPositions
+ * @property-read int|null $reader_positions_count
+ * @property-read mixed $reader_request
+ * @property-read mixed $record_metadata
+ * @property-read Collection<int, ResultReceipt> $resultReceipts
+ * @property-read int|null $result_receipts_count
+ * @property-read ShellRequest $shellRequest
  *
  * @mixin \Eloquent
  */

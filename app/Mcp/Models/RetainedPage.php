@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\MassPrunable;
  * @property CarbonImmutable $expires_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read mixed $record_metadata
  *
  * @mixin \Eloquent
  */

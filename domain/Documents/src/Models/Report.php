@@ -17,6 +17,7 @@ use App\Models\Support\JournalModel;
 use App\Models\Support\Project\ProjectMembership;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
+use App\Projects\Models\Project;
 use App\Records\Contracts\Commentable;
 use App\Records\Contracts\Numbered;
 use App\Records\Contracts\Shareable;
@@ -52,9 +53,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
- * @property string $project_id
  * @property string $number_group_id
  * @property int $number
+ * @property string $project_id
  * @property string $title
  * @property string $abstract
  * @property string $body
@@ -65,7 +66,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read mixed $card
+ * @property-read mixed $creator
  * @property-read mixed $dock_card
+ * @property-read RecordSettlement|null $lastSettlement
+ * @property-read NumberGroup $numberGroup
+ * @property-read Project $project
+ * @property-read mixed $publication_text
+ * @property-read mixed $record_metadata
  * @property-read mixed $share_card
  * @property-read mixed $view
  *

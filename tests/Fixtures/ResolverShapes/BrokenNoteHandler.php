@@ -13,8 +13,10 @@ use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\AuthenticatedActor;
+use App\Support\Resolver\Scopes\ActorScope;
 
 #[Scoped(NoteRecordResolver::OF_AUTHOR)]
+#[Scoped(NoteRecord::class, new ActorScope('noteRecordId'))]
 
 /**
  * A handler that breaks each injection and use rule once.

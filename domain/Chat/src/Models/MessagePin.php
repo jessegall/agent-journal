@@ -22,10 +22,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $id
  * @property string $actor_type
  * @property string $actor_id
+ * @property string $chat_id
  * @property string $message_id
  * @property CarbonImmutable $pinned_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read Chat $chat
+ * @property-read Message $message
+ * @property-read mixed $record_metadata
  *
  * @mixin \Eloquent
  */

@@ -32,6 +32,11 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property WorkspaceMode $mode
  * @property bool $is_main
  * @property CarbonImmutable $created_at
+ * @property-read Agent $agent
+ * @property-read Project $project
+ * @property-read mixed $project_choice
+ * @property-read ProjectFolder|null $readyFolder
+ * @property-read mixed $record_metadata
  *
  * @mixin \Eloquent
  */

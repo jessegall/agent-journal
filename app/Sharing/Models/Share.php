@@ -14,6 +14,7 @@ use App\Models\Support\JournalModel;
 use App\Models\Support\Project\ProjectOrGlobalMembership;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
+use App\Projects\Models\Project;
 use App\Records\Contracts\Numbered;
 use App\Records\Models\Link;
 use App\Records\Models\NumberGroup;
@@ -79,9 +80,18 @@ use PhpOption\Option;
  * @property CarbonImmutable|null $last_pruned_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, ShareAudit> $audits
+ * @property-read int|null $audits_count
+ * @property-read ShareGatewayConfiguration|null $enabledShareGatewayConfiguration
  * @property-read mixed $fact
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, ShareMember> $members
+ * @property-read int|null $members_count
+ * @property-read NumberGroup $numberGroup
+ * @property-read Project|null $project
  * @property-read mixed $proposal_status
+ * @property-read mixed $record_metadata
  * @property-read mixed $root
+ * @property-read ShareGatewayConfiguration|null $shareGatewayConfiguration
  * @property-read mixed $summary
  *
  * @mixin \Eloquent

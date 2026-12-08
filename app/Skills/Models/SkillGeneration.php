@@ -30,6 +30,8 @@ use Spatie\LaravelData\DataCollection;
  * @property string|null $error_reason
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read mixed $record_metadata
+ * @property-read mixed $report
  *
  * @mixin \Eloquent
  */

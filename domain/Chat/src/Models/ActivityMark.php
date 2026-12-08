@@ -32,16 +32,19 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property string $actor_id
  * @property ActivityMarkType|null $type
  * @property string|null $subject
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ * @property string|null $chat_id
  * @property string|null $source_type
  * @property string|null $source_id
  * @property int|null $version
  * @property CarbonImmutable|null $occurred_at
  * @property CarbonImmutable|null $first_visible_at
  * @property MarkSnapshot|null $snapshot
- * @property-read MarkSnapshot $shown
- * @property CarbonImmutable|null $created_at
- * @property CarbonImmutable|null $updated_at
- * @property-read string $line
+ * @property-read Chat|null $chat
+ * @property-read mixed $line
+ * @property-read mixed $record_metadata
+ * @property-read mixed $shown
  *
  * @mixin \Eloquent
  */

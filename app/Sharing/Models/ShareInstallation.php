@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property CarbonImmutable|null $run_lease_ends_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read mixed $record_metadata
  *
  * @mixin \Eloquent
  */

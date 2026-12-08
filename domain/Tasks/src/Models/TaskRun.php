@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -31,7 +32,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $outcome
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read mixed $record_metadata
  * @property-read mixed $starter
+ * @property-read Task $task
+ * @property-read Collection<int, TaskCheck> $taskChecks
+ * @property-read int|null $task_checks_count
+ * @property-read Collection<int, TaskHistoryEntry> $taskHistoryEntries
+ * @property-read int|null $task_history_entries_count
+ * @property-read Collection<int, TaskLogEntry> $taskLogEntries
+ * @property-read int|null $task_log_entries_count
  *
  * @mixin \Eloquent
  */

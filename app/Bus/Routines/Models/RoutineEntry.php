@@ -23,6 +23,7 @@ use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -34,18 +35,31 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $position
  * @property string $request_type
  * @property int $request_version
- * @property array<string|int, mixed> $input
+ * @property array<array-key, mixed> $input
  * @property EntryStatus $status
  * @property OutcomeTag|null $outcome_tag
- * @property array<string, mixed>|null $result
- * @property CarbonImmutable|null $deadline_at
+ * @property array<array-key, mixed>|null $result
  * @property string|null $failure_code
+ * @property CarbonImmutable|null $deadline_at
  * @property int|null $completion_sequence
  * @property string|null $inverse_type
  * @property int|null $inverse_version
- * @property array<string|int, mixed>|null $inverse_input
+ * @property array<array-key, mixed>|null $inverse_input
  * @property EntryStatus|null $inverse_status
  * @property string|null $discharge_entry_id
+ * @property string|null $dependency_entry_id
+ * @property-read RoutineEntry|null $dependencyEntry
+ * @property-read RoutineEntry|null $dischargeEntry
+ * @property-read mixed $request
+ * @property-read Collection<int, RoutineAttempt> $routineAttempts
+ * @property-read int|null $routine_attempts_count
+ * @property-read Collection<int, RoutineCommandReceipt> $routineCommandReceipts
+ * @property-read int|null $routine_command_receipts_count
+ * @property-read Collection<int, RoutineUpdate> $routineUpdates
+ * @property-read int|null $routine_updates_count
+ * @property-read RoutineRun $workflow
+ *
+ * @mixin \Eloquent
  */
 final class RoutineEntry extends Model implements Identifiable, LockingModel, RootModel
 {

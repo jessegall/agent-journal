@@ -83,7 +83,7 @@ final class CastPropertyType implements ModelHookInterface
     {
         return Reflector::of($model)
             ->method('casts')
-            ->docComment()
+            ->documentationComment()
             ->map(fn (string $comment) => $this->columnTags($comment))
             ->getOrElse(collect());
     }

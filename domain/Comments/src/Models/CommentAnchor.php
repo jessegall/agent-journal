@@ -27,7 +27,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $quote
  * @property int|null $start_offset
  * @property int|null $end_offset
+ * @property-read TextAnchor $anchor_text
  * @property-read Comment $comment
+ * @property-read mixed $record_metadata
  *
  * @mixin \Eloquent
  */

@@ -10,6 +10,7 @@ use App\Models\Support\JournalModel;
 use App\Models\Support\Project\ProjectOrGlobalMembership;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
+use App\Projects\Models\Project;
 use Carbon\CarbonImmutable;
 use Domain\Sequences\Data\SequenceStepData;
 use Domain\Sequences\Data\SequenceStepScriptPair;
@@ -31,10 +32,12 @@ use Spatie\LaravelData\DataCollection;
  * @property string $name
  * @property string $summary
  * @property DataCollection<int, SequenceStepData> $steps
- * @property DataCollection<int, SequenceStepScriptPair> $step_scripts
  * @property int $version
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property DataCollection<int, SequenceStepScriptPair> $step_scripts
+ * @property-read Project|null $project
+ * @property-read mixed $record_metadata
  * @property-read Collection<int, SequenceRun> $runs
  * @property-read int|null $runs_count
  *

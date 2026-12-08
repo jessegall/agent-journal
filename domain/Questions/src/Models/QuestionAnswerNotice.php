@@ -24,11 +24,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $recipient_type
  * @property string $recipient_id
  * @property CarbonImmutable|null $delivered_at
- * @property CarbonImmutable|null $read_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property CarbonImmutable|null $read_at
  * @property-read mixed $delivery_key
  * @property-read Question $question
+ * @property-read mixed $record_metadata
  *
  * @mixin \Eloquent
  */

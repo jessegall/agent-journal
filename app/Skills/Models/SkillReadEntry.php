@@ -32,6 +32,8 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $skill_key
  * @property ReadEvidence $evidence
  * @property CarbonImmutable $read_at
+ * @property-read mixed $record_metadata
+ * @property-read AgentSession|null $session
  *
  * @mixin \Eloquent
  */

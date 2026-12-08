@@ -13,6 +13,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Attributes\ReadOnlyRelation;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
+use Carbon\CarbonImmutable;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\ScriptScenario;
 use Domain\Scripts\Data\ScriptSource;
@@ -32,20 +33,28 @@ use PhpOption\Option;
 
 /**
  * @property string $id
- * @property string $source_key
- * @property int $source_revision
+ * @property string $profile_key
+ * @property int $profile_revision
  * @property int $working_version
  * @property ScriptSource $script_source
  * @property CompiledScript $compiled
  * @property SessionAuthorization $authorization
  * @property AccessPolicy $access
  * @property ScriptScenario $scenario
+ * @property ScriptTestFrame $frame
  * @property string $catalogue_digest
  * @property string $author_type
  * @property string $author_id
  * @property bool $cancelled
- * @property ScriptTestFrame $frame
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ * @property-read ScriptEditorBinding|null $authorEditorBinding
+ * @property-read mixed $record_metadata
  * @property-read Collection<int, ScriptTestStep> $steps
+ * @property-read int|null $steps_count
+ * @property-read int $source_revision
+ *
+ * @mixin \Eloquent
  */
 final class ScriptTestRun extends JournalModel implements RootModel
 {

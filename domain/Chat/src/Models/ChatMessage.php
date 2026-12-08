@@ -38,6 +38,8 @@ use PhpOption\Option;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read mixed $author
+ * @property-read Inbox $inbox
+ * @property-read mixed $record_metadata
  * @property-read Model $source
  *
  * @mixin \Eloquent

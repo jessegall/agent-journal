@@ -40,6 +40,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable|null $certified_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read mixed $record_metadata
  * @property-read mixed $reference
  * @property-read Collection<int, StopConditionResult> $results
  * @property-read int|null $results_count

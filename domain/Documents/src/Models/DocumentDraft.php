@@ -41,7 +41,10 @@ use Illuminate\Support\Str;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read Document $document
+ * @property-read mixed $draft_base
  * @property-read mixed $holder_label
+ * @property-read mixed $publication_text
+ * @property-read mixed $record_metadata
  *
  * @mixin \Eloquent
  */

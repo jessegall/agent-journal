@@ -25,6 +25,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
@@ -33,24 +34,29 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * claim, so a repeated or racing reservation leaves exactly one durable winner, and the attempt's container is named
  * by the request for every try.
  *
- * @property CarbonImmutable|null $start_claimed_at
- * @property CarbonImmutable|null $launch_claimed_at
- * @property string|null $credential_folder
- * @property CarbonImmutable|null $last_watched_at
  * @property string $id
  * @property string $session_id
  * @property int $runtime_generation
  * @property int|null $folder_generation
  * @property string $container_name
- * @property string|null $container_start_digest
  * @property string|null $live_session_claim
  * @property SessionTurnStatus $status
  * @property string $prompt
- * @property string|null $prompt_digest
- * @property CarbonImmutable|null $prompt_accepted_at
  * @property string|null $container_id
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property string|null $prompt_digest
+ * @property CarbonImmutable|null $prompt_accepted_at
+ * @property string|null $container_start_digest
+ * @property CarbonImmutable|null $launch_claimed_at
+ * @property CarbonImmutable|null $last_watched_at
+ * @property string|null $credential_folder
+ * @property CarbonImmutable|null $start_claimed_at
+ * @property-read AgentRestart|null $killingRestart
+ * @property-read Collection<int, TurnOriginReceipt> $originReceipts
+ * @property-read int|null $origin_receipts_count
+ * @property-read mixed $record_metadata
+ * @property-read AgentSession $session
  *
  * @mixin \Eloquent
  */

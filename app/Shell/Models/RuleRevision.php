@@ -25,6 +25,7 @@ use App\Shell\Support\Casts\RuleScopeCast;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\LaravelData\DataCollection;
@@ -48,6 +49,12 @@ use Spatie\LaravelData\DataCollection;
  * @property string $approver_id
  * @property CarbonImmutable $approved_at
  * @property RuleScope $scope
+ * @property-read mixed $approver
+ * @property-read Collection<int, OutputAssessment> $outputAssessments
+ * @property-read int|null $output_assessments_count
+ * @property-read Project $project
+ * @property-read RuleProposalRevision $proposalRevision
+ * @property-read mixed $record_metadata
  *
  * @mixin \Eloquent
  */

@@ -28,7 +28,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property bool $requests_attention
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read string $receipt_key
+ * @property-read mixed $receipt_key
+ * @property-read mixed $record_metadata
  *
  * @mixin \Eloquent
  */

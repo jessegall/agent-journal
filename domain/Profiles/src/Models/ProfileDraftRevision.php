@@ -9,6 +9,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Casts\StringValueCast;
 use App\Models\Support\JournalModel;
 use App\Sessions\Support\StartProfileKey;
+use App\Support\Values\Contracts\StringValue;
 use Carbon\CarbonImmutable;
 use Domain\Profiles\Concerns\PreventsRevisionUpdates;
 use Domain\Profiles\Resources\ProfileDraftRevisionResource;
@@ -17,12 +18,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
- * @property StartProfileKey $profile_key
+ * @property StringValue $profile_key
  * @property int $revision
  * @property ScriptSource $script_source
  * @property string $author_type
  * @property string $author_id
  * @property CarbonImmutable $created_at
+ * @property-read ProfileDraft $profile
+ * @property-read mixed $record_metadata
  *
  * @mixin \Eloquent
  */

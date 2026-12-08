@@ -21,9 +21,16 @@ use Illuminate\Database\Eloquent\Builder;
  * line to hand the login over with its one-time code, of which only a digest is kept.
  *
  * @property string $id
+ * @property string $actor_type
+ * @property string $actor_id
  * @property string|null $code_digest
  * @property GithubHandoverStatus $status
  * @property CarbonImmutable $expires_at
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ * @property-read mixed $record_metadata
+ *
+ * @mixin \Eloquent
  */
 final class GithubHandover extends JournalModel implements RootModel
 {

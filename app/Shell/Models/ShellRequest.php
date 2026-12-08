@@ -53,7 +53,21 @@ use PhpOption\Option;
  * @property RequestStatus $status
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, EvidencePermit> $consumedSamplingPermitsNewestFirst
+ * @property-read int|null $consumed_sampling_permits_newest_first_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, EvidencePermit> $evidencePermits
+ * @property-read int|null $evidence_permits_count
  * @property-read mixed $next_step
+ * @property-read Project $project
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, RuleProposalRevision> $proposalRevisions
+ * @property-read int|null $proposal_revisions_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, ReaderProof> $readerProofs
+ * @property-read int|null $reader_proofs_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, ReaderRevision> $readerRevisions
+ * @property-read int|null $reader_revisions_count
+ * @property-read mixed $record_metadata
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, RuleProposal> $ruleProposals
+ * @property-read int|null $rule_proposals_count
  *
  * @mixin \Eloquent
  */

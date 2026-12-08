@@ -28,6 +28,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property AttemptStatus $dispatch_state
  * @property SendStatus $send_state
  * @property string|null $reconciliation_outcome
+ * @property-read RoutineEntry $entry
+ *
+ * @mixin \Eloquent
  */
 final class RoutineAttempt extends Model implements Identifiable, LockingModel, RootModel
 {

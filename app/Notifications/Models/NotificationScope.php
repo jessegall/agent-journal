@@ -37,6 +37,12 @@ use PhpOption\Option;
  * @property int $mark_all_after
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read Collection<int, NotificationChange> $changes
+ * @property-read int|null $changes_count
+ * @property-read mixed $oldest_change_version
+ * @property-read Collection<int, NotificationReceipt> $receipts
+ * @property-read int|null $receipts_count
+ * @property-read mixed $record_metadata
  *
  * @mixin \Eloquent
  */

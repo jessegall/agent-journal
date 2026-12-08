@@ -29,14 +29,20 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $message_key
  * @property string $method
  * @property int $version
- * @property array<string|int, mixed> $input
+ * @property array<array-key, mixed> $input
  * @property CarbonImmutable $accepted_at
  * @property UpdateStatus $status
  * @property string|null $suspended_entry_id
  * @property int|null $delivery_sequence
  * @property OutcomeTag|null $outcome_tag
- * @property array<string, mixed>|null $reply
+ * @property array<array-key, mixed>|null $reply
  * @property string|null $failure_code
+ * @property-read mixed $message
+ * @property-read RoutineRun $run
+ * @property-read RoutineEntry|null $suspendedEntry
+ * @property-read mixed $update_type
+ *
+ * @mixin \Eloquent
  */
 final class RoutineUpdate extends Model implements Identifiable, LockingModel, RootModel
 {

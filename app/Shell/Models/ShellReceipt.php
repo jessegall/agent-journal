@@ -50,6 +50,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property string|null $target
+ * @property-read mixed $record_metadata
  * @property-read mixed $to_operation
  *
  * @mixin \Eloquent

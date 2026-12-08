@@ -13,6 +13,7 @@ use App\Models\Support\JournalModel;
 use App\Models\Support\Project\ProjectMembership;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
+use App\Projects\Models\Project;
 use App\Records\Contracts\AuthoredModel;
 use Carbon\CarbonImmutable;
 use Domain\Questions\Dtos\QuestionSummary;
@@ -48,7 +49,11 @@ use PhpOption\Option;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read QuestionAnswerNotice|null $answerNotice
- * @property-read ActorReference $sender
+ * @property-read Inbox $inbox
+ * @property-read mixed $notice
+ * @property-read Project $project
+ * @property-read mixed $record_metadata
+ * @property-read mixed $sender
  * @property-read mixed $shown
  * @property-read mixed $summary
  * @property-read mixed $target

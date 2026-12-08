@@ -36,6 +36,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $author_id
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read Document $document
+ * @property-read mixed $draft_base
+ * @property-read mixed $publication_text
+ * @property-read mixed $record_metadata
  * @property-read mixed $view
  * @property-read mixed $working_text
  *

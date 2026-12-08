@@ -14,6 +14,7 @@ use App\Models\Support\JournalModel;
 use App\Sessions\Support\StartProfileKey;
 use App\States\Dtos\WorkReference;
 use App\States\Engine\Dtos\StepOutcome;
+use App\Support\Values\Contracts\StringValue;
 use Carbon\CarbonImmutable;
 use Domain\Profiles\Enums\ProfileRunStatus;
 use Domain\Profiles\Events\ProfileRunFinished;
@@ -35,7 +36,7 @@ use PhpOption\Some;
  * @property string $actor_type
  * @property string $actor_id
  * @property string $work
- * @property StartProfileKey $profile_key
+ * @property StringValue $profile_key
  * @property int $profile_revision
  * @property string $definition_digest
  * @property string $trigger_reference
@@ -47,6 +48,7 @@ use PhpOption\Some;
  * @property int $sequence
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read mixed $record_metadata
  * @property-read Collection<int, ProfileStepResult> $results
  * @property-read int|null $results_count
  *

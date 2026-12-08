@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use PhpParser\Node;
@@ -37,7 +38,7 @@ use Tests\Support\ScanCache\ParsedFile;
  * @phpstan-type StaticCallOn array{fact: 'static', class: string, line: int, target: string, called: string, isLowercased: bool}
  * @phpstan-type ThrownRead array{fact: 'thrown', class: string, line: int, method: string, name: string}
  * @phpstan-type ScopeCall array{fact: 'scope', class: string, line: int, called: string}
- * @phpstan-type NamedClassScope array{fact: 'namedClassScope', class: string, line: int, scope: string}
+ * @phpstan-type NamedClassScope array{fact: 'namedClassScope', class: string, line: int, scope: string, path: string, models: list<string>}
  * @phpstan-type DeclaredMethod array{fact: 'method', class: string, line: int, name: string, isPublic: bool, isStatic: bool, parameters: list<array{name: string, types: list<string>}>}
  *
  * @implements FileScan<TypedValue|CallOnValue|ThrownRead|StaticCallOn|ScopeCall|NamedClassScope|DeclaredMethod>
@@ -52,7 +53,7 @@ final readonly class ResolverShapeScan implements FileScan
 
     public function key(): string
     {
-        return 'resolver-shapes-9';
+        return 'resolver-shapes-10';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -74,8 +75,8 @@ final readonly class ResolverShapeScan implements FileScan
         $name = $class->namespacedName?->toString() ?? '';
         $facts = [];
 
-        foreach (self::namedScopesOf($class) as $scope) {
-            $facts[] = ['fact' => 'namedClassScope', 'class' => $name, 'line' => $class->getStartLine(), 'scope' => $scope];
+        foreach (self::namedScopesOf($class) as $entry) {
+            $facts[] = ['fact' => 'namedClassScope', 'class' => $name, 'line' => $class->getStartLine(), ...$entry];
         }
 
         foreach ($class->getProperties() as $property) {
@@ -93,9 +94,10 @@ final readonly class ResolverShapeScan implements FileScan
 
     /**
      * What a class that is not abstract names in its #[Scoped]: each class, such as a model or InboxScope, and each
-     * resolver scope constant, such as AgentSessionResolver::OF_AGENTS, for the rule to judge which may stand there.
+     * resolver scope constant, such as AgentSessionResolver::OF_AGENTS, with the path a scope is given and the
+     * models named first, for the rule to judge which may stand there.
      *
-     * @return list<string>
+     * @return list<array{scope: string, path: string, models: list<string>}>
      */
     private static function namedScopesOf(Class_ $class): array
     {
@@ -108,7 +110,7 @@ final readonly class ResolverShapeScan implements FileScan
         foreach ($class->attrGroups as $group) {
             foreach ($group->attrs as $attribute) {
                 if ($attribute->name->toString() === Scoped::class) {
-                    array_push($scopes, ...self::scopeNamesIn($attribute->args));
+                    array_push($scopes, ...self::scopeEntriesIn($attribute->args));
                 }
             }
         }
@@ -118,19 +120,58 @@ final readonly class ResolverShapeScan implements FileScan
 
     /**
      * @param  list<Arg|Node\VariadicPlaceholder>  $arguments
-     * @return list<string>
+     * @return list<array{scope: string, path: string, models: list<string>}>
      */
-    private static function scopeNamesIn(array $arguments): array
+    private static function scopeEntriesIn(array $arguments): array
     {
-        $names = [];
+        $values = [];
 
         foreach ($arguments as $argument) {
             $value = $argument instanceof Arg ? $argument->value : null;
-            $values = $value instanceof Array_ ? array_column($value->items, 'value') : [$value];
-            array_push($names, ...array_filter(array_map(self::scopeNameOf(...), $values)));
+            array_push($values, ...($value instanceof Array_ ? array_column($value->items, 'value') : [$value]));
         }
 
-        return $names;
+        $first = $arguments[0] ?? null;
+        $models = $first instanceof Arg ? self::classesIn($first->value) : [];
+        $entries = [];
+
+        foreach ($values as $value) {
+            $scope = self::scopeNameOf($value);
+
+            if ($scope !== '') {
+                $entries[] = ['scope' => $scope, 'path' => self::pathOf($value), 'models' => $models];
+            }
+        }
+
+        return $entries;
+    }
+
+    /**
+     * The classes a first argument names: one, or each of a list.
+     *
+     * @return list<string>
+     */
+    private static function classesIn(Expr $value): array
+    {
+        $values = $value instanceof Array_ ? array_column($value->items, 'value') : [$value];
+
+        return array_values(array_filter(array_map(self::scopeNameOf(...), $values), self::isClassName(...)));
+    }
+
+    private static function isClassName(string $name): bool
+    {
+        return ! str_contains($name, '::');
+    }
+
+    /**
+     * The path a built scope is given as its first argument, empty when it reads its usual path.
+     */
+    private static function pathOf(Expr|null $value): string
+    {
+        $first = $value instanceof Expr\New_ ? ($value->args[0] ?? null) : null;
+        $path = $first instanceof Arg ? $first->value : null;
+
+        return $path instanceof Node\Scalar\String_ ? $path->value : '';
     }
 
     /**
@@ -275,7 +316,11 @@ final readonly class ResolverShapeScan implements FileScan
             return self::delegateOf($attribute);
         }
 
-        return is_subclass_of($name, Resolve::class) ? new $name()->delegate : '';
+        if (! Reflector::extendsType($name, Resolve::class)) {
+            return '';
+        }
+
+        return new $name()->delegate;
     }
 
     /**

@@ -23,11 +23,13 @@ use App\Models\Support\Contracts\EventSource;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Sessions\Models\SessionSwitch;
+use App\Support\Values\Contracts\StringValue;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -35,17 +37,20 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * mounted read-only into its agents' containers.
  *
  * @property string $id
- * @property DriverKey $driver
+ * @property StringValue $driver
  * @property string $label
  * @property int $name_revision
  * @property SignInMethod $sign_in_method
- * @property string|null $credential_generation
- * @property-read string $login_folder
  * @property string|null $start_model
  * @property string|null $start_effort
  * @property bool $is_start_default
- * @property CarbonImmutable $created_at
- * @property CarbonImmutable $updated_at
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ * @property string|null $credential_generation
+ * @property-read string $login_folder
+ * @property-read mixed $record_metadata
+ * @property-read Collection<int, SessionSwitch> $sessionSwitches
+ * @property-read int|null $session_switches_count
  *
  * @mixin \Eloquent
  */

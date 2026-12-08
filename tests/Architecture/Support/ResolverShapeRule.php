@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Support\Reflection\Reflector;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
 use App\Support\Resolver\Contracts\ClassScope;
 use App\Support\Resolver\Contracts\Resolver;
 use App\Support\Resolver\Contracts\Scope;
+use App\Support\Resolver\Contracts\SourcedScope;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\KeyQueryResolver;
 use App\Support\Resolver\Delegates\OneResolver;
@@ -169,15 +171,49 @@ final class ResolverShapeRule
     {
         $scope = (string) $fact['scope'];
         $isConstant = str_contains($scope, '::');
-        $isPropertyScope = is_a($scope, Scope::class, true) && ! is_a($scope, ClassScope::class, true);
-
-        if (! $isConstant && ! $isPropertyScope) {
-            return [];
-        }
+        $isPropertyScope = Reflector::matchesType($scope, Scope::class) && ! Reflector::matchesType($scope, ClassScope::class);
 
         $short = class_basename($scope);
 
-        return ["shape 15: #[Scoped({$short})] above {$fact['class']} is no ClassScope: put it on the property"];
+        if ($isConstant || $isPropertyScope) {
+            return ["shape 15: #[Scoped({$short})] above {$fact['class']} is no ClassScope: put it on the property"];
+        }
+
+        $boundModel = self::modelBoundBy($scope, (string) $fact['path'], $fact['models']);
+
+        if ($boundModel !== '') {
+            return ["shape 18: #[Scoped({$short})] above {$fact['class']} reads the {$boundModel} the command is about: #[Bind] it"];
+        }
+
+        return [];
+    }
+
+    /**
+     * The model among those named whose own id the scope reads, such as InboxScope's inboxId for Inbox or Chat; empty
+     * when it reads no named model's own id.
+     *
+     * @param  list<string>  $models
+     */
+    private static function modelBoundBy(string $scope, string $path, array $models): string
+    {
+        if (! Reflector::matchesType($scope, SourcedScope::class)) {
+            return '';
+        }
+
+        $source = ($path === '' ? new $scope() : new $scope($path))->source;
+        $read = $source instanceof Bind ? $source->path : '';
+
+        foreach ($models as $model) {
+            foreach (Reflector::of($model)->lineage() as $type) {
+                $idName = lcfirst(class_basename($type->name())).'Id';
+
+                if ($idName === $read) {
+                    return class_basename($model);
+                }
+            }
+        }
+
+        return '';
     }
 
     /**

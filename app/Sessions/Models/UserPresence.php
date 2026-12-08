@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property CarbonImmutable $last_heartbeat_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read mixed $record_metadata
  *
  * @mixin \Eloquent
  */

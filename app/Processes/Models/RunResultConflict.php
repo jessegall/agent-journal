@@ -19,6 +19,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property RunLogicalResult $kept_result
  * @property RunLogicalResult $offered_result
  * @property CarbonImmutable|null $created_at
+ * @property-read mixed $record_metadata
+ * @property-read ProcessRun $run
  *
  * @mixin \Eloquent
  */

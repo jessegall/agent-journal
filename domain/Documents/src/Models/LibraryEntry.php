@@ -8,6 +8,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Models\Support\JournalModel;
 use App\Projects\Models\Project;
 use App\Records\Models\NumberGroup;
+use Carbon\CarbonImmutable;
 use Domain\Documents\Resources\LibraryEntryResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -17,8 +18,21 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * One published document or report in the library, read from both tables at once so the library searches, filters and
  * pages them as one list: its type, its id, the revision a document shows, its attention and when it was made.
  *
- * @property string $type
  * @property string $id
+ * @property string $number_group_id
+ * @property int $number
+ * @property string|null $project_id
+ * @property string $creator_type
+ * @property string $creator_id
+ * @property string $attention
+ * @property string|null $current_revision_id
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ * @property-read NumberGroup $numberGroup
+ * @property-read Project|null $project
+ * @property-read mixed $record_metadata
+ *
+ * @mixin \Eloquent
  */
 final class LibraryEntry extends JournalModel
 {

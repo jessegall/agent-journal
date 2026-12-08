@@ -26,6 +26,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $actor_id
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read mixed $record_metadata
  *
  * @mixin \Eloquent
  */

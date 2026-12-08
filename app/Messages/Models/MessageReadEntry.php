@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable $read_at
  * @property CarbonImmutable $last_read_at
  * @property-read Message $message
+ * @property-read mixed $record_metadata
  *
  * @mixin \Eloquent
  */

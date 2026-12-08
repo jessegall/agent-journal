@@ -24,7 +24,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $after
  * @property string $author_type
  * @property string $author_id
- * @property-read DraftReplacement $replacement
+ * @property-read ProfileDraft $draft
+ * @property-read mixed $record_metadata
+ * @property-read mixed $replacement
+ *
+ * @mixin \Eloquent
  */
 final class ProfileDraftEdit extends JournalModel
 {

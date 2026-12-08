@@ -9,6 +9,7 @@ use App\Models\Support\Casts\StringValueCast;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Sessions\Support\StartProfileKey;
+use App\Support\Values\Contracts\StringValue;
 use Carbon\CarbonImmutable;
 use Domain\Profiles\Data\ProfileSettingsData;
 use Domain\Profiles\Dtos\DraftReplacement;
@@ -27,17 +28,22 @@ use Illuminate\Support\Str;
 
 /**
  * @property string $id
- * @property StartProfileKey $profile_key
+ * @property StringValue $profile_key
  * @property int $revision
- * @property int $working_version
- * @property int $settings_version
- * @property int|null $base_active_revision
- * @property ProfileSettingsData|null $settings_draft
- * @property ScriptSource|null $working_source
  * @property string|null $current_revision_id
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property ScriptSource|null $working_source
+ * @property int $working_version
+ * @property ProfileSettingsData|null $settings_draft
+ * @property int $settings_version
+ * @property int|null $base_active_revision
  * @property-read ProfileDraftRevision|null $currentRevision
+ * @property-read Collection<int, ProfileDraftEdit> $edits
+ * @property-read int|null $edits_count
+ * @property-read mixed $record_metadata
+ * @property-read Collection<int, ProfileDraftRevision> $revisions
+ * @property-read int|null $revisions_count
  *
  * @mixin \Eloquent
  */
