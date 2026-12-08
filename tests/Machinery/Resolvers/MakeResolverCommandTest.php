@@ -5,16 +5,18 @@ declare(strict_types=1);
 namespace Tests\Machinery\Resolvers;
 
 use App\Agents\Models\ActivityEntry;
+use App\Agents\Models\AgentSession;
 use App\Console\Commands\MakeResolverCommand;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\ModelResolver;
 use Illuminate\Filesystem\Filesystem;
+use Tests\Fixtures\ModelReads\Models\NoteLine;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
 /**
- * make:resolver writes a model's target resolver where its area keeps resolvers, refuses what is no model, and on a
- * second run rewrites only the method lines at its top, keeping the resolver's own makers.
+ * make:resolver writes a root model's resolver where its area keeps resolvers, once; it refuses what is no model, a
+ * child, and a model that already has a resolver, and writes no file then.
  */
 #[TestsMachinery(MakeResolverCommand::class)]
 final class MakeResolverCommandTest extends TestCase
@@ -28,6 +30,10 @@ final class MakeResolverCommandTest extends TestCase
     private const string CLASS_OPENING = "class ActivityEntryResolver extends ModelResolver\n{\n";
 
     private const string WRITTEN_FOLDER = 'app/Resolvers/Agents';
+
+    private const string SESSION_RESOLVER = 'app/Resolvers/Agents/AgentSessionResolver.php';
+
+    private const string CHILD_RESOLVER = 'tests/Fixtures/ModelReads/Models/NoteLineResolver.php';
 
     private const string CUSTOM_READ = 'public static function newest(): void {}';
 
@@ -53,7 +59,7 @@ final class MakeResolverCommandTest extends TestCase
         $this->assertSame(ActivityEntry::class, (self::RESOLVER)::modelClass());
     }
 
-    public function test_a_second_run_keeps_custom_reads(): void
+    public function test_a_second_run_is_refused_and_keeps_the_resolver_as_it_is(): void
     {
         $this->mockArtisan('make:resolver', ['model' => self::MODEL])->assertSuccessful();
         $resolver = (string) file_get_contents(base_path(self::WRITTEN));
@@ -61,9 +67,25 @@ final class MakeResolverCommandTest extends TestCase
         $withCustomRead = str_replace(self::CLASS_OPENING, $customRead, $resolver);
         file_put_contents(base_path(self::WRITTEN), $withCustomRead);
 
-        $this->mockArtisan('make:resolver', ['model' => self::MODEL])->assertSuccessful();
+        $this->mockArtisan('make:resolver', ['model' => self::MODEL])->assertFailed();
 
         $this->assertSame($withCustomRead, file_get_contents(base_path(self::WRITTEN)));
+    }
+
+    public function test_it_refuses_a_root_that_already_has_a_resolver(): void
+    {
+        $resolver = file_get_contents(base_path(self::SESSION_RESOLVER));
+
+        $this->mockArtisan('make:resolver', ['model' => AgentSession::class])->assertFailed();
+
+        $this->assertSame($resolver, file_get_contents(base_path(self::SESSION_RESOLVER)));
+    }
+
+    public function test_it_refuses_a_model_that_is_no_root(): void
+    {
+        $this->mockArtisan('make:resolver', ['model' => NoteLine::class])->assertFailed();
+
+        $this->assertFileDoesNotExist(base_path(self::CHILD_RESOLVER));
     }
 
     public function test_it_refuses_a_class_that_is_no_model(): void

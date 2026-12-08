@@ -4,13 +4,19 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Models\Support\Contracts\RootModel;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
+use App\Support\ProjectCode;
 use App\Support\Reflection\Reflector;
+use App\Support\Resolver\ModelResolver;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * Writes a model's target resolver from its stub, once, and then leaves it to its own makers.
@@ -35,26 +41,66 @@ final class MakeResolverCommand extends Command
             return self::FAILURE;
         }
 
+        if (! Reflector::extendsType($model, RootModel::class)) {
+            $this->error("{$model} is no root model: a child is read through its root's relationships.");
+
+            return self::FAILURE;
+        }
+
+        $existing = $this->resolverOf($files, $model);
+
+        if ($existing->isDefined()) {
+            $this->error("{$model} already has its resolver {$existing->get()}.");
+
+            return self::FAILURE;
+        }
+
         $this->writeResolver($files, $model);
 
         return self::SUCCESS;
     }
 
     /**
-     * Writes the model's resolver from its stub, or keeps the one there.
+     * The resolver the model already has: the file where this command writes it, or any resolver whose model it is.
+     *
+     * @param  class-string  $model
+     * @return Option<string>
+     */
+    private function resolverOf(FileService $files, string $model): Option
+    {
+        $path = $this->pathOf($model);
+
+        if ($files->exists(FilePath::in(RootFolder::Project, $path))) {
+            return Some::create($path);
+        }
+
+        $coreResolvers = ProjectCode::in(app_path('Resolvers/*'), ModelResolver::class);
+        $domainResolvers = ProjectCode::in(base_path('domain/*/src/Resolvers'), ModelResolver::class);
+        $resolvers = [...$coreResolvers, ...$domainResolvers];
+
+        $existing = Arr::first($resolvers, static fn (string $resolver) => self::reads($resolver, $model));
+
+        return Option::fromValue($existing);
+    }
+
+    /**
+     * Whether the resolver class reads records of the model.
+     *
+     * @param  class-string  $model
+     */
+    private static function reads(string $resolver, string $model): bool
+    {
+        return ! Reflector::of($resolver)->isAbstract() && $resolver::modelClass() === $model;
+    }
+
+    /**
+     * Writes the model's resolver from its stub.
      *
      * @param  class-string  $model
      */
     private function writeResolver(FileService $files, string $model): void
     {
         $path = FilePath::in(RootFolder::Project, $this->pathOf($model));
-
-        if ($files->exists($path)) {
-            $this->info("Kept {$this->pathOf($model)}.");
-
-            return;
-        }
-
         $resolver = $this->fromStub($files, self::STUB, $model);
         $files->write($path, $resolver);
         $this->info("Wrote {$this->pathOf($model)}.");
