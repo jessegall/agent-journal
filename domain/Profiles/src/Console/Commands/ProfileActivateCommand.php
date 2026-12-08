@@ -13,7 +13,7 @@ use Domain\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesComman
 use Domain\Profiles\Data\ActivatedProfile;
 use Domain\Profiles\Data\ProfileActivation;
 use Domain\Profiles\Dtos\DraftExpectation;
-use Domain\Profiles\Support\ConfiguredProfiles;
+use Domain\Profiles\Support\ConfiguredProfileProposal;
 use Illuminate\Console\Command;
 
 /**
@@ -40,7 +40,7 @@ final class ProfileActivateCommand extends Command
         ConsoleOwner $owner,
         CommandBus $commands,
         JournalCommandDispatcher $journal,
-        ConfiguredProfiles $profiles,
+        ConfiguredProfileProposal $profiles,
     ): int {
         try {
             $activation = $owner->within(fn (): ProfileActivation => $this->activation($commands, $profiles));
@@ -64,7 +64,7 @@ final class ProfileActivateCommand extends Command
         return "{$profile->key}: revision {$profile->revision}, {$profile->change->value}";
     }
 
-    private function activation(CommandBus $commands, ConfiguredProfiles $profiles): ProfileActivation
+    private function activation(CommandBus $commands, ConfiguredProfileProposal $profiles): ProfileActivation
     {
         $proposal = $profiles->proposal();
         $drafts = array_values(array_filter($this->option('draft'), is_string(...)));

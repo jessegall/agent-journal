@@ -406,9 +406,9 @@ final class Document extends JournalModel implements
     #[Scope]
     protected function asLibraryEntries(Builder $query): void
     {
-        $query->sharedPublished()->selectRaw(
-            "'".LibraryEntry::DOCUMENT."' as type, id, current_revision_id as revision_id, attention, created_at",
-        );
+        $query->sharedPublished()
+            ->selectValue(LibraryEntry::DOCUMENT, 'type')
+            ->addSelect(['id', 'current_revision_id as revision_id', 'attention', 'created_at']);
     }
 
     /**

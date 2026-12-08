@@ -372,17 +372,6 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
     }
 
     /**
-     * One group of rows for each plan.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function perPlan(Builder $query): void
-    {
-        $query->groupBy('plan_id');
-    }
-
-    /**
      * The rows with their plan loaded.
      *
      * @param  Builder<self>  $query

@@ -351,7 +351,7 @@ final readonly class TieredSearch implements TieredSearchContract
         $models = $source->records()->whereIn($source->idColumn, $ids)->select($source->columns);
 
         if ($source->body !== null) {
-            $models->selectRaw("{$source->body->column} as ".self::TEXT);
+            $models->addSelect("{$source->body->column} as ".self::TEXT);
         }
 
         return $models->get()->keyBy(fn (Model $model) => (string) $model->getKey());
@@ -411,12 +411,6 @@ final readonly class TieredSearch implements TieredSearchContract
      * @param  literal-string  $column
      * @return literal-string
      */
-    private static function linesBefore(string $column): string
-    {
-        $before = "substr({$column}, 1, ?)";
-
-        return "length({$before}) - length(replace({$before}, chr(10), '')) as ".self::LINES_BEFORE;
-    }
 
     /**
      * As many texts as one step may read whole first segments of within its byte budget, at most one block.
@@ -570,9 +564,9 @@ final readonly class TieredSearch implements TieredSearchContract
             ->orderBy($source->idColumn)
             ->limit($recordLimit)
             ->select($source->columns)
-            ->selectRaw("substr({$body->column}, ?, ?) as ".self::SEGMENT, [$start, self::SEGMENT_CHARACTER_LIMIT])
-            ->selectRaw("length({$body->column}) as ".self::LENGTH)
-            ->selectRaw(self::linesBefore($body->column), [$start - 1, $start - 1])
+            ->selectPart($body->column, $start, self::SEGMENT_CHARACTER_LIMIT, self::SEGMENT)
+            ->selectLength($body->column, self::LENGTH)
+            ->selectLineBreaksBefore($body->column, $start - 1, self::LINES_BEFORE)
             ->get();
     }
 

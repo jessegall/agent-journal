@@ -668,7 +668,7 @@ final class Message extends JournalModel implements AuthoredModel
     #[Scope]
     protected function countUnreadPerInbox(Builder $query): void
     {
-        $query->reorder()->groupBy('messages.inbox_id')->selectRaw('messages.inbox_id as inbox_id, count(*) as unread_count');
+        $query->reorder()->groupBy('messages.inbox_id')->select('messages.inbox_id as inbox_id')->selectCount('unread_count');
     }
 
     /**

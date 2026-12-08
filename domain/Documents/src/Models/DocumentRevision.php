@@ -268,9 +268,12 @@ final class DocumentRevision extends JournalModel implements Numbered
     #[Scope]
     protected function published(Builder $query): void
     {
-        $query->whereNotNull('closed_at')->whereRaw(
-            'closed_at = (select max(closed.closed_at) from document_revisions as closed where closed.document_id = document_revisions.document_id and closed.closed_at is not null)',
-        );
+        $latestClosed = self::query()->from('document_revisions as closed')
+            ->whereColumn('closed.document_id', 'document_revisions.document_id')
+            ->whereNotNull('closed.closed_at')
+            ->selectMax('closed.closed_at', 'latest_closed_at');
+
+        $query->whereNotNull('closed_at')->where('closed_at', '=', $latestClosed);
     }
 
     /**

@@ -175,7 +175,7 @@ final class OutputChunk extends JournalModel
     #[Scope]
     protected function meetingRange(Builder $query, int $firstByte, int $endByte): void
     {
-        $query->where('offset', '<', $endByte)->whereRaw('"offset" + "length" > ?', [$firstByte]);
+        $query->where('offset', '<', $endByte)->whereSumAbove(['offset', 'length'], $firstByte);
     }
 
     /**

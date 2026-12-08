@@ -26,5 +26,14 @@ final class CountedNote
         $notes->where('body', '!=', '')->orderBy('id');
         $notes->select('body');
         $keywords->statement($notes);
+        self::statement('CHECK');
+    }
+
+    /**
+     * A keyword of a script language, named like a database statement: no SQL.
+     */
+    private static function statement(string $keyword): string
+    {
+        return $keyword;
     }
 }

@@ -8,7 +8,7 @@ use App\Bus\Concerns\InteractsWithBus;
 use Domain\Profiles\Commands\ApplyProfileProposal\ApplyProfileProposalCommand;
 use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Data\ProfileActivation;
-use Domain\Profiles\Support\ConfiguredProfiles;
+use Domain\Profiles\Support\ConfiguredProfileProposal;
 use Generator;
 
 /**
@@ -19,7 +19,7 @@ final readonly class InstallBuiltInProfilesHandler extends ProfileCommandHandler
 {
     use InteractsWithBus;
 
-    public function __construct(private ConfiguredProfiles $profiles) {}
+    public function __construct(private ConfiguredProfileProposal $profiles) {}
 
     /**
      * @return Generator<int, ApplyProfileProposalCommand, ProfileActivation, ProfileActivation>

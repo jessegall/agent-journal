@@ -21,6 +21,6 @@ trait MeasuresBody
     #[Scope]
     protected function withBodyBytes(Builder $query): void
     {
-        $query->selectRaw('octet_length(body) as body_bytes');
+        $query->selectByteLength('body', 'body_bytes');
     }
 }

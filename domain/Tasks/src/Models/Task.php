@@ -754,18 +754,7 @@ final class Task extends JournalModel implements
     #[Scope]
     protected function inListedOrder(Builder $query, OrderedRecordIdList $ids): void
     {
-        $cases = $ids->ids
-                |> count(...)
-                |> (fn ($caseCount) => array_fill(0, $caseCount, 'when ? then cast(? as integer)'))
-                |> (fn ($caseClauses) => implode(' ', $caseClauses));
-
-        $bindings = [];
-
-        foreach ($ids->ids as $position => $id) {
-            array_push($bindings, $id, $position);
-        }
-
-        $query->orderByRaw("case id {$cases} end", $bindings);
+        $query->orderByListedPlace('id', $ids->ids);
     }
 
     /**

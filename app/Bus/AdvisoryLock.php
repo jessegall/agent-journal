@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Bus;
 
 use App\Access\Exceptions\StackLockTimedOut;
+use App\Models\Support\ConnectionStatements;
 use App\Support\StackOperationDeadline;
 use Closure;
 use Illuminate\Database\Connection;
@@ -82,7 +83,7 @@ final readonly class AdvisoryLock
         $connection = $this->databases->connection();
 
         if ($this->transaction->isOpen()) {
-            $connection->select('SELECT pg_advisory_xact_lock(?, hashtext(?))', [self::SPACE, $name]);
+            ConnectionStatements::takeTransactionAdvisoryLock($connection, self::SPACE, $name);
 
             return $work();
         }
@@ -104,10 +105,10 @@ final readonly class AdvisoryLock
      */
     private function takeSessionLock(Connection $connection, string $name, StackOperationDeadline $deadline): void
     {
-        $connection->statement("SET lock_timeout = '{$deadline->lockMilliseconds()}ms'");
+        ConnectionStatements::setLockTimeout($connection, $deadline->lockMilliseconds());
 
         try {
-            $connection->select('SELECT pg_advisory_lock(?, hashtext(?))', [self::SPACE, $name]);
+            ConnectionStatements::takeNamedAdvisoryLock($connection, self::SPACE, $name);
         } catch (QueryException $failure) {
             if ($failure->getCode() === self::LOCK_NOT_AVAILABLE) {
                 throw StackLockTimedOut::locked($deadline->lockMilliseconds(), $failure);
@@ -115,7 +116,7 @@ final readonly class AdvisoryLock
 
             throw $failure;
         } finally {
-            $connection->statement('RESET lock_timeout');
+            ConnectionStatements::resetLockTimeout($connection);
         }
     }
 
@@ -124,13 +125,7 @@ final readonly class AdvisoryLock
      */
     private function releaseSessionLock(Connection $connection, string $name): void
     {
-        $released = $connection->selectOne(
-            'SELECT pg_advisory_unlock(?, hashtext(?)) AS released',
-            [self::SPACE, $name],
-            false,
-        );
-
-        if ($released?->released !== true) {
+        if (! ConnectionStatements::releaseNamedAdvisoryLock($connection, self::SPACE, $name)) {
             $connection->disconnect();
         }
     }

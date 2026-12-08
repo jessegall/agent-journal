@@ -641,7 +641,7 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
     protected function listOrder(Builder $query, Option $focusedPlanId): void
     {
         $focusedPlanId->forAll(
-            fn (string $id) => $query->orderByRaw('case when "plans"."id" = ? then 0 else 1 end', [$id]),
+            fn (string $id) => $query->orderFirstWhere('plans.id', $id),
         );
 
         $query->orderByDesc('id');

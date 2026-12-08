@@ -55,8 +55,6 @@ trait PhaseResolverScopes
 
     public const Closure IN_NUMBER_ORDER = self::scopeInNumberOrder(...);
 
-    public const Closure PER_PLAN = self::scopePerPlan(...);
-
     public const Closure WITH_PLAN = self::scopeWithPlan(...);
 
     /**
@@ -164,11 +162,6 @@ trait PhaseResolverScopes
     public static function scopeInNumberOrder(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->inNumberOrder());
-    }
-
-    public static function scopePerPlan(): ClosureScope
-    {
-        return new ClosureScope(static fn (JournalBuilder $query) => $query->perPlan());
     }
 
     public static function scopeWithPlan(): ClosureScope

@@ -117,7 +117,7 @@ final class InboxMember extends JournalModel
     #[Scope]
     protected function inboxIdsWithMemberCount(Builder $query, int $count): void
     {
-        $query->active()->select('inbox_id')->groupBy('inbox_id')->havingRaw('count(*) = ?', [$count]);
+        $query->active()->select('inbox_id')->groupBy('inbox_id')->havingCount($count);
     }
 
     /**
@@ -129,12 +129,9 @@ final class InboxMember extends JournalModel
     protected function inboxIdsWithExactly(Builder $query, InboxMemberGroup $members): void
     {
         $matches = [];
-        $bindings = [];
 
         foreach ($members->actors as $actor) {
-            $matches[] = '(actor_type = ? and actor_id = ?)';
-            $bindings[] = $actor->type;
-            $bindings[] = $actor->id;
+            $matches[] = ['actor_type' => $actor->type, 'actor_id' => $actor->id];
         }
 
         $count = count($members->actors);
@@ -142,8 +139,8 @@ final class InboxMember extends JournalModel
         $query->active()
             ->select('inbox_id')
             ->groupBy('inbox_id')
-            ->havingRaw('count(*) = ?', [$count])
-            ->havingRaw('sum(case when '.implode(' or ', $matches).' then 1 else 0 end) = ?', [...$bindings, $count]);
+            ->havingCount($count)
+            ->havingMatchCount($matches, $count);
     }
 
     /**

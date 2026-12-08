@@ -77,9 +77,11 @@ final class TurnOriginReceipt extends JournalModel
     #[Scope]
     protected function originOfOuterMessage(Builder $query, string $turnId, string $prefix, string $suffix): void
     {
-        $query->select('id')->where('turn_id', $turnId)->whereRaw(
-            "origin_key = encode(sha256(convert_to(concat(?::text, messages.id, ?::text), 'UTF8')), 'hex')",
-            [$prefix, $suffix],
+        $query->select('id')->where('turn_id', $turnId)->whereSha256Of(
+            'origin_key',
+            $prefix,
+            'messages.id',
+            $suffix,
         );
     }
 

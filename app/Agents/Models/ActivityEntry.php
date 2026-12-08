@@ -182,9 +182,7 @@ final class ActivityEntry extends JournalModel implements ProjectOwned, Prunable
     #[Scope]
     protected function pastKeptLimit(Builder $query): void
     {
-        $ranked = self::query()->selectRaw(
-            'id, row_number() over (partition by project_id order by occurred_at desc, id desc) as place',
-        );
+        $ranked = self::query()->select('id')->selectRowNumber('place', 'project_id', ['occurred_at' => 'desc', 'id' => 'desc']);
 
         $query->whereIn('id', fn ($pruned) => $pruned->fromSub($ranked, 'ranked')
             ->where('place', '>', self::KEPT_ENTRY_LIMIT)

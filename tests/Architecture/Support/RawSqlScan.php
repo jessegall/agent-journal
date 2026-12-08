@@ -41,7 +41,7 @@ final readonly class RawSqlScan implements FileScan
 
     public function key(): string
     {
-        return 'raw-sql-2';
+        return 'raw-sql-3';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -75,7 +75,9 @@ final readonly class RawSqlScan implements FileScan
 
         $isFacadeCall = self::isDatabaseFacade($node) && in_array($name, self::FACADE_CALLS, true);
 
-        return $isFacadeCall || (in_array($name, self::STATEMENT_CALLS, true) && self::isGivenText($node));
+        $isStatement = in_array($name, self::STATEMENT_CALLS, true) && ! $node instanceof Expr\StaticCall;
+
+        return $isFacadeCall || ($isStatement && self::isGivenText($node));
     }
 
     private static function isDatabaseFacade(Expr\MethodCall|Expr\NullsafeMethodCall|Expr\StaticCall $call): bool

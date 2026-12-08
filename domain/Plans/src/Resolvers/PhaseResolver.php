@@ -93,14 +93,9 @@ class PhaseResolver extends ModelResolver
      */
     private static function readCurrentNumbersFor(JournalBuilder $query, array $planIds): array
     {
-        return $query->ofPlans($planIds)
-            ->selectRaw(
-                'plan_id, coalesce(min(case when finished_tasks < total_tasks then number end), max(number)) as current',
-            )
-            ->perPlan()
-            ->pluck('current', 'plan_id')
-            ->map(fn (mixed $number) => (int) $number)
-            ->all();
+        $phases = $query->ofPlans($planIds)->get(['plan_id', 'number', 'finished_tasks', 'total_tasks']);
+
+        return $phases->groupBy('plan_id')->map(self::currentNumberOf(...))->all();
     }
 
     /**
@@ -168,5 +163,21 @@ class PhaseResolver extends ModelResolver
     public static function holdingTask(string $taskId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->holdingTask($taskId)->withPlan());
+    }
+
+    /**
+     * The number of a plan's first unfinished phase, or of its last phase when every one is finished.
+     *
+     * @param  Collection<int, Phase>  $phases
+     */
+    private static function currentNumberOf(Collection $phases): int
+    {
+        $unfinished = $phases->filter(static fn (Phase $phase) => $phase->finished_tasks < $phase->total_tasks);
+
+        if ($unfinished->isNotEmpty()) {
+            return (int) $unfinished->min('number');
+        }
+
+        return (int) $phases->max('number');
     }
 }

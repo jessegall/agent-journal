@@ -7,9 +7,9 @@ namespace Domain\Profiles\Support;
 use Illuminate\Container\Attributes\Config;
 
 /**
- * The profiles the journal's configuration declares, with the built-in ones.
+ * The journal's configuration of profiles, read as the proposal that activates them with the built-in ones.
  */
-final readonly class ConfiguredProfiles
+final readonly class ConfiguredProfileProposal
 {
     /**
      * @param  array<string, mixed>  $profiles

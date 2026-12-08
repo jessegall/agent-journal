@@ -124,7 +124,7 @@ final class Reminder extends JournalModel implements RootModel
     #[Scope]
     protected function inDueOrder(Builder $query): void
     {
-        $query->orderByRaw('case when status = ? then 0 else 1 end', [ReminderStatus::Open->value])
+        $query->orderFirstWhere('status', ReminderStatus::Open->value)
             ->orderBy('due_at')
             ->orderBy('id');
     }

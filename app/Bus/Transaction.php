@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Bus;
 
 use App\Bus\Dtos\TransactionSetup;
-use App\Bus\Enums\TransactionIsolation;
+use App\Models\Support\ConnectionStatements;
 use Closure;
 use Illuminate\Database\Connection;
 use Illuminate\Database\ConnectionInterface;
@@ -78,7 +78,7 @@ final readonly class Transaction
      */
     public function isolation(): string
     {
-        return (string) $this->databases->connection()->scalar('SHOW transaction_isolation');
+        return ConnectionStatements::transactionIsolation($this->databases->connection());
     }
 
     /**
@@ -86,17 +86,20 @@ final readonly class Transaction
      */
     public function hasLimits(): bool
     {
-        return $this->databases->connection()->scalar("SELECT current_setting('lock_timeout')") !== self::NO_LIMIT;
+        return ConnectionStatements::lockTimeout($this->databases->connection()) !== self::NO_LIMIT;
     }
 
     private function apply(ConnectionInterface $connection, TransactionSetup $options): void
     {
-        $options->isolation->forAll(fn (TransactionIsolation $isolation) => $connection->statement(
-            'SET TRANSACTION ISOLATION LEVEL '.strtoupper($isolation->value).($options->isReadOnly ? ' READ ONLY' : ''),
-        ));
+        if ($options->isolation->isDefined()) {
+            $level = $options->isolation->get()->value;
+            ConnectionStatements::setTransactionIsolation($connection, $level, $options->isReadOnly);
+        }
 
-        $connection->statement("SET LOCAL lock_timeout = '{$options->lockMilliseconds}ms'");
-        $connection->statement("SET LOCAL statement_timeout = '{$options->statementMilliseconds}ms'");
+        $lockMilliseconds = $options->lockMilliseconds;
+        $statementMilliseconds = $options->statementMilliseconds;
+
+        ConnectionStatements::setTransactionTimeouts($connection, $lockMilliseconds, $statementMilliseconds);
     }
 
     private function runWith(ConnectionInterface $connection, TransactionSetup $options, Closure $work): mixed

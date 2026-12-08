@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models\Support;
 
+use App\Models\Support\Concerns\BuildsSqlExpressions;
 use App\Models\Support\Contracts\LockingModel;
 use App\Models\Support\Enums\ChildChange;
 use App\Support\IdListPage;
@@ -27,6 +28,8 @@ use PhpOption\Some;
  */
 class JournalBuilder extends Builder
 {
+    use BuildsSqlExpressions;
+
     /**
      * The methods of Eloquent's model that write the one row of a model being saved or deleted.
      */

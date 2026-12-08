@@ -391,7 +391,7 @@ final class ChatMessage extends JournalModel
     #[Scope]
     protected function latestActivityPerInbox(Builder $query): void
     {
-        $query->groupBy('inbox_id')->selectRaw('inbox_id, max(created_at) as last_active_at');
+        $query->groupBy('inbox_id')->select('inbox_id')->selectMax('created_at', 'last_active_at');
     }
 
     /**

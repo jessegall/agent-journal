@@ -17,6 +17,7 @@ use App\Models\Support\Accessor;
 use App\Models\Support\AgentSessionScope;
 use App\Models\Support\Casts\StringValueCast;
 use App\Models\Support\Contracts\RootModel;
+use App\Models\Support\JournalBuilder;
 use App\Models\Support\JournalModel;
 use App\Projects\Models\HostMachineFolder;
 use App\Records\RecordMetadata;
@@ -673,7 +674,7 @@ final class AgentSession extends JournalModel implements RootModel
     protected function recentOfEachAccount(Builder $query, array $ids, int $limit): void
     {
         $placed = self::query()->ofAccounts($ids)->select('*')
-            ->selectRaw('row_number() over (partition by account_id order by created_at desc, id desc) as account_place');
+            ->selectRowNumber('account_place', 'account_id', ['created_at' => 'desc', 'id' => 'desc']);
 
         $query->fromSub($placed, $this->getTable())->where('account_place', '<=', $limit)
             ->orderByDesc('created_at')->orderByDesc('id');
@@ -682,12 +683,12 @@ final class AgentSession extends JournalModel implements RootModel
     /**
      * One row per account with its count of the sessions read, as running_count.
      *
-     * @param  Builder<self>  $query
+     * @param  JournalBuilder<self>  $query
      */
     #[Scope]
-    protected function countedByAccount(Builder $query): void
+    protected function countedByAccount(JournalBuilder $query): void
     {
-        $query->selectRaw('account_id, count(*) as running_count')->groupBy('account_id');
+        $query->select('account_id')->selectCount('running_count')->groupBy('account_id');
     }
 
     /**
@@ -879,7 +880,7 @@ final class AgentSession extends JournalModel implements RootModel
     #[Scope]
     protected function newestOfEach(Builder $query, array $ids): void
     {
-        $newest = self::query()->selectRaw('max(id)')->whereIn('agent_id', $ids)->groupBy('agent_id');
+        $newest = self::query()->selectMax('id', 'newest_id')->whereIn('agent_id', $ids)->groupBy('agent_id');
         $query->whereIn('id', $newest);
     }
 

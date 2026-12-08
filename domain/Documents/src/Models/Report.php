@@ -248,7 +248,11 @@ final class Report extends JournalModel implements
     #[Scope]
     protected function asLibraryEntries(Builder $query): void
     {
-        $query->sharedPublished()->selectRaw("'".LibraryEntry::REPORT."' as type, id, null as revision_id, attention, created_at");
+        $query->sharedPublished()
+            ->selectValue(LibraryEntry::REPORT, 'type')
+            ->addSelect('id')
+            ->selectValue(null, 'revision_id')
+            ->addSelect(['attention', 'created_at']);
     }
 
     /**

@@ -258,7 +258,7 @@ final readonly class AgentList
             ->leftJoinSub($members, 'members', 'members.actor_id', '=', 'agents.id')
             ->leftJoinSub($activity, 'activity', 'activity.inbox_id', '=', 'members.inbox_id')
             ->select(['agents.id', 'members.inbox_id', 'activity.last_active_at'])
-            ->orderByRaw('activity.last_active_at desc nulls last')
+            ->orderByDescNullsLast('activity.last_active_at')
             ->orderByDesc('agents.id');
     }
 

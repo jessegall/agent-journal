@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\States\Engine\Engine;
 
+use App\Models\Support\ConnectionStatements;
 use App\States\Engine\Exceptions\EngineConnectionLost;
 use Closure;
 use Illuminate\Database\Connection;
@@ -44,8 +45,8 @@ final class AdvisoryEngineLock
     private function acquire(): void
     {
         $connection = $this->connection();
-        $connection->statement('select pg_advisory_lock(?)', [$this->settings->lockKey]);
-        $this->ownerBackendId = (int) $connection->scalar('select pg_backend_pid()');
+        ConnectionStatements::takeAdvisoryLock($connection, $this->settings->lockKey);
+        $this->ownerBackendId = ConnectionStatements::backendId($connection);
     }
 
     public function isHeld(): bool
@@ -55,14 +56,9 @@ final class AdvisoryEngineLock
         }
 
         try {
-            return (bool) $this->connection()->scalar(
-                "select exists (select 1 from pg_locks where locktype = 'advisory' and granted and pid = pg_backend_pid() and pid = ? and classid = ? and objid = ? and objsubid = 1)",
-                [
-                    $this->ownerBackendId,
-                    ($this->settings->lockKey >> 32) & 0xFFFFFFFF,
-                    $this->settings->lockKey & 0xFFFFFFFF,
-                ],
-            );
+            $connection = $this->connection();
+
+            return ConnectionStatements::holdsAdvisoryLock($connection, $this->ownerBackendId, $this->settings->lockKey);
         } catch (EngineConnectionLost) {
             // A lost session has lost its lock with it; the next query on the connection fails the same way.
             $this->ownerBackendId = null;
@@ -77,7 +73,7 @@ final class AdvisoryEngineLock
             return;
         }
 
-        $this->connection()->statement('select pg_advisory_unlock(?)', [$this->settings->lockKey]);
+        ConnectionStatements::releaseAdvisoryLock($this->connection(), $this->settings->lockKey);
         $this->ownerBackendId = null;
     }
 
