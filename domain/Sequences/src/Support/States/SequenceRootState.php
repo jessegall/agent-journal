@@ -10,8 +10,11 @@ use App\States\Decisions\WorkPush;
 use App\States\Enums\PushMode;
 use App\States\SessionRootState;
 use App\States\StartPayloads\SessionStart;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Scoped;
 use Domain\Sequences\Events\SequenceWorkAccepted;
-use Domain\Sequences\Resolvers\FollowedRunResolver;
+use Domain\Sequences\Models\SequenceRun;
+use Domain\Sequences\Resolvers\SequenceRunResolver;
 use Domain\Sequences\Support\States\StartPayloads\SequenceRunStart;
 
 #[StateType('sequences.root', schemaVersion: 1)]
@@ -24,9 +27,15 @@ final class SequenceRootState extends SessionRootState
         parent::__construct($start);
     }
 
-    public function onSequenceWorkAccepted(SequenceWorkAccepted $event): WorkPush
-    {
-        $run = FollowedRunResolver::of($this->target->actorReference(), $event->runId)->resolve();
+    /**
+     * @param  SequenceRunResolver<SequenceRun>  $followed
+     */
+    public function onSequenceWorkAccepted(
+        SequenceWorkAccepted $event,
+        #[Bind('runId'), Scoped(SequenceRunResolver::OWNED_BY, 'target.actorReference')]
+        SequenceRunResolver $followed,
+    ): WorkPush {
+        $run = $followed->resolve();
         $work = $this->states->makeAs(FollowSequenceState::class, new SequenceRunStart($run));
 
         return new WorkPush($work, PushMode::Activate);
