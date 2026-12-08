@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Accounts;
 
 use App\Bus\Dtos\ReceiptResult;
-use App\Resolvers\Shell\ShellReceiptResolver;
+use App\Resolvers\Shell\CallerReceiptResolver;
+use App\Shell\Dtos\Support\CallerRequestSelection;
 use App\Shell\Models\ShellReceipt;
 use App\Shell\ReceiptCallerFinder;
-use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * The current caller's receipts from the command receipts table, read as the bus receipts the command.
@@ -16,16 +16,7 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class CallerReceiptReader
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ShellReceiptResolver $receipt,
-
-        // ----------[ Dependencies ]----------
-
         private ReceiptCallerFinder $callers,
-
     ) {}
 
     /**
@@ -34,11 +25,15 @@ final readonly class CallerReceiptReader
     public function resultFor(string $command, string $requestKey, string $target): array
     {
         $caller = $this->callers->forCommand($command, $this->callers->current()->actor);
-        $receipt = $this->receipt->forCallerRequest($caller, $command, $requestKey)->resolve();
+        $selection = new CallerRequestSelection($caller, $command, $requestKey);
+        $stored = CallerReceiptResolver::of($selection)->resolve();
+        $found = $stored->filter(static fn (ShellReceipt $receipt) => $receipt->isForTarget($target));
 
-        if ($this->hasNoMatchingReceipt($receipt, $target)) {
+        if ($found->isEmpty()) {
             return [];
         }
+
+        $receipt = $found->get();
 
         return [new ReceiptResult(
             $receipt->status,
@@ -47,11 +42,5 @@ final readonly class CallerReceiptReader
             (string) $receipt->refusal_message,
             $receipt->isExpired(),
         )];
-    }
-
-    /** @phpstan-assert-if-false !=null $receipt */
-    private function hasNoMatchingReceipt(ShellReceipt|null $receipt, string $target): bool
-    {
-        return $receipt === null || ! $receipt->isForTarget($target);
     }
 }

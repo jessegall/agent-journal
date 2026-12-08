@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Tests\Support\Seeding;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Resolvers\Shell\ShellReceiptResolver;
+use App\Resolvers\Shell\CallerReceiptResolver;
+use App\Shell\Dtos\Support\CallerRequestSelection;
 use App\Shell\Enums\ReceiptStatus;
 use App\Shell\Models\ShellReceipt;
 use App\Shell\ReceiptCallerFinder;
+use PhpOption\Option;
 use PHPUnit\Framework\Assert;
 
 /**
@@ -24,9 +26,9 @@ trait AssertsReceipts
     public function commandReceipt(object $command, string $requestKey): ShellReceipt
     {
         $receipt = $this->visibleReceipt($command, $requestKey);
-        Assert::assertNotNull($receipt, 'The actor in place has no receipt of '.$command::class.' under that key.');
+        Assert::assertTrue($receipt->isDefined(), 'The actor in place has no receipt of '.$command::class.' under that key.');
 
-        return $receipt;
+        return $receipt->get();
     }
 
     public function assertReceiptStatus(ShellReceipt $receipt, ReceiptStatus $status): self
@@ -51,19 +53,24 @@ trait AssertsReceipts
      */
     public function assertNoReceipt(object $command, string $requestKey): self
     {
-        Assert::assertNull(
-            $this->visibleReceipt($command, $requestKey),
+        Assert::assertTrue(
+            $this->visibleReceipt($command, $requestKey)->isEmpty(),
             'The actor in place holds a receipt of '.$command::class.' under that key.',
         );
 
         return $this;
     }
 
-    private function visibleReceipt(object $command, string $requestKey): ShellReceipt|null
+    /**
+     * @return Option<ShellReceipt>
+     */
+    private function visibleReceipt(object $command, string $requestKey): Option
     {
         $actor = $this->app->make(CurrentActor::class)->actor();
         $caller = $this->app->make(ReceiptCallerFinder::class)->forCommand($command::class, $actor);
 
-        return ShellReceiptResolver::forCallerRequest($caller, $command::class, $requestKey)->resolve();
+        $selection = new CallerRequestSelection($caller, $command::class, $requestKey);
+
+        return CallerReceiptResolver::of($selection)->resolve();
     }
 }

@@ -332,6 +332,18 @@ final class ShellReceipt extends JournalModel implements RootModel
     }
 
     /**
+     * The receipts the caller wrote in its own session, read past the scope that keeps a caller to what it may read back.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofCaller(Builder $query, ReceiptCaller $caller): void
+    {
+        $query->withoutGlobalScope('caller');
+        $caller->limit($query);
+    }
+
+    /**
      * The receipts of the command its author ran.
      *
      * @param  Builder<self>  $query

@@ -10,12 +10,12 @@ use App\Bus\CommandCall;
 use App\Bus\Contracts\CommandMiddleware;
 use App\Bus\Exceptions\RequestKeyMissing;
 use App\Bus\RequestKey;
-use App\Resolvers\Shell\ShellReceiptResolver;
+use App\Resolvers\Shell\LockedCallerReceiptResolver;
+use App\Shell\Dtos\Support\CallerRequestSelection;
 use App\Shell\Models\ShellReceipt;
 use App\Shell\ReceiptCallerFinder;
 use App\Skills\Exceptions\RequestKeyConflict;
 use App\Support\CommandRegistry;
-use App\Support\Resolver\Attributes\Resolver;
 use Closure;
 
 /**
@@ -26,19 +26,10 @@ use Closure;
 final readonly class RecordReceipt implements CommandMiddleware
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ShellReceiptResolver $receipt,
-
-        // ----------[ Dependencies ]----------
-
         private RequestKey $key,
         private ReceiptCallerFinder $callers,
         private CommandRegistry $registry,
         private AcceptedReceipt $accepted,
-
     ) {}
 
     public function handle(CommandCall $call, Closure $next): mixed
@@ -70,9 +61,12 @@ final readonly class RecordReceipt implements CommandMiddleware
     private function runWithReceipt(CommandCall $call, string $key, Closure $next): mixed
     {
         $caller = $this->callers->forCommand($call->name(), $call->actor());
-        $receipt = $this->receipt->lockedFor($caller, $call->name(), $key)->resolve();
+        $selection = new CallerRequestSelection($caller, $call->name(), $key);
+        $existing = LockedCallerReceiptResolver::of($selection)->resolve();
 
-        if ($receipt !== null) {
+        if ($existing->isDefined()) {
+            $receipt = $existing->get();
+
             if (! $receipt->admitsCommand($call->command())) {
                 throw RequestKeyConflict::for($receipt->request_key);
             }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Shell\Scopes;
 
 use App\Models\Support\JournalBuilder;
+use App\Shell\ReceiptCaller;
 use App\Support\Resolver\PropertyTarget;
 use App\Support\Resolver\Scopes\ClosureScope;
 use Carbon\CarbonImmutable;
@@ -34,6 +35,12 @@ trait ShellReceiptResolverScopes
      * Give other properties right after the constant, in this order.
      */
     public const Closure OF_REQUEST = self::scopeOfRequest(...);
+
+    /**
+     * Reads caller (ReceiptCaller) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure OF_CALLER = self::scopeOfCaller(...);
 
     /**
      * Reads command (string) and authorId (string) from the handler's input.
@@ -114,6 +121,14 @@ trait ShellReceiptResolverScopes
     public static function scopeOfRequest(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, string $command, string $requestKey) => $query->ofRequest($command, $requestKey), $input->command, $input->requestKey);
+    }
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeOfCaller(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, ReceiptCaller $caller) => $query->ofCaller($caller), $input->caller);
     }
 
     /**

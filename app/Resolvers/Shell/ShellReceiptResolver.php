@@ -7,7 +7,6 @@ namespace App\Resolvers\Shell;
 use App\Models\Support\JournalBuilder;
 use App\Resolvers\Shell\Scopes\ShellReceiptResolverScopes;
 use App\Shell\Models\ShellReceipt;
-use App\Shell\ReceiptCaller;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
@@ -78,60 +77,6 @@ class ShellReceiptResolver extends ModelResolver
             ->pastRetention($now)
             ->oldestFirst()
             ->limit($batch));
-    }
-
-    /**
-     * The caller's receipt of the command under the key, read without a lock, if it has one.
-     *
-     * @return ShellReceiptResolver<ShellReceipt|null>
-     */
-    public static function forCallerRequest(ReceiptCaller $caller, string $command, string $requestKey): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readForCallerRequest($query, $caller, $command, $requestKey));
-    }
-
-    /**
-     * @param  JournalBuilder<ShellReceipt>  $query
-     */
-    private static function readForCallerRequest(
-        JournalBuilder $query,
-        ReceiptCaller $caller,
-        string $command,
-        string $requestKey,
-    ): ShellReceipt|null {
-        $query = $query->withoutGlobalScope('caller');
-        $caller->limit($query);
-
-        return $query->ofRequest($command, $requestKey)->first();
-    }
-
-    /**
-     * The caller's receipt of the command under the key, locked for this transaction, if it has one.
-     *
-     * @param  class-string  $command
-     * @return ShellReceiptResolver<ShellReceipt|null>
-     */
-    public static function lockedFor(ReceiptCaller $caller, string $command, string $requestKey): self
-    {
-        return self::reading(
-            static fn (JournalBuilder $query) => self::readLockedFor($query, $caller, $command, $requestKey),
-        );
-    }
-
-    /**
-     * @param  JournalBuilder<ShellReceipt>  $query
-     * @param  class-string  $command
-     */
-    private static function readLockedFor(
-        JournalBuilder $query,
-        ReceiptCaller $caller,
-        string $command,
-        string $requestKey,
-    ): ShellReceipt|null {
-        $query = $query->withoutGlobalScope('caller');
-        $caller->limit($query);
-
-        return $query->ofRequest($command, $requestKey)->locked()->first();
     }
 
     /**

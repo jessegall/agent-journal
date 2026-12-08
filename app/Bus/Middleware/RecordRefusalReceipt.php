@@ -10,13 +10,13 @@ use App\Bus\Contracts\CommandRefusal;
 use App\Bus\Contracts\ReceiptRefusal;
 use App\Bus\OptionalRefusalRecovery;
 use App\Bus\RequestKey;
-use App\Resolvers\Shell\ShellReceiptResolver;
+use App\Resolvers\Shell\LockedCallerReceiptResolver;
+use App\Shell\Dtos\Support\CallerRequestSelection;
 use App\Shell\Models\ShellReceipt;
 use App\Shell\ReceiptCallerFinder;
 use App\Skills\Contracts\Work\StackTransactionRunner;
 use App\States\Engine\Enums\RefusalCode;
 use App\Support\CommandRegistry;
-use App\Support\Resolver\Attributes\Resolver;
 use Closure;
 use Throwable;
 
@@ -28,19 +28,10 @@ use Throwable;
 final readonly class RecordRefusalReceipt implements CommandMiddleware
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ShellReceiptResolver $receipt,
-
-        // ----------[ Dependencies ]----------
-
         private RequestKey $key,
         private ReceiptCallerFinder $callers,
         private CommandRegistry $registry,
         private StackTransactionRunner $transaction,
-
     ) {}
 
     public function handle(CommandCall $call, Closure $next): mixed
@@ -57,10 +48,11 @@ final readonly class RecordRefusalReceipt implements CommandMiddleware
         $code = RefusalCode::of($failure);
         $caller = $this->callers->forCommand($call->name(), $call->actor());
         $recovery = new OptionalRefusalRecovery($failure)->recovery();
-        $taken = $this->receipt->lockedFor($caller, $call->command()::class, $key)->resolve();
+        $selection = new CallerRequestSelection($caller, $call->command()::class, $key);
+        $taken = LockedCallerReceiptResolver::of($selection)->resolve();
 
-        if ($taken !== null) {
-            $taken->refuse($code, $failure->getMessage(), $recovery);
+        if ($taken->isDefined()) {
+            $taken->get()->refuse($code, $failure->getMessage(), $recovery);
 
             return;
         }
