@@ -4,28 +4,26 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Support\Mcp;
 
-use App\Actors\Contracts\CurrentActor;
 use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Contracts\TextFieldPager as TextFieldPagerContract;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\McpReadContinuation;
 use Domain\Memory\Dtos\MemoryCard;
-use Domain\Memory\Dtos\Support\MemoryCardSelection;
+use Domain\Memory\Resolvers\MemoryResolver;
 
 final readonly class MemoryReadResult
 {
     public const string TOOL = 'memories_read';
 
     public function __construct(
-        private CurrentActor $actors,
         private ContinuationCodecContract $continuations,
         private TextFieldPagerContract $fields,
     ) {}
 
     public function read(string $id, string|null $cursor = null): ToolResult
     {
-        $selection = new MemoryCardSelection($this->actors->actor(), $id);
-        $memory = MemoryCardResolver::of($selection)->resolve();
+        $record = MemoryResolver::one($id)->resolve();
+        $memory = new MemoryCard($record->asResource());
 
         return $this->pageFor($memory, $cursor, $id);
     }

@@ -12,7 +12,7 @@ use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalReadTool;
 use Domain\Plans\Contracts\PlanRepository;
 use Domain\Plans\Dtos\PhaseDetail;
-use Domain\Plans\Resolvers\PhaseDetailResolver;
+use Domain\Plans\Resolvers\PhaseResolver;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -35,7 +35,8 @@ final class PhaseReadTool extends JournalReadTool
 
     protected function read(ToolArgumentSet $arguments): ToolResult
     {
-        $phase = PhaseDetailResolver::forPhase($arguments->ulid('phase_id'))->resolve();
+        $record = PhaseResolver::one($arguments->ulid('phase_id'))->resolve();
+        $phase = $record->details($record->taskIds());
         $cursor = $arguments->continuation();
         $offset = $this->startOffset($cursor, $phase->id, $phase->revision);
         $next = $offset + PlanRepository::TASKS_PER_READ;
