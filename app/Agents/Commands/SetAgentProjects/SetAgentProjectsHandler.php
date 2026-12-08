@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Agents\Commands\SetAgentProjects;
 
 use App\Agents\Data\AgentProjectChoiceData;
-use App\Agents\Data\AgentProjectSetData;
 use App\Agents\Exceptions\AgentProjectChangeRefused;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
@@ -47,7 +46,7 @@ final readonly class SetAgentProjectsHandler implements CommandHandler
 
         self::assertNotInTerminal($agent);
 
-        $before = AgentProjectSetData::ofAgent($agent->id);
+        $before = $agent->project_set;
 
         $projects = $command->projects;
 

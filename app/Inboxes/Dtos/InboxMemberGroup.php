@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Inboxes\Dtos;
 
+use App\Access\Models\User;
 use App\Actors\ActorReference;
+use App\Agents\Models\Agent;
 use App\Bus\Support\Validation\ValidationOnRead;
 use App\Data\Attributes\Rules\DistinctList;
 use Spatie\LaravelData\Attributes\Validation\Min;
@@ -41,6 +43,36 @@ final class InboxMemberGroup extends Dto
         sort($names, SORT_STRING);
 
         return hash('sha256', json_encode($names, JSON_THROW_ON_ERROR));
+    }
+
+    /**
+     * The ids of the members that are users.
+     *
+     * @return list<string>
+     */
+    public function userIds(): array
+    {
+        return $this->idsOfType(User::storedType());
+    }
+
+    /**
+     * The ids of the members that are agents.
+     *
+     * @return list<string>
+     */
+    public function agentIds(): array
+    {
+        return $this->idsOfType(Agent::storedType());
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function idsOfType(string $type): array
+    {
+        $ofType = array_filter($this->actors, static fn (ActorReference $actor) => $actor->type === $type);
+
+        return array_values(array_map(static fn (ActorReference $actor) => $actor->id, $ofType));
     }
 
     /**

@@ -8,9 +8,8 @@ use App\Bus\Concerns\InteractsWithBus;
 use Domain\Profiles\Commands\ApplyProfileProposal\ApplyProfileProposalCommand;
 use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Data\ProfileActivation;
-use Domain\Profiles\Support\ProfileProposal;
+use Domain\Profiles\Support\ConfiguredProfiles;
 use Generator;
-use Illuminate\Container\Attributes\Config;
 
 /**
  * Activates the built-in profiles with the project's proposal the same way an owner's activation does; an unchanged
@@ -20,20 +19,14 @@ final readonly class InstallBuiltInProfilesHandler extends ProfileCommandHandler
 {
     use InteractsWithBus;
 
-    /**
-     * @param  array<string, mixed>  $profiles
-     */
-    public function __construct(
-        #[Config('journal.profiles')]
-        private array $profiles,
-    ) {}
+    public function __construct(private ConfiguredProfiles $profiles) {}
 
     /**
      * @return Generator<int, ApplyProfileProposalCommand, ProfileActivation, ProfileActivation>
      */
     public function handle(InstallBuiltInProfilesCommand $command): Generator
     {
-        $proposal = ProfileProposal::fromConfiguration($this->profiles)->withBuiltIns();
+        $proposal = $this->profiles->proposal();
 
         return yield from $this->childResult(new ApplyProfileProposalCommand($proposal));
     }

@@ -6,7 +6,6 @@ namespace App\Projects\Commands\GiveProjectToAgent;
 
 use App\Agents\Commands\RestartAgent\RestartAgentCommand;
 use App\Agents\Commands\SetAgentProjects\SetAgentProjectsCommand;
-use App\Agents\Data\AgentProjectSetData;
 use App\Agents\Enums\RestartSetting;
 use App\Agents\Models\Agent;
 use App\Bus\Attributes\Atomic;
@@ -48,7 +47,7 @@ final readonly class GiveProjectToAgentHandler implements CommandHandler
         $agent = $this->agent->resolve();
 
         $agentId = $agent->id;
-        $projects = AgentProjectSetData::ofAgent($agentId)->withProject($command->projectId, $command->mode);
+        $projects = $agent->project_set->withProject($command->projectId, $command->mode);
 
         $isChanged = yield from $this->childResult(new SetAgentProjectsCommand($agentId, $projects));
 

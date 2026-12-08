@@ -244,6 +244,16 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
         return array_values($this->activeMembers->map(static fn (InboxMember $member) => $member->actor)->all());
     }
 
+    /**
+     * The key of the group of actors in the inbox now.
+     */
+    public function activeMemberKey(): string
+    {
+        $actors = $this->activeActors();
+
+        return InboxMemberGroup::of($actors)->key();
+    }
+
     public function inboxId(): string
     {
         return $this->id;

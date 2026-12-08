@@ -8,6 +8,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Processes\Commands\RecordRunEvents\RecordRunEventsCommand;
 use App\Processes\Commands\StartProcess\StartProcessCommand;
+use App\Processes\Data\RunEventBatch;
 use App\Processes\Enums\RunEventType;
 use App\Processes\Enums\Tone;
 use App\Processes\Models\ProcessRun;
@@ -107,7 +108,7 @@ final class ProcessMarkTest extends TestCase
         $piece = ['node' => 1, 'attempt' => 1, 'operation' => 'sleep'];
         $queue = ['sequence' => 1, 'type' => RunEventType::SegmentQueued->value, 'segment' => $piece];
         $start = ['sequence' => 2, 'type' => RunEventType::SegmentStartedInside->value, 'segment' => $piece, 'host' => 'container-1'];
-        $events = json_encode(['events' => [$queue, $start]], JSON_THROW_ON_ERROR);
+        $events = RunEventBatch::from(['events' => [$queue, $start]]);
 
         $this->app->make(CommandBus::class)->run(new RecordRunEventsCommand($run->id, $events));
     }
@@ -115,7 +116,7 @@ final class ProcessMarkTest extends TestCase
     private function finishRun(ProcessRun $run): void
     {
         $finish = ['sequence' => 2, 'type' => RunEventType::RunFinished->value, 'code' => 0];
-        $events = json_encode(['events' => [$finish]], JSON_THROW_ON_ERROR);
+        $events = RunEventBatch::from(['events' => [$finish]]);
 
         $this->app->make(CommandBus::class)->run(new RecordRunEventsCommand($run->id, $events));
     }

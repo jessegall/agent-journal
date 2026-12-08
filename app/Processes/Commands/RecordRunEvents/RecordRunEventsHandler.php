@@ -8,7 +8,6 @@ use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Commands\AssessSegmentOutput\AssessSegmentOutputCommand;
 use App\Processes\Data\RunEvent;
-use App\Processes\Data\RunEventBatch;
 use App\Processes\Enums\RunEventType;
 use App\Processes\Execution\RunEventSink;
 use App\Processes\Models\ProcessRun;
@@ -49,7 +48,8 @@ final readonly class RecordRunEventsHandler implements CommandHandler
         $processRun = $this->run->resolve();
 
         $events = new RunEventSink($processRun, $this->recorder);
-        $batch = $this->decodedEvents($command->events);
+
+        $batch = $command->batch->events;
 
         $this->applyEvents($processRun, $events, $batch);
 
@@ -60,12 +60,6 @@ final readonly class RecordRunEventsHandler implements CommandHandler
         $this->publishSettlement($processRun, $batch);
 
         return count($batch);
-    }
-
-    /** @return list<RunEvent> */
-    private function decodedEvents(string $json): array
-    {
-        return RunEventBatch::from(json_decode($json, true, flags: JSON_THROW_ON_ERROR))->events;
     }
 
     /** @param list<RunEvent> $batch */

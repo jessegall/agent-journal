@@ -7,7 +7,6 @@ namespace App\Projects\Commands\ChangeAgentProjects;
 use App\Agents\Commands\RestartAgent\RestartAgentCommand;
 use App\Agents\Commands\SetAgentProjects\SetAgentProjectsCommand;
 use App\Agents\Data\AgentProjectChangeData;
-use App\Agents\Data\AgentProjectSetData;
 use App\Agents\Enums\RestartSetting;
 use App\Agents\Models\Agent;
 use App\Bus\Attributes\Atomic;
@@ -46,7 +45,7 @@ final readonly class ChangeAgentProjectsHandler implements CommandHandler
         $this->assertRevision($agent, $command->readAtRevision);
 
         $agentId = $agent->id;
-        $before = AgentProjectSetData::ofAgent($agentId);
+        $before = $agent->project_set;
 
         $isChanged = yield from $this->childResult(new SetAgentProjectsCommand($agentId, $command->projects));
 

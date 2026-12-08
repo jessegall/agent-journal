@@ -7,6 +7,7 @@ namespace Tests\Support\Seeding;
 use App\Access\Contracts\ShellAdmission;
 use App\Bus\Contracts\CommandBus;
 use App\Processes\Commands\RecordRunEvents\RecordRunEventsCommand;
+use App\Processes\Data\RunEventBatch;
 use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\RunEventType;
@@ -128,7 +129,7 @@ trait ArrangesProcessRuns
      */
     public function heartbeatOfRun(string $name): self
     {
-        $heartbeat = json_encode(['events' => [['sequence' => 1, 'type' => RunEventType::Heartbeat->value]]], JSON_THROW_ON_ERROR);
+        $heartbeat = RunEventBatch::from(['events' => [['sequence' => 1, 'type' => RunEventType::Heartbeat->value]]]);
         $runId = $this->processRunCalled($name)->id;
         $this->app->make(CommandBus::class)->run(new RecordRunEventsCommand($runId, $heartbeat));
 

@@ -13,9 +13,8 @@ use Domain\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesComman
 use Domain\Profiles\Data\ActivatedProfile;
 use Domain\Profiles\Data\ProfileActivation;
 use Domain\Profiles\Dtos\DraftExpectation;
-use Domain\Profiles\Support\ProfileProposal;
+use Domain\Profiles\Support\ConfiguredProfiles;
 use Illuminate\Console\Command;
-use Illuminate\Container\Attributes\Config;
 
 /**
  * The local owner activates the proposal in config/journal.php (profiles): it is checked whole, and each profile gets its next
@@ -41,8 +40,7 @@ final class ProfileActivateCommand extends Command
         ConsoleOwner $owner,
         CommandBus $commands,
         JournalCommandDispatcher $journal,
-        #[Config('journal.profiles')]
-        array $profiles,
+        ConfiguredProfiles $profiles,
     ): int {
         try {
             $activation = $owner->within(fn (): ProfileActivation => $this->activation($commands, $profiles));
@@ -66,12 +64,9 @@ final class ProfileActivateCommand extends Command
         return "{$profile->key}: revision {$profile->revision}, {$profile->change->value}";
     }
 
-    /**
-     * @param  array<string, mixed>  $profiles
-     */
-    private function activation(CommandBus $commands, array $profiles): ProfileActivation
+    private function activation(CommandBus $commands, ConfiguredProfiles $profiles): ProfileActivation
     {
-        $proposal = ProfileProposal::fromConfiguration($profiles)->withBuiltIns();
+        $proposal = $profiles->proposal();
         $drafts = array_values(array_filter($this->option('draft'), is_string(...)));
 
         return $commands->run(new ActivateProfilesCommand($proposal, DraftExpectation::fromOptions($drafts)))->get();

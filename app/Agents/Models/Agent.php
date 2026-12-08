@@ -103,6 +103,7 @@ use PhpOption\Option;
  * @property-read non-falsy-string $name_with_id
  * @property-read Option<InboxMemberGroup> $parent_inbox_members
  * @property-read Collection<int, PendingAgentMessage> $locked_waiting_messages
+ * @property-read AgentProjectSetData $project_set
  * @property-read Collection<int, AgentToolCall> $newest_tool_calls
  * @property-read AgentRestart|null $openRestart
  * @property-read Agent|null $parentAgent
@@ -489,6 +490,16 @@ class Agent extends JournalModel implements
     protected function lockedWaitingMessages(): Attribute
     {
         return Accessor::get(fn () => $this->waitingMessages()->locked()->get());
+    }
+
+    /**
+     * The projects the agent works in, with its main one.
+     *
+     * @return Attribute<AgentProjectSetData, never>
+     */
+    protected function projectSet(): Attribute
+    {
+        return Accessor::get(fn () => AgentProjectSetData::fromAgent($this));
     }
 
     /**

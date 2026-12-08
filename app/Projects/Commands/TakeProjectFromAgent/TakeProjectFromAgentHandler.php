@@ -6,7 +6,6 @@ namespace App\Projects\Commands\TakeProjectFromAgent;
 
 use App\Agents\Commands\RestartAgent\RestartAgentCommand;
 use App\Agents\Commands\SetAgentProjects\SetAgentProjectsCommand;
-use App\Agents\Data\AgentProjectSetData;
 use App\Agents\Enums\RestartSetting;
 use App\Agents\Models\Agent;
 use App\Bus\Attributes\Atomic;
@@ -42,7 +41,7 @@ final readonly class TakeProjectFromAgentHandler implements CommandHandler
         $agent = $this->agent->resolve();
 
         $agentId = $agent->id;
-        $projects = AgentProjectSetData::ofAgent($agentId)->withoutProject($command->projectId);
+        $projects = $agent->project_set->withoutProject($command->projectId);
 
         $isChanged = yield from $this->childResult(new SetAgentProjectsCommand($agentId, $projects));
 

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Projects\Commands\RemoveProject;
 
-use App\Agents\Data\AgentProjectSetData;
 use App\Agents\Models\Agent;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
@@ -88,7 +87,7 @@ final readonly class RemoveProjectHandler implements CommandHandler
     private function removeFolders(string $projectId, Option $folder, Option $linked): void
     {
         foreach ($this->agents->resolve() as $agent) {
-            $projects = AgentProjectSetData::ofAgent($agent->id)->withoutProject($projectId);
+            $projects = $agent->project_set->withoutProject($projectId);
             $agent->setProjects($projects);
         }
 

@@ -7,6 +7,7 @@ namespace Tests\Commands\Processes;
 use App\Bus\Contracts\CommandBus;
 use App\Processes\Commands\RecordRunEvents\RecordRunEventsCommand;
 use App\Processes\Commands\StopProcessRun\StopProcessRunCommand;
+use App\Processes\Data\RunEventBatch;
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\RunEventType;
@@ -35,7 +36,7 @@ final class RecordRunEventsTest extends TestCase
 
         $this->app->make(CommandBus::class)->run(new RecordRunEventsCommand(
             $run->id,
-            json_encode(['events' => [['sequence' => 1, 'type' => RunEventType::Heartbeat->value]]], JSON_THROW_ON_ERROR),
+            RunEventBatch::from(['events' => [['sequence' => 1, 'type' => RunEventType::Heartbeat->value]]]),
         ));
 
         $this->assertNotNull($run->refresh()->heartbeat_at);
@@ -53,7 +54,7 @@ final class RecordRunEventsTest extends TestCase
 
         $bus->run(new RecordRunEventsCommand(
             $run->id,
-            json_encode(['events' => [['sequence' => 1, 'type' => RunEventType::RunFinished->value, 'code' => 2]]], JSON_THROW_ON_ERROR),
+            RunEventBatch::from(['events' => [['sequence' => 1, 'type' => RunEventType::RunFinished->value, 'code' => 2]]]),
         ));
 
         $this->assertSame(
@@ -73,7 +74,7 @@ final class RecordRunEventsTest extends TestCase
 
         $this->app->make(CommandBus::class)->run(new RecordRunEventsCommand(
             $run->id,
-            json_encode(['events' => [['sequence' => 1, 'type' => RunEventType::RunFinished->value, 'code' => 0]]], JSON_THROW_ON_ERROR),
+            RunEventBatch::from(['events' => [['sequence' => 1, 'type' => RunEventType::RunFinished->value, 'code' => 0]]]),
         ));
 
         $this->assertSame(

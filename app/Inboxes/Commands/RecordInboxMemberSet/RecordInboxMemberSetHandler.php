@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Inboxes\Commands\RecordInboxMemberSet;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Bind;
@@ -44,7 +43,7 @@ final readonly class RecordInboxMemberSetHandler implements CommandHandler
             return;
         }
 
-        $key = InboxMemberGroup::of($actors)->key();
+        $key = $inbox->activeMemberKey();
 
         if (! $inbox->isMemberKeyTaken($key)) {
             $inbox->createInboxMemberSet($key);

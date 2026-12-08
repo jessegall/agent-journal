@@ -161,7 +161,7 @@ final class WatchedRunReport
      */
     private function send(array $events): void
     {
-        $batch = RunEventBatch::from(['events' => $events])->toJson();
+        $batch = RunEventBatch::from(['events' => $events]);
 
         $this->commands->run(new RecordRunEventsCommand($this->runId, $batch));
     }
