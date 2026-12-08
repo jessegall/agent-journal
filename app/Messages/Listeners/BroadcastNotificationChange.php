@@ -7,9 +7,13 @@ namespace App\Messages\Listeners;
 use App\Bus\Contracts\Events\Listener;
 use App\Http\Events\NotificationsInvalidated;
 use App\Messages\Events\NotificationsChanged;
+use App\Notifications\Models\NotificationScope;
 use App\Resolvers\Notifications\NotificationScopeResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
 use Generator;
+use PhpOption\Option;
 
 /**
  * Turns a committed change of a scope's receipts into one content-free signal on its user's channel; a scope of an
@@ -18,11 +22,14 @@ use Generator;
  */
 final readonly class BroadcastNotificationChange implements Listener
 {
+    /**
+     * @param  NotificationScopeResolver<Option<NotificationScope>>  $scope
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
+        #[Optional, Bind, Scoped(NotificationScopeResolver::OF_USERS)]
         private NotificationScopeResolver $scope,
 
     ) {}
@@ -32,10 +39,10 @@ final readonly class BroadcastNotificationChange implements Listener
      */
     public function handle(NotificationsChanged $fact): Generator
     {
-        $user = $this->scope->userFor($fact->scopeId)->resolve();
+        $scope = $this->scope->resolve();
 
-        if ($user->isDefined()) {
-            yield new NotificationsInvalidated([$user->get()]);
+        if ($scope->isDefined()) {
+            yield new NotificationsInvalidated([$scope->get()->recipient_id]);
         }
     }
 }

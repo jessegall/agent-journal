@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Notifications;
 
-use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Models\Support\JournalBuilder;
 use App\Notifications\Models\NotificationScope;
@@ -78,27 +77,6 @@ class NotificationScopeResolver extends ModelResolver
     public static function for(string $key, ActorReference $recipient): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofRecipient($key, $recipient));
-    }
-
-    /**
-     * The user a scope belongs to, when its recipient is a user; an agent's scope has no browser to notify.
-     *
-     * @return NotificationScopeResolver<Option<string>>
-     */
-    public static function userFor(string $id): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readUserFor($query, $id));
-    }
-
-    /**
-     * @param  JournalBuilder<NotificationScope>  $query
-     * @return Option<string>
-     */
-    private static function readUserFor(JournalBuilder $query, string $id): Option
-    {
-        $scope = $query->whereKey($id)->ofUsers()->first();
-
-        return Option::fromValue($scope?->recipient_id);
     }
 
     /**
