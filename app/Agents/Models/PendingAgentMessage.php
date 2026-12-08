@@ -17,7 +17,12 @@ use App\Records\RecordMetadata;
 use App\Support\Concerns\InsertsRecordSets;
 use App\Support\Concerns\OrdersByCreation;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * @property string $id
@@ -127,5 +132,36 @@ final class PendingAgentMessage extends JournalModel implements RootModel
         $this->lines = [$text];
         $this->requests_attention = true;
         $this->belongTo($agent);
+    }
+
+    /**
+     * The waiting messages, oldest first, as many as one delivery hands over.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function deliveryBatch(Builder $query): void
+    {
+        $query->byCreatedAt()->limit(self::DELIVERY_LIMIT);
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * The id of the message a receipt key names; none for a key of anything else.
+     *
+     * @return Option<string>
+     */
+    public static function resolveIdInReceipt(string $receiptKey): Option
+    {
+        $isMessageReceipt = str_starts_with($receiptKey, self::RECEIPT_PREFIX);
+
+        if (! $isMessageReceipt) {
+            return None::create();
+        }
+
+        $prefixLength = strlen(self::RECEIPT_PREFIX);
+
+        return new Some(substr($receiptKey, $prefixLength));
     }
 }

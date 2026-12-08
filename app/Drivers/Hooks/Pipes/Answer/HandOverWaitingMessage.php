@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace App\Drivers\Hooks\Pipes\Answer;
 
-use App\Agents\Models\PendingAgentMessage;
 use App\Bus\Contracts\Pipe;
 use App\Drivers\Hooks\CallStages\WalkedCall;
-use App\Resolvers\Agents\PendingAgentMessageResolver;
+use App\Resolvers\Agents\WaitingAgentMessageResolver;
 use App\States\Dtos\ContextReceipt;
-use App\Support\Resolver\Attributes\Lock;
 
 /**
  * Hands the agent the messages that waited for it, oldest first, before the answer's own reminders, each line with a
@@ -17,24 +15,13 @@ use App\Support\Resolver\Attributes\Lock;
  */
 final readonly class HandOverWaitingMessage implements Pipe
 {
-    /**
-     * @param  PendingAgentMessageResolver<PendingAgentMessage>  $message
-     */
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Lock]
-        private PendingAgentMessageResolver $message,
-
-    ) {}
-
     public function handle(WalkedCall $walked): WalkedCall
     {
+        $messages = WaitingAgentMessageResolver::forAgent($walked->agent())->resolve();
         $lines = [];
         $receipts = [];
 
-        foreach ($this->message->waitingFor($walked->agent())->locked()->resolve() as $message) {
+        foreach ($messages as $message) {
             foreach ($message->lines as $line) {
                 $lines[] = $line;
                 $receipts[] = new ContextReceipt($line, $message->receipt_key);

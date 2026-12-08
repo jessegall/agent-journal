@@ -13,7 +13,7 @@ use App\Drivers\Support\Storage\Data\RecordedStepList;
 use App\Records\Models\Link;
 use App\Resolvers\Agents\PendingAgentMessageResolver;
 use App\States\StateTypeCatalogue;
-use App\Support\Resolver\Attributes\Lock;
+use PhpOption\Option;
 
 /**
  * Saves the stack as the answer left it, records the call with its reply and steps so a retry gets the same bytes,
@@ -21,20 +21,8 @@ use App\Support\Resolver\Attributes\Lock;
  */
 final readonly class SaveCall implements Pipe
 {
-    /**
-     * @param  PendingAgentMessageResolver<PendingAgentMessage>  $message
-     */
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Lock]
-        private PendingAgentMessageResolver $message,
-
-        // ----------[ Dependencies ]----------
-
         private StateTypeCatalogue $types,
-
     ) {}
 
     public function handle(RenderedCall $rendered): DriverReply
@@ -57,12 +45,22 @@ final readonly class SaveCall implements Pipe
         // message is consumed; a replay returns the saved reply and never reaches here, so nothing settles twice.
         foreach ($hookReply->receiptKeysHeldBy($rendered->reply->stdout) as $receiptKey) {
             $hookReply->stack->acknowledgeContextLine($receiptKey);
-            $waiting = $this->message->forReceipt($receiptKey)->locked()->resolve();
+            $waiting = PendingAgentMessage::resolveIdInReceipt($receiptKey)->flatMap(self::waitingMessage(...));
 
-            if ($waiting !== null) {
-                $waiting->consume();
+            if ($waiting->isDefined()) {
+                $waiting->get()->consume();
             }
         }
+    }
+
+    /**
+     * The waiting message of this id, locked; none once it was consumed.
+     *
+     * @return Option<PendingAgentMessage>
+     */
+    private static function waitingMessage(string $id): Option
+    {
+        return PendingAgentMessageResolver::option($id)->locked()->resolve();
     }
 
     private function recordCall(RenderedCall $rendered): void

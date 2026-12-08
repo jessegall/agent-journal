@@ -112,18 +112,6 @@ final class SessionTurn extends JournalModel implements SessionRecord
     }
 
     /**
-     * Refuses a start whose digest differs from the one reserved for the turn.
-     *
-     * @throws StartRefused when the start no longer matches the reservation
-     */
-    public function assertContainerStart(string $digest): void
-    {
-        if ($this->container_start_digest !== $digest) {
-            throw StartRefused::changedContainer($this->container_name);
-        }
-    }
-
-    /**
      * Keeps the credential folder selected for this reservation's first start.
      */
     public function claimStart(string $credentialFolder): void
@@ -285,6 +273,20 @@ final class SessionTurn extends JournalModel implements SessionRecord
     public function killingRestart(): HasOne
     {
         return $this->hasOne(AgentRestart::class, 'turn_id')->whereNotNull('kill_requested_at');
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a start whose digest differs from the one reserved for the turn.
+     *
+     * @throws StartRefused when the start no longer matches the reservation
+     */
+    public function assertContainerStart(string $digest): void
+    {
+        if ($this->container_start_digest !== $digest) {
+            throw StartRefused::changedContainer($this->container_name);
+        }
     }
 
     // ----------[ Internals ]----------

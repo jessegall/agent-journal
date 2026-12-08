@@ -16,6 +16,8 @@ use Closure;
  */
 trait PendingAgentMessageResolverScopes
 {
+    public const Closure DELIVERY_BATCH = self::scopeDeliveryBatch(...);
+
     public const Closure ACROSS_ACTORS = self::scopeAcrossActors(...);
 
     /**
@@ -63,6 +65,11 @@ trait PendingAgentMessageResolverScopes
      * Give other properties right after the constant, in this order.
      */
     public const Closure UPDATED_SINCE = self::scopeUpdatedSince(...);
+
+    public static function scopeDeliveryBatch(): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query) => $query->deliveryBatch());
+    }
 
     public static function scopeAcrossActors(): ClosureScope
     {
