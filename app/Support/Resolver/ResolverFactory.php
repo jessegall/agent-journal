@@ -327,6 +327,9 @@ final class ResolverFactory
     private static function everyRecord(JournalBuilder $query): void {}
 
     /**
+     * Makes a resolver outside any running entry: its model resolver parameters read inside their scopes, which take
+     * no value from an entry, and the inputs fill the rest.
+     *
      * @template R of Resolver<mixed>
      *
      * @param  class-string<R>  $class
@@ -336,7 +339,9 @@ final class ResolverFactory
     public static function make(string $class, array $inputs = []): Resolver
     {
         $resolver = Reflector::of($class)->newInstanceWithoutConstructor();
-        self::initialize($resolver, $inputs);
+        $readers = self::readersFor($class, ResolverContext::of([]));
+
+        self::initialize($resolver, [...$readers, ...$inputs]);
 
         return $resolver;
     }
