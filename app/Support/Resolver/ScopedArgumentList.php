@@ -6,6 +6,7 @@ namespace App\Support\Resolver;
 
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Contracts\Scope;
+use App\Support\Resolver\Scopes\MethodScope;
 use Closure;
 
 /**
@@ -75,7 +76,31 @@ final readonly class ScopedArgumentList
      */
     public function scopes(): array
     {
-        $scopes = array_filter($this->entries(), self::isScope(...));
+        $declared = $this->declaredScopes();
+        $methods = $this->methodScopes();
+
+        return [...$declared, ...$methods];
+    }
+
+    /**
+     * @return list<Scope | class-string<Scope>>
+     */
+    private function declaredScopes(): array
+    {
+        $declared = array_filter($this->entries(), self::isScope(...));
+
+        return array_values($declared);
+    }
+
+    /**
+     * The static methods of the declaring class given as scopes, such as self::ofChatAgents(...).
+     *
+     * @return list<MethodScope>
+     */
+    private function methodScopes(): array
+    {
+        $methods = array_filter($this->entries(), self::isMethodScope(...));
+        $scopes = array_map(self::methodScopeOf(...), $methods);
 
         return array_values($scopes);
     }
@@ -90,9 +115,9 @@ final readonly class ScopedArgumentList
         $generated = [];
 
         foreach ($this->entries() as $entry) {
-            $isTarget = ! self::isClosure($entry) && ! self::isScope($entry) && $generated !== [];
+            $isTarget = ! $entry instanceof Closure && ! self::isScope($entry) && $generated !== [];
 
-            if (self::isClosure($entry)) {
+            if (self::isScopeConstant($entry)) {
                 $generated[] = new GeneratedScope($entry);
             }
 
@@ -166,8 +191,31 @@ final readonly class ScopedArgumentList
         return $value instanceof Scope || (is_string($value) && Reflector::matchesType($value, Scope::class));
     }
 
-    private static function isClosure(mixed $value): bool
+    /**
+     * Whether the value is a resolver's scope constant, such as InboxResolver::ATTACHED_TO.
+     */
+    private static function isScopeConstant(mixed $value): bool
     {
-        return $value instanceof Closure;
+        $isClosure = $value instanceof Closure;
+
+        return $isClosure && Reflector::closureClass($value)->filter(self::isResolverClass(...))->isDefined();
+    }
+
+    /**
+     * Whether the value is a static method of the declaring class itself, such as self::ofChatAgents(...).
+     */
+    private static function isMethodScope(mixed $value): bool
+    {
+        return $value instanceof Closure && ! self::isScopeConstant($value);
+    }
+
+    private static function methodScopeOf(Closure $method): MethodScope
+    {
+        return new MethodScope($method);
+    }
+
+    private static function isResolverClass(string $class): bool
+    {
+        return Reflector::matchesType($class, ModelResolver::class);
     }
 }

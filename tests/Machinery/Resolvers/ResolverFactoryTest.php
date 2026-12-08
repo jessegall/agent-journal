@@ -78,6 +78,16 @@ final class ResolverFactoryTest extends TestCase
         $this->assertGreaterThan(1, $reader->everyUserCount());
     }
 
+    public function test_a_scope_written_as_a_method_of_the_class_narrows_by_what_the_class_is_handed(): void
+    {
+        $ada = $this->journal->createUser('Ada');
+        $this->journal->createUser('Grace');
+        $entry = ResolverContext::of(['command' => new UserPick($ada->id)]);
+        $reader = ResolverFactory::build(PickedUserReader::class, $entry);
+
+        $this->assertSame(1, $reader->methodPickedCount());
+    }
+
     public function test_a_generated_scope_reading_a_field_its_command_lacks_is_refused_when_checked(): void
     {
         $this->assertThrows(

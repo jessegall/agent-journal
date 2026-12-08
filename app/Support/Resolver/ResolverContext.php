@@ -78,6 +78,19 @@ final readonly class ResolverContext
     }
 
     /**
+     * The value handed to the running method: the command of a handler, the event of a state's method.
+     *
+     * @throws EntryValueRefused when the entry holds no such value
+     */
+    public function handed(): object
+    {
+        $subject = $this->subject();
+        $missing = EntryValueRefused::missing($subject, $subject);
+
+        return Option::fromArraysValue($this->entries, $subject)->getOrThrow($missing);
+    }
+
+    /**
      * The actor the entry is signed in as.
      *
      * @throws ActorContextMissing when the entry is signed in as no one

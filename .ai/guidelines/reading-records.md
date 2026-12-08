@@ -133,6 +133,9 @@ private AgentSessionResolver $sessions,
   `ids`. The strings right after the constant name other properties, in the order the constant's doc comment lists
   its values. A `Bind` reads from another entry, and `new FixedValue('x')` passes a string as it is. A property the
   input lacks is refused when the commands compile. Values are never given by name.
+- A narrowing no model scope says alone may be a static method of the class itself, given as `self::ofChatAgents(...)`:
+  it is handed what the class is handed and returns `fn (JournalBuilder $query) => $query->ofAgents($command->agentIds)`,
+  calling only the model's scopes, never `where`.
 - A value that is an empty option skips the scope.
 - Every journal model also has `WITH_ID`, and, when it has the columns, `CREATED_BEFORE`, `CREATED_AFTER`,
   `OLDEST_FIRST`, `NEWEST_FIRST` and `UPDATED_SINCE`. A model that declares a scope of the same name keeps its own.
