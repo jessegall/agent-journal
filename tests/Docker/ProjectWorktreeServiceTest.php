@@ -8,8 +8,6 @@ use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\Mount;
 use App\Projects\Data\GitObservationReceiptData;
 use App\Projects\Data\WorktreeReceiptData;
-use App\Projects\Dtos\FolderOperation;
-use App\Projects\Enums\ProjectFolderOperationType;
 use App\Projects\Project\ProjectFolderService;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
@@ -171,8 +169,7 @@ final class ProjectWorktreeServiceTest extends DockerTestCase
     {
         $command = [ProjectFolderService::PROJECT_SCRIPT_FOLDER.'/observe.php', 'operation-1', ''];
 
-        return $this->app->make(ProjectFolderService::class)
-            ->runProjectCommand($command, $this->folder, self::MACHINE_PATH, 'operation-1', GitObservationReceiptData::class);
+        return GitObservationReceiptData::from($this->managerReceipt($command));
     }
 
     private function worktree(string $branch, string $action = 'make', string ...$arguments): WorktreeReceiptData
@@ -188,8 +185,30 @@ final class ProjectWorktreeServiceTest extends DockerTestCase
             ...array_values($arguments),
         ];
 
-        return $this->app->make(ProjectFolderService::class)
-            ->runProjectCommand($command, $this->folder, self::MACHINE_PATH, 'operation-1', WorktreeReceiptData::class);
+        return WorktreeReceiptData::from($this->managerReceipt($command));
+    }
+
+    /**
+     * Runs the project manager on the folder mounted at the target and gives the receipt line it printed.
+     *
+     * @param  list<string>  $command
+     */
+    private function managerReceipt(array $command, string $target = self::MACHINE_PATH): string
+    {
+        $this->app->make(ProjectFolderService::class)->buildProjectImage();
+
+        $name = 'journal-project-manager-'.Str::lower(Str::random(8));
+        $mount = new Mount($this->folder, $target, false);
+        $start = new ContainerStart(ProjectFolderService::PROJECT_IMAGE, $name, $command, ['EXPORT_ROOT' => $target], mounts: [$mount]);
+        $container = $this->startContainer($start);
+
+        $this->docker()->waitForContainer($container->id, 120);
+        $output = $this->docker()->containerLogs($container->id);
+        $this->docker()->removeContainer($container->id);
+
+        preg_match('/RECEIPT (\{.*\})/', $output, $line);
+
+        return $line[1] ?? '';
     }
 
     /**
@@ -214,9 +233,9 @@ final class ProjectWorktreeServiceTest extends DockerTestCase
 
     private function prepared(): void
     {
-        $operation = new FolderOperation('folder-1', 'operation-0', 1);
+        $command = [ProjectFolderService::PROJECT_SCRIPT_FOLDER.'/prepare.php', 'prepare', 'folder-1', 'operation-0', '1'];
 
-        $this->app->make(ProjectFolderService::class)->run(ProjectFolderOperationType::Prepare, $this->folder, $operation);
+        $this->managerReceipt($command, '/export');
     }
 
     /**

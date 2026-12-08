@@ -40,9 +40,9 @@ final readonly class HandlePlanProjectCommand
     {
         $operation = $command->operationId;
         $name = 'journal-project-manager-'.strtolower($operation);
-        $isClone = $command->isClone();
-        $target = $isClone ? self::CLONE_MOUNT : $export->hostPath;
-        $hosts = $isClone ? $this->address->hosts() : [];
+        $type = $command->type;
+        $target = $type->mountsAtExportFolder() ? self::CLONE_MOUNT : $export->hostPath;
+        $hosts = $command->isClone() ? $this->address->hosts() : [];
         $mount = new Mount($export->daemonPath, $target, false);
         $arguments = $this->arguments($command);
 
@@ -66,24 +66,17 @@ final readonly class HandlePlanProjectCommand
     }
 
     /**
+     * The manager's script for the command, then what it takes.
+     *
      * @return list<string>
      */
     private function arguments(ProjectCommandInput $command): array
     {
-        $folder = ProjectFolderService::PROJECT_SCRIPT_FOLDER;
-        $operation = $command->operationId;
-
-        if ($command->isClone()) {
-            return [
-                "{$folder}/clone.php",
-                $operation,
-            ];
-        }
+        $script = ProjectFolderService::PROJECT_SCRIPT_FOLDER.'/'.$command->type->script();
 
         return [
-            "{$folder}/observe.php",
-            $operation,
-            $command->relativePath,
+            $script,
+            ...$command->arguments,
         ];
     }
 }

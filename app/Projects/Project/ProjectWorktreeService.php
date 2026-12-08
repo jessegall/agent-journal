@@ -10,6 +10,7 @@ use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Jobs\RemoveProjectCheckout;
 use App\Projects\Models\ProjectFolder;
 use App\Projects\Models\ProjectWorktree;
+use App\Projects\Project\Routines\ProjectCommandService;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Resolvers\Projects\ProjectWorktreeResolver;
@@ -35,8 +36,7 @@ final readonly class ProjectWorktreeService
 
         // ----------[ Dependencies ]----------
 
-        private ProjectFolderService $folders,
-        private ProjectExportCatalogue $exports,
+        private ProjectCommandService $commands,
         private Dispatcher $jobs,
 
     ) {}
@@ -110,28 +110,7 @@ final readonly class ProjectWorktreeService
         string $action,
         array $arguments = [],
     ): WorktreeReceiptData {
-        $export = $this->exports->find($folder->export_id)->getOrThrow(
-            ProjectFolderRefused::unknownExport($folder->export_id),
-        );
-
-        $command = [
-            ProjectFolderService::PROJECT_SCRIPT_FOLDER.'/worktree.php',
-            $action,
-            $folder->id,
-            $tree->operation_id,
-            $tree->id,
-            $tree->branch,
-            $tree->relative_path,
-            ...$arguments,
-        ];
-
-        return $this->folders->runProjectCommand(
-            $command,
-            $export->daemonPath,
-            $export->hostPath,
-            $tree->operation_id,
-            WorktreeReceiptData::class,
-        );
+        return $this->commands->worktreeReceipt($folder, $tree, $action, $arguments);
     }
 
     /**

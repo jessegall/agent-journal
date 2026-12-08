@@ -8,6 +8,8 @@ use App\Bus\Routines\Enums\ScalarType;
 use App\Bus\Routines\RoutineRegistry;
 use App\Projects\Data\GitObservationReceiptData;
 use App\Projects\Data\ProjectCloneReceiptData;
+use App\Projects\Data\ProjectFolderReceiptData;
+use App\Projects\Data\WorktreeReceiptData;
 use App\Projects\Project\Routines\Actions\Data\PlanProjectCommand;
 use App\Projects\Project\Routines\Actions\Data\ReadProjectReceipt;
 use App\Projects\Project\Routines\Actions\Data\RecordProjectProgress;
@@ -30,6 +32,8 @@ final readonly class ProjectCloneRegistration
     public const array RECEIPTS = [
         ProjectCloneReceiptData::class,
         GitObservationReceiptData::class,
+        ProjectFolderReceiptData::class,
+        WorktreeReceiptData::class,
     ];
 
     private const array ACTIONS = [

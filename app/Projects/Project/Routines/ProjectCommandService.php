@@ -13,11 +13,16 @@ use App\Bus\Routines\RoutineQueue;
 use App\Bus\Routines\RoutineRecord;
 use App\Bus\Routines\RoutineUpdateDelivery;
 use App\Bus\Routines\RoutineWriter;
+use App\Projects\Data\Contracts\ProjectReceipt;
 use App\Projects\Data\GitObservationReceiptData;
 use App\Projects\Data\ProjectCloneReceiptData;
+use App\Projects\Data\ProjectFolderReceiptData;
+use App\Projects\Data\WorktreeReceiptData;
 use App\Projects\Dtos\Support\ProjectCloneRequest;
+use App\Projects\Enums\ProjectFolderOperationType;
 use App\Projects\Exceptions\ProjectFolderReceiptMissing;
 use App\Projects\Models\ProjectFolder;
+use App\Projects\Models\ProjectWorktree;
 use App\Projects\Project\Routines\Actions\InspectProjectProgress;
 use App\Projects\Project\Routines\Data\ProjectCommandInput;
 use App\Projects\Project\Routines\Data\ProjectProgress;
@@ -65,20 +70,59 @@ final readonly class ProjectCommandService
         return $receipt;
     }
 
-    private function gitRun(ProjectFolder $folder, string $sessionProjectId): RoutineRun
+    /**
+     * The receipt of preparing or inspecting the folder's export; waiting while the manager still runs.
+     *
+     * @throws RoutineActionWaiting while the command runs
+     * @throws ProjectFolderReceiptMissing when the command ended without its receipt
+     */
+    public function folderReceipt(ProjectFolder $folder, ProjectFolderOperationType $type): ProjectFolderReceiptData
     {
-        $type = ProjectCloneRoutine::type();
-        $subject = "{$sessionProjectId}:{$folder->id}:{$folder->generation}";
+        $command = ProjectCommandInput::forFolder($folder, $type);
+        $receipt = $this->result($this->runOf("{$type->value}:{$command->operationId}", $command));
 
-        return $this->writer->write(fn () => $this->admission->find($type, $subject)
-            ?? $this->beginGit($folder, $subject));
+        if ($receipt instanceof ProjectFolderReceiptData) {
+            return $receipt;
+        }
+
+        throw ProjectFolderReceiptMissing::forOperation($command->operationId);
     }
 
-    private function beginGit(ProjectFolder $folder, string $subject): RoutineRun
+    /**
+     * The receipt of making or removing the worktree; waiting while the manager still runs.
+     *
+     * @param  list<string>  $extra  what the action takes beyond the worktree, such as a new checkout's commit
+     *
+     * @throws RoutineActionWaiting while the command runs
+     * @throws ProjectFolderReceiptMissing when the command ended without its receipt
+     */
+    public function worktreeReceipt(ProjectFolder $folder, ProjectWorktree $tree, string $action, array $extra = []): WorktreeReceiptData
     {
-        $command = ProjectCommandInput::forGit($folder);
+        $command = ProjectCommandInput::forWorktree($folder, $tree, $action, $extra);
+        $receipt = $this->result($this->runOf("worktree-{$action}:{$tree->operation_id}", $command));
 
-        return $this->submit($subject, $command);
+        if ($receipt instanceof WorktreeReceiptData) {
+            return $receipt;
+        }
+
+        throw ProjectFolderReceiptMissing::forOperation($tree->operation_id);
+    }
+
+    private function gitRun(ProjectFolder $folder, string $sessionProjectId): RoutineRun
+    {
+        $subject = "{$sessionProjectId}:{$folder->id}:{$folder->generation}";
+
+        return $this->runOf($subject, ProjectCommandInput::forGit($folder));
+    }
+
+    /**
+     * The command's run of this subject, begun now when there is none.
+     */
+    private function runOf(string $subject, ProjectCommandInput $command): RoutineRun
+    {
+        $type = ProjectCloneRoutine::type();
+
+        return $this->writer->write(fn () => $this->admission->find($type, $subject) ?? $this->submit($subject, $command));
     }
 
     private function submit(string $subject, ProjectCommandInput $command): RoutineRun
@@ -163,7 +207,7 @@ final readonly class ProjectCommandService
         return null;
     }
 
-    private function result(RoutineRun $run): ProjectCloneReceiptData|GitObservationReceiptData
+    private function result(RoutineRun $run): ProjectReceipt
     {
         if ($run->status->isRunnable()) {
             throw RoutineActionWaiting::forRun($run->id);
@@ -180,14 +224,14 @@ final readonly class ProjectCommandService
 
     /** @phpstan-assert-if-true GitObservationReceiptData $receipt */
     private function isGitObservationReceiptData(
-        ProjectCloneReceiptData|GitObservationReceiptData $receipt,
+        ProjectReceipt $receipt,
     ): bool {
         return $receipt instanceof GitObservationReceiptData;
     }
 
     /** @phpstan-assert-if-true ProjectCloneReceiptData $receipt */
     private function isProjectCloneReceiptData(
-        ProjectCloneReceiptData|GitObservationReceiptData $receipt,
+        ProjectReceipt $receipt,
     ): bool {
         return $receipt instanceof ProjectCloneReceiptData;
     }
@@ -214,6 +258,6 @@ final readonly class ProjectCommandService
     /** @phpstan-assert-if-false !=\App\Projects\Data\ProjectCloneReceiptData $result */
     private function hasCommandReceipt(mixed $result): bool
     {
-        return $result instanceof ProjectCloneReceiptData || $result instanceof GitObservationReceiptData;
+        return $result instanceof ProjectReceipt;
     }
 }

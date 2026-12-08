@@ -9,8 +9,7 @@ use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Docker\Contracts\DockerApi;
 use App\Docker\Support\DockerLogText;
 use App\Drivers\Routines\Actions\InspectTemporaryContainer;
-use App\Projects\Data\GitObservationReceiptData;
-use App\Projects\Data\ProjectCloneReceiptData;
+use App\Projects\Data\Contracts\ProjectReceipt;
 use App\Projects\Exceptions\ProjectFolderReceiptMissing;
 use App\Projects\Project\Routines\Actions\Data\ReadProjectReceipt;
 use App\Projects\Project\Routines\Data\ProjectCommandInput;
@@ -39,7 +38,7 @@ final readonly class HandleReadProjectReceipt
     private function parse(
         ProjectCommandInput $command,
         string $output,
-    ): ProjectCloneReceiptData|GitObservationReceiptData {
+    ): ProjectReceipt {
         $hasReceipt = preg_match('/^RECEIPT (\{.*\})$/m', $output, $line) === 1;
 
         if (! $hasReceipt) {
@@ -56,19 +55,17 @@ final readonly class HandleReadProjectReceipt
     }
 
     /**
-     * The receipt the line holds: a clone's for a clone, else a Git observation's.
+     * The receipt the line holds, of the type the command answers with.
      */
-    private static function receiptOf(ProjectCommandInput $command, string $json): ProjectCloneReceiptData|GitObservationReceiptData
+    private static function receiptOf(ProjectCommandInput $command, string $json): ProjectReceipt
     {
-        if ($command->isClone()) {
-            return ProjectCloneReceiptData::validateAndCreate(json_decode($json, true, flags: JSON_THROW_ON_ERROR));
-        }
+        $receipt = $command->type->receipt();
 
-        return GitObservationReceiptData::validateAndCreate(json_decode($json, true, flags: JSON_THROW_ON_ERROR));
+        return $receipt::validateAndCreate(json_decode($json, true, flags: JSON_THROW_ON_ERROR));
     }
 
     private function namesDifferentOperation(
-        GitObservationReceiptData|ProjectCloneReceiptData $receipt,
+        ProjectReceipt $receipt,
         ProjectCommandInput $command,
     ): bool {
         return $receipt->operationId !== $command->operationId;

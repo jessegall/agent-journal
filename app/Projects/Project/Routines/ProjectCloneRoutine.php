@@ -11,8 +11,7 @@ use App\Bus\Routines\PipeSequence;
 use App\Bus\Routines\Routine;
 use App\Bus\Routines\RoutineType;
 use App\Bus\Routines\Update;
-use App\Projects\Data\GitObservationReceiptData;
-use App\Projects\Data\ProjectCloneReceiptData;
+use App\Projects\Data\Contracts\ProjectReceipt;
 use App\Projects\Project\Routines\Data\ProjectCommandInput;
 use App\Projects\Project\Routines\Data\ProjectProgress;
 use App\Projects\Project\Routines\Data\RunningProjectCommand;
@@ -51,7 +50,7 @@ final class ProjectCloneRoutine extends Routine implements PipelineRoutine
     }
 
     /**
-     * @return Generator<int, mixed, mixed, GitObservationReceiptData|ProjectCloneReceiptData>
+     * @return Generator<int, mixed, mixed, ProjectReceipt>
      */
     public function run(ProjectCommandInput $command): Generator
     {
