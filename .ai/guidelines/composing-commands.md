@@ -202,13 +202,12 @@ final readonly class ReleaseSessionProjectsHandler implements CommandHandler
 
 ## One action is one command, whatever its scenarios
 
-- Two commands that end in the same change of the same record, under the same policy and access, are one command,
-  even when they are reached from different places, by different callers or with different inputs. Merge them and
-  keep the name that says what the action is.
-- A command that needs another policy or another access is another action, even when it ends in the same change:
-  closing your own draft (`CloseDocument`, Edit) and recovering someone else's abandoned draft with a reason
-  (`RecoverDocument`, AdministerDocuments) stay two commands. Never merge them by making the policy decide on the
-  input.
+- Two commands that end in the same change of the same record are one command, even when they are reached from
+  different places, by different callers, with different inputs or under different access. Merge them, keep the name
+  that says what the action is, and let its policy say what each caller may do.
+- A command whose handler only yields one other command, with no work of its own, is a pass-through: merge it into
+  the command it yields, which takes its entry, policy and callers. `tests/Architecture/PassThroughHandlersTest.php`
+  fails on one.
 - The one command handles each scenario itself: a user, an agent or the journal calling it; one record or a group; a
   record that exists or one it makes. `OpenInbox` finds the inbox of a set of members or makes it, for every caller.
 - Before you write a command, search for one that already ends in the same change. Write a new command only for an
@@ -226,9 +225,7 @@ final readonly class ReleaseSessionProjectsHandler implements CommandHandler
   want, move the change into a command of its own and let both handlers yield it. `ReviseSettings` is the example:
   `SetSetting` and `SwitchSettingGroup` each work out what to store, and both yield `ReviseSettings`, which locks
   the settings, checks the revision and stores the next one.
-- Two commands that only make the same change, under the same policy, are one command: merge them.
-- Two commands under different policies stay two actions, and both yield one child-only command that makes the
-  change.
+- Two commands that only make the same change are one command: merge them.
 - A service or support class makes no change of its own; its write is a command its callers yield.
 - `tests/Architecture/CommandStepsTest.php` walks every handler through all it calls and fails on a change two
   commands reach, and on a call named like a change whose receiver's class the code does not show.
@@ -238,6 +235,7 @@ final readonly class ReleaseSessionProjectsHandler implements CommandHandler
 - A composite command is an action of its own that only runs existing commands in order. `HandOverInbox` is the
   example: it yields `JoinInbox` for the new member, then `RemoveInboxMembers` for the old one.
 - A composite has no model method, service, event or write of its own: only its yields, under `#[Atomic]`.
+- A composite yields two or more commands. A handler that yields only one is a pass-through and is merged.
 - When a controller, tool, listener, job or service runs two or more commands for one action, that sequence is a
   composite command it dispatches once.
 - When a handler does by hand a step another command already does, it yields that command instead.

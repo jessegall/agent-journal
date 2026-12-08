@@ -1,0 +1,130 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use PhpParser\Node;
+use PhpParser\Node\Expr;
+use PhpParser\Node\Stmt;
+use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
+
+/**
+ * The command handlers whose handle() only hands on to one other command: it yields one new command, outside any
+ * loop, and otherwise only reads its resolvers and its command, returns early or throws. Each is reported as
+ * 'pass-through <Handler> yields only <Command>'. PassThroughHandlersTest reads it.
+ *
+ * @implements FileScan<string>
+ */
+final readonly class PassThroughHandlerScan implements FileScan
+{
+    /**
+     * The calls that only read: a resolver's reads and an option's questions.
+     */
+    private const array READING_CALLS = ['resolve', 'exists', 'isDefined', 'isEmpty', 'get'];
+
+    public function key(): string
+    {
+        return 'pass-through-handlers-1';
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function resultsIn(ParsedFile $file): array
+    {
+        $found = [];
+
+        foreach (new NodeFinder()->findInstanceOf($file->statements, Stmt\Class_::class) as $class) {
+            $handle = self::isHandler($class) ? $class->getMethod('handle') : null;
+            $yielded = $handle === null ? null : self::onlyYieldedCommandOf($handle);
+
+            if ($yielded !== null) {
+                $found[] = self::findingOf((string) $class->name, $yielded);
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * The finding for a handler that only yields the command.
+     */
+    public static function findingOf(string $handler, string $command): string
+    {
+        return "pass-through {$handler} yields only {$command}";
+    }
+
+    private static function isHandler(Stmt\Class_ $class): bool
+    {
+        foreach ($class->implements as $interface) {
+            if ($interface->getLast() === 'CommandHandler') {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The short name of the one command handle() yields when it does nothing else, or null.
+     */
+    private static function onlyYieldedCommandOf(Stmt\ClassMethod $handle): string|null
+    {
+        $finder = new NodeFinder();
+        $yields = $finder->find($handle->stmts ?? [], self::isYield(...));
+        $loops = $finder->find($handle->stmts ?? [], self::isLoop(...));
+        $commands = $finder->findInstanceOf($yields, Expr\New_::class);
+        $works = $finder->find($handle->stmts ?? [], self::isWork(...));
+        $isPassThrough = count($yields) === 1 && count($commands) === 1 && $loops === [] && $works === [];
+
+        if (! $isPassThrough) {
+            return null;
+        }
+
+        $class = $commands[0]->class;
+
+        return $class instanceof Node\Name ? $class->getLast() : null;
+    }
+
+    private static function isYield(Node $node): bool
+    {
+        return $node instanceof Expr\Yield_ || $node instanceof Expr\YieldFrom;
+    }
+
+    private static function isLoop(Node $node): bool
+    {
+        return $node instanceof Stmt\Foreach_ || $node instanceof Stmt\For_ || $node instanceof Stmt\While_
+            || $node instanceof Stmt\Do_;
+    }
+
+    /**
+     * Whether the node does work of its own: a call other than a read of a resolver, an option or the command, a
+     * static or function call, a write to a property, or a closure.
+     */
+    private static function isWork(Node $node): bool
+    {
+        return match (true) {
+            $node instanceof Expr\MethodCall, $node instanceof Expr\NullsafeMethodCall => ! self::isReadingCall($node),
+            $node instanceof Expr\StaticCall => ! self::isNamedCall($node, 'childResult'),
+            $node instanceof Expr\FuncCall, $node instanceof Expr\Closure, $node instanceof Expr\ArrowFunction => true,
+            $node instanceof Expr\Assign => $node->var instanceof Expr\PropertyFetch,
+            default => false,
+        };
+    }
+
+    private static function isReadingCall(Expr\MethodCall|Expr\NullsafeMethodCall $call): bool
+    {
+        $name = $call->name instanceof Node\Identifier ? $call->name->toString() : '';
+        $isOnCommand = $call->var instanceof Expr\Variable && $call->var->name === 'command';
+
+        return $isOnCommand || $name === 'childResult' || in_array($name, self::READING_CALLS, true);
+    }
+
+    private static function isNamedCall(Expr\StaticCall $call, string $name): bool
+    {
+        return $call->name instanceof Node\Identifier && $call->name->toString() === $name;
+    }
+}

@@ -13,6 +13,8 @@ use Tests\Support\ScanCache\ParsedFile;
 /**
  * The scopes of a model named with<Relation> for one of its own relationships, as Class::method: such a name reads like
  * Eloquent's with(), which loads, while a scope filters. RelationScopeNamesTest reads it.
+ *
+ * @implements FileScan<string>
  */
 final readonly class RelationScopeNameScan implements FileScan
 {

@@ -10,7 +10,7 @@ use App\Shell\Dtos\OwnerApproval;
 use App\Shell\ShellCommand;
 
 /**
- * A proven reader of a command already allowed is approved by its proof, with the prover as the approver; only the
+ * A proven reader of a command already allowed is approved by its proof, the journal approving it as itself; only the
  * proof that was just recorded runs it.
  *
  * @extends ShellCommand<ApprovalReceipt>
@@ -18,6 +18,11 @@ use App\Shell\ShellCommand;
 #[HandledBy(ApproveProvenReaderHandler::class)]
 final readonly class ApproveProvenReaderCommand extends ShellCommand
 {
+    /**
+     * The trusted entry the journal approves a proven reader under, as itself.
+     */
+    public const string APPROVAL_ENTRY = 'proven reader approval';
+
     public function __construct(
         public string $requestId,
         public string $readerRevisionId,

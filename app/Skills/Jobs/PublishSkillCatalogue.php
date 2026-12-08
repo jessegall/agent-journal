@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Skills\Jobs;
 
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Skills\Commands\RefreshRequestedSkills\RefreshRequestedSkillsCommand;
+use App\Skills\Commands\RefreshSkills\RefreshSkillsCommand;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Foundation\Queue\Queueable;
 
@@ -18,6 +18,6 @@ final class PublishSkillCatalogue implements ShouldQueueAfterCommit
 
     public function handle(JournalCommandDispatcher $commands): void
     {
-        $commands->run(new RefreshRequestedSkillsCommand());
+        $commands->run(new RefreshSkillsCommand());
     }
 }

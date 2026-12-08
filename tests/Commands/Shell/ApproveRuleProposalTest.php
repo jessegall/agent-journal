@@ -24,6 +24,7 @@ use App\Shell\Enums\RequestStatus;
 use App\Shell\Enums\ShellClass;
 use App\Shell\Events\RuleActivated;
 use App\Shell\Exceptions\ApprovalRefused;
+use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Models\ClassificationRule;
 use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleRevision;
@@ -70,6 +71,20 @@ final class ApproveRuleProposalTest extends TestCase
         $this->assertSame(RequestStatus::Active, $this->request()->status);
         $this->assertSame(ProposalStatus::Approved, RuleProposal::query()->sole()->status);
         Event::assertDispatched(RuleActivated::class);
+    }
+
+    public function test_an_approval_of_a_revision_that_is_not_current_is_refused(): void
+    {
+        [$reader, $proof] = $this->provenReader();
+        $stale = new OwnerApproval(2, 0, [new ReaderApproval($reader, $proof)], 'proven on real samples');
+
+        $this->assertThrows(
+            fn () => $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(
+                new ApproveRuleProposalCommand($this->proposalId(), $stale),
+            ),
+            RuleProposalRefused::class,
+        );
+        $this->assertSame(0, ClassificationRule::query()->count());
     }
 
     public function test_an_agent_cannot_approve(): void

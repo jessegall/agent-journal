@@ -9,6 +9,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Models\Support\JournalModel;
 use App\Models\Support\Project\ProjectMembership;
 use App\Processes\Data\ProvenBranch;
+use App\Processes\Dtos\ReaderRequest;
 use App\Processes\Exceptions\RevisionImmutable;
 use App\Processes\Models\Concerns\HasReaderRequest;
 use App\Processes\Resources\ReaderProofResource;
@@ -105,12 +106,6 @@ final class ReaderProof extends JournalModel implements ProjectOwned
     }
 
     // ----------[ Asserts ]----------
-
-    /** @phpstan-assert !null $this->proposalRevision */
-    public function assertHasProposalRevision(): void
-    {
-        $this->assertRelatedRecord('proposalRevision', RuleProposalRevision::class);
-    }
 
     /**
      * Refuses every edit: it stays as it was written.

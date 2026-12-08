@@ -18,14 +18,14 @@ use App\Bus\MiddlewareDeclaration;
 use App\Inboxes\Commands\EndActorInboxParticipation\EndActorInboxParticipationHandler;
 use App\Inboxes\Commands\HandOverInbox\HandOverInboxHandler;
 use App\Inboxes\Commands\JoinInbox\JoinInboxCommand;
-use App\Inboxes\Commands\LeaveInbox\LeaveInboxHandler;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
 use App\Projects\Commands\ConfirmProjectExportAttempt\ConfirmProjectExportAttemptHandler;
 use App\Projects\Commands\ConnectProjectFolder\ConnectProjectFolderHandler;
 use App\Projects\Commands\CreateProject\CreateProjectCommand;
-use App\Skills\Commands\RefreshRequestedSkills\RefreshRequestedSkillsHandler;
-use App\Skills\Commands\RefreshSkills\RefreshSkillsCommand;
+use App\Shell\Commands\ApproveProvenReader\ApproveProvenReaderCommand;
+use App\Shell\Commands\ApproveProvenReader\ApproveProvenReaderHandler;
+use App\Shell\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
 use App\Support\ProjectCode;
 
 /**
@@ -72,7 +72,7 @@ final class CoreCommandCatalogue
 
         $membership = new TrustedChild(CommandEntry::Application, 'inbox membership');
 
-        $requestedRefresh = new TrustedChild(CommandEntry::SkillRefresh, 'A waiting skill refresh request refreshes the catalogue.');
+        $provenReader = new TrustedChild(CommandEntry::Application, ApproveProvenReaderCommand::APPROVAL_ENTRY);
 
         $projectOfFolder = new TrustedChild(CommandEntry::HostControl, 'A connected or linked folder becomes a project.');
 
@@ -82,8 +82,7 @@ final class CoreCommandCatalogue
             new TrustedChildEdge(HandOverInboxHandler::class.'::handle', JoinInboxCommand::class, $membership),
             new TrustedChildEdge(HandOverInboxHandler::class.'::handle', RemoveInboxMembersCommand::class, $membership),
             new TrustedChildEdge(EndActorInboxParticipationHandler::class.'::handle', RemoveInboxMembersCommand::class, $membership),
-            new TrustedChildEdge(LeaveInboxHandler::class.'::handle', RemoveInboxMembersCommand::class, $membership),
-            new TrustedChildEdge(RefreshRequestedSkillsHandler::class.'::handle', RefreshSkillsCommand::class, $requestedRefresh),
+            new TrustedChildEdge(ApproveProvenReaderHandler::class.'::handle', ApproveRuleProposalCommand::class, $provenReader),
             new TrustedChildEdge(ConnectProjectFolderHandler::class.'::handle', CreateProjectCommand::class, $projectOfFolder),
             new TrustedChildEdge(
                 ConfirmProjectExportAttemptHandler::class.'::handle',

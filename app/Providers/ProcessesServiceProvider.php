@@ -30,6 +30,7 @@ use App\Processes\Support\Reads\Contracts\OutputRecorder as OutputRecorderContra
 use App\Processes\Watched\WatchedRunReport;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Shell\ActiveRuleSet;
+use App\Shell\Commands\ApproveProvenReader\ApproveProvenReaderCommand;
 use App\Shell\Policies\RuleProposalPolicy;
 use App\Shell\ProgramClassifierRegistry;
 use App\Shell\ProjectRuleReader;
@@ -138,6 +139,8 @@ final class ProcessesServiceProvider extends ServiceProvider
         $policies->register('Core', new PolicyDefinition(RuleProposalPolicy::class, [AccessType::Edit]));
 
         $entries->allowAccesses(WatchedRunReport::ENTRY, ProcessPolicy::class, ProcessPolicy::RUN_ACCESSES);
+        $approval = [AccessType::AdministerProcesses];
+        $entries->allowAccesses(ApproveProvenReaderCommand::APPROVAL_ENTRY, ProcessPolicy::class, $approval);
     }
 
     private function scheduleProcessMaintenance(): void

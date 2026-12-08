@@ -9,7 +9,7 @@ use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Shell\RuleProposalResolver;
 use App\Resolvers\Shell\ShellRequestResolver;
-use App\Shell\Commands\RecordRuleApproval\RecordRuleApprovalCommand;
+use App\Shell\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
 use App\Shell\Data\ApprovalReceipt;
 use App\Shell\Models\RuleProposal;
 use App\Shell\Models\ShellRequest;
@@ -44,7 +44,7 @@ final readonly class ApproveProvenReaderHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, RecordRuleApprovalCommand, mixed, ApprovalReceipt>
+     * @return Generator<int, ApproveRuleProposalCommand, mixed, ApprovalReceipt>
      */
     public function handle(ApproveProvenReaderCommand $command): Generator
     {
@@ -54,6 +54,6 @@ final readonly class ApproveProvenReaderHandler implements CommandHandler
 
         $revision->getReaderProof($command->proofId);
 
-        return yield from $this->childResult(new RecordRuleApprovalCommand($proposal->id, $command->approval));
+        return yield from $this->childResult(new ApproveRuleProposalCommand($proposal->id, $command->approval));
     }
 }

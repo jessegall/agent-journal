@@ -97,7 +97,7 @@ return [
         'role' => EventRole::CommandFact,
         'migrated' => false,
         'builders' => [
-            'app/Shell/Commands/RecordRuleApproval/RecordRuleApprovalHandler.php',
+            'app/Shell/Commands/ApproveRuleProposal/ApproveRuleProposalHandler.php',
         ],
     ],
     ProposedRuleRefused::class => [
