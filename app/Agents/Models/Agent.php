@@ -379,8 +379,8 @@ class Agent extends JournalModel implements
     // ----------[ Getters ]----------
 
     /**
-     * The inbox the agent shares with the agent that dispatched it, found among its loaded memberships; none for an
-     * agent with no parent or no such inbox.
+     * The inbox the agent shares with the agent that dispatched it, found among its memberships; none for an agent with
+     * no parent or no such inbox.
      *
      * @return Option<Inbox>
      */
@@ -1128,6 +1128,7 @@ class Agent extends JournalModel implements
      */
     private function inboxAddressedTo(InboxMemberGroup $members): Option
     {
+        $this->loadMissing('inboxMemberships.inbox.memberSet');
         $inboxes = $this->inboxMemberships->map(static fn (InboxMember $membership) => $membership->inbox);
 
         return Option::fromValue($inboxes->first(static fn (Inbox $inbox) => $inbox->isAddressedTo($members)));

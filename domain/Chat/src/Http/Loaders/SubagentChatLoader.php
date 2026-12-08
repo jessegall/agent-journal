@@ -39,8 +39,6 @@ final readonly class SubagentChatLoader
 
         $missing = ModelMissing::for(Inbox::class, $child->id);
 
-        $child->loadMissing('inboxMemberships.inbox.memberSet');
-
         return $child->parentInbox()->getOrThrow($missing);
     }
 }

@@ -16,7 +16,6 @@ use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Load;
 use Generator;
 
 #[Atomic]
@@ -29,7 +28,7 @@ final readonly class DeliverClosingWordsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('stack.agentId'), Load('inboxMemberships.inbox.memberSet')]
+        #[Bind('stack.agentId')]
         private AgentResolver $agent,
 
         // ----------[ Dependencies ]----------

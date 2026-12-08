@@ -42,7 +42,7 @@ final class DeliverClosingWordsTest extends TestCase
         $this->journal->runAs('Reader', $this->sharing('Reader', $words));
 
         $reader = $this->journal->agentCalled('Reader');
-        $messages = $this->messagesIn($reader->load('inboxMemberships.inbox.memberSet')->parentInbox()->get()->id);
+        $messages = $this->messagesIn($reader->parentInbox()->get()->id);
 
         $this->assertSame([self::BRIEF, $words], array_column($messages, 'body'));
         $this->assertTrue($messages[1]->sender->isSameAs(ActorReference::of($reader)));
@@ -59,7 +59,7 @@ final class DeliverClosingWordsTest extends TestCase
 
     public function test_tagged_closing_words_reply_to_their_message_without_the_tag(): void
     {
-        $inboxId = $this->journal->agentCalled('Reader')->load('inboxMemberships.inbox.memberSet')->parentInbox()->get()->id;
+        $inboxId = $this->journal->agentCalled('Reader')->parentInbox()->get()->id;
 
         $words = 'The code reads well.';
         $this->journal->runAs('Lead', $this->sharing('Lead', "[reply:{$inboxId}:1] {$words}"));
@@ -74,7 +74,7 @@ final class DeliverClosingWordsTest extends TestCase
 
     public function test_tagged_closing_words_are_left_out_when_the_agent_already_replied_through_the_tool(): void
     {
-        $inboxId = $this->journal->agentCalled('Reader')->load('inboxMemberships.inbox.memberSet')->parentInbox()->get()->id;
+        $inboxId = $this->journal->agentCalled('Reader')->parentInbox()->get()->id;
         $words = 'Reading it now.';
         $this->journal->runAs('Reader', new SendMessageCommand($inboxId, $words, 1));
 

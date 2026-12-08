@@ -142,7 +142,7 @@ final class TurnStateTest extends TestCase
         $turnId = $this->lastRequestId();
         // A brief left unread or unanswered refuses the stop, and a refused stop never ends the turn.
         $this->journal->runAs('Scribe', new ReadUnreadMessagesCommand());
-        $inbox = $this->journal->agentCalled('Scribe')->load('inboxMemberships.inbox.memberSet')->parentInbox()->get();
+        $inbox = $this->journal->agentCalled('Scribe')->parentInbox()->get();
         $this->journal->runAs('Scribe', new SendMessageCommand($inbox->id, $reply, 1));
 
         $this->journal->stateOn('Scribe', $this->turnState('Scribe'), fn (StateHandle $turns) => $turns

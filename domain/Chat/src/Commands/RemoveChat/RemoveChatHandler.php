@@ -52,7 +52,7 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
         #[Lock, Load('inbox'), Scoped(ChatResolver::CONVERSATIONS)]
         private ChatResolver $chat,
 
-        #[Many, Lock, Load('inboxMemberships.inbox.memberSet'), Scoped(AgentResolver::ACTIVE_MEMBER_OF_INBOX)]
+        #[Many, Lock, Scoped(AgentResolver::ACTIVE_MEMBER_OF_INBOX)]
         private AgentResolver $agents,
 
     ) {}
