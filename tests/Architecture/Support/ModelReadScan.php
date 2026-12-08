@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\NodeFinder;
@@ -12,7 +13,8 @@ use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * What a file says about who reads which model: "read:Model::method" for a static method of a model that queries and
- * makes no row, "root:Model" for a model marked RootModel, and "resolver:Model" for a model resolver.
+ * makes no row, "root:Model" for a model marked RootModel, "resolver:Model:Resolver" for a model resolver and the
+ * model its modelClass() names, and "selection:Resolver" for a resolver that builds itself from a selection.
  *
  * @implements FileScan<string>
  */
@@ -22,9 +24,11 @@ final readonly class ModelReadScan implements FileScan
 
     private const string MAKES = '/(self|static)::(create|forceCreate|firstOrCreate|updateOrCreate|insert\w*)\(|->(save\w*|create)\(|new (self|static)\b/';
 
+    private const string BUILDS_ITSELF = '/ResolverFactory::(build|readersFor)\(/';
+
     public function key(): string
     {
-        return 'model-reads-3';
+        return 'model-reads-4';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -49,6 +53,7 @@ final readonly class ModelReadScan implements FileScan
 
         return match (true) {
             str_contains($file->path, '/Models/') => [...self::rootOf($class, $name), ...self::staticReadsOf($class, $name, $file->code)],
+            self::isSelectionResolver($class, $file) => ["selection:{$name}"],
             str_ends_with($name, 'Resolver') && str_contains($file->path, '/Resolvers/') => self::resolverOf($class, $name),
             default => [],
         };
@@ -78,11 +83,37 @@ final readonly class ModelReadScan implements FileScan
      */
     private static function resolverOf(Class_ $class, string $name): array
     {
-        if ($class->isAbstract() || $class->getMethod('modelClass') === null) {
+        $modelClass = $class->getMethod('modelClass');
+
+        if ($class->isAbstract() || $modelClass === null) {
             return [];
         }
 
-        return ['resolver:'.substr($name, 0, -strlen('Resolver'))];
+        $model = self::modelNamedIn($modelClass->stmts ?? []);
+
+        return ["resolver:{$model}:{$name}"];
+    }
+
+    /**
+     * The model a modelClass() body hands back as Model::class.
+     *
+     * @param  list<\PhpParser\Node\Stmt>  $statements
+     */
+    private static function modelNamedIn(array $statements): string
+    {
+        $fetch = new NodeFinder()->findFirstInstanceOf($statements, ClassConstFetch::class);
+        $isNamed = $fetch?->class instanceof Name;
+
+        return $isNamed ? $fetch->class->getLast() : '';
+    }
+
+    private static function isSelectionResolver(Class_ $class, ParsedFile $file): bool
+    {
+        $body = substr($file->code, $class->getStartFilePos(), $class->getEndFilePos() - $class->getStartFilePos() + 1);
+
+        $isAbstractResolver = $class->extends?->getLast() === 'AbstractResolver';
+
+        return $isAbstractResolver && preg_match(self::BUILDS_ITSELF, $body) === 1;
     }
 
     /**
