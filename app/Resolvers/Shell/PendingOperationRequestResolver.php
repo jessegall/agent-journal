@@ -27,7 +27,10 @@ final class PendingOperationRequestResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Scoped(ShellRequestResolver::WITH_OPERATION), Scoped(ShellRequestResolver::STILL_OPEN), Scoped(ShellRequestResolver::NEWEST_FIRST)]
+        #[Optional]
+        #[Scoped(ShellRequestResolver::WITH_OPERATION)]
+        #[Scoped(ShellRequestResolver::STILL_OPEN)]
+        #[Scoped(ShellRequestResolver::NEWEST_FIRST)]
         private readonly ShellRequestResolver $request,
 
     ) {}

@@ -10,7 +10,6 @@ use App\Records\Models\Support\SignedInScope;
 use App\Resolvers\Records\Scopes\AssignmentRecordResolverScopes;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\Assignment;
-use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
@@ -110,16 +109,6 @@ class AssignmentRecordResolver extends ModelResolver
     }
 
     /**
-     * The record's assignment.
-     *
-     * @return ScopedRecordSelection<AssignmentRecord>
-     */
-    public static function forRecord(RecordIdentity $record): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->forRecord($record));
-    }
-
-    /**
      * The assignments of any of these records, oldest first, at most this many.
      *
      * @param  array<string, list<string>>  $idsByType
@@ -181,15 +170,5 @@ class AssignmentRecordResolver extends ModelResolver
         $ids = $ordered->pluck('record_id')->map(static fn (mixed $id) => (string) $id);
 
         return array_values($ids->all());
-    }
-
-    /**
-     * Every assignment the holder holds, oldest first, for its retirement.
-     *
-     * @return ScopedRecordSelection<AssignmentRecord>
-     */
-    public static function heldForRetirement(AssigneeIdentity $holder): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->heldForRetirement($holder)->oldestFirst());
     }
 }

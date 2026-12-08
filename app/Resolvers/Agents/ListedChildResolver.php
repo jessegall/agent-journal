@@ -21,14 +21,14 @@ use Illuminate\Support\Collection;
 final class ListedChildResolver extends AbstractResolver
 {
     /**
-     * @param  AgentResolver<Collection<int, Agent>>  $children
+     * @param  AgentResolver<Collection<int, Agent>>  $agents
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
         #[Many, Scoped(AgentResolver::LISTED_CHILDREN_OF)]
-        private readonly AgentResolver $children,
+        private readonly AgentResolver $agents,
 
     ) {}
 
@@ -48,6 +48,6 @@ final class ListedChildResolver extends AbstractResolver
      */
     protected function resolveValue(): array
     {
-        return array_values($this->children->resolve()->all());
+        return array_values($this->agents->resolve()->all());
     }
 }

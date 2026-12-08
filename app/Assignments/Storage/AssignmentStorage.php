@@ -12,14 +12,15 @@ use App\Assignments\Exceptions\AssignmentConflict;
 use App\Assignments\Exceptions\AssignmentTransactionRequired;
 use App\Bus\Transaction;
 use App\Records\Models\AssignmentRecord;
-use App\Resolvers\Records\AssignmentRecordResolver;
+use App\Resolvers\Records\LockedRecordAssignmentResolver;
+use App\Resolvers\Records\RetiringHolderAssignmentResolver;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\Assignment;
 use App\Support\Assign\AssignmentReference;
 use App\Support\AssignmentResult;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Lock;
 use Closure;
+use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
@@ -28,21 +29,7 @@ use PhpOption\Option;
  */
 final readonly class AssignmentStorage implements AssignmentStorageContract
 {
-    /**
-     * @param  AssignmentRecordResolver<AssignmentRecord>  $record
-     */
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Lock]
-        private AssignmentRecordResolver $record,
-
-        // ----------[ Dependencies ]----------
-
-        private Transaction $transaction,
-
-    ) {}
+    public function __construct(private Transaction $transaction) {}
 
     /**
      * The record's current assignment, its row locked for update.
@@ -109,8 +96,8 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
     {
         $this->assertInTransaction();
 
-        $records = $this->record->heldForRetirement($holder)->locked()->many()->resolve();
-        $held = $records->map(static fn (AssignmentRecord $record) => $record->to_assignment)->values()->all();
+        $records = RetiringHolderAssignmentResolver::of($holder)->resolve();
+        $held = self::assignmentsOf($records);
         $released = $choose($held);
         $endedIds = array_map(static fn (Assignment $assignment) => $assignment->reference->id, $released);
 
@@ -130,7 +117,7 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
     {
         $this->assertInTransaction();
 
-        return $this->record->forRecord($record)->locked()->optional()->resolve();
+        return LockedRecordAssignmentResolver::of($record)->resolve();
     }
 
     /**
@@ -186,5 +173,16 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
         AssignmentReference $expected,
     ): bool {
         return $current->isEmpty() || ! $current->get()->reference->isSameAs($expected);
+    }
+
+    /**
+     * @param  Collection<string, AssignmentRecord>  $records
+     * @return list<Assignment>
+     */
+    private static function assignmentsOf(Collection $records): array
+    {
+        $assignments = $records->map(static fn (AssignmentRecord $record) => $record->to_assignment);
+
+        return array_values($assignments->all());
     }
 }
