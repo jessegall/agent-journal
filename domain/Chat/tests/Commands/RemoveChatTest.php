@@ -8,7 +8,6 @@ use App\Inboxes\Models\Inbox;
 use App\Messages\Models\Message;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxResolver;
-use App\Resolvers\Inboxes\ParentInboxResolver;
 use App\Sessions\Jobs\StopDepartingSession;
 use Domain\Chat\Commands\RemoveChat\RemoveChatCommand;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
@@ -32,8 +31,8 @@ final class RemoveChatTest extends TestCase
             ->agent('Lead')->subagent('Lead', 'Reader')->subagent('Reader', 'Scout')->idleAgent('Writer');
         $chat = $this->chatWith('Lead');
         $kept = $this->chatWith('Writer');
-        $childChat = ParentInboxResolver::forAgent($this->journal->agentCalled('Reader'))->resolve()->get();
-        $grandchildChat = ParentInboxResolver::forAgent($this->journal->agentCalled('Scout'))->resolve()->get();
+        $childChat = $this->journal->agentCalled('Reader')->load('inboxMemberships.inbox.memberSet')->parentInbox()->get();
+        $grandchildChat = $this->journal->agentCalled('Scout')->load('inboxMemberships.inbox.memberSet')->parentInbox()->get();
         $this->assertNotNull($childChat);
         $this->assertNotNull($grandchildChat);
 

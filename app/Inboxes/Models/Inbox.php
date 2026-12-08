@@ -167,6 +167,14 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
     // ----------[ Predicates ]----------
 
     /**
+     * Whether the inbox is addressed to exactly these members, read from its loaded member set.
+     */
+    public function isAddressedTo(InboxMemberGroup $members): bool
+    {
+        return $this->memberSet?->id === $members->key();
+    }
+
+    /**
      * Whether the inbox is bound to an operational name, so it may hold work.
      */
     public function isNamed(): bool

@@ -13,7 +13,6 @@ use App\Bus\Results\AfterCommit;
 use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
 use App\Inboxes\Models\Inbox;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Inboxes\ParentInboxResolver;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
@@ -53,7 +52,7 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
         #[Lock, Load('inbox'), Scoped(ChatResolver::CONVERSATIONS)]
         private ChatResolver $chat,
 
-        #[Many, Lock, Scoped(AgentResolver::ACTIVE_MEMBER_OF_INBOX)]
+        #[Many, Lock, Load('inboxMemberships.inbox.memberSet'), Scoped(AgentResolver::ACTIVE_MEMBER_OF_INBOX)]
         private AgentResolver $agents,
 
     ) {}
@@ -115,7 +114,7 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
                 continue;
             }
 
-            $privateChat = ParentInboxResolver::forAgent($agent)->resolve();
+            $privateChat = $agent->parentInbox();
 
             if ($privateChat->isDefined()) {
                 $inboxes[] = $privateChat->get()->id;

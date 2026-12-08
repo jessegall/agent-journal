@@ -379,6 +379,17 @@ class Agent extends JournalModel implements
     // ----------[ Getters ]----------
 
     /**
+     * The inbox the agent shares with the agent that dispatched it, found among its loaded memberships; none for an
+     * agent with no parent or no such inbox.
+     *
+     * @return Option<Inbox>
+     */
+    public function parentInbox(): Option
+    {
+        return $this->parent_inbox_members->flatMap($this->inboxAddressedTo(...));
+    }
+
+    /**
      * The messages waiting for the agent, oldest first, as many as one answer hands over, locked to be handed over.
      *
      * @return Collection<int, PendingAgentMessage>
@@ -1110,5 +1121,15 @@ class Agent extends JournalModel implements
     private function isDispatchUnavailable(bool $isEnabled, SessionAuthorization $profile): bool
     {
         return ! $isEnabled || ! $this->canDispatch($profile);
+    }
+
+    /**
+     * @return Option<Inbox>
+     */
+    private function inboxAddressedTo(InboxMemberGroup $members): Option
+    {
+        $inboxes = $this->inboxMemberships->map(static fn (InboxMember $membership) => $membership->inbox);
+
+        return Option::fromValue($inboxes->first(static fn (Inbox $inbox) => $inbox->isAddressedTo($members)));
     }
 }
