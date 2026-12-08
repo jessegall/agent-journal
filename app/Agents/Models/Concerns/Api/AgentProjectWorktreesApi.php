@@ -62,4 +62,12 @@ trait AgentProjectWorktreesApi
     {
         return ProjectWorktree::create($folder, $this->getKey());
     }
+
+    /**
+     * Deletes the project worktree with this id; refused when the record does not have it.
+     */
+    public function deleteProjectWorktree(string $id): void
+    {
+        $this->projectWorktrees()->findOrFail($id)->delete();
+    }
 }

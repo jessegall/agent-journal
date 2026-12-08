@@ -62,4 +62,12 @@ trait ProcessRunProcessOutputsApi
     {
         return ProcessOutput::create($this);
     }
+
+    /**
+     * Deletes the process output with this id; refused when the record does not have it.
+     */
+    public function deleteProcessOutput(string $id): void
+    {
+        $this->processOutputs()->findOrFail($id)->delete();
+    }
 }

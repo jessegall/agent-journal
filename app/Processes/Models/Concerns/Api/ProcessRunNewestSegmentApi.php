@@ -35,4 +35,12 @@ trait ProcessRunNewestSegmentApi
     {
         return SegmentRun::create($this, $segment);
     }
+
+    /**
+     * Deletes the record's segment run; refused when it has none.
+     */
+    public function deleteSegmentRun(): void
+    {
+        $this->newestSegment()->firstOrFail()->delete();
+    }
 }

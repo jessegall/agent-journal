@@ -35,4 +35,12 @@ trait DocumentLastSettlementApi
     {
         return RecordSettlement::create($parentType, $this->getKey(), $actor, $reason, $revisionNumber);
     }
+
+    /**
+     * Deletes the record's record settlement; refused when it has none.
+     */
+    public function deleteRecordSettlement(): void
+    {
+        $this->lastSettlement()->firstOrFail()->delete();
+    }
 }

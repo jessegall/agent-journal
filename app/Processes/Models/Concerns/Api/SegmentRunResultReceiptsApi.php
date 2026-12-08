@@ -54,4 +54,12 @@ trait SegmentRunResultReceiptsApi
     {
         return $this->resultReceipts()->count();
     }
+
+    /**
+     * Deletes the result receipt with this id; refused when the record does not have it.
+     */
+    public function deleteResultReceipt(string $id): void
+    {
+        $this->resultReceipts()->findOrFail($id)->delete();
+    }
 }

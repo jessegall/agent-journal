@@ -54,4 +54,12 @@ trait ProjectWorktreesApi
     {
         return $this->worktrees()->count();
     }
+
+    /**
+     * Deletes the project worktree with this id; refused when the record does not have it.
+     */
+    public function deleteProjectWorktree(string $id): void
+    {
+        $this->worktrees()->findOrFail($id)->delete();
+    }
 }

@@ -13,26 +13,4 @@ trait ReaderRevisionRelationApi
     use ReaderRevisionOutputAssessmentsApi;
     use ReaderRevisionReaderPositionsApi;
     use ReaderRevisionResultReceiptsApi;
-    use ReaderRevisionShellRequestApi;
-    use ReaderRevisionShellRequestEvidencePermitsApi;
-    use ReaderRevisionShellRequestReaderRevisionsApi;
-    use ReaderRevisionShellRequestRuleProposalsApi;
-    use ReaderRevisionProjectApi;
-    use ReaderRevisionProjectActivityEntriesApi;
-    use ReaderRevisionProjectAgentProjectsApi;
-    use ReaderRevisionProjectAgentsApi;
-    use ReaderRevisionProjectClassificationRulesApi;
-    use ReaderRevisionProjectEvidenceReadsApi;
-    use ReaderRevisionProjectProjectFoldersApi;
-    use ReaderRevisionProjectModuleRuleBundlesApi;
-    use ReaderRevisionProjectProcessOutputsApi;
-    use ReaderRevisionProjectProcessRunsApi;
-    use ReaderRevisionProjectRuleRevisionsApi;
-    use ReaderRevisionProjectSessionProjectsApi;
-    use ReaderRevisionProjectSharesApi;
-    use ReaderRevisionProjectShellCommandClassificationsApi;
-    use ReaderRevisionProjectProjectWorktreesApi;
-    use ReaderRevisionProjectProjectLinksApi;
-    use ReaderRevisionSegmentRunApi;
-    use ReaderRevisionSegmentRunOutputChunksApi;
 }

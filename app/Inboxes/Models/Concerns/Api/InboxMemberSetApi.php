@@ -35,4 +35,12 @@ trait InboxMemberSetApi
     {
         return InboxMemberSet::create($memberKey, $this);
     }
+
+    /**
+     * Deletes the record's inbox member set; refused when it has none.
+     */
+    public function deleteInboxMemberSet(): void
+    {
+        $this->memberSet()->firstOrFail()->delete();
+    }
 }

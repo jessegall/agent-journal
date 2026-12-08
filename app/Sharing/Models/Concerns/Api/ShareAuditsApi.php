@@ -62,4 +62,12 @@ trait ShareAuditsApi
     {
         return ShareAudit::create($this, $type, $actor, $reasonCode);
     }
+
+    /**
+     * Deletes the share audit with this id; refused when the record does not have it.
+     */
+    public function deleteShareAudit(string $id): void
+    {
+        $this->audits()->findOrFail($id)->delete();
+    }
 }

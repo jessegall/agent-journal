@@ -73,4 +73,12 @@ trait ChatPinsApi
     {
         return $this->pins()->ownedBy($actor)->exists();
     }
+
+    /**
+     * Deletes the message pin with this id; refused when the record does not have it.
+     */
+    public function deleteMessagePin(string $id): void
+    {
+        $this->pins()->findOrFail($id)->remove();
+    }
 }

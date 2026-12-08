@@ -38,6 +38,4 @@ trait ProcessRunRelationApi
     use ProcessRunProjectShellCommandClassificationsApi;
     use ProcessRunProjectProjectWorktreesApi;
     use ProcessRunProjectProjectLinksApi;
-    use ProcessRunSegmentRunReaderPositionsApi;
-    use ProcessRunSegmentRunOutputChunksApi;
 }

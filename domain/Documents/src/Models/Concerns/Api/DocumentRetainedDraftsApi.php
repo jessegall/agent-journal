@@ -54,4 +54,12 @@ trait DocumentRetainedDraftsApi
     {
         return $this->retainedDrafts()->count();
     }
+
+    /**
+     * Deletes the retained draft with this id; refused when the record does not have it.
+     */
+    public function deleteRetainedDraft(string $id): void
+    {
+        $this->retainedDrafts()->findOrFail($id)->delete();
+    }
 }

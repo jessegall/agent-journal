@@ -62,4 +62,12 @@ trait ShellRequestReaderRevisionsApi
     {
         return ReaderRevision::create($this, $declarationRevision, $contractLabel, $definition, $author);
     }
+
+    /**
+     * Deletes the reader revision with this id; refused when the record does not have it.
+     */
+    public function deleteReaderRevision(string $id): void
+    {
+        $this->readerRevisions()->findOrFail($id)->delete();
+    }
 }

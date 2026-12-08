@@ -54,4 +54,12 @@ trait ChatMarksApi
     {
         return $this->marks()->count();
     }
+
+    /**
+     * Deletes the activity mark with this id; refused when the record does not have it.
+     */
+    public function deleteActivityMark(string $id): void
+    {
+        $this->marks()->findOrFail($id)->delete();
+    }
 }

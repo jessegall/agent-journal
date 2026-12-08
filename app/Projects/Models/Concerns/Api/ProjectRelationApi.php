@@ -43,8 +43,6 @@ trait ProjectRelationApi
     use ProjectProcessRunSegmentRunsApi;
     use ProjectProcessRunProcessEventsApi;
     use ProjectProcessRunRunResultConflictsApi;
-    use ProjectSegmentRunReaderPositionsApi;
-    use ProjectSegmentRunOutputChunksApi;
     use ProjectAgentSessionApi;
     use ProjectAgentSessionSessionTurnsApi;
     use ProjectAgentSessionUnwatchedSessionTurnsApi;

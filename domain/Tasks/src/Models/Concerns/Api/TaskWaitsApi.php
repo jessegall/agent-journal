@@ -62,4 +62,12 @@ trait TaskWaitsApi
     {
         return TaskDependency::create($this, $prerequisite, $actor);
     }
+
+    /**
+     * Deletes the task dependency with this id; refused when the record does not have it.
+     */
+    public function deleteTaskDependency(string $id): void
+    {
+        $this->waits()->findOrFail($id)->remove();
+    }
 }

@@ -38,5 +38,4 @@ trait ShellRequestRelationApi
     use ShellRequestProjectShellRequestsApi;
     use ShellRequestProjectProjectWorktreesApi;
     use ShellRequestProjectProjectLinksApi;
-    use ShellRequestReaderRevisionReaderPositionsApi;
 }
