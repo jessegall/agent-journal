@@ -64,6 +64,10 @@ parameters:
         # The page component fixture's lines are what PageComponentPathsTest asserts, so it carries no doc comments.
         - tests/Fixtures/PageComponentPaths/*
         - tests/Fixtures/Placement/*
+        # The pass-through handler fixture names made-up commands; PassThroughHandlersTest reads its syntax trees.
+        - tests/Fixtures/PassThroughHandlers/*
+        # The id-only read fixture names made-up commands; IdOnlyReadsTest reads its syntax trees.
+        - tests/Fixtures/IdOnlyReads/*
         # The nested call fixture is read as a syntax tree only; NestedCallsTest reads it.
         - tests/Fixtures/NestedCalls/*
         - tests/Fixtures/InlineArguments/*
@@ -118,6 +122,11 @@ services:
         class: Tests\Architecture\PhpStan\HandlerYieldType
         tags:
             - phpstan.broker.expressionTypeResolverExtension
+    # A handler's #[Bind] resolver is read by the journal for its command's policy before handle runs.
+    -
+        class: Tests\Architecture\PhpStan\PolicyReadResolverExtension
+        tags:
+            - phpstan.properties.readWriteExtension
     # A ThrowingCall's next call answers a closure that throws, not the exception its @mixin names.
     -
         class: Tests\Architecture\PhpStan\ThrowingCallMethodExtension

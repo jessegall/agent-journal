@@ -37,9 +37,10 @@ final readonly class PassThroughHandlerScan implements FileScan
     {
         $found = [];
 
-        foreach (new NodeFinder()->findInstanceOf($file->statements, Stmt\Class_::class) as $class) {
-            $handle = self::isHandler($class) ? $class->getMethod('handle') : null;
-            $yielded = $handle === null ? null : self::onlyYieldedCommandOf($handle);
+        $classes = new NodeFinder()->findInstanceOf($file->statements, Stmt\Class_::class);
+
+        foreach (array_filter($classes, self::isHandler(...)) as $class) {
+            $yielded = self::onlyYieldedCommandIn($class);
 
             if ($yielded !== null) {
                 $found[] = self::findingOf((string) $class->name, $yielded);
@@ -66,6 +67,20 @@ final readonly class PassThroughHandlerScan implements FileScan
         }
 
         return false;
+    }
+
+    /**
+     * The one command the handler's handle() yields when it does nothing else, or null.
+     */
+    private static function onlyYieldedCommandIn(Stmt\Class_ $handler): string|null
+    {
+        $handle = $handler->getMethod('handle');
+
+        if ($handle === null) {
+            return null;
+        }
+
+        return self::onlyYieldedCommandOf($handle);
     }
 
     /**
