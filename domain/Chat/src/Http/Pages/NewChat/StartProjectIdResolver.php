@@ -7,8 +7,11 @@ namespace Domain\Chat\Http\Pages\NewChat;
 use App\Http\Pages\PageDataResolver;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Enums\ProjectSelectionType;
-use App\Resolvers\Projects\ReadyFolderResolver;
+use App\Projects\Models\Project;
+use App\Projects\Models\ProjectFolder;
+use App\Resolvers\Projects\ProjectResolver;
 use Illuminate\Container\Attributes\Scoped;
+use PhpOption\Option;
 
 /**
  * @extends PageDataResolver<string|null>
@@ -33,8 +36,16 @@ final class StartProjectIdResolver extends PageDataResolver
         }
 
         $projectId = $selection->projectId();
-        $folder = ReadyFolderResolver::of($projectId)->resolve()->getOrElse(null);
+        $folder = ProjectResolver::option($projectId)->resolve()->flatMap(self::readyFolderOf(...))->getOrElse(null);
 
         return $folder?->project_id;
+    }
+
+    /**
+     * @return Option<ProjectFolder>
+     */
+    private static function readyFolderOf(Project $project): Option
+    {
+        return $project->ready_folder;
     }
 }

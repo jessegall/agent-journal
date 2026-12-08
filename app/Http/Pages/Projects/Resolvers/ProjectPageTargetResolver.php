@@ -15,7 +15,6 @@ use App\Projects\Enums\ProjectFolderDiagnostic;
 use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\Project;
 use App\Resolvers\Projects\ProjectResolver;
-use App\Resolvers\Projects\ReadyFolderResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Spatie\LaravelData\Optional;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -51,7 +50,7 @@ final class ProjectPageTargetResolver extends PageDataResolver
         $record = ProjectResolver::one($project->id)->resolve();
         $worktreesPage = $record->worktreePage($this->request->worktreePage(), self::WORKTREE_PAGE_SIZE);
         $worktrees = $worktreesPage->setPageName(ProjectsRequest::WORKTREE_PAGE)->appends($query);
-        $folder = ReadyFolderResolver::of($project->id)->resolve()->getOrElse(null);
+        $folder = $project->ready_folder->getOrElse(null);
         $linked = $record->linkedFolder;
 
         return ProjectPageTargetData::from([

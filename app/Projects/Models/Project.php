@@ -18,6 +18,7 @@ use App\Processes\Models\ReaderProof;
 use App\Processes\Models\ReaderRevision;
 use App\Processes\Models\ResultReceipt;
 use App\Projects\Events\ProjectCreated;
+use App\Projects\Exceptions\ModelMissing;
 use App\Projects\Models\Concerns\Api\ProjectRelationApi;
 use App\Projects\Policies\ConnectionsPolicy;
 use App\Projects\Resources\ProjectResource;
@@ -194,6 +195,28 @@ final class Project extends JournalModel implements RootModel
     }
 
     // ----------[ Accessors ]----------
+
+    /**
+     * The project's folder; refused when the project has none.
+     *
+     * @return Attribute<ProjectFolder, never>
+     */
+    protected function attachedFolder(): Attribute
+    {
+        return Accessor::get(fn () => Option::fromValue($this->loadedFolders()->first())->getOrThrow(
+            ModelMissing::for(ProjectFolder::class, $this->id),
+        ));
+    }
+
+    /**
+     * The project's folder when it is ready for work; none while it is not.
+     *
+     * @return Attribute<Option<ProjectFolder>, never>
+     */
+    protected function readyFolder(): Attribute
+    {
+        return Accessor::get(fn () => Option::fromValue($this->loadedFolders()->first())->filter(self::isReadyFolder(...)));
+    }
 
     /**
      * The folder the project is mounted at in a start's container, named once when it was made.
@@ -599,5 +622,20 @@ final class Project extends JournalModel implements RootModel
     private static function isReservedFolderName(string $name): bool
     {
         return in_array($name, self::RESERVED_FOLDER_NAMES, true);
+    }
+
+    /**
+     * @return Collection<int, ProjectFolder>
+     */
+    private function loadedFolders(): Collection
+    {
+        $this->loadMissing('folders');
+
+        return $this->folders;
+    }
+
+    private static function isReadyFolder(ProjectFolder $folder): bool
+    {
+        return $folder->isReady();
     }
 }

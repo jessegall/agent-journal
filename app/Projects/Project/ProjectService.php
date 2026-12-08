@@ -10,7 +10,6 @@ use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\ProjectFolder;
 use App\Resolvers\Projects\ProjectResolver;
-use App\Resolvers\Projects\ReadyFolderResolver;
 use App\Sessions\Models\SessionProject;
 
 /**
@@ -51,7 +50,7 @@ final readonly class ProjectService
     private function mountsOfRecord(AgentSession $session, SessionProject $record): ProjectMountConfiguration
     {
         $refusal = ProjectFolderRefused::notReady($record->project_id);
-        $folder = ReadyFolderResolver::of($record->project_id)->resolve()->getOrThrow($refusal);
+        $folder = ProjectResolver::one($record->project_id)->resolve()->ready_folder->getOrThrow($refusal);
 
         // The start is recorded from the folder first, so a checkout is made at that commit even when the folder moved
         // on since.

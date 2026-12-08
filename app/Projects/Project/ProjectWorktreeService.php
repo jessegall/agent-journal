@@ -11,7 +11,7 @@ use App\Projects\Jobs\RemoveProjectCheckout;
 use App\Projects\Models\ProjectFolder;
 use App\Projects\Models\ProjectWorktree;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Projects\AttachedFolderResolver;
+use App\Resolvers\Projects\ProjectResolver;
 use Illuminate\Contracts\Bus\Dispatcher;
 
 /**
@@ -77,7 +77,7 @@ final readonly class ProjectWorktreeService
 
     public function removalReceipt(ProjectWorktree $tree): WorktreeReceiptData
     {
-        $folder = AttachedFolderResolver::of($tree->project_id)->resolve();
+        $folder = ProjectResolver::one($tree->project_id)->resolve()->attached_folder;
 
         return $this->receiptOf($folder, $tree, 'remove');
     }

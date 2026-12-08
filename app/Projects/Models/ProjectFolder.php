@@ -190,6 +190,14 @@ final class ProjectFolder extends JournalModel implements RootModel
 
     // ----------[ Predicates ]----------
 
+    /**
+     * Whether the folder is ready for work.
+     */
+    public function isReady(): bool
+    {
+        return $this->status === ProjectFolderStatus::Ready;
+    }
+
     public function isRemoved(): bool
     {
         return $this->status === ProjectFolderStatus::Removed;
