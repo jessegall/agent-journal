@@ -48,7 +48,7 @@ final readonly class ChooseSetupRepositoryHandler implements CommandHandler
         $step = $this->setups->find($run->setup_key)->step($run->step_key);
         $destination = $step->destinationAfter(ChooseSetupRepositoryCommand::SELECTED);
 
-        yield $this->repositories->githubImport($command->repositoryId, $command->fullName);
+        yield $this->repositories->importRepository($command->repositoryId, $command->fullName);
         yield new EnterSetupRunCommand($run->id, $destination);
     }
 }

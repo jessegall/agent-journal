@@ -15,7 +15,7 @@ use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\FrontMatter;
-use App\Skills\Support\ProfileSkillChoiceList;
+use App\Skills\Support\SkillAccessesOfProfile;
 use App\Support\MarkdownText;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -58,12 +58,12 @@ final class SkillPageTargetResolver extends PageDataResolver
         $choices = $this->profiles->skillChoices(SkillItemBuilder::PROFILES);
 
         return array_map(
-            fn (ProfileSkillChoiceList $choice) => $this->profileAccessOf($choice, $key),
+            fn (SkillAccessesOfProfile $choice) => $this->profileAccessOf($choice, $key),
             $choices,
         );
     }
 
-    private function profileAccessOf(ProfileSkillChoiceList $choice, SkillKey $key): SkillProfileAccess
+    private function profileAccessOf(SkillAccessesOfProfile $choice, SkillKey $key): SkillProfileAccess
     {
         $access = $choice->accesses[$key->key] ?? SkillAccess::Access;
 

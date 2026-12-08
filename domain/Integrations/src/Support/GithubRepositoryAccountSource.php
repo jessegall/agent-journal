@@ -140,7 +140,7 @@ final readonly class GithubRepositoryAccountSource implements RepositoryAccountS
         ]);
     }
 
-    public function githubImport(string $repositoryId, string $fullName): Command
+    public function importRepository(string $repositoryId, string $fullName): Command
     {
         return new ImportGithubRepositoryCommand($repositoryId, $fullName);
     }

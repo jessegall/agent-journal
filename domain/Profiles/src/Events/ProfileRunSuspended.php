@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace Domain\Profiles\Events;
 
 use App\Bus\Results\DefersUntilCommit;
-use App\Sessions\Contracts\ProfileRunEvent;
 
 /**
  * A profile's script run stopped at a line to wait for a step.
  */
-final readonly class ProfileRunSuspended implements ProfileEvent, ProfileRunEvent
+final readonly class ProfileRunSuspended implements ProfileEvent
 {
     use DefersUntilCommit;
 

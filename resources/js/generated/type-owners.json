@@ -3006,12 +3006,6 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Skills\\Resources\\ProfileSkillResource",
-        "owner": "core",
-        "symbol": "ProfileSkillResource",
-        "module": "generated/types/core/index.ts"
-    },
-    {
         "class": "App\\Skills\\Resources\\SkillGenerationResource",
         "owner": "core",
         "symbol": "SkillGenerationResource",
@@ -4653,6 +4647,12 @@
         "class": "Domain\\Profiles\\Resources\\ProfileRunResource",
         "owner": "profiles",
         "symbol": "ProfileRunResource",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
+        "class": "Domain\\Profiles\\Resources\\ProfileSkillResource",
+        "owner": "profiles",
+        "symbol": "ProfileSkillResource",
         "module": "generated/types/profiles/index.ts"
     },
     {

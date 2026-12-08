@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Skills\Resources;
+namespace Domain\Profiles\Resources;
 
 use App\Actors\ActorReference;
 use App\Actors\Concerns\IncludesActorFields;

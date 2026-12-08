@@ -41,5 +41,5 @@ interface RepositoryAccountSource
      *
      * @throws ProjectFolderRefused when no repository service is on
      */
-    public function githubImport(string $repositoryId, string $fullName): Command;
+    public function importRepository(string $repositoryId, string $fullName): Command;
 }

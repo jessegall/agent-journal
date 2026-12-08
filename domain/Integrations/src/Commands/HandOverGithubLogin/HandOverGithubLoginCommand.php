@@ -19,7 +19,7 @@ use Domain\Integrations\IntegrationCommand;
  * @extends IntegrationCommand<RecordIdentity>
  */
 #[HandledBy(HandOverGithubLoginHandler::class)]
-#[CommandEntryAttribute(CommandEntry::GithubHandover, 'github handover')]
+#[CommandEntryAttribute(CommandEntry::LoginHandover, 'github handover')]
 final readonly class HandOverGithubLoginCommand extends IntegrationCommand
 {
     public function __construct(public VerifiedCredential $credential, public string $codeDigest) {}

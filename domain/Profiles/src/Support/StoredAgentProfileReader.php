@@ -12,7 +12,7 @@ use App\Sessions\Data\ProfileSnapshot;
 use App\Sessions\Exceptions\ProfileRetired;
 use App\Sessions\Support\StartProfileKey;
 use App\Skills\Enums\SkillAccess;
-use App\Skills\Support\ProfileSkillChoiceList;
+use App\Skills\Support\SkillAccessesOfProfile;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Profiles\Contracts\ProfileScriptReader;
 use Domain\Profiles\Models\Profile;
@@ -98,7 +98,7 @@ final readonly class StoredAgentProfileReader implements AgentProfileReader, Pro
         return $profile->skillAccessByKey();
     }
 
-    /** @return list<ProfileSkillChoiceList> */
+    /** @return list<SkillAccessesOfProfile> */
     public function skillChoices(int $limit): array
     {
         $profiles = $this->profile->listed($limit)->many()->resolve();
@@ -107,11 +107,11 @@ final readonly class StoredAgentProfileReader implements AgentProfileReader, Pro
         return [...$choices];
     }
 
-    private function skillChoicesOf(Profile $profile): ProfileSkillChoiceList
+    private function skillChoicesOf(Profile $profile): SkillAccessesOfProfile
     {
         $resource = $profile->asResource();
 
-        return new ProfileSkillChoiceList($resource, $profile->skillAccessByKey());
+        return new SkillAccessesOfProfile($resource, $profile->skillAccessByKey());
     }
 
     /** @return list<ProfileResource> */

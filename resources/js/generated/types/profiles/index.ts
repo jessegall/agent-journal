@@ -1,4 +1,4 @@
-import { ModelTier, ReaderAction, ListPageLayoutData, FormData, PagePanelData, ProfileDriverChoice, PolicyGrant, SkillAccess, ProfileRuleGroupResult, SkillItem, ProfileDriverDefaultSet, ProfileDriverPreference } from '../core';
+import { ModelTier, ReaderAction, SkillAccess, ListPageLayoutData, FormData, PagePanelData, ProfileDriverChoice, PolicyGrant, ProfileRuleGroupResult, SkillItem, ProfileDriverDefaultSet, ProfileDriverPreference } from '../core';
 import { StepStatus, ScriptTemplateChoiceList, ScriptTestPanelData, ScriptKeywordData, ScriptObjectData, NamedCommand, ScriptDiagnostic, FlowGraphData } from '../scripts';
 export type GivenSkill = {
 readonly skill: SkillItem,
@@ -163,6 +163,16 @@ readonly access: SkillAccess,
 export type ProfileSkillList = {
 readonly given: GivenSkill[],
 readonly addable: SkillItem[],
+};
+export type ProfileSkillResource = {
+readonly profileId: string,
+readonly skillKey: string,
+readonly access: SkillAccess,
+actorType: string,
+actorId: string,
+id: string,
+createdAt: string | null,
+updatedAt: string | null,
 };
 export type ProfileStepData = {
 readonly step: string,

@@ -56,7 +56,7 @@ final class SkillRecipientResolver extends AbstractResolver
     {
         $key = $this->session->profile_key;
         $snapshot = $this->profiles->snapshotAt($key, $this->session->profile_revision);
-        $availability = ProfileSkillAvailabilityResolver::forProfile($key)->resolve();
+        $availability = SkillAvailabilityResolver::forProfile($key)->resolve();
 
         return StartProfile::of($snapshot, $availability);
     }

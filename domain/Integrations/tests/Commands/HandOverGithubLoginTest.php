@@ -80,6 +80,6 @@ final class HandOverGithubLoginTest extends TestCase
     {
         $credential = $this->integrations->sealed('Owner', 'octo-owner', '4242424', CredentialSource::CliHandover);
         $command = new HandOverGithubLoginCommand(codeDigest: $digest, credential: $credential);
-        $this->journal->runAtTrustedEntry(CommandEntry::GithubHandover, 'github handover', $command);
+        $this->journal->runAtTrustedEntry(CommandEntry::LoginHandover, 'github handover', $command);
     }
 }

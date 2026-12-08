@@ -17,7 +17,7 @@ use Illuminate\Container\Attributes\Scoped;
  * @extends AbstractResolver<SkillAvailability>
  */
 #[Scoped]
-final class ProfileSkillAvailabilityResolver extends AbstractResolver
+final class SkillAvailabilityResolver extends AbstractResolver
 {
     private function __construct(
         private readonly StartProfileKey $key,

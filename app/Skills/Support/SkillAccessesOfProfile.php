@@ -8,7 +8,7 @@ use App\Agents\Resources\ProfileResource;
 use App\Skills\Enums\SkillAccess;
 
 /** A startable profile and the skill access it overrides. */
-final readonly class ProfileSkillChoiceList
+final readonly class SkillAccessesOfProfile
 {
     /** @param array<string, SkillAccess> $accesses */
     public function __construct(public ProfileResource $profile, public array $accesses) {}

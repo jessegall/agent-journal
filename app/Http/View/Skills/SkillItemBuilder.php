@@ -11,7 +11,7 @@ use App\Skills\Dtos\SkillEntry;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Enums\SkillOrigin;
 use App\Skills\Shipped\JournalSkill;
-use App\Skills\Support\ProfileSkillChoiceList;
+use App\Skills\Support\SkillAccessesOfProfile;
 use App\Support\Resolver\Attributes\Resolver;
 use PhpOption\Option;
 
@@ -97,7 +97,7 @@ final readonly class SkillItemBuilder
     /**
      * How many of the profiles refuse each skill, by skill key.
      *
-     * @param  list<ProfileSkillChoiceList>  $profiles
+     * @param  list<SkillAccessesOfProfile>  $profiles
      * @return array<string, int>
      */
     private function refusedCountsOf(array $profiles): array
