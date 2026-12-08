@@ -7,7 +7,6 @@ namespace Domain\Documents\Commands\OpenDocument;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\HandledBy;
-use App\Support\RecordReference;
 use Domain\Documents\Data\DraftReference;
 use Domain\Documents\DocumentCommand;
 use Domain\Documents\Policies\DocumentPolicy;
@@ -26,12 +25,4 @@ final readonly class OpenDocumentCommand extends DocumentCommand
         public string $documentNumber,
         public int|null $expectedRevision = null,
     ) {}
-
-    /**
-     * The number or id the document is named by.
-     */
-    public function documentReference(): int|string
-    {
-        return RecordReference::idOrNumber($this->documentNumber);
-    }
 }

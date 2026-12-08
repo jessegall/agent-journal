@@ -6,11 +6,11 @@ namespace Domain\Documents\Commands\CommentOnReport;
 
 use App\Bus\Concerns\InteractsWithBus;
 use App\Support\Data\RecordIdentity;
-use App\Support\RecordReference;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Resolvers\ReportResolver;
+use Domain\Documents\Resolvers\Scopes\ReportReferenceScope;
 use Domain\Documents\Support\RecordCommentPoster;
 use Generator;
 
@@ -18,12 +18,15 @@ final readonly class CommentOnReportHandler extends DocumentCommandHandler
 {
     use InteractsWithBus;
 
+    /**
+     * @param  ReportResolver<Report>  $report
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private readonly ReportResolver $report,
+        #[Scoped(new ReportReferenceScope('reportId'), ReportResolver::SHARED_PUBLISHED)]
+        private ReportResolver $report,
 
         // ----------[ Dependencies ]----------
 
@@ -33,10 +36,10 @@ final readonly class CommentOnReportHandler extends DocumentCommandHandler
 
     public function handle(CommentOnReportCommand $command): Generator
     {
-        $reference = RecordReference::idOrNumber($command->reportId);
-        $id = $this->id($reference);
+        $report = $this->report->resolve();
+
         $comment = $this->comments->commentOn(
-            new RecordIdentity(Report::linkType(), $id),
+            new RecordIdentity(Report::linkType(), $report->id),
             $command->body,
             CommentOnReportCommand::class,
         );
@@ -44,20 +47,5 @@ final readonly class CommentOnReportHandler extends DocumentCommandHandler
         $posted = yield from $this->childResult($comment);
 
         return $posted->id;
-    }
-
-    private function id(int|string $reference): string
-    {
-        if (! $this->isReferenceInteger($reference)) {
-            return $reference;
-        }
-
-        return $this->report->published($reference)->resolve()->id;
-    }
-
-    /** @phpstan-assert-if-true int $reference */
-    private function isReferenceInteger(int|string $reference): bool
-    {
-        return is_int($reference);
     }
 }

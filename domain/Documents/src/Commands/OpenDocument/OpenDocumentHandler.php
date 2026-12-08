@@ -17,6 +17,7 @@ use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Models\DocumentRevision;
 use Domain\Documents\Resolvers\DocumentResolver;
+use Domain\Documents\Resolvers\Scopes\DocumentReferenceScope;
 use Domain\Documents\Support\DocumentRevisionReader;
 use Domain\Documents\Support\RequestEditor;
 use PhpOption\Option;
@@ -35,7 +36,7 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('currentRevision'), Scoped(DocumentResolver::WITH_REFERENCE, 'documentReference')]
+        #[Lock, Load('currentRevision'), Scoped(new DocumentReferenceScope('documentNumber'))]
         private DocumentResolver $document,
 
         #[Optional, Scoped(DocumentResolver::WITH_DRAFT_HELD_BY, 'actor', reset: true)]
