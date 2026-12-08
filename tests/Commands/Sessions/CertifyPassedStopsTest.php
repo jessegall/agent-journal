@@ -8,7 +8,6 @@ use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\CertifyPassedStops\CertifyPassedStopsCommand;
 use App\Sessions\Enums\StopCheckStatus;
-use App\Sessions\Models\StopCheck;
 use App\States\Engine\Engine\EngineAccess;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Engine\RunsEnginePasses;
@@ -68,7 +67,7 @@ final class CertifyPassedStopsTest extends TestCase
     {
         $session = $this->journal->sessionCalled('Writer');
         $record = AgentSessionResolver::one($session->id)->resolve();
-        StopCheck::create($record, $stopId, $record->frozen_policy->get());
+        $record->createStopCheck($stopId, $record->frozen_policy->get());
         $check = $this->journal->sessionCalled('Writer')->stopCheckOf($stopId)->get();
 
         if ($status !== StopCheckStatus::Pending) {

@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\DisableShareGateway;
 
-use App\Sharing\Concerns\LocksShareInstallation;
 use App\Actors\ActorReference;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
+use App\Sharing\Concerns\LocksShareInstallation;
 use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Enums\GatewayOutcome;
-use App\Sharing\Enums\ShareAuditType;
-use App\Sharing\Models\ShareAudit;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
@@ -54,7 +52,6 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
 
         $this->closeAffected($configuration, $owner);
         $configuration->disable();
-        ShareAudit::createForSetup(ShareAuditType::GatewayChanged, $owner, 'disabled');
 
         return $configuration->to_configuration;
     }

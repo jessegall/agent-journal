@@ -17,9 +17,9 @@ use App\Processes\Enums\PositionPurpose;
 use App\Processes\Events\EvidenceFoundInvalid;
 use App\Processes\EvidenceValidator;
 use App\Processes\Models\OutputAssessment;
+use App\Processes\Models\ProcessRun;
 use App\Processes\Models\ReaderPosition;
 use App\Processes\Models\ResultReceipt;
-use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\ReaderReplay;
 use App\Processes\ReceiptPublisher;
@@ -70,7 +70,6 @@ final readonly class RecordSegmentAssessmentHandler implements CommandHandler
     public function handle(RecordSegmentAssessmentCommand $command): Generator
     {
         $segment = $this->run->resolve()->getSegmentRun($command->segmentRunId);
-
         $pairs = $this->pairs->pairOf($segment);
 
         if ($this->hasNoPair($pairs)) {

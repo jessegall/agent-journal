@@ -131,7 +131,7 @@ final class RecordEvidenceReadsTest extends TestCase
     private function hasReadEvidence(ProcessRun $run): bool
     {
         $reads = $run->readsBy($this->request->actor(), 1_000);
-        $segments = $run->segmentBatch();
+        $segments = $run->segment_batch;
 
         return $this->request->hasReadEvidence($reads, $segments);
     }

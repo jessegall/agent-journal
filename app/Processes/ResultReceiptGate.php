@@ -6,8 +6,8 @@ namespace App\Processes;
 
 use App\Bus\Contracts\ResultReceiptGate as ResultReceiptsContract;
 use App\Processes\Dtos\PublishedResult;
-use App\Processes\Models\ResultReceipt;
 use App\Processes\Models\ProcessRun;
+use App\Processes\Models\ResultReceipt;
 use App\Resolvers\Processes\ProcessRunResolver;
 use PhpOption\Option;
 

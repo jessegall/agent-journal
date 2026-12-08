@@ -23,6 +23,7 @@ use App\States\Engine\Ticks\TickContext;
 use App\Support\Time\Contracts\MonotonicClock;
 use App\Support\Time\Contracts\ServerClock;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use PhpOption\Option;
 use PhpOption\Some;
 use Psr\Log\LoggerInterface;
@@ -256,7 +257,9 @@ final readonly class TickDelivery
     private function frameSettlementsOf(TickBatch $batch): array
     {
         $stackIds = array_values(array_unique(array_map(static fn (TickCandidate $candidate) => $candidate->stackId, $batch->candidates)));
-        $stacks = AgentStackRecordResolver::collection(...$stackIds)->resolve()->load('engineFrameTimes');
+        $resolved = AgentStackRecordResolver::collection(...$stackIds)->resolve();
+        $stacks = EloquentCollection::make($resolved->all());
+        $stacks->load('engineFrameTimes');
 
         $settlements = [];
 

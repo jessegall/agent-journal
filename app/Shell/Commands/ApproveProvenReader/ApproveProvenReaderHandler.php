@@ -7,12 +7,12 @@ namespace App\Shell\Commands\ApproveProvenReader;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
-use App\Resolvers\Shell\ShellRequestResolver;
-use App\Shell\Models\ShellRequest;
 use App\Resolvers\Shell\RuleProposalResolver;
+use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Commands\RecordRuleApproval\RecordRuleApprovalCommand;
 use App\Shell\Data\ApprovalReceipt;
 use App\Shell\Models\RuleProposal;
+use App\Shell\Models\ShellRequest;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
@@ -38,7 +38,7 @@ final readonly class ApproveProvenReaderHandler implements CommandHandler
         #[Lock, Scoped(RuleProposalResolver::OF_SHELL_REQUEST)]
         private RuleProposalResolver $proposal,
 
-        #[Bind('requestId')]
+        #[Bind]
         private ShellRequestResolver $request,
 
     ) {}
@@ -49,6 +49,7 @@ final readonly class ApproveProvenReaderHandler implements CommandHandler
     public function handle(ApproveProvenReaderCommand $command): Generator
     {
         $revision = $this->request->resolve()->getReaderRevision($command->readerRevisionId);
+
         $proposal = $this->proposal->resolve();
 
         $revision->getReaderProof($command->proofId);

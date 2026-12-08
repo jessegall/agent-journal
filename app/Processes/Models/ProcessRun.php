@@ -16,8 +16,8 @@ use App\Models\Support\Project\ProjectMembership;
 use App\Processes\Data\ExecutionPlan;
 use App\Processes\Dtos\RunAdmission;
 use App\Processes\Dtos\RunStatus;
-use App\Processes\Enums\CaptureStatus;
 use App\Processes\Dtos\SegmentKey;
+use App\Processes\Enums\CaptureStatus;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Enums\RunMode;
@@ -133,6 +133,8 @@ use PhpOption\Option;
  * @property-read RunStatus $run_status
  * @property-read Collection<int, SegmentRun> $segments
  * @property-read int|null $segments_count
+ * @property-read Collection<int, SegmentRun> $segments_awaiting_assessment
+ * @property-read Collection<int, SegmentRun> $segment_batch
  *
  * @mixin \Eloquent
  */
@@ -530,6 +532,14 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
             && $lastSign?->lessThan(CarbonImmutable::now()->subSeconds($quietSeconds)) === true;
     }
 
+    /**
+     * Whether any output of the run went on past its wait.
+     */
+    public function hasMovedOnOutput(): bool
+    {
+        return $this->processOutputs()->movedOn()->exists();
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -594,29 +604,13 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     }
 
     /**
-     * Whether any output of the run went on past its wait.
-     */
-    public function hasMovedOnOutput(): bool
-    {
-        return $this->processOutputs()->movedOn()->exists();
-    }
-
-    /**
-     * The run's ended segments that are not assessed yet, at most one batch of them.
+     * The newest attempt of the run's segment at this syntax node, none when the run has none there.
      *
-     * @return Collection<int, SegmentRun>
+     * @return Option<SegmentRun>
      */
-    public function segmentsAwaitingAssessment(): Collection
+    public function latestAttemptAt(int $node): Option
     {
-        return $this->segments()->awaitingAssessment()->get();
-    }
-
-    /**
-     * The newest attempt of the run's segment at this syntax node; refused when the run has none there.
-     */
-    public function latestAttemptAt(int $node): SegmentRun
-    {
-        return $this->segments()->atNode($node)->newestAttemptFirst()->firstOrFail();
+        return Option::fromValue($this->segments()->atNode($node)->newestAttemptFirst()->first());
     }
 
     /**
@@ -630,24 +624,36 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     }
 
     /**
-     * The run's segments, at most as many as a run reads with itself.
+     * The run's segment at this key, none when the run has none there.
      *
-     * @return Collection<int, SegmentRun>
+     * @return Option<SegmentRun>
      */
-    public function segmentBatch(): Collection
+    public function segmentAt(SegmentKey $segment): Option
     {
-        return $this->segments()->limit(self::SEGMENT_LIMIT)->get();
-    }
-
-    /**
-     * The run's segment at this key; refused when the run has none there.
-     */
-    public function segmentAt(SegmentKey $segment): SegmentRun
-    {
-        return $this->segments()->atNode($segment->node)->withAttempt($segment->attempt)->firstOrFail();
+        return Option::fromValue($this->segments()->atNode($segment->node)->withAttempt($segment->attempt)->first());
     }
 
     // ----------[ Accessors ]----------
+
+    /**
+     * The run's ended segments that are not assessed yet, at most one batch of them.
+     *
+     * @return Attribute<Collection<int, SegmentRun>, never>
+     */
+    protected function segmentsAwaitingAssessment(): Attribute
+    {
+        return Accessor::get(fn () => $this->segments()->awaitingAssessment()->get());
+    }
+
+    /**
+     * The run's segments, at most as many as a run reads with itself.
+     *
+     * @return Attribute<Collection<int, SegmentRun>, never>
+     */
+    protected function segmentBatch(): Attribute
+    {
+        return Accessor::get(fn () => $this->segments()->limit(self::SEGMENT_LIMIT)->get());
+    }
 
     /**
      * The seconds the run's readers still have to give their results after it ended; none before its end or once the
@@ -915,7 +921,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     // ----------[ Scopes ]----------
 
     /**
-     * The runs of any actor and project holding a segment written within the catch-up lookback.
+     * The runs holding a segment written within the catch-up lookback.
      *
      * @param  Builder<self>  $query
      */
@@ -924,9 +930,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     {
         $since = CarbonImmutable::now()->subMinutes(SegmentRun::CATCH_UP_LOOKBACK_MINUTES);
 
-        $query->acrossActors()
-            ->acrossProjects()
-            ->whereHas('segments', static fn (Builder $segments) => $segments->withOutputSince($since));
+        $query->whereHas('segments', static fn (Builder $segments) => $segments->withOutputSince($since));
     }
 
     /**

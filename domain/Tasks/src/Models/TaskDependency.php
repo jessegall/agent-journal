@@ -112,6 +112,16 @@ final class TaskDependency extends JournalModel
 
     // ----------[ Predicates ]----------
 
+    /**
+     * Whether this wait is on one of these tasks.
+     *
+     * @param  list<string>  $ids
+     */
+    public function waitsOnAnyOf(array $ids): bool
+    {
+        return in_array($this->prerequisite_task_id, $ids, true);
+    }
+
     public function isSkipped(): bool
     {
         return $this->skipped_at !== null;

@@ -12,6 +12,8 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependency;
 use Domain\Tasks\Resolvers\TaskResolver;
 use Illuminate\Contracts\Auth\Access\Gate;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use PhpOption\Option;
 
 /**
  * The rules every change of a wait follows, whether one wait changes or several at once, and the walk that refuses a
@@ -41,27 +43,14 @@ final readonly class TaskDependencyGuard
      */
     public function assertCanAdd(Task $dependent, Task|null $prerequisite, string $prerequisiteId): Task
     {
-        if ($prerequisite === null) {
-            throw TaskMissing::forId($prerequisiteId);
-        }
+        $missing = TaskMissing::forId($prerequisiteId);
+        $found = Option::fromValue($prerequisite)->getOrThrow($missing);
 
-        if ($this->concernsSameTask($dependent, $prerequisite)) {
-            throw TaskDependencyRefused::onItself($dependent->number);
-        }
+        $this->assertNotItself($dependent, $found);
+        $this->assertDependentOpen($dependent);
+        $this->assertNotWaitingYet($dependent, $found);
 
-        if ($dependent->status->hasEnded()) {
-            throw TaskDependencyRefused::dependentEnded($dependent->number, $dependent->status->value);
-        }
-
-        if ($dependent->status === TaskStatus::Started) {
-            throw TaskDependencyRefused::dependentStarted($dependent->number);
-        }
-
-        if ($dependent->waitOn($prerequisite->id)->isDefined()) {
-            throw TaskDependencyRefused::alreadyWaits($dependent->number, $prerequisite->number);
-        }
-
-        return $prerequisite;
+        return $found;
     }
 
     /**
@@ -88,17 +77,19 @@ final readonly class TaskDependencyGuard
      * Each task these tasks wait on, once, as many as one step of a walk up the waits reads.
      *
      * @param  list<string>  $ids
-     * @return list<string>
+     * @return array<int, string>
      */
     private static function prerequisiteIdsOf(array $ids): array
     {
-        $tasks = TaskResolver::collection(...$ids)->resolve();
+        $resolved = TaskResolver::collection(...$ids)->resolve();
+        $tasks = EloquentCollection::make($resolved->all());
         $tasks->load('waits');
 
-        $prerequisiteIds = $tasks->flatMap(static fn (Task $task) => $task->waits)->pluck('prerequisite_task_id');
+        $waits = $tasks->flatMap(static fn (Task $task) => $task->waits);
+        $prerequisiteIds = $waits->map(static fn (TaskDependency $wait): string => $wait->prerequisite_task_id);
         $walked = $prerequisiteIds->unique()->sort()->take(TaskDependency::MOST_WALKED);
 
-        return array_values($walked->all());
+        return $walked->values()->all();
     }
 
     /**
@@ -110,23 +101,71 @@ final readonly class TaskDependencyGuard
         $lastShown = [$prerequisite->id];
 
         while ($lastShown !== []) {
-            $prerequisiteIds = self::prerequisiteIdsOf($lastShown);
-            $next = $this->notSeenYet($prerequisiteIds, $seen);
-
-            $this->assertNotCycling($dependent, $prerequisite, $next);
-
-            foreach ($next as $id) {
-                $seen[$id] = true;
-            }
-
-            $this->assertNotTooDeep($dependent, $seen);
-
-            $lastShown = $next;
+            $lastShown = $this->walkStep($dependent, $prerequisite, $lastShown, $seen);
         }
     }
 
     /**
-     * @param  list<string>  $prerequisiteIds
+     * Walks one step up the waits from the tasks last shown, marks the new ones seen and answers them.
+     *
+     * @param  list<string>  $lastShown
+     * @param  array<string, true>  $seen
+     * @return list<string>
+     *
+     * @throws TaskDependencyRefused
+     */
+    private function walkStep(Task $dependent, Task $prerequisite, array $lastShown, array &$seen): array
+    {
+        $prerequisiteIds = self::prerequisiteIdsOf($lastShown);
+        $next = $this->notSeenYet($prerequisiteIds, $seen);
+
+        $this->assertNotCycling($dependent, $prerequisite, $next);
+
+        foreach ($next as $id) {
+            $seen[$id] = true;
+        }
+
+        $this->assertNotTooDeep($dependent, $seen);
+
+        return $next;
+    }
+
+    /**
+     * @throws TaskDependencyRefused
+     */
+    private function assertNotItself(Task $dependent, Task $prerequisite): void
+    {
+        if ($this->concernsSameTask($dependent, $prerequisite)) {
+            throw TaskDependencyRefused::onItself($dependent->number);
+        }
+    }
+
+    /**
+     * @throws TaskDependencyRefused
+     */
+    private function assertDependentOpen(Task $dependent): void
+    {
+        if ($dependent->status->hasEnded()) {
+            throw TaskDependencyRefused::dependentEnded($dependent->number, $dependent->status->value);
+        }
+
+        if ($dependent->status === TaskStatus::Started) {
+            throw TaskDependencyRefused::dependentStarted($dependent->number);
+        }
+    }
+
+    /**
+     * @throws TaskDependencyRefused
+     */
+    private function assertNotWaitingYet(Task $dependent, Task $prerequisite): void
+    {
+        if ($dependent->waitOn($prerequisite->id)->isDefined()) {
+            throw TaskDependencyRefused::alreadyWaits($dependent->number, $prerequisite->number);
+        }
+    }
+
+    /**
+     * @param  array<int, string>  $prerequisiteIds
      * @param  array<string, true>  $seen
      * @return list<string>
      */

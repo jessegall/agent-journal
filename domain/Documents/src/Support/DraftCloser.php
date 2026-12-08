@@ -15,7 +15,6 @@ use Domain\Documents\Exceptions\DraftMarkdownInvalid;
 use Domain\Documents\Exceptions\DraftMissing;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentDraft;
-use Domain\Documents\Models\RetainedDraft;
 use Domain\Documents\Resolvers\LockedDocumentResolver;
 
 /**
@@ -134,7 +133,7 @@ final readonly class DraftCloser
         try {
             $this->closeLocked($document, $held, CloseCause::Lifecycle);
         } catch (DraftMarkdownInvalid $invalid) {
-            $kept = RetainedDraft::create($held, $invalid->getMessage());
+            $kept = $document->createRetainedDraft($held, $invalid->getMessage());
             $this->provenance->inherit($kept, $held);
             $document->deleteDocumentDraft();
         }

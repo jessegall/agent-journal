@@ -72,7 +72,7 @@ final readonly class ReaderProofCheck
         }
 
         $reads = $run->readsBy($request->actor(), 1_000);
-        $segments = $run->segmentBatch();
+        $segments = $run->segment_batch;
 
         if (! $request->hasReadEvidence($reads, $segments)) {
             return ["the request's actor has not read its envelope and every stream it wrote"];

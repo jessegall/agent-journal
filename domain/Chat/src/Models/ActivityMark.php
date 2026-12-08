@@ -72,11 +72,12 @@ final class ActivityMark extends JournalModel implements AuthoredModel
     // ----------[ Constructors ]----------
 
     /**
-     * The agent did this, on this subject: a skill's key or a memory's number.
+     * The agent did this, on this subject (a skill's key or a memory's number), shown in this chat.
      */
-    public static function create(ActorReference $agent, ActivityMarkType $type, string $subject): self
+    public static function create(Chat $chat, ActorReference $agent, ActivityMarkType $type, string $subject): self
     {
         $mark = new self();
+        $mark->assignToChat($chat->id);
         $mark->actor_type = $agent->actorType();
         $mark->actor_id = $agent->actorId();
         $mark->type = $type;
@@ -87,18 +88,19 @@ final class ActivityMark extends JournalModel implements AuthoredModel
     }
 
     /**
-     * The mark a source's first change makes, attributed to who acted and shown from when it first showed; it is kept
-     * once it shows the change.
+     * The mark a source's first change makes, attributed to who acted, shown from when it first showed and showing the
+     * change.
      */
-    public static function createForChange(MarkChange $change): self
+    public static function createForChange(Chat $chat, MarkChange $change): self
     {
         $mark = new self();
-        $mark->assignToChat($change->chatId());
+        $mark->assignToChat($chat->id);
         $mark->source_type = $change->source->type;
         $mark->source_id = $change->source->id;
         $mark->actor_type = $change->origin->actor->actorType();
         $mark->actor_id = $change->origin->actor->actorId();
         $mark->first_visible_at = CarbonImmutable::parse($change->firstVisibleAt);
+        $mark->show($change);
 
         return $mark;
     }

@@ -6,8 +6,8 @@ namespace App\Processes\Commands\ReadMissedOutputChunks;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\LiveReader;
-use App\Processes\Models\SegmentRun;
 use App\Processes\Models\ProcessRun;
+use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
@@ -27,7 +27,8 @@ final readonly class ReadMissedOutputChunksHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Lock, Load('recentlyWrittenSegments'), Scoped(ProcessRunResolver::HOLDING_RECENTLY_WRITTEN_SEGMENTS)]
+        #[Many, Lock, Load('recentlyWrittenSegments')]
+        #[Scoped(ProcessRunResolver::HOLDING_RECENTLY_WRITTEN_SEGMENTS, ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
         private ProcessRunResolver $runs,
 
         // ----------[ Dependencies ]----------

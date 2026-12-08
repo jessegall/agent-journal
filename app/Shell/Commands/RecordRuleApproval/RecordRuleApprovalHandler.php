@@ -136,8 +136,7 @@ final readonly class RecordRuleApprovalHandler implements CommandHandler
         ShellRule $rule,
         RuleProposalRevision $declaration,
         array $readers,
-    ): void
-    {
+    ): void {
         if (! $rule->hasContract()) {
             if ($this->hasReaderDeclarations($readers)) {
                 throw ApprovalRefused::readerWithoutContract($rule->id);

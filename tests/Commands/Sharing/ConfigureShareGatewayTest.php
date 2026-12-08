@@ -7,12 +7,10 @@ namespace Tests\Commands\Sharing;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\RequestKey;
 use App\Sharing\Commands\ConfigureShareGateway\ConfigureShareGatewayCommand;
-use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Exceptions\GatewayNotSetUp;
 use App\Sharing\Exceptions\GatewaySecretRefused;
 use App\Sharing\Exceptions\UnknownShareGateway;
 use App\Sharing\Models\Share;
-use App\Sharing\Models\ShareAudit;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\ShareGatewayRegistry;
@@ -72,7 +70,6 @@ final class ConfigureShareGatewayTest extends SharingTestCase
         );
 
         $this->assertTrue(ShareGatewayConfiguration::query()->findOrFail($second->configurationId)->is_default);
-        $this->assertSame(2, ShareAudit::query()->where('type', ShareAuditType::GatewayChanged->value)->count());
     }
 
     public function test_an_unregistered_gateway_and_a_missing_secret_are_refused(): void

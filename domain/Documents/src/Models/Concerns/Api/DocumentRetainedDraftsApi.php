@@ -56,6 +56,14 @@ trait DocumentRetainedDraftsApi
     }
 
     /**
+     * Makes a retained draft of the record through RetainedDraft::create.
+     */
+    public function createRetainedDraft(\Domain\Documents\Models\DocumentDraft $draft, string $reason): RetainedDraft
+    {
+        return RetainedDraft::create($this, $draft, $reason);
+    }
+
+    /**
      * Deletes the retained draft with this id; refused when the record does not have it.
      */
     public function deleteRetainedDraft(string $id): void

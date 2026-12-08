@@ -65,13 +65,13 @@ final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements
     {
         $change = $command->change;
 
-        $mark = $this->markFor($change);
+        $shownMark = $this->shownMark($change);
 
-        if (! $mark->show($change)) {
+        if ($shownMark->isEmpty()) {
             return None::create();
         }
 
-        $shown = RecordIdentity::of($mark);
+        $mark = $shownMark->get();
 
         if ($this->hasNewUndockedMark($change, $mark)) {
             yield CreateChatMessageCommand::of($change->chatId(), $mark, ChatMessageType::Event);
@@ -87,7 +87,7 @@ final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements
             );
         }
 
-        return Some::create($shown);
+        return Some::create(RecordIdentity::of($mark));
     }
 
     /**
@@ -106,11 +106,24 @@ final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements
         return $entry->isDefined();
     }
 
-    private function markFor(MarkChange $change): ActivityMark
+    /**
+     * The chat's mark of the change's source, showing the change: made when the source has none yet, none when its mark
+     * already shows a newer change.
+     *
+     * @return Option<ActivityMark>
+     */
+    private function shownMark(MarkChange $change): Option
     {
         $chat = $this->chat->resolve();
+        $existing = $chat->markOf($change->source);
 
-        return $chat->markOf($change->source)->getOrCall(static fn () => ActivityMark::createForChange($change));
+        if ($existing->isEmpty()) {
+            return Some::create($chat->createActivityMarkForChange($change));
+        }
+
+        $mark = $existing->get();
+
+        return $mark->show($change) ? Some::create($mark) : None::create();
     }
 
     private function hasNewUndockedMark(

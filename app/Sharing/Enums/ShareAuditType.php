@@ -19,8 +19,6 @@ enum ShareAuditType: string
     case Expired = 'expired';
     case ReadAllowed = 'read_allowed';
     case ReadRefused = 'read_denied';
-    case GatewayChanged = 'gateway_changed';
-    case AuditPruned = 'audit_pruned';
 
     /**
      * Whether the row records one public read, kept 30 days, rather than a step of the share's life, kept a year.
@@ -30,7 +28,7 @@ enum ShareAuditType: string
         return match ($this) {
             self::ReadAllowed, self::ReadRefused => true,
             self::Created, self::Approved, self::ScopeRefreshed, self::Activated, self::ActivationFailed, self::Retried,
-            self::Revoked, self::Expired, self::GatewayChanged, self::AuditPruned => false,
+            self::Revoked, self::Expired => false,
         };
     }
 

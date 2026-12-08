@@ -6,14 +6,13 @@ namespace Domain\Chat\Commands\RecordActivityMark;
 
 use App\Actors\ActorReference;
 use App\Bus\Attributes\HandledBy;
-use App\Support\Data\RecordIdentity;
 use Domain\Chat\ChatCommand;
 use Domain\Chat\Enums\ActivityMarkType;
 
 /**
  * Marks in an agent's own chat something it did beside talking; only the chat domain's own listeners run it.
  *
- * @extends ChatCommand<RecordIdentity>
+ * @extends ChatCommand<null>
  */
 #[HandledBy(RecordActivityMarkHandler::class)]
 final readonly class RecordActivityMarkCommand extends ChatCommand

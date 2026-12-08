@@ -52,11 +52,11 @@ final class ProcessCard extends JournalModel
 
     // ----------[ Constructors ]----------
 
-    public static function create(string $runId, FactAddress $address): self
+    public static function create(Chat $chat, string $runId): self
     {
         $card = new self();
         $card->id = $runId;
-        $card->inbox_id = $address->inbox->id;
+        $card->inbox_id = $chat->id;
         $card->saveAndAssert();
 
         return $card;

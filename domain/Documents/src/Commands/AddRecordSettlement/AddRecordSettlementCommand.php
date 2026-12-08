@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\AddRecordSettlement;
 
-use App\Support\Data\RecordIdentity;
 use App\Bus\Attributes\HandledBy;
+use App\Support\Data\RecordIdentity;
 use Domain\Documents\DocumentCommand;
 
 /**

@@ -75,6 +75,14 @@ trait ChatPinsApi
     }
 
     /**
+     * Makes a message pin of the record through MessagePin::create.
+     */
+    public function createMessagePin(\App\Actors\ActorReference $owner, string $messageId): MessagePin
+    {
+        return MessagePin::create($this, $owner, $messageId);
+    }
+
+    /**
      * Deletes the message pin with this id; refused when the record does not have it.
      */
     public function deleteMessagePin(string $id): void

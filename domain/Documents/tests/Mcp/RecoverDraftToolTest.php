@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Mcp;
 
-use App\Actors\ActorReference;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
 use Domain\Documents\Commands\RecoverDraft\RecoverDraftCommand;
 use Domain\Documents\DocumentsDomain;
-use Domain\Documents\Mcp\Tools\RecoverDraftTool;
-use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Dtos\RetainedDraftAddress;
-use Domain\Documents\Models\RetainedDraft;
+use Domain\Documents\Mcp\Tools\RecoverDraftTool;
+use Domain\Documents\Models\Document;
+use Domain\Documents\Models\DocumentDraft;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
@@ -44,11 +43,7 @@ final class RecoverDraftToolTest extends McpToolEntryTestCase
 
         $documentDraft = DocumentDraft::query()->where('document_id', $document->id)->sole();
 
-        $retained = RetainedDraft::create(
-            $documentDraft,
-            'The session ended.',
-            ActorReference::of($start->agent),
-        );
+        $retained = Document::query()->findOrFail($document->id)->createRetainedDraft($documentDraft, 'The session ended.');
 
         return ToolCall::by($start)
             ->arguments([

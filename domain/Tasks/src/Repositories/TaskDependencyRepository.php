@@ -15,6 +15,7 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependency;
 use Domain\Tasks\Resolvers\ExistingTaskResolver;
 use Domain\Tasks\Resolvers\TaskResolver;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
 /**
@@ -76,10 +77,11 @@ final readonly class TaskDependencyRepository implements TaskDependencyResolverC
      */
     private static function waitsOfTasks(array $ids): Collection
     {
-        $tasks = TaskResolver::collection(...$ids)->resolve();
+        $resolved = TaskResolver::collection(...$ids)->resolve();
+        $tasks = EloquentCollection::make($resolved->all());
         $tasks->load('waits');
 
-        return $tasks->flatMap(static fn (Task $task) => $task->waits);
+        return $tasks->flatMap(static fn (Task $task) => $task->waits)->toBase();
     }
 
     /**

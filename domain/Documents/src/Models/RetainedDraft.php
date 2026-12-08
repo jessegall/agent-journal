@@ -62,9 +62,10 @@ final class RetainedDraft extends JournalModel
 
     // ----------[ Constructors ]----------
 
-    public static function create(DocumentDraft $draft, string $reason): self
+    public static function create(Document $document, DocumentDraft $draft, string $reason): self
     {
         $kept = new self();
+        $kept->document_id = $document->id;
         $kept->setDraft($draft, $reason);
 
         $kept->saveAndAssert();
@@ -134,7 +135,6 @@ final class RetainedDraft extends JournalModel
 
     private function setDraft(DocumentDraft $draft, string $reason): void
     {
-        $this->document_id = $draft->document_id;
         $this->base_revision_number = $draft->base_revision_number;
         $this->title = $draft->title;
         $this->abstract = $draft->abstract;

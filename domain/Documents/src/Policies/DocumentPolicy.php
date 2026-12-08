@@ -33,8 +33,9 @@ final readonly class DocumentPolicy implements WorkspacePolicy
     {
         $document = DocumentResolver::option($draft->documentId)->resolve();
         $kept = $document->flatMap(static fn (Document $found) => $found->retainedDraftOf($draft->draftId));
+        $isRecoverable = $kept->filter(fn (RetainedDraft $found) => $this->canRecover($caller, $found))->isDefined();
 
-        if ($kept->isDefined() && $this->canRecover($caller, $kept->get())) {
+        if ($isRecoverable) {
             return Response::allow();
         }
 

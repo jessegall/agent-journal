@@ -77,9 +77,10 @@ final class ResultReceipt extends JournalModel implements ProjectOwned
     /**
      * The receipt of a verified output, bound to its run, segment, revisions, manifest and assessment.
      */
-    public static function create(VerifiedOutput $verified, string $exitPolicyDigest): self
+    public static function create(ProcessRun $run, VerifiedOutput $verified, string $exitPolicyDigest): self
     {
         $resultReceipt = new self();
+        $resultReceipt->process_run_id = $run->id;
         $resultReceipt->setVerifiedOutput($verified, $exitPolicyDigest);
         $resultReceipt->saveAndAssert();
 
@@ -142,7 +143,6 @@ final class ResultReceipt extends JournalModel implements ProjectOwned
     private function setVerifiedOutput(VerifiedOutput $verified, string $exitPolicyDigest): void
     {
         $this->project_id = $verified->run->project_id;
-        $this->process_run_id = $verified->run->id;
         $this->segment_run_id = $verified->segment->id;
         $this->attempt = $verified->segment->attempt;
         $this->work_fingerprint = $verified->run->plan_digest;

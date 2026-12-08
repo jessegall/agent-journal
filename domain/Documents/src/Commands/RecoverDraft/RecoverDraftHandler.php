@@ -47,11 +47,7 @@ final readonly class RecoverDraftHandler extends DocumentCommandHandler
         $missing = DraftMissing::unavailable();
         $draft = $document->retainedDraftOf($command->draft->draftId)->getOrThrow($missing);
 
-        $open = $document->open_draft;
-
-        if ($open->isDefined()) {
-            throw DraftHeld::byOther($open->get()->holderLabel);
-        }
+        $this->assertNotHeld($document);
 
         $documentId = $document->id;
 
@@ -60,5 +56,17 @@ final readonly class RecoverDraftHandler extends DocumentCommandHandler
         $target = new DraftTarget($documentId, $opened->token, $opened->version);
 
         return yield from $this->childResult(new WriteDraftTextCommand($target, $draft->workingText));
+    }
+
+    /**
+     * @throws DraftHeld
+     */
+    private function assertNotHeld(Document $document): void
+    {
+        $open = $document->open_draft;
+
+        if ($open->isDefined()) {
+            throw DraftHeld::byOther($open->get()->holderLabel);
+        }
     }
 }

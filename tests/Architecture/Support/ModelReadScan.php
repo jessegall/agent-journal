@@ -6,6 +6,7 @@ namespace Tests\Architecture\Support;
 
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Name;
+use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
@@ -97,7 +98,7 @@ final readonly class ModelReadScan implements FileScan
     /**
      * The model a modelClass() body hands back as Model::class.
      *
-     * @param  list<\PhpParser\Node\Stmt>  $statements
+     * @param  list<Stmt>  $statements
      */
     private static function modelNamedIn(array $statements): string
     {

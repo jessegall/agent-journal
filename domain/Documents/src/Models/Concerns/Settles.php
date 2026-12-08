@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Documents\Models\Concerns;
 
 use App\Actors\Contracts\Actor;
+use Domain\Documents\Data\SettlementCard;
 use Domain\Documents\Enums\AttentionStatus;
 use Domain\Documents\Events\RecordSettled;
 use Domain\Documents\Exceptions\SettlementRefused;
-use Domain\Documents\Data\SettlementCard;
 use Domain\Documents\Models\RecordSettlement;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;

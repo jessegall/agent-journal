@@ -16,9 +16,9 @@ use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\OutputSummaryWriter;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
+use App\Resolvers\Processes\Scopes\OutputNumberScope;
 use App\Shell\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
+use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
@@ -33,13 +33,13 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
     use InteractsWithBus;
 
     /**
-     * @param  ProcessRunResolver<Option<ProcessRun>>  $run
+     * @param  ProcessRunResolver<ProcessRun>  $run
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Scoped(ProcessRunResolver::HOLDING_OUTPUT_NUMBERED, 'number')]
+        #[Scoped(new OutputNumberScope())]
         private ProcessRunResolver $run,
 
         // ----------[ Dependencies ]----------
@@ -55,8 +55,7 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
      */
     public function handle(ReadNumberedOutputCommand $command): Generator
     {
-        $unknown = OutputNumberUnknown::number($command->number);
-        $run = $this->run->resolve()->getOrThrow($unknown);
+        $run = $this->run->resolve();
 
         $stream = $command->stream;
 

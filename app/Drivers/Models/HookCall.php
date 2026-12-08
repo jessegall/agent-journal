@@ -50,21 +50,26 @@ final class HookCall extends JournalModel
         ];
     }
 
-    // ----------[ Mutations ]----------
+    // ----------[ Constructors ]----------
 
     /**
-     * The hook call keeps which agent's hook it answered, with its answer and the steps that made it.
+     * Records which agent's hook the stack's session answered, with its answer and the steps that made it.
      */
-    public function recordFor(HookIdentity $hook, RecordedReply $reply, RecordedStepList $steps): void
-    {
-        $this->agent_id = $hook->agentId;
-        $this->session_id = $hook->sessionId;
-        $this->event_id = $hook->hookId;
-        $this->input_digest = $hook->inputDigest;
-        $this->answer = $reply;
-        $this->steps = $steps;
-        $this->saveAndAssert();
-        $this->raise(new HookCallRecorded($this->id));
+    public static function create(
+        AgentStackRecord $stack,
+        HookIdentity $hook,
+        RecordedReply $reply,
+        RecordedStepList $steps,
+    ): self {
+        $call = new self();
+        $call->session_id = $stack->session_id;
+        $call->setHook($hook);
+        $call->answer = $reply;
+        $call->steps = $steps;
+        $call->saveAndAssert();
+        $call->raise(new HookCallRecorded($call->id));
+
+        return $call;
     }
 
     // ----------[ Predicates ]----------
@@ -85,6 +90,18 @@ final class HookCall extends JournalModel
     public function asResource(): HookCallResource
     {
         return HookCallResource::from($this);
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Keeps which agent's hook the call answered and the input it was given.
+     */
+    private function setHook(HookIdentity $hook): void
+    {
+        $this->agent_id = $hook->agentId;
+        $this->event_id = $hook->hookId;
+        $this->input_digest = $hook->inputDigest;
     }
 
     // ----------[ Scopes ]----------

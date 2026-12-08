@@ -216,6 +216,16 @@ final class Document extends JournalModel implements
         return TextVersion::ofMarkdown((string) $revision->number, "Revision {$revision->number}", $revision->body);
     }
 
+    /**
+     * The draft kept on this document under this id, as recovery reads it; none when the document kept no such draft.
+     *
+     * @return Option<RetainedDraft>
+     */
+    public function retainedDraftOf(string $draftId): Option
+    {
+        return Option::fromValue($this->retainedDrafts()->forRecovery()->find($draftId));
+    }
+
     // ----------[ Accessors ]----------
 
     /**
@@ -265,16 +275,6 @@ final class Document extends JournalModel implements
     protected function openDraft(): Attribute
     {
         return Accessor::get(fn () => Option::fromValue($this->draft));
-    }
-
-    /**
-     * The draft kept on this document under this id, as recovery reads it; none when the document kept no such draft.
-     *
-     * @return Option<RetainedDraft>
-     */
-    public function retainedDraftOf(string $draftId): Option
-    {
-        return Option::fromValue($this->retainedDrafts()->forRecovery()->find($draftId));
     }
 
     // ----------[ Relations ]----------

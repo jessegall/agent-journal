@@ -8,7 +8,6 @@ use App\Agents\Models\PendingAgentMessage;
 use App\Bus\Contracts\Pipe;
 use App\Drivers\Hooks\CallStages\RenderedCall;
 use App\Drivers\Hooks\DriverReply;
-use App\Drivers\Models\HookCall;
 use App\Drivers\Support\Storage\Data\RecordedStepList;
 use App\Records\Models\Link;
 use App\Resolvers\Agents\PendingAgentMessageResolver;
@@ -66,17 +65,12 @@ final readonly class SaveCall implements Pipe
     private function recordCall(RenderedCall $rendered): void
     {
         $hookReply = $rendered->hookReply;
-        $call = new HookCall();
+        $stack = $rendered->record;
 
         $recordedAs = $rendered->reply->recordedAs($hookReply->decision->replyType());
         $recordedSteps = RecordedStepList::of($hookReply->steps);
+        $call = $stack->createHookCall($rendered->call->identity, $recordedAs, $recordedSteps);
 
-        $call->recordFor(
-            $rendered->call->identity,
-            $recordedAs,
-            $recordedSteps,
-        );
-
-        Link::createForModels($rendered->record, $call);
+        Link::createForModels($stack, $call);
     }
 }

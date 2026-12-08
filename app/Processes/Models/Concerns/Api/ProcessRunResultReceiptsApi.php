@@ -56,6 +56,14 @@ trait ProcessRunResultReceiptsApi
     }
 
     /**
+     * Makes a result receipt of the record through ResultReceipt::create.
+     */
+    public function createResultReceipt(\App\Processes\Dtos\VerifiedOutput $verified, string $exitPolicyDigest): ResultReceipt
+    {
+        return ResultReceipt::create($this, $verified, $exitPolicyDigest);
+    }
+
+    /**
      * Deletes the result receipt with this id; refused when the record does not have it.
      */
     public function deleteResultReceipt(string $id): void

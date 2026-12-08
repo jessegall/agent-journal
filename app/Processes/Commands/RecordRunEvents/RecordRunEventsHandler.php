@@ -53,7 +53,7 @@ final readonly class RecordRunEventsHandler implements CommandHandler
 
         $this->applyEvents($processRun, $events, $batch);
 
-        foreach ($processRun->segmentsAwaitingAssessment() as $ended) {
+        foreach ($processRun->segments_awaiting_assessment as $ended) {
             yield new AssessSegmentOutputCommand($ended->process_run_id, $ended->id);
         }
 

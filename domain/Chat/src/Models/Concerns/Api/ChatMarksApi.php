@@ -56,6 +56,22 @@ trait ChatMarksApi
     }
 
     /**
+     * Makes a activity mark of the record through ActivityMark::create.
+     */
+    public function createActivityMark(\App\Actors\ActorReference $agent, \Domain\Chat\Enums\ActivityMarkType $type, string $subject): ActivityMark
+    {
+        return ActivityMark::create($this, $agent, $type, $subject);
+    }
+
+    /**
+     * Makes a activity mark of the record through ActivityMark::createForChange.
+     */
+    public function createActivityMarkForChange(\Domain\Chat\Dtos\MarkChange $change): ActivityMark
+    {
+        return ActivityMark::createForChange($this, $change);
+    }
+
+    /**
      * Deletes the activity mark with this id; refused when the record does not have it.
      */
     public function deleteActivityMark(string $id): void

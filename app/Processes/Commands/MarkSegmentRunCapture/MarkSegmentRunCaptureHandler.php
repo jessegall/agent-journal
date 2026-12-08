@@ -6,7 +6,6 @@ namespace App\Processes\Commands\MarkSegmentRunCapture;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Models\ProcessRun;
-use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;

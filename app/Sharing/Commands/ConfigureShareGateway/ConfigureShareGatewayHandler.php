@@ -6,11 +6,9 @@ namespace App\Sharing\Commands\ConfigureShareGateway;
 
 use App\Bus\Attributes\Atomic;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
-use App\Sharing\Commands\RecordShareAudit\RecordShareAuditCommand;
 use App\Sharing\Commands\Support\MovesGatewayDefault;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Concerns\LocksShareInstallation;
-use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Exceptions\GatewaySecretRefused;
 use App\Sharing\Exceptions\UnknownShareGateway;
 use App\Sharing\Models\ShareGatewayConfiguration;
@@ -22,7 +20,6 @@ use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use Generator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -59,10 +56,7 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
 
     ) {}
 
-    /**
-     * @return Generator<int, RecordShareAuditCommand, null, GatewayConfiguration>
-     */
-    public function handle(ConfigureShareGatewayCommand $command): Generator
+    public function handle(ConfigureShareGatewayCommand $command): GatewayConfiguration
     {
         $this->assertConfigurable($command);
 
@@ -71,8 +65,6 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
         if ($this->shouldSetDefault($command)) {
             $this->moveDefault($this->gateways, $configuration, $this->previousDefaults->resolve());
         }
-
-        yield new RecordShareAuditCommand(ShareAuditType::GatewayChanged, 'configured');
 
         return $configuration->to_configuration;
     }

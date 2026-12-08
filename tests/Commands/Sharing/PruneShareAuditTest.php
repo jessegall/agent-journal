@@ -21,8 +21,8 @@ use Tests\Support\TestActorFactory;
 
 /**
  * Pruning the share audit: public reads go after 30 days and the steps of a share's life 365 days after it ended,
- * each counted on its share with the time of pruning and one AuditPruned fact; recent rows and live shares' steps
- * stay; a second run with nothing to prune writes nothing.
+ * each counted on its share with the time of pruning; recent rows and live shares' steps stay; a second run with
+ * nothing to prune writes nothing.
  */
 #[TestsCommand(PruneShareAuditCommand::class)]
 final class PruneShareAuditTest extends SharingTestCase
@@ -59,12 +59,9 @@ final class PruneShareAuditTest extends SharingTestCase
         $this->assertSame([[1, 1, 0], [0, 0, 2]], [$this->totalsOf($live), $this->totalsOf($ended)]);
 
         $this->assertNotNull($live->fresh()?->last_pruned_at);
-        $this->assertSame(1, ShareAudit::query()->where('type', ShareAuditType::AuditPruned->value)->count());
-        $this->assertSame(2, ShareAudit::query()->whereNotNull('share_id')->count());
+        $this->assertSame(2, ShareAudit::query()->count());
 
         $this->assertEquals(new AuditPruning(0, false), $this->prune());
-        $this->assertSame(1, ShareAudit::query()->where('type', ShareAuditType::AuditPruned->value)->count());
-
         $this->assertSame([1, 1, 0], $this->totalsOf($live));
     }
 

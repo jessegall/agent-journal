@@ -17,7 +17,6 @@ use Domain\Documents\Data\PublicationList;
 use Domain\Documents\Data\RecordInspection;
 use Domain\Documents\Data\RecordText;
 use Domain\Documents\Data\RevisionView;
-use Domain\Documents\Data\SettlementCard;
 use Domain\Documents\Exceptions\DocumentMissing;
 use Domain\Documents\Exceptions\StaleRead;
 use Domain\Documents\Models\Document;

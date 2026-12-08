@@ -103,9 +103,10 @@ final class RecordChatMarkTest extends TestCase
         $reading = $this->app->make(StateBuilder::class)->make(new InboxReading($chat, $reader->actorId()));
         $this->journal->stateOn('Reader', $reading, fn (StateHandle $state) => $state
             ->steps([SessionHook::skillLoaded('journal')], fn (StateAssert $stack) => $stack->isLive()));
-        $fields = $this->deliveryFieldsOf(ActivityMark::query()->sole());
-        ActivityMark::query()->delete();
+        $mark = ActivityMark::query()->sole();
+        $fields = $this->deliveryFieldsOf($mark);
         $chatRecord = ChatResolver::one($chat)->resolve();
+        $chatRecord->deleteActivityMark($mark->id);
         $eventIds = ChatMessage::query()->where('inbox_id', $chat)->where('type', ChatMessageType::Event)->pluck('id');
 
         foreach ($eventIds as $eventId) {

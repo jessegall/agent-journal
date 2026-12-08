@@ -56,6 +56,14 @@ trait ChatProcessCardsApi
     }
 
     /**
+     * Makes a process card of the record through ProcessCard::create.
+     */
+    public function createProcessCard(string $runId): ProcessCard
+    {
+        return ProcessCard::create($this, $runId);
+    }
+
+    /**
      * Deletes the process card with this id; refused when the record does not have it.
      */
     public function deleteProcessCard(string $id): void

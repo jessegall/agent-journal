@@ -8,6 +8,7 @@ use App\Agents\Dtos\FrameSettlement;
 use App\Agents\Models\AgentStackRecord;
 use App\Agents\Models\StackMeasurementLog;
 use App\Resolvers\Agents\AgentStackRecordResolver;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
 /**
@@ -44,7 +45,9 @@ final readonly class FrameTimeWriter
         $uniqueStackIds = array_unique($allStackIds);
         $stackIds = array_values($uniqueStackIds);
 
-        $stacks = AgentStackRecordResolver::collection(...$stackIds)->resolve()->load('measurementLog');
+        $resolved = AgentStackRecordResolver::collection(...$stackIds)->resolve();
+        $stacks = EloquentCollection::make($resolved->all());
+        $stacks->load('measurementLog');
 
         return $stacks->map(self::logOf(...));
     }

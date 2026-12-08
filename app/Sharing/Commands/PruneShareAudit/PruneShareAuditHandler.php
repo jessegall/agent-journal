@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\PruneShareAudit;
 
-use App\Actors\ActorReference;
 use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\ShareAuditType;
@@ -20,8 +19,8 @@ use Illuminate\Support\Collection;
 
 /**
  * Locks a batch of the shares holding audit rows past retention, adds each share's removed reads, denials and life
- * steps to its totals with the time of pruning, removes the rows and records one AuditPruned fact for the run. A run
- * with nothing to prune writes nothing.
+ * steps to its totals with the time of pruning, and removes the rows. A run with nothing to
+ * prune writes nothing.
  */
 final readonly class PruneShareAuditHandler extends SharingCommandHandler
 {
@@ -49,8 +48,6 @@ final readonly class PruneShareAuditHandler extends SharingCommandHandler
 
         $pruned = $batch->sum(fn (Share $share) => $this->pruneAuditsOf($share, $now));
 
-        ShareAudit::createForSetup(ShareAuditType::AuditPruned, ActorReference::system(), (string) $pruned);
-
         return new AuditPruning($pruned, count($due) > ShareAudit::PRUNE_BATCH);
     }
 
@@ -67,7 +64,7 @@ final readonly class PruneShareAuditHandler extends SharingCommandHandler
         $share->countPruned($allowed, $refused, count($types) - $allowed - $refused, $now);
 
         foreach ($audits as $audit) {
-            $audit->prune();
+            $share->deleteShareAudit($audit->id);
         }
 
         return count($types);

@@ -43,8 +43,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Support\Str;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Str;
 use PhpOption\Option;
 
 /**
@@ -173,18 +173,6 @@ final class Project extends JournalModel implements RootModel
         return Option::fromValue($approval);
     }
 
-    // ----------[ Accessors ]----------
-
-    /**
-     * The folder the project is mounted at in a start's container, named once when it was made.
-     *
-     * @return Attribute<string, never>
-     */
-    protected function containerFolder(): Attribute
-    {
-        return Accessor::get(fn () => self::mountedAt($this->folder_name));
-    }
-
     /**
      * The project's worktree of this id, none when the project has no such worktree.
      *
@@ -202,7 +190,19 @@ final class Project extends JournalModel implements RootModel
      */
     public function worktreePage(int $number, int $size): LengthAwarePaginator
     {
-        return $this->worktrees()->with('agent')->newestFirst()->paginate($size, ['*'], 'page', $number);
+        return $this->worktrees()->listedNewestFirst()->paginate($size, ['*'], 'page', $number);
+    }
+
+    // ----------[ Accessors ]----------
+
+    /**
+     * The folder the project is mounted at in a start's container, named once when it was made.
+     *
+     * @return Attribute<string, never>
+     */
+    protected function containerFolder(): Attribute
+    {
+        return Accessor::get(fn () => self::mountedAt($this->folder_name));
     }
 
     // ----------[ Relations ]----------

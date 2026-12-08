@@ -39,20 +39,19 @@ final class RemoveProjectCheckout implements ShouldQueueAfterCommit
     {
         $project = ProjectResolver::one($this->projectId)->resolve();
         $found = $project->worktreeOf($this->treeId)->filter($this->isRemovedHere(...));
+        $receipt = $found->map($worktrees->removalReceipt(...))->filter($this->repliesHere(...));
 
-        if ($found->isEmpty()) {
-            return;
+        if ($receipt->isDefined()) {
+            $this->settleRemoval($commands, $receipt->get());
         }
+    }
 
-        $tree = $found->get();
-
-        $receipt = $worktrees->removalReceipt($tree);
-
-        if (! $receipt->replies($this->treeId, $this->operationId)) {
-            return;
-        }
-
-        $this->settleRemoval($commands, $receipt);
+    /**
+     * Whether the host's receipt answers this job's removal of this worktree.
+     */
+    private function repliesHere(WorktreeReceiptData $receipt): bool
+    {
+        return $receipt->replies($this->treeId, $this->operationId);
     }
 
     private function settleRemoval(JournalCommandDispatcher $commands, WorktreeReceiptData $receipt): void

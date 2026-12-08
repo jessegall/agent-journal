@@ -46,7 +46,7 @@ return [
     ],
     HookCallRecorded::class => [
         'role' => EventRole::RecordFact,
-        'owner' => 'HookCall::recordFor',
+        'owner' => 'HookCall::create',
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new HookCallRecorded('call'),

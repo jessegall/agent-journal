@@ -257,7 +257,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
      */
     private function checkedReplies(StopCheck $attempt, HookIdentity $stop): array
     {
-        $stopOutcome = $attempt->result();
+        $stopOutcome = $attempt->result;
 
         return match ($stopOutcome->status) {
             StopCheckStatus::Pending => [

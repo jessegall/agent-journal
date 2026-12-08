@@ -130,7 +130,11 @@ final class ProcessesServiceProvider extends ServiceProvider
             ],
         ));
 
-        $policies->register('Core', new PolicyDefinition(ProcessRunPolicy::class, [AccessType::Edit, AccessType::Test]));
+        $policies->register('Core', new PolicyDefinition(ProcessRunPolicy::class, [
+            AccessType::Edit,
+            AccessType::Test,
+        ]));
+
         $policies->register('Core', new PolicyDefinition(RuleProposalPolicy::class, [AccessType::Edit]));
 
         $entries->allowAccesses(WatchedRunReport::ENTRY, ProcessPolicy::class, ProcessPolicy::RUN_ACCESSES);

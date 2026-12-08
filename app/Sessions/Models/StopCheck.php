@@ -9,9 +9,9 @@ use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\AgentSessionScope;
 use App\Models\Support\JournalModel;
+use App\Processes\Dtos\StopCheckResult;
 use App\Records\RecordMetadata;
 use App\Sessions\Dtos\StartPolicy;
-use App\Processes\Dtos\StopCheckResult;
 use App\Sessions\Dtos\StopCheckReference;
 use App\Sessions\Dtos\StopIdentity;
 use App\Sessions\Enums\StopCheckStatus;
@@ -46,6 +46,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read StopCheckReference $reference
  * @property-read Collection<int, StopConditionResult> $results
  * @property-read int|null $results_count
+ * @property-read StopCheckResult $result
  *
  * @mixin \Eloquent
  */
@@ -161,23 +162,27 @@ final class StopCheck extends JournalModel
         return hash('sha256', $outcome);
     }
 
+    // ----------[ Accessors ]----------
+
     /**
      * The attempt's status with how each of its conditions ended and its summary.
+     *
+     * @return Attribute<StopCheckResult, never>
      */
-    public function result(): StopCheckResult
+    protected function result(): Attribute
     {
-        $statuses = [];
-        $summaries = [];
+        return Accessor::get(function () {
+            $statuses = [];
+            $summaries = [];
 
-        foreach ($this->results as $result) {
-            $statuses[$result->condition_key] = $result->status;
-            $summaries[$result->condition_key] = $result->summary;
-        }
+            foreach ($this->results as $result) {
+                $statuses[$result->condition_key] = $result->status;
+                $summaries[$result->condition_key] = $result->summary;
+            }
 
-        return new StopCheckResult($this->status, $statuses, $summaries);
+            return new StopCheckResult($this->status, $statuses, $summaries);
+        });
     }
-
-    // ----------[ Accessors ]----------
 
     /**
      * @return Attribute<StopCheckReference, never>

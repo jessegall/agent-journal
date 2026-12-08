@@ -400,6 +400,20 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
         return $grouped;
     }
 
+    /**
+     * One page of the share's audit, newest first, after the named row, with one row more than the page holds when
+     * another page follows.
+     *
+     * @return Collection<int, ShareAudit>
+     */
+    public function auditPage(string|null $after, int $records): Collection
+    {
+        $limit = $records + 1;
+        $audits = $this->audits()->newestFirst()->olderThanWhenNamed($after)->limit($limit)->get();
+
+        return $audits->values();
+    }
+
     // ----------[ Accessors ]----------
 
     /**
@@ -438,20 +452,6 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
     protected function root(): Attribute
     {
         return Accessor::get(fn () => new RecordIdentity($this->root_type, $this->root_id));
-    }
-
-    /**
-     * One page of the share's audit, newest first, after the named row, with one row more than the page holds when
-     * another page follows.
-     *
-     * @return Collection<int, ShareAudit>
-     */
-    public function auditPage(string|null $after, int $records): Collection
-    {
-        $limit = $records + 1;
-        $audits = $this->audits()->newestFirst()->olderThanWhenNamed($after)->limit($limit)->get();
-
-        return $audits->values();
     }
 
     // ----------[ Relations ]----------

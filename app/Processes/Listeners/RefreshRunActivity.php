@@ -7,13 +7,12 @@ namespace App\Processes\Listeners;
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
 use App\Processes\Events\SegmentRunCaptured;
-use App\Processes\Models\SegmentRun;
-use App\Processes\RunUpdateSender;
 use App\Processes\Models\ProcessRun;
+use App\Processes\RunUpdateSender;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
 use PhpOption\Option;
 
 /**
@@ -30,7 +29,7 @@ final readonly class RefreshRunActivity implements Listener
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Bind('runId'), Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
+        #[Optional, Bind, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
         private ProcessRunResolver $run,
 
         // ----------[ Dependencies ]----------

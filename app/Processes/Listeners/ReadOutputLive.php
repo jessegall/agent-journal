@@ -10,12 +10,12 @@ use App\Bus\Contracts\Events\Listener;
 use App\Processes\ApprovedPairFinder;
 use App\Processes\Commands\ReadSegmentLive\ReadSegmentLiveCommand;
 use App\Processes\Events\SegmentRunCaptured;
-use App\Processes\Models\SegmentRun;
 use App\Processes\Models\ProcessRun;
+use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
 use PhpOption\Option;
 
 /**
@@ -32,7 +32,7 @@ final readonly class ReadOutputLive implements Listener
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Bind('runId'), Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
+        #[Optional, Bind, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
         private ProcessRunResolver $run,
 
         // ----------[ Dependencies ]----------

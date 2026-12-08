@@ -21,7 +21,8 @@ final readonly class ReceiptPublisher
         $checked = $this->validator->verify($stored);
 
         $currentReceipt = $checked->run->currentReceiptOf($checked->segment->id);
-        $receipt = ResultReceipt::create($checked, $this->exitPolicyDigest($checked));
+        $exitPolicyDigest = $this->exitPolicyDigest($checked);
+        $receipt = $checked->run->createResultReceipt($checked, $exitPolicyDigest);
         $currentReceipt->forAll(static fn (ResultReceipt $superseded) => $superseded->supersedeBy($receipt));
 
         return $receipt;

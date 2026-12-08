@@ -9,8 +9,8 @@ use App\Bus\Contracts\CommandHandler;
 use App\Processes\Models\ReaderProof;
 use App\Processes\Models\ReaderRevision;
 use App\Processes\ReaderProofCheck;
-use App\Resolvers\Shell\ShellRequestResolver;
 use App\Resolvers\Shell\ProjectRuleClassificationResolver;
+use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\ActiveRuleSet;
 use App\Shell\Commands\ApproveProvenReader\ApproveProvenReaderCommand;
 use App\Shell\Data\ReaderApproval;
@@ -43,7 +43,7 @@ final readonly class ProveReaderHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('requestId'), Lock, Load('project')]
+        #[Bind, Lock, Load('project')]
         private ShellRequestResolver $request,
 
         // ----------[ Dependencies ]----------

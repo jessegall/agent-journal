@@ -78,6 +78,16 @@ final class RetainedPage extends JournalModel implements Prunable
         return $page;
     }
 
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the page had expired at the moment.
+     */
+    public function isExpiredAt(CarbonImmutable $moment): bool
+    {
+        return $this->expires_at->lessThan($moment);
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -86,14 +96,6 @@ final class RetainedPage extends JournalModel implements Prunable
     public function asResource(): RetainedPageResource
     {
         return RetainedPageResource::from($this);
-    }
-
-    /**
-     * Whether the page had expired at the moment.
-     */
-    public function isExpiredAt(CarbonImmutable $moment): bool
-    {
-        return $this->expires_at->lessThan($moment);
     }
 
     /**

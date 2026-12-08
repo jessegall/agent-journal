@@ -190,7 +190,7 @@ final class RunEventSink implements RunEventsContract
 
     private function segment(SegmentKey $segment): SegmentRun
     {
-        return $this->segments[$segment->name()] ??= $this->run->segmentAt($segment);
+        return $this->segments[$segment->name()] ??= $this->run->segmentAt($segment)->get();
     }
 
     /**

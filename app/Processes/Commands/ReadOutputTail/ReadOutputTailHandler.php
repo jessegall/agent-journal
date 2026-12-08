@@ -12,7 +12,6 @@ use App\Processes\StoredOutput;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Shell\Enums\EvidenceSource;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Scoped;
 
 final readonly class ReadOutputTailHandler implements CommandHandler
 {
@@ -35,7 +34,8 @@ final readonly class ReadOutputTailHandler implements CommandHandler
     public function handle(ReadOutputTailCommand $command): OutputTail
     {
         $run = $this->run->resolve();
-        $attempt = $run->latestAttemptAt($command->segment);
+
+        $attempt = $run->latestAttemptAt($command->segment)->get();
 
         $stream = $command->stream;
 

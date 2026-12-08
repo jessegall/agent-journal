@@ -82,22 +82,6 @@ final class ShareAudit extends JournalModel
         return $audit;
     }
 
-    /**
-     * An audit of the sharing setup as a whole, such as the gateway or the prune, which no share holds.
-     */
-    public static function createForSetup(ShareAuditType $type, ActorReference $actor, string|null $reasonCode = null): self
-    {
-        $audit = new self();
-        $audit->record($type, $actor, $reasonCode);
-
-        return $audit;
-    }
-
-    public function prune(): void
-    {
-        $this->delete();
-    }
-
     // ----------[ Getters ]----------
 
     /**
@@ -180,7 +164,7 @@ final class ShareAudit extends JournalModel
 
     /**
      * @param  Builder<self>  $query
-     * @param  list<'activated'|'activation_failed'|'approved'|'audit_pruned'|'created'|'expired'|'gateway_changed'|'read_allowed'|'read_denied'|'retried'|'revoked'|'scope_refreshed'>  $reads
+     * @param  list<'activated'|'activation_failed'|'approved'|'created'|'expired'|'read_allowed'|'read_denied'|'retried'|'revoked'|'scope_refreshed'>  $reads
      * @param  JournalBuilder<Share>  $endedLongAgo
      */
     #[Scope]

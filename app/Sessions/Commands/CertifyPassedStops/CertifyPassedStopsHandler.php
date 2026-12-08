@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Sessions\Commands\CertifyPassedStops;
 
 use App\Access\Contracts\CleanupAdmission;
-use App\Bus\Contracts\CommandHandler;
 use App\Agents\Models\AgentSession;
+use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Many;

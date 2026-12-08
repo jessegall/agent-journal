@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Sessions;
 
-use App\Records\Exceptions\RecordUnavailable;
+use App\Processes\Support\Exceptions\StopCheckMissing;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\CertifyStopCheck\CertifyStopCheckCommand;
 use App\Sessions\Enums\StopCheckStatus;
-use App\Sessions\Models\StopCheck;
 use Carbon\CarbonImmutable;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -50,14 +49,14 @@ final class CertifyStopCheckTest extends TestCase
     {
         $certifyUnknown = fn () => $this->journal->asOwner($this->certifyCommand('stop-never-opened'));
 
-        $this->assertThrows($certifyUnknown, RecordUnavailable::class);
+        $this->assertThrows($certifyUnknown, StopCheckMissing::class);
     }
 
     private function passedCheck(string $stopId): void
     {
         $session = $this->journal->sessionCalled('Writer');
         $record = AgentSessionResolver::one($session->id)->resolve();
-        StopCheck::create($record, $stopId, $record->frozen_policy->get());
+        $record->createStopCheck($stopId, $record->frozen_policy->get());
         $check = $this->journal->sessionCalled('Writer')->stopCheckOf($stopId)->get();
         $check->settle(StopCheckStatus::Passed, 'submission', '');
     }

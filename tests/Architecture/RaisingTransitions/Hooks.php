@@ -7,5 +7,5 @@ declare(strict_types=1);
  * or a model (ModelRaiseCallerTest).
  */
 return [
-    'HookCall::recordFor',
+    'HookCall::create',
 ];

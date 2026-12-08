@@ -9,7 +9,6 @@ use App\Processes\Commands\MoveOutput\MoveOutputCommand;
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Exceptions\MoveRefused;
 use App\Processes\Models\ProcessRun;
-use App\Processes\Models\ProcessOutput;
 use App\States\AgentState;
 use App\States\Contracts\StateBuilder;
 use App\States\StartPayloads\OutputStart;

@@ -23,8 +23,8 @@ use App\Sessions\Data\SessionProjectVersion;
 use App\Sessions\Dtos\SessionOptions;
 use App\Sessions\Dtos\StartPolicy;
 use App\Sessions\Dtos\StopIdentity;
-use App\Sessions\Enums\StopCheckStatus;
 use App\Sessions\Enums\SessionStatus;
+use App\Sessions\Enums\StopCheckStatus;
 use App\Sessions\Enums\TurnStatus;
 use App\Sessions\Events\AgentSessionEnded;
 use App\Sessions\Events\AgentSessionHeartbeatRecorded;
@@ -393,6 +393,28 @@ final class AgentSession extends JournalModel implements RootModel
         return array_values($skills);
     }
 
+    /**
+     * The numbered page the session kept under this id, none when it kept no such page.
+     *
+     * @return Option<RetainedPage>
+     */
+    public function retainedPageOf(string $pageId): Option
+    {
+        return Option::fromValue($this->retainedPages()->find($pageId));
+    }
+
+    /**
+     * The attempt of the session's stop with this id, none before the stop opened one.
+     *
+     * @return Option<StopCheck>
+     */
+    public function stopCheckOf(string $stopId): Option
+    {
+        $stop = new StopIdentity($this->id, $stopId);
+
+        return Option::fromValue($this->stopChecks()->ofStopInAnySession($stop)->first());
+    }
+
     // ----------[ Accessors ]----------
 
     /**
@@ -421,28 +443,6 @@ final class AgentSession extends JournalModel implements RootModel
     protected function target(): Attribute
     {
         return Accessor::get(fn () => new StackTarget($this->agent_id, $this->id));
-    }
-
-    /**
-     * The numbered page the session kept under this id, none when it kept no such page.
-     *
-     * @return Option<RetainedPage>
-     */
-    public function retainedPageOf(string $pageId): Option
-    {
-        return Option::fromValue($this->retainedPages()->find($pageId));
-    }
-
-    /**
-     * The attempt of the session's stop with this id, none before the stop opened one.
-     *
-     * @return Option<StopCheck>
-     */
-    public function stopCheckOf(string $stopId): Option
-    {
-        $stop = new StopIdentity($this->id, $stopId);
-
-        return Option::fromValue($this->stopChecks()->ofStopInAnySession($stop)->first());
     }
 
     // ----------[ Relations ]----------

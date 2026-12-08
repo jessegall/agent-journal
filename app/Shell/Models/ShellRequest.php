@@ -12,7 +12,6 @@ use App\Models\Support\HasActorColumns;
 use App\Models\Support\JournalModel;
 use App\Models\Support\Project\ProjectMembership;
 use App\Processes\Enums\OutputStream;
-use App\Processes\Models\ProcessRun;
 use App\Processes\Models\ReaderProof;
 use App\Processes\Models\ReaderRevision;
 use App\Processes\Models\SegmentRun;
@@ -35,7 +34,6 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -303,23 +301,18 @@ final class ShellRequest extends JournalModel implements ProjectOwned, RootModel
     }
 
     /**
-     * The end codes the request's sampled runs ended its operation with, from at most a hundred samples.
+     * The end codes the request's sampled runs ended its operation with, from at most 500 segments.
      *
      * @return list<int>
      */
     public function sampledEndCodes(): array
     {
-        $operation = $this->operation;
-        $permits = $this->evidencePermits()->sampling($this)->limit(100)->with([
-            'processRun' => static fn (BelongsTo $runs) => $runs->acrossActors()->acrossProjects(),
-            'processRun.segments' => static fn (HasMany $segments) => $segments->ofOperation($operation),
-        ])->get();
-
-        $runs = $permits->pluck('processRun')->filter();
-        $segments = $runs->flatMap(static fn (ProcessRun $run) => $run->segments)->take(500);
+        $segments = $this->sampledSegments()->ofOperation($this->operation)->limit(500)->get();
         $ended = $segments->filter(static fn (SegmentRun $segment): bool => $segment->end->hasStatus());
 
-        return array_values($ended->map(static fn (SegmentRun $segment): int => $segment->end_code)->all());
+        $endCodes = $ended->map(static fn (SegmentRun $segment): int => $segment->end_code);
+
+        return array_values($endCodes->all());
     }
 
     // ----------[ Accessors ]----------
@@ -542,6 +535,23 @@ final class ShellRequest extends JournalModel implements ProjectOwned, RootModel
     public function ruleProposals(): HasMany
     {
         return $this->hasMany(RuleProposal::class, 'shell_request_id');
+    }
+
+    /**
+     * The segments of the runs the request's evidence permits sampled.
+     *
+     * @return HasManyThrough<SegmentRun, EvidencePermit, $this>
+     */
+    public function sampledSegments(): HasManyThrough
+    {
+        return $this->hasManyThrough(
+            SegmentRun::class,
+            EvidencePermit::class,
+            'shell_request_id',
+            'process_run_id',
+            'id',
+            'process_run_id',
+        );
     }
 
     /**

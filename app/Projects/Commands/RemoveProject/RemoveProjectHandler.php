@@ -66,7 +66,7 @@ final readonly class RemoveProjectHandler implements CommandHandler
 
         yield new RequestProjectRemovalCommand($projectId);
 
-        if ($this->project->resolve()->hasRetainedWorktrees()) {
+        if ($this->project->resolve()->hasRetainedProjectWorktrees()) {
             throw ProjectFolderRefused::worktreesRetained($projectId);
         }
 

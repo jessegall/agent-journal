@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Sessions\Commands\CertifyStopCheck;
 
-use App\Bus\Contracts\CommandHandler;
 use App\Agents\Models\AgentSession;
+use App\Bus\Contracts\CommandHandler;
 use App\Processes\Support\Exceptions\StopCheckMissing;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\Resolver\Attributes\Bind;

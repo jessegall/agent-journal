@@ -552,14 +552,14 @@ final class Task extends JournalModel implements
     /**
      * The task's loaded waits on any of these tasks.
      *
-     * @param  list<string>  $taskIds
-     * @return list<TaskDependency>
+     * @param  list<string>  $ids
+     * @return array<int, TaskDependency>
      */
-    public function waitsWithin(array $taskIds): array
+    public function waitsWithin(array $ids): array
     {
-        $within = $this->waits->whereIn('prerequisite_task_id', $taskIds);
+        $within = $this->waits->filter(static fn (TaskDependency $wait) => $wait->waitsOnAnyOf($ids));
 
-        return array_values($within->all());
+        return $within->values()->all();
     }
 
     /**

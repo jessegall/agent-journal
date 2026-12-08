@@ -56,6 +56,14 @@ trait AgentStackRecordHookCallsApi
     }
 
     /**
+     * Makes a hook call of the record through HookCall::create.
+     */
+    public function createHookCall(\App\Support\Inputs\Data\HookIdentity $hook, \App\Drivers\Support\Storage\Data\RecordedReply $reply, \App\Drivers\Support\Storage\Data\RecordedStepList $steps): HookCall
+    {
+        return HookCall::create($this, $hook, $reply, $steps);
+    }
+
+    /**
      * Deletes the hook call with this id; refused when the record does not have it.
      */
     public function deleteHookCall(string $id): void

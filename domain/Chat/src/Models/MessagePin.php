@@ -56,13 +56,10 @@ final class MessagePin extends JournalModel
     /**
      * Pins the message in the conversation for the owner; the caller pins it only when the owner has not yet.
      */
-    public static function create(
-        ActorReference $owner,
-        string $inboxId,
-        string $messageId,
-    ): self {
+    public static function create(Chat $chat, ActorReference $owner, string $messageId): self
+    {
         $pin = new self();
-        $pin->setMessage($owner, $inboxId, $messageId);
+        $pin->setMessage($owner, $chat->id, $messageId);
         $pin->save();
 
         return $pin;

@@ -171,6 +171,9 @@ final class ProveReaderTest extends TestCase
         return $runId;
     }
 
+    /**
+     * @param  list<string>  $runs
+     */
     private function failedProof(string $reader, array $runs): ReaderProofFailed
     {
         try {

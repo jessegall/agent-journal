@@ -7,7 +7,6 @@ namespace Domain\Chat\Commands\PinMessage;
 use App\Support\Resolver\Attributes\Scoped;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Models\Chat;
-use Domain\Chat\Models\MessagePin;
 use Domain\Chat\Resolvers\ChatResolver;
 use Domain\Chat\Resolvers\Scopes\AttachedToScope;
 use Domain\Chat\Support\Exceptions\MessageMissing;
@@ -48,7 +47,7 @@ final readonly class PinMessageHandler extends ChatCommandHandler
         $pinned = $chat->pinOf($actor, $messageId);
 
         if ($pinned->isEmpty()) {
-            MessagePin::create($actor, $chat->id, $messageId);
+            $chat->createMessagePin($actor, $messageId);
         }
     }
 }
