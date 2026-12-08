@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Resolvers;
 
-use App\Models\Support\JournalBuilder;
-use App\Sessions\Support\StartProfileKey;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Profiles\Models\ProfileDraft;
 use Domain\Profiles\Resolvers\Scopes\ProfileDraftResolverScopes;
 use Illuminate\Support\Collection;
@@ -64,35 +61,5 @@ class ProfileDraftResolver extends ModelResolver
     public static function collection(string ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
-
-    /**
-     * The profile's draft with its current revision; none before the first.
-     *
-     * @return ScopedRecordSelection<ProfileDraft>
-     */
-    public static function forProfile(StartProfileKey $profile): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->with('currentRevision')->ofProfile($profile));
-    }
-
-    /**
-     * The profile's draft, or an empty one at revision 0 when nobody saved one yet.
-     *
-     * @return ProfileDraftResolver<ProfileDraft>
-     */
-    public static function forProfileOrNew(StartProfileKey $profile): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readForProfileOrNew($query, $profile));
-    }
-
-    /**
-     * @param  JournalBuilder<ProfileDraft>  $query
-     */
-    private static function readForProfileOrNew(JournalBuilder $query, StartProfileKey $profile): ProfileDraft
-    {
-        $existing = $query->with('currentRevision')->ofProfile($profile)->first();
-
-        return $existing ?? ProfileDraft::createForProfile($profile);
     }
 }

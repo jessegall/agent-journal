@@ -22,11 +22,11 @@ use Domain\Profiles\Events\ProfileRevisionRevoked;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileDraft;
 use Domain\Profiles\ProfilesDomain;
-use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Profiles\Resolvers\CurrentProfileResolver;
 use Domain\Profiles\Resolvers\InUseProfileResolver;
 use Domain\Profiles\Resolvers\KeyedProfileResolver;
-use Domain\Profiles\Resolvers\ProfileResolver;
+use Domain\Profiles\Resolvers\SavedDraftResolver;
+use Domain\Profiles\Resolvers\WorkingDraftResolver;
 use Domain\Profiles\Support\ProfileProposal;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Models\ScriptEditorBinding;
@@ -139,7 +139,7 @@ trait ArrangesProfiles
     public function savedProfileDraft(StartProfileKey $key, ScriptSource $source): self
     {
         $this->run(
-            new SaveProfileDraftCommand($key, expectedRevision: ProfileDraftResolver::forProfileOrNew($key)->resolve()->revision, source: $source),
+            new SaveProfileDraftCommand($key, expectedRevision: WorkingDraftResolver::of($key)->resolve()->revision, source: $source),
         );
 
         return $this;
@@ -157,7 +157,7 @@ trait ArrangesProfiles
 
     public function profileDraftOf(StartProfileKey $key): ProfileDraft
     {
-        return ProfileDraftResolver::forProfile($key)->resolveOrThrow(FixtureRefused::missingAlias(
+        return SavedDraftResolver::of($key)->resolve()->getOrThrow(FixtureRefused::missingAlias(
             'profile draft',
             $key->key,
             self::OWNER,

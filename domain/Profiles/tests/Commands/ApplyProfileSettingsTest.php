@@ -14,7 +14,7 @@ use Domain\Profiles\Commands\SaveProfileSettingsDraft\SaveProfileSettingsDraftCo
 use Domain\Profiles\Data\ProfileSettingsData;
 use Domain\Profiles\Dtos\DraftReplacement;
 use Domain\Profiles\Resolvers\KeyedProfileResolver;
-use Domain\Profiles\Resolvers\ProfileDraftResolver;
+use Domain\Profiles\Resolvers\WorkingDraftResolver;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -54,7 +54,7 @@ final class ApplyProfileSettingsTest extends TestCase
         $snapshot = $active->snapshot($key);
         $this->assertSame(ModelTier::Exceptional, $snapshot->preferredTier);
         $this->assertNull($snapshot->start->preferredDriver);
-        $this->assertSame($working, ProfileDraftResolver::forProfileOrNew($key)->resolve()->workingSource()->text);
+        $this->assertSame($working, WorkingDraftResolver::of($key)->resolve()->workingSource()->text);
     }
 
     protected static function bootedDomains(): array

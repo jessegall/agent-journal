@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace Tests\Commands\Skills;
 
 use App\Resolvers\Skills\DisabledSkillKeysResolver;
-use App\Resolvers\Skills\DisabledSkillResolver;
 use App\Skills\Commands\SwitchSkill\SwitchSkillCommand;
-use App\Skills\Dtos\SkillKey;
 use App\Skills\Enums\SkillSwitch;
 use App\Skills\Exceptions\SkillAlwaysOn;
 use App\Skills\Exceptions\SkillMissing;
+use App\Skills\Models\DisabledSkill;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -57,9 +56,7 @@ final class SwitchSkillTest extends TestCase
     {
         $this->journal->asOwner(new SwitchSkillCommand(skill: 'journal-shell', switch: SkillSwitch::Off));
 
-        $this->assertNotNull(
-            DisabledSkillResolver::of(SkillKey::fromString('journal-shell'))->optional()->resolve()->getOrElse(null),
-        );
+        $this->assertTrue(DisabledSkill::query()->ofSkill('journal-shell')->exists());
     }
 
     public function test_a_switched_off_skill_is_on_again(): void

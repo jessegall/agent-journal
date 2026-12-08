@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace Domain\Profiles\Http\Controllers\Pages;
 
 use App\Http\Responses\PageActionResponder;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Profiles\Dtos\CheckProfileScriptPayload;
 use Domain\Profiles\Processes\Readers\ProfileDraftReader;
-use Domain\Profiles\Resolvers\ProfileDraftResolver;
+use Domain\Profiles\Resolvers\WorkingDraftResolver;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -22,21 +21,12 @@ final readonly class CheckDraftPageController
      */
     public const string CHECKED_DRAFT = 'checkedDraft';
 
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ProfileDraftResolver $draft,
-
-    ) {}
-
     public function __invoke(
         CheckProfileScriptPayload $call,
         ProfileDraftReader $drafts,
         PageActionResponder $responses,
     ): RedirectResponse {
-        $revision = $this->draft->forProfileOrNew($call->profile)->resolve()->revision;
+        $revision = WorkingDraftResolver::of($call->profile)->resolve()->revision;
 
         $checked = $drafts->checked($call->profile, $revision, $call->scriptSource());
 

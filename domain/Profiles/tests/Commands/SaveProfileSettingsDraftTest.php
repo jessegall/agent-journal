@@ -10,7 +10,7 @@ use Domain\Profiles\Commands\SaveProfileSettingsDraft\SaveProfileSettingsDraftCo
 use Domain\Profiles\Data\ProfileSettingsData;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Resolvers\KeyedProfileResolver;
-use Domain\Profiles\Resolvers\ProfileDraftResolver;
+use Domain\Profiles\Resolvers\WorkingDraftResolver;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -36,7 +36,7 @@ final class SaveProfileSettingsDraftTest extends TestCase
         );
 
         $this->assertSame(1, $this->journal->asOwner($command)->get());
-        $this->assertSame(0, ProfileDraftResolver::forProfileOrNew($key)->resolve()->working_version);
+        $this->assertSame(0, WorkingDraftResolver::of($key)->resolve()->working_version);
         $stale = new SaveProfileSettingsDraftCommand(
             $key,
             settingsVersion: 0,

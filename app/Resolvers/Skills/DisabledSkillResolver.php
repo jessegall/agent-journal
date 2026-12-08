@@ -4,15 +4,12 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Skills;
 
-use App\Models\Support\JournalBuilder;
 use App\Resolvers\Skills\Scopes\DisabledSkillResolverScopes;
-use App\Skills\Dtos\SkillKey;
 use App\Skills\Models\DisabledSkill;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -63,15 +60,5 @@ class DisabledSkillResolver extends ModelResolver
     public static function collection(string ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
-
-    /**
-     * The DisabledSkill records named of.
-     *
-     * @return ScopedRecordSelection<DisabledSkill>
-     */
-    public static function of(SkillKey $key): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofSkill($key->key));
     }
 }

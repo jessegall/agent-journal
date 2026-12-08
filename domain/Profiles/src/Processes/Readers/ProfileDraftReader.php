@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace Domain\Profiles\Processes\Readers;
 
 use App\Sessions\Support\StartProfileKey;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Profiles\Data\ProfileDraftData;
 use Domain\Profiles\Models\ProfileDraft;
-use Domain\Profiles\Resolvers\ProfileDraftResolver;
+use Domain\Profiles\Resolvers\WorkingDraftResolver;
 use Domain\Scripts\Contracts\ScriptChecker as ScriptCheckerContract;
 use Domain\Scripts\Data\ScriptSource;
 
@@ -19,11 +18,6 @@ final readonly class ProfileDraftReader
 {
     public function __construct(
 
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ProfileDraftResolver $draft,
-
         // ----------[ Dependencies ]----------
 
         private ScriptCheckerContract $checks,
@@ -32,7 +26,7 @@ final readonly class ProfileDraftReader
 
     public function draft(StartProfileKey $profile): ProfileDraftData
     {
-        $draft = $this->draft->forProfileOrNew($profile)->resolve();
+        $draft = WorkingDraftResolver::of($profile)->resolve();
 
         return $this->workingCopy($draft);
     }

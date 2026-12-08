@@ -7,7 +7,7 @@ namespace Domain\Profiles\Tests\Commands;
 use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\LoadScriptTemplate\LoadScriptTemplateCommand;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
-use Domain\Profiles\Resolvers\ProfileDraftResolver;
+use Domain\Profiles\Resolvers\SavedDraftResolver;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Dtos\ScriptTemplateLoad;
 use Domain\Scripts\Enums\TemplateInsertion;
@@ -47,7 +47,7 @@ final class LoadScriptTemplateTest extends ScriptTemplateTestCase
 
         $this->assertSame($newText, $replaced->source);
         $this->assertSame(['review'], array_column($replaced->commands, 'key'));
-        $this->assertSame($oldText, ProfileDraftResolver::forProfile($profile)->optional()->resolve()->getOrElse(null)?->sourceAt(1)->text);
+        $this->assertSame($oldText, SavedDraftResolver::of($profile)->resolve()->getOrElse(null)?->sourceAt(1)->text);
     }
 
     public function test_loading_refuses_a_stale_working_copy_and_conflicting_named_commands(): void
@@ -70,7 +70,7 @@ final class LoadScriptTemplateTest extends ScriptTemplateTestCase
             fn () => $this->journal->run(new LoadScriptTemplateCommand($profile, $conflict)),
         );
 
-        $this->assertSame($oldText, ProfileDraftResolver::forProfile($profile)->optional()->resolve()->getOrElse(null)?->workingSource()->text);
+        $this->assertSame($oldText, SavedDraftResolver::of($profile)->resolve()->getOrElse(null)?->workingSource()->text);
     }
 
     private function sourceWithCommand(string $key, string $text, string $executable = '/bin/echo'): ScriptSource

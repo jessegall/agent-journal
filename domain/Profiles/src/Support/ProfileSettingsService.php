@@ -16,24 +16,18 @@ use App\Sessions\Data\ProfileDriverDefault;
 use App\Sessions\Data\ProfileSnapshot;
 use App\Sessions\Support\StartProfileKey;
 use App\Skills\Enums\SkillAccess;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Profiles\Data\ProfileSettingsData;
 use Domain\Profiles\Data\ProfileSettingsEditorData;
 use Domain\Profiles\Data\ProfileSkillChange;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\Profile;
-use Domain\Profiles\Resolvers\ProfileDraftResolver;
+use Domain\Profiles\Resolvers\WorkingDraftResolver;
 use Domain\Profiles\Resources\ProfileDraftResource;
 use Illuminate\Contracts\Routing\UrlGenerator;
 
 final readonly class ProfileSettingsService
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ProfileDraftResolver $draft,
 
         // ----------[ Dependencies ]----------
 
@@ -47,7 +41,7 @@ final readonly class ProfileSettingsService
     {
         $resource = $profile->asResource();
         $key = $resource->key;
-        $draft = $this->draft->forProfileOrNew($key)->resolve();
+        $draft = WorkingDraftResolver::of($key)->resolve();
         $draftResource = $draft->asResource();
         $active = $this->activeSnapshot($profile);
 

@@ -42,20 +42,21 @@ final class ResolverFactory
     ];
 
     /**
-     * Builds a class, giving each model resolver parameter, such as a ProjectFolderResolver that
-     * resolves as a CollectionResolver, the resolver reading through that delegate inside the class's #[Scoped] scopes;
-     * a parameter marked #[Resolver] keeps the attribute's way, and a model resolver with neither is refused.
+     * Builds a class: each model resolver parameter reads inside the class's #[Scoped] scopes, a parameter marked
+     * #[Resolver] keeps the attribute's way, a model resolver with neither is refused, and the inputs fill the rest.
      *
      * @template C of object
      *
      * @param  class-string<C>  $class
+     * @param  array<string, mixed>  $inputs
      * @return C
      */
-    public static function build(string $class, ResolverContext $context): object
+    public static function build(string $class, ResolverContext $context, array $inputs = []): object
     {
         $readers = self::readersFor($class, $context);
+        $parameters = [...$inputs, ...$readers];
 
-        return Container::getInstance()->makeWith($class, $readers);
+        return Container::getInstance()->makeWith($class, $parameters);
     }
 
     /**
