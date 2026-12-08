@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\ReadScriptDraft;
 
-use App\Bus\Contracts\CommandHandler;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
+use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Data\ProfileDraftData;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Processes\Readers\ProfileDraftReader;
 use Domain\Profiles\Resolvers\ProfileResolver;
 
-final readonly class ReadScriptDraftHandler implements CommandHandler
+final readonly class ReadScriptDraftHandler extends ProfileCommandHandler
 {
     /**
      * @param  ProfileResolver<Profile>  $profile

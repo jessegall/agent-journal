@@ -11,7 +11,6 @@ use App\Agents\Dtos\AgentStart;
 use App\Agents\Dtos\AgentStartConfiguration;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Concerns\InteractsWithBus;
-use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Drivers\DriverService;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
@@ -22,6 +21,7 @@ use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Time\Contracts\ServerClock;
+use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resolvers\ProfileResolver;
@@ -34,7 +34,7 @@ use PhpOption\Option;
 
 #[Atomic]
 
-final readonly class StartScriptEditorChatHandler implements CommandHandler
+final readonly class StartScriptEditorChatHandler extends ProfileCommandHandler
 {
     use InteractsWithBus;
 

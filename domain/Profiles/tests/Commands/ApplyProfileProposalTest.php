@@ -11,7 +11,6 @@ use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\ApplyProfileProposal\ApplyProfileProposalCommand;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileRevision;
-use Domain\Profiles\Resolvers\KeyedProfileResolver;
 use Domain\Profiles\Support\ProfileProposal;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -43,7 +42,7 @@ final class ApplyProfileProposalTest extends TestCase
 
         $this->journal->asOwner(new ApplyProfileProposalCommand($this->proposal(['can_dispatch_subagents' => false])));
 
-        $authorization = $this->authorizationOf(StartProfileKey::fromString('scribe'));
+        $authorization = $this->sessionRightsOf(StartProfileKey::fromString('scribe'));
         $rights = [$authorization->permitsJournalDispatch(), $authorization->permitsDirectStart(), $authorization->canDispatchNativeSubagents];
         $this->assertSame([false, false, false], $rights);
     }
@@ -63,7 +62,7 @@ final class ApplyProfileProposalTest extends TestCase
     {
         $this->journal->owner()->installProfiles();
 
-        $authorization = $this->authorizationOf(ProfileBase::agent()->key);
+        $authorization = $this->sessionRightsOf(ProfileBase::agent()->key);
 
         $this->assertNull($authorization->canDispatchSubagents);
         $this->assertTrue($authorization->permitsJournalDispatch());
@@ -82,9 +81,9 @@ final class ApplyProfileProposalTest extends TestCase
         return ProfileProposal::fromConfiguration($configuration)->withBuiltIns();
     }
 
-    private function authorizationOf(StartProfileKey $key): SessionAuthorization
+    private function sessionRightsOf(StartProfileKey $key): SessionAuthorization
     {
-        $profile = KeyedProfileResolver::withKey($key)->resolve();
+        $profile = Profile::query()->withKey($key)->sole();
 
         return $profile->currentRevision->authorization;
     }

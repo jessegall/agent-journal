@@ -6,12 +6,12 @@ namespace Domain\Profiles\Commands\SaveScriptRevision;
 
 use App\Bus\Attributes\Atomic;
 use App\Bus\Concerns\InteractsWithBus;
-use App\Bus\Contracts\CommandHandler;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
 use Domain\Profiles\Commands\OpenProfileDrafts\OpenProfileDraftsCommand;
 use Domain\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
+use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileDraft;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
@@ -24,7 +24,7 @@ use Generator;
 /**
  * Saves the working source of a profile's script draft as a new revision.
  */
-final readonly class SaveScriptRevisionHandler implements CommandHandler
+final readonly class SaveScriptRevisionHandler extends ProfileCommandHandler
 {
     use InteractsWithBus;
 

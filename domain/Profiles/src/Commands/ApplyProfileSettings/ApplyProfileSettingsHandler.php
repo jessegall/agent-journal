@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Profiles\Commands\ApplyProfileSettings;
 
 use App\Bus\Attributes\Atomic;
-use App\Bus\Contracts\CommandHandler;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
 use Domain\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use Domain\Profiles\Commands\OpenProfileDrafts\OpenProfileDraftsCommand;
 use Domain\Profiles\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
+use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Data\ProfileActivation;
 use Domain\Profiles\Data\ProfileSettingsData;
 use Domain\Profiles\Data\ProfileSkillChange;
@@ -30,7 +30,7 @@ use Generator;
 /**
  * Applies the settings of a profile's draft to the profile and activates the result.
  */
-final readonly class ApplyProfileSettingsHandler implements CommandHandler
+final readonly class ApplyProfileSettingsHandler extends ProfileCommandHandler
 {
     /**
      * @param  ProfileResolver<Profile>  $profile

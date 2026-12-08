@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Scripts\Commands\AdvanceScriptTestStep;
 
 use App\Bus\Attributes\Atomic;
-use App\Bus\Contracts\CommandHandler;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Scripts\Commands\CancelScriptTestRun\CancelScriptTestRunCommand;
+use Domain\Scripts\Commands\Support\ScriptCommandHandler;
 use Domain\Scripts\Contracts\ScriptRevisionStatus;
 use Domain\Scripts\Drivers\ScriptTest\ScriptTestDriver;
 use Domain\Scripts\Models\ScriptTestRun;
@@ -16,7 +16,7 @@ use Domain\Scripts\Resolvers\ScriptTestRunResolver;
 use Generator;
 
 #[Atomic]
-final readonly class AdvanceScriptTestStepHandler implements CommandHandler
+final readonly class AdvanceScriptTestStepHandler extends ScriptCommandHandler
 {
     /**
      * @param  ScriptTestRunResolver<ScriptTestRun>  $run

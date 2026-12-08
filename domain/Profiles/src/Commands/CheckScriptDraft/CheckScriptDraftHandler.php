@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Profiles\Commands\CheckScriptDraft;
 
 use App\Bus\Attributes\Atomic;
-use App\Bus\Contracts\CommandHandler;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
 use Domain\Profiles\Commands\OpenProfileDrafts\OpenProfileDraftsCommand;
+use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Data\ProfileDraftData;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileDraft;
@@ -21,7 +21,7 @@ use Generator;
 
 #[Atomic]
 
-final readonly class CheckScriptDraftHandler implements CommandHandler
+final readonly class CheckScriptDraftHandler extends ProfileCommandHandler
 {
     /**
      * @param  ProfileDraftResolver<ProfileDraft>  $draft

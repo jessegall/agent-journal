@@ -6,7 +6,6 @@ namespace Domain\Scripts\Commands\StopIdleScriptEditor;
 
 use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Bus\Attributes\Atomic;
-use App\Bus\Contracts\CommandHandler;
 use App\Models\Support\JournalModel;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
@@ -14,6 +13,7 @@ use App\Support\Resolver\Attributes\Lock;
 use App\Support\Time\Contracts\ServerClock;
 use Carbon\CarbonImmutable;
 use Domain\Scripts\Commands\StopScriptEditorBinding\StopScriptEditorBindingCommand;
+use Domain\Scripts\Commands\Support\ScriptCommandHandler;
 use Domain\Scripts\Models\ScriptEditor;
 use Domain\Scripts\Models\ScriptEditorBinding;
 use Domain\Scripts\Resolvers\ScriptEditorResolver;
@@ -21,7 +21,7 @@ use Generator;
 
 #[Atomic]
 
-final readonly class StopIdleScriptEditorHandler implements CommandHandler
+final readonly class StopIdleScriptEditorHandler extends ScriptCommandHandler
 {
     /**
      * @param  ScriptEditorResolver<ScriptEditor>  $editor

@@ -6,14 +6,14 @@ namespace Domain\Profiles\Commands\ReplaceScriptEditorChat;
 
 use App\Bus\Attributes\Atomic;
 use App\Bus\Concerns\InteractsWithBus;
-use App\Bus\Contracts\CommandHandler;
 use App\Support\Data\RecordIdentity;
 use Domain\Profiles\Commands\RemoveScriptEditor\RemoveScriptEditorCommand;
 use Domain\Profiles\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
+use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Generator;
 
 #[Atomic]
-final readonly class ReplaceScriptEditorChatHandler implements CommandHandler
+final readonly class ReplaceScriptEditorChatHandler extends ProfileCommandHandler
 {
     use InteractsWithBus;
 

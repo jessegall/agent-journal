@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\OpenProfileDrafts;
 
-use App\Bus\Contracts\CommandHandler;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
+use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Models\ProfileDraft;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Illuminate\Database\Eloquent\Collection;
@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Collection;
  * Locks the drafts the profiles have and makes the missing ones, in profile key order, so two callers lock them in the
  * same order.
  */
-final readonly class OpenProfileDraftsHandler implements CommandHandler
+final readonly class OpenProfileDraftsHandler extends ProfileCommandHandler
 {
     /**
      * @param  ProfileDraftResolver<Collection<int, ProfileDraft>>  $drafts

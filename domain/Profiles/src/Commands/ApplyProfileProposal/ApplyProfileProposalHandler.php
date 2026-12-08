@@ -9,7 +9,6 @@ use App\Access\Exceptions\GrantNotRegistered;
 use App\Access\Exceptions\ProfilePolicyRefused;
 use App\Actors\ActorReference;
 use App\Bus\Attributes\Atomic;
-use App\Bus\Contracts\CommandHandler;
 use App\Sessions\Contracts\AgentProfileReader;
 use App\Sessions\Data\ProfileSnapshot;
 use App\Sessions\Exceptions\ProfileMissing;
@@ -19,6 +18,7 @@ use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use Domain\Profiles\Commands\OpenProfileDrafts\OpenProfileDraftsCommand;
+use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Data\ActivatedProfile;
 use Domain\Profiles\Data\ProfileActivation;
 use Domain\Profiles\Data\ScriptDiff;
@@ -47,7 +47,7 @@ use PhpOption\Option;
  * carrying the hash of the proposal it came from, and answers how each differs from the revision that was active.
  */
 #[Atomic]
-final readonly class ApplyProfileProposalHandler implements CommandHandler
+final readonly class ApplyProfileProposalHandler extends ProfileCommandHandler
 {
     /**
      * @param  ProfileResolver<Collection<int, Profile>>  $profiles

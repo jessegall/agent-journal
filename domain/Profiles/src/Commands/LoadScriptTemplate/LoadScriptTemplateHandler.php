@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Profiles\Commands\LoadScriptTemplate;
 
 use App\Bus\Attributes\Atomic;
-use App\Bus\Contracts\CommandHandler;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
 use Domain\Profiles\Commands\OpenProfileDrafts\OpenProfileDraftsCommand;
+use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Data\ProfileDraftData;
 use Domain\Profiles\Dtos\DraftReplacement;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
@@ -26,7 +26,7 @@ use Illuminate\Support\Str;
 
 #[Atomic]
 
-final readonly class LoadScriptTemplateHandler implements CommandHandler
+final readonly class LoadScriptTemplateHandler extends ProfileCommandHandler
 {
     /**
      * @param  ProfileDraftResolver<ProfileDraft>  $draft

@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\SetProfileSkillAccess;
 
-use App\Bus\Contracts\CommandHandler;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\SwitchableSkillCheck;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
+use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Profiles\Resolvers\Scopes\ProfileScope;
 
-final readonly class SetProfileSkillAccessHandler implements CommandHandler
+final readonly class SetProfileSkillAccessHandler extends ProfileCommandHandler
 {
     /**
      * @param  ProfileResolver<Profile>  $profile

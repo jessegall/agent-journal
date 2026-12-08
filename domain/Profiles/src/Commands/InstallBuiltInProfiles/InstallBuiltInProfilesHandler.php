@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Profiles\Commands\InstallBuiltInProfiles;
 
 use App\Bus\Concerns\InteractsWithBus;
-use App\Bus\Contracts\CommandHandler;
 use Domain\Profiles\Commands\ApplyProfileProposal\ApplyProfileProposalCommand;
+use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Data\ProfileActivation;
 use Domain\Profiles\Support\ProfileProposal;
 use Generator;
@@ -16,7 +16,7 @@ use Illuminate\Container\Attributes\Config;
  * Activates the built-in profiles with the project's proposal the same way an owner's activation does; an unchanged
  * definition adds no revision.
  */
-final readonly class InstallBuiltInProfilesHandler implements CommandHandler
+final readonly class InstallBuiltInProfilesHandler extends ProfileCommandHandler
 {
     use InteractsWithBus;
 

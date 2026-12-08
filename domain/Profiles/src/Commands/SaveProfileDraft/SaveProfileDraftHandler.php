@@ -7,13 +7,13 @@ namespace Domain\Profiles\Commands\SaveProfileDraft;
 use App\Actors\ActorReference;
 use App\Actors\Enums\ActorAbility;
 use App\Bus\Attributes\Atomic;
-use App\Bus\Contracts\CommandHandler;
 use App\Models\Support\JournalModel;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
 use Domain\Profiles\Commands\OpenProfileDrafts\OpenProfileDraftsCommand;
+use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\ProfileDraft;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
@@ -28,7 +28,7 @@ use Generator;
 
 #[Atomic]
 
-final readonly class SaveProfileDraftHandler implements CommandHandler
+final readonly class SaveProfileDraftHandler extends ProfileCommandHandler
 {
     /**
      * @param  ScriptEditorResolver<ScriptEditor>  $editor

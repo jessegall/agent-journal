@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Commands\SaveScriptTemplate;
 
-use App\Bus\Contracts\CommandHandler;
 use App\Support\Data\RecordIdentity;
+use Domain\Scripts\Commands\Support\ScriptCommandHandler;
 use Domain\Scripts\Models\ScriptTemplate;
 
-final readonly class SaveScriptTemplateHandler implements CommandHandler
+final readonly class SaveScriptTemplateHandler extends ScriptCommandHandler
 {
     public function handle(SaveScriptTemplateCommand $command): RecordIdentity
     {

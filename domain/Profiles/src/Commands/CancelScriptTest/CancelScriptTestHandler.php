@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Profiles\Commands\CancelScriptTest;
 
 use App\Bus\Attributes\Atomic;
-use App\Bus\Contracts\CommandHandler;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Scripts\Commands\CancelScriptTestRun\CancelScriptTestRunCommand;
 use Domain\Scripts\Exceptions\ScriptInputRefused;
 use Domain\Scripts\Models\ScriptTestRun;
@@ -15,7 +15,7 @@ use Domain\Scripts\Resolvers\ScriptTestRunResolver;
 use Generator;
 
 #[Atomic]
-final readonly class CancelScriptTestHandler implements CommandHandler
+final readonly class CancelScriptTestHandler extends ProfileCommandHandler
 {
     /**
      * @param  ScriptTestRunResolver<ScriptTestRun>  $run

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\RemoveScriptEditor;
 
-use App\Bus\Contracts\CommandHandler;
 use App\Models\Support\JournalModel;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Time\Contracts\ServerClock;
+use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resolvers\ProfileResolver;
@@ -23,7 +23,7 @@ use PhpOption\Option;
  * Removes the owner's script editor of a profile at the position the owner saw; its agent is retired once the removal
  * is saved, which takes it out of its chat.
  */
-final readonly class RemoveScriptEditorHandler implements CommandHandler
+final readonly class RemoveScriptEditorHandler extends ProfileCommandHandler
 {
     /**
      * @param  ProfileResolver<Profile>  $profile

@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Commands\StopScriptEditorBinding;
 
-use App\Bus\Contracts\CommandHandler;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Carbon\CarbonImmutable;
+use Domain\Scripts\Commands\Support\ScriptCommandHandler;
 use Domain\Scripts\Models\ScriptEditor;
 use Domain\Scripts\Resolvers\ScriptEditorResolver;
 
 /**
  * Makes the one change of the script editor binding its command names.
  */
-final readonly class StopScriptEditorBindingHandler implements CommandHandler
+final readonly class StopScriptEditorBindingHandler extends ScriptCommandHandler
 {
     /**
      * @param  ScriptEditorResolver<ScriptEditor>  $editor

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\RevokeProfiles;
 
-use App\Bus\Contracts\CommandHandler;
 use App\Sessions\Exceptions\ProfileMissing;
 use App\Sessions\Support\StartProfileKey;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Time\Contracts\ServerClock;
+use Domain\Profiles\Commands\Support\ProfileCommandHandler;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use Illuminate\Support\Collection;
@@ -19,7 +19,7 @@ use Illuminate\Support\Collection;
  * Retires each profile under its lock and its current revision exactly, in one transaction: sessions started from that
  * revision are refused new turns, and the revocation is raised once it commits.
  */
-final readonly class RevokeProfilesHandler implements CommandHandler
+final readonly class RevokeProfilesHandler extends ProfileCommandHandler
 {
     /**
      * @param  ProfileResolver<Collection<int, Profile>>  $profiles
