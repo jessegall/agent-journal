@@ -30,4 +30,12 @@ final readonly class RecoverDocumentCommand extends DocumentCommand
         #[Required, Max(Document::SETTLEMENT_REASON_CHARACTER_LIMIT)]
         public string $reason,
     ) {}
+
+    /**
+     * The number or id of the document the draft belongs to.
+     */
+    public function documentNumber(): string
+    {
+        return $this->draft->documentNumber;
+    }
 }

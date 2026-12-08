@@ -21,6 +21,8 @@ use App\Inboxes\Commands\JoinInbox\JoinInboxCommand;
 use App\Inboxes\Commands\LeaveInbox\LeaveInboxHandler;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
+use App\Skills\Commands\RefreshRequestedSkills\RefreshRequestedSkillsHandler;
+use App\Skills\Commands\RefreshSkills\RefreshSkillsCommand;
 use App\Support\ProjectCode;
 
 /**
@@ -67,6 +69,8 @@ final class CoreCommandCatalogue
 
         $membership = new TrustedChild(CommandEntry::Application, 'inbox membership');
 
+        $requestedRefresh = new TrustedChild(CommandEntry::SkillRefresh, 'A waiting skill refresh request refreshes the catalogue.');
+
         return [
             new TrustedChildEdge(ApplyAgentRestartHandler::class.'::handle', NotifyAgentCommand::class, $wakeAfterRestart),
             new TrustedChildEdge(ProvisionActorInboxHandler::class.'::handle', OpenInboxCommand::class, $defaultInbox),
@@ -74,6 +78,7 @@ final class CoreCommandCatalogue
             new TrustedChildEdge(HandOverInboxHandler::class.'::handle', RemoveInboxMembersCommand::class, $membership),
             new TrustedChildEdge(EndActorInboxParticipationHandler::class.'::handle', RemoveInboxMembersCommand::class, $membership),
             new TrustedChildEdge(LeaveInboxHandler::class.'::handle', RemoveInboxMembersCommand::class, $membership),
+            new TrustedChildEdge(RefreshRequestedSkillsHandler::class.'::handle', RefreshSkillsCommand::class, $requestedRefresh),
         ];
     }
 

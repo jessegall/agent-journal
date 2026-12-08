@@ -30,4 +30,12 @@ final readonly class EditDocumentCommand extends DocumentCommand
         public DraftTarget $draft,
         public SectionEdit|BodyReplacement|TextReplacement|DetailsChange $change,
     ) {}
+
+    /**
+     * The number or id of the document the draft belongs to.
+     */
+    public function documentNumber(): string
+    {
+        return $this->draft->documentNumber;
+    }
 }

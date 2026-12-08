@@ -23,4 +23,12 @@ use Domain\Documents\Policies\DocumentPolicy;
 final readonly class CloseDocumentCommand extends DocumentCommand
 {
     public function __construct(public DraftTarget $draft) {}
+
+    /**
+     * The number or id of the document the draft belongs to.
+     */
+    public function documentNumber(): string
+    {
+        return $this->draft->documentNumber;
+    }
 }

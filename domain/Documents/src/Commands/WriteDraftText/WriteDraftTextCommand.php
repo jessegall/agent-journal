@@ -19,4 +19,12 @@ use Domain\Documents\Support\DraftText;
 final readonly class WriteDraftTextCommand extends DocumentCommand
 {
     public function __construct(public DraftTarget $target, public DraftText $text) {}
+
+    /**
+     * The number or id of the document the draft belongs to.
+     */
+    public function documentNumber(): string
+    {
+        return $this->target->documentNumber;
+    }
 }
