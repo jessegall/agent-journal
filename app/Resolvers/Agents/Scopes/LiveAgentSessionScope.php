@@ -13,14 +13,16 @@ use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\Scopes\Concerns\RestrictsBySourceValue;
 use Exception;
 
-/** Keeps the named agent’s live session and refuses a setting change after that session ends. */
+/**
+ * Keeps a session only while it runs; a session that ended is refused as one whose settings can no longer change.
+ */
 final readonly class LiveAgentSessionScope implements RefusingSourcedScope
 {
     use RestrictsBySourceValue;
 
     public function predicate(): string
     {
-        return 'liveForAgent';
+        return 'running';
     }
 
     public function acceptsSourceOf(string $model): bool
@@ -30,7 +32,7 @@ final readonly class LiveAgentSessionScope implements RefusingSourcedScope
 
     public function restrict(JournalBuilder $query, ResolverContext $context): void
     {
-        $this->restrictBySource($query, $context, 'string');
+        $query->running();
     }
 
     public function missing(ResolverContext $context): Exception
@@ -46,7 +48,7 @@ final readonly class LiveAgentSessionScope implements RefusingSourcedScope
 
     protected static function conventionalPath(): string
     {
-        return 'agentId';
+        return 'sessionId';
     }
 
     /** @phpstan-assert-if-true string $sessionId */

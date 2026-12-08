@@ -34,7 +34,6 @@ final class ShellRequestProveTool extends JournalWriteTool
     protected function writeSchema(JsonSchema $schema): array
     {
         return [
-            'request' => $this->recordIdArgument($schema),
             'reader_revision' => $schema->string()->max(64)->required(),
             'runs' => $schema->array()
                 ->items($this->optionalRecordIdArgument($schema))
@@ -46,12 +45,10 @@ final class ShellRequestProveTool extends JournalWriteTool
 
     protected function command(ToolArgumentSet $arguments): ProveReaderCommand
     {
-        $shellRequestId = $arguments->ulid('request');
         $readerRevisionId = $arguments->text('reader_revision');
         $runIds = $arguments->ulids('runs');
 
         return new ProveReaderCommand(
-            $shellRequestId,
             $readerRevisionId,
             $runIds,
         );

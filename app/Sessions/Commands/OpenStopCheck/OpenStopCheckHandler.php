@@ -42,27 +42,28 @@ final readonly class OpenStopCheckHandler implements CommandHandler
 
         $session->assertPolicyFrozen();
 
-        $policy = $session->frozen_policy->get();
-
-        $existing = $this->check->resolve();
-
-        if ($existing->isDefined()) {
+        if ($this->check->exists()) {
             return;
         }
 
-        $attempt = StopCheck::create($command->stop(), $policy);
+        $policy = $session->frozen_policy->get();
+        $attempt = StopCheck::create($session, $command->stopId, $policy);
 
-        // A stop with no conditions has nothing to wait on: it passes as it opens.
-        if ($this->needsEmptyStopCheckSettled($policy, $attempt)) {
-            $attempt->settle(StopCheckStatus::Passed, self::NO_CONDITIONS_SUBMISSION, '');
-            $attempt->certify();
-        }
+        $this->passWithoutConditions($policy, $attempt);
     }
 
-    private function needsEmptyStopCheckSettled(
-        StartPolicy $policy,
-        StopCheck $attempt,
-    ): bool {
-        return $policy->stopConditions->isEmpty() && ! $attempt->isSettled();
+    /**
+     * A stop with no conditions has nothing to wait on: it passes and its work is certified as it opens.
+     */
+    private function passWithoutConditions(StartPolicy $policy, StopCheck $attempt): void
+    {
+        $hasConditions = ! $policy->stopConditions->isEmpty();
+
+        if ($hasConditions || $attempt->isSettled()) {
+            return;
+        }
+
+        $attempt->settle(StopCheckStatus::Passed, self::NO_CONDITIONS_SUBMISSION, '');
+        $attempt->certify();
     }
 }

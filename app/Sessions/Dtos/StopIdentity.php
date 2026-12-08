@@ -16,8 +16,6 @@ final class StopIdentity extends Dto
 {
     public function __construct(
         #[Ulid]
-        public readonly string $agentId,
-        #[Ulid]
         public readonly string $sessionId,
         #[ExternalId('the driver')]
         public readonly string $stopId,
@@ -25,6 +23,6 @@ final class StopIdentity extends Dto
 
     public static function ofHook(HookIdentity $hook): self
     {
-        return new self($hook->agentId, $hook->sessionId, $hook->hookId);
+        return new self($hook->sessionId, $hook->hookId);
     }
 }

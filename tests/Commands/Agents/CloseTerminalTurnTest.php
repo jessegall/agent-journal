@@ -26,7 +26,7 @@ final class CloseTerminalTurnTest extends TestCase
         $request = TurnRequest::forSession($session, 'Fix the build.', []);
         $this->journal->asOwner(new OpenObservedTurnCommand($request));
 
-        $this->journal->asOwner(new CloseTerminalTurnCommand($session->agent_id, $session->id, $request->id));
+        $this->journal->asOwner(new CloseTerminalTurnCommand($session->id, $request->id));
 
         $this->assertSame(SessionTurnStatus::Exited, $session->turns()->find($request->id)?->status);
     }
@@ -38,7 +38,7 @@ final class CloseTerminalTurnTest extends TestCase
         $request = TurnRequest::forSession($session, 'Fix the build.', []);
         $this->journal->asOwner(new OpenObservedTurnCommand($request));
 
-        $this->journal->asOwner(new CloseTerminalTurnCommand($other->agent_id, $other->id, $request->id));
+        $this->journal->asOwner(new CloseTerminalTurnCommand($other->id, $request->id));
 
         $this->assertSame(SessionTurnStatus::Running, $session->turns()->find($request->id)?->status);
     }

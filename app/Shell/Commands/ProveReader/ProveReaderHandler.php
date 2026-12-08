@@ -11,8 +11,6 @@ use App\Processes\Models\ReaderRevision;
 use App\Processes\ReaderProofCheck;
 use App\Resolvers\Processes\ReaderRevisionResolver;
 use App\Resolvers\Shell\ClassificationRuleResolver;
-use App\Resolvers\Shell\RuleProposalResolver;
-use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\ActiveRuleSet;
 use App\Shell\Commands\ApproveProvenReader\ApproveProvenReaderCommand;
 use App\Shell\Data\ReaderApproval;
@@ -22,14 +20,12 @@ use App\Shell\Exceptions\ReaderProofFailed;
 use App\Shell\Exceptions\ReaderProposalRefused;
 use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Models\ClassificationRule;
-use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\ShellRequest;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
-use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 
 #[Atomic]
@@ -42,21 +38,13 @@ use Generator;
 final readonly class ProveReaderHandler implements CommandHandler
 {
     /**
-     * @param  ShellRequestResolver<ShellRequest>  $request
-     * @param  RuleProposalResolver<RuleProposal>  $proposal
      * @param  ReaderRevisionResolver<ReaderRevision>  $revision
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('shellRequestId'), Lock, Load('project')]
-        private ShellRequestResolver $request,
-
-        #[Lock, Scoped(RuleProposalResolver::OF_SHELL_REQUEST, 'shellRequestId')]
-        private RuleProposalResolver $proposal,
-
-        #[Bind('readerRevisionId'), Scoped(ReaderRevisionResolver::OF_SHELL_REQUEST, 'shellRequestId')]
+        #[Bind('readerRevisionId'), Lock, Load('shellRequest')]
         private ReaderRevisionResolver $revision,
 
         #[Resolver]
@@ -78,9 +66,10 @@ final readonly class ProveReaderHandler implements CommandHandler
      */
     public function handle(ProveReaderCommand $command): Generator
     {
-        $request = $this->request->resolve();
+        $reader = $this->revision->resolve();
 
-        $reader = $this->readerForProof($request);
+        $request = $reader->shellRequest->loadMissing('project');
+
         $declaration = $this->declarationForProof($request, $reader);
         $branches = $this->check->prove($request, $reader, $declaration->payload->contracts[0], $command->runIds);
         $proof = $reader->createReaderProof($declaration, $branches, $command->actor());
@@ -116,8 +105,7 @@ final readonly class ProveReaderHandler implements CommandHandler
         ReaderProof $proof,
         ShellRule $rule,
     ): ApproveProvenReaderCommand {
-        $proposal = $this->proposal->resolve();
-        $proposal->loadMissing('project');
+        $proposal = $request->ruleProposal->loadMissing('project');
         $classification = $this->rule->forRule($proposal->project, $rule)->optional()->resolve();
         $inForce = $classification->map(self::activeRevisionOf(...))->getOrElse(0);
 
@@ -134,17 +122,18 @@ final readonly class ProveReaderHandler implements CommandHandler
         return new ApproveProvenReaderCommand($request->id, $readerId, $proofId, $approval);
     }
 
-    private function readerForProof(ShellRequest $request): ReaderRevision
+    /**
+     * The declaration the reader proves, once the request awaits its proof.
+     *
+     * @throws ReaderProofFailed
+     * @throws ReaderProposalRefused
+     */
+    private function declarationForProof(ShellRequest $request, ReaderRevision $reader): RuleProposalRevision
     {
         if (! $request->awaitsProof()) {
             throw ReaderProofFailed::notAwaiting($request->next_step->command);
         }
 
-        return $this->revision->resolve();
-    }
-
-    private function declarationForProof(ShellRequest $request, ReaderRevision $reader): RuleProposalRevision
-    {
         $declarationRevision = $reader->declaration_revision;
 
         $noContract = ReaderProposalRefused::noContract($request->id, $declarationRevision);

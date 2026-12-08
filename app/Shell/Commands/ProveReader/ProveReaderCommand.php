@@ -25,7 +25,6 @@ final readonly class ProveReaderCommand extends ShellCommand
      * @param  list<string>  $runIds
      */
     public function __construct(
-        public string $shellRequestId,
         public string $readerRevisionId,
         public array $runIds,
     ) {}

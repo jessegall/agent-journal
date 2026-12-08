@@ -35,6 +35,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -472,6 +473,16 @@ final class ShellRequest extends JournalModel implements ProjectOwned, RootModel
     public function readerRevisions(): HasMany
     {
         return $this->hasMany(ReaderRevision::class, 'shell_request_id');
+    }
+
+    /**
+     * The rule proposal that answers the request: an author proposes one per request.
+     *
+     * @return HasOne<RuleProposal, $this>
+     */
+    public function ruleProposal(): HasOne
+    {
+        return $this->hasOne(RuleProposal::class, 'shell_request_id');
     }
 
     /**

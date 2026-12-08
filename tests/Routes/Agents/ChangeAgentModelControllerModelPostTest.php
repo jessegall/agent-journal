@@ -26,7 +26,6 @@ final class ChangeAgentModelControllerModelPostTest extends GuardedRouteEntryTes
             ->parameters(['agent' => $agent->id])
             ->payload(['sessionId' => $sessionId, 'model' => 'opus'])
             ->expects(ChangeAgentRunSettingsCommand::class, [
-                'agentId' => $agent->id,
                 'sessionId' => $sessionId,
                 'model' => 'opus',
             ]);

@@ -34,10 +34,9 @@ final class ChangeAgentEffortRequest extends FormRequest
         ];
     }
 
-    public function command(string $agentId): ChangeAgentRunSettingsCommand
+    public function command(): ChangeAgentRunSettingsCommand
     {
         return new ChangeAgentRunSettingsCommand(
-            $agentId,
             $this->string('sessionId')->lower()->toString(),
             null,
             $this->string('effort')->toString(),

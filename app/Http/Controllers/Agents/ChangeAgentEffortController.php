@@ -19,11 +19,10 @@ final readonly class ChangeAgentEffortController
     #[DispatchesCommand(ChangeAgentRunSettingsCommand::class)]
     public function __invoke(
         ChangeAgentEffortRequest $request,
-        string $agent,
         CommandBus $commands,
         PageActionResponder $responses,
     ): RedirectResponse {
-        $commands->run($request->command($agent));
+        $commands->run($request->command());
 
         return $responses->back();
     }

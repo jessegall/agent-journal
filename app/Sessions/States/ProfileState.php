@@ -241,7 +241,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
      */
     private function finalChecks(HookIdentity $stop, StartPolicy $policy): array
     {
-        $open = new OpenStopCheckCommand($this->agentId, $this->sessionId, $stop->hookId);
+        $open = new OpenStopCheckCommand($this->sessionId, $stop->hookId);
 
         if ($policy->stopConditions->isEmpty()) {
             return [$open];
@@ -267,7 +267,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
             ],
             StopCheckStatus::Passed => [
                 $this->passed(),
-                new CertifyStopCheckCommand($this->agentId, $this->sessionId, $stop->hookId),
+                new CertifyStopCheckCommand($this->sessionId, $stop->hookId),
             ],
             StopCheckStatus::Failed => $this->refuseOrHold($attempt, $stopOutcome->failureSummary()),
             StopCheckStatus::Unresolved => [

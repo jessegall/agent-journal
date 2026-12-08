@@ -72,7 +72,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
         $session = $this->changeableSession();
 
         if ($this->isSessionModelChange($session, $options)) {
-            yield new ChangeAgentRunSettingsCommand($session->agent_id, $session->id, $command->model);
+            yield new ChangeAgentRunSettingsCommand($session->id, $command->model);
 
             return;
         }

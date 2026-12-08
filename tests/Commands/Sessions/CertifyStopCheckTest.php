@@ -58,8 +58,8 @@ final class CertifyStopCheckTest extends TestCase
     private function passedCheck(string $stopId): void
     {
         $session = $this->journal->sessionCalled('Writer');
-        $policy = AgentSessionResolver::one($session->id)->resolve()->frozen_policy->get();
-        StopCheck::create($this->stop($stopId), $policy);
+        $record = AgentSessionResolver::one($session->id)->resolve();
+        StopCheck::create($record, $stopId, $record->frozen_policy->get());
         $check = StopCheckResolver::forStop($this->stop($stopId))->one()->resolve();
         $check->settle(StopCheckStatus::Passed, 'submission', '');
     }
@@ -68,13 +68,13 @@ final class CertifyStopCheckTest extends TestCase
     {
         $session = $this->journal->sessionCalled('Writer');
 
-        return new CertifyStopCheckCommand($session->agent_id, $session->id, $stopId);
+        return new CertifyStopCheckCommand($session->id, $stopId);
     }
 
     private function stop(string $stopId): StopIdentity
     {
         $session = $this->journal->sessionCalled('Writer');
 
-        return new StopIdentity($session->agent_id, $session->id, $stopId);
+        return new StopIdentity($session->id, $stopId);
     }
 }

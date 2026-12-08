@@ -26,7 +26,6 @@ final class ChangeAgentEffortControllerEffortPostTest extends GuardedRouteEntryT
             ->parameters(['agent' => $agent->id])
             ->payload(['sessionId' => $sessionId, 'effort' => 'high'])
             ->expects(ChangeAgentRunSettingsCommand::class, [
-                'agentId' => $agent->id,
                 'sessionId' => $sessionId,
                 'effort' => 'high',
             ]);

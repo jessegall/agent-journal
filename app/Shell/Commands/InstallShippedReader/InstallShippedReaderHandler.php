@@ -76,7 +76,7 @@ final readonly class InstallShippedReaderHandler implements CommandHandler
         $revision = yield from Child::result(
             new ProposeReaderCommand($request->id, declarationRevision: 1, definition: $reader->reader),
         );
-        $proof = yield from Child::result(new ProveReaderCommand($request->id, $revision->id, $runs));
+        $proof = yield from Child::result(new ProveReaderCommand($revision->id, $runs));
 
         if (($approval = $this->approvalFor($request, $revision, $proof)) !== null) {
             yield $approval;

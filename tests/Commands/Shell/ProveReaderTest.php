@@ -87,7 +87,7 @@ final class ProveReaderTest extends TestCase
 
         $proofId = $this->journal->runAsStart(
             $this->start,
-            new ProveReaderCommand($this->requestId, $reader, [$passed, $results]),
+            new ProveReaderCommand($reader, [$passed, $results]),
         )->get()->id;
 
         $proof = ReaderProof::query()->findOrFail($proofId);
@@ -123,7 +123,7 @@ final class ProveReaderTest extends TestCase
 
         $this->journal->runAsStart(
             $this->start,
-            new ProveReaderCommand($this->requestId, $this->reader(), [$passed, $results]),
+            new ProveReaderCommand($this->reader(), [$passed, $results]),
         );
 
         $this->assertSame(
@@ -141,7 +141,7 @@ final class ProveReaderTest extends TestCase
         $results = $this->sample(1, self::RESULTS_OUTPUT, isRead: true);
         $this->journal->runAsStart(
             $this->start,
-            new ProveReaderCommand($this->requestId, $this->reader(), [$passed, $results]),
+            new ProveReaderCommand($this->reader(), [$passed, $results]),
         );
 
         $changed = ReaderRevision::query()->findOrFail($this->reader());
@@ -176,7 +176,7 @@ final class ProveReaderTest extends TestCase
         try {
             $this->journal->runAsStart(
                 $this->start,
-                new ProveReaderCommand($this->requestId, $reader, $runs),
+                new ProveReaderCommand($reader, $runs),
             );
         } catch (ReaderProofFailed $refusal) {
             return $refusal;

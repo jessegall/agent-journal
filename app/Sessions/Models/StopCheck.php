@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Models;
 
+use App\Agents\Models\AgentSession;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\AgentSessionScope;
@@ -80,12 +81,12 @@ final class StopCheck extends JournalModel implements RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * Opens the attempt of the stop under the session's policy. The caller has asked that the stop has none yet.
+     * Opens the attempt of the session's stop under its policy. The caller has asked that the stop has none yet.
      */
-    public static function create(StopIdentity $stop, StartPolicy $policy): self
+    public static function create(AgentSession $session, string $stopId, StartPolicy $policy): self
     {
         $attempt = new self();
-        $attempt->prepare($stop, $policy);
+        $attempt->prepare($session, $stopId, $policy);
         $attempt->saveAndAssert();
         $attempt->raise(new StopCheckOpened($attempt->id, $attempt->session_id));
 
@@ -180,11 +181,11 @@ final class StopCheck extends JournalModel implements RootModel
 
     // ----------[ Internals ]----------
 
-    private function prepare(StopIdentity $stop, StartPolicy $policy): void
+    private function prepare(AgentSession $session, string $stopId, StartPolicy $policy): void
     {
-        $this->agent_id = $stop->agentId;
-        $this->session_id = $stop->sessionId;
-        $this->stop_id = $stop->stopId;
+        $this->agent_id = $session->agent_id;
+        $this->session_id = $session->id;
+        $this->stop_id = $stopId;
         $this->policy_digest = $policy->digest();
         $this->workspace_generation = self::FIRST_GENERATION;
         $this->condition_hashes = $policy->stopConditions->definitionHashes();

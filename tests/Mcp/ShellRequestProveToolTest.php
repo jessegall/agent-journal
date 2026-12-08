@@ -25,14 +25,13 @@ final class ShellRequestProveToolTest extends McpToolEntryTestCase
     protected function arrange(TestJournal $journal): ToolCall
     {
         $start = $journal->owner()->signedStart('Runner');
-        $request = $this->heldRequest($journal, $start);
+        $this->heldRequest($journal, $start);
         $run = strtolower((string) Str::ulid());
 
         return ToolCall::by($start)
-            ->arguments(['request' => $request, 'reader_revision' => 'reader-1', 'runs' => [$run], 'request_key' => 'prove-1'])
+            ->arguments(['reader_revision' => 'reader-1', 'runs' => [$run], 'request_key' => 'prove-1'])
             ->reply(ProveReaderCommand::class, new RecordIdentity('core.processes.reader-proof', (string) Str::ulid()))
             ->expects(ProveReaderCommand::class, [
-                'shellRequestId' => $request,
                 'readerRevisionId' => 'reader-1',
                 'runIds' => [$run],
             ]);

@@ -25,7 +25,7 @@ final class OfferTurnWorkTest extends TestCase
         $session = $this->journal->owner()->idleAgent('Chat')->startSession('Chat', 'Chat', 'terminal-claude')->sessionOf('Chat');
         $request = TurnRequest::forSession($session, 'Fix the build.', []);
         $this->journal->asOwner(new OpenObservedTurnCommand($request));
-        $offer = new OfferTurnWorkCommand($session->agent_id, $session->id, $request->id, ['message:1', 'message:2']);
+        $offer = new OfferTurnWorkCommand($session->id, $request->id, ['message:1', 'message:2']);
 
         $this->journal->asOwner($offer);
         $this->journal->asOwner($offer);

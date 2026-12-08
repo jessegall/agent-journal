@@ -161,7 +161,7 @@ trait RunsAcmeRequests
         $reader = $this->reader();
         $proof = $this->journal->runAsStart(
             $this->start,
-            new ProveReaderCommand($this->requestId, $reader, [$passed, $results]),
+            new ProveReaderCommand($reader, [$passed, $results]),
         )->get()->id;
         $approval = new OwnerApproval(1, 0, [new ReaderApproval($reader, $proof)], 'proven');
 

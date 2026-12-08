@@ -7,7 +7,6 @@ namespace App\Agents\Commands\DeliverClosingWords;
 use App\Agents\AgentCommand;
 use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\ReadsOneSnapshot;
-use App\Bus\Contracts\AgentStackCommand;
 use App\States\Data\StackTarget;
 
 /**
@@ -16,14 +15,9 @@ use App\States\Data\StackTarget;
  *
  * @extends AgentCommand<null>
  */
-#[HandledBy(DeliverClosingWordsHandler::class)]
 #[ReadsOneSnapshot]
-final readonly class DeliverClosingWordsCommand extends AgentCommand implements AgentStackCommand
+#[HandledBy(DeliverClosingWordsHandler::class)]
+final readonly class DeliverClosingWordsCommand extends AgentCommand
 {
     public function __construct(public StackTarget $stack, public string $closingWords) {}
-
-    public function target(): StackTarget
-    {
-        return $this->stack;
-    }
 }

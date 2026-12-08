@@ -178,7 +178,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
         }
 
         if (! $this->hasPendingActions()) {
-            yield new CloseTerminalTurnCommand($this->agentId, $this->sessionId, $this->claimed->turnId());
+            yield new CloseTerminalTurnCommand($this->sessionId, $this->claimed->turnId());
             yield StateReplyDecision::delegate();
 
             return;
@@ -399,7 +399,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
     {
         $originKeys = array_keys($offered);
 
-        return new OfferTurnWorkCommand($this->agentId, $this->sessionId, $turnId, $originKeys);
+        return new OfferTurnWorkCommand($this->sessionId, $turnId, $originKeys);
     }
 
     private function clearClaim(): void

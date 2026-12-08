@@ -52,13 +52,13 @@ final class OpenStopCheckTest extends TestCase
     {
         $session = $this->journal->sessionCalled('Writer');
 
-        return new OpenStopCheckCommand($session->agent_id, $session->id, self::STOP);
+        return new OpenStopCheckCommand($session->id, self::STOP);
     }
 
     private function stop(): StopIdentity
     {
         $session = $this->journal->sessionCalled('Writer');
 
-        return new StopIdentity($session->agent_id, $session->id, self::STOP);
+        return new StopIdentity($session->id, self::STOP);
     }
 }

@@ -2689,10 +2689,6 @@
                             "maxLength": 64,
                             "type": "string"
                         },
-                        "request": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
                         "request_key": {
                             "maxLength": 128,
                             "type": "string"
@@ -2708,7 +2704,6 @@
                         }
                     },
                     "required": [
-                        "request",
                         "reader_revision",
                         "runs",
                         "request_key"
@@ -6117,10 +6112,6 @@
                             "maxLength": 64,
                             "type": "string"
                         },
-                        "request": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
                         "request_key": {
                             "maxLength": 128,
                             "type": "string"
@@ -6136,7 +6127,6 @@
                         }
                     },
                     "required": [
-                        "request",
                         "reader_revision",
                         "runs",
                         "request_key"
@@ -9792,10 +9782,6 @@
                             "maxLength": 64,
                             "type": "string"
                         },
-                        "request": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
                         "request_key": {
                             "maxLength": 128,
                             "type": "string"
@@ -9811,7 +9797,6 @@
                         }
                     },
                     "required": [
-                        "request",
                         "reader_revision",
                         "runs",
                         "request_key"
