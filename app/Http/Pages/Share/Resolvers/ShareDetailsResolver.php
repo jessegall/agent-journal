@@ -43,6 +43,6 @@ final class ShareDetailsResolver extends PageDataResolver
             return null;
         }
 
-        return ShareGatewayConfigurationResolver::gatewayKeyFor($share->share_gateway_configuration_id)->resolve();
+        return ShareGatewayConfigurationResolver::one($share->share_gateway_configuration_id)->resolve()->gateway_key;
     }
 }

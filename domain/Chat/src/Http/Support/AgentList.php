@@ -21,7 +21,7 @@ use Domain\Chat\Data\AgentPageData;
 use Domain\Chat\Dtos\Support\ChatAgent;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\ChatMessage;
-use Domain\Chat\Resolvers\ChatResolver;
+use Domain\Chat\Resolvers\QuestionChatResolver;
 use Domain\Chat\Support\AgentChatSummary;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Chat\Support\ViewerChatResolver;
@@ -409,7 +409,7 @@ final readonly class AgentList
      */
     private static function newestQuestionIds(array $inboxIds): array
     {
-        $chats = ChatResolver::withQuestionEntries($inboxIds)->many()->resolve();
+        $chats = QuestionChatResolver::among($inboxIds)->resolve();
         $questions = $chats->flatMap(static fn (Chat $chat) => $chat->chatMessages)->sortByDesc('created_at');
 
         $questionIds = $questions->take(self::QUESTIONS_READ)->pluck('source_id')->map(strval(...));

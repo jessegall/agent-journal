@@ -7,7 +7,7 @@ namespace App\Sharing\Support;
 use App\Bus\Contracts\Command;
 use App\Bus\JournalCommandDispatcher;
 use App\Bus\Transaction;
-use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
+use App\Resolvers\Sharing\RunGatewayConfigurationResolver;
 use App\Sharing\Commands\ClaimGatewayOperation\ClaimGatewayOperationCommand;
 use App\Sharing\Commands\ExpireShares\ExpireSharesCommand;
 use App\Sharing\Commands\PruneShareAudit\PruneShareAuditCommand;
@@ -148,7 +148,7 @@ final class SharingSupervisor
      */
     public function stopAll(): void
     {
-        $configurations = ShareGatewayConfigurationResolver::withOpenEndpointsOf($this->runId)->many()->resolve();
+        $configurations = RunGatewayConfigurationResolver::ofRun($this->runId)->resolve();
 
         foreach ($configurations as $configuration) {
             $gateway = $this->gateways->get($configuration->gateway_key);
@@ -163,7 +163,7 @@ final class SharingSupervisor
      */
     private function openEndpoints(): Collection
     {
-        $configurations = ShareGatewayConfigurationResolver::withOpenEndpointsOf($this->runId)->many()->resolve();
+        $configurations = RunGatewayConfigurationResolver::ofRun($this->runId)->resolve();
 
         return $configurations->flatMap(fn (ShareGatewayConfiguration $configuration) => $configuration->openEndpointsOf($this->runId));
     }

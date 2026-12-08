@@ -67,16 +67,6 @@ class ShareGatewayConfigurationResolver extends ModelResolver
     }
 
     /**
-     * The configurations with an open endpoint the run started, with their running endpoints.
-     *
-     * @return ScopedRecordSelection<ShareGatewayConfiguration>
-     */
-    public static function withOpenEndpointsOf(string $runId): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->withOpenEndpointsOf($runId)->with('runningEndpoints'));
-    }
-
-    /**
      * The configurations with a running endpoint another run started, with their running endpoints.
      *
      * @return ScopedRecordSelection<ShareGatewayConfiguration>
@@ -141,23 +131,5 @@ class ShareGatewayConfigurationResolver extends ModelResolver
         $gatewayKeys = $query->whereKey($ids)->pluck('gateway_key', 'id')->all();
 
         return array_map(strval(...), $gatewayKeys);
-    }
-
-    /**
-     * The key of the gateway this configuration uses.
-     *
-     * @return ShareGatewayConfigurationResolver<string>
-     */
-    public static function gatewayKeyFor(string $configurationId): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readGatewayKeyFor($query, $configurationId));
-    }
-
-    /**
-     * @param  JournalBuilder<ShareGatewayConfiguration>  $query
-     */
-    private static function readGatewayKeyFor(JournalBuilder $query, string $configurationId): string
-    {
-        return $query->findOrFail($configurationId)->gateway_key;
     }
 }

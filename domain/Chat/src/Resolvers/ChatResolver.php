@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Resolvers;
 
-use App\Models\Support\JournalBuilder;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Resolvers\Scopes\ChatResolverScopes;
@@ -65,17 +63,6 @@ class ChatResolver extends ModelResolver
     public static function collection(string ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
-
-    /**
-     * These chats with their question entries.
-     *
-     * @param  list<string>  $ids
-     * @return ScopedRecordSelection<Chat>
-     */
-    public static function withQuestionEntries(array $ids): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->withQuestionEntries($ids));
     }
 
     /**
