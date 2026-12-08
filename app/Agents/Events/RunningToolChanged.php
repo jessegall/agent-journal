@@ -19,4 +19,12 @@ final readonly class RunningToolChanged implements HookEvent
         public bool $isRunning,
         public string $changedAt,
     ) {}
+
+    /**
+     * The agent whose activity line changed.
+     */
+    public function agent(): ActorReference
+    {
+        return ActorReference::forAgent($this->agentId);
+    }
 }

@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace App\Sessions\Listeners;
 
 use App\Access\Models\User;
-use App\Actors\ActorReference;
 use App\Agents\Events\RunningToolChanged;
 use App\Bus\Contracts\Events\Listener;
 use App\Http\Data\RunningCommandData;
 use App\Http\Events\RunningCommandChanged;
 use App\Inboxes\Models\Inbox;
-use App\Resolvers\Inboxes\ActorInboxResolver;
+use App\Resolvers\Inboxes\InboxResolver;
+use App\Support\Resolver\Attributes\Load;
+use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Scoped;
 use Generator;
+use Illuminate\Support\Collection;
 
 /**
  * Sends each change of an agent's activity line to the users who share an inbox with the agent, one message per user
@@ -20,9 +23,21 @@ use Generator;
  */
 final readonly class BroadcastRunningCommand implements Listener
 {
+    /**
+     * @param  InboxResolver<Collection<int, Inbox>>  $inboxes
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Many, Load('activeMembers'), Scoped(InboxResolver::ATTACHED_TO, 'agent')]
+        private InboxResolver $inboxes,
+
+    ) {}
+
     public function handle(RunningToolChanged $change): Generator
     {
-        $userIds = $this->watchingUserIds($change);
+        $userIds = $this->watchingUserIds();
 
         if (! $this->hasUserIds($userIds)) {
             return;
@@ -38,10 +53,9 @@ final readonly class BroadcastRunningCommand implements Listener
      *
      * @return list<string>
      */
-    private function watchingUserIds(RunningToolChanged $change): array
+    private function watchingUserIds(): array
     {
-        $agent = ActorReference::forAgent($change->agentId);
-        $inboxes = ActorInboxResolver::of($agent)->resolve();
+        $inboxes = $this->inboxes->resolve();
         $users = $inboxes->flatMap(static fn (Inbox $inbox) => $inbox->activeActorsOfType(User::class));
         $byId = [];
 
