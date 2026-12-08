@@ -8,15 +8,11 @@ use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Models\SignInAttempt;
 use App\Drivers\DriverKey;
 use App\Models\Support\JournalBuilder;
+use App\Resolvers\Accounts\Concerns\SignInAttemptResolverIdeSupport;
 use App\Resolvers\Accounts\Scopes\SignInAttemptResolverScopes;
-use App\Support\Resolver\Delegates\CollectionResolver;
-use App\Support\Resolver\Delegates\OneResolver;
-use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The SignInAttempt records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -28,46 +24,8 @@ use PhpOption\Option;
  */
 class SignInAttemptResolver extends ModelResolver
 {
+    use SignInAttemptResolverIdeSupport;
     use SignInAttemptResolverScopes;
-
-    /**
-     * @return class-string<SignInAttempt>
-     */
-    public static function modelClass(): string
-    {
-        return SignInAttempt::class;
-    }
-
-    /**
-     * The SignInAttempt of the id; a missing one is refused by name.
-     *
-     * @return SignInAttemptResolver<SignInAttempt>
-     */
-    public static function one(string $id): self
-    {
-        return self::delegateTo(OneResolver::byId($id));
-    }
-
-    /**
-     * The SignInAttempt of the id, or none.
-     *
-     * @return SignInAttemptResolver<Option<SignInAttempt>>
-     */
-    public static function option(string $id): self
-    {
-        return self::delegateTo(OptionResolver::byId($id));
-    }
-
-    /**
-     * Every SignInAttempt of the ids, in key order; a missing one is refused by name.
-     *
-     * @param  string|iterable<mixed>  ...$ids  ids one by one, in lists or in nested lists
-     * @return SignInAttemptResolver<Collection<int, SignInAttempt>>
-     */
-    public static function collection(string|iterable ...$ids): self
-    {
-        return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
 
     /**
      * The sign-in of the driver by the method, for the account or a new one, that still runs; none when there is none.

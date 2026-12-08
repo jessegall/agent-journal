@@ -6,18 +6,14 @@ namespace App\Resolvers\Sharing;
 
 use App\Models\Support\JournalBuilder;
 use App\Resolvers\Exceptions\ShareUnavailable;
+use App\Resolvers\Sharing\Concerns\ShareResolverIdeSupport;
 use App\Resolvers\Sharing\Scopes\ShareResolverScopes;
 use App\Sharing\Exceptions\ShareProposalUnavailable;
 use App\Sharing\Models\Share;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Delegates\CollectionResolver;
-use App\Support\Resolver\Delegates\OneResolver;
-use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Exception;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The Share records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -29,46 +25,8 @@ use PhpOption\Option;
  */
 class ShareResolver extends ModelResolver
 {
+    use ShareResolverIdeSupport;
     use ShareResolverScopes;
-
-    /**
-     * @return class-string<Share>
-     */
-    public static function modelClass(): string
-    {
-        return Share::class;
-    }
-
-    /**
-     * The Share of the id; a missing one is refused by name.
-     *
-     * @return ShareResolver<Share>
-     */
-    public static function one(string $id): self
-    {
-        return self::delegateTo(OneResolver::byId($id));
-    }
-
-    /**
-     * The Share of the id, or none.
-     *
-     * @return ShareResolver<Option<Share>>
-     */
-    public static function option(string $id): self
-    {
-        return self::delegateTo(OptionResolver::byId($id));
-    }
-
-    /**
-     * Every Share of the ids, in key order; a missing one is refused by name.
-     *
-     * @param  string|iterable<mixed>  ...$ids  ids one by one, in lists or in nested lists
-     * @return ShareResolver<Collection<int, Share>>
-     */
-    public static function collection(string|iterable ...$ids): self
-    {
-        return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
 
     /**
      * Whether a live share approves a member that targets the record.

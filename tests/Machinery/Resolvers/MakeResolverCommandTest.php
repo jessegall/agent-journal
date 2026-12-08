@@ -29,6 +29,8 @@ final class MakeResolverCommandTest extends TestCase
 
     private const string CLASS_OPENING = "class ActivityEntryResolver extends ModelResolver\n{\n";
 
+    private const string WRITTEN_IDE_SUPPORT = 'app/Resolvers/Agents/Concerns/ActivityEntryResolverIdeSupport.php';
+
     private const string WRITTEN_FOLDER = 'app/Resolvers/Agents';
 
     private const string SESSION_RESOLVER = 'app/Resolvers/Agents/AgentSessionResolver.php';
@@ -40,7 +42,7 @@ final class MakeResolverCommandTest extends TestCase
     protected function tearDown(): void
     {
         $files = new Filesystem();
-        $files->delete(base_path(self::WRITTEN));
+        $files->delete([base_path(self::WRITTEN), base_path(self::WRITTEN_IDE_SUPPORT)]);
 
         $folder = base_path(self::WRITTEN_FOLDER);
 
@@ -57,6 +59,7 @@ final class MakeResolverCommandTest extends TestCase
 
         $this->assertTrue(Reflector::extendsType(self::RESOLVER, ModelResolver::class));
         $this->assertSame(ActivityEntry::class, (self::RESOLVER)::modelClass());
+        $this->assertFileExists(base_path(self::WRITTEN_IDE_SUPPORT));
     }
 
     public function test_a_second_run_is_refused_and_keeps_the_resolver_as_it_is(): void

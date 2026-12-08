@@ -6,13 +6,10 @@ namespace App\Resolvers\Projects;
 
 use App\Models\Support\JournalBuilder;
 use App\Projects\Models\Project;
+use App\Resolvers\Projects\Concerns\ProjectResolverIdeSupport;
 use App\Resolvers\Projects\Scopes\ProjectResolverScopes;
-use App\Support\Resolver\Delegates\CollectionResolver;
-use App\Support\Resolver\Delegates\OneResolver;
-use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
@@ -25,46 +22,8 @@ use PhpOption\Option;
  */
 class ProjectResolver extends ModelResolver
 {
+    use ProjectResolverIdeSupport;
     use ProjectResolverScopes;
-
-    /**
-     * @return class-string<Project>
-     */
-    public static function modelClass(): string
-    {
-        return Project::class;
-    }
-
-    /**
-     * The Project of the id; a missing one is refused by name.
-     *
-     * @return ProjectResolver<Project>
-     */
-    public static function one(string $id): self
-    {
-        return self::delegateTo(OneResolver::byId($id));
-    }
-
-    /**
-     * The Project of the id, or none.
-     *
-     * @return ProjectResolver<Option<Project>>
-     */
-    public static function option(string $id): self
-    {
-        return self::delegateTo(OptionResolver::byId($id));
-    }
-
-    /**
-     * Every Project of the ids, in key order; a missing one is refused by name.
-     *
-     * @param  string|iterable<mixed>  ...$ids  ids one by one, in lists or in nested lists
-     * @return ProjectResolver<Collection<int, Project>>
-     */
-    public static function collection(string|iterable ...$ids): self
-    {
-        return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
 
     /**
      * The project under the key; none before it is made.

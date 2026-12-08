@@ -6,17 +6,14 @@ namespace Domain\Plans\Resolvers;
 
 use App\Models\Support\JournalBuilder;
 use App\Records\Contracts\Numbered;
-use App\Support\Resolver\Delegates\CollectionResolver;
-use App\Support\Resolver\Delegates\OneResolver;
-use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Plans\Exceptions\PhaseMissing;
 use Domain\Plans\Models\Phase;
+use Domain\Plans\Resolvers\Concerns\PhaseResolverIdeSupport;
 use Domain\Plans\Resolvers\Scopes\PhaseResolverScopes;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The Phase records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -28,46 +25,8 @@ use PhpOption\Option;
  */
 class PhaseResolver extends ModelResolver
 {
+    use PhaseResolverIdeSupport;
     use PhaseResolverScopes;
-
-    /**
-     * @return class-string<Phase>
-     */
-    public static function modelClass(): string
-    {
-        return Phase::class;
-    }
-
-    /**
-     * The Phase of the id; a missing one is refused by name.
-     *
-     * @return PhaseResolver<Phase>
-     */
-    public static function one(string $id): self
-    {
-        return self::delegateTo(OneResolver::byId($id));
-    }
-
-    /**
-     * The Phase of the id, or none.
-     *
-     * @return PhaseResolver<Option<Phase>>
-     */
-    public static function option(string $id): self
-    {
-        return self::delegateTo(OptionResolver::byId($id));
-    }
-
-    /**
-     * Every Phase of the ids, in key order; a missing one is refused by name.
-     *
-     * @param  string|iterable<mixed>  ...$ids  ids one by one, in lists or in nested lists
-     * @return PhaseResolver<Collection<int, Phase>>
-     */
-    public static function collection(string|iterable ...$ids): self
-    {
-        return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
 
     protected static function missing(string $id): PhaseMissing
     {

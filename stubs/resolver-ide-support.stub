@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ namespace }}\Concerns;
+
+use {{ namespace }}\{{ model }}Resolver;
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+use {{ modelClass }};
+
+/**
+ * The reads by id of {{ model }}Resolver, typed for the editor and PHPStan: each names what resolve() gives after it.
+ */
+trait {{ model }}ResolverIdeSupport
+{
+    /**
+     * @return class-string<{{ model }}>
+     */
+    public static function modelClass(): string
+    {
+        return {{ model }}::class;
+    }
+
+    /**
+     * The {{ model }} of the id; a missing one is refused by name.
+     *
+     * @return {{ model }}Resolver<{{ model }}>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+
+    /**
+     * The {{ model }} of the id, or none.
+     *
+     * @return {{ model }}Resolver<Option<{{ model }}>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+
+    /**
+     * Every {{ model }} of the ids, in key order; a missing one is refused by name.
+     *
+     * @param  string|iterable<mixed>  ...$ids  ids one by one, in lists or in nested lists
+     * @return {{ model }}Resolver<Collection<int, {{ model }}>>
+     */
+    public static function collection(string|iterable ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
+    }
+}

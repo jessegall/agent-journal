@@ -6,14 +6,11 @@ namespace App\Resolvers\Access;
 
 use App\Access\Models\PermissionRevocation;
 use App\Models\Support\JournalBuilder;
+use App\Resolvers\Access\Concerns\PermissionRevocationResolverIdeSupport;
 use App\Resolvers\Access\Scopes\PermissionRevocationResolverScopes;
 use App\Shell\Dtos\ShellPermission;
-use App\Support\Resolver\Delegates\CollectionResolver;
-use App\Support\Resolver\Delegates\OneResolver;
-use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The PermissionRevocation records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -25,46 +22,8 @@ use PhpOption\Option;
  */
 class PermissionRevocationResolver extends ModelResolver
 {
+    use PermissionRevocationResolverIdeSupport;
     use PermissionRevocationResolverScopes;
-
-    /**
-     * @return class-string<PermissionRevocation>
-     */
-    public static function modelClass(): string
-    {
-        return PermissionRevocation::class;
-    }
-
-    /**
-     * The PermissionRevocation of the id; a missing one is refused by name.
-     *
-     * @return PermissionRevocationResolver<PermissionRevocation>
-     */
-    public static function one(string $id): self
-    {
-        return self::delegateTo(OneResolver::byId($id));
-    }
-
-    /**
-     * The PermissionRevocation of the id, or none.
-     *
-     * @return PermissionRevocationResolver<Option<PermissionRevocation>>
-     */
-    public static function option(string $id): self
-    {
-        return self::delegateTo(OptionResolver::byId($id));
-    }
-
-    /**
-     * Every PermissionRevocation of the ids, in key order; a missing one is refused by name.
-     *
-     * @param  string|iterable<mixed>  ...$ids  ids one by one, in lists or in nested lists
-     * @return PermissionRevocationResolver<Collection<int, PermissionRevocation>>
-     */
-    public static function collection(string|iterable ...$ids): self
-    {
-        return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
 
     /**
      * The permissions narrowed by every revocation of their source.

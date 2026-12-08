@@ -5,17 +5,13 @@ declare(strict_types=1);
 namespace Domain\Integrations\Resolvers;
 
 use App\Models\Support\JournalBuilder;
-use App\Support\Resolver\Delegates\CollectionResolver;
-use App\Support\Resolver\Delegates\OneResolver;
-use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Integrations\Exceptions\GithubHandoverRefused;
 use Domain\Integrations\Models\GithubHandover;
+use Domain\Integrations\Resolvers\Concerns\GithubHandoverResolverIdeSupport;
 use Domain\Integrations\Resolvers\Scopes\GithubHandoverResolverScopes;
 use Exception;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The GithubHandover records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -27,46 +23,8 @@ use PhpOption\Option;
  */
 class GithubHandoverResolver extends ModelResolver
 {
+    use GithubHandoverResolverIdeSupport;
     use GithubHandoverResolverScopes;
-
-    /**
-     * @return class-string<GithubHandover>
-     */
-    public static function modelClass(): string
-    {
-        return GithubHandover::class;
-    }
-
-    /**
-     * The GithubHandover of the id; a missing one is refused by name.
-     *
-     * @return GithubHandoverResolver<GithubHandover>
-     */
-    public static function one(string $id): self
-    {
-        return self::delegateTo(OneResolver::byId($id));
-    }
-
-    /**
-     * The GithubHandover of the id, or none.
-     *
-     * @return GithubHandoverResolver<Option<GithubHandover>>
-     */
-    public static function option(string $id): self
-    {
-        return self::delegateTo(OptionResolver::byId($id));
-    }
-
-    /**
-     * Every GithubHandover of the ids, in key order; a missing one is refused by name.
-     *
-     * @param  string|iterable<mixed>  ...$ids  ids one by one, in lists or in nested lists
-     * @return GithubHandoverResolver<Collection<int, GithubHandover>>
-     */
-    public static function collection(string|iterable ...$ids): self
-    {
-        return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
 
     /**
      * A handover is read in scope only by the code it waits on, so finding none means the code is unknown.

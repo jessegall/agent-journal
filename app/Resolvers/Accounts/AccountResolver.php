@@ -7,16 +7,12 @@ namespace App\Resolvers\Accounts;
 use App\Accounts\Eloquent\AccountOwnerScope;
 use App\Accounts\Models\Account;
 use App\Models\Support\JournalBuilder;
+use App\Resolvers\Accounts\Concerns\AccountResolverIdeSupport;
 use App\Resolvers\Accounts\Scopes\AccountResolverScopes;
-use App\Support\Resolver\Delegates\CollectionResolver;
-use App\Support\Resolver\Delegates\OneResolver;
-use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The Account records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -28,46 +24,8 @@ use PhpOption\Option;
  */
 class AccountResolver extends ModelResolver
 {
+    use AccountResolverIdeSupport;
     use AccountResolverScopes;
-
-    /**
-     * @return class-string<Account>
-     */
-    public static function modelClass(): string
-    {
-        return Account::class;
-    }
-
-    /**
-     * The Account of the id; a missing one is refused by name.
-     *
-     * @return AccountResolver<Account>
-     */
-    public static function one(string $id): self
-    {
-        return self::delegateTo(OneResolver::byId($id));
-    }
-
-    /**
-     * The Account of the id, or none.
-     *
-     * @return AccountResolver<Option<Account>>
-     */
-    public static function option(string $id): self
-    {
-        return self::delegateTo(OptionResolver::byId($id));
-    }
-
-    /**
-     * Every Account of the ids, in key order; a missing one is refused by name.
-     *
-     * @param  string|iterable<mixed>  ...$ids  ids one by one, in lists or in nested lists
-     * @return AccountResolver<Collection<int, Account>>
-     */
-    public static function collection(string|iterable ...$ids): self
-    {
-        return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
 
     /**
      * The accounts an agent starts on by default.

@@ -19,11 +19,14 @@ use PhpOption\Option;
 use PhpOption\Some;
 
 /**
- * Writes a model's target resolver from its stub, once, and then leaves it to its own makers.
+ * Writes a model's resolver and the trait of its typed reads by id from their stubs, once, and then leaves the
+ * resolver to its own scopes and narrowings.
  */
 final class MakeResolverCommand extends Command
 {
     private const string STUB = 'stubs/resolver.stub';
+
+    private const string IDE_SUPPORT_STUB = 'stubs/resolver-ide-support.stub';
 
     private const string DOMAIN_PREFIX = 'Domain\\';
 
@@ -34,23 +37,10 @@ final class MakeResolverCommand extends Command
     public function handle(FileService $files): int
     {
         $model = ltrim((string) $this->argument('model'), '\\');
+        $refusal = $this->refusalOf($files, $model);
 
-        if (! Reflector::extendsType($model, Model::class)) {
-            $this->error("{$model} is no model class.");
-
-            return self::FAILURE;
-        }
-
-        if (! Reflector::extendsType($model, RootModel::class)) {
-            $this->error("{$model} is no root model: a child is read through its root's relationships.");
-
-            return self::FAILURE;
-        }
-
-        $existing = $this->resolverOf($files, $model);
-
-        if ($existing->isDefined()) {
-            $this->error("{$model} already has its resolver {$existing->get()}.");
+        if ($refusal->isDefined()) {
+            $this->error($refusal->get());
 
             return self::FAILURE;
         }
@@ -58,6 +48,25 @@ final class MakeResolverCommand extends Command
         $this->writeResolver($files, $model);
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Why no resolver is written for the class: it is no model, no root model, or its model has a resolver already.
+     *
+     * @return Option<string>
+     */
+    private function refusalOf(FileService $files, string $model): Option
+    {
+        if (! Reflector::extendsType($model, Model::class)) {
+            return Some::create("{$model} is no model class.");
+        }
+
+        if (! Reflector::extendsType($model, RootModel::class)) {
+            return Some::create("{$model} is no root model: a child is read through its root's relationships.");
+        }
+
+        return $this->resolverOf($files, $model)
+            ->map(static fn (string $existing) => "{$model} already has its resolver {$existing}.");
     }
 
     /**
@@ -102,6 +111,7 @@ final class MakeResolverCommand extends Command
     /**
      * Whether the resolver class reads records of the model.
      *
+     * @param  class-string<ModelResolver<mixed, Model>>  $resolver
      * @param  class-string  $model
      */
     private static function reads(string $resolver, string $model): bool
@@ -110,22 +120,29 @@ final class MakeResolverCommand extends Command
     }
 
     /**
-     * Writes the model's resolver from its stub.
-     *
-     * @param  class-string  $model
+     * Writes the model's resolver and its IDE support trait from their stubs.
      */
     private function writeResolver(FileService $files, string $model): void
     {
-        $path = FilePath::in(RootFolder::Project, $this->pathOf($model));
-        $resolver = $this->fromStub($files, self::STUB, $model);
-        $files->write($path, $resolver);
-        $this->info("Wrote {$this->pathOf($model)}.");
+        $resolverPath = $this->pathOf($model);
+        $traitPath = $this->ideSupportPathOf($model);
+
+        $this->writeFromStub($files, self::STUB, $resolverPath, $model);
+        $this->writeFromStub($files, self::IDE_SUPPORT_STUB, $traitPath, $model);
+    }
+
+    /**
+     * Writes the stub, with the model's names in it, to the project file.
+     */
+    private function writeFromStub(FileService $files, string $stub, string $path, string $model): void
+    {
+        $code = $this->fromStub($files, $stub, $model);
+        $files->write(FilePath::in(RootFolder::Project, $path), $code);
+        $this->info("Wrote {$path}.");
     }
 
     /**
      * A stub with the model's names in it.
-     *
-     * @param  class-string  $model
      */
     private function fromStub(FileService $files, string $path, string $model): string
     {
@@ -169,6 +186,17 @@ final class MakeResolverCommand extends Command
         $folder = str_replace('\\', '/', Str::after($namespace, 'App\\'));
 
         return "app/{$folder}/{$file}";
+    }
+
+    /**
+     * Where the trait of the resolver's typed reads lives: the Concerns folder beside the resolver.
+     */
+    private function ideSupportPathOf(string $model): string
+    {
+        $folder = dirname($this->pathOf($model));
+        $file = class_basename($model).'ResolverIdeSupport.php';
+
+        return "{$folder}/Concerns/{$file}";
     }
 
     private function isDomainModel(string $model): bool

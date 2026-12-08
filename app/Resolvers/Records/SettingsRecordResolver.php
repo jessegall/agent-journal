@@ -6,15 +6,11 @@ namespace App\Resolvers\Records;
 
 use App\Models\Support\JournalBuilder;
 use App\Records\Models\SettingsRecord;
+use App\Resolvers\Records\Concerns\SettingsRecordResolverIdeSupport;
 use App\Resolvers\Records\Scopes\SettingsRecordResolverScopes;
-use App\Support\Resolver\Delegates\CollectionResolver;
-use App\Support\Resolver\Delegates\OneResolver;
-use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Database\Eloquent\Attributes\Table;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The SettingsRecord records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -26,46 +22,8 @@ use PhpOption\Option;
  */
 class SettingsRecordResolver extends ModelResolver
 {
+    use SettingsRecordResolverIdeSupport;
     use SettingsRecordResolverScopes;
-
-    /**
-     * @return class-string<SettingsRecord>
-     */
-    public static function modelClass(): string
-    {
-        return SettingsRecord::class;
-    }
-
-    /**
-     * The SettingsRecord of the id; a missing one is refused by name.
-     *
-     * @return SettingsRecordResolver<SettingsRecord>
-     */
-    public static function one(string $id): self
-    {
-        return self::delegateTo(OneResolver::byId($id));
-    }
-
-    /**
-     * The SettingsRecord of the id, or none.
-     *
-     * @return SettingsRecordResolver<Option<SettingsRecord>>
-     */
-    public static function option(string $id): self
-    {
-        return self::delegateTo(OptionResolver::byId($id));
-    }
-
-    /**
-     * Every SettingsRecord of the ids, in key order; a missing one is refused by name.
-     *
-     * @param  string|iterable<mixed>  ...$ids  ids one by one, in lists or in nested lists
-     * @return SettingsRecordResolver<Collection<int, SettingsRecord>>
-     */
-    public static function collection(string|iterable ...$ids): self
-    {
-        return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
 
     /**
      * Whether the settings table exists yet, which it does not while a fresh journal still migrates.

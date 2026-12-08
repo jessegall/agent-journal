@@ -6,14 +6,10 @@ namespace App\Resolvers\Access;
 
 use App\Access\Models\User;
 use App\Models\Support\JournalBuilder;
+use App\Resolvers\Access\Concerns\UserResolverIdeSupport;
 use App\Resolvers\Access\Scopes\UserResolverScopes;
-use App\Support\Resolver\Delegates\CollectionResolver;
-use App\Support\Resolver\Delegates\OneResolver;
-use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The target resolver of the journal's users; who may see a user is decided where the user is shown, never here.
@@ -24,46 +20,8 @@ use PhpOption\Option;
  */
 class UserResolver extends ModelResolver
 {
+    use UserResolverIdeSupport;
     use UserResolverScopes;
-
-    /**
-     * @return class-string<User>
-     */
-    public static function modelClass(): string
-    {
-        return User::class;
-    }
-
-    /**
-     * The User of the id; a missing one is refused by name.
-     *
-     * @return UserResolver<User>
-     */
-    public static function one(string $id): self
-    {
-        return self::delegateTo(OneResolver::byId($id));
-    }
-
-    /**
-     * The User of the id, or none.
-     *
-     * @return UserResolver<Option<User>>
-     */
-    public static function option(string $id): self
-    {
-        return self::delegateTo(OptionResolver::byId($id));
-    }
-
-    /**
-     * Every User of the ids, in key order; a missing one is refused by name.
-     *
-     * @param  string|iterable<mixed>  ...$ids  ids one by one, in lists or in nested lists
-     * @return UserResolver<Collection<int, User>>
-     */
-    public static function collection(string|iterable ...$ids): self
-    {
-        return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
 
     /**
      * The user with this email; a missing one fails the read.
@@ -97,14 +55,6 @@ class UserResolver extends ModelResolver
         }
 
         return null;
-    }
-
-    /**
-     * @param  JournalBuilder<User>  $query
-     */
-    private static function readIsEnabledUser(JournalBuilder $query, string $id): bool
-    {
-        return $query->whereKey($id)->enabled()->exists();
     }
 
     /** @phpstan-assert-if-true string $id */

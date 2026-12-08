@@ -5,16 +5,12 @@ declare(strict_types=1);
 namespace App\Resolvers\Sharing;
 
 use App\Models\Support\JournalBuilder;
+use App\Resolvers\Sharing\Concerns\ShareGatewayConfigurationResolverIdeSupport;
 use App\Resolvers\Sharing\Scopes\ShareGatewayConfigurationResolverScopes;
 use App\Sharing\Exceptions\ShareGatewayUnavailable;
 use App\Sharing\Models\ShareGatewayConfiguration;
-use App\Support\Resolver\Delegates\CollectionResolver;
-use App\Support\Resolver\Delegates\OneResolver;
-use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The ShareGatewayConfiguration records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -26,46 +22,8 @@ use PhpOption\Option;
  */
 class ShareGatewayConfigurationResolver extends ModelResolver
 {
+    use ShareGatewayConfigurationResolverIdeSupport;
     use ShareGatewayConfigurationResolverScopes;
-
-    /**
-     * @return class-string<ShareGatewayConfiguration>
-     */
-    public static function modelClass(): string
-    {
-        return ShareGatewayConfiguration::class;
-    }
-
-    /**
-     * The ShareGatewayConfiguration of the id; a missing one is refused by name.
-     *
-     * @return ShareGatewayConfigurationResolver<ShareGatewayConfiguration>
-     */
-    public static function one(string $id): self
-    {
-        return self::delegateTo(OneResolver::byId($id));
-    }
-
-    /**
-     * The ShareGatewayConfiguration of the id, or none.
-     *
-     * @return ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>>
-     */
-    public static function option(string $id): self
-    {
-        return self::delegateTo(OptionResolver::byId($id));
-    }
-
-    /**
-     * Every ShareGatewayConfiguration of the ids, in key order; a missing one is refused by name.
-     *
-     * @param  string|iterable<mixed>  ...$ids  ids one by one, in lists or in nested lists
-     * @return ShareGatewayConfigurationResolver<Collection<int, ShareGatewayConfiguration>>
-     */
-    public static function collection(string|iterable ...$ids): self
-    {
-        return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
 
     /**
      * The configurations with a running endpoint another run started, with their running endpoints.
