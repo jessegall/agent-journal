@@ -68,7 +68,8 @@ abstract class ModelResolverDelegate extends AbstractResolver
     final public static function byId(string|iterable ...$ids): static
     {
         $flatIds = Arr::flatten($ids);
-        $textIds = array_values(array_map(strval(...), $flatIds));
+        $mappedIds = array_map(strval(...), $flatIds);
+        $textIds = array_values($mappedIds);
 
         return new static($textIds, None::create());
     }
@@ -218,7 +219,9 @@ abstract class ModelResolverDelegate extends AbstractResolver
         return (string) $record->getKey();
     }
 
-    /** @phpstan-assert-if-true RefusingScope<*> $scope */
+    /**
+     * @phpstan-assert-if-true RefusingScope<*> $scope
+     */
     private function isRefusingScope(mixed $scope): bool
     {
         return $scope instanceof RefusingScope;
