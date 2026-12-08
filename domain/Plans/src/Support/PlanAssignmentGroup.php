@@ -61,7 +61,7 @@ final readonly class PlanAssignmentGroup
         $unlocked = PhaseResolver::option($root->id)->resolve()->getOrThrow(RecordUnavailable::for($root));
         $plan = PlanResolver::one($unlocked->plan_id)->locked()->resolve();
         $locked = Option::fromValue($plan->phases->find($unlocked->id));
-        $phase = $locked->getOrThrow(RecordUnavailable::for($root));
+        $phase = $locked->getOrThrow(RecordUnavailable::for($root))->load('phaseTasks');
         self::assertWithinLimit(1 + $phase->total_tasks);
 
         return AssignmentGroup::of($root, $this->tasks->records($phase->taskIds()));
