@@ -15,7 +15,6 @@ use App\Bus\RequestKey;
 use App\Inboxes\Models\Inbox;
 use App\Projects\Exceptions\CrossProjectEdge;
 use App\Records\Models\AssignmentRecord;
-use App\Resolvers\Inboxes\NamedInboxResolver;
 use App\Shell\Enums\ReceiptStatus;
 use App\Skills\Exceptions\RequestKeyConflict;
 use App\Support\Assign\AssigneeIdentity;
@@ -96,7 +95,7 @@ final class AssignTest extends TestCase
 
     public function test_a_task_given_to_the_actor_at_main_is_held_by_main_and_names_both(): void
     {
-        $main = NamedInboxResolver::withName(Inbox::MAIN)->resolve()->get();
+        $main = Inbox::query()->withName(Inbox::MAIN)->firstOrFail();
         $agent = $this->journal->idleAgent('Main', 'agent')->agentCalled('Main');
         $main->createInboxMember(ActorReference::of($agent), CarbonImmutable::now());
         $task = Task::factory()->create()->assignmentIdentity();

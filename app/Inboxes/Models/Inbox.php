@@ -74,6 +74,8 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
 
     public const string MAIN = 'main';
 
+    public const string SYSTEM = 'system';
+
     /**
      * @return array<string, string>
      */

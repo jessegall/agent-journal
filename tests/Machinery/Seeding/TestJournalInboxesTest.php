@@ -10,7 +10,6 @@ use App\Inboxes\Models\InboxMember;
 use App\Notifications\Commands\MarkNotificationsRead\MarkNotificationsReadCommand;
 use App\Notifications\Dtos\NotificationReceiptReference;
 use App\Resolvers\Inboxes\InboxResolver;
-use App\Resolvers\Inboxes\NamedInboxResolver;
 use PHPUnit\Framework\AssertionFailedError;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -85,7 +84,7 @@ final class TestJournalInboxesTest extends TestCase
     {
         $this->journal->owner()->installInboxes();
 
-        $this->assertTrue(NamedInboxResolver::withName(Inbox::MAIN)->resolve()->get()->exists);
+        $this->assertTrue(Inbox::query()->withName(Inbox::MAIN)->firstOrFail()->exists);
     }
 
     public function test_a_seated_main_agent_is_the_main_inboxs_member(): void
@@ -95,7 +94,7 @@ final class TestJournalInboxesTest extends TestCase
 
         $this->journal->assignMainAgent($agent);
 
-        $mainInboxId = NamedInboxResolver::withName(Inbox::MAIN)->resolve()->get()->id;
+        $mainInboxId = Inbox::query()->withName(Inbox::MAIN)->firstOrFail()->id;
 
         $this->assertTrue(
             InboxResolver::one($mainInboxId)->resolve()->activeMemberOf(ActorReference::of($agent))->isDefined(),
