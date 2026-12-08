@@ -240,17 +240,18 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Laravel's Gate, whose user is whoever acts in this request. It is bound first, so every policy a provider
-     * registers lands on it.
+     * Laravel's Gate, whose user is whoever acts now, read from the container of the work in hand: under Octane each
+     * request runs in a container of its own, which holds that request's actor. It is bound first, so every policy a
+     * provider registers lands on it.
      */
     private function gateOfActingActor(Application $app): Gate
     {
-        return new Gate($app, fn (): ActorReference|null => $this->actingActor($app));
+        return new Gate($app, static fn (): ActorReference|null => self::actingActor(Container::getInstance()));
     }
 
-    private function actingActor(Application $app): ActorReference|null
+    private static function actingActor(Container $container): ActorReference|null
     {
-        $actors = $app->make(CurrentActor::class);
+        $actors = $container->make(CurrentActor::class);
 
         if ($actors->hasActor()) {
             return $actors->actor();

@@ -38,6 +38,7 @@ use App\States\Engine\Engine\EngineAccess;
 use App\Support\Reflection\Contracts\TypeReflector;
 use App\Support\Reflection\Reflector;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Container\Container;
 use Illuminate\Contracts\Auth\Access\Gate as GateContract;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -153,7 +154,7 @@ class AccessServiceProvider extends ServiceProvider
      */
     private function authorityOf(Actor $caller): Option
     {
-        $actors = $this->app->make(CurrentActor::class);
+        $actors = Container::getInstance()->make(CurrentActor::class);
         $isActing = $actors->hasActor() && $actors->actor()->isSameAs(ActorReference::of($caller));
 
         if ($isActing) {
@@ -270,6 +271,6 @@ class AccessServiceProvider extends ServiceProvider
     /** @param  \PhpOption\Option<*>  $authority */
     private function hasEngineOrOwnerAccess(Option $authority): bool
     {
-        return $this->app->make(EngineAccess::class)->isGranted() || $authority->get()->isOwner();
+        return Container::getInstance()->make(EngineAccess::class)->isGranted() || $authority->get()->isOwner();
     }
 }
