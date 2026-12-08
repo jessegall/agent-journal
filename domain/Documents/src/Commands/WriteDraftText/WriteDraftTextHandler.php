@@ -26,7 +26,7 @@ final readonly class WriteDraftTextHandler extends DocumentCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('currentRevision'), Scoped(new DocumentReferenceScope('target'))]
+        #[Lock, Load('currentRevision'), Scoped(new DocumentReferenceScope('documentNumber'))]
         private DocumentResolver $document,
 
         // ----------[ Dependencies ]----------

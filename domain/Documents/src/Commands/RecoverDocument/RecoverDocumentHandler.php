@@ -23,7 +23,7 @@ final readonly class RecoverDocumentHandler extends DocumentCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('currentRevision'), Scoped(new DocumentReferenceScope('draft'))]
+        #[Lock, Load('currentRevision'), Scoped(new DocumentReferenceScope('documentNumber'))]
         private DocumentResolver $document,
 
         // ----------[ Dependencies ]----------
