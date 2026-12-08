@@ -57,7 +57,7 @@ final readonly class TaskGraphLock
         $distinct = array_unique($ids);
         $unique = array_values($distinct);
 
-        $found = TaskResolver::collection(...$unique)->resolve();
+        $found = TaskResolver::collection($unique)->resolve();
         $tasks = $found->keyBy('id')->all();
         $projectOf = array_map(self::projectIdOf(...), $tasks);
         $graphs = $this->graphKeys($projectOf);

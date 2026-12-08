@@ -71,7 +71,7 @@ final readonly class QuestionNotificationTargetQuery implements NotificationTarg
         $inboxIds = array_values($unique);
 
         $actor = $this->actors->actor();
-        $resolved = InboxResolver::collection(...$inboxIds)->resolve();
+        $resolved = InboxResolver::collection($inboxIds)->resolve();
         $inboxes = EloquentCollection::make($resolved->all());
         $inboxes->load('activeMembers');
         $attached = $inboxes->filter(static fn (Inbox $inbox) => $inbox->hasActiveMember($actor));

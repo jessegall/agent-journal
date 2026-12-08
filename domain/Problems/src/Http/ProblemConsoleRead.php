@@ -223,7 +223,7 @@ final readonly class ProblemConsoleRead
         }
 
         $inboxIds = array_values(array_unique($handedOver->pluck('inbox_id')->all()));
-        $inboxes = InboxResolver::collection(...$inboxIds)->resolve();
+        $inboxes = InboxResolver::collection($inboxIds)->resolve();
         $entries = $inboxes->flatMap(fn (Inbox $inbox) => self::readsOf($inbox, $handedOver));
 
         return $entries

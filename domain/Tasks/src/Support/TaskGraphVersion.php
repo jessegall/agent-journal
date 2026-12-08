@@ -46,7 +46,7 @@ final readonly class TaskGraphVersion
      */
     public function current(array $ids): string
     {
-        $found = TaskResolver::collection(...$ids)->resolve();
+        $found = TaskResolver::collection($ids)->resolve();
         $tasks = $found->keyBy('id')->all();
         $waits = self::waitsBetween($tasks, $ids);
 

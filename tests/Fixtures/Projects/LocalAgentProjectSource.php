@@ -25,7 +25,7 @@ final readonly class LocalAgentProjectSource implements AgentProjects
 
     public function projectsOf(array $agentIds): array
     {
-        $agents = AgentResolver::collection(...$agentIds)->resolve();
+        $agents = AgentResolver::collection($agentIds)->resolve();
         $owners = $agents->mapWithKeys(static fn (Agent $agent) => [$agent->id => $agent->projectOwner()])->all();
         $local = ProjectOwner::forProject($this->localProjectId);
 

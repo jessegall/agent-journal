@@ -79,7 +79,7 @@ final readonly class TaskAssignmentRepository implements TaskAssignmentResolverC
         $this->actors->actor();
         $requestedTaskIds = array_values(array_unique($ids));
 
-        $found = TaskResolver::collection(...$requestedTaskIds)->resolve();
+        $found = TaskResolver::collection($requestedTaskIds)->resolve();
 
         return $found->pluck('status', 'id')->all();
     }

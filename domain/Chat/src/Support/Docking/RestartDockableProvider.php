@@ -70,7 +70,7 @@ final readonly class RestartDockableProvider implements DockableProvider
     private function restartsOf(Inbox $inbox): Collection
     {
         $agentIds = array_map(static fn (ActorReference $agent) => $agent->id, $inbox->activeActorsOfType(Agent::class));
-        $agents = AgentResolver::collection(...$agentIds)->resolve();
+        $agents = AgentResolver::collection($agentIds)->resolve();
 
         return $agents->flatMap(static fn (Agent $agent) => $agent->restarts);
     }

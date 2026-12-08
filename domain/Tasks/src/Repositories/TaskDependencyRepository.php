@@ -76,7 +76,7 @@ final readonly class TaskDependencyRepository implements TaskDependencyResolverC
      */
     private static function waitsOfTasks(array $ids): Collection
     {
-        $resolved = TaskResolver::collection(...$ids)->resolve();
+        $resolved = TaskResolver::collection($ids)->resolve();
         $tasks = EloquentCollection::make($resolved->all());
         $tasks->load('waits');
 
@@ -94,7 +94,7 @@ final readonly class TaskDependencyRepository implements TaskDependencyResolverC
         $waits = self::waitsOfTasks($ids);
 
         $idsOfPrerequisites = self::prerequisiteIds($waits);
-        $found = TaskResolver::collection(...$idsOfPrerequisites)->resolve();
+        $found = TaskResolver::collection($idsOfPrerequisites)->resolve();
         $prerequisites = $found->keyBy('id')->all();
 
         $blocked = [];
@@ -167,7 +167,7 @@ final readonly class TaskDependencyRepository implements TaskDependencyResolverC
         $dependents = array_map(strval(...), $holds->pluck('dependent_task_id')->all());
         $ids = array_values([...$prerequisites, ...$dependents]);
 
-        $found = TaskResolver::collection(...$ids)->resolve();
+        $found = TaskResolver::collection($ids)->resolve();
 
         return $found->keyBy('id')->all();
     }

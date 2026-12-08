@@ -32,7 +32,7 @@ final readonly class TaskGraphQuery implements TaskGraphResolverContract
     {
         $this->visibility->requireAllVisible($ids);
 
-        $found = TaskResolver::collection(...$ids)->resolve();
+        $found = TaskResolver::collection($ids)->resolve();
         $tasks = $found->keyBy('id')->all();
 
         $waits = TaskGraphVersion::waitsBetween($tasks, $ids);

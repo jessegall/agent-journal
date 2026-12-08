@@ -257,7 +257,7 @@ final readonly class TickDelivery
     private function frameSettlementsOf(TickBatch $batch): array
     {
         $stackIds = array_values(array_unique(array_map(static fn (TickCandidate $candidate) => $candidate->stackId, $batch->candidates)));
-        $resolved = AgentStackRecordResolver::collection(...$stackIds)->resolve();
+        $resolved = AgentStackRecordResolver::collection($stackIds)->resolve();
         $stacks = EloquentCollection::make($resolved->all());
         $stacks->load('engineFrameTimes');
 

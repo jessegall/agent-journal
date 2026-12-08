@@ -28,6 +28,7 @@ use Closure;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use PhpOption\None;
 use PhpOption\Option;
@@ -189,13 +190,17 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     }
 
     /**
-     * Every record of the ids, in key order; a missing one is refused by name.
+     * Every record of the ids, in key order; a missing one is refused by name. Ids come one by one, in lists, or in
+     * lists of lists, mixed as the caller holds them.
      *
+     * @param  string|iterable<mixed>  ...$ids
      * @return ModelResolver<Collection<int, TModel>, TModel>
      */
-    public static function collection(string ...$ids): self
+    public static function collection(string|iterable ...$ids): self
     {
-        return static::delegateTo(CollectionResolver::byId(...$ids));
+        $flatIds = Arr::flatten($ids);
+
+        return static::delegateTo(CollectionResolver::byId(...$flatIds));
     }
 
     /**

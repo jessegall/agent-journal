@@ -41,9 +41,9 @@ final class ActorNameResolver extends AbstractResolver
     protected function resolveValue(): ActorNameRegistry
     {
         $userIds = $this->idsOf(User::storedType());
-        $users = UserResolver::collection(...$userIds)->resolve();
+        $users = UserResolver::collection($userIds)->resolve();
         $agentIds = $this->idsOf(Agent::storedType());
-        $named = AgentResolver::collection(...$agentIds)->resolve();
+        $named = AgentResolver::collection($agentIds)->resolve();
         $agents = VisibleAgentsResolver::forAgents($named)->resolve();
 
         return new ActorNameRegistry([

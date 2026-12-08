@@ -107,7 +107,7 @@ final readonly class ApplyTaskDependenciesHandler extends TaskCommandHandler
         $actor = $command->actor();
         $batchId = (string) str()->ulid();
 
-        $this->removeDependencies($removed, $actor, $batchId);
+        $this->removeDependencies($removed, $locked, $actor, $batchId);
 
         $this->addDependencies($command, $locked, $actor, $batchId);
     }
@@ -121,12 +121,17 @@ final readonly class ApplyTaskDependenciesHandler extends TaskCommandHandler
         }
     }
 
-    /** @param list<TaskDependency> $removed */
-    private function removeDependencies(array $removed, ActorReference $actor, string $batchId): void
+    /**
+     * @param  list<TaskDependency>  $removed
+     * @param  array<string, Task>  $locked
+     */
+    private function removeDependencies(array $removed, array $locked, ActorReference $actor, string $batchId): void
     {
         foreach ($removed as $wait) {
+            $dependent = $locked[$wait->dependent_task_id];
+
             $wait->createTaskDependencyHistory(TaskDependencyChange::Removed, $actor, null, $batchId);
-            $wait->remove();
+            $dependent->deleteTaskDependency($wait->id);
         }
     }
 

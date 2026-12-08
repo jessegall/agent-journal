@@ -65,7 +65,7 @@ final readonly class RequestProjectRemovalHandler implements CommandHandler
         $blocking = $request->blockingAgentIds();
 
         if ($this->hasBlockingRecords($blocking)) {
-            $agents = AgentResolver::collection(...$blocking)->resolve()->sortBy('id');
+            $agents = AgentResolver::collection($blocking)->resolve()->sortBy('id');
             $names = [];
 
             foreach ($agents as $agent) {

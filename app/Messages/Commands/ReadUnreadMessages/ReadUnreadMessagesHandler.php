@@ -61,7 +61,7 @@ final readonly class ReadUnreadMessagesHandler implements CommandHandler
     private function lockedInboxesOf(Collection $unread): SupportCollection
     {
         $inboxIds = $unread->pluck('inbox_id')->unique()->sort()->values()->all();
-        $inboxes = InboxResolver::collection(...$inboxIds)->locked()->resolve();
+        $inboxes = InboxResolver::collection($inboxIds)->locked()->resolve();
 
         return $inboxes->keyBy('id');
     }

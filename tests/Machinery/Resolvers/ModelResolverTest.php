@@ -37,6 +37,15 @@ final class ModelResolverTest extends TestCase
         $this->assertSame([$first->id, $second->id], $users->pluck('id')->all());
     }
 
+    public function test_ids_given_in_nested_lists_read_the_same_records_as_ids_given_one_by_one(): void
+    {
+        [$first, $second] = $this->usersInKeyOrder();
+
+        $users = UserResolver::collection([$second->id, [$first->id]], $first->id)->resolve();
+
+        $this->assertSame([$first->id, $second->id], $users->pluck('id')->all());
+    }
+
     public function test_the_first_missing_of_many_ids_is_refused_with_its_id_in_lower_case(): void
     {
         [$first] = $this->usersInKeyOrder();

@@ -69,7 +69,7 @@ final readonly class InboxAssigneeProvider implements AssigneeProvider
         $uniqueIds = array_unique($inboxIds);
         $ids = array_values($uniqueIds);
 
-        $inboxes = InboxResolver::collection(...$ids)->locked()->resolve();
+        $inboxes = InboxResolver::collection($ids)->locked()->resolve();
         $named = $inboxes->filter(static fn (Inbox $inbox) => $inbox->isNamed())->sortBy('created_at');
 
         return [...$named->map(fn (Inbox $inbox) => self::nameOf($inbox))];

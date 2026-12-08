@@ -118,7 +118,7 @@ final readonly class PhaseAssignmentProvider implements AssignableProvider
     {
         $taskGroups = array_fill_keys($ids, []);
 
-        foreach (EloquentCollection::make(PhaseResolver::collection(...$ids)->resolve()->all())->load('phaseTasks') as $phase) {
+        foreach (EloquentCollection::make(PhaseResolver::collection($ids)->resolve()->all())->load('phaseTasks') as $phase) {
             $taskGroups[$phase->id] = $phase->taskIds();
         }
 

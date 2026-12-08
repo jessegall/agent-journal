@@ -81,7 +81,7 @@ final readonly class TaskDependencyGuard
      */
     private static function prerequisiteIdsOf(array $ids): array
     {
-        $resolved = TaskResolver::collection(...$ids)->resolve();
+        $resolved = TaskResolver::collection($ids)->resolve();
         $tasks = EloquentCollection::make($resolved->all());
         $tasks->load('waits');
 

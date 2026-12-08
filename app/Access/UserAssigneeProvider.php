@@ -75,7 +75,7 @@ final readonly class UserAssigneeProvider implements AssigneeProvider
         $uniqueIds = array_unique($userIds);
         $ids = array_values($uniqueIds);
 
-        $users = UserResolver::collection(...$ids)->resolve();
+        $users = UserResolver::collection($ids)->resolve();
 
         return [...$users->map(fn (User $user) => self::nameOf($user))];
     }

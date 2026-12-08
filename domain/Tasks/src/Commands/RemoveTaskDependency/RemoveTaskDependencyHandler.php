@@ -27,6 +27,6 @@ final readonly class RemoveTaskDependencyHandler extends TaskCommandHandler
         $actor = $command->actor();
 
         $wait->createTaskDependencyHistory(TaskDependencyChange::Removed, $actor, null, null);
-        $wait->remove();
+        $dependent->deleteTaskDependency($wait->id);
     }
 }

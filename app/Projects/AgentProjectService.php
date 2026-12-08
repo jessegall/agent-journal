@@ -21,7 +21,7 @@ final readonly class AgentProjectService implements AgentProjectServiceContract
 
     public function projectsOf(array $ids): array
     {
-        $agents = AgentResolver::collection(...$ids)->resolve();
+        $agents = AgentResolver::collection($ids)->resolve();
 
         return $agents->mapWithKeys(static fn (Agent $agent) => [$agent->id => $agent->projectOwner()])->all();
     }
