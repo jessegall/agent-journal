@@ -302,6 +302,21 @@ final class RuleProposal extends JournalModel implements ProjectOwned, RootModel
     }
 
     /**
+     * The proposal this author's request made in the project.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function requestedInProject(
+        Builder $query,
+        string $projectId,
+        ActorReference $author,
+        string $requestId,
+    ): void {
+        $query->inProject($projectId)->requestedBy($author, $requestId);
+    }
+
+    /**
      * The rows of the given command request.
      *
      * @param  Builder<self>  $query

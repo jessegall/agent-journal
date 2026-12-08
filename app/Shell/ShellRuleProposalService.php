@@ -6,28 +6,18 @@ namespace App\Shell;
 
 use App\Actors\ActorReference;
 use App\Projects\Models\Project;
-use App\Resolvers\Shell\RuleProposalResolver;
+use App\Resolvers\Shell\RequestedProposalResolver;
 use App\Shell\Dtos\ProposedRule;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\ShellRequest;
-use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Opens rule proposals and adds their revisions: each revision is its own row, and the proposal then makes it current.
  */
 final readonly class ShellRuleProposalService
 {
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private RuleProposalResolver $proposal,
-
-    ) {}
-
     /**
      * The proposal of the author's request id: the one it opened before when it proposed the same payload, otherwise
      * a new one with its first revision.
@@ -41,7 +31,7 @@ final readonly class ShellRuleProposalService
         ProposedRule $proposed,
         ShellRequest|null $replies = null,
     ): RuleProposal {
-        $existingProposal = $this->proposal->requestedBy($project, $author, $requestId)->optional()->resolve();
+        $existingProposal = RequestedProposalResolver::of($project, $author, $requestId)->resolve();
         $existingProposal->forAll(fn (RuleProposal $proposal) => $proposal->assertSameRequest($proposed));
         $proposal = $existingProposal->getOrCall(fn (): RuleProposal => $project->createRuleProposal($author, $requestId, $proposed, $replies));
 

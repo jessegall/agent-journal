@@ -369,6 +369,17 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
     }
 
     /**
+     * The forwarding inboxes the actor is attached to now, oldest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forwardingFor(Builder $query, ActorReference $actor): void
+    {
+        $query->forwarding()->attachedTo($actor)->oldestFirst();
+    }
+
+    /**
      * The inboxes the actor is attached to now.
      *
      * @param  Builder<self>  $query

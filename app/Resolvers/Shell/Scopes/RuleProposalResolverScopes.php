@@ -24,6 +24,12 @@ trait RuleProposalResolverScopes
     public const Closure REQUESTED_BY = self::scopeRequestedBy(...);
 
     /**
+     * Reads projectId (string), author (ActorReference) and requestId (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure REQUESTED_IN_PROJECT = self::scopeRequestedInProject(...);
+
+    /**
      * Reads requestId (string) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
@@ -77,6 +83,14 @@ trait RuleProposalResolverScopes
     public static function scopeRequestedBy(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, ActorReference $author, string $requestId) => $query->requestedBy($author, $requestId), $input->author, $input->requestId);
+    }
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeRequestedInProject(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, string $projectId, ActorReference $author, string $requestId) => $query->requestedInProject($projectId, $author, $requestId), $input->projectId, $input->author, $input->requestId);
     }
 
     /**

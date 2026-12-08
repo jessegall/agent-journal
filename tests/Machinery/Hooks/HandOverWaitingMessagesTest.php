@@ -8,7 +8,6 @@ use App\Actors\ActorReference;
 use App\Actors\AttentionOrigin;
 use App\Agents\Models\PendingAgentMessage;
 use App\Drivers\Hooks\Pipes\Answer\HandOverWaitingMessage;
-use App\Resolvers\Agents\PendingAgentMessageResolver;
 use App\States\AgentState;
 use App\States\StartPayloads\OutputStart;
 use App\States\StateBuilder;
@@ -43,7 +42,7 @@ final class HandOverWaitingMessagesTest extends TestCase
             ->stateOn('Writer', $this->outputState(), fn (StateHandle $output) => $output
                 ->toolFinished('ls', fn (StateAssert $state) => $state->isLive()));
 
-        $this->assertSame(0, PendingAgentMessageResolver::countFor($writer)->resolve());
+        $this->assertSame(0, PendingAgentMessage::query()->ownedBy($writer)->count());
     }
 
     private function outputState(): AgentState

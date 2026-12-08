@@ -11,7 +11,7 @@ use App\Records\Contracts\ChangeSource;
 use App\Records\Dtos\RecordChange;
 use App\Records\Enums\RecordChangeType;
 use App\Resolvers\Actors\ActorNameResolver;
-use App\Resolvers\Inboxes\InboxResolver;
+use App\Resolvers\Inboxes\MessageWindowInboxResolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
@@ -48,7 +48,7 @@ final readonly class MessageChangeReader implements ChangeSource
      */
     private static function sentBetween(CarbonImmutable $from, CarbonImmutable $until): Collection
     {
-        $inboxes = InboxResolver::withMessagesSentBetween($from, $until)->many()->resolve();
+        $inboxes = MessageWindowInboxResolver::between($from, $until)->resolve();
         $messages = $inboxes->flatMap(static fn (Inbox $inbox) => $inbox->messages);
 
         return $messages->sortByDesc('created_at')->take(self::CHANGE_LIMIT)->values();

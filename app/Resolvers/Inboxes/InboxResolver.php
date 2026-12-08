@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Inboxes;
 
-use App\Actors\ActorReference;
 use App\Assignments\Exceptions\AssigneeUnavailable;
 use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
@@ -18,7 +17,6 @@ use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
-use Carbon\CarbonImmutable;
 use Exception;
 use Illuminate\Support\Collection;
 use PhpOption\None;
@@ -93,36 +91,6 @@ class InboxResolver extends ModelResolver
     public static function addressedTo(InboxMemberGroup $members): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->addressedTo($members));
-    }
-
-    /**
-     * The actor's oldest forwarding inbox.
-     *
-     * @return ScopedRecordSelection<Inbox>
-     */
-    public static function oldestForwardingFor(ActorReference $actor): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->forwarding()->attachedTo($actor)->oldestFirst());
-    }
-
-    /**
-     * The inbox when it is not being removed.
-     *
-     * @return ScopedRecordSelection<Inbox>
-     */
-    public static function notRemovingWithId(string $inboxId): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->active()->whereKey($inboxId));
-    }
-
-    /**
-     * The inboxes with messages sent in the window, with those messages.
-     *
-     * @return ScopedRecordSelection<Inbox>
-     */
-    public static function withMessagesSentBetween(CarbonImmutable $from, CarbonImmutable $until): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->withMessagesSentBetween($from, $until));
     }
 
     /**

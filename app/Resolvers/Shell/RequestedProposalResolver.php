@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Shell;
+
+use App\Actors\ActorReference;
+use App\Projects\Models\Project;
+use App\Shell\Dtos\Support\ProposalRequestSelection;
+use App\Shell\Models\RuleProposal;
+use App\Support\Resolver\AbstractResolver;
+use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\ResolverContext;
+use App\Support\Resolver\ResolverFactory;
+use PhpOption\Option;
+
+/**
+ * The rule proposal an author's request made in the project; none before it.
+ *
+ * @extends AbstractResolver<Option<RuleProposal>>
+ */
+final class RequestedProposalResolver extends AbstractResolver
+{
+    /**
+     * @param  RuleProposalResolver<Option<RuleProposal>>  $proposal
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Optional, Scoped(RuleProposalResolver::REQUESTED_IN_PROJECT)]
+        private readonly RuleProposalResolver $proposal,
+
+    ) {}
+
+    /**
+     * The resolver of the proposal this author's request made in the project.
+     */
+    public static function of(Project $project, ActorReference $author, string $requestId): self
+    {
+        $selection = new ProposalRequestSelection($project->id, $author, $requestId);
+        $context = ResolverContext::of(['page' => $selection]);
+
+        return ResolverFactory::build(self::class, $context);
+    }
+
+    /**
+     * @return Option<RuleProposal>
+     */
+    protected function resolveValue(): Option
+    {
+        return $this->proposal->resolve();
+    }
+}

@@ -10,9 +10,8 @@ use App\Inboxes\Models\Inbox;
 use App\Records\AssignmentDestination;
 use App\Records\Contracts\AssignmentDestination as AssignmentDestinationContract;
 use App\Records\Contracts\DestinationProvider;
-use App\Resolvers\Inboxes\InboxResolver;
+use App\Resolvers\Inboxes\ForwardingInboxResolver;
 use App\Support\Assign\AssigneeIdentity;
-use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * An actor's destinations: the forwarding inbox it is attached to when there is one, otherwise the actor itself with
@@ -21,11 +20,6 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class ActorDestinationProvider implements DestinationProvider
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private InboxResolver $inbox,
 
         // ----------[ Dependencies ]----------
 
@@ -38,7 +32,7 @@ final readonly class ActorDestinationProvider implements DestinationProvider
     {
         $assignee = $this->providers->assigneeProvider($requested->type)->requireEligible($requested);
         $identity = ActorReference::fromStored($requested->type, $requested->id);
-        $found = $this->inbox->oldestForwardingFor($identity)->optional()->resolve();
+        $found = ForwardingInboxResolver::of($identity)->resolve();
 
         if ($found->isDefined()) {
             $forwarding = $found->get();

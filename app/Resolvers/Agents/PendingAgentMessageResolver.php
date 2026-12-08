@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Agents;
 
-use App\Actors\ActorReference;
 use App\Agents\Models\PendingAgentMessage;
-use App\Models\Support\JournalBuilder;
 use App\Resolvers\Agents\Scopes\PendingAgentMessageResolverScopes;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
@@ -63,23 +61,5 @@ class PendingAgentMessageResolver extends ModelResolver
     public static function collection(string ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
-
-    /**
-     * How many messages wait for the agent.
-     *
-     * @return PendingAgentMessageResolver<int>
-     */
-    public static function countFor(ActorReference $agent): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readCountFor($query, $agent));
-    }
-
-    /**
-     * @param  JournalBuilder<PendingAgentMessage>  $query
-     */
-    private static function readCountFor(JournalBuilder $query, ActorReference $agent): int
-    {
-        return $query->ownedBy($agent)->count();
     }
 }
