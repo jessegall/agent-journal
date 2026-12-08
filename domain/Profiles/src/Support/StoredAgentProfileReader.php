@@ -17,6 +17,8 @@ use App\Support\Resolver\Attributes\Resolver;
 use Domain\Profiles\Contracts\ProfileScriptReader;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileRevision;
+use Domain\Profiles\Resolvers\CurrentProfileResolver;
+use Domain\Profiles\Resolvers\InUseProfileResolver;
 use Domain\Profiles\Resolvers\KeyedProfileResolver;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Scripts\Dtos\CompiledSource;
@@ -68,12 +70,12 @@ final readonly class StoredAgentProfileReader implements AgentProfileReader, Pro
 
     public function has(StartProfileKey $key): bool
     {
-        return $this->profile->hasCurrent($key)->resolve();
+        return InUseProfileResolver::withKey($key)->resolve();
     }
 
     public function keyOf(string $recordId): string|null
     {
-        $profile = $this->profile->option($recordId)->resolve();
+        $profile = ProfileResolver::option($recordId)->resolve();
 
         return $profile->map(static fn (Profile $record) => $record->key->key)->getOrElse(null);
     }
@@ -117,7 +119,7 @@ final readonly class StoredAgentProfileReader implements AgentProfileReader, Pro
     /** @return list<ProfileResource> */
     public function currentProfiles(): array
     {
-        $profiles = $this->profile->current()->many()->resolve();
+        $profiles = CurrentProfileResolver::all()->resolve();
         $resources = $profiles->map(fn (Profile $profile) => $profile->asResource());
 
         return [...$resources];
@@ -126,7 +128,7 @@ final readonly class StoredAgentProfileReader implements AgentProfileReader, Pro
     /** @return Collection<int, ProfileResource> */
     public function startableMainProfiles(): Collection
     {
-        $profiles = $this->profile->current()->many()->resolve();
+        $profiles = CurrentProfileResolver::all()->resolve();
 
         return $profiles->map($this->startable(...))->filter()->values();
     }

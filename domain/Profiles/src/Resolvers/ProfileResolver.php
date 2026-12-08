@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Profiles\Resolvers;
 
 use App\Models\Support\JournalBuilder;
-use App\Sessions\Support\StartProfileKey;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
@@ -66,16 +65,6 @@ class ProfileResolver extends ModelResolver
     }
 
     /**
-     * Every current profile the user picks, by key: the system profiles only the journal runs are left out.
-     *
-     * @return ScopedRecordSelection<Profile>
-     */
-    public static function current(): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->listed()->unretired()->inKeyOrder());
-    }
-
-    /**
      * Every profile the user sees, current ones and retired ones, by key; the system profiles are left out.
      *
      * @return ScopedRecordSelection<Profile>
@@ -87,23 +76,5 @@ class ProfileResolver extends ModelResolver
             ->inKeyOrder()
             ->limit($limit)
             ->with('skillAccesses'));
-    }
-
-    /**
-     * Whether a profile with this key is in use.
-     *
-     * @return ProfileResolver<bool>
-     */
-    public static function hasCurrent(StartProfileKey $key): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readHasCurrent($query, $key));
-    }
-
-    /**
-     * @param  JournalBuilder<Profile>  $query
-     */
-    private static function readHasCurrent(JournalBuilder $query, StartProfileKey $key): bool
-    {
-        return $query->withKey($key)->unretired()->exists();
     }
 }

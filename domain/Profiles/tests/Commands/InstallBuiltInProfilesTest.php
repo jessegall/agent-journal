@@ -8,7 +8,7 @@ use App\Bus\Enums\CommandEntry;
 use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
 use Domain\Profiles\Models\Profile;
-use Domain\Profiles\Resolvers\ProfileResolver;
+use Domain\Profiles\Resolvers\InUseProfileResolver;
 use Domain\Profiles\Tests\TestCase;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -42,8 +42,8 @@ final class InstallBuiltInProfilesTest extends TestCase
         );
 
         $this->assertTrue(Profile::query()->where('key', 'agent')->exists());
-        $this->assertTrue(ProfileResolver::hasCurrent(StartProfileKey::fromString('read-only-subagent'))->resolve());
-        $this->assertTrue(ProfileResolver::hasCurrent(StartProfileKey::fromString('writing-subagent'))->resolve());
+        $this->assertTrue(InUseProfileResolver::withKey(StartProfileKey::fromString('read-only-subagent'))->resolve());
+        $this->assertTrue(InUseProfileResolver::withKey(StartProfileKey::fromString('writing-subagent'))->resolve());
         $this->assertSame($installed, Profile::query()->count());
     }
 }

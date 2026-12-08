@@ -23,6 +23,8 @@ use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileDraft;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
+use Domain\Profiles\Resolvers\CurrentProfileResolver;
+use Domain\Profiles\Resolvers\InUseProfileResolver;
 use Domain\Profiles\Resolvers\KeyedProfileResolver;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Profiles\Support\ProfileProposal;
@@ -86,7 +88,7 @@ trait ArrangesProfiles
     /** @return list<string> */
     public function activeProfileKeys(): array
     {
-        $profiles = ProfileResolver::current()->many()->resolve();
+        $profiles = CurrentProfileResolver::all()->resolve();
         $keys = [];
 
         foreach ($profiles as $profile) {
@@ -165,7 +167,7 @@ trait ArrangesProfiles
     public function assertProfileActive(StartProfileKey $key): self
     {
         Assert::assertTrue(
-            ProfileResolver::hasCurrent($key)->resolve(),
+            InUseProfileResolver::withKey($key)->resolve(),
             "The profile {$key->key} has no active revision.",
         );
 
