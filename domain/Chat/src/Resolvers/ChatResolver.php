@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Resolvers;
 
 use App\Models\Support\JournalBuilder;
-use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
@@ -66,16 +65,6 @@ class ChatResolver extends ModelResolver
     public static function collection(string ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
-
-    /**
-     * The chat that shows an entry of the source.
-     *
-     * @return ScopedRecordSelection<Chat>
-     */
-    public static function showingSource(RecordIdentity $source): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->showingSource($source));
     }
 
     /**

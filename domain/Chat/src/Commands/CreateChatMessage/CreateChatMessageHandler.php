@@ -6,11 +6,14 @@ namespace Domain\Chat\Commands\CreateChatMessage;
 
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
 use App\Support\ServerClock;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Resolvers\ChatResolver;
+use PhpOption\Option;
 
 /**
  * Records a record in the inbox's chat once: the entry it has already is answered, and a new one goes after the
@@ -20,6 +23,7 @@ final readonly class CreateChatMessageHandler extends ChatCommandHandler
 {
     /**
      * @param  ChatResolver<Chat>  $chat
+     * @param  ChatResolver<Option<Chat>>  $holder
      */
     public function __construct(
 
@@ -27,6 +31,9 @@ final readonly class CreateChatMessageHandler extends ChatCommandHandler
 
         #[Lock]
         private ChatResolver $chat,
+
+        #[Optional, Scoped(ChatResolver::SHOWING_SOURCE, reset: true)]
+        private ChatResolver $holder,
 
         // ----------[ Dependencies ]----------
 
@@ -43,7 +50,7 @@ final readonly class CreateChatMessageHandler extends ChatCommandHandler
 
         $source = $command->source;
 
-        $holder = ChatResolver::showingSource($source)->optional()->resolve();
+        $holder = $this->holder->resolve();
 
         if ($holder->isDefined()) {
             return $this->recorded($holder->get(), $command);

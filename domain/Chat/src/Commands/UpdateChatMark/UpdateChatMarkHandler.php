@@ -9,6 +9,7 @@ use App\Bus\Contracts\ContinuesGracefully;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Commands\DockActivitySource\DockActivitySourceCommand;
@@ -43,6 +44,7 @@ final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements
 {
     /**
      * @param  ChatResolver<Chat>  $chat
+     * @param  ChatResolver<Option<Chat>>  $holder
      */
     public function __construct(
 
@@ -50,6 +52,9 @@ final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements
 
         #[Lock]
         private ChatResolver $chat,
+
+        #[Optional, Scoped(ChatResolver::SHOWING_SOURCE, 'change.source', reset: true)]
+        private ChatResolver $holder,
 
     ) {}
 
@@ -91,7 +96,7 @@ final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements
      */
     private function refreshes(MarkChange $change): bool
     {
-        $holder = ChatResolver::showingSource($change->source)->optional()->resolve();
+        $holder = $this->holder->resolve();
         $entry = $holder->flatMap(static fn (Chat $chat) => $chat->entryOfSource($change->source));
 
         if ($this->hasEntryInChat($entry, $change)) {
