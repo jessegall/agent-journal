@@ -11,7 +11,7 @@ use App\Processes\Data\OutputTail;
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Exceptions\OutputNumberUnknown;
-use App\Resolvers\Processes\ProcessOutputResolver;
+use App\Processes\Models\ProcessOutput;
 use App\Shell\Enums\EvidenceSource;
 use App\Shell\Models\EvidenceRead;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -39,7 +39,7 @@ final class ReadNumberedOutputTest extends TestCase
         $bus->run(
             new RecordRunChunkCommand($run->id, node: 2, attempt: 1, operation: 'cat', stream: OutputStream::Stdout, offset: 0, bytes: base64_encode("second\n")),
         );
-        $number = ProcessOutputResolver::forRun($run->id)->optional()->resolve()->getOrElse(null)?->number;
+        $number = ProcessOutput::query()->ofRun($run->id)->first()?->number;
 
         $read = $bus->run(
             new ReadNumberedOutputCommand(number: (int) $number, stream: OutputStream::Stdout, lines: 5),
@@ -54,7 +54,7 @@ final class ReadNumberedOutputTest extends TestCase
             ->processRun('Build', 'cat composer.json')
             ->outputNumbered('Build')
             ->processRunCalled('Build');
-        $number = (int) ProcessOutputResolver::forRun($run->id)->optional()->resolve()->getOrElse(null)?->number;
+        $number = (int) ProcessOutput::query()->ofRun($run->id)->first()?->number;
 
         $read = $this->app->make(CommandBus::class)->run(
             new ReadNumberedOutputCommand(number: $number, stream: OutputStream::Stdout, lines: 5),
@@ -76,7 +76,11 @@ final class ReadNumberedOutputTest extends TestCase
         );
 
         $bus->run(
-            new ReadNumberedOutputCommand(number: (int) ProcessOutputResolver::forRun($run->id)->optional()->resolve()->getOrElse(null)?->number, stream: OutputStream::Stdout, lines: 5),
+            new ReadNumberedOutputCommand(
+                number: (int) ProcessOutput::query()->ofRun($run->id)->first()?->number,
+                stream: OutputStream::Stdout,
+                lines: 5,
+            ),
         );
 
         $sources = EvidenceRead::query()->where('process_run_id', $run->id)->pluck('source')->all();
@@ -93,6 +97,20 @@ final class ReadNumberedOutputTest extends TestCase
         $this->assertThrows(
             fn () => $this->app->make(CommandBus::class)->run(
                 new ReadNumberedOutputCommand(number: 999, stream: OutputStream::Stdout, lines: 5),
+            ),
+            OutputNumberUnknown::class,
+        );
+    }
+
+    public function test_another_actors_number_is_refused_like_an_unknown_one(): void
+    {
+        $journal = $this->journal->owner()->agent('Runner')->agent('Peer')->actAs('Runner');
+        $number = $journal->createProcessRun('Read', 'cat composer.json')->createProcessOutput()->number;
+        $journal->actAs('Peer');
+
+        $this->assertThrows(
+            fn () => $this->app->make(CommandBus::class)->run(
+                new ReadNumberedOutputCommand(number: $number, stream: OutputStream::Stdout, lines: 5),
             ),
             OutputNumberUnknown::class,
         );

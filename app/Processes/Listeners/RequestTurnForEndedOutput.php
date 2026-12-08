@@ -11,14 +11,10 @@ use App\Actors\Enums\ActorAbility;
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
 use App\Processes\Events\RunOutcomeRecorded;
-use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
-use App\Resolvers\Processes\ProcessOutputResolver;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
-use Illuminate\Support\Collection;
 
 #[InCommandTransaction]
 
@@ -30,7 +26,6 @@ final readonly class RequestTurnForEndedOutput implements Listener
 {
     /**
      * @param  ProcessRunResolver<ProcessRun>  $run
-     * @param  ProcessOutputResolver<Collection<int, ProcessOutput>>  $outputs
      */
     public function __construct(
 
@@ -38,9 +33,6 @@ final readonly class RequestTurnForEndedOutput implements Listener
 
         #[Bind, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
         private ProcessRunResolver $run,
-
-        #[Many, Scoped(ProcessOutputResolver::OF_RUN, ProcessOutputResolver::MOVED_ON)]
-        private ProcessOutputResolver $outputs,
 
         // ----------[ Dependencies ]----------
 
@@ -53,13 +45,13 @@ final readonly class RequestTurnForEndedOutput implements Listener
         $run = $this->run->resolve();
         $actor = $run->owningActor();
 
-        if ($this->hasExistingSessionOutput($actor)) {
+        if ($this->hasExistingSessionOutput($run, $actor)) {
             $this->attention->request($actor, AttentionOrigin::output($event->runId, $event->attemptId));
         }
     }
 
-    private function hasExistingSessionOutput(ActorReference $actor): bool
+    private function hasExistingSessionOutput(ProcessRun $run, ActorReference $actor): bool
     {
-        return ActorAbility::WorksInSessions->isHeldBy($actor) && $this->outputs->exists();
+        return ActorAbility::WorksInSessions->isHeldBy($actor) && $run->hasMovedOnOutput();
     }
 }

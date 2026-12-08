@@ -17,11 +17,12 @@ use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\Watched\WatchedProcessService;
 use App\Resolvers\Processes\AnyProcessRunResolver;
-use App\Resolvers\Processes\NumberedOutputResolver;
+use App\Processes\Models\ProcessOutput;
 use Carbon\CarbonImmutable;
 use Illuminate\Process\PendingProcess;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Process;
+use PhpOption\Option;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 
 /**
@@ -212,7 +213,7 @@ trait ArrangesProcessRuns
     public function runOfOutput(int $number): ProcessRun
     {
         $missing = FixtureRefused::missingAlias('numbered output', (string) $number, self::OWNER);
-        $output = NumberedOutputResolver::of($number)->resolve()->getOrThrow($missing);
+        $output = Option::fromValue(ProcessOutput::query()->numbered($number)->first())->getOrThrow($missing);
 
         return AnyProcessRunResolver::withId($output->process_run_id)->resolve();
     }

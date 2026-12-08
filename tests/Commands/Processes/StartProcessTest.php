@@ -9,7 +9,7 @@ use App\Processes\Commands\StartProcess\StartProcessCommand;
 use App\Processes\Enums\RunOrigin;
 use App\Processes\Exceptions\StartProcessRefused;
 use App\Processes\Models\ProcessRun;
-use App\Resolvers\Processes\ProcessOutputResolver;
+use App\Processes\Models\ProcessOutput;
 use App\Shell\Data\ReaderDefinition;
 use App\Shell\Enums\ShellCommandGroup;
 use App\Shell\Models\ShellCommandClassification;
@@ -103,7 +103,7 @@ final class StartProcessTest extends TestCase
         $run = $this->journal->runOfOutput($number);
 
         $this->assertTrue(
-            ProcessOutputResolver::forRun($run->id)->optional()->resolve()->getOrElse(null)?->hasMovedOn(),
+            ProcessOutput::query()->ofRun($run->id)->first()?->hasMovedOn(),
         );
         $this->journal->stateOn('Builder', $this->outputState($run, $number), fn (StateHandle $output) => $output);
     }

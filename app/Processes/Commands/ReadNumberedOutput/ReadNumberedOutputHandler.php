@@ -15,7 +15,9 @@ use App\Processes\Exceptions\OutputNumberUnknown;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\OutputSummaryWriter;
-use App\Processes\ProcessOutputAccess;
+use App\Resolvers\Processes\ProcessRunResolver;
+use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
 use App\Shell\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
 use Generator;
 use Illuminate\Database\Eloquent\Collection;
@@ -30,9 +32,20 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
 {
     use InteractsWithBus;
 
+    /**
+     * @param  ProcessRunResolver<Option<ProcessRun>>  $run
+     */
     public function __construct(
-        private ProcessOutputAccess $outputs,
+
+        // ----------[ Resolvers ]----------
+
+        #[Optional, Scoped(ProcessRunResolver::HOLDING_OUTPUT_NUMBERED, 'number')]
+        private ProcessRunResolver $run,
+
+        // ----------[ Dependencies ]----------
+
         private OutputSummaryWriter $summaries,
+
     ) {}
 
     /**
@@ -42,7 +55,8 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
      */
     public function handle(ReadNumberedOutputCommand $command): Generator
     {
-        $run = $this->outputs->runOf($command->number);
+        $unknown = OutputNumberUnknown::number($command->number);
+        $run = $this->run->resolve()->getOrThrow($unknown);
 
         $stream = $command->stream;
 

@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * The number a run goes on under once it outlasted its agent's wait; a run has one at most, and a number is never
- * given twice. Who may read it is its run's to say: ProcessOutputAccess resolves a number only through the run.
+ * given twice. Who may read it is its run's to say: a number is read only through the run that holds it.
  *
  * @property string $id
  * @property int $number

@@ -17,6 +17,12 @@ use Closure;
 trait ProcessRunResolverScopes
 {
     /**
+     * Reads number (int) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure HOLDING_OUTPUT_NUMBERED = self::scopeHoldingOutputNumbered(...);
+
+    /**
      * Reads ids (array) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
@@ -117,6 +123,14 @@ trait ProcessRunResolverScopes
      * Give other properties right after the constant, in this order.
      */
     public const Closure UPDATED_SINCE = self::scopeUpdatedSince(...);
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeHoldingOutputNumbered(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, int $number) => $query->holdingOutputNumbered($number), $input->number);
+    }
 
     /**
      * @param  PropertyTarget<object>  $input

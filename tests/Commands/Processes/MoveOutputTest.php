@@ -8,10 +8,8 @@ use App\Bus\Contracts\CommandBus;
 use App\Processes\Commands\MoveOutput\MoveOutputCommand;
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Exceptions\MoveRefused;
-use App\Processes\Exceptions\OutputNumberUnknown;
 use App\Processes\Models\ProcessRun;
-use App\Processes\ProcessOutputAccess;
-use App\Resolvers\Processes\ProcessOutputResolver;
+use App\Processes\Models\ProcessOutput;
 use App\States\AgentState;
 use App\States\Contracts\StateBuilder;
 use App\States\StartPayloads\OutputStart;
@@ -76,20 +74,6 @@ final class MoveOutputTest extends TestCase
         $run->markStopped('ended before its wait');
 
         $this->assertTrue($bus->run(new MoveOutputCommand($run->id))->isEmpty());
-    }
-
-    public function test_an_unknown_number_and_another_actors_number_are_refused_alike(): void
-    {
-        $journal = $this->journal->owner()->agent('Runner')->agent('Peer')->actAs('Runner');
-        $number = $journal->createProcessRun('Read', 'cat composer.json')->createProcessOutput()->number;
-        $access = $this->app->make(ProcessOutputAccess::class);
-
-        $this->assertSame($number, ProcessOutputResolver::forRun($access->runOf($number)->id)->optional()->resolve()->getOrElse(null)?->number);
-
-        $journal->actAs('Peer');
-
-        $this->assertThrows(fn () => $access->runOf($number), OutputNumberUnknown::class);
-        $this->assertThrows(fn () => $access->runOf($number + 1000), OutputNumberUnknown::class);
     }
 
     private function outputState(ProcessRun $run, int $number): AgentState

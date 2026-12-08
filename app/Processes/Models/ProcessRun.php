@@ -592,6 +592,14 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
         return Option::fromValue($this->resultReceipts()->current()->ofSegmentRun($segmentRunId)->first());
     }
 
+    /**
+     * Whether any output of the run went on past its wait.
+     */
+    public function hasMovedOnOutput(): bool
+    {
+        return $this->processOutputs()->movedOn()->exists();
+    }
+
     // ----------[ Accessors ]----------
 
     /**
@@ -848,6 +856,17 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * The run whose output has this number.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function holdingOutputNumbered(Builder $query, int $number): void
+    {
+        $query->whereHas('processOutputs', static fn (Builder $outputs) => $outputs->numbered($number));
+    }
 
     /**
      * A batch of the runs among these ids, whoever started them.
