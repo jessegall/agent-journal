@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Support;
 
+use Domain\Documents\Resolvers\LockedUploadResolver;
+use Domain\Documents\Exceptions\UploadExpired;
 use App\Bus\Contracts\CommandTransaction;
 use App\Projects\Dtos\ProjectOwner;
 use App\Sessions\Contracts\SessionProvenance;
@@ -53,7 +55,8 @@ final readonly class UploadStore
 
     public function append(string $uploadId, int $index, string $text, string $digest): void
     {
-        $upload = $this->upload->unexpiredWithId($uploadId)->locked()->one()->resolve();
+        $expired = UploadExpired::forUpload();
+        $upload = LockedUploadResolver::withId($uploadId)->resolve()->getOrThrow($expired);
 
         $storedText = $upload->storedTextAt($index);
 
@@ -77,7 +80,8 @@ final readonly class UploadStore
 
     public function seal(string $uploadId): TextUpload
     {
-        $textUpload = $this->upload->unexpiredWithId($uploadId)->locked()->one()->resolve();
+        $expired = UploadExpired::forUpload();
+        $textUpload = LockedUploadResolver::withId($uploadId)->resolve()->getOrThrow($expired);
         $body = $textUpload->body;
         $textUpload->seal($body);
 
@@ -86,7 +90,8 @@ final readonly class UploadStore
 
     public function discard(string $uploadId): void
     {
-        $textUpload = $this->upload->unexpiredWithId($uploadId)->locked()->one()->resolve();
+        $expired = UploadExpired::forUpload();
+        $textUpload = LockedUploadResolver::withId($uploadId)->resolve()->getOrThrow($expired);
         $textUpload->delete();
     }
 
@@ -94,7 +99,8 @@ final readonly class UploadStore
     {
         $this->transaction->assertRunning($this->database->connection());
 
-        $textUpload = $this->upload->unexpiredWithId($uploadId)->locked()->one()->resolve();
+        $expired = UploadExpired::forUpload();
+        $textUpload = LockedUploadResolver::withId($uploadId)->resolve()->getOrThrow($expired);
 
         $body = $textUpload->body;
 
