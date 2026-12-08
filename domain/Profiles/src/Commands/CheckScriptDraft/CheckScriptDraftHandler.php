@@ -48,9 +48,10 @@ final readonly class CheckScriptDraftHandler extends ProfileCommandHandler
      */
     public function handle(CheckScriptDraftCommand $command): Generator
     {
-        $this->profile->resolve();
+        $profile = $this->profile->resolve();
+        $profileKey = $profile->key->key;
 
-        yield new OpenProfileDraftsCommand([$command->profile->key]);
+        yield new OpenProfileDraftsCommand([$profileKey]);
 
         $draft = $this->draft->resolve();
 

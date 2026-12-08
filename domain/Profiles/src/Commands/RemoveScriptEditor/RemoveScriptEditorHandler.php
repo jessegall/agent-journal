@@ -48,9 +48,9 @@ final readonly class RemoveScriptEditorHandler extends ProfileCommandHandler
 
     public function handle(RemoveScriptEditorCommand $command): void
     {
-        $this->profile->resolve();
+        $profile = $this->profile->resolve();
 
-        $binding = $this->boundEditorAt($command);
+        $binding = $this->boundEditorAt($profile, $command);
 
         $binding->remove($this->clock->now());
     }
@@ -60,12 +60,12 @@ final readonly class RemoveScriptEditorHandler extends ProfileCommandHandler
      *
      * @throws ProfileDraftRefused when the owner binds no editor there
      */
-    private function boundEditorAt(RemoveScriptEditorCommand $command): ScriptEditorBinding
+    private function boundEditorAt(Profile $profile, RemoveScriptEditorCommand $command): ScriptEditorBinding
     {
         $agent = $this->editor->resolve()->getOrElse(null);
         $binding = $agent?->currentScriptEditorBinding;
 
-        if ($this->hasUnrelatedEditor($binding, $command)) {
+        if ($this->hasUnrelatedEditor($binding, $profile, $command)) {
             throw ProfileDraftRefused::scriptEditorNotBound();
         }
 
@@ -75,8 +75,13 @@ final readonly class RemoveScriptEditorHandler extends ProfileCommandHandler
     /** @phpstan-assert-if-false =\Domain\Scripts\Models\ScriptEditorBinding $binding */
     private function hasUnrelatedEditor(
         JournalModel|null $binding,
+        Profile $profile,
         RemoveScriptEditorCommand $command,
     ): bool {
-        return ! $binding instanceof ScriptEditorBinding || $binding->id !== $command->position;
+        if (! $binding instanceof ScriptEditorBinding) {
+            return true;
+        }
+
+        return $binding->id !== $command->position || $binding->profile_key !== $profile->key->key;
     }
 }

@@ -98,14 +98,8 @@ final readonly class TaskGraphLock
     private function lockedTasks(array $projectOf): array
     {
         $taskIds = array_keys($projectOf);
-        $sorted = array_map(strval(...), $taskIds);
-        sort($sorted);
-        $locked = [];
+        $tasks = TaskResolver::collection($taskIds)->locked()->resolve();
 
-        foreach ($sorted as $id) {
-            $locked[$id] = TaskResolver::one($id)->locked()->resolve();
-        }
-
-        return $locked;
+        return $tasks->keyBy('id')->all();
     }
 }

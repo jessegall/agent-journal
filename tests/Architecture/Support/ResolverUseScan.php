@@ -36,7 +36,7 @@ final readonly class ResolverUseScan implements FileScan
 
     public function key(): string
     {
-        return 'resolver-use-1';
+        return 'resolver-use-2';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -74,12 +74,26 @@ final readonly class ResolverUseScan implements FileScan
         $findings = [];
 
         foreach (new NodeFinder()->find($class->stmts, self::isLoop(...)) as $loop) {
-            foreach (new NodeFinder()->find([$loop], self::isStaticResolverRead(...)) as $read) {
+            foreach (new NodeFinder()->find(self::passesOf($loop), self::isStaticResolverRead(...)) as $read) {
                 $findings[] = self::findingAt($read, $name, self::READ_IN_LOOP);
             }
         }
 
         return $findings;
+    }
+
+    /**
+     * What a loop runs on each pass: a foreach's subject is read once, before the first pass.
+     *
+     * @return array<Node>
+     */
+    private static function passesOf(Node $loop): array
+    {
+        if ($loop instanceof Foreach_) {
+            return $loop->stmts;
+        }
+
+        return [$loop];
     }
 
     private static function isLoop(Node $node): bool

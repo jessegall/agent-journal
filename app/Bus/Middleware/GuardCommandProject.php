@@ -62,13 +62,25 @@ final readonly class GuardCommandProject implements CommandMiddleware
         }
 
         if ($selection->type === ProjectSelectionType::All) {
-            ProjectResolver::one($owner->projectId())->resolve();
+            $this->assertProjectExists($owner);
 
             return;
         }
 
         if ($this->namesDifferentProject($owner, $selection)) {
             throw CrossProjectWrite::forOwner();
+        }
+    }
+
+    /**
+     * @throws ModelMissing when the owner names a project that does not exist
+     */
+    private function assertProjectExists(ProjectOwner $owner): void
+    {
+        $projectId = $owner->projectId();
+
+        if (! ProjectResolver::one($projectId)->exists()) {
+            throw ModelMissing::for(Project::class, $projectId);
         }
     }
 

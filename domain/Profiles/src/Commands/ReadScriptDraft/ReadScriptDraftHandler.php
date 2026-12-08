@@ -32,8 +32,8 @@ final readonly class ReadScriptDraftHandler extends ProfileCommandHandler
 
     public function handle(ReadScriptDraftCommand $command): ProfileDraftData
     {
-        $this->profile->resolve();
+        $profile = $this->profile->resolve();
 
-        return $this->drafts->draft($command->profile);
+        return $this->drafts->draft($profile->key);
     }
 }

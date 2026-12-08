@@ -49,11 +49,9 @@ final readonly class SaveScriptRevisionHandler extends ProfileCommandHandler
      */
     public function handle(SaveScriptRevisionCommand $command): Generator
     {
-        $this->profile->resolve();
+        $profileKey = $this->profile->resolve()->key;
 
-        $profile = $command->profile;
-
-        yield new OpenProfileDraftsCommand([$profile->key]);
+        yield new OpenProfileDraftsCommand([$profileKey->key]);
 
         $draft = $this->draft->resolve();
 
@@ -62,7 +60,7 @@ final readonly class SaveScriptRevisionHandler extends ProfileCommandHandler
         $draft->assertWorkingVersion($workingVersion);
 
         return yield from $this->childResult(new SaveProfileDraftCommand(
-            $profile,
+            $profileKey,
             expectedRevision: $command->savedRevision,
             source: $draft->workingSource(),
             expectedWorkingVersion: $workingVersion,

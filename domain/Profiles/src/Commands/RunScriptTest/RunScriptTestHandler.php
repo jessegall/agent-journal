@@ -62,17 +62,15 @@ final readonly class RunScriptTestHandler extends ProfileCommandHandler
      */
     public function handle(RunScriptTestCommand $command): Generator
     {
-        $this->profile->resolve();
+        $profileKey = $this->profile->resolve()->key;
 
-        $profile = $command->profile;
-
-        yield new OpenProfileDraftsCommand([$profile->key]);
+        yield new OpenProfileDraftsCommand([$profileKey->key]);
 
         $draft = $this->draft->resolve();
 
         $draft->assertWorkingVersion($command->workingVersion);
 
-        $snapshot = $this->profiles->snapshotFor($profile);
+        $snapshot = $this->profiles->snapshotFor($profileKey);
         $source = $this->sourceFor($draft, $command);
 
         return $this->queueTest($draft, $snapshot, $command, $source);

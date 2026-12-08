@@ -16,7 +16,6 @@ use Domain\Chat\Exceptions\ChatUnavailable;
 use Domain\Chat\Http\Support\AttachedChatResolver;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\ChatMessage;
-use Domain\Chat\Resolvers\ChatResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -45,15 +44,13 @@ final class ChatMenuSubjectResolver extends AbstractResolver
     protected function resolveValue(): ChatMenuSubject
     {
         $message = $this->message();
-        $chat = ChatResolver::option($message->inbox_id)->resolve();
-        $found = $chat->flatMap(fn (Chat $held) => $held->entryOfMessage($this->target->id));
+        $selection = new AttachedChatSelection($this->actors->actor(), $message->inbox_id);
+        $chat = AttachedChatResolver::of($selection)->resolve();
+        $found = $chat->entryOfMessage($this->target->id);
 
         if ($found->filter(static fn (ChatMessage $record) => $record->isOrdinaryMessage())->isEmpty()) {
             throw new NotFoundHttpException();
         }
-
-        $selection = new AttachedChatSelection($this->actors->actor(), $chat->get()->id);
-        AttachedChatResolver::of($selection)->resolve();
 
         return new ChatMenuSubject($this->target->id);
     }

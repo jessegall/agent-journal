@@ -7,7 +7,6 @@ namespace App\Projects\Commands\AdmitSessionProjects;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Projects\ProjectResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 
@@ -23,7 +22,7 @@ final readonly class AdmitSessionProjectsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Load('projects')]
+        #[Bind, Load('projects.project')]
         private AgentSessionResolver $session,
 
     ) {}
@@ -31,7 +30,7 @@ final readonly class AdmitSessionProjectsHandler implements CommandHandler
     public function handle(AdmitSessionProjectsCommand $command): void
     {
         foreach ($this->session->resolve()->projects as $record) {
-            $record->admit(ProjectResolver::one($record->project_id)->resolve()->container_folder);
+            $record->admit($record->project->container_folder);
         }
     }
 }

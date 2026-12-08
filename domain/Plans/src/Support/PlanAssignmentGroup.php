@@ -15,6 +15,7 @@ use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Tasks\Contracts\TaskAssignmentRepository;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * Collects the records a plan or phase cascade covers, under the plan's structure lock: a plan with its phases and
@@ -57,8 +58,10 @@ final readonly class PlanAssignmentGroup
 
     private function forPhase(RecordIdentity $root): AssignmentGroup
     {
-        $phase = PhaseResolver::option($root->id)->resolve()->getOrThrow(RecordUnavailable::for($root));
-        PlanResolver::one($phase->plan_id)->locked()->resolve();
+        $unlocked = PhaseResolver::option($root->id)->resolve()->getOrThrow(RecordUnavailable::for($root));
+        $plan = PlanResolver::one($unlocked->plan_id)->locked()->resolve();
+        $locked = Option::fromValue($plan->phases->find($unlocked->id));
+        $phase = $locked->getOrThrow(RecordUnavailable::for($root));
         self::assertWithinLimit(1 + $phase->total_tasks);
 
         return AssignmentGroup::of($root, $this->tasks->records($phase->taskIds()));
