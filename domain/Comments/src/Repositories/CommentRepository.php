@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Repositories;
 
+use Domain\Comments\Resolvers\TargetCommentResolver;
 use App\Models\Support\Contracts\LockingModel;
 use App\Records\Contracts\Commentable;
 use App\Records\Contracts\RecordRepository;
@@ -86,7 +87,7 @@ final readonly class CommentRepository implements CommentResolverContract
         $id = (string) $record->getKey();
         $unavailable = CommentUnavailable::for($commentId);
 
-        return $this->comment->onTargetWithId($type, $id, $commentId)->refusing($unavailable)->one()->resolve();
+        return TargetCommentResolver::on($type, $id, $commentId)->resolve()->getOrThrow($unavailable);
     }
 
     public function location(

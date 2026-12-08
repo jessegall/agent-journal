@@ -93,19 +93,6 @@ class CommentResolver extends ModelResolver
     }
 
     /**
-     * The comment with this id on the record, with its anchor.
-     *
-     * @return ScopedRecordSelection<Comment>
-     */
-    public static function onTargetWithId(string $type, string $id, string $commentId): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->onTarget($type, $id)
-            ->withAnchor()
-            ->whereKey($commentId));
-    }
-
-    /**
      * These comments with only the record each is on.
      *
      * @param  list<string>  $ids
