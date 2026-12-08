@@ -65,7 +65,7 @@ final class BrowserError extends Dto
         );
     }
 
-    private function subject(): ProblemSubject
+    public function subject(): ProblemSubject
     {
         $fingerprint = hash('sha256', "{$this->message}\n{$this->source}");
 

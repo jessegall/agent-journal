@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Domain\Problems\Commands\RecordProblemObservation;
+namespace Domain\Problems\Commands\RecordBrowserError;
 
 use App\Support\Resolver\Attributes\Lock;
+use Carbon\CarbonImmutable;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use Domain\Problems\Commands\Support\ProblemCommandHandler;
@@ -14,9 +15,9 @@ use Domain\Problems\Resolvers\Scopes\ProblemSubjectScope;
 use PhpOption\Option;
 
 /**
- * Adds the observation to the subject's active problem, made from the observation when the subject has none.
+ * Adds the error, seen now, to its active problem, made from the error when it has none.
  */
-final readonly class RecordProblemObservationHandler extends ProblemCommandHandler
+final readonly class RecordBrowserErrorHandler extends ProblemCommandHandler
 {
     /**
      * @param  ProblemResolver<Option<Problem>>  $problem
@@ -30,9 +31,10 @@ final readonly class RecordProblemObservationHandler extends ProblemCommandHandl
 
     ) {}
 
-    public function handle(RecordProblemObservationCommand $command): void
+    public function handle(RecordBrowserErrorCommand $command): void
     {
-        $observation = $command->observation;
+        $now = CarbonImmutable::now();
+        $observation = $command->error->observedAt($now);
 
         $active = $this->problem->resolve();
         $problem = $active->getOrCall(static fn () => Problem::create($observation));
