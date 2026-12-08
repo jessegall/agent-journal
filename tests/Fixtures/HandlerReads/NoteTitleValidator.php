@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Fixtures\SupportClassesReadNoRecords;
+namespace Tests\Fixtures\HandlerReads;
 
 use InvalidArgumentException;
 
