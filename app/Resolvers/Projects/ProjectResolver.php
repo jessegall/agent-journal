@@ -117,4 +117,17 @@ class ProjectResolver extends ModelResolver
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withoutRemovedFolder()->inLabelOrder());
     }
+
+    /**
+     * The projects linked from a folder on another machine, newest first, with their folders.
+     *
+     * @return ScopedRecordSelection<Project>
+     */
+    public static function linkedFromHostMachines(): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->withLinkedFolder()
+            ->with('linkedFolder')
+            ->limit(100));
+    }
 }

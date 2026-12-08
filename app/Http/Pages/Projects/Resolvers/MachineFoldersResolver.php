@@ -8,11 +8,7 @@ use App\Http\Pages\PageDataResolver;
 use App\Projects\Models\Project;
 use App\Projects\Resources\HostMachineFolderResource;
 use App\Resolvers\Projects\ProjectResolver;
-use App\Support\Resolver\Attributes\Load;
-use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Scoped;
-use Illuminate\Container\Attributes\Scoped as RequestScope;
-use Illuminate\Support\Collection;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The folders linked from other machines, each with its project, its machine's name and its path there; the page is
@@ -20,26 +16,15 @@ use Illuminate\Support\Collection;
  *
  * @extends PageDataResolver<list<HostMachineFolderResource>>
  */
-#[RequestScope]
+#[Scoped]
 final class MachineFoldersResolver extends PageDataResolver
 {
-    /**
-     * @param  ProjectResolver<Collection<int, Project>>  $linkedProjects
-     */
-    public function __construct(
-        // ----------[ Resolvers ]----------
-
-        #[Many, Load('linkedFolder'), Scoped(ProjectResolver::WITH_LINKED_FOLDER)]
-        private readonly ProjectResolver $linkedProjects,
-
-    ) {}
-
     /**
      * @return list<HostMachineFolderResource>
      */
     protected function resolveValue(): array
     {
-        $projects = $this->linkedProjects->resolve();
+        $projects = ProjectResolver::linkedFromHostMachines()->many()->resolve();
 
         $folders = [];
 
