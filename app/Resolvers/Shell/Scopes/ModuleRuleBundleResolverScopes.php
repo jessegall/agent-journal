@@ -6,6 +6,7 @@ namespace App\Resolvers\Shell\Scopes;
 
 use App\Models\Support\JournalBuilder;
 use App\Shell\Dtos\RuleBundle;
+use App\Support\IdListPage;
 use App\Support\Resolver\PropertyTarget;
 use App\Support\Resolver\Scopes\ClosureScope;
 use Carbon\CarbonImmutable;
@@ -51,6 +52,12 @@ trait ModuleRuleBundleResolverScopes
      * Give other properties right after the constant, in this order.
      */
     public const Closure WITH_ID = self::scopeWithId(...);
+
+    /**
+     * Reads page (IdListPage) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure ON_ID_PAGE = self::scopeOnIdPage(...);
 
     /**
      * @param  PropertyTarget<object>  $input
@@ -105,5 +112,13 @@ trait ModuleRuleBundleResolverScopes
     public static function scopeWithId(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, array|string $ids) => $query->withId($ids), $input->ids);
+    }
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeOnIdPage(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, IdListPage $page) => $query->onIdPage($page), $input->page);
     }
 }

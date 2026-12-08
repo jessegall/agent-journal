@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Http\Resolvers;
 
 use App\Support\Resolver\ModelResolver;
+use Domain\Profiles\Http\Resolvers\Scopes\ProfileRunResolverScopes;
 use Domain\Profiles\Models\ProfileRun;
 
 /**
@@ -17,6 +18,8 @@ use Domain\Profiles\Models\ProfileRun;
  */
 class ProfileRunResolver extends ModelResolver
 {
+    use ProfileRunResolverScopes;
+
     /**
      * @return class-string<ProfileRun>
      */

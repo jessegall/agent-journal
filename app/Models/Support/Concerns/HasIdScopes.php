@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Models\Support\Concerns;
 
+use App\Support\IdListPage;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * The scope every journal model has for reading its records by id; a record a command names is read with #[Bind].
+ * The scopes every journal model has for reading its records by id; a record a command names is read with #[Bind].
  */
 trait HasIdScopes
 {
@@ -22,5 +23,22 @@ trait HasIdScopes
     protected function withId(Builder $query, array|string $ids): void
     {
         $query->whereKey($ids);
+    }
+
+    /**
+     * The records after the page's cursor, one more than its limit so the caller sees whether more follow.
+     *
+     * @param  Builder<static>  $query
+     */
+    #[Scope]
+    protected function onIdPage(Builder $query, IdListPage $page): void
+    {
+        if ($page->afterId !== null) {
+            $key = $query->getModel()->getQualifiedKeyName();
+
+            $query->where($key, '>', $page->afterId);
+        }
+
+        $query->limit($page->limit + 1);
     }
 }

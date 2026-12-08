@@ -6,7 +6,6 @@ namespace App\Models\Support;
 
 use App\Models\Support\Contracts\LockingModel;
 use App\Models\Support\Enums\ChildChange;
-use App\Support\IdListPage;
 use App\Support\Resolver\Enums\ReadLock;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -144,21 +143,6 @@ class JournalBuilder extends Builder
         $key = $this->model->getQualifiedKeyName();
 
         return $this->select($key);
-    }
-
-    /**
-     * The records of an id-ordered page: those after its last id, one more than its limit so the page knows whether
-     * more follow.
-     *
-     * @return $this
-     */
-    public function onIdPage(IdListPage $page): static
-    {
-        if ($page->afterId !== null) {
-            $this->where($this->model->getQualifiedKeyName(), '>', $page->afterId);
-        }
-
-        return $this->limit($page->limit + 1);
     }
 
     /**

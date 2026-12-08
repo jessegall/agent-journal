@@ -11,27 +11,18 @@ use App\Assignments\CursorPage;
 use App\Assignments\Exceptions\AssigneeUnavailable;
 use App\Inboxes\Models\Inbox;
 use App\Resolvers\Inboxes\AssigneeInboxResolver;
-use App\Resolvers\Inboxes\InboxResolver;
+use App\Resolvers\Inboxes\LockedNamedInboxPageResolver;
 use App\Resolvers\Inboxes\LockedNamedInboxResolver;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssigneeName;
 use App\Support\IdListPage;
-use App\Support\Resolver\Attributes\Lock;
 
 /**
  * Core's inboxes as holders of work: any of them may receive work, and every signed-in actor sees them by their label.
  */
 final readonly class InboxAssigneeProvider implements AssigneeProvider
 {
-    /**
-     * @param  InboxResolver<Inbox>  $inbox
-     */
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Lock]
-        private InboxResolver $inbox,
 
         // ----------[ Dependencies ]----------
 
@@ -82,7 +73,7 @@ final readonly class InboxAssigneeProvider implements AssigneeProvider
     {
         $this->actors->actor();
 
-        $inboxes = $this->inbox->namedOnPage($page)->locked()->many()->resolve();
+        $inboxes = LockedNamedInboxPageResolver::on($page)->resolve();
 
         $shown = $inboxes->take($page->limit);
 
