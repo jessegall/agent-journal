@@ -23,7 +23,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * A command handler reads records only through its resolvers and starts no model query; a class a handler uses names
- * no resolver and starts no query; only a handler or its policy names a model resolver (owner 64892, 64895, 64918).
+ * no resolver and starts no query; only a handler names a model resolver, as policies and pages query (question 138).
  */
 #[TimeLimit(seconds: 45, reason: 'It parses every PHP file of the app and the domains.')]
 final class HandlerReadsTest extends TestCase
@@ -192,11 +192,11 @@ final class HandlerReadsTest extends TestCase
     }
 
     /**
-     * Whether the class reads as part of a command: a handler, a policy its command's #[Authorize] runs, or a resolver.
+     * Whether the class reads through resolvers as part of a command: a handler, or a resolver itself.
      */
     private static function readsWithItsCommand(string $class): bool
     {
-        $readers = [CommandHandler::class, Policy::class, Resolver::class];
+        $readers = [CommandHandler::class, Resolver::class];
 
         return Reflector::exists($class)
             && array_any($readers, static fn (string $reader) => Reflector::extendsType($class, $reader));
