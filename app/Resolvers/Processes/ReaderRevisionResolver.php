@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Processes;
 
 use App\Processes\Models\ReaderRevision;
+use App\Resolvers\Processes\Scopes\ReaderRevisionResolverScopes;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
@@ -22,6 +23,8 @@ use PhpOption\Option;
  */
 class ReaderRevisionResolver extends ModelResolver
 {
+    use ReaderRevisionResolverScopes;
+
     /**
      * @return class-string<ReaderRevision>
      */

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Skills;
 
 use App\Models\Support\JournalBuilder;
+use App\Resolvers\Skills\Scopes\SkillGenerationResolverScopes;
 use App\Skills\Models\SkillGeneration;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
@@ -23,6 +24,8 @@ use PhpOption\Option;
  */
 class SkillGenerationResolver extends ModelResolver
 {
+    use SkillGenerationResolverScopes;
+
     /**
      * @return class-string<SkillGeneration>
      */

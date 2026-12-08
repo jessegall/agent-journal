@@ -7,6 +7,7 @@ namespace App\Resolvers\Shell;
 use App\Actors\ActorReference;
 use App\Models\Support\JournalBuilder;
 use App\Projects\Models\Project;
+use App\Resolvers\Shell\Scopes\RuleProposalResolverScopes;
 use App\Shell\Models\RuleProposal;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
@@ -26,6 +27,8 @@ use PhpOption\Option;
  */
 class RuleProposalResolver extends ModelResolver
 {
+    use RuleProposalResolverScopes;
+
     /**
      * @return class-string<RuleProposal>
      */

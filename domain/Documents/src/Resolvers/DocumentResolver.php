@@ -13,6 +13,7 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Documents\Exceptions\DocumentMissing;
 use Domain\Documents\Models\Document;
+use Domain\Documents\Resolvers\Scopes\DocumentResolverScopes;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -26,6 +27,8 @@ use PhpOption\Option;
  */
 class DocumentResolver extends ModelResolver
 {
+    use DocumentResolverScopes;
+
     /**
      * @return class-string<Document>
      */

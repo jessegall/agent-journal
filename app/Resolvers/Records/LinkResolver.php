@@ -6,6 +6,7 @@ namespace App\Resolvers\Records;
 
 use App\Models\Support\JournalBuilder;
 use App\Records\Models\Link;
+use App\Resolvers\Records\Scopes\LinkResolverScopes;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
@@ -25,6 +26,8 @@ use PhpOption\Option;
  */
 class LinkResolver extends ModelResolver
 {
+    use LinkResolverScopes;
+
     /**
      * @return class-string<Link>
      */

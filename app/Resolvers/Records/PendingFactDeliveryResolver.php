@@ -6,6 +6,7 @@ namespace App\Resolvers\Records;
 
 use App\Models\Support\JournalBuilder;
 use App\Records\Models\PendingFactDelivery;
+use App\Resolvers\Records\Scopes\PendingFactDeliveryResolverScopes;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
@@ -25,6 +26,8 @@ use PhpOption\Option;
  */
 class PendingFactDeliveryResolver extends ModelResolver
 {
+    use PendingFactDeliveryResolverScopes;
+
     /**
      * @return class-string<PendingFactDelivery>
      */

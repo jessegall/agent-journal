@@ -9,6 +9,7 @@ use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Models\Account;
 use App\Drivers\Contracts\TerminalDriver;
 use App\Models\Support\JournalBuilder;
+use App\Resolvers\Accounts\Scopes\AccountResolverScopes;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
@@ -30,6 +31,8 @@ use PhpOption\Option;
  */
 class AccountResolver extends ModelResolver
 {
+    use AccountResolverScopes;
+
     /**
      * @return class-string<Account>
      */

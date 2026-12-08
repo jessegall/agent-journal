@@ -6,6 +6,7 @@ namespace App\Resolvers\Shell;
 
 use App\Models\Support\JournalBuilder;
 use App\Projects\Models\Project;
+use App\Resolvers\Shell\Scopes\ShellCommandClassificationResolverScopes;
 use App\Shell\Models\ShellCommandClassification;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
@@ -24,6 +25,8 @@ use PhpOption\Option;
  */
 class ShellCommandClassificationResolver extends ModelResolver
 {
+    use ShellCommandClassificationResolverScopes;
+
     /**
      * @return class-string<ShellCommandClassification>
      */

@@ -11,6 +11,7 @@ use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Models\Support\JournalBuilder;
+use App\Resolvers\Inboxes\Scopes\InboxResolverScopes;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\IdListPage;
 use App\Support\Resolver\Delegates\CollectionResolver;
@@ -34,6 +35,8 @@ use PhpOption\Option;
  */
 class InboxResolver extends ModelResolver
 {
+    use InboxResolverScopes;
+
     /**
      * @return class-string<Inbox>
      */

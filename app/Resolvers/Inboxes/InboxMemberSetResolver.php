@@ -6,6 +6,7 @@ namespace App\Resolvers\Inboxes;
 
 use App\Inboxes\Models\InboxMemberSet;
 use App\Models\Support\JournalBuilder;
+use App\Resolvers\Inboxes\Scopes\InboxMemberSetResolverScopes;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
@@ -24,6 +25,8 @@ use PhpOption\Option;
  */
 class InboxMemberSetResolver extends ModelResolver
 {
+    use InboxMemberSetResolverScopes;
+
     /**
      * @return class-string<InboxMemberSet>
      */

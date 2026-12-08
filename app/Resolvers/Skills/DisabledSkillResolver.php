@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Skills;
 
 use App\Models\Support\JournalBuilder;
+use App\Resolvers\Skills\Scopes\DisabledSkillResolverScopes;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Models\DisabledSkill;
 use App\Support\Resolver\Delegates\CollectionResolver;
@@ -24,6 +25,8 @@ use PhpOption\Option;
  */
 class DisabledSkillResolver extends ModelResolver
 {
+    use DisabledSkillResolverScopes;
+
     /**
      * @return class-string<DisabledSkill>
      */

@@ -11,6 +11,7 @@ use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Problems\Models\ProblemChange;
+use Domain\Problems\Resolvers\Scopes\ProblemChangeResolverScopes;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -24,6 +25,8 @@ use PhpOption\Option;
  */
 class ProblemChangeResolver extends ModelResolver
 {
+    use ProblemChangeResolverScopes;
+
     /**
      * @return class-string<ProblemChange>
      */

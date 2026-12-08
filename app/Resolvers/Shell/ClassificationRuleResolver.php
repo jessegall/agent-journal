@@ -6,6 +6,7 @@ namespace App\Resolvers\Shell;
 
 use App\Models\Support\JournalBuilder;
 use App\Projects\Models\Project;
+use App\Resolvers\Shell\Scopes\ClassificationRuleResolverScopes;
 use App\Shell\Data\ShellRule;
 use App\Shell\Models\ClassificationRule;
 use App\Support\Resolver\Delegates\CollectionResolver;
@@ -26,6 +27,8 @@ use PhpOption\Option;
  */
 class ClassificationRuleResolver extends ModelResolver
 {
+    use ClassificationRuleResolverScopes;
+
     /**
      * @return class-string<ClassificationRule>
      */

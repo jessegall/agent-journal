@@ -13,6 +13,7 @@ use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Exceptions\PlanMissing;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Resolvers\Scopes\PlanResolverScopes;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -26,6 +27,8 @@ use PhpOption\Option;
  */
 class PlanResolver extends ModelResolver
 {
+    use PlanResolverScopes;
+
     /**
      * @return class-string<Plan>
      */

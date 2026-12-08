@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Shell;
 
 use App\Models\Support\JournalBuilder;
+use App\Resolvers\Shell\Scopes\ShellRequestResolverScopes;
 use App\Shell\Models\ShellRequest;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
@@ -24,6 +25,8 @@ use PhpOption\Option;
  */
 class ShellRequestResolver extends ModelResolver
 {
+    use ShellRequestResolverScopes;
+
     /**
      * @return class-string<ShellRequest>
      */

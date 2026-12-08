@@ -13,6 +13,7 @@ use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Exceptions\RuleMissing;
 use Domain\Rules\Models\Rule;
+use Domain\Rules\Resolvers\Scopes\RuleResolverScopes;
 use Exception;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -27,6 +28,8 @@ use PhpOption\Option;
  */
 class RuleResolver extends ModelResolver
 {
+    use RuleResolverScopes;
+
     /**
      * @return class-string<Rule>
      */

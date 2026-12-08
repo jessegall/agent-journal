@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Bus;
 
 use App\Bus\Routines\Models\RoutineCommandReceipt;
+use App\Resolvers\Bus\Scopes\RoutineCommandReceiptResolverScopes;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
@@ -19,6 +20,8 @@ use PhpOption\Option;
  */
 class RoutineCommandReceiptResolver extends ModelResolver
 {
+    use RoutineCommandReceiptResolverScopes;
+
     /**
      * @return class-string<RoutineCommandReceipt>
      */

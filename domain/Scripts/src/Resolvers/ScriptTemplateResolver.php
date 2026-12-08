@@ -9,6 +9,7 @@ use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use Domain\Scripts\Models\ScriptTemplate;
+use Domain\Scripts\Resolvers\Scopes\ScriptTemplateResolverScopes;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -22,6 +23,8 @@ use PhpOption\Option;
  */
 class ScriptTemplateResolver extends ModelResolver
 {
+    use ScriptTemplateResolverScopes;
+
     /**
      * @return class-string<ScriptTemplate>
      */

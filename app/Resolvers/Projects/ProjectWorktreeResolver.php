@@ -7,6 +7,7 @@ namespace App\Resolvers\Projects;
 use App\Agents\Models\Agent;
 use App\Models\Support\JournalBuilder;
 use App\Projects\Models\ProjectWorktree;
+use App\Resolvers\Projects\Scopes\ProjectWorktreeResolverScopes;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
@@ -26,6 +27,8 @@ use PhpOption\Option;
  */
 class ProjectWorktreeResolver extends ModelResolver
 {
+    use ProjectWorktreeResolverScopes;
+
     /**
      * @return class-string<ProjectWorktree>
      */

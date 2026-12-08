@@ -6,6 +6,7 @@ namespace App\Resolvers\Processes;
 
 use App\Models\Support\JournalBuilder;
 use App\Processes\Models\SegmentRun;
+use App\Resolvers\Processes\Scopes\SegmentRunResolverScopes;
 use App\Shell\Models\EvidencePermit;
 use App\Shell\Models\ShellRequest;
 use App\Support\Resolver\Delegates\CollectionResolver;
@@ -26,6 +27,8 @@ use PhpOption\Option;
  */
 class SegmentRunResolver extends ModelResolver
 {
+    use SegmentRunResolverScopes;
+
     /**
      * @return class-string<SegmentRun>
      */

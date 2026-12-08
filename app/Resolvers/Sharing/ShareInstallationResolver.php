@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Sharing;
 
 use App\Models\Support\JournalBuilder;
+use App\Resolvers\Sharing\Scopes\ShareInstallationResolverScopes;
 use App\Sharing\Models\ShareInstallation;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
@@ -24,6 +25,8 @@ use PhpOption\Option;
  */
 class ShareInstallationResolver extends ModelResolver
 {
+    use ShareInstallationResolverScopes;
+
     /**
      * @return class-string<ShareInstallation>
      */

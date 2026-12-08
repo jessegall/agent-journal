@@ -7,6 +7,7 @@ namespace App\Resolvers\Access;
 use App\Access\Models\User;
 use App\Actors\PresenceWindow;
 use App\Models\Support\JournalBuilder;
+use App\Resolvers\Access\Scopes\UserResolverScopes;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
@@ -25,6 +26,8 @@ use PhpOption\Option;
  */
 class UserResolver extends ModelResolver
 {
+    use UserResolverScopes;
+
     /**
      * @return class-string<User>
      */

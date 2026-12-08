@@ -11,6 +11,7 @@ use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Documents\Models\RecordSettlement;
+use Domain\Documents\Resolvers\Scopes\RecordSettlementResolverScopes;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -24,6 +25,8 @@ use PhpOption\Option;
  */
 class RecordSettlementResolver extends ModelResolver
 {
+    use RecordSettlementResolverScopes;
+
     /**
      * @return class-string<RecordSettlement>
      */

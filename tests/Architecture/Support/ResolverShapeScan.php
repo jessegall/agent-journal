@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr;
-use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
@@ -31,7 +29,7 @@ use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * What a file's classes say about resolvers, for the resolver shape rules to judge: each typed value, each call on
- * one, each option read that throws at once, each static and scope call, each model a class or a class or interface above it declares scopes for and each method. Which class is a model
+ * one, each option read that throws at once, each static and scope call, each resolver scope constant above a class and each method. Which class is a model
  * resolver is decided where the rules are judged.
  *
  * @phpstan-type TypedValue array{fact: 'typed', class: string, line: int, method: string, name: string, place: string, types: list<string>, resolvesAs: string, documentedType: string, attributes: list<string>}
@@ -39,10 +37,10 @@ use Tests\Support\ScanCache\ParsedFile;
  * @phpstan-type StaticCallOn array{fact: 'static', class: string, line: int, target: string, called: string, isLowercased: bool}
  * @phpstan-type ThrownRead array{fact: 'thrown', class: string, line: int, method: string, name: string}
  * @phpstan-type ScopeCall array{fact: 'scope', class: string, line: int, called: string}
- * @phpstan-type ClassScope array{fact: 'classScope', class: string, line: int, model: string}
+ * @phpstan-type NamedClassScope array{fact: 'namedClassScope', class: string, line: int, scope: string}
  * @phpstan-type DeclaredMethod array{fact: 'method', class: string, line: int, name: string, isPublic: bool, isStatic: bool, parameters: list<array{name: string, types: list<string>}>}
  *
- * @implements FileScan<TypedValue|CallOnValue|ThrownRead|StaticCallOn|ScopeCall|ClassScope|DeclaredMethod>
+ * @implements FileScan<TypedValue|CallOnValue|ThrownRead|StaticCallOn|ScopeCall|NamedClassScope|DeclaredMethod>
  */
 final readonly class ResolverShapeScan implements FileScan
 {
@@ -54,7 +52,7 @@ final readonly class ResolverShapeScan implements FileScan
 
     public function key(): string
     {
-        return 'resolver-shapes-7';
+        return 'resolver-shapes-8';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -69,15 +67,15 @@ final readonly class ResolverShapeScan implements FileScan
     }
 
     /**
-     * @return list<TypedValue|CallOnValue|ThrownRead|StaticCallOn|ScopeCall|ClassScope|DeclaredMethod>
+     * @return list<TypedValue|CallOnValue|ThrownRead|StaticCallOn|ScopeCall|NamedClassScope|DeclaredMethod>
      */
     private function factsOf(Class_ $class): array
     {
         $name = $class->namespacedName?->toString() ?? '';
         $facts = [];
 
-        foreach ([...self::scopedModelsOf($class), ...self::inheritedScopedModelsOf($name)] as $model) {
-            $facts[] = ['fact' => 'classScope', 'class' => $name, 'line' => $class->getStartLine(), 'model' => $model];
+        foreach (self::namedScopesOf($class) as $scope) {
+            $facts[] = ['fact' => 'namedClassScope', 'class' => $name, 'line' => $class->getStartLine(), 'scope' => $scope];
         }
 
         foreach ($class->getProperties() as $property) {
@@ -94,66 +92,38 @@ final readonly class ResolverShapeScan implements FileScan
     }
 
     /**
-     * The models the classes and interfaces above a class declare scopes for, read from the loaded classes.
+     * The resolver scope constants, such as AgentSessionResolver::OF_AGENTS, a class that is not abstract names in its
+     * #[Scoped]: those narrow what one class reads, so they stand on its properties.
      *
      * @return list<string>
      */
-    private static function inheritedScopedModelsOf(string $name): array
+    private static function namedScopesOf(Class_ $class): array
     {
-        if (! Reflector::exists($name)) {
+        if ($class->isAbstract()) {
             return [];
         }
 
-        $class = Reflector::of($name);
-        $above = [...$class->interfaces(), ...array_slice($class->lineage(), 1)];
-        $models = [];
-
-        foreach ($above as $ancestor) {
-            foreach ($ancestor->attributes(Scoped::class)->entries() as $entry) {
-                array_push($models, ...(array) $entry->arguments()[0]);
-            }
-        }
-
-        return $models;
-    }
-
-    /**
-     * The models a class declares scopes for with #[Scoped(Model::class, [...])].
-     *
-     * @return list<string>
-     */
-    private static function scopedModelsOf(Class_ $class): array
-    {
-        $models = [];
+        $scopes = [];
 
         foreach ($class->attrGroups as $group) {
             foreach ($group->attrs as $attribute) {
-                if ($attribute->name->toString() === Scoped::class) {
-                    array_push($models, ...self::classesNamedBy($attribute->args[0]->value ?? null));
+                if ($attribute->name->toString() !== Scoped::class) {
+                    continue;
+                }
+
+                foreach ($attribute->args as $argument) {
+                    $value = $argument->value;
+                    $isConstant = $value instanceof ClassConstFetch && $value->class instanceof Name
+                        && $value->name instanceof Identifier && $value->name->toString() !== 'class';
+
+                    if ($isConstant) {
+                        $scopes[] = $value->class->toString().'::'.$value->name->toString();
+                    }
                 }
             }
         }
 
-        return $models;
-    }
-
-    /**
-     * The classes an attribute's first argument names: one, or each of a list.
-     *
-     * @return list<string>
-     */
-    private static function classesNamedBy(Expr|null $argument): array
-    {
-        $named = $argument instanceof Array_ ? array_column($argument->items, 'value') : [$argument];
-        $classes = [];
-
-        foreach ($named as $value) {
-            if ($value instanceof ClassConstFetch && $value->class instanceof Name) {
-                $classes[] = $value->class->toString();
-            }
-        }
-
-        return $classes;
+        return $scopes;
     }
 
     /**

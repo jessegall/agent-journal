@@ -8,6 +8,7 @@ use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Models\Support\JournalBuilder;
 use App\Notifications\Models\NotificationScope;
+use App\Resolvers\Notifications\Scopes\NotificationScopeResolverScopes;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
@@ -27,6 +28,8 @@ use PhpOption\Option;
  */
 class NotificationScopeResolver extends ModelResolver
 {
+    use NotificationScopeResolverScopes;
+
     /**
      * @return class-string<NotificationScope>
      */

@@ -6,6 +6,7 @@ namespace App\Resolvers\Records;
 
 use App\Models\Support\JournalBuilder;
 use App\Records\Models\SettingsRecord;
+use App\Resolvers\Records\Scopes\SettingsRecordResolverScopes;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
@@ -25,6 +26,8 @@ use PhpOption\Option;
  */
 class SettingsRecordResolver extends ModelResolver
 {
+    use SettingsRecordResolverScopes;
+
     /**
      * @return class-string<SettingsRecord>
      */

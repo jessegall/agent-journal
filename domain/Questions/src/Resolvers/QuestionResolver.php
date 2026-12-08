@@ -11,6 +11,7 @@ use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Questions\Models\Question;
+use Domain\Questions\Resolvers\Scopes\QuestionResolverScopes;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -24,6 +25,8 @@ use PhpOption\Option;
  */
 class QuestionResolver extends ModelResolver
 {
+    use QuestionResolverScopes;
+
     /**
      * @return class-string<Question>
      */

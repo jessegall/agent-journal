@@ -23,12 +23,6 @@ use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Exceptions\ChatRemovalUnfinished;
 use Illuminate\Database\Eloquent\Collection;
 
-// ----------[ Scopes ]----------
-
-#[Scoped(AgentSessionResolver::OF_AGENTS, ids: 'agentIds')]
-
-// ----------[ Attributes ]----------
-
 #[RunContext(CommandEntry::EngineCleanup, 'chat removal')]
 
 /**
@@ -48,7 +42,7 @@ final readonly class FinishChatRemovalHandler extends ChatCommandHandler
         #[Many, Bind, Lock, Load('messages', 'uploads')]
         private InboxResolver $inboxes,
 
-        #[Many]
+        #[Many, Scoped(AgentSessionResolver::OF_AGENTS, ids: 'agentIds')]
         private AgentSessionResolver $sessions,
 
         // ----------[ Dependencies ]----------

@@ -6,6 +6,7 @@ namespace App\Resolvers\Agents;
 
 use App\Agents\Models\StackMeasurementLog;
 use App\Models\Support\JournalBuilder;
+use App\Resolvers\Agents\Scopes\StackMeasurementLogResolverScopes;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
@@ -24,6 +25,8 @@ use PhpOption\Option;
  */
 class StackMeasurementLogResolver extends ModelResolver
 {
+    use StackMeasurementLogResolverScopes;
+
     /**
      * @return class-string<StackMeasurementLog>
      */

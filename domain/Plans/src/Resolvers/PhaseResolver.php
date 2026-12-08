@@ -13,6 +13,7 @@ use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Plans\Models\Phase;
+use Domain\Plans\Resolvers\Scopes\PhaseResolverScopes;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -27,6 +28,8 @@ use PhpOption\Option;
  */
 class PhaseResolver extends ModelResolver
 {
+    use PhaseResolverScopes;
+
     /**
      * @return class-string<Phase>
      */

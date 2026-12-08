@@ -12,6 +12,7 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Documents\Exceptions\UploadExpired;
 use Domain\Documents\Models\TextUpload;
+use Domain\Documents\Resolvers\Scopes\TextUploadResolverScopes;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -25,6 +26,8 @@ use PhpOption\Option;
  */
 class TextUploadResolver extends ModelResolver
 {
+    use TextUploadResolverScopes;
+
     /**
      * @return class-string<TextUpload>
      */

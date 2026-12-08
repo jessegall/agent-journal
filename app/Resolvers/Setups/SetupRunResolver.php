@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Setups;
 
 use App\Models\Support\JournalBuilder;
+use App\Resolvers\Setups\Scopes\SetupRunResolverScopes;
 use App\Setups\Models\SetupRun;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
@@ -23,6 +24,8 @@ use PhpOption\Option;
  */
 class SetupRunResolver extends ModelResolver
 {
+    use SetupRunResolverScopes;
+
     /**
      * @return class-string<SetupRun>
      */

@@ -14,6 +14,7 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Sequences\Exceptions\SequenceRunMissing;
 use Domain\Sequences\Models\SequenceRun;
+use Domain\Sequences\Resolvers\Scopes\SequenceRunResolverScopes;
 use Exception;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -28,6 +29,8 @@ use PhpOption\Option;
  */
 class SequenceRunResolver extends ModelResolver
 {
+    use SequenceRunResolverScopes;
+
     /**
      * @return class-string<SequenceRun>
      */

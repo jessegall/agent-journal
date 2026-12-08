@@ -9,6 +9,7 @@ use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use Domain\Chat\Models\ActivityMark;
+use Domain\Chat\Resolvers\Scopes\ActivityMarkResolverScopes;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -22,6 +23,8 @@ use PhpOption\Option;
  */
 class ActivityMarkResolver extends ModelResolver
 {
+    use ActivityMarkResolverScopes;
+
     /**
      * @return class-string<ActivityMark>
      */

@@ -13,6 +13,7 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Integrations\Exceptions\GithubImportRefused;
 use Domain\Integrations\Models\GithubImport;
+use Domain\Integrations\Resolvers\Scopes\GithubImportResolverScopes;
 use Exception;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -27,6 +28,8 @@ use PhpOption\Option;
  */
 class GithubImportResolver extends ModelResolver
 {
+    use GithubImportResolverScopes;
+
     /**
      * @return class-string<GithubImport>
      */

@@ -7,6 +7,7 @@ namespace App\Resolvers\Processes;
 use App\Actors\ActorReference;
 use App\Models\Support\JournalBuilder;
 use App\Processes\Models\ProcessRun;
+use App\Resolvers\Processes\Scopes\ProcessRunResolverScopes;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
@@ -26,6 +27,8 @@ use PhpOption\Option;
  */
 class ProcessRunResolver extends ModelResolver
 {
+    use ProcessRunResolverScopes;
+
     /**
      * @return class-string<ProcessRun>
      */

@@ -13,6 +13,7 @@ use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Resolvers\Scopes\ProfileResolverScopes;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -25,6 +26,8 @@ use PhpOption\Option;
  */
 class ProfileResolver extends ModelResolver
 {
+    use ProfileResolverScopes;
+
     /**
      * @return class-string<Profile>
      */

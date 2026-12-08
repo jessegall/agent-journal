@@ -8,6 +8,7 @@ use App\Agents\Models\Agent;
 use App\Models\Support\JournalBuilder;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Models\Project;
+use App\Resolvers\Agents\Scopes\AgentResolverScopes;
 use App\Support\Data\RecordIdentity;
 use App\Support\IdListPage;
 use App\Support\Resolver\Delegates\CollectionResolver;
@@ -30,6 +31,8 @@ use PhpOption\Option;
  */
 class AgentResolver extends ModelResolver
 {
+    use AgentResolverScopes;
+
     /**
      * @return class-string<Agent>
      */

@@ -12,6 +12,7 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Integrations\Exceptions\GithubHandoverRefused;
 use Domain\Integrations\Models\GithubHandover;
+use Domain\Integrations\Resolvers\Scopes\GithubHandoverResolverScopes;
 use Exception;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -26,6 +27,8 @@ use PhpOption\Option;
  */
 class GithubHandoverResolver extends ModelResolver
 {
+    use GithubHandoverResolverScopes;
+
     /**
      * @return class-string<GithubHandover>
      */

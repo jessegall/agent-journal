@@ -14,6 +14,8 @@ use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\AuthenticatedActor;
 
+#[Scoped(NoteRecordResolver::OF_AUTHOR)]
+
 /**
  * A handler that breaks each injection and use rule once.
  */

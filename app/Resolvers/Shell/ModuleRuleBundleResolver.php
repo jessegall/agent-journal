@@ -6,6 +6,7 @@ namespace App\Resolvers\Shell;
 
 use App\Models\Support\JournalBuilder;
 use App\Projects\Models\Project;
+use App\Resolvers\Shell\Scopes\ModuleRuleBundleResolverScopes;
 use App\Shell\Dtos\RuleBundle;
 use App\Shell\Models\ModuleRuleBundle;
 use App\Support\Resolver\Delegates\CollectionResolver;
@@ -26,6 +27,8 @@ use PhpOption\Option;
  */
 class ModuleRuleBundleResolver extends ModelResolver
 {
+    use ModuleRuleBundleResolverScopes;
+
     /**
      * @return class-string<ModuleRuleBundle>
      */

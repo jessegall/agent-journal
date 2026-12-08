@@ -6,6 +6,7 @@ namespace App\Resolvers\Skills;
 
 use App\Actors\ActorReference;
 use App\Models\Support\JournalBuilder;
+use App\Resolvers\Skills\Scopes\SkillRequestResolverScopes;
 use App\Skills\Models\SkillRequest;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
@@ -25,6 +26,8 @@ use PhpOption\Option;
  */
 class SkillRequestResolver extends ModelResolver
 {
+    use SkillRequestResolverScopes;
+
     /**
      * @return class-string<SkillRequest>
      */

@@ -13,6 +13,7 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
 use Domain\Reporting\Models\ReporterRun;
+use Domain\Reporting\Resolvers\Scopes\ReporterRunResolverScopes;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -26,6 +27,8 @@ use PhpOption\Option;
  */
 class ReporterRunResolver extends ModelResolver
 {
+    use ReporterRunResolverScopes;
+
     /**
      * @return class-string<ReporterRun>
      */

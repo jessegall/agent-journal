@@ -7,6 +7,7 @@ namespace App\Resolvers\Sharing;
 use App\Actors\ActorReference;
 use App\Models\Support\JournalBuilder;
 use App\Resolvers\Exceptions\ShareUnavailable;
+use App\Resolvers\Sharing\Scopes\ShareResolverScopes;
 use App\Sharing\Exceptions\ShareProposalUnavailable;
 use App\Sharing\Models\Share;
 use App\Sharing\Support\ShareListSelection;
@@ -31,6 +32,8 @@ use PhpOption\Option;
  */
 class ShareResolver extends ModelResolver
 {
+    use ShareResolverScopes;
+
     /**
      * @return class-string<Share>
      */

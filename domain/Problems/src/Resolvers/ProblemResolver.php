@@ -14,6 +14,7 @@ use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Problems\Data\ProblemSubject;
 use Domain\Problems\Enums\ProblemStatus;
 use Domain\Problems\Models\Problem;
+use Domain\Problems\Resolvers\Scopes\ProblemResolverScopes;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -27,6 +28,8 @@ use PhpOption\Option;
  */
 class ProblemResolver extends ModelResolver
 {
+    use ProblemResolverScopes;
+
     /**
      * @return class-string<Problem>
      */

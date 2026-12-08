@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Sharing;
 
 use App\Models\Support\JournalBuilder;
+use App\Resolvers\Sharing\Scopes\ShareGatewayOperationResolverScopes;
 use App\Sharing\Exceptions\GatewayLeaseRefused;
 use App\Sharing\Models\ShareGatewayOperation;
 use App\Support\Resolver\Delegates\CollectionResolver;
@@ -26,6 +27,8 @@ use PhpOption\Option;
  */
 class ShareGatewayOperationResolver extends ModelResolver
 {
+    use ShareGatewayOperationResolverScopes;
+
     /**
      * @return class-string<ShareGatewayOperation>
      */

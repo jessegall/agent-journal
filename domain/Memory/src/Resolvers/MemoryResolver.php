@@ -13,6 +13,7 @@ use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Memory\Models\Memory;
+use Domain\Memory\Resolvers\Scopes\MemoryResolverScopes;
 use Exception;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -27,6 +28,8 @@ use PhpOption\Option;
  */
 class MemoryResolver extends ModelResolver
 {
+    use MemoryResolverScopes;
+
     /**
      * @return class-string<Memory>
      */

@@ -13,6 +13,7 @@ use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Documents\Enums\AttentionStatus;
 use Domain\Documents\Exceptions\ReportMissing;
 use Domain\Documents\Models\Report;
+use Domain\Documents\Resolvers\Scopes\ReportResolverScopes;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -26,6 +27,8 @@ use PhpOption\Option;
  */
 class ReportResolver extends ModelResolver
 {
+    use ReportResolverScopes;
+
     /**
      * @return class-string<Report>
      */

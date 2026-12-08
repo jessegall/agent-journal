@@ -14,6 +14,7 @@ use Carbon\CarbonImmutable;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Resolvers\Scopes\TaskResolverScopes;
 use Exception;
 use Illuminate\Contracts\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Collection;
@@ -29,6 +30,8 @@ use PhpOption\Option;
  */
 class TaskResolver extends ModelResolver
 {
+    use TaskResolverScopes;
+
     /**
      * @return class-string<Task>
      */

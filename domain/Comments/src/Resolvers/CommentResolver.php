@@ -11,6 +11,7 @@ use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Comments\Models\Comment;
+use Domain\Comments\Resolvers\Scopes\CommentResolverScopes;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -24,6 +25,8 @@ use PhpOption\Option;
  */
 class CommentResolver extends ModelResolver
 {
+    use CommentResolverScopes;
+
     /**
      * @return class-string<Comment>
      */

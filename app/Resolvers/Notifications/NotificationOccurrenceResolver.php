@@ -6,6 +6,7 @@ namespace App\Resolvers\Notifications;
 
 use App\Models\Support\JournalBuilder;
 use App\Notifications\Models\NotificationOccurrence;
+use App\Resolvers\Notifications\Scopes\NotificationOccurrenceResolverScopes;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
@@ -24,6 +25,8 @@ use PhpOption\Option;
  */
 class NotificationOccurrenceResolver extends ModelResolver
 {
+    use NotificationOccurrenceResolverScopes;
+
     /**
      * @return class-string<NotificationOccurrence>
      */

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Messages;
 
 use App\Messages\Models\Upload;
+use App\Resolvers\Messages\Scopes\UploadResolverScopes;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
@@ -22,6 +23,8 @@ use PhpOption\Option;
  */
 class UploadResolver extends ModelResolver
 {
+    use UploadResolverScopes;
+
     /**
      * @return class-string<Upload>
      */

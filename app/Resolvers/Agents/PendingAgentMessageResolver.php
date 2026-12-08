@@ -7,6 +7,7 @@ namespace App\Resolvers\Agents;
 use App\Actors\ActorReference;
 use App\Agents\Models\PendingAgentMessage;
 use App\Models\Support\JournalBuilder;
+use App\Resolvers\Agents\Scopes\PendingAgentMessageResolverScopes;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
@@ -24,6 +25,8 @@ use PhpOption\Option;
  */
 class PendingAgentMessageResolver extends ModelResolver
 {
+    use PendingAgentMessageResolverScopes;
+
     /**
      * @return class-string<PendingAgentMessage>
      */

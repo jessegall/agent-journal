@@ -12,6 +12,7 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Documents\Exceptions\DraftMissing;
 use Domain\Documents\Models\RetainedDraft;
+use Domain\Documents\Resolvers\Scopes\RetainedDraftResolverScopes;
 use Exception;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -26,6 +27,8 @@ use PhpOption\Option;
  */
 class RetainedDraftResolver extends ModelResolver
 {
+    use RetainedDraftResolverScopes;
+
     /**
      * @return class-string<RetainedDraft>
      */

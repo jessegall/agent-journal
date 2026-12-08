@@ -8,6 +8,7 @@ use App\Models\Support\JournalBuilder;
 use App\Projects\Enums\FolderReportStatus;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\ProjectExportAttempt;
+use App\Resolvers\Projects\Scopes\ProjectExportAttemptResolverScopes;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
@@ -26,6 +27,8 @@ use PhpOption\Option;
  */
 class ProjectExportAttemptResolver extends ModelResolver
 {
+    use ProjectExportAttemptResolverScopes;
+
     /**
      * @return class-string<ProjectExportAttempt>
      */

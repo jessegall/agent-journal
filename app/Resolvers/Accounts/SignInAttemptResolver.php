@@ -8,6 +8,7 @@ use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Models\SignInAttempt;
 use App\Drivers\DriverKey;
 use App\Models\Support\JournalBuilder;
+use App\Resolvers\Accounts\Scopes\SignInAttemptResolverScopes;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
@@ -27,6 +28,8 @@ use PhpOption\Option;
  */
 class SignInAttemptResolver extends ModelResolver
 {
+    use SignInAttemptResolverScopes;
+
     /**
      * @return class-string<SignInAttempt>
      */

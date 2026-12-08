@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Sharing;
 
 use App\Models\Support\JournalBuilder;
+use App\Resolvers\Sharing\Scopes\SharePreviewResolverScopes;
 use App\Sharing\Exceptions\SharePreviewRefused;
 use App\Sharing\Models\SharePreview;
 use App\Support\Data\RecordIdentity;
@@ -26,6 +27,8 @@ use PhpOption\Option;
  */
 class SharePreviewResolver extends ModelResolver
 {
+    use SharePreviewResolverScopes;
+
     /**
      * @return class-string<SharePreview>
      */

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Records;
 
 use App\Records\Models\GlobalGroup;
+use App\Resolvers\Records\Scopes\GlobalGroupResolverScopes;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
@@ -23,6 +24,8 @@ use PhpOption\Option;
  */
 class GlobalGroupResolver extends ModelResolver
 {
+    use GlobalGroupResolverScopes;
+
     /**
      * @return class-string<GlobalGroup>
      */

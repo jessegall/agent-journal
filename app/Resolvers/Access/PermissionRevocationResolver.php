@@ -6,6 +6,7 @@ namespace App\Resolvers\Access;
 
 use App\Access\Models\PermissionRevocation;
 use App\Models\Support\JournalBuilder;
+use App\Resolvers\Access\Scopes\PermissionRevocationResolverScopes;
 use App\Shell\Dtos\ShellPermission;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
@@ -24,6 +25,8 @@ use PhpOption\Option;
  */
 class PermissionRevocationResolver extends ModelResolver
 {
+    use PermissionRevocationResolverScopes;
+
     /**
      * @return class-string<PermissionRevocation>
      */

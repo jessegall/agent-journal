@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Sessions;
 
+use App\Resolvers\Sessions\Scopes\TurnDispatchResolverScopes;
 use App\Sessions\Models\TurnDispatch;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
@@ -22,6 +23,8 @@ use PhpOption\Option;
  */
 class TurnDispatchResolver extends ModelResolver
 {
+    use TurnDispatchResolverScopes;
+
     /**
      * @return class-string<TurnDispatch>
      */

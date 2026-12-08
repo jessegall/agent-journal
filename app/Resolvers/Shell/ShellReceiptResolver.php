@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Shell;
 
 use App\Models\Support\JournalBuilder;
+use App\Resolvers\Shell\Scopes\ShellReceiptResolverScopes;
 use App\Shell\Models\ShellReceipt;
 use App\Shell\ReceiptCaller;
 use App\Support\Resolver\Delegates\CollectionResolver;
@@ -26,6 +27,8 @@ use PhpOption\Option;
  */
 class ShellReceiptResolver extends ModelResolver
 {
+    use ShellReceiptResolverScopes;
+
     /**
      * @return class-string<ShellReceipt>
      */

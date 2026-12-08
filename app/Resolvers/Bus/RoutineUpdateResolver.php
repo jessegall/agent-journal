@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Bus;
 
 use App\Bus\Routines\Models\RoutineUpdate;
+use App\Resolvers\Bus\Scopes\RoutineUpdateResolverScopes;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
@@ -19,6 +20,8 @@ use PhpOption\Option;
  */
 class RoutineUpdateResolver extends ModelResolver
 {
+    use RoutineUpdateResolverScopes;
+
     /**
      * @return class-string<RoutineUpdate>
      */

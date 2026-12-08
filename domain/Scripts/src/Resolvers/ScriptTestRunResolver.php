@@ -10,6 +10,7 @@ use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use Domain\Scripts\Models\ScriptTestRun;
+use Domain\Scripts\Resolvers\Scopes\ScriptTestRunResolverScopes;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -23,6 +24,8 @@ use PhpOption\Option;
  */
 class ScriptTestRunResolver extends ModelResolver
 {
+    use ScriptTestRunResolverScopes;
+
     /**
      * @return class-string<ScriptTestRun>
      */

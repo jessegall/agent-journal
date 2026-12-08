@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Access\Scopes;
+
+use App\Models\Support\JournalBuilder;
+use App\Support\Resolver\InputProxy;
+use App\Support\Resolver\Scopes\ClosureScope;
+use Closure;
+
+/**
+ * The scopes of PermissionRevocationResolver by name, written by tools/refactoring/resolver-scopes.php.
+ */
+trait PermissionRevocationResolverScopes
+{
+    public const Closure OF_SOURCE = self::scopeOfSource(...);
+
+    public const Closure OLDEST_FIRST = self::scopeOldestFirst(...);
+
+    public const Closure NEWEST_FIRST = self::scopeNewestFirst(...);
+
+    /**
+     * @param  InputProxy<object>  $input
+     */
+    public static function scopeOfSource(InputProxy $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, string $source) => $query->ofSource($source), $input->source);
+    }
+
+    /**
+     * @param  InputProxy<object>  $input
+     */
+    public static function scopeOldestFirst(InputProxy $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query) => $query->oldestFirst());
+    }
+
+    /**
+     * @param  InputProxy<object>  $input
+     */
+    public static function scopeNewestFirst(InputProxy $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst());
+    }
+}

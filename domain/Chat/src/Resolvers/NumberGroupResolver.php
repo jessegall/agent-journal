@@ -9,6 +9,7 @@ use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
+use Domain\Chat\Resolvers\Scopes\NumberGroupResolverScopes;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -22,6 +23,8 @@ use PhpOption\Option;
  */
 class NumberGroupResolver extends ModelResolver
 {
+    use NumberGroupResolverScopes;
+
     /**
      * @return class-string<NumberGroup>
      */

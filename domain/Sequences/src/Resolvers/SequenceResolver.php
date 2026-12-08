@@ -10,6 +10,7 @@ use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use Domain\Sequences\Exceptions\SequenceMissing;
 use Domain\Sequences\Models\Sequence;
+use Domain\Sequences\Resolvers\Scopes\SequenceResolverScopes;
 use Exception;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -24,6 +25,8 @@ use PhpOption\Option;
  */
 class SequenceResolver extends ModelResolver
 {
+    use SequenceResolverScopes;
+
     /**
      * @return class-string<Sequence>
      */

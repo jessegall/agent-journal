@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Skills;
 
 use App\Models\Support\JournalBuilder;
+use App\Resolvers\Skills\Scopes\SkillRefreshRequestResolverScopes;
 use App\Skills\Models\SkillRefreshRequest;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
@@ -22,6 +23,8 @@ use PhpOption\Option;
  */
 class SkillRefreshRequestResolver extends ModelResolver
 {
+    use SkillRefreshRequestResolverScopes;
+
     /**
      * @return class-string<SkillRefreshRequest>
      */

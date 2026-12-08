@@ -6,6 +6,7 @@ namespace App\Resolvers\Sessions;
 
 use App\Models\Support\AgentSessionScope;
 use App\Models\Support\JournalBuilder;
+use App\Resolvers\Sessions\Scopes\StopCheckResolverScopes;
 use App\Sessions\Dtos\StopIdentity;
 use App\Sessions\Models\StopCheck;
 use App\Support\Resolver\Delegates\CollectionResolver;
@@ -26,6 +27,8 @@ use PhpOption\Option;
  */
 class StopCheckResolver extends ModelResolver
 {
+    use StopCheckResolverScopes;
+
     /**
      * @return class-string<StopCheck>
      */

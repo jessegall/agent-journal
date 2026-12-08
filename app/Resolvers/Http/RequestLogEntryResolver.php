@@ -7,6 +7,7 @@ namespace App\Resolvers\Http;
 use App\Http\Models\RequestLogEntry;
 use App\Http\Requests\Log\Dtos\RequestLogFilter;
 use App\Models\Support\JournalBuilder;
+use App\Resolvers\Http\Scopes\RequestLogEntryResolverScopes;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
@@ -25,6 +26,8 @@ use PhpOption\Option;
  */
 class RequestLogEntryResolver extends ModelResolver
 {
+    use RequestLogEntryResolverScopes;
+
     /**
      * @return class-string<RequestLogEntry>
      */

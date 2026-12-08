@@ -6,6 +6,7 @@ namespace App\Resolvers\Processes;
 
 use App\Models\Support\JournalBuilder;
 use App\Processes\Models\ResultReceipt;
+use App\Resolvers\Processes\Scopes\ResultReceiptResolverScopes;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
@@ -24,6 +25,8 @@ use PhpOption\Option;
  */
 class ResultReceiptResolver extends ModelResolver
 {
+    use ResultReceiptResolverScopes;
+
     /**
      * @return class-string<ResultReceipt>
      */

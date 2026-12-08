@@ -13,6 +13,7 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Domain\Chat\Models\Chat;
+use Domain\Chat\Resolvers\Scopes\ChatResolverScopes;
 use Exception;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -27,6 +28,8 @@ use PhpOption\Option;
  */
 class ChatResolver extends ModelResolver
 {
+    use ChatResolverScopes;
+
     /**
      * @return class-string<Chat>
      */

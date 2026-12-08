@@ -12,6 +12,7 @@ use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use Domain\Profiles\Models\ProfileRun;
+use Domain\Profiles\Resolvers\Scopes\ProfileRunResolverScopes;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -25,6 +26,8 @@ use PhpOption\Option;
  */
 class ProfileRunResolver extends ModelResolver
 {
+    use ProfileRunResolverScopes;
+
     /**
      * @return class-string<ProfileRun>
      */

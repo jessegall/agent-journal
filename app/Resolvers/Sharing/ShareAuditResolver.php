@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Sharing;
 
 use App\Models\Support\JournalBuilder;
+use App\Resolvers\Sharing\Scopes\ShareAuditResolverScopes;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareAudit;
 use App\Support\Resolver\Delegates\CollectionResolver;
@@ -25,6 +26,8 @@ use PhpOption\Option;
  */
 class ShareAuditResolver extends ModelResolver
 {
+    use ShareAuditResolverScopes;
+
     /**
      * @return class-string<ShareAudit>
      */

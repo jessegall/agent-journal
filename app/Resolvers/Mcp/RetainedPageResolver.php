@@ -6,6 +6,7 @@ namespace App\Resolvers\Mcp;
 
 use App\Mcp\Models\RetainedPage;
 use App\Models\Support\JournalBuilder;
+use App\Resolvers\Mcp\Scopes\RetainedPageResolverScopes;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
@@ -25,6 +26,8 @@ use PhpOption\Option;
  */
 class RetainedPageResolver extends ModelResolver
 {
+    use RetainedPageResolverScopes;
+
     /**
      * @return class-string<RetainedPage>
      */

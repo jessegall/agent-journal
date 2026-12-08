@@ -6,6 +6,7 @@ namespace App\Resolvers\Projects;
 
 use App\Models\Support\JournalBuilder;
 use App\Projects\Models\Project;
+use App\Resolvers\Projects\Scopes\ProjectResolverScopes;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
@@ -24,6 +25,8 @@ use PhpOption\Option;
  */
 class ProjectResolver extends ModelResolver
 {
+    use ProjectResolverScopes;
+
     /**
      * @return class-string<Project>
      */

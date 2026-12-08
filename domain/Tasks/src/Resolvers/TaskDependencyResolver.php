@@ -11,6 +11,7 @@ use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Tasks\Models\TaskDependency;
+use Domain\Tasks\Resolvers\Scopes\TaskDependencyResolverScopes;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -24,6 +25,8 @@ use PhpOption\Option;
  */
 class TaskDependencyResolver extends ModelResolver
 {
+    use TaskDependencyResolverScopes;
+
     /**
      * @return class-string<TaskDependency>
      */

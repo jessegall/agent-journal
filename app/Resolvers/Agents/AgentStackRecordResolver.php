@@ -6,6 +6,7 @@ namespace App\Resolvers\Agents;
 
 use App\Agents\Models\AgentStackRecord;
 use App\Models\Support\JournalBuilder;
+use App\Resolvers\Agents\Scopes\AgentStackRecordResolverScopes;
 use App\Resolvers\Exceptions\StackMissing;
 use App\States\Data\StackTarget;
 use App\Support\Resolver\Delegates\CollectionResolver;
@@ -26,6 +27,8 @@ use PhpOption\Option;
  */
 class AgentStackRecordResolver extends ModelResolver
 {
+    use AgentStackRecordResolverScopes;
+
     /**
      * @return class-string<AgentStackRecord>
      */

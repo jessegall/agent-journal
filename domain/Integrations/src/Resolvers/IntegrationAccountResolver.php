@@ -13,6 +13,7 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Resolvers\Scopes\IntegrationAccountResolverScopes;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -26,6 +27,8 @@ use PhpOption\Option;
  */
 class IntegrationAccountResolver extends ModelResolver
 {
+    use IntegrationAccountResolverScopes;
+
     /**
      * @return class-string<IntegrationAccount>
      */

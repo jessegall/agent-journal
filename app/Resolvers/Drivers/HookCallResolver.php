@@ -6,6 +6,7 @@ namespace App\Resolvers\Drivers;
 
 use App\Drivers\Models\HookCall;
 use App\Models\Support\JournalBuilder;
+use App\Resolvers\Drivers\Scopes\HookCallResolverScopes;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
@@ -24,6 +25,8 @@ use PhpOption\Option;
  */
 class HookCallResolver extends ModelResolver
 {
+    use HookCallResolverScopes;
+
     /**
      * @return class-string<HookCall>
      */
