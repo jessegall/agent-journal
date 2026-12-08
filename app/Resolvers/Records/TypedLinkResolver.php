@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Records;
+
+use App\Records\Dtos\Support\RecordTypeSelection;
+use App\Records\Models\Link;
+use App\Support\Resolver\AbstractResolver;
+use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\ResolverContext;
+use App\Support\Resolver\ResolverFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
+
+/**
+ * The links from a record to records of a type.
+ *
+ * @extends AbstractResolver<Collection<int, Link>>
+ */
+final class TypedLinkResolver extends AbstractResolver
+{
+    /**
+     * @param  LinkResolver<Collection<int, Link>>  $links
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Many, Scoped(LinkResolver::FROM_RECORD_TO_TYPE, 'record', 'type')]
+        private readonly LinkResolver $links,
+
+    ) {}
+
+    /**
+     * The resolver of the links from the record to records of this type.
+     */
+    public static function from(Model $record, string $type): self
+    {
+        $selection = new RecordTypeSelection($record, $type);
+        $context = ResolverContext::of(['page' => $selection]);
+
+        return ResolverFactory::build(self::class, $context);
+    }
+
+    /**
+     * @return Collection<int, Link>
+     */
+    protected function resolveValue(): Collection
+    {
+        return $this->links->resolve();
+    }
+}

@@ -7,26 +7,17 @@ namespace App\Records;
 use App\Actors\Contracts\IdentityLinkService;
 use App\Bus\Contracts\CommandTransaction;
 use App\Records\Models\Link;
-use App\Resolvers\Records\LinkResolver;
+use App\Resolvers\Records\KeyedLinkResolver;
+use App\Resolvers\Records\TypedLinkResolver;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 final readonly class RecordIdentityLinkService implements IdentityLinkService
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private LinkResolver $link,
-
-        // ----------[ Dependencies ]----------
-
         private LinkTypeRegistry $types,
         private CommandTransaction $transaction,
-
     ) {}
 
     public function link(Model $record, RecordIdentity $other): void
@@ -34,16 +25,16 @@ final readonly class RecordIdentityLinkService implements IdentityLinkService
         $this->transaction->assertRunning($record->getConnection());
         $this->types->requireRegistered($other->type);
 
-        $existing = $this->link->touchingKey($record, $other->type, $other->id)->optional()->resolve();
+        $isLinked = KeyedLinkResolver::between($record, $other)->resolve()->isNotEmpty();
 
-        if ($existing->isEmpty()) {
+        if (! $isLinked) {
             Link::createForKey($record, $other->type, $other->id);
         }
     }
 
     public function linkedOfType(Model $record, string $type): array
     {
-        $links = $this->link->fromRecordToType($record, $type)->many()->resolve();
+        $links = TypedLinkResolver::from($record, $type)->resolve();
 
         $identities = $links->map(fn (Link $link) => new RecordIdentity(...$link->otherSideFrom($record)));
 

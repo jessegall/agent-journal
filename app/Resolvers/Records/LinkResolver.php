@@ -12,7 +12,6 @@ use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -64,26 +63,6 @@ class LinkResolver extends ModelResolver
     public static function collection(string ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
-
-    /**
-     * The link from the model to this keyed record; none before the first.
-     *
-     * @return ScopedRecordSelection<Link>
-     */
-    public static function touchingKey(Model $source, string $targetType, string $targetId): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->touching($source)->touchingKey($targetType, $targetId));
-    }
-
-    /**
-     * The links from the record to records of this type.
-     *
-     * @return ScopedRecordSelection<Link>
-     */
-    public static function fromRecordToType(Model $record, string $type): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->fromRecordToType($record, $type));
     }
 
     /**
