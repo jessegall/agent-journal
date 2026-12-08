@@ -6,7 +6,7 @@ namespace Domain\Profiles\Http\Controllers;
 
 use Domain\Profiles\Data\ProfileRunData;
 use Domain\Profiles\Dtos\ShowProfileRunPayload;
-use Domain\Profiles\Http\Resolvers\ProfileRunResolver;
+use Domain\Profiles\Resolvers\ProfileRunResolver;
 
 /**
  * Answers one of the caller's own profile runs with its recorded steps; another actor's run is not found.

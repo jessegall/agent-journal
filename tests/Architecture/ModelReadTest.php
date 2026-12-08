@@ -22,6 +22,7 @@ final class ModelReadTest extends TestCase
     public function test_static_reads_child_second_and_selection_resolvers_are_found_and_a_constructor_and_a_root_are_not(): void
     {
         $expected = [
+            'tests/Fixtures/ModelReads/Http/Resolvers/NoteResolver.php: second resolver NoteResolver of Note',
             'tests/Fixtures/ModelReads/Models/Note.php: static read Note::findNewest',
             'tests/Fixtures/ModelReads/Resolvers/ArchivedNoteResolver.php: second resolver ArchivedNoteResolver of Note',
             'tests/Fixtures/ModelReads/Resolvers/KeyedNoteResolver.php: selection resolver KeyedNoteResolver',
@@ -88,16 +89,18 @@ final class ModelReadTest extends TestCase
     private static function resolverFinding(string $subject, array $roots, array $firstResolvers): string
     {
         [$model, $resolver] = explode(':', $subject, 2);
+        $shortName = class_basename($resolver);
 
         return match (true) {
             ! isset($roots[$model]) => "resolver of a child {$model}",
-            $firstResolvers[$model] !== $resolver => "second resolver {$resolver} of {$model}",
+            $firstResolvers[$model] !== $resolver => "second resolver {$shortName} of {$model}",
             default => '',
         };
     }
 
     /**
-     * The resolver each model keeps: the one named after it, else the first by name; every other one is a second.
+     * The resolver each model keeps, by its full name: the one named after it outside an Http folder, else the first
+     * by name; every other one is a second.
      *
      * @param  array<string, list<string>>  $factsByFile
      * @return array<string, string>
@@ -118,12 +121,33 @@ final class ModelReadTest extends TestCase
         $first = [];
 
         foreach ($resolvers as $model => $named) {
-            sort($named);
-            $namedResolver = "{$model}Resolver";
-            $first[$model] = in_array($namedResolver, $named, true) ? $namedResolver : $named[0];
+            usort($named, static fn (string $one, string $other) => self::keptFirst($model, $one, $other));
+            $first[$model] = $named[0];
         }
 
         return $first;
+    }
+
+    /**
+     * Orders a model's resolvers so the one it keeps comes first: named after the model, then outside an Http folder,
+     * then by name.
+     */
+    private static function keptFirst(string $model, string $one, string $other): int
+    {
+        $order = self::keepingRank($model, $one) <=> self::keepingRank($model, $other);
+
+        return $order !== 0 ? $order : strcmp($one, $other);
+    }
+
+    /**
+     * How far down a resolver comes in choosing the one a model keeps: 0 for its own name outside Http, 3 for neither.
+     */
+    private static function keepingRank(string $model, string $resolver): int
+    {
+        $isNamedAfterModel = class_basename($resolver) === "{$model}Resolver";
+        $isInHttp = str_contains($resolver, '\\Http\\');
+
+        return ($isNamedAfterModel ? 0 : 2) + ($isInHttp ? 1 : 0);
     }
 
     /**

@@ -8,13 +8,14 @@ use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\Namespace_;
 use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Who reads which model: "read:Model::method" for a model's static query, "root:Model" for a RootModel,
- * "resolver:Model:Resolver" for a model resolver and the model its modelClass() names, and "selection:Resolver"
+ * "resolver:Model:Full\\Name\\Of\\Resolver" for a model resolver and the model its modelClass() names, and "selection:Resolver"
  * for a resolver outside Http that builds itself from a selection.
  *
  * @implements FileScan<string>
@@ -29,7 +30,7 @@ final readonly class ModelReadScan implements FileScan
 
     public function key(): string
     {
-        return 'model-reads-5';
+        return 'model-reads-6';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -55,7 +56,7 @@ final readonly class ModelReadScan implements FileScan
         return match (true) {
             str_contains($file->path, '/Models/') => [...self::rootOf($class, $name), ...self::staticReadsOf($class, $name, $file->code)],
             self::isSelectionResolver($class, $file) => ["selection:{$name}"],
-            str_ends_with($name, 'Resolver') && str_contains($file->path, '/Resolvers/') => self::resolverOf($class, $name),
+            str_ends_with($name, 'Resolver') && str_contains($file->path, '/Resolvers/') => self::resolverOf($class, $file, $name),
             default => [],
         };
     }
@@ -80,10 +81,22 @@ final readonly class ModelReadScan implements FileScan
     }
 
     /**
+     * The namespace the file declares, empty when it declares none.
+     */
+    private static function namespaceOf(ParsedFile $file): string
+    {
+        $namespace = new NodeFinder()->findFirstInstanceOf($file->statements, Namespace_::class);
+
+        return (string) $namespace?->name?->toString();
+    }
+
+    /**
      * @return list<string>
      */
-    private static function resolverOf(Class_ $class, string $name): array
+    private static function resolverOf(Class_ $class, ParsedFile $file, string $name): array
     {
+        $fullName = self::namespaceOf($file).'\\'.$name;
+
         $modelClass = $class->getMethod('modelClass');
 
         if ($class->isAbstract() || $modelClass === null) {
@@ -92,7 +105,7 @@ final readonly class ModelReadScan implements FileScan
 
         $model = self::modelNamedIn($modelClass->stmts ?? []);
 
-        return ["resolver:{$model}:{$name}"];
+        return ["resolver:{$model}:{$fullName}"];
     }
 
     /**
