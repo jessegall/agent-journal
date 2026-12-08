@@ -21,6 +21,9 @@ use App\Inboxes\Commands\JoinInbox\JoinInboxCommand;
 use App\Inboxes\Commands\LeaveInbox\LeaveInboxHandler;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
+use App\Projects\Commands\ConfirmProjectExportAttempt\ConfirmProjectExportAttemptHandler;
+use App\Projects\Commands\ConnectProjectFolder\ConnectProjectFolderHandler;
+use App\Projects\Commands\CreateProject\CreateProjectCommand;
 use App\Skills\Commands\RefreshRequestedSkills\RefreshRequestedSkillsHandler;
 use App\Skills\Commands\RefreshSkills\RefreshSkillsCommand;
 use App\Support\ProjectCode;
@@ -71,6 +74,8 @@ final class CoreCommandCatalogue
 
         $requestedRefresh = new TrustedChild(CommandEntry::SkillRefresh, 'A waiting skill refresh request refreshes the catalogue.');
 
+        $projectOfFolder = new TrustedChild(CommandEntry::HostControl, 'A connected or linked folder becomes a project.');
+
         return [
             new TrustedChildEdge(ApplyAgentRestartHandler::class.'::handle', NotifyAgentCommand::class, $wakeAfterRestart),
             new TrustedChildEdge(ProvisionActorInboxHandler::class.'::handle', OpenInboxCommand::class, $defaultInbox),
@@ -79,6 +84,12 @@ final class CoreCommandCatalogue
             new TrustedChildEdge(EndActorInboxParticipationHandler::class.'::handle', RemoveInboxMembersCommand::class, $membership),
             new TrustedChildEdge(LeaveInboxHandler::class.'::handle', RemoveInboxMembersCommand::class, $membership),
             new TrustedChildEdge(RefreshRequestedSkillsHandler::class.'::handle', RefreshSkillsCommand::class, $requestedRefresh),
+            new TrustedChildEdge(ConnectProjectFolderHandler::class.'::handle', CreateProjectCommand::class, $projectOfFolder),
+            new TrustedChildEdge(
+                ConfirmProjectExportAttemptHandler::class.'::handle',
+                CreateProjectCommand::class,
+                $projectOfFolder,
+            ),
         ];
     }
 
