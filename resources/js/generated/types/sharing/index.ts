@@ -47,7 +47,7 @@ readonly occurredAt: string,
 readonly reasonCode: string | null,
 readonly actor: ShareAuditActor,
 };
-export type ShareAuditType = 'created' | 'approved' | 'scope_refreshed' | 'activated' | 'activation_failed' | 'retried' | 'revoked' | 'expired' | 'read_allowed' | 'read_denied' | 'gateway_changed' | 'audit_pruned';
+export type ShareAuditType = 'created' | 'approved' | 'scope_refreshed' | 'activated' | 'activation_failed' | 'retried' | 'revoked' | 'expired' | 'read_allowed' | 'read_denied';
 export type ShareCandidateData = {
 readonly type: string,
 readonly id: string,
