@@ -12,6 +12,7 @@ use App\Support\Resolver\ModelResolver;
 use Closure;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use PhpOption\None;
 use PhpOption\Option;
@@ -55,11 +56,16 @@ abstract class ModelResolverDelegate extends AbstractResolver
     final private function __construct(private readonly array $ids, private readonly Option $scope) {}
 
     /**
-     * The records of these ids.
+     * The records of these ids, given one by one, in lists or in nested lists.
+     *
+     * @param  string|iterable<mixed>  ...$ids
      */
-    final public static function byId(string ...$ids): static
+    final public static function byId(string|iterable ...$ids): static
     {
-        return new static(array_values($ids), None::create());
+        $flatIds = Arr::flatten($ids);
+        $textIds = array_values(array_map(strval(...), $flatIds));
+
+        return new static($textIds, None::create());
     }
 
     /**

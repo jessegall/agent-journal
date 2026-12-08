@@ -58,9 +58,10 @@ class MemoryResolver extends ModelResolver
     /**
      * Every Memory of the ids, in key order; a missing one is refused by name.
      *
+     * @param  string|iterable<mixed>  ...$ids  ids one by one, in lists or in nested lists
      * @return MemoryResolver<Collection<int, Memory>>
      */
-    public static function collection(string ...$ids): self
+    public static function collection(string|iterable ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
     }

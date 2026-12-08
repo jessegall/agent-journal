@@ -28,7 +28,6 @@ use Closure;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use PhpOption\None;
 use PhpOption\Option;
@@ -198,9 +197,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      */
     public static function collection(string|iterable ...$ids): self
     {
-        $flatIds = Arr::flatten($ids);
-
-        return static::delegateTo(CollectionResolver::byId(...$flatIds));
+        return static::delegateTo(CollectionResolver::byId(...$ids));
     }
 
     /**
