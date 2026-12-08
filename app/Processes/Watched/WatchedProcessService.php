@@ -19,8 +19,7 @@ use App\Processes\Models\ProcessRun;
 use App\Processes\Support\Docker\Dtos\ExecFrame;
 use App\Processes\Support\Docker\ExecFrameCollector;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Processes\AnyProcessRunResolver;
-use App\Resolvers\Processes\LockedProcessRunResolver;
+use App\Resolvers\Processes\ProcessRunResolver;
 use App\States\StackTransaction;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Process\Factory as ProcessFactory;
@@ -99,7 +98,7 @@ final readonly class WatchedProcessService
             return;
         }
 
-        $run = AnyProcessRunResolver::withId($runId)->resolve();
+        $run = ProcessRunResolver::one($runId)->acrossOwners()->resolve();
 
         $this->superviseClaimedRun($run);
     }
@@ -122,7 +121,7 @@ final readonly class WatchedProcessService
      */
     private function claim(string $runId): string|null
     {
-        $run = LockedProcessRunResolver::withId($runId)->resolve();
+        $run = ProcessRunResolver::one($runId)->acrossOwners()->locked()->resolve();
 
         if ($run->isStale()) {
             return null;

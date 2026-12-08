@@ -17,7 +17,7 @@ use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\Watched\WatchedProcessService;
-use App\Resolvers\Processes\AnyProcessRunResolver;
+use App\Resolvers\Processes\ProcessRunResolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Process\PendingProcess;
 use Illuminate\Support\Facades\Event;
@@ -147,7 +147,7 @@ trait ArrangesProcessRuns
     {
         $id = $this->processRunIds[$name] ?? throw FixtureRefused::missingAlias('process run', $name, self::OWNER);
 
-        return AnyProcessRunResolver::withId($id)->resolve();
+        return ProcessRunResolver::one($id)->acrossOwners()->resolve();
     }
 
     /**
@@ -203,7 +203,7 @@ trait ArrangesProcessRuns
         $runId = $this->runOfOutput($number)->id;
         Event::listen($moment, function (ProcessRunConsumed|ProcessRunSpawned $event) use ($runId, $reason): void {
             if ($event->runId === $runId) {
-                AnyProcessRunResolver::withId($runId)->resolve()->requestStop($reason);
+                ProcessRunResolver::one($runId)->acrossOwners()->resolve()->requestStop($reason);
             }
         });
 
@@ -215,6 +215,6 @@ trait ArrangesProcessRuns
         $missing = FixtureRefused::missingAlias('numbered output', (string) $number, self::OWNER);
         $output = Option::fromValue(ProcessOutput::query()->numbered($number)->first())->getOrThrow($missing);
 
-        return AnyProcessRunResolver::withId($output->process_run_id)->resolve();
+        return ProcessRunResolver::one($output->process_run_id)->acrossOwners()->resolve();
     }
 }

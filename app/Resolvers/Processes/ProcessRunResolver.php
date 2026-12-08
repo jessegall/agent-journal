@@ -67,6 +67,14 @@ class ProcessRunResolver extends ModelResolver
     }
 
     /**
+     * The runs whoever started them and whichever project is selected, for the journal's own work on a run.
+     */
+    public function acrossOwners(): static
+    {
+        return $this->within(self::scopeAcrossActors())->within(self::scopeAcrossProjects());
+    }
+
+    /**
      * The runs of any actor that sent nothing since the moment, at most the limit.
      *
      * @return ScopedRecordSelection<ProcessRun>

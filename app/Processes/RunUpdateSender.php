@@ -9,7 +9,7 @@ use App\Processes\Events\RunChanged;
 use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\ReaderPosition;
 use App\Processes\Models\SegmentRun;
-use App\Resolvers\Processes\AnyProcessRunResolver;
+use App\Resolvers\Processes\ProcessRunResolver;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Events\Dispatcher;
 
@@ -46,7 +46,7 @@ final readonly class RunUpdateSender
 
     private function send(SegmentRun $segment): void
     {
-        $run = AnyProcessRunResolver::withId($segment->process_run_id)->resolve();
+        $run = ProcessRunResolver::one($segment->process_run_id)->acrossOwners()->resolve();
         $position = $segment->newest_position;
         $result = $segment->currentAssessment();
         $revisionId = $position->map(static fn (ReaderPosition $read) => $read->reader_revision_id);

@@ -20,7 +20,7 @@ use App\Processes\Enums\ShellDialect;
 use App\Processes\Exceptions\PhaseTimingRefused;
 use App\Processes\Models\ProcessRun;
 use App\Projects\SelectedProject;
-use App\Resolvers\Processes\AnyProcessRunResolver;
+use App\Resolvers\Processes\ProcessRunResolver;
 use App\Shell\Data\ShellRule;
 use App\Shell\Dtos\Classification;
 use App\Shell\Dtos\PermitLimit;
@@ -102,7 +102,7 @@ final readonly class EvidenceRunIssuer
         $permit->assertUsable($runner, $requestId, $this->digestOf($classification));
 
         if ($permit->wasStartedBy($requestId)) {
-            return AnyProcessRunResolver::withId($permit->process_run_id)->resolve();
+            return ProcessRunResolver::one($permit->process_run_id)->acrossOwners()->resolve();
         }
 
         $this->checkedClassification(
