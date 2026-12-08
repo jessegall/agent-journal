@@ -7,7 +7,6 @@ namespace Domain\Chat\Tests\Fixtures;
 use App\Actors\ActorReference;
 use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
-use App\Inboxes\Models\InboxMemberSet;
 use App\Messages\Models\Message;
 use Domain\Chat\Commands\PinMessage\PinMessageCommand;
 use Domain\Chat\Models\Chat;
@@ -45,7 +44,7 @@ final readonly class ChatFixtureBuilder
     {
         $members = InboxMemberGroup::of([$this->journal->actorCalled($first), $this->journal->actorCalled($second)]);
 
-        return Inbox::query()->whereIn('id', InboxMemberSet::query()->inboxIdOf($members->key()))->sole();
+        return Inbox::query()->addressedTo($members)->sole();
     }
 
     /**

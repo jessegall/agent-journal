@@ -84,17 +84,6 @@ final class InboxMemberSet extends JournalModel
     }
 
     /**
-     * Only the inbox of the address with this key, as a subquery.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function inboxIdOf(Builder $query, string $memberKey): void
-    {
-        $query->whereKey($memberKey)->select('inbox_id');
-    }
-
-    /**
      * The inbox the record belongs to.
      *
      * @return BelongsTo<Inbox, $this>

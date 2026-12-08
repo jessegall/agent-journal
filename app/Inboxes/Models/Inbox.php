@@ -169,6 +169,14 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
         return $this->activeMemberOf($actor)->isDefined();
     }
 
+    /**
+     * Whether any inbox is found by the member set of this key.
+     */
+    public function isMemberKeyTaken(string $memberKey): bool
+    {
+        return self::query()->addressedBy($memberKey)->exists();
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -281,7 +289,7 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
     #[Scope]
     protected function addressedTo(Builder $query, InboxMemberGroup $members): void
     {
-        $query->whereIn('id', InboxMemberSet::query()->inboxIdOf($members->key()));
+        $query->addressedBy($members->key());
     }
 
     /**
@@ -300,6 +308,17 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
         }
 
         $query->addressedTo($members->get());
+    }
+
+    /**
+     * The inbox found by the member set of this key.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function addressedBy(Builder $query, string $memberKey): void
+    {
+        $query->whereHas('memberSet', static fn (Builder $address) => $address->whereKey($memberKey));
     }
 
     /**

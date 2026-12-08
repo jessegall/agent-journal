@@ -12,7 +12,6 @@ use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Exceptions\InvalidInboxMemberGroup;
 use App\Inboxes\Models\Inbox;
 use App\Resolvers\Actors\ActorNameResolver;
-use App\Resolvers\Inboxes\InboxMemberSetResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
@@ -27,11 +26,15 @@ use PhpOption\Option;
 final readonly class OpenInboxHandler implements CommandHandler
 {
     /**
+     * @param  InboxResolver<Option<Inbox>>  $addressed
      * @param  InboxResolver<Option<Inbox>>  $inbox
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
+
+        #[Optional, Lock, Scoped(InboxResolver::ADDRESSED_TO, 'memberGroup')]
+        private InboxResolver $addressed,
 
         #[Optional, Lock, Scoped(InboxResolver::WITH_EXACTLY, 'memberGroup', InboxResolver::OLDEST_FIRST)]
         private InboxResolver $inbox,
@@ -50,7 +53,7 @@ final readonly class OpenInboxHandler implements CommandHandler
         $this->assertMembersValid($members);
 
         $key = $members->key();
-        $existing = $this->existingInbox($members, $key);
+        $existing = $this->existingInbox($key);
 
         if ($existing->isDefined()) {
             return $existing->get();
@@ -94,12 +97,12 @@ final readonly class OpenInboxHandler implements CommandHandler
      *
      * @return Option<Inbox>
      */
-    private function existingInbox(InboxMemberGroup $members, string $key): Option
+    private function existingInbox(string $key): Option
     {
-        $found = InboxMemberSetResolver::option($key)->locked()->resolve();
+        $found = $this->addressed->resolve();
 
         if ($found->isDefined()) {
-            return Option::fromValue(InboxResolver::one($found->get()->inbox_id)->locked()->resolve());
+            return $found;
         }
 
         $oldest = $this->inbox->resolve();
