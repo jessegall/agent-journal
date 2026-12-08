@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Projects;
 
-use App\Models\Support\JournalBuilder;
 use App\Projects\Models\ProjectWorktree;
 use App\Resolvers\Projects\Scopes\ProjectWorktreeResolverScopes;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -68,28 +66,4 @@ class ProjectWorktreeResolver extends ModelResolver
     /**
      * The most worktrees one page of the Projects page shows.
      */
-    private const int PAGE_SIZE_LIMIT = 20;
-
-    /**
-     * One page of the project's worktrees, newest first, with their agents loaded.
-     *
-     * @return ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>>
-     */
-    public static function pageForProject(string $projectId, int $page): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readPageForProject($query, $projectId, $page));
-    }
-
-    /**
-     * @param  JournalBuilder<ProjectWorktree>  $query
-     * @return LengthAwarePaginator<int, ProjectWorktree>
-     */
-    private static function readPageForProject(JournalBuilder $query, string $projectId, int $page): LengthAwarePaginator
-    {
-        $query = $query->inProject($projectId)->with('agent')->newestFirst();
-        $total = $query->count();
-        $last = max(1, (int) ceil($total / self::PAGE_SIZE_LIMIT));
-
-        return $query->paginate(self::PAGE_SIZE_LIMIT, page: min($page, $last), total: $total);
-    }
 }

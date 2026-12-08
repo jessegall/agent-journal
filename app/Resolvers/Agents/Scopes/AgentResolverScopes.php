@@ -91,6 +91,18 @@ trait AgentResolverScopes
     public const Closure LISTED_WITH_PROJECT = self::scopeListedWithProject(...);
 
     /**
+     * Reads projectId (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure ASSIGNED_LISTING_IN = self::scopeAssignedListingIn(...);
+
+    /**
+     * Reads projectId (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure OTHER_LISTING_OUTSIDE = self::scopeOtherListingOutside(...);
+
+    /**
      * Reads inboxId (string) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
@@ -241,6 +253,22 @@ trait AgentResolverScopes
     public static function scopeListedWithProject(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, string $projectId) => $query->listedWithProject($projectId), $input->projectId);
+    }
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeAssignedListingIn(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, string $projectId) => $query->assignedListingIn($projectId), $input->projectId);
+    }
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeOtherListingOutside(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, string $projectId) => $query->otherListingOutside($projectId), $input->projectId);
     }
 
     /**

@@ -957,6 +957,30 @@ class Agent extends JournalModel implements
     }
 
     /**
+     * The project page's assigned agents: those it lists with the project, unretired, oldest first, with their project
+     * and project records.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function assignedListingIn(Builder $query, string $projectId): void
+    {
+        $query->listedWithProject($projectId)->unretired()->with(['project', 'projectRecords'])->byCreatedAt();
+    }
+
+    /**
+     * The project page's other agents: those it does not list with the project, unretired, oldest first, with their
+     * project.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function otherListingOutside(Builder $query, string $projectId): void
+    {
+        $query->outsideProject($projectId)->unretired()->with('project')->byCreatedAt();
+    }
+
+    /**
      * The default inbox the record belongs to.
      *
      * @return BelongsTo<Inbox, $this>

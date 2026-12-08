@@ -1,0 +1,61 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Agents;
+
+use App\Agents\Models\Agent;
+use App\Projects\Dtos\Support\ProjectPageSelection;
+use App\Support\Resolver\AbstractResolver;
+use App\Support\Resolver\Attributes\Paged;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\ResolverContext;
+use App\Support\Resolver\ResolverFactory;
+use App\Support\Resolver\Scopes\PageScope;
+use Illuminate\Pagination\LengthAwarePaginator;
+
+/**
+ * One page of the agents the project page lists with the project, oldest first, never past the last page.
+ *
+ * @extends AbstractResolver<LengthAwarePaginator<int, Agent>>
+ */
+final class AssignedAgentPageResolver extends AbstractResolver
+{
+    /**
+     * The most agents one page of a project's list shows.
+     */
+    public const int PAGE_SIZE = 100;
+
+    /**
+     * @param  AgentResolver<LengthAwarePaginator<int, Agent>>  $agents
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Paged, Scoped(AgentResolver::ASSIGNED_LISTING_IN), Scoped(new PageScope('page'))]
+        private readonly AgentResolver $agents,
+
+    ) {}
+
+    /**
+     * The resolver of this page of the project's assigned agents.
+     */
+    public static function of(string $projectId, int $number): self
+    {
+        $page = new RecordPage($number, self::PAGE_SIZE);
+        $selection = new ProjectPageSelection($projectId, $page);
+        $context = ResolverContext::of(['page' => $selection]);
+
+        return ResolverFactory::build(self::class, $context);
+    }
+
+    /**
+     * @return LengthAwarePaginator<int, Agent>
+     */
+    protected function resolveValue(): LengthAwarePaginator
+    {
+        return $this->agents->resolve();
+    }
+}

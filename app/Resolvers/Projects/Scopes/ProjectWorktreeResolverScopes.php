@@ -21,6 +21,12 @@ trait ProjectWorktreeResolverScopes
      */
     public const Closure IN_PROJECT = self::scopeInProject(...);
 
+    /**
+     * Reads projectId (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure LISTING_IN = self::scopeListingIn(...);
+
     public const Closure NEWEST_FIRST = self::scopeNewestFirst(...);
 
     public const Closure RETAINED = self::scopeRetained(...);
@@ -73,6 +79,14 @@ trait ProjectWorktreeResolverScopes
     public static function scopeInProject(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, string $projectId) => $query->inProject($projectId), $input->projectId);
+    }
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeListingIn(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, string $projectId) => $query->listingIn($projectId), $input->projectId);
     }
 
     public static function scopeNewestFirst(): ClosureScope

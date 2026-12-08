@@ -270,6 +270,17 @@ final class ProjectWorktree extends JournalModel implements RootModel
     }
 
     /**
+     * The project's worktrees as its page lists them: newest first, with their agents.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function listingIn(Builder $query, string $projectId): void
+    {
+        $query->inProject($projectId)->with('agent')->newestFirst();
+    }
+
+    /**
      * @param  Builder<self>  $query
      */
     #[Scope]

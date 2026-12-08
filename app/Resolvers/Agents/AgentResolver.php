@@ -6,7 +6,6 @@ namespace App\Resolvers\Agents;
 
 use App\Agents\Models\Agent;
 use App\Models\Support\JournalBuilder;
-use App\Projects\Models\Project;
 use App\Resolvers\Agents\Scopes\AgentResolverScopes;
 use App\Support\IdListPage;
 use App\Support\Resolver\Delegates\CollectionResolver;
@@ -15,7 +14,6 @@ use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\None;
 use PhpOption\Option;
@@ -74,8 +72,6 @@ class AgentResolver extends ModelResolver
      */
     private const int CHILD_LIMIT = 100;
 
-    private const int PROJECT_LIST_MAXIMUM = 100;
-
     /**
      * The parent's listed children, oldest first, with their own listed children counted.
      *
@@ -97,65 +93,6 @@ class AgentResolver extends ModelResolver
             ->byCreatedAt()->limit(self::CHILD_LIMIT)->get();
 
         return array_values($children->all());
-    }
-
-    /**
-     * One page of the agents listed with the project.
-     *
-     * @return AgentResolver<LengthAwarePaginator<int, Agent>>
-     */
-    public static function listedInProject(string $projectId, int $page): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readListedInProject($query, $projectId, $page));
-    }
-
-    /**
-     * @param  JournalBuilder<Agent>  $query
-     * @return LengthAwarePaginator<int, Agent>
-     */
-    private static function readListedInProject(
-        JournalBuilder $query,
-        string $projectId,
-        int $page,
-    ): LengthAwarePaginator {
-        $query = $query->listedWithProject($projectId)->with('projectRecords');
-
-        return self::listedPage($query, $page);
-    }
-
-    /**
-     * One page of the agents that work in another project or in none, for the owner to grant the project.
-     *
-     * @return AgentResolver<LengthAwarePaginator<int, Agent>>
-     */
-    public static function listedOutsideProject(string $projectId, int $page): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readListedOutsideProject($query, $projectId, $page));
-    }
-
-    /**
-     * @param  JournalBuilder<Agent>  $query
-     * @return LengthAwarePaginator<int, Agent>
-     */
-    private static function readListedOutsideProject(
-        JournalBuilder $query,
-        string $projectId,
-        int $page,
-    ): LengthAwarePaginator {
-        return self::listedPage($query->outsideProject($projectId), $page);
-    }
-
-    /**
-     * @param  Builder<Agent>  $query
-     * @return LengthAwarePaginator<int, Agent>
-     */
-    private static function listedPage(Builder $query, int $page): LengthAwarePaginator
-    {
-        $query->unretired()->with('project')->byCreatedAt();
-        $total = $query->count();
-        $last = max(1, (int) ceil($total / self::PROJECT_LIST_MAXIMUM));
-
-        return $query->paginate(self::PROJECT_LIST_MAXIMUM, page: min($page, $last), total: $total);
     }
 
     /**

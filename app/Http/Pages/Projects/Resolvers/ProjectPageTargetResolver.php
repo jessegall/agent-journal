@@ -14,9 +14,10 @@ use App\Projects\Data\ProjectData;
 use App\Projects\Enums\ProjectFolderDiagnostic;
 use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\Project;
-use App\Resolvers\Agents\AgentResolver;
+use App\Resolvers\Agents\AssignedAgentPageResolver;
+use App\Resolvers\Agents\OtherAgentPageResolver;
 use App\Resolvers\Projects\ProjectResolver;
-use App\Resolvers\Projects\ProjectWorktreeResolver;
+use App\Resolvers\Projects\ProjectWorktreePageResolver;
 use App\Resolvers\Projects\ReadyFolderResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Spatie\LaravelData\Optional;
@@ -41,11 +42,11 @@ final class ProjectPageTargetResolver extends PageDataResolver
         $project = $this->listedProject($targetId);
 
         $query = $this->request->pagerQuery();
-        $assignedPage = AgentResolver::listedInProject($project->id, $this->request->assignedPage())->resolve();
+        $assignedPage = AssignedAgentPageResolver::of($project->id, $this->request->assignedPage())->resolve();
         $assigned = $assignedPage->setPageName(ProjectsRequest::ASSIGNED_PAGE)->appends($query);
-        $othersPage = AgentResolver::listedOutsideProject($project->id, $this->request->otherPage())->resolve();
+        $othersPage = OtherAgentPageResolver::of($project->id, $this->request->otherPage())->resolve();
         $others = $othersPage->setPageName(ProjectsRequest::OTHER_PAGE)->appends($query);
-        $worktreesPage = ProjectWorktreeResolver::pageForProject($project->id, $this->request->worktreePage())->resolve();
+        $worktreesPage = ProjectWorktreePageResolver::of($project->id, $this->request->worktreePage())->resolve();
         $worktrees = $worktreesPage->setPageName(ProjectsRequest::WORKTREE_PAGE)->appends($query);
         $folder = ReadyFolderResolver::of($project->id)->resolve()->getOrElse(null);
         $linked = ProjectResolver::one($project->id)->resolve()->linkedFolder;
