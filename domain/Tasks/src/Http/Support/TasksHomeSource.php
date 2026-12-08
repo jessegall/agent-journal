@@ -11,6 +11,7 @@ use App\Processes\Enums\Tone;
 use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Resolvers\LongestBlockedTaskResolver;
 use Domain\Tasks\Resolvers\TaskResolver;
 
 /**
@@ -18,8 +19,6 @@ use Domain\Tasks\Resolvers\TaskResolver;
  */
 final readonly class TasksHomeSource implements HomeSource
 {
-    private const int BLOCKED_SHOWN_LIMIT = 3;
-
     public function __construct(
 
         // ----------[ Resolvers ]----------
@@ -31,7 +30,7 @@ final readonly class TasksHomeSource implements HomeSource
 
     public function needs(): array
     {
-        $blocked = $this->task->blockedLongestFirst(self::BLOCKED_SHOWN_LIMIT)->many()->resolve();
+        $blocked = LongestBlockedTaskResolver::now()->resolve();
 
         return [...$blocked->map($this->needOf(...))];
     }

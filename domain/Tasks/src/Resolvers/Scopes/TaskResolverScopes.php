@@ -74,6 +74,8 @@ trait TaskResolverScopes
 
     public const Closure BLOCKED_LONGEST_FIRST = self::scopeBlockedLongestFirst(...);
 
+    public const Closure BLOCKED_SHOWN = self::scopeBlockedShown(...);
+
     /**
      * Reads since (CarbonImmutable) from the handler's input.
      * Give other properties right after the constant, in this order.
@@ -236,6 +238,11 @@ trait TaskResolverScopes
     public static function scopeBlockedLongestFirst(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->blockedLongestFirst());
+    }
+
+    public static function scopeBlockedShown(): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query) => $query->blockedShown());
     }
 
     /**

@@ -115,16 +115,6 @@ class TaskResolver extends ModelResolver
     }
 
     /**
-     * The blocked tasks, the longest blocked first, at most the limit.
-     *
-     * @return ScopedRecordSelection<Task>
-     */
-    public static function blockedLongestFirst(int $limit): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->blockedLongestFirst()->limit($limit));
-    }
-
-    /**
      * The tasks that match the search and states, by id.
      *
      * @param  list<TaskStatus>  $states

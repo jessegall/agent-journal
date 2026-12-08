@@ -27,6 +27,8 @@ use App\Records\Contracts\Commentable;
 use App\Records\Contracts\Numbered;
 use App\Records\Models\AssignmentRecord;
 use App\Records\Models\NumberGroup;
+use App\Records\ProjectRecordMetadata;
+use App\Records\RecordDescription;
 use App\Records\RecordMetadata;
 use App\Records\WorkCard;
 use App\States\Contracts\Work\Focusable;
@@ -160,6 +162,11 @@ final class Task extends JournalModel implements
      * The most characters a task's brief, result note, block reason or cancel reason holds.
      */
     public const int NOTE_CHARACTER_LIMIT = TaskTextLimit::Note->value;
+
+    /**
+     * The most blocked tasks the home page shows.
+     */
+    public const int BLOCKED_SHOWN_LIMIT = 3;
 
     /**
      * @var array<string, mixed>
@@ -752,6 +759,17 @@ final class Task extends JournalModel implements
     protected function blockedLongestFirst(Builder $query): void
     {
         $query->where('status', TaskStatus::Blocked)->orderBy('updated_at')->orderBy('id');
+    }
+
+    /**
+     * The blocked tasks the home page shows, the longest blocked first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function blockedShown(Builder $query): void
+    {
+        $query->blockedLongestFirst()->limit(self::BLOCKED_SHOWN_LIMIT);
     }
 
     /**
