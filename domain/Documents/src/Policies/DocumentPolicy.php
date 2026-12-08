@@ -34,14 +34,14 @@ final readonly class DocumentPolicy implements WorkspacePolicy
         $document = DocumentResolver::option($draft->documentId)->resolve();
         $kept = $document->flatMap(static fn (Document $found) => $found->retainedDraftOf($draft->draftId));
 
-        if ($kept->isDefined() && $this->mayRecover($caller, $kept->get())) {
+        if ($kept->isDefined() && $this->canRecover($caller, $kept->get())) {
             return Response::allow();
         }
 
         return Response::deny('Only an administrator or the session that kept this draft reads it.');
     }
 
-    private function mayRecover(Actor $caller, RetainedDraft $draft): bool
+    private function canRecover(Actor $caller, RetainedDraft $draft): bool
     {
         $administers = $this->gate->forUser($caller)->allows(AccessType::AdministerDocuments->ability(), Document::class);
         $isKeepingSession = $this->provenance->isFromCurrentSession($draft);
