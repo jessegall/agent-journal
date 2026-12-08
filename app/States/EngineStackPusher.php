@@ -7,7 +7,8 @@ namespace App\States;
 use App\Access\Contracts\EngineTargetAccess;
 use App\Agents\Models\AgentStackRecord;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Agents\AgentStackRecordResolver;
+use App\Resolvers\Agents\LockedActiveStackResolver;
+use App\Resolvers\Agents\PushableStackResolver;
 use App\States\Data\StackTarget;
 use App\States\Exceptions\StackTargetRefused;
 use App\States\Mutations\StatePush;
@@ -36,7 +37,7 @@ final readonly class EngineStackPusher
             throw StackTargetRefused::forTarget($target->description());
         }
 
-        $record = AgentStackRecordResolver::openAuthorizedFor($target)->locked()->resolve();
+        $record = PushableStackResolver::forTarget($target)->resolve();
         $this->statePush->push($target, $record, $state);
     }
 
@@ -49,7 +50,7 @@ final readonly class EngineStackPusher
         $this->transaction->assertOpen($target);
         $after = $stack->records();
 
-        AgentStackRecordResolver::activeAuthorizedFor($target)->locked()->resolve()
+        LockedActiveStackResolver::forTarget($target)->resolve()
             ->filterNot(fn (AgentStackRecord $record) => $record->frames->hasSameValuesAs($after))
             ->forAll(fn (AgentStackRecord $record) => $record->saveFrames($after, $this->types->ticking()));
     }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Sessions;
 
 use App\Records\Exceptions\RecordUnavailable;
-use App\Resolvers\Agents\AgentStackRecordResolver;
+use App\Resolvers\Agents\LockedActiveStackResolver;
 use App\Sessions\Commands\OpenSessionStack\OpenSessionStackCommand;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -20,12 +20,12 @@ final class OpenSessionStackTest extends TestCase
     public function test_it_opens_the_base_stack_once(): void
     {
         $session = $this->journal->owner()->idleAgent('Writer')->startSession('Writer', 'First')->sessionCalled('First');
-        $opened = AgentStackRecordResolver::activeAuthorizedFor($session->target)->resolve()->get();
+        $opened = LockedActiveStackResolver::forTarget($session->target)->resolve()->get();
         $opened->frames->assertBottom();
 
         $this->journal->asSystem(new OpenSessionStackCommand($session->id));
 
-        $current = AgentStackRecordResolver::activeAuthorizedFor($session->target)->resolve()->get();
+        $current = LockedActiveStackResolver::forTarget($session->target)->resolve()->get();
         $this->assertSame($opened->id, $current->id);
         $this->assertEquals($opened->frames, $current->frames);
     }

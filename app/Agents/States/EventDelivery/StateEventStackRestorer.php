@@ -9,6 +9,8 @@ use App\Agents\Models\AgentStackRecord;
 use App\Resolvers\Agents\ActiveStackResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Agents\AgentStackRecordResolver;
+use App\Resolvers\Agents\LockedActiveStackResolver;
+use App\Resolvers\Agents\PushableStackResolver;
 use App\States\AgentStack;
 use App\States\Contracts\Events\Event;
 use App\States\Contracts\StateTypeCatalogue;
@@ -75,7 +77,7 @@ final readonly class StateEventStackRestorer
 
     public function assertOpen(StackTarget $target): void
     {
-        AgentStackRecordResolver::openAuthorizedFor($target)->locked()->resolve();
+        PushableStackResolver::forTarget($target)->resolve();
     }
 
     public function holdsScript(StackTarget $target): bool
@@ -98,7 +100,7 @@ final readonly class StateEventStackRestorer
             return None::create();
         }
 
-        return AgentStackRecordResolver::activeAuthorizedFor($target)->locked()->resolve()->map(
+        return LockedActiveStackResolver::forTarget($target)->resolve()->map(
             fn (AgentStackRecord $record) => $this->restorer->restore($record->frames, $record->target),
         );
     }

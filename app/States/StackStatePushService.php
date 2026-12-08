@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Bus\Contracts\StatePushOwner;
-use App\Resolvers\Agents\AgentStackRecordResolver;
+use App\Resolvers\Agents\PushableStackResolver;
 use App\States\Data\StackTarget;
 use App\States\Mutations\StatePush;
 use Illuminate\Container\Attributes\Scoped;
@@ -59,7 +59,7 @@ final class StackStatePushService implements StatePushOwner
 
     private function open(StackTarget $target): WorkingStack
     {
-        $record = AgentStackRecordResolver::openAuthorizedFor($target)->locked()->resolve();
+        $record = PushableStackResolver::forTarget($target)->resolve();
         $saved = $this->restorer->restore($record->frames, $record->target);
 
         return new WorkingStack($target, $record, $saved, $saved);

@@ -6,7 +6,7 @@ namespace Tests\Support;
 
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentStackRecord;
-use App\Resolvers\Agents\AgentStackRecordResolver;
+use App\Resolvers\Agents\LockedActiveStackResolver;
 use App\Sessions\States\ProfileState;
 use App\States\Engine\Enums\NoSubject;
 use App\States\References\SubjectReference;
@@ -69,7 +69,7 @@ trait BuildsTickingStacks
             );
         }
 
-        $stackRecord = AgentStackRecordResolver::activeAuthorizedFor($session->target)->resolve()->get();
+        $stackRecord = LockedActiveStackResolver::forTarget($session->target)->resolve()->get();
         $ticking = $this->app->make(StateTypeCatalogue::class)->ticking();
         $stackRecord->saveFrames(new FrameRecordList($records), $ticking);
 

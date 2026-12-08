@@ -7,7 +7,6 @@ namespace App\Resolvers\Agents;
 use App\Agents\Models\AgentStackRecord;
 use App\Models\Support\JournalBuilder;
 use App\Resolvers\Agents\Scopes\AgentStackRecordResolverScopes;
-use App\Resolvers\Exceptions\StackMissing;
 use App\States\Data\StackTarget;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
@@ -99,68 +98,7 @@ class AgentStackRecordResolver extends ModelResolver
         return $targets;
     }
 
-    /**
-     * The active stack of a target the caller was authorized for (its start, or a user acting on it), read through
-     * the explicit authorized query and locked.
-     *
-     * @return AgentStackRecordResolver<AgentStackRecord>
-     */
-    public static function openAuthorizedFor(StackTarget $target): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readOpenAuthorizedFor($query, $target));
-    }
-
-    /**
-     * @param  JournalBuilder<AgentStackRecord>  $query
-     */
-    private static function readOpenAuthorizedFor(JournalBuilder $query, StackTarget $target): AgentStackRecord
-    {
-        $record = $query
-            ->authorizedFor($target)
-            ->firstOr(StackMissing::throwing()->forTarget($target->description()));
-
-        $record->assertOpen($target);
-
-        return $record;
-    }
-
-    /**
-     * The active stack of a target the caller was authorized for, locked; none when it is missing or closed.
-     *
-     * @return AgentStackRecordResolver<Option<AgentStackRecord>>
-     */
-    public static function activeAuthorizedFor(StackTarget $target): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readActiveAuthorizedFor($query, $target));
-    }
-
-    /**
-     * @param  JournalBuilder<AgentStackRecord>  $query
-     * @return Option<AgentStackRecord>
-     */
-    private static function readActiveAuthorizedFor(JournalBuilder $query, StackTarget $target): Option
-    {
-        $record = $query->authorizedFor($target)->first();
-
-        return self::activeRecord($record);
-    }
-
     /** @return Option<AgentStackRecord> */
-    private static function activeRecord(AgentStackRecord|null $record = null): Option
-    {
-        return Option::fromValue($record)->filter(fn (AgentStackRecord $candidate) => $candidate->isActive());
-    }
-
-    /**
-     * The stack the target is authorized for.
-     *
-     * @return ScopedRecordSelection<AgentStackRecord>
-     */
-    public static function authorizedFor(StackTarget $target): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->authorizedFor($target));
-    }
-
     /**
      * The open stacks that tick, from this stack on, oldest first, at most this many.
      *

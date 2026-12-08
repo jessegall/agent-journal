@@ -7,7 +7,7 @@ namespace App\Sessions\Commands\OpenSessionStack;
 use App\Agents\Models\AgentStackRecord;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Agents\AgentStackRecordResolver;
+use App\Resolvers\Agents\AuthorizedStackResolver;
 use App\Sessions\States\Support\SessionBaseStateFactory;
 use App\States\AgentState;
 use App\States\Data\StackTarget;
@@ -37,7 +37,7 @@ final readonly class OpenSessionStackHandler implements CommandHandler
         $states = $this->baseStates->statesFor($target);
         $frames = $this->baseStates->framesFor($states);
 
-        $existing = AgentStackRecordResolver::authorizedFor($target)->locked()->optional()->resolve();
+        $existing = AuthorizedStackResolver::forTarget($target)->resolve();
 
         $record = $existing->getOrCall(fn (): AgentStackRecord => AgentStackRecord::create($target, $frames, $this->types->ticking()));
 

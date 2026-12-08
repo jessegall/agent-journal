@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Machinery\Sessions;
 
 use App\Domains\DomainRegistry;
-use App\Resolvers\Agents\AgentStackRecordResolver;
+use App\Resolvers\Agents\PushableStackResolver;
 use App\Sessions\States\Support\SessionBaseStateFactory;
 use App\Support\Storage\FrameRecord;
 use App\Support\Storage\FrameRecordList;
@@ -34,7 +34,7 @@ final class SessionBaseStateFactoryTest extends TestCase
     {
         $this->journal->owner()->agent('Writer');
         $session = $this->journal->sessionOf('Writer');
-        $opened = AgentStackRecordResolver::openAuthorizedFor($session->target)->locked()->resolve()->frames->all();
+        $opened = PushableStackResolver::forTarget($session->target)->resolve()->frames->all();
         $withoutRoot = array_values(array_filter(
             $opened,
             fn (FrameRecord $record) => ! in_array($record->typeKey, ['core.root', 'rules.rules', 'memory.memories'], true),
