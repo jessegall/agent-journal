@@ -17,6 +17,8 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('DELETE', 'connections.worktrees.remove')]
 final class RemoveProjectWorktreeControllerWorktreesRemoveDeleteTest extends GuardedRouteEntryTestCase
 {
+    private const string PROJECT = '01m7y41pesrb3jvbxmhd5ssfeq';
+
     private const string TREE = '01m7y41pesrb3jvbxmhd5ssfer';
 
     protected function arrange(TestJournal $journal): RouteCall
@@ -24,9 +26,9 @@ final class RemoveProjectWorktreeControllerWorktreesRemoveDeleteTest extends Gua
         $journal->owner()->user('Member');
 
         return RouteCall::as(Caller::User)
-            ->parameters(['tree' => self::TREE])
+            ->parameters(['project' => self::PROJECT, 'tree' => self::TREE])
             ->payload([])
-            ->expects(RemoveProjectWorktreeCommand::class, ['worktreeId' => self::TREE])
+            ->expects(RemoveProjectWorktreeCommand::class, ['projectId' => self::PROJECT, 'worktreeId' => self::TREE])
             ->hiddenFrom('Member');
     }
 }

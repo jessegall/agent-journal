@@ -8,8 +8,10 @@ use App\Access\Contracts\GrantRegistry;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
+use App\Bus\JournalCommandDispatcher;
 use App\Http\Pages\Projects\Resolvers\ProjectsResolver;
 use App\Projects\AgentProjectService;
+use App\Projects\Commands\QueueWorktreeRemovals\QueueWorktreeRemovalsCommand;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\Contracts\CurrentProject as CurrentProjectContract;
 use App\Projects\Contracts\ProjectCheckoutStore as ProjectCheckoutsContract;
@@ -21,7 +23,6 @@ use App\Projects\Models\Project;
 use App\Projects\Policies\ConnectionsPolicy;
 use App\Projects\Project\ConnectFoundFolder;
 use App\Projects\Project\ProjectCheckoutStore;
-use App\Projects\Project\ProjectWorktreeService;
 use App\Projects\ProjectDestination;
 use App\Projects\ProjectJoinValidator;
 use App\Projects\Support\NoRepositoryAccountSource;
@@ -50,7 +51,10 @@ final class ConnectionsServiceProvider extends ServiceProvider
 
     private function scheduleAttemptPruning(Schedule $schedule): void
     {
-        $schedule->call(fn (ProjectWorktreeService $worktrees) => $worktrees->queuePendingRemovals())->everyMinute();
+        $schedule->call(fn (JournalCommandDispatcher $commands) => $commands->run(new QueueWorktreeRemovalsCommand()))
+            ->everyMinute()
+            ->name('worktree removals')
+            ->withoutOverlapping();
     }
 
     public function boot(PolicyCatalogue $policies, GrantRegistry $entries): void

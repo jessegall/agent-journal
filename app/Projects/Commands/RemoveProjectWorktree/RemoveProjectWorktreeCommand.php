@@ -19,5 +19,5 @@ use App\Projects\ProjectCommand;
 #[Authorize(ConnectionsPolicy::class, AccessType::Delete)]
 final readonly class RemoveProjectWorktreeCommand extends ProjectCommand
 {
-    public function __construct(public string $worktreeId) {}
+    public function __construct(public string $projectId, public string $worktreeId) {}
 }

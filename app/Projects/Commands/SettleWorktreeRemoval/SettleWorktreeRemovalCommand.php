@@ -17,6 +17,7 @@ use App\Projects\ProjectCommand;
 final readonly class SettleWorktreeRemovalCommand extends ProjectCommand
 {
     public function __construct(
+        public string $projectId,
         public string $treeId,
         public string $operationId,
         public bool $isRemoved,

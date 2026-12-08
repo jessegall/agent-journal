@@ -9,7 +9,7 @@ use App\Projects\Commands\SettleWorktreeRemoval\SettleWorktreeRemovalCommand;
 use App\Projects\Data\WorktreeReceiptData;
 use App\Projects\Models\ProjectWorktree;
 use App\Projects\Project\ProjectWorktreeService;
-use App\Resolvers\Projects\ProjectWorktreeResolver;
+use App\Resolvers\Projects\ProjectResolver;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\Middleware\WithoutOverlapping;
@@ -21,7 +21,11 @@ final class RemoveProjectCheckout implements ShouldQueueAfterCommit
 {
     use Queueable;
 
-    public function __construct(public readonly string $treeId, public readonly string $operationId) {}
+    public function __construct(
+        public readonly string $projectId,
+        public readonly string $treeId,
+        public readonly string $operationId,
+    ) {}
 
     /**
      * @return list<WithoutOverlapping>
@@ -33,7 +37,8 @@ final class RemoveProjectCheckout implements ShouldQueueAfterCommit
 
     public function handle(ProjectWorktreeService $worktrees, JournalCommandDispatcher $commands): void
     {
-        $found = ProjectWorktreeResolver::option($this->treeId)->resolve()->filter($this->isRemovedHere(...));
+        $project = ProjectResolver::one($this->projectId)->resolve();
+        $found = $project->worktreeOf($this->treeId)->filter($this->isRemovedHere(...));
 
         if ($found->isEmpty()) {
             return;
@@ -53,6 +58,7 @@ final class RemoveProjectCheckout implements ShouldQueueAfterCommit
     private function settleRemoval(JournalCommandDispatcher $commands, WorktreeReceiptData $receipt): void
     {
         $command = new SettleWorktreeRemovalCommand(
+            $this->projectId,
             $receipt->treeId,
             $receipt->operationId,
             $receipt->isRemoved,

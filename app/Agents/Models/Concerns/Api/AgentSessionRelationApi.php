@@ -42,6 +42,8 @@ trait AgentSessionRelationApi
     use AgentSessionProjectShellCommandClassificationsApi;
     use AgentSessionProjectShellRequestsApi;
     use AgentSessionProjectProjectWorktreesApi;
+    use AgentSessionProjectRetainedProjectWorktreesApi;
+    use AgentSessionProjectRemovingProjectWorktreesApi;
     use AgentSessionProjectProjectLinksApi;
     use AgentSessionAgentRecordAgentProjectsApi;
     use AgentSessionAgentRunningAgentSessionsApi;

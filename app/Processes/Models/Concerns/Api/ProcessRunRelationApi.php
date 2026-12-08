@@ -37,5 +37,7 @@ trait ProcessRunRelationApi
     use ProcessRunProjectSharesApi;
     use ProcessRunProjectShellCommandClassificationsApi;
     use ProcessRunProjectProjectWorktreesApi;
+    use ProcessRunProjectRetainedProjectWorktreesApi;
+    use ProcessRunProjectRemovingProjectWorktreesApi;
     use ProcessRunProjectProjectLinksApi;
 }

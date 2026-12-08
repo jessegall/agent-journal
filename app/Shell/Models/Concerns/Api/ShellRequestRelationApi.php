@@ -37,5 +37,7 @@ trait ShellRequestRelationApi
     use ShellRequestProjectShellCommandClassificationsApi;
     use ShellRequestProjectShellRequestsApi;
     use ShellRequestProjectProjectWorktreesApi;
+    use ShellRequestProjectRetainedProjectWorktreesApi;
+    use ShellRequestProjectRemovingProjectWorktreesApi;
     use ShellRequestProjectProjectLinksApi;
 }

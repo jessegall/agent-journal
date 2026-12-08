@@ -32,7 +32,7 @@ const others = computed(() => props.target.others);
 const worktrees = computed(() => props.target.worktrees);
 
 function removeTree(tree: string): void {
-    sendPageAction(removeWorktree(tree), {}, { only: ["target"] });
+    sendPageAction(removeWorktree({ project: project.value.id, tree }), {}, { only: ["target"] });
 }
 
 function removeProject(): void {

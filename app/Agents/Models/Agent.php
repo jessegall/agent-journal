@@ -486,6 +486,16 @@ class Agent extends JournalModel implements
         return Accessor::get(fn () => $this->toolCalls()->newestFirst()->offset(AgentToolCall::LOG_LIMIT)->limit(AgentToolCall::LOG_LIMIT)->get());
     }
 
+    /**
+     * The agent's worktree of the project, none before one was reserved.
+     *
+     * @return Option<ProjectWorktree>
+     */
+    public function worktreeIn(string $projectId): Option
+    {
+        return Option::fromValue($this->projectWorktrees()->inProject($projectId)->first());
+    }
+
     // ----------[ Relations ]----------
 
     /**

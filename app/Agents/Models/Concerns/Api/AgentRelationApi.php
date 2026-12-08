@@ -51,6 +51,8 @@ trait AgentRelationApi
     use AgentProjectSharesApi;
     use AgentProjectShellCommandClassificationsApi;
     use AgentProjectShellRequestsApi;
+    use AgentProjectRetainedProjectWorktreesApi;
+    use AgentProjectRemovingProjectWorktreesApi;
     use AgentProjectProjectLinksApi;
     use AgentInboxApi;
     use AgentInboxInboxMembersApi;

@@ -44,6 +44,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
+use Illuminate\Pagination\LengthAwarePaginator;
 use PhpOption\Option;
 
 /**
@@ -99,6 +100,8 @@ use PhpOption\Option;
  * @property-read Collection<int, ShellRequest> $shellRequests
  * @property-read int|null $shell_requests_count
  * @property-read Collection<int, ProjectWorktree> $worktrees
+ * @property-read Collection<int, ProjectWorktree> $retainedWorktrees
+ * @property-read Collection<int, ProjectWorktree> $removingWorktrees
  * @property-read int|null $worktrees_count
  *
  * @mixin \Eloquent
@@ -182,6 +185,26 @@ final class Project extends JournalModel implements RootModel
         return Accessor::get(fn () => self::mountedAt($this->folder_name));
     }
 
+    /**
+     * The project's worktree of this id, none when the project has no such worktree.
+     *
+     * @return Option<ProjectWorktree>
+     */
+    public function worktreeOf(string $treeId): Option
+    {
+        return Option::fromValue($this->worktrees()->find($treeId));
+    }
+
+    /**
+     * One page of the project's worktrees as its page lists them: newest first, with their agents.
+     *
+     * @return LengthAwarePaginator<int, ProjectWorktree>
+     */
+    public function worktreePage(int $number, int $size): LengthAwarePaginator
+    {
+        return $this->worktrees()->with('agent')->newestFirst()->paginate($size, ['*'], 'page', $number);
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -225,6 +248,17 @@ final class Project extends JournalModel implements RootModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * The projects holding a worktree waiting to be removed, at most one sweep's worth.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function holdingRemovingWorktrees(Builder $query): void
+    {
+        $query->whereHas('removingWorktrees')->limit(ProjectWorktree::REMOVAL_SWEEP_LIMIT);
+    }
 
     /**
      * The projects linked from a folder on another machine.
@@ -530,6 +564,26 @@ final class Project extends JournalModel implements RootModel
     public function worktrees(): HasMany
     {
         return $this->hasMany(ProjectWorktree::class, 'project_id');
+    }
+
+    /**
+     * The project's worktrees that are not removed.
+     *
+     * @return HasMany<ProjectWorktree, $this>
+     */
+    public function retainedWorktrees(): HasMany
+    {
+        return $this->hasMany(ProjectWorktree::class, 'project_id')->retained();
+    }
+
+    /**
+     * The project's worktrees waiting to be removed, oldest first, at most one sweep's worth.
+     *
+     * @return HasMany<ProjectWorktree, $this>
+     */
+    public function removingWorktrees(): HasMany
+    {
+        return $this->hasMany(ProjectWorktree::class, 'project_id')->removingBatch();
     }
 
     /**

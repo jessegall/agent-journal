@@ -12,9 +12,6 @@ use App\Projects\Models\ProjectFolder;
 use App\Projects\Models\ProjectWorktree;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Projects\AttachedFolderResolver;
-use App\Resolvers\Projects\LockedAgentWorktreeResolver;
-use App\Resolvers\Projects\ProjectWorktreeResolver;
-use App\Resolvers\Projects\RemovingWorktreeResolver;
 use Illuminate\Contracts\Bus\Dispatcher;
 
 /**
@@ -63,10 +60,8 @@ final readonly class ProjectWorktreeService
      *
      * @throws ProjectFolderRefused when a session of the agent still runs
      */
-    public function remove(string $treeId): ProjectWorktree
+    public function remove(ProjectWorktree $tree): ProjectWorktree
     {
-        $tree = ProjectWorktreeResolver::one($treeId)->locked()->resolve();
-
         if ($tree->agent->liveSession !== null) {
             throw ProjectFolderRefused::worktreeInUse($tree->id);
         }
@@ -74,7 +69,7 @@ final readonly class ProjectWorktreeService
         $tree->startRemoving();
 
         if ($tree->status === ProjectWorktreeStatus::Removing) {
-            $this->jobs->dispatch(new RemoveProjectCheckout($tree->id, $tree->operation_id));
+            $this->jobs->dispatch(new RemoveProjectCheckout($tree->project_id, $tree->id, $tree->operation_id));
         }
 
         return $tree;
@@ -87,10 +82,15 @@ final readonly class ProjectWorktreeService
         return $this->receiptOf($folder, $tree, 'remove');
     }
 
-    public function queuePendingRemovals(): void
+    /**
+     * Queues the removal of each worktree waiting to be removed.
+     *
+     * @param  iterable<ProjectWorktree>  $trees
+     */
+    public function queueRemovals(iterable $trees): void
     {
-        foreach (RemovingWorktreeResolver::now()->resolve() as $tree) {
-            $this->jobs->dispatch(new RemoveProjectCheckout($tree->id, $tree->operation_id));
+        foreach ($trees as $tree) {
+            $this->jobs->dispatch(new RemoveProjectCheckout($tree->project_id, $tree->id, $tree->operation_id));
         }
     }
 
@@ -132,15 +132,9 @@ final readonly class ProjectWorktreeService
      */
     private function worktreeOf(ProjectFolder $folder, string $agentId): ProjectWorktree
     {
-        $existing = LockedAgentWorktreeResolver::of($folder->project_id, $agentId)->resolve();
+        $agent = AgentResolver::one($agentId)->locked()->resolve();
+        $existing = $agent->worktreeIn($folder->project_id);
 
-        return $existing->getOrCall(fn (): ProjectWorktree => $this->reservedWorktreeOf($folder, $agentId));
-    }
-
-    private function reservedWorktreeOf(ProjectFolder $folder, string $agentId): ProjectWorktree
-    {
-        $agent = AgentResolver::one($agentId)->resolve();
-
-        return $agent->createProjectWorktree($folder);
+        return $existing->getOrCall(static fn (): ProjectWorktree => $agent->createProjectWorktree($folder));
     }
 }

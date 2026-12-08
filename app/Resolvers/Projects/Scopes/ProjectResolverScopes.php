@@ -15,6 +15,8 @@ use Closure;
  */
 trait ProjectResolverScopes
 {
+    public const Closure HOLDING_REMOVING_WORKTREES = self::scopeHoldingRemovingWorktrees(...);
+
     public const Closure WITH_LINKED_FOLDER = self::scopeWithLinkedFolder(...);
 
     /**
@@ -76,6 +78,11 @@ trait ProjectResolverScopes
      * Give other properties right after the constant, in this order.
      */
     public const Closure UPDATED_SINCE = self::scopeUpdatedSince(...);
+
+    public static function scopeHoldingRemovingWorktrees(): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query) => $query->holdingRemovingWorktrees());
+    }
 
     public static function scopeWithLinkedFolder(): ClosureScope
     {

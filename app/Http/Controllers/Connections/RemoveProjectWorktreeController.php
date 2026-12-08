@@ -16,9 +16,9 @@ use Illuminate\Http\RedirectResponse;
 final readonly class RemoveProjectWorktreeController
 {
     #[DispatchesCommand(RemoveProjectWorktreeCommand::class)]
-    public function __invoke(string $tree, CommandBus $commands, PageActionResponder $responses): RedirectResponse
+    public function __invoke(string $project, string $tree, CommandBus $commands, PageActionResponder $responses): RedirectResponse
     {
-        $commands->run(new RemoveProjectWorktreeCommand($tree));
+        $commands->run(new RemoveProjectWorktreeCommand($project, $tree));
 
         return $responses->back();
     }

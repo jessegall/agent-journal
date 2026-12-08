@@ -17,7 +17,6 @@ use App\Projects\Models\Project;
 use App\Resolvers\Agents\AssignedAgentPageResolver;
 use App\Resolvers\Agents\OtherAgentPageResolver;
 use App\Resolvers\Projects\ProjectResolver;
-use App\Resolvers\Projects\ProjectWorktreePageResolver;
 use App\Resolvers\Projects\ReadyFolderResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Spatie\LaravelData\Optional;
@@ -32,6 +31,11 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 #[Scoped]
 final class ProjectPageTargetResolver extends PageDataResolver
 {
+    /**
+     * How many worktrees one page of the project's worktrees lists.
+     */
+    private const int WORKTREE_PAGE_SIZE = 20;
+
     public function __construct(
         private readonly ProjectsRequest $request,
     ) {}
@@ -46,10 +50,11 @@ final class ProjectPageTargetResolver extends PageDataResolver
         $assigned = $assignedPage->setPageName(ProjectsRequest::ASSIGNED_PAGE)->appends($query);
         $othersPage = OtherAgentPageResolver::of($project->id, $this->request->otherPage())->resolve();
         $others = $othersPage->setPageName(ProjectsRequest::OTHER_PAGE)->appends($query);
-        $worktreesPage = ProjectWorktreePageResolver::of($project->id, $this->request->worktreePage())->resolve();
+        $record = ProjectResolver::one($project->id)->resolve();
+        $worktreesPage = $record->worktreePage($this->request->worktreePage(), self::WORKTREE_PAGE_SIZE);
         $worktrees = $worktreesPage->setPageName(ProjectsRequest::WORKTREE_PAGE)->appends($query);
         $folder = ReadyFolderResolver::of($project->id)->resolve()->getOrElse(null);
-        $linked = ProjectResolver::one($project->id)->resolve()->linkedFolder;
+        $linked = $record->linkedFolder;
 
         return ProjectPageTargetData::from([
             'project' => $project,

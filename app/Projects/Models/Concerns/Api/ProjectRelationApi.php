@@ -31,6 +31,8 @@ trait ProjectRelationApi
     use ProjectShellCommandClassificationsApi;
     use ProjectShellRequestsApi;
     use ProjectWorktreesApi;
+    use ProjectRetainedWorktreesApi;
+    use ProjectRemovingWorktreesApi;
     use ProjectProjectLinksApi;
     use ProjectAgentSkillReadEntriesApi;
     use ProjectAgentAgentRestartsApi;

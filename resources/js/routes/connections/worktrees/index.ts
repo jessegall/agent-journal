@@ -2,41 +2,40 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFo
 /**
 * @see \App\Http\Controllers\Connections\RemoveProjectWorktreeController::__invoke
 * @see Http/Controllers/Connections/RemoveProjectWorktreeController.php:19
-* @route '/connections/worktrees/{tree}'
+* @route '/connections/projects/{project}/worktrees/{tree}'
 */
-export const remove = (args: { tree: string | number } | [tree: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+export const remove = (args: { project: string | number, tree: string | number } | [project: string | number, tree: string | number ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: remove.url(args, options),
     method: 'delete',
 })
 
 remove.definition = {
     methods: ["delete"],
-    url: '/connections/worktrees/{tree}',
+    url: '/connections/projects/{project}/worktrees/{tree}',
 } satisfies RouteDefinition<["delete"]>
 
 /**
 * @see \App\Http\Controllers\Connections\RemoveProjectWorktreeController::__invoke
 * @see Http/Controllers/Connections/RemoveProjectWorktreeController.php:19
-* @route '/connections/worktrees/{tree}'
+* @route '/connections/projects/{project}/worktrees/{tree}'
 */
-remove.url = (args: { tree: string | number } | [tree: string | number ] | string | number, options?: RouteQueryOptions) => {
-    if (typeof args === 'string' || typeof args === 'number') {
-        args = { tree: args }
-    }
-
+remove.url = (args: { project: string | number, tree: string | number } | [project: string | number, tree: string | number ], options?: RouteQueryOptions) => {
     if (Array.isArray(args)) {
         args = {
-            tree: args[0],
+            project: args[0],
+            tree: args[1],
         }
     }
 
     args = applyUrlDefaults(args)
 
     const parsedArgs = {
+        project: args.project,
         tree: args.tree,
     }
 
     return remove.definition.url
+            .replace('{project}', parsedArgs.project.toString())
             .replace('{tree}', parsedArgs.tree.toString())
             .replace(/\/+$/, '') + queryParams(options)
 }
@@ -44,9 +43,9 @@ remove.url = (args: { tree: string | number } | [tree: string | number ] | strin
 /**
 * @see \App\Http\Controllers\Connections\RemoveProjectWorktreeController::__invoke
 * @see Http/Controllers/Connections/RemoveProjectWorktreeController.php:19
-* @route '/connections/worktrees/{tree}'
+* @route '/connections/projects/{project}/worktrees/{tree}'
 */
-remove.delete = (args: { tree: string | number } | [tree: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+remove.delete = (args: { project: string | number, tree: string | number } | [project: string | number, tree: string | number ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: remove.url(args, options),
     method: 'delete',
 })
@@ -54,9 +53,9 @@ remove.delete = (args: { tree: string | number } | [tree: string | number ] | st
 /**
 * @see \App\Http\Controllers\Connections\RemoveProjectWorktreeController::__invoke
 * @see Http/Controllers/Connections/RemoveProjectWorktreeController.php:19
-* @route '/connections/worktrees/{tree}'
+* @route '/connections/projects/{project}/worktrees/{tree}'
 */
-const removeForm = (args: { tree: string | number } | [tree: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const removeForm = (args: { project: string | number, tree: string | number } | [project: string | number, tree: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: remove.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'DELETE',
@@ -69,9 +68,9 @@ const removeForm = (args: { tree: string | number } | [tree: string | number ] |
 /**
 * @see \App\Http\Controllers\Connections\RemoveProjectWorktreeController::__invoke
 * @see Http/Controllers/Connections/RemoveProjectWorktreeController.php:19
-* @route '/connections/worktrees/{tree}'
+* @route '/connections/projects/{project}/worktrees/{tree}'
 */
-removeForm.delete = (args: { tree: string | number } | [tree: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+removeForm.delete = (args: { project: string | number, tree: string | number } | [project: string | number, tree: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: remove.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'DELETE',

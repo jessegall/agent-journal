@@ -63,7 +63,7 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
     Route::post('connections/projects/{project}/reattach', ReattachProjectFolderController::class)
         ->name('connections.projects.reattach')
         ->middleware('can:create,'.Project::class);
-    Route::delete('connections/worktrees/{tree}', RemoveProjectWorktreeController::class)
+    Route::delete('connections/projects/{project}/worktrees/{tree}', RemoveProjectWorktreeController::class)
         ->name('connections.worktrees.remove')
         ->middleware('can:create,'.Project::class);
 });

@@ -13,11 +13,9 @@ use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
-use App\Projects\Models\ProjectWorktree;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Resolvers\Projects\ProjectResolver;
-use App\Resolvers\Projects\ProjectWorktreeResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
@@ -34,7 +32,6 @@ final readonly class RemoveProjectHandler implements CommandHandler
     /**
      * @param  ProjectFolderResolver<Option<ProjectFolder>>  $folder
      * @param  ProjectResolver<Project>  $project
-     * @param  ProjectWorktreeResolver<Collection<int, ProjectWorktree>>  $worktrees
      * @param  AgentResolver<Collection<int, Agent>>  $agents
      */
     public function __construct(
@@ -46,9 +43,6 @@ final readonly class RemoveProjectHandler implements CommandHandler
 
         #[Bind, Lock, Load('linkedFolder')]
         private ProjectResolver $project,
-
-        #[Many, Scoped(ProjectWorktreeResolver::IN_PROJECT, ProjectWorktreeResolver::RETAINED)]
-        private ProjectWorktreeResolver $worktrees,
 
         #[Many, Scoped(AgentResolver::PROJECT_REMOVAL_BATCH)]
         private AgentResolver $agents,
@@ -72,7 +66,7 @@ final readonly class RemoveProjectHandler implements CommandHandler
 
         yield new RequestProjectRemovalCommand($projectId);
 
-        if ($this->worktrees->exists()) {
+        if ($this->project->resolve()->hasRetainedWorktrees()) {
             throw ProjectFolderRefused::worktreesRetained($projectId);
         }
 

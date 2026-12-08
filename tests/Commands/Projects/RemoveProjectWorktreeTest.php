@@ -33,7 +33,7 @@ final class RemoveProjectWorktreeTest extends TestCase
         $tree = $this->journal->agentCalled('Writer')->createProjectWorktree($folder);
 
         $this->assertThrows(
-            fn () => $this->journal->asOwner(new RemoveProjectWorktreeCommand($tree->id)),
+            fn () => $this->journal->asOwner(new RemoveProjectWorktreeCommand($folder->project_id, $tree->id)),
             ProjectFolderRefused::class,
         );
         $this->assertThrows(
