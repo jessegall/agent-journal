@@ -6,11 +6,13 @@ namespace Domain\Chat\Queries;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Navigation\Contracts\DeclaredPageCatalogue;
+use App\Inboxes\Models\Inbox;
 use App\Notifications\Contracts\NotificationTargetQuery;
 use App\Notifications\Dtos\NotificationLink;
-use App\Resolvers\Inboxes\AttachedInboxResolver;
+use App\Resolvers\Inboxes\InboxResolver;
 use Domain\Questions\Contracts\QuestionSummaryReader;
 use Domain\Questions\Dtos\QuestionSummary;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 
 /**
  * A question's notification opens the chat of the inbox it was asked in, where its card waits for the answer.
@@ -68,7 +70,13 @@ final readonly class QuestionNotificationTargetQuery implements NotificationTarg
         $unique = array_unique($questionInboxes);
         $inboxIds = array_values($unique);
 
-        return AttachedInboxResolver::among($this->actors->actor(), $inboxIds)->resolve();
+        $actor = $this->actors->actor();
+        $resolved = InboxResolver::collection(...$inboxIds)->resolve();
+        $inboxes = EloquentCollection::make($resolved->all());
+        $inboxes->load('activeMembers');
+        $attached = $inboxes->filter(static fn (Inbox $inbox) => $inbox->hasActiveMember($actor));
+
+        return array_values($attached->modelKeys());
     }
 
     private function linkOf(QuestionSummary $question): NotificationLink
