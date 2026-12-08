@@ -50,7 +50,7 @@ final class ProjectPageTargetResolver extends PageDataResolver
         $record = ProjectResolver::one($project->id)->resolve();
         $worktreesPage = $record->worktreePage($this->request->worktreePage(), self::WORKTREE_PAGE_SIZE);
         $worktrees = $worktreesPage->setPageName(ProjectsRequest::WORKTREE_PAGE)->appends($query);
-        $folder = $project->ready_folder->getOrElse(null);
+        $folder = $record->ready_folder->getOrElse(null);
         $linked = $record->linkedFolder;
 
         return ProjectPageTargetData::from([

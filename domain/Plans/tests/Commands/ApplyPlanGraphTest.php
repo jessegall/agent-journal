@@ -51,7 +51,7 @@ final class ApplyPlanGraphTest extends TestCase
                 ->withTasks($this->design->assignmentIdentity()))->addPhase('Build'))
             ->withPhase('Build', fn (TestPhase $phase) => $phase->withTasks($this->build->assignmentIdentity()))
             ->planCalled('Ship');
-        TaskDependency::create($this->build, $this->design, ActorReference::system());
+        $this->build->createTaskDependency($this->design, ActorReference::system());
         $this->journal->asOwnerReading(fn () => $this->app->make(PlanGraphEditor::class)->suggest($this->plan));
     }
 

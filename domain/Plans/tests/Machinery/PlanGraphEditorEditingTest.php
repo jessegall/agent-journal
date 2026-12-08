@@ -126,7 +126,7 @@ final class PlanGraphEditorEditingTest extends TestCase
 
     private function wait(string $dependent, string $prerequisite): void
     {
-        TaskDependency::create($this->tasks[$dependent], $this->tasks[$prerequisite], ActorReference::system());
+        $this->tasks[$dependent]->createTaskDependency($this->tasks[$prerequisite], ActorReference::system());
     }
 
     /**
