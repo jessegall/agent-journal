@@ -15,7 +15,8 @@ use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Enums\ReadLock;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Resolvers\PhaseResolver;
-use Domain\Tasks\Contracts\TaskAssignmentRepository;
+use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Resolvers\TaskResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use PhpOption\Option;
@@ -43,7 +44,6 @@ final readonly class PhaseAssignmentProvider implements AssignableProvider
         // ----------[ Dependencies ]----------
 
         private CurrentActor $actors,
-        private TaskAssignmentRepository $tasks,
 
     ) {}
 
@@ -89,9 +89,9 @@ final readonly class PhaseAssignmentProvider implements AssignableProvider
 
         $taskGroups = $this->taskGroups($phaseIds);
 
-        $completion = $this->tasks->completionOf($taskGroups);
+        $states = self::taskStatesOf($taskGroups);
 
-        $finished = array_filter($phaseIds, fn (string $phaseId) => $completion[$phaseId]->isFinished());
+        $finished = array_filter($phaseIds, fn (string $phaseId) => self::hasFinished($taskGroups[$phaseId], $states));
 
         $identities = array_map(fn (string $phaseId) => new RecordIdentity(Phase::linkType(), $phaseId), $finished);
 
@@ -123,6 +123,35 @@ final readonly class PhaseAssignmentProvider implements AssignableProvider
         }
 
         return $taskGroups;
+    }
+
+    /**
+     * The status of every task of the groups, by task id, read in one go.
+     *
+     * @param  array<string, list<string>>  $groups
+     * @return array<string, TaskStatus>
+     */
+    private static function taskStatesOf(array $groups): array
+    {
+        $idGroups = array_values($groups);
+        $ids = array_merge(...$idGroups);
+        $taskIds = array_values(array_unique($ids));
+        $tasks = TaskResolver::collection($taskIds)->resolve();
+
+        return $tasks->pluck('status', 'id')->all();
+    }
+
+    /**
+     * Whether a phase with these tasks is finished: it has a task, and every one of them ended.
+     *
+     * @param  list<string>  $taskIds
+     * @param  array<string, TaskStatus>  $states
+     */
+    private static function hasFinished(array $taskIds, array $states): bool
+    {
+        $ended = array_filter($taskIds, static fn (string $taskId) => $states[$taskId]->hasEnded());
+
+        return $taskIds !== [] && count($ended) === count($taskIds);
     }
 
     public function finishedRecovery(RecordIdentity $record): Option

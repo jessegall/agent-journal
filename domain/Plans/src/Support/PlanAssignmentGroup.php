@@ -12,7 +12,8 @@ use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PhaseResolver;
 use Domain\Plans\Resolvers\PlanResolver;
-use Domain\Tasks\Contracts\TaskAssignmentRepository;
+use Domain\Tasks\Models\Task;
+use Domain\Tasks\Resolvers\TaskResolver;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -24,10 +25,6 @@ use PhpOption\Option;
  */
 final readonly class PlanAssignmentGroup
 {
-    public function __construct(
-        private TaskAssignmentRepository $tasks,
-    ) {}
-
     public function for(RecordIdentity $root): AssignmentGroup
     {
         return match ($root->type) {
@@ -46,7 +43,7 @@ final readonly class PlanAssignmentGroup
 
         return AssignmentGroup::of($root, [
             ...[...$phases->map(fn (Phase $phase) => $phase->assignmentIdentity())],
-            ...$this->tasks->records($this->taskIdsOf($phases)),
+            ...self::taskRecords($this->taskIdsOf($phases)),
         ]);
     }
 
@@ -58,7 +55,29 @@ final readonly class PlanAssignmentGroup
         $phase = $locked->getOrThrow(RecordUnavailable::for($root))->load('phaseTasks');
         self::assertWithinLimit(1 + $phase->total_tasks);
 
-        return AssignmentGroup::of($root, $this->tasks->records($phase->taskIds()));
+        $taskRecords = self::taskRecords($phase->taskIds());
+
+        return AssignmentGroup::of($root, $taskRecords);
+    }
+
+    /**
+     * The tasks of these ids as records; a task of no record is refused.
+     *
+     * @param  list<string>  $ids
+     * @return list<RecordIdentity>
+     */
+    private static function taskRecords(array $ids): array
+    {
+        $taskIds = array_values(array_unique($ids));
+        $tasks = TaskResolver::collection($taskIds)->resolve();
+
+        $records = [];
+
+        foreach ($tasks as $task) {
+            $records[] = Task::identityOf($task->id);
+        }
+
+        return $records;
     }
 
     /**
