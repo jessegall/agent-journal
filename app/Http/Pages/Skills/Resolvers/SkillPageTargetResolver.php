@@ -55,7 +55,7 @@ final class SkillPageTargetResolver extends PageDataResolver
     /** @return list<SkillProfileAccess> */
     private function profileAccessesFor(SkillKey $key): array
     {
-        $choices = $this->profiles->skillChoices(SkillItemBuilder::PROFILES);
+        $choices = $this->profiles->skillChoices();
 
         return array_map(
             fn (SkillAccessesOfProfile $choice) => $this->profileAccessOf($choice, $key),

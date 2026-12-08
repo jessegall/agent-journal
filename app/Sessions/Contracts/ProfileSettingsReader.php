@@ -22,5 +22,5 @@ interface ProfileSettingsReader
     public function skillAccesses(StartProfileKey $key): array;
 
     /** @return list<SkillAccessesOfProfile> */
-    public function skillChoices(int $limit): array;
+    public function skillChoices(): array;
 }

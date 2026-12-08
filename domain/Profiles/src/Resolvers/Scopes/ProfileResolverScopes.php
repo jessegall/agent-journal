@@ -45,6 +45,8 @@ trait ProfileResolverScopes
 
     public const Closure LISTED = self::scopeListed(...);
 
+    public const Closure LIST_PAGE = self::scopeListPage(...);
+
     public const Closure IN_KEY_ORDER = self::scopeInKeyOrder(...);
 
     /**
@@ -115,6 +117,11 @@ trait ProfileResolverScopes
     public static function scopeListed(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->listed());
+    }
+
+    public static function scopeListPage(): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query) => $query->listPage());
     }
 
     public static function scopeInKeyOrder(): ClosureScope

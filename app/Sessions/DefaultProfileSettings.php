@@ -26,7 +26,7 @@ final readonly class DefaultProfileSettings implements ProfileSettingsReader
         return [];
     }
 
-    public function skillChoices(int $limit): array
+    public function skillChoices(): array
     {
         return [];
     }

@@ -13,13 +13,13 @@ use App\Sessions\Exceptions\ProfileRetired;
 use App\Sessions\Support\StartProfileKey;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Support\SkillAccessesOfProfile;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Profiles\Contracts\ProfileScriptReader;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileRevision;
 use Domain\Profiles\Resolvers\CurrentProfileResolver;
 use Domain\Profiles\Resolvers\InUseProfileResolver;
 use Domain\Profiles\Resolvers\KeyedProfileResolver;
+use Domain\Profiles\Resolvers\ListedProfileResolver;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Scripts\Dtos\CompiledSource;
 use Illuminate\Support\Collection;
@@ -29,15 +29,6 @@ use Illuminate\Support\Collection;
  */
 final readonly class StoredAgentProfileReader implements AgentProfileReader, ProfileScriptReader, ProfileSettingsReader
 {
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ProfileResolver $profile,
-
-    ) {}
-
     public function snapshotFor(StartProfileKey $key): ProfileSnapshot
     {
         $profile = $this->admitted($key);
@@ -101,9 +92,9 @@ final readonly class StoredAgentProfileReader implements AgentProfileReader, Pro
     }
 
     /** @return list<SkillAccessesOfProfile> */
-    public function skillChoices(int $limit): array
+    public function skillChoices(): array
     {
-        $profiles = $this->profile->listed($limit)->many()->resolve();
+        $profiles = ListedProfileResolver::all()->resolve();
         $choices = $profiles->map($this->skillChoicesOf(...));
 
         return [...$choices];

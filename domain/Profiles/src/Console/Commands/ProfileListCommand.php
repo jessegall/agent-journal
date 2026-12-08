@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Console\Commands;
 
 use Domain\Profiles\Models\Profile;
-use Domain\Profiles\Resolvers\ProfileResolver;
+use Domain\Profiles\Resolvers\ListedProfileResolver;
 use Illuminate\Console\Command;
 
 /**
@@ -13,15 +13,13 @@ use Illuminate\Console\Command;
  */
 final class ProfileListCommand extends Command
 {
-    private const int RECORDS = 100;
-
     protected $signature = 'profile:list';
 
     protected $description = 'List the profiles by key';
 
     public function handle(): int
     {
-        $profiles = ProfileResolver::listed(self::RECORDS)->many()->resolve()->values();
+        $profiles = ListedProfileResolver::all()->resolve()->values();
 
         $records = $profiles->map(
             fn (Profile $profile) => [

@@ -20,8 +20,6 @@ use PhpOption\Option;
  */
 final readonly class SkillItemBuilder
 {
-    public const int PROFILES = 100;
-
     public function __construct(
 
         private SkillRepository $catalogue,
@@ -35,7 +33,7 @@ final readonly class SkillItemBuilder
     public function all(): array
     {
         $disabled = DisabledSkillKeysResolver::all()->resolve();
-        $listed = $this->profiles->skillChoices(self::PROFILES);
+        $listed = $this->profiles->skillChoices();
         $refused = $this->refusedCountsOf($listed);
         $profiles = count($listed);
 

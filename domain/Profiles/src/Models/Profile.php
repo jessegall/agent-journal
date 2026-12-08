@@ -65,6 +65,11 @@ final class Profile extends JournalModel implements RootModel
     use ProfileRelationApi;
 
     /**
+     * The most profiles a list of profiles shows.
+     */
+    public const int LIST_LIMIT = 100;
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -323,6 +328,17 @@ final class Profile extends JournalModel implements RootModel
         $systemKeys = array_map(strval(...), ProfileBase::systemKeys());
 
         $query->whereNotIn('key', $systemKeys);
+    }
+
+    /**
+     * The profiles the user sees, current and retired, by key, as many as a list shows, with their skill access.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function listPage(Builder $query): void
+    {
+        $query->listed()->inKeyOrder()->limit(self::LIST_LIMIT)->with('skillAccesses');
     }
 
     /**
