@@ -9,7 +9,6 @@ use App\Bus\Routines\ActionResult;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Docker\Contracts\DockerApi;
 use App\Docker\Dtos\ContainerInspection;
-use App\Drivers\AgentContainerService;
 use App\Drivers\Routines\Actions\Data\FindWorkContainer;
 use App\Drivers\Routines\Data\SessionInput;
 use App\Drivers\Routines\Data\WorkHostObservation;
@@ -64,7 +63,7 @@ final readonly class HandleFindWorkContainer
             return $this->observation($session, $found);
         }
 
-        $name = AgentContainerService::workContainerName($session);
+        $name = WorkContainerPreparation::workContainerName($session);
         $found = $this->docker->findContainer($name);
 
         if ($this->hasUnusableContainer($found, $input)) {
@@ -81,12 +80,7 @@ final readonly class HandleFindWorkContainer
 
     private function observation(AgentSession $session, ContainerInspection|null $found = null): WorkHostObservation
     {
-        return WorkHostObservation::from([
-            'id' => $found?->id,
-            'generation' => $session->work_container_generation,
-            'isRunning' => $found?->isRunning() === true,
-            'isPublished' => $found !== null && $session->work_container_id === $found->id,
-        ]);
+        return new WorkHostObservation($session->work_container_generation, $found?->id, $found?->isRunning() === true, $found !== null && $session->work_container_id === $found->id);
     }
 
     /** @phpstan-assert-if-true !=null $found */

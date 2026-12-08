@@ -31,11 +31,7 @@ final readonly class InspectProjectProgress
             $progress = $this->progress($running);
         }
 
-        return ProjectProgress::from([
-            'containerId' => $container->id,
-            'isFollowing' => $isFollowing,
-            'progress' => $progress,
-        ]);
+        return new ProjectProgress($container->id, $isFollowing, $progress);
     }
 
     private function shouldObserve(RunningProjectCommand $running): bool
@@ -61,6 +57,6 @@ final readonly class InspectProjectProgress
             return null;
         }
 
-        return CloneProgressData::from(['percent' => (int) end($matches[1]), 'received' => (string) end($matches[2])]);
+        return new CloneProgressData((int) end($matches[1]), (string) end($matches[2]));
     }
 }

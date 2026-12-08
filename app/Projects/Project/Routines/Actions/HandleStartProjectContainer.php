@@ -10,6 +10,7 @@ use App\Docker\Contracts\DockerApi;
 use App\Drivers\Routines\Actions\InspectTemporaryContainer;
 use App\Drivers\Routines\Data\ContainerReference;
 use App\Projects\Project\Routines\Actions\Data\StartProjectContainer;
+use App\Projects\Project\Routines\Data\ProjectProgress;
 use App\Projects\Project\Routines\Data\RunningProjectCommand;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
@@ -31,12 +32,8 @@ final readonly class HandleStartProjectContainer
         $startedAt = $this->startedAt($container);
         $deadline = $startedAt->addSeconds($this->seconds)->toISOString();
 
-        $running = RunningProjectCommand::from([
-            'command' => $action->command,
-            'container' => $container,
-            'deadlineAt' => $deadline,
-            'progress' => ['containerId' => $container->id, 'isFollowing' => true, 'progress' => null],
-        ]);
+        $progress = new ProjectProgress($container->id, true);
+        $running = new RunningProjectCommand($action->command, $container, $deadline, $progress);
 
         return ActionResult::returned($running);
     }

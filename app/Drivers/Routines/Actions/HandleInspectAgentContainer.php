@@ -48,7 +48,7 @@ final readonly class HandleInspectAgentContainer
                 throw RoutineActionFailed::withCode('bound_container_unavailable');
             }
 
-            return AgentContainerObservation::from(['container' => null, 'needsStart' => true]);
+            return new AgentContainerObservation(null, true);
         }
 
         if ($this->hasDifferentRecordedContainer($recordedId, $found)) {
@@ -61,10 +61,7 @@ final readonly class HandleInspectAgentContainer
 
         $container = ContainerReference::adopted($found->id, $plan->start);
 
-        return AgentContainerObservation::from([
-            'container' => $container,
-            'needsStart' => $found->state->isCreatedOnly(),
-        ]);
+        return new AgentContainerObservation($container, $found->state->isCreatedOnly());
     }
 
     private function matches(AgentStartPlan $plan, ContainerInspection $found): bool

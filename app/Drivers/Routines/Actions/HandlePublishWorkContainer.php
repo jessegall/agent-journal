@@ -55,11 +55,7 @@ final readonly class HandlePublishWorkContainer
             throw RoutineActionFailed::withCode('work_container_changed');
         }
 
-        return WorkHost::from([
-            'id' => $host->id,
-            'generation' => $session->work_container_generation,
-            'createdBy' => $host->createdBy,
-        ]);
+        return new WorkHost($session->work_container_generation, $host->id, $host->createdBy);
     }
 
     /** @phpstan-assert-if-false !=null $found */

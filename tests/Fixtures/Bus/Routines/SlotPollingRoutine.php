@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Bus\Routines;
 
-use App\Bus\Routines\Routine;
 use App\Bus\Routines\Exceptions\RoutineTimedOut;
+use App\Bus\Routines\Routine;
 use Generator;
 
 final class SlotPollingRoutine extends Routine
@@ -17,7 +17,7 @@ final class SlotPollingRoutine extends Routine
      */
     public function run(SlotPlan $input): Generator
     {
-        yield self::execute(new SlotAvailable($input->slot));
+        yield new SlotAvailable($input->slot);
         $progress = new SlotProgress($input);
 
         do {
@@ -26,11 +26,11 @@ final class SlotPollingRoutine extends Routine
             } catch (RoutineTimedOut) {
                 return 0;
             }
-            yield self::execute(new ReadSlowSlot($input->slot));
+            yield new ReadSlowSlot($input->slot);
             $progress = $progress->afterPoll();
         } while ($progress->shouldPollAgain());
 
-        yield self::execute(new SlotAvailable($input->slot));
+        yield new SlotAvailable($input->slot);
 
         return $progress->completed;
     }

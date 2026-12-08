@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Projects\Project\Routines\Pipes;
 
-use App\Bus\Routines\Routine;
 use App\Drivers\Routines\Actions\Data\CheckMount;
 use App\Drivers\Routines\Actions\Data\CreateContainer;
 use App\Projects\Project\Routines\Actions\Data\BuildProjectImage;
@@ -20,12 +19,12 @@ final readonly class StartProject
      */
     public function handle(ProjectCommandPlan $plan): Generator
     {
-        yield Routine::execute(BuildProjectImage::from(['image' => $plan->start->image]));
-        $container = yield Routine::execute(CreateContainer::from(['start' => $plan->start]));
-        yield Routine::execute(CheckMount::from(['container' => $container]));
+        yield new BuildProjectImage($plan->start->image);
+        $container = yield new CreateContainer($plan->start);
+        yield new CheckMount($container);
 
-        $start = StartProjectContainer::from(['command' => $plan->command, 'container' => $container]);
+        $start = new StartProjectContainer($plan->command, $container);
 
-        return yield Routine::execute($start);
+        return yield $start;
     }
 }

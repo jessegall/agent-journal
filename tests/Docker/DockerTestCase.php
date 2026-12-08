@@ -8,10 +8,10 @@ use App\Docker\Contracts\DockerApi;
 use App\Docker\Dtos\Container;
 use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\Mount;
-use App\Drivers\AgentContainerService;
 use App\Drivers\AgentImageService;
 use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\Dtos\AgentRun;
+use App\Drivers\Routines\TurnContainerPreparation;
 use App\Projects\Dtos\ProjectMountConfiguration;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\Depth;
@@ -88,7 +88,7 @@ abstract class DockerTestCase extends TestCase
         $name = 'journal-docker-test-'.Str::lower(Str::random(8));
         $image = $this->app->make(AgentImageService::class)->prepare($driver);
         $this->app->make(DockerApi::class)->buildImage($image);
-        $start = $this->app->make(AgentContainerService::class)->describeStart($driver, $run, $turn, $name, 'no-session', $projects);
+        $start = $this->app->make(TurnContainerPreparation::class)->describeStart($driver, $run, $turn, $name, 'no-session', $projects);
 
         return $this->startContainer($start);
     }

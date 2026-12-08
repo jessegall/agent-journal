@@ -46,13 +46,13 @@ final class SignInContainerRoutine extends Routine
      */
     public function run(SignInInput $input): Generator
     {
-        $plan = yield self::execute(PrepareSignInAttempt::from(['attempt' => $input]));
+        $plan = yield new PrepareSignInAttempt($input);
         $container = yield from $this->prepare($plan);
         $progress = yield from $this->observe($input, $container);
 
         $cleanup = CleanSignInAttempt::prepared($plan, $container);
 
-        yield self::execute($cleanup);
+        yield $cleanup;
 
         return $progress;
     }
@@ -73,13 +73,13 @@ final class SignInContainerRoutine extends Routine
      */
     private function prepare(SignInPlan $plan): Generator
     {
-        $found = yield self::execute(FindSignInContainer::from(['plan' => $plan]));
+        $found = yield new FindSignInContainer($plan);
 
         if ($found->container !== null) {
-            $container = yield self::execute(AdoptSignInContainer::from(['plan' => $plan, 'found' => $found]));
+            $container = yield new AdoptSignInContainer($plan, $found);
         } else {
-            yield self::execute(BuildSignInImage::from(['plan' => $plan]));
-            $container = yield self::execute(CreateContainer::from(['start' => $plan->start]));
+            yield new BuildSignInImage($plan);
+            $container = yield new CreateContainer($plan->start);
         }
 
         $bind = [
@@ -88,11 +88,11 @@ final class SignInContainerRoutine extends Routine
         ];
 
         if ($this->needsContainerStart($found)) {
-            yield self::execute(CheckMount::from(['container' => $container]));
-            yield self::execute(StartSignInContainer::from($bind));
+            yield new CheckMount($container);
+            yield StartSignInContainer::from($bind);
         }
 
-        yield self::execute(BindSignInContainer::from($bind));
+        yield BindSignInContainer::from($bind);
 
         return $container;
     }
@@ -107,10 +107,10 @@ final class SignInContainerRoutine extends Routine
      */
     private function observe(SignInInput $input, ContainerReference $container): Generator
     {
-        $observe = RecordSignInObservation::from(['attempt' => $input, 'container' => $container]);
+        $observe = new RecordSignInObservation($input, $container);
 
         do {
-            $progress = yield self::execute($observe);
+            $progress = yield $observe;
 
             if (! $progress->status->isLive()) {
                 return $progress;

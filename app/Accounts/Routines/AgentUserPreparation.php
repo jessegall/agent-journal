@@ -59,7 +59,7 @@ final readonly class AgentUserPreparation
     private function submitProbe(SignInAttempt $attempt): void
     {
         $type = AgentUserProbeRoutine::type();
-        $input = ProbeInput::from(['attemptId' => $attempt->id]);
+        $input = new ProbeInput($attempt->id);
         $run = $this->admission->submit($type, $attempt->id, $input);
         $attempt->awaitVolumeOwner($run->id);
         $this->jobs->dispatch(new WatchSignIn($attempt->id));
@@ -88,7 +88,7 @@ final readonly class AgentUserPreparation
             return;
         }
 
-        $notice = ProbeNotice::from(['containerId' => $found->id]);
+        $notice = new ProbeNotice($found->id);
         $this->writer->write(fn () => $this->accept($run, $running, $notice));
     }
 

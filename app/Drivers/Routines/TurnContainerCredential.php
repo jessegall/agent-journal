@@ -27,7 +27,7 @@ final readonly class TurnContainerCredential
             throw RoutineActionFailed::withCode('credential_unavailable');
         }
 
-        return TurnInput::from(['turnId' => $credential->generation, 'sessionId' => $credential->owner]);
+        return new TurnInput($credential->generation, $credential->owner);
     }
 
     public function resolve(StoredContainerStart $specification, TurnInput $input): ContainerStart

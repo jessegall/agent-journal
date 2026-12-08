@@ -33,12 +33,7 @@ final readonly class HandleStartProbeContainer
             $deadline = $this->deadline($found->state);
         }
 
-        $running = RunningProbe::from([
-            'probe' => $request->probe,
-            'container' => $request->container,
-            'folderEntryId' => $request->folderEntryId,
-            'deadlineAt' => $deadline,
-        ]);
+        $running = new RunningProbe($request->probe, $request->container, $request->folderEntryId, $deadline);
 
         return ActionResult::returned($running);
     }

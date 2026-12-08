@@ -36,7 +36,7 @@ final readonly class SignInWorkflow
 
     public function begin(SignInAttempt $attempt): void
     {
-        $input = SignInInput::from(['attemptId' => $attempt->id]);
+        $input = new SignInInput($attempt->id);
         $type = SignInContainerRoutine::type();
         $run = $this->admission->submit($type, $attempt->id, $input);
         $attempt->followContainerRoutine($run->id);
@@ -84,7 +84,7 @@ final readonly class SignInWorkflow
 
     private function wake(RoutineRun $run, SignInAttempt $attempt, string $digest): void
     {
-        $input = SignInNotice::from(['attemptId' => $attempt->id, 'digest' => $digest]);
+        $input = new SignInNotice($attempt->id, $digest);
         $method = SignInContainerRoutine::noticeType();
         $key = hash('sha256', serialize([$attempt->observation_digest, $digest]));
         $this->writer->write(fn () => $this->updates->accept($run, $key, $method, $input));

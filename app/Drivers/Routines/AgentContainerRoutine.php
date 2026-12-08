@@ -42,7 +42,7 @@ final class AgentContainerRoutine extends Routine
 
         $container = $prepared->container;
 
-        $bound = yield self::execute(BindAgentContainer::from(['turn' => $input, 'container' => $container]));
+        $bound = yield new BindAgentContainer($input, $container);
 
         if (! $bound) {
             return yield from $this->reconcile($input, $container);
@@ -57,21 +57,21 @@ final class AgentContainerRoutine extends Routine
     private function prepare(TurnInput $input): Generator
     {
         try {
-            $plan = yield self::execute(ReserveAgentStart::from(['turn' => $input]));
-            $found = yield self::execute(InspectAgentContainer::from(['plan' => $plan]));
+            $plan = yield new ReserveAgentStart($input);
+            $found = yield new InspectAgentContainer($plan);
 
             if ($found->exists()) {
-                $container = yield self::execute(AdoptAgentContainer::from(['plan' => $plan, 'observation' => $found]));
+                $container = yield new AdoptAgentContainer($plan, $found);
             } else {
-                yield self::execute(BuildAgentImage::from(['sessionId' => $input->sessionId]));
-                $container = yield self::execute(CreateContainer::from(['start' => $plan->start]));
+                yield new BuildAgentImage($input->sessionId);
+                $container = yield new CreateContainer($plan->start);
             }
 
-            yield self::execute(CheckMount::from(['container' => $container]));
+            yield new CheckMount($container);
 
             return new PreparedAgentContainer($container, $found->needsStart);
         } catch (RoutineActionFailed $failure) {
-            yield self::execute(ReconcileTurnStart::from(['turn' => $input, 'container' => null]));
+            yield new ReconcileTurnStart($input, null);
 
             throw $failure;
         }
@@ -84,15 +84,15 @@ final class AgentContainerRoutine extends Routine
     {
         $container = $prepared->container;
 
-        if ($this->needsContainerStart($prepared)) {
-            $started = yield self::execute(StartClaimedContainer::from(['turn' => $input, 'container' => $container]));
+        if ($prepared->needsStart) {
+            $started = yield new StartClaimedContainer($input, $container);
 
             if (! $started) {
                 return yield from $this->reconcile($input, $container);
             }
         }
 
-        $confirmed = yield self::execute(ConfirmTurnStart::from(['turn' => $input, 'container' => $container]));
+        $confirmed = yield new ConfirmTurnStart($input, $container);
 
         if (! $confirmed) {
             return yield from $this->reconcile($input, $container);
@@ -106,17 +106,12 @@ final class AgentContainerRoutine extends Routine
      */
     private function reconcile(TurnInput $input, ContainerReference $container): Generator
     {
-        $resolved = yield self::execute(ReconcileTurnStart::from(['turn' => $input, 'container' => $container]));
+        $resolved = yield new ReconcileTurnStart($input, $container);
 
         if ($resolved === null) {
             throw RoutineActionFailed::withCode('turn_start_refused');
         }
 
         return $resolved;
-    }
-
-    private function needsContainerStart(PreparedAgentContainer $prepared): bool
-    {
-        return (bool) ($prepared->needsStart);
     }
 }

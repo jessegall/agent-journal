@@ -10,18 +10,10 @@ use Generator;
 use Spatie\LaravelData\Data;
 
 /**
- * @method Generator<int, Action|Await|Timer|Until|Timeout|TimeoutAt, mixed, mixed> run(Data $input)
+ * @method Generator<int, object, mixed, mixed> run(Data $input)
  */
 abstract class Routine
 {
-    /**
-     * A step that runs the action and waits for its result.
-     */
-    final public static function execute(object $action): Action
-    {
-        return new Action($action);
-    }
-
     /**
      * @param  Closure(): bool  $ready
      */
@@ -57,8 +49,10 @@ abstract class Routine
     /**
      * A step or wait that gives up after this many seconds.
      */
-    final public static function timeout(int $seconds, Action|Await $request): Timeout
+    final public static function timeout(int $seconds, object $request): Timeout
     {
-        return new Timeout($seconds, $request);
+        $step = $request instanceof Await ? $request : new Action($request);
+
+        return new Timeout($seconds, $step);
     }
 }

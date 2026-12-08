@@ -8,24 +8,27 @@ use App\Bus\Routines\ActionResult;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Docker\Contracts\DockerApi;
 use App\Docker\Dtos\ContainerInspection;
-use App\Drivers\AgentContainerService;
 use App\Drivers\Routines\Actions\Data\StartContainer;
+use App\Drivers\Routines\Concerns\HoldsExportStartLock;
 use App\Drivers\Routines\Data\ContainerReference;
 use App\Drivers\Routines\Data\SessionInput;
 use App\Drivers\Routines\WorkContainerPreparation;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Sessions\SessionDriverLock;
+use App\Support\Files\Contracts\FileService;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 
 final readonly class HandleStartContainer
 {
+    use HoldsExportStartLock;
+
     public function __construct(
         private DockerApi $docker,
         private SessionDriverLock $locks,
         private HandleFindWorkContainer $hosts,
         private WorkContainerPreparation $preparation,
-        private AgentContainerService $exports,
+        private FileService $files,
     ) {}
 
     public function run(StartContainer $action): ActionResult
@@ -40,7 +43,7 @@ final readonly class HandleStartContainer
     private function startWithExports(ContainerReference $container, SessionInput $input): void
     {
         try {
-            $this->exports->withExportLock(fn () => $this->start($container, $input));
+            $this->withExportLock(fn () => $this->start($container, $input));
         } catch (ProjectFolderRefused $refusal) {
             throw RoutineActionFailed::withCode('work_container_plan_changed', $refusal);
         }

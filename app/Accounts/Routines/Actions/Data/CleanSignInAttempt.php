@@ -23,7 +23,7 @@ final class CleanSignInAttempt extends Data implements RoutineData
 
     public static function fromAttempt(SignInAttempt $attempt): self
     {
-        $input = SignInInput::from(['attemptId' => $attempt->id]);
+        $input = new SignInInput($attempt->id);
 
         return self::forAttempt($input);
     }

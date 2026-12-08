@@ -6,19 +6,22 @@ namespace App\Drivers\Routines\Actions;
 
 use App\Bus\Routines\ActionResult;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
-use App\Drivers\AgentContainerService;
 use App\Drivers\Routines\Actions\Data\PlanWorkContainer;
+use App\Drivers\Routines\Concerns\HoldsExportStartLock;
 use App\Drivers\Routines\Data\SessionInput;
 use App\Drivers\Routines\Data\StoredContainerStart;
 use App\Drivers\Routines\WorkContainerPreparation;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Sessions\SessionDriverLock;
+use App\Support\Files\Contracts\FileService;
 
 final readonly class HandlePlanWorkContainer
 {
+    use HoldsExportStartLock;
+
     public function __construct(
         private SessionDriverLock $locks,
-        private AgentContainerService $exports,
+        private FileService $files,
         private WorkContainerPreparation $preparation,
     ) {}
 
@@ -33,7 +36,7 @@ final readonly class HandlePlanWorkContainer
     private function withExports(SessionInput $input): StoredContainerStart
     {
         try {
-            return $this->exports->withExportLock(fn () => $this->plan($input));
+            return $this->withExportLock(fn () => $this->plan($input));
         } catch (ProjectFolderRefused $refusal) {
             throw RoutineActionFailed::withCode('work_container_plan_changed', $refusal);
         }
