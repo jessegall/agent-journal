@@ -9,7 +9,7 @@ use Domain\Plans\Data\PlanTasksTabData;
 use Domain\Plans\Http\Requests\PlanRequest;
 use Domain\Plans\Http\Support\PlanReviewView;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Repositories\PlanRepository as PlanCardResolver;
+use Domain\Plans\Support\PlanSource as PlanCardSource;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -22,7 +22,7 @@ final class PlanTasksTabDataResolver extends PageDataResolver
 {
     public function __construct(
         private readonly PlanRequest $request,
-        private readonly PlanCardResolver $cards,
+        private readonly PlanCardSource $cards,
         private readonly PlanReviewView $review,
     ) {}
 

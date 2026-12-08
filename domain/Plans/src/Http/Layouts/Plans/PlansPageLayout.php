@@ -20,7 +20,7 @@ use Domain\Plans\Dtos\PlanCard;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Enums\PlanType;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Repositories\PlanRepository as PlanCardResolver;
+use Domain\Plans\Support\PlanSource as PlanCardSource;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
@@ -52,8 +52,8 @@ abstract class PlansPageLayout extends ListPageLayout
         public readonly ProjectItemLabel $projectLabels,
         #[Hidden, FromContainer(DraftBuilderRegistry::class)]
         public readonly DraftBuilderRegistry $builders,
-        #[Hidden, FromContainer(PlanCardResolver::class)]
-        public readonly PlanCardResolver $cards,
+        #[Hidden, FromContainer(PlanCardSource::class)]
+        public readonly PlanCardSource $cards,
     ) {}
 
     public function component(): string

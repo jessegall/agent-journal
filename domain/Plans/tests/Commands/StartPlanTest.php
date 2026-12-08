@@ -13,7 +13,7 @@ use Domain\Plans\Dtos\PlanListSelection;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Events\PlanStarted;
 use Domain\Plans\Exceptions\StartRefused;
-use Domain\Plans\Repositories\PlanRepository;
+use Domain\Plans\Support\PlanSource;
 use Domain\Plans\Support\States\StartPayloads\PlanWorkStart;
 use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Domain\Plans\Tests\TestCase;
@@ -130,7 +130,7 @@ final class StartPlanTest extends TestCase
         $this->plans->pausedPlan('Later');
         $canStart = [];
 
-        foreach ($this->app->make(PlanRepository::class)->list(new PlanListSelection())->cards as $card) {
+        foreach ($this->app->make(PlanSource::class)->list(new PlanListSelection())->cards as $card) {
             $canStart[$card->id] = $card->canStart;
         }
 

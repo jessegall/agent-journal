@@ -14,7 +14,6 @@ use App\Records\Exceptions\RecordUnavailable;
 use Domain\Plans\Dtos\PlanCard;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Repositories\PlanRepository;
 use Domain\Plans\Resolvers\PlanResolver;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -26,7 +25,7 @@ use Illuminate\Database\Eloquent\Collection;
 final readonly class PlanSummaryProvider implements SummaryProvider
 {
     public function __construct(
-        private PlanRepository $plans,
+        private PlanSource $plans,
     ) {}
 
     public function icon(): Icon

@@ -13,7 +13,7 @@ use App\Records\Contracts\ChangeFeed;
 use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
 use App\Support\ProjectCode;
 use App\Support\Time\Contracts\VerificationTiming;
-use Domain\Plans\Contracts\PlanRepository as PlanResolverContract;
+use Domain\Plans\Contracts\PlanSource as PlanSourceContract;
 use Domain\Plans\Events\PlanCancelled;
 use Domain\Plans\Events\PlanFinished;
 use Domain\Plans\Events\PlanReviewRequested;
@@ -26,9 +26,9 @@ use Domain\Plans\Http\Pages\Plans\PlanTasksPage;
 use Domain\Plans\Http\Support\PlanOfTask;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Policies\PlanPolicy;
-use Domain\Plans\Repositories\PlanRepository;
 use Domain\Plans\Support\PhaseTiming;
 use Domain\Plans\Support\PlanChangeSource;
+use Domain\Plans\Support\PlanSource;
 use Domain\Plans\Support\PlanSummaryProvider;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Foundation\Exceptions\Handler;
@@ -43,7 +43,7 @@ final class PlansServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->scoped(PlanResolverContract::class, PlanRepository::class);
+        $this->app->scoped(PlanSourceContract::class, PlanSource::class);
         $this->app->scoped(VerificationTiming::class, PhaseTiming::class);
         $this->app->bind(RecordHolderLabel::class, PlanOfTask::class);
     }

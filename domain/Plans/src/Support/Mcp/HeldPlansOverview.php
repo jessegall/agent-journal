@@ -7,7 +7,7 @@ namespace Domain\Plans\Support\Mcp;
 use App\Mcp\Contracts\OverviewContribution;
 use App\Mcp\Data\OverviewSection;
 use App\Support\NumberedPage;
-use Domain\Plans\Contracts\PlanRepository;
+use Domain\Plans\Contracts\PlanSource;
 use Domain\Plans\Dtos\AssignedPlanSelection;
 use Domain\Plans\Enums\PlanStatus;
 
@@ -16,7 +16,7 @@ use Domain\Plans\Enums\PlanStatus;
  */
 final readonly class HeldPlansOverview implements OverviewContribution
 {
-    public function __construct(private PlanRepository $plans) {}
+    public function __construct(private PlanSource $plans) {}
 
     public function section(): string
     {

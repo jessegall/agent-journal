@@ -17,7 +17,7 @@ use Domain\Plans\Exceptions\PlanMissing;
  * One page of plan cards for whoever acts in this request, with the selected plan; every agent and the user read every
  * plan, but a read needs someone acting.
  */
-interface PlanRepository
+interface PlanSource
 {
     public const int TASKS_PER_READ = 50;
 

@@ -11,7 +11,7 @@ use Domain\Plans\Http\Layouts\Plans\PlanShowPageLayout;
 use Domain\Plans\Http\Pages\Plans\Data\PlanPageTargetData;
 use Domain\Plans\Http\Requests\PlanRequest;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Repositories\PlanRepository as PlanCardResolver;
+use Domain\Plans\Support\PlanSource as PlanCardSource;
 use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -26,7 +26,7 @@ final class PlanPageTargetDataResolver extends PageDataResolver
     public function __construct(
         private readonly ChildPageRegistry $children,
         private readonly PlanRequest $request,
-        private readonly PlanCardResolver $cards,
+        private readonly PlanCardSource $cards,
     ) {}
 
     protected function resolveValue(): PlanPageTargetData

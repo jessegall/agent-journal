@@ -10,7 +10,7 @@ use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\McpReadContinuation;
 use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalReadTool;
-use Domain\Plans\Contracts\PlanRepository;
+use Domain\Plans\Contracts\PlanSource;
 use Domain\Plans\Dtos\PhaseDetail;
 use Domain\Plans\Resolvers\PhaseResolver;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -39,7 +39,7 @@ final class PhaseReadTool extends JournalReadTool
         $phase = $record->details($record->taskIds());
         $cursor = $arguments->continuation();
         $offset = $this->startOffset($cursor, $phase->id, $phase->revision);
-        $next = $offset + PlanRepository::TASKS_PER_READ;
+        $next = $offset + PlanSource::TASKS_PER_READ;
         $position = new McpReadContinuation($this->name(), $phase->id, [], $next, revision: $phase->revision);
 
         $responseFields = [
@@ -48,7 +48,7 @@ final class PhaseReadTool extends JournalReadTool
             'number' => $phase->number,
             'title' => $phase->title,
             'revision' => $phase->revision,
-            'task_ids' => array_slice($phase->taskIds, $offset, PlanRepository::TASKS_PER_READ),
+            'task_ids' => array_slice($phase->taskIds, $offset, PlanSource::TASKS_PER_READ),
         ];
 
         $nextActions = $this->nextActions($next, $phase, $position);

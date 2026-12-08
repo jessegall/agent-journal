@@ -9,7 +9,7 @@ use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ListedPage;
 use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalReadTool;
-use Domain\Plans\Contracts\PlanRepository;
+use Domain\Plans\Contracts\PlanSource;
 use Domain\Plans\Data\PlanCardData;
 use Domain\Plans\Dtos\PlanListSelection;
 use Domain\Plans\Enums\PlanStatus;
@@ -27,7 +27,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 final class PlansListTool extends JournalReadTool
 {
     public function __construct(
-        private readonly PlanRepository $plans,
+        private readonly PlanSource $plans,
         private readonly NumberedPageReaderContract $pages,
     ) {}
 

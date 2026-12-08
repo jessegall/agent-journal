@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Plans\Repositories;
+namespace Domain\Plans\Support;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Contracts\AssigneeSource;
@@ -14,7 +14,7 @@ use App\Support\Assign\AssigneeIdentity;
 use App\Support\Data\RecordIdentity;
 use App\Support\NumberedPage;
 use App\Support\Resolver\Attributes\Resolver;
-use Domain\Plans\Contracts\PlanRepository as PlanResolverContract;
+use Domain\Plans\Contracts\PlanSource as PlanSourceContract;
 use Domain\Plans\Dtos\AssignedPlanList;
 use Domain\Plans\Dtos\AssignedPlanSelection;
 use Domain\Plans\Dtos\PhaseDetail;
@@ -40,7 +40,7 @@ use PhpOption\Option;
  * Core's labels.
  */
 #[Scoped]
-final readonly class PlanRepository implements PlanResolverContract
+final readonly class PlanSource implements PlanSourceContract
 {
     public function __construct(
 
@@ -122,7 +122,8 @@ final readonly class PlanRepository implements PlanResolverContract
     {
         $this->actors->actor();
         $missing = PlanMissing::withId($planId);
-        $plan = $this->plan->ofId($planId)->refusing($missing)->one()->resolve();
+        $found = $this->plan->ofId($planId)->refusing($missing);
+        $plan = $found->one()->resolve();
         $card = $this->cardOf($plan);
         [$phases, $nextTaskOffset] = $this->phaseWindow($plan, $taskOffset);
 
@@ -209,7 +210,8 @@ final readonly class PlanRepository implements PlanResolverContract
 
         $planPhases = $plan->phases;
 
-        $taskIdsByPhase = $planPhases->load('phaseTasks')->mapWithKeys(static fn (Phase $phase) => [$phase->id => $phase->taskIds()])->all();
+        $withTasks = $planPhases->load('phaseTasks');
+        $taskIdsByPhase = $withTasks->mapWithKeys(static fn (Phase $phase) => [$phase->id => $phase->taskIds()])->all();
 
         foreach ($planPhases as $phase) {
             $taskIds = $taskIdsByPhase[$phase->id];
@@ -247,7 +249,11 @@ final readonly class PlanRepository implements PlanResolverContract
     /**
      * @param  Option<string>  $focused
      */
-    private function heldPlans(AssignedPlanSelection $filters, AssigneeIdentity $holder, Option $focused): AssignedPlanList
+    private function heldPlans(
+        AssignedPlanSelection $filters,
+        AssigneeIdentity $holder,
+        Option $focused,
+    ): AssignedPlanList
     {
         $heldIds = $this->assignments->allRecordIdsFor(Plan::linkType(), $holder);
         $total = $this->plan->countHeld($heldIds, $filters->search, $filters->states)->resolve();
