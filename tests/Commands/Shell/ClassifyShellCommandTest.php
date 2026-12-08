@@ -20,21 +20,14 @@ final class ClassifyShellCommandTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->journal->putBareAgentsInLocalProject();
-    }
-
     public function test_the_program_is_classified_in_the_project_and_a_second_classification_moves_it(): void
     {
         $this->journal->runAsAgentId(
-            'agent-1',
+            $this->journal->localAgentId('agent-1'),
             new ClassifyShellCommandCommand(program: 'acme-counter', group: ShellCommandGroup::Tool),
         );
         $this->journal->runAsAgentId(
-            'agent-1',
+            $this->journal->localAgentId('agent-1'),
             new ClassifyShellCommandCommand(program: 'acme-counter', group: ShellCommandGroup::Script),
         );
 

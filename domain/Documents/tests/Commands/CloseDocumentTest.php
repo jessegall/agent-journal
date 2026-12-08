@@ -91,8 +91,6 @@ final class CloseDocumentTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->putBareAgentsInLocalProject();
-
         $this->journal->actAsUserId(TestId::of(1));
         $this->bus()->run(
             new CreateDocumentCommand('Design', 'What we build', self::BODY, TestProjectFactory::local()->id),

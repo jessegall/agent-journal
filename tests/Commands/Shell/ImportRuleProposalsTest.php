@@ -26,13 +26,6 @@ final class ImportRuleProposalsTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->journal->putBareAgentsInLocalProject();
-    }
-
     public function test_importing_a_declaration_file_creates_only_proposals(): void
     {
         $file = json_encode(['declarations' => [[
@@ -42,7 +35,7 @@ final class ImportRuleProposalsTest extends TestCase
             'rule' => AcmeDeclaration::verify()->toArray(),
         ]]], JSON_THROW_ON_ERROR);
 
-        $receipts = $this->journal->runAsAgentId('agent-1', new ImportRuleProposalsCommand($file))->receipts;
+        $receipts = $this->journal->runAsAgentId($this->journal->localAgentId('agent-1'), new ImportRuleProposalsCommand($file))->receipts;
 
         $this->assertCount(1, $receipts);
         $this->assertSame(ProposalStatus::Pending, $receipts[0]->status);
@@ -61,7 +54,7 @@ final class ImportRuleProposalsTest extends TestCase
         $file = json_encode(['declarations' => [$declaration]]);
 
         try {
-            $this->journal->runAsAgentId('agent-1', new ImportRuleProposalsCommand((string) $file));
+            $this->journal->runAsAgentId($this->journal->localAgentId('agent-1'), new ImportRuleProposalsCommand((string) $file));
             $this->fail('The broken file was imported.');
         } catch (DeclarationInvalid $refusal) {
             $this->assertCount(2, $refusal->fields);

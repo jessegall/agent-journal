@@ -7,7 +7,6 @@ namespace Tests\Unit\Hooks;
 use App\Actors\ActorStore;
 use App\Drivers\Hooks\Exceptions\StateEventReentry;
 use App\Drivers\Hooks\StateEvents\StateEventActivity;
-use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Modules\Notes\Events\NoteWritten;
 use Tests\Support\Projects\BuildsCurrentProject;
@@ -19,10 +18,7 @@ final class StateEventActivityTest extends TestCase
 
     public function test_different_key_nesting_is_bounded_and_the_same_scope_accepts_later_deliveries(): void
     {
-        $activity = new StateEventActivity($this->currentProject(
-            new ActorStore(),
-            $this->createStub(AgentProjects::class),
-        ));
+        $activity = new StateEventActivity($this->currentProject(new ActorStore()));
 
         try {
             $this->nest($activity, 11);

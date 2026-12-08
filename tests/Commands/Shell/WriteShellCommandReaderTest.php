@@ -24,22 +24,15 @@ final class WriteShellCommandReaderTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->journal->putBareAgentsInLocalProject();
-    }
-
     public function test_the_classified_program_keeps_the_reader_it_was_given(): void
     {
         $this->journal->runAsAgentId(
-            'agent-1',
+            $this->journal->localAgentId('agent-1'),
             new ClassifyShellCommandCommand(program: 'acme-check', group: ShellCommandGroup::Check),
         );
 
         $this->journal->runAsAgentId(
-            'agent-1',
+            $this->journal->localAgentId('agent-1'),
             new WriteShellCommandReaderCommand(program: 'acme-check', reader: $this->reader()),
         );
 
@@ -50,7 +43,7 @@ final class WriteShellCommandReaderTest extends TestCase
     public function test_a_program_the_project_did_not_classify_gets_no_reader(): void
     {
         $write = fn () => $this->journal->runAsAgentId(
-            'agent-1',
+            $this->journal->localAgentId('agent-1'),
             new WriteShellCommandReaderCommand(program: 'acme-check', reader: $this->reader()),
         );
 

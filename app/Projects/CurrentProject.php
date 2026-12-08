@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace App\Projects;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Projects\Contracts\AgentProjectService as AgentProjects;
+use App\Agents\Models\Agent;
 use App\Projects\Contracts\CurrentProject as CurrentProjectContract;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Dtos\ProjectSelection;
+use App\Resolvers\Agents\AgentResolver;
 use App\States\Data\StackTarget;
 use Closure;
 use Illuminate\Container\Attributes\Scoped;
@@ -43,10 +44,8 @@ final class CurrentProject implements CurrentProjectContract
      */
     private array $agentProjects = [];
 
-    public function __construct(
-        private readonly CurrentActor $actors,
-        private readonly AgentProjects $agents,
-    ) {
+    public function __construct(private readonly CurrentActor $actors)
+    {
         $this->selected = None::create();
         $this->pinned = None::create();
     }
@@ -117,7 +116,7 @@ final class CurrentProject implements CurrentProjectContract
         if ($this->hasUnknownProjects($unknown)) {
             $this->agentProjects = [
                 ...$this->agentProjects,
-                ...$this->agents->projectsOf($unknown),
+                ...self::projectsOfAgents($unknown),
             ];
         }
     }
@@ -156,10 +155,23 @@ final class CurrentProject implements CurrentProjectContract
     private function projectOf(string $agentId): ProjectOwner
     {
         if (! $this->hasAgentProject($agentId)) {
-            $this->agentProjects[$agentId] = $this->agents->projectOf($agentId);
+            $this->agentProjects[$agentId] = AgentResolver::one($agentId)->resolve()->projectOwner();
         }
 
         return $this->agentProjects[$agentId];
+    }
+
+    /**
+     * The project each of these agents works in, read in one query.
+     *
+     * @param  list<string>  $agentIds
+     * @return array<string, ProjectOwner>
+     */
+    private static function projectsOfAgents(array $agentIds): array
+    {
+        $agents = AgentResolver::collection($agentIds)->resolve();
+
+        return $agents->mapWithKeys(static fn (Agent $agent) => [$agent->id => $agent->projectOwner()])->all();
     }
 
     /** @phpstan-assert-if-true !array{} $unknown */

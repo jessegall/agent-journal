@@ -65,20 +65,21 @@ final class TestJournalActingTest extends TestCase
         $this->assertSame('session-3', $this->app->make(AgentContext::class)->sessionId);
     }
 
-    public function test_an_agent_known_only_by_id_works_in_the_local_project_once_bare_agents_are_placed_there(): void
+    public function test_an_agent_known_by_its_local_id_is_made_once_in_the_local_project(): void
     {
-        $this->journal->putBareAgentsInLocalProject()->actAsAgentId('agent-1');
+        $agentId = $this->journal->localAgentId('Ida');
 
+        $this->assertSame($agentId, $this->journal->localAgentId('Ida'));
+        $this->journal->actAsAgentId($agentId);
         $this->assertEquals(
             ProjectSelection::of(TestProjectFactory::local()->id),
             $this->app->make(CurrentProject::class)->selection(),
         );
     }
 
-    public function test_an_agent_with_a_record_keeps_its_project_when_bare_agents_are_placed_locally(): void
+    public function test_an_agent_acting_works_in_its_own_project(): void
     {
-        $this->journal->putBareAgentsInLocalProject()->owner()->project('Shop')->agent('Cy', 'agent', 'Shop')
-            ->actAs('Cy');
+        $this->journal->owner()->project('Shop')->agent('Cy', 'agent', 'Shop')->actAs('Cy');
 
         $this->assertEquals(
             ProjectSelection::of($this->journal->projectCalled('Shop')->id),

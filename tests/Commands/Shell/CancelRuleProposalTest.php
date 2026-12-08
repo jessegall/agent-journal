@@ -30,27 +30,20 @@ final class CancelRuleProposalTest extends TestCase
 
     private const string FOLDER = '/projects/acme';
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->journal->putBareAgentsInLocalProject();
-    }
-
     public function test_only_the_author_cancels_and_a_cancelled_proposal_takes_no_revision(): void
     {
-        $request = $this->openRequest('agent-1', RequestPauseReason::UnknownCommand);
-        $receipt = $this->propose('agent-1', $request, 'request-1', AcmeDeclaration::proposedVerify());
+        $request = $this->openRequest($this->journal->localAgentId('agent-1'), RequestPauseReason::UnknownCommand);
+        $receipt = $this->propose($this->journal->localAgentId('agent-1'), $request, 'request-1', AcmeDeclaration::proposedVerify());
 
         $this->assertThrows(
-            fn () => $this->journal->runAsAgentId('agent-2', new CancelRuleProposalCommand($receipt->proposalId)),
+            fn () => $this->journal->runAsAgentId($this->journal->localAgentId('agent-2'), new CancelRuleProposalCommand($receipt->proposalId)),
             ActorNotAllowed::class,
         );
-        $this->journal->runAsAgentId('agent-1', new CancelRuleProposalCommand($receipt->proposalId));
+        $this->journal->runAsAgentId($this->journal->localAgentId('agent-1'), new CancelRuleProposalCommand($receipt->proposalId));
 
         $this->assertSame(ProposalStatus::Cancelled, RuleProposal::query()->findOrFail($receipt->proposalId)->status);
         $this->assertThrows(
-            fn () => $this->revise('agent-1', $receipt->proposalId, 1),
+            fn () => $this->revise($this->journal->localAgentId('agent-1'), $receipt->proposalId, 1),
             RuleProposalRefused::class,
         );
     }

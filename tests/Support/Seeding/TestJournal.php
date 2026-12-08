@@ -28,7 +28,6 @@ use App\Messages\Models\Message;
 use App\Projects\Commands\ConfirmProjectExportAttempt\ConfirmProjectExportAttemptCommand;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
 use App\Projects\Commands\RecordProjectExportPath\RecordProjectExportPathCommand;
-use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\CurrentProject;
 use App\Projects\Dtos\ProjectSelection;
 use App\Projects\Models\HostMachineFolder;
@@ -64,7 +63,6 @@ use Illuminate\Support\Str;
 use PhpOption\Option;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Fixtures\Profiles\ArrangesProfiles;
-use Tests\Fixtures\Projects\LocalAgentProjectSource;
 use Tests\Support\Agents\TestAgent;
 use Tests\Support\Assertions\Assert;
 use Tests\Support\Assertions\Facts\JournalFact;
@@ -369,6 +367,19 @@ final class TestJournal
         $this->startNames[$name] = [$name];
 
         return $this;
+    }
+
+    /**
+     * The id of the idle agent of the name in the local project, made the first time it is asked for: for a test that
+     * acts as an agent by its id.
+     */
+    public function localAgentId(string $name): string
+    {
+        if (! array_key_exists($name, $this->agents)) {
+            $this->idleAgent($name);
+        }
+
+        return $this->agents[$name]->id;
     }
 
     /**
@@ -830,17 +841,6 @@ final class TestJournal
     public function reselect(): self
     {
         $this->requests->reselect();
-
-        return $this;
-    }
-
-    /**
-     * Agents known only by their id, with no agent row, work in the local project from here on.
-     */
-    public function putBareAgentsInLocalProject(): self
-    {
-        $local = TestProjectFactory::local();
-        $this->app->instance(AgentProjects::class, new LocalAgentProjectSource($local->id));
 
         return $this;
     }

@@ -10,9 +10,7 @@ use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Bus\JournalCommandDispatcher;
 use App\Http\Pages\Projects\Resolvers\ProjectsDataResolver;
-use App\Projects\AgentProjectService;
 use App\Projects\Commands\QueueWorktreeRemovals\QueueWorktreeRemovalsCommand;
-use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\Contracts\CurrentProject as CurrentProjectContract;
 use App\Projects\Contracts\ProjectCheckoutStore as ProjectCheckoutsContract;
 use App\Projects\Contracts\ProjectDestination as ProjectDestinationContract;
@@ -79,7 +77,6 @@ final class ConnectionsServiceProvider extends ServiceProvider
     private function bindProjectPresentation(): void
     {
         $this->app->bindIf(RepositoryAccountSource::class, NoRepositoryAccountSource::class);
-        $this->app->bind(AgentProjects::class, AgentProjectService::class);
         $this->app->bind(ProjectDestinationContract::class, ProjectDestination::class);
     }
 }

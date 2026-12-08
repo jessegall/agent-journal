@@ -65,8 +65,6 @@ final class CloseReportTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->putBareAgentsInLocalProject();
-
         $this->journal->actAsUserId(TestId::of(1));
 
         $this->bus()->run(new CreateDocumentCommand('Design', 'What we build', <<<'TEXT'
@@ -83,7 +81,7 @@ final class CloseReportTest extends TestCase
 
     public function test_an_agent_settles_only_the_reports_it_created(): void
     {
-        $this->journal->actAsAgentIds(TestId::of(9), TestId::of(90));
+        $this->journal->actAsAgentIds($this->journal->localAgentId('Nine'), TestId::of(90));
         $this->bus()->run(
             new CreateReportCommand(title: 'Check', abstract: 'What we found', body: "All good\n", projectId: TestProjectFactory::local()->id),
         );
@@ -94,7 +92,7 @@ final class CloseReportTest extends TestCase
         $this->bus()->run(
             new CreateReportCommand(title: 'Other', abstract: 'By a user', body: "Text\n", projectId: TestProjectFactory::local()->id),
         );
-        $this->journal->actAsAgentIds(TestId::of(8), TestId::of(80));
+        $this->journal->actAsAgentIds($this->journal->localAgentId('Eight'), TestId::of(80));
         $this->expectException(ActorNotAllowed::class);
 
         $this->bus()->run(new CloseReportCommand('2', 'Not mine.'));

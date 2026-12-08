@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Support\Projects;
 
 use App\Actors\ActorStore;
-use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\CurrentProject;
 
 /**
@@ -13,8 +12,8 @@ use App\Projects\CurrentProject;
  */
 trait BuildsCurrentProject
 {
-    private function currentProject(ActorStore $actors, AgentProjects $agents): CurrentProject
+    private function currentProject(ActorStore $actors): CurrentProject
     {
-        return new CurrentProject($actors, $agents);
+        return new CurrentProject($actors);
     }
 }

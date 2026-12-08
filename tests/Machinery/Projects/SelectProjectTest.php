@@ -11,7 +11,6 @@ use App\Actors\ActorStore;
 use App\Http\Exceptions\ProjectUnavailable;
 use App\Http\Middleware\Web\SelectProject;
 use App\Http\Pages\Projects\Resolvers\ProjectsDataResolver;
-use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\CurrentProject;
 use App\Projects\Dtos\ProjectSelection;
 use Illuminate\Http\Request;
@@ -49,7 +48,7 @@ final class SelectProjectTest extends TestCase
         $this->listed = $this->journal->owner()->createProject('Listed')->id;
 
         $this->actors = new ActorStore();
-        $this->store = $this->currentProject($this->actors, $this->createStub(AgentProjects::class));
+        $this->store = $this->currentProject($this->actors);
         $this->actors->set(ActorReference::forUser(self::USER), new OwnerAuthority('web'));
     }
 

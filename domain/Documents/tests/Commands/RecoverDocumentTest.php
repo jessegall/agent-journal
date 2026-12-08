@@ -54,8 +54,6 @@ final class RecoverDocumentTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->putBareAgentsInLocalProject();
-
         $this->journal->actAsUserId(TestId::of(1));
 
         $this->bus()->run(new CreateDocumentCommand('Design', 'What we build', <<<'TEXT'
@@ -67,7 +65,7 @@ final class RecoverDocumentTest extends TestCase
 
     public function test_a_blank_recovery_reason_is_refused_and_the_draft_stays_held(): void
     {
-        $this->journal->actAsAgentIds(TestId::of(9), TestId::of(90));
+        $this->journal->actAsAgentIds($this->journal->localAgentId('Nine'), TestId::of(90));
         $draft = $this->bus()->run(new OpenDocumentCommand('1'))->get();
         $this->journal->actAsUserId(TestId::of(1));
 
@@ -84,7 +82,7 @@ final class RecoverDocumentTest extends TestCase
     public function test_a_user_recovers_an_agents_draft_and_the_revision_keeps_the_agent_as_author(): void
     {
         $reason = 'Agent gone.';
-        $this->journal->actAsAgentIds(TestId::of(9), TestId::of(90));
+        $this->journal->actAsAgentIds($this->journal->localAgentId('Nine'), TestId::of(90));
         $draft = $this->bus()->run(new OpenDocumentCommand('1'))->get();
         $draft = $this->bus()->run(
             new EditDocumentCommand($draft->target(), new TextReplacement('Ship it.', self::SHIPPED_SOON)),
@@ -108,7 +106,7 @@ final class RecoverDocumentTest extends TestCase
 
         $this->assertSame([2, true], [$result->revisionNumber, $result->isPublished]);
 
-        $this->assertSame(TestId::of(9), $this->documents()->revisions(1, 1)[1]->authorId);
+        $this->assertSame($this->journal->localAgentId('Nine'), $this->documents()->revisions(1, 1)[1]->authorId);
 
         $this->assertSame(
             [CloseCause::Recovery, TestId::of(1), $reason],
@@ -120,7 +118,7 @@ final class RecoverDocumentTest extends TestCase
 
     public function test_an_agent_cannot_recover_a_draft(): void
     {
-        $this->journal->actAsAgentIds(TestId::of(9), TestId::of(90));
+        $this->journal->actAsAgentIds($this->journal->localAgentId('Nine'), TestId::of(90));
         $this->expectException(CommandAdmissionRefused::class);
 
         $this->bus()->run(new RecoverDocumentCommand(new DraftTarget('1', 'any', 1), 'Mine now.'));

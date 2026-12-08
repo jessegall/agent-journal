@@ -57,8 +57,6 @@ final class StateEventDeliveryBridgeReleaseTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->putBareAgentsInLocalProject();
-
         Schema::dropIfExists('raising_rows');
         Schema::create('raising_rows', function (Blueprint $table): void {
             $table->id();

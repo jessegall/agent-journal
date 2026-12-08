@@ -30,28 +30,21 @@ final class ReviseRuleProposalTest extends TestCase
 
     private const string FOLDER = '/projects/acme';
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->journal->putBareAgentsInLocalProject();
-    }
-
     public function test_the_author_revises_to_revision_two_and_another_agent_cannot(): void
     {
-        $request = $this->openRequest('agent-1', RequestPauseReason::UnknownCommand);
-        $receipt = $this->propose('agent-1', $request, 'request-1', AcmeDeclaration::proposedVerify());
+        $request = $this->openRequest($this->journal->localAgentId('agent-1'), RequestPauseReason::UnknownCommand);
+        $receipt = $this->propose($this->journal->localAgentId('agent-1'), $request, 'request-1', AcmeDeclaration::proposedVerify());
 
         $this->assertThrows(
-            fn () => $this->revise('agent-2', $receipt->proposalId, 1),
+            fn () => $this->revise($this->journal->localAgentId('agent-2'), $receipt->proposalId, 1),
             ActorNotAllowed::class,
         );
         $this->assertThrows(
-            fn () => $this->revise('agent-1', $receipt->proposalId, 0),
+            fn () => $this->revise($this->journal->localAgentId('agent-1'), $receipt->proposalId, 0),
             RuleProposalRefused::class,
         );
 
-        $revised = $this->revise('agent-1', $receipt->proposalId, 1);
+        $revised = $this->revise($this->journal->localAgentId('agent-1'), $receipt->proposalId, 1);
 
         $this->assertSame(2, $revised->revision);
         $this->assertSame(2, RuleProposal::query()->findOrFail($receipt->proposalId)->revisions()->count());

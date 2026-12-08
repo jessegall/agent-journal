@@ -25,18 +25,11 @@ final class CancelShellRequestTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->journal->putBareAgentsInLocalProject();
-    }
-
     public function test_a_cancelled_request_stays_readable_and_a_new_attempt_opens_a_new_one(): void
     {
-        $first = $this->open('agent-1', '/projects/acme');
+        $first = $this->open($this->journal->localAgentId('agent-1'), '/projects/acme');
         $cancel = new CancelShellRequestCommand($first);
-        $this->journal->actAsAgentId('agent-1')->run($cancel, 'cancel-first');
+        $this->journal->actAsAgentId($this->journal->localAgentId('agent-1'))->run($cancel, 'cancel-first');
         $receipt = $this->journal->commandReceipt($cancel, 'cancel-first');
         $this->assertSame(PlainValue::digestOf($cancel), $receipt->fingerprint);
         $this->assertSame($first, $this->journal->run($cancel, 'cancel-first')->get()->id);
@@ -45,15 +38,15 @@ final class CancelShellRequestTest extends TestCase
         $this->assertSame('core.shell.shell-request', $request->getMorphClass());
         $this->assertSame(RequestStatus::Cancelled, $request->status);
         $this->assertSame([], $request->nextStep->steps);
-        $this->assertNotSame($first, $this->open('agent-1', '/projects/acme'));
+        $this->assertNotSame($first, $this->open($this->journal->localAgentId('agent-1'), '/projects/acme'));
     }
 
     public function test_another_agent_cannot_cancel_it_and_no_state_is_skipped(): void
     {
-        $first = $this->open('agent-1', '/projects/acme');
+        $first = $this->open($this->journal->localAgentId('agent-1'), '/projects/acme');
 
         $this->assertThrows(
-            fn () => $this->journal->runAsAgentId('agent-2', new CancelShellRequestCommand($first)),
+            fn () => $this->journal->runAsAgentId($this->journal->localAgentId('agent-2'), new CancelShellRequestCommand($first)),
             ActorNotAllowed::class,
         );
         $this->assertThrows(

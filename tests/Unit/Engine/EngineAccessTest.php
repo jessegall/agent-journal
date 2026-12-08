@@ -8,7 +8,6 @@ use App\Access\Dtos\FrameGrant;
 use App\Actors\ActorReference;
 use App\Actors\ActorStore;
 use App\Actors\SystemActor;
-use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\States\Data\StackTarget;
 use App\States\Engine\Engine\EngineAccess;
 use App\States\Engine\Exceptions\EngineAccessRefused;
@@ -67,10 +66,7 @@ final class EngineAccessTest extends TestCase
 
     private function access(): EngineAccess
     {
-        return new EngineAccess($this->currentProject(
-            new ActorStore(),
-            $this->createStub(AgentProjects::class),
-        ));
+        return new EngineAccess($this->currentProject(new ActorStore()));
     }
 
     private function assertRefused(callable $check): void
