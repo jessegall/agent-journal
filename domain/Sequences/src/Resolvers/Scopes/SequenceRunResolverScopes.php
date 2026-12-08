@@ -24,6 +24,12 @@ trait SequenceRunResolverScopes
      */
     public const Closure FOLLOWED_BY = self::scopeFollowedBy(...);
 
+    /**
+     * Reads actor (ActorReference) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure FOLLOWED_BY_OR_UNASSIGNED = self::scopeFollowedByOrUnassigned(...);
+
     public const Closure ONE_PER_FOLLOWER = self::scopeOnePerFollower(...);
 
     public const Closure ACROSS_ACTORS = self::scopeAcrossActors(...);
@@ -93,6 +99,14 @@ trait SequenceRunResolverScopes
     public static function scopeFollowedBy(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, ActorReference $actor) => $query->followedBy($actor), $input->actor);
+    }
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeFollowedByOrUnassigned(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, ActorReference $actor) => $query->followedByOrUnassigned($actor), $input->actor);
     }
 
     public static function scopeOnePerFollower(): ClosureScope

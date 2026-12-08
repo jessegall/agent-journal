@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Sequences\Resolvers;
 
 use App\Actors\ActorReference;
-use App\Models\Support\ActorScope;
 use App\Models\Support\JournalBuilder;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
@@ -94,30 +93,6 @@ class SequenceRunResolver extends ModelResolver
     protected static function missing(string $id): Exception
     {
         return SequenceRunMissing::forId($id);
-    }
-
-    /**
-     * The run locked for a change that must happen once, among the actor's own runs or the runs nobody follows yet:
-     * a run belongs to no actor until it is started, so its start may also take a run nobody follows.
-     *
-     * @return SequenceRunResolver<SequenceRun>
-     */
-    public static function lockedById(string $id): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readLockedById($query, $id));
-    }
-
-    /**
-     * @param  JournalBuilder<SequenceRun>  $query
-     *
-     * @throws SequenceRunMissing
-     */
-    private static function readLockedById(JournalBuilder $query, string $id): SequenceRun
-    {
-        $unassigned = $query->clone()->locked()->withoutGlobalScope(ActorScope::class)->whereNull('actor_id')->whereKey($id);
-        $missing = SequenceRunMissing::throwing()->forId($id);
-
-        return $query->clone()->locked()->forActor()->whereKey($id)->firstOr(static fn () => $unassigned->firstOr($missing));
     }
 
     /**

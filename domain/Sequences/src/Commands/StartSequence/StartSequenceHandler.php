@@ -10,10 +10,12 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\States\Data\StackTarget;
 use App\States\Exceptions\StackTargetRefused;
 use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
 use Domain\Sequences\Commands\Support\SequenceCommandHandler;
 use Domain\Sequences\Events\SequenceWorkAccepted;
+use Domain\Sequences\Models\SequenceRun;
 use Domain\Sequences\Resolvers\SequenceRunResolver;
 use Domain\Sequences\Support\SequenceScriptRunner;
 use Generator;
@@ -27,6 +29,7 @@ final readonly class StartSequenceHandler extends SequenceCommandHandler
 {
     /**
      * @param  AgentSessionResolver<Option<AgentSession>>  $session
+     * @param  SequenceRunResolver<SequenceRun>  $run
      */
     public function __construct(
 
@@ -35,7 +38,7 @@ final readonly class StartSequenceHandler extends SequenceCommandHandler
         #[Optional, Bind]
         private AgentSessionResolver $session,
 
-        #[Resolver]
+        #[Bind('sequenceRunId'), Lock, Scoped(SequenceRunResolver::FOLLOWED_BY_OR_UNASSIGNED, 'actor', reset: true)]
         private SequenceRunResolver $run,
 
         // ----------[ Dependencies ]----------
@@ -53,7 +56,7 @@ final readonly class StartSequenceHandler extends SequenceCommandHandler
     {
         $target = $this->target($command);
 
-        $sequenceRun = $this->run->lockedById($command->sequenceRunId)->resolve();
+        $sequenceRun = $this->run->resolve();
 
         $sequenceRun->startFor($target->actorReference(), $target->sessionId);
 

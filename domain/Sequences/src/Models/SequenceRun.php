@@ -7,6 +7,7 @@ namespace Domain\Sequences\Models;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
+use App\Models\Support\ActorScope;
 use App\Models\Support\BelongsToOneActor;
 use App\Models\Support\Concerns\HasNumber;
 use App\Models\Support\Contracts\RootModel;
@@ -329,6 +330,19 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered,
     {
         $query->where($query->qualifyColumn('actor_type'), $actor->type)
             ->where($query->qualifyColumn('actor_id'), $actor->id);
+    }
+
+    /**
+     * The runs the actor follows and those no actor follows yet, whoever is signed in.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function followedByOrUnassigned(Builder $query, ActorReference $actor): void
+    {
+        $query->withoutGlobalScope(ActorScope::class)->where(static fn (Builder $runs) => $runs
+            ->whereNull($runs->qualifyColumn('actor_id'))
+            ->orWhere->followedBy($actor));
     }
 
     /**
