@@ -9,9 +9,8 @@ use App\Http\Navigation\Contracts\DeclaredPageCatalogue;
 use App\Notifications\Contracts\NotificationTargetQuery;
 use App\Notifications\Dtos\NotificationLink;
 use App\Resolvers\Actors\ActorNameResolver;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Models\Report;
-use Domain\Documents\Resolvers\ReportResolver;
+use Domain\Documents\Resolvers\NumberedReportResolver;
 
 /**
  * A report-ready notification leads to the report's own page while the reader may read the report: its title as
@@ -25,11 +24,6 @@ final readonly class ReportNotificationTargetQuery implements NotificationTarget
 
     public function __construct(
 
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ReportResolver $report,
-
         // ----------[ Dependencies ]----------
 
         private DeclaredPageCatalogue $pages,
@@ -39,7 +33,7 @@ final readonly class ReportNotificationTargetQuery implements NotificationTarget
     public function linksFor(array $ids): array
     {
         $numbers = self::reportNumbers($ids);
-        $reports = $this->report->sharedPublishedNumbered($numbers)->many()->resolve();
+        $reports = NumberedReportResolver::among($numbers)->resolve();
 
         $creators = $reports->map(
             fn (Report $report) => ActorReference::fromStored($report->creator_type, $report->creator_id),

@@ -125,17 +125,6 @@ class ReportResolver extends ModelResolver
     }
 
     /**
-     * The shared and published reports with these numbers.
-     *
-     * @param  list<int>  $numbers
-     * @return ScopedRecordSelection<Report>
-     */
-    public static function sharedPublishedNumbered(array $numbers): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->sharedPublished()->withAnyNumber($numbers));
-    }
-
-    /**
      * The report's body.
      *
      * @return ReportResolver<string>
