@@ -11,11 +11,9 @@ use App\Access\GrantRegistry;
 use App\Access\JournalVisibility;
 use App\Access\PolicyCatalogue;
 use App\Access\ReadEntitlementRegistry;
-use App\Actors\ActiveActorCounterRegistry;
 use App\Actors\ActorProviderRegistry;
 use App\Actors\ActorReference;
 use App\Actors\ActorStore;
-use App\Actors\Contracts\ActiveActorCounterRegistry as ActiveActorCounterRegistryContract;
 use App\Actors\Contracts\ActorProviderRegistration;
 use App\Actors\Contracts\ActorRepository;
 use App\Actors\Contracts\ActorRunner;
@@ -26,8 +24,6 @@ use App\Actors\Contracts\CurrentActorSetter;
 use App\Actors\PresenceWindow;
 use App\Actors\SystemActor;
 use App\Actors\SystemActorProvider;
-use App\Actors\UserPresenceCounter;
-use App\Agents\Status\Contracts\UserPresenceCounter as UserPresencesContract;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\States\Contracts\Work\ActorStackSessionReader;
 use App\Support\ServerClock;
@@ -87,9 +83,6 @@ final class ActorsServiceProvider extends ServiceProvider
         $this->app->singleton(PresenceWindow::class, $this->presenceWindow(...));
 
         $this->app->bind(ServerClockContract::class, ServerClock::class);
-        $this->app->singleton(ActiveActorCounterRegistry::class);
-        $this->app->bind(ActiveActorCounterRegistryContract::class, ActiveActorCounterRegistry::class);
-        $this->app->bind(UserPresencesContract::class, UserPresenceCounter::class);
     }
 
     private function bindActorProviders(): void

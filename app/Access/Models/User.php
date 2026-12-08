@@ -193,16 +193,6 @@ class User extends Authenticatable implements
 
     // ----------[ Predicates ]----------
 
-    /**
-     * Whether the user's loaded presence is fresh at this moment.
-     */
-    public function isPresentAt(CarbonImmutable $observedAt, PresenceWindow $window): bool
-    {
-        return Option::fromValue($this->presence)->filter(
-            static fn (UserPresence $presence) => $presence->isFreshAt($observedAt, $window),
-        )->isDefined();
-    }
-
     public function isDisabled(): bool
     {
         return $this->disabled_at !== null;

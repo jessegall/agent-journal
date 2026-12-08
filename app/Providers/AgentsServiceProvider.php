@@ -13,7 +13,6 @@ use App\Access\ReadGrant;
 use App\Access\Repositories\Support\AgentAuthority;
 use App\Accounts\AccountSignInService;
 use App\Accounts\Policies\AccountPolicy;
-use App\Actors\ActiveActorCounterRegistry;
 use App\Actors\ActorAttention;
 use App\Actors\Contracts\ActorAttention as ActorAttentionContract;
 use App\Actors\Contracts\ActorProviderRegistration;
@@ -21,7 +20,6 @@ use App\Agents\AgentActorProvider;
 use App\Agents\AgentAssigneeProvider;
 use App\Agents\AgentCatalogue;
 use App\Agents\AgentContext;
-use App\Agents\AgentSessionCounter;
 use App\Agents\AgentStopService;
 use App\Agents\AgentVisibility;
 use App\Agents\Commands\WatchUnwatchedTurns\WatchUnwatchedTurnsCommand;
@@ -87,7 +85,6 @@ final class AgentsServiceProvider extends ServiceProvider
         GrantRegistry $systemEntries,
         AssignmentRegistration $assignments,
         ActorProviderRegistration $actors,
-        ActiveActorCounterRegistry $presentActors,
         PolicyCatalogue $policies,
         Dispatcher $events,
     ): void {
@@ -100,7 +97,6 @@ final class AgentsServiceProvider extends ServiceProvider
         $this->loadCoreRoutes('agents/agents.php');
 
         $this->registerAgentAssignments($assignments);
-        $presentActors->register(AgentSessionCounter::class);
     }
 
     /**

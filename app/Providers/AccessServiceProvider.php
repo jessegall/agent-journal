@@ -17,13 +17,11 @@ use App\Access\InboxMemberRouteRegistry;
 use App\Access\Models\Passkey;
 use App\Access\Models\User;
 use App\Access\Policies\UserAccountPolicy;
-use App\Access\PresentUserCounter;
 use App\Access\UserActorProvider;
 use App\Access\UserAssigneeProvider;
 use App\Access\UserVisibility;
 use App\Actors\ActorProviderRegistry;
 use App\Actors\ActorReference;
-use App\Actors\Contracts\ActiveActorCounterRegistry;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\ActorProviderRegistration;
 use App\Actors\Contracts\CurrentActor;
@@ -72,12 +70,11 @@ class AccessServiceProvider extends ServiceProvider
      */
     public function boot(
         ActorProviderRegistration $actors,
-        ActiveActorCounterRegistry $presentActors,
         AssignmentRegistration $assignments,
         PolicyCatalogue $policies,
         GateContract $gate,
     ): void {
-        $this->registerUserProviders($actors, $presentActors, $assignments, $policies);
+        $this->registerUserProviders($actors, $assignments, $policies);
         $gate->before($this->decideByGrant(...));
         $this->configureActions();
         $this->configureRateLimiting();
@@ -229,7 +226,6 @@ class AccessServiceProvider extends ServiceProvider
 
     private function registerUserProviders(
         ActorProviderRegistration $actors,
-        ActiveActorCounterRegistry $presentActors,
         AssignmentRegistration $assignments,
         PolicyCatalogue $policies,
     ): void {
@@ -242,7 +238,6 @@ class AccessServiceProvider extends ServiceProvider
         ]));
 
         $actors->registerVisibility(User::class, UserVisibility::class);
-        $presentActors->register(PresentUserCounter::class);
     }
 
     /** @phpstan-assert-if-true Policy $policy */
