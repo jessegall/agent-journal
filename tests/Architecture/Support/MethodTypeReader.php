@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Support\Reflection\DeclaredType;
+use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Resolve;
@@ -19,10 +21,6 @@ use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
 use PhpParser\NodeFinder;
-use ReflectionClass;
-use ReflectionMethod;
-use ReflectionNamedType;
-use ReflectionUnionType;
 
 /**
  * The class of what an expression in one method holds, as far as the code and the declared types show: through
@@ -342,11 +340,13 @@ final class MethodTypeReader
      */
     private static function relationQueryOf(string $model, string $method): string|null
     {
-        if (! Reflector::matchesType($model, Model::class) || ! method_exists($model, $method)) {
+        $found = Reflector::find($model)->filter(static fn (Reflector $class) => $class->isSubclassOf(Model::class));
+
+        if (! $found->isDefined() || ! $found->get()->hasMethod($method)) {
             return null;
         }
 
-        $related = self::relationTypeOf(new ReflectionMethod($model, $method));
+        $related = self::relationTypeOf($found->get()->method($method));
 
         return $related === null || self::isList($related) ? $related : "{$related}[]";
     }
@@ -430,7 +430,8 @@ final class MethodTypeReader
      */
     private function resolvedTypeOf(string $resolver, Expr $source): string|null
     {
-        $isConcrete = method_exists($resolver, 'modelClass') && ! new ReflectionMethod($resolver, 'modelClass')->isAbstract();
+        $declaration = Reflector::find($resolver)->get();
+        $isConcrete = $declaration->hasMethod('modelClass') && ! $declaration->method('modelClass')->isAbstract();
         $model = $isConcrete ? $resolver::modelClass() : null;
 
         if (! is_string($model)) {
@@ -456,23 +457,15 @@ final class MethodTypeReader
         $isPropertyOfThis = $source instanceof Expr\PropertyFetch && $source->var instanceof Expr\Variable
             && $source->var->name === 'this' && $source->name instanceof Node\Identifier;
 
-        if (! $isPropertyOfThis || ! class_exists($this->class) || ! property_exists($this->class, $source->name->toString())) {
+        $name = $isPropertyOfThis ? $source->name->toString() : '';
+
+        if ($name === '' || ! Reflector::isExistingClass($this->class) || ! Reflector::of($this->class)->hasProperty($name)) {
             return false;
         }
 
-        $property = new \ReflectionProperty($this->class, $source->name->toString());
-        $attributes = $property->getAttributes(Resolve::class, \ReflectionAttribute::IS_INSTANCEOF);
-        $modes = array_map(self::modeOf(...), $attributes);
+        $resolves = Reflector::of($this->class)->property($name)->attributesImplementing(Resolve::class);
 
-        return array_any($modes, static fn (string $mode) => $mode !== Resolve::ONE);
-    }
-
-    /**
-     * @param  \ReflectionAttribute<Resolve>  $attribute
-     */
-    private static function modeOf(\ReflectionAttribute $attribute): string
-    {
-        return $attribute->newInstance()->delegate;
+        return array_any(iterator_to_array($resolves, false), static fn (Resolve $resolve) => $resolve->delegate !== Resolve::ONE);
     }
 
     private function classNameOf(Node $class): string|null
@@ -508,23 +501,19 @@ final class MethodTypeReader
 
     private static function readPropertyTypeOf(string $owner, string $name): string|null
     {
-        if (! class_exists($owner) && ! interface_exists($owner)) {
+        if (! Reflector::exists($owner)) {
             return null;
         }
 
-        $reflected = new ReflectionClass($owner);
+        $reflected = Reflector::of($owner);
+        $declared = $reflected->hasProperty($name) ? self::classOfType($reflected->property($name)->type()) : null;
 
-        if ($reflected->hasProperty($name)) {
-            $type = $reflected->getProperty($name)->getType();
-            $class = $type instanceof ReflectionNamedType && ! $type->isBuiltin() ? $type->getName() : null;
-
-            if ($class !== null) {
-                return $class;
-            }
+        if ($declared !== null) {
+            return $declared;
         }
 
         if ($reflected->isSubclassOf(Model::class) && $reflected->hasMethod($name)) {
-            $relation = self::relationTypeOf($reflected->getMethod($name));
+            $relation = self::relationTypeOf($reflected->method($name));
 
             if ($relation !== null) {
                 return $relation;
@@ -535,14 +524,26 @@ final class MethodTypeReader
     }
 
     /**
+     * The class a declared type names, none for a builtin or no type.
+     *
+     * @param  Option<DeclaredType>  $type
+     */
+    private static function classOfType(Option $type): string|null
+    {
+        return $type->filter(static fn (DeclaredType $found) => $found->namesClass())
+            ->map(static fn (DeclaredType $found) => $found->className())
+            ->getOrElse(null);
+    }
+
+    /**
      * The record or records a relation method gives, read from its @return line.
      */
-    private static function relationTypeOf(ReflectionMethod $method): string|null
+    private static function relationTypeOf(ReflectedMethod $method): string|null
     {
-        $type = $method->getReturnType();
-        $relation = $type instanceof ReflectionNamedType ? $type->getName() : null;
+        $relation = self::classOfType($method->returnType());
+        $isRelation = $relation !== null && Reflector::matchesType($relation, Relation::class);
 
-        if ($relation === null || ! is_a($relation, Relation::class, true) || is_a($relation, MorphTo::class, true)) {
+        if (! $isRelation || Reflector::matchesType($relation, MorphTo::class)) {
             return null;
         }
 
@@ -552,24 +553,24 @@ final class MethodTypeReader
             return null;
         }
 
-        $isSingle = array_any(self::SINGLE_RELATIONS, static fn (string $single) => is_a($relation, $single, true));
+        $isSingle = Reflector::matchesAnyType($relation, self::SINGLE_RELATIONS);
 
         return $isSingle ? $related : "{$related}[]";
     }
 
     /**
-     * @param  ReflectionClass<covariant object>  $class
+     * @param  Reflector<object>  $class
      */
-    private static function documentedPropertyOf(ReflectionClass $class, string $name): string|null
+    private static function documentedPropertyOf(Reflector $class, string $name): string|null
     {
-        $comment = (string) $class->getDocComment();
+        $comment = $class->documentationComment()->getOrElse('');
         $pattern = '/@property(?:-read)?\s+\??([\\\\\w]+)(?:\|null)?\s+\$'.preg_quote($name, '/').'\b/';
 
         if (preg_match($pattern, $comment, $match) !== 1) {
             return null;
         }
 
-        return self::fullNameOf($match[1], $class->getName(), (string) $class->getFileName());
+        return self::fullNameOf($match[1], $class->name(), $class->fileName()->getOrElse(''));
     }
 
     /**
@@ -589,34 +590,31 @@ final class MethodTypeReader
 
     private static function readReturnTypeOf(string $class, string $method): string|null
     {
-        if (! method_exists($class, $method)) {
+        if (! Reflector::exists($class) || ! Reflector::of($class)->hasMethod($method)) {
             return null;
         }
 
-        $reflected = new ReflectionMethod($class, $method);
+        $reflected = Reflector::of($class)->method($method);
         $declared = self::declaredReturnOf($reflected);
 
         return match (true) {
             $declared === null => null,
             in_array($declared, ['self', 'static', '$this'], true) => $class,
             self::isContainer($declared) => self::containedOf($reflected, $class),
-            class_exists($declared) || interface_exists($declared) => $declared,
+            Reflector::exists($declared) => $declared,
             default => null,
         };
     }
 
-    private static function declaredReturnOf(ReflectionMethod $method): string|null
+    /**
+     * The first name the declared return type holds beside null: the class, or a builtin such as array.
+     */
+    private static function declaredReturnOf(ReflectedMethod $method): string|null
     {
-        $type = $method->getReturnType();
-        $types = $type instanceof ReflectionUnionType ? $type->getTypes() : [$type];
+        $names = $method->returnType()->map(static fn (DeclaredType $type) => $type->names())->getOrElse([]);
+        $named = array_values(array_diff($names, ['null']));
 
-        foreach ($types as $member) {
-            if ($member instanceof ReflectionNamedType && $member->getName() !== 'null') {
-                return $member->getName();
-            }
-        }
-
-        return null;
+        return $named[0] ?? null;
     }
 
     private static function isContainer(string $type): bool
@@ -625,7 +623,7 @@ final class MethodTypeReader
             || str_ends_with($type, 'Collection') || str_ends_with($type, 'Paginator');
     }
 
-    private static function containedOf(ReflectionMethod $method, string $receiver): string|null
+    private static function containedOf(ReflectedMethod $method, string $receiver): string|null
     {
         $item = self::documentedItemOf($method);
 
@@ -640,9 +638,9 @@ final class MethodTypeReader
      * The class inside the generic of the @return line: SessionTurn for HasMany<SessionTurn, $this>, X for Option<X>
      * or Collection<int, X>.
      */
-    private static function documentedItemOf(ReflectionMethod $method): string|null
+    private static function documentedItemOf(ReflectedMethod $method): string|null
     {
-        $comment = (string) $method->getDocComment();
+        $comment = $method->documentationComment()->getOrElse('');
 
         if (preg_match('/@return\s+[\\\\\w]+<([^<>]+)>/', $comment, $match) !== 1) {
             return null;
@@ -650,9 +648,9 @@ final class MethodTypeReader
 
         $arguments = array_map(trim(...), explode(',', $match[1]));
         $item = self::itemArgumentOf($arguments);
-        $class = $method->getDeclaringClass();
+        $class = $method->declaringClass()->name();
 
-        return $item === null ? null : self::fullNameOf($item, $class->getName(), (string) $method->getFileName());
+        return $item === null ? null : self::fullNameOf($item, $class, $method->fileName()->getOrElse(''));
     }
 
     /**
@@ -692,7 +690,7 @@ final class MethodTypeReader
         $namespace = substr($class, 0, (int) strrpos($class, '\\'));
         $candidate = $imports[$short] ?? "{$namespace}\\{$short}";
 
-        return class_exists($candidate) || interface_exists($candidate) ? $candidate : null;
+        return Reflector::exists($candidate) ? $candidate : null;
     }
 
     /**
