@@ -132,6 +132,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
         }
 
         $policy = $frozen->get();
+
         $preparation = yield from $this->prepare($input->hook, $policy);
 
         if ($preparation->status === StopPreparationStatus::FinalChecks) {
