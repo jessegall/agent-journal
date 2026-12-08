@@ -7,7 +7,7 @@ namespace App\Sessions\Commands\CloseSessionStack;
 use App\Agents\Models\AgentStackRecord;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Agents\LockedActiveStackResolver;
+use App\States\Concerns\ReadsTargetStacks;
 use App\States\StackTransaction;
 use Carbon\CarbonImmutable;
 
@@ -16,6 +16,8 @@ use Carbon\CarbonImmutable;
  */
 final readonly class CloseSessionStackHandler implements CommandHandler
 {
+    use ReadsTargetStacks;
+
     public function __construct(private StackTransaction $transaction) {}
 
     public function handle(CloseSessionStackCommand $command): void
@@ -26,7 +28,7 @@ final readonly class CloseSessionStackHandler implements CommandHandler
 
         $closedAt = CarbonImmutable::now();
 
-        $stack = LockedActiveStackResolver::forTarget($target)->resolve();
+        $stack = self::lockedActiveStackOf($target);
 
         $stack->forAll(static fn (AgentStackRecord $open) => $open->closeAt($closedAt));
     }

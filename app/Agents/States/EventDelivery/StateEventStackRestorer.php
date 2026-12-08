@@ -7,12 +7,10 @@ namespace App\Agents\States\EventDelivery;
 use App\Access\StateEvents\StateEventDispatch;
 use App\Agents\Models\AgentSession;
 use App\Agents\Models\AgentStackRecord;
-use App\Resolvers\Agents\ActiveStackResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Agents\HoldingStackResolver;
-use App\Resolvers\Agents\LockedActiveStackResolver;
-use App\Resolvers\Agents\PushableStackResolver;
 use App\States\AgentStack;
+use App\States\Concerns\ReadsTargetStacks;
 use App\States\Contracts\Events\Event;
 use App\States\Contracts\StateTypeCatalogue;
 use App\States\Contracts\Work\BaseState;
@@ -31,6 +29,8 @@ use PhpOption\Option;
  */
 final readonly class StateEventStackRestorer
 {
+    use ReadsTargetStacks;
+
     public function __construct(
         private StackRestorer $restorer,
         private StateTypeCatalogue $types,
@@ -78,14 +78,14 @@ final readonly class StateEventStackRestorer
 
     public function assertOpen(StackTarget $target): void
     {
-        PushableStackResolver::forTarget($target)->resolve();
+        self::pushableStackOf($target);
     }
 
     public function holdsScript(StackTarget $target): bool
     {
         $type = StateTypeKeys::keyOf(ScriptState::class);
 
-        return ActiveStackResolver::forTarget($target)->resolve()
+        return self::activeStackOf($target)
             ->map(fn (AgentStackRecord $record) => $record->frames->holdAnyOf([$type]))
             ->getOrElse(false);
     }
@@ -104,7 +104,7 @@ final readonly class StateEventStackRestorer
             return None::create();
         }
 
-        return LockedActiveStackResolver::forTarget($target)->resolve()->map(
+        return self::lockedActiveStackOf($target)->map(
             fn (AgentStackRecord $record) => $this->restorer->restore($record->frames, $record->target),
         );
     }

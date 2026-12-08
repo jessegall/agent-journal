@@ -145,6 +145,14 @@ final class AgentStackRecord extends JournalModel implements RootModel
     }
 
     /**
+     * Whether this is the stack of the target's agent and session.
+     */
+    public function isFor(StackTarget $target): bool
+    {
+        return $this->agent_id === $target->agentId && $this->session_id === $target->sessionId;
+    }
+
+    /**
      * Whether the stack is still open for its session.
      */
     public function isActive(): bool

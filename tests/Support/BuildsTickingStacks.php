@@ -6,8 +6,8 @@ namespace Tests\Support;
 
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentStackRecord;
-use App\Resolvers\Agents\LockedActiveStackResolver;
 use App\Sessions\States\ProfileState;
+use App\States\Concerns\ReadsTargetStacks;
 use App\States\Engine\Enums\NoSubject;
 use App\States\References\SubjectReference;
 use App\States\StateTypeCatalogue;
@@ -21,6 +21,8 @@ use Carbon\CarbonImmutable;
  */
 trait BuildsTickingStacks
 {
+    use ReadsTargetStacks;
+
     /**
      * @param  list<string>  $subjects  one ticking frame per subject, its frame id the subject itself, saved as the
      *                                  ticking state's value of the name given
@@ -69,7 +71,7 @@ trait BuildsTickingStacks
             );
         }
 
-        $stackRecord = LockedActiveStackResolver::forTarget($session->target)->resolve()->get();
+        $stackRecord = self::lockedActiveStackOf($session->target)->get();
         $ticking = $this->app->make(StateTypeCatalogue::class)->ticking();
         $stackRecord->saveFrames(new FrameRecordList($records), $ticking);
 

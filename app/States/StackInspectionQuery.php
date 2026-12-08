@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Drivers\Models\HookCall;
-use App\Resolvers\Agents\AuthorizedStackResolver;
 use App\Resolvers\Exceptions\StackMissing;
+use App\States\Concerns\ReadsTargetStacks;
 use App\States\Contracts\StackInspectionQuery as StackInspectionQueryContract;
 use App\States\Data\StackTarget;
 use App\States\Inspection\Data\InspectedCall;
@@ -18,6 +18,8 @@ use App\States\Inspection\Data\StackInspection;
  */
 final readonly class StackInspectionQuery implements StackInspectionQueryContract
 {
+    use ReadsTargetStacks;
+
     public function __construct(
 
         // ----------[ Dependencies ]----------
@@ -30,7 +32,7 @@ final readonly class StackInspectionQuery implements StackInspectionQueryContrac
     {
         $description = $target->description();
         $missing = StackMissing::forTarget($description);
-        $record = AuthorizedStackResolver::forTarget($target)->resolve()->getOrThrow($missing);
+        $record = self::authorizedStackOf($target)->getOrThrow($missing);
         $lastCall = $record->links()->among(HookCall::query()->authorizedFor($target))->latest('id')->first();
         $stack = $this->restorer->restore($record->frames, $record->target);
 

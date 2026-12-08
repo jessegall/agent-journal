@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks\StackPersistence;
 
-use App\Resolvers\Agents\LockedStackResolver;
+use App\States\Concerns\ReadsTargetStacks;
+
 use App\Agents\Models\AgentStackRecord;
 use App\Support\Storage\FrameRecordList;
 use App\States\Data\StackTarget;
@@ -14,9 +15,11 @@ use App\States\Data\StackTarget;
  */
 final readonly class WritesFramesRaw
 {
+    use ReadsTargetStacks;
+
     public function replace(StackTarget $target, FrameRecordList $frames): void
     {
-        $record = LockedStackResolver::forTarget($target)->resolve()->get();
+        $record = self::lockedStackOf($target)->get();
         $record->frames = $frames;
     }
 }

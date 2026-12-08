@@ -9,8 +9,8 @@ use App\Agents\Models\AgentSession;
 use App\Drivers\Hooks\DriverCapability;
 use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Projects\Contracts\Work\StackTransaction;
-use App\Resolvers\Agents\LockedStackResolver;
 use App\States\AgentState;
+use App\States\Concerns\ReadsTargetStacks;
 use App\States\Contracts\FrameFactory;
 use App\States\Data\StackTarget;
 use App\States\Frames\Frame;
@@ -27,6 +27,8 @@ use PHPUnit\Framework\Assert;
  */
 trait PushesStates
 {
+    use ReadsTargetStacks;
+
     /**
      * Pushes the state onto the stack of the agent of this name, or of the session or target given, as the stack
      * machinery pushes it; stateOn() then reaches the frame the push left, a new one or the one it reused.
@@ -48,7 +50,7 @@ trait PushesStates
     private function putFixtureStateOn(StackTarget $target, AgentState $state): void
     {
         $this->app->make(StackAccess::class)->assertTargetGranted($target);
-        $record = LockedStackResolver::forTarget($target)->resolve()->get();
+        $record = self::lockedStackOf($target)->get();
         $this->app->make(StatePush::class)->push($target, $record, $state);
     }
 

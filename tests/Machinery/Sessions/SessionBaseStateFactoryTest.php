@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Machinery\Sessions;
 
 use App\Domains\DomainRegistry;
-use App\Resolvers\Agents\PushableStackResolver;
 use App\Sessions\States\Support\SessionBaseStateFactory;
+use App\States\Concerns\ReadsTargetStacks;
 use App\Support\Storage\FrameRecord;
 use App\Support\Storage\FrameRecordList;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -20,6 +20,7 @@ use Tests\TestCase;
 #[TestsMachinery(SessionBaseStateFactory::class)]
 final class SessionBaseStateFactoryTest extends TestCase
 {
+    use ReadsTargetStacks;
     use RefreshHookDatabase;
 
     /**
@@ -34,7 +35,7 @@ final class SessionBaseStateFactoryTest extends TestCase
     {
         $this->journal->owner()->agent('Writer');
         $session = $this->journal->sessionOf('Writer');
-        $opened = PushableStackResolver::forTarget($session->target)->resolve()->frames->all();
+        $opened = self::pushableStackOf($session->target)->frames->all();
         $withoutRoot = array_values(array_filter(
             $opened,
             fn (FrameRecord $record) => ! in_array($record->typeKey, ['core.root', 'rules.rules', 'memory.memories'], true),

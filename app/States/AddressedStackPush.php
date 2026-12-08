@@ -7,7 +7,7 @@ namespace App\States;
 use App\Agents\Models\AgentSession;
 use App\Agents\Models\AgentStackRecord;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Agents\PushableStackResolver;
+use App\States\Concerns\ReadsTargetStacks;
 use App\States\Data\StackTarget;
 use App\States\Exceptions\StackTargetRefused;
 use App\States\Mutations\StatePush;
@@ -18,6 +18,8 @@ use App\States\Mutations\StatePush;
  */
 final readonly class AddressedStackPush
 {
+    use ReadsTargetStacks;
+
     public function __construct(
         private StackTransaction $transaction,
         private StatePush $statePush,
@@ -36,7 +38,7 @@ final readonly class AddressedStackPush
         $this->transaction->assertOpen($target);
         $this->assertRunning($target);
 
-        return PushableStackResolver::forTarget($target)->resolve();
+        return self::pushableStackOf($target);
     }
 
     /**

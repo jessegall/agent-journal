@@ -7,9 +7,9 @@ namespace App\Sessions\Commands\OpenSessionStack;
 use App\Agents\Models\AgentStackRecord;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Agents\LockedAuthorizedStackResolver;
 use App\Sessions\States\Support\SessionBaseStateFactory;
 use App\States\AgentState;
+use App\States\Concerns\ReadsTargetStacks;
 use App\States\Data\StackTarget;
 use App\States\Mutations\StatePush;
 use App\States\StackTransaction;
@@ -21,6 +21,8 @@ use App\States\StateTypeCatalogue;
  */
 final readonly class OpenSessionStackHandler implements CommandHandler
 {
+    use ReadsTargetStacks;
+
     public function __construct(
         private StackTransaction $transaction,
         private StateTypeCatalogue $types,
@@ -37,7 +39,7 @@ final readonly class OpenSessionStackHandler implements CommandHandler
         $states = $this->baseStates->statesFor($target);
         $frames = $this->baseStates->framesFor($states);
 
-        $existing = LockedAuthorizedStackResolver::forTarget($target)->resolve();
+        $existing = self::lockedAuthorizedStackOf($target);
 
         $record = $existing->getOrCall(fn (): AgentStackRecord => AgentStackRecord::create($target, $frames, $this->types->ticking()));
 

@@ -11,7 +11,7 @@ use App\Bus\Contracts\Command;
 use App\Bus\Contracts\Events\Listener;
 use App\Bus\Contracts\GuardedCommandBus;
 use App\Bus\RequestKey;
-use App\Resolvers\Agents\ActiveStackResolver;
+use App\States\Concerns\ReadsTargetStacks;
 use App\States\Engine\Enums\CommandOriginStatus;
 use App\States\Exceptions\StateReplyRefused;
 use App\Support\CommandRegistry;
@@ -26,6 +26,8 @@ use Psr\Log\LoggerInterface;
  */
 final readonly class RunStateCommand implements Listener
 {
+    use ReadsTargetStacks;
+
     public function __construct(
         private GuardedCommandBus $bus,
         private StackAdmission $admission,
@@ -107,7 +109,7 @@ final readonly class RunStateCommand implements Listener
      */
     private static function targetStatus(StateCommandReplied $replied): CommandOriginStatus
     {
-        if (! ActiveStackResolver::forTarget($replied->target)->resolve()->isDefined()) {
+        if (! self::activeStackOf($replied->target)->isDefined()) {
             return CommandOriginStatus::TargetUnavailable;
         }
 
