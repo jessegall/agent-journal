@@ -250,9 +250,7 @@ final readonly class RoutineRunner
 
     private function timedAction(WaitRequest $request): Action|null
     {
-        $isTimedAction = $request instanceof Timeout && $request->request instanceof Action;
-
-        if ($isTimedAction) {
+        if ($request instanceof Timeout && $request->request instanceof Action) {
             return $request->request;
         }
 

@@ -79,17 +79,13 @@ final readonly class WorkContainerPreparation
             AgentContainerLabel::WORK_LABEL => $session->id,
         ];
 
-        $image = $driver->name();
-        $workContainerName = self::workContainerName($session);
-        $workingFolder = $this->workingFolderOf($projects);
-
         return new ContainerStart(
-            $image,
-            $workContainerName,
+            $driver->name(),
+            self::workContainerName($session),
             self::WAITING_COMMAND,
             mounts: $mounts,
             labels: $labels,
-            workingFolder: $workingFolder,
+            workingFolder: $this->workingFolderOf($projects),
             limit: $this->limit(),
         );
     }

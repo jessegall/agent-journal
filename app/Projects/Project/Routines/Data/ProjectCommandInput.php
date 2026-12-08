@@ -79,14 +79,6 @@ final class ProjectCommandInput extends Data implements RoutineData
         return new self($tree->operation_id, $folder->export_id, ProjectCommandType::Worktree, $arguments);
     }
 
-    /**
-     * What names the command's run: its type, its first argument and its operation.
-     */
-    public function subject(): string
-    {
-        return implode(':', [$this->type->value, $this->arguments[0] ?? '', $this->operationId]);
-    }
-
     public function isClone(): bool
     {
         return $this->type === ProjectCommandType::Clone;

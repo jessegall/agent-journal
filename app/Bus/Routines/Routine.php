@@ -51,24 +51,8 @@ abstract class Routine
      */
     final public static function timeout(int $seconds, object $request): Timeout
     {
-        return new Timeout($seconds, self::stepOf($request));
-    }
+        $step = $request instanceof Await ? $request : new Action($request);
 
-    /**
-     * The wait as it is, or any other object as the action it asks to run.
-     */
-    private static function stepOf(object $request): Action|Await
-    {
-        if (self::isAwait($request)) {
-            return $request;
-        }
-
-        return new Action($request);
-    }
-
-    /** @phpstan-assert-if-true Await $request */
-    private static function isAwait(object $request): bool
-    {
-        return $request instanceof Await;
+        return new Timeout($seconds, $step);
     }
 }
