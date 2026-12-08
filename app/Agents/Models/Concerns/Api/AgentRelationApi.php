@@ -9,6 +9,7 @@ namespace App\Agents\Models\Concerns\Api;
  */
 trait AgentRelationApi
 {
+    use AgentWaitingMessagesApi;
     use AgentSkillReadsApi;
     use AgentStartChoiceApi;
     use AgentRunningToolApi;

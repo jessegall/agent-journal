@@ -6,7 +6,7 @@ namespace App\Drivers\Hooks\Pipes\Answer;
 
 use App\Bus\Contracts\Pipe;
 use App\Drivers\Hooks\CallStages\WalkedCall;
-use App\Resolvers\Agents\WaitingAgentMessageResolver;
+use App\Resolvers\Agents\AgentResolver;
 use App\States\Dtos\ContextReceipt;
 
 /**
@@ -17,7 +17,8 @@ final readonly class HandOverWaitingMessage implements Pipe
 {
     public function handle(WalkedCall $walked): WalkedCall
     {
-        $messages = WaitingAgentMessageResolver::forAgent($walked->agent())->resolve();
+        $agentId = $walked->agent()->id;
+        $messages = AgentResolver::one($agentId)->resolve()->lockedWaitingMessages();
         $lines = [];
         $receipts = [];
 

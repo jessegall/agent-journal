@@ -34,6 +34,7 @@ use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
 use App\Messages\Models\Message;
 use App\Models\Support\Accessor;
+use App\Models\Support\Attributes\ReadOnlyRelation;
 use App\Models\Support\Casts\StringValueCast;
 use App\Models\Support\Contracts\EventSource;
 use App\Models\Support\Contracts\RootModel;
@@ -64,6 +65,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Override;
 use PhpOption\None;
 use PhpOption\Option;
@@ -377,6 +379,16 @@ class Agent extends JournalModel implements
     // ----------[ Getters ]----------
 
     /**
+     * The messages waiting for the agent, oldest first, as many as one answer hands over, locked to be handed over.
+     *
+     * @return Collection<int, PendingAgentMessage>
+     */
+    public function lockedWaitingMessages(): Collection
+    {
+        return $this->waitingMessages()->locked()->get();
+    }
+
+    /**
      * The ids of the agent's running sessions, oldest first, at most one read's worth.
      *
      * @return list<string>
@@ -508,6 +520,17 @@ class Agent extends JournalModel implements
     }
 
     // ----------[ Relations ]----------
+
+    /**
+     * The messages waiting for the agent, oldest first, as many as one answer hands over.
+     *
+     * @return MorphMany<PendingAgentMessage, $this>
+     */
+    #[ReadOnlyRelation]
+    public function waitingMessages(): MorphMany
+    {
+        return $this->morphMany(PendingAgentMessage::class, 'actor')->acrossActors()->deliveryBatch();
+    }
 
     /**
      * @return HasMany<SkillReadEntry, $this>
