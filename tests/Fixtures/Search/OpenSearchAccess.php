@@ -31,7 +31,7 @@ final class OpenSearchAccess implements SearchAccess
         return true;
     }
 
-    public function openAction(string $recordId, RecordLocation|null $location): OpenAction
+    public function openAction(string $recordId, RecordLocation|null $location = null): OpenAction
     {
         return new OpenAction('tasks_read', ['task_id' => $recordId]);
     }

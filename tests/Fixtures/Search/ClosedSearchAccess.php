@@ -31,7 +31,7 @@ final class ClosedSearchAccess implements SearchAccess
         return $reader->actor->isAgent();
     }
 
-    public function openAction(string $recordId, RecordLocation|null $location): OpenAction
+    public function openAction(string $recordId, RecordLocation|null $location = null): OpenAction
     {
         return new OpenAction('logs_read', ['line_id' => $recordId]);
     }
