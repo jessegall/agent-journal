@@ -11,7 +11,7 @@ use Domain\Tasks\Dtos\TaskAssignmentCompletion;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Resolvers\TaskStatusResolver;
+use Domain\Tasks\Resolvers\TaskResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -79,20 +79,8 @@ final readonly class TaskAssignmentRepository implements TaskAssignmentResolverC
         $this->actors->actor();
         $requestedTaskIds = array_values(array_unique($ids));
 
-        $states = TaskStatusResolver::among($requestedTaskIds)->resolve();
+        $found = TaskResolver::collection(...$requestedTaskIds)->resolve();
 
-        foreach ($requestedTaskIds as $taskId) {
-            if (! $this->hasTaskState($taskId, $states)) {
-                throw TaskMissing::forId($taskId);
-            }
-        }
-
-        return $states;
-    }
-
-    /** @param  array<array-key, mixed>  $states */
-    private function hasTaskState(string $taskId, array $states): bool
-    {
-        return array_key_exists($taskId, $states);
+        return $found->pluck('status', 'id')->all();
     }
 }

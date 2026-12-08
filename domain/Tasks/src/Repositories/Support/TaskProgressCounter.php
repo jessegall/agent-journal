@@ -9,7 +9,7 @@ use Domain\Tasks\Contracts\TaskProgressCounter as TaskProgressCounterContract;
 use Domain\Tasks\Dtos\TaskProgress;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Resolvers\TaskStatusResolver;
+use Domain\Tasks\Resolvers\TaskResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -42,7 +42,8 @@ final readonly class TaskProgressCounter implements TaskProgressCounterContract
      */
     public function progressOfPlaced(array $ids): TaskProgress
     {
-        $statuses = TaskStatusResolver::among($ids)->resolve();
+        $found = TaskResolver::collection(...$ids)->resolve();
+        $statuses = $found->pluck('status', 'id')->all();
         $states = array_map(fn (TaskStatus $status) => $status->value, $statuses);
         $countByState = array_count_values($states);
 
@@ -63,7 +64,8 @@ final readonly class TaskProgressCounter implements TaskProgressCounterContract
         $groups = array_values($idGroups);
         $allTaskIds = array_merge(...$groups);
 
-        $stateOfTask = TaskStatusResolver::among($allTaskIds)->resolve();
+        $found = TaskResolver::collection(...$allTaskIds)->resolve();
+        $stateOfTask = $found->pluck('status', 'id')->all();
 
         return array_map(fn (array $taskIds) => self::progressOfTasks($taskIds, $stateOfTask), $idGroups);
     }

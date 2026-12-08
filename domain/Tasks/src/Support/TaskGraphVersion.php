@@ -6,7 +6,7 @@ namespace Domain\Tasks\Support;
 
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependency;
-use Domain\Tasks\Resolvers\ExistingTaskResolver;
+use Domain\Tasks\Resolvers\TaskResolver;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -46,7 +46,8 @@ final readonly class TaskGraphVersion
      */
     public function current(array $ids): string
     {
-        $tasks = ExistingTaskResolver::among($ids)->resolve();
+        $found = TaskResolver::collection(...$ids)->resolve();
+        $tasks = $found->keyBy('id')->all();
         $waits = self::waitsBetween($tasks, $ids);
 
         return $this->of($tasks, $waits);

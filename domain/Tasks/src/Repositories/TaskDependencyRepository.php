@@ -13,7 +13,6 @@ use Domain\Tasks\Dtos\TaskDependencyLink;
 use Domain\Tasks\Dtos\TaskDependencyRelationship;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependency;
-use Domain\Tasks\Resolvers\ExistingTaskResolver;
 use Domain\Tasks\Resolvers\TaskResolver;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
@@ -95,7 +94,8 @@ final readonly class TaskDependencyRepository implements TaskDependencyResolverC
         $waits = self::waitsOfTasks($ids);
 
         $idsOfPrerequisites = self::prerequisiteIds($waits);
-        $prerequisites = ExistingTaskResolver::among($idsOfPrerequisites)->resolve();
+        $found = TaskResolver::collection(...$idsOfPrerequisites)->resolve();
+        $prerequisites = $found->keyBy('id')->all();
 
         $blocked = [];
 
@@ -167,7 +167,9 @@ final readonly class TaskDependencyRepository implements TaskDependencyResolverC
         $dependents = array_map(strval(...), $holds->pluck('dependent_task_id')->all());
         $ids = array_values([...$prerequisites, ...$dependents]);
 
-        return ExistingTaskResolver::among($ids)->resolve();
+        $found = TaskResolver::collection(...$ids)->resolve();
+
+        return $found->keyBy('id')->all();
     }
 
     /**

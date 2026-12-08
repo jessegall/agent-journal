@@ -6,7 +6,6 @@ namespace Domain\Tasks\Support;
 
 use App\Bus\AdvisoryLock;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Resolvers\ExistingTaskResolver;
 use Domain\Tasks\Resolvers\TaskResolver;
 
 /**
@@ -58,7 +57,8 @@ final readonly class TaskGraphLock
         $distinct = array_unique($ids);
         $unique = array_values($distinct);
 
-        $tasks = ExistingTaskResolver::among($unique)->resolve();
+        $found = TaskResolver::collection(...$unique)->resolve();
+        $tasks = $found->keyBy('id')->all();
         $projectOf = array_map(self::projectIdOf(...), $tasks);
         $graphs = $this->graphKeys($projectOf);
         sort($graphs);
