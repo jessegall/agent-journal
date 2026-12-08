@@ -28,6 +28,6 @@ final readonly class AssessSegmentOutputHandler implements CommandHandler
      */
     public function handle(AssessSegmentOutputCommand $command): Generator
     {
-        return yield from $this->child(new RecordSegmentAssessmentCommand($command->segmentRunId));
+        return yield from $this->child(new RecordSegmentAssessmentCommand($command->processRunId, $command->segmentRunId));
     }
 }

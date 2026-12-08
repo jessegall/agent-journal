@@ -16,6 +16,8 @@ use Closure;
  */
 trait ProcessRunResolverScopes
 {
+    public const Closure HOLDING_RECENTLY_WRITTEN_SEGMENTS = self::scopeHoldingRecentlyWrittenSegments(...);
+
     /**
      * Reads number (int) from the handler's input.
      * Give other properties right after the constant, in this order.
@@ -123,6 +125,11 @@ trait ProcessRunResolverScopes
      * Give other properties right after the constant, in this order.
      */
     public const Closure UPDATED_SINCE = self::scopeUpdatedSince(...);
+
+    public static function scopeHoldingRecentlyWrittenSegments(): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query) => $query->holdingRecentlyWrittenSegments());
+    }
 
     /**
      * @param  PropertyTarget<object>  $input

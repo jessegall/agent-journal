@@ -20,7 +20,6 @@ use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\AnyProcessRunResolver;
-use App\Resolvers\Processes\SegmentRunResolver;
 use App\Shell\Enums\Outcome;
 
 /**
@@ -65,7 +64,7 @@ final readonly class EvidenceValidator
      */
     public function verify(OutputAssessment $result): VerifiedOutput
     {
-        $segment = SegmentRunResolver::one($result->segment_run_id)->resolve();
+        $segment = $result->segmentRun;
         $run = AnyProcessRunResolver::withId($segment->process_run_id)->resolve();
 
         if ($this->hasInvalidRunEvidence($result, $run, $segment)) {

@@ -25,7 +25,7 @@ final class MarkSegmentRunCaptureTest extends TestCase
         $this->openAcmeRequest();
         $segment = $this->normalRun(0, self::PASSED_OUTPUT);
 
-        $this->journal->asSystem(new MarkSegmentRunCaptureCommand($segment->id, CaptureStatus::Corrupt));
+        $this->journal->asSystem(new MarkSegmentRunCaptureCommand($segment->process_run_id, $segment->id, CaptureStatus::Corrupt));
 
         $this->assertSame(CaptureStatus::Corrupt, $segment->refresh()->capture_state);
     }

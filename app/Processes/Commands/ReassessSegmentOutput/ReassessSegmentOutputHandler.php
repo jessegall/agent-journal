@@ -13,12 +13,13 @@ use App\Processes\Dtos\ApprovedPair;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\RunMode;
 use App\Processes\Exceptions\ReplayRefused;
+use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
-use App\Resolvers\Processes\SegmentRunResolver;
+use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use PhpOption\Option;
 
@@ -33,14 +34,14 @@ final readonly class ReassessSegmentOutputHandler implements CommandHandler
     use InteractsWithBus;
 
     /**
-     * @param  SegmentRunResolver<SegmentRun>  $run
+     * @param  ProcessRunResolver<ProcessRun>  $run
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('segmentRunId'), Lock, Load('run')]
-        private SegmentRunResolver $run,
+        #[Bind('processRunId'), Lock, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
+        private ProcessRunResolver $run,
 
         // ----------[ Dependencies ]----------
 
@@ -55,7 +56,7 @@ final readonly class ReassessSegmentOutputHandler implements CommandHandler
      */
     public function handle(ReassessSegmentOutputCommand $command): Generator
     {
-        $segment = $this->run->resolve();
+        $segment = $this->run->resolve()->getSegmentRun($command->segmentRunId);
 
         $this->assertReplayable($segment);
 
@@ -67,7 +68,7 @@ final readonly class ReassessSegmentOutputHandler implements CommandHandler
 
         $this->assertSameContract($segment, $pairs[0]);
 
-        return yield from $this->child(new RecordSegmentAssessmentCommand($segment->id));
+        return yield from $this->child(new RecordSegmentAssessmentCommand($segment->process_run_id, $segment->id));
     }
 
     /**

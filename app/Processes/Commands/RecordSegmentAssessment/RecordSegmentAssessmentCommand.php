@@ -17,5 +17,5 @@ use App\Support\Data\RecordIdentity;
 #[HandledBy(RecordSegmentAssessmentHandler::class)]
 final readonly class RecordSegmentAssessmentCommand extends ProcessCommand
 {
-    public function __construct(public string $segmentRunId) {}
+    public function __construct(public string $processRunId, public string $segmentRunId) {}
 }

@@ -36,10 +36,10 @@ final class ReassessSegmentOutputTest extends TestCase
         $first = $this->journal->actAsAgentIds(
             $this->start->agent->id,
             $this->start->session->id,
-        )->runUnkeyed(new AssessSegmentOutputCommand($segment->id))->get()->id;
+        )->runUnkeyed(new AssessSegmentOutputCommand($segment->process_run_id, $segment->id))->get()->id;
         $runs = ProcessRun::query()->withoutGlobalScopes()->count();
 
-        $second = $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(new ReassessSegmentOutputCommand($segment->id))->get()->id;
+        $second = $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(new ReassessSegmentOutputCommand($segment->process_run_id, $segment->id))->get()->id;
 
         $assessments = OutputAssessment::query()
             ->where('segment_run_id', $segment->id)
@@ -58,7 +58,7 @@ final class ReassessSegmentOutputTest extends TestCase
 
         $this->journal->agent('Other')->actAs('Other')->assertRefused(
             ActorNotAllowed::class,
-            fn () => $this->journal->runUnkeyed(new ReassessSegmentOutputCommand($segment->id)),
+            fn () => $this->journal->runUnkeyed(new ReassessSegmentOutputCommand($segment->process_run_id, $segment->id)),
         );
     }
 
@@ -66,13 +66,13 @@ final class ReassessSegmentOutputTest extends TestCase
     {
         $evidence = $this->normalRun(0, self::PASSED_OUTPUT, RunMode::Evidence);
         $this->assertThrows(
-            fn () => $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(new ReassessSegmentOutputCommand($evidence->id)),
+            fn () => $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(new ReassessSegmentOutputCommand($evidence->process_run_id, $evidence->id)),
             ReplayRefused::class,
         );
 
         $running = ProcessRun::query()->withoutGlobalScopes()->findOrFail($evidence->process_run_id)->createSegmentRun(new SegmentKey(2, 1, 'acme verify'));
         $this->assertThrows(
-            fn () => $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(new ReassessSegmentOutputCommand($running->id)),
+            fn () => $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(new ReassessSegmentOutputCommand($running->process_run_id, $running->id)),
             ReplayRefused::class,
         );
     }

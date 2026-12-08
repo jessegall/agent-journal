@@ -43,6 +43,7 @@ trait ProjectRelationApi
     use ProjectAgentAgentToolCallsApi;
     use ProjectProcessRunRunOutcomesApi;
     use ProjectProcessRunSegmentRunsApi;
+    use ProjectProcessRunRecentlyWrittenSegmentRunsApi;
     use ProjectProcessRunProcessEventsApi;
     use ProjectProcessRunRunResultConflictsApi;
     use ProjectAgentSessionApi;

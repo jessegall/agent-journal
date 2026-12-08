@@ -115,6 +115,7 @@ function stop(): void {
         />
         <template v-for="segment in data.snapshot.segments" :key="segment.id">
             <SegmentCard
+                :run-id="data.snapshot.runId"
                 :segment="segment"
                 :outputs="data.outputs[segment.id] ?? []"
                 :problems="data.problems[segment.id] ?? []"

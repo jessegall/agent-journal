@@ -216,17 +216,6 @@ final class EvidencePermit extends JournalModel implements ProjectOwned
     }
 
     /**
-     * The ids of the runs the request's permits started, as a subquery.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function runIdsOfShellRequest(Builder $query, string $requestId): void
-    {
-        $query->ofShellRequest($requestId)->select('process_run_id');
-    }
-
-    /**
      * The rows by consumed at descending, then id descending.
      *
      * @param  Builder<self>  $query

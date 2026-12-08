@@ -18,6 +18,7 @@ trait ShellRequestRelationApi
     use ShellRequestProcessRunApi;
     use ShellRequestProcessRunRunOutcomesApi;
     use ShellRequestProcessRunSegmentRunsApi;
+    use ShellRequestProcessRunRecentlyWrittenSegmentRunsApi;
     use ShellRequestProcessRunProcessEventsApi;
     use ShellRequestProcessRunEvidenceReadsApi;
     use ShellRequestProcessRunProcessOutputsApi;

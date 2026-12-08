@@ -64,8 +64,8 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         ->whereUlid('run')->name('processes.stop-leftovers');
     Route::post('processes/runs/{run}/outcome/revocation', RevokeRunOutcomeAccessPageController::class)
         ->whereUlid('run')->name('processes.revoke-outcome');
-    Route::post('processes/segments/{segment}/result/replay', ReassessSegmentOutputPageController::class)
-        ->whereUlid('segment')->name('processes.reassess-segment-output');
+    Route::post('processes/runs/{run}/segments/{segment}/result/replay', ReassessSegmentOutputPageController::class)
+        ->whereUlid(['run', 'segment'])->name('processes.reassess-segment-output');
     Route::post('processes/proposals/{proposal}/cancellation', CancelRuleProposalPageController::class)
         ->whereUlid('proposal')->name('processes.cancel-proposal');
     Route::post('processes/requests/{request}/cancellation', CancelShellRequestPageController::class)

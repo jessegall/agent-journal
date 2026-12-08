@@ -14,8 +14,8 @@ use Illuminate\Auth\Access\Response;
 use Illuminate\Contracts\Auth\Access\Gate;
 
 /**
- * Who may change a process run, such as stopping or retrying it: the run's own actor, or an administrator of
- * processes.
+ * Who may change a process run, such as stopping or retrying it, or replay a segment's output under a repaired reader:
+ * the run's own actor, or an administrator of processes.
  */
 final readonly class ProcessRunPolicy implements Policy
 {
@@ -33,6 +33,11 @@ final readonly class ProcessRunPolicy implements Policy
         }
 
         return Response::deny('Only the run\'s own actor or an administrator changes this run.');
+    }
+
+    public function test(Actor $caller, ProcessRun $run): Response
+    {
+        return $this->edit($caller, $run);
     }
 
     private function administersProcesses(Actor $caller): bool

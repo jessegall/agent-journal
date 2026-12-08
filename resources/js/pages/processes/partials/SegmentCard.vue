@@ -14,6 +14,7 @@ import ProblemList from "./ProblemList.vue";
  * unavailable with every problem. Progress is never a guessed percent.
  */
 const props = defineProps<{
+    runId: string;
     segment: SegmentSnapshotData;
     outputs: SegmentOutputData[];
     problems: ProblemData[];
@@ -52,7 +53,7 @@ const exitText = computed(() => {
         <p>Reading: {{ segment.reading }}</p>
         <p>Result: {{ result }}</p>
         <Form v-if="!evidenceOnly && segment.lifecycle === 'ended' && !segment.isOutputLost"
-            v-bind="reassessSegmentOutput.form({ segment: segment.id })" v-slot="{ processing, errors }">
+            v-bind="reassessSegmentOutput.form({ run: runId, segment: segment.id })" v-slot="{ processing, errors }">
             <Button type="submit" variant="bordered" :pending="processing">Reassess output</Button>
             <FormErrors :errors="errors" />
         </Form>

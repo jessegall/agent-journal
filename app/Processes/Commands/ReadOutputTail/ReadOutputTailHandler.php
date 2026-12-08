@@ -8,10 +8,8 @@ use App\Agents\Dtos\EvidenceRange;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Data\OutputTail;
 use App\Processes\Models\ProcessRun;
-use App\Processes\Models\SegmentRun;
 use App\Processes\StoredOutput;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Resolvers\Processes\SegmentRunResolver;
 use App\Shell\Enums\EvidenceSource;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Scoped;
@@ -20,7 +18,6 @@ final readonly class ReadOutputTailHandler implements CommandHandler
 {
     /**
      * @param  ProcessRunResolver<ProcessRun>  $run
-     * @param  SegmentRunResolver<SegmentRun>  $segment
      */
     public function __construct(
 
@@ -28,9 +25,6 @@ final readonly class ReadOutputTailHandler implements CommandHandler
 
         #[Bind('processRunId')]
         private ProcessRunResolver $run,
-
-        #[Scoped(SegmentRunResolver::LATEST_ATTEMPT_AT, 'processRunId', 'segment')]
-        private SegmentRunResolver $segment,
 
         // ----------[ Dependencies ]----------
 
@@ -41,7 +35,7 @@ final readonly class ReadOutputTailHandler implements CommandHandler
     public function handle(ReadOutputTailCommand $command): OutputTail
     {
         $run = $this->run->resolve();
-        $attempt = $this->segment->resolve();
+        $attempt = $run->latestAttemptAt($command->segment);
 
         $stream = $command->stream;
 

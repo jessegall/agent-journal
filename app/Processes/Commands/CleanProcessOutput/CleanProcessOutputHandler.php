@@ -13,7 +13,7 @@ use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\OutputRecorder;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Resolvers\Processes\SegmentRunResolver;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use Illuminate\Contracts\Filesystem\Factory;
@@ -26,17 +26,13 @@ final readonly class CleanProcessOutputHandler implements CommandHandler
 {
     /**
      * @param  ProcessRunResolver<Collection<int, ProcessRun>>  $runs
-     * @param  SegmentRunResolver<Collection<int, SegmentRun>>  $segments
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(ProcessRunResolver::CLEANING_BATCH, 'runIds')]
+        #[Many, Load('segments'), Scoped(ProcessRunResolver::CLEANING_BATCH, 'runIds')]
         private ProcessRunResolver $runs,
-
-        #[Many, Scoped(SegmentRunResolver::CLEANING_BATCH, 'runIds')]
-        private SegmentRunResolver $segments,
 
         // ----------[ Dependencies ]----------
 
@@ -53,11 +49,22 @@ final readonly class CleanProcessOutputHandler implements CommandHandler
 
         $this->assertRunsEnded($runs);
 
-        $segments = $this->segments->resolve();
+        $segments = $this->segmentsOf($runs);
 
         $chunks = $this->chunksOf($segments);
 
         return $this->cleanCapture($command, $runs, $segments, $chunks);
+    }
+
+    /**
+     * The segments of these runs, at most one cleaning batch of them.
+     *
+     * @param  Collection<int, ProcessRun>  $runs
+     * @return Collection<int, SegmentRun>
+     */
+    private function segmentsOf(Collection $runs): Collection
+    {
+        return $runs->flatMap(static fn (ProcessRun $run) => $run->segments)->take(SegmentRun::CLEANING_BATCH);
     }
 
     /**

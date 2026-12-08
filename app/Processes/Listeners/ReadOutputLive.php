@@ -11,7 +11,9 @@ use App\Processes\ApprovedPairFinder;
 use App\Processes\Commands\ReadSegmentLive\ReadSegmentLiveCommand;
 use App\Processes\Events\SegmentRunCaptured;
 use App\Processes\Models\SegmentRun;
-use App\Resolvers\Processes\SegmentRunResolver;
+use App\Processes\Models\ProcessRun;
+use App\Resolvers\Processes\ProcessRunResolver;
+use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
 use PhpOption\Option;
@@ -24,14 +26,14 @@ use PhpOption\Option;
 final readonly class ReadOutputLive implements Listener
 {
     /**
-     * @param  SegmentRunResolver<Option<SegmentRun>>  $run
+     * @param  ProcessRunResolver<Option<ProcessRun>>  $run
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Bind('segmentId')]
-        private SegmentRunResolver $run,
+        #[Optional, Bind('runId'), Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
+        private ProcessRunResolver $run,
 
         // ----------[ Dependencies ]----------
 
@@ -42,7 +44,7 @@ final readonly class ReadOutputLive implements Listener
 
     public function handle(SegmentRunCaptured $captured): void
     {
-        $found = $this->run->resolve();
+        $found = $this->run->resolve()->flatMap(static fn (ProcessRun $run) => $run->segmentOf($captured->segmentId));
 
         if ($found->isEmpty()) {
             return;

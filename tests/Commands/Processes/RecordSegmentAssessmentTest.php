@@ -36,7 +36,7 @@ final class RecordSegmentAssessmentTest extends TestCase
         $receiptId = $this->journal->actAsAgentIds(
             $this->start->agent->id,
             $this->start->session->id,
-        )->runUnkeyed(new RecordSegmentAssessmentCommand($segment->id))->get()->id;
+        )->runUnkeyed(new RecordSegmentAssessmentCommand($segment->process_run_id, $segment->id))->get()->id;
 
         $receipt = ResultReceipt::query()->findOrFail($receiptId);
         $this->assertSame(ResultOutcome::Passed, $receipt->outcome);
@@ -50,7 +50,7 @@ final class RecordSegmentAssessmentTest extends TestCase
         Event::fake([EvidenceFoundInvalid::class]);
         $segment = $this->normalRun(0, "error: disk full\n".self::PASSED_OUTPUT);
 
-        $reply = $this->journal->runAsStart($this->start, new RecordSegmentAssessmentCommand($segment->id));
+        $reply = $this->journal->runAsStart($this->start, new RecordSegmentAssessmentCommand($segment->process_run_id, $segment->id));
 
         $this->assertTrue($reply->isEmpty());
 
@@ -66,7 +66,7 @@ final class RecordSegmentAssessmentTest extends TestCase
         $this->journal->actAsAgentIds(
             $this->start->agent->id,
             $this->start->session->id,
-        )->runUnkeyed(new RecordSegmentAssessmentCommand($segment->id));
+        )->runUnkeyed(new RecordSegmentAssessmentCommand($segment->process_run_id, $segment->id));
 
         $this->assertContains(ProblemCode::OutcomeConflict, $this->codesOf($segment));
     }
@@ -78,7 +78,7 @@ final class RecordSegmentAssessmentTest extends TestCase
         $this->journal->actAsAgentIds(
             $this->start->agent->id,
             $this->start->session->id,
-        )->runUnkeyed(new RecordSegmentAssessmentCommand($segment->id));
+        )->runUnkeyed(new RecordSegmentAssessmentCommand($segment->process_run_id, $segment->id));
 
         $this->assertContains(ProblemCode::ExecutionError, $this->codesOf($segment));
         $result = $segment->assessments()->sole();
@@ -92,7 +92,7 @@ final class RecordSegmentAssessmentTest extends TestCase
         $this->journal->actAsAgentIds(
             $this->start->agent->id,
             $this->start->session->id,
-        )->runUnkeyed(new RecordSegmentAssessmentCommand($segment->id));
+        )->runUnkeyed(new RecordSegmentAssessmentCommand($segment->process_run_id, $segment->id));
 
         $this->assertContains(ProblemCode::NotNormalRun, $this->codesOf($segment));
         $this->assertFalse($segment->resultReceipts()->exists());
@@ -104,12 +104,12 @@ final class RecordSegmentAssessmentTest extends TestCase
         $first = $this->journal->actAsAgentIds(
             $this->start->agent->id,
             $this->start->session->id,
-        )->runUnkeyed(new RecordSegmentAssessmentCommand($segment->id))->get()->id;
+        )->runUnkeyed(new RecordSegmentAssessmentCommand($segment->process_run_id, $segment->id))->get()->id;
 
         $second = $this->journal->actAsAgentIds(
             $this->start->agent->id,
             $this->start->session->id,
-        )->runUnkeyed(new RecordSegmentAssessmentCommand($segment->id))->get()->id;
+        )->runUnkeyed(new RecordSegmentAssessmentCommand($segment->process_run_id, $segment->id))->get()->id;
 
         $assessments = $segment->assessments()->oldestFirst()->get();
         $this->assertCount(2, $assessments);

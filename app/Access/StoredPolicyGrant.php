@@ -16,6 +16,7 @@ final readonly class StoredPolicyGrant
         'AssignmentRecipientPolicy' => 'AssignmentPolicy',
         'DocumentAdministrationPolicy' => 'DocumentPolicy',
         'RetainedDraftPolicy' => 'DocumentPolicy',
+        'SegmentRunPolicy' => 'ProcessRunPolicy',
         'MessageAdministrationPolicy' => 'App\Inboxes\Policies\InboxPolicy',
         'MessagePolicy' => 'App\Inboxes\Policies\InboxPolicy',
         'MessagePinPolicy' => 'App\Inboxes\Policies\InboxPolicy',
@@ -51,6 +52,9 @@ final readonly class StoredPolicyGrant
         ],
         'DocumentAdministrationPolicy' => [
             AccessType::Edit->value => AccessType::AdministerDocuments->value,
+        ],
+        'SegmentRunPolicy' => [
+            AccessType::Test->value => AccessType::Test->value,
         ],
         'RetainedDraftPolicy' => [
             AccessType::Read->value => AccessType::RecoverDrafts->value,

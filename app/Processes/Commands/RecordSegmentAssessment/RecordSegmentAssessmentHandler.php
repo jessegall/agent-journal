@@ -19,14 +19,15 @@ use App\Processes\EvidenceValidator;
 use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\ReaderPosition;
 use App\Processes\Models\ResultReceipt;
+use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\ReaderReplay;
 use App\Processes\ReceiptPublisher;
 use App\Processes\RunUpdateSender;
-use App\Resolvers\Processes\SegmentRunResolver;
+use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use PhpOption\None;
 use PhpOption\Option;
@@ -44,14 +45,14 @@ final readonly class RecordSegmentAssessmentHandler implements CommandHandler
     use InteractsWithBus;
 
     /**
-     * @param  SegmentRunResolver<SegmentRun>  $run
+     * @param  ProcessRunResolver<ProcessRun>  $run
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('segmentRunId'), Lock, Load('run')]
-        private SegmentRunResolver $run,
+        #[Bind('processRunId'), Lock, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
+        private ProcessRunResolver $run,
 
         // ----------[ Dependencies ]----------
 
@@ -68,7 +69,7 @@ final readonly class RecordSegmentAssessmentHandler implements CommandHandler
      */
     public function handle(RecordSegmentAssessmentCommand $command): Generator
     {
-        $segment = $this->run->resolve();
+        $segment = $this->run->resolve()->getSegmentRun($command->segmentRunId);
 
         $pairs = $this->pairs->pairOf($segment);
 

@@ -12,17 +12,13 @@ use App\Processes\Data\RunEventBatch;
 use App\Processes\Enums\RunEventType;
 use App\Processes\Execution\RunEventSink;
 use App\Processes\Models\ProcessRun;
-use App\Processes\Models\SegmentRun;
 use App\Processes\RunUpdateSender;
 use App\Processes\Support\Reads\Contracts\OutputRecorder;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Resolvers\Processes\SegmentRunResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use Generator;
-use Illuminate\Support\Collection;
 
 #[Atomic]
 
@@ -30,7 +26,6 @@ final readonly class RecordRunEventsHandler implements CommandHandler
 {
     /**
      * @param  ProcessRunResolver<ProcessRun>  $run
-     * @param  SegmentRunResolver<Collection<int, SegmentRun>>  $runs
      */
     public function __construct(
 
@@ -38,9 +33,6 @@ final readonly class RecordRunEventsHandler implements CommandHandler
 
         #[Bind('processRunId'), Lock, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
         private ProcessRunResolver $run,
-
-        #[Many, Scoped(SegmentRunResolver::ASSESSMENT_BATCH, 'processRunId')]
-        private SegmentRunResolver $runs,
 
         // ----------[ Dependencies ]----------
 
@@ -61,8 +53,8 @@ final readonly class RecordRunEventsHandler implements CommandHandler
 
         $this->applyEvents($processRun, $events, $batch);
 
-        foreach ($this->runs->resolve() as $ended) {
-            yield new AssessSegmentOutputCommand($ended->id);
+        foreach ($processRun->segmentsAwaitingAssessment() as $ended) {
+            yield new AssessSegmentOutputCommand($ended->process_run_id, $ended->id);
         }
 
         $this->publishSettlement($processRun, $batch);

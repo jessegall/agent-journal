@@ -334,7 +334,7 @@ return [
         'owner' => 'SegmentRun::captureUpTo',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new SegmentRunCaptured('segment', 'stdout', 0, 12),
+        'sample' => fn () => new SegmentRunCaptured('run', 'segment', 'stdout', 0, 12),
     ],
     SegmentRunCaptureMarked::class => [
         'role' => EventRole::RecordFact,

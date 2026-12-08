@@ -15,6 +15,9 @@ final readonly class ReassessSegmentOutputPageController
     #[DispatchesCommand(ReassessSegmentOutputCommand::class)]
     public function __invoke(ReviewRequest $form, ReviewResponder $review): RedirectResponse
     {
-        return $review->run(new ReassessSegmentOutputCommand((string) $form->route('segment')));
+        $runId = (string) $form->route('run');
+        $segmentRunId = (string) $form->route('segment');
+
+        return $review->run(new ReassessSegmentOutputCommand($runId, $segmentRunId));
     }
 }

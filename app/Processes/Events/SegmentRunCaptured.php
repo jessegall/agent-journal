@@ -12,6 +12,7 @@ use App\Processes\Contracts\SegmentRunEvent;
 final readonly class SegmentRunCaptured implements ProcessEvent, SegmentRunEvent
 {
     public function __construct(
+        public string $runId,
         public string $segmentId,
         public string $stream,
         public int $offset,

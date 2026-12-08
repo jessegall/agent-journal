@@ -16,5 +16,9 @@ use App\Processes\ProcessCommand;
 #[HandledBy(MarkSegmentRunCaptureHandler::class)]
 final readonly class MarkSegmentRunCaptureCommand extends ProcessCommand
 {
-    public function __construct(public string $segmentRunId, public CaptureStatus $status) {}
+    public function __construct(
+        public string $processRunId,
+        public string $segmentRunId,
+        public CaptureStatus $status,
+    ) {}
 }

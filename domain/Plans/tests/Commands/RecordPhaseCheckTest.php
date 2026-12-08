@@ -79,12 +79,12 @@ final class RecordPhaseCheckTest extends TestCase
         $first = $this->journal->actAsAgentIds(
             $this->start->agent->id,
             $this->start->session->id,
-        )->runUnkeyed(new AssessSegmentOutputCommand($segment->id))->get()->id;
+        )->runUnkeyed(new AssessSegmentOutputCommand($segment->process_run_id, $segment->id))->get()->id;
 
         $this->journal->actAsAgentIds(
             $this->start->agent->id,
             $this->start->session->id,
-        )->runUnkeyed(new AssessSegmentOutputCommand($segment->id));
+        )->runUnkeyed(new AssessSegmentOutputCommand($segment->process_run_id, $segment->id));
 
         $superseded = new RecordPhaseCheckCommand($this->phase->id, $segment->process_run_id, $first);
 
@@ -128,7 +128,7 @@ final class RecordPhaseCheckTest extends TestCase
     private function receiptOf(int $status, string $output): array
     {
         $segment = $this->normalRun($status, $output);
-        $receipt = $this->journal->runAsStart($this->start, new AssessSegmentOutputCommand($segment->id))->get();
+        $receipt = $this->journal->runAsStart($this->start, new AssessSegmentOutputCommand($segment->process_run_id, $segment->id))->get();
 
         return [$segment->process_run_id, $receipt->id];
     }

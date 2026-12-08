@@ -28,16 +28,12 @@ use App\Processes\Events\SegmentRunStarted;
 use App\Processes\Events\SegmentRunStopped;
 use App\Processes\Exceptions\SegmentTransitionRefused;
 use App\Processes\Models\Concerns\Api\SegmentRunRelationApi;
-use App\Processes\Policies\SegmentRunPolicy;
 use App\Processes\Resources\SegmentRunResource;
 use App\Records\RecordMetadata;
 use App\Shell\Enums\EvidenceSource;
-use App\Shell\Models\EvidencePermit;
 use App\Shell\Models\EvidenceRead;
-use App\Shell\Models\ShellRequest;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
@@ -91,7 +87,6 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
-#[UsePolicy(SegmentRunPolicy::class)]
 final class SegmentRun extends JournalModel
 {
     use FindsForUpdate;
@@ -221,7 +216,7 @@ final class SegmentRun extends JournalModel
         ];
 
         $this->saveAndAssert();
-        $this->raise(new SegmentRunCaptured($this->id, $chunk->stream->value, $chunk->offset, $chunk->length));
+        $this->raise(new SegmentRunCaptured($this->process_run_id, $this->id, $chunk->stream->value, $chunk->offset, $chunk->length));
     }
 
     /**
@@ -529,15 +524,14 @@ final class SegmentRun extends JournalModel
     // ----------[ Scopes ]----------
 
     /**
-     * A batch of the ended segments of a run that no reader assessed yet.
+     * A batch of the ended segments that no reader assessed yet.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function assessmentBatch(Builder $query, string $runId): void
+    protected function awaitingAssessment(Builder $query): void
     {
-        $query->where('process_run_id', $runId)
-            ->where('lifecycle', LifecycleStatus::Ended->value)
+        $query->where('lifecycle', LifecycleStatus::Ended->value)
             ->whereDoesntHave('assessments')
             ->limit(self::ASSESSMENT_BATCH);
     }
@@ -552,20 +546,6 @@ final class SegmentRun extends JournalModel
     protected function ofRuns(Builder $query, array $ids): void
     {
         $query->whereIn('process_run_id', $ids);
-    }
-
-    /**
-     * The segments of the request's operation in the runs its sampling permits started, at most 500.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function sampledFor(Builder $query, string $shellRequestId): void
-    {
-        $runIds = EvidencePermit::query()->runIdsOfShellRequest($shellRequestId);
-        $operation = ShellRequest::query()->operationOf($shellRequestId);
-
-        $query->whereIn('process_run_id', $runIds)->whereIn('operation', $operation)->limit(500);
     }
 
     /**

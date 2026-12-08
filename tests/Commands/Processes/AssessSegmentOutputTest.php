@@ -35,7 +35,7 @@ final class AssessSegmentOutputTest extends TestCase
         $receiptId = $this->journal->actAsAgentIds(
             $this->start->agent->id,
             $this->start->session->id,
-        )->runUnkeyed(new AssessSegmentOutputCommand($segment->id))->get()->id;
+        )->runUnkeyed(new AssessSegmentOutputCommand($segment->process_run_id, $segment->id))->get()->id;
 
         $receipt = ResultReceipt::query()->findOrFail($receiptId);
         $this->assertSame(ResultOutcome::Passed, $receipt->outcome);
@@ -49,7 +49,7 @@ final class AssessSegmentOutputTest extends TestCase
         Event::fake([EvidenceFoundInvalid::class]);
         $segment = $this->normalRun(0, "error: disk full\n".self::PASSED_OUTPUT);
 
-        $reply = $this->journal->runAsStart($this->start, new AssessSegmentOutputCommand($segment->id));
+        $reply = $this->journal->runAsStart($this->start, new AssessSegmentOutputCommand($segment->process_run_id, $segment->id));
 
         $this->assertTrue($reply->isEmpty());
 

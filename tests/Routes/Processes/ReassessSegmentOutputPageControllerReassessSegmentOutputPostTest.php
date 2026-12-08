@@ -18,12 +18,13 @@ final class ReassessSegmentOutputPageControllerReassessSegmentOutputPostTest ext
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner();
+        $run = (string) Str::ulid();
         $segment = (string) Str::ulid();
         $receipt = (string) Str::ulid();
 
         return RouteCall::as(Caller::User)
-            ->parameters(['segment' => $segment])
+            ->parameters(['run' => $run, 'segment' => $segment])
             ->reply(ReassessSegmentOutputCommand::class, $receipt)
-            ->expects(ReassessSegmentOutputCommand::class, ['segmentRunId' => $segment]);
+            ->expects(ReassessSegmentOutputCommand::class, ['processRunId' => $run, 'segmentRunId' => $segment]);
     }
 }
