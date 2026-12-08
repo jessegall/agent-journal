@@ -21,7 +21,7 @@ use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * The places a handler or support class writes a record itself instead of through the model's own transition: a bulk
+ * The places a handler or support class writes a record by hand instead of through the model's own transition: a bulk
  * change of columns through a model's query, a column set on a model and then saved, and a composing handler that
  * creates or changes a record after the children it yields from nothing they gave back.
  *

@@ -275,6 +275,9 @@ these, in order, and never through a resolver of its own built from those values
 3. A static read by id: `XResolver::one($id)`, `option`, `collection`, and `->locked()` to lock.
 4. Otherwise the read moves up into the handler, page, state or tool that has the values, as a resolver property.
 
+A class a command handler uses reads no records at all, not even by these: the handler reads them and hands them
+over (see "What a command handler may use").
+
 A page data resolver under an Http folder may select what its page needs. It is the only place a resolver reads by
 values it was handed.
 
