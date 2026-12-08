@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Inboxes;
 
-use App\Assignments\Exceptions\AssigneeUnavailable;
 use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Models\Support\JournalBuilder;
 use App\Resolvers\Inboxes\Scopes\InboxResolverScopes;
-use App\Support\Assign\AssigneeIdentity;
 use App\Support\IdListPage;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
@@ -70,17 +68,6 @@ class InboxResolver extends ModelResolver
     public static function collection(string ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
-
-    /**
-     * The named inbox an assignment goes to, locked until the transaction ends; one that is gone refuses the assignee.
-     *
-     * @return ScopedRecordSelection<Inbox>
-     */
-    public static function namedForAssignee(AssigneeIdentity $assignee): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->named()->whereKey($assignee->id))
-            ->refusing(AssigneeUnavailable::forActor($assignee));
     }
 
     /**

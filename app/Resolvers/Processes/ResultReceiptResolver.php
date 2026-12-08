@@ -74,14 +74,4 @@ class ResultReceiptResolver extends ModelResolver
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->current()->whereKey($receiptId));
     }
-
-    /**
-     * The segment's current receipt.
-     *
-     * @return ScopedRecordSelection<ResultReceipt>
-     */
-    public static function currentForSegment(string $runId): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->current()->ofSegmentRun($runId));
-    }
 }

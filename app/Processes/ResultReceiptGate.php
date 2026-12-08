@@ -8,6 +8,7 @@ use App\Bus\Contracts\ResultReceiptGate as ResultReceiptsContract;
 use App\Processes\Dtos\PublishedResult;
 use App\Processes\Models\ResultReceipt;
 use App\Resolvers\Processes\ResultReceiptResolver;
+use App\Resolvers\Processes\SegmentReceiptResolver;
 use App\Resolvers\Processes\SegmentRunResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use PhpOption\Option;
@@ -38,7 +39,7 @@ final readonly class ResultReceiptGate implements ResultReceiptsContract
 
     public function forSegment(string $runId): Option
     {
-        $receipt = $this->receipt->currentForSegment($runId)->optional()->resolve();
+        $receipt = SegmentReceiptResolver::of($runId)->resolve();
 
         return $receipt->map($this->publishedOf(...));
     }

@@ -6,8 +6,7 @@ namespace App\Processes;
 
 use App\Processes\Dtos\VerifiedOutput;
 use App\Processes\Models\ResultReceipt;
-use App\Resolvers\Processes\ResultReceiptResolver;
-use App\Support\Resolver\Attributes\Lock;
+use App\Resolvers\Processes\LockedSegmentReceiptResolver;
 
 /**
  * Writes a result receipt only after reading the stored assessment and its run again through the validator, and
@@ -15,28 +14,14 @@ use App\Support\Resolver\Attributes\Lock;
  */
 final readonly class ReceiptPublisher
 {
-    /**
-     * @param  ResultReceiptResolver<ResultReceipt>  $receipt
-     */
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Lock]
-        private ResultReceiptResolver $receipt,
-
-        // ----------[ Dependencies ]----------
-
-        private EvidenceValidator $validator,
-
-    ) {}
+    public function __construct(private EvidenceValidator $validator) {}
 
     public function publish(VerifiedOutput $verified): ResultReceipt
     {
         $stored = $verified->segment->getOutputAssessment($verified->result->id);
         $checked = $this->validator->verify($stored);
 
-        $currentReceipt = $this->receipt->currentForSegment($checked->segment->id)->locked()->optional()->resolve();
+        $currentReceipt = LockedSegmentReceiptResolver::of($checked->segment->id)->resolve();
         $receipt = ResultReceipt::create($checked, $this->exitPolicyDigest($checked));
         $currentReceipt->forAll(static fn (ResultReceipt $superseded) => $superseded->supersedeBy($receipt));
 

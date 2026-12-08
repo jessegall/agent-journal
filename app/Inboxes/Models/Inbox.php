@@ -334,6 +334,17 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
     }
 
     /**
+     * The named inbox an assignment to this assignee goes to.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function namedFor(Builder $query, AssigneeIdentity $assignee): void
+    {
+        $query->named()->whereKey($assignee->id);
+    }
+
+    /**
      * The inboxes bound to no operational name: direct communication between their members.
      *
      * @param  Builder<self>  $query
