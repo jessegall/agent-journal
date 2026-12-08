@@ -111,6 +111,11 @@ final class AgentSession extends JournalModel implements RootModel
     public const int HISTORY_MAXIMUM = 100;
 
     /**
+     * The most running sessions of an agent a stack reads at once.
+     */
+    public const int RUNNING_READ = 20;
+
+    /**
      * The most characters of a failed turn's reason a session keeps.
      */
     private const int TURN_FAILURE_LIMIT = 500;
@@ -717,6 +722,17 @@ final class AgentSession extends JournalModel implements RootModel
     protected function runningFor(Builder $query, string $agentId): void
     {
         $query->where('agent_id', $agentId)->running();
+    }
+
+    /**
+     * The running sessions of one agent, oldest first, as many as a stack reads.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function runningBatchFor(Builder $query, string $agentId): void
+    {
+        $query->runningFor($agentId)->oldestFirst()->limit(self::RUNNING_READ);
     }
 
     /**

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Actors\ActorReference;
-use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Agents\RunningSessionIdResolver;
 use App\Sessions\Contracts\CurrentSession;
 use App\States\Contracts\Work\ActorStackSessionProvider as ActorStackSessionProviderContract;
 
@@ -15,8 +15,6 @@ use App\States\Contracts\Work\ActorStackSessionProvider as ActorStackSessionProv
  */
 final readonly class ActorStackSessionProvider implements ActorStackSessionProviderContract
 {
-    private const int RUNNING_SESSIONS_READ = 20;
-
     public function __construct(private CurrentSession $session) {}
 
     /**
@@ -33,6 +31,6 @@ final readonly class ActorStackSessionProvider implements ActorStackSessionProvi
 
     public function sessionsOf(ActorReference $actor): array
     {
-        return AgentSessionResolver::runningIdsFor($actor->id, self::RUNNING_SESSIONS_READ)->resolve();
+        return RunningSessionIdResolver::ofAgent($actor->id)->resolve();
     }
 }

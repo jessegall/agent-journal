@@ -272,27 +272,6 @@ class AgentSessionResolver extends ModelResolver
     }
 
     /**
-     * The ids of the agent's running sessions, oldest first, at most this many.
-     *
-     * @return AgentSessionResolver<list<string>>
-     */
-    public static function runningIdsFor(string $agentId, int $limit): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readRunningIdsFor($query, $agentId, $limit));
-    }
-
-    /**
-     * @param  JournalBuilder<AgentSession>  $query
-     * @return list<string>
-     */
-    private static function readRunningIdsFor(JournalBuilder $query, string $agentId, int $limit): array
-    {
-        $running = $query->runningFor($agentId)->oldestFirst()->limit($limit);
-
-        return self::idsOf($running->pluck('id')->all());
-    }
-
-    /**
      * How many turns the sessions took since the moment.
      *
      * @return AgentSessionResolver<int>
