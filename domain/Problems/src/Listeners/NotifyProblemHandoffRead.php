@@ -10,7 +10,6 @@ use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use Domain\Problems\Events\ProblemHandoffRead;
 use Domain\Problems\Models\Problem;
-use Domain\Problems\Models\Problem;
 use Domain\Problems\Resolvers\ProblemResolver;
 use Generator;
 use PhpOption\Option;
