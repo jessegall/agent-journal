@@ -341,6 +341,17 @@ final class ShareGatewayConfiguration extends JournalModel implements RootModel
     }
 
     /**
+     * The configuration with the highest version, alone.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestVersion(Builder $query): void
+    {
+        $query->orderByDesc('configuration_version')->limit(1);
+    }
+
+    /**
      * @param  Builder<self>  $query
      */
     #[Scope]

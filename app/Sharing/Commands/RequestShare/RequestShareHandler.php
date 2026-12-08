@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\RequestShare;
 
-use App\Sharing\Concerns\LocksShareInstallation;
 use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\RecordRepository;
 use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
+use App\Sharing\Concerns\LocksShareInstallation;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Exceptions\ShareQuotaReached;
 use App\Sharing\Models\Share;
@@ -16,8 +16,10 @@ use App\Sharing\Support\Share\ShareRecordRegistry;
 use App\Sharing\Support\ShareProposal;
 use App\Sharing\Support\ShareProposalStatus;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Scoped;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 
 /**
  * Checks the root is a shareable type the agent may read now, then, under the installation lock, counts the open
@@ -27,12 +29,15 @@ final readonly class RequestShareHandler extends SharingCommandHandler
 {
     use LocksShareInstallation;
 
+    /**
+     * @param  ShareResolver<Collection<int, Share>>  $shares
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private ShareResolver $share,
+        #[Many, Scoped(ShareResolver::PROPOSED_NOW)]
+        private ShareResolver $shares,
 
         // ----------[ Dependencies ]----------
 
@@ -70,7 +75,7 @@ final readonly class RequestShareHandler extends SharingCommandHandler
     {
         $this->lockedInstallation();
 
-        if ($this->share->proposedCount()->resolve() >= Share::PROPOSED_LIMIT) {
+        if ($this->shares->resolve()->count() >= Share::PROPOSED_LIMIT) {
             throw ShareQuotaReached::forProposals(Share::PROPOSED_LIMIT);
         }
     }

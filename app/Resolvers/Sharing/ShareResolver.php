@@ -149,24 +149,6 @@ class ShareResolver extends ModelResolver
     }
 
     /**
-     * How many unexpired proposals the installation holds now; counted under the installation lock.
-     *
-     * @return ShareResolver<int>
-     */
-    public static function proposedCount(): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readProposedCount($query));
-    }
-
-    /**
-     * @param  JournalBuilder<Share>  $query
-     */
-    private static function readProposedCount(JournalBuilder $query): int
-    {
-        return $query->proposedNow()->count();
-    }
-
-    /**
      * The actor's newest proposals, whatever became of them.
      *
      * @return ShareResolver<list<Share>>

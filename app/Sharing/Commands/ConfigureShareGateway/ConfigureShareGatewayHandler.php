@@ -20,10 +20,11 @@ use App\Sharing\Support\Gateways\GatewaySecretStore;
 use App\Sharing\Support\ShareGatewayRegistry;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * Checks the registered gateway and that every named secret is stored, then under the installation lock
@@ -37,14 +38,16 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
     use MovesGatewayDefault;
 
     /**
+     * @param  ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>>  $latest
      * @param  ShareGatewayConfigurationResolver<Collection<int, ShareGatewayConfiguration>>  $previousDefaults
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private ShareGatewayConfigurationResolver $configuration,
+        #[Optional]
+        #[Scoped(ShareGatewayConfigurationResolver::FOR_GATEWAY, ShareGatewayConfigurationResolver::NEWEST_VERSION)]
+        private ShareGatewayConfigurationResolver $latest,
 
         #[Many, Lock, Scoped(ShareGatewayConfigurationResolver::MARKED_DEFAULT)]
         private ShareGatewayConfigurationResolver $previousDefaults,
@@ -89,9 +92,24 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
         );
 
         $this->lockedInstallation();
-        $version = $this->configuration->nextVersionFor($settings->gatewayKey)->resolve();
+        $version = $this->nextVersion();
 
         return ShareGatewayConfiguration::create($settings, $version);
+    }
+
+    /**
+     * The version after the gateway's latest configuration; 1 for its first.
+     */
+    private function nextVersion(): int
+    {
+        $latest = $this->latest->resolve();
+
+        return $latest->map(self::versionAfter(...))->getOrElse(1);
+    }
+
+    private static function versionAfter(ShareGatewayConfiguration $configuration): int
+    {
+        return $configuration->configuration_version + 1;
     }
 
     private function assertConfigurable(ConfigureShareGatewayCommand $command): void

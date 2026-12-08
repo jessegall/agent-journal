@@ -43,6 +43,8 @@ trait ShareGatewayConfigurationResolverScopes
      */
     public const Closure FOR_GATEWAY = self::scopeForGateway(...);
 
+    public const Closure NEWEST_VERSION = self::scopeNewestVersion(...);
+
     public const Closure MARKED_DEFAULT = self::scopeMarkedDefault(...);
 
     public const Closure OLDEST_FIRST = self::scopeOldestFirst(...);
@@ -113,6 +115,11 @@ trait ShareGatewayConfigurationResolverScopes
     public static function scopeForGateway(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, string $gatewayKey) => $query->forGateway($gatewayKey), $input->gatewayKey);
+    }
+
+    public static function scopeNewestVersion(): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query) => $query->newestVersion());
     }
 
     public static function scopeMarkedDefault(): ClosureScope

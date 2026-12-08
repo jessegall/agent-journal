@@ -144,24 +144,6 @@ class ShareGatewayConfigurationResolver extends ModelResolver
     }
 
     /**
-     * The number the gateway's next settings revision takes.
-     *
-     * @return ShareGatewayConfigurationResolver<int>
-     */
-    public static function nextVersionFor(string $gatewayKey): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readNextVersionFor($query, $gatewayKey));
-    }
-
-    /**
-     * @param  JournalBuilder<ShareGatewayConfiguration>  $query
-     */
-    private static function readNextVersionFor(JournalBuilder $query, string $gatewayKey): int
-    {
-        return (int) $query->forGateway($gatewayKey)->max('configuration_version') + 1;
-    }
-
-    /**
      * The key of the gateway this configuration uses.
      *
      * @return ShareGatewayConfigurationResolver<string>

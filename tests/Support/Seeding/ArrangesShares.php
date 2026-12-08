@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
-use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Models\Share;
@@ -34,7 +33,8 @@ trait ArrangesShares
      */
     public function gatewayRevision(GatewayConfigurationPin $settings): ShareGatewayConfiguration
     {
-        $version = ShareGatewayConfigurationResolver::nextVersionFor($settings->gatewayKey)->resolve();
+        $latest = ShareGatewayConfiguration::query()->forGateway($settings->gatewayKey)->max('configuration_version');
+        $version = (int) $latest + 1;
 
         return ShareGatewayConfiguration::create($settings, $version);
     }
