@@ -103,18 +103,6 @@ class ShareResolver extends ModelResolver
     }
 
     /**
-     * The share of this id granted by the owner, if there is one.
-     *
-     * @return ScopedRecordSelection<Share>
-     */
-    public static function grantedBy(string $ownerUserId, string $id): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->whereKey($id)
-            ->grantedByOwner($ownerUserId));
-    }
-
-    /**
      * How many live, unexpired shares the installation holds now, whatever their state column has caught up with;
      * counted under the installation lock.
      *

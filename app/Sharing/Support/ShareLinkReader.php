@@ -6,10 +6,9 @@ namespace App\Sharing\Support;
 
 use App\Actors\Contracts\Actor;
 use App\Agents\Enums\AccessType;
+use App\Resolvers\Sharing\OwnerShareResolver;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
-use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Models\Share;
-use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Contracts\Auth\Access\Gate;
 use PhpOption\None;
 use PhpOption\Option;
@@ -21,11 +20,6 @@ use PhpOption\Option;
 final readonly class ShareLinkReader
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ShareResolver $share,
 
         // ----------[ Dependencies ]----------
 
@@ -42,7 +36,7 @@ final readonly class ShareLinkReader
             return None::create();
         }
 
-        $share = $this->share->grantedBy($resolver->actorId(), $shareId)->optional()->resolve();
+        $share = OwnerShareResolver::of($resolver->actorId(), $shareId)->resolve();
 
         return $share->flatMap(self::ownerUrlOf(...));
     }
