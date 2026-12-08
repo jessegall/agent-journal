@@ -7,7 +7,7 @@ namespace App\Actors\Support;
 use App\Assignments\AssignmentSet;
 use App\Assignments\Contracts\AssigneeSource;
 use App\Assignments\Contracts\AssignmentProviderRegistry;
-use App\Assignments\Contracts\AssignmentRepository;
+use App\Assignments\Contracts\AssignmentSource;
 use App\Assignments\CursorPage;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssigneeName;
@@ -24,7 +24,7 @@ final readonly class ActorNameReader implements AssigneeSource
 {
     public function __construct(
         private AssignmentProviderRegistry $providers,
-        private AssignmentRepository $assignments,
+        private AssignmentSource $assignments,
     ) {}
 
     /**

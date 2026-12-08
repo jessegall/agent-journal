@@ -13,7 +13,7 @@ use App\Support\IdListPage;
 /**
  * The current assignments the calling actor may see, read in bounded batches.
  */
-interface AssignmentRepository
+interface AssignmentSource
 {
     /**
      * One page of the ids of records of one type the holder holds and the caller may see.

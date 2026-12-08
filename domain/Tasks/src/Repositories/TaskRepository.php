@@ -7,7 +7,7 @@ namespace Domain\Tasks\Repositories;
 use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Contracts\AssignedIdSource;
 use App\Assignments\Contracts\AssigneeSource;
-use App\Assignments\Contracts\AssignmentRepository;
+use App\Assignments\Contracts\AssignmentSource;
 use App\Assignments\Contracts\AssignmentTransaction;
 use App\Shell\Enums\ReadView;
 use App\Support\Assign\AssigneeIdentity;
@@ -52,7 +52,7 @@ final readonly class TaskRepository implements TaskResolverContract
         private AssignedIdSource $assignments,
         private TaskVisibility $visibility,
         private AssignmentTransaction $transaction,
-        private AssignmentRepository $heldAssignments,
+        private AssignmentSource $heldAssignments,
 
     ) {}
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Support;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Assignments\Contracts\AssignmentRepository;
+use App\Assignments\Contracts\AssignmentSource;
 use App\States\Contracts\Work\ActorStackSessionReader;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\IdListPage;
@@ -39,7 +39,7 @@ final readonly class PhaseTiming implements VerificationTiming
 
         private CurrentActor $actors,
         private ActorStackSessionReader $stackSessions,
-        private AssignmentRepository $assignments,
+        private AssignmentSource $assignments,
         private TaskVisibility $tasks,
         private TaskProgressCounter $taskCounts,
 

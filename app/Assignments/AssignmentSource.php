@@ -2,12 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Assignments\Repositories;
+namespace App\Assignments;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Assignments\AssignmentSet;
 use App\Assignments\Contracts\AssignmentProviderRegistry;
-use App\Assignments\Contracts\AssignmentRepository as AssignmentResolverContract;
+use App\Assignments\Contracts\AssignmentSource as AssignmentSourceContract;
 use App\Assignments\Contracts\SharedHolderQuery;
 use App\Assignments\Exceptions\AssignmentTypeUnavailable;
 use App\Records\Models\AssignmentRecord;
@@ -25,7 +24,7 @@ use Psr\Log\LoggerInterface;
  * are visible with one query per type, and Core reads their assignments with one more. A hidden record never shows,
  * not even as a count or in a cursor.
  */
-final readonly class AssignmentRepository implements AssignmentResolverContract
+final readonly class AssignmentSource implements AssignmentSourceContract
 {
     private const int LARGEST_BATCH = 100;
 
@@ -68,30 +67,26 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
     public function recordIdsFor(string $type, AssigneeIdentity $holder, IdListPage $page): RecordIdPage
     {
         $this->actors->actor();
+
+        return $this->visiblePage($type, $holder, $page);
+    }
+
+    /**
+     * The page of visible ids, read batch after batch of the holder's records until the page is full or none are left.
+     */
+    private function visiblePage(string $type, AssigneeIdentity $holder, IdListPage $page): RecordIdPage
+    {
         $ids = [];
         $examinedUpTo = $page->afterId;
 
         while (true) {
-            $shared = $this->shared->sharedWith($holder);
-            $batch = self::LARGEST_BATCH;
-            $heldIds = $this->record->heldOrSharedRecordIds($holder, $shared, $type, $examinedUpTo, $batch);
-            $candidates = $heldIds->resolve();
+            $candidates = $this->candidatesAfter($type, $holder, $examinedUpTo);
 
             if ($this->hasNoCandidates($candidates)) {
                 return new RecordIdPage($ids);
             }
 
-            $records = array_map(fn (string $id) => new RecordIdentity($type, $id), $candidates);
-
-            $visibleAmong = $this->visibleAmong(
-                $type,
-                $records,
-            );
-
-            $visible = array_map(
-                fn (RecordIdentity $record) => $record->id,
-                $visibleAmong,
-            );
+            $visible = $this->visibleIdsAmong($type, $candidates);
 
             foreach ($candidates as $candidate) {
                 $examinedUpTo = $candidate;
@@ -109,6 +104,33 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
                 return new RecordIdPage($ids);
             }
         }
+    }
+
+    /**
+     * The next batch of ids of records of the type the holder holds or shares, after the id given.
+     *
+     * @return list<string>
+     */
+    private function candidatesAfter(string $type, AssigneeIdentity $holder, string|null $afterId): array
+    {
+        $shared = $this->shared->sharedWith($holder);
+        $heldIds = $this->record->heldOrSharedRecordIds($holder, $shared, $type, $afterId, self::LARGEST_BATCH);
+
+        return $heldIds->resolve();
+    }
+
+    /**
+     * The ids among the candidates whose records the caller may see.
+     *
+     * @param  list<string>  $candidates
+     * @return list<string>
+     */
+    private function visibleIdsAmong(string $type, array $candidates): array
+    {
+        $records = array_map(fn (string $id) => new RecordIdentity($type, $id), $candidates);
+        $visible = $this->visibleAmong($type, $records);
+
+        return array_map(fn (RecordIdentity $record) => $record->id, $visible);
     }
 
     /**
@@ -184,7 +206,9 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
         return array_filter($visibleIdsByType);
     }
 
-    /** @param array<string, list<string>> $idsByType */
+    /**
+     * @param  array<string, list<string>>  $idsByType
+     */
     private function assignmentLimit(array $idsByType): int
     {
         $counts = array_map(count(...), $idsByType);
@@ -200,7 +224,8 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
     private function assignmentSetOf(array $visibleIdsByType): AssignmentSet
     {
         $limit = $this->assignmentLimit($visibleIdsByType);
-        $assignments = $this->record->forAnyRecordsOldest($visibleIdsByType, $limit)->many()->resolve();
+        $oldest = $this->record->forAnyRecordsOldest($visibleIdsByType, $limit)->many();
+        $assignments = $oldest->resolve();
         $held = $assignments->map(fn (AssignmentRecord $assignment) => $assignment->to_assignment)->all();
 
         return new AssignmentSet([...$held]);
@@ -216,13 +241,17 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
         return $byType !== [];
     }
 
-    /** @param  array<array-key, mixed>  $ids */
+    /**
+     * @param  array<array-key, mixed>  $ids
+     */
     private function fillsPage(array $ids, IdListPage $page): bool
     {
         return count($ids) === $page->limit;
     }
 
-    /** @param  array<array-key, mixed>  $records */
+    /**
+     * @param  array<array-key, mixed>  $records
+     */
     private function exceedsBatchLimit(array $records): bool
     {
         return count($records) > self::LARGEST_BATCH;
@@ -238,13 +267,17 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
         return $candidates === [];
     }
 
-    /** @param list<string> $candidates */
+    /**
+     * @param  list<string>  $candidates
+     */
     private function isLastCandidateBatch(array $candidates): bool
     {
         return count($candidates) < self::LARGEST_BATCH;
     }
 
-    /** @param  array<array-key, mixed>  $visible */
+    /**
+     * @param  array<array-key, mixed>  $visible
+     */
     private function isVisibleCandidate(string $candidate, array $visible): bool
     {
         return in_array($candidate, $visible, true);

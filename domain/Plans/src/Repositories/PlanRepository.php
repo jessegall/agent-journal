@@ -6,7 +6,7 @@ namespace Domain\Plans\Repositories;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Contracts\AssigneeSource;
-use App\Assignments\Contracts\AssignmentRepository;
+use App\Assignments\Contracts\AssignmentSource;
 use App\Assignments\Contracts\AssignmentTransaction;
 use App\Shell\Enums\ReadView;
 use App\States\Contracts\Work\CurrentState;
@@ -55,7 +55,7 @@ final readonly class PlanRepository implements PlanResolverContract
         // ----------[ Dependencies ]----------
 
         private CurrentActor $actors,
-        private AssignmentRepository $assignments,
+        private AssignmentSource $assignments,
         private AssigneeSource $assignees,
         private AssignmentTransaction $transaction,
         private CurrentState $states,
