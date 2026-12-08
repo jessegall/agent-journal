@@ -33,7 +33,7 @@ final readonly class OpenInboxHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock, Scoped(InboxResolver::WITH_EXACTLY, InboxResolver::OLDEST_FIRST, members: 'memberGroup')]
+        #[Optional, Lock, Scoped(InboxResolver::WITH_EXACTLY, 'memberGroup', InboxResolver::OLDEST_FIRST)]
         private InboxResolver $inbox,
 
         // ----------[ Dependencies ]----------

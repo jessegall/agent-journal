@@ -7,7 +7,7 @@ namespace App\Resolvers\Bus\Scopes;
 use App\Bus\Routines\HistoryPosition;
 use App\Bus\Routines\UndoSelection;
 use App\Models\Support\JournalBuilder;
-use App\Support\Resolver\InputProxy;
+use App\Support\Resolver\PropertyTarget;
 use App\Support\Resolver\Scopes\ClosureScope;
 use Closure;
 
@@ -18,8 +18,16 @@ trait RoutineEntryResolverScopes
 {
     public const Closure ON_WRITER = self::scopeOnWriter(...);
 
+    /**
+     * Reads position (HistoryPosition) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure IN_STREAM_FROM = self::scopeInStreamFrom(...);
 
+    /**
+     * Reads selection (UndoSelection) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure INVERSES_BEFORE = self::scopeInversesBefore(...);
 
     public static function scopeOnWriter(): ClosureScope
@@ -28,17 +36,17 @@ trait RoutineEntryResolverScopes
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeInStreamFrom(InputProxy $input): ClosureScope
+    public static function scopeInStreamFrom(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, HistoryPosition $position) => $query->inStreamFrom($position), $input->position);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeInversesBefore(InputProxy $input): ClosureScope
+    public static function scopeInversesBefore(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, UndoSelection $selection) => $query->inversesBefore($selection), $input->selection);
     }

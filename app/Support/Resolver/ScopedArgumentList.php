@@ -26,20 +26,22 @@ final readonly class ScopedArgumentList
      */
     public function resets(): bool
     {
-        return ($this->given[self::RESET] ?? false) === true;
+        $isGiven = array_key_exists(self::RESET, $this->given);
+
+        return $isGiven && $this->given[self::RESET] === true;
     }
 
     /**
-     * By name what a value of a generated scope reads instead: a path, a bind or a value as it is.
+     * The names given beside reset, which a #[Scoped] does not take: a value's target is given by position.
      *
-     * @return array<string, mixed>
+     * @return list<string>
      */
-    public function paths(): array
+    public function namedValues(): array
     {
         $named = array_filter($this->given, is_string(...), ARRAY_FILTER_USE_KEY);
         unset($named[self::RESET]);
 
-        return $named;
+        return array_keys($named);
     }
 
     /**
@@ -49,7 +51,14 @@ final readonly class ScopedArgumentList
      */
     public function models(): array
     {
-        $first = array_values((array) ($this->positional()[0] ?? []));
+        $positional = $this->positional();
+        $hasNoArguments = $positional === [];
+
+        if ($hasNoArguments) {
+            return [];
+        }
+
+        $first = array_values((array) $positional[0]);
         $isModelList = $first !== [] && array_all($first, self::isScopedClass(...));
 
         if ($isModelList) {
@@ -72,15 +81,28 @@ final readonly class ScopedArgumentList
     }
 
     /**
-     * The generated scopes given, such as InboxResolver::ATTACHED_TO.
+     * The generated scopes given, such as InboxResolver::ATTACHED_TO, each with the targets that follow it.
      *
-     * @return list<Closure>
+     * @return list<GeneratedScope>
      */
     public function generatedScopes(): array
     {
-        $generated = array_filter($this->entries(), self::isClosure(...));
+        $generated = [];
 
-        return array_values($generated);
+        foreach ($this->entries() as $entry) {
+            $isTarget = ! self::isClosure($entry) && ! self::isScope($entry) && $generated !== [];
+
+            if (self::isClosure($entry)) {
+                $generated[] = new GeneratedScope($entry);
+            }
+
+            if ($isTarget) {
+                $last = array_pop($generated);
+                $generated[] = new GeneratedScope($last->build, [...$last->targets, $entry]);
+            }
+        }
+
+        return $generated;
     }
 
     /**

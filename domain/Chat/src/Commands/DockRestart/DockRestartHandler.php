@@ -38,8 +38,7 @@ final readonly class DockRestartHandler extends ChatCommandHandler
         #[Lock, Scoped(AgentResolver::HOLDING_RESTART)]
         private AgentResolver $agent,
 
-        #[Optional]
-        #[Scoped(ChatResolver::ADDRESSED_TO, ChatResolver::WITHOUT_SCRIPT_EDITOR, reset: true, members: 'memberGroup')]
+        #[Optional, Scoped(ChatResolver::ADDRESSED_TO, 'memberGroup', ChatResolver::WITHOUT_SCRIPT_EDITOR, reset: true)]
         private ChatResolver $chat,
 
     ) {}

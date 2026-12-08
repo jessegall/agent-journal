@@ -27,7 +27,7 @@ final readonly class CloseReportHandler extends DocumentCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('lastSettlement'), Scoped(ReportResolver::WITH_REFERENCE, reference: 'report')]
+        #[Lock, Load('lastSettlement'), Scoped(ReportResolver::WITH_REFERENCE, 'report')]
         private ReportResolver $report,
 
         // ----------[ Dependencies ]----------

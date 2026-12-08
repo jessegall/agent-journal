@@ -8,7 +8,7 @@ use App\Actors\ActorReference;
 use App\Agents\Enums\StackStatus;
 use App\Models\Support\JournalBuilder;
 use App\States\Data\StackTarget;
-use App\Support\Resolver\InputProxy;
+use App\Support\Resolver\PropertyTarget;
 use App\Support\Resolver\Scopes\ClosureScope;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -18,8 +18,16 @@ use Closure;
  */
 trait AgentStackRecordResolverScopes
 {
+    /**
+     * Reads actor (ActorReference) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure HISTORY_OF = self::scopeHistoryOf(...);
 
+    /**
+     * Reads target (StackTarget) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure FOR_TARGET = self::scopeForTarget(...);
 
     public const Closure TICKING_OPEN = self::scopeTickingOpen(...);
@@ -28,20 +36,44 @@ trait AgentStackRecordResolverScopes
 
     public const Closure ACROSS_EVERY_AGENT = self::scopeAcrossEveryAgent(...);
 
+    /**
+     * Reads cutoff (CarbonImmutable) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure PRUNABLE_BEFORE = self::scopePrunableBefore(...);
 
+    /**
+     * Reads target (StackTarget) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure AUTHORIZED_FOR = self::scopeAuthorizedFor(...);
 
+    /**
+     * Reads target (StackTarget) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure OF_AGENT_OUTSIDE_SESSION = self::scopeOfAgentOutsideSession(...);
 
+    /**
+     * Reads status (StackStatus) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure IN_STATUS = self::scopeInStatus(...);
 
     public const Closure LAST_CLOSED_FIRST = self::scopeLastClosedFirst(...);
 
+    /**
+     * Reads sessions (array) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure OF_SESSIONS = self::scopeOfSessions(...);
 
     public const Closure IN_SESSION_ORDER = self::scopeInSessionOrder(...);
 
+    /**
+     * Reads id (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure FROM_KEY = self::scopeFromKey(...);
 
     public const Closure HELD_FOR_OUTER_HOOK_CALL = self::scopeHeldForOuterHookCall(...);
@@ -50,26 +82,42 @@ trait AgentStackRecordResolverScopes
 
     public const Closure NEWEST_FIRST = self::scopeNewestFirst(...);
 
+    /**
+     * Reads moment (CarbonImmutable) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure CREATED_BEFORE = self::scopeCreatedBefore(...);
 
+    /**
+     * Reads moment (CarbonImmutable) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure CREATED_AFTER = self::scopeCreatedAfter(...);
 
+    /**
+     * Reads ids (array|string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure WITH_ID = self::scopeWithId(...);
 
+    /**
+     * Reads moment (CarbonImmutable) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure UPDATED_SINCE = self::scopeUpdatedSince(...);
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeHistoryOf(InputProxy $input): ClosureScope
+    public static function scopeHistoryOf(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, ActorReference $actor) => $query->historyOf($actor), $input->actor);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeForTarget(InputProxy $input): ClosureScope
+    public static function scopeForTarget(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, StackTarget $target) => $query->forTarget($target), $input->target);
     }
@@ -90,33 +138,33 @@ trait AgentStackRecordResolverScopes
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopePrunableBefore(InputProxy $input): ClosureScope
+    public static function scopePrunableBefore(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $cutoff) => $query->prunableBefore($cutoff), $input->cutoff);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeAuthorizedFor(InputProxy $input): ClosureScope
+    public static function scopeAuthorizedFor(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, StackTarget $target) => $query->authorizedFor($target), $input->target);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeOfAgentOutsideSession(InputProxy $input): ClosureScope
+    public static function scopeOfAgentOutsideSession(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, StackTarget $target) => $query->ofAgentOutsideSession($target), $input->target);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeInStatus(InputProxy $input): ClosureScope
+    public static function scopeInStatus(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, StackStatus $status) => $query->inStatus($status), $input->status);
     }
@@ -127,9 +175,9 @@ trait AgentStackRecordResolverScopes
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeOfSessions(InputProxy $input): ClosureScope
+    public static function scopeOfSessions(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, array $sessions) => $query->ofSessions($sessions), $input->sessions);
     }
@@ -140,9 +188,9 @@ trait AgentStackRecordResolverScopes
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeFromKey(InputProxy $input): ClosureScope
+    public static function scopeFromKey(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, string $id) => $query->fromKey($id), $input->id);
     }
@@ -163,33 +211,33 @@ trait AgentStackRecordResolverScopes
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeCreatedBefore(InputProxy $input): ClosureScope
+    public static function scopeCreatedBefore(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdBefore($moment), $input->moment);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeCreatedAfter(InputProxy $input): ClosureScope
+    public static function scopeCreatedAfter(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdAfter($moment), $input->moment);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeWithId(InputProxy $input): ClosureScope
+    public static function scopeWithId(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, array|string $ids) => $query->withId($ids), $input->ids);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeUpdatedSince(InputProxy $input): ClosureScope
+    public static function scopeUpdatedSince(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $input->moment);
     }

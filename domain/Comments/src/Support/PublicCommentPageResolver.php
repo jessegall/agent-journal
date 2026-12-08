@@ -33,7 +33,7 @@ final class PublicCommentPageResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Many]
-        #[Scoped(CommentResolver::PUBLIC_EXCERPTS, characters: PublicCommentPageResolver::EXCERPT_CHARACTERS, count: 'fetched')]
+        #[Scoped(CommentResolver::PUBLIC_EXCERPTS, 'parent', 'cursor', PublicCommentPageResolver::EXCERPT_CHARACTERS, 'fetched')]
         private readonly CommentResolver $comments,
 
         // ----------[ Dependencies ]----------

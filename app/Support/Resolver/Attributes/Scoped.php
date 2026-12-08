@@ -7,10 +7,9 @@ namespace App\Support\Resolver\Attributes;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Contracts\Scope;
 use App\Support\Resolver\Exceptions\ResolverInjectionRefused;
-use App\Support\Resolver\InputProxy;
+use App\Support\Resolver\GeneratedScope;
 use App\Support\Resolver\ScopedArgumentList;
 use Attribute;
-use Closure;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -38,29 +37,27 @@ final readonly class Scoped
     private array $scopes;
 
     /**
-     * The generated scopes of model resolvers, such as InboxResolver::ATTACHED_TO, each building its scope from an
-     * input proxy.
+     * The scope constants of model resolvers, such as InboxResolver::ATTACHED_TO, with the targets of their values.
      *
-     * @var list<Closure(InputProxy<object>): Scope>
+     * @var list<GeneratedScope>
      */
     private array $generated;
-
-    /**
-     * By name what a value of a generated scope reads instead: a path (actor: 'request.owner'), a bind, or a value.
-     *
-     * @var array<string, mixed>
-     */
-    private array $paths;
 
     public function __construct(mixed ...$given)
     {
         $arguments = new ScopedArgumentList($given);
+        $names = $arguments->namedValues();
+
+        $hasNamedValues = $names !== [];
+
+        if ($hasNamedValues) {
+            throw ResolverInjectionRefused::namedScopeValue($names[0]);
+        }
 
         $this->resets = $arguments->resets();
         $this->models = $arguments->models();
         $this->scopes = $arguments->scopes();
         $this->generated = $arguments->generatedScopes();
-        $this->paths = $arguments->paths();
     }
 
     /**
@@ -74,13 +71,12 @@ final readonly class Scoped
     public function scopesOf(string $model, string $input): array
     {
         $scopes = $this->coversDeclared($model) ? $this->scopes : [];
-        $proxy = new InputProxy($input, $this->paths);
 
-        foreach ($this->generated as $build) {
-            $isOfModel = self::modelOf($build) === $model;
+        foreach ($this->generated as $generated) {
+            $isOfModel = self::modelOf($generated) === $model;
 
             if ($isOfModel) {
-                $scopes[] = $build($proxy);
+                $scopes[] = $generated->scopeFor($input);
             }
         }
 
@@ -120,9 +116,9 @@ final readonly class Scoped
      *
      * @return class-string<Model>
      */
-    private static function modelOf(Closure $build): string
+    private static function modelOf(GeneratedScope $generated): string
     {
-        $resolver = Reflector::closureClass($build)->getOrThrow(ResolverInjectionRefused::notBound());
+        $resolver = Reflector::closureClass($generated->build)->getOrThrow(ResolverInjectionRefused::notBound());
 
         return $resolver::modelClass();
     }

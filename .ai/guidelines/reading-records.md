@@ -125,12 +125,14 @@ Every `#[Scope]` method of a model is a constant of its resolver, written by
 `<X>ResolverScopes` trait. Run it after adding or changing a model scope; never write the trait by hand.
 
 ```php
-#[Many, Scoped(AgentSessionResolver::OF_AGENTS, ids: 'agentIds')]
+#[Many, Scoped(AgentSessionResolver::OF_AGENTS, 'agentIds')]
 private AgentSessionResolver $sessions,
 ```
 
-- Each value of the scope is read from what the method is handed by the parameter's name: `ofAgents($ids)` reads
-  `ids`. A named argument reads another path: `ids: 'agentIds'`. A missing value is refused when the journal starts.
+- Each value of a scope reads the property of its own name from what the method is handed: `ofAgents($ids)` reads
+  `ids`. The strings right after the constant name other properties, in the order the constant's doc comment lists
+  its values. A `Bind` reads from another entry, and `new FixedValue('x')` passes a string as it is. A property the
+  input lacks is refused when the commands compile. Values are never given by name.
 - A value that is an empty option skips the scope.
 - Every journal model also has `WITH_ID`, and, when it has the columns, `CREATED_BEFORE`, `CREATED_AFTER`,
   `OLDEST_FIRST`, `NEWEST_FIRST` and `UPDATED_SINCE`. A model that declares a scope of the same name keeps its own.

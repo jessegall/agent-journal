@@ -5,8 +5,8 @@ declare(strict_types=1);
 use App\Models\Support\Concerns\HasCreatedScopes;
 use App\Models\Support\Concerns\HasUpdatedScopes;
 use App\Models\Support\JournalBuilder;
-use App\Support\Resolver\InputProxy;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\PropertyTarget;
 use App\Support\Resolver\Scopes\ClosureScope;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -271,7 +271,39 @@ final class ResolverScopeWriter extends RefactoringTool
         $name = Str::upper(Str::snake($scope->name->toString()));
         $callable = new Expr\StaticCall(new Node\Name('self'), self::methodNameOf($scope), [new Node\VariadicPlaceholder()]);
 
-        return $this->factory->classConst($name, $callable)->makePublic()->setType($this->nameFor(Closure::class))->getNode();
+        $constant = $this->factory->classConst($name, $callable)->makePublic()->setType($this->nameFor(Closure::class));
+        $values = array_slice($scope->params, 1);
+
+        if ($values !== []) {
+            $constant->setDocComment(new Doc(self::valueCommentOf($values)));
+        }
+
+        return $constant->getNode();
+    }
+
+    /**
+     * The doc comment that names the scope's values in order, for the IDE to show where the constant is used.
+     *
+     * @param  list<Node\Param>  $values
+     */
+    private static function valueCommentOf(array $values): string
+    {
+        $named = array_map(static fn (Node\Param $value) => self::nameOf($value).' ('.self::typeTextOf($value->type).')', $values);
+        $listed = count($named) === 1 ? $named[0] : implode(', ', array_slice($named, 0, -1)).' and '.end($named);
+
+        return "/**\n * Reads {$listed} from the handler's input.\n * Give other properties right after the constant, in this order.\n */";
+    }
+
+    private static function typeTextOf(Node|null $type): string
+    {
+        return match (true) {
+            $type instanceof Node\NullableType => '?'.self::typeTextOf($type->type),
+            $type instanceof Node\UnionType => implode('|', array_map(self::typeTextOf(...), $type->types)),
+            $type instanceof Node\IntersectionType => implode('&', array_map(self::typeTextOf(...), $type->types)),
+            $type instanceof Node\Name => class_basename($type->toString()),
+            $type instanceof Node\Identifier => $type->toString(),
+            default => 'mixed',
+        };
     }
 
     private function methodOf(Stmt\ClassMethod $scope): Stmt\ClassMethod
@@ -298,10 +330,10 @@ final class ResolverScopeWriter extends RefactoringTool
             return $method->getNode();
         }
 
-        $proxy = $this->nameFor(InputProxy::class);
+        $proxy = $this->nameFor(PropertyTarget::class);
 
         return $method->addParam($this->factory->param('input')->setType($proxy))
-            ->setDocComment(new Doc('/**'."\n".' * @param  InputProxy<object>  $input'."\n".' */'))
+            ->setDocComment(new Doc('/**'."\n".' * @param  PropertyTarget<object>  $input'."\n".' */'))
             ->getNode();
     }
 
@@ -350,7 +382,7 @@ final class ResolverScopeWriter extends RefactoringTool
     {
         $type = $this->typeFor($value->type);
 
-        return new Node\Param(new Expr\Variable(self::nameOf($value)), null, $type, variadic: $value->variadic);
+        return new Node\Param(new Expr\Variable(self::nameOf($value)), $value->default, $type, variadic: $value->variadic);
     }
 
     private static function bindOf(Node\Param $value): Node\Arg

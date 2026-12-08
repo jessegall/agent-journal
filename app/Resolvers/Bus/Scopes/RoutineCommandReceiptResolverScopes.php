@@ -6,7 +6,7 @@ namespace App\Resolvers\Bus\Scopes;
 
 use App\Bus\Routines\ActionIdentity;
 use App\Models\Support\JournalBuilder;
-use App\Support\Resolver\InputProxy;
+use App\Support\Resolver\PropertyTarget;
 use App\Support\Resolver\Scopes\ClosureScope;
 use Closure;
 
@@ -15,12 +15,16 @@ use Closure;
  */
 trait RoutineCommandReceiptResolverScopes
 {
+    /**
+     * Reads identity (ActionIdentity) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure FOR_IDENTITY = self::scopeForIdentity(...);
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeForIdentity(InputProxy $input): ClosureScope
+    public static function scopeForIdentity(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, ActionIdentity $identity) => $query->forIdentity($identity), $input->identity);
     }

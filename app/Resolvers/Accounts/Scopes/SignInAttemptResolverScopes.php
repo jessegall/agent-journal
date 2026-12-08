@@ -7,7 +7,7 @@ namespace App\Resolvers\Accounts\Scopes;
 use App\Accounts\Enums\SignInMethod;
 use App\Drivers\DriverKey;
 use App\Models\Support\JournalBuilder;
-use App\Support\Resolver\InputProxy;
+use App\Support\Resolver\PropertyTarget;
 use App\Support\Resolver\Scopes\ClosureScope;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -17,8 +17,16 @@ use Closure;
  */
 trait SignInAttemptResolverScopes
 {
+    /**
+     * Reads accountId (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure OF_ACCOUNT = self::scopeOfAccount(...);
 
+    /**
+     * Reads before (CarbonImmutable) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure LAST_SEEN_BEFORE = self::scopeLastSeenBefore(...);
 
     public const Closure NEEDS_CLEANUP = self::scopeNeedsCleanup(...);
@@ -29,32 +37,56 @@ trait SignInAttemptResolverScopes
 
     public const Closure LIVE = self::scopeLive(...);
 
+    /**
+     * Reads driver (DriverKey), method (SignInMethod) and accountId (string|null) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure OF_SIGN_IN = self::scopeOfSignIn(...);
 
+    /**
+     * Reads now (CarbonImmutable) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure SHOWN = self::scopeShown(...);
 
     public const Closure NEWEST_FIRST = self::scopeNewestFirst(...);
 
+    /**
+     * Reads moment (CarbonImmutable) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure CREATED_BEFORE = self::scopeCreatedBefore(...);
 
+    /**
+     * Reads moment (CarbonImmutable) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure CREATED_AFTER = self::scopeCreatedAfter(...);
 
+    /**
+     * Reads ids (array|string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure WITH_ID = self::scopeWithId(...);
 
+    /**
+     * Reads moment (CarbonImmutable) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure UPDATED_SINCE = self::scopeUpdatedSince(...);
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeOfAccount(InputProxy $input): ClosureScope
+    public static function scopeOfAccount(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, string $accountId) => $query->ofAccount($accountId), $input->accountId);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeLastSeenBefore(InputProxy $input): ClosureScope
+    public static function scopeLastSeenBefore(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $before) => $query->lastSeenBefore($before), $input->before);
     }
@@ -80,17 +112,17 @@ trait SignInAttemptResolverScopes
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeOfSignIn(InputProxy $input): ClosureScope
+    public static function scopeOfSignIn(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, DriverKey $driver, SignInMethod $method, string|null $accountId) => $query->ofSignIn($driver, $method, $accountId), $input->driver, $input->method, $input->accountId);
+        return new ClosureScope(static fn (JournalBuilder $query, DriverKey $driver, SignInMethod $method, string|null $accountId = null) => $query->ofSignIn($driver, $method, $accountId), $input->driver, $input->method, $input->accountId);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeShown(InputProxy $input): ClosureScope
+    public static function scopeShown(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $now) => $query->shown($now), $input->now);
     }
@@ -101,33 +133,33 @@ trait SignInAttemptResolverScopes
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeCreatedBefore(InputProxy $input): ClosureScope
+    public static function scopeCreatedBefore(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdBefore($moment), $input->moment);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeCreatedAfter(InputProxy $input): ClosureScope
+    public static function scopeCreatedAfter(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdAfter($moment), $input->moment);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeWithId(InputProxy $input): ClosureScope
+    public static function scopeWithId(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, array|string $ids) => $query->withId($ids), $input->ids);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeUpdatedSince(InputProxy $input): ClosureScope
+    public static function scopeUpdatedSince(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $input->moment);
     }

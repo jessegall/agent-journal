@@ -53,10 +53,10 @@ final readonly class ProveReaderHandler implements CommandHandler
         #[Bind('shellRequestId'), Lock, Load('project')]
         private ShellRequestResolver $request,
 
-        #[Lock, Scoped(RuleProposalResolver::OF_SHELL_REQUEST, requestId: 'shellRequestId')]
+        #[Lock, Scoped(RuleProposalResolver::OF_SHELL_REQUEST, 'shellRequestId')]
         private RuleProposalResolver $proposal,
 
-        #[Bind('readerRevisionId'), Scoped(ReaderRevisionResolver::OF_SHELL_REQUEST, requestId: 'shellRequestId')]
+        #[Bind('readerRevisionId'), Scoped(ReaderRevisionResolver::OF_SHELL_REQUEST, 'shellRequestId')]
         private ReaderRevisionResolver $revision,
 
         #[Resolver]

@@ -26,7 +26,7 @@ final readonly class RetireSkillHandler implements CommandHandler
         // ----------[ Resolvers ]----------
 
         #[Bind('skill'), Lock, Load('currentRevision')]
-        #[Scoped(SkillResolver::VISIBLE_IN, environment: new FixedValue(SkillRecipient::ENVIRONMENT))]
+        #[Scoped(SkillResolver::VISIBLE_IN, new FixedValue(SkillRecipient::ENVIRONMENT))]
         private SkillResolver $skill,
 
         // ----------[ Dependencies ]----------

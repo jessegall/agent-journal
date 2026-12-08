@@ -51,4 +51,9 @@ final class ResolverInjectionRefused extends LogicException
     {
         return new self("{$class} has no {$name} for the scope that reads it.");
     }
+
+    public static function namedScopeValue(string $name): self
+    {
+        return new self("#[Scoped] takes no value by name ({$name}:): give the property right after its scope constant.");
+    }
 }

@@ -21,7 +21,7 @@ final readonly class ReadScriptDraftHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Scoped(ProfileResolver::SCRIPTS_EDITABLE_BY, key: 'profile')]
+        #[Lock, Scoped(ProfileResolver::SCRIPTS_EDITABLE_BY, 'profile')]
         private ProfileResolver $profile,
 
         // ----------[ Dependencies ]----------

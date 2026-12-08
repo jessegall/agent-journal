@@ -36,7 +36,7 @@ final readonly class DeliverWaitingQuestionAnswersHandler extends QuestionComman
         // ----------[ Resolvers ]----------
 
         #[Many, Lock, Load('answerNotice')]
-        #[Scoped(QuestionResolver::ACROSS_PROJECTS, QuestionResolver::WITH_WAITING_ANSWER, limit: DeliverWaitingQuestionAnswersCommand::BATCH)]
+        #[Scoped(QuestionResolver::ACROSS_PROJECTS, QuestionResolver::WITH_WAITING_ANSWER, 'recipient', DeliverWaitingQuestionAnswersCommand::BATCH)]
         private QuestionResolver $questions,
 
         // ----------[ Dependencies ]----------

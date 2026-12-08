@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Resolvers\Scopes;
 
 use App\Models\Support\JournalBuilder;
-use App\Support\Resolver\InputProxy;
+use App\Support\Resolver\PropertyTarget;
 use App\Support\Resolver\Scopes\ClosureScope;
 use Closure;
 
@@ -14,12 +14,16 @@ use Closure;
  */
 trait ProcessCardResolverScopes
 {
+    /**
+     * Reads ids (array|string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure WITH_ID = self::scopeWithId(...);
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeWithId(InputProxy $input): ClosureScope
+    public static function scopeWithId(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, array|string $ids) => $query->withId($ids), $input->ids);
     }

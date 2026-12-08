@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Records\Scopes;
 
 use App\Models\Support\JournalBuilder;
-use App\Support\Resolver\InputProxy;
+use App\Support\Resolver\PropertyTarget;
 use App\Support\Resolver\Scopes\ClosureScope;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
@@ -15,48 +15,128 @@ use Illuminate\Database\Eloquent\Model;
  */
 trait LinkResolverScopes
 {
+    /**
+     * Reads record (Model) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure TOUCHING = self::scopeTouching(...);
 
+    /**
+     * Reads type (string) and id (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure TOUCHING_KEY = self::scopeTouchingKey(...);
 
+    /**
+     * Reads record (Model) and type (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure FROM_RECORD_TO_TYPE = self::scopeFromRecordToType(...);
 
+    /**
+     * Reads first (Model) and second (Model) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure BETWEEN = self::scopeBetween(...);
 
+    /**
+     * Reads records (array) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure BETWEEN_RECORDS = self::scopeBetweenRecords(...);
 
+    /**
+     * Reads records (array) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure TOUCHING_RECORDS = self::scopeTouchingRecords(...);
 
+    /**
+     * Reads source (Model) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure WITH_SOURCE = self::scopeWithSource(...);
 
+    /**
+     * Reads target (Model) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure WITH_TARGET = self::scopeWithTarget(...);
 
+    /**
+     * Reads type (string) and id (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure WITH_SOURCE_KEY = self::scopeWithSourceKey(...);
 
+    /**
+     * Reads type (string) and id (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure WITH_TARGET_KEY = self::scopeWithTargetKey(...);
 
+    /**
+     * Reads type (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure TO_TARGET_TYPE = self::scopeToTargetType(...);
 
+    /**
+     * Reads type (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure FROM_SOURCE_TYPE = self::scopeFromSourceType(...);
 
+    /**
+     * Reads column (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure FROM_SOURCE_COLUMN = self::scopeFromSourceColumn(...);
 
     public const Closure TARGET_IDS = self::scopeTargetIds(...);
 
     public const Closure SOURCE_IDS = self::scopeSourceIds(...);
 
+    /**
+     * Reads groups (array) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure TO_TARGETS = self::scopeToTargets(...);
 
+    /**
+     * Reads groups (array) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure FROM_SOURCES = self::scopeFromSources(...);
 
+    /**
+     * Reads first (Model) and second (Model) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure BETWEEN_EITHER_WAY = self::scopeBetweenEitherWay(...);
 
+    /**
+     * Reads groups (array) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure FROM_ANY_SOURCE = self::scopeFromAnySource(...);
 
+    /**
+     * Reads record (Model) and type (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure FROM_RECORD_TO_TYPE_EITHER_WAY = self::scopeFromRecordToTypeEitherWay(...);
 
+    /**
+     * Reads groups (array) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure TO_ANY_TARGET = self::scopeToAnyTarget(...);
 
+    /**
+     * Reads type (string) and id (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure TOUCHING_KEY_EITHER_WAY = self::scopeTouchingKeyEitherWay(...);
 
     public const Closure OLDEST_FIRST = self::scopeOldestFirst(...);
@@ -65,108 +145,112 @@ trait LinkResolverScopes
 
     public const Closure ACROSS_PROJECTS = self::scopeAcrossProjects(...);
 
+    /**
+     * Reads projectId (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure IN_PROJECT = self::scopeInProject(...);
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeTouching(InputProxy $input): ClosureScope
+    public static function scopeTouching(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, Model $record) => $query->touching($record), $input->record);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeTouchingKey(InputProxy $input): ClosureScope
+    public static function scopeTouchingKey(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, string $type, string $id) => $query->touchingKey($type, $id), $input->type, $input->id);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeFromRecordToType(InputProxy $input): ClosureScope
+    public static function scopeFromRecordToType(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, Model $record, string $type) => $query->fromRecordToType($record, $type), $input->record, $input->type);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeBetween(InputProxy $input): ClosureScope
+    public static function scopeBetween(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, Model $first, Model $second) => $query->between($first, $second), $input->first, $input->second);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeBetweenRecords(InputProxy $input): ClosureScope
+    public static function scopeBetweenRecords(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, array $records) => $query->betweenRecords($records), $input->records);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeTouchingRecords(InputProxy $input): ClosureScope
+    public static function scopeTouchingRecords(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, array $records) => $query->touchingRecords($records), $input->records);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeWithSource(InputProxy $input): ClosureScope
+    public static function scopeWithSource(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, Model $source) => $query->withSource($source), $input->source);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeWithTarget(InputProxy $input): ClosureScope
+    public static function scopeWithTarget(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, Model $target) => $query->withTarget($target), $input->target);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeWithSourceKey(InputProxy $input): ClosureScope
+    public static function scopeWithSourceKey(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, string $type, string $id) => $query->withSourceKey($type, $id), $input->type, $input->id);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeWithTargetKey(InputProxy $input): ClosureScope
+    public static function scopeWithTargetKey(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, string $type, string $id) => $query->withTargetKey($type, $id), $input->type, $input->id);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeToTargetType(InputProxy $input): ClosureScope
+    public static function scopeToTargetType(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, string $type) => $query->toTargetType($type), $input->type);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeFromSourceType(InputProxy $input): ClosureScope
+    public static function scopeFromSourceType(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, string $type) => $query->fromSourceType($type), $input->type);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeFromSourceColumn(InputProxy $input): ClosureScope
+    public static function scopeFromSourceColumn(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, string $column) => $query->fromSourceColumn($column), $input->column);
     }
@@ -182,57 +266,57 @@ trait LinkResolverScopes
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeToTargets(InputProxy $input): ClosureScope
+    public static function scopeToTargets(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, array $groups) => $query->toTargets($groups), $input->groups);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeFromSources(InputProxy $input): ClosureScope
+    public static function scopeFromSources(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, array $groups) => $query->fromSources($groups), $input->groups);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeBetweenEitherWay(InputProxy $input): ClosureScope
+    public static function scopeBetweenEitherWay(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, Model $first, Model $second) => $query->betweenEitherWay($first, $second), $input->first, $input->second);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeFromAnySource(InputProxy $input): ClosureScope
+    public static function scopeFromAnySource(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, array $groups) => $query->fromAnySource($groups), $input->groups);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeFromRecordToTypeEitherWay(InputProxy $input): ClosureScope
+    public static function scopeFromRecordToTypeEitherWay(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, Model $record, string $type) => $query->fromRecordToTypeEitherWay($record, $type), $input->record, $input->type);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeToAnyTarget(InputProxy $input): ClosureScope
+    public static function scopeToAnyTarget(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, array $groups) => $query->toAnyTarget($groups), $input->groups);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeTouchingKeyEitherWay(InputProxy $input): ClosureScope
+    public static function scopeTouchingKeyEitherWay(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, string $type, string $id) => $query->touchingKeyEitherWay($type, $id), $input->type, $input->id);
     }
@@ -253,9 +337,9 @@ trait LinkResolverScopes
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeInProject(InputProxy $input): ClosureScope
+    public static function scopeInProject(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, string $projectId) => $query->inProject($projectId), $input->projectId);
     }

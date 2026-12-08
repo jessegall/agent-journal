@@ -102,7 +102,8 @@ final class ProjectOwnedModelsTest extends TestCase
     }
 
     /**
-     * The application and domain files, by their path from the project root, whose text matches, except those allowed.
+     * The application and domain files, by their path from the project root, whose text matches, except those allowed
+     * and the generated scope traits, which only name a model's scopes.
      *
      * @param  list<string>  $allowed
      * @return list<string>
@@ -114,7 +115,10 @@ final class ProjectOwnedModelsTest extends TestCase
         foreach (DomainFileReader::in([app_path(), ...DomainFileReader::domainCode()]) as $file) {
             $path = substr($file, strlen(base_path()) + 1);
 
-            if (! in_array($path, $allowed, true) && preg_match($pattern, (string) file_get_contents($file)) === 1) {
+            $isGeneratedScopes = str_ends_with($path, 'ResolverScopes.php');
+            $isAllowed = $isGeneratedScopes || in_array($path, $allowed, true);
+
+            if (! $isAllowed && preg_match($pattern, (string) file_get_contents($file)) === 1) {
                 $found[] = $path;
             }
         }

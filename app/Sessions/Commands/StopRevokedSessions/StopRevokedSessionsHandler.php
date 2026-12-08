@@ -32,7 +32,7 @@ final readonly class StopRevokedSessionsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(AgentSessionResolver::REVOCATION_BATCH, key: 'profileKey')]
+        #[Many, Scoped(AgentSessionResolver::REVOCATION_BATCH, 'profileKey')]
         private AgentSessionResolver $sessions,
 
         // ----------[ Dependencies ]----------

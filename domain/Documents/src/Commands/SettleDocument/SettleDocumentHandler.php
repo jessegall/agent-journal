@@ -29,7 +29,7 @@ final readonly class SettleDocumentHandler extends DocumentCommandHandler
         // ----------[ Resolvers ]----------
 
         #[Lock, Load('currentRevision', 'lastSettlement')]
-        #[Scoped(DocumentResolver::NUMBERED_IN_JOURNAL, number: 'documentNumber')]
+        #[Scoped(DocumentResolver::NUMBERED_IN_JOURNAL, 'documentNumber')]
         private DocumentResolver $document,
 
         // ----------[ Dependencies ]----------

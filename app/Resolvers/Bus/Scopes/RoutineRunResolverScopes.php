@@ -7,7 +7,7 @@ namespace App\Resolvers\Bus\Scopes;
 use App\Bus\Routines\RoutineScanPage;
 use App\Bus\Routines\RoutineSubject;
 use App\Models\Support\JournalBuilder;
-use App\Support\Resolver\InputProxy;
+use App\Support\Resolver\PropertyTarget;
 use App\Support\Resolver\Scopes\ClosureScope;
 use Closure;
 
@@ -16,22 +16,30 @@ use Closure;
  */
 trait RoutineRunResolverScopes
 {
+    /**
+     * Reads subject (RoutineSubject) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure FOR_SUBJECT = self::scopeForSubject(...);
 
+    /**
+     * Reads page (RoutineScanPage) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure DUE_AFTER = self::scopeDueAfter(...);
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeForSubject(InputProxy $input): ClosureScope
+    public static function scopeForSubject(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, RoutineSubject $subject) => $query->forSubject($subject), $input->subject);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeDueAfter(InputProxy $input): ClosureScope
+    public static function scopeDueAfter(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, RoutineScanPage $page) => $query->dueAfter($page), $input->page);
     }

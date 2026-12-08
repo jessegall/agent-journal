@@ -29,7 +29,7 @@ final readonly class ReadOutputTailHandler implements CommandHandler
         #[Bind('processRunId')]
         private ProcessRunResolver $run,
 
-        #[Scoped(SegmentRunResolver::LATEST_ATTEMPT_AT, runId: 'processRunId', node: 'segment')]
+        #[Scoped(SegmentRunResolver::LATEST_ATTEMPT_AT, 'processRunId', 'segment')]
         private SegmentRunResolver $segment,
 
         // ----------[ Dependencies ]----------

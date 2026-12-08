@@ -27,7 +27,7 @@ final readonly class TaskForResult
         // ----------[ Resolvers ]----------
 
         #[Optional, Lock]
-        #[Scoped(TaskResolver::ACROSS_PROJECTS, TaskResolver::CHECKED_BY_PROCESS_RUN, runId: new Bind('runId', 'result'))]
+        #[Scoped(TaskResolver::ACROSS_PROJECTS, TaskResolver::CHECKED_BY_PROCESS_RUN, new Bind('runId', 'result'))]
         private TaskResolver $task,
 
     ) {}

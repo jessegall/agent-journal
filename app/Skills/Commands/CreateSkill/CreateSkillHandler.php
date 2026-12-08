@@ -28,7 +28,7 @@ final readonly class CreateSkillHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Scoped(SkillResolver::WITH_KEY, key: 'skillKey')]
+        #[Scoped(SkillResolver::WITH_KEY, 'skillKey')]
         private SkillResolver $skill,
 
         // ----------[ Dependencies ]----------

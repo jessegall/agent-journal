@@ -25,7 +25,7 @@ final class TouchingRecordLinkResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(LinkResolver::TOUCHING_RECORDS, records: new Bind('all', 'records'))]
+        #[Many, Scoped(LinkResolver::TOUCHING_RECORDS, new Bind('all', 'records'))]
         private readonly LinkResolver $links,
 
     ) {}

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Shell\Scopes;
 
 use App\Models\Support\JournalBuilder;
-use App\Support\Resolver\InputProxy;
+use App\Support\Resolver\PropertyTarget;
 use App\Support\Resolver\Scopes\ClosureScope;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -17,30 +17,74 @@ trait ShellReceiptResolverScopes
 {
     public const Closure OLDEST_FIRST = self::scopeOldestFirst(...);
 
+    /**
+     * Reads now (CarbonImmutable) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure PAST_RETENTION = self::scopePastRetention(...);
 
+    /**
+     * Reads now (CarbonImmutable) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure PAST_REFUSAL_WINDOW = self::scopePastRefusalWindow(...);
 
+    /**
+     * Reads command (string) and requestKey (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure OF_REQUEST = self::scopeOfRequest(...);
 
+    /**
+     * Reads command (string) and authorId (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure OF_COMMAND_BY = self::scopeOfCommandBy(...);
 
+    /**
+     * Reads since (CarbonImmutable) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure CREATED_SINCE = self::scopeCreatedSince(...);
 
+    /**
+     * Reads requestKey (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure WITH_REQUEST_KEY = self::scopeWithRequestKey(...);
 
+    /**
+     * Reads major (int) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure WITH_CONTRACT_MAJOR = self::scopeWithContractMajor(...);
 
     public const Closure NEWEST_CREATED_FIRST = self::scopeNewestCreatedFirst(...);
 
+    /**
+     * Reads moment (CarbonImmutable) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure CREATED_BEFORE = self::scopeCreatedBefore(...);
 
+    /**
+     * Reads moment (CarbonImmutable) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure CREATED_AFTER = self::scopeCreatedAfter(...);
 
     public const Closure NEWEST_FIRST = self::scopeNewestFirst(...);
 
+    /**
+     * Reads ids (array|string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure WITH_ID = self::scopeWithId(...);
 
+    /**
+     * Reads moment (CarbonImmutable) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure UPDATED_SINCE = self::scopeUpdatedSince(...);
 
     public static function scopeOldestFirst(): ClosureScope
@@ -49,57 +93,57 @@ trait ShellReceiptResolverScopes
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopePastRetention(InputProxy $input): ClosureScope
+    public static function scopePastRetention(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $now) => $query->pastRetention($now), $input->now);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopePastRefusalWindow(InputProxy $input): ClosureScope
+    public static function scopePastRefusalWindow(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $now) => $query->pastRefusalWindow($now), $input->now);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeOfRequest(InputProxy $input): ClosureScope
+    public static function scopeOfRequest(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, string $command, string $requestKey) => $query->ofRequest($command, $requestKey), $input->command, $input->requestKey);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeOfCommandBy(InputProxy $input): ClosureScope
+    public static function scopeOfCommandBy(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, string $command, string $authorId) => $query->ofCommandBy($command, $authorId), $input->command, $input->authorId);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeCreatedSince(InputProxy $input): ClosureScope
+    public static function scopeCreatedSince(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $since) => $query->createdSince($since), $input->since);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeWithRequestKey(InputProxy $input): ClosureScope
+    public static function scopeWithRequestKey(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, string $requestKey) => $query->withRequestKey($requestKey), $input->requestKey);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeWithContractMajor(InputProxy $input): ClosureScope
+    public static function scopeWithContractMajor(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, int $major) => $query->withContractMajor($major), $input->major);
     }
@@ -110,17 +154,17 @@ trait ShellReceiptResolverScopes
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeCreatedBefore(InputProxy $input): ClosureScope
+    public static function scopeCreatedBefore(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdBefore($moment), $input->moment);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeCreatedAfter(InputProxy $input): ClosureScope
+    public static function scopeCreatedAfter(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdAfter($moment), $input->moment);
     }
@@ -131,17 +175,17 @@ trait ShellReceiptResolverScopes
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeWithId(InputProxy $input): ClosureScope
+    public static function scopeWithId(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, array|string $ids) => $query->withId($ids), $input->ids);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeUpdatedSince(InputProxy $input): ClosureScope
+    public static function scopeUpdatedSince(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $input->moment);
     }

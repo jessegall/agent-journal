@@ -32,10 +32,10 @@ final readonly class CleanProcessOutputHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(ProcessRunResolver::CLEANING_BATCH, ids: 'runIds')]
+        #[Many, Scoped(ProcessRunResolver::CLEANING_BATCH, 'runIds')]
         private ProcessRunResolver $runs,
 
-        #[Many, Scoped(SegmentRunResolver::CLEANING_BATCH, ids: 'runIds')]
+        #[Many, Scoped(SegmentRunResolver::CLEANING_BATCH, 'runIds')]
         private SegmentRunResolver $segments,
 
         // ----------[ Dependencies ]----------

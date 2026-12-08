@@ -7,7 +7,7 @@ namespace Domain\Profiles\Resolvers\Scopes;
 use App\Actors\ActorReference;
 use App\Models\Support\JournalBuilder;
 use App\Sessions\Support\StartProfileKey;
-use App\Support\Resolver\InputProxy;
+use App\Support\Resolver\PropertyTarget;
 use App\Support\Resolver\Scopes\ClosureScope;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -17,12 +17,28 @@ use Closure;
  */
 trait ProfileResolverScopes
 {
+    /**
+     * Reads keys (array) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure CURRENT_REVISIONS_OF = self::scopeCurrentRevisionsOf(...);
 
+    /**
+     * Reads key (StartProfileKey) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure WITH_KEY = self::scopeWithKey(...);
 
+    /**
+     * Reads key (StartProfileKey) and actor (ActorReference) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure SCRIPTS_EDITABLE_BY = self::scopeScriptsEditableBy(...);
 
+    /**
+     * Reads keys (array) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure WITH_KEYS = self::scopeWithKeys(...);
 
     public const Closure UNRETIRED = self::scopeUnretired(...);
@@ -31,46 +47,62 @@ trait ProfileResolverScopes
 
     public const Closure IN_KEY_ORDER = self::scopeInKeyOrder(...);
 
+    /**
+     * Reads moment (CarbonImmutable) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure CREATED_BEFORE = self::scopeCreatedBefore(...);
 
+    /**
+     * Reads moment (CarbonImmutable) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure CREATED_AFTER = self::scopeCreatedAfter(...);
 
     public const Closure OLDEST_FIRST = self::scopeOldestFirst(...);
 
     public const Closure NEWEST_FIRST = self::scopeNewestFirst(...);
 
+    /**
+     * Reads ids (array|string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure WITH_ID = self::scopeWithId(...);
 
+    /**
+     * Reads moment (CarbonImmutable) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure UPDATED_SINCE = self::scopeUpdatedSince(...);
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeCurrentRevisionsOf(InputProxy $input): ClosureScope
+    public static function scopeCurrentRevisionsOf(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, array $keys) => $query->currentRevisionsOf($keys), $input->keys);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeWithKey(InputProxy $input): ClosureScope
+    public static function scopeWithKey(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, StartProfileKey $key) => $query->withKey($key), $input->key);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeScriptsEditableBy(InputProxy $input): ClosureScope
+    public static function scopeScriptsEditableBy(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, StartProfileKey $key, ActorReference $actor) => $query->scriptsEditableBy($key, $actor), $input->key, $input->actor);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeWithKeys(InputProxy $input): ClosureScope
+    public static function scopeWithKeys(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, array $keys) => $query->withKeys($keys), $input->keys);
     }
@@ -91,17 +123,17 @@ trait ProfileResolverScopes
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeCreatedBefore(InputProxy $input): ClosureScope
+    public static function scopeCreatedBefore(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdBefore($moment), $input->moment);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeCreatedAfter(InputProxy $input): ClosureScope
+    public static function scopeCreatedAfter(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdAfter($moment), $input->moment);
     }
@@ -117,17 +149,17 @@ trait ProfileResolverScopes
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeWithId(InputProxy $input): ClosureScope
+    public static function scopeWithId(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, array|string $ids) => $query->withId($ids), $input->ids);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeUpdatedSince(InputProxy $input): ClosureScope
+    public static function scopeUpdatedSince(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $input->moment);
     }

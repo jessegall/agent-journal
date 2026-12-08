@@ -42,7 +42,7 @@ final readonly class EnsureScenarioAccountHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(AccountResolver::OF_DRIVER_ACROSS_OWNERS, driver: new FixedValue(ScenarioDriver::KEY))]
+        #[Many, Scoped(AccountResolver::OF_DRIVER_ACROSS_OWNERS, new FixedValue(ScenarioDriver::KEY))]
         private AccountResolver $accounts,
 
     ) {}

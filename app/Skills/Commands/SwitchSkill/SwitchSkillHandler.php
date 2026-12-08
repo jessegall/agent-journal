@@ -25,7 +25,7 @@ final readonly class SwitchSkillHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock, Scoped(DisabledSkillResolver::OF_SKILL, skillKey: 'skill')]
+        #[Optional, Lock, Scoped(DisabledSkillResolver::OF_SKILL, 'skill')]
         private DisabledSkillResolver $skill,
 
         // ----------[ Dependencies ]----------

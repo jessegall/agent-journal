@@ -25,7 +25,7 @@ final class RecordPairLinkResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(LinkResolver::BETWEEN_RECORDS, records: new Bind('all', 'records'))]
+        #[Many, Scoped(LinkResolver::BETWEEN_RECORDS, new Bind('all', 'records'))]
         private readonly LinkResolver $links,
 
     ) {}

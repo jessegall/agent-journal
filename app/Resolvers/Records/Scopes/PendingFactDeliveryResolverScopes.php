@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Records\Scopes;
 
 use App\Models\Support\JournalBuilder;
-use App\Support\Resolver\InputProxy;
+use App\Support\Resolver\PropertyTarget;
 use App\Support\Resolver\Scopes\ClosureScope;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -15,26 +15,38 @@ use Closure;
  */
 trait PendingFactDeliveryResolverScopes
 {
+    /**
+     * Reads subscriber (string), factType (string) and occurrenceId (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure OF_OCCURRENCE = self::scopeOfOccurrence(...);
 
+    /**
+     * Reads moment (CarbonImmutable) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure DUE = self::scopeDue(...);
 
     public const Closure OLDEST_DUE_FIRST = self::scopeOldestDueFirst(...);
 
+    /**
+     * Reads moment (CarbonImmutable) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure FINISHED_BEFORE = self::scopeFinishedBefore(...);
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeOfOccurrence(InputProxy $input): ClosureScope
+    public static function scopeOfOccurrence(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, string $subscriber, string $factType, string $occurrenceId) => $query->ofOccurrence($subscriber, $factType, $occurrenceId), $input->subscriber, $input->factType, $input->occurrenceId);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeDue(InputProxy $input): ClosureScope
+    public static function scopeDue(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->due($moment), $input->moment);
     }
@@ -45,9 +57,9 @@ trait PendingFactDeliveryResolverScopes
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeFinishedBefore(InputProxy $input): ClosureScope
+    public static function scopeFinishedBefore(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->finishedBefore($moment), $input->moment);
     }

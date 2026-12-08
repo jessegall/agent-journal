@@ -28,7 +28,7 @@ final readonly class BroadcastDockedSourceChange implements Listener
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Scoped(ChatResolver::DOCKING_RECORD, type: 'recordType', id: 'recordId')]
+        #[Many, Scoped(ChatResolver::DOCKING_RECORD, 'recordType', 'recordId')]
         private ChatResolver $chats,
 
     ) {}

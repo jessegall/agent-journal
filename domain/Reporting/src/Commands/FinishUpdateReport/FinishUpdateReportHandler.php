@@ -29,7 +29,7 @@ final readonly class FinishUpdateReportHandler extends ReportingCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock, Scoped(ReporterRunResolver::OF_REPORTER, ReporterRunResolver::RUNNING, reporter: 'author')]
+        #[Optional, Lock, Scoped(ReporterRunResolver::OF_REPORTER, 'author', ReporterRunResolver::RUNNING)]
         private ReporterRunResolver $run,
 
     ) {}

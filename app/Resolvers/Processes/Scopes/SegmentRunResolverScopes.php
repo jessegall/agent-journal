@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Processes\Scopes;
 
 use App\Models\Support\JournalBuilder;
-use App\Support\Resolver\InputProxy;
+use App\Support\Resolver\PropertyTarget;
 use App\Support\Resolver\Scopes\ClosureScope;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -15,82 +15,134 @@ use Closure;
  */
 trait SegmentRunResolverScopes
 {
+    /**
+     * Reads runId (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure ASSESSMENT_BATCH = self::scopeAssessmentBatch(...);
 
+    /**
+     * Reads ids (array) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure OF_RUNS = self::scopeOfRuns(...);
 
+    /**
+     * Reads ids (array) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure CLEANING_BATCH = self::scopeCleaningBatch(...);
 
+    /**
+     * Reads operation (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure OF_OPERATION = self::scopeOfOperation(...);
 
+    /**
+     * Reads node (int) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure AT_NODE = self::scopeAtNode(...);
 
     public const Closure NEWEST_ATTEMPT_FIRST = self::scopeNewestAttemptFirst(...);
 
+    /**
+     * Reads runId (string) and node (int) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure LATEST_ATTEMPT_AT = self::scopeLatestAttemptAt(...);
 
+    /**
+     * Reads attempt (int) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure WITH_ATTEMPT = self::scopeWithAttempt(...);
 
     public const Closure STARTED_LAST_FIRST = self::scopeStartedLastFirst(...);
 
+    /**
+     * Reads runId (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure OF_PROCESS_RUN = self::scopeOfProcessRun(...);
 
     public const Closure WRITTEN_RECENTLY = self::scopeWrittenRecently(...);
 
+    /**
+     * Reads since (CarbonImmutable) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure WITH_OUTPUT_SINCE = self::scopeWithOutputSince(...);
 
     public const Closure BY_SYNTAX_NODE_THEN_ATTEMPT = self::scopeBySyntaxNodeThenAttempt(...);
 
     public const Closure LAST_ATTEMPT_FIRST = self::scopeLastAttemptFirst(...);
 
+    /**
+     * Reads moment (CarbonImmutable) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure CREATED_BEFORE = self::scopeCreatedBefore(...);
 
+    /**
+     * Reads moment (CarbonImmutable) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure CREATED_AFTER = self::scopeCreatedAfter(...);
 
     public const Closure OLDEST_FIRST = self::scopeOldestFirst(...);
 
     public const Closure NEWEST_FIRST = self::scopeNewestFirst(...);
 
+    /**
+     * Reads ids (array|string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure WITH_ID = self::scopeWithId(...);
 
+    /**
+     * Reads moment (CarbonImmutable) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure UPDATED_SINCE = self::scopeUpdatedSince(...);
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeAssessmentBatch(InputProxy $input): ClosureScope
+    public static function scopeAssessmentBatch(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, string $runId) => $query->assessmentBatch($runId), $input->runId);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeOfRuns(InputProxy $input): ClosureScope
+    public static function scopeOfRuns(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, array $ids) => $query->ofRuns($ids), $input->ids);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeCleaningBatch(InputProxy $input): ClosureScope
+    public static function scopeCleaningBatch(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, array $ids) => $query->cleaningBatch($ids), $input->ids);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeOfOperation(InputProxy $input): ClosureScope
+    public static function scopeOfOperation(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, string $operation) => $query->ofOperation($operation), $input->operation);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeAtNode(InputProxy $input): ClosureScope
+    public static function scopeAtNode(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, int $node) => $query->atNode($node), $input->node);
     }
@@ -101,17 +153,17 @@ trait SegmentRunResolverScopes
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeLatestAttemptAt(InputProxy $input): ClosureScope
+    public static function scopeLatestAttemptAt(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, string $runId, int $node) => $query->latestAttemptAt($runId, $node), $input->runId, $input->node);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeWithAttempt(InputProxy $input): ClosureScope
+    public static function scopeWithAttempt(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, int $attempt) => $query->withAttempt($attempt), $input->attempt);
     }
@@ -122,9 +174,9 @@ trait SegmentRunResolverScopes
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeOfProcessRun(InputProxy $input): ClosureScope
+    public static function scopeOfProcessRun(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, string $runId) => $query->ofProcessRun($runId), $input->runId);
     }
@@ -135,9 +187,9 @@ trait SegmentRunResolverScopes
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeWithOutputSince(InputProxy $input): ClosureScope
+    public static function scopeWithOutputSince(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $since) => $query->withOutputSince($since), $input->since);
     }
@@ -153,17 +205,17 @@ trait SegmentRunResolverScopes
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeCreatedBefore(InputProxy $input): ClosureScope
+    public static function scopeCreatedBefore(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdBefore($moment), $input->moment);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeCreatedAfter(InputProxy $input): ClosureScope
+    public static function scopeCreatedAfter(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdAfter($moment), $input->moment);
     }
@@ -179,17 +231,17 @@ trait SegmentRunResolverScopes
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeWithId(InputProxy $input): ClosureScope
+    public static function scopeWithId(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, array|string $ids) => $query->withId($ids), $input->ids);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeUpdatedSince(InputProxy $input): ClosureScope
+    public static function scopeUpdatedSince(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $input->moment);
     }

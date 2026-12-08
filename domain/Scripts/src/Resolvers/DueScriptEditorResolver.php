@@ -28,7 +28,7 @@ final class DueScriptEditorResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Many, Load('currentScriptEditorBinding')]
-        #[Scoped(AgentResolver::DUE_SCRIPT_EDITOR, now: new Bind('now', 'selection'), limit: new Bind('limit', 'selection'))]
+        #[Scoped(AgentResolver::DUE_SCRIPT_EDITOR, new Bind('now', 'selection'), new Bind('limit', 'selection'))]
         private readonly AgentResolver $agents,
 
     ) {}

@@ -67,9 +67,11 @@ final readonly class BroadcastPageChange implements Listener
             $facts[] = new RunOutputChanged($fact->runId, $userIds);
         }
 
-        $facts[] = self::pageChangeOf($fact, $userIds);
+        if (self::isActivityUpdate($fact)) {
+            return [...$facts, new AgentActivityChanged($userIds)];
+        }
 
-        return $facts;
+        return [...$facts, new PageChanged($userIds)];
     }
 
     /**
@@ -116,20 +118,6 @@ final readonly class BroadcastPageChange implements Listener
     private static function isRunUpdate(ClientUpdate $fact): bool
     {
         return $fact instanceof RunChanged;
-    }
-
-    /**
-     * The fact that tells the users' pages: an agent's activity, or any other change of what they show.
-     *
-     * @param  list<string>  $userIds
-     */
-    private static function pageChangeOf(ClientUpdate $fact, array $userIds): AgentActivityChanged|PageChanged
-    {
-        if (self::isActivityUpdate($fact)) {
-            return new AgentActivityChanged($userIds);
-        }
-
-        return new PageChanged($userIds);
     }
 
     private static function isActivityUpdate(ClientUpdate $fact): bool

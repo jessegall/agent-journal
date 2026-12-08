@@ -37,7 +37,7 @@ final readonly class AddPhaseTasksHandler extends PlanCommandHandler
         #[Bind, Lock, Load('plan')]
         private PhaseResolver $phase,
 
-        #[Many, Scoped(PhaseResolver::HOLDING_ANY_TASK, ids: 'taskIds')]
+        #[Many, Scoped(PhaseResolver::HOLDING_ANY_TASK, 'taskIds')]
         private PhaseResolver $holders,
 
         // ----------[ Dependencies ]----------

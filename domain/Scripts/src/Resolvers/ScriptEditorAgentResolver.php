@@ -27,7 +27,7 @@ final class ScriptEditorAgentResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Optional, Load('currentScriptEditorBinding')]
-        #[Scoped(AgentResolver::EDITING_SCRIPT, source: new Bind('key', 'selection'), owner: new Bind('ownerId', 'selection'))]
+        #[Scoped(AgentResolver::EDITING_SCRIPT, new Bind('key', 'selection'), new Bind('ownerId', 'selection'))]
         private readonly AgentResolver $agent,
 
     ) {}

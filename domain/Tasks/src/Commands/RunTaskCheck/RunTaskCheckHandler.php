@@ -39,7 +39,7 @@ final readonly class RunTaskCheckHandler extends TaskCommandHandler
         #[Bind, Lock]
         private TaskResolver $task,
 
-        #[Optional, Scoped(TaskResolver::ACROSS_PROJECTS, TaskResolver::CHECKED_BY_PROCESS_RUN, runId: 'processRunId')]
+        #[Optional, Scoped(TaskResolver::ACROSS_PROJECTS, TaskResolver::CHECKED_BY_PROCESS_RUN, 'processRunId')]
         private TaskResolver $checkedTask,
 
         #[Optional, Bind('processRunId')]

@@ -30,7 +30,7 @@ final readonly class HoldGithubCredentialHandler extends IntegrationCommandHandl
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock, Scoped(IntegrationAccountResolver::OF, provider: IntegrationProvider::Github)]
+        #[Optional, Lock, Scoped(IntegrationAccountResolver::OF, IntegrationProvider::Github)]
         private IntegrationAccountResolver $account,
 
         // ----------[ Dependencies ]----------

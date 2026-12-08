@@ -25,7 +25,7 @@ final readonly class AttachUploadsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Lock, Scoped(UploadResolver::UNSENT_AMONG, ids: 'uploadIds')]
+        #[Many, Lock, Scoped(UploadResolver::UNSENT_AMONG, 'uploadIds')]
         private UploadResolver $uploads,
 
     ) {}

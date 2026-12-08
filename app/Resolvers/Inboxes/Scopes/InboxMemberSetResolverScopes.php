@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Inboxes\Scopes;
 
 use App\Models\Support\JournalBuilder;
-use App\Support\Resolver\InputProxy;
+use App\Support\Resolver\PropertyTarget;
 use App\Support\Resolver\Scopes\ClosureScope;
 use Closure;
 
@@ -14,32 +14,44 @@ use Closure;
  */
 trait InboxMemberSetResolverScopes
 {
+    /**
+     * Reads inboxId (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure FOR_INBOX = self::scopeForInbox(...);
 
+    /**
+     * Reads memberKey (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure INBOX_ID_OF = self::scopeInboxIdOf(...);
 
+    /**
+     * Reads ids (array|string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure WITH_ID = self::scopeWithId(...);
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeForInbox(InputProxy $input): ClosureScope
+    public static function scopeForInbox(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, string $inboxId) => $query->forInbox($inboxId), $input->inboxId);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeInboxIdOf(InputProxy $input): ClosureScope
+    public static function scopeInboxIdOf(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, string $memberKey) => $query->inboxIdOf($memberKey), $input->memberKey);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeWithId(InputProxy $input): ClosureScope
+    public static function scopeWithId(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, array|string $ids) => $query->withId($ids), $input->ids);
     }

@@ -30,7 +30,7 @@ final readonly class RemoveDeletedSource implements Listener
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Lock, Scoped(ChatResolver::DOCKING_RECORD, type: 'recordType', id: 'recordId')]
+        #[Many, Lock, Scoped(ChatResolver::DOCKING_RECORD, 'recordType', 'recordId')]
         private ChatResolver $chats,
 
     ) {}

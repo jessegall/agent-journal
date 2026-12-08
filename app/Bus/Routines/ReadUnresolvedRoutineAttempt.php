@@ -20,7 +20,7 @@ final readonly class ReadUnresolvedRoutineAttempt
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock, Scoped(RoutineAttemptResolver::UNRESOLVED_FOR, entryId: 'selection.id')]
+        #[Optional, Lock, Scoped(RoutineAttemptResolver::UNRESOLVED_FOR, 'selection.id')]
         private RoutineAttemptResolver $attempt,
 
     ) {}

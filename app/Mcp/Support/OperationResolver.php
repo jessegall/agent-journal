@@ -28,7 +28,7 @@ final class OperationResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Optional]
-        #[Scoped(ShellReceiptResolver::WITH_CONTRACT_MAJOR, ShellReceiptResolver::WITH_REQUEST_KEY, ShellReceiptResolver::NEWEST_CREATED_FIRST, major: ShellReceipt::CONTRACT_MAJOR)]
+        #[Scoped(ShellReceiptResolver::WITH_CONTRACT_MAJOR, ShellReceipt::CONTRACT_MAJOR, ShellReceiptResolver::WITH_REQUEST_KEY, ShellReceiptResolver::NEWEST_CREATED_FIRST)]
         private readonly ShellReceiptResolver $receipt,
 
         // ----------[ Dependencies ]----------

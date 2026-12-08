@@ -31,7 +31,7 @@ final readonly class AnswerQuestionHandler extends QuestionCommandHandler implem
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Scoped(QuestionResolver::IN_INBOX_OF, member: 'actor')]
+        #[Lock, Scoped(QuestionResolver::IN_INBOX_OF, 'actor')]
         private QuestionResolver $question,
 
         // ----------[ Dependencies ]----------

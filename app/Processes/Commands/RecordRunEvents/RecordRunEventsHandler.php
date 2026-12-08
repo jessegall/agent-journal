@@ -42,7 +42,7 @@ final readonly class RecordRunEventsHandler implements CommandHandler
         #[Bind('processRunId'), Lock, Scoped(ProcessRunResolver::ACROSS_ACTORS, ProcessRunResolver::ACROSS_PROJECTS)]
         private ProcessRunResolver $run,
 
-        #[Many, Scoped(SegmentRunResolver::ASSESSMENT_BATCH, runId: 'processRunId')]
+        #[Many, Scoped(SegmentRunResolver::ASSESSMENT_BATCH, 'processRunId')]
         private SegmentRunResolver $runs,
 
         // ----------[ Dependencies ]----------

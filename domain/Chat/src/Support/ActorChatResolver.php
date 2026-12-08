@@ -32,7 +32,7 @@ final class ActorChatResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Many]
-        #[Scoped(ChatResolver::CONVERSATIONS, ChatResolver::LABEL_HOLDING, ChatResolver::NEWEST_UP_TO, words: 'search', limit: InboxMember::ATTACHED_LIMIT)]
+        #[Scoped(ChatResolver::CONVERSATIONS, ChatResolver::LABEL_HOLDING, 'search', ChatResolver::NEWEST_UP_TO, InboxMember::ATTACHED_LIMIT)]
         private readonly ChatResolver $chats,
 
     ) {}

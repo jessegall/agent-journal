@@ -45,10 +45,10 @@ final readonly class StartScriptEditorChatHandler implements CommandHandler
         // ----------[ Resolvers ]----------
 
         #[Optional, Lock, Load('currentScriptEditorBinding')]
-        #[Scoped(AgentResolver::EDITING_SCRIPT, source: 'profile.key', owner: 'actor.id')]
+        #[Scoped(AgentResolver::EDITING_SCRIPT, 'profile.key', 'actor.id')]
         private AgentResolver $agent,
 
-        #[Lock, Scoped(ProfileResolver::WITH_KEY, key: 'profile')]
+        #[Lock, Scoped(ProfileResolver::WITH_KEY, 'profile')]
         private ProfileResolver $profile,
 
         // ----------[ Dependencies ]----------

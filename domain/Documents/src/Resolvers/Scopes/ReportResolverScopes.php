@@ -6,7 +6,7 @@ namespace Domain\Documents\Resolvers\Scopes;
 
 use App\Actors\Contracts\Actor;
 use App\Models\Support\JournalBuilder;
-use App\Support\Resolver\InputProxy;
+use App\Support\Resolver\PropertyTarget;
 use App\Support\Resolver\Scopes\ClosureScope;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -20,18 +20,42 @@ trait ReportResolverScopes
 {
     public const Closure AS_LIBRARY_ENTRIES = self::scopeAsLibraryEntries(...);
 
+    /**
+     * Reads words (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure IDS_MATCHING = self::scopeIdsMatching(...);
 
     public const Closure SHARED_PUBLISHED = self::scopeSharedPublished(...);
 
+    /**
+     * Reads numbers (array|Builder|Closure) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure WITH_ANY_NUMBER = self::scopeWithAnyNumber(...);
 
+    /**
+     * Reads status (AttentionStatus|null) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure IN_ATTENTION = self::scopeInAttention(...);
 
+    /**
+     * Reads actor (Actor) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure OWNED_BY = self::scopeOwnedBy(...);
 
+    /**
+     * Reads number (int) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure NUMBERED_IN_JOURNAL = self::scopeNumberedInJournal(...);
 
+    /**
+     * Reads reference (int|string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure WITH_REFERENCE = self::scopeWithReference(...);
 
     public const Closure WITH_BODY_BYTES = self::scopeWithBodyBytes(...);
@@ -42,16 +66,40 @@ trait ReportResolverScopes
 
     public const Closure ACROSS_PROJECTS = self::scopeAcrossProjects(...);
 
+    /**
+     * Reads projectId (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure IN_PROJECT = self::scopeInProject(...);
 
+    /**
+     * Reads words (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure MATCHING_TEXT = self::scopeMatchingText(...);
 
+    /**
+     * Reads moment (CarbonImmutable) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure CREATED_BEFORE = self::scopeCreatedBefore(...);
 
+    /**
+     * Reads moment (CarbonImmutable) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure CREATED_AFTER = self::scopeCreatedAfter(...);
 
+    /**
+     * Reads ids (array|string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure WITH_ID = self::scopeWithId(...);
 
+    /**
+     * Reads moment (CarbonImmutable) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure UPDATED_SINCE = self::scopeUpdatedSince(...);
 
     public static function scopeAsLibraryEntries(): ClosureScope
@@ -60,9 +108,9 @@ trait ReportResolverScopes
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeIdsMatching(InputProxy $input): ClosureScope
+    public static function scopeIdsMatching(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, string $words) => $query->idsMatching($words), $input->words);
     }
@@ -73,41 +121,41 @@ trait ReportResolverScopes
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeWithAnyNumber(InputProxy $input): ClosureScope
+    public static function scopeWithAnyNumber(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, array|Builder|Closure $numbers) => $query->withAnyNumber($numbers), $input->numbers);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeInAttention(InputProxy $input): ClosureScope
+    public static function scopeInAttention(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query, AttentionStatus|null $status) => $query->inAttention($status), $input->status);
+        return new ClosureScope(static fn (JournalBuilder $query, AttentionStatus|null $status = null) => $query->inAttention($status), $input->status);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeOwnedBy(InputProxy $input): ClosureScope
+    public static function scopeOwnedBy(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, Actor $actor) => $query->ownedBy($actor), $input->actor);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeNumberedInJournal(InputProxy $input): ClosureScope
+    public static function scopeNumberedInJournal(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, int $number) => $query->numberedInJournal($number), $input->number);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeWithReference(InputProxy $input): ClosureScope
+    public static function scopeWithReference(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, int|string $reference) => $query->withReference($reference), $input->reference);
     }
@@ -133,49 +181,49 @@ trait ReportResolverScopes
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeInProject(InputProxy $input): ClosureScope
+    public static function scopeInProject(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, string $projectId) => $query->inProject($projectId), $input->projectId);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeMatchingText(InputProxy $input): ClosureScope
+    public static function scopeMatchingText(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, string $words) => $query->matchingText($words), $input->words);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeCreatedBefore(InputProxy $input): ClosureScope
+    public static function scopeCreatedBefore(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdBefore($moment), $input->moment);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeCreatedAfter(InputProxy $input): ClosureScope
+    public static function scopeCreatedAfter(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdAfter($moment), $input->moment);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeWithId(InputProxy $input): ClosureScope
+    public static function scopeWithId(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, array|string $ids) => $query->withId($ids), $input->ids);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeUpdatedSince(InputProxy $input): ClosureScope
+    public static function scopeUpdatedSince(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->updatedSince($moment), $input->moment);
     }

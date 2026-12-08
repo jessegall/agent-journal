@@ -20,7 +20,7 @@ final readonly class ReadRoutineSubject
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock, Scoped(RoutineRunResolver::FOR_SUBJECT, subject: 'selection')]
+        #[Optional, Lock, Scoped(RoutineRunResolver::FOR_SUBJECT, 'selection')]
         private RoutineRunResolver $run,
 
     ) {}

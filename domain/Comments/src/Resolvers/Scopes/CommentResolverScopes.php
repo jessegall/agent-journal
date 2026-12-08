@@ -7,7 +7,7 @@ namespace Domain\Comments\Resolvers\Scopes;
 use App\Actors\ActorReference;
 use App\Models\Support\JournalBuilder;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\InputProxy;
+use App\Support\Resolver\PropertyTarget;
 use App\Support\Resolver\Scopes\ClosureScope;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -18,46 +18,74 @@ use PhpOption\Option;
  */
 trait CommentResolverScopes
 {
+    /**
+     * Reads type (string) and id (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure ON_TARGET = self::scopeOnTarget(...);
 
+    /**
+     * Reads parent (RecordIdentity), cursor (Option), characters (int) and count (int) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure PUBLIC_EXCERPTS = self::scopePublicExcerpts(...);
 
+    /**
+     * Reads author (ActorReference) and key (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure SUBMITTED_AS = self::scopeSubmittedAs(...);
 
     public const Closure WITH_ANCHOR = self::scopeWithAnchor(...);
 
+    /**
+     * Reads writtenAt (CarbonImmutable) and id (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure LATER_THAN = self::scopeLaterThan(...);
 
+    /**
+     * Reads moment (CarbonImmutable) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure CREATED_BEFORE = self::scopeCreatedBefore(...);
 
+    /**
+     * Reads moment (CarbonImmutable) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure CREATED_AFTER = self::scopeCreatedAfter(...);
 
     public const Closure OLDEST_FIRST = self::scopeOldestFirst(...);
 
     public const Closure NEWEST_FIRST = self::scopeNewestFirst(...);
 
+    /**
+     * Reads ids (array|string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure WITH_ID = self::scopeWithId(...);
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeOnTarget(InputProxy $input): ClosureScope
+    public static function scopeOnTarget(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, string $type, string $id) => $query->onTarget($type, $id), $input->type, $input->id);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopePublicExcerpts(InputProxy $input): ClosureScope
+    public static function scopePublicExcerpts(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, RecordIdentity $parent, Option $cursor, int $characters, int $count) => $query->publicExcerpts($parent, $cursor, $characters, $count), $input->parent, $input->cursor, $input->characters, $input->count);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeSubmittedAs(InputProxy $input): ClosureScope
+    public static function scopeSubmittedAs(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, ActorReference $author, string $key) => $query->submittedAs($author, $key), $input->author, $input->key);
     }
@@ -68,25 +96,25 @@ trait CommentResolverScopes
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeLaterThan(InputProxy $input): ClosureScope
+    public static function scopeLaterThan(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $writtenAt, string $id) => $query->laterThan($writtenAt, $id), $input->writtenAt, $input->id);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeCreatedBefore(InputProxy $input): ClosureScope
+    public static function scopeCreatedBefore(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdBefore($moment), $input->moment);
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeCreatedAfter(InputProxy $input): ClosureScope
+    public static function scopeCreatedAfter(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdAfter($moment), $input->moment);
     }
@@ -102,9 +130,9 @@ trait CommentResolverScopes
     }
 
     /**
-     * @param  InputProxy<object>  $input
+     * @param  PropertyTarget<object>  $input
      */
-    public static function scopeWithId(InputProxy $input): ClosureScope
+    public static function scopeWithId(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, array|string $ids) => $query->withId($ids), $input->ids);
     }

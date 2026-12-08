@@ -44,7 +44,7 @@ final readonly class MarkContextStartHandler extends ChatCommandHandler
         // ----------[ Resolvers ]----------
 
         #[Many]
-        #[Scoped(new AttachedToScope(new Bind('agent')), ChatResolver::CONVERSATIONS, ChatResolver::OLDEST_UP_TO, reset: true, limit: self::CHAT_LIMIT)]
+        #[Scoped(new AttachedToScope(new Bind('agent')), ChatResolver::CONVERSATIONS, ChatResolver::OLDEST_UP_TO, self::CHAT_LIMIT, reset: true)]
         private ChatResolver $chats,
 
     ) {}

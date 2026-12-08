@@ -33,7 +33,7 @@ final class ViewerChatResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Many, Load('activeMembers')]
-        #[Scoped(ChatResolver::CONVERSATIONS, ChatResolver::OLDEST_UP_TO, limit: InboxMember::ATTACHED_LIMIT)]
+        #[Scoped(ChatResolver::CONVERSATIONS, ChatResolver::OLDEST_UP_TO, InboxMember::ATTACHED_LIMIT)]
         private readonly ChatResolver $chats,
 
     ) {}

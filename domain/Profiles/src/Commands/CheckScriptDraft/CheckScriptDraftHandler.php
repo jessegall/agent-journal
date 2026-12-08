@@ -34,7 +34,7 @@ final readonly class CheckScriptDraftHandler implements CommandHandler
         #[Lock, Load('currentRevision'), Scoped(new ProfileDraftScope())]
         private ProfileDraftResolver $draft,
 
-        #[Lock, Scoped(ProfileResolver::SCRIPTS_EDITABLE_BY, key: 'profile')]
+        #[Lock, Scoped(ProfileResolver::SCRIPTS_EDITABLE_BY, 'profile')]
         private ProfileResolver $profile,
 
         // ----------[ Dependencies ]----------
