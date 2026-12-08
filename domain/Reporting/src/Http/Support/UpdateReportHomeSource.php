@@ -8,12 +8,11 @@ use App\Http\Data\RecordPanelData;
 use App\Http\Pages\Home\Contracts\HomeSource;
 use App\Http\Pages\Home\Data\HomeNeedData;
 use App\Processes\Enums\Tone;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Contracts\Reports\ReportRepository;
 use Domain\Documents\Data\PublicationCard;
 use Domain\Documents\Enums\AttentionStatus;
 use Domain\Reporting\Models\ReporterRun;
-use Domain\Reporting\Resolvers\ReporterRunResolver;
+use Domain\Reporting\Resolvers\NewestFiledRunResolver;
 
 /**
  * Home's card for the newest update report the reporter filed, while that report is still open: Read opens it in a
@@ -28,11 +27,6 @@ final readonly class UpdateReportHomeSource implements HomeSource
 
     public function __construct(
 
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ReporterRunResolver $run,
-
         // ----------[ Dependencies ]----------
 
         private ReportRepository $reports,
@@ -41,7 +35,7 @@ final readonly class UpdateReportHomeSource implements HomeSource
 
     public function needs(): array
     {
-        $found = $this->run->newestFiled()->optional()->resolve();
+        $found = NewestFiledRunResolver::now()->resolve();
 
         if ($found->isEmpty()) {
             return [];

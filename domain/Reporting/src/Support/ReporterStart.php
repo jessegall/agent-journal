@@ -15,11 +15,12 @@ use App\Settings\Contracts\EnabledSettingsGroup as EnabledGroupValues;
 use App\Settings\Contracts\SettingsRepository;
 use App\Settings\DisabledSettingsGroup;
 use App\Settings\EnabledSettingsGroup;
-use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
 use Carbon\CarbonImmutable;
 use Domain\Reporting\Exceptions\ReporterUnavailable;
-use Domain\Reporting\Resolvers\ReporterRunResolver;
+use Domain\Reporting\Models\ReporterRun;
+use Domain\Reporting\Resolvers\NewestWindowRunResolver;
+use Domain\Reporting\Resolvers\StartedRunResolver;
 use Domain\Reporting\Settings\ReporterConfiguration;
 
 /**
@@ -31,11 +32,6 @@ final readonly class ReporterStart
     public const string AGENT_NAME = 'Reporter';
 
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ReporterRunResolver $run,
 
         // ----------[ Dependencies ]----------
 
@@ -58,7 +54,10 @@ final readonly class ReporterStart
             return false;
         }
 
-        return $this->accountOn($group) !== null && ! $this->run->hasStartedSince($this->intervalStart($group))->resolve();
+        $intervalStart = $this->intervalStart($group);
+        $hasStarted = StartedRunResolver::since($intervalStart)->resolve();
+
+        return $this->accountOn($group) !== null && ! $hasStarted;
     }
 
     /**
@@ -66,7 +65,9 @@ final readonly class ReporterStart
      */
     public function window(): ReporterWindow
     {
-        $from = $this->run->nextWindowStart($this->intervalStart($this->enabled()))->resolve();
+        $firstStart = $this->intervalStart($this->enabled());
+        $newest = NewestWindowRunResolver::now()->resolve();
+        $from = $newest->map(self::windowEndOf(...))->getOrElse($firstStart);
 
         return new ReporterWindow($from, $this->clock->now());
     }
@@ -131,5 +132,10 @@ final readonly class ReporterStart
         $hours = (int) $group->choice($this->settings->intervalHours);
 
         return $this->clock->now()->subHours($hours);
+    }
+
+    private static function windowEndOf(ReporterRun $run): CarbonImmutable
+    {
+        return $run->window_until;
     }
 }

@@ -10,10 +10,9 @@ use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ListedPage;
 use App\Mcp\Support\ToolArgumentSet;
 use App\Records\Contracts\ChangeFeed;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Reporting\Exceptions\ReporterRunMissing;
 use Domain\Reporting\Models\ReporterRun;
-use Domain\Reporting\Resolvers\ReporterRunResolver;
+use Domain\Reporting\Resolvers\RunningReporterRunResolver;
 
 /**
  * The changes in the window of the caller's running update report, a page at a time.
@@ -25,11 +24,6 @@ final readonly class ReporterChangesReadResult
     public const int PER_PAGE = 50;
 
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ReporterRunResolver $run,
 
         // ----------[ Dependencies ]----------
 
@@ -45,7 +39,8 @@ final readonly class ReporterChangesReadResult
     public function read(ToolArgumentSet $arguments): ToolResult
     {
         $reporter = $this->actor->actor();
-        $run = $this->run->runningFor($reporter)->resolveOrThrow(ReporterRunMissing::forActor($reporter));
+        $missing = ReporterRunMissing::forActor($reporter);
+        $run = RunningReporterRunResolver::of($reporter)->resolve()->getOrThrow($missing);
 
         return $this->pages->reply(
             self::TOOL,
