@@ -7,7 +7,8 @@ namespace Tests\Fixtures\HandlerHelpers;
 use App\Bus\Contracts\CommandHandler;
 
 /**
- * A handler that uses two classes the rule refuses, one that queries and one that reads through a resolver, and three
+ * A handler that uses three classes the rule refuses (one that queries, one that reads through a resolver, one that
+ * reads through another helper) and three
  * it allows: a checker and a calculator that work only from what they are handed, and a service on the outside.
  */
 final readonly class FireReminderHandler implements CommandHandler
@@ -18,6 +19,7 @@ final readonly class FireReminderHandler implements CommandHandler
         private CalendarService $calendar,
         private ReminderLookup $lookup,
         private ReminderFinder $finder,
+        private ReminderSummary $summary,
     ) {}
 
     public function handle(Reminder $reminder): void
@@ -31,5 +33,6 @@ final readonly class FireReminderHandler implements CommandHandler
         $this->calendar->moveEvent($reminder, $dueAt);
         $this->calendar->moveEvent($reminder, $this->lookup->newestDueAt());
         $this->calendar->moveEvent($reminder, $this->finder->dueAtOf((string) $reminder->getKey()));
+        $this->calendar->moveEvent($reminder, $this->summary->lineOf($reminder));
     }
 }

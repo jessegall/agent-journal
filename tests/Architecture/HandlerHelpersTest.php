@@ -18,6 +18,7 @@ use Tests\Architecture\Support\QueryStartCheck;
 use Tests\Fixtures\HandlerHelpers\FireReminderHandler;
 use Tests\Fixtures\HandlerHelpers\ReminderFinder;
 use Tests\Fixtures\HandlerHelpers\ReminderLookup;
+use Tests\Fixtures\HandlerHelpers\ReminderSummary;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -61,6 +62,7 @@ final class HandlerHelpersTest extends TestCase
         $this->assertSame([
             self::findingOf(FireReminderHandler::class, ReminderFinder::class),
             self::findingOf(FireReminderHandler::class, ReminderLookup::class),
+            self::findingOf(FireReminderHandler::class, ReminderSummary::class),
         ], $found);
     }
 
@@ -146,7 +148,45 @@ final class HandlerHelpersTest extends TestCase
             }
         }
 
+        return self::withHelpersOfReaders($readers, $uses);
+    }
+
+    /**
+     * The readers and every class that reaches one through a helper it uses, followed until no class is added.
+     *
+     * @param  array<string, true>  $readers
+     * @param  array<string, list<string>>  $uses
+     * @return array<string, true>
+     */
+    private static function withHelpersOfReaders(array $readers, array $uses): array
+    {
+        do {
+            $added = false;
+
+            foreach ($uses as $class => $types) {
+                if (! isset($readers[$class]) && self::usesReader($types, $readers)) {
+                    $readers[$class] = true;
+                    $added = true;
+                }
+            }
+        } while ($added);
+
         return $readers;
+    }
+
+    /**
+     * @param  list<string>  $types
+     * @param  array<string, true>  $readers
+     */
+    private static function usesReader(array $types, array $readers): bool
+    {
+        foreach ($types as $type) {
+            if (isset($readers[$type]) && ! self::isUnjudged($type)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static function isHandler(string $class): bool
