@@ -79,9 +79,12 @@ final readonly class ProjectCommandService
     public function folderReceipt(ProjectFolder $folder, ProjectFolderOperationType $type): ProjectFolderReceiptData
     {
         $command = ProjectCommandInput::forFolder($folder, $type);
-        $receipt = $this->result($this->runOf("{$type->value}:{$command->operationId}", $command));
+        $run = $this->runOf($command);
+        $receipt = $this->result($run);
 
-        if ($receipt instanceof ProjectFolderReceiptData) {
+        $isFolderReceipt = $receipt instanceof ProjectFolderReceiptData;
+
+        if ($isFolderReceipt) {
             return $receipt;
         }
 
@@ -99,9 +102,12 @@ final readonly class ProjectCommandService
     public function worktreeReceipt(ProjectFolder $folder, ProjectWorktree $tree, string $action, array $extra = []): WorktreeReceiptData
     {
         $command = ProjectCommandInput::forWorktree($folder, $tree, $action, $extra);
-        $receipt = $this->result($this->runOf("worktree-{$action}:{$tree->operation_id}", $command));
+        $run = $this->runOf($command);
+        $receipt = $this->result($run);
 
-        if ($receipt instanceof WorktreeReceiptData) {
+        $isWorktreeReceipt = $receipt instanceof WorktreeReceiptData;
+
+        if ($isWorktreeReceipt) {
             return $receipt;
         }
 
@@ -111,16 +117,18 @@ final readonly class ProjectCommandService
     private function gitRun(ProjectFolder $folder, string $sessionProjectId): RoutineRun
     {
         $subject = "{$sessionProjectId}:{$folder->id}:{$folder->generation}";
+        $command = ProjectCommandInput::forGit($folder);
 
-        return $this->runOf($subject, ProjectCommandInput::forGit($folder));
+        return $this->runOf($command, $subject);
     }
 
     /**
-     * The command's run of this subject, begun now when there is none.
+     * The command's run of this subject, or of the command's own subject, begun now when there is none.
      */
-    private function runOf(string $subject, ProjectCommandInput $command): RoutineRun
+    private function runOf(ProjectCommandInput $command, string|null $subject = null): RoutineRun
     {
         $type = ProjectCloneRoutine::type();
+        $subject ??= $command->subject();
 
         return $this->writer->write(fn () => $this->admission->find($type, $subject) ?? $this->submit($subject, $command));
     }

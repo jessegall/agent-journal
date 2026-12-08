@@ -38,7 +38,7 @@ final readonly class FollowProject
         try {
             yield Routine::timeoutAt($running->deadline(), $wait);
         } catch (RoutineTimedOut) {
-            return new ProjectProgress($running->container->id, false, null);
+            return new ProjectProgress($running->container->id, false);
         }
 
         return $this->routine->takeProgress($running);

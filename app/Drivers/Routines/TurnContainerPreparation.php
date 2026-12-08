@@ -110,15 +110,20 @@ final readonly class TurnContainerPreparation
             ...$this->workspaceMountsOf($projects, $run->session),
         ];
 
+        $image = $driver->name();
+        $command = $driver->command($run);
+        $labels = self::labelsOf($turnId, $run->session, $projects);
+        $workingFolder = $this->workingFolderOf($projects);
+
         return new ContainerStart(
-            $driver->name(),
+            $image,
             $name,
-            $driver->command($run),
+            $command,
             ['JOURNAL_URL' => AgentContainerAddress::JOURNAL_URL, 'JOURNAL_TOKEN' => $journalToken],
             [AgentContainerAddress::JOURNAL_HOST => $this->journalAddress],
             $mounts,
-            self::labelsOf($turnId, $run->session, $projects),
-            $this->workingFolderOf($projects),
+            $labels,
+            $workingFolder,
             $this->limit(),
         );
     }
@@ -153,7 +158,9 @@ final readonly class TurnContainerPreparation
             AgentContainerLabel::SESSION_LABEL => $sessionId,
         ];
 
-        if ($projects !== []) {
+        $hasProjects = $projects !== [];
+
+        if ($hasProjects) {
             $placements = array_map(self::mountDigestOf(...), $projects);
             $labels['journal.placement'] = hash('sha256', implode(':', $placements));
         }

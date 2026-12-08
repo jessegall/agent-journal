@@ -114,7 +114,7 @@ trait RunsInContainers
     {
         $found = $this->ownedContainerOf($turn);
 
-        if ($found->isDefined() && $found->get()->isRunning()) {
+        if (self::isRunning($found)) {
             $this->locks->assertHeld($turn->session_id);
             $this->docker->killContainer($found->get()->id);
         }
@@ -125,7 +125,7 @@ trait RunsInContainers
      */
     private function stopRunning(AgentSession $session, Option $found): void
     {
-        if ($found->isDefined() && $found->get()->isRunning()) {
+        if (self::isRunning($found)) {
             $this->locks->assertHeld($session->id);
             $this->docker->stopContainer($found->get()->id);
         }
@@ -145,7 +145,9 @@ trait RunsInContainers
 
     private function exitWithCode(string $containerId, int $code): RunExit
     {
-        if ($code === 0) {
+        $isClean = $code === 0;
+
+        if ($isClean) {
             return RunExit::clean();
         }
 
@@ -161,11 +163,23 @@ trait RunsInContainers
     {
         $lines = array_values(array_filter(array_map(trim(...), explode("\n", $output)), self::isFilledLine(...)));
 
-        if ($lines === []) {
+        $isSilent = $lines === [];
+
+        if ($isSilent) {
             return 'The agent stopped without saying why.';
         }
 
         return $lines[count($lines) - 1];
+    }
+
+    /**
+     * Whether the container was found and still runs.
+     *
+     * @param  Option<ContainerInspection>  $found
+     */
+    private static function isRunning(Option $found): bool
+    {
+        return $found->isDefined() && $found->get()->isRunning();
     }
 
     private static function isFilledLine(string $line): bool

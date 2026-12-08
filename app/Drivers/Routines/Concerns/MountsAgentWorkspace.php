@@ -9,13 +9,15 @@ use App\Docker\Dtos\Mount;
 use App\Drivers\Contracts\ContainerDriver;
 use App\Projects\Dtos\ProjectMountConfiguration;
 use App\Sessions\Data\ExecutionPolicy;
+use App\Settings\Contracts\SettingsRepository;
+use App\Settings\CoreSettingCatalogue;
 
 /**
  * What every agent container of a session mounts and is limited to: the agent's home under its driver, the session's
  * temporary folder, its projects or its scratch folder, and the resources the settings allow.
  *
- * @property-read \App\Settings\Contracts\SettingsRepository $settings
- * @property-read \App\Settings\CoreSettingCatalogue $declarations
+ * @property-read SettingsRepository $settings
+ * @property-read CoreSettingCatalogue $declarations
  */
 trait MountsAgentWorkspace
 {
@@ -45,7 +47,9 @@ trait MountsAgentWorkspace
      */
     private function workspaceMountsOf(array $projects, string $sessionId): array
     {
-        if ($projects === []) {
+        $hasNoProject = $projects === [];
+
+        if ($hasNoProject) {
             return [new Mount("journal-scratch-{$sessionId}", ExecutionPolicy::SCRATCH_FOLDER, false)];
         }
 

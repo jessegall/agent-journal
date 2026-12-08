@@ -71,7 +71,7 @@ final class AgentContainerRoutine extends Routine
 
             return new PreparedAgentContainer($container, $found->needsStart);
         } catch (RoutineActionFailed $failure) {
-            yield new ReconcileTurnStart($input, null);
+            yield new ReconcileTurnStart($input);
 
             throw $failure;
         }
@@ -84,7 +84,9 @@ final class AgentContainerRoutine extends Routine
     {
         $container = $prepared->container;
 
-        if ($prepared->needsStart) {
+        $needsStart = $prepared->needsStart;
+
+        if ($needsStart) {
             $started = yield new StartClaimedContainer($input, $container);
 
             if (! $started) {
