@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Sharing;
 
-use App\Actors\ActorReference;
 use App\Models\Support\JournalBuilder;
 use App\Resolvers\Exceptions\ShareUnavailable;
 use App\Resolvers\Sharing\Scopes\ShareResolverScopes;
@@ -146,27 +145,6 @@ class ShareResolver extends ModelResolver
     private static function readHasAnyLiveOn(JournalBuilder $query, string $configurationId): bool
     {
         return $query->liveNow()->servedBy($configurationId)->exists();
-    }
-
-    /**
-     * The actor's newest proposals, whatever became of them.
-     *
-     * @return ShareResolver<list<Share>>
-     */
-    public static function proposedBy(ActorReference $requester): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readProposedBy($query, $requester));
-    }
-
-    /**
-     * @param  JournalBuilder<Share>  $query
-     * @return list<Share>
-     */
-    private static function readProposedBy(JournalBuilder $query, ActorReference $requester): array
-    {
-        return array_values(
-            $query->requestedBy($requester)->newestFirst()->limit(Share::PROPOSED_LIMIT)->get()->all(),
-        );
     }
 
     /**

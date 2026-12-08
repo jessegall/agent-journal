@@ -702,6 +702,17 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
     }
 
     /**
+     * The requester's newest proposals, whatever became of them, as many as may wait at once.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestProposalsBy(Builder $query, ActorReference $requester): void
+    {
+        $query->requestedBy($requester)->newestFirst()->limit(self::PROPOSED_LIMIT);
+    }
+
+    /**
      * @param  Builder<self>  $query
      */
     #[Scope]

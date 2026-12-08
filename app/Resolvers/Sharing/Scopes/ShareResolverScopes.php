@@ -78,6 +78,12 @@ trait ShareResolverScopes
     public const Closure REQUESTED_BY = self::scopeRequestedBy(...);
 
     /**
+     * Reads requester (ActorReference) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure NEWEST_PROPOSALS_BY = self::scopeNewestProposalsBy(...);
+
+    /**
      * Reads userId (string) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
@@ -252,6 +258,14 @@ trait ShareResolverScopes
     public static function scopeRequestedBy(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, ActorReference $requester) => $query->requestedBy($requester), $input->requester);
+    }
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeNewestProposalsBy(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, ActorReference $requester) => $query->newestProposalsBy($requester), $input->requester);
     }
 
     /**
