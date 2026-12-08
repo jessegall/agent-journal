@@ -110,9 +110,9 @@ final class ChildConstructorsTest extends TestCase
         $reflected = Reflector::of($class)->method($method);
         $isDeclaredInApp = ! str_starts_with($reflected->declaringClass()->name(), 'Illuminate\\');
         $lines = file($reflected->fileName()->getOrElse('')) ?: [];
-        $start = $reflected->startLine();
-        $length = $reflected->endLine() - $start;
-        $body = implode('', array_slice($lines, $start, $length));
+        $following = array_slice($lines, $reflected->startLine());
+        $length = array_find_key($following, self::closesMethod(...)) ?? count($following);
+        $body = implode('', array_slice($following, 0, $length));
 
         return $reflected->isStatic() && $isDeclaredInApp && preg_match('/new (self|static)\b/', $body) === 1;
     }
@@ -122,5 +122,13 @@ final class ChildConstructorsTest extends TestCase
         $root = base_path().'/';
 
         return str_starts_with($path, $root) ? substr($path, strlen($root)) : $path;
+    }
+
+    /**
+     * Whether the line closes a method of the class: its brace alone, four spaces in, as Pint writes it.
+     */
+    private static function closesMethod(string $line): bool
+    {
+        return rtrim($line) === '    }';
     }
 }

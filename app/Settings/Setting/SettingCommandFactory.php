@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Settings\Setting;
 
-use App\Http\Navigation\Contracts\GroupDeclaration;
 use App\Settings\Commands\SetSetting\SetSettingCommand;
-use App\Settings\Commands\SwitchSettingGroup\SwitchSettingGroupCommand;
 use App\Settings\Contracts\Setting;
 use App\Settings\Contracts\SettingCommandFactory as SettingCommandsContract;
 use App\Settings\Declarations\BooleanSetting;
@@ -14,18 +12,15 @@ use App\Settings\Declarations\ChoiceSetting;
 use App\Settings\Declarations\DecimalSetting;
 use App\Settings\Declarations\IntegerSetting;
 use App\Settings\Declarations\StringSetting;
-use App\Settings\Declarations\ToggleGroup;
 use App\Settings\Dtos\BooleanSettingValue;
 use App\Settings\Dtos\Decimal;
 use App\Settings\Dtos\DecimalSettingValue;
-use App\Settings\Dtos\GroupReference;
 use App\Settings\Dtos\InheritedSettingValue;
 use App\Settings\Dtos\IntegerChoiceValue;
 use App\Settings\Dtos\IntegerSettingValue;
 use App\Settings\Dtos\SettingReference;
 use App\Settings\Dtos\TextChoiceValue;
 use App\Settings\Dtos\TextSettingValue;
-use App\Settings\Enums\GroupSwitch;
 use App\Settings\Exceptions\SettingHandleUnknown;
 
 /**
@@ -129,17 +124,6 @@ final readonly class SettingCommandFactory implements SettingCommandsContract
     /**
      * @throws SettingHandleUnknown
      */
-    public function switchGroup(
-        ToggleGroup $group,
-        GroupSwitch $switch,
-        int $expectedRevision,
-    ): SwitchSettingGroupCommand {
-        return new SwitchSettingGroupCommand($this->groupReference($group), $switch, $expectedRevision);
-    }
-
-    /**
-     * @throws SettingHandleUnknown
-     */
     private function settingReference(Setting $setting): SettingReference
     {
         $address = $this->registry->ownerOf($setting);
@@ -150,10 +134,4 @@ final readonly class SettingCommandFactory implements SettingCommandsContract
     /**
      * @throws SettingHandleUnknown
      */
-    private function groupReference(GroupDeclaration $group): GroupReference
-    {
-        $address = $this->registry->ownerOf($group);
-
-        return new GroupReference($address->owner, $address->key);
-    }
 }

@@ -149,11 +149,6 @@ final readonly class DomainEntry
         return in_array($other->className(), $this->requires, true);
     }
 
-    public function hasOptionalRequirement(self $other): bool
-    {
-        return in_array($other->className(), $this->optionalRequires, true);
-    }
-
     /**
      * The names of the domains this domain requires.
      *

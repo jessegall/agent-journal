@@ -11,7 +11,6 @@ use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\CaptureStatus;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Exceptions\OutputStorageFailed;
-use App\Processes\Execution\SpawnedProcess;
 use App\Processes\ManifestCheck;
 use App\Processes\Models\OutputChunk;
 use App\Processes\Models\ProcessRun;
@@ -23,7 +22,6 @@ use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Processes\ProcessOutputDisk;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\TestRunAdmissionFactory;
-use Tests\Support\TimeLimits\TimeLimit;
 use Tests\TestCase;
 
 /**
@@ -69,23 +67,6 @@ final class OutputRecorderCaptureTest extends TestCase
         $this->app->make(OutputRecorder::class)->append(
             new CapturedChunk($segment, OutputStream::Stdout, 'bytes', CarbonImmutable::now()),
         );
-    }
-
-    #[TimeLimit(5, 'It waits out a short drain deadline while a background child holds the pipe.')]
-    public function test_a_background_child_holding_stdout_past_the_deadline_leaves_the_drain_unfinished(): void
-    {
-        $process = SpawnedProcess::start(
-            ['sh', '-c', 'sleep 3 & echo started'],
-            [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
-            sys_get_temp_dir(),
-            ['PATH' => (string) getenv('PATH')],
-        );
-        $this->assertInstanceOf(SpawnedProcess::class, $process);
-
-        $drained = $process->drain(fn () => null, 0.5);
-
-        $this->assertFalse($drained);
-        $this->assertSame(0, $process->wait()->code);
     }
 
     public function test_the_output_disk_is_private_and_never_served(): void

@@ -53,8 +53,8 @@ final class SwitchSettingGroupTest extends TestCase
 
     public function test_a_group_is_switched_off_once(): void
     {
-        $first = $this->runCommand($this->commands->switchGroup($this->reviews->review, GroupSwitch::Off, 0));
-        $again = $this->runCommand($this->commands->switchGroup($this->reviews->review, GroupSwitch::Off, 1));
+        $first = $this->runCommand(new SwitchSettingGroupCommand(new GroupReference('Reviews', 'review'), GroupSwitch::Off, 0));
+        $again = $this->runCommand(new SwitchSettingGroupCommand(new GroupReference('Reviews', 'review'), GroupSwitch::Off, 1));
 
         $this->assertChange(SettingsOutcome::Changed, 1, $first);
         $this->assertChange(SettingsOutcome::Unchanged, 1, $again);
@@ -68,7 +68,7 @@ final class SwitchSettingGroupTest extends TestCase
     {
         $this->runCommand($this->commands->integer($this->reviews->retryLimit, 4, 0));
 
-        $this->assertRefused(SettingsConflict::class, $this->commands->switchGroup($this->reviews->review, GroupSwitch::Off, 0));
+        $this->assertRefused(SettingsConflict::class, new SwitchSettingGroupCommand(new GroupReference('Reviews', 'review'), GroupSwitch::Off, 0));
     }
 
     public function test_switching_a_group_off_and_on_keeps_every_saved_setting(): void
@@ -79,19 +79,19 @@ final class SwitchSettingGroupTest extends TestCase
         $this->assertChange(
             SettingsOutcome::Changed,
             3,
-            $this->runCommand($this->commands->switchGroup($this->reviews->review, GroupSwitch::Off, 2)),
+            $this->runCommand(new SwitchSettingGroupCommand(new GroupReference('Reviews', 'review'), GroupSwitch::Off, 2)),
         );
 
         $this->assertChange(
             SettingsOutcome::Unchanged,
             3,
-            $this->runCommand($this->commands->switchGroup($this->reviews->review, GroupSwitch::Off, 3)),
+            $this->runCommand(new SwitchSettingGroupCommand(new GroupReference('Reviews', 'review'), GroupSwitch::Off, 3)),
         );
 
         $this->assertChange(
             SettingsOutcome::Changed,
             4,
-            $this->runCommand($this->commands->switchGroup($this->reviews->review, GroupSwitch::On, 3)),
+            $this->runCommand(new SwitchSettingGroupCommand(new GroupReference('Reviews', 'review'), GroupSwitch::On, 3)),
         );
 
         $review = $this->reviewGroup();

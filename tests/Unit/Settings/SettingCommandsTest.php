@@ -6,7 +6,6 @@ namespace Tests\Unit\Settings;
 
 use App\Domains\DomainRegistry;
 use App\Settings\Commands\SetSetting\SetSettingCommand;
-use App\Settings\Commands\SwitchSettingGroup\SwitchSettingGroupCommand;
 use App\Settings\Contracts\SettingCommandFactory as SettingCommandsContract;
 use App\Settings\CoreSettingCatalogue;
 use App\Settings\Declarations\IntegerSetting;
@@ -20,7 +19,6 @@ use App\Settings\Dtos\IntegerSettingValue;
 use App\Settings\Dtos\SettingReference;
 use App\Settings\Dtos\TextChoiceValue;
 use App\Settings\Dtos\TextSettingValue;
-use App\Settings\Enums\GroupSwitch;
 use App\Settings\Exceptions\SettingHandleUnknown;
 use App\Settings\Setting\SettingCommandFactory;
 use App\Support\Reflection\CatalogueReflectorFactory;
@@ -83,14 +81,6 @@ final class SettingCommandsTest extends TestCase
         $this->assertEquals(
             new SetSettingCommand(new SettingReference('Reviews', 'retry_limit'), new InheritedSettingValue(), 5),
             $this->commands->reset($reviews->retryLimit, 5),
-        );
-        $this->assertEquals(
-            new SwitchSettingGroupCommand(new GroupReference('Reviews', 'review'), GroupSwitch::On, 5),
-            $this->commands->switchGroup($reviews->review, GroupSwitch::On, 5),
-        );
-        $this->assertEquals(
-            new SwitchSettingGroupCommand(new GroupReference('Reviews', 'review'), GroupSwitch::Off, 5),
-            $this->commands->switchGroup($reviews->review, GroupSwitch::Off, 5),
         );
     }
 

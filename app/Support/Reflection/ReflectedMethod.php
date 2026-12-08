@@ -166,14 +166,6 @@ final class ReflectedMethod
     }
 
     /**
-     * The line the method ends on in its file; 0 for one PHP declares.
-     */
-    public function endLine(): int
-    {
-        return (int) $this->method->getEndLine();
-    }
-
-    /**
      * The file that declares the method, which for a trait method is the trait's file; none for one PHP declares.
      *
      * @return Option<string>

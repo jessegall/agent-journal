@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Execution;
 
-use App\Processes\Contracts\StopSignal as StopSignalContract;
 use App\Processes\Dtos\SegmentEnd;
-use App\Processes\Enums\OutputStream;
 
 /**
  * One external segment started with proc_open from an argv array, never a shell string. It hands each piece of its output
@@ -14,16 +12,6 @@ use App\Processes\Enums\OutputStream;
  */
 final class SpawnedProcess
 {
-    /**
-     * How long the streams may stay open after the process ended, for descendants that still hold them.
-     */
-    public const int DRAIN_SECONDS = 10;
-
-    /**
-     * The most bytes of one stream gathered before they are handed on as one piece.
-     */
-    private const int EXCERPT_BYTE_LIMIT = 1_048_576;
-
     /**
      * @var array{running: bool, signaled: bool, termsig: int, exitcode: int}|null
      */
@@ -48,22 +36,6 @@ final class SpawnedProcess
         ];
 
         return self::startCommand($command, $descriptors, $folder, $environment);
-    }
-
-    /**
-     * Reads both output streams until they close, handing each piece to the callback. It reports false when the streams
-     * were still open at the drain deadline after the process ended, so the capture is incomplete.
-     *
-     * @param  callable(OutputStream, string): void  $onOutput
-     */
-    public function drain(
-        callable $onOutput,
-        float $seconds = self::DRAIN_SECONDS,
-        StopSignalContract $stop = new StopSignal(),
-    ): bool {
-        $streams = $this->nonblockingStreams();
-
-        return $this->drainStreams($streams, $onOutput, $seconds, $stop);
     }
 
     /**
@@ -199,35 +171,6 @@ final class SpawnedProcess
         proc_terminate($this->process, $signal);
     }
 
-    private function endedDeadline(float $seconds): float|null
-    {
-        if (! $this->hasEnded()) {
-            return null;
-        }
-
-        return microtime(true) + $seconds;
-    }
-
-    /**
-     * Hands the gathered output of the stream on once it reaches the size, and gives back what is still gathered.
-     *
-     * @param  array<int, string>  $gathered
-     * @param  callable(OutputStream, string): void  $onOutput
-     * @return array<int, string>
-     */
-    private static function emitted(array $gathered, int $descriptor, int $atLeast, callable $onOutput): array
-    {
-        if (self::needsMoreOutput($gathered, $descriptor, $atLeast)) {
-            return $gathered;
-        }
-
-        $stream = $descriptor === 1 ? OutputStream::Stdout : OutputStream::Stderr;
-        $onOutput($stream, $gathered[$descriptor]);
-        $gathered[$descriptor] = '';
-
-        return $gathered;
-    }
-
     /**
      * The warning PHP gave for the start that failed, or nothing when it gave none.
      */
@@ -242,103 +185,8 @@ final class SpawnedProcess
         return $last['message'];
     }
 
-    /**
-     * @param  array<int, resource>  $streams
-     * @param  callable(OutputStream, string): void  $onOutput
-     */
-    private function drainStreams(array $streams, callable $onOutput, float $seconds, StopSignalContract $stop): bool
-    {
-        $deadline = null;
-
-        /**
-         * @var array<int, string> $gathered
-         */
-        $gathered = [
-            1 => '',
-            2 => '',
-        ];
-
-        while ($streams !== [] && ! $stop->isRequested()) {
-            $ready = self::waitForOutput($streams);
-
-            if ($ready === false) {
-                break;
-            }
-
-            foreach ($streams as $descriptor => $stream) {
-                $gathered = self::readOutput($stream, $descriptor, $gathered, $ready, $onOutput);
-
-                if ($this->isAtEndOfStream($stream)) {
-                    fclose($stream);
-                    unset($streams[$descriptor]);
-                }
-            }
-
-            $deadline ??= $this->endedDeadline($seconds);
-
-            if ($this->hasTimedOutWithOpenStreams($deadline, $streams)) {
-                array_map(fclose(...), $streams);
-                break;
-            }
-        }
-
-        self::flushOutput($gathered, $onOutput);
-
-        return $streams === [];
-    }
-
     /** @param array<int, resource> $streams */
-    private static function waitForOutput(array $streams): int|false
-    {
-        $read = array_values($streams);
-        $write = null;
-        $except = null;
-
-        return stream_select($read, $write, $except, 1);
-    }
-
-    /**
-     * @param  resource  $stream
-     * @param  array<int, string>  $gathered
-     * @param  callable(OutputStream, string): void  $onOutput
-     * @return array<int, string>
-     */
-    private static function readOutput(
-        mixed $stream,
-        int $descriptor,
-        array $gathered,
-        int $ready,
-        callable $onOutput,
-    ): array {
-        $bytes = fread($stream, 1_048_576);
-        $gathered[$descriptor] .= $bytes === false ? '' : $bytes;
-        $atLeast = $ready === 0 || feof($stream) ? 1 : self::EXCERPT_BYTE_LIMIT;
-
-        return self::emitted($gathered, $descriptor, $atLeast, $onOutput);
-    }
-
-    /**
-     * @param  array<int, string>  $gathered
-     * @param  callable(OutputStream, string): void  $onOutput
-     */
-    private static function flushOutput(array $gathered, callable $onOutput): void
-    {
-        self::emitted($gathered, 1, 1, $onOutput);
-        self::emitted($gathered, 2, 1, $onOutput);
-    }
-
     /** @return array<int, resource> */
-    private function nonblockingStreams(): array
-    {
-        $streams = array_filter([1 => $this->pipes[1] ?? null, 2 => $this->pipes[2] ?? null], is_resource(...));
-
-        foreach ($streams as $stream) {
-            stream_set_blocking($stream, false);
-        }
-
-        return $streams;
-    }
-
     /**
      * @param  list<string>  $command
      * @param  array<int, array<int, string|int>>  $descriptors
@@ -395,28 +243,7 @@ final class SpawnedProcess
     }
 
     /** @param  array<array-key, mixed>  $gathered */
-    private static function needsMoreOutput(array $gathered, int $descriptor, int $atLeast): bool
-    {
-        return $gathered[$descriptor] === '' || strlen($gathered[$descriptor]) < $atLeast;
-    }
-
     /** @param resource $stream */
-    private function isAtEndOfStream(mixed $stream): bool
-    {
-        return (bool) (feof($stream));
-    }
-
-    /**
-     * @param  array<array-key, mixed>  $streams
-     *
-     * @phpstan-assert-if-true !=null $deadline
-     * @phpstan-assert-if-true !=array{} $streams
-     */
-    private function hasTimedOutWithOpenStreams(float|null $deadline, array $streams): bool
-    {
-        return $deadline !== null && $streams !== [] && microtime(true) > $deadline;
-    }
-
     /**
      * @param  resource|false  $process
      *

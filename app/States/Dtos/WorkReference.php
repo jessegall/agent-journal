@@ -20,9 +20,4 @@ final class WorkReference extends Dto
     {
         return new self($record->type.':'.$record->id);
     }
-
-    public function isFree(): bool
-    {
-        return str_starts_with($this->key, 'free:');
-    }
 }

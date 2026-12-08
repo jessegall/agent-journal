@@ -5,15 +5,12 @@ declare(strict_types=1);
 namespace App\Settings\Contracts;
 
 use App\Settings\Commands\SetSetting\SetSettingCommand;
-use App\Settings\Commands\SwitchSettingGroup\SwitchSettingGroupCommand;
 use App\Settings\Declarations\BooleanSetting;
 use App\Settings\Declarations\ChoiceSetting;
 use App\Settings\Declarations\DecimalSetting;
 use App\Settings\Declarations\IntegerSetting;
 use App\Settings\Declarations\StringSetting;
-use App\Settings\Declarations\ToggleGroup;
 use App\Settings\Dtos\Decimal;
-use App\Settings\Enums\GroupSwitch;
 use App\Settings\Exceptions\SettingHandleUnknown;
 
 /**
@@ -84,13 +81,4 @@ interface SettingCommandFactory
      * @throws SettingHandleUnknown
      */
     public function reset(Setting $setting, int $expectedRevision): SetSettingCommand;
-
-    /**
-     * @throws SettingHandleUnknown
-     */
-    public function switchGroup(
-        ToggleGroup $group,
-        GroupSwitch $switch,
-        int $expectedRevision,
-    ): SwitchSettingGroupCommand;
 }
