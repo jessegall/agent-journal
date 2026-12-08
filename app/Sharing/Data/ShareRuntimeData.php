@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Sharing\Data;
 
+use App\Resolvers\Sharing\LiveShareRunResolver;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
-use App\Resolvers\Sharing\ShareInstallationResolver;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareGatewayEndpoint;
 use Carbon\CarbonImmutable;
@@ -35,7 +35,7 @@ final class ShareRuntimeData extends Data
     {
         $endpoint = self::newestRunningEndpointOf($share);
 
-        $isOffline = ! ShareInstallationResolver::hasLiveRun()->resolve();
+        $isOffline = ! LiveShareRunResolver::now()->resolve();
         $endpointVersion = $endpoint->map(self::endpointVersionOf(...))->getOrElse(null);
 
         $lastHealthAt = $endpoint->map(self::lastHealthAtOf(...))->getOrElse(null);

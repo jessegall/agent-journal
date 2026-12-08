@@ -23,6 +23,8 @@ trait ShareInstallationResolverScopes
 
     public const Closure LEASED_NOW = self::scopeLeasedNow(...);
 
+    public const Closure LIVE_RUN = self::scopeLiveRun(...);
+
     /**
      * Reads moment (CarbonImmutable) from the handler's input.
      * Give other properties right after the constant, in this order.
@@ -62,6 +64,11 @@ trait ShareInstallationResolverScopes
     public static function scopeLeasedNow(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->leasedNow());
+    }
+
+    public static function scopeLiveRun(): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query) => $query->liveRun());
     }
 
     /**

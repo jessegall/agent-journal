@@ -96,16 +96,6 @@ class ProjectResolver extends ModelResolver
     }
 
     /**
-     * The project whose linked folder's key has the digest, with that folder.
-     *
-     * @return ScopedRecordSelection<Project>
-     */
-    public static function holdingLinkedFolderKey(string $digest): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->holdingLinkedFolderKey($digest)->with('linkedFolder'));
-    }
-
-    /**
      * The project under the key; none before it is made.
      *
      * @return ScopedRecordSelection<Project>

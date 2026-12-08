@@ -135,6 +135,11 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
     public const int PROPOSAL_DAYS = 7;
 
     /**
+     * The most shares one page of the share list shows.
+     */
+    public const int LIST_PAGE_SIZE = 25;
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -775,6 +780,18 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
     protected function throughGateway(Builder $query): void
     {
         $query->whereNotNull('share_gateway_configuration_id');
+    }
+
+    /**
+     * One page of the shares the list filters keep, newest first, with one more than the page shows so the list knows
+     * whether more follow.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function listPage(Builder $query, ShareListSelection $filters): void
+    {
+        $query->newestFirst()->filteredBy($filters)->limit(self::LIST_PAGE_SIZE + 1);
     }
 
     /**

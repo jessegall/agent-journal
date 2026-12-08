@@ -6,7 +6,7 @@ namespace App\Console\Commands;
 
 use App\Bus\ConsoleOwner;
 use App\Console\Concerns\ReadsOptionalOption;
-use App\Resolvers\Sharing\ShareResolver;
+use App\Resolvers\Sharing\ShareListPageResolver;
 use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Models\Share;
 use App\Sharing\Support\ShareListSelection;
@@ -20,8 +20,6 @@ use Illuminate\Support\Collection;
 final class ShareListCommand extends Command
 {
     use ReadsOptionalOption;
-
-    private const int RECORDS = 50;
 
     protected $signature = 'share:list {--state= : Only shares in this state} {--after= : The id the page starts after}';
 
@@ -46,8 +44,8 @@ final class ShareListCommand extends Command
         $state = $this->state();
         $after = $this->optionalOption('after');
         $selection = new ShareListSelection($state, null, null, null, $after);
-        $found = ShareResolver::filteredNewestFirst($selection, self::RECORDS)->many()->resolve()->values();
-        $records = $found->take(self::RECORDS);
+        $found = ShareListPageResolver::filteredBy($selection)->resolve();
+        $records = $found->take(Share::LIST_PAGE_SIZE);
 
         $tableRecords = $records->map(
             fn (Share $share) => [
@@ -79,6 +77,6 @@ final class ShareListCommand extends Command
         Collection $found,
         Share|null $last = null,
     ): bool {
-        return count($found) > self::RECORDS && $last !== null;
+        return count($found) > Share::LIST_PAGE_SIZE && $last !== null;
     }
 }

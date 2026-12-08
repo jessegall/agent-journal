@@ -109,6 +109,12 @@ trait ShareResolverScopes
      * Reads filters (ShareListSelection) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
+    public const Closure LIST_PAGE = self::scopeListPage(...);
+
+    /**
+     * Reads filters (ShareListSelection) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure FILTERED_BY = self::scopeFilteredBy(...);
 
     /**
@@ -300,6 +306,14 @@ trait ShareResolverScopes
     public static function scopeThroughGateway(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->throughGateway());
+    }
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeListPage(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, ShareListSelection $filters) => $query->listPage($filters), $input->filters);
     }
 
     /**

@@ -9,7 +9,6 @@ use App\Resolvers\Exceptions\ShareUnavailable;
 use App\Resolvers\Sharing\Scopes\ShareResolverScopes;
 use App\Sharing\Exceptions\ShareProposalUnavailable;
 use App\Sharing\Models\Share;
-use App\Sharing\Support\ShareListSelection;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
@@ -102,19 +101,6 @@ class ShareResolver extends ModelResolver
     public static function liveFor(RecordIdentity $root): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofRoot($root)->liveNow()->newestFirst());
-    }
-
-    /**
-     * One page of shares and proposals, newest first, narrowed by the owner's filters; one more row than the page holds is read so the caller knows whether another page follows.
-     *
-     * @return ScopedRecordSelection<Share>
-     */
-    public static function filteredNewestFirst(ShareListSelection $filters, int $records): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->newestFirst()
-            ->filteredBy($filters)
-            ->limit($records + 1));
     }
 
     /**

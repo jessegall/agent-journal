@@ -7,7 +7,7 @@ namespace App\Http\Middleware\Terminal;
 use App\Http\Handover\OneTimeCode;
 use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\Project;
-use App\Resolvers\Projects\ProjectResolver;
+use App\Resolvers\Projects\LinkedFolderProjectResolver;
 use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -59,7 +59,7 @@ final readonly class AuthenticateHostMachineFolder
         }
 
         $digest = $this->codes->digestOf($key);
-        $project = ProjectResolver::holdingLinkedFolderKey($digest)->optional()->resolve();
+        $project = LinkedFolderProjectResolver::withKeyDigest($digest)->resolve();
 
         return $project->map(static fn (Project $linked) => $linked->linkedFolder)->getOrElse(null);
     }

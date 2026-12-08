@@ -136,6 +136,17 @@ final class ShareInstallation extends JournalModel implements RootModel
         $query->whereNotNull('run_id')->where('run_lease_ends_at', '>', CarbonImmutable::now());
     }
 
+    /**
+     * The journal's sharing installation while a run holds an unexpired lease on it.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function liveRun(Builder $query): void
+    {
+        $query->named(self::NAME)->leasedNow();
+    }
+
     /** @phpstan-assert-if-true !=null $this->run_id */
     private function hasNewerInstallationRun(string $runId): bool
     {

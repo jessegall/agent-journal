@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Resolvers\Sharing\ShareInstallationResolver;
+use App\Resolvers\Sharing\LiveShareRunResolver;
 use Illuminate\Console\Command;
 use Illuminate\Container\Attributes\Config;
 
@@ -51,7 +51,9 @@ final class SharingHealthCommand extends Command
 
     private function reportSupervisorHealth(): int
     {
-        if (! ShareInstallationResolver::hasLiveRun()->resolve()) {
+        $hasLiveRun = LiveShareRunResolver::now()->resolve();
+
+        if (! $hasLiveRun) {
             $this->error('No sharing supervisor holds the gateways under a fresh run lease.');
 
             return self::FAILURE;

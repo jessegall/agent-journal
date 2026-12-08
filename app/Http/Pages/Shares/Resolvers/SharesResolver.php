@@ -9,7 +9,7 @@ use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Sharing\ShareListRequest;
 use App\Http\View\Sharing\ShareList;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
-use App\Resolvers\Sharing\ShareResolver;
+use App\Resolvers\Sharing\ShareListPageResolver;
 use App\Sharing\Data\ShareListItemData;
 use App\Sharing\Models\Share;
 use Illuminate\Container\Attributes\Scoped;
@@ -27,14 +27,13 @@ use Inertia\ScrollMetadata;
 #[Scoped]
 final class SharesResolver extends PageDataResolver implements ScrollPageResolver
 {
-    private const int ITEMS = 25;
-
     public function __construct(private readonly ShareListRequest $request) {}
 
     protected function resolveValue(): ShareList
     {
-        $found = ShareResolver::filteredNewestFirst($this->request->toData()->toFilters(), self::ITEMS)->many()->resolve()->values();
-        $items = $found->take(self::ITEMS);
+        $filters = $this->request->toData()->toFilters();
+        $found = ShareListPageResolver::filteredBy($filters)->resolve();
+        $items = $found->take(Share::LIST_PAGE_SIZE);
 
         $ids = $this->gatewayIds($items);
 
@@ -44,7 +43,7 @@ final class SharesResolver extends PageDataResolver implements ScrollPageResolve
 
         return ShareList::from([
             'items' => $items->map(fn (Share $share) => ShareListItemData::fromShare($share, $gatewayKeys))->all(),
-            'after' => $last instanceof Share && count($found) > self::ITEMS ? $last->id : null,
+            'after' => $last instanceof Share && count($found) > Share::LIST_PAGE_SIZE ? $last->id : null,
         ]);
     }
 

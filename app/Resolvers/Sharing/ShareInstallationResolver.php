@@ -74,22 +74,4 @@ class ShareInstallationResolver extends ModelResolver
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->named(ShareInstallation::NAME));
     }
-
-    /**
-     * Whether a sharing supervisor holds the gateways now: its lease was renewed within the last 90 seconds.
-     *
-     * @return ShareInstallationResolver<bool>
-     */
-    public static function hasLiveRun(): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readHasLiveRun($query));
-    }
-
-    /**
-     * @param  JournalBuilder<ShareInstallation>  $query
-     */
-    private static function readHasLiveRun(JournalBuilder $query): bool
-    {
-        return $query->named(ShareInstallation::NAME)->leasedNow()->exists();
-    }
 }

@@ -1,0 +1,13 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Projects\Dtos\Support;
+
+/**
+ * The linked folder a caller asks about, by the digest of its key.
+ */
+final readonly class FolderKeySelection
+{
+    public function __construct(public string $digest) {}
+}
