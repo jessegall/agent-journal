@@ -16,7 +16,7 @@ use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Every class each class names as the type of a property or parameter, or makes a static call on: what
- * ServicesTouchNoRecordsTest and SupportClassesReadNoRecordsTest read to find a class that reads through a resolver.
+ * ServicesTouchNoRecordsTest reads to find a service that reads through a resolver.
  *
  * @implements FileScan<array{class: string, line: int, type: string}>
  */
