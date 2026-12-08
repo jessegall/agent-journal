@@ -17,14 +17,13 @@ use App\Shell\Data\ExitBranch;
 use App\Shell\Exceptions\ReaderProofFailed;
 use App\Shell\Models\ShellRequest;
 use Illuminate\Support\Collection;
-use PhpOption\Option;
 
 /**
  * The journal's own proof of a draft reader: every run is a complete run of the request's actor, a permitted sample or
  * its own ordinary run of the command, replayed over its stored bytes, where the reader accounts for every record,
  * claims what the exit branch means and honours the empty policy. Every exit branch of the contract needs a run.
  */
-final readonly class ReaderProofCheck
+final readonly class ReaderProofValidator
 {
     public function __construct(
         private ReaderReplay $replays,
@@ -37,7 +36,7 @@ final readonly class ReaderProofCheck
      *
      * @throws ReaderProofFailed
      */
-    public function prove(
+    public function validate(
         ShellRequest $request,
         ReaderRevision $reader,
         VerificationContract $contract,
@@ -46,42 +45,23 @@ final readonly class ReaderProofCheck
         // A sample is a run of the request's actor: one an owner's permit allowed, or one of its own ordinary runs of
         // the command, which runs with no reader; the checks below hold either to the same proof.
         $actor = $request->actor();
-        $runs = self::ownRunsOf($actor, $runIds);
+        $runs = self::runsOfActor($actor, $runIds);
 
         return $this->proveSamples($request, $reader, $contract, $runIds, $runs);
     }
 
     /**
-     * The actor's own runs among the ids, by id; an id of no run or of another actor's run is left out.
+     * The actor's runs among the ids, by id; an id of no run or of another actor's run is left out.
      *
      * @param  list<string>  $runIds
      * @return Collection<string, ProcessRun>
      */
-    private static function ownRunsOf(ActorReference $actor, array $runIds): Collection
+    private static function runsOfActor(ActorReference $actor, array $runIds): Collection
     {
-        $runs = [];
+        $runs = ProcessRunResolver::collection($runIds)->acrossOwners()->ignoringMissing()->resolve();
+        $actorRuns = $runs->filter(static fn (ProcessRun $run) => $run->isOwnedBy($actor));
 
-        foreach ($runIds as $runId) {
-            $run = self::ownRunOf($actor, $runId);
-
-            if ($run->isDefined()) {
-                $runs[$runId] = $run->get();
-            }
-        }
-
-        return collect($runs);
-    }
-
-    /**
-     * The actor's run of the id; none when there is no such run or another actor's.
-     *
-     * @return Option<ProcessRun>
-     */
-    private static function ownRunOf(ActorReference $actor, string $runId): Option
-    {
-        $run = ProcessRunResolver::option($runId)->acrossOwners()->resolve();
-
-        return $run->filter(static fn (ProcessRun $found) => $found->isOwnedBy($actor));
+        return $actorRuns->keyBy('id');
     }
 
     private function sampleSegment(ShellRequest $request, ProcessRun $run): SegmentRun|null

@@ -8,7 +8,7 @@ use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Models\ReaderProof;
 use App\Processes\Models\ReaderRevision;
-use App\Processes\ReaderProofCheck;
+use App\Processes\ReaderProofValidator;
 use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\ActiveRuleSet;
 use App\Shell\Commands\ApproveProvenReader\ApproveProvenReaderCommand;
@@ -47,7 +47,7 @@ final readonly class ProveReaderHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private ReaderProofCheck $check,
+        private ReaderProofValidator $validator,
         private ActiveRuleSet $rules,
 
     ) {}
@@ -65,7 +65,7 @@ final readonly class ProveReaderHandler implements CommandHandler
 
         $reader = $request->getReaderRevision($command->readerRevisionId);
         $declaration = $this->declarationForProof($request, $reader);
-        $branches = $this->check->prove($request, $reader, $declaration->payload->contracts[0], $command->runIds);
+        $branches = $this->validator->validate($request, $reader, $declaration->payload->contracts[0], $command->runIds);
         $proof = $reader->createReaderProof($declaration, $branches, $command->actor());
 
         $request->prove();

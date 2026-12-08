@@ -156,6 +156,7 @@ final readonly class RecordRuleApprovalHandler implements CommandHandler
         $matching = $found->filter(
             fn (ReaderProof $candidate) => $this->provesSameDeclaration($candidate, $declaration),
         );
+
         $mismatch = ApprovalRefused::proofMismatch($readers[0]->proofId);
         $proof = $matching->getOrThrow($mismatch);
 
@@ -227,9 +228,11 @@ final readonly class RecordRuleApprovalHandler implements CommandHandler
         $payload = $declaration->payload;
         $project = $proposal->project;
         $existing = $project->classificationOf($payload);
+
         $classification = $existing->getOrCall(
             fn (): ClassificationRule => $project->createClassificationRule($payload),
         );
+
         $classification->assertExpectedRevision($approval->expectedActiveRevision);
 
         return $classification;

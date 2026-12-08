@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\RegisterTerminalSession;
 
+use App\Accounts\Commands\OpenTerminalAccount\OpenTerminalAccountCommand;
 use App\Accounts\Models\Account;
 use App\Actors\ActorReference;
 use App\Actors\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;

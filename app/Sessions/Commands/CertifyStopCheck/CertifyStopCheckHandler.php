@@ -26,10 +26,12 @@ final readonly class CertifyStopCheckHandler implements CommandHandler
 
     public function handle(CertifyStopCheckCommand $command): void
     {
+        $stopId = $command->stopId;
+
         $session = $this->session->resolve();
 
-        $missing = StopCheckMissing::for($command->stopId);
-        $stopCheck = $session->stopCheckOf($command->stopId)->getOrThrow($missing);
+        $missing = StopCheckMissing::for($stopId);
+        $stopCheck = $session->stopCheckOf($stopId)->getOrThrow($missing);
 
         $stopCheck->certify();
     }

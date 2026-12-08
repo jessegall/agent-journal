@@ -86124,10 +86124,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "9eecd8023db9b3b8a9d185e1f9aa9dbaa84282fa",
-        "old_path": "app/Processes/ReaderProofCheck.php",
-        "old_class": "App\\Processes\\ReaderProofCheck",
-        "final_path": "app/Processes/ReaderProofCheck.php",
-        "final_class": "App\\Processes\\ReaderProofCheck",
+        "old_path": "app/Processes/ReaderProofValidator.php",
+        "old_class": "App\\Processes\\ReaderProofValidator",
+        "final_path": "app/Processes/ReaderProofValidator.php",
+        "final_class": "App\\Processes\\ReaderProofValidator",
         "status": "stay",
         "kind": "class",
         "generator": {
