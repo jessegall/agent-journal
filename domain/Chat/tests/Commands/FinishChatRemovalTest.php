@@ -64,7 +64,7 @@ final class FinishChatRemovalTest extends TestCase
     {
         $uploadId = $this->journal->actAs('Owner')->run(new StoreUploadCommand($this->incomingFile()))->get()->id;
         $message = $this->journal->postMessage('Owner', $chat, 'See the notes.');
-        $this->journal->actAs('Owner')->run(new AttachUploadsCommand($message->id, [$uploadId]));
+        $this->journal->actAs('Owner')->run(new AttachUploadsCommand($message->inbox_id, $message->id, [$uploadId]));
 
         return Upload::query()->acrossActors()->findOrFail($uploadId);
     }

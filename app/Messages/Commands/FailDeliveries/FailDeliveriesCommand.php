@@ -19,5 +19,5 @@ use App\Messages\MessageCommand;
 #[CommandEntryAttribute(CommandEntry::DriverWorker)]
 final readonly class FailDeliveriesCommand extends MessageCommand
 {
-    public function __construct(public string $agentId, public string $turnId) {}
+    public function __construct(public string $sessionId, public string $turnId) {}
 }

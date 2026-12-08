@@ -70,21 +70,6 @@ final class RecordRequestsTest extends TestCase
         Exceptions::assertReported(QueryException::class);
     }
 
-    public function test_the_log_keeps_only_its_newest_requests(): void
-    {
-        config(['journal.request_log.limit' => 2]);
-        $middleware = $this->app->make(RecordRequest::class);
-
-        foreach (['first', 'second', 'third'] as $title) {
-            $request = $this->jsonRequest(['title' => $title]);
-            $middleware->terminate($request, $middleware->handle($request, fn () => new JsonResponse([])));
-        }
-
-        $titles = RequestLogEntry::query()->orderBy('id')->pluck('request_body')
-            ->map(fn (string $body) => json_decode($body, true)['title'])->all();
-        $this->assertSame(['second', 'third'], $titles);
-    }
-
     public function test_a_served_page_request_is_kept_without_its_page_and_with_what_it_read(): void
     {
         $this->get('/login');

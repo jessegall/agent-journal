@@ -10,8 +10,8 @@ use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * A handler never yields a command that another of its yielded commands already runs further down: a
- * handler that retires an agent does not also remove it from its inboxes, since retiring does that.
+ * A handler never yields a command another of its yields already runs, such as removing an agent from its inboxes
+ * beside retiring it. A command yielded per record in a loop, and an Open command that finds or makes, do not count.
  */
 #[TimeLimit(seconds: 30, reason: 'It parses every PHP file of app and the domains.')]
 final class YieldedCommandOverlapTest extends TestCase
@@ -24,7 +24,9 @@ final class YieldedCommandOverlapTest extends TestCase
     {
         $found = self::faultsIn([base_path(self::FIXTURES)], [app_path(), ...DomainFileReader::domainCode()]);
 
-        $this->assertSame(['RetireAndRemoveHandler yields RemoveInboxMembersCommand, which RetireAgentCommand runs'], array_map(self::shortOf(...), $found));
+        $expected = ['RetireAndRemoveHandler yields RemoveInboxMembersCommand, which RetireAgentCommand runs'];
+
+        $this->assertSame($expected, array_map(self::shortOf(...), $found));
     }
 
     public function test_no_handler_yields_what_another_of_its_yields_runs(): void
@@ -45,10 +47,11 @@ final class YieldedCommandOverlapTest extends TestCase
         $faults = [];
 
         foreach (self::handlersIn($handlerFolders) as $handler) {
-            foreach ($handler['yields'] as $first) {
+            foreach (array_diff($handler['yields'], $handler['looped']) as $first) {
                 $reached = self::reachedFrom($first, $runs);
+                $repeated = array_filter(array_intersect($handler['yields'], $reached), self::repeatsWork(...));
 
-                foreach (array_intersect($handler['yields'], $reached) as $second) {
+                foreach ($repeated as $second) {
                     $faults[] = "{$handler['handler']} yields {$second}, which {$first} runs";
                 }
             }
@@ -101,11 +104,19 @@ final class YieldedCommandOverlapTest extends TestCase
 
     /**
      * @param  list<string>  $folders
-     * @return list<array{handler: string, line: int, command: string, yields: list<string>}>
+     * @return list<array{handler: string, line: int, command: string, yields: list<string>, looped: list<string>}>
      */
     private static function handlersIn(array $folders): array
     {
         return array_merge(...array_values(ScanCache::findingsInFolders(new HandlerYieldScan(), $folders)));
+    }
+
+    /**
+     * Whether running the command twice repeats work: an Open command finds what is there or makes it.
+     */
+    private static function repeatsWork(string $command): bool
+    {
+        return ! str_starts_with(class_basename($command), 'Open');
     }
 
     /**

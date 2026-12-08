@@ -15,7 +15,8 @@ final readonly class PruneModelsHandler implements CommandHandler
 {
     public function handle(PruneModelsCommand $command): void
     {
-        $models = array_map(self::modelOf(...), array_unique(Relation::morphMap()));
+        $classes = array_unique(Relation::morphMap());
+        $models = array_map(self::modelOf(...), $classes);
 
         foreach (array_filter($models, static fn (object $model): bool => $model instanceof Prunable) as $model) {
             $model->pruneAll();

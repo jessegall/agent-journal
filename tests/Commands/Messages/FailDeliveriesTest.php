@@ -46,7 +46,7 @@ final class FailDeliveriesTest extends TestCase
         $this->journal->runAtTrustedEntry(
             CommandEntry::DriverWorker,
             'failed session run',
-            new FailDeliveriesCommand($planner->id, $turn->id),
+            new FailDeliveriesCommand($session->id, $turn->id),
         );
 
         $this->assertSame(StartRefusalType::ContainerUnavailable->explanation(), $waiting->refresh()->delivery_failure);

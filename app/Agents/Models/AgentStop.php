@@ -9,6 +9,8 @@ use App\Agents\Resources\AgentStopResource;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
+use App\Sessions\Concerns\BelongsToSession;
+use App\Sessions\Contracts\SessionRecord;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -24,13 +26,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read Agent $agent
+ * @property-read AgentSession $session
  * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
  */
 #[Table('agent_stops')]
-final class AgentStop extends JournalModel
+final class AgentStop extends JournalModel implements SessionRecord
 {
+    use BelongsToSession;
     use Linkable;
 
     // ----------[ Constructors ]----------

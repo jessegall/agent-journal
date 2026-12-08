@@ -19,6 +19,7 @@ final readonly class AttachUploadsCommand extends MessageCommand
      * @param  list<string>  $uploadIds
      */
     public function __construct(
+        public string $inboxId,
         public string $messageId,
         public array $uploadIds,
     ) {}

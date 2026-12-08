@@ -11,11 +11,11 @@ use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
 use App\Http\Navigation\Support\RecordMenuLoader;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Models\Message;
+use App\Records\Exceptions\RecordUnavailable;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Support\Menus\ChatMenuSubjectResolver;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Domain\Chat\Tests\TestCase;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 
@@ -50,7 +50,7 @@ final class ChatMenuSubjectResolverTest extends TestCase
     {
         $this->journal->owner();
 
-        $this->assertThrows(fn () => $this->read('01jzzzzzzzzzzzzzzzzzzzzzzz'), NotFoundHttpException::class);
+        $this->assertThrows(fn () => $this->read('01jzzzzzzzzzzzzzzzzzzzzzzz'), RecordUnavailable::class);
     }
 
     private function read(string $messageId): RecordMenuReplyData

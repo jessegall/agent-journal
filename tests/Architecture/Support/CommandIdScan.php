@@ -10,6 +10,7 @@ use App\Support\Resolver\Contracts\SourcedScope;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Model;
 use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Name;
 use PhpParser\Node\Param;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
@@ -36,7 +37,7 @@ final readonly class CommandIdScan implements FileScan
 
     public function key(): string
     {
-        return 'command-ids-2';
+        return 'command-ids-3';
     }
 
     /**
@@ -125,7 +126,8 @@ final readonly class CommandIdScan implements FileScan
     }
 
     /**
-     * The names of the constructor's promoted properties that hold an id or a list of ids.
+     * The names of the constructor's promoted properties that hold an id or a list of ids; a stack target names the
+     * stack of one session, so it gives sessionId.
      *
      * @return list<string>
      */
@@ -140,8 +142,19 @@ final readonly class CommandIdScan implements FileScan
             if ($isId) {
                 $ids[] = $name;
             }
+
+            if (self::isStackTarget($parameter)) {
+                $ids[] = 'sessionId';
+            }
         }
 
         return $ids;
+    }
+
+    private static function isStackTarget(Param $parameter): bool
+    {
+        return $parameter->flags !== 0
+            && $parameter->type instanceof Name
+            && $parameter->type->getLast() === 'StackTarget';
     }
 }

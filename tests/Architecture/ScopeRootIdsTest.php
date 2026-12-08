@@ -29,7 +29,9 @@ final class ScopeRootIdsTest extends TestCase
     {
         $found = self::faultsIn([base_path(self::FIXTURES)], [app_path(), ...DomainFileReader::domainCode()]);
 
-        $this->assertSame(['MessageHoldingScope: messageId'], array_map(self::shortOf(...), $found));
+        $expected = ['MessageHoldingScope: messageId'];
+
+        $this->assertSame($expected, array_map(self::shortOf(...), $found));
     }
 
     public function test_no_scope_reads_the_id_of_a_child(): void

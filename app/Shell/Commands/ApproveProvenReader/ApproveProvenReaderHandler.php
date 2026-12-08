@@ -36,7 +36,7 @@ final readonly class ApproveProvenReaderHandler implements CommandHandler
         #[Lock, Scoped(RuleProposalResolver::OF_SHELL_REQUEST)]
         private RuleProposalResolver $proposal,
 
-        #[Bind('readerId'), Scoped(ReaderRevisionResolver::OF_SHELL_REQUEST)]
+        #[Bind('readerRevisionId'), Scoped(ReaderRevisionResolver::OF_SHELL_REQUEST)]
         private ReaderRevisionResolver $revision,
 
     ) {}

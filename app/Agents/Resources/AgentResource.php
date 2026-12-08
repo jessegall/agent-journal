@@ -18,7 +18,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * An agent as it is sent out: the one value the model gives through asResource().
  */
 #[TypeScript]
-final class AgentResource extends Resource
+class AgentResource extends Resource
 {
     use IncludesRecordMetadata;
 

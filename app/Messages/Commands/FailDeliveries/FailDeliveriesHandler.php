@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Messages\Commands\FailDeliveries;
 
-use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
-use App\Resolvers\Agents\AgentResolver;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Enums\StartRefusalType;
 use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use Carbon\CarbonImmutable;
 
@@ -18,14 +19,14 @@ use Carbon\CarbonImmutable;
 final readonly class FailDeliveriesHandler implements CommandHandler
 {
     /**
-     * @param  AgentResolver<Agent>  $agent
+     * @param  AgentSessionResolver<AgentSession>  $session
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
-        private AgentResolver $agent,
+        #[Bind, Lock, Load('agent')]
+        private AgentSessionResolver $session,
 
     ) {}
 
@@ -34,9 +35,9 @@ final readonly class FailDeliveriesHandler implements CommandHandler
         $reason = StartRefusalType::ContainerUnavailable->explanation();
         $at = CarbonImmutable::now();
 
-        $agent = $this->agent->resolve();
+        $session = $this->session->resolve();
 
-        foreach ($agent->messagesAwaitingDeliveryIn($command->turnId) as $message) {
+        foreach ($session->agent->messagesAwaitingDeliveryIn($command->turnId) as $message) {
             $message->failDelivery($reason, $at);
         }
     }

@@ -43,7 +43,7 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
         $message = yield from Child::result(new SendMessageCommand($command->inboxId, $command->body, $command->targetMessageNumber));
 
         if ($this->hasUploadIds($uploadIds)) {
-            yield new AttachUploadsCommand($message->id, $uploadIds);
+            yield new AttachUploadsCommand($command->inboxId, $message->id, $uploadIds);
         }
 
         if ($admit !== null) {

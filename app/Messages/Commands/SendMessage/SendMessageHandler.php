@@ -134,7 +134,7 @@ final readonly class SendMessageHandler implements CommandHandler
 
         foreach ($recipients as $agent) {
             if (self::needsAttention($sender, $agent, $running)) {
-                yield new RequestMessageAttentionCommand(agent: $agent, messageId: $messageId)->afterCommit();
+                yield new RequestMessageAttentionCommand(agent: $agent, inboxId: $inbox->id, messageId: $messageId)->afterCommit();
             }
         }
     }

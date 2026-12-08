@@ -104,28 +104,6 @@ final class MessagePin extends JournalModel implements RootModel
     // ----------[ Scopes ]----------
 
     /**
-     * The pins of the inbox's message.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function ofMessage(Builder $query, string $inboxId, string $messageId): void
-    {
-        $query->inChat($inboxId)->where('message_id', $messageId);
-    }
-
-    /**
-     * The pins of the message, in whichever inbox it is.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function ofMessageId(Builder $query, string $messageId): void
-    {
-        $query->where('message_id', $messageId);
-    }
-
-    /**
      * The rows by pinned at descending, then id descending.
      *
      * @param  Builder<self>  $query

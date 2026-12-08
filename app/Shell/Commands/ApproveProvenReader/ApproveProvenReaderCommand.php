@@ -20,7 +20,7 @@ final readonly class ApproveProvenReaderCommand extends ShellCommand
 {
     public function __construct(
         public string $requestId,
-        public string $readerId,
+        public string $readerRevisionId,
         public string $proofId,
         public OwnerApproval $approval,
     ) {}

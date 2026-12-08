@@ -48,7 +48,7 @@ final readonly class FailTurnHandler implements CommandHandler
 
         $turn = $reserved->get();
 
-        yield new FailDeliveriesCommand($session->agent_id, $turn->id);
+        yield new FailDeliveriesCommand($session->id, $turn->id);
 
         $turn->fail();
 

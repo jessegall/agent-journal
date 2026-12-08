@@ -44,20 +44,21 @@ final readonly class StopIdleScriptEditorHandler implements CommandHandler
      */
     public function handle(StopIdleScriptEditorCommand $command): Generator
     {
-        $agent = $this->editor->resolve();
+        $editor = $this->editor->resolve();
 
         $now = $this->clock->now();
-        $binding = $agent->currentScriptEditorBinding;
+        $binding = $editor->currentScriptEditorBinding;
+        $editorId = $editor->id;
 
         if ($this->hasNoDueEditorBinding($binding, $command, $now)) {
             return;
         }
 
-        if ($agent->hasRunningAgentSessions()) {
-            yield new StopAgentCommand($agent->id);
+        if ($editor->hasRunningAgentSessions()) {
+            yield new StopAgentCommand($editorId);
         }
 
-        yield new StopScriptEditorBindingCommand($agent->id, $binding->id);
+        yield new StopScriptEditorBindingCommand($editorId, $binding->id);
     }
 
     /** @phpstan-assert-if-false =\Domain\Scripts\Models\ScriptEditorBinding $binding */

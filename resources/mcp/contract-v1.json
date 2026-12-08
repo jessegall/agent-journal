@@ -727,6 +727,10 @@
                             "maxLength": 32,
                             "type": "string"
                         },
+                        "inbox_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
                         "message_id": {
                             "maxLength": 26,
                             "type": "string"
@@ -737,6 +741,7 @@
                         }
                     },
                     "required": [
+                        "inbox_id",
                         "message_id",
                         "emoji",
                         "request_key"
@@ -779,6 +784,10 @@
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
+                        "inbox_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
                         "message_id": {
                             "maxLength": 26,
                             "type": "string"
@@ -789,6 +798,7 @@
                         }
                     },
                     "required": [
+                        "inbox_id",
                         "message_id",
                         "request_key"
                     ],
@@ -820,6 +830,10 @@
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
+                        "inbox_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
                         "message_id": {
                             "maxLength": 26,
                             "type": "string"
@@ -830,6 +844,7 @@
                         }
                     },
                     "required": [
+                        "inbox_id",
                         "message_id",
                         "request_key"
                     ],
@@ -2851,12 +2866,17 @@
                             "maxLength": 128,
                             "type": "string"
                         },
+                        "task_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
                         "wait_id": {
                             "maxLength": 26,
                             "type": "string"
                         }
                     },
                     "required": [
+                        "task_id",
                         "wait_id",
                         "request_key"
                     ],
@@ -4150,6 +4170,10 @@
                             "maxLength": 32,
                             "type": "string"
                         },
+                        "inbox_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
                         "message_id": {
                             "maxLength": 26,
                             "type": "string"
@@ -4160,6 +4184,7 @@
                         }
                     },
                     "required": [
+                        "inbox_id",
                         "message_id",
                         "emoji",
                         "request_key"
@@ -4202,6 +4227,10 @@
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
+                        "inbox_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
                         "message_id": {
                             "maxLength": 26,
                             "type": "string"
@@ -4212,6 +4241,7 @@
                         }
                     },
                     "required": [
+                        "inbox_id",
                         "message_id",
                         "request_key"
                     ],
@@ -4243,6 +4273,10 @@
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
+                        "inbox_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
                         "message_id": {
                             "maxLength": 26,
                             "type": "string"
@@ -4253,6 +4287,7 @@
                         }
                     },
                     "required": [
+                        "inbox_id",
                         "message_id",
                         "request_key"
                     ],
@@ -6274,12 +6309,17 @@
                             "maxLength": 128,
                             "type": "string"
                         },
+                        "task_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
                         "wait_id": {
                             "maxLength": 26,
                             "type": "string"
                         }
                     },
                     "required": [
+                        "task_id",
                         "wait_id",
                         "request_key"
                     ],
@@ -7820,6 +7860,10 @@
                             "maxLength": 32,
                             "type": "string"
                         },
+                        "inbox_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
                         "message_id": {
                             "maxLength": 26,
                             "type": "string"
@@ -7830,6 +7874,7 @@
                         }
                     },
                     "required": [
+                        "inbox_id",
                         "message_id",
                         "emoji",
                         "request_key"
@@ -7872,6 +7917,10 @@
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
+                        "inbox_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
                         "message_id": {
                             "maxLength": 26,
                             "type": "string"
@@ -7882,6 +7931,7 @@
                         }
                     },
                     "required": [
+                        "inbox_id",
                         "message_id",
                         "request_key"
                     ],
@@ -7913,6 +7963,10 @@
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
+                        "inbox_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
                         "message_id": {
                             "maxLength": 26,
                             "type": "string"
@@ -7923,6 +7977,7 @@
                         }
                     },
                     "required": [
+                        "inbox_id",
                         "message_id",
                         "request_key"
                     ],
@@ -9944,12 +9999,17 @@
                             "maxLength": 128,
                             "type": "string"
                         },
+                        "task_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
                         "wait_id": {
                             "maxLength": 26,
                             "type": "string"
                         }
                     },
                     "required": [
+                        "task_id",
                         "wait_id",
                         "request_key"
                     ],

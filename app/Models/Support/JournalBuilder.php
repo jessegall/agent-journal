@@ -10,6 +10,7 @@ use App\Support\IdListPage;
 use App\Support\Resolver\Enums\ReadLock;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use PhpOption\None;
@@ -283,7 +284,9 @@ class JournalBuilder extends Builder
             return;
         }
 
-        if (self::isModelSaveOrDelete()) {
+        $isCheckedElsewhere = self::isModelSaveOrDelete() || self::isPruning();
+
+        if ($isCheckedElsewhere) {
             return;
         }
 
@@ -301,10 +304,47 @@ class JournalBuilder extends Builder
      */
     private static function isModelSaveOrDelete(): bool
     {
-        $caller = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 4)[3] ?? [];
-        $function = $caller['function'] ?? '';
+        return self::writer()->filter(self::isModelWrite(...))->isDefined();
+    }
 
-        return ($caller['class'] ?? '') === Model::class && in_array($function, self::MODEL_WRITES, true);
+    /**
+     * Whether Laravel's mass pruning asked for the delete: rows past their keeping time belong to no parent's change.
+     */
+    private static function isPruning(): bool
+    {
+        return self::writer()->filter(self::isMassPruning(...))->isDefined();
+    }
+
+    /**
+     * The call that asked the builder for its write: the frame above the write method.
+     *
+     * @return Option<array{class?: class-string, function: string}>
+     */
+    private static function writer(): Option
+    {
+        $frames = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 5);
+
+        return Option::fromArraysValue($frames, 4);
+    }
+
+    /**
+     * @param  array{class?: class-string, function: string}  $frame
+     */
+    private static function isModelWrite(array $frame): bool
+    {
+        return isset($frame['class'])
+            && $frame['class'] === Model::class
+            && in_array($frame['function'], self::MODEL_WRITES, true);
+    }
+
+    /**
+     * @param  array{class?: class-string, function: string}  $frame
+     */
+    private static function isMassPruning(array $frame): bool
+    {
+        return isset($frame['class'])
+            && $frame['function'] === 'pruneAll'
+            && in_array(MassPrunable::class, class_uses_recursive($frame['class']), true);
     }
 
     private static function rememberLock(Model $model, ReadLock $lock): void

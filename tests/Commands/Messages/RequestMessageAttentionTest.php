@@ -31,7 +31,11 @@ final class RequestMessageAttentionTest extends TestCase
 
         $id = $this->journal->actAs('Writer')->run(new SendMessageCommand($inbox->id, 'Build it.'))->get()->id;
         $this->journal->asSystem(
-            new RequestMessageAttentionCommand(agent: $this->journal->actorCalled('Planner'), messageId: $id),
+            new RequestMessageAttentionCommand(
+                agent: $this->journal->actorCalled('Planner'),
+                inboxId: $inbox->id,
+                messageId: $id,
+            ),
         );
 
         $states = $this->app->make(StateBuilder::class);

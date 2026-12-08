@@ -4,16 +4,20 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Records;
 
+use App\Http\Middleware\Support\RecordRequest;
+use App\Http\Models\RequestLogEntry;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
 use App\Projects\Models\ProjectExportAttempt;
 use App\Records\Commands\PruneModels\PruneModelsCommand;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
  * Every pruned model loses the records its prunable() query names: an expired request to add a folder goes, its digest
- * with it, and a live one stays.
+ * with it, and a live one stays; the request log keeps only its newest requests.
  */
 #[TestsCommand(PruneModelsCommand::class)]
 final class PruneModelsTest extends TestCase
@@ -41,5 +45,35 @@ final class PruneModelsTest extends TestCase
         $this->journal->asSystem(new PruneModelsCommand());
 
         $this->assertSame([$liveId], ProjectExportAttempt::query()->acrossActors()->pluck('id')->all());
+    }
+
+    public function test_the_request_log_keeps_only_its_newest_requests(): void
+    {
+        config(['journal.request_log.limit' => 2]);
+        $middleware = $this->app->make(RecordRequest::class);
+
+        foreach (['first', 'second', 'third'] as $title) {
+            $request = $this->jsonRequest(['title' => $title]);
+            $middleware->terminate($request, $middleware->handle($request, fn () => new JsonResponse([])));
+        }
+
+        $this->journal->asSystem(new PruneModelsCommand());
+
+        $bodies = RequestLogEntry::query()->orderBy('id')->pluck('request_body');
+        $titles = $bodies->map(fn (string $body) => json_decode($body, true)['title'])->all();
+        $this->assertSame(['second', 'third'], $titles);
+    }
+
+    /**
+     * @param  array<string, string>  $fields
+     */
+    private function jsonRequest(array $fields): Request
+    {
+        $body = (string) json_encode($fields);
+
+        return Request::create('/agent/plans', 'POST', server: [
+            'CONTENT_TYPE' => 'application/json',
+            'HTTP_AUTHORIZATION' => 'Bearer secret-1',
+        ], content: $body);
     }
 }

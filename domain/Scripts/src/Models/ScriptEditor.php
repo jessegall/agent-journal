@@ -6,8 +6,10 @@ namespace Domain\Scripts\Models;
 
 use App\Agents\Models\Agent;
 use App\Models\Support\Concerns\IsReadOnly;
+use App\Models\Support\Contracts\RootModel;
 use Carbon\CarbonImmutable;
 use Domain\Scripts\Models\Concerns\Api\ScriptEditorRelationApi;
+use Domain\Scripts\Resources\ScriptEditorResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -22,7 +24,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  *
  * @mixin \Eloquent
  */
-final class ScriptEditor extends Agent
+final class ScriptEditor extends Agent implements RootModel
 {
     use IsReadOnly;
     use ScriptEditorRelationApi;
@@ -47,6 +49,14 @@ final class ScriptEditor extends Agent
     public function getForeignKey(): string
     {
         return 'agent_id';
+    }
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ScriptEditorResource
+    {
+        return ScriptEditorResource::from($this);
     }
 
     // ----------[ Relations ]----------

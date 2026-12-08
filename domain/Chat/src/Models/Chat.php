@@ -143,7 +143,9 @@ final class Chat extends Inbox implements RootModel
      */
     public function pinOf(ActorReference $owner, string $messageId): Option
     {
-        return Option::fromValue($this->pins()->ownedBy($owner)->ofMessageId($messageId)->first());
+        $pins = $this->pins()->ownedBy($owner)->get();
+
+        return Option::fromValue($pins->firstWhere('message_id', $messageId));
     }
 
     /**
