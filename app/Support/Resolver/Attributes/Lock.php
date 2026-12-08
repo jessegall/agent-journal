@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Support\Resolver\Attributes;
 
 use App\Support\Reflection\DeclaredType;
+use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
+use App\Support\Resolver\Contracts\Resolver;
 use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\Exceptions\ResolverInjectionRefused;
 use App\Support\Resolver\ModelResolver;
@@ -19,9 +21,12 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Reads a resolver parameter's records under a lock until the transaction ends. On a handler class it names the
- * resolver of the record its command names, locked before the handler runs: #[Lock(InboxResolver::class)] reads inboxId.
+ * resolver of the record its command names, locked before the handler runs: #[Lock(InboxResolver::class)] reads
+ * inboxId.
  */
-#[Attribute(Attribute::TARGET_PARAMETER | Attribute::TARGET_PROPERTY | Attribute::TARGET_CLASS | Attribute::IS_REPEATABLE)]
+#[Attribute(
+    Attribute::TARGET_PARAMETER | Attribute::TARGET_PROPERTY | Attribute::TARGET_CLASS | Attribute::IS_REPEATABLE,
+)]
 final readonly class Lock implements ContextualAttribute
 {
     /**
@@ -99,13 +104,29 @@ final readonly class Lock implements ContextualAttribute
     }
 
     /**
-     * The container's way in: the target resolver the marked parameter is typed as, reading under this lock.
+     * The container's way in: the target resolver the marked parameter is typed as, reading under this lock; the
+     * whole reader when the parameter carries other resolver attributes too.
+     *
+     * @return Resolver<mixed>
+     */
+    public static function forParameter(self $attribute, Container $container, object $parameter): Resolver
+    {
+        $reflected = Reflector::containerParameter($parameter);
+
+        if (ResolverFactory::hasReaderAttributes($reflected)) {
+            return ResolverFactory::forParameter($parameter);
+        }
+
+        return $attribute->injectedTargetOf($reflected);
+    }
+
+    /**
+     * The target resolver the parameter is typed as, reading under this lock.
      *
      * @return ModelResolver<mixed, Model>
      */
-    public static function forParameter(self $attribute, Container $container, object $parameter): ModelResolver
+    private function injectedTargetOf(ReflectedParameter $reflected): ModelResolver
     {
-        $reflected = Reflector::containerParameter($parameter);
         $refusal = ResolverInjectionRefused::untypedParameter($reflected->name());
         $type = $reflected->type()->getOrThrow($refusal);
 
@@ -117,7 +138,7 @@ final readonly class Lock implements ContextualAttribute
          * @var class-string<ModelResolver<mixed, Model>> $target isTargetResolver has just checked it
          */
         $target = $type->name();
-        $options = ModelResolverConfiguration::lockedAs($attribute->readLock());
+        $options = ModelResolverConfiguration::lockedAs($this->readLock());
 
         return $target::injected($options);
     }

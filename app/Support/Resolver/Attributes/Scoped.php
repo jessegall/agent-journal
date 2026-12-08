@@ -10,6 +10,7 @@ use App\Support\Resolver\Exceptions\ResolverInjectionRefused;
 use App\Support\Resolver\GeneratedScope;
 use App\Support\Resolver\ScopedArgumentList;
 use Attribute;
+use Illuminate\Contracts\Container\ContextualAttribute;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -17,7 +18,7 @@ use Illuminate\Database\Eloquent\Model;
  * models or an interface); on a parameter it adds scopes to the class's, or with reset: true replaces them.
  */
 #[Attribute(Attribute::TARGET_CLASS | Attribute::TARGET_PARAMETER | Attribute::IS_REPEATABLE)]
-final readonly class Scoped
+final readonly class Scoped implements ContextualAttribute
 {
     /**
      * Whether a parameter reads without the scopes its class declares.

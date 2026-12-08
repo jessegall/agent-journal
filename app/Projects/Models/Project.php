@@ -120,6 +120,11 @@ final class Project extends JournalModel implements RootModel
     private const string PROJECTS_FOLDER = '/projects';
 
     /**
+     * The most projects linked from other machines that one read lists.
+     */
+    public const int LINKED_FOLDER_LIMIT = 100;
+
+    /**
      * The folder names under /projects no project takes: where a start with no project works.
      */
     private const array RESERVED_FOLDER_NAMES = ['scratch'];
@@ -319,14 +324,14 @@ final class Project extends JournalModel implements RootModel
     }
 
     /**
-     * The projects linked from a folder on another machine.
+     * The projects linked from a folder on another machine, newest first, at most the linked folder limit.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function havingLinkedFolder(Builder $query): void
     {
-        $query->has('linkedFolder')->latest();
+        $query->has('linkedFolder')->latest()->limit(self::LINKED_FOLDER_LIMIT);
     }
 
     /**

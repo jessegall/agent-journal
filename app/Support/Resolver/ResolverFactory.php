@@ -9,6 +9,8 @@ use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
@@ -19,6 +21,7 @@ use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\Delegates\PaginatorResolver;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
+use App\Support\Resolver\Exceptions\ResolverInjectionRefused;
 use App\Support\Resolver\Exceptions\ScopeRefused;
 use App\Support\Resolver\Scopes\ScopeSourceValidator;
 use App\Support\Resolver\Scopes\ScopeTargetValidator;
@@ -98,6 +101,33 @@ final class ResolverFactory
     }
 
     /**
+     * The container's way in for a resolver parameter of a class it builds itself: the reader its attributes and its
+     * class's scopes mark, in an empty entry, so a scope that reads a value of the entry is refused.
+     *
+     * @return Resolver<mixed>
+     */
+    public static function forParameter(object $parameter): Resolver
+    {
+        $reflected = Reflector::containerParameter($parameter);
+        $refusal = ResolverInjectionRefused::untypedParameter($reflected->name());
+        $class = $reflected->declaringClassName()->getOrThrow($refusal);
+        $scopes = ClassScopeDeclaration::of(Reflector::of($class));
+        $reader = self::readerOf($reflected, $scopes, ResolverContext::of([]));
+
+        return $reader->getOrThrow($refusal);
+    }
+
+    /**
+     * Whether the parameter carries a resolver attribute beside its lock, so its reader is built whole.
+     */
+    public static function hasReaderAttributes(ReflectedParameter $parameter): bool
+    {
+        $marks = [Resolve::class, Scoped::class, Bind::class, Load::class];
+
+        return array_any($marks, static fn (string $mark) => $parameter->attributesImplementing($mark)->count() > 0);
+    }
+
+    /**
      * The model of the first resolver parameter that must find one record and finds none, asked without reading it;
      * none when each finds its record.
      *
@@ -109,7 +139,9 @@ final class ResolverFactory
     {
         $constructor = Reflector::of($class)->constructor();
 
-        foreach ($constructor->map(static fn (ReflectedMethod $made) => $made->parameters())->getOrElse([]) as $parameter) {
+        $parameters = $constructor->map(static fn (ReflectedMethod $made) => $made->parameters())->getOrElse([]);
+
+        foreach ($parameters as $parameter) {
             $reader = $readers[$parameter->name()] ?? null;
             $isOneRecord = self::delegateNamedBy($parameter) === ModelResolver::ONE;
 
@@ -133,7 +165,9 @@ final class ResolverFactory
     {
         $constructor = Reflector::of($class)->constructor();
 
-        foreach ($constructor->map(static fn (ReflectedMethod $made) => $made->parameters())->getOrElse([]) as $parameter) {
+        $parameters = $constructor->map(static fn (ReflectedMethod $made) => $made->parameters())->getOrElse([]);
+
+        foreach ($parameters as $parameter) {
             $target = self::readerTargetOf($parameter);
             $readsOne = self::delegateNamedBy($parameter) === ModelResolver::ONE;
 
@@ -249,8 +283,11 @@ final class ResolverFactory
      *
      * @return array<string, Resolver<mixed>>
      */
-    private static function readersOf(ReflectedMethod $constructor, ClassScopeDeclaration $scopes, ResolverContext $context): array
-    {
+    private static function readersOf(
+        ReflectedMethod $constructor,
+        ClassScopeDeclaration $scopes,
+        ResolverContext $context,
+    ): array {
         $readers = [];
 
         foreach ($constructor->parameters() as $parameter) {
@@ -310,7 +347,8 @@ final class ResolverFactory
 
     /**
      * The readers of a method's parameters after its first, by parameter name, inside the scopes its class declares and
-     * those parameters declare, with the values of the running entry: what a state's event method takes after its event.
+     * those parameters declare, with the values of the running entry: what a state's event method takes after its
+     * event.
      *
      * @param  class-string  $class
      * @return array<string, Resolver<mixed>>
@@ -450,7 +488,9 @@ final class ResolverFactory
         }
     }
 
-    /** @param array<string, class-string> $entries */
+    /**
+     * @param  array<string, class-string>  $entries
+     */
     private static function checkParameterScopes(
         ReflectedParameter $parameter,
         ClassScopeDeclaration $scopes,
@@ -469,8 +509,11 @@ final class ResolverFactory
      * @param  list<ReflectedParameter>  $parameters
      * @return array<string, Resolver<mixed>>
      */
-    private static function parameterReaders(array $parameters, ClassScopeDeclaration $scopes, ResolverContext $context): array
-    {
+    private static function parameterReaders(
+        array $parameters,
+        ClassScopeDeclaration $scopes,
+        ResolverContext $context,
+    ): array {
         $readers = [];
 
         foreach ($parameters as $parameter) {
@@ -501,13 +544,17 @@ final class ResolverFactory
         return $isOneRecord && $reader instanceof ModelResolver && ! $reader->exists();
     }
 
-    /** @param  \PhpOption\Option<*>  $target */
+    /**
+     * @param  \PhpOption\Option<*>  $target
+     */
     private static function canReadSourceModel(bool $isSingle, Option $target, string $model): bool
     {
         return $isSingle && $target->isDefined() && Reflector::matchesType($target->get()::modelClass(), $model);
     }
 
-    /** @param  \PhpOption\Option<*>  $type */
+    /**
+     * @param  \PhpOption\Option<*>  $type
+     */
     private static function shouldSkipProperty(bool $isMarked, Option $type): bool
     {
         return $isMarked || $type->isEmpty();

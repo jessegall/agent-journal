@@ -8,6 +8,7 @@ use App\Support\Resolver\Contracts\ScopeSource;
 use App\Support\Resolver\Scopes\IdListScope;
 use App\Support\Resolver\Scopes\IdScope;
 use Attribute;
+use Illuminate\Contracts\Container\ContextualAttribute;
 use Illuminate\Support\Str;
 
 /**
@@ -16,7 +17,7 @@ use Illuminate\Support\Str;
  * scope it is the value the scope takes.
  */
 #[Attribute(Attribute::TARGET_PARAMETER | Attribute::TARGET_PROPERTY)]
-final readonly class Bind implements ScopeSource
+final readonly class Bind implements ContextualAttribute, ScopeSource
 {
     private const string ID_SUFFIX = 'Id';
 

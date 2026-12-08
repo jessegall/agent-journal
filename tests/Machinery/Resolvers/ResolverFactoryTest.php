@@ -15,6 +15,7 @@ use Illuminate\Support\Str;
 use PhpOption\Option;
 use Tests\Fixtures\Resolvers\AgentPick;
 use Tests\Fixtures\Resolvers\BoundUserReader;
+use Tests\Fixtures\Resolvers\ContainerBuiltAgentReader;
 use Tests\Fixtures\Resolvers\EmailUserReader;
 use Tests\Fixtures\Resolvers\EveryUserReader;
 use Tests\Fixtures\Resolvers\LoadedAgentReader;
@@ -30,6 +31,16 @@ use Tests\TestCase;
 final class ResolverFactoryTest extends TestCase
 {
     use RefreshHookDatabase;
+
+    public function test_a_class_the_container_builds_reads_through_its_resolver_properties(): void
+    {
+        $this->journal->idleAgent('Ada');
+
+        $reader = $this->app->make(ContainerBuiltAgentReader::class);
+
+        $this->assertSame(['Ada'], $reader->loadedNames());
+        $this->assertTrue($reader->hasFirstAgent());
+    }
 
     public function test_a_parameter_typed_as_a_target_and_a_shape_gets_the_targets_reader_in_that_shape(): void
     {

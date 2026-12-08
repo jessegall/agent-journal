@@ -7,21 +7,38 @@ namespace App\Http\Pages\Projects\Resolvers;
 use App\Http\Pages\PageDataResolver;
 use App\Projects\Data\ProjectChoiceData;
 use App\Projects\Data\ProjectData;
+use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
 use App\Projects\Project\ProjectExportCatalogue;
 use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Resolvers\Projects\ProjectResolver;
-use Illuminate\Container\Attributes\Scoped;
+use App\Support\Resolver\Attributes\Load;
+use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Scoped;
+use Illuminate\Container\Attributes\Scoped as ContainerScoped;
+use Illuminate\Support\Collection;
 
 /**
  * @extends PageDataResolver<list<ProjectChoiceData>>
  */
-#[Scoped]
+#[ContainerScoped]
 final class ProjectChoicesDataResolver extends PageDataResolver
 {
+    /**
+     * @param  ProjectResolver<Collection<int, Project>>  $linkedProjects
+     */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Many, Load('linkedFolder'), Scoped(ProjectResolver::HAVING_LINKED_FOLDER)]
+        private readonly ProjectResolver $linkedProjects,
+
+        // ----------[ Dependencies ]----------
+
         private readonly ProjectsDataResolver $projects,
         private readonly ProjectExportCatalogue $exports,
+
     ) {}
 
     /**
@@ -75,7 +92,7 @@ final class ProjectChoicesDataResolver extends PageDataResolver
     {
         $paths = [];
 
-        foreach (ProjectResolver::linkedFromHostMachines()->many()->resolve() as $project) {
+        foreach ($this->linkedProjects->resolve() as $project) {
             $linked = $project->linkedFolder->asResource();
             $paths[$linked->projectId] = "{$linked->hostMachineName}: {$linked->path}";
         }

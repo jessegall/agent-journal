@@ -8,6 +8,7 @@ use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Exceptions\ResolverInjectionRefused;
 use App\Support\Resolver\Scopes\LoadScope;
 use Attribute;
+use Illuminate\Contracts\Container\ContextualAttribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 
@@ -16,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\Relation;
  * loads none one by one.
  */
 #[Attribute(Attribute::TARGET_PARAMETER | Attribute::TARGET_PROPERTY)]
-final readonly class Load
+final readonly class Load implements ContextualAttribute
 {
     /**
      * @var list<string>

@@ -26,10 +26,19 @@ use App\Records\Exceptions\RecordUnavailable;
 use App\Records\MorphAliasMap;
 use App\Setups\SetupProviderRegistry;
 use App\Support\Files\Contracts\FileService;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Paged;
+use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Resolver as ResolverBase;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\Resolver;
 use App\Support\Resolver\LoadUsageLog;
 use App\Support\Resolver\ResolverContextStack;
+use App\Support\Resolver\ResolverFactory;
 use App\Support\WorkerHeartbeat;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\Gate;
@@ -53,6 +62,19 @@ use Spatie\LaravelData\Resolvers\DataValidationRulesResolver;
 class AppServiceProvider extends ServiceProvider
 {
     /**
+     * The resolver attributes that make the container build a parameter's whole reader.
+     */
+    private const array READER_ATTRIBUTES = [
+        Resolve::class,
+        Many::class,
+        Optional::class,
+        Paged::class,
+        Scoped::class,
+        Bind::class,
+        Load::class,
+    ];
+
+    /**
      * Register any application services.
      */
     public function register(): void
@@ -75,6 +97,15 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(ResolverContextStack::class);
         $this->app->whenHasAttribute(ResolverBase::class, ResolverBase::forParameter(...));
         $this->app->whenHasAttribute(Lock::class, Lock::forParameter(...));
+
+        foreach (self::READER_ATTRIBUTES as $attribute) {
+            $this->app->whenHasAttribute(
+                $attribute,
+                static function (mixed $mark, mixed $app, object $parameter): Resolver {
+                    return ResolverFactory::forParameter($parameter);
+                },
+            );
+        }
     }
 
     /**

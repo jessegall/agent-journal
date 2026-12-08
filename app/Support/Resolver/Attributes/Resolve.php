@@ -11,13 +11,14 @@ use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\Delegates\PaginatorResolver;
 use Attribute;
+use Illuminate\Contracts\Container\ContextualAttribute;
 
 /**
  * Says what a resolver parameter resolves as: an option, a collection or a page. Without it the parameter resolves
  * as one record. #[Optional], #[Many] and #[Paged] are the short forms of the option, the collection and the page.
  */
 #[Attribute(Attribute::TARGET_PARAMETER | Attribute::TARGET_PROPERTY)]
-readonly class Resolve
+readonly class Resolve implements ContextualAttribute
 {
     public const string ONE = OneResolver::class;
 
