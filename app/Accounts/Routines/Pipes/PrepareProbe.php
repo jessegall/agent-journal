@@ -7,6 +7,7 @@ namespace App\Accounts\Routines\Pipes;
 use App\Accounts\Routines\Actions\Data\PrepareProbeFolder;
 use App\Accounts\Routines\Data\ProbeInput;
 use App\Accounts\Routines\Data\ProbePlan;
+use App\Bus\Routines\Routine;
 use Generator;
 
 final readonly class PrepareProbe
@@ -16,6 +17,6 @@ final readonly class PrepareProbe
      */
     public function handle(ProbeInput $probe): Generator
     {
-        return yield new PrepareProbeFolder($probe);
+        return yield Routine::execute(PrepareProbeFolder::from(['probe' => $probe]));
     }
 }

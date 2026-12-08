@@ -14,8 +14,8 @@ final class UndoSlotRoutine extends Routine
      */
     public function run(SlotInput $input): Generator
     {
-        yield new ReadSlowSlot($input->slot);
-        yield new ReadSlowSlot($input->slot);
+        yield self::execute(new ReadSlowSlot($input->slot));
+        yield self::execute(new ReadSlowSlot($input->slot));
 
         throw SlotInterrupted::beforeDescription();
     }

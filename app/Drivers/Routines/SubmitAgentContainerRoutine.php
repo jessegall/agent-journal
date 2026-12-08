@@ -28,7 +28,7 @@ final readonly class SubmitAgentContainerRoutine
         }
 
         $this->locks->assertHeld($session->id);
-        $input = new TurnInput($turn->id, $session->id);
+        $input = TurnInput::from(['sessionId' => $session->id, 'turnId' => $turn->id]);
         $type = AgentContainerRoutine::type();
         $this->writer->write(fn () => $this->admission->submit($type, $input->turnId, $input));
 

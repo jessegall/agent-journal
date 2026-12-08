@@ -16,7 +16,7 @@ final class ReadSlowSlotRoutine extends Routine
     public function run(SlotInput $input): Generator
     {
         try {
-            yield self::timeout(5, new ReadSlowSlot($input->slot));
+            yield self::timeout(5, self::execute(new ReadSlowSlot($input->slot)));
         } catch (RoutineTimedOut) {
             return 'expired';
         }

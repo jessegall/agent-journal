@@ -47,7 +47,7 @@ final class SessionWorkContainerRoutine extends Routine
     public function run(SessionInput $session): Generator
     {
         $host = yield from $this->watch($session);
-        yield new RemoveWorkContainer($session, $host);
+        yield self::execute(RemoveWorkContainer::from(['session' => $session, 'host' => $host]));
 
         return $host;
     }
@@ -78,7 +78,7 @@ final class SessionWorkContainerRoutine extends Routine
 
             $this->notice = null;
 
-            $ended = yield new SessionEndCheck($session);
+            $ended = yield self::execute(SessionEndCheck::from(['session' => $session]));
         } while (! $ended);
 
         return $host;
@@ -95,7 +95,7 @@ final class SessionWorkContainerRoutine extends Routine
      */
     private function publish(SessionInput $session): Generator
     {
-        $found = yield new FindWorkContainer($session);
+        $found = yield self::execute(FindWorkContainer::from(['session' => $session]));
 
         $request = [
             'session' => $session,
@@ -103,13 +103,13 @@ final class SessionWorkContainerRoutine extends Routine
         ];
 
         if ($this->isRunningContainer($found)) {
-            $host = yield AdoptWorkContainer::from($request);
+            $host = yield self::execute(AdoptWorkContainer::from($request));
         } else {
-            yield RemoveStoppedWorkContainer::from($request);
+            yield self::execute(RemoveStoppedWorkContainer::from($request));
             $host = yield from $this->create($session, $found->generation);
         }
 
-        return yield new PublishWorkContainer($session, $host);
+        return yield self::execute(PublishWorkContainer::from(['session' => $session, 'host' => $host]));
     }
 
     /**
@@ -117,16 +117,20 @@ final class SessionWorkContainerRoutine extends Routine
      */
     private function create(SessionInput $session, int $generation): Generator
     {
-        $start = yield new PlanWorkContainer($session);
-        yield new BuildAgentImage($session->sessionId);
-        $container = yield new CreateContainer($start);
+        $start = yield self::execute(PlanWorkContainer::from(['session' => $session]));
+        yield self::execute(BuildAgentImage::from(['sessionId' => $session->sessionId]));
+        $container = yield self::execute(CreateContainer::from(['start' => $start]));
 
         $input = ['container' => $container];
 
-        yield CheckMount::from($input);
-        yield StartContainer::from($input);
+        yield self::execute(CheckMount::from($input));
+        yield self::execute(StartContainer::from($input));
 
-        return new WorkHost($generation, $container->id, $container->createdBy);
+        return WorkHost::from([
+            'id' => $container->id,
+            'generation' => $generation,
+            'createdBy' => $container->createdBy,
+        ]);
     }
 
     private function isRunningContainer(mixed $found): bool

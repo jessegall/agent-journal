@@ -63,7 +63,7 @@ final class StoredContainerStart extends Data implements RoutineData
             return null;
         }
 
-        return new SignInInput($attemptId);
+        return SignInInput::from(['attemptId' => $attemptId]);
     }
 
     public function isBoundToSession(): bool
@@ -79,7 +79,7 @@ final class StoredContainerStart extends Data implements RoutineData
             throw RoutineActionFailed::withCode('session_unavailable');
         }
 
-        return new SessionInput($id);
+        return SessionInput::from(['sessionId' => $id]);
     }
 
     public function digest(): string

@@ -21,7 +21,7 @@ final readonly class ObserveSignInContainer
 
     public function inspect(SignInAttempt $attempt, string $containerId): SignInObservation|null
     {
-        $input = new SignInInput($attempt->id);
+        $input = SignInInput::from(['attemptId' => $attempt->id]);
         $found = $this->finder->inspect($containerId, $input);
 
         if ($found === null) {

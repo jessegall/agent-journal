@@ -25,7 +25,7 @@ final class WaitForSlotRoutine extends Routine
         try {
             yield self::timeout(5, $pending);
         } catch (RoutineTimedOut) {
-            yield new SlotAvailable($input->slot);
+            yield self::execute(new SlotAvailable($input->slot));
 
             return 'expired';
         }
@@ -40,9 +40,9 @@ final class WaitForSlotRoutine extends Routine
     public function observe(SlotNotice $notice): Generator
     {
         if ($notice->isRelevant) {
-            yield new SlotAvailable($notice->slot);
+            yield self::execute(new SlotAvailable($notice->slot));
         } else {
-            yield new DescribeSlot($notice->slot, false);
+            yield self::execute(new DescribeSlot($notice->slot, false));
         }
 
         $this->hasChanged = $this->hasChanged || $notice->isRelevant;

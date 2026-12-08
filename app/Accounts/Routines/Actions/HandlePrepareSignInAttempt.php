@@ -40,6 +40,6 @@ final readonly class HandlePrepareSignInAttempt
         $transport = $this->preparation->describe($attempt);
         $start = StoredContainerStart::fromTransport($transport);
 
-        return new SignInPlan($input, $start, $identity->entryId);
+        return SignInPlan::from(['attempt' => $input, 'start' => $start, 'folderEntryId' => $identity->entryId]);
     }
 }

@@ -31,7 +31,7 @@ final readonly class HandlePlanProjectCommand
         $export = $this->exports->find($command->exportId)->getOrThrow($failure);
         $start = $this->describe($command, $export);
         $stored = StoredContainerStart::fromTransport($start);
-        $plan = new ProjectCommandPlan($command, $stored);
+        $plan = ProjectCommandPlan::from(['command' => $command, 'start' => $stored]);
 
         return ActionResult::returned($plan);
     }

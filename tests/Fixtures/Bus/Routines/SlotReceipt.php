@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Bus\Routines;
 
+use App\Bus\Routines\Routine;
 use Generator;
 
 final class SlotReceipt
@@ -13,7 +14,7 @@ final class SlotReceipt
      */
     public function handle(SlotProgress $input): Generator
     {
-        yield new SlotAvailable($input->plan->slot);
+        yield Routine::execute(new SlotAvailable($input->plan->slot));
 
         return $input->completed;
     }

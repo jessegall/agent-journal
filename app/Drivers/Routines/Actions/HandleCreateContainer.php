@@ -15,9 +15,9 @@ use App\Docker\ContainerOwnership;
 use App\Docker\Contracts\DockerApi;
 use App\Docker\Dtos\ContainerInspection;
 use App\Docker\Dtos\ContainerStart;
+use App\Drivers\AgentContainerService;
 use App\Drivers\Routines\Actions\Data\CreateContainer;
 use App\Drivers\Routines\Actions\Data\RemoveOwnedContainer;
-use App\Drivers\Routines\Concerns\HoldsExportStartLock;
 use App\Drivers\Routines\Data\ContainerReference;
 use App\Drivers\Routines\Data\SessionInput;
 use App\Drivers\Routines\Data\StoredContainerStart;
@@ -27,15 +27,12 @@ use App\Drivers\Routines\WorkContainerPreparation;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Project\Routines\ProjectContainerEnvironment;
 use App\Sessions\SessionDriverLock;
-use App\Support\Files\Contracts\FileService;
 use Closure;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 
 final readonly class HandleCreateContainer
 {
-    use HoldsExportStartLock;
-
     public function __construct(
         private DockerApi $docker,
         private SessionDriverLock $locks,
@@ -43,7 +40,7 @@ final readonly class HandleCreateContainer
         private RoutineContainerOwnership $routineOwnership,
         private TurnContainerCredential $credentials,
         private WorkContainerPreparation $work,
-        private FileService $files,
+        private AgentContainerService $exports,
         private SignInAttemptLock $attemptLock,
         private SignInContainerPreparation $signIn,
         private ProjectContainerEnvironment $projectEnvironment,
@@ -53,8 +50,8 @@ final readonly class HandleCreateContainer
     {
         $stored = $action->start;
         $id = $this->createForScope($stored, $identity);
-        $container = new ContainerReference($id, $stored, $identity->entryId);
-        $cleanup = new RemoveOwnedContainer($container);
+        $container = ContainerReference::from(['id' => $id, 'start' => $stored, 'createdBy' => $identity->entryId]);
+        $cleanup = RemoveOwnedContainer::from(['container' => $container]);
 
         return ActionResult::withUndo($container, $cleanup);
     }
@@ -103,7 +100,7 @@ final readonly class HandleCreateContainer
         ActionIdentity $identity,
     ): string {
         try {
-            return $this->withExportLock(fn () => $this->createForSession($stored, $input, $identity));
+            return $this->exports->withExportLock(fn () => $this->createForSession($stored, $input, $identity));
         } catch (ProjectFolderRefused $refusal) {
             throw RoutineActionFailed::withCode('container_mounts_changed', $refusal);
         }

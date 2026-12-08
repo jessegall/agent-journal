@@ -10,9 +10,9 @@ use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Routines\ActionIdentity;
 use App\Bus\Routines\ActionResult;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
+use App\Drivers\AgentContainerService;
 use App\Drivers\Commands\ReserveContainerStart\ReserveContainerStartCommand;
 use App\Drivers\Routines\Actions\Data\ReserveAgentStart;
-use App\Drivers\Routines\Concerns\HoldsExportStartLock;
 use App\Drivers\Routines\Data\AgentStartPlan;
 use App\Drivers\Routines\Data\TurnInput;
 use App\Drivers\Routines\TurnContainerPreparation;
@@ -20,15 +20,12 @@ use App\Drivers\Routines\TurnStartCommandBus;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionDriverLock;
-use App\Support\Files\Contracts\FileService;
 
 final readonly class HandleReserveAgentStart
 {
-    use HoldsExportStartLock;
-
     public function __construct(
         private SessionDriverLock $locks,
-        private FileService $files,
+        private AgentContainerService $containers,
         private TurnContainerPreparation $preparation,
         private JournalCommandDispatcher $bus,
         private TurnStartCommandBus $commands,
@@ -50,7 +47,7 @@ final readonly class HandleReserveAgentStart
 
     private function reserveWithExports(TurnInput $input, ActionIdentity $identity): AgentStartPlan
     {
-        return $this->withExportLock(fn () => $this->prepare($input, $identity));
+        return $this->containers->withExportLock(fn () => $this->prepare($input, $identity));
     }
 
     private function prepare(TurnInput $input, ActionIdentity $identity): AgentStartPlan
@@ -75,7 +72,7 @@ final readonly class HandleReserveAgentStart
 
         $stored = $this->preparation->store($start, $turn);
 
-        return new AgentStartPlan($input, $stored, $canCreate);
+        return AgentStartPlan::from(['turn' => $input, 'start' => $stored, 'canCreate' => $canCreate]);
     }
 
     private function hasChangedReservedStart(

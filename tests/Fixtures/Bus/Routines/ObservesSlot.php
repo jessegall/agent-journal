@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Bus\Routines;
 
+use App\Bus\Routines\Routine;
 use App\Bus\Routines\Update;
 use Generator;
 
@@ -15,7 +16,7 @@ trait ObservesSlot
     #[Update]
     public function observe(SlotNotice $notice): Generator
     {
-        yield new SlotAvailable($notice->slot);
+        yield Routine::execute(new SlotAvailable($notice->slot));
 
         return $notice->isRelevant;
     }

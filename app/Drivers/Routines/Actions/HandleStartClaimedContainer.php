@@ -14,29 +14,26 @@ use App\Docker\ContainerOwnership;
 use App\Docker\Contracts\DockerApi;
 use App\Docker\Dtos\ContainerInspection;
 use App\Drivers\AgentContainerLabel;
+use App\Drivers\AgentContainerService;
 use App\Drivers\Routines\Actions\Data\StartClaimedContainer;
-use App\Drivers\Routines\Concerns\HoldsExportStartLock;
 use App\Drivers\Routines\TurnContainerCredential;
 use App\Drivers\Routines\TurnContainerPreparation;
 use App\Drivers\Routines\TurnStartCommandBus;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionDriverLock;
-use App\Support\Files\Contracts\FileService;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Throwable;
 
 final readonly class HandleStartClaimedContainer
 {
-    use HoldsExportStartLock;
-
     public function __construct(
         private DockerApi $docker,
         private SessionDriverLock $locks,
         private TurnContainerPreparation $preparation,
         private TurnStartCommandBus $commands,
-        private FileService $files,
+        private AgentContainerService $exports,
         private ContainerOwnership $ownership,
         private TurnContainerCredential $credentials,
     ) {}
@@ -54,7 +51,7 @@ final readonly class HandleStartClaimedContainer
     private function startWithExports(StartClaimedContainer $action, ActionIdentity $identity): bool
     {
         try {
-            return $this->withExportLock(fn () => $this->start($action, $identity));
+            return $this->exports->withExportLock(fn () => $this->start($action, $identity));
         } catch (ProjectFolderRefused $refusal) {
             throw RoutineActionFailed::withCode('container_mounts_changed', $refusal);
         }

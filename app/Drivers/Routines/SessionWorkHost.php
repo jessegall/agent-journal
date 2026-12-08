@@ -110,7 +110,7 @@ final readonly class SessionWorkHost
 
     private function wake(RoutineRun $run, SessionInput $input, int $generation, string $key): void
     {
-        $notice = new WorkHostNotice($input, $generation);
+        $notice = WorkHostNotice::from(['session' => $input, 'generation' => $generation]);
         $type = SessionWorkContainerRoutine::noticeType();
         $this->writer->write(fn () => $this->updates->accept($run, $key, $type, $notice));
     }

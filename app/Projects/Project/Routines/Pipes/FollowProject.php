@@ -23,9 +23,9 @@ final readonly class FollowProject
     {
         $progress = yield from $this->awaitProjectProgress($running);
 
-        $record = new RecordProjectProgress($running, $progress);
+        $record = RecordProjectProgress::from(['running' => $running, 'progress' => $progress]);
 
-        return yield $record;
+        return yield Routine::execute($record);
     }
 
     /**
@@ -38,7 +38,11 @@ final readonly class FollowProject
         try {
             yield Routine::timeoutAt($running->deadline(), $wait);
         } catch (RoutineTimedOut) {
-            return new ProjectProgress($running->container->id, false, null);
+            return ProjectProgress::from([
+                'containerId' => $running->container->id,
+                'isFollowing' => false,
+                'progress' => null,
+            ]);
         }
 
         return $this->routine->takeProgress($running);

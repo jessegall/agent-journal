@@ -8,41 +8,17 @@ use App\Agents\Models\AgentSession;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Bus\Routines\RoutineRecord;
 use App\Docker\Dtos\ContainerStart;
-use App\Drivers\AgentContainerLabel;
-use App\Drivers\Routines\Concerns\MountsAgentWorkspace;
+use App\Drivers\AgentContainerService;
 use App\Drivers\Routines\Data\SessionInput;
 use App\Drivers\Routines\Data\StoredContainerStart;
-use App\Projects\Project\ProjectService;
-use App\Settings\Contracts\SettingsRepository;
-use App\Settings\CoreSettingCatalogue;
 use PhpOption\Option;
 
 final readonly class WorkContainerPreparation
 {
-    use MountsAgentWorkspace;
-
-    /**
-     * What a work container runs: nothing but waiting, so the processes started in it keep a container to live in.
-     */
-    private const array WAITING_COMMAND = [
-        'sleep',
-        'infinity',
-    ];
-
     public function __construct(
+        private AgentContainerService $containers,
         private TurnContainerPreparation $drivers,
-        private ProjectService $projects,
-        private SettingsRepository $settings,
-        private CoreSettingCatalogue $declarations,
     ) {}
-
-    /**
-     * The name of the session's one work container.
-     */
-    public static function workContainerName(AgentSession $session): string
-    {
-        return "journal-work-{$session->id}";
-    }
 
     /**
      * @return Option<AgentSession>
@@ -59,35 +35,9 @@ final readonly class WorkContainerPreparation
         return $this->read($input)->getOrThrow(RoutineActionFailed::withCode('session_unavailable'));
     }
 
-    /**
-     * How the session's work container starts: the driver's image waiting, with the agent's home, the session's
-     * temporary folder and its projects mounted, and no account login.
-     */
     public function describe(AgentSession $session): ContainerStart
     {
-        $driver = $this->drivers->driver($session);
-        $projects = $this->projects->mountsOf($session);
-
-        $mounts = [
-            $this->homeOf($driver, $session->agent_id),
-            $this->temporaryOf($session->id),
-            ...$this->workspaceMountsOf($projects, $session->id),
-        ];
-
-        $labels = [
-            AgentContainerLabel::SESSION_LABEL => $session->id,
-            AgentContainerLabel::WORK_LABEL => $session->id,
-        ];
-
-        return new ContainerStart(
-            $driver->name(),
-            self::workContainerName($session),
-            self::WAITING_COMMAND,
-            mounts: $mounts,
-            labels: $labels,
-            workingFolder: $this->workingFolderOf($projects),
-            limit: $this->limit(),
-        );
+        return $this->containers->routineWorkStart($this->drivers->driver($session), $session);
     }
 
     public function authorize(StoredContainerStart $stored, SessionInput $input): ContainerStart

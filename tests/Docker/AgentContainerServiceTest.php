@@ -21,7 +21,7 @@ use Tests\Support\TimeLimits\TimeLimit;
  * is given; an agent in several projects works in its main one with every project mounted and each .journal masked.
  */
 #[TimeLimit(seconds: 600, reason: 'A first start builds the driver image; later starts reuse its cache.')]
-final class TurnContainerPreparationTest extends DockerTestCase
+final class AgentContainerServiceTest extends DockerTestCase
 {
     private const string PROMPT = 'journal-test-prompt';
 

@@ -135,8 +135,6 @@ final readonly class RoutineRunner
         HistoryPosition $position,
         mixed $request,
     ): YieldResult {
-        $request = self::stepOf($request);
-
         if ($this->isAction($request)) {
             return $this->advanceAction($run, $position, $request);
         }
@@ -213,27 +211,11 @@ final readonly class RoutineRunner
 
     private function advanceUpdate(RoutineRun $run, HistoryPosition $position, mixed $request): YieldResult
     {
-        $request = self::stepOf($request);
-
         if (! $this->isActionRequest($request)) {
             throw RoutinePayloadInvalid::forType('routine update yield');
         }
 
         return $this->advanceAction($run, $position, $request);
-    }
-
-    /**
-     * The step a routine yielded: a wait as it is, and any other object as the action it asks to run.
-     */
-    private static function stepOf(mixed $request): mixed
-    {
-        $isBareAction = is_object($request) && ! $request instanceof Action && ! $request instanceof WaitRequest;
-
-        if ($isBareAction) {
-            return new Action($request);
-        }
-
-        return $request;
     }
 
     /** @phpstan-assert-if-true Action $request */
@@ -250,11 +232,7 @@ final readonly class RoutineRunner
 
     private function timedAction(WaitRequest $request): Action|null
     {
-        if ($request instanceof Timeout && $request->request instanceof Action) {
-            return $request->request;
-        }
-
-        return null;
+        return $request instanceof Timeout && $request->request instanceof Action ? $request->request : null;
     }
 
     /** @phpstan-assert-if-true Action $request */

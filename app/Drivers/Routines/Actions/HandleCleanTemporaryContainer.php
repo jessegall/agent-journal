@@ -25,7 +25,7 @@ final readonly class HandleCleanTemporaryContainer
             throw RoutineActionFailed::withCode('temporary_container_ownership_changed');
         }
 
-        $remove = new RemoveOwnedContainer($container);
+        $remove = RemoveOwnedContainer::from(['container' => $container]);
         $this->remover->run($remove);
         $creator = new ActionIdentity($entryId, ActionDirection::Forward);
 
