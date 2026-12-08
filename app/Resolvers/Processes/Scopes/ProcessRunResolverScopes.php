@@ -49,6 +49,12 @@ trait ProcessRunResolverScopes
     public const Closure OF_ACTOR_ID = self::scopeOfActorId(...);
 
     /**
+     * Reads actorId (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure TERMINAL_OF = self::scopeTerminalOf(...);
+
+    /**
      * Reads admissionId (string) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
@@ -162,6 +168,14 @@ trait ProcessRunResolverScopes
     public static function scopeOfActorId(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, string $actorId) => $query->ofActorId($actorId), $input->actorId);
+    }
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeTerminalOf(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, string $actorId) => $query->terminalOf($actorId), $input->actorId);
     }
 
     /**

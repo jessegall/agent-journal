@@ -11,12 +11,11 @@ use App\Processes\Dtos\ReaderResult;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\ReaderRevision;
 use App\Processes\Models\SegmentRun;
-use App\Resolvers\Processes\ProcessRunResolver;
+use App\Resolvers\Processes\ActorRunResolver;
 use App\Resolvers\Processes\SegmentRunResolver;
 use App\Shell\Data\ExitBranch;
 use App\Shell\Exceptions\ReaderProofFailed;
 use App\Shell\Models\ShellRequest;
-use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Support\Collection;
 
 /**
@@ -27,17 +26,8 @@ use Illuminate\Support\Collection;
 final readonly class ReaderProofCheck
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ProcessRunResolver $run,
-
-        // ----------[ Dependencies ]----------
-
         private ReaderReplay $replays,
         private ManifestCheck $manifests,
-
     ) {}
 
     /**
@@ -55,7 +45,7 @@ final readonly class ReaderProofCheck
         // A sample is a run of the request's actor: one an owner's permit allowed, or one of its own ordinary runs of
         // the command, which runs with no reader; the checks below hold either to the same proof.
         $actor = $request->actor();
-        $runs = $this->run->ownedAmong($actor, $runIds, 100)->many()->resolve()->keyBy('id');
+        $runs = ActorRunResolver::among($actor, $runIds)->resolve();
 
         return $this->proveSamples($request, $reader, $contract, $runIds, $runs);
     }

@@ -68,21 +68,6 @@ class ProcessRunResolver extends ModelResolver
     }
 
     /**
-     * The actor's newest runs, with their segments, newest first.
-     *
-     * @return ScopedRecordSelection<ProcessRun>
-     */
-    public static function newestForActor(string $actorId, int $limit): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->acrossActors()
-            ->ofActorId($actorId)
-            ->newestFirst()
-            ->withAllSegments()
-            ->limit($limit));
-    }
-
-    /**
      * The runs of any actor that sent nothing since the moment, at most the limit.
      *
      * @return ScopedRecordSelection<ProcessRun>
@@ -106,20 +91,6 @@ class ProcessRunResolver extends ModelResolver
             ->acrossActors()
             ->silentSince($moment)
             ->whereKey($runId));
-    }
-
-    /**
-     * The actor's own runs among these, at most the limit.
-     *
-     * @param  list<string>  $ids
-     * @return ScopedRecordSelection<ProcessRun>
-     */
-    public static function ownedAmong(ActorReference $actor, array $ids, int $limit): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->ownedBy($actor)
-            ->whereKey($ids)
-            ->limit($limit));
     }
 
     /**
@@ -168,16 +139,6 @@ class ProcessRunResolver extends ModelResolver
         $runIds = $query->whereKey($ids)->limit(count($ids))->pluck('id')->all();
 
         return self::idsOf($runIds);
-    }
-
-    /**
-     * The actor's own run with this id.
-     *
-     * @return ScopedRecordSelection<ProcessRun>
-     */
-    public static function ownedWithId(ActorReference $actor, string $id): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ownedBy($actor)->whereKey($id));
     }
 
     /**

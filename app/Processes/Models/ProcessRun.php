@@ -164,6 +164,11 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     public const int CLEANING_BATCH = 100;
 
     /**
+     * The most commands an agent's terminal lists.
+     */
+    public const int TERMINAL_LIMIT = 50;
+
+    /**
      * @var array<string, mixed>
      */
     protected $attributes = [
@@ -916,6 +921,17 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     protected function ofActorId(Builder $query, string $actorId): void
     {
         $query->where('actor_id', $actorId);
+    }
+
+    /**
+     * The actor's newest runs with all their segments, as many as its terminal lists.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function terminalOf(Builder $query, string $actorId): void
+    {
+        $query->acrossActors()->ofActorId($actorId)->newestFirst()->withAllSegments()->limit(self::TERMINAL_LIMIT);
     }
 
     /**

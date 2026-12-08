@@ -6,7 +6,7 @@ namespace Domain\Chat\Http\Pages\Chat\Resolvers;
 
 use App\Http\Pages\PageDataResolver;
 use App\Processes\Models\ProcessRun;
-use App\Resolvers\Processes\ProcessRunResolver;
+use App\Resolvers\Processes\TerminalRunResolver;
 use Domain\Chat\Data\AgentTerminalData;
 use Domain\Chat\Data\TerminalCommandData;
 use Domain\Chat\Http\Requests\ChatAgentPageRequest;
@@ -21,11 +21,6 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final class AgentTerminalResolver extends PageDataResolver
 {
-    /**
-     * The most commands the terminal lists.
-     */
-    private const int COMMAND_LIMIT = 50;
-
     public function __construct(
         private readonly ChatAgentPageRequest $request,
         private readonly ChatAgentReader $agents,
@@ -35,7 +30,7 @@ final class AgentTerminalResolver extends PageDataResolver
     {
         $agentId = $this->request->targetId();
         $agent = $this->agents->visibleAgent($agentId);
-        $runs = ProcessRunResolver::newestForActor($agentId, self::COMMAND_LIMIT)->many()->resolve();
+        $runs = TerminalRunResolver::ofAgent($agentId)->resolve();
         $commands = [...$runs->reverse()->map($this->commandOf(...))];
 
         return new AgentTerminalData($agent->name, $commands);
