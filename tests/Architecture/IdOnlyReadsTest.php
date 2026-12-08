@@ -18,13 +18,15 @@ final class IdOnlyReadsTest extends TestCase
 {
     private const string FIXTURES = 'tests/Fixtures/IdOnlyReads';
 
-    private const string FIX = 'Replace each with its command id: php tools/refactoring/id-only-reads.php --apply app domain';
+    private const string FIX = 'Replace each read with its command id, then delete the unread resolvers: run php tools/refactoring/id-only-reads.php --apply app domain twice';
 
-    public function test_a_read_used_only_for_its_id_is_found_and_one_that_changes_its_record_or_reads_more_is_not(): void
+    public function test_a_read_used_only_for_its_id_and_an_unread_resolver_are_found_and_a_read_that_changes_its_record_is_not(): void
     {
-        $expected = IdOnlyReadScan::findingOf(['handler' => 'HandOverNoteHandler', 'variable' => 'note', 'id' => '$command->noteId']);
+        $read = IdOnlyReadScan::findingOf(['handler' => 'HandOverNoteHandler', 'variable' => 'note', 'id' => '$command->noteId']);
+        $unread = IdOnlyReadScan::unreadFindingOf(['handler' => 'ForwardNoteHandler', 'name' => 'note', 'resolver' => 'NoteResolver', 'locked' => true]);
+        $expected = [$unread, $read];
 
-        $this->assertSame([$expected], self::findingsIn([base_path(self::FIXTURES)]));
+        $this->assertSame($expected, self::findingsIn([base_path(self::FIXTURES)]));
     }
 
     public function test_no_handler_reads_a_record_only_for_its_id(): void

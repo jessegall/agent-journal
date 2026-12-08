@@ -25,8 +25,6 @@ final readonly class ClassScopeDeclaration
 {
     /**
      * @param  list<Scoped>  $declarations  each naming its model
-     */
-    /**
      * @param  class-string|''  $input  the class the handler is handed, which generated scopes read
      */
     public function __construct(private array $declarations, private string $input = '') {}
@@ -251,7 +249,7 @@ final readonly class ClassScopeDeclaration
 
     private static function lockedAs(Lock $locked): ModelResolverConfiguration
     {
-        return ModelResolverConfiguration::lockedAs($locked->mode);
+        return ModelResolverConfiguration::lockedAs($locked->readLock());
     }
 
     /**

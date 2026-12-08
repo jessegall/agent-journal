@@ -9,6 +9,7 @@ use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
 use App\Support\Resolver\Attributes\Scoped;
@@ -141,7 +142,69 @@ final class ResolverFactory
             }
         }
 
+        return self::classLockReaderOf($class, $model);
+    }
+
+    /**
+     * The name of the class lock that reads one record of the model, or of a model that extends it; none when the
+     * class locks no record of it.
+     *
+     * @param  class-string  $class
+     * @param  class-string<Model>  $model
+     * @return Option<string>
+     */
+    private static function classLockReaderOf(string $class, string $model): Option
+    {
+        foreach (self::classLocksOf($class) as $lock) {
+            if (self::locksModel($lock, $model)) {
+                return Some::create(self::classLockName($lock));
+            }
+        }
+
         return None::create();
+    }
+
+    /**
+     * @param  class-string<Model>  $model
+     */
+    private static function locksModel(Lock $lock, string $model): bool
+    {
+        return Reflector::matchesType($lock->resolverClass()::modelClass(), $model);
+    }
+
+    /**
+     * The readers of the records the class locks with #[Lock] on itself, by the name recordReaderOf gives each.
+     *
+     * @param  class-string  $class
+     * @return array<string, ModelResolver<mixed, Model>>
+     */
+    public static function classLocksFor(string $class, ResolverContext $context): array
+    {
+        $readers = [];
+
+        foreach (self::classLocksOf($class) as $lock) {
+            $readers[self::classLockName($lock)] = $lock->readerIn($context);
+        }
+
+        return $readers;
+    }
+
+    /**
+     * @param  class-string  $class
+     * @return list<Lock>
+     */
+    private static function classLocksOf(string $class): array
+    {
+        $locks = iterator_to_array(Reflector::of($class)->attributes(Lock::class), false);
+
+        return array_values(array_filter($locks, static fn (Lock $lock): bool => $lock->isClassLock()));
+    }
+
+    private static function classLockName(Lock $lock): string
+    {
+        $resolver = $lock->resolverClass();
+
+        return "locked {$resolver}";
     }
 
     /**

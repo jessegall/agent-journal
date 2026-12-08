@@ -12,9 +12,8 @@ use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * The reads in a command handler's handle() of a #[Bind] resolver whose record is then used only for its id, which
- * the command already carries under the bound name. IdOnlyReadsTest reads it, and tools/refactoring/id-only-reads.php
- * replaces each read with the command's id.
+ * A handler's read of a #[Bind] resolver used only for the id its command carries, and a #[Bind] resolver it never
+ * reads. IdOnlyReadsTest reads it; tools/refactoring/id-only-reads.php fixes both.
  *
  * @implements FileScan<string>
  */
@@ -22,7 +21,7 @@ final readonly class IdOnlyReadScan implements FileScan
 {
     public function key(): string
     {
-        return 'id-only-reads-1';
+        return 'id-only-reads-2';
     }
 
     /**
@@ -30,7 +29,96 @@ final readonly class IdOnlyReadScan implements FileScan
      */
     public function resultsIn(ParsedFile $file): array
     {
-        return array_map(self::findingOf(...), self::readsIn($file));
+        $reads = array_map(self::findingOf(...), self::readsIn($file));
+        $unread = array_map(self::unreadFindingOf(...), self::unreadIn($file));
+
+        return [...$reads, ...$unread];
+    }
+
+    /**
+     * Each resolver property of a handler that nothing in its class reads: the handler, the constructor parameter,
+     * the resolver's short name, whether it locks, and the command value a class lock reads when it is not the usual
+     * one.
+     *
+     * @return list<array{handler: string, name: string, parameter: Node\Param, constructor: Stmt\ClassMethod, class: Stmt\Class_, resolver: string, locked: bool, id: string}>
+     */
+    public static function unreadIn(ParsedFile $file): array
+    {
+        $unread = [];
+
+        $classes = new NodeFinder()->findInstanceOf($file->statements, Stmt\Class_::class);
+
+        foreach (array_filter($classes, self::isHandler(...)) as $class) {
+            $constructor = $class->getMethod('__construct');
+
+            foreach ($constructor->params ?? [] as $parameter) {
+                $entry = self::unreadEntryOf($class, $constructor, $parameter);
+
+                if ($entry !== null) {
+                    $unread[] = $entry;
+                }
+            }
+        }
+
+        return $unread;
+    }
+
+    /**
+     * @param  array{handler: string, name: string, resolver: string, locked: bool}  $unread
+     */
+    public static function unreadFindingOf(array $unread): string
+    {
+        $name = $unread['name'];
+        $keep = $unread['locked'] ? " and lock its record with #[Lock({$unread['resolver']}::class)] on the class" : '';
+
+        return "{$unread['handler']}::\${$name} is read nowhere: delete it{$keep}";
+    }
+
+    /**
+     * The entry of a #[Bind] resolver parameter no $this-> fetch of the class reads, or null.
+     *
+     * @return array{handler: string, name: string, parameter: Node\Param, constructor: Stmt\ClassMethod, class: Stmt\Class_, resolver: string, locked: bool, id: string}|null
+     */
+    private static function unreadEntryOf(Stmt\Class_ $class, Stmt\ClassMethod $constructor, Node\Param $parameter): array|null
+    {
+        $name = $parameter->var instanceof Expr\Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
+        $bind = self::bindOf($parameter);
+
+        if ($name === '' || $bind === null || ! $parameter->type instanceof Node\Name || self::isRead($class, $name)) {
+            return null;
+        }
+
+        return [
+            'handler' => (string) $class->name,
+            'name' => $name,
+            'parameter' => $parameter,
+            'constructor' => $constructor,
+            'class' => $class,
+            'resolver' => $parameter->type->getLast(),
+            'locked' => self::hasAttribute($parameter, 'Lock'),
+            'id' => $bind,
+        ];
+    }
+
+    private static function isRead(Stmt\Class_ $class, string $property): bool
+    {
+        $fetches = new NodeFinder()->findInstanceOf($class->stmts, Expr\PropertyFetch::class);
+
+        return array_any($fetches, static fn (Expr\PropertyFetch $fetch) => $fetch->var instanceof Expr\Variable
+            && $fetch->var->name === 'this' && $fetch->name instanceof Node\Identifier && $fetch->name->toString() === $property);
+    }
+
+    private static function hasAttribute(Node\Param $parameter, string $name): bool
+    {
+        foreach ($parameter->attrGroups as $group) {
+            foreach ($group->attrs as $attribute) {
+                if ($attribute->name->getLast() === $name) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /**

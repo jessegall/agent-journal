@@ -122,11 +122,6 @@ services:
         class: Tests\Architecture\PhpStan\HandlerYieldType
         tags:
             - phpstan.broker.expressionTypeResolverExtension
-    # A handler's #[Bind] resolver is read by the journal for its command's policy before handle runs.
-    -
-        class: Tests\Architecture\PhpStan\PolicyReadResolverExtension
-        tags:
-            - phpstan.properties.readWriteExtension
     # A ThrowingCall's next call answers a closure that throws, not the exception its @mixin names.
     -
         class: Tests\Architecture\PhpStan\ThrowingCallMethodExtension
