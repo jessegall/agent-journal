@@ -8,8 +8,8 @@ use App\Http\Requests\DataFormRequest;
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
 use App\Support\Data\RecordIdentity;
 use Domain\Plans\Dtos\PlanWorkAssignment;
+use Domain\Plans\Http\Resolvers\NumberedPlanResolver;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Resolvers\NumberedPlanResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 

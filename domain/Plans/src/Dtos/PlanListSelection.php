@@ -25,7 +25,6 @@ final class PlanListSelection extends Dto
         #[Ulid]
         public readonly string|null $selectedPlanId = null,
         public readonly array $states = [],
-        public readonly int|null $selectedPlanNumber = null,
         public readonly int $perPage = self::PAGE_SIZE,
     ) {}
 }

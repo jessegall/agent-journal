@@ -26,7 +26,6 @@ use Domain\Plans\Dtos\PlanSelection;
 use Domain\Plans\Exceptions\PlanMissing;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Resolvers\NumberedPlanResolver;
 use Domain\Plans\Resolvers\PhaseResolver;
 use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Plans\Support\States\WorkOnPlansState;
@@ -230,11 +229,7 @@ final readonly class PlanRepository implements PlanResolverContract
      */
     private function selectedPlan(PlanListSelection $filters): Option
     {
-        if ($filters->selectedPlanId !== null) {
-            return PlanResolver::option($filters->selectedPlanId)->resolve();
-        }
-
-        return NumberedPlanResolver::withNumber((int) $filters->selectedPlanNumber)->resolve();
+        return PlanResolver::option((string) $filters->selectedPlanId)->resolve();
     }
 
     /**
@@ -268,6 +263,6 @@ final readonly class PlanRepository implements PlanResolverContract
 
     private function hasNoSelectedPlan(PlanListSelection $filters): bool
     {
-        return $filters->selectedPlanId === null && $filters->selectedPlanNumber === null;
+        return $filters->selectedPlanId === null;
     }
 }

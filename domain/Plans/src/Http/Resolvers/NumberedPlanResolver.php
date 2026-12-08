@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Plans\Resolvers;
+namespace Domain\Plans\Http\Resolvers;
 
 use App\Records\Dtos\Support\RecordNumberSelection;
 use App\Support\Resolver\AbstractResolver;
@@ -12,6 +12,7 @@ use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Plans\Models\Plan;
 use PhpOption\Option;
+use Domain\Plans\Resolvers\PlanResolver;
 
 /**
  * The plan of this number; none when no plan has it.

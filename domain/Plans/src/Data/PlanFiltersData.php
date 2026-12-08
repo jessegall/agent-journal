@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Data;
 
-use Domain\Plans\Dtos\PlanListSelection;
 use Domain\Plans\Enums\PlanStateGroup;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -47,15 +46,5 @@ final class PlanFiltersData extends Data
     public function toQuery(): array
     {
         return array_filter($this->toArray(), fn (mixed $filterValue) => $filterValue !== null && $filterValue !== 1);
-    }
-
-    public function toDomain(): PlanListSelection
-    {
-        return new PlanListSelection(
-            search: $this->search,
-            page: $this->page,
-            states: $this->state instanceof Optional ? [] : $this->state->states(),
-            selectedPlanNumber: $this->plan instanceof Optional ? null : (int) $this->plan,
-        );
     }
 }

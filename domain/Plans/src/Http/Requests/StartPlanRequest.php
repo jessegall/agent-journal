@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Plans\Http\Requests;
 
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
+use Domain\Plans\Http\Resolvers\NumberedPlanResolver;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Resolvers\NumberedPlanResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;

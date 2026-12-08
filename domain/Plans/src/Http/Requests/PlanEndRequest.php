@@ -6,8 +6,8 @@ namespace Domain\Plans\Http\Requests;
 
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
 use Domain\Plans\Enums\PlanStatus;
+use Domain\Plans\Http\Resolvers\NumberedPlanResolver;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Resolvers\NumberedPlanResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;

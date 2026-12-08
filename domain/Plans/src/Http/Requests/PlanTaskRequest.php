@@ -8,8 +8,8 @@ use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
 use App\Http\Requests\Web\TargetFormRequest;
 use Domain\Plans\Data\PlanFiltersData;
 use Domain\Plans\Http\Requests\Concerns\ReadsPlanFilters;
+use Domain\Plans\Http\Resolvers\NumberedPlanResolver;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Resolvers\NumberedPlanResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
