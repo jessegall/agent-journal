@@ -6,7 +6,7 @@ namespace App\Drivers\Scenario;
 
 use App\Docker\Concerns\NamesItsDockerfile;
 use App\Drivers\Concerns\RunsInContainers;
-use App\Drivers\Contracts\RoutineContainerDriver;
+use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\DriverKey;
 use App\Drivers\Dtos\AgentRun;
 use App\Drivers\Enums\MarkTone;
@@ -15,7 +15,7 @@ use App\Drivers\Enums\SignInCodeDirection;
 /**
  * Replays recorded hooks in a normal agent container without using a model provider.
  */
-final readonly class ScenarioDriver implements RoutineContainerDriver
+final readonly class ScenarioDriver implements ContainerDriver
 {
     use NamesItsDockerfile;
     use RunsInContainers;

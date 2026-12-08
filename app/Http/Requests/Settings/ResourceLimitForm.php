@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Settings;
 
-use App\Docker\Contracts\DockerApi;
+use App\Docker\Contracts\DockerService;
 use App\Docker\Data\MachineCapacity;
 use App\Settings\CoreSettingCatalogue;
 use App\Settings\ResourceLimitCatalogue;
@@ -13,7 +13,7 @@ use Illuminate\Validation\Validator;
 
 final readonly class ResourceLimitForm
 {
-    public function __construct(private CoreSettingCatalogue $catalogue, private DockerApi $docker) {}
+    public function __construct(private CoreSettingCatalogue $catalogue, private DockerService $docker) {}
 
     public function validate(SaveSettingsRequest $request, Validator $validation): void
     {

@@ -94,7 +94,7 @@ final class ProjectFolderServiceTest extends DockerTestCase
                 $this->volume,
                 new FolderOperation('folder-0', 'operation-0', 1),
             );
-        $container = $this->startContainer(new ContainerStart(
+        $container = $this->docker()->startContainer(new ContainerStart(
             ProjectFolderService::PROJECT_IMAGE,
             'journal-docker-test-'.Str::lower(Str::random(8)),
             ['-r', 'passthru('.var_export("HOME=/tmp {$line} 2>&1", true).');'],

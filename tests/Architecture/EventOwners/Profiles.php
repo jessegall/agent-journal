@@ -108,7 +108,6 @@ return [
             'SignInAttempt::create',
             'SignInAttempt::runIn',
             'SignInAttempt::showChallenge',
-            'SignInAttempt::acceptVolumeOwner',
             'SignInAttempt::takeReply',
             'SignInAttempt::complete',
             'SignInAttempt::end',

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Bus;
 
-use App\Bus\Effects\EffectStack;
 use App\Bus\EventUnit;
 use App\Support\ActiveEventUnitRegistry;
 use App\Support\Exceptions\OverlappingTransactionOwner;
@@ -26,7 +25,7 @@ final class OverlappingOwnersTest extends TestCase
 
         try {
             $second = $database->connection('second');
-            $units->within($database->connection(), fn () => $units->within($second, fn () => null, new EffectStack()), new EffectStack());
+            $units->within($database->connection(), fn () => $units->within($second, fn () => null));
         } finally {
             $database->purge('second');
         }
@@ -38,7 +37,7 @@ final class OverlappingOwnersTest extends TestCase
         $units = $this->app->make(ActiveEventUnitRegistry::class);
         $this->expectException(OverlappingTransactionOwner::class);
 
-        $units->within($connection, fn () => $units->within($connection, fn () => null, new EffectStack()), new EffectStack());
+        $units->within($connection, fn () => $units->within($connection, fn () => null));
     }
 
     public function test_an_owner_opened_after_the_commit_is_admitted_and_the_committed_unit_comes_back(): void
@@ -48,11 +47,11 @@ final class OverlappingOwnersTest extends TestCase
 
         $units->within($connection, function (EventUnit $unit) use ($units, $connection): void {
             $units->markCommitted($connection);
-            $inner = $units->within($connection, fn (EventUnit $opened) => $opened, new EffectStack());
+            $inner = $units->within($connection, fn (EventUnit $opened) => $opened);
 
             $this->assertNotSame($unit, $inner);
             $this->assertSame($unit, $units->activeFor($connection)->get());
-        }, new EffectStack());
+        });
 
         $this->assertTrue($units->activeFor($connection)->isEmpty());
     }
@@ -66,7 +65,7 @@ final class OverlappingOwnersTest extends TestCase
             $next = $this->app->make(ActiveEventUnitRegistry::class);
 
             $this->assertTrue($next->activeFor($database->connection())->isEmpty());
-        }, new EffectStack());
+        });
 
         $this->assertTrue($units->activeFor($database->connection())->isEmpty());
     }

@@ -14,10 +14,7 @@ use App\Agents\Exceptions\StartRefused;
 use App\Bus\AdvisoryLock;
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Drivers\Commands\ReserveContainerStart\ReserveContainerStartCommand;
-use App\Drivers\Contracts\AgentDriver;
-use App\Drivers\Contracts\RoutineContainerDriver;
 use App\Drivers\DriverService;
-use App\Drivers\Enums\AgentContainerAccess;
 use App\Drivers\Exceptions\TerminalStartRefused;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Resolvers\Agents\AgentSessionResolver;
@@ -77,60 +74,27 @@ final readonly class TurnStartService
 
     private function start(SessionTurn $requested): void
     {
+        $sessionId = $requested->session_id;
         $turnId = $requested->id;
-        $session = AgentSessionResolver::one($requested->session_id)->resolve();
-        $driver = $this->drivers->get($session->driver_key);
-
-        if ($this->isRoutineContainerDriver($driver)) {
-            $driver->queueTurn($session, $requested);
-
-            return;
-        }
 
         try {
-            $isClaimed = $this->commands->run(new ClaimTurnStartCommand($session->id, $turnId))->get();
+            $isClaimed = $this->commands->run(new ClaimTurnStartCommand($sessionId, $turnId))->get();
 
             if (! $isClaimed) {
                 return;
             }
 
+            $this->commands->run(new ReserveContainerStartCommand($sessionId, $turnId));
+
+            $session = AgentSessionResolver::one($sessionId)->resolve();
             $turn = $session->turnOf($turnId)->get();
-            $reserved = $turn;
-            $access = AgentContainerAccess::Observe;
-
-            if ($turn->container_start_digest === null) {
-                $digest = $driver->startDigest($session, $turn);
-                $reserve = new ReserveContainerStartCommand($session->id, $turnId, $digest);
-                $result = $this->commands->run($reserve);
-                $access = $result->get() ? AgentContainerAccess::Create : AgentContainerAccess::Observe;
-                $reserved = $session->turnOf($turnId)->get();
-            }
-
-            $containerId = $driver->start($session, $reserved, $access);
-            $confirm = new ConfirmTurnStartCommand($session->id, $turnId, $containerId);
-            $confirmed = $this->commands->run($confirm);
-
-            if ($confirmed->get()) {
-                return;
-            }
+            $containerId = $this->drivers->get($session->driver_key)->start($session, $turn);
         } catch (ProfileRefused|ProjectFolderRefused|StartRefused|TerminalStartRefused) {
-            $this->fail($session->id, $turnId);
+            $this->commands->run(new FailTurnCommand($sessionId, $turnId));
 
             return;
         }
 
-        $this->fail($session->id, $turnId);
-    }
-
-    private function fail(string $sessionId, string $turnId): void
-    {
-        $failure = new FailTurnCommand($sessionId, $turnId);
-        $this->commands->run($failure);
-    }
-
-    /** @phpstan-assert-if-true RoutineContainerDriver $driver */
-    private function isRoutineContainerDriver(AgentDriver $driver): bool
-    {
-        return $driver instanceof RoutineContainerDriver;
+        $this->commands->run(new ConfirmTurnStartCommand($sessionId, $turnId, $containerId));
     }
 }

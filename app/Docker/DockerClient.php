@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Docker;
 
-use App\Docker\Contracts\DockerApi;
 use App\Docker\Contracts\DockerImage;
 use App\Docker\Data\ContainerConfig;
 use App\Docker\Data\ContainerUsage;
@@ -17,7 +16,6 @@ use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\ContainerSummary;
 use App\Docker\Dtos\ExecStart;
 use App\Docker\Dtos\ExecState;
-use App\Docker\Exceptions\ContainerIdMissing;
 use App\Docker\Support\DockerLogText;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
@@ -33,7 +31,7 @@ use PharData;
  * The Docker Engine API on the socket of the agent daemon: one method for each endpoint the journal calls, which builds
  * the request, sends it and returns what Docker responded.
  */
-final readonly class DockerClient implements DockerApi
+final readonly class DockerClient
 {
     /**
      * The longest a build may take: a first build downloads its base image and packages.
@@ -50,13 +48,14 @@ final readonly class DockerClient implements DockerApi
         private FileService $files,
         #[Config('journal.docker.socket')]
         private string $socket,
-        private DockerRequestDeadline $deadline,
     ) {}
 
     /**
-     * Builds the image from its Dockerfile with the Dockerfile's folder as the context.
+     * Builds the image from its Dockerfile with the Dockerfile's folder as the context, and returns each step of it.
+     *
+     * @return array<int, BuildStep>
      */
-    public function buildImage(DockerImage $image): void
+    public function buildImage(DockerImage $image): array
     {
         $query = [
             't' => $image->name(),
@@ -66,15 +65,13 @@ final readonly class DockerClient implements DockerApi
         $context = $this->contextOf($image->contextFolder());
 
         $response = $this->endpoint()
-            ->timeout($this->deadline->limit(self::BUILD_SECONDS_LIMIT))
+            ->timeout(self::BUILD_SECONDS_LIMIT)
             ->withQueryParameters($query)
             ->withBody($context, 'application/x-tar')
             ->post('build')
             ->throw();
 
-        foreach (self::stepsOf($response) as $step) {
-            $step->assertSucceeded($image);
-        }
+        return self::stepsOf($response);
     }
 
     public function hasImage(string $name): bool
@@ -108,25 +105,18 @@ final readonly class DockerClient implements DockerApi
     }
 
     /**
-     * Creates the container under its name without starting it, labelled with the digest of its start, and returns the
-     * id Docker gave it.
+     * Creates the container under its name without starting it, and returns the id Docker gave it.
      */
     public function createContainer(ContainerStart $start): string
     {
-        $config = ContainerConfig::fromStart($start->described());
+        $config = ContainerConfig::fromStart($start);
 
         $response = $this->containers()
             ->withQueryParameters(['name' => $start->name])
             ->post('create', $config)
             ->throw();
 
-        $id = $response->json('Id');
-
-        if (! self::hasContainerId($id)) {
-            throw ContainerIdMissing::forContainer($start->name);
-        }
-
-        return $id;
+        return (string) $response->json('Id');
     }
 
     public function startContainer(string $containerId): void
@@ -250,15 +240,6 @@ final readonly class DockerClient implements DockerApi
         $response->throw();
     }
 
-    public function removeStopped(string $containerId): void
-    {
-        $response = $this->containers()->delete($containerId);
-
-        if (! $response->notFound()) {
-            $response->throw();
-        }
-    }
-
     public function containerUsage(string $containerId): ContainerUsage
     {
         $response = $this->containers()->get("{$containerId}/stats", ['stream' => 'false'])->throw();
@@ -269,18 +250,6 @@ final readonly class DockerClient implements DockerApi
     public function machineCapacity(): MachineCapacity
     {
         return MachineCapacity::from($this->endpoint()->get('info')->throw()->json());
-    }
-
-    public function daemonId(): string
-    {
-        $response = $this->endpoint()->get('info')->throw();
-        $id = $response->json('ID');
-
-        if ($this->isIdText($id)) {
-            return $id;
-        }
-
-        return '';
     }
 
     /**
@@ -363,20 +332,7 @@ final readonly class DockerClient implements DockerApi
     {
         return $this->http
             ->baseUrl("http://docker/{$path}")
-            ->timeout($this->deadline->limit(30))
             ->withOptions(['curl' => [CURLOPT_UNIX_SOCKET_PATH => $this->socket]]);
-    }
-
-    /** @phpstan-assert-if-true string $id */
-    private function isIdText(mixed $id): bool
-    {
-        return is_string($id);
-    }
-
-    /** @phpstan-assert-if-true =string $id */
-    private static function hasContainerId(mixed $id): bool
-    {
-        return is_string($id) && trim($id) !== '';
     }
 
     private static function hasNothingToKill(Response $response): bool

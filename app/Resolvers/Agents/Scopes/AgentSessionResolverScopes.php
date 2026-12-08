@@ -49,12 +49,6 @@ trait AgentSessionResolverScopes
 
     public const Closure WITH_TAKEN_TURNS = self::scopeWithTakenTurns(...);
 
-    /**
-     * Reads containerId (string) from the handler's input.
-     * Give other properties right after the constant, in this order.
-     */
-    public const Closure WITH_TURN_BOUND_TO = self::scopeWithTurnBoundTo(...);
-
     public const Closure STAYING = self::scopeStaying(...);
 
     public const Closure OLDEST_FIRST = self::scopeOldestFirst(...);
@@ -251,14 +245,6 @@ trait AgentSessionResolverScopes
     public static function scopeWithTakenTurns(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->withTakenTurns());
-    }
-
-    /**
-     * @param  PropertyTarget<object>  $input
-     */
-    public static function scopeWithTurnBoundTo(PropertyTarget $input): ClosureScope
-    {
-        return new ClosureScope(static fn (JournalBuilder $query, string $containerId) => $query->withTurnBoundTo($containerId), $input->containerId);
     }
 
     public static function scopeStaying(): ClosureScope

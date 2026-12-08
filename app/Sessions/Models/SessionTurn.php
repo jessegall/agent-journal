@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Models;
 
+use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentRestart;
 use App\Agents\Models\AgentSession;
 use App\Mcp\Concerns\Linkable;
@@ -13,9 +14,7 @@ use App\Sessions\Concerns\BelongsToSession;
 use App\Sessions\Contracts\SessionRecord;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
-use App\Sessions\Events\AgentContainerBound;
 use App\Sessions\Events\AgentContainerReserved;
-use App\Sessions\Events\AgentContainerStartClaimed;
 use App\Sessions\Events\SessionTurnPromptAccepted;
 use App\Sessions\Events\SessionTurnRecorded;
 use App\Sessions\Events\SessionTurnStartClaimed;
@@ -52,7 +51,6 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property CarbonImmutable|null $launch_claimed_at
  * @property CarbonImmutable|null $last_watched_at
  * @property string|null $credential_folder
- * @property CarbonImmutable|null $start_claimed_at
  * @property-read AgentRestart|null $killingRestart
  * @property-read Collection<int, TurnOriginReceipt> $originReceipts
  * @property-read int|null $origin_receipts_count
@@ -79,7 +77,6 @@ final class SessionTurn extends JournalModel implements SessionRecord
             'status' => SessionTurnStatus::class,
             'prompt_accepted_at' => 'immutable_datetime',
             'launch_claimed_at' => 'immutable_datetime',
-            'start_claimed_at' => 'immutable_datetime',
             'last_watched_at' => 'immutable_datetime',
         ];
     }
@@ -115,39 +112,15 @@ final class SessionTurn extends JournalModel implements SessionRecord
     }
 
     /**
-     * Binds the reserved turn to the container made for it, once; binding the same container again answers yes.
+     * Refuses a start whose digest differs from the one reserved for the turn.
+     *
+     * @throws StartRefused when the start no longer matches the reservation
      */
-    public function bindContainer(string $containerId): bool
+    public function assertContainerStart(string $digest): void
     {
-        if ($this->hasNoReservedContainerStart()) {
-            return false;
+        if ($this->container_start_digest !== $digest) {
+            throw StartRefused::changedContainer($this->container_name);
         }
-
-        if ($this->container_id !== null) {
-            return $this->container_id === $containerId;
-        }
-
-        $this->container_id = $containerId;
-        $this->saveAndAssert();
-        $this->raise(new AgentContainerBound($this->id, $this->session_id));
-
-        return true;
-    }
-
-    /**
-     * Claims the one start of the bound container, so only the first claim for it starts the container.
-     */
-    public function claimContainerStart(string $containerId): bool
-    {
-        if ($this->hasUnclaimableContainerStart($containerId)) {
-            return false;
-        }
-
-        $this->start_claimed_at = CarbonImmutable::now();
-        $this->saveAndAssert();
-        $this->raise(new AgentContainerStartClaimed($this->id, $this->session_id));
-
-        return true;
     }
 
     /**
@@ -250,18 +223,6 @@ final class SessionTurn extends JournalModel implements SessionRecord
     public function hasOriginReceiptFor(string $originKey): bool
     {
         return $this->originReceipts->contains('origin_key', $originKey);
-    }
-
-    public function canStartBoundContainer(string $containerId): bool
-    {
-        return $this->status === SessionTurnStatus::Reserved && $this->container_id === $containerId
-            && $this->prompt_accepted_at === null;
-    }
-
-    public function canReleaseUnclaimedContainerOf(string $sessionId): bool
-    {
-        return $this->session_id === $sessionId && ! $this->status->isLive() && $this->start_claimed_at === null
-            && $this->container_id === null && $this->prompt_accepted_at === null;
     }
 
     /**
@@ -383,15 +344,6 @@ final class SessionTurn extends JournalModel implements SessionRecord
 
     /**
      * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function boundTo(Builder $query, string $containerId): void
-    {
-        $query->where('container_id', $containerId);
-    }
-
-    /**
-     * @param  Builder<self>  $query
      * @param  list<string>  $ids
      */
     #[Scope]
@@ -445,18 +397,6 @@ final class SessionTurn extends JournalModel implements SessionRecord
     protected function liveOf(Builder $query, string $sessionId): void
     {
         $query->where('live_session_claim', $sessionId);
-    }
-
-    /** @phpstan-assert-if-false !=null $this->container_start_digest */
-    private function hasNoReservedContainerStart(): bool
-    {
-        return $this->status !== SessionTurnStatus::Reserved || $this->container_start_digest === null;
-    }
-
-    /** @phpstan-assert-if-false =null $this->start_claimed_at */
-    private function hasUnclaimableContainerStart(string $containerId): bool
-    {
-        return ! $this->canStartBoundContainer($containerId) || $this->start_claimed_at !== null;
     }
 
     /** @phpstan-assert-if-false =null $this->prompt_accepted_at */

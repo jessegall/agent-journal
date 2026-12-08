@@ -10,6 +10,10 @@ use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\DatabaseTransactionsManager;
 use Illuminate\Support\Collection;
 
+/**
+ * Marks the event unit of a connection committed once its outermost transaction commits, so work that runs after the
+ * commit may open an owner of its own.
+ */
 final class TransactionObserver extends DatabaseTransactionsManager
 {
     public function __construct(private readonly DatabaseTransactionsManager $transactions) {}
@@ -17,17 +21,13 @@ final class TransactionObserver extends DatabaseTransactionsManager
     public function begin($connection, $level): void
     {
         $this->transactions->begin($connection, $level);
-
-        if ($this->isOutermostLevel($level)) {
-            $this->observe($connection, true);
-        }
     }
 
     /** @return array{} */
     public function commit($connection, $levelBeingCommitted, $newTransactionLevel)
     {
         if ($this->isOutermostCommitComplete($levelBeingCommitted, $newTransactionLevel)) {
-            $this->observe($connection, false);
+            $this->markCommitted($connection);
         }
 
         return $this->transactions->commit($connection, $levelBeingCommitted, $newTransactionLevel);
@@ -73,7 +73,7 @@ final class TransactionObserver extends DatabaseTransactionsManager
         return $this->transactions->getCommittedTransactions();
     }
 
-    private function observe(string $name, bool $isBeginning): void
+    private function markCommitted(string $name): void
     {
         $app = Container::getInstance();
         $connections = $app->make(DatabaseManager::class)->getConnections();
@@ -83,21 +83,7 @@ final class TransactionObserver extends DatabaseTransactionsManager
             return;
         }
 
-        $attempt = $app->make(CurrentPhysicalAttempt::class);
-
-        if ($isBeginning) {
-            $attempt->recordBegin($connection);
-
-            return;
-        }
-
-        $attempt->recordCommit($connection);
         $app->make(ActiveEventUnitRegistry::class)->markCommitted($connection);
-    }
-
-    private function isOutermostLevel(int $level): bool
-    {
-        return $level === 1;
     }
 
     private function isOutermostCommitComplete(int $levelBeingCommitted, int $newTransactionLevel): bool

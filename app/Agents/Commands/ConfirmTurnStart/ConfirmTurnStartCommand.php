@@ -10,7 +10,7 @@ use App\Bus\Attributes\HandledBy;
 use App\Bus\Enums\CommandEntry;
 
 /**
- * @extends AgentCommand<bool>
+ * @extends AgentCommand<null>
  */
 #[HandledBy(ConfirmTurnStartHandler::class)]
 #[CommandEntryAttribute(CommandEntry::DriverWorker, 'confirm reserved turn')]

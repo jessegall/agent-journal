@@ -29,7 +29,6 @@ use App\Sessions\Events\SessionOpened;
 use App\Sessions\Events\SessionSettingsChanged;
 use App\Sessions\Events\SessionSkillsHanded;
 use App\Sessions\Events\SessionTurnChanged;
-use App\Sessions\Events\SessionWorkContainerRecorded;
 use App\Sessions\Events\TerminalSessionRegistered;
 use App\Sessions\Models\SessionPolicy;
 use App\Sessions\Models\SessionProject;
@@ -77,8 +76,6 @@ use PhpOption\Option;
  * @property string|null $turn_failure
  * @property string|null $host_machine_folder_id
  * @property string|null $terminal_name
- * @property string|null $work_container_id
- * @property int $work_container_generation
  * @property-read Agent $agent
  * @property-read Collection<int, AgentRestart> $agentRestarts
  * @property-read int|null $agent_restarts_count
@@ -128,10 +125,7 @@ final class AgentSession extends JournalModel implements RootModel
      *
      * @var array<string, mixed>
      */
-    protected $attributes = [
-        'skill_keys' => '[]',
-        'work_container_generation' => 0,
-    ];
+    protected $attributes = ['skill_keys' => '[]'];
 
     /**
      * @return array<string, string>
@@ -148,7 +142,6 @@ final class AgentSession extends JournalModel implements RootModel
             'profile_key' => StringValueCast::class.':'.StartProfileKey::class,
             'driver_key' => StringValueCast::class.':'.DriverKey::class,
             'profile_revision' => 'integer',
-            'work_container_generation' => 'integer',
             'skill_keys' => 'array',
             'turn_status' => TurnStatus::class,
         ];
@@ -228,36 +221,6 @@ final class AgentSession extends JournalModel implements RootModel
     }
 
     // ----------[ Mutations ]----------
-
-    /**
-     * Publishes the running work container while the session and its generation still match.
-     */
-    public function publishWorkContainer(string $containerId, int $generation): bool
-    {
-        if (! $this->isTakingTurns()) {
-            return false;
-        }
-
-        if ($this->hasSameContainer($containerId)) {
-            return in_array($this->work_container_generation, [$generation, $generation + 1], true);
-        }
-
-        if ($this->hasDifferentContainerGeneration($generation)) {
-            return false;
-        }
-
-        $this->recordWorkContainer($containerId);
-
-        return true;
-    }
-
-    private function recordWorkContainer(string $containerId): void
-    {
-        $this->work_container_id = $containerId;
-        $this->work_container_generation++;
-        $this->saveAndAssert();
-        $this->raise(new SessionWorkContainerRecorded($this->id, $containerId));
-    }
 
     /**
      * Records the skills the session was handed at its first run, from the generation they were written from, and
@@ -695,15 +658,6 @@ final class AgentSession extends JournalModel implements RootModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function withTurnBoundTo(Builder $query, string $containerId): void
-    {
-        $query->whereHas('turns', fn (Builder $turns) => $turns->boundTo($containerId));
-    }
-
-    /**
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
     protected function staying(Builder $query): void
     {
         $query->where('status', SessionStatus::Active)->whereNull('departure_requested_at');
@@ -1017,15 +971,5 @@ final class AgentSession extends JournalModel implements RootModel
     public function skillReadEntries(): HasMany
     {
         return $this->hasMany(SkillReadEntry::class, 'session_id');
-    }
-
-    private function hasSameContainer(string $containerId): bool
-    {
-        return $this->work_container_id === $containerId;
-    }
-
-    private function hasDifferentContainerGeneration(int $generation): bool
-    {
-        return $this->work_container_generation !== $generation;
     }
 }

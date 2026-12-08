@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
-use App\Agents\Commands\BindAgentContainer\BindAgentContainerCommand;
 use App\Agents\Commands\ConfirmTurnStart\ConfirmTurnStartCommand;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Agents\Commands\WatchUnwatchedTurns\WatchUnwatchedTurnsCommand;
 use App\Agents\Jobs\WatchTurn;
 use App\Bus\Enums\CommandEntry;
-use App\Drivers\Commands\ReserveContainerStart\ReserveContainerStartCommand;
 use App\Sessions\Data\TurnRequest;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -58,26 +56,7 @@ final class WatchUnwatchedTurnsTest extends TestCase
         $session = $this->journal->owner()->agent('Writer')->sessionOf('Writer');
         $request = TurnRequest::forSession($session, 'Go on.', []);
         $this->journal->asSystem(new StartTurnCommand($request));
-        $digest = hash('sha256', 'descriptor');
-
-        $this->journal->withSessionDriverLock($session, function () use ($request, $digest): void {
-            $sessionId = $request->sessionId;
-            $this->journal->runAtTrustedEntry(
-                CommandEntry::DriverWorker,
-                'turn start',
-                new ReserveContainerStartCommand($sessionId, $request->id, $digest),
-            );
-            $this->journal->runAtTrustedEntry(
-                CommandEntry::DriverWorker,
-                'turn start',
-                new BindAgentContainerCommand($sessionId, $request->id, 'container'),
-            );
-            $this->journal->runAtTrustedEntry(
-                CommandEntry::DriverWorker,
-                'turn start',
-                new ConfirmTurnStartCommand($sessionId, $request->id, 'container'),
-            );
-        });
+        $this->journal->asSystem(new ConfirmTurnStartCommand($request->sessionId, $request->id, 'container'));
 
         return $request;
     }

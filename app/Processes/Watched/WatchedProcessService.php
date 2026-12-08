@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace App\Processes\Watched;
 
 use App\Bus\JournalCommandDispatcher;
-use App\Bus\Routines\Exceptions\RoutineActionFailed;
-use App\Docker\Contracts\DockerApi;
+use App\Docker\Contracts\DockerService as Docker;
 use App\Docker\Dtos\ExecStart;
 use App\Docker\Dtos\ExecState;
 use App\Docker\Exceptions\ExecStreamFailed;
-use App\Drivers\Routines\Data\SessionInput;
-use App\Drivers\Routines\SessionWorkHost;
+use App\Drivers\AgentContainerService;
+use App\Drivers\DriverService;
 use App\Processes\Data\PlanStep;
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
@@ -19,6 +18,7 @@ use App\Processes\Exceptions\WatchedStartFailed;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Support\Docker\Dtos\ExecFrame;
 use App\Processes\Support\Docker\ExecFrameCollector;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\States\StackTransaction;
 use App\Support\Resolver\Attributes\Resolver;
@@ -64,11 +64,12 @@ final readonly class WatchedProcessService
 
         // ----------[ Dependencies ]----------
 
-        private DockerApi $docker,
+        private Docker $docker,
         private JournalCommandDispatcher $commands,
         private ProcessFactory $processes,
         private StackTransaction $transaction,
-        private SessionWorkHost $work,
+        private AgentContainerService $containers,
+        private DriverService $drivers,
         #[Config('app.key')]
         private string $appKey,
 
@@ -112,22 +113,16 @@ final readonly class WatchedProcessService
         $this->superviseClaimedRun($run);
     }
 
-    private function awaitWorkContainer(ProcessRun $run, WatchedRunReport $report): string|null
+    /**
+     * The work container of the session that started the run, started when it has none, so the command outlives the
+     * agent's turn.
+     */
+    private function workContainerIdOf(ProcessRun $run): string
     {
-        $input = SessionInput::from(['sessionId' => $run->watchingSessionId()]);
+        $session = AgentSessionResolver::one($run->watchingSessionId())->resolve();
+        $driver = $this->drivers->containerDriver($session->driver_key);
 
-        while (! $run->refresh()->isStopRequested()) {
-            $id = $this->work->request($input);
-
-            if ($id !== null) {
-                return $id;
-            }
-
-            $report->heartbeat();
-            sleep(self::HEARTBEAT_SECONDS);
-        }
-
-        return null;
+        return $this->containers->workContainerOf($driver, $session)->id;
     }
 
     /**
@@ -159,7 +154,7 @@ final readonly class WatchedProcessService
         WatchedRunReport $report,
         WatchedStop $stop,
     ): bool {
-        $output = $this->docker->attachExec($execId);
+        $output = $this->docker->streamExec($execId);
         $frames = new ExecFrameCollector();
         $handshake = new WatchedHandshake();
         $lastHeartbeat = hrtime(true);
@@ -209,11 +204,11 @@ final readonly class WatchedProcessService
      */
     private function endOf(string $execId): ExecState
     {
-        $state = $this->docker->inspectExec($execId);
+        $state = $this->docker->execState($execId);
 
         for ($look = 1; $look < self::EXIT_LOOK_LIMIT && $state->isRunning; $look++) {
             Sleep::for(self::EXIT_LOOK_MILLISECONDS)->milliseconds();
-            $state = $this->docker->inspectExec($execId);
+            $state = $this->docker->execState($execId);
         }
 
         return $state;
@@ -239,20 +234,7 @@ final readonly class WatchedProcessService
 
     private function watchExec(ProcessRun $run, PlanStep $command, WatchedRunReport $report): void
     {
-        try {
-            $containerId = $this->awaitWorkContainer($run, $report);
-        } catch (RoutineActionFailed $failure) {
-            $report->failedToStart($failure->getMessage());
-
-            return;
-        }
-
-        if ($this->shouldSkipContainer($containerId, $run)) {
-            $report->stoppedBeforeStart($run);
-
-            return;
-        }
-
+        $containerId = $this->workContainerIdOf($run);
         $execId = $this->docker->createExec($containerId, ExecStart::watched($command->literalArguments()));
         $this->transaction->run(fn () => $run->recordExec($containerId, $execId));
 
@@ -274,7 +256,7 @@ final readonly class WatchedProcessService
         $report = $this->queueReport($run, $command);
 
         if ($run->refresh()->isStopRequested()) {
-            $report->stoppedBeforeStart($run);
+            $report->stoppedBeforeStart((string) $run->stop_reason);
 
             return;
         }
@@ -291,11 +273,5 @@ final readonly class WatchedProcessService
     private function needsHeartbeat(mixed $lastHeartbeat): bool
     {
         return hrtime(true) - $lastHeartbeat >= self::HEARTBEAT_SECONDS * 1_000_000_000;
-    }
-
-    /** @phpstan-assert-if-false !=null $containerId */
-    private function shouldSkipContainer(string|null $containerId, ProcessRun $run): bool
-    {
-        return $containerId === null || $run->refresh()->isStopRequested();
     }
 }

@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Drivers\Concerns;
 
+use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentSession;
-use App\Bus\Routines\Exceptions\RoutineActionWaiting;
+use App\Docker\Exceptions\ImageBuildFailed;
+use App\Docker\Exceptions\MountsRefused;
 use App\Drivers\AgentContainerService;
 use App\Drivers\Contracts\AgentDriver;
-use App\Drivers\Contracts\RoutineContainerDriver;
+use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\Dtos\RunExit;
-use App\Drivers\Enums\AgentContainerAccess;
 use App\Drivers\Enums\WorkAdmission;
-use App\Drivers\Routines\SubmitAgentContainerRoutine;
 use App\Sessions\Models\SessionTurn;
 use PhpOption\Option;
 
@@ -20,16 +20,13 @@ use PhpOption\Option;
  * A driver whose turns the journal runs, each in a container of its image.
  *
  * @phpstan-require-implements AgentDriver
- * @phpstan-require-implements RoutineContainerDriver
+ * @phpstan-require-implements ContainerDriver
  */
 trait RunsInContainers
 {
     use ChecksOfferedSettings;
 
-    public function __construct(
-        private readonly AgentContainerService $containers,
-        private readonly SubmitAgentContainerRoutine $routines,
-    ) {}
+    public function __construct(private readonly AgentContainerService $containers) {}
 
     public function assertStartableByJournal(): void {}
 
@@ -40,23 +37,13 @@ trait RunsInContainers
         return WorkAdmission::RunByJournal;
     }
 
-    public function queueTurn(AgentSession $session, SessionTurn $turn): bool
+    public function start(AgentSession $session, SessionTurn $turn): string
     {
-        return $this->routines->queueTurn($session, $turn);
-    }
-
-    public function start(AgentSession $session, SessionTurn $turn, AgentContainerAccess $access): string
-    {
-        $this->queueTurn($session, $turn);
-
-        return $turn->container_id ?? throw RoutineActionWaiting::forRun($turn->id);
-    }
-
-    public function startDigest(AgentSession $session, SessionTurn $turn): string
-    {
-        $start = $this->containers->routineStart($this, $session, $turn);
-
-        return $start->digest();
+        try {
+            return $this->containers->run($this, $session, $turn);
+        } catch (ImageBuildFailed|MountsRefused $refusal) {
+            throw StartRefused::containerUnavailable($refusal);
+        }
     }
 
     /**

@@ -11,7 +11,6 @@ use App\Bus\Contracts\ResultOrigin;
 use App\Bus\Contracts\StatePushOwner;
 use App\Bus\Dtos\QueuedCommand;
 use App\Bus\Dtos\QueuedPush;
-use App\Bus\Effects\EffectStack;
 use App\Bus\EventUnit;
 use App\Bus\Exceptions\EventUnitRefused;
 use App\Bus\Exceptions\HandlerResultRefused;
@@ -42,8 +41,6 @@ final class ResultWork
      */
     private array $pushes = [];
 
-    public readonly EffectStack $effects;
-
     private int $pieces = 0;
 
     private int $sequence = 0;
@@ -57,17 +54,15 @@ final class ResultWork
 
     private function __construct(
         private readonly EventUnit|null $unit,
-        private readonly bool $isKeptByOrigin,
-        EffectStack $effects,
+        private readonly bool $isKeptByOrigin = false,
         private readonly FactStaging|null $outsideDelivery = null,
     ) {
         $this->attempt = bin2hex(random_bytes(8));
-        $this->effects = $effects;
     }
 
-    public static function of(EventUnit $unit, EffectStack $effects): self
+    public static function of(EventUnit $unit): self
     {
-        return new self($unit, false, $effects);
+        return new self($unit);
     }
 
     /**
@@ -75,7 +70,7 @@ final class ResultWork
      */
     public static function outsideUnit(FactStaging $delivery): self
     {
-        return new self(null, false, new EffectStack(), $delivery);
+        return new self(null, false, $delivery);
     }
 
     /**
@@ -84,7 +79,7 @@ final class ResultWork
      */
     public static function keptByOrigin(): self
     {
-        return new self(null, true, new EffectStack());
+        return new self(null, true);
     }
 
     /**
@@ -120,8 +115,6 @@ final class ResultWork
      */
     public function assertHealthy(EventUnit $unit): void
     {
-        $this->effects->assertHealthy();
-
         if ($this->hasNoCapacityForPiece($unit)) {
             throw EventUnitRefused::failedBeforeCommit('the attempt');
         }

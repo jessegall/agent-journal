@@ -8,7 +8,6 @@ use App\Agents\Models\AgentSession;
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\Contracts\TerminalDriver;
 use App\Drivers\Dtos\RunExit;
-use App\Drivers\Enums\AgentContainerAccess;
 use App\Drivers\Enums\WorkAdmission;
 use App\Drivers\Exceptions\TerminalDriverFixed;
 use App\Drivers\Exceptions\TerminalStartRefused;
@@ -42,12 +41,7 @@ trait RunsInTerminals
         return WorkAdmission::HeldForTerminal;
     }
 
-    public function start(AgentSession $session, SessionTurn $turn, AgentContainerAccess $access): string
-    {
-        throw TerminalStartRefused::forDriver($this);
-    }
-
-    public function startDigest(AgentSession $session, SessionTurn $turn): string
+    public function start(AgentSession $session, SessionTurn $turn): string
     {
         throw TerminalStartRefused::forDriver($this);
     }

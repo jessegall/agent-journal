@@ -22,10 +22,8 @@ use App\Bus\Contracts\OwnerCommandDispatcher as OwnerCommandsContract;
 use App\Bus\Contracts\Refusals\RefusalMapper as RefusalMapperContract;
 use App\Bus\Contracts\RequestKey as RequestKeyContract;
 use App\Bus\Contracts\Work\UnitOfWork;
-use App\Bus\CurrentPhysicalAttempt;
 use App\Bus\CurrentTransaction;
 use App\Bus\DispatcherFactStaging;
-use App\Bus\Effects\CurrentEffectStack;
 use App\Bus\EventUnitCapture;
 use App\Bus\EventUnitLifecycle;
 use App\Bus\FactCodecRegistry;
@@ -39,7 +37,6 @@ use App\Bus\PendingFactDeliverer;
 use App\Bus\Publication;
 use App\Bus\RefusalMapper;
 use App\Bus\RequestKey;
-use App\Bus\Routines\RoutineRegistry;
 use App\Bus\TransactionObserver;
 use App\Bus\TrustedChildren;
 use App\Console\Commands\PruneReceiptsCommand;
@@ -55,7 +52,6 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\DatabaseTransactionsManager;
 use Illuminate\Database\Events\ConnectionEstablished;
-use Illuminate\Database\Events\TransactionRolledBack;
 use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Http\Request;
 use Illuminate\Support\ServiceProvider;
@@ -74,7 +70,6 @@ final class CommandBusServiceProvider extends ServiceProvider
         $this->bindFactDelivery();
         $this->app->scoped(CommandTransactionContract::class, CommandTransaction::class);
 
-        $this->app->singleton(RoutineRegistry::class);
         $this->bindCommandBus();
         $this->app->extend('db.transactions', self::observeTransactions(...));
     }
@@ -94,8 +89,6 @@ final class CommandBusServiceProvider extends ServiceProvider
             static fn (ConnectionEstablished $event) => self::refuseExplicitTransactionsOn($event->connection),
         );
 
-        $events->listen(TransactionRolledBack::class, self::observeRollback(...));
-
         // The audited child edges are checked once the commands are registered, so a bad edge stops the boot.
         $this->app->booted(fn () => $this->app->make(TrustedChildren::class));
     }
@@ -105,22 +98,9 @@ final class CommandBusServiceProvider extends ServiceProvider
         return new TransactionObserver($transactions);
     }
 
-    private static function observeRollback(TransactionRolledBack $event): void
-    {
-        Container::getInstance()->make(CurrentPhysicalAttempt::class)->recordRollback($event->connection);
-    }
-
     private static function refuseExplicitTransactionsOn(Connection $connection): void
     {
         // Resolved on each call, never captured: under Octane each request has its own CurrentTransaction.
-        $connection->beforeExecuting(
-            static fn () => Container::getInstance()->make(CurrentEffectStack::class)->assertOutsideSettlement(),
-        );
-
-        $connection->beforeStartingTransaction(
-            static fn () => Container::getInstance()->make(CurrentEffectStack::class)->assertOutsideSettlement(),
-        );
-
         $connection->beforeStartingTransaction(
             static fn () => Container::getInstance()->make(CurrentTransaction::class)->assertNoExplicitTransaction(),
         );

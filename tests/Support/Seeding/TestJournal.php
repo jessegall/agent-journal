@@ -16,7 +16,6 @@ use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
-use App\Bus\Enums\EffectOutcome;
 use App\Domains\DomainRegistry;
 use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
@@ -42,7 +41,6 @@ use App\Sessions\Commands\OpenSession\OpenSessionCommand;
 use App\Sessions\Commands\ReplaceSessionToken\ReplaceSessionTokenCommand;
 use App\Sessions\Dtos\SessionOptions;
 use App\Sessions\Models\SessionToken;
-use App\Sessions\SessionDriverLock;
 use App\Sessions\Support\StartProfileKey;
 use App\Setups\Commands\ChooseSetupAction\ChooseSetupActionCommand;
 use App\Setups\Commands\ConfirmSetupFolder\ConfirmSetupFolderCommand;
@@ -70,7 +68,6 @@ use Tests\Fixtures\Projects\LocalAgentProjectSource;
 use Tests\Support\Agents\TestAgent;
 use Tests\Support\Assertions\Assert;
 use Tests\Support\Assertions\Facts\JournalFact;
-use Tests\Support\Bus\RegisteredOuterTransaction;
 use Tests\Support\FakeServerClock;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 use Tests\Support\Storage\TestStorage;
@@ -200,22 +197,6 @@ final class TestJournal
         $this->app->make('config')->set('journal.access.owner_email', $this->owner->email);
 
         return $this->actAs($this->owner->name);
-    }
-
-    /** @param Closure(): void $work */
-    public function withSessionDriverLock(AgentSession $session, Closure $work): self
-    {
-        $this->app->make(SessionDriverLock::class)->within($session->id, $work);
-
-        return $this;
-    }
-
-    /** @param Closure(): void $work */
-    public function withEffectOutcome(EffectOutcome $outcome, Closure $work): self
-    {
-        $this->app->make(RegisteredOuterTransaction::class)->withEffectOutcome($outcome, $work);
-
-        return $this;
     }
 
     /**

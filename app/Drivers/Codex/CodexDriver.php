@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Drivers\Codex;
 
 use App\Docker\Concerns\NamesItsDockerfile;
-use App\Drivers\AgentContainerAddress;
+use App\Drivers\AgentContainerService;
 use App\Drivers\Concerns\RunsInContainers;
-use App\Drivers\Contracts\RoutineContainerDriver;
+use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\DriverKey;
 use App\Drivers\Dtos\AgentRun;
 use App\Drivers\Enums\MarkTone;
@@ -19,7 +19,7 @@ use App\Mcp\Servers\BoostDocumentationServer;
  * message with exec, with the chosen model and reasoning effort, resuming the agent's latest native session; the
  * container is its sandbox.
  */
-final readonly class CodexDriver implements RoutineContainerDriver
+final readonly class CodexDriver implements ContainerDriver
 {
     use NamesItsDockerfile;
     use RunsInContainers;
@@ -156,7 +156,7 @@ final readonly class CodexDriver implements RoutineContainerDriver
             return [];
         }
 
-        $url = AgentContainerAddress::JOURNAL_URL.BoostDocumentationServer::PATH;
+        $url = AgentContainerService::JOURNAL_URL.BoostDocumentationServer::PATH;
         $server = 'mcp_servers.'.BoostDocumentationServer::SERVER_NAME;
 
         return [

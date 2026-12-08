@@ -12,7 +12,6 @@ use App\Resolvers\Accounts\AccountResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Contracts\AgentProfileReader;
 use App\Sessions\Models\SessionTurn;
-use App\Sessions\SessionDriverLock;
 use App\Skills\SessionSkillService;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
@@ -33,7 +32,6 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
         // ----------[ Dependencies ]----------
 
         private SessionSkillService $skills,
-        private SessionDriverLock $locks,
         private DriverService $drivers,
         private AgentProfileReader $profiles,
 
@@ -41,8 +39,6 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
 
     public function handle(ClaimTurnStartCommand $command): bool
     {
-        $this->locks->assertHeld($command->sessionId);
-
         $session = $this->session->resolve();
 
         $reserved = $session->turnOf($command->turnId)->filter(static fn (SessionTurn $turn) => $turn->isReserved());

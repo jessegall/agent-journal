@@ -41,6 +41,13 @@ final class StartRefused extends RuntimeException implements CodedRefusal, Comma
         return new self($message);
     }
 
+    public static function changedContainer(string $name): self
+    {
+        $message = "The container {$name} no longer matches this turn's reserved start. Start the turn again.";
+
+        return new self($message);
+    }
+
     public static function dispatchSetOff(string $agent): self
     {
         return new self("{$agent} may not start or dispatch other agents: its dispatch is set off.");

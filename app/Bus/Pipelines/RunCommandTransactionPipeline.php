@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Bus\Pipelines;
 
 use App\Bus\Contracts\PipelineDefinition;
+use App\Bus\Contracts\RetriedConflict;
 use App\Bus\Dtos\CommandOutcome;
 use App\Bus\Dtos\CommandTransactionRun;
-use App\Bus\Effects\Exceptions\RolledBackConflict;
 use App\Bus\Exceptions\CommandRetryExhausted;
 use App\Bus\Pipelines\Support\Step;
 use App\Bus\Pipes\EnterTransaction;
@@ -15,6 +15,8 @@ use App\Bus\Pipes\JoinOpenTransaction;
 use App\Bus\Pipes\RunCommand;
 use App\Bus\Pipes\StartTransaction;
 use App\Support\StackOperationDeadline;
+use Illuminate\Database\DeadlockException;
+use PDOException;
 use Throwable;
 
 /**
@@ -27,6 +29,16 @@ use Throwable;
 final readonly class RunCommandTransactionPipeline implements PipelineDefinition
 {
     private const int ATTEMPTS = 3;
+
+    /**
+     * A serialization failure, a deadlock, or a key another transaction took first, which the next attempt finds when
+     * it asks whether the row is there.
+     */
+    private const array CONFLICT_CODES = [
+        '40001',
+        '40P01',
+        '23505',
+    ];
 
     public string $input = CommandTransactionRun::class;
 
@@ -60,21 +72,39 @@ final readonly class RunCommandTransactionPipeline implements PipelineDefinition
      */
     private function shouldRetry(Throwable $failure, CommandTransactionRun $run): bool
     {
-        if (! $this->isRolledBackConflict($failure)) {
+        if (! self::isConflict($failure)) {
             return false;
         }
 
         if ($this->hasNoMoreAttempts($run)) {
-            throw CommandRetryExhausted::for($run->name(), $run->attempt, previous: $failure->failure);
+            throw CommandRetryExhausted::for($run->name(), $run->attempt, previous: $failure);
         }
 
         return true;
     }
 
-    /** @phpstan-assert-if-true RolledBackConflict $failure */
-    private function isRolledBackConflict(Throwable $failure): bool
+    /**
+     * Whether the failure, or a failure it was caused by, is a conflict the next attempt may not meet.
+     */
+    private static function isConflict(Throwable $failure): bool
     {
-        return $failure instanceof RolledBackConflict;
+        for ($cause = $failure; $cause !== null; $cause = $cause->getPrevious()) {
+            if (self::isConflictFailure($cause)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static function isConflictFailure(Throwable $cause): bool
+    {
+        return $cause instanceof RetriedConflict || $cause instanceof DeadlockException || self::isPdoConflict($cause);
+    }
+
+    private static function isPdoConflict(Throwable $cause): bool
+    {
+        return $cause instanceof PDOException && in_array((string) $cause->getCode(), self::CONFLICT_CODES, true);
     }
 
     private function hasNoMoreAttempts(CommandTransactionRun $run): bool

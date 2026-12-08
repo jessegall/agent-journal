@@ -9,7 +9,6 @@ use App\Sharing\Concerns\RendersRefusal;
 use App\Sharing\Contracts\Refusals\CodedRefusal;
 use App\States\Engine\Enums\RefusalCode;
 use RuntimeException;
-use Throwable;
 
 /**
  * A folder that cannot be connected or granted: the installation does not export it, another project holds it, it is
@@ -19,12 +18,9 @@ final class ProjectFolderRefused extends RuntimeException implements CodedRefusa
 {
     use RendersRefusal;
 
-    private function __construct(
-        string $message,
-        private readonly RefusalCode $codeForRefusal,
-        Throwable|null $cause = null,
-    ) {
-        parent::__construct($message, previous: $cause);
+    private function __construct(string $message, private readonly RefusalCode $codeForRefusal)
+    {
+        parent::__construct($message);
     }
 
     public static function unknownExport(string $export): self
@@ -32,11 +28,9 @@ final class ProjectFolderRefused extends RuntimeException implements CodedRefusa
         return new self("The installation exports no folder {$export}: add it to the export list first.", RefusalCode::RecordUnavailable);
     }
 
-    public static function gitUnreadable(string $diagnostic, Throwable|null $cause = null): self
+    public static function gitUnreadable(string $diagnostic): self
     {
-        $message = "The project's Git repository cannot be read ({$diagnostic}): repair it, then start again.";
-
-        return new self($message, RefusalCode::Conflict, $cause);
+        return new self("The project's Git repository cannot be read ({$diagnostic}): repair it, then start again.", RefusalCode::Conflict);
     }
 
     public static function noStartCommit(string $projectId): self

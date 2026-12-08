@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Drivers\Listeners;
 
 use App\Bus\Contracts\Events\Listener;
-use App\Drivers\Routines\Data\SessionInput;
-use App\Drivers\Routines\SessionWorkHost;
+use App\Drivers\AgentContainerService;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Events\SessionClosed;
 
 /**
@@ -15,11 +15,12 @@ use App\Sessions\Events\SessionClosed;
  */
 final readonly class EndSessionWorkContainer implements Listener
 {
-    public function __construct(private SessionWorkHost $work) {}
+    public function __construct(private AgentContainerService $containers) {}
 
     public function handle(SessionClosed $event): void
     {
-        $input = SessionInput::from(['sessionId' => $event->sessionId]);
-        $this->work->notifyEnd($input);
+        $session = AgentSessionResolver::one($event->sessionId)->resolve();
+
+        $this->containers->endWork($session);
     }
 }

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Integrations\Models;
 
 use App\Actors\ActorReference;
-use App\Bus\Routines\Models\RoutineRun;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\BelongsToOneActor;
 use App\Models\Support\Contracts\RootModel;
@@ -20,7 +19,6 @@ use Domain\Integrations\Exceptions\GithubImportRefused;
 use Domain\Integrations\Resources\GithubImportResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Cloning a repository the owner picked into a new project: the repository, the managed project folder it is cloned
@@ -40,9 +38,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property GithubCloneOutputData|null $failure_output
  * @property int|null $progress_percent
  * @property string|null $progress_received
- * @property string|null $clone_run_id
- * @property string|null $credential_generation
- * @property-read RoutineRun|null $cloneRun
  * @property-read RecordMetadata $record_metadata
  *
  * @mixin \Eloquent
@@ -99,25 +94,6 @@ final class GithubImport extends JournalModel implements RootModel
         $this->status = GithubImportStatus::Cloning;
         $this->saveAndAssert();
         $this->raise(new GithubImportChanged($this->id, $this->status));
-    }
-
-    /**
-     * Records the routine and credential generation authorized for this clone.
-     */
-    public function followClone(string $runId, string $generation): void
-    {
-        $this->clone_run_id = $runId;
-        $this->credential_generation = $generation;
-        $this->saveAndAssert();
-        $this->raise(new GithubImportChanged($this->id, $this->status));
-    }
-
-    /**
-     * Whether the active clone owns this credential generation.
-     */
-    public function isCloningWithGeneration(string $generation): bool
-    {
-        return $this->status === GithubImportStatus::Cloning && $this->credential_generation === $generation;
     }
 
     /**
@@ -273,16 +249,6 @@ final class GithubImport extends JournalModel implements RootModel
     protected function cloningWith(Builder $query, string $credentialDigest): void
     {
         $query->where('credential_digest', $credentialDigest)->where('status', GithubImportStatus::Cloning);
-    }
-
-    /**
-     * The clone run the record belongs to.
-     *
-     * @return BelongsTo<RoutineRun, $this>
-     */
-    public function cloneRun(): BelongsTo
-    {
-        return $this->belongsTo(RoutineRun::class, 'clone_run_id');
     }
 
     private function hasNewProgress(CloneProgressData $progress): bool

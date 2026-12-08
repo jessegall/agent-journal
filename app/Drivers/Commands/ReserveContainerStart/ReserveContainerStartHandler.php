@@ -4,16 +4,21 @@ declare(strict_types=1);
 
 namespace App\Drivers\Commands\ReserveContainerStart;
 
-use App\Agents\AgentContainerHandoff;
+use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
-use App\Bus\Routines\RoutineCommandScope;
+use App\Drivers\AgentContainerService;
+use App\Drivers\Contracts\AgentDriver;
+use App\Drivers\Contracts\ContainerDriver;
+use App\Drivers\DriverService;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\ReplaceSessionToken\ReplaceSessionTokenCommand;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionToken;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\TurnTokenFactory;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Lock;
 use Generator;
 
 /**
@@ -22,44 +27,53 @@ use Generator;
 #[Atomic]
 final readonly class ReserveContainerStartHandler implements CommandHandler
 {
+    /**
+     * @param  AgentSessionResolver<AgentSession>  $session
+     */
     public function __construct(
-        private AgentContainerHandoff $handoff,
+
+        // ----------[ Resolvers ]----------
+
+        #[Bind, Lock]
+        private AgentSessionResolver $session,
+
+        // ----------[ Dependencies ]----------
+
+        private DriverService $drivers,
+        private AgentContainerService $containers,
         private TurnTokenFactory $tokens,
-        private RoutineCommandScope $routine,
+
     ) {}
 
     /**
-     * @return Generator<int, ReplaceSessionTokenCommand, mixed, bool>
+     * @return Generator<int, ReplaceSessionTokenCommand, mixed, void>
      */
     public function handle(ReserveContainerStartCommand $command): Generator
     {
-        $isReserved = $this->handoff->run($command->sessionId, $command->turnId, fn (SessionTurn $turn) => $this->reserve($turn, $command->digest));
+        $session = $this->session->resolve();
 
-        if (! $isReserved) {
-            $this->routine->recordDecision($command, false);
+        $reservable = $session->turnOf($command->turnId)->filter(self::canReserve(...));
+        $driver = $this->drivers->get($session->driver_key);
 
-            return false;
+        if ($reservable->isEmpty() || ! $this->takesContainerStarts($session, $driver)) {
+            return;
         }
 
-        $turn = $this->reservedTurn($command);
+        $turn = $reservable->get();
+        $this->reserve($driver, $session, $turn);
         $digest = $this->tokenDigestOf($turn);
 
-        yield new ReplaceSessionTokenCommand($turn->session_id, $digest);
-
-        $this->routine->recordDecision($command, true);
-
-        return true;
+        yield new ReplaceSessionTokenCommand($session->id, $digest);
     }
 
-    private function reservedTurn(ReserveContainerStartCommand $command): SessionTurn
+    private function reserve(ContainerDriver $driver, AgentSession $session, SessionTurn $turn): void
     {
-        $session = AgentSessionResolver::one($command->sessionId)->resolve();
-
-        return $session->turnOf($command->turnId)->get();
+        $digest = $this->containers->startDigest($driver, $session, $turn);
+        $turn->reserveContainerStart($digest);
     }
 
     /**
-     * The digest of a new session token made for the turn's container.
+     * The digest of the token the turn's container is given.
      */
     private function tokenDigestOf(SessionTurn $turn): string
     {
@@ -68,19 +82,14 @@ final readonly class ReserveContainerStartHandler implements CommandHandler
         return SessionToken::digestOf($token);
     }
 
-    private function reserve(SessionTurn $turn, string $digest): bool
+    /** @phpstan-assert-if-true ContainerDriver $driver */
+    private function takesContainerStarts(AgentSession $session, AgentDriver $driver): bool
     {
-        if ($this->hasNoReservableStart($turn)) {
-            return false;
-        }
-
-        $turn->reserveContainerStart($digest);
-
-        return true;
+        return $driver instanceof ContainerDriver && $session->isActive() && $session->departure_requested_at === null;
     }
 
-    private function hasNoReservableStart(SessionTurn $turn): bool
+    private static function canReserve(SessionTurn $turn): bool
     {
-        return $turn->status !== SessionTurnStatus::Reserved || $turn->container_start_digest !== null;
+        return $turn->status === SessionTurnStatus::Reserved && $turn->container_start_digest === null;
     }
 }

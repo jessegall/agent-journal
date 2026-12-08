@@ -6,7 +6,7 @@ namespace App\Drivers\Claude;
 
 use App\Docker\Concerns\NamesItsDockerfile;
 use App\Drivers\Concerns\RunsInContainers;
-use App\Drivers\Contracts\RoutineContainerDriver;
+use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\DriverKey;
 use App\Drivers\Dtos\AgentRun;
 use App\Drivers\Enums\MarkTone;
@@ -16,7 +16,7 @@ use App\Drivers\Enums\SignInCodeDirection;
  * Claude Code as an agent's driver: its image is the base agent image with Claude Code and its settings, and it
  * answers one message in print mode with the chosen model and effort, continuing the agent's latest native session.
  */
-final readonly class ClaudeDriver implements RoutineContainerDriver
+final readonly class ClaudeDriver implements ContainerDriver
 {
     use NamesItsDockerfile;
     use RunsInContainers;

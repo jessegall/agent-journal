@@ -7,7 +7,6 @@ namespace Tests\Commands\Agents;
 use App\Agents\Commands\ClaimTurnStart\ClaimTurnStartCommand;
 use App\Agents\Commands\FailTurn\FailTurnCommand;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
-use App\Agents\Models\AgentSession;
 use App\Agents\TurnStartService;
 use App\Bus\Enums\CommandEntry;
 use App\Drivers\Exceptions\TerminalStartRefused;
@@ -36,14 +35,12 @@ final class ClaimTurnStartTest extends TestCase
         $request = $this->admitted($agent->id);
         $this->journal->retireProfile(StartProfileKey::fromString('agent'));
 
-        $this->journal->withSessionDriverLock($this->sessionFor($request), function () use ($request): void {
-            $claimed = $this->journal->runAtTrustedEntry(
-                CommandEntry::DriverWorker,
-                'turn start',
-                new ClaimTurnStartCommand($request->sessionId, $request->id),
-            )->get();
-            $this->assertFalse($claimed);
-        });
+        $claimed = $this->journal->runAtTrustedEntry(
+            CommandEntry::DriverWorker,
+            'turn start',
+            new ClaimTurnStartCommand($request->sessionId, $request->id),
+        )->get();
+        $this->assertFalse($claimed);
         $this->assertNotSame(SessionTurnStatus::Running, AgentSessionResolver::one($request->sessionId)->resolve()->turns()->find($request->id)?->status);
     }
 
@@ -52,14 +49,12 @@ final class ClaimTurnStartTest extends TestCase
         $request = $this->admitted($this->journal->owner()->createAgent('Main')->id);
 
         $claim = new ClaimTurnStartCommand($request->sessionId, $request->id);
-        $this->journal->withSessionDriverLock($this->sessionFor($request), function () use ($claim): void {
-            $claimed = $this->journal->runAtTrustedEntry(
-                CommandEntry::DriverWorker,
-                TurnStartService::CLAIM_ENTRY,
-                $claim,
-            );
-            $this->assertTrue($claimed->get());
-        });
+        $claimed = $this->journal->runAtTrustedEntry(
+            CommandEntry::DriverWorker,
+            TurnStartService::CLAIM_ENTRY,
+            $claim,
+        );
+        $this->assertTrue($claimed->get());
 
         $turn = AgentSessionResolver::one($request->sessionId)->resolve()->turns()->find($request->id) ?? $this->fail('No turn.');
         $this->assertNotNull($turn->launch_claimed_at);
@@ -75,13 +70,11 @@ final class ClaimTurnStartTest extends TestCase
             new FailTurnCommand($request->sessionId, $request->id),
         );
 
-        $this->journal->withSessionDriverLock($this->sessionFor($request), function () use ($request): void {
-            $this->assertFalse($this->journal->runAtTrustedEntry(
-                CommandEntry::DriverWorker,
-                'turn start',
-                new ClaimTurnStartCommand($request->sessionId, $request->id),
-            )->get());
-        });
+        $this->assertFalse($this->journal->runAtTrustedEntry(
+            CommandEntry::DriverWorker,
+            'turn start',
+            new ClaimTurnStartCommand($request->sessionId, $request->id),
+        )->get());
 
         $this->assertSame(SessionTurnStatus::Failed, AgentSessionResolver::one($request->sessionId)->resolve()->turns()->find($request->id)?->status);
     }
@@ -93,18 +86,11 @@ final class ClaimTurnStartTest extends TestCase
         $request = $this->admitted($session->agent_id);
         $this->expectException(TerminalStartRefused::class);
 
-        $this->journal->withSessionDriverLock($session, function () use ($request): void {
-            $this->journal->runAtTrustedEntry(
-                CommandEntry::DriverWorker,
-                'turn start',
-                new ClaimTurnStartCommand($request->sessionId, $request->id),
-            );
-        });
-    }
-
-    private function sessionFor(TurnRequest $request): AgentSession
-    {
-        return AgentSessionResolver::one($request->sessionId)->resolve();
+        $this->journal->runAtTrustedEntry(
+            CommandEntry::DriverWorker,
+            'turn start',
+            new ClaimTurnStartCommand($request->sessionId, $request->id),
+        );
     }
 
     private function admitted(string $agentId): TurnRequest

@@ -73,7 +73,6 @@ readonly back: string | null,
 layout: ListPageLayoutData,
 title?: string | null,
 };
-export type ActionDirection = 'forward' | 'undo';
 export type ActionMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
 export type ActivityEntryResource = {
 readonly id: string,
@@ -284,7 +283,6 @@ readonly reference: string,
 };
 export type AssignmentOutcomeType = 'changed' | 'unchanged' | 'skipped_finished';
 export type AssignmentReason = 'assigned' | 'reassigned' | 'unassigned' | 'retired' | 'project_changed';
-export type AttemptStatus = 'ready' | 'claimed' | 'settled' | 'revoked';
 export type AttributeMatch = 'exact' | 'implementing';
 export type BuiltinCommand = 'cd' | 'pwd' | 'true' | ':' | 'false' | 'export' | 'unset' | 'echo' | 'printf';
 export type ChildChange = 'creates' | 'updates' | 'deletes';
@@ -370,7 +368,6 @@ readonly settledAt: string,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
-export type EntryStatus = 'pending' | 'completed' | 'blocked' | 'discharged';
 export type EntryType = 'file' | 'folder' | 'link';
 export type EvidencePermitResource = {
 readonly projectId: string | null,
@@ -730,7 +727,6 @@ export type OlderRequestsData = {
 readonly items: RequestLogListItemData[],
 readonly nextBeforeId: string | null,
 };
-export type OutcomeTag = 'return' | 'throw';
 export type OutputAssessmentResource = {
 readonly id: string,
 readonly projectId: string | null,
@@ -1216,7 +1212,6 @@ readonly updatedAt: string | null,
 export type RewriteSupport = 'without_approval' | 'needs_approval';
 export type RootFolder = 'project' | 'accounts' | 'session-skills' | 'sharing-secrets' | 'integration-credentials' | 'sharing-tunnels' | 'temporary' | 'process-output' | 'uploads';
 export type RootFolderExemption = 'command-file-system' | 'user-named-file' | 'gateway-binary' | 'host-secret-file' | 'host-account-folder';
-export type RoutineStatus = 'ready' | 'running' | 'waiting' | 'undoing' | 'completed' | 'failed' | 'blocked';
 export type RuleProposalResource = {
 readonly projectId: string,
 readonly shellRequestId: string | null,
@@ -1292,7 +1287,6 @@ readonly line: string | null,
 readonly isRunning: boolean,
 readonly changedAt: string,
 };
-export type ScalarType = 'bool' | 'int' | 'string' | 'float' | 'void';
 export type ScopeOutput = 'everywhere' | 'resolved' | 'ambiguous' | 'unknown';
 export type ScoreTier = 500 | 400 | 300 | 200 | 100;
 export type SearchRequestType = 'fresh' | 'continuation' | 'discovery';
@@ -1326,7 +1320,6 @@ captureState: CaptureStatus,
 startedAt: string | null,
 endedAt: string | null,
 };
-export type SendStatus = 'unsent' | 'sending' | 'reconciled';
 export type ServiceListLabel = {
 readonly engine: string,
 readonly agents: string,
@@ -1815,7 +1808,6 @@ readonly updatedAt: string | null,
 };
 export type TurnStatus = 'idle' | 'starting' | 'working' | 'failed';
 export type TypeShape = 'named' | 'union' | 'intersection';
-export type UpdateStatus = 'accepted' | 'delivering' | 'settled';
 export type UploadResource = {
 readonly id: string,
 readonly messageId: string | null,

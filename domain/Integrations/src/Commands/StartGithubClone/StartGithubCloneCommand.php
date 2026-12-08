@@ -18,9 +18,5 @@ use Domain\Integrations\IntegrationCommand;
 #[CommandEntryAttribute(CommandEntry::DriverWorker, 'repository clone')]
 final readonly class StartGithubCloneCommand extends IntegrationCommand
 {
-    public function __construct(
-        public string $importId,
-        public string $credentialDigest,
-        public string|null $generation = null,
-    ) {}
+    public function __construct(public string $importId, public string $credentialDigest) {}
 }

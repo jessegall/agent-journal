@@ -6,7 +6,6 @@ namespace App\Support;
 
 use App\Bus\Contracts\Events\FactStaging;
 use App\Bus\DurableSubscriberRegistry;
-use App\Bus\Effects\EffectStack;
 use App\Bus\EventUnit;
 use App\Bus\FactCodecRegistry;
 use App\Bus\PendingFactWriter;
@@ -75,12 +74,12 @@ final class ActiveEventUnitRegistry
      *
      * @throws OverlappingTransactionOwner when an owner holds a unit open whose transaction has not committed
      */
-    public function within(ConnectionInterface $connection, Closure $work, EffectStack $effects): mixed
+    public function within(ConnectionInterface $connection, Closure $work): mixed
     {
         $name = self::nameOf($connection);
         $outer = $this->previousRegistration($name);
         $unit = $this->newUnit();
-        $replies = ResultWork::of($unit, $effects);
+        $replies = ResultWork::of($unit);
         $this->open($name, $connection, $unit, $replies);
 
         try {

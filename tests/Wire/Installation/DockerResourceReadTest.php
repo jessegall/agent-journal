@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Wire\Installation;
 
-use App\Docker\Contracts\DockerApi;
 use App\Docker\Data\ContainerLimit;
+use App\Docker\DockerClient;
 use App\Docker\Dtos\ContainerStart;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -24,7 +24,7 @@ final class DockerResourceReadTest extends TestCase
             $usageAddress => Http::response((string) file_get_contents(base_path('tests/Fixtures/Docker/container-usage.json'))),
             $capacityAddress => Http::response((string) file_get_contents(base_path('tests/Fixtures/Docker/machine-capacity.json'))),
         ]);
-        $docker = $this->app->make(DockerApi::class);
+        $docker = $this->app->make(DockerClient::class);
 
         $usage = $docker->containerUsage('recorded-container');
         $capacity = $docker->machineCapacity();
@@ -47,7 +47,7 @@ final class DockerResourceReadTest extends TestCase
         );
         Http::preventStrayRequests();
         Http::fake([$address => Http::response($recording['body'], $recording['status'])]);
-        $docker = $this->app->make(DockerApi::class);
+        $docker = $this->app->make(DockerClient::class);
 
         $docker->createContainer(new ContainerStart(
             'agent-image',

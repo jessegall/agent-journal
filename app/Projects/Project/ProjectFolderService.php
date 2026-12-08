@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Projects\Project;
 
-use App\Docker\ContainerStarter;
-use App\Docker\Contracts\DockerApi;
+use App\Docker\Contracts\DockerService;
 use App\Docker\Dtos\Container;
 use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\DockerfileImage;
 use App\Docker\Dtos\Mount;
+use App\Drivers\AgentContainerService;
+use App\Projects\Data\GitObservationReceiptData;
+use App\Projects\Data\ProjectCloneReceiptData;
 use App\Projects\Data\ProjectFolderReceiptData;
 use App\Projects\Dtos\FolderOperation;
 use App\Projects\Enums\ProjectFolderOperationType;
@@ -20,6 +22,7 @@ use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
 use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Support\Resolver\Attributes\Resolver;
+use Closure;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Str;
@@ -52,12 +55,13 @@ final readonly class ProjectFolderService
 
         private ProjectExportCatalogue $exports,
         private Dispatcher $jobs,
-        private DockerApi $docker,
-        private ContainerStarter $containers,
+        private DockerService $docker,
         #[Config('project-exports.manager_dockerfile')]
         private string $dockerfile,
         #[Config('project-exports.manager_seconds')]
         private int $seconds,
+        #[Config('journal.docker.journal_address')]
+        private string $journalAddress,
 
     ) {}
 
@@ -102,17 +106,74 @@ final readonly class ProjectFolderService
     }
 
     /**
+     * Clones a repository into the empty managed folder the daemon holds at the source, the clone's address, header and
+     * origin given in the environment of the manager alone.
+     *
+     * @param  array<string, string>  $environment
+     * @param  Closure(string): bool  $observe
+     */
+    public function cloneInto(
+        string $source,
+        string $operationId,
+        array $environment,
+        Closure $observe,
+    ): ProjectCloneReceiptData {
+        $command = [
+            self::PROJECT_SCRIPT_FOLDER.'/clone.php',
+            $operationId,
+        ];
+
+        $hosts = [AgentContainerService::JOURNAL_HOST => $this->journalAddress];
+
+        return $this->runProjectCommand(
+            $command,
+            $source,
+            self::EXPORT,
+            $operationId,
+            ProjectCloneReceiptData::class,
+            $environment,
+            $hosts,
+            $observe,
+        );
+    }
+
+    /**
+     * Reads, never changing it, the Git commit and branch of the folder's export, or of the checkout at the relative
+     * path inside it.
+     *
+     * @throws ProjectFolderRefused when the installation no longer exports the folder
+     * @throws ProjectFolderReceiptMissing when the manager printed no receipt
+     */
+    public function observeGit(ProjectFolder $folder, string $relativePath): GitObservationReceiptData
+    {
+        $export = $this->exports->find($folder->export_id)->getOrThrow(
+            ProjectFolderRefused::unknownExport($folder->export_id),
+        );
+
+        $operationId = (string) Str::ulid();
+
+        $command = [
+            self::PROJECT_SCRIPT_FOLDER.'/observe.php',
+            $operationId,
+            $relativePath,
+        ];
+
+        return $this->runProjectCommand(
+            $command,
+            $export->daemonPath,
+            $export->hostPath,
+            $operationId,
+            GitObservationReceiptData::class,
+        );
+    }
+
+    /**
      * Builds the folder manager's image, so it is ready before a folder is first prepared; an unchanged image comes
      * from the build cache.
      */
     public function buildProjectImage(): void
     {
-        $this->docker->buildImage($this->folderImage());
-    }
-
-    public function folderImage(): DockerfileImage
-    {
-        return new DockerfileImage(self::PROJECT_IMAGE, $this->dockerfile);
+        $this->docker->buildImage(new DockerfileImage(self::PROJECT_IMAGE, $this->dockerfile));
     }
 
     /**
@@ -125,6 +186,7 @@ final readonly class ProjectFolderService
      * @param  class-string<TReceipt>  $receipt
      * @param  array<string, string>  $environment
      * @param  array<string, string>  $hosts
+     * @param  Closure(string): bool|null  $observe
      * @return TReceipt
      *
      * @throws ProjectFolderReceiptMissing when the manager printed no receipt
@@ -137,6 +199,7 @@ final readonly class ProjectFolderService
         string $receipt,
         array $environment = [],
         array $hosts = [],
+        Closure|null $observe = null,
     ): Data {
         $this->buildProjectImage();
 
@@ -151,7 +214,7 @@ final readonly class ProjectFolderService
             mounts: [new Mount($source, $target, false)],
         );
 
-        $output = $this->containers->runTemporary($start, $this->readAfterExit(...));
+        $output = $this->docker->withTemporaryContainer($start, fn (Container $container): string => $this->waitForClone($observe, $container));
 
         $hasReceipt = preg_match('/RECEIPT (\{.*\})/', $output, $line) === 1;
 
@@ -162,6 +225,22 @@ final readonly class ProjectFolderService
         return $receipt::from($line[1]);
     }
 
+    /**
+     * @param  Closure(string): bool  $observe
+     */
+    private function observeClone(string $containerId, Closure $observe): void
+    {
+        $deadline = time() + $this->seconds;
+
+        while ($this->docker->isRunning($containerId) && time() < $deadline) {
+            if (! $observe($this->docker->recentLogsOf($containerId, 5))) {
+                return;
+            }
+
+            sleep(1);
+        }
+    }
+
     private function reserve(string $export, string $label): ProjectFolder
     {
         $project = Project::create("folder-{$export}-".Str::lower(Str::random(6)), $label);
@@ -169,10 +248,17 @@ final readonly class ProjectFolderService
         return $project->createProjectFolder($export);
     }
 
-    private function readAfterExit(Container $container): string
+    /**
+     * Waits for the clone container to exit, watching its progress when asked to.
+     */
+    private function waitForClone(Closure|null $observe, Container $container): string
     {
-        $this->docker->waitForContainer($container->id, $this->seconds);
+        if ($observe === null) {
+            $this->docker->waitForExit($container->id, $this->seconds);
+        } else {
+            $this->observeClone($container->id, $observe);
+        }
 
-        return $this->docker->containerLogs($container->id);
+        return $this->docker->outputOf($container->id);
     }
 }

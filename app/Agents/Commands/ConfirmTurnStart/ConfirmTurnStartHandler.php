@@ -4,72 +4,50 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\ConfirmTurnStart;
 
-use App\Agents\AgentContainerHandoff;
 use App\Agents\Jobs\WatchTurn;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
-use App\Bus\Routines\RoutineCommandScope;
-use App\Sessions\Enums\SessionTurnStatus;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Models\SessionTurn;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Lock;
 use Generator;
 
+/**
+ * Runs the turn in its container while its reservation stands and its session takes turns, and watches it.
+ */
 final readonly class ConfirmTurnStartHandler implements CommandHandler
 {
+    /**
+     * @param  AgentSessionResolver<AgentSession>  $session
+     */
     public function __construct(
-        private AgentContainerHandoff $handoff,
-        private RoutineCommandScope $routine,
+
+        // ----------[ Resolvers ]----------
+
+        #[Bind, Lock]
+        private AgentSessionResolver $session,
+
     ) {}
 
-    /** @return Generator<int, AfterCommit, mixed, bool> */
+    /**
+     * @return Generator<int, AfterCommit, mixed, void>
+     */
     public function handle(ConfirmTurnStartCommand $command): Generator
     {
-        $confirmed = $this->handoff->run(
-            $command->sessionId,
-            $command->turnId,
-            fn (SessionTurn $turn, AgentSession $session) => $this->confirm($turn, $session, $command->containerId),
-        );
-        $isAccepted = $confirmed !== false;
+        $session = $this->session->resolve();
 
-        $this->routine->recordDecision($command, $isAccepted);
+        $reserved = $session->turnOf($command->turnId)->filter(static fn (SessionTurn $turn) => $turn->isReserved());
 
-        if ($this->isWatchTurn($confirmed)) {
-            yield AfterCommit::job($confirmed);
+        if ($reserved->isEmpty() || ! $session->isTakingTurns()) {
+            return;
         }
 
-        return $isAccepted;
-    }
+        $turn = $reserved->get();
+        $turn->run($command->containerId);
+        $session->runIn($command->containerId);
 
-    private function confirm(SessionTurn $turn, AgentSession $session, string $containerId): bool|WatchTurn
-    {
-        if ($this->hasDifferentContainer($turn, $containerId)) {
-            return false;
-        }
-
-        $status = $turn->status;
-
-        if ($status === SessionTurnStatus::Running) {
-            return true;
-        }
-
-        if ($status !== SessionTurnStatus::Reserved) {
-            return false;
-        }
-
-        $turn->run($containerId);
-        $session->runIn($containerId);
-
-        return new WatchTurn($turn->session_id, $turn->id);
-    }
-
-    /** @phpstan-assert-if-true WatchTurn $confirmed */
-    private function isWatchTurn(mixed $confirmed): bool
-    {
-        return $confirmed instanceof WatchTurn;
-    }
-
-    private function hasDifferentContainer(SessionTurn $turn, string $containerId): bool
-    {
-        return $turn->container_id !== $containerId;
+        yield AfterCommit::job(new WatchTurn($turn->session_id, $turn->id));
     }
 }

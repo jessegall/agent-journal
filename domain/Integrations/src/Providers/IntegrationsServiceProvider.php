@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace Domain\Integrations\Providers;
 
 use App\Access\Contracts\GrantRegistry;
-use App\Projects\Contracts\ProjectCloneAccess;
 use App\Projects\Contracts\RepositoryAccountSource;
 use App\Projects\Policies\ConnectionsPolicy;
 use Domain\Integrations\Contracts\GithubCredentialClient as GithubCredentialClientContract;
 use Domain\Integrations\Support\CredentialService\GithubCredentialClient;
-use Domain\Integrations\Support\GithubCloneAccess;
 use Domain\Integrations\Support\GithubRepositoryAccountSource;
 use Illuminate\Support\ServiceProvider;
 
@@ -18,7 +16,6 @@ final class IntegrationsServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bind(ProjectCloneAccess::class, GithubCloneAccess::class);
         $this->app->bind(RepositoryAccountSource::class, GithubRepositoryAccountSource::class);
         $this->app->bind(GithubCredentialClientContract::class, GithubCredentialClient::class);
     }

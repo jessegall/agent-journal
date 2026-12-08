@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Docker\Contracts\DockerApi;
-use App\Docker\LoggingDockerApi;
+use App\Docker\Contracts\DockerService as Docker;
+use App\Docker\LoggingDockerService;
 use Illuminate\Support\ServiceProvider;
 
 /**
- * Core's Docker: the Docker Engine API the journal talks to, with every call logged.
+ * Core's Docker: the containers agents run in, started and stopped by the journal itself.
  */
 final class DockerServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bind(DockerApi::class, LoggingDockerApi::class);
+        $this->app->bind(Docker::class, LoggingDockerService::class);
     }
 }

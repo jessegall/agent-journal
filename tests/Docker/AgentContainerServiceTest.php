@@ -6,6 +6,7 @@ namespace Tests\Docker;
 
 use App\Accounts\AccountLoginService;
 use App\Docker\Dtos\Mount;
+use App\Drivers\AgentContainerService;
 use App\Drivers\Dtos\AgentRun;
 use App\Projects\Dtos\ProjectExport;
 use App\Projects\Dtos\ProjectMountConfiguration;
@@ -50,14 +51,28 @@ final class AgentContainerServiceTest extends DockerTestCase
     public function the_agent_runs_with_its_accounts_login_and_its_sessions_skills_and_its_hook_reaches_the_journal(): void
     {
         $this->account = 'test-'.Str::lower(Str::random(8));
-        $this->app->make(AccountLoginService::class)->write($this->account, new TestSignIn(), self::LOGIN, self::AGENT_USER);
+        $this->app->make(AccountLoginService::class)->write($this->account, new TestSignIn(), self::LOGIN);
 
         $driver = $this->app->make(TestDriver::class);
         $agentId = $this->newAgentId();
         $session = $this->newSessionId(['journal' => self::SKILL]);
 
-        $run = new AgentRun('test-model', 'low', self::PROMPT, $this->account, $agentId, false, $session);
-        $container = $this->startAgent($driver, $run, []);
+        $container = $this->app->make(AgentContainerService::class)->start(
+            $driver,
+            new AgentRun(
+                'test-model',
+                'low',
+                self::PROMPT,
+                $this->account,
+                $agentId,
+                false,
+                $session,
+            ),
+            'turn-'.Str::lower(Str::random(8)),
+            'journal-docker-test-'.Str::lower(Str::random(8)),
+            'no-session',
+            [],
+        );
         $this->started($container);
 
         $this->assertSame(self::REFUSED_BY_THE_JOURNAL, $this->exitCodeOf($container));
@@ -71,7 +86,7 @@ final class AgentContainerServiceTest extends DockerTestCase
     public function an_agent_in_three_projects_works_in_its_main_one_with_each_mounted_and_its_journal_folders_masked(): void
     {
         $this->account = 'test-'.Str::lower(Str::random(8));
-        $this->app->make(AccountLoginService::class)->write($this->account, new TestSignIn(), self::LOGIN, self::AGENT_USER);
+        $this->app->make(AccountLoginService::class)->write($this->account, new TestSignIn(), self::LOGIN);
         $folder = '/tmp/journal-test-projects-'.Str::lower(Str::random(8));
         $this->asRoot($this->folderMaking($folder));
         $projects = [
@@ -81,9 +96,11 @@ final class AgentContainerServiceTest extends DockerTestCase
         ];
         $session = $this->newSessionId();
         $run = new AgentRun('test-model', 'low', self::PROMPT, $this->account, $this->newAgentId(), false, $session);
+        $turn = 'turn-'.Str::lower(Str::random(8));
+        $name = 'journal-docker-test-'.Str::lower(Str::random(8));
         $driver = $this->app->make(TestDriver::class);
 
-        $container = $this->startAgent($driver, $run, $projects);
+        $container = $this->app->make(AgentContainerService::class)->start($driver, $run, $turn, $name, 'no-session', $projects);
         $this->started($container);
         $this->exitCodeOf($container);
         $this->asRoot("rm -rf {$folder}");

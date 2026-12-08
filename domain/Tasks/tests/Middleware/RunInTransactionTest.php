@@ -9,7 +9,6 @@ use App\Bus\CommandNesting;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommittedListenerFailureReporter;
 use App\Bus\Dtos\TransactionSetup;
-use App\Bus\Effects\EffectStack;
 use App\Bus\Enums\TransactionIsolation;
 use App\Bus\EventUnit;
 use App\Bus\EventUnitLifecycle;
@@ -698,7 +697,7 @@ final class RunInTransactionTest extends TestCase
     private function withinUnit(Closure $work): void
     {
         $connection = new RaisingRecord()->getConnection();
-        $this->app->make(ActiveEventUnitRegistry::class)->within($connection, $work, new EffectStack());
+        $this->app->make(ActiveEventUnitRegistry::class)->within($connection, $work);
     }
 
     /**
@@ -861,7 +860,7 @@ final class RunInTransactionTest extends TestCase
             $record->rename('inside');
 
             $this->assertTrue($record->exists);
-        }, new EffectStack());
+        });
     }
 
     public function test_in_the_tests_a_bare_save_keeps_its_fact_on_the_instance(): void

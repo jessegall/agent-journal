@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Watched;
 
-use App\Docker\Contracts\DockerApi;
+use App\Docker\Contracts\DockerService as Docker;
 use App\Docker\Dtos\ExecStart;
 use App\Docker\Enums\GroupSignal;
 use App\Processes\Models\ProcessRun;
@@ -23,7 +23,7 @@ final class WatchedStop
     private bool $isKilled = false;
 
     public function __construct(
-        private readonly DockerApi $docker,
+        private readonly Docker $docker,
         private readonly ProcessRun $run,
         private readonly string $containerId,
         private readonly string $execId,
@@ -47,7 +47,7 @@ final class WatchedStop
     private function signal(int $group, GroupSignal $signal): void
     {
         $signalExec = $this->docker->createExec($this->containerId, ExecStart::signalGroup($group, $signal));
-        $this->docker->startDetachedExec($signalExec);
+        $this->docker->runDetachedExec($signalExec);
     }
 
     private function advanceSignals(int $group): void
@@ -67,7 +67,7 @@ final class WatchedStop
 
     private function needsNoStopSignal(bool $isWanted): bool
     {
-        return ! $isWanted || ! $this->docker->inspectExec($this->execId)->isRunning;
+        return ! $isWanted || ! $this->docker->execState($this->execId)->isRunning;
     }
 
     private function shouldForceStop(): bool

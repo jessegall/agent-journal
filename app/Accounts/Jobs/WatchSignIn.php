@@ -40,8 +40,8 @@ final class WatchSignIn implements ShouldQueueAfterCommit
 
     private function observe(AccountSignInService $accounts, JournalCommandDispatcher $commands): bool
     {
-        $accounts->pollContainer($this->attemptId);
+        $started = $accounts->prepareContainer($this->attemptId);
 
-        return $commands->run(new WatchSignInCommand($this->attemptId))->get();
+        return $commands->run(new WatchSignInCommand($this->attemptId, $started))->get();
     }
 }

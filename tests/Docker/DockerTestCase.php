@@ -4,15 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Docker;
 
-use App\Docker\Contracts\DockerApi;
+use App\Docker\Contracts\DockerService as Docker;
 use App\Docker\Dtos\Container;
 use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\Mount;
-use App\Drivers\AgentContainerService;
-use App\Drivers\AgentImageService;
-use App\Drivers\Contracts\ContainerDriver;
-use App\Drivers\Dtos\AgentRun;
-use App\Projects\Dtos\ProjectMountConfiguration;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
@@ -75,22 +70,10 @@ abstract class DockerTestCase extends TestCase
     protected function start(string $image, array $command): Container
     {
         $name = 'journal-docker-test-'.Str::lower(Str::random(8));
-        $container = $this->startContainer(new ContainerStart($image, $name, $command));
+        $container = $this->docker()->startContainer(new ContainerStart($image, $name, $command));
         $this->started($container);
 
         return $container;
-    }
-
-    /** @param list<ProjectMountConfiguration> $projects */
-    protected function startAgent(ContainerDriver $driver, AgentRun $run, array $projects): Container
-    {
-        $turn = 'turn-'.Str::lower(Str::random(8));
-        $name = 'journal-docker-test-'.Str::lower(Str::random(8));
-        $image = $this->app->make(AgentImageService::class)->prepare($driver);
-        $this->app->make(DockerApi::class)->buildImage($image);
-        $start = $this->app->make(AgentContainerService::class)->describeStart($driver, $run, $turn, $name, 'no-session', $projects);
-
-        return $this->startContainer($start);
     }
 
     /**
@@ -174,7 +157,7 @@ abstract class DockerTestCase extends TestCase
      */
     protected function asRoot(string $line): void
     {
-        $container = $this->startContainer(new ContainerStart(
+        $container = $this->docker()->startContainer(new ContainerStart(
             'alpine:3.20',
             'journal-docker-test-'.Str::lower(Str::random(8)),
             ['sh', '-c', $line],
@@ -184,20 +167,9 @@ abstract class DockerTestCase extends TestCase
         $this->exitCodeOf($container);
     }
 
-    /**
-     * Creates the container and starts it, as the start pipeline does without its undo.
-     */
-    protected function startContainer(ContainerStart $start): Container
+    protected function docker(): Docker
     {
-        $id = $this->docker()->createContainer($start);
-        $this->docker()->startContainer($id);
-
-        return new Container($id, $start->name);
-    }
-
-    protected function docker(): DockerApi
-    {
-        return $this->app->make(DockerApi::class);
+        return $this->app->make(Docker::class);
     }
 
     protected function engine(): PendingRequest

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http;
 
-use App\Docker\Contracts\DockerApi;
+use App\Docker\Contracts\DockerService;
 use App\Docker\Data\ContainerUsage;
 use App\Docker\Dtos\ContainerSummary;
-use App\Drivers\AgentContainerLabel;
+use App\Drivers\AgentContainerService;
 use App\Http\Requests\Services\Data\MachineUsage;
 use App\Http\Requests\Services\Data\ServiceListItemData;
 use App\Http\Requests\Services\Data\ServicesPageData;
@@ -31,7 +31,7 @@ final readonly class ServiceReport
 
     public function __construct(
         private InstallationFaultReader $faults,
-        private DockerApi $docker,
+        private DockerService $docker,
         private EngineUsageReader $usage,
         private AppContext $installation,
         private LoggerInterface $logger,
@@ -74,7 +74,7 @@ final readonly class ServiceReport
     private function agents(): ServicesPageData
     {
         try {
-            $containers = $this->docker->listContainers();
+            $containers = $this->docker->containers();
         } catch (ConnectionException|RequestException) {
             return $this->page(ServiceGroup::Agents, false, null, []);
         }
@@ -149,7 +149,7 @@ final readonly class ServiceReport
 
     private function hasTurnLabel(ContainerSummary $container): bool
     {
-        return isset($container->labels[AgentContainerLabel::TURN_LABEL]);
+        return isset($container->labels[AgentContainerService::TURN_LABEL]);
     }
 
     private function isContainerStopped(ContainerSummary $container): bool

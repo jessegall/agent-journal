@@ -22,7 +22,7 @@ final readonly class AccountLoginService
 {
     private const string GENERATIONS = 'credential-generations';
 
-    public function __construct(private FileService $files) {}
+    public function __construct(private FileService $files, private AgentUserService $agentUser) {}
 
     public static function generationFolder(string $attemptId): string
     {
@@ -33,21 +33,18 @@ final readonly class AccountLoginService
      * Writes the files the pasted secret signs the account in with into its folder, owned by the agents' user and
      * readable by it alone.
      */
-    public function write(
-        string $accountId,
-        PastedSignIn $signIn,
-        #[SensitiveParameter] string $secret,
-        int $owner,
-    ): void {
+    public function write(string $accountId, PastedSignIn $signIn, #[SensitiveParameter] string $secret): void
+    {
         $folder = FilePath::in(RootFolder::Accounts, $accountId);
-        $this->writeFiles($folder, $signIn->loginFilesOf($secret), $owner);
+        $this->writeFiles($folder, $signIn->loginFilesOf($secret));
     }
 
     /**
      * @param  array<string, string>  $files
      */
-    private function writeFiles(FilePath $folder, #[SensitiveParameter] array $files, int $owner): void
+    private function writeFiles(FilePath $folder, #[SensitiveParameter] array $files): void
     {
+        $owner = $this->agentUser->onVolume();
         $this->files->makeFolder($folder, Permission::OwnerOnly);
         $this->files->changeOwner($folder, $owner);
 
@@ -61,7 +58,7 @@ final readonly class AccountLoginService
     /**
      * @param  array<string, string>  $files
      */
-    public function stageForOwner(string $attemptId, #[SensitiveParameter] array $files, int $owner): void
+    public function stage(string $attemptId, #[SensitiveParameter] array $files): void
     {
         $root = FilePath::in(RootFolder::Accounts, self::GENERATIONS);
         $this->files->makeFolder($root, Permission::PassThrough);
@@ -70,7 +67,7 @@ final readonly class AccountLoginService
 
         $this->files->locked(
             $lock,
-            fn () => $this->writeGeneration($root, $attemptId, $files, $owner),
+            fn () => $this->writeGeneration($root, $attemptId, $files),
         );
     }
 
@@ -99,7 +96,6 @@ final readonly class AccountLoginService
         string $attemptId,
         #[SensitiveParameter]
         array $files,
-        int $owner,
     ): void {
         $ready = $root->child($attemptId);
 
@@ -111,7 +107,7 @@ final readonly class AccountLoginService
 
         $draft = $root->child($attemptId.'.writing');
         $this->files->deleteFolder($draft, Depth::levels(Depth::LEVEL_LIMIT));
-        $this->writeFiles($draft, $files, $owner);
+        $this->writeFiles($draft, $files);
         $this->files->move($draft, $ready);
     }
 

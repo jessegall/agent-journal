@@ -13,7 +13,6 @@ use App\Projects\AgentProjectService;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\Contracts\CurrentProject as CurrentProjectContract;
 use App\Projects\Contracts\ProjectCheckoutStore as ProjectCheckoutsContract;
-use App\Projects\Contracts\ProjectCloneAccess;
 use App\Projects\Contracts\ProjectDestination as ProjectDestinationContract;
 use App\Projects\Contracts\ProjectJoinValidator as ProjectJoinValidatorContract;
 use App\Projects\Contracts\RepositoryAccountSource;
@@ -25,7 +24,6 @@ use App\Projects\Project\ProjectCheckoutStore;
 use App\Projects\Project\ProjectWorktreeService;
 use App\Projects\ProjectDestination;
 use App\Projects\ProjectJoinValidator;
-use App\Projects\Support\NoProjectCloneAccess;
 use App\Projects\Support\NoRepositoryAccountSource;
 use App\Projects\Support\ProjectExportAttemptRetention;
 use App\Providers\Concerns\LoadsCoreRoutes;
@@ -73,7 +71,6 @@ final class ConnectionsServiceProvider extends ServiceProvider
     private function bindProjectAccess(): void
     {
         $this->app->bind(ProjectCheckoutsContract::class, ProjectCheckoutStore::class);
-        $this->app->bindIf(ProjectCloneAccess::class, NoProjectCloneAccess::class);
         $this->app->scoped(ProjectsResolver::class, self::projectsResolver(...));
         $this->app->bind(ProjectJoinValidatorContract::class, ProjectJoinValidator::class);
         $this->app->bind(CurrentProjectContract::class, CurrentProject::class);

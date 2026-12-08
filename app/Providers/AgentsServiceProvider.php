@@ -37,12 +37,7 @@ use App\Agents\TurnStartService;
 use App\Assignments\AssigneeDefinition;
 use App\Assignments\Contracts\AssignmentRegistration;
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Routines\Jobs\RoutineTicker;
-use App\Bus\Routines\RoutineQueue;
-use App\Bus\Routines\RoutineRegistry;
-use App\Drivers\Enums\PruneTrigger;
-use App\Drivers\Jobs\RunOrphanedContainerPruner;
-use App\Drivers\Routines\AgentContainerRegistration;
+use App\Drivers\AgentContainerService;
 use App\Inboxes\Contracts\DepartingInboxSource;
 use App\Inboxes\KeptInboxParticipation;
 use App\Providers\Concerns\LoadsCoreRoutes;
@@ -56,6 +51,7 @@ use App\Sessions\Exceptions\AgentContextMissing;
 use App\Sessions\SessionProvenance;
 use App\Sessions\SessionTokenSource;
 use App\Sessions\StartEnvironment;
+use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -95,16 +91,8 @@ final class AgentsServiceProvider extends ServiceProvider
         ActiveActorCounterRegistry $presentActors,
         PolicyCatalogue $policies,
         Dispatcher $events,
-        RoutineQueue $routines,
-        RoutineRegistry $registry,
-        AgentContainerRegistration $containers,
     ): void {
-        $containers->register($registry);
-
-        $this->callAfterResolving(
-            Schedule::class,
-            fn (Schedule $schedule) => $this->scheduleActivityPruning($schedule, $routines),
-        );
+        $this->callAfterResolving(Schedule::class, $this->scheduleActivityPruning(...));
 
         $this->registerAgentPolicies($policies);
 
@@ -155,7 +143,7 @@ final class AgentsServiceProvider extends ServiceProvider
         $app->instance(AgentContext::class, $context->get());
     }
 
-    private function scheduleActivityPruning(Schedule $schedule, RoutineQueue $routines): void
+    private function scheduleActivityPruning(Schedule $schedule): void
     {
         $schedule->call(fn (AccountSignInService $signIns) => $signIns->queuePending())->everyMinute();
         $schedule->call(
@@ -164,11 +152,8 @@ final class AgentsServiceProvider extends ServiceProvider
         $schedule->call(fn (AgentStopService $stops) => $stops->queueDeparting())->everyMinute();
         $schedule->call(fn (ActivityRetention $pruning) => $pruning->prune())->hourly();
 
-        $schedule->job(new RunOrphanedContainerPruner(PruneTrigger::Periodic))->everyTenMinutes();
-
-        if ($routines->isEnabled()) {
-            $schedule->job(new RoutineTicker())->everySecond();
-        }
+        $schedule->call(fn (AgentContainerService $containers) => $containers->removeLeftBehind(CarbonImmutable::now()))
+            ->everyTenMinutes();
     }
 
     private function bindAgentReads(): void

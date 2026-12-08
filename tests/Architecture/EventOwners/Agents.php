@@ -27,9 +27,7 @@ use App\Sessions\Data\SessionProjectVersion;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\StopCheckStatus;
 use App\Sessions\Enums\TurnStatus;
-use App\Sessions\Events\AgentContainerBound;
 use App\Sessions\Events\AgentContainerReserved;
-use App\Sessions\Events\AgentContainerStartClaimed;
 use App\Sessions\Events\AgentSessionEnded;
 use App\Sessions\Events\AgentSessionHeartbeatRecorded;
 use App\Sessions\Events\SessionClosed;
@@ -49,7 +47,6 @@ use App\Sessions\Events\SessionTurnPromptAccepted;
 use App\Sessions\Events\SessionTurnRecorded;
 use App\Sessions\Events\SessionTurnStartClaimed;
 use App\Sessions\Events\SessionTurnWatched;
-use App\Sessions\Events\SessionWorkContainerRecorded;
 use App\Sessions\Events\StopCheckCertified;
 use App\Sessions\Events\StopCheckOpened;
 use App\Sessions\Events\StopCheckSettled;
@@ -377,27 +374,6 @@ return [
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new AgentDispatchChanged('agent'),
-    ],
-    AgentContainerBound::class => [
-        'role' => EventRole::RecordFact,
-        'owner' => 'SessionTurn::bindContainer',
-        'migrated' => true,
-        'builders' => [],
-        'sample' => fn () => new AgentContainerBound('turn', 'session'),
-    ],
-    AgentContainerStartClaimed::class => [
-        'role' => EventRole::RecordFact,
-        'owner' => 'SessionTurn::claimContainerStart',
-        'migrated' => true,
-        'builders' => [],
-        'sample' => fn () => new AgentContainerStartClaimed('turn', 'session'),
-    ],
-    SessionWorkContainerRecorded::class => [
-        'role' => EventRole::RecordFact,
-        'owner' => 'AgentSession::recordWorkContainer',
-        'migrated' => true,
-        'builders' => [],
-        'sample' => fn () => new SessionWorkContainerRecorded('session', 'container'),
     ],
     AgentContainerReserved::class => [
         'role' => EventRole::RecordFact,
