@@ -8,14 +8,15 @@ use App\Bus\Attributes\Atomic;
 use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\SelectedProject;
+use App\Resolvers\Shell\RuleProposalResolver;
 use App\Shell\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
+use App\Shell\Commands\OpenRuleProposal\OpenRuleProposalCommand;
 use App\Shell\Data\ApprovalReceipt;
 use App\Shell\Dtos\OwnerApproval;
 use App\Shell\Enums\ProposalStatus;
 use App\Shell\Exceptions\ApprovalRefused;
 use App\Shell\Models\RuleProposal;
 use App\Shell\ProposalCheck;
-use App\Shell\ShellRuleProposalService;
 use Generator;
 
 #[Atomic]
@@ -26,17 +27,20 @@ final readonly class SaveShellRuleHandler implements CommandHandler
     public function __construct(
         private ProposalCheck $checks,
         private SelectedProject $projects,
-        private ShellRuleProposalService $proposals,
     ) {}
 
     /**
-     * @return Generator<int, ApproveRuleProposalCommand, ApprovalReceipt, ApprovalReceipt>
+     * @return Generator<int, OpenRuleProposalCommand|ApproveRuleProposalCommand, mixed, ApprovalReceipt>
      *
      * @throws ApprovalRefused
      */
     public function handle(SaveShellRuleCommand $command): Generator
     {
-        $proposal = $this->proposeRule($command);
+        $open = $this->openCommandFor($command);
+
+        $opened = yield from $this->childResult($open);
+
+        $proposal = RuleProposalResolver::one($opened->id)->resolve();
 
         if ($proposal->status === ProposalStatus::Approved) {
             return $this->approvedReceipt($proposal);
@@ -55,9 +59,13 @@ final readonly class SaveShellRuleHandler implements CommandHandler
         return new ApproveRuleProposalCommand($proposal->id, $approval);
     }
 
-    private function proposeRule(SaveShellRuleCommand $command): RuleProposal
+    /**
+     * The opening of the owner's proposal, once the rule is one the owner may save without a request.
+     *
+     * @throws ApprovalRefused
+     */
+    private function openCommandFor(SaveShellRuleCommand $command): OpenRuleProposalCommand
     {
-        $owner = $command->actor();
         $proposed = $command->proposed;
         $rule = $proposed->rule;
 
@@ -68,7 +76,7 @@ final readonly class SaveShellRuleHandler implements CommandHandler
         $this->checks->assertCanBeProposed($rule, false);
         $project = $this->projects->find();
 
-        return $this->proposals->open($project, $owner, $command->requestId, $proposed);
+        return new OpenRuleProposalCommand($project->id, $command->requestId, $command->actor(), $proposed);
     }
 
     private function approvedReceipt(RuleProposal $proposal): ApprovalReceipt

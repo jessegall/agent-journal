@@ -4,27 +4,31 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\ProposeShellRule;
 
-use App\Actors\ActorReference;
+use App\Bus\Attributes\Atomic;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
+use App\Resolvers\Shell\RuleProposalResolver;
 use App\Resolvers\Shell\ShellRequestResolver;
+use App\Shell\Commands\OpenRuleProposal\OpenRuleProposalCommand;
 use App\Shell\Data\ProposalReceipt;
 use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\RuleProposalRefused;
-use App\Shell\Models\RuleProposal;
 use App\Shell\Models\ShellRequest;
 use App\Shell\ProposalCheck;
-use App\Shell\ShellRuleProposalService;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
+use Generator;
 
 /**
  * Opens the proposal and its first revision in the request's project, and moves the request on once the proposal is
  * complete. A command already known as a test, check or build keeps its contract: it cannot be relabelled to skip its
  * reader.
  */
+#[Atomic]
 final readonly class ProposeShellRuleHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  ShellRequestResolver<ShellRequest>  $request
      */
@@ -32,55 +36,43 @@ final readonly class ProposeShellRuleHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('shellRequestId'), Lock, Load('project')]
+        #[Bind('shellRequestId'), Lock]
         private ShellRequestResolver $request,
 
         // ----------[ Dependencies ]----------
 
         private ProposalCheck $checks,
-        private ShellRuleProposalService $proposals,
 
     ) {}
 
     /**
+     * @return Generator<int, OpenRuleProposalCommand, mixed, ProposalReceipt>
+     *
      * @throws RuleProposalRefused
      * @throws RequestTransitionRefused
      */
-    public function handle(ProposeShellRuleCommand $command): ProposalReceipt
+    public function handle(ProposeShellRuleCommand $command): Generator
     {
-        $actor = $command->actor();
+        $proposed = $command->proposed;
 
         $request = $this->request->resolve();
 
-        return $this->openProposal($command, $request, $actor);
-    }
-
-    private function openProposal(
-        ProposeShellRuleCommand $command,
-        ShellRequest $request,
-        ActorReference $actor,
-    ): ProposalReceipt {
-        $proposed = $command->proposed;
         $needsReader = $request->pause_reason->needsReader();
+
         $this->checks->assertCanBeProposed($proposed->rule, $needsReader);
 
-        $proposal = $this->proposals->open(
-            $request->project,
-            $actor,
-            $command->requestId,
-            $proposed,
-            $request,
+        $open = new OpenRuleProposalCommand(
+            $request->project_id,
+            author: $command->actor(),
+            proposed: $proposed,
+            requestId: $command->requestId,
+            shellRequestId: $request->id,
         );
 
-        if ($this->wasJustCreated($proposal)) {
-            $request->replyWith($proposal);
-        }
+        $opened = yield from $this->childResult($open);
+
+        $proposal = RuleProposalResolver::one($opened->id)->resolve();
 
         return ProposalReceipt::of($proposal, $proposed);
-    }
-
-    private function wasJustCreated(RuleProposal $proposal): bool
-    {
-        return (bool) ($proposal->wasRecentlyCreated);
     }
 }

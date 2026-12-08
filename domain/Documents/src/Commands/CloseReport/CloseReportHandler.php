@@ -49,7 +49,7 @@ final readonly class CloseReportHandler extends DocumentCommandHandler
         $this->changes->requireChangeOf($report);
 
         if ($report->settle($reason, $last)) {
-            yield new AddRecordSettlementCommand(Report::linkType(), $report->id, $reason);
+            yield new AddRecordSettlementCommand($report->id, Report::linkType(), $reason);
         }
     }
 }

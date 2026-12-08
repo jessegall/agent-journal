@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Commands\Shell;
+
+use App\Actors\ActorReference;
+use App\Shell\Commands\OpenRuleProposal\OpenRuleProposalCommand;
+use App\Shell\Dtos\ProposedRule;
+use App\Shell\Exceptions\RuleProposalRefused;
+use App\Shell\Models\RuleProposal;
+use App\Support\Data\RecordIdentity;
+use Tests\Fixtures\Processes\AcmeDeclaration;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\RefreshHookDatabase;
+use Tests\Support\TestProjectFactory;
+use Tests\TestCase;
+
+/**
+ * A new request id opens a proposal with its first revision; the same request id finds it again, and another payload
+ * under it is refused.
+ */
+#[TestsCommand(OpenRuleProposalCommand::class)]
+final class OpenRuleProposalTest extends TestCase
+{
+    use RefreshHookDatabase;
+
+    public function test_a_request_id_opens_one_proposal_and_another_payload_under_it_is_refused(): void
+    {
+        $first = $this->open(AcmeDeclaration::proposedVerify());
+        $again = $this->open(AcmeDeclaration::proposedVerify());
+
+        $this->journal->actAsAgentId($this->journal->localAgentId('Ada'));
+        $proposal = RuleProposal::query()->findOrFail($first->id);
+        $this->assertSame($first->id, $again->id);
+        $this->assertSame(1, $proposal->current_revision);
+        $this->assertSame(1, $proposal->revisions()->count());
+
+        $other = new ProposedRule(AcmeDeclaration::verify(), '', []);
+        $this->assertThrows(fn () => $this->open($other), RuleProposalRefused::class);
+    }
+
+    private function open(ProposedRule $proposed): RecordIdentity
+    {
+        $author = ActorReference::forAgent($this->journal->localAgentId('Ada'));
+        $command = new OpenRuleProposalCommand(TestProjectFactory::local()->id, 'request-1', $author, $proposed);
+
+        return $this->journal->asSystem($command)->get();
+    }
+}

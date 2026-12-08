@@ -4,24 +4,31 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\RestoreShellRule;
 
+use App\Bus\Attributes\Atomic;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Shell\ClassificationRuleResolver;
+use App\Resolvers\Shell\RuleProposalResolver;
+use App\Shell\Commands\OpenRuleProposal\OpenRuleProposalCommand;
 use App\Shell\Data\ProposalReceipt;
 use App\Shell\Dtos\ProposedRule;
 use App\Shell\Exceptions\ClassificationRuleRefused;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Models\ClassificationRule;
-use App\Shell\ShellRuleProposalService;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
+use Generator;
 
 /**
  * Proposes the declaration an earlier approved revision was approved from, with its examples, so the owner reviews and
  * approves it again; nothing becomes active here.
  */
+#[Atomic]
 final readonly class RestoreShellRuleHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  ClassificationRuleResolver<ClassificationRule>  $rule
      */
@@ -32,17 +39,15 @@ final readonly class RestoreShellRuleHandler implements CommandHandler
         #[Bind('classificationRuleId'), Lock, Load('project')]
         private ClassificationRuleResolver $rule,
 
-        // ----------[ Dependencies ]----------
-
-        private ShellRuleProposalService $proposals,
-
     ) {}
 
     /**
+     * @return Generator<int, OpenRuleProposalCommand, mixed, ProposalReceipt>
+     *
      * @throws ClassificationRuleRefused
      * @throws RuleProposalRefused
      */
-    public function handle(RestoreShellRuleCommand $command): ProposalReceipt
+    public function handle(RestoreShellRuleCommand $command): Generator
     {
         $rule = $this->rule->resolve();
 
@@ -52,7 +57,11 @@ final readonly class RestoreShellRuleHandler implements CommandHandler
 
         $owner = $command->actor();
 
-        $proposal = $this->proposals->open($rule->project, $owner, $command->requestId, $proposed);
+        $open = new OpenRuleProposalCommand($rule->project_id, $command->requestId, $owner, $proposed);
+
+        $opened = yield from $this->childResult($open);
+
+        $proposal = RuleProposalResolver::one($opened->id)->resolve();
 
         return ProposalReceipt::of(
             $proposal,

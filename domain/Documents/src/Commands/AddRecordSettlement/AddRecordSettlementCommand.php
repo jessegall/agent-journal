@@ -18,8 +18,8 @@ use Domain\Documents\DocumentCommand;
 final readonly class AddRecordSettlementCommand extends DocumentCommand
 {
     public function __construct(
-        public string $parentType,
         public string $parentId,
+        public string $parentType,
         public string $reason,
         public int|null $revisionNumber = null,
     ) {}

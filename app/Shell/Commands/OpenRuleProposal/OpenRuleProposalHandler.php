@@ -1,0 +1,110 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Shell\Commands\OpenRuleProposal;
+
+use App\Bus\Attributes\Atomic;
+use App\Bus\Concerns\InteractsWithBus;
+use App\Bus\Contracts\CommandHandler;
+use App\Projects\Models\Project;
+use App\Resolvers\Projects\ProjectResolver;
+use App\Resolvers\Shell\RequestedProposalResolver;
+use App\Resolvers\Shell\ShellRequestResolver;
+use App\Shell\Commands\AddRuleProposalRevision\AddRuleProposalRevisionCommand;
+use App\Shell\Exceptions\RuleProposalRefused;
+use App\Shell\Models\RuleProposal;
+use App\Shell\Models\ShellRequest;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Optional;
+use Generator;
+use PhpOption\Option;
+
+/**
+ * The proposal of the author's request id: the one it opened before when it proposed the same payload, otherwise a
+ * new one with its first revision.
+ */
+#[Atomic]
+final readonly class OpenRuleProposalHandler implements CommandHandler
+{
+    use InteractsWithBus;
+
+    /**
+     * @param  ProjectResolver<Project>  $project
+     * @param  ShellRequestResolver<Option<ShellRequest>>  $request
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Bind, Lock]
+        private ProjectResolver $project,
+
+        #[Optional, Bind('repliedShellRequestId'), Lock]
+        private ShellRequestResolver $request,
+
+    ) {}
+
+    /**
+     * @return Generator<int, AddRuleProposalRevisionCommand, mixed, RuleProposal>
+     *
+     * @throws RuleProposalRefused when the request id already proposed another payload
+     */
+    public function handle(OpenRuleProposalCommand $command): Generator
+    {
+        $project = $this->project->resolve();
+
+        $existing = $this->existingProposal($command, $project);
+        $proposal = $existing->getOrCall(fn (): RuleProposal => $this->newProposal($command, $project));
+
+        if ($proposal->current_revision === 0) {
+            yield new AddRuleProposalRevisionCommand($proposal->id, $command->author, $command->proposed);
+
+            $proposal->refresh();
+        }
+
+        if (! $existing->isDefined()) {
+            $this->replyToShellRequest($proposal);
+        }
+
+        return $proposal;
+    }
+
+    /**
+     * The proposal the request id opened before, which must carry the same payload.
+     *
+     * @return Option<RuleProposal>
+     *
+     * @throws RuleProposalRefused
+     */
+    private function existingProposal(OpenRuleProposalCommand $command, Project $project): Option
+    {
+        $existing = RequestedProposalResolver::of($project, $command->author, $command->requestId)->resolve();
+
+        if ($existing->isDefined()) {
+            $existing->get()->assertSameRequest($command->proposed);
+        }
+
+        return $existing;
+    }
+
+    private function newProposal(OpenRuleProposalCommand $command, Project $project): RuleProposal
+    {
+        $replied = $this->request->resolve()->getOrElse(null);
+
+        return $project->createRuleProposal($command->author, $command->requestId, $command->proposed, $replied);
+    }
+
+    /**
+     * Replies to the shell request a new proposal was made for.
+     */
+    private function replyToShellRequest(RuleProposal $proposal): void
+    {
+        $replied = $this->request->resolve();
+
+        if ($replied->isDefined()) {
+            $replied->get()->replyWith($proposal);
+        }
+    }
+}
