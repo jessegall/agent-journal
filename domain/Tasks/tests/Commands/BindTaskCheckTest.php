@@ -94,15 +94,16 @@ final class BindTaskCheckTest extends TestCase
 
         $ownedReceipt = strtolower((string) Str::ulid());
         $looseReceipt = strtolower((string) Str::ulid());
+        $looseRun = (string) Str::ulid();
 
         $this->assertReceipts([
             $ownedReceipt => self::passed($ownedReceipt, $ownerCheckId),
-            $looseReceipt => self::passed($looseReceipt, (string) Str::ulid()),
+            $looseReceipt => self::passed($looseReceipt, $looseRun),
         ]);
 
-        $this->bind($ownedReceipt);
-        $this->bind($ownedReceipt);
-        $this->bind($looseReceipt);
+        $this->bind($ownerCheckId, $ownedReceipt);
+        $this->bind($ownerCheckId, $ownedReceipt);
+        $this->bind($looseRun, $looseReceipt);
 
         $check = TaskCheck::query()->where('task_id', $task->id)->sole();
 
@@ -136,10 +137,9 @@ final class BindTaskCheckTest extends TestCase
         );
     }
 
-    private function bind(string $receiptId): void
+    private function bind(string $runId, string $receiptId): void
     {
-        $this->app->make(JournalCommandDispatcher::class)->run(new BindTaskCheckCommand($receiptId),
-        );
+        $this->app->make(JournalCommandDispatcher::class)->run(new BindTaskCheckCommand($runId, $receiptId));
     }
 
     /**
@@ -154,16 +154,16 @@ final class BindTaskCheckTest extends TestCase
              */
             public function __construct(private array $receipts) {}
 
-            public function find(string $receiptId): Option
+            public function find(string $runId, string $receiptId): Option
             {
-                if (isset($this->receipts[$receiptId])) {
+                if (isset($this->receipts[$receiptId]) && $this->receipts[$receiptId]->runId === $runId) {
                     return Some::create($this->receipts[$receiptId]);
                 }
 
                 return None::create();
             }
 
-            public function forSegment(string $runId): Option
+            public function forSegment(string $runId, string $segmentRunId): Option
             {
                 return None::create();
             }

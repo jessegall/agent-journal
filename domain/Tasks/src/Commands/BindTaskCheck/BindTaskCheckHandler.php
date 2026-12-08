@@ -18,7 +18,7 @@ final readonly class BindTaskCheckHandler extends TaskCommandHandler
 
     public function handle(BindTaskCheckCommand $command): void
     {
-        $receipt = $this->receipts->find($command->receiptId);
+        $receipt = $this->receipts->find($command->runId, $command->receiptId);
         $available = $receipt->filter(self::isAvailable(...));
 
         if ($available->isEmpty()) {

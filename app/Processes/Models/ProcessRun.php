@@ -572,6 +572,26 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
         return array_merge([], ...$segments->map(fn (SegmentRun $segment) => $segment->shownRanges())->all());
     }
 
+    /**
+     * The run's result receipt of this id, none when the run has no such receipt.
+     *
+     * @return Option<ResultReceipt>
+     */
+    public function resultReceiptOf(string $receiptId): Option
+    {
+        return Option::fromValue($this->resultReceipts()->find($receiptId));
+    }
+
+    /**
+     * The current result receipt of the run's segment, none before one was published.
+     *
+     * @return Option<ResultReceipt>
+     */
+    public function currentReceiptOf(string $segmentRunId): Option
+    {
+        return Option::fromValue($this->resultReceipts()->current()->ofSegmentRun($segmentRunId)->first());
+    }
+
     // ----------[ Accessors ]----------
 
     /**

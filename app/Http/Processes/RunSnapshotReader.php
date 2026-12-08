@@ -68,7 +68,7 @@ final readonly class RunSnapshotReader
         $position = $segment->live_position->getOrElse(null);
 
         $result = $segment->currentAssessment()->getOrElse(null);
-        $receipt = $this->receipts->forSegment($segment->id);
+        $receipt = $this->receipts->forSegment($segment->process_run_id, $segment->id);
         $receipt = $receipt->isDefined() ? $receipt->get()->receiptId : null;
 
         return SegmentSnapshotData::of($segment, $activity, $position, $result, $receipt);

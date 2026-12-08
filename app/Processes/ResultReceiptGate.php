@@ -7,8 +7,8 @@ namespace App\Processes;
 use App\Bus\Contracts\ResultReceiptGate as ResultReceiptsContract;
 use App\Processes\Dtos\PublishedResult;
 use App\Processes\Models\ResultReceipt;
-use App\Resolvers\Processes\ResultReceiptResolver;
-use App\Resolvers\Processes\SegmentReceiptResolver;
+use App\Processes\Models\ProcessRun;
+use App\Resolvers\Processes\ProcessRunResolver;
 use PhpOption\Option;
 
 /**
@@ -16,16 +16,18 @@ use PhpOption\Option;
  */
 final readonly class ResultReceiptGate implements ResultReceiptsContract
 {
-    public function find(string $receiptId): Option
+    public function find(string $runId, string $receiptId): Option
     {
-        $receipt = ResultReceiptResolver::option($receiptId)->resolve()->filter(self::isCurrent(...));
+        $run = ProcessRunResolver::option($runId)->resolve();
+        $receipt = $run->flatMap(static fn (ProcessRun $found) => $found->resultReceiptOf($receiptId));
 
-        return $receipt->map($this->publishedOf(...));
+        return $receipt->filter(self::isCurrent(...))->map($this->publishedOf(...));
     }
 
-    public function forSegment(string $runId): Option
+    public function forSegment(string $runId, string $segmentRunId): Option
     {
-        $receipt = SegmentReceiptResolver::of($runId)->resolve();
+        $run = ProcessRunResolver::option($runId)->resolve();
+        $receipt = $run->flatMap(static fn (ProcessRun $found) => $found->currentReceiptOf($segmentRunId));
 
         return $receipt->map($this->publishedOf(...));
     }

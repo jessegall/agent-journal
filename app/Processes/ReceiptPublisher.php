@@ -6,7 +6,6 @@ namespace App\Processes;
 
 use App\Processes\Dtos\VerifiedOutput;
 use App\Processes\Models\ResultReceipt;
-use App\Resolvers\Processes\LockedSegmentReceiptResolver;
 
 /**
  * Writes a result receipt only after reading the stored assessment and its run again through the validator, and
@@ -21,7 +20,7 @@ final readonly class ReceiptPublisher
         $stored = $verified->segment->getOutputAssessment($verified->result->id);
         $checked = $this->validator->verify($stored);
 
-        $currentReceipt = LockedSegmentReceiptResolver::of($checked->segment->id)->resolve();
+        $currentReceipt = $checked->run->currentReceiptOf($checked->segment->id);
         $receipt = ResultReceipt::create($checked, $this->exitPolicyDigest($checked));
         $currentReceipt->forAll(static fn (ResultReceipt $superseded) => $superseded->supersedeBy($receipt));
 

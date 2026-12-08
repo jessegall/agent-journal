@@ -57,7 +57,7 @@ final readonly class OutputSummaryWriter
             return SegmentResult::evidenceOnly();
         }
 
-        $receipt = $this->receipts->forSegment($segment->id);
+        $receipt = $this->receipts->forSegment($segment->process_run_id, $segment->id);
 
         if ($receipt->isDefined()) {
             return SegmentResult::recorded($receipt->get()->outcome->value, $receipt->get()->receiptId);

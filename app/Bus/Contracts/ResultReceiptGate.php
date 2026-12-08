@@ -16,10 +16,10 @@ interface ResultReceiptGate
     /**
      * @return Option<PublishedResult>
      */
-    public function find(string $receiptId): Option;
+    public function find(string $runId, string $receiptId): Option;
 
     /**
      * @return Option<PublishedResult>
      */
-    public function forSegment(string $segmentRunId): Option;
+    public function forSegment(string $runId, string $segmentRunId): Option;
 }

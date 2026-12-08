@@ -59,11 +59,11 @@ final class RecordPhaseCheckTest extends TestCase
 
         $first = $this->journal->runAsStart(
             $this->start,
-            new RecordPhaseCheckCommand($this->phase->id, $receipt),
+            new RecordPhaseCheckCommand($this->phase->id, ...$receipt),
         )->get()->id;
         $replay = $this->journal->runAsStart(
             $this->start,
-            new RecordPhaseCheckCommand($this->phase->id, $receipt),
+            new RecordPhaseCheckCommand($this->phase->id, ...$receipt),
         )->get()->id;
 
         $check = PhaseCheck::query()->ofPhase($this->phase)->sole();
@@ -86,7 +86,7 @@ final class RecordPhaseCheckTest extends TestCase
             $this->start->session->id,
         )->runUnkeyed(new AssessSegmentOutputCommand($segment->id));
 
-        $superseded = new RecordPhaseCheckCommand($this->phase->id, $first);
+        $superseded = new RecordPhaseCheckCommand($this->phase->id, $segment->process_run_id, $first);
 
         $this->assertThrows(
             fn () => $this->journal->runAsStart($this->start, $superseded),
@@ -96,7 +96,11 @@ final class RecordPhaseCheckTest extends TestCase
         $this->assertThrows(
             fn () => $this->journal->runAsStart(
                 $this->start,
-                new RecordPhaseCheckCommand($this->phase->id, 'no-receipt-for-an-evidence-run'),
+                new RecordPhaseCheckCommand(
+                    $this->phase->id,
+                    $segment->process_run_id,
+                    'no-receipt-for-an-evidence-run',
+                ),
             ),
             PhaseCheckRefused::class,
         );
@@ -110,7 +114,7 @@ final class RecordPhaseCheckTest extends TestCase
         $receipt = $this->receiptOf(0, self::PASSED_OUTPUT);
         Task::query()->whereKey($this->task->id)->update(['updated_at' => now()->addMinute()]);
 
-        $stale = new RecordPhaseCheckCommand($this->phase->id, $receipt);
+        $stale = new RecordPhaseCheckCommand($this->phase->id, ...$receipt);
 
         $this->assertThrows(
             fn () => $this->journal->runAsStart($this->start, $stale),
@@ -118,11 +122,14 @@ final class RecordPhaseCheckTest extends TestCase
         );
     }
 
-    private function receiptOf(int $status, string $output): string
+    /**
+     * @return array{string, string} the run's id and the id of its receipt
+     */
+    private function receiptOf(int $status, string $output): array
     {
-        return $this->journal->runAsStart(
-            $this->start,
-            new AssessSegmentOutputCommand($this->normalRun($status, $output)->id),
-        )->get()->id;
+        $segment = $this->normalRun($status, $output);
+        $receipt = $this->journal->runAsStart($this->start, new AssessSegmentOutputCommand($segment->id))->get();
+
+        return [$segment->process_run_id, $receipt->id];
     }
 }

@@ -65,13 +65,13 @@ final readonly class BindTaskCheckResult implements Listener
         }
 
         foreach ($event->segments as $segment) {
-            $this->bindSegment($segment);
+            $this->bindSegment($event->runId, $segment);
         }
     }
 
-    private function bindSegment(SegmentProjection $segment): void
+    private function bindSegment(string $runId, SegmentProjection $segment): void
     {
-        $found = $this->receipts->forSegment($segment->segmentRunId);
+        $found = $this->receipts->forSegment($runId, $segment->segmentRunId);
 
         if ($found->isEmpty()) {
             return;
@@ -79,6 +79,6 @@ final readonly class BindTaskCheckResult implements Listener
 
         $result = $found->get();
 
-        $this->journal->run(new BindTaskCheckCommand($result->receiptId));
+        $this->journal->run(new BindTaskCheckCommand($result->runId, $result->receiptId));
     }
 }

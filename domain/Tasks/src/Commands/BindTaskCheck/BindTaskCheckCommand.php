@@ -23,5 +23,5 @@ use Domain\Tasks\TaskCommand;
 #[CommandEntryAttribute(CommandEntry::Application, 'task checks')]
 final readonly class BindTaskCheckCommand extends TaskCommand
 {
-    public function __construct(public string $receiptId) {}
+    public function __construct(public string $runId, public string $receiptId) {}
 }

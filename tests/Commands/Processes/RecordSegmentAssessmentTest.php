@@ -12,7 +12,7 @@ use App\Processes\Enums\ResultOutcome;
 use App\Processes\Enums\RunMode;
 use App\Processes\Events\EvidenceFoundInvalid;
 use App\Processes\Models\SegmentRun;
-use App\Resolvers\Processes\ResultReceiptResolver;
+use App\Processes\Models\ResultReceipt;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Processes\StartsWithApprovedAcmePair;
@@ -38,10 +38,11 @@ final class RecordSegmentAssessmentTest extends TestCase
             $this->start->session->id,
         )->runUnkeyed(new RecordSegmentAssessmentCommand($segment->id))->get()->id;
 
-        $receipt = ResultReceiptResolver::one($receiptId)->resolve();
+        $receipt = ResultReceipt::query()->findOrFail($receiptId);
         $this->assertSame(ResultOutcome::Passed, $receipt->outcome);
         $this->assertSame($segment->id, $receipt->segment_run_id);
-        $this->assertSame($receiptId, $this->app->make(ResultReceiptGate::class)->forSegment($segment->id)->get()->receiptId);
+        $published = $this->app->make(ResultReceiptGate::class)->forSegment($segment->process_run_id, $segment->id);
+        $this->assertSame($receiptId, $published->get()->receiptId);
     }
 
     public function test_unrecognized_bytes_give_no_receipt_and_the_invalid_evidence_is_notified(): void
@@ -113,7 +114,7 @@ final class RecordSegmentAssessmentTest extends TestCase
         $assessments = $segment->assessments()->oldestFirst()->get();
         $this->assertCount(2, $assessments);
         $this->assertSame($assessments[0]->id, $assessments[1]->replaces_assessment_id);
-        $this->assertSame($second, ResultReceiptResolver::one($first)->resolve()->superseded_by_id);
+        $this->assertSame($second, ResultReceipt::query()->findOrFail($first)->superseded_by_id);
     }
 
     /**

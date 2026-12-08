@@ -11,7 +11,7 @@ use App\Processes\Enums\ProblemCode;
 use App\Processes\Enums\ResultOutcome;
 use App\Processes\Events\EvidenceFoundInvalid;
 use App\Processes\Models\SegmentRun;
-use App\Resolvers\Processes\ResultReceiptResolver;
+use App\Processes\Models\ResultReceipt;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Processes\StartsWithApprovedAcmePair;
@@ -37,10 +37,11 @@ final class AssessSegmentOutputTest extends TestCase
             $this->start->session->id,
         )->runUnkeyed(new AssessSegmentOutputCommand($segment->id))->get()->id;
 
-        $receipt = ResultReceiptResolver::one($receiptId)->resolve();
+        $receipt = ResultReceipt::query()->findOrFail($receiptId);
         $this->assertSame(ResultOutcome::Passed, $receipt->outcome);
         $this->assertSame($segment->id, $receipt->segment_run_id);
-        $this->assertSame($receiptId, $this->app->make(ResultReceiptGate::class)->forSegment($segment->id)->get()->receiptId);
+        $published = $this->app->make(ResultReceiptGate::class)->forSegment($segment->process_run_id, $segment->id);
+        $this->assertSame($receiptId, $published->get()->receiptId);
     }
 
     public function test_unrecognized_bytes_give_no_receipt_and_the_invalid_evidence_is_notified(): void
