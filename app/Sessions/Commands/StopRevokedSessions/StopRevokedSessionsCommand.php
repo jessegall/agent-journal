@@ -17,7 +17,7 @@ use App\Sessions\Support\StartProfileKey;
  * @extends SessionCommand<int>
  */
 #[HandledBy(StopRevokedSessionsHandler::class)]
-#[CommandEntryAttribute(CommandEntry::DriverWorker)]
+#[CommandEntryAttribute(CommandEntry::DriverWorker, 'retired profile revision')]
 final readonly class StopRevokedSessionsCommand extends SessionCommand
 {
     public function __construct(

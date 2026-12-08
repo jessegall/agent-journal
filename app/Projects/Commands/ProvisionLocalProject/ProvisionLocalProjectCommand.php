@@ -16,7 +16,7 @@ use App\Projects\ProjectCommand;
  * @extends ProjectCommand<null>
  */
 #[HandledBy(ProvisionLocalProjectHandler::class)]
-#[CommandEntryAttribute(CommandEntry::HostControl)]
+#[CommandEntryAttribute(CommandEntry::HostControl, 'projects local-provision')]
 final readonly class ProvisionLocalProjectCommand extends ProjectCommand
 {
     public function __construct(

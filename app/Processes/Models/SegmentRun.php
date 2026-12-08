@@ -71,21 +71,8 @@ use PhpOption\Option;
  * @property-read int|null $assessments_count
  * @property-read Collection<int, OutputChunk> $chunks
  * @property-read int|null $chunks_count
- * @property-read SegmentEnd $end
- * @property-read Collection<int, EvidenceRead> $evidenceReads
- * @property-read int|null $evidence_reads_count
- * @property-read OutputAssessment|null $latestAssessment
- * @property-read mixed $live_position
- * @property-read mixed $newest_chunk
- * @property-read mixed $newest_position
- * @property-read SegmentRun|null $parentSegmentRun
- * @property-read Collection<int, ReaderPosition> $positions
- * @property-read int|null $positions_count
- * @property-read mixed $record_metadata
- * @property-read Collection<int, ResultReceipt> $resultReceipts
- * @property-read int|null $result_receipts_count
+ * @property-read mixed $end
  * @property-read ProcessRun $run
- * @property-read mixed $run_status
  *
  * @mixin \Eloquent
  */

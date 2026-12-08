@@ -6,6 +6,7 @@ namespace App\Support\Resolver;
 
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Contracts\Scope;
+use App\Support\Resolver\Exceptions\ResolverInjectionRefused;
 use App\Support\Resolver\Scopes\MethodScope;
 use Closure;
 
@@ -33,11 +34,26 @@ final readonly class ScopedArgumentList
     }
 
     /**
-     * The names given beside reset, which a #[Scoped] does not take: a value's target is given by position.
+     * Refuses a value given by name: a #[Scoped] takes a value's target by position, and only reset by name.
+     *
+     * @throws ResolverInjectionRefused at the first name given beside reset
+     */
+    public function refuseNamedValues(): void
+    {
+        $names = $this->namedValues();
+        $hasNamedValues = $names !== [];
+
+        if ($hasNamedValues) {
+            throw ResolverInjectionRefused::namedScopeValue($names[0]);
+        }
+    }
+
+    /**
+     * The names given beside reset.
      *
      * @return list<string>
      */
-    public function namedValues(): array
+    private function namedValues(): array
     {
         $named = array_filter($this->given, is_string(...), ARRAY_FILTER_USE_KEY);
         unset($named[self::RESET]);
@@ -52,6 +68,19 @@ final readonly class ScopedArgumentList
      */
     public function models(): array
     {
+        $first = $this->firstArgument();
+        $isModelList = $first !== [] && array_all($first, self::isScopedClass(...));
+
+        return $isModelList ? $first : [];
+    }
+
+    /**
+     * The first positional argument as a list, empty when none is given.
+     *
+     * @return list<mixed>
+     */
+    private function firstArgument(): array
+    {
         $positional = $this->positional();
         $hasNoArguments = $positional === [];
 
@@ -59,14 +88,7 @@ final readonly class ScopedArgumentList
             return [];
         }
 
-        $first = array_values((array) $positional[0]);
-        $isModelList = $first !== [] && array_all($first, self::isScopedClass(...));
-
-        if ($isModelList) {
-            return $first;
-        }
-
-        return [];
+        return array_values((array) $positional[0]);
     }
 
     /**
@@ -115,19 +137,33 @@ final readonly class ScopedArgumentList
         $generated = [];
 
         foreach ($this->entries() as $entry) {
-            $isTarget = ! $entry instanceof Closure && ! self::isScope($entry) && $generated !== [];
-
-            if (self::isScopeConstant($entry)) {
-                $generated[] = new GeneratedScope($entry);
-            }
-
-            if ($isTarget) {
-                $last = array_pop($generated);
-                $generated[] = new GeneratedScope($last->build, [...$last->targets, $entry]);
-            }
+            $generated = self::withEntry($generated, $entry);
         }
 
         return $generated;
+    }
+
+    /**
+     * The generated scopes with one more entry: a scope constant starts one, a target joins the last one.
+     *
+     * @param  list<GeneratedScope>  $generated
+     * @return list<GeneratedScope>
+     */
+    private static function withEntry(array $generated, mixed $entry): array
+    {
+        if (self::isScopeConstant($entry)) {
+            return [...$generated, new GeneratedScope($entry)];
+        }
+
+        $isTarget = ! $entry instanceof Closure && ! self::isScope($entry) && $generated !== [];
+
+        if (! $isTarget) {
+            return $generated;
+        }
+
+        $last = array_pop($generated);
+
+        return [...$generated, new GeneratedScope($last->build, [...$last->targets, $entry])];
     }
 
     /**

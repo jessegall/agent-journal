@@ -16,5 +16,5 @@ use App\Bus\Enums\CommandEntry;
  * @extends AgentCommand<TurnDispatchClaim>
  */
 #[HandledBy(ClaimTurnDispatchHandler::class)]
-#[CommandEntryAttribute(CommandEntry::DriverWorker)]
+#[CommandEntryAttribute(CommandEntry::DriverWorker, 'turn dispatch claim')]
 final readonly class ClaimTurnDispatchCommand extends AgentCommand {}

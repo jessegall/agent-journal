@@ -18,7 +18,7 @@ use PhpOption\Option;
  * @extends SharingCommand<ClaimedGatewayOperation>
  */
 #[HandledBy(ClaimGatewayOperationHandler::class)]
-#[CommandEntryAttribute(CommandEntry::ShareGateway)]
+#[CommandEntryAttribute(CommandEntry::ShareGateway, 'sharing supervisor')]
 final readonly class ClaimGatewayOperationCommand extends SharingCommand
 {
     public function __construct(

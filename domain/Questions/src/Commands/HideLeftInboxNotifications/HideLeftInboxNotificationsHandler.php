@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Domain\Questions\Commands\HideLeftInboxNotifications;
 
 use App\Bus\Attributes\Atomic;
-use App\Bus\Attributes\RunContext;
 use App\Bus\Child;
-use App\Bus\Enums\CommandEntry;
 use App\Models\Support\JournalBuilder;
 use App\Notifications\Commands\HideNotificationReceipts\HideNotificationReceiptsCommand;
 use App\Support\Resolver\Attributes\Resolve;
@@ -27,7 +25,6 @@ use Illuminate\Database\Eloquent\Model;
 // ----------[ Attributes ]----------
 
 #[Atomic]
-#[RunContext(CommandEntry::Application, 'left inbox')]
 
 final readonly class HideLeftInboxNotificationsHandler extends QuestionCommandHandler
 {

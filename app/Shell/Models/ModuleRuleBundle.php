@@ -27,9 +27,6 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $approver_type
  * @property string $approver_id
  * @property CarbonImmutable $approved_at
- * @property-read mixed $approver
- * @property-read Project $project
- * @property-read mixed $record_metadata
  *
  * @mixin \Eloquent
  */

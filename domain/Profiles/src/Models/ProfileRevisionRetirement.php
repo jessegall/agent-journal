@@ -8,7 +8,6 @@ use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Casts\StringValueCast;
 use App\Models\Support\JournalModel;
 use App\Sessions\Support\StartProfileKey;
-use App\Support\Values\Contracts\StringValue;
 use Carbon\CarbonImmutable;
 use Domain\Profiles\Events\ProfileRevisionRevoked;
 use Domain\Profiles\Resources\ProfileRevisionRetirementResource;
@@ -21,12 +20,11 @@ use Illuminate\Database\Eloquent\Builder;
  * older revision that was never retired go on.
  *
  * @property string $id
- * @property StringValue $profile_key
+ * @property StartProfileKey $profile_key
  * @property int $profile_revision
  * @property CarbonImmutable $retired_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read mixed $record_metadata
  *
  * @mixin \Eloquent
  */

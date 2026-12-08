@@ -15,5 +15,5 @@ use App\Bus\Enums\CommandEntry;
  * @extends AgentCommand<null>
  */
 #[HandledBy(WatchUnwatchedTurnsHandler::class)]
-#[CommandEntryAttribute(CommandEntry::DriverWorker)]
+#[CommandEntryAttribute(CommandEntry::DriverWorker, 'turn watch')]
 final readonly class WatchUnwatchedTurnsCommand extends AgentCommand {}

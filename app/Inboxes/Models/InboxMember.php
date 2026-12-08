@@ -27,9 +27,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $actor_id
  * @property CarbonImmutable $joined_at
  * @property CarbonImmutable|null $left_at
- * @property-read mixed $actor
- * @property-read Inbox $inbox
- * @property-read mixed $record_metadata
  *
  * @mixin \Eloquent
  */

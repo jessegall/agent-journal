@@ -9,7 +9,6 @@ use App\Mcp\Concerns\Linkable;
 use App\Models\Support\BelongsToOneActor;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
-use Carbon\CarbonImmutable;
 use Domain\Integrations\Dtos\VerifiedCredential;
 use Domain\Integrations\Enums\CredentialSource;
 use Domain\Integrations\Enums\IntegrationProvider;
@@ -26,19 +25,12 @@ use Illuminate\Database\Eloquent\Builder;
  * and the reference of its sealed credential. Each owner holds at most one account of each service.
  *
  * @property string $id
- * @property string $actor_type
- * @property string $actor_id
  * @property IntegrationProvider $provider
  * @property string $remote_id
  * @property string $login
  * @property CredentialSource $source
  * @property int $authorization_epoch
  * @property string $credential_ref
- * @property CarbonImmutable|null $created_at
- * @property CarbonImmutable|null $updated_at
- * @property-read mixed $record_metadata
- *
- * @mixin \Eloquent
  */
 #[UsePolicy(IntegrationPolicy::class)]
 final class IntegrationAccount extends JournalModel implements RootModel

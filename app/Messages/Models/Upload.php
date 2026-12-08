@@ -29,10 +29,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $mime_type
  * @property int $size
  * @property string $stored_path
- * @property CarbonImmutable|null $created_at
- * @property CarbonImmutable|null $updated_at
- * @property-read Message|null $message
- * @property-read mixed $record_metadata
+ * @property CarbonImmutable $created_at
+ * @property CarbonImmutable $updated_at
  *
  * @mixin \Eloquent
  */

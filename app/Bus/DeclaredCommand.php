@@ -36,6 +36,7 @@ final readonly class DeclaredCommand
         public string $handler,
         public Authorize|null $authorize,
         public CommandEntry $entry,
+        public CommandEntryAttribute|null $runContext = null,
     ) {}
 
     /**
@@ -52,14 +53,14 @@ final readonly class DeclaredCommand
         $authorizations = $declaration->attributes(Authorize::class);
         $entries = $declaration->attributes(CommandEntryAttribute::class);
 
-        $entry = $entries->first()
-            ->map(fn (CommandEntryAttribute $declared) => $declared->entry)
-            ->getOrElse(CommandEntry::Application);
+        $declaredEntry = $entries->first();
+        $entry = $declaredEntry->map(self::entryOf(...))->getOrElse(CommandEntry::Application);
+        $runContext = $declaredEntry->filter(self::hasReason(...))->getOrElse(null);
 
         $fault = match (true) {
             count($authorizations) > 1 || count($entries) > 1 => 'it declares Authorize or Entry twice',
-            count($authorizations) > 0 && count($entries) > 0 => 'it declares both Authorize and Entry',
-            count($entries) > 0 && $entry === CommandEntry::Application => 'an application command needs no Entry',
+            count($authorizations) > 0 && $entry !== CommandEntry::Application => 'it declares both Authorize and Entry',
+            count($entries) > 0 && $entry === CommandEntry::Application && $runContext === null => 'an application command names Entry only with the reason the journal runs it for',
             default => null,
         };
 
@@ -69,7 +70,7 @@ final readonly class DeclaredCommand
 
         $authorize = $authorizations->first()->getOrElse(null);
 
-        return new self($command, $owner, $handler, $authorize, $entry);
+        return new self($command, $owner, $handler, $authorize, $entry, $runContext);
     }
 
     public function needsSnapshot(): bool
@@ -152,5 +153,15 @@ final readonly class DeclaredCommand
     private function requiresAndRetainsKey(bool $requiresKey, bool $retainsKey): bool
     {
         return $requiresKey && $retainsKey;
+    }
+
+    private static function entryOf(CommandEntryAttribute $declared): CommandEntry
+    {
+        return $declared->entry;
+    }
+
+    private static function hasReason(CommandEntryAttribute $declared): bool
+    {
+        return $declared->hasReason();
     }
 }

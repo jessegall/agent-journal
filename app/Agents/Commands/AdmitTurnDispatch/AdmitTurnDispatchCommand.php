@@ -16,7 +16,7 @@ use App\Bus\Enums\CommandEntry;
  * @extends AgentCommand<bool>
  */
 #[HandledBy(AdmitTurnDispatchHandler::class)]
-#[CommandEntryAttribute(CommandEntry::DriverWorker)]
+#[CommandEntryAttribute(CommandEntry::DriverWorker, 'turn preparation')]
 final readonly class AdmitTurnDispatchCommand extends AgentCommand
 {
     public function __construct(public string $id, public string $claim) {}

@@ -12,7 +12,6 @@ use App\Processes\Events\ProcessOutputMoved;
 use App\Processes\Events\ProcessOutputNumbered;
 use App\Processes\Resources\ProcessOutputResource;
 use App\Projects\Contracts\ProjectOwned;
-use App\Projects\Models\Project;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -31,9 +30,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int|null $waited_seconds
  * @property CarbonImmutable $moved_at
  * @property CarbonImmutable|null $moved_on_at
- * @property-read ProcessRun $processRun
- * @property-read Project|null $project
- * @property-read mixed $record_metadata
  *
  * @mixin \Eloquent
  */

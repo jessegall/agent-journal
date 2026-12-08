@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Sharing\Commands\ReadShare;
 
 use App\Actors\ActorReference;
-use App\Bus\Attributes\RunContext;
 use App\Bus\CurrentTransaction;
-use App\Bus\Enums\CommandEntry;
 use App\Messages\Contracts\AdmittedAudience;
 use App\Records\Contracts\ShareBudget as ShareBudgetContract;
 use App\Records\Dtos\ShareRelation;
@@ -43,7 +41,6 @@ use App\Support\ShareTargetRequest;
  * of the path checked in that snapshot, the record and its lists read within the read budget, and the audit row
  * appended before the page is returned. A known link that may not be read is refused and audited, not thrown.
  */
-#[RunContext(CommandEntry::ShareGateway, 'share read')]
 final readonly class ReadShareHandler extends SharingCommandHandler
 {
     private const int CHILDREN_PAGE = 50;

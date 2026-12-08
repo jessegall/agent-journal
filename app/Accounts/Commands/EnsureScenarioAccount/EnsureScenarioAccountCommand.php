@@ -16,5 +16,5 @@ use App\Bus\Enums\CommandEntry;
  * @extends AccountCommand<null>
  */
 #[HandledBy(EnsureScenarioAccountHandler::class)]
-#[CommandEntryAttribute(CommandEntry::HostControl)]
+#[CommandEntryAttribute(CommandEntry::HostControl, 'scenario account')]
 final readonly class EnsureScenarioAccountCommand extends AccountCommand {}

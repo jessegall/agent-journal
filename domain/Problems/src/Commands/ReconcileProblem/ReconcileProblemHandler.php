@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Commands\ReconcileProblem;
 
-use App\Bus\Attributes\RunContext;
-use App\Bus\Enums\CommandEntry;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
@@ -19,8 +17,6 @@ use Domain\Problems\Resolvers\ProblemResolver;
 use Domain\Problems\Resolvers\Scopes\ProblemSubjectScope;
 use Domain\Problems\Support\InstallationProblemScanner;
 use PhpOption\Option;
-
-#[RunContext(CommandEntry::EngineCleanup, 'problem scan')]
 
 /**
  * Locks the subject at its source, then its active occurrence: a repair no fact settled is settled, evidence that

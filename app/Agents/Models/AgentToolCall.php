@@ -28,9 +28,8 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $answer
  * @property string $outcome
  * @property int $milliseconds
- * @property CarbonImmutable|null $created_at
- * @property CarbonImmutable|null $updated_at
- * @property-read mixed $record_metadata
+ * @property CarbonImmutable $created_at
+ * @property CarbonImmutable $updated_at
  *
  * @mixin \Eloquent
  */

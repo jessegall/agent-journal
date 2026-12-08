@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\RecordRunChunk;
 
-use App\Bus\Attributes\RunContext;
 use App\Bus\Contracts\CommandHandler;
-use App\Bus\Enums\CommandEntry;
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Exceptions\ChunkRefused;
 use App\Processes\Execution\RunEventSink;
@@ -16,8 +14,6 @@ use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
-
-#[RunContext(CommandEntry::Application, 'watched process supervisor')]
 
 final readonly class RecordRunChunkHandler implements CommandHandler
 {

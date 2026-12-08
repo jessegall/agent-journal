@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace App\Actors\Commands\ProvisionActorInbox;
 
 use App\Bus\Attributes\Atomic;
-use App\Bus\Attributes\RunContext;
 use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
-use App\Bus\Enums\CommandEntry;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Resolvers\Actors\DefaultInboxHolderResolver;
 use Generator;
@@ -17,7 +15,6 @@ use Generator;
  * Opens a plain inbox for the actor and lets the actor name it as its default.
  */
 #[Atomic]
-#[RunContext(CommandEntry::Application, 'provision actor inbox')]
 final readonly class ProvisionActorInboxHandler implements CommandHandler
 {
     /**

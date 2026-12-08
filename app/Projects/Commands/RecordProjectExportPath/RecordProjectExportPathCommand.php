@@ -16,7 +16,7 @@ use App\Projects\ProjectCommand;
  * @extends ProjectCommand<null>
  */
 #[HandledBy(RecordProjectExportPathHandler::class)]
-#[CommandEntryAttribute(CommandEntry::FolderReport)]
+#[CommandEntryAttribute(CommandEntry::FolderReport, 'folder report')]
 final readonly class RecordProjectExportPathCommand extends ProjectCommand
 {
     public function __construct(

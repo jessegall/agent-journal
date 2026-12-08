@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Skills\Commands\RefreshSkills;
 
 use App\Bus\AdvisoryLock;
-use App\Bus\Attributes\RunContext;
 use App\Bus\Contracts\CommandHandler;
-use App\Bus\Enums\CommandEntry;
 use App\Models\Support\JournalBuilder;
 use App\Resolvers\Skills\Scopes\ReadyGenerationScope;
 use App\Resolvers\Skills\SkillGenerationResolver;
@@ -30,7 +28,6 @@ use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Container\Container;
 use PhpOption\Option;
 
-#[RunContext(CommandEntry::SkillRefresh, 'skill refresh')]
 final readonly class RefreshSkillsHandler implements CommandHandler
 {
     private const int MOST_REQUESTS = 500;

@@ -18,7 +18,6 @@ use App\Sessions\Exceptions\ProfileMissing;
 use App\Sessions\Support\StartProfileKey;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Enums\SkillAccess;
-use App\Support\Values\Contracts\StringValue;
 use Carbon\CarbonImmutable;
 use Domain\Profiles\Events\ProfileActivated;
 use Domain\Profiles\Events\ProfileRetired;
@@ -30,31 +29,19 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use PhpOption\Option;
 
 /**
  * @property string $id
- * @property StringValue $key
+ * @property StartProfileKey $key
  * @property string $label
  * @property string $description
  * @property string|null $current_revision_id
  * @property CarbonImmutable|null $retired_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read ProfileRevision|null $currentRevision
- * @property-read mixed $next_revision_number
- * @property-read mixed $record_metadata
- * @property-read Collection<int, ProfileRevisionRetirement> $retirements
- * @property-read int|null $retirements_count
- * @property-read Collection<int, ProfileRevision> $revisions
- * @property-read int|null $revisions_count
- * @property-read Collection<int, ScriptEditorBinding> $scriptEditorBindings
- * @property-read int|null $script_editor_bindings_count
- * @property-read Collection<int, ProfileSkill> $skillAccesses
- * @property-read int|null $skill_accesses_count
  *
  * @mixin \Eloquent
  */

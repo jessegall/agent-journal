@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\RecordGatewayOutcome;
 
-use App\Sharing\Concerns\LocksShareInstallation;
 use App\Actors\ActorReference;
-use App\Bus\Attributes\RunContext;
-use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Resolvers\Sharing\ShareGatewayOperationResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
+use App\Sharing\Concerns\LocksShareInstallation;
 use App\Sharing\Concerns\RefusesStaleGatewayRuns;
 use App\Sharing\Enums\GatewayEndpointStatus;
 use App\Sharing\Enums\GatewayOperationType;
@@ -29,11 +27,9 @@ use App\Support\Resolver\Attributes\Bind;
  * the run still holds them: an opened endpoint activates its waiting shares, a failed open fails them and a close ends
  * the endpoint. A replay writes nothing.
  */
-#[RunContext(CommandEntry::ShareGateway, 'sharing supervisor')]
 final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
 {
     use LocksShareInstallation;
-
     use RefusesStaleGatewayRuns;
 
     /**

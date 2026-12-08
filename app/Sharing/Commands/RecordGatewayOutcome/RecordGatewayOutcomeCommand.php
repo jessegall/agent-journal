@@ -18,7 +18,7 @@ use App\Sharing\Support\Gateways\GatewayOperation;
  * @extends SharingCommand<null>
  */
 #[HandledBy(RecordGatewayOutcomeHandler::class)]
-#[CommandEntryAttribute(CommandEntry::ShareGateway)]
+#[CommandEntryAttribute(CommandEntry::ShareGateway, 'sharing supervisor')]
 final readonly class RecordGatewayOutcomeCommand extends SharingCommand
 {
     public function __construct(

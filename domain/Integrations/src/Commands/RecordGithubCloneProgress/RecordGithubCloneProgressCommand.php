@@ -14,7 +14,7 @@ use Domain\Integrations\IntegrationCommand;
  * @extends IntegrationCommand<bool>
  */
 #[HandledBy(RecordGithubCloneProgressHandler::class)]
-#[CommandEntryAttribute(CommandEntry::DriverWorker)]
+#[CommandEntryAttribute(CommandEntry::DriverWorker, 'repository clone')]
 final readonly class RecordGithubCloneProgressCommand extends IntegrationCommand
 {
     public function __construct(public string $importId, public CloneProgressData $progress) {}

@@ -15,5 +15,5 @@ use App\Processes\ProcessCommand;
  * @extends ProcessCommand<int>
  */
 #[HandledBy(ReadMissedOutputChunksHandler::class)]
-#[CommandEntryAttribute(CommandEntry::HostControl)]
+#[CommandEntryAttribute(CommandEntry::HostControl, 'process catch-up readers')]
 final readonly class ReadMissedOutputChunksCommand extends ProcessCommand {}

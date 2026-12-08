@@ -22,7 +22,6 @@ use App\Models\Support\Casts\StringValueCast;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\AuthoredModel;
 use App\Sessions\Models\TurnOriginReceipt;
-use App\Support\Values\Contracts\StringValue;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -37,29 +36,24 @@ use PhpOption\Option;
  * @property string $inbox_id
  * @property string $sender_type
  * @property string $sender_id
+ * @property DriverKey|null $driver_key
  * @property string $body
  * @property int $number
  * @property string|null $target_message_id
+ * @property MessagePurpose $purpose
  * @property int $handling_revision
- * @property CarbonImmutable|null $created_at
- * @property CarbonImmutable|null $updated_at
  * @property CarbonImmutable|null $delivered_at
  * @property CarbonImmutable|null $delivery_failed_at
  * @property string|null $delivery_failure
- * @property StringValue|null $driver_key
- * @property MessagePurpose $purpose
- * @property-read Collection<int, MessageHandling> $handlings
- * @property-read int|null $handlings_count
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
  * @property-read Inbox $inbox
  * @property-read Collection<int, MessageReadEntry> $reads
  * @property-read int|null $reads_count
- * @property-read mixed $record_metadata
  * @property-read Collection<int, Message> $replies
  * @property-read int|null $replies_count
  * @property-read mixed $sender
  * @property-read Message|null $target
- * @property-read Collection<int, Upload> $uploads
- * @property-read int|null $uploads_count
  *
  * @mixin \Eloquent
  */

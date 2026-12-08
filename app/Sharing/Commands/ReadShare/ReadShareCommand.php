@@ -18,9 +18,9 @@ use App\Sharing\Support\SharedPage;
  *
  * @extends SharingCommand<SharedPage>
  */
-#[HandledBy(ReadShareHandler::class)]
 #[ReadsOneSnapshot]
-#[CommandEntryAttribute(CommandEntry::ShareGateway)]
+#[HandledBy(ReadShareHandler::class)]
+#[CommandEntryAttribute(CommandEntry::ShareGateway, 'share read')]
 final readonly class ReadShareCommand extends SharingCommand
 {
     public function __construct(

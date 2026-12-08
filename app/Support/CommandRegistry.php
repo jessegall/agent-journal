@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\ReceiptPartition;
-use App\Bus\Attributes\RunContext;
 use App\Bus\CommandCall;
 use App\Bus\CommandDeclarationSet;
 use App\Bus\CommandOwner;
@@ -119,7 +119,7 @@ final readonly class CommandRegistry
         return $this->entry($command)->entry;
     }
 
-    /** @return Option<RunContext> */
+    /** @return Option<CommandEntryAttribute> */
     public function runContextOf(string $command): Option
     {
         return Option::fromValue($this->commands[$command]->runContext ?? null);

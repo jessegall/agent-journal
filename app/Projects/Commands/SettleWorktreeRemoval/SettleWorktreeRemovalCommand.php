@@ -13,7 +13,7 @@ use App\Projects\ProjectCommand;
  * @extends ProjectCommand<null>
  */
 #[HandledBy(SettleWorktreeRemovalHandler::class)]
-#[CommandEntryAttribute(CommandEntry::DriverWorker)]
+#[CommandEntryAttribute(CommandEntry::DriverWorker, 'worktree removal')]
 final readonly class SettleWorktreeRemovalCommand extends ProjectCommand
 {
     public function __construct(

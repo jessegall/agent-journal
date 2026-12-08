@@ -19,7 +19,6 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -37,10 +36,6 @@ use Spatie\LaravelData\DataCollection;
  * @property CarbonImmutable $created_at
  * @property-read RuleProposal $proposal
  * @property-read mixed $proposed_rule
- * @property-read Collection<int, ReaderProof> $readerProofs
- * @property-read int|null $reader_proofs_count
- * @property-read mixed $record_metadata
- * @property-read RuleRevision|null $ruleRevision
  *
  * @mixin \Eloquent
  */

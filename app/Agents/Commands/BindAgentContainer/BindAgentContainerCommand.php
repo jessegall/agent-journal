@@ -11,7 +11,7 @@ use App\Bus\Enums\CommandEntry;
 
 /** @extends AgentCommand<bool> */
 #[HandledBy(BindAgentContainerHandler::class)]
-#[CommandEntryAttribute(CommandEntry::DriverWorker)]
+#[CommandEntryAttribute(CommandEntry::DriverWorker, 'routine turn handoff')]
 final readonly class BindAgentContainerCommand extends AgentCommand
 {
     public function __construct(public string $sessionId, public string $turnId, public string $containerId) {}

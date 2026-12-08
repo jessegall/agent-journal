@@ -42,13 +42,11 @@ use App\Skills\Models\SkillGeneration;
 use App\Skills\Models\SkillReadEntry;
 use App\States\Data\StackTarget;
 use App\Support\Concerns\OrdersById;
-use App\Support\Values\Contracts\StringValue;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -58,47 +56,32 @@ use PhpOption\Option;
 /**
  * @property string $id
  * @property string $agent_id
- * @property StringValue $driver_key
+ * @property DriverKey $driver_key
  * @property string $account_id
  * @property string $model
  * @property string $effort
- * @property StringValue $profile_key
+ * @property StartProfileKey $profile_key
  * @property int $profile_revision
+ * @property string|null $turn_failure
  * @property string|null $skill_generation_id
  * @property list<string> $skill_keys
  * @property string|null $container_id
+ * @property string|null $work_container_id
+ * @property int $work_container_generation
  * @property TurnStatus $turn_status
  * @property SessionStatus $status
  * @property CarbonImmutable|null $ended_at
+ * @property CarbonImmutable|null $departure_requested_at
  * @property CarbonImmutable|null $last_heartbeat_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property CarbonImmutable|null $departure_requested_at
- * @property string|null $turn_failure
  * @property string|null $host_machine_folder_id
  * @property string|null $terminal_name
- * @property string|null $work_container_id
- * @property int $work_container_generation
- * @property-read Agent|null $agent
- * @property-read Collection<int, AgentRestart> $agentRestarts
- * @property-read int|null $agent_restarts_count
- * @property-read mixed $frozen_policy
- * @property-read HostMachineFolder|null $hostMachineFolder
- * @property-read SessionTurn|null $liveTurn
- * @property-read mixed $options
- * @property-read SessionPolicy|null $policy
- * @property-read Collection<int, SessionProject> $projects
- * @property-read int|null $projects_count
- * @property-read mixed $record_metadata
+ * @property-read Agent $agent
  * @property-read SessionToken|null $sessionToken
- * @property-read Collection<int, SkillReadEntry> $skillReadEntries
- * @property-read int|null $skill_read_entries_count
  * @property-read SessionSwitch|null $switch
+ * @property-read SessionTurn|null $liveTurn
  * @property-read mixed $target
- * @property-read Collection<int, SessionTurn> $turns
- * @property-read int|null $turns_count
- * @property-read Collection<int, SessionTurn> $unwatchedTurns
- * @property-read int|null $unwatched_turns_count
  *
  * @mixin \Eloquent
  */

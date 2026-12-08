@@ -19,11 +19,9 @@ use App\Models\Support\Contracts\Identifiable;
 use App\Models\Support\Contracts\LockingModel;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\HasUlidKey;
-use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\LaravelData\Data;
@@ -33,26 +31,12 @@ use Spatie\LaravelData\Data;
  * @property string $type
  * @property int $version
  * @property string $subject_key
- * @property array<array-key, mixed> $input
+ * @property array<string|int, mixed> $input
  * @property RoutineStatus $status
- * @property array<array-key, mixed>|null $result
- * @property array<array-key, mixed>|null $failure
+ * @property array<string, mixed>|null $result
+ * @property array<string, mixed>|null $failure
  * @property int $next_sequence
- * @property bool $poll_dirty
- * @property array<array-key, mixed>|null $last_observation
- * @property CarbonImmutable|null $created_at
- * @property CarbonImmutable|null $updated_at
- * @property-read Collection<int, SignInAttempt> $containerRunSignInAttempts
- * @property-read int|null $container_run_sign_in_attempts_count
- * @property-read Collection<int, RoutineEntry> $routineEntries
- * @property-read int|null $routine_entries_count
- * @property-read mixed $routine_type
- * @property-read Collection<int, RoutineUpdate> $routineUpdates
- * @property-read int|null $routine_updates_count
- * @property-read Collection<int, SignInAttempt> $uidProbeRunSignInAttempts
- * @property-read int|null $uid_probe_run_sign_in_attempts_count
- *
- * @mixin \Eloquent
+ * @property array<string, mixed>|null $last_observation
  */
 final class RoutineRun extends Model implements Identifiable, LockingModel, RootModel
 {

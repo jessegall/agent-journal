@@ -18,7 +18,7 @@ use Domain\Questions\QuestionCommand;
  * @extends QuestionCommand<int>
  */
 #[HandledBy(DeliverWaitingQuestionAnswersHandler::class)]
-#[CommandEntryAttribute(CommandEntry::EngineCleanup)]
+#[CommandEntryAttribute(CommandEntry::EngineCleanup, 'deliver waiting question answers')]
 final readonly class DeliverWaitingQuestionAnswersCommand extends QuestionCommand
 {
     public const int BATCH = 50;

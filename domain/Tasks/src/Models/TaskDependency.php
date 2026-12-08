@@ -17,14 +17,20 @@ use Domain\Tasks\Models\Concerns\Api\TaskDependencyRelationApi;
 use Domain\Tasks\Resources\TaskDependencyResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * @property-read Collection<int, TaskDependencyHistory> $history
- * @property-read int|null $history_count
- * @property-read mixed $record_metadata
- * @property-read CarbonImmutable $skipped_at
+ * @property string $id
+ * @property string $dependent_task_id
+ * @property string $prerequisite_task_id
+ * @property string $created_by_type
+ * @property string $created_by_id
+ * @property CarbonImmutable|null $skipped_at
+ * @property string|null $skipped_by_type
+ * @property string|null $skipped_by_id
+ * @property string|null $skip_reason
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
  *
  * @mixin \Eloquent
  */

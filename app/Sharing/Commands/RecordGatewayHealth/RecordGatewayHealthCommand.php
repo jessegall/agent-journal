@@ -16,7 +16,7 @@ use App\Sharing\SharingCommand;
  * @extends SharingCommand<null>
  */
 #[HandledBy(RecordGatewayHealthHandler::class)]
-#[CommandEntryAttribute(CommandEntry::ShareGateway)]
+#[CommandEntryAttribute(CommandEntry::ShareGateway, 'sharing supervisor')]
 final readonly class RecordGatewayHealthCommand extends SharingCommand
 {
     public function __construct(

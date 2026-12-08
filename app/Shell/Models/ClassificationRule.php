@@ -43,10 +43,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property RuleScope $scope
- * @property-read mixed $active_classes
  * @property-read RuleRevision $activeRevision
- * @property-read Project $project
- * @property-read mixed $record_metadata
+ * @property-read ShellClassSet $active_classes
  *
  * @mixin \Eloquent
  */

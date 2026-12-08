@@ -15,7 +15,6 @@ use App\Models\Support\Project\ProjectOrGlobalMembership;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Exceptions\CrossProjectEdge;
-use App\Projects\Models\Project;
 use App\Records\Concerns\CountsPivotLoads;
 use App\Records\Concerns\RaisesEvents;
 use App\Records\Events\LinkRemoved;
@@ -40,7 +39,6 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * @property string|null $project_id
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read Project|null $project
  * @property-read Model $source
  * @property-read Model $target
  *

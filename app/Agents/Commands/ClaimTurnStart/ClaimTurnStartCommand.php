@@ -13,7 +13,7 @@ use App\Bus\Enums\CommandEntry;
  * @extends AgentCommand<bool>
  */
 #[HandledBy(ClaimTurnStartHandler::class)]
-#[CommandEntryAttribute(CommandEntry::DriverWorker)]
+#[CommandEntryAttribute(CommandEntry::DriverWorker, 'claim reserved turn')]
 final readonly class ClaimTurnStartCommand extends AgentCommand
 {
     public function __construct(public string $sessionId, public string $turnId) {}

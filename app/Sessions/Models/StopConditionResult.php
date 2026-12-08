@@ -31,7 +31,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read StopCheck $attempt
- * @property-read mixed $record_metadata
  *
  * @mixin \Eloquent
  */

@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace App\Support\Resolver\Scopes;
 
 use App\Models\Support\JournalBuilder;
+use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Contracts\Scope;
 use App\Support\Resolver\ResolverContext;
 use Closure;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * A scope written as a closure over the query: each bind is read from what the method is handed and passed on in
@@ -39,21 +42,37 @@ final readonly class ClosureScope implements Scope
 
     public function restrict(JournalBuilder $query, ResolverContext $context): void
     {
-        $values = [];
+        $values = $this->valuesIn($context);
 
-        foreach ($this->values as $given) {
-            $value = self::valueOf($given, $context);
-
-            $isEmptyOption = $value instanceof Option && $value->isEmpty();
-
-            if ($isEmptyOption) {
-                return;
-            }
-
-            $values[] = $value instanceof Option ? $value->get() : $value;
+        if ($values->isEmpty()) {
+            return;
         }
 
-        ($this->narrowing)($query, ...$values);
+        ($this->narrowing)($query, ...$values->get());
+    }
+
+    /**
+     * The values the narrowing takes, read in the context; none when an empty option means the scope is skipped.
+     *
+     * @return Option<list<mixed>>
+     */
+    private function valuesIn(ResolverContext $context): Option
+    {
+        $values = [];
+
+        foreach ($this->values as $position => $given) {
+            $value = self::valueOf($given, $context);
+            $takesOption = Reflector::closureTakesOption($this->narrowing, $position + 1);
+            $skipsScope = $value instanceof Option && $value->isEmpty() && ! $takesOption;
+
+            if ($skipsScope) {
+                return None::create();
+            }
+
+            $values[] = self::passedValue($value, $takesOption);
+        }
+
+        return new Some($values);
     }
 
     /**
@@ -68,5 +87,19 @@ final readonly class ClosureScope implements Scope
         }
 
         return $given;
+    }
+
+    /**
+     * The value as the narrowing's parameter takes it: an option unwrapped, unless the parameter takes the option.
+     */
+    private static function passedValue(mixed $value, bool $takesOption): mixed
+    {
+        $isUnwrapped = $value instanceof Option && ! $takesOption;
+
+        if ($isUnwrapped) {
+            return $value->get();
+        }
+
+        return $value;
     }
 }

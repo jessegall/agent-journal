@@ -15,5 +15,5 @@ use App\Records\RecordCommand;
  * @extends RecordCommand<null>
  */
 #[HandledBy(InstallNumbersHandler::class)]
-#[CommandEntryAttribute(CommandEntry::HostControl)]
+#[CommandEntryAttribute(CommandEntry::HostControl, 'number install')]
 final readonly class InstallNumbersCommand extends RecordCommand {}

@@ -25,9 +25,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $skill_revision_id
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read mixed $record_metadata
- * @property-read SkillRevision $revision
- * @property-read Skill $skill
  *
  * @mixin \Eloquent
  */

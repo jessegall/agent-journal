@@ -11,7 +11,6 @@ use App\Drivers\DriverKey;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Casts\StringValueCast;
 use App\Models\Support\JournalModel;
-use App\Support\Values\Contracts\StringValue;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -23,15 +22,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @property string $id
  * @property string $agent_id
- * @property StringValue $driver
+ * @property DriverKey $driver
  * @property string $model
  * @property string|null $account_id
  * @property int|null $account_revision
+ * @property string|null $effort
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property string|null $effort
  * @property-read Agent $agent
- * @property-read mixed $record_metadata
  *
  * @mixin \Eloquent
  */

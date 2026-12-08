@@ -17,5 +17,5 @@ use App\Skills\SkillCommand;
  * @extends SkillCommand<RefreshResult>
  */
 #[HandledBy(RefreshSkillsHandler::class)]
-#[CommandEntryAttribute(CommandEntry::SkillRefresh)]
+#[CommandEntryAttribute(CommandEntry::SkillRefresh, 'skill refresh')]
 final readonly class RefreshSkillsCommand extends SkillCommand {}

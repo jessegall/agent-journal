@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Commands\RecordRunEvents;
 
 use App\Bus\Attributes\Atomic;
-use App\Bus\Attributes\RunContext;
 use App\Bus\Contracts\CommandHandler;
-use App\Bus\Enums\CommandEntry;
 use App\Processes\Commands\AssessSegmentOutput\AssessSegmentOutputCommand;
 use App\Processes\Data\RunEvent;
 use App\Processes\Data\RunEventBatch;
@@ -27,7 +25,6 @@ use Generator;
 use Illuminate\Support\Collection;
 
 #[Atomic]
-#[RunContext(CommandEntry::Application, 'watched process supervisor')]
 
 final readonly class RecordRunEventsHandler implements CommandHandler
 {

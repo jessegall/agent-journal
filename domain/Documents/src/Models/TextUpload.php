@@ -11,7 +11,6 @@ use App\Models\Support\JournalModel;
 use App\Models\Support\Project\ProjectMembership;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
-use App\Projects\Models\Project;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Enums\UploadLimit;
 use Domain\Documents\Enums\UploadType;
@@ -29,7 +28,6 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use PhpOption\Option;
 
@@ -46,11 +44,6 @@ use PhpOption\Option;
  * @property CarbonImmutable|null $consumed_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read mixed $body
- * @property-read Collection<int, TextUploadChunk> $chunks
- * @property-read int|null $chunks_count
- * @property-read Project $project
- * @property-read mixed $record_metadata
  *
  * @mixin \Eloquent
  */

@@ -17,7 +17,6 @@ use App\Models\Support\JournalModel;
 use App\Models\Support\Project\ProjectOrGlobalMembership;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
-use App\Projects\Models\Project;
 use App\Records\Contracts\Commentable;
 use App\Records\Contracts\Numbered;
 use App\Records\Contracts\Shareable;
@@ -55,9 +54,9 @@ use PhpOption\Option;
 
 /**
  * @property string $id
+ * @property string|null $project_id
  * @property string $number_group_id
  * @property int $number
- * @property string|null $project_id
  * @property string $creator_type
  * @property string $creator_id
  * @property AttentionStatus $attention
@@ -65,25 +64,13 @@ use PhpOption\Option;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read mixed $card
- * @property-read Collection<int, DocumentClose> $closes
- * @property-read int|null $closes_count
- * @property-read Collection<int, DocumentClose> $closesLastFirst
- * @property-read int|null $closes_last_first_count
- * @property-read mixed $creator
  * @property-read DocumentRevision|null $currentPublishedRevision
  * @property-read DocumentRevision|null $currentRevision
  * @property-read mixed $dock_card
  * @property-read DocumentDraft|null $draft
- * @property-read RecordSettlement|null $lastSettlement
- * @property-read NumberGroup $numberGroup
- * @property-read mixed $open_draft
- * @property-read Project|null $project
- * @property-read mixed $record_metadata
- * @property-read Collection<int, RetainedDraft> $retainedDrafts
- * @property-read int|null $retained_drafts_count
+ * @property-read ShareRecordCard $share_card
  * @property-read Collection<int, DocumentRevision> $revisions
  * @property-read int|null $revisions_count
- * @property-read mixed $share_card
  * @property-read mixed $view
  *
  * @mixin \Eloquent

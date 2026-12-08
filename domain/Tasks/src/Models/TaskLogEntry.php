@@ -31,9 +31,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $sequence
  * @property CarbonImmutable $created_at
  * @property-read mixed $line
- * @property-read mixed $record_metadata
- * @property-read Task $task
- * @property-read TaskRun $taskRun
  *
  * @mixin \Eloquent
  */

@@ -16,7 +16,7 @@ use Domain\Chat\ChatCommand;
  * @extends ChatCommand<null>
  */
 #[HandledBy(FinishChatRemovalHandler::class)]
-#[CommandEntryAttribute(CommandEntry::EngineCleanup)]
+#[CommandEntryAttribute(CommandEntry::EngineCleanup, 'chat removal')]
 final readonly class FinishChatRemovalCommand extends ChatCommand
 {
     /**

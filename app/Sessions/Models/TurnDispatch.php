@@ -31,8 +31,6 @@ use Illuminate\Support\Str;
  * @property string|null $claim
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read mixed $record_metadata
- * @property-read SessionTurn|null $turn
  *
  * @mixin \Eloquent
  */

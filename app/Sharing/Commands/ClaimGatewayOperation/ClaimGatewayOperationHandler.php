@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\ClaimGatewayOperation;
 
-use App\Bus\Attributes\RunContext;
-use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Resolvers\Sharing\ShareGatewayOperationResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
@@ -23,8 +21,6 @@ use App\Support\Resolver\Attributes\Scoped;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
-
-#[RunContext(CommandEntry::ShareGateway, 'sharing supervisor')]
 
 /**
  * Claims a gateway operation for the run, which takes the installation over from older runs. An open reuses the run's

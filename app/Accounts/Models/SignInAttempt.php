@@ -19,7 +19,6 @@ use App\Models\Support\Casts\StringValueCast;
 use App\Models\Support\Contracts\EventSource;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
-use App\Support\Values\Contracts\StringValue;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -31,7 +30,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * its challenge until it ends, a pasted login waits for its secret.
  *
  * @property string $id
- * @property StringValue $driver
+ * @property DriverKey $driver
  * @property SignInMethod $method
  * @property string|null $account_id
  * @property string|null $result_account_id
@@ -39,21 +38,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $address
  * @property string|null $code
  * @property string|null $container_id
- * @property string|null $refusal
- * @property CarbonImmutable $expires_at
- * @property CarbonImmutable|null $created_at
- * @property CarbonImmutable|null $updated_at
- * @property CarbonImmutable|null $cleaned_at
- * @property CarbonImmutable|null $credentials_pruned_at
  * @property string|null $uid_probe_run_id
  * @property int|null $volume_uid
  * @property string|null $container_run_id
  * @property string|null $observation_digest
- * @property-read RoutineRun|null $containerRun
- * @property-read mixed $progress
- * @property-read mixed $record_metadata
- * @property-read mixed $type
- * @property-read RoutineRun|null $uidProbeRun
+ * @property string|null $refusal
+ * @property CarbonImmutable $expires_at
+ * @property CarbonImmutable|null $cleaned_at
+ * @property CarbonImmutable|null $credentials_pruned_at
+ * @property CarbonImmutable $created_at
+ * @property CarbonImmutable $updated_at
+ * @property-read SignInType $type
+ * @property-read SignInProgress $progress
  *
  * @mixin \Eloquent
  */

@@ -18,9 +18,9 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends MessageCommand<RecordIdentity>
  */
-#[HandledBy(NotifyParentOfStopHandler::class)]
 #[ReadsOneSnapshot]
-#[CommandEntryAttribute(CommandEntry::DriverWorker)]
+#[HandledBy(NotifyParentOfStopHandler::class)]
+#[CommandEntryAttribute(CommandEntry::DriverWorker, 'child stopped')]
 final readonly class NotifyParentOfStopCommand extends MessageCommand
 {
     public function __construct(

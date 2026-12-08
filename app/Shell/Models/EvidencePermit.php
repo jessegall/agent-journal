@@ -44,10 +44,6 @@ use Spatie\LaravelData\DataCollection;
  * @property DataCollection<int, ShellRule> $candidate_rules
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read ProcessRun|null $processRun
- * @property-read Project|null $project
- * @property-read mixed $record_metadata
- * @property-read ShellRequest|null $shellRequest
  *
  * @mixin \Eloquent
  */

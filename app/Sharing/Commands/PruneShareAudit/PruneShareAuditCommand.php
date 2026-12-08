@@ -18,5 +18,5 @@ use App\Sharing\Support\AuditPruning;
  * @extends SharingCommand<AuditPruning>
  */
 #[HandledBy(PruneShareAuditHandler::class)]
-#[CommandEntryAttribute(CommandEntry::ShareGateway)]
+#[CommandEntryAttribute(CommandEntry::ShareGateway, 'sharing supervisor')]
 final readonly class PruneShareAuditCommand extends SharingCommand {}

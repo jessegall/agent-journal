@@ -19,9 +19,9 @@ use App\Projects\ProjectTarget;
  *
  * @extends AgentCommand<TerminalRegistration>
  */
-#[HandledBy(RegisterTerminalSessionHandler::class)]
 #[ReadsOneSnapshot]
-#[CommandEntryAttribute(CommandEntry::TerminalLink)]
+#[HandledBy(RegisterTerminalSessionHandler::class)]
+#[CommandEntryAttribute(CommandEntry::TerminalLink, 'terminal registration')]
 final readonly class RegisterTerminalSessionCommand extends AgentCommand implements ProjectTarget
 {
     public function __construct(

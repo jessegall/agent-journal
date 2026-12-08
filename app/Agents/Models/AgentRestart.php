@@ -36,6 +36,8 @@ use PhpOption\Option;
  * @property string $session_id
  * @property string|null $turn_id
  * @property Collection<int, RestartSetting> $settings
+ * @property AgentProjectChangeData|null $project_change
+ * @property bool|null $projects_restored
  * @property RestartStage $stage
  * @property CarbonImmutable $requested_at
  * @property CarbonImmutable $kill_due_at
@@ -45,12 +47,6 @@ use PhpOption\Option;
  * @property string|null $failure
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property AgentProjectChangeData|null $project_change
- * @property bool|null $projects_restored
- * @property-read Agent $agent
- * @property-read mixed $record_metadata
- * @property-read AgentSession $session
- * @property-read SessionTurn|null $turn
  *
  * @mixin \Eloquent
  */

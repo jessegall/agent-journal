@@ -12,7 +12,6 @@ use App\Models\Support\Project\ProjectMembership;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Projects\Contracts\ProjectOwned;
-use App\Projects\Models\Project;
 use App\Shell\Enums\EvidenceSource;
 use App\Shell\Resources\EvidenceReadResource;
 use App\Support\Concerns\InsertsRecordSets;
@@ -32,10 +31,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $first_byte
  * @property int $end_byte
  * @property CarbonImmutable $read_at
- * @property-read ProcessRun $processRun
- * @property-read Project|null $project
- * @property-read mixed $record_metadata
- * @property-read SegmentRun $segmentRun
  *
  * @mixin \Eloquent
  */

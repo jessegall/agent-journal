@@ -18,7 +18,6 @@ use App\Sessions\Dtos\StartPolicy;
 use App\Sessions\Exceptions\SessionPolicyFrozen;
 use App\Sessions\Resources\SessionPolicyResource;
 use App\Sessions\Support\StartProfileKey;
-use App\Support\Values\Contracts\StringValue;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -26,20 +25,17 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 /**
  * @property string $id
  * @property string $session_id
- * @property StringValue|null $profile_key
+ * @property StartProfileKey|null $profile_key
  * @property int|null $profile_revision
  * @property string|null $configuration_hash
  * @property AccessPolicy $access_policy
  * @property StopConditionList $stop_conditions
  * @property ExecutionPolicy $execution_policy
  * @property string $policy_digest
+ * @property string|null $scratch_identity
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property string|null $scratch_identity
- * @property int $workspace_generation
  * @property-read mixed $policy
- * @property-read mixed $record_metadata
- * @property-read AgentSession|null $session
  *
  * @mixin \Eloquent
  */

@@ -30,7 +30,6 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read mixed $card
- * @property-read mixed $record_metadata
  *
  * @mixin \Eloquent
  */

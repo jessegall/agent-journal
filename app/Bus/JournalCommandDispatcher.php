@@ -43,7 +43,7 @@ final readonly class JournalCommandDispatcher implements JournalCommandsContract
     public function run(Command $command): Option
     {
         $context = $this->registry->runContextOf($command::class)->getOrThrow(
-            CommandDeclarationInvalid::for($command::class, 'its handler declares no RunContext'),
+            CommandDeclarationInvalid::for($command::class, 'it declares no reason the journal runs it for'),
         );
 
         return $this->runInContext($command, $context->entry, $context->reason);

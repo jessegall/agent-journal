@@ -29,8 +29,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $last_health_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read mixed $record_metadata
- * @property-read ShareGatewayConfiguration $shareGatewayConfiguration
  * @property-read mixed $to_gateway_endpoint
  *
  * @mixin \Eloquent

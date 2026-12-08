@@ -17,5 +17,5 @@ use App\Sharing\Support\ShareExpiry;
  * @extends SharingCommand<ShareExpiry>
  */
 #[HandledBy(ExpireSharesHandler::class)]
-#[CommandEntryAttribute(CommandEntry::ShareGateway)]
+#[CommandEntryAttribute(CommandEntry::ShareGateway, 'sharing supervisor')]
 final readonly class ExpireSharesCommand extends SharingCommand {}

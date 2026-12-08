@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\BindTaskCheck;
 
-use App\Bus\Attributes\RunContext;
 use App\Bus\Contracts\ResultReceiptGate;
-use App\Bus\Enums\CommandEntry;
 use App\Processes\Dtos\PublishedResult;
 use App\Processes\Enums\ResultOutcome;
 use App\Support\Resolver\ResolverContext;
@@ -14,7 +12,6 @@ use App\Support\Resolver\ResolverFactory;
 use Domain\Tasks\Commands\BindTaskCheck\Support\TaskForResult;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 
-#[RunContext(CommandEntry::Application, 'task checks')]
 final readonly class BindTaskCheckHandler extends TaskCommandHandler
 {
     public function __construct(private ResultReceiptGate $receipts) {}

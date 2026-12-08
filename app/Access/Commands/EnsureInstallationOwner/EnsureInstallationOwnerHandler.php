@@ -10,8 +10,6 @@ use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
 use App\Bus\Attributes\Atomic;
-use App\Bus\Attributes\RunContext;
-use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Access\UserResolver;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
@@ -20,7 +18,6 @@ use Illuminate\Contracts\Hashing\Hasher;
 use PhpOption\Option;
 
 #[Atomic]
-#[RunContext(CommandEntry::HostControl, 'installation owner')]
 
 /**
  * Finds or makes the owner, sets the configured password when it no longer matches, and ensures the owner's default

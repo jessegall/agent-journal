@@ -6,7 +6,6 @@ namespace Domain\Scripts\Models;
 
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\JournalModel;
-use Carbon\CarbonImmutable;
 use Domain\Scripts\Data\ScriptTestResult;
 use Domain\Scripts\Resources\ScriptTestStepResource;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,12 +15,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $run_id
  * @property int $ordinal
  * @property ScriptTestResult $result
- * @property CarbonImmutable|null $created_at
- * @property CarbonImmutable|null $updated_at
- * @property-read mixed $record_metadata
- * @property-read ScriptTestRun $run
- *
- * @mixin \Eloquent
  */
 final class ScriptTestStep extends JournalModel
 {

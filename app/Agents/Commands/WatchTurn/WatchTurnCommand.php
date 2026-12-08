@@ -15,7 +15,7 @@ use App\Bus\Enums\CommandEntry;
  * @extends AgentCommand<bool>
  */
 #[HandledBy(WatchTurnHandler::class)]
-#[CommandEntryAttribute(CommandEntry::DriverWorker)]
+#[CommandEntryAttribute(CommandEntry::DriverWorker, 'turn watch')]
 final readonly class WatchTurnCommand extends AgentCommand
 {
     public function __construct(public string $sessionId, public string $turnId) {}

@@ -29,7 +29,6 @@ use Illuminate\Database\Eloquent\Builder;
  * @property ReminderStatus $status
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read mixed $record_metadata
  *
  * @mixin \Eloquent
  */

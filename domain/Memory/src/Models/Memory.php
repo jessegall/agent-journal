@@ -36,8 +36,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $revision
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read NumberGroup $numberGroup
- * @property-read mixed $record_metadata
  *
  * @mixin \Eloquent
  */

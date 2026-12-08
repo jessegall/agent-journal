@@ -19,9 +19,9 @@ use SensitiveParameter;
  *
  * @extends AccessCommand<InstallationOwnerResult>
  */
-#[HandledBy(EnsureInstallationOwnerHandler::class)]
 #[ReadsOneSnapshot]
-#[CommandEntryAttribute(CommandEntry::HostControl)]
+#[HandledBy(EnsureInstallationOwnerHandler::class)]
+#[CommandEntryAttribute(CommandEntry::HostControl, 'installation owner')]
 final readonly class EnsureInstallationOwnerCommand extends AccessCommand
 {
     public function __construct(

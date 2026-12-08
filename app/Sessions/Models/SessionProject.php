@@ -39,18 +39,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $folder_id
  * @property WorkspaceMode $mode
  * @property bool $is_main
+ * @property int $revision
  * @property string|null $worktree
  * @property CarbonImmutable|null $admitted_at
  * @property CarbonImmutable|null $released_at
  * @property string|null $start_commit
  * @property string|null $start_branch
  * @property CarbonImmutable $created_at
- * @property int $revision
- * @property-read Project $project
- * @property-read mixed $project_choice
- * @property-read mixed $record_metadata
- * @property-read AgentSession $session
- * @property-read mixed $version
+ * @property-read SessionProjectVersion $version
  *
  * @mixin \Eloquent
  */

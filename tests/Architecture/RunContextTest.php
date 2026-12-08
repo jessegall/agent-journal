@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Bus\Attributes\HandledBy;
-use App\Bus\Attributes\RunContext;
+use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Command;
 use App\Support\Reflection\Reflector;
 use Tests\Architecture\Support\RunContextScan;
@@ -62,9 +61,8 @@ final class RunContextTest extends TestCase
             return false;
         }
 
-        return $declaration->attributes(HandledBy::class)->first()
-            ->flatMap(fn (HandledBy $attribute) => Reflector::find($attribute->handler))
-            ->map(fn (Reflector $handler) => RunContext::ofHandler($handler->name())->isEmpty())
-            ->getOrElse(true);
+        return $declaration->attributes(CommandEntryAttribute::class)->first()
+            ->filter(fn (CommandEntryAttribute $entry) => $entry->hasReason())
+            ->isEmpty();
     }
 }

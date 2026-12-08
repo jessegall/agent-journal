@@ -39,8 +39,6 @@ use Spatie\LaravelData\DataCollection;
  * @property string $input_digest
  * @property CarbonImmutable $created_at
  * @property-read mixed $draft
- * @property-read mixed $record_metadata
- * @property-read Skill $skill
  *
  * @mixin \Eloquent
  */

@@ -18,7 +18,6 @@ use App\Models\Support\JournalModel;
 use App\Models\Support\Project\ProjectMembership;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
-use App\Projects\Models\Project;
 use App\Records\Concerns\HasProjectRecordMetadata;
 use App\Records\Concerns\HasRecordDescription;
 use App\Records\Contracts\Numbered;
@@ -91,23 +90,14 @@ use PhpOption\Option;
  * @property int $started_tasks
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read mixed $creator
- * @property-read PlanReviewEdition|null $currentApproval
- * @property-read PlanReviewEdition|null $latestApproval
- * @property-read PlanReviewEdition|null $latestReview
- * @property-read NumberGroup $numberGroup
- * @property-read Collection<int, PhaseTask> $phaseTasks
- * @property-read int|null $phase_tasks_count
  * @property-read Collection<int, Phase> $phases
+ * @property-read Collection<int, PhaseTask> $phaseTasks
+ * @property-read PlanReviewEdition|null $requestedReview
+ * @property-read PlanReviewEdition|null $latestReview
+ * @property-read PlanReviewEdition|null $latestApproval
+ * @property-read PlanReviewEdition|null $currentApproval
  * @property-read int|null $phases_count
  * @property-read mixed $progress
- * @property-read Project $project
- * @property-read mixed $project_record
- * @property-read mixed $record_description
- * @property-read mixed $record_metadata
- * @property-read PlanReviewEdition|null $requestedReview
- * @property-read Collection<int, PlanReviewEdition> $reviewEditions
- * @property-read int|null $review_editions_count
  * @property-read mixed $share_card
  * @property-read mixed $share_summary
  *

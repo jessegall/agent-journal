@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\ReloadChatMessage;
 
+use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\HandledBy;
+use App\Bus\Enums\CommandEntry;
 use Domain\Chat\ChatCommand;
 
 /**
@@ -14,6 +16,7 @@ use Domain\Chat\ChatCommand;
  * @extends ChatCommand<null>
  */
 #[HandledBy(ReloadChatMessageHandler::class)]
+#[CommandEntryAttribute(CommandEntry::Application, 'fact delivery')]
 final readonly class ReloadChatMessageCommand extends ChatCommand
 {
     public function __construct(public string $inboxId, public string $entryId) {}

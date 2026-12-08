@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace App\Bus\Pipes;
 
-use App\Bus\Attributes\RunContext;
 use App\Bus\CommandDeclarationSet;
 use App\Bus\Contracts\Pipe;
 use App\Bus\DeclaredCommand;
-use App\Bus\Exceptions\CommandDeclarationInvalid;
 use App\Bus\PropertyRuleReader;
 use App\Bus\RegisteredCommand;
 use App\Bus\RegisteredMiddleware;
@@ -38,7 +36,6 @@ final readonly class RegisterCommand implements Pipe
     {
         $middleware = $this->middlewareFor($declared, $declarations);
         $rules = $this->propertyRules->of($declared->declaration());
-        $runContext = $this->runContextOf($declared);
 
         return new RegisteredCommand(
             handler: $declared->handler,
@@ -53,24 +50,8 @@ final readonly class RegisterCommand implements Pipe
             authorize: $declared->authorize,
             entry: $declared->entry,
             receiptPartition: $declared->receiptPartition(),
-            runContext: $runContext,
+            runContext: $declared->runContext,
         );
-    }
-
-    private function runContextOf(DeclaredCommand $declared): RunContext|null
-    {
-        $context = RunContext::ofHandler($declared->handler)->getOrElse(null);
-
-        if ($this->hasInvalidContext($declared, $context)) {
-            throw CommandDeclarationInvalid::for($declared->handler, 'RunContext needs the command entry and a reason');
-        }
-
-        return $context;
-    }
-
-    private function hasInvalidContext(DeclaredCommand $declared, RunContext|null $context = null): bool
-    {
-        return $context !== null && ($context->entry !== $declared->entry || trim($context->reason) === '');
     }
 
     /**

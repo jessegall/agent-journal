@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Commands\WatchTurn;
 
 use App\Agents\Models\AgentSession;
-use App\Bus\Attributes\RunContext;
 use App\Bus\Contracts\CommandHandler;
-use App\Bus\Enums\CommandEntry;
 use App\Drivers\DriverService;
 use App\Drivers\Dtos\RunExit;
 use App\Resolvers\Agents\AgentSessionResolver;
@@ -20,7 +18,6 @@ use App\Support\Resolver\Attributes\Lock;
  * Settles this very turn when its container exits, never another: a later turn of the session is its own. A run killed
  * for a restart ends as stopped, not failed.
  */
-#[RunContext(CommandEntry::DriverWorker, 'turn watch')]
 final readonly class WatchTurnHandler implements CommandHandler
 {
     /**

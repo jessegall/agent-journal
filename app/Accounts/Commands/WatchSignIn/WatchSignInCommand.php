@@ -16,7 +16,7 @@ use App\Bus\Enums\CommandEntry;
  * @extends AccountCommand<bool>
  */
 #[HandledBy(WatchSignInHandler::class)]
-#[CommandEntryAttribute(CommandEntry::DriverWorker)]
+#[CommandEntryAttribute(CommandEntry::DriverWorker, 'sign-in watch')]
 final readonly class WatchSignInCommand extends AccountCommand
 {
     public function __construct(

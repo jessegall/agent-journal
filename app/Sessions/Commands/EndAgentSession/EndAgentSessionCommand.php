@@ -15,7 +15,7 @@ use App\Sessions\SessionCommand;
  * @extends SessionCommand<null>
  */
 #[HandledBy(EndAgentSessionHandler::class)]
-#[CommandEntryAttribute(CommandEntry::DriverWorker)]
+#[CommandEntryAttribute(CommandEntry::DriverWorker, 'end agent session')]
 final readonly class EndAgentSessionCommand extends SessionCommand
 {
     public function __construct(public string $sessionId) {}

@@ -43,9 +43,8 @@ use PhpOption\Option;
  * @property string $submission_hash
  * @property CarbonImmutable $created_at
  * @property-read CommentAnchor|null $anchor
- * @property-read mixed $author
+ * @property-read ActorReference $author
  * @property-read mixed $location_label
- * @property-read mixed $record_metadata
  * @property-read mixed $target
  *
  * @mixin \Eloquent

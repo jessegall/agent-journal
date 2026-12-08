@@ -30,8 +30,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $reason_code
  * @property CarbonImmutable $created_at
  * @property-read mixed $entry
- * @property-read mixed $record_metadata
- * @property-read Share|null $share
  *
  * @mixin \Eloquent
  */

@@ -38,8 +38,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read mixed $card
- * @property-read Document $document
- * @property-read mixed $record_metadata
  * @property-read mixed $result
  *
  * @mixin \Eloquent

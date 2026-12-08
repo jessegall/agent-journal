@@ -6,8 +6,6 @@ namespace Domain\Reporting\Commands\FinishUpdateReport;
 
 use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Bus\Attributes\Atomic;
-use App\Bus\Attributes\RunContext;
-use App\Bus\Enums\CommandEntry;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
@@ -18,7 +16,6 @@ use Generator;
 use PhpOption\Option;
 
 #[Atomic]
-#[RunContext(CommandEntry::Application, 'update report')]
 
 final readonly class FinishUpdateReportHandler extends ReportingCommandHandler
 {

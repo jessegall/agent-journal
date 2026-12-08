@@ -16,5 +16,5 @@ use Domain\Profiles\ProfileCommand;
  * @extends ProfileCommand<ProfileActivation>
  */
 #[HandledBy(InstallBuiltInProfilesHandler::class)]
-#[CommandEntryAttribute(CommandEntry::HostControl)]
+#[CommandEntryAttribute(CommandEntry::HostControl, 'built-in profiles')]
 final readonly class InstallBuiltInProfilesCommand extends ProfileCommand {}

@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\UpdateChatMark;
 
 use App\Bus\Attributes\Atomic;
-use App\Bus\Attributes\RunContext;
 use App\Bus\Contracts\ContinuesGracefully;
-use App\Bus\Enums\CommandEntry;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
@@ -35,7 +33,6 @@ use PhpOption\Some;
 // ----------[ Attributes ]----------
 
 #[Atomic]
-#[RunContext(CommandEntry::Application, 'fact delivery')]
 
 /**
  * Keeps the newer view of a mark in the chat its fact named and shows it there: a new line of its own, or the record

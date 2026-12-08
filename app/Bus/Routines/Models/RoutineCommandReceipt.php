@@ -26,11 +26,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $command_type
  * @property int $command_version
  * @property OutcomeTag $outcome_tag
- * @property array<array-key, mixed>|null $result
+ * @property array<string, mixed>|null $result
  * @property string|null $failure_code
- * @property-read RoutineEntry $entry
- *
- * @mixin \Eloquent
  */
 final class RoutineCommandReceipt extends Model implements Identifiable, LockingModel, RootModel
 {

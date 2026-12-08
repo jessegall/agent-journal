@@ -27,9 +27,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property InterpretationStatus $interpretation
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read ReaderRevision $readerRevision
- * @property-read mixed $record_metadata
- * @property-read SegmentRun $segmentRun
  *
  * @mixin \Eloquent
  */

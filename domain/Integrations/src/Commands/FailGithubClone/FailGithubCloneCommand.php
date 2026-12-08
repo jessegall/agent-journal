@@ -15,7 +15,7 @@ use Domain\Integrations\IntegrationCommand;
  * @extends IntegrationCommand<null>
  */
 #[HandledBy(FailGithubCloneHandler::class)]
-#[CommandEntryAttribute(CommandEntry::DriverWorker)]
+#[CommandEntryAttribute(CommandEntry::DriverWorker, 'repository clone')]
 final readonly class FailGithubCloneCommand extends IntegrationCommand
 {
     /**

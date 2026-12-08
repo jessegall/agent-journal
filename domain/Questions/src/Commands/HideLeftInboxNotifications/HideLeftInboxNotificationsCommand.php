@@ -6,7 +6,9 @@ namespace Domain\Questions\Commands\HideLeftInboxNotifications;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorIdentity;
+use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\HandledBy;
+use App\Bus\Enums\CommandEntry;
 use Domain\Questions\QuestionCommand;
 
 /**
@@ -15,6 +17,7 @@ use Domain\Questions\QuestionCommand;
  * @extends QuestionCommand<int>
  */
 #[HandledBy(HideLeftInboxNotificationsHandler::class)]
+#[CommandEntryAttribute(CommandEntry::Application, 'left inbox')]
 final readonly class HideLeftInboxNotificationsCommand extends QuestionCommand
 {
     public const int BATCH = 200;

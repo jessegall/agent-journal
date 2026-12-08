@@ -13,7 +13,7 @@ use App\Bus\Enums\CommandEntry;
  * @extends AgentCommand<bool>
  */
 #[HandledBy(ConfirmTurnStartHandler::class)]
-#[CommandEntryAttribute(CommandEntry::DriverWorker)]
+#[CommandEntryAttribute(CommandEntry::DriverWorker, 'confirm reserved turn')]
 final readonly class ConfirmTurnStartCommand extends AgentCommand
 {
     public function __construct(public string $sessionId, public string $turnId, public string $containerId) {}

@@ -8,9 +8,7 @@ use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Commands\NotifyAgent\NotifyAgentCommand;
 use App\Agents\Dtos\AgentText;
 use App\Bus\Attributes\Atomic;
-use App\Bus\Attributes\RunContext;
 use App\Bus\Child;
-use App\Bus\Enums\CommandEntry;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
@@ -24,7 +22,6 @@ use Generator;
 use Illuminate\Support\Collection;
 
 #[Atomic]
-#[RunContext(CommandEntry::EngineCleanup, 'deliver waiting question answers')]
 
 final readonly class DeliverWaitingQuestionAnswersHandler extends QuestionCommandHandler
 {

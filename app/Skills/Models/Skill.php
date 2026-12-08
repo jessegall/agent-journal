@@ -41,14 +41,6 @@ use Illuminate\Support\Collection;
  * @property CarbonImmutable|null $retired_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read SkillRevision|null $currentRevision
- * @property-read mixed $next_revision_number
- * @property-read NumberGroup $numberGroup
- * @property-read mixed $record_metadata
- * @property-read \Illuminate\Database\Eloquent\Collection<int, SkillRequest> $requests
- * @property-read int|null $requests_count
- * @property-read \Illuminate\Database\Eloquent\Collection<int, SkillRevision> $revisions
- * @property-read int|null $revisions_count
  * @property-read mixed $skill_key
  *
  * @mixin \Eloquent

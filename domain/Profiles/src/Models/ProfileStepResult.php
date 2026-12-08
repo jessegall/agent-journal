@@ -27,8 +27,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read mixed $outcome
- * @property-read ProfileRun $profileRun
- * @property-read mixed $record_metadata
  *
  * @mixin \Eloquent
  */

@@ -21,8 +21,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property ProcessEventFact $payload
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read ProcessRun $processRun
- * @property-read mixed $record_metadata
  *
  * @mixin \Eloquent
  */

@@ -18,7 +18,7 @@ use Domain\Problems\Support\ProblemScanContext;
  * @extends ProblemCommand<null>
  */
 #[HandledBy(ReconcileProblemHandler::class)]
-#[CommandEntryAttribute(CommandEntry::EngineCleanup)]
+#[CommandEntryAttribute(CommandEntry::EngineCleanup, 'problem scan')]
 final readonly class ReconcileProblemCommand extends ProblemCommand
 {
     public function __construct(

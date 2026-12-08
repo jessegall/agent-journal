@@ -23,7 +23,6 @@ use Illuminate\Database\Eloquent\Relations\Pivot;
  * @property string $phase_id
  * @property string $task_id
  * @property int $position
- * @property-read Phase $phase
  *
  * @mixin \Eloquent
  */

@@ -6,9 +6,7 @@ namespace App\Agents\Commands\ClaimTurnStart;
 
 use App\Agents\Exceptions\ProfileRefused;
 use App\Agents\Models\AgentSession;
-use App\Bus\Attributes\RunContext;
 use App\Bus\Contracts\CommandHandler;
-use App\Bus\Enums\CommandEntry;
 use App\Drivers\DriverService;
 use App\Resolvers\Accounts\AccountResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
@@ -20,7 +18,6 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use PhpOption\Option;
 
-#[RunContext(CommandEntry::DriverWorker, 'claim reserved turn')]
 final readonly class ClaimTurnStartHandler implements CommandHandler
 {
     /**

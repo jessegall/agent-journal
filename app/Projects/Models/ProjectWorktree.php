@@ -37,9 +37,6 @@ use Illuminate\Support\Str;
  * @property string|null $diagnostic
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read Agent $agent
- * @property-read Project $project
- * @property-read mixed $record_metadata
  *
  * @mixin \Eloquent
  */

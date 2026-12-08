@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\PresentProcessCard;
 
-use App\Bus\Attributes\RunContext;
-use App\Bus\Enums\CommandEntry;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Bind;
@@ -14,8 +12,6 @@ use App\Support\Resolver\Attributes\Scoped;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Models\ProcessCard;
 use Domain\Chat\Resolvers\ProcessCardResolver;
-
-#[RunContext(CommandEntry::Application, 'fact delivery')]
 
 /**
  * Shows the run's card as the given presentation, with what the run holds now.

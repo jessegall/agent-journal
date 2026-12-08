@@ -6,14 +6,11 @@ namespace App\Accounts\Commands\WatchSignIn;
 
 use App\Accounts\AccountSignInService;
 use App\Accounts\Models\SignInAttempt;
-use App\Bus\Attributes\RunContext;
 use App\Bus\Contracts\CommandHandler;
-use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Accounts\SignInAttemptResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 
-#[RunContext(CommandEntry::DriverWorker, 'sign-in watch')]
 final readonly class WatchSignInHandler implements CommandHandler
 {
     /**

@@ -35,8 +35,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property bool $is_historical
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read Plan $plan
- * @property-read mixed $record_metadata
  *
  * @mixin \Eloquent
  */

@@ -56,11 +56,9 @@ use Spatie\LaravelData\DataCollection;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property RuleScope $scope
- * @property-read Project $project
- * @property-read mixed $record_metadata
+ * @property-read ShellRequest|null $shellRequest
  * @property-read Collection<int, RuleProposalRevision> $revisions
  * @property-read int|null $revisions_count
- * @property-read ShellRequest|null $shellRequest
  *
  * @mixin \Eloquent
  */

@@ -25,11 +25,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $line
  * @property bool $is_running
  * @property CarbonImmutable $changed_at
+ * @property-read non-falsy-string $changed_at_text
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read Agent $agent
- * @property-read mixed $changed_at_text
- * @property-read mixed $record_metadata
  *
  * @mixin \Eloquent
  */

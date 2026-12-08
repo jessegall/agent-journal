@@ -19,8 +19,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @property string $member_key
  * @property string $inbox_id
- * @property-read Inbox $inbox
- * @property-read mixed $record_metadata
  *
  * @mixin \Eloquent
  */

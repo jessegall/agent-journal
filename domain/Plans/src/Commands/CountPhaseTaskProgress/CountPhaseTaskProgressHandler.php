@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\CountPhaseTaskProgress;
 
-use App\Bus\Attributes\RunContext;
-use App\Bus\Enums\CommandEntry;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
@@ -15,8 +13,6 @@ use Domain\Plans\Models\Phase;
 use Domain\Plans\Resolvers\PhaseResolver;
 use Domain\Plans\Support\Plan\PlanProgressCount;
 use PhpOption\Option;
-
-#[RunContext(CommandEntry::Application, 'fact delivery')]
 
 /**
  * Counts the task's move in the phase holding it and in its plan, under the plan's lock taken through the phase, so

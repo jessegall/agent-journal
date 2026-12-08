@@ -15,5 +15,5 @@ use App\Processes\ProcessCommand;
  * @extends ProcessCommand<int>
  */
 #[HandledBy(ReconcileLostRunsHandler::class)]
-#[CommandEntryAttribute(CommandEntry::HostControl)]
+#[CommandEntryAttribute(CommandEntry::HostControl, 'process reconcile')]
 final readonly class ReconcileLostRunsCommand extends ProcessCommand {}

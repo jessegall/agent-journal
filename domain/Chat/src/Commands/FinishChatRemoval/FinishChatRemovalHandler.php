@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\FinishChatRemoval;
 
 use App\Agents\Models\AgentSession;
-use App\Bus\Attributes\RunContext;
-use App\Bus\Enums\CommandEntry;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Models\Upload;
 use App\Resolvers\Agents\AgentSessionResolver;
@@ -22,8 +20,6 @@ use App\Support\Resolver\Attributes\Scoped;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Exceptions\ChatRemovalUnfinished;
 use Illuminate\Database\Eloquent\Collection;
-
-#[RunContext(CommandEntry::EngineCleanup, 'chat removal')]
 
 /**
  * Deletes each inbox of a removed chat with its messages and their uploaded files, and refuses while one of the

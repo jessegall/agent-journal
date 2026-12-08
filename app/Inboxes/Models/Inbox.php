@@ -43,20 +43,17 @@ use PhpOption\Option;
  * @property string|null $name
  * @property string $label
  * @property bool $forwards_members
+ * @property bool $is_removing
  * @property int $last_message_number
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property bool $is_removing
- * @property-read Collection<int, InboxMember> $activeMembers
- * @property-read int|null $active_members_count
- * @property-read InboxMemberSet|null $memberSet
  * @property-read Collection<int, InboxMember> $members
+ * @property-read Collection<int, InboxMember> $activeMembers
+ * @property-read InboxMemberSet|null $memberSet
  * @property-read int|null $members_count
- * @property-read Collection<int, Message> $messages
- * @property-read int|null $messages_count
- * @property-read mixed $record_metadata
- * @property-read Collection<int, Upload> $uploads
- * @property-read int|null $uploads_count
+ * @property-read JournalModel|null $scriptEditor
+ *
+ * @method HasOne<JournalModel, $this> scriptEditor()
  *
  * @mixin \Eloquent
  */

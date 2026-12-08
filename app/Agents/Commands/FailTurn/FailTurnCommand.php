@@ -16,7 +16,7 @@ use App\Bus\Enums\CommandEntry;
  * @extends AgentCommand<null>
  */
 #[HandledBy(FailTurnHandler::class)]
-#[CommandEntryAttribute(CommandEntry::DriverWorker)]
+#[CommandEntryAttribute(CommandEntry::DriverWorker, 'turn failure')]
 final readonly class FailTurnCommand extends AgentCommand
 {
     public function __construct(public string $sessionId, public string $turnId) {}

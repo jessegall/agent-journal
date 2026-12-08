@@ -32,9 +32,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $invalidated_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read Link|null $link
- * @property-read mixed $record_metadata
- * @property-read Share $share
  * @property-read mixed $target
  *
  * @mixin \Eloquent

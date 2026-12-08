@@ -233,6 +233,17 @@ final class Reflector implements ReflectorContract
     }
 
     /**
+     * Whether the closure's parameter at the position is declared to take an Option.
+     */
+    public static function closureTakesOption(Closure $closure, int $position): bool
+    {
+        $parameter = new ReflectionFunction($closure)->getParameters()[$position] ?? null;
+        $type = $parameter?->getType();
+
+        return $type !== null && str_contains((string) $type, Option::class);
+    }
+
+    /**
      * Where a closure is written, as its file and first line, such as /app/Listeners/Probe.php:12.
      */
     public static function locationOf(Closure $closure): string

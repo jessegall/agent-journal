@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\RecordGithubCloneProgress;
 
-use App\Bus\Attributes\RunContext;
-use App\Bus\Enums\CommandEntry;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
@@ -14,8 +12,6 @@ use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Resolvers\GithubImportResolver;
 use PhpOption\Option;
-
-#[RunContext(CommandEntry::DriverWorker, 'repository clone')]
 
 final readonly class RecordGithubCloneProgressHandler extends IntegrationCommandHandler
 {

@@ -13,7 +13,7 @@ use Domain\Scripts\ScriptCommand;
  * @extends ScriptCommand<null>
  */
 #[HandledBy(StopIdleScriptEditorHandler::class)]
-#[CommandEntryAttribute(CommandEntry::DriverWorker)]
+#[CommandEntryAttribute(CommandEntry::DriverWorker, 'idle script editor')]
 final readonly class StopIdleScriptEditorCommand extends ScriptCommand
 {
     public function __construct(public string $agentId, public string $bindingId, public int $generation) {}

@@ -13,7 +13,7 @@ use Domain\Scripts\ScriptCommand;
  * @extends ScriptCommand<bool>
  */
 #[HandledBy(AdvanceScriptTestStepHandler::class)]
-#[CommandEntryAttribute(CommandEntry::DriverWorker)]
+#[CommandEntryAttribute(CommandEntry::DriverWorker, 'script rehearsal')]
 final readonly class AdvanceScriptTestStepCommand extends ScriptCommand
 {
     public function __construct(public string $runId) {}

@@ -7,9 +7,7 @@ namespace Domain\Scripts\Commands\StopIdleScriptEditor;
 use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Agents\Models\Agent;
 use App\Bus\Attributes\Atomic;
-use App\Bus\Attributes\RunContext;
 use App\Bus\Contracts\CommandHandler;
-use App\Bus\Enums\CommandEntry;
 use App\Models\Support\JournalModel;
 use App\Resolvers\Agents\AgentResolver;
 use App\Support\Resolver\Attributes\Bind;
@@ -23,7 +21,6 @@ use Generator;
 
 #[Atomic]
 
-#[RunContext(CommandEntry::DriverWorker, 'idle script editor')]
 final readonly class StopIdleScriptEditorHandler implements CommandHandler
 {
     /**

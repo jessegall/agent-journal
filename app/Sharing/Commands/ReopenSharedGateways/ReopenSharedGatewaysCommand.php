@@ -16,7 +16,7 @@ use App\Sharing\SharingCommand;
  * @extends SharingCommand<int>
  */
 #[HandledBy(ReopenSharedGatewaysHandler::class)]
-#[CommandEntryAttribute(CommandEntry::ShareGateway)]
+#[CommandEntryAttribute(CommandEntry::ShareGateway, 'sharing supervisor')]
 final readonly class ReopenSharedGatewaysCommand extends SharingCommand
 {
     public function __construct(public string $runId) {}

@@ -44,7 +44,6 @@ use App\Processes\Models\Concerns\Api\ProcessRunRelationApi;
 use App\Processes\Policies\ProcessRunPolicy;
 use App\Processes\Resources\ProcessRunResource;
 use App\Projects\Contracts\ProjectOwned;
-use App\Projects\Models\Project;
 use App\Records\Contracts\AuthoredModel;
 use App\Shell\Enums\WaitPolicy;
 use App\Shell\Models\EvidencePermit;
@@ -63,9 +62,16 @@ use PhpOption\Option;
  * @property string $id
  * @property string $admission_id
  * @property RunMode $mode
+ * @property RunOrigin $origin
+ * @property string|null $initiating_session_id
+ * @property string|null $container_id
+ * @property string|null $exec_id
+ * @property int|null $process_group_id
+ * @property CarbonImmutable|null $watched_accepted_at
  * @property string|null $project_id
  * @property string|null $actor_type
  * @property string|null $actor_id
+ * @property string|null $name
  * @property string $source_digest
  * @property ShellDialect $dialect
  * @property string $plan_digest
@@ -74,7 +80,6 @@ use PhpOption\Option;
  * @property LifecycleStatus $lifecycle
  * @property CaptureStatus $capture_state
  * @property string|null $stop_reason
- * @property CarbonImmutable|null $stop_requested_at
  * @property string $stale_reason
  * @property int $update_sequence
  * @property string $event_key_hash
@@ -85,9 +90,14 @@ use PhpOption\Option;
  * @property int|null $wait_veto_node
  * @property string $wait_veto_reason
  * @property int $foreground_seconds
+ * @property-read string $command_line
+ * @property-read int $foreground_seconds_left
+ * @property-read int $reader_seconds_left
+ * @property CarbonImmutable|null $reader_deadline_at
  * @property CarbonImmutable|null $consumed_at
  * @property CarbonImmutable|null $heartbeat_at
  * @property CarbonImmutable|null $started_at
+ * @property CarbonImmutable|null $stop_requested_at
  * @property CarbonImmutable|null $ended_at
  * @property RunRequestIntent $request_intent
  * @property string|null $responsible_type
@@ -96,39 +106,8 @@ use PhpOption\Option;
  * @property string $attempt_id
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property CarbonImmutable|null $reader_deadline_at
- * @property RunOrigin $origin
- * @property string|null $initiating_session_id
- * @property string|null $container_id
- * @property string|null $exec_id
- * @property int|null $process_group_id
- * @property CarbonImmutable|null $watched_accepted_at
- * @property string|null $name
- * @property-read RunOutcome|null $attemptOutcome
- * @property-read string $command_line
  * @property-read Collection<int, ProcessEvent> $events
  * @property-read int|null $events_count
- * @property-read Collection<int, EvidencePermit> $evidencePermits
- * @property-read int|null $evidence_permits_count
- * @property-read Collection<int, EvidenceRead> $evidenceReads
- * @property-read int|null $evidence_reads_count
- * @property-read int $foreground_seconds_left
- * @property-read SegmentRun|null $newestSegment
- * @property-read mixed $next_event_sequence
- * @property-read mixed $outcome
- * @property-read mixed $outcome_version
- * @property-read Collection<int, RunOutcome> $outcomes
- * @property-read int|null $outcomes_count
- * @property-read Collection<int, ProcessOutput> $processOutputs
- * @property-read int|null $process_outputs_count
- * @property-read Project|null $project
- * @property-read int $reader_seconds_left
- * @property-read mixed $record_metadata
- * @property-read Collection<int, ResultReceipt> $resultReceipts
- * @property-read int|null $result_receipts_count
- * @property-read Collection<int, RunResultConflict> $runResultConflicts
- * @property-read int|null $run_result_conflicts_count
- * @property-read mixed $run_status
  * @property-read Collection<int, SegmentRun> $segments
  * @property-read int|null $segments_count
  *

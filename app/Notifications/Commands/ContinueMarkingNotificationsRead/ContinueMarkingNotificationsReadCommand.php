@@ -13,7 +13,7 @@ use App\Notifications\NotificationCommand;
  * @extends NotificationCommand<bool>
  */
 #[HandledBy(ContinueMarkingNotificationsReadHandler::class)]
-#[CommandEntryAttribute(CommandEntry::EngineCleanup)]
+#[CommandEntryAttribute(CommandEntry::EngineCleanup, 'continue marking notifications read')]
 final readonly class ContinueMarkingNotificationsReadCommand extends NotificationCommand
 {
     public function __construct(public string $scopeId) {}

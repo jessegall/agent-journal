@@ -21,8 +21,6 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 
 /**
  * @property string $id
- * @property string|null $project_id
- * @property string $chat_id
  * @property string $dockable_type
  * @property string $dockable_id
  * @property string $presentation
@@ -31,8 +29,6 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property CarbonImmutable $assigned_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read Chat $chat
- * @property-read mixed $record_metadata
  * @property-read mixed $source
  *
  * @mixin \Eloquent

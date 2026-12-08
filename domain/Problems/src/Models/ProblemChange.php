@@ -23,8 +23,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string|null $problem_id
  * @property ProblemTransitionType $transition
  * @property string|null $label
- * @property CarbonImmutable $created_at
- * @property-read mixed $record_metadata
+ * @property CarbonImmutable|null $created_at
  *
  * @mixin \Eloquent
  */

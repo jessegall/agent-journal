@@ -38,7 +38,6 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
@@ -47,56 +46,10 @@ use Illuminate\Support\Str;
  * @property string $id
  * @property string $key
  * @property string $label
+ * @property string $folder_name
+ * @property-read string $container_folder
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property string $folder_name
- * @property-read Collection<int, ActivityEntry> $activityEntries
- * @property-read int|null $activity_entries_count
- * @property-read Collection<int, AgentProject> $agentProjects
- * @property-read int|null $agent_projects_count
- * @property-read Collection<int, Agent> $agents
- * @property-read int|null $agents_count
- * @property-read Collection<int, ClassificationRule> $classificationRules
- * @property-read int|null $classification_rules_count
- * @property-read mixed $container_folder
- * @property-read Collection<int, EvidencePermit> $evidencePermits
- * @property-read int|null $evidence_permits_count
- * @property-read Collection<int, EvidenceRead> $evidenceReads
- * @property-read int|null $evidence_reads_count
- * @property-read Collection<int, ProjectFolder> $folders
- * @property-read int|null $folders_count
- * @property-read HostMachineFolder|null $linkedFolder
- * @property-read Collection<int, ModuleRuleBundle> $moduleRuleBundles
- * @property-read int|null $module_rule_bundles_count
- * @property-read Collection<int, OutputAssessment> $outputAssessments
- * @property-read int|null $output_assessments_count
- * @property-read Collection<int, ProcessOutput> $processOutputs
- * @property-read int|null $process_outputs_count
- * @property-read Collection<int, ProcessRun> $processRuns
- * @property-read int|null $process_runs_count
- * @property-read Collection<int, Link> $projectLinks
- * @property-read int|null $project_links_count
- * @property-read Collection<int, ReaderProof> $readerProofs
- * @property-read int|null $reader_proofs_count
- * @property-read Collection<int, ReaderRevision> $readerRevisions
- * @property-read int|null $reader_revisions_count
- * @property-read mixed $record_metadata
- * @property-read Collection<int, ResultReceipt> $resultReceipts
- * @property-read int|null $result_receipts_count
- * @property-read Collection<int, RuleProposal> $ruleProposals
- * @property-read int|null $rule_proposals_count
- * @property-read Collection<int, RuleRevision> $ruleRevisions
- * @property-read int|null $rule_revisions_count
- * @property-read Collection<int, SessionProject> $sessionProjects
- * @property-read int|null $session_projects_count
- * @property-read Collection<int, Share> $shares
- * @property-read int|null $shares_count
- * @property-read Collection<int, ShellCommandClassification> $shellCommandClassifications
- * @property-read int|null $shell_command_classifications_count
- * @property-read Collection<int, ShellRequest> $shellRequests
- * @property-read int|null $shell_requests_count
- * @property-read Collection<int, ProjectWorktree> $worktrees
- * @property-read int|null $worktrees_count
  *
  * @mixin \Eloquent
  */

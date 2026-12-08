@@ -16,7 +16,7 @@ use App\Bus\Enums\CommandEntry;
  * @extends AgentCommand<null>
  */
 #[HandledBy(ReleaseTurnDispatchClaimsHandler::class)]
-#[CommandEntryAttribute(CommandEntry::DriverWorker)]
+#[CommandEntryAttribute(CommandEntry::DriverWorker, 'turn dispatch claims release')]
 final readonly class ReleaseTurnDispatchClaimsCommand extends AgentCommand
 {
     public function __construct(

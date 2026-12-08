@@ -24,8 +24,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $hidden_at
  * @property CarbonImmutable|null $created_at
  * @property-read NotificationOccurrence $occurrence
- * @property-read mixed $record_metadata
- * @property-read NotificationScope $scope
  *
  * @mixin \Eloquent
  */

@@ -46,13 +46,7 @@ final readonly class Scoped
     public function __construct(mixed ...$given)
     {
         $arguments = new ScopedArgumentList($given);
-        $names = $arguments->namedValues();
-
-        $hasNamedValues = $names !== [];
-
-        if ($hasNamedValues) {
-            throw ResolverInjectionRefused::namedScopeValue($names[0]);
-        }
+        $arguments->refuseNamedValues();
 
         $this->resets = $arguments->resets();
         $this->models = $arguments->models();

@@ -7,6 +7,7 @@ namespace App\Bus\Results;
 use App\Access\Contracts\EngineTargetAccess;
 use App\Actors\Contracts\ActorRunner;
 use App\Actors\Contracts\CurrentActor;
+use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\CommandEntrance;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
@@ -77,10 +78,25 @@ final readonly class ChildCommandDeclaration
     {
         return $scope->actor->isJournal()
             && $this->commands->runContextOf($command::class)
-                ->filter(fn ($context) => $this->entrance->admits($context->entry)
-                    && ($context->entry !== CommandEntry::Application
-                        || $this->entrance->current() !== CommandEntry::EngineCleanup))
+                ->filter(fn (CommandEntryAttribute $context) => $this->mayEnter($command, $context))
                 ->isDefined();
+    }
+
+    /**
+     * Whether the child may run through its own entry here: an open entry, and an application command inside
+     * cleanup only when nobody but the journal could ask for it, as a child command without #[Authorize].
+     *
+     * @param  Command<mixed>  $command
+     */
+    private function mayEnter(Command $command, CommandEntryAttribute $context): bool
+    {
+        $isApplicationInCleanup = $context->entry === CommandEntry::Application
+            && $this->entrance->current() === CommandEntry::EngineCleanup;
+        $isChildOnly = $this->commands->authorizeOf($command::class) === null;
+
+        $isAdmitted = $this->entrance->admits($context->entry) && ! $isApplicationInCleanup;
+
+        return $isAdmitted || ($isApplicationInCleanup && $isChildOnly);
     }
 
     /**

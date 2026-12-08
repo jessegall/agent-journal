@@ -23,8 +23,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $actor_type
  * @property string $actor_id
  * @property CarbonImmutable $recorded_at
- * @property-read Phase $phase
- * @property-read mixed $record_metadata
  *
  * @mixin \Eloquent
  */

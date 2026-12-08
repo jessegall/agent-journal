@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\SettleTurnDispatch;
 
-use App\Bus\Attributes\RunContext;
 use App\Bus\Contracts\CommandHandler;
-use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Sessions\TurnDispatchResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\Models\TurnDispatch;
@@ -16,8 +14,6 @@ use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use Carbon\CarbonImmutable;
 use PhpOption\Option;
-
-#[RunContext(CommandEntry::DriverWorker, 'turn dispatch settlement')]
 
 /**
  * Settles a dispatch the claim still holds: a turn still reserved after its start is tried again shortly, and any

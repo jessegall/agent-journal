@@ -26,8 +26,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $reader_id
  * @property CarbonImmutable $granted_at
  * @property CarbonImmutable|null $delivered_at
- * @property-read Message $message
- * @property-read mixed $record_metadata
  *
  * @mixin \Eloquent
  */

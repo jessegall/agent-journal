@@ -15,5 +15,5 @@ use App\Inboxes\InboxCommand;
  * @extends InboxCommand<null>
  */
 #[HandledBy(InstallInboxesHandler::class)]
-#[CommandEntryAttribute(CommandEntry::HostControl)]
+#[CommandEntryAttribute(CommandEntry::HostControl, 'inbox install')]
 final readonly class InstallInboxesCommand extends InboxCommand {}

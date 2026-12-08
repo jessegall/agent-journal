@@ -34,6 +34,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $id
  * @property string $profile_id
  * @property int $revision
+ * @property ProfileDriverDefaultSet|null $driver_defaults
+ * @property string|null $label
+ * @property string|null $description
  * @property ProfileBase $base
  * @property string|null $instructions
  * @property ModelTier $preferred_tier
@@ -45,11 +48,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $author_type
  * @property string $author_id
  * @property CarbonImmutable $created_at
- * @property ProfileDriverDefaultSet|null $driver_defaults
- * @property string|null $label
- * @property string|null $description
- * @property-read Profile $profile
- * @property-read mixed $record_metadata
  * @property-read mixed $script
  *
  * @mixin \Eloquent

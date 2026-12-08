@@ -22,7 +22,6 @@ use SensitiveParameter;
  * @property CarbonImmutable|null $revoked_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read mixed $record_metadata
  * @property-read AgentSession|null $session
  *
  * @mixin \Eloquent

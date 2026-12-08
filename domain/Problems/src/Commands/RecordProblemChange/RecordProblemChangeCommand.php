@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Commands\RecordProblemChange;
 
+use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\HandledBy;
+use App\Bus\Enums\CommandEntry;
 use Domain\Problems\Dtos\ProblemTransition;
 use Domain\Problems\Enums\ProblemTransitionType;
 use Domain\Problems\ProblemCommand;
@@ -16,6 +18,7 @@ use Domain\Problems\ProblemCommand;
  * @extends ProblemCommand<null>
  */
 #[HandledBy(RecordProblemChangeHandler::class)]
+#[CommandEntryAttribute(CommandEntry::Application, 'fact delivery')]
 final readonly class RecordProblemChangeCommand extends ProblemCommand
 {
     public function __construct(
