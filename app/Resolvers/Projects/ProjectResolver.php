@@ -123,25 +123,4 @@ class ProjectResolver extends ModelResolver
     {
         return Option::fromValue($query->withKey(Project::localKey())->first());
     }
-
-    /**
-     * The label of each of these projects, by project id.
-     *
-     * @param  list<string>  $ids
-     * @return ProjectResolver<array<string, string>>
-     */
-    public static function labelsFor(array $ids): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readLabelsFor($query, $ids));
-    }
-
-    /**
-     * @param  JournalBuilder<Project>  $query
-     * @param  list<string>  $ids
-     * @return array<string, string>
-     */
-    private static function readLabelsFor(JournalBuilder $query, array $ids): array
-    {
-        return $query->whereKey($ids)->limit(max(count($ids), 1))->pluck('label', 'id')->all();
-    }
 }

@@ -147,27 +147,6 @@ class InboxResolver extends ModelResolver
     }
 
     /**
-     * The ids, among these, of the inboxes the actor is an active member of.
-     *
-     * @param  list<string>  $ids
-     * @return InboxResolver<list<string>>
-     */
-    public static function attachedIdsAmong(ActorReference $actor, array $ids): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readAttachedIdsAmong($query, $actor, $ids));
-    }
-
-    /**
-     * @param  JournalBuilder<Inbox>  $query
-     * @param  list<string>  $ids
-     * @return list<string>
-     */
-    private static function readAttachedIdsAmong(JournalBuilder $query, ActorReference $actor, array $ids): array
-    {
-        return array_values($query->attachedTo($actor)->whereKey($ids)->pluck('id')->all());
-    }
-
-    /**
      * The named inboxes on this id page, oldest first.
      *
      * @return ScopedRecordSelection<Inbox>

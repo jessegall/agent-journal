@@ -90,7 +90,8 @@ final readonly class DockedRestart implements Dockable
         }
 
         $projects = AgentResolver::one($this->restart->agent_id)->resolve()->projectRecords->values();
-        $labels = ProjectResolver::labelsFor([...$projects->map(fn (AgentProject $project) => $project->project_id)])->resolve();
+        $projectIds = $projects->map(fn (AgentProject $project) => $project->project_id)->all();
+        $labels = ProjectResolver::collection(...$projectIds)->resolve()->pluck('label', 'id')->all();
 
         $projectLines = $projects->map(fn (AgentProject $project) => "{$labels[$project->project_id]} {$project->mode->value}")->all();
 

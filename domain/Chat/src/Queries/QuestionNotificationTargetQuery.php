@@ -8,7 +8,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Http\Navigation\Contracts\DeclaredPageCatalogue;
 use App\Notifications\Contracts\NotificationTargetQuery;
 use App\Notifications\Dtos\NotificationLink;
-use App\Resolvers\Inboxes\InboxResolver;
+use App\Resolvers\Inboxes\AttachedInboxResolver;
 use Domain\Questions\Contracts\QuestionSummaryReader;
 use Domain\Questions\Dtos\QuestionSummary;
 
@@ -38,26 +38,14 @@ final readonly class QuestionNotificationTargetQuery implements NotificationTarg
     {
         $questions = $this->questions->byIds($ids);
 
-        $questionInboxes = array_map(fn (QuestionSummary $question) => $question->inboxId, $questions);
-        $unique = array_unique($questionInboxes);
-        $inboxIds = array_values($unique);
-
-        $attached = InboxResolver::attachedIdsAmong($this->actors->actor(), $inboxIds)->resolve();
+        $attached = $this->attachedInboxIds($questions);
 
         $links = [];
 
         foreach ($questions as $question) {
-            if (! $this->isAttachedInbox($question, $attached)) {
-                continue;
+            if ($this->isAttachedInbox($question, $attached)) {
+                $links[$question->id] = $this->linkOf($question);
             }
-
-            $url = $this->pages->addressOf(self::CHAT_PAGE, ['chat' => $question->inboxId]);
-
-            $links[$question->id] = new NotificationLink(
-                $question->firstLine,
-                $url,
-                $question->projectId,
-            );
         }
 
         return $links;
@@ -68,7 +56,29 @@ final readonly class QuestionNotificationTargetQuery implements NotificationTarg
         return false;
     }
 
-    /** @param  array<array-key, mixed>  $attached */
+    /**
+     * The ids of the questions' inboxes the caller is attached to.
+     *
+     * @param  list<QuestionSummary>  $questions
+     * @return list<string>
+     */
+    private function attachedInboxIds(array $questions): array
+    {
+        $questionInboxes = array_map(fn (QuestionSummary $question) => $question->inboxId, $questions);
+        $unique = array_unique($questionInboxes);
+        $inboxIds = array_values($unique);
+
+        return AttachedInboxResolver::among($this->actors->actor(), $inboxIds)->resolve();
+    }
+
+    private function linkOf(QuestionSummary $question): NotificationLink
+    {
+        $url = $this->pages->addressOf(self::CHAT_PAGE, ['chat' => $question->inboxId]);
+
+        return new NotificationLink($question->firstLine, $url, $question->projectId);
+    }
+
+    /** @param  list<string>  $attached */
     private function isAttachedInbox(QuestionSummary $question, array $attached): bool
     {
         return in_array($question->inboxId, $attached, true);

@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Processes\Dtos\Support;
+namespace App\Actors\Dtos\Support;
 
 use App\Actors\ActorReference;
 
 /**
- * The runs of an actor a caller asks for, by their ids.
+ * The records of an actor a caller asks for, by their ids.
  */
-final readonly class ActorRunSelection
+final readonly class ActorRecordSelection
 {
     /**
      * @param  list<string>  $ids

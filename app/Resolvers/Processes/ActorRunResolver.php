@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Processes;
 
 use App\Actors\ActorReference;
-use App\Processes\Dtos\Support\ActorRunSelection;
+use App\Actors\Dtos\Support\ActorRecordSelection;
 use App\Processes\Models\ProcessRun;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Bind;
@@ -41,7 +41,7 @@ final class ActorRunResolver extends AbstractResolver
      */
     public static function among(ActorReference $actor, array $ids): self
     {
-        $selection = new ActorRunSelection($actor, $ids);
+        $selection = new ActorRecordSelection($actor, $ids);
         $context = ResolverContext::of(['page' => $selection]);
 
         return ResolverFactory::build(self::class, $context);
