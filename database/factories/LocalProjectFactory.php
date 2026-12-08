@@ -24,6 +24,8 @@ final class LocalProjectFactory
 
     private static function newLocal(): Project
     {
-        return Project::create(Project::localKey(), self::LABEL);
+        $isFolderNameTaken = Project::query()->withFolderName(Project::folderNameOf(self::LABEL))->exists();
+
+        return Project::create(Project::localKey(), self::LABEL, $isFolderNameTaken);
     }
 }

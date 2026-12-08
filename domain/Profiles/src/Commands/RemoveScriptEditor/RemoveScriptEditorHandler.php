@@ -82,6 +82,6 @@ final readonly class RemoveScriptEditorHandler extends ProfileCommandHandler
             return true;
         }
 
-        return $binding->id !== $command->position || $binding->profile_key !== $profile->key->key;
+        return $binding->id !== $command->position || $binding->source_key !== $profile->key->key;
     }
 }

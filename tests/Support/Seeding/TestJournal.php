@@ -512,7 +512,7 @@ final class TestJournal
             throw FixtureRefused::occupiedAlias($name, 'project');
         }
 
-        $this->projects[$name] = Project::create(Str::slug($name), $name);
+        $this->projects[$name] = Project::create(Str::slug($name), $name, self::isFolderNameTaken($name));
 
         return $this;
     }
@@ -665,7 +665,7 @@ final class TestJournal
         bool $isWritable = false,
         bool $allowsWorktrees = true,
     ): ProjectFolder {
-        $project = Project::create("folder-{$exportId}", $label);
+        $project = Project::create("folder-{$exportId}", $label, self::isFolderNameTaken($label));
         $folder = $project->createProjectFolder($exportId);
         $folder->verify(
             $folder->operation_id,
@@ -1130,5 +1130,15 @@ final class TestJournal
         }
 
         return $project === null ? TestProjectFactory::local() : $this->projectCalled($project);
+    }
+
+    /**
+     * Whether another project's folder already has the name a project of the label asks for.
+     */
+    private static function isFolderNameTaken(string $label): bool
+    {
+        $folderName = Project::folderNameOf($label);
+
+        return Project::query()->withFolderName($folderName)->exists();
     }
 }

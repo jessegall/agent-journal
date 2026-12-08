@@ -26,7 +26,7 @@ use PhpOption\Option;
 
 /**
  * @property string $id
- * @property string $profile_key
+ * @property string $source_key
  * @property string $owner_id
  * @property string $agent_id
  * @property string $chat_id
