@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Sharing\Support\Share;
 
 use App\Actors\ActorReference;
+use App\Sharing\Exceptions\ShareGatewayUnavailable;
+use App\Resolvers\Sharing\LockedProposalResolver;
+use App\Resolvers\Sharing\LockedEnabledGatewayResolver;
 use App\Actors\Contracts\Actor;
-use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Resolvers\Sharing\SharePreviewResolver;
 use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Concerns\LocksShareInstallation;
@@ -16,10 +18,8 @@ use App\Sharing\Exceptions\ShareProposalUnavailable;
 use App\Sharing\Exceptions\ShareQuotaReached;
 use App\Sharing\Exceptions\ShareRefreshRefused;
 use App\Sharing\Models\Share;
-use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayOperation;
 use App\Support\Reads\Contracts\ReadMeter;
-use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 
@@ -32,18 +32,12 @@ final readonly class ShareGrantWriter
 {
     use LocksShareInstallation;
 
-    /**
-     * @param  ShareGatewayConfigurationResolver<ShareGatewayConfiguration>  $configuration
-     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
         #[Resolver]
         private ShareResolver $share,
-
-        #[Lock]
-        private ShareGatewayConfigurationResolver $configuration,
 
         // ----------[ Dependencies ]----------
 
@@ -92,7 +86,8 @@ final readonly class ShareGrantWriter
     ): Share {
         $consumed = $this->consume($owner, $previewId, $previewDigest);
         $this->assertLiveSlotFree();
-        $proposal = $this->share->proposedWithId($proposalId)->locked()->one()->resolve();
+        $unavailable = ShareProposalUnavailable::for($proposalId);
+        $proposal = LockedProposalResolver::withId($proposalId)->resolve()->getOrThrow($unavailable);
 
         if (! $proposal->root->isSameAs($consumed->root)) {
             throw ShareProposalUnavailable::forOtherRoot($proposalId);
@@ -136,7 +131,8 @@ final readonly class ShareGrantWriter
         $configurationId = $preview->share_gateway_configuration_id;
 
         $this->lockedInstallation();
-        $configuration = $this->configuration->enabledWithId($configurationId)->locked()->one()->resolve();
+        $unavailable = ShareGatewayUnavailable::forConfiguration($configurationId);
+        $configuration = LockedEnabledGatewayResolver::withId($configurationId)->resolve()->getOrThrow($unavailable);
         $candidates = $this->scope->discover($preview->root, ShareBudget::forPreview($this->meter));
         $selection = $preview->consumeFor($owner->actorId(), $previewDigest, $candidates, $configuration);
 
