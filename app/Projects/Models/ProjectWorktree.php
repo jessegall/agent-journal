@@ -46,6 +46,11 @@ use Illuminate\Support\Str;
  */
 final class ProjectWorktree extends JournalModel implements RootModel
 {
+    /**
+     * The most worktrees one removal sweep reads.
+     */
+    public const int REMOVAL_SWEEP_LIMIT = 20;
+
     use Linkable;
 
     /**
@@ -298,6 +303,17 @@ final class ProjectWorktree extends JournalModel implements RootModel
     protected function removing(Builder $query): void
     {
         $query->where('status', ProjectWorktreeStatus::Removing)->oldest('id');
+    }
+
+    /**
+     * The worktrees waiting to be removed, oldest first, at most one sweep's worth.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function removingBatch(Builder $query): void
+    {
+        $query->removing()->limit(self::REMOVAL_SWEEP_LIMIT);
     }
 
     /**

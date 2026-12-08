@@ -33,6 +33,8 @@ trait ProjectWorktreeResolverScopes
 
     public const Closure REMOVING = self::scopeRemoving(...);
 
+    public const Closure REMOVING_BATCH = self::scopeRemovingBatch(...);
+
     /**
      * Reads operationId (string) from the handler's input.
      * Give other properties right after the constant, in this order.
@@ -94,6 +96,11 @@ trait ProjectWorktreeResolverScopes
     public static function scopeRemoving(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->removing());
+    }
+
+    public static function scopeRemovingBatch(): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query) => $query->removingBatch());
     }
 
     /**

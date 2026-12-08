@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Projects;
 
-use App\Agents\Models\Agent;
 use App\Models\Support\JournalBuilder;
 use App\Projects\Models\ProjectWorktree;
 use App\Resolvers\Projects\Scopes\ProjectWorktreeResolverScopes;
@@ -12,7 +11,6 @@ use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -72,18 +70,6 @@ class ProjectWorktreeResolver extends ModelResolver
      */
     private const int PAGE_SIZE_LIMIT = 20;
 
-    private const int REMOVAL_SWEEP_LIMIT = 20;
-
-    /**
-     * The agent's worktree of the project, once it is reserved.
-     *
-     * @return ScopedRecordSelection<ProjectWorktree>
-     */
-    public static function forAgentIn(string $projectId, string $agentId): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofAgentIn($projectId, $agentId));
-    }
-
     /**
      * One page of the project's worktrees, newest first, with their agents loaded.
      *
@@ -105,26 +91,5 @@ class ProjectWorktreeResolver extends ModelResolver
         $last = max(1, (int) ceil($total / self::PAGE_SIZE_LIMIT));
 
         return $query->paginate(self::PAGE_SIZE_LIMIT, page: min($page, $last), total: $total);
-    }
-
-    /**
-     * The worktrees waiting to be removed, at most one sweep's worth.
-     *
-     * @return ProjectWorktreeResolver<list<ProjectWorktree>>
-     */
-    public static function pendingRemovals(): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readPendingRemovals($query));
-    }
-
-    /**
-     * @param  JournalBuilder<ProjectWorktree>  $query
-     * @return list<ProjectWorktree>
-     */
-    private static function readPendingRemovals(JournalBuilder $query): array
-    {
-        $pending = $query->removing()->limit(self::REMOVAL_SWEEP_LIMIT)->get();
-
-        return array_values($pending->all());
     }
 }
