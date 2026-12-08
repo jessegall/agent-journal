@@ -14,7 +14,8 @@ use Tests\Support\ScanCache\ParsedFile;
 /**
  * What a file says about who reads which model: "read:Model::method" for a static method of a model that queries and
  * makes no row, "root:Model" for a model marked RootModel, "resolver:Model:Resolver" for a model resolver and the
- * model its modelClass() names, and "selection:Resolver" for a resolver that builds itself from a selection.
+ * model its modelClass() names, and "selection:Resolver" for a resolver outside Http that builds itself from a
+ * selection.
  *
  * @implements FileScan<string>
  */
@@ -28,7 +29,7 @@ final readonly class ModelReadScan implements FileScan
 
     public function key(): string
     {
-        return 'model-reads-4';
+        return 'model-reads-5';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -107,8 +108,16 @@ final readonly class ModelReadScan implements FileScan
         return $isNamed ? $fetch->class->getLast() : '';
     }
 
+    /**
+     * A resolver outside the HTTP layer that builds its model reads from a selection; a page's data resolver under
+     * Http may select whatever its page needs.
+     */
     private static function isSelectionResolver(Class_ $class, ParsedFile $file): bool
     {
+        if (str_contains($file->path, '/Http/')) {
+            return false;
+        }
+
         $body = substr($file->code, $class->getStartFilePos(), $class->getEndFilePos() - $class->getStartFilePos() + 1);
 
         $isAbstractResolver = $class->extends?->getLast() === 'AbstractResolver';
