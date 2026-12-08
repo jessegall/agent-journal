@@ -75,28 +75,6 @@ class ProjectExportAttemptResolver extends ModelResolver
     }
 
     /**
-     * Whether a live request waits on the code of this digest, so its folder script may be served.
-     *
-     * @return ProjectExportAttemptResolver<bool>
-     */
-    public static function isWaitingFor(string $codeDigest): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readIsWaitingFor($query, $codeDigest));
-    }
-
-    /**
-     * @param  JournalBuilder<ProjectExportAttempt>  $query
-     */
-    private static function readIsWaitingFor(JournalBuilder $query, string $codeDigest): bool
-    {
-        $attempt = $query->acrossActors()
-            ->waitingOn($codeDigest)
-            ->first();
-
-        return $attempt !== null && $attempt->isLive();
-    }
-
-    /**
      * The acting owner's newest request that still waits, which the Projects page shows.
      *
      * @return ProjectExportAttemptResolver<ProjectExportAttempt|null>

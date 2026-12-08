@@ -7,11 +7,10 @@ namespace App\Http\Projects;
 use App\Http\Exceptions\ConnectionAddressMissing;
 use App\Http\Handover\OneTimeCode;
 use App\Projects\Models\ProjectExportAttempt;
-use App\Resolvers\Projects\ProjectExportAttemptResolver;
+use App\Resolvers\Projects\WaitingExportAttemptResolver;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
-use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Contracts\View\Factory;
 use SensitiveParameter;
@@ -30,20 +29,11 @@ final readonly class FolderReportScript
     private const string STUB = 'resources/host-scripts/journal-stub.sh';
 
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ProjectExportAttemptResolver $attempt,
-
-        // ----------[ Dependencies ]----------
-
         private Factory $views,
         private MachineMark $mark,
         private UrlGenerator $urls,
         private FileService $files,
         private OneTimeCode $codes,
-
     ) {}
 
     /**
@@ -51,7 +41,10 @@ final readonly class FolderReportScript
      */
     public function text(#[SensitiveParameter] string $code): string
     {
-        if (! $this->attempt->isWaitingFor($this->codes->digestOf($code))->resolve()) {
+        $digest = $this->codes->digestOf($code);
+        $waiting = WaitingExportAttemptResolver::withCodeDigest($digest)->resolve();
+
+        if ($waiting->isEmpty()) {
             throw ConnectionAddressMissing::oneTimeCode();
         }
 
