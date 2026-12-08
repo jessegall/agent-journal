@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Pages\Plans\Resolvers;
 
+use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Resolver\AbstractResolver;
 use Domain\Plans\Http\Requests\PlanRequest;
 use Domain\Plans\Models\Phase;
-use Domain\Plans\Resolvers\PhaseResolver;
+use Domain\Plans\Resolvers\NumberedPhaseResolver;
 use Illuminate\Container\Attributes\Scoped;
 use PhpOption\None;
 use PhpOption\Option;
@@ -34,7 +35,8 @@ final class OutlinePhaseResolver extends AbstractResolver
             return None::create();
         }
 
-        $phase = PhaseResolver::numberedInPlanId($this->request->targetId(), $number)->one()->resolve();
+        $missing = RecordUnavailable::numbered('phase', $number);
+        $phase = NumberedPhaseResolver::inPlan($this->request->targetId(), $number)->resolve()->getOrThrow($missing);
 
         return new Some($phase);
     }

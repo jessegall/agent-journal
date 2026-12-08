@@ -6,14 +6,13 @@ namespace Domain\Plans\Http\Requests;
 
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
 use App\Http\Requests\Web\TargetFormRequest;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Data\PlanFiltersData;
 use Domain\Plans\Http\Requests\Concerns\ReadsOutlinePages;
 use Domain\Plans\Http\Requests\Concerns\ReadsPlanFilters;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Resolvers\NumberedPhaseResolver;
 use Domain\Plans\Resolvers\NumberedPlanResolver;
-use Domain\Plans\Resolvers\PhaseResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -27,15 +26,6 @@ final class PhaseRequest extends TargetFormRequest
     use ReadsOutlinePages;
     use ReadsPlanFilters;
     use ReadsRouteNumber;
-
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private readonly PhaseResolver $phase,
-
-    ) {}
 
     /**
      * @return array<string, list<string>>
@@ -70,7 +60,7 @@ final class PhaseRequest extends TargetFormRequest
         $plan = $found->getOrThrow(new NotFoundHttpException());
 
         $number = $this->routeNumber('phase');
-        $numbered = $this->phase->numberedInPlanId($plan->id, $number)->optional()->resolve();
+        $numbered = NumberedPhaseResolver::inPlan($plan->id, $number)->resolve();
         $phase = $numbered->getOrThrow(new NotFoundHttpException());
 
         return $phase->setRelation('plan', $plan);

@@ -6,7 +6,6 @@ namespace Domain\Plans\Resolvers;
 
 use App\Models\Support\JournalBuilder;
 use App\Records\Contracts\Numbered;
-use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
@@ -72,19 +71,6 @@ class PhaseResolver extends ModelResolver
     protected static function missing(string $id): PhaseMissing
     {
         return PhaseMissing::withId($id);
-    }
-
-    /**
-     * The phase with this number in the plan, counted within the plan; none is refused as unavailable.
-     *
-     * @return ScopedRecordSelection<Phase>
-     */
-    public static function numberedInPlanId(string $planId, int $number): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->ofPlan($planId)
-            ->numbered($number))
-            ->refusing(RecordUnavailable::numbered('phase', $number));
     }
 
     /**
