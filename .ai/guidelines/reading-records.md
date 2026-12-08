@@ -98,8 +98,12 @@ Then the class calls only three things on the property:
   - It keeps handlers short: one resolver in the constructor, and everything else is `$root->something`.
 - A model has no static method that reads. What a model answers from its own row and its loaded relationships is a
   method of the model, and it gives an option, never null: `$inbox->activeMemberOf($actor)`.
-- `tests/Architecture/ModelReadTest.php` fails on a resolver for a model that is not marked a root and on a static
-  read on a model.
+- Each root model has exactly one resolver: its model resolver, `<Model>Resolver`, with its scopes and narrowings.
+  Which model is a root is a judgment: is the record worth reading on its own? `AgentSession` stays a root although
+  it belongs to an agent.
+- `tests/Architecture/ModelReadTest.php` fails on a resolver for a model that is not marked a root, on a second
+  resolver for one model, on a selection resolver outside an Http folder and on a static read on a model.
+  `make:resolver` refuses a child.
 - A class that needs a child injects the root's resolver and nothing for the child. Name the relationships it needs
   in `#[Load(...)]`, so they come in the same read and under the same lock.
 - On a relationship, call only `find`, `findOrFail` and the like, by id. Never build a `where` chain on one. When a
@@ -255,29 +259,23 @@ domain's resolvers, such as `Domain\Questions\Resolvers\Scopes\QuestionScope` an
   1. A record that belongs to one the class holds: a relation on the model (`$phase->tasks`).
   2. A question a record can answer from its own row and loaded relations: a method on the model.
   3. Records read by an id or a scope of what the method is handed: a resolver property.
-  4. Records read by values the class was handed: a resolver built for a selection, as below.
+  4. Records read by an id the class holds: a static read, `XResolver::one($id)`, `option`, `collection`, with
+     `->locked()` to lock.
   5. A change: the command that already makes it.
 - Behaviour that several models or commands share is a trait or a base class method, never a helper class.
 
 ## A class handed its values
 
-A class that gets its values as method arguments, such as a page list given an agent id and the words searched, or a
-contract given an actor, reads through a small resolver built for those values. It is never a repository or a catalogue
-with methods that take arguments.
+A class that gets its values as method arguments, such as a list given an agent id and the words searched, reads by
+these, in order, and never through a resolver of its own built from those values:
 
-- Put the values in one selection value, such as `ActorChatSelection` (the actor and the words searched).
-- The resolver extends `AbstractResolver`, and its resolver properties and `#[Scoped]` lists read from that
-  selection, the way a handler's read from its command: `new AttachedToScope()` reads the selection's `actor`,
-  `ChatResolver::LABEL_HOLDING` its words.
-- Its static `of($selection)` builds it:
-  `ResolverFactory::build(self::class, ResolverContext::of(['page' => $selection]))`.
-- The caller reads it: `ActorChatResolver::of($selection)->resolve()`.
-- A class the container builds, such as a page resolver, takes such a resolver bound in its owner's service
-  provider, built with `ResolverFactory::readersFor` in the request's `ResolverContextStack::current()`, as
-  `ViewerChatResolver` is. Its scopes name who is signed in with `new Bind('actor', 'authentication')`.
+1. A relationship of a record it holds.
+2. A method of a model that answers from its own row and loaded relationships.
+3. A static read by id: `XResolver::one($id)`, `option`, `collection`, and `->locked()` to lock.
+4. Otherwise the read moves up into the handler, page, state or tool that has the values, as a resolver property.
 
-`ActorChatResolver` in `domain/Chat/src/Http/Resolvers`, `ViewerChatResolver` in `domain/Chat/src/Support` and
-`MemberChatResolver` in `domain/Chat/src/Http/Support` are the examples.
+A page data resolver under an Http folder may select what its page needs. It is the only place a resolver reads by
+values it was handed.
 
 ## How such a class is laid out
 
