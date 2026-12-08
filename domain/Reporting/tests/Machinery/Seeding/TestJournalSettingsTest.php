@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Reporting\Tests\Machinery\Seeding;
 
-use App\Settings\Contracts\SettingsRepository;
+use App\Settings\Contracts\SettingsSource;
 use App\Settings\DisabledSettingsGroup;
 use App\Settings\Setting\SettingRegistry;
 use Domain\Reporting\Settings\ReporterConfiguration;
@@ -28,7 +28,7 @@ final class TestJournalSettingsTest extends TestCase
 
         $this->journal->switchGroupOff($owner, $settings->reporter);
 
-        $group = $this->journal->service(SettingsRepository::class)->group($settings->reporter);
+        $group = $this->journal->service(SettingsSource::class)->group($settings->reporter);
         $this->assertInstanceOf(DisabledSettingsGroup::class, $group);
     }
 }

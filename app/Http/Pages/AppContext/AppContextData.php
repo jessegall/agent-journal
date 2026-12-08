@@ -35,7 +35,7 @@ use App\Notifications\Repositories\Support\NotificationFeed;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Data\ProjectData;
 use App\Projects\Enums\ProjectSelectionType;
-use App\Settings\Contracts\SettingsRepository;
+use App\Settings\Contracts\SettingsSource;
 use App\Settings\CoreSettingCatalogue;
 use App\Sharing\Models\Share;
 use Illuminate\Contracts\Auth\Access\Gate;
@@ -106,8 +106,8 @@ final class AppContextData extends Data
     public function __construct(
         #[Hidden]
         public readonly Request $request,
-        #[Hidden, FromContainer(SettingsRepository::class)]
-        public readonly SettingsRepository $settings,
+        #[Hidden, FromContainer(SettingsSource::class)]
+        public readonly SettingsSource $settings,
         #[Hidden, FromContainer(CoreSettingCatalogue::class)]
         public readonly CoreSettingCatalogue $core,
         #[Hidden, ResolvedBy(UserDataResolver::class)]

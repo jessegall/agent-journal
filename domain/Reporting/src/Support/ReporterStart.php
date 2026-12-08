@@ -12,7 +12,7 @@ use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
 use App\Sessions\Data\ProfileBase;
 use App\Settings\Contracts\EnabledSettingsGroup as EnabledGroupValues;
-use App\Settings\Contracts\SettingsRepository;
+use App\Settings\Contracts\SettingsSource;
 use App\Settings\DisabledSettingsGroup;
 use App\Settings\EnabledSettingsGroup;
 use App\Support\Time\Contracts\ServerClock;
@@ -33,7 +33,7 @@ final readonly class ReporterStart
 
     public function __construct(
         private ReporterConfiguration $settings,
-        private SettingsRepository $values,
+        private SettingsSource $values,
         private AccountList $accounts,
         private DriverService $drivers,
         private ServerClock $clock,

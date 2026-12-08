@@ -19,7 +19,7 @@ use BackedEnum;
  * The current value of any registered setting, for whoever runs, with or without an actor: its stored override or its
  * declared default. A setting of a group that can be switched off is read through group().
  */
-interface SettingsRepository
+interface SettingsSource
 {
     /**
      * The text the setting holds now, or its default.

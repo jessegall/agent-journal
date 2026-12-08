@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Installation;
 
-use App\Settings\Contracts\SettingsRepository;
+use App\Settings\Contracts\SettingsSource;
 use App\Settings\CoreSettingCatalogue;
 use App\Settings\ResourceLimitCatalogue;
 use App\Support\Files\Contracts\FileService;
@@ -31,7 +31,7 @@ final readonly class ComposeBudget
 
     public function __construct(
         private FileService $files,
-        private SettingsRepository $settings,
+        private SettingsSource $settings,
         private CoreSettingCatalogue $catalogue,
     ) {}
 

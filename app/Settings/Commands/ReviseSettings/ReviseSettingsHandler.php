@@ -18,9 +18,9 @@ use App\Settings\Enums\SettingTarget;
 use App\Settings\Events\SettingsChanged;
 use App\Settings\Exceptions\SettingDisabled;
 use App\Settings\Exceptions\SettingsConflict;
-use App\Settings\Repositories\SettingsRepository;
 use App\Settings\Setting\SettingCodec;
 use App\Settings\Setting\SettingRegistry;
+use App\Settings\SettingsSource;
 use App\Settings\Storage\EncodedEntry;
 use App\Settings\StoredSettingSet;
 use App\Support\Resolver\Attributes\Lock;
@@ -52,7 +52,7 @@ final readonly class ReviseSettingsHandler implements CommandHandler
 
         private SettingRegistry $registry,
         private SettingCodec $codec,
-        private SettingsRepository $settings,
+        private SettingsSource $settings,
 
     ) {}
 
@@ -68,15 +68,13 @@ final readonly class ReviseSettingsHandler implements CommandHandler
 
         $record = $this->lockedRecordOf($command);
 
-        $this->assertRevision($record, $command);
-        $this->assertGroupEnabled($record, $command);
+        $this->assertRevisable($record, $command);
 
         if ($this->isStored($record, $command)) {
             return $this->changeOf($record, SettingsOutcome::Unchanged);
         }
 
-        $record->revise($this->documentAfter($record, $command));
-        $this->settings->forget($owner);
+        $this->revise($record, $command);
 
         yield $this->afterCommit(new SettingsChanged(
             $owner,
@@ -86,6 +84,26 @@ final readonly class ReviseSettingsHandler implements CommandHandler
         ));
 
         return $this->changeOf($record, SettingsOutcome::Changed);
+    }
+
+    /**
+     * Refuses a revision made against another one, and a change inside a switched-off group.
+     */
+    private function assertRevisable(SettingsRecord $record, ReviseSettingsCommand $command): void
+    {
+        $this->assertRevision($record, $command);
+        $this->assertGroupEnabled($record, $command);
+    }
+
+    /**
+     * Stores the next revision and drops the owner's cached settings.
+     */
+    private function revise(SettingsRecord $record, ReviseSettingsCommand $command): void
+    {
+        $document = $this->documentAfter($record, $command);
+
+        $record->revise($document);
+        $this->settings->forget($command->owner);
     }
 
     /**

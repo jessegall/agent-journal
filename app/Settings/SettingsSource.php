@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\Settings\Repositories;
+namespace App\Settings;
 
 use App\Records\Models\SettingsRecord;
 use App\Resolvers\Records\SettingsRecordResolver;
 use App\Settings\Contracts\EnabledSettingsGroup;
 use App\Settings\Contracts\Setting;
 use App\Settings\Contracts\SettingsDefinition;
-use App\Settings\Contracts\SettingsRepository as SettingsResolverContract;
 use App\Settings\Contracts\SettingsSnapshot as SettingsSnapshotContract;
+use App\Settings\Contracts\SettingsSource as SettingsSourceContract;
 use App\Settings\Declarations\BooleanSetting;
 use App\Settings\Declarations\ChoiceSetting;
 use App\Settings\Declarations\DecimalSetting;
@@ -18,13 +18,10 @@ use App\Settings\Declarations\EnumSetting;
 use App\Settings\Declarations\IntegerSetting;
 use App\Settings\Declarations\StringSetting;
 use App\Settings\Declarations\ToggleGroup;
-use App\Settings\DisabledSettingsGroup;
 use App\Settings\Dtos\Decimal;
 use App\Settings\Exceptions\SettingsUnavailable;
 use App\Settings\Setting\SettingCodec;
 use App\Settings\Setting\SettingRegistry;
-use App\Settings\SettingsSnapshot;
-use App\Settings\StoredSettingSet;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Storage\SettingsDocument;
 use BackedEnum;
@@ -35,7 +32,7 @@ use Illuminate\Database\QueryException;
  * Reads settings from each owner's shared record, one record read per owner for the request or job it is scoped to;
  * a write in the same request asks it to forget that owner. It never asks who is acting.
  */
-final class SettingsRepository implements SettingsResolverContract
+final class SettingsSource implements SettingsSourceContract
 {
     /**
      * @var array<string, StoredSettingSet> by owner
@@ -139,8 +136,10 @@ final class SettingsRepository implements SettingsResolverContract
             return new StoredSettingSet($owner, 0, SettingsDocument::empty(), $this->codec, $this->registry);
         }
 
+        $runtime = $this->record->sharedRuntimeForOwner($owner)->optional();
+
         try {
-            $record = $this->record->sharedRuntimeForOwner($owner)->optional()->resolve();
+            $record = $runtime->resolve();
         } catch (QueryException|LostConnectionException $failure) {
             throw SettingsUnavailable::for($owner, $failure);
         }

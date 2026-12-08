@@ -8,7 +8,7 @@ use App\Records\Models\SettingsRecord;
 use App\Settings\Commands\SwitchSettingGroup\SwitchSettingGroupCommand;
 use App\Settings\Contracts\Setting;
 use App\Settings\Contracts\SettingCommandFactory;
-use App\Settings\Contracts\SettingsRepository;
+use App\Settings\Contracts\SettingsSource;
 use App\Settings\Declarations\BooleanSetting;
 use App\Settings\Declarations\DecimalSetting;
 use App\Settings\Declarations\IntegerSetting;
@@ -70,7 +70,7 @@ trait ArrangesSettings
     private function settingOf(Setting $setting): string|bool|int|Decimal
     {
         $this->app->forgetScopedInstances();
-        $settings = $this->app->make(SettingsRepository::class);
+        $settings = $this->app->make(SettingsSource::class);
 
         return match (true) {
             $setting instanceof StringSetting => $settings->string($setting),

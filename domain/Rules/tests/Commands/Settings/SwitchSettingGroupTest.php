@@ -6,7 +6,7 @@ namespace Domain\Rules\Tests\Commands\Settings;
 
 use App\Settings\Commands\SwitchSettingGroup\SwitchSettingGroupCommand;
 use App\Settings\Contracts\EnabledSettingsGroup;
-use App\Settings\Contracts\SettingsRepository;
+use App\Settings\Contracts\SettingsSource;
 use App\Settings\Data\SettingsChange;
 use App\Settings\DisabledSettingsGroup;
 use App\Settings\Dtos\GroupReference;
@@ -60,7 +60,7 @@ final class SwitchSettingGroupTest extends TestCase
         $this->assertChange(SettingsOutcome::Unchanged, 1, $again);
 
         $this->app->forgetScopedInstances();
-        $group = $this->app->make(SettingsRepository::class)->group($this->reviews->review);
+        $group = $this->app->make(SettingsSource::class)->group($this->reviews->review);
         $this->assertInstanceOf(DisabledSettingsGroup::class, $group);
     }
 
@@ -130,7 +130,7 @@ final class SwitchSettingGroupTest extends TestCase
     private function reviewGroup(): EnabledSettingsGroup
     {
         $this->app->forgetScopedInstances();
-        $group = $this->app->make(SettingsRepository::class)->group($this->reviews->review);
+        $group = $this->app->make(SettingsSource::class)->group($this->reviews->review);
         $this->assertInstanceOf(EnabledSettingsGroup::class, $group);
 
         return $group;

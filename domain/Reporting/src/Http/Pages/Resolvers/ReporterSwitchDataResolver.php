@@ -6,7 +6,7 @@ namespace Domain\Reporting\Http\Pages\Resolvers;
 
 use App\Http\Pages\PageDataResolver;
 use App\Settings\Contracts\EnabledSettingsGroup;
-use App\Settings\Contracts\SettingsRepository;
+use App\Settings\Contracts\SettingsSource;
 use App\Settings\DisabledSettingsGroup;
 use Domain\Reporting\Http\Pages\Data\ReporterSwitchData;
 use Domain\Reporting\Settings\ReporterConfiguration;
@@ -20,7 +20,7 @@ use Spatie\LaravelData\Optional;
 final class ReporterSwitchDataResolver extends PageDataResolver
 {
     public function __construct(
-        private readonly SettingsRepository $values,
+        private readonly SettingsSource $values,
         private readonly ReporterConfiguration $settings,
     ) {}
 

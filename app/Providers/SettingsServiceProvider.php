@@ -10,12 +10,12 @@ use App\Agents\Enums\AccessType;
 use App\Http\Pages\Resolvers\CurrentSettingsDataResolver;
 use App\Settings\Contracts\SettingCommandFactory as SettingCommandsContract;
 use App\Settings\Contracts\SettingsCatalogue as SettingsCatalogueContract;
-use App\Settings\Contracts\SettingsRepository as SettingsResolverContract;
+use App\Settings\Contracts\SettingsSource as SettingsSourceContract;
 use App\Settings\Policies\SettingPolicy;
-use App\Settings\Repositories\SettingsRepository;
 use App\Settings\Setting\SettingCodec;
 use App\Settings\Setting\SettingCommandFactory;
 use App\Settings\Setting\SettingsCatalogue;
+use App\Settings\SettingsSource;
 use Illuminate\Container\Container;
 use Illuminate\Support\ServiceProvider;
 
@@ -29,8 +29,8 @@ final class SettingsServiceProvider extends ServiceProvider
         $this->app->bind(SettingCommandsContract::class, SettingCommandFactory::class);
         $this->app->singleton(SettingCodec::class);
         // One reader per request or job, so each owner's record is read once there; the writer forgets what it changes.
-        $this->app->scoped(SettingsRepository::class);
-        $this->app->alias(SettingsRepository::class, SettingsResolverContract::class);
+        $this->app->scoped(SettingsSource::class);
+        $this->app->alias(SettingsSource::class, SettingsSourceContract::class);
 
         $this->app->bind(CurrentSettingsDataResolver::class, self::currentSettingsResolver(...));
 
@@ -50,8 +50,8 @@ final class SettingsServiceProvider extends ServiceProvider
         return CurrentSettingsDataResolver::forSettings(self::settings(...));
     }
 
-    private static function settings(): SettingsResolverContract
+    private static function settings(): SettingsSourceContract
     {
-        return Container::getInstance()->make(SettingsResolverContract::class);
+        return Container::getInstance()->make(SettingsSourceContract::class);
     }
 }

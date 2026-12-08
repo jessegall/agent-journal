@@ -7,7 +7,7 @@ namespace Domain\Rules\Tests\Commands\Settings;
 use App\Records\Models\SettingsRecord;
 use App\Settings\Commands\SetSetting\SetSettingCommand;
 use App\Settings\Contracts\EnabledSettingsGroup;
-use App\Settings\Contracts\SettingsRepository;
+use App\Settings\Contracts\SettingsSource;
 use App\Settings\Data\SettingsChange;
 use App\Settings\Dtos\Decimal;
 use App\Settings\Enums\SettingsOutcome;
@@ -183,17 +183,17 @@ final class SetSettingTest extends TestCase
     private function reviewGroup(): EnabledSettingsGroup
     {
         $this->app->forgetScopedInstances();
-        $group = $this->app->make(SettingsRepository::class)->group($this->reviews->review);
+        $group = $this->app->make(SettingsSource::class)->group($this->reviews->review);
         $this->assertInstanceOf(EnabledSettingsGroup::class, $group);
 
         return $group;
     }
 
-    private function settings(): SettingsRepository
+    private function settings(): SettingsSource
     {
         $this->app->forgetScopedInstances();
 
-        return $this->app->make(SettingsRepository::class);
+        return $this->app->make(SettingsSource::class);
     }
 
     private function storedText(): string
