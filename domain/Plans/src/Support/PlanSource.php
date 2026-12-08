@@ -253,8 +253,7 @@ final readonly class PlanSource implements PlanSourceContract
         AssignedPlanSelection $filters,
         AssigneeIdentity $holder,
         Option $focused,
-    ): AssignedPlanList
-    {
+    ): AssignedPlanList {
         $heldIds = $this->assignments->allRecordIdsFor(Plan::linkType(), $holder);
         $total = $this->plan->countHeld($heldIds, $filters->search, $filters->states)->resolve();
         $number = $filters->page->number;

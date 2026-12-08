@@ -131,7 +131,10 @@ final class InboxMember extends JournalModel
         $matches = [];
 
         foreach ($members->actors as $actor) {
-            $matches[] = ['actor_type' => $actor->type, 'actor_id' => $actor->id];
+            $matches[] = [
+                'actor_type' => $actor->type,
+                'actor_id' => $actor->id,
+            ];
         }
 
         $count = count($members->actors);

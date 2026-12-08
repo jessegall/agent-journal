@@ -35,7 +35,11 @@ final class ScriptTestPanelDataResolver extends PageDataResolver
 
         $runResources = array_map($this->resource(...), $runs);
 
-        return ScriptTestPanelData::from(['recordings' => $recordings, 'runs' => $runResources, 'hookInputs' => $inputs]);
+        return ScriptTestPanelData::from([
+            'recordings' => $recordings,
+            'runs' => $runResources,
+            'hookInputs' => $inputs,
+        ]);
     }
 
     private function resource(ScriptTestRun $run): ScriptTestRunResource

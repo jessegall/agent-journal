@@ -122,7 +122,12 @@ final class ResolverFactory
      */
     public static function hasReaderAttributes(ReflectedParameter $parameter): bool
     {
-        $marks = [Resolve::class, Scoped::class, Bind::class, Load::class];
+        $marks = [
+            Resolve::class,
+            Scoped::class,
+            Bind::class,
+            Load::class,
+        ];
 
         return array_any($marks, static fn (string $mark) => $parameter->attributesImplementing($mark)->count() > 0);
     }

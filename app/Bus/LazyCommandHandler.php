@@ -95,7 +95,12 @@ final readonly class LazyCommandHandler
         }
 
         $locks = self::lockedRecordsOf($handlerClass, $context);
-        $recordReaders = [...$readers, ...$locks];
+
+        $recordReaders = [
+            ...$readers,
+            ...$locks,
+        ];
+
         $this->container->make(CommandAuthorizer::class)->authorizeRecord($command, $handlerClass, $recordReaders);
         $handle = $this->reflectors->make($handler)->method('handle');
         $returned = $handle->invokeOn($handler, $command);

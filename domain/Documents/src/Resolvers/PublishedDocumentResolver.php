@@ -28,8 +28,8 @@ final class PublishedDocumentResolver extends AbstractResolver
         // ----------[ Resolvers ]----------
 
         #[Load('currentRevision')]
-        #[Scoped(new DocumentReferenceScope('reference'))]
         #[Scoped(DocumentResolver::SHARED_PUBLISHED)]
+        #[Scoped(new DocumentReferenceScope('reference'))]
         private readonly DocumentResolver $document,
 
     ) {}

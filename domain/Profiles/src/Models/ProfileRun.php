@@ -139,16 +139,6 @@ final class ProfileRun extends JournalModel implements RootModel
     // ----------[ Predicates ]----------
 
     /**
-     * The run before this one when the workspace has not changed since it; none after a change or before any run.
-     *
-     * @return Option<self>
-     */
-    public function unchangedPrevious(): Option
-    {
-        return $this->previous()->filter(fn (self $previous) => $previous->generation === $this->generation);
-    }
-
-    /**
      * Whether the step's result is already recorded, so a repeated report records nothing.
      */
     public function hasRecordedStep(string $reference): bool
@@ -157,6 +147,16 @@ final class ProfileRun extends JournalModel implements RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The run before this one when the workspace has not changed since it; none after a change or before any run.
+     *
+     * @return Option<self>
+     */
+    public function unchangedPrevious(): Option
+    {
+        return $this->previous()->filter(fn (self $previous) => $previous->generation === $this->generation);
+    }
 
     /**
      * The row as its one Resource, the value it is sent out as.

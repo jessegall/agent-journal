@@ -34,15 +34,15 @@ final class HomePage extends PageObject
     /**
      * @var ClosureLazy|list<HomeNeedData>
      */
-    #[ResolvedBy(HomeNeedsDataResolver::class)]
     #[DataCollectionOf(HomeNeedData::class)]
+    #[ResolvedBy(HomeNeedsDataResolver::class)]
     public ClosureLazy|array $needs;
 
     /**
      * @var ClosureLazy|list<HomeFigureData>
      */
-    #[ResolvedBy(HomeFiguresDataResolver::class)]
     #[DataCollectionOf(HomeFigureData::class)]
+    #[ResolvedBy(HomeFiguresDataResolver::class)]
     public ClosureLazy|array $figures;
 
     #[ResolvedBy(HomeUnreadDataResolver::class)]

@@ -42,7 +42,11 @@ final readonly class Lock implements ContextualAttribute
      */
     public function readLock(): ReadLock
     {
-        return $this->mode instanceof ReadLock ? $this->mode : ReadLock::Update;
+        if ($this->mode instanceof ReadLock) {
+            return $this->mode;
+        }
+
+        return ReadLock::Update;
     }
 
     /**

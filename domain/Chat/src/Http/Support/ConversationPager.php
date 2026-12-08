@@ -399,9 +399,11 @@ final readonly class ConversationPager
 
         $inbox = $this->inboxOfRecords($records);
         $readIds = $inbox->map(static fn (Inbox $held) => $held->messageIdsReadByOthersThan($reader, $messageIds));
+
         $repliedIds = $inbox->map(
             static fn (Inbox $held) => $held->messageIdsRepliedToByOthersThan($reader, $messageIds),
         );
+
         $read = $readIds->getOrElse([]);
         $replied = $repliedIds->getOrElse([]);
 

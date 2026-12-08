@@ -172,6 +172,8 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned, RootMod
         return RuleResource::from($this);
     }
 
+    // ----------[ Accessors ]----------
+
     /**
      * The rule as a read shows it, with the number of the rule it replaces, if any.
      *

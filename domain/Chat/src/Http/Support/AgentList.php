@@ -319,6 +319,7 @@ final readonly class AgentList
 
         $questions = QuestionResolver::collection($questionIds)->resolve();
         $shown = $questions->map(static fn (Question $question) => $question->shown);
+
         $open = $shown->filter(
             fn (ShownQuestion $question) => $question->answer === null
                 && $question->targetType === $viewer->type

@@ -57,6 +57,7 @@ final readonly class QuestionNotificationTargetSource implements NotificationTar
             }
 
             $arguments = ['chat' => $question->inboxId];
+
             $links[$question->id] = NotificationLink::toPage(
                 $this->pages,
                 self::CHAT_PAGE,

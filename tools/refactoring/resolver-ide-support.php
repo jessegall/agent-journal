@@ -22,7 +22,13 @@ require __DIR__.'/../../vendor/autoload.php';
 
 final class ResolverIdeSupportWriter extends RefactoringTool
 {
-    private const array TYPED_READS = ['modelClass', 'one', 'option', 'collection', 'paginator'];
+    private const array TYPED_READS = [
+        'modelClass',
+        'one',
+        'option',
+        'collection',
+        'paginator',
+    ];
 
     /**
      * @return list<SourceEdit>

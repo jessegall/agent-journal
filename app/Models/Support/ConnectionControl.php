@@ -104,7 +104,11 @@ final class ConnectionControl
      */
     public static function releaseNamedAdvisoryLock(ConnectionInterface $connection, int $space, string $name): bool
     {
-        $bindings = [$space, $name];
+        $bindings = [
+            $space,
+            $name,
+        ];
+
         $released = $connection->selectOne('SELECT pg_advisory_unlock(?, hashtext(?)) AS released', $bindings, false);
 
         return $released?->released === true;

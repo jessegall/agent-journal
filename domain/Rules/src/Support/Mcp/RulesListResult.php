@@ -49,6 +49,7 @@ final readonly class RulesListResult
 
         foreach ($listed->many()->resolve() as $rule) {
             $resource = $rule->asResource();
+
             $cards[$resource->id] = [
                 'rule_id' => $resource->id,
                 'number' => $resource->number,

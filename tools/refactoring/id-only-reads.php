@@ -41,7 +41,10 @@ final class IdOnlyReadFixer extends RefactoringTool
         }
 
         foreach (IdOnlyReadScan::unreadIn($file) as $unread) {
-            $edits = [...$edits, ...self::unreadEditsOf($file, $unread)];
+            $edits = [
+                ...$edits,
+                ...self::unreadEditsOf($file, $unread),
+            ];
         }
 
         return $edits;
@@ -79,7 +82,14 @@ final class IdOnlyReadFixer extends RefactoringTool
         $edits = [SourceEdit::removingLinesOf($file->code, $parameter)];
         $commentLine = self::commentLineOf($file, $constructor, $parameter);
 
-        return $commentLine === null ? $edits : [...$edits, $commentLine];
+        if ($commentLine === null) {
+            return $edits;
+        }
+
+        return [
+            ...$edits,
+            $commentLine,
+        ];
     }
 
     /**
