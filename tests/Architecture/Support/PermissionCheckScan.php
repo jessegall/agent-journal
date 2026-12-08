@@ -68,7 +68,7 @@ final readonly class PermissionCheckScan implements FileScan
 
     public function key(): string
     {
-        return 'permission-checks-13';
+        return 'permission-checks-14';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -77,7 +77,7 @@ final readonly class PermissionCheckScan implements FileScan
         $findings = [];
 
         foreach ($classes as $class) {
-            if ($class instanceof Interface_ || $class->namespacedName === null) {
+            if ($class instanceof Interface_ || $class->namespacedName === null || self::isRequestMiddleware($class)) {
                 continue;
             }
 
@@ -89,6 +89,23 @@ final readonly class PermissionCheckScan implements FileScan
         }
 
         return $findings;
+    }
+
+    /**
+     * Whether the class is HTTP middleware, whose handle() takes the request and the next step: it authenticates who
+     * sends the request, which is no command's permission.
+     */
+    private static function isRequestMiddleware(ClassLike $class): bool
+    {
+        $parameters = $class->getMethod('handle')->params ?? [];
+
+        return count($parameters) === 2 && self::isTypeNamed($parameters[0]->type, 'Request')
+            && self::isTypeNamed($parameters[1]->type, 'Closure');
+    }
+
+    private static function isTypeNamed(Node|null $type, string $name): bool
+    {
+        return $type instanceof Name && $type->getLast() === $name;
     }
 
     /**

@@ -214,3 +214,4 @@ fence	vague: a scope declared on a class is a scope; name what it keeps or restr
 fences	vague: a scope declared on a class is a scope; name what it keeps or restricts (owner 58444)
 fenced	vague: a scope declared on a class is a scope; Markdown speaks of a code block (owner 58444)
 name:earlier	vague: a resolver property is named after its record, a value after what it holds (owner 59339)
+name:barred	vague: say what an actor can do, such as canUseInboxes, never that it is barred (owner 64355)

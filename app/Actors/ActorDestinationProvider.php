@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 namespace App\Actors;
 
+use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\ActorSource;
+use App\Actors\Contracts\DefaultInboxHolder;
 use App\Assignments\Contracts\AssignmentProviderRegistry;
+use App\Inboxes\Contracts\LabelledInbox;
 use App\Inboxes\Models\Inbox;
+use App\Messages\Exceptions\InboxUnavailable;
 use App\Records\AssignmentDestination;
 use App\Records\Contracts\AssignmentDestination as AssignmentDestinationContract;
 use App\Records\Contracts\DestinationProvider;
 use App\Resolvers\Inboxes\ForwardingInboxResolver;
+use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Assign\AssigneeIdentity;
 
 /**
@@ -36,6 +41,30 @@ final readonly class ActorDestinationProvider implements DestinationProvider
             return AssignmentDestination::resolved($forwarding, $forwarding);
         }
 
-        return AssignmentDestination::direct($assignee, $this->actors->get($identity));
+        return AssignmentDestination::direct($assignee, fn () => $this->defaultInboxOf($identity));
+    }
+
+    /**
+     * The default inbox the actor names; an actor that names none has no inbox of its own.
+     *
+     * @throws InboxUnavailable
+     */
+    private function defaultInboxOf(ActorReference $identity): LabelledInbox
+    {
+        $actor = $this->actors->get($identity);
+
+        if (! self::isDefaultInboxHolder($actor)) {
+            throw InboxUnavailable::forActor($identity->actorId());
+        }
+
+        return InboxResolver::one($actor->defaultInboxId())->resolve();
+    }
+
+    /**
+     * @phpstan-assert-if-true DefaultInboxHolder $actor
+     */
+    private static function isDefaultInboxHolder(Actor $actor): bool
+    {
+        return $actor instanceof DefaultInboxHolder;
     }
 }

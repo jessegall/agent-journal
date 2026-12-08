@@ -36,11 +36,6 @@ final class EvidencePermitRefused extends RuntimeException
         return new self('This evidence permit has expired.');
     }
 
-    public static function otherActor(): self
-    {
-        return new self('This evidence permit was issued for another actor.');
-    }
-
     public static function changed(): self
     {
         return new self('The command line now reads or classifies differently than when the permit was issued.');

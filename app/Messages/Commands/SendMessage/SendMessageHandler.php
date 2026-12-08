@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Messages\Commands\SendMessage;
 
 use App\Actors\ActorReference;
-use App\Actors\Enums\ActorAbility;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Bus\Concerns\InteractsWithBus;
@@ -14,18 +13,13 @@ use App\Bus\Results\AfterCommit;
 use App\Drivers\DriverKey;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Commands\RequestMessageAttention\RequestMessageAttentionCommand;
-use App\Messages\Contracts\MessageSender;
-use App\Messages\Message\MessageParticipantSource;
 use App\Messages\Models\Message;
-use App\Projects\Contracts\ProjectJoinValidator as ProjectJoinValidatorContract;
-use App\Projects\Exceptions\CrossProjectEdge;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
-use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use Generator;
 use Illuminate\Support\Collection;
@@ -41,7 +35,6 @@ final readonly class SendMessageHandler implements CommandHandler
     /**
      * @param  InboxResolver<Inbox>  $inbox
      * @param  AgentSessionResolver<Collection<int, AgentSession>>  $sessions
-     * @param  AgentResolver<Option<Agent>>  $agent
      */
     public function __construct(
 
@@ -53,26 +46,17 @@ final readonly class SendMessageHandler implements CommandHandler
         #[Many, Scoped(AgentSessionResolver::RUNNING_IN_INBOX)]
         private AgentSessionResolver $sessions,
 
-        #[Optional, Scoped(AgentResolver::HOLDING_DEFAULT_INBOX)]
-        private AgentResolver $agent,
-
-        // ----------[ Dependencies ]----------
-
-        private MessageParticipantSource $participants,
-        private ProjectJoinValidatorContract $edges,
-
     ) {}
 
     /**
      * @return Generator<int, AfterCommit, null, Message>
-     *
-     * @throws CrossProjectEdge when an agent writes to the default inbox of an agent of another project
      */
     public function handle(SendMessageCommand $command): Generator
     {
         $sender = $command->actor();
 
-        $inbox = $this->inboxFor($sender);
+        $inbox = $this->inbox->resolve();
+
         $message = $this->newMessage($command, $inbox, $sender);
 
         yield from $this->attentionRequests($inbox, $sender, $message->id);
@@ -92,36 +76,6 @@ final readonly class SendMessageHandler implements CommandHandler
         return $inbox->createMessage($number, $sender, $command->body, $target, $command->purpose, $driverKey);
     }
 
-    private function inboxFor(ActorReference $actor): Inbox
-    {
-        $isJournal = $actor->isSameAs(ActorReference::system());
-        $inbox = $this->inbox->resolve();
-
-        if (! $isJournal) {
-            $this->assertSameProjectAsHolder($this->participants->sender($actor), $inbox);
-        }
-
-        return $inbox;
-    }
-
-    /**
-     * An agent writes only to the default inbox of an agent of its own project; a user or a shared inbox is not
-     * checked.
-     *
-     * @throws CrossProjectEdge
-     */
-    private function assertSameProjectAsHolder(MessageSender $sender, Inbox $inbox): void
-    {
-        $origin = ActorReference::of($sender);
-
-        if (! ActorAbility::WorksInSessions->isHeldBy($origin)) {
-            return;
-        }
-
-        $holder = $this->agent->resolve();
-        $holder->forAll(fn (Agent $agent) => $this->edges->assertJoinable($agent, $sender));
-    }
-
     private function target(SendMessageCommand $command, Inbox $inbox): Message|null
     {
         $targetMessageNumber = $command->targetMessageNumber;
@@ -137,7 +91,9 @@ final readonly class SendMessageHandler implements CommandHandler
     private function attentionRequests(Inbox $inbox, ActorReference $sender, string $messageId): Generator
     {
         $recipients = $inbox->activeActorsOfType(Agent::class);
-        $running = $this->sessions->resolve()->pluck('agent_id')->unique()->values()->all();
+        $sessions = $this->sessions->resolve()->all();
+        $agentIds = array_map(static fn (AgentSession $session): string => $session->agent_id, $sessions);
+        $running = array_values(array_unique($agentIds));
 
         foreach ($recipients as $agent) {
             if (self::needsAttention($sender, $agent, $running)) {

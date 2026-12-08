@@ -10,7 +10,9 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Actors\Enums\ActorAbility;
 use App\Agents\Enums\AccessType;
+use App\Agents\Models\Agent;
 use App\Inboxes\Models\Inbox;
+use App\Resolvers\Agents\AgentResolver;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Contracts\Auth\Access\Gate;
 
@@ -66,6 +68,16 @@ final readonly class InboxPolicy implements Policy
             return Response::allow();
         }
 
+        return $this->membersRule($opener, $system, $members);
+    }
+
+    /**
+     * The journal stays out of an inbox others open, the opener is among the members, and each member can use inboxes.
+     *
+     * @param  list<ActorReference>  $members
+     */
+    private function membersRule(ActorReference $opener, ActorReference $system, array $members): Response
+    {
         if (self::hasMember($members, $system)) {
             return Response::deny('Only the journal opens an inbox it is in.');
         }
@@ -74,7 +86,7 @@ final readonly class InboxPolicy implements Policy
             return Response::deny('The opener is not among the members.');
         }
 
-        if ($this->hasBarredMember($members)) {
+        if (! $this->canAllUseInboxes($members)) {
             return Response::deny('A member is not admitted to inboxes.');
         }
 
@@ -82,13 +94,13 @@ final readonly class InboxPolicy implements Policy
     }
 
     /**
-     * Whether the member is a user who may not use inboxes, such as a disabled one.
+     * Whether the member can use inboxes: every actor but a user the Gate keeps from them, such as a disabled one.
      */
-    private function isBarredFromInboxes(ActorReference $member): bool
+    private function canUseInboxes(ActorReference $member): bool
     {
-        $usesInboxes = ActorAbility::UsesInboxInBrowser->isHeldBy($member);
+        $usesInboxInBrowser = ActorAbility::UsesInboxInBrowser->isHeldBy($member);
 
-        return $usesInboxes && $this->gate->forUser($member)->denies('useInboxes', User::class);
+        return ! $usesInboxInBrowser || $this->gate->forUser($member)->allows('useInboxes', User::class);
     }
 
     /**
@@ -112,7 +124,53 @@ final readonly class InboxPolicy implements Policy
      */
     public function sendMessages(Actor $caller, Inbox $inbox): Response
     {
-        return $this->membership($caller, $inbox);
+        $membership = $this->membership($caller, $inbox);
+
+        if ($membership->denied()) {
+            return $membership;
+        }
+
+        return self::projectEdge($caller, $inbox);
+    }
+
+    /**
+     * An agent writes only to the default inbox of an agent of its own project; a user or a shared inbox is not
+     * checked.
+     */
+    private static function projectEdge(Actor $caller, Inbox $inbox): Response
+    {
+        $sender = ActorReference::of($caller);
+
+        if (! ActorAbility::WorksInSessions->isHeldBy($sender)) {
+            return Response::allow();
+        }
+
+        $agent = AgentResolver::one($sender->id)->resolve();
+        $holders = self::holdersOf($inbox);
+
+        foreach ($holders as $holder) {
+            if (! $holder->projectOwner()->canJoin($agent->projectOwner())) {
+                return Response::deny('An agent writes only to the inbox of an agent of its own project.');
+            }
+        }
+
+        return Response::allow();
+    }
+
+    /**
+     * The agents among the inbox's members whose default inbox it is.
+     *
+     * @return list<Agent>
+     */
+    private static function holdersOf(Inbox $inbox): array
+    {
+        $members = $inbox->activeActorsOfType(Agent::class);
+        $agentIds = array_map(static fn (ActorReference $member): string => $member->id, $members);
+        $agents = AgentResolver::collection($agentIds)->resolve()->all();
+
+        $holders = array_filter($agents, static fn (Agent $agent): bool => $agent->default_inbox_id === $inbox->id);
+
+        return array_values($holders);
     }
 
     private function membership(Actor $caller, Inbox $inbox): Response
@@ -132,10 +190,12 @@ final readonly class InboxPolicy implements Policy
         return array_any($members, $actor->isSameAs(...));
     }
 
-    /** @param list<ActorReference> $members */
-    private function hasBarredMember(array $members): bool
+    /**
+     * @param  list<ActorReference>  $members
+     */
+    private function canAllUseInboxes(array $members): bool
     {
-        return array_any($members, $this->isBarredFromInboxes(...));
+        return array_all($members, $this->canUseInboxes(...));
     }
 
     private static function isMemberOrJournal(ActorReference $actor, Inbox $inbox): bool

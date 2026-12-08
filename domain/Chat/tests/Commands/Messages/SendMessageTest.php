@@ -16,7 +16,6 @@ use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Events\MessageSent;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Messages\Models\Message;
-use App\Projects\Exceptions\CrossProjectEdge;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxResolver;
@@ -280,7 +279,7 @@ final class SendMessageTest extends TestCase
         $cyInbox->createInboxMember($this->journal->actorCalled('Builder'), CarbonImmutable::now());
 
         $this->journal->actAs('Builder')->assertRefused(
-            CrossProjectEdge::class,
+            ActorNotAllowed::class,
             fn () => $this->journal->run(new SendMessageCommand($cyInbox->id, 'Across.')),
         );
 

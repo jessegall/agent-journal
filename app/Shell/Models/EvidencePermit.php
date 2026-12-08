@@ -146,12 +146,8 @@ final class EvidencePermit extends JournalModel implements ProjectOwned
      *
      * @throws EvidencePermitRefused
      */
-    public function assertUsable(ActorReference $runner, string $requestId, string $classificationDigest): void
+    public function assertUsable(string $requestId, string $classificationDigest): void
     {
-        if ($this->hasDifferentRunner($runner)) {
-            throw EvidencePermitRefused::otherActor();
-        }
-
         if ($this->wasConsumedForAnotherRequest($requestId)) {
             throw EvidencePermitRefused::consumed();
         }
@@ -250,11 +246,6 @@ final class EvidencePermit extends JournalModel implements ProjectOwned
     private function hasChangedClassification(string $digest): bool
     {
         return $this->classification_digest !== $digest;
-    }
-
-    private function hasDifferentRunner(ActorReference $runner): bool
-    {
-        return $this->runner_type !== $runner->type || $this->runner_id !== $runner->id;
     }
 
     /** @phpstan-assert-if-true !=null $this->consumed_at */

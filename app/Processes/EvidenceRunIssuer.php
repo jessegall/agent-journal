@@ -99,7 +99,7 @@ final readonly class EvidenceRunIssuer
             $permit->candidate_rules->items(),
         );
 
-        $permit->assertUsable($runner, $requestId, $this->digestOf($classification));
+        $permit->assertUsable($requestId, $this->digestOf($classification));
 
         if ($permit->wasStartedBy($requestId)) {
             return ProcessRunResolver::one($permit->process_run_id)->acrossOwners()->resolve();
