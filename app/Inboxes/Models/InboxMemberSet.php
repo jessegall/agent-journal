@@ -7,7 +7,6 @@ namespace App\Inboxes\Models;
 use App\Inboxes\Events\InboxMemberSetDetached;
 use App\Inboxes\Resources\InboxMemberSetResource;
 use App\Mcp\Concerns\Linkable;
-use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -26,7 +25,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @mixin \Eloquent
  */
 #[Table('inbox_member_sets')]
-final class InboxMemberSet extends JournalModel implements RootModel
+final class InboxMemberSet extends JournalModel
 {
     use Linkable;
 

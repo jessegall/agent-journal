@@ -6,7 +6,6 @@ namespace Domain\Tasks\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
-use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
 use App\Support\Concerns\OrdersById;
@@ -29,7 +28,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @mixin \Eloquent
  */
-final class TaskDependency extends JournalModel implements RootModel
+final class TaskDependency extends JournalModel
 {
     use Linkable;
     use OrdersById;

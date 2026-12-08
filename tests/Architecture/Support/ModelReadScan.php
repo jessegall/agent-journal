@@ -12,10 +12,9 @@ use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * What a file says about who reads which model: "read:Model::method" for a static method of a model that queries and
- * makes no row, "root:Model" for a model marked RootModel, "resolver:Model:Resolver" for a model resolver and the
- * model its modelClass() names, and "selection:Resolver" for a resolver outside Http that builds itself from a
- * selection.
+ * Who reads which model: "read:Model::method" for a model's static query, "root:Model" for a RootModel,
+ * "resolver:Model:Resolver" for a model resolver and the model its modelClass() names, and "selection:Resolver"
+ * for a resolver outside Http that builds itself from a selection.
  *
  * @implements FileScan<string>
  */

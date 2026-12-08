@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Processes\Models;
 
 use App\Mcp\Concerns\Linkable;
-use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Models\Support\Project\ProjectMembership;
 use App\Processes\Events\ProcessOutputMoved;
@@ -38,7 +37,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @mixin \Eloquent
  */
-final class ProcessOutput extends JournalModel implements ProjectOwned, RootModel
+final class ProcessOutput extends JournalModel implements ProjectOwned
 {
     use Linkable;
     use ProjectMembership;

@@ -7,7 +7,6 @@ namespace App\Sharing\Models;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
-use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalBuilder;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
@@ -36,7 +35,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @mixin \Eloquent
  */
-final class ShareAudit extends JournalModel implements RootModel
+final class ShareAudit extends JournalModel
 {
     use Linkable;
     use OrdersById;

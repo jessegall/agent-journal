@@ -7,7 +7,6 @@ namespace Domain\Chat\Models;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
-use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\AuthoredModel;
 use App\Records\RecordMetadata;
@@ -49,7 +48,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class ActivityMark extends JournalModel implements AuthoredModel, RootModel
+final class ActivityMark extends JournalModel implements AuthoredModel
 {
     use BelongsToChat;
     use Linkable;

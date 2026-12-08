@@ -7,7 +7,6 @@ namespace App\Agents\Models;
 use App\Agents\Models\Concerns\Api\StackMeasurementLogRelationApi;
 use App\Agents\Resources\StackMeasurementLogResource;
 use App\Mcp\Concerns\Linkable;
-use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
@@ -28,7 +27,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @mixin \Eloquent
  */
 #[Table('engine_diagnostics')]
-final class StackMeasurementLog extends JournalModel implements RootModel
+final class StackMeasurementLog extends JournalModel
 {
     use Linkable;
     use StackMeasurementLogRelationApi;

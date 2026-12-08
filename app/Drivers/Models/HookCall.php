@@ -13,7 +13,6 @@ use App\Drivers\Support\Storage\RecordedReplyCast;
 use App\Drivers\Support\Storage\RecordedStepsCast;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\AgentSessionScope;
-use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
 use App\States\Data\StackTarget;
@@ -36,7 +35,7 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class HookCall extends JournalModel implements RootModel
+final class HookCall extends JournalModel
 {
     use Linkable;
 

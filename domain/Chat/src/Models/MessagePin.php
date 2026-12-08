@@ -8,7 +8,6 @@ use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Models\Message;
 use App\Models\Support\BelongsToOneActor;
-use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
@@ -34,7 +33,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @mixin \Eloquent
  */
-final class MessagePin extends JournalModel implements RootModel
+final class MessagePin extends JournalModel
 {
     use BelongsToChat;
     use BelongsToOneActor;

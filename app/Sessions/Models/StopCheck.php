@@ -8,7 +8,6 @@ use App\Agents\Models\AgentSession;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\AgentSessionScope;
-use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
 use App\Sessions\Dtos\StartPolicy;
@@ -49,7 +48,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @mixin \Eloquent
  */
-final class StopCheck extends JournalModel implements RootModel
+final class StopCheck extends JournalModel
 {
     use Linkable;
     use OrdersById;

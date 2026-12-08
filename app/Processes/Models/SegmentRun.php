@@ -8,7 +8,6 @@ use App\Agents\Dtos\EvidenceRange;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\Concerns\FindsForUpdate;
-use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Processes\Dtos\RunStatus;
 use App\Processes\Dtos\SegmentEnd;
@@ -93,7 +92,7 @@ use PhpOption\Option;
  * @mixin \Eloquent
  */
 #[UsePolicy(SegmentRunPolicy::class)]
-final class SegmentRun extends JournalModel implements RootModel
+final class SegmentRun extends JournalModel
 {
     use FindsForUpdate;
     use Linkable;

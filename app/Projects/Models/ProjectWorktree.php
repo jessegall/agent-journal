@@ -6,7 +6,6 @@ namespace App\Projects\Models;
 
 use App\Agents\Models\Agent;
 use App\Mcp\Concerns\Linkable;
-use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Projects\Data\WorktreeReceiptData;
 use App\Projects\Enums\ProjectWorktreeStatus;
@@ -44,7 +43,7 @@ use Illuminate\Support\Str;
  *
  * @mixin \Eloquent
  */
-final class ProjectWorktree extends JournalModel implements RootModel
+final class ProjectWorktree extends JournalModel
 {
     /**
      * The most worktrees one removal sweep reads.

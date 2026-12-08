@@ -6,7 +6,6 @@ namespace Domain\Documents\Models;
 
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
-use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
 use App\Support\MarkdownText;
@@ -47,7 +46,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @mixin \Eloquent
  */
 #[UsePolicy(RetainedDraftPolicy::class)]
-final class RetainedDraft extends JournalModel implements RootModel
+final class RetainedDraft extends JournalModel
 {
     use HasPublicationText;
     use Linkable;

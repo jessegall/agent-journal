@@ -6,7 +6,6 @@ namespace App\Processes\Models;
 
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
-use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Models\Support\Project\ProjectMembership;
 use App\Processes\Dtos\PublishedResult;
@@ -52,7 +51,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @mixin \Eloquent
  */
-final class ResultReceipt extends JournalModel implements ProjectOwned, RootModel
+final class ResultReceipt extends JournalModel implements ProjectOwned
 {
     use Linkable;
     use ProjectMembership;

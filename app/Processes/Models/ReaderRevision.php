@@ -6,7 +6,6 @@ namespace App\Processes\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
-use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Models\Support\Project\ProjectMembership;
 use App\Processes\Exceptions\RevisionImmutable;
@@ -52,7 +51,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @mixin \Eloquent
  */
-final class ReaderRevision extends JournalModel implements ProjectOwned, RootModel
+final class ReaderRevision extends JournalModel implements ProjectOwned
 {
     use HasReaderRequest;
     use Linkable;

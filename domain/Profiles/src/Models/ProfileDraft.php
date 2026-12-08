@@ -6,7 +6,6 @@ namespace Domain\Profiles\Models;
 
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Casts\StringValueCast;
-use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
 use App\Sessions\Support\StartProfileKey;
@@ -47,7 +46,7 @@ use Illuminate\Support\Str;
  *
  * @mixin \Eloquent
  */
-final class ProfileDraft extends JournalModel implements RootModel
+final class ProfileDraft extends JournalModel
 {
     use Linkable;
     use ProfileDraftRelationApi;

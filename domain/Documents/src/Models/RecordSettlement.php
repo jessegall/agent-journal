@@ -7,7 +7,6 @@ namespace Domain\Documents\Models;
 use App\Actors\Contracts\Actor;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
-use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
@@ -35,7 +34,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class RecordSettlement extends JournalModel implements RootModel
+final class RecordSettlement extends JournalModel
 {
     use Linkable;
 

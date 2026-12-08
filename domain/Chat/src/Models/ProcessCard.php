@@ -6,7 +6,6 @@ namespace Domain\Chat\Models;
 
 use App\Inboxes\Models\Inbox;
 use App\Mcp\Concerns\Linkable;
-use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Processes\Models\ProcessRun;
 use App\Records\RecordMetadata;
@@ -33,7 +32,7 @@ use Illuminate\Support\Str;
  *
  * @mixin \Eloquent
  */
-final class ProcessCard extends JournalModel implements RootModel
+final class ProcessCard extends JournalModel
 {
     use Linkable;
 
