@@ -12,7 +12,6 @@ use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
 use PhpParser\NodeFinder;
-use ReflectionClass;
 use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -51,7 +50,7 @@ final readonly class CallGraphScan implements FileScan
         foreach (new NodeFinder()->findInstanceOf($file->statements, Stmt\ClassLike::class) as $type) {
             $class = $type->namespacedName?->toString();
 
-            if ($class === null || (! class_exists($class) && ! trait_exists($class))) {
+            if ($class === null || ! Reflector::exists($class)) {
                 continue;
             }
 
@@ -84,7 +83,7 @@ final readonly class CallGraphScan implements FileScan
             $facts[] = ['kind' => 'change', 'from' => $from, 'to' => $from, 'line' => $method->getStartLine()];
         }
 
-        if ($method->name->toString() === 'handle' && is_a($class, CommandHandler::class, true)) {
+        if ($method->name->toString() === 'handle' && Reflector::extendsType($class, CommandHandler::class)) {
             $facts[] = ['kind' => 'entry', 'from' => $from, 'to' => $from, 'line' => $method->getStartLine()];
         }
 
@@ -127,34 +126,29 @@ final readonly class CallGraphScan implements FileScan
     private static function readCodeOwnerOf(string $receiver, string $name): string
     {
         // parent and self name no class to reflect, and a closure has no reflected __invoke.
-        if (! Reflector::exists($receiver) || ! method_exists($receiver, $name)) {
+        if (! Reflector::exists($receiver) || ! Reflector::of($receiver)->hasMethod($name)) {
             return $receiver;
         }
 
-        $class = new ReflectionClass($receiver);
+        $method = Reflector::of($receiver)->method($name);
+        $declaring = $method->declaringClass();
+        $file = $method->fileName()->getOrElse('');
 
-        if (! $class->hasMethod($name)) {
-            return $receiver;
+        if ($file === $declaring->fileName()->getOrElse('')) {
+            return $declaring->name();
         }
 
-        $method = $class->getMethod($name);
-        $declaring = $method->getDeclaringClass();
-
-        if ($method->getFileName() === $declaring->getFileName()) {
-            return $declaring->getName();
-        }
-
-        return self::traitHolding($declaring, (string) $method->getFileName()) ?? $declaring->getName();
+        return self::traitHolding($declaring, $file) ?? $declaring->name();
     }
 
     /**
-     * @param  ReflectionClass<object>  $class
+     * @param  Reflector<object>  $class
      */
-    private static function traitHolding(ReflectionClass $class, string $file): string|null
+    private static function traitHolding(Reflector $class, string $file): string|null
     {
-        foreach ($class->getTraits() as $trait) {
-            if ($trait->getFileName() === $file) {
-                return $trait->getName();
+        foreach ($class->traits() as $trait) {
+            if ($trait->fileName()->getOrElse('') === $file) {
+                return $trait->name();
             }
 
             $nested = self::traitHolding($trait, $file);
@@ -173,8 +167,7 @@ final readonly class CallGraphScan implements FileScan
      */
     private static function isChange(string $class, Stmt\ClassMethod $method, ParsedFile $file): bool
     {
-        $isModel = class_exists($class) && is_subclass_of($class, Model::class)
-            && ! in_array(IsReadOnly::class, class_uses_recursive($class), true);
+        $isModel = Reflector::extendsType($class, Model::class) && ! Reflector::of($class)->uses(IsReadOnly::class);
 
         if (! $isModel || ! $method->isPublic()) {
             return false;
