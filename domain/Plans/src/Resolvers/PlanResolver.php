@@ -73,16 +73,6 @@ class PlanResolver extends ModelResolver
     }
 
     /**
-     * The plan with this journal number.
-     *
-     * @return ScopedRecordSelection<Plan>
-     */
-    public static function numbered(int $number): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->numberedInJournal($number));
-    }
-
-    /**
      * The started plans among these, oldest first.
      *
      * @param  list<string>  $ids

@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Skills;
 
-use App\Models\Support\JournalBuilder;
 use App\Resolvers\Skills\Scopes\SkillResolverScopes;
 use App\Skills\Models\Skill;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -62,15 +60,5 @@ class SkillResolver extends ModelResolver
     public static function collection(string ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
-
-    /**
-     * The skill with this journal number.
-     *
-     * @return ScopedRecordSelection<Skill>
-     */
-    public static function numbered(int $number): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->numberedInJournal($number));
     }
 }

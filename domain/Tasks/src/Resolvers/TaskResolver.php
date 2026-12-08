@@ -16,7 +16,6 @@ use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\Scopes\TaskResolverScopes;
 use Exception;
-use Illuminate\Contracts\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -84,16 +83,6 @@ class TaskResolver extends ModelResolver
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id))
             ->refusing(TaskMissing::forId($id));
-    }
-
-    /**
-     * The task with this journal number.
-     *
-     * @return ScopedRecordSelection<Task>
-     */
-    public static function numbered(int $number): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->numberedInJournal($number));
     }
 
     /**
