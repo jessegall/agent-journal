@@ -15,7 +15,6 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependency;
 use Domain\Tasks\Resolvers\ExistingTaskResolver;
 use Domain\Tasks\Resolvers\TaskResolver;
-use Domain\Tasks\Resolvers\WaitingTaskDependencyResolver;
 use Illuminate\Support\Collection;
 
 /**
@@ -53,7 +52,7 @@ final readonly class TaskDependencyRepository implements TaskDependencyResolverC
     {
         $this->actors->actor();
 
-        $waits = WaitingTaskDependencyResolver::of($ids)->resolve();
+        $waits = self::waitsOfTasks($ids);
         $dependentIds = $waits->pluck('dependent_task_id')->unique();
 
         return array_values($dependentIds->all());
@@ -70,6 +69,20 @@ final readonly class TaskDependencyRepository implements TaskDependencyResolverC
     }
 
     /**
+     * The waits of these tasks.
+     *
+     * @param  list<string>  $ids
+     * @return Collection<int, TaskDependency>
+     */
+    private static function waitsOfTasks(array $ids): Collection
+    {
+        $tasks = TaskResolver::collection(...$ids)->resolve();
+        $tasks->load('waits');
+
+        return $tasks->flatMap(static fn (Task $task) => $task->waits);
+    }
+
+    /**
      * The tasks among these that still wait on a prerequisite, as keys.
      *
      * @param  list<string>  $ids
@@ -77,7 +90,7 @@ final readonly class TaskDependencyRepository implements TaskDependencyResolverC
      */
     private static function blockedIds(array $ids): array
     {
-        $waits = WaitingTaskDependencyResolver::of($ids)->resolve();
+        $waits = self::waitsOfTasks($ids);
 
         $idsOfPrerequisites = self::prerequisiteIds($waits);
         $prerequisites = ExistingTaskResolver::among($idsOfPrerequisites)->resolve();

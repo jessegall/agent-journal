@@ -139,47 +139,6 @@ final class TaskDependency extends JournalModel
     // ----------[ Scopes ]----------
 
     /**
-     * The waits of the waiting tasks.
-     *
-     * @param  Builder<self>  $query
-     * @param  list<string>  $ids
-     */
-    #[Scope]
-    protected function ofDependents(Builder $query, array $ids): void
-    {
-        $query->whereIn('dependent_task_id', $ids);
-    }
-
-    /**
-     * Each task these tasks wait on, once, as many as one step of a walk up the waits reads.
-     *
-     * @param  Builder<self>  $query
-     * @param  list<string>  $ids
-     */
-    #[Scope]
-    protected function walkedFrom(Builder $query, array $ids): void
-    {
-        $query
-            ->ofDependents($ids)
-            ->select('prerequisite_task_id')
-            ->distinct()
-            ->orderBy('prerequisite_task_id')
-            ->limit(self::MOST_WALKED);
-    }
-
-    /**
-     * The waits whose two tasks are both among these.
-     *
-     * @param  Builder<self>  $query
-     * @param  list<string>  $ids
-     */
-    #[Scope]
-    protected function between(Builder $query, array $ids): void
-    {
-        $query->whereIn('dependent_task_id', $ids)->whereIn('prerequisite_task_id', $ids);
-    }
-
-    /**
      * The waits on the task.
      *
      * @param  Builder<self>  $query

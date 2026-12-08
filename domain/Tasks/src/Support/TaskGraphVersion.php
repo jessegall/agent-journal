@@ -7,7 +7,7 @@ namespace Domain\Tasks\Support;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependency;
 use Domain\Tasks\Resolvers\ExistingTaskResolver;
-use Domain\Tasks\Resolvers\InnerTaskDependencyResolver;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * The version of a plan's task graph: it changes when a task's state or a wait does, so a change made against an older
@@ -47,9 +47,27 @@ final readonly class TaskGraphVersion
     public function current(array $ids): string
     {
         $tasks = ExistingTaskResolver::among($ids)->resolve();
-        $waits = InnerTaskDependencyResolver::between($ids)->resolve();
+        $waits = self::waitsBetween($tasks, $ids);
 
         return $this->of($tasks, $waits);
+    }
+
+    /**
+     * The waits whose two tasks are both among these.
+     *
+     * @param  array<string, Task>  $tasks
+     * @param  list<string>  $ids
+     * @return list<TaskDependency>
+     */
+    public static function waitsBetween(array $tasks, array $ids): array
+    {
+        $listed = array_values($tasks);
+        $loaded = new Collection($listed);
+        $loaded->load('waits');
+
+        $waits = $loaded->flatMap(static fn (Task $task) => $task->waitsWithin($ids));
+
+        return array_values($waits->all());
     }
 
     /**

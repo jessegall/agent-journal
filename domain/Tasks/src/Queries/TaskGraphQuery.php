@@ -12,7 +12,6 @@ use Domain\Tasks\Data\TaskGraphNode;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependency;
 use Domain\Tasks\Resolvers\ExistingTaskResolver;
-use Domain\Tasks\Resolvers\InnerTaskDependencyResolver;
 use Domain\Tasks\Support\TaskDependencyGuard;
 use Domain\Tasks\Support\TaskGraphVersion;
 use Spatie\LaravelData\Optional;
@@ -35,7 +34,7 @@ final readonly class TaskGraphQuery implements TaskGraphResolverContract
 
         $tasks = ExistingTaskResolver::among($ids)->resolve();
 
-        $waits = InnerTaskDependencyResolver::between($ids)->resolve();
+        $waits = TaskGraphVersion::waitsBetween($tasks, $ids);
 
         $edges = array_map(fn (TaskDependency $wait) => self::edgeOf($wait, $tasks), $waits);
 

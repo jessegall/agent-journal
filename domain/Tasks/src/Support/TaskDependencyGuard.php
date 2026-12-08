@@ -11,7 +11,6 @@ use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependency;
 use Domain\Tasks\Resolvers\TaskResolver;
-use Domain\Tasks\Resolvers\WalkedPrerequisiteIdResolver;
 use Illuminate\Contracts\Auth\Access\Gate;
 
 /**
@@ -86,6 +85,23 @@ final readonly class TaskDependencyGuard
     }
 
     /**
+     * Each task these tasks wait on, once, as many as one step of a walk up the waits reads.
+     *
+     * @param  list<string>  $ids
+     * @return list<string>
+     */
+    private static function prerequisiteIdsOf(array $ids): array
+    {
+        $tasks = TaskResolver::collection(...$ids)->resolve();
+        $tasks->load('waits');
+
+        $prerequisiteIds = $tasks->flatMap(static fn (Task $task) => $task->waits)->pluck('prerequisite_task_id');
+        $walked = $prerequisiteIds->unique()->sort()->take(TaskDependency::MOST_WALKED);
+
+        return array_values($walked->all());
+    }
+
+    /**
      * @throws TaskDependencyRefused
      */
     public function assertNoCycle(Task $dependent, Task $prerequisite): void
@@ -94,7 +110,7 @@ final readonly class TaskDependencyGuard
         $lastShown = [$prerequisite->id];
 
         while ($lastShown !== []) {
-            $prerequisiteIds = WalkedPrerequisiteIdResolver::from($lastShown)->resolve();
+            $prerequisiteIds = self::prerequisiteIdsOf($lastShown);
             $next = $this->notSeenYet($prerequisiteIds, $seen);
 
             $this->assertNotCycling($dependent, $prerequisite, $next);
