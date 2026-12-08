@@ -10,10 +10,8 @@ use App\Sharing\Support\ShareGatewayRegistry;
 use Illuminate\Support\Collection;
 
 /**
- * Moves the sharing default to a gateway configuration that is set up, for a handler that holds the gateway registry
- * as $gateways; a configuration that is the default already changes nothing.
- *
- * @property-read ShareGatewayRegistry $gateways
+ * Moves the sharing default to a gateway configuration that is set up; a configuration that is the default already
+ * changes nothing.
  */
 trait MovesGatewayDefault
 {
@@ -22,9 +20,13 @@ trait MovesGatewayDefault
      *
      * @throws GatewayNotSetUp
      */
-    private function moveDefault(ShareGatewayConfiguration $configuration, Collection $previousDefaults): void
+    private function moveDefault(
+        ShareGatewayRegistry $gateways,
+        ShareGatewayConfiguration $configuration,
+        Collection $previousDefaults,
+    ): void
     {
-        $setupCheck = $this->gateways->setupCheckOf($configuration);
+        $setupCheck = $gateways->setupCheckOf($configuration);
 
         if (! $setupCheck->isComplete()) {
             throw GatewayNotSetUp::forDefault($configuration->gateway_key, $setupCheck->problems);

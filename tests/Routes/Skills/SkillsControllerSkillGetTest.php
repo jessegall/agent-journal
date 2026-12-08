@@ -27,7 +27,7 @@ final class SkillsControllerSkillGetTest extends GuardedRouteEntryTestCase
     {
         $journal = $this->journal->owner()->installProfiles();
         $journal->setProfileSkillAccess(StartProfileKey::fromString('agent'), 'journal-shell', SkillAccess::Mandatory);
-        $journal->asOwner(new SwitchSkillCommand('journal-shell', SkillSwitch::Off));
+        $journal->asOwner(new SwitchSkillCommand(SkillSwitch::Off, 'journal-shell'));
 
         $this->actingAs($journal->ownerUser())->get(
             route('accounts.skill', ['skill' => 'journal-shell']),

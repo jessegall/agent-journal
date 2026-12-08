@@ -66,7 +66,7 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
         $configuration = $this->newConfiguration($command);
 
         if ($this->shouldSetDefault($command)) {
-            $this->moveDefault($configuration, $this->previousDefaults->resolve());
+            $this->moveDefault($this->gateways, $configuration, $this->previousDefaults->resolve());
         }
 
         yield new RecordShareAuditCommand(ShareAuditType::GatewayChanged, 'configured');

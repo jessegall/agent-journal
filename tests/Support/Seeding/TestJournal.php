@@ -389,7 +389,7 @@ final class TestJournal
     ): self {
         $name = trim($name);
         $this->assertNameFree($name);
-        $this->installAvailableProfiles();
+        $this->installProfiles();
         $profileKey = StartProfileKey::fromString($profile);
         $agent = Agent::create($name, $profileKey, $this->recordProjectOf($project));
         $this->inboxes->defaultOf(ActorReference::of($agent));
@@ -421,7 +421,7 @@ final class TestJournal
         }
 
         $model = $this->agentCalled($agent);
-        $this->installAvailableProfiles();
+        $this->installProfiles();
         $account = $this->testAccountOf($driver);
         $started = $this->requests->during(static fn () => null, function () use ($model, $driver, $account) {
             $reserve = new OpenSessionCommand(

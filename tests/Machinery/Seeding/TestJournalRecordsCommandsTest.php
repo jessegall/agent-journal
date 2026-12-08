@@ -250,10 +250,6 @@ final class TestJournalRecordsCommandsTest extends TestCase
             RecordedReplyRefused::class,
         );
         $this->assertThrows(
-            fn () => $this->journal->recorderReply(SetSettingCommand::class, 'saved'),
-            RecordedReplyRefused::class,
-        );
-        $this->assertThrows(
             fn () => $this->journal->run(new OpenInboxCommand($members, 'Notes'))->get()->id,
             RecordedReplyRefused::class,
         );

@@ -12,6 +12,7 @@ use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Concerns\LocksShareInstallation;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Models\ShareGatewayConfiguration;
+use App\Sharing\Support\ShareGatewayRegistry;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
@@ -44,6 +45,10 @@ final readonly class MakeShareGatewayDefaultHandler extends SharingCommandHandle
         #[Many, Lock, Scoped(ShareGatewayConfigurationResolver::DEFAULT_OTHER_THAN)]
         private ShareGatewayConfigurationResolver $previousDefaults,
 
+        // ----------[ Dependencies ]----------
+
+        private ShareGatewayRegistry $gateways,
+
     ) {}
 
     /**
@@ -52,7 +57,7 @@ final readonly class MakeShareGatewayDefaultHandler extends SharingCommandHandle
     public function handle(MakeShareGatewayDefaultCommand $command): Generator
     {
         $this->lockedInstallation();
-        $this->moveDefault($this->configuration->resolve(), $this->previousDefaults->resolve());
+        $this->moveDefault($this->gateways, $this->configuration->resolve(), $this->previousDefaults->resolve());
 
         yield new RecordShareAuditCommand(ShareAuditType::GatewayChanged, 'default');
     }

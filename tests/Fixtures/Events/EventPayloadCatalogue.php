@@ -36,7 +36,6 @@ use App\Shell\Events\RuleRetired;
 use App\Skills\Events\SkillReadRequested;
 use App\Skills\Events\SkillsChanged;
 use App\States\Events\EngineTicked;
-use Domain\Profiles\Events\ProfileRevisionRevoked;
 
 /**
  * The published shape of every core event, each domain pinning its own in its tests: whether it is delivered
@@ -159,13 +158,6 @@ final class EventPayloadCatalogue
                     'ruleId' => 'string',
                     'revision' => 'int',
                     'reason' => 'string',
-                ],
-            ],
-            ProfileRevisionRevoked::class => [
-                'fields' => [
-                    'key' => 'App\Sessions\Support\StartProfileKey',
-                    'revision' => 'int',
-                    'revisionReference' => 'string',
                 ],
             ],
             SettingsChanged::class => [

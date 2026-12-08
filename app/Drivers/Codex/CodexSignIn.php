@@ -67,7 +67,7 @@ final readonly class CodexSignIn implements ContainerSignIn
      * @phpstan-assert-if-true !=null $address
      * @phpstan-assert-if-true !=null $code
      */
-    private function hasDeviceChallenge(string|null $address, string|null $code): bool
+    private function hasDeviceChallenge(string|null $address = null, string|null $code = null): bool
     {
         return $address !== null && $code !== null;
     }

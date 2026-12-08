@@ -19,7 +19,7 @@ use App\Sessions\Exceptions\ProfileMissing;
 use App\Sessions\Support\StartProfileKey;
 use Illuminate\Support\Collection;
 
-/** The built-in main agent can start even when no stored profiles are available. */
+/** The built-in profiles can start even when no stored profiles are available; only the main agent is listed. */
 final readonly class DefaultAgentProfile implements AgentProfileReader
 {
     private const int REVISION = 0;
@@ -33,11 +33,11 @@ final readonly class DefaultAgentProfile implements AgentProfileReader
 
     public function snapshotAt(StartProfileKey $key, int $revision): ProfileSnapshot
     {
-        $base = ProfileBase::agent();
-
-        if ($this->hasDifferentBaseRevision($key, $base, $revision)) {
+        if ($this->isRevisionRetired($key, $revision)) {
             throw ProfileMissing::for($key);
         }
+
+        $base = ProfileBase::of($key);
 
         $start = $this->defaultStart($base);
         $authority = BuiltInAuthorizationCatalogue::for($base, $this->policies->grantable());
@@ -63,7 +63,9 @@ final readonly class DefaultAgentProfile implements AgentProfileReader
 
     public function has(StartProfileKey $key): bool
     {
-        return $key->equals(ProfileBase::agent()->key);
+        $keys = array_map(self::keyOf(...), ProfileBase::every());
+
+        return array_any($keys, $key->equals(...));
     }
 
     public function isRevisionRetired(StartProfileKey $key, int $revision): bool
@@ -85,11 +87,8 @@ final readonly class DefaultAgentProfile implements AgentProfileReader
         return new Collection($this->currentProfiles());
     }
 
-    private function hasDifferentBaseRevision(
-        StartProfileKey $key,
-        ProfileBase $base,
-        int $revision,
-    ): bool {
-        return ! $key->equals($base->key) || $revision !== self::REVISION;
+    private static function keyOf(ProfileBase $base): StartProfileKey
+    {
+        return $base->key;
     }
 }

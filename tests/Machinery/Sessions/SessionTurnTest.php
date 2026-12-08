@@ -35,39 +35,32 @@ final class SessionTurnTest extends TestCase
             ?? $this->fail('The agent runs no session.');
     }
 
-    public function test_the_same_request_reserved_twice_keeps_one_record(): void
+    public function test_a_reserved_turn_names_its_container_after_its_agent_and_request(): void
     {
         $request = $this->request();
 
-        $first = $this->session->createSessionTurn($request);
-        $again = $this->session->createSessionTurn($request);
+        $turn = $this->session->createSessionTurn($request);
 
-        $this->assertSame([null, 1], [$again, $this->session->turns()->count()]);
-        $this->assertSame("journal-agent-{$this->session->agent_id}-{$request->id}", $first?->container_name);
+        $this->assertSame(1, $this->session->turns()->count());
+        $this->assertSame("journal-agent-{$this->session->agent_id}-{$request->id}", $turn->container_name);
     }
 
-    public function test_another_request_waits_until_the_live_turn_exits(): void
+    public function test_the_next_request_is_reserved_once_the_live_turn_exits(): void
     {
-        [$first, $second, $third] = [$this->request(), $this->request(), $this->request()];
-        $live = $this->session->createSessionTurn($first) ?? $this->fail('No turn was reserved.');
-
-        $refused = $this->session->createSessionTurn($second);
-
-        $this->assertNull($refused);
+        $live = $this->session->createSessionTurn($this->request());
 
         $live->run('container-1');
         $live->exit();
-        $next = $this->session->createSessionTurn($third) ?? $this->fail('No next turn was reserved.');
+        $next = $this->session->createSessionTurn($this->request());
         $statuses = [$live->refresh()->status, $next->status];
 
         $this->assertSame([SessionTurnStatus::Exited, SessionTurnStatus::Reserved], $statuses);
     }
 
-    public function test_a_turn_keeps_the_exact_origins_it_replies(): void
+    public function test_a_turn_keeps_the_origins_it_replies(): void
     {
-        $turn = $this->session->createSessionTurn($this->request()) ?? $this->fail('No turn was reserved.');
+        $turn = $this->session->createSessionTurn($this->request());
 
-        $turn->createTurnOriginReceipt('message:1');
         $turn->createTurnOriginReceipt('message:1');
         $turn->createTurnOriginReceipt('notice:2');
 

@@ -63,6 +63,26 @@ final class RequestKey implements RequestKeyContract
     }
 
     /**
+     * Runs work with no request key, such as the listeners a keyed write set off once it committed.
+     *
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $work
+     * @return TResult
+     */
+    public function withoutKey(Closure $work): mixed
+    {
+        $key = $this->key;
+        $this->key = null;
+
+        try {
+            return $work();
+        } finally {
+            $this->key = $key;
+        }
+    }
+
+    /**
      * Runs one command dispatch, counting how deep it is nested.
      *
      * @template TResult

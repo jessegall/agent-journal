@@ -17,12 +17,6 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('DELETE', 'connections.projects.remove')]
 final class RemoveProjectControllerProjectsRemoveDeleteTest extends GuardedRouteEntryTestCase
 {
-    private const string PROJECT = '01m7y41pesrb3jvbxmhd5ssfer';
-
-    private const string AGENT = '01m7y41pesrb3jvbxmhd5ssfes';
-
-    private const string CHANGE = '01m7y41pesrb3jvbxmhd5ssfet';
-
     public function test_a_disconnected_project_lands_on_the_list_without_it(): void
     {
         $journal = $this->journal->owner();
@@ -35,12 +29,12 @@ final class RemoveProjectControllerProjectsRemoveDeleteTest extends GuardedRoute
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $journal->owner()->user('Member');
+        $project = $journal->owner()->user('Member')->linkedFolder('/Users/lee/tunler', 'lees-mac')->project_id;
 
         return RouteCall::as(Caller::User)
-            ->parameters(['project' => self::PROJECT])
+            ->parameters(['project' => $project])
             ->payload([])
-            ->expects(RemoveProjectCommand::class, ['projectId' => self::PROJECT])
+            ->expects(RemoveProjectCommand::class, ['projectId' => $project])
             ->hiddenFrom('Member');
     }
 }

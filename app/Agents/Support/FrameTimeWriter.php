@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace App\Agents\Support;
 
 use App\Agents\Dtos\FrameSettlement;
-use App\Agents\Models\EngineFrameTime;
 use App\Agents\Models\StackMeasurementLog;
 use App\Resolvers\Agents\StackMeasurementLogResolver;
-use Illuminate\Support\Str;
 
 /**
  * Writes the settle times of many frames in one statement, which no single record can do for the others.
@@ -16,8 +14,7 @@ use Illuminate\Support\Str;
 final readonly class FrameTimeWriter
 {
     /**
-     * Writes every settlement, moving a frame's existing checkpoint to its new time. The time is bound as its
-     * microsecond text, since an upsert skips the casts and a bound date keeps only whole seconds.
+     * Writes every settlement, one statement for each stack, moving a frame's existing checkpoint to its new time.
      *
      * @param  list<FrameSettlement>  $settlements
      */
@@ -30,24 +27,14 @@ final readonly class FrameTimeWriter
         $unlogged = collect($stackIds)->diff($logs->pluck('stack_id'));
 
         foreach ($unlogged as $stackId) {
-            StackMeasurementLog::create($stackId);
+            $logs->push(StackMeasurementLog::create($stackId));
         }
 
-        $records = array_map(self::recordOf(...), $settlements);
+        $settlementsByStack = collect($settlements)->groupBy('stackId');
 
-        EngineFrameTime::query()->upsert($records, ['frame_id'], ['stack_id', 'settled_at']);
-    }
-
-    /**
-     * @return array{id: string, frame_id: string, stack_id: string, settled_at: string}
-     */
-    private static function recordOf(FrameSettlement $settlement): array
-    {
-        return [
-            'id' => (string) Str::ulid(),
-            'frame_id' => $settlement->frameId,
-            'stack_id' => $settlement->stackId,
-            'settled_at' => $settlement->settledAt,
-        ];
+        foreach ($logs as $log) {
+            $stackSettlements = array_values($settlementsByStack->get($log->stack_id)->all());
+            $log->createEngineFrameTimes($stackSettlements);
+        }
     }
 }

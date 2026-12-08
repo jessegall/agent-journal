@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Docker\Dtos;
 
-use App\Docker\Data\ContainerLimit;
 use App\Docker\Exceptions\MountsRefused;
 use App\Docker\Support\ContainerDescriptor;
 use Spatie\LaravelData\Dto;

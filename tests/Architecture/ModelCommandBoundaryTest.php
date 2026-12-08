@@ -8,11 +8,11 @@ use Tests\Support\ScanCache\DomainFileReader;
 
 /**
  * A model knows nothing of commands: no Models class imports from the bus, its contracts or a Commands namespace.
- * The command rule records store commands themselves, and a model may relate to the bus's routine run records.
+ * The command rule records store commands themselves.
  */
 final class ModelCommandBoundaryTest extends TestCase
 {
-    private const string COMMAND_IMPORT = '/^use (App\\\\Bus(?!\\\\Routines\\\\Models\\\\)|App\\\\Contracts\\\\Bus|[A-Za-z\\\\]*\\\\Commands)\\\\/m';
+    private const string COMMAND_IMPORT = '/^use (App\\\\Bus|App\\\\Contracts\\\\Bus|[A-Za-z\\\\]*\\\\Commands)\\\\/m';
 
     private const string COMMAND_RECORDS = '/app/Shell/Models/';
 

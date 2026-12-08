@@ -19,7 +19,7 @@ use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileRevision;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Profiles\Resolvers\Scopes\ProfileKeyScope;
-use Domain\Scripts\Data\CompiledSource;
+use Domain\Scripts\Dtos\CompiledSource;
 use Illuminate\Support\Collection;
 
 /**

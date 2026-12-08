@@ -74,7 +74,7 @@ final class SignInAttempt extends JournalModel implements EventSource, RootModel
      * A sign-in of the driver by the method, for the saved account or a new one; a pasted login waits for its secret at
      * once, a login run in a container starts first.
      */
-    public static function create(DriverKey $driver, SignInMethod $method, string|null $accountId): self
+    public static function create(DriverKey $driver, SignInMethod $method, string|null $accountId = null): self
     {
         $attempt = new self();
         $attempt->prepare($driver, $method, $accountId);
@@ -209,7 +209,7 @@ final class SignInAttempt extends JournalModel implements EventSource, RootModel
 
     // ----------[ Internals ]----------
 
-    private function prepare(DriverKey $driver, SignInMethod $method, string|null $accountId): void
+    private function prepare(DriverKey $driver, SignInMethod $method, string|null $accountId = null): void
     {
         $this->driver = $driver;
         $this->method = $method;

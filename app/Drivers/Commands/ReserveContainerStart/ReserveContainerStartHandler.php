@@ -60,7 +60,9 @@ final readonly class ReserveContainerStartHandler implements CommandHandler
         }
 
         $turn = $reservable->get();
+
         $this->reserve($driver, $session, $turn);
+
         $digest = $this->tokenDigestOf($turn);
 
         yield new ReplaceSessionTokenCommand($session->id, $digest);

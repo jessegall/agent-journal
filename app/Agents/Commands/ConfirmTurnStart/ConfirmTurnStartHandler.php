@@ -45,8 +45,11 @@ final readonly class ConfirmTurnStartHandler implements CommandHandler
         }
 
         $turn = $reserved->get();
-        $turn->run($command->containerId);
-        $session->runIn($command->containerId);
+
+        $containerId = $command->containerId;
+
+        $turn->run($containerId);
+        $session->runIn($containerId);
 
         yield AfterCommit::job(new WatchTurn($turn->session_id, $turn->id));
     }

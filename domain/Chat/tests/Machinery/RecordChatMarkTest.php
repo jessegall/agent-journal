@@ -26,6 +26,7 @@ use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Listeners\RecordChatMark;
 use Domain\Chat\Models\ActivityMark;
 use Domain\Chat\Models\ChatMessage;
+use Domain\Chat\Resolvers\ChatResolver;
 use Domain\Chat\Tests\TestCase;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRecords;
@@ -104,7 +105,13 @@ final class RecordChatMarkTest extends TestCase
             ->steps([SessionHook::skillLoaded('journal')], fn (StateAssert $stack) => $stack->isLive()));
         $fields = $this->deliveryFieldsOf(ActivityMark::query()->sole());
         ActivityMark::query()->delete();
-        ChatMessage::query()->where('inbox_id', $chat)->where('type', ChatMessageType::Event)->delete();
+        $chatRecord = ChatResolver::one($chat)->resolve();
+        $eventIds = ChatMessage::query()->where('inbox_id', $chat)->where('type', ChatMessageType::Event)->pluck('id');
+
+        foreach ($eventIds as $eventId) {
+            $chatRecord->deleteChatMessage($eventId);
+        }
+
         PendingFactDelivery::query()->update(['status' => FactDeliveryStatus::Pending, 'fields' => '{"values": {}}', 'due_at' => now()]);
         $deliveries = $this->app->make(PendingFactDeliverer::class);
 

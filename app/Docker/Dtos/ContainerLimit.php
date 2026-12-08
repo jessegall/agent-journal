@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Docker\Data;
+namespace App\Docker\Dtos;
 
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Dto;
 
-final class ContainerLimit extends Data
+final class ContainerLimit extends Dto
 {
     private const int UNITS = 1_000_000_000;
 

@@ -38,11 +38,13 @@ final class StackMeasurementLog extends JournalModel implements RootModel
     /**
      * The stack's diagnostics, made the first time the engine measures it. The caller has asked that it has none.
      */
-    public static function create(string $stackId): void
+    public static function create(string $stackId): self
     {
         $diagnostics = new self();
         $diagnostics->stack_id = $stackId;
         $diagnostics->saveAndAssert();
+
+        return $diagnostics;
     }
 
     // ----------[ Getters ]----------

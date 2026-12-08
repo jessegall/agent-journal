@@ -7,6 +7,7 @@ namespace Domain\Profiles\Tests\Routes;
 use App\Sessions\Support\StartProfileKey;
 use App\Skills\Enums\SkillAccess;
 use Domain\Profiles\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -19,6 +20,11 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('POST', 'accounts.skill-access')]
 final class SetSkillAccessControllerSkillAccessPostTest extends GuardedRouteEntryTestCase
 {
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside();
+    }
+
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner()->user('Member');

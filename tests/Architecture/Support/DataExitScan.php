@@ -281,13 +281,6 @@ final readonly class DataExitScan implements FileScan
             array_push($types, ...self::receiptTypesOf($class));
         }
 
-        // A routine keeps its input, updates and results in its own rows and reads them back.
-        $isRoutineData = array_any($class->implements, fn (Name $name) => $name->getLast() === 'RoutineData');
-
-        if ($isRoutineData && $class->namespacedName !== null) {
-            $types[] = $class->namespacedName->toString();
-        }
-
         // A declaration is a file the journal reads and writes, so it and what it holds cross the edge.
         if (str_contains($path, '/Declarations/') && $class->namespacedName !== null) {
             $types[] = $class->namespacedName->toString();

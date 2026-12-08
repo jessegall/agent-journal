@@ -37,6 +37,7 @@ final class Publication
         private readonly FactStaging $staging,
         private readonly CommittedListenerFailureReporter $failed,
         private readonly Dispatcher $jobs,
+        private readonly RequestKey $key,
     ) {}
 
     /**
@@ -64,19 +65,8 @@ final class Publication
         $this->isReleasing = true;
 
         try {
-            while ($this->committed !== []) {
-                $unit = array_shift($this->committed);
-
-                foreach ($unit->stagedBatch() as $occurrence) {
-                    $this->deliver($occurrence->event, $occurrence->staged);
-                }
-
-                foreach ($unit->takeDeferredWork() as $work) {
-                    $this->runDeferred($work);
-                }
-
-                $this->handOverDeliveries($unit);
-            }
+            // The request's key belongs to the write that ran; the listeners it set off write under none.
+            $this->key->withoutKey($this->releaseCommitted(...));
         } finally {
             $this->isReleasing = false;
         }
@@ -86,6 +76,23 @@ final class Publication
 
         foreach ($failures as $failure) {
             $this->handOn($failure);
+        }
+    }
+
+    private function releaseCommitted(): void
+    {
+        while ($this->committed !== []) {
+            $unit = array_shift($this->committed);
+
+            foreach ($unit->stagedBatch() as $occurrence) {
+                $this->deliver($occurrence->event, $occurrence->staged);
+            }
+
+            foreach ($unit->takeDeferredWork() as $work) {
+                $this->runDeferred($work);
+            }
+
+            $this->handOverDeliveries($unit);
         }
     }
 

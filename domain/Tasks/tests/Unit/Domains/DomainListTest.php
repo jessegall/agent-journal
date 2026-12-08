@@ -28,6 +28,8 @@ final class DomainListTest extends TestCase
 
         $this->assertSame(
             [
+                'Scripts',
+                'Profiles',
                 'Comments',
                 'Tasks',
                 'Plans',

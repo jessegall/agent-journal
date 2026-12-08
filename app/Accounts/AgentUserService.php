@@ -42,7 +42,7 @@ final readonly class AgentUserService
         #[Config('journal.accounts.root')]
         private string $accounts,
         #[Config('journal.accounts.agent_user')]
-        private int|string|null $configured,
+        private int|string|null $configured = null,
     ) {}
 
     /**

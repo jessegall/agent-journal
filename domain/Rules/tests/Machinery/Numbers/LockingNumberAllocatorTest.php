@@ -9,7 +9,6 @@ use App\Bus\Contracts\CommandBus;
 use App\Bus\OutsideCommandAllowance;
 use App\Models\Support\Exceptions\NumberChanged;
 use App\Records\Exceptions\NumberLimitReached;
-use App\Records\Models\GlobalGroup;
 use App\Records\Models\NumberGroup;
 use App\Records\Numbers\LockingNumberAllocator;
 use App\Support\StackOperationDeadline;
@@ -62,7 +61,6 @@ final class LockingNumberAllocatorTest extends TestCase
         $this->createNumberedGroupTables();
         $this->bootModules(NumberAllocationDomain::class);
         $this->app->make(OutsideCommandAllowance::class)->forbid();
-        GlobalGroup::create();
         $this->journal->actAsUserId(TestId::of(1));
         $this->commands = $this->app->make(CommandBus::class);
     }

@@ -8,11 +8,11 @@ use App\Access\Models\User;
 use App\Actors\Enums\ActorAbility;
 use App\Agents\Commands\RecordActivity\RecordActivityCommand;
 use App\Agents\Enums\ActivityType;
-use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\Events\Listener;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Events\MessageSent;
 use App\Resolvers\Inboxes\InboxResolver;
+use Generator;
 
 /**
  * Records an agent's message into an inbox a user is attached to as a post in the agent's activity, under the
@@ -20,13 +20,10 @@ use App\Resolvers\Inboxes\InboxResolver;
  */
 final readonly class RecordAgentPost implements Listener
 {
-    public function __construct(
-
-        private CommandBus $commands,
-
-    ) {}
-
-    public function handle(MessageSent $fact): void
+    /**
+     * @return Generator<int, RecordActivityCommand, mixed, void>
+     */
+    public function handle(MessageSent $fact): Generator
     {
         if (! ActorAbility::WorksInSessions->isHeldBy($fact->sender)) {
             return;
@@ -39,7 +36,7 @@ final readonly class RecordAgentPost implements Listener
         }
 
         $label = $inbox->get()->label;
-        $this->commands->run(new RecordActivityCommand($fact->sender, ActivityType::Posted, $label));
+        yield new RecordActivityCommand($fact->sender, ActivityType::Posted, $label);
     }
 
     private static function hasUser(Inbox $inbox): bool

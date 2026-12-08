@@ -9,12 +9,12 @@ use App\Domains\Contracts\DomainAvailability;
 use App\Domains\ScriptCatalogue;
 use App\Messages\Events\MessageDeliveryChanged;
 use App\Messages\Events\MessageRead;
-use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Scripts\Contracts\ScriptChecker as ScriptCheckerContract;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\ScriptScenarioStep;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Data\TextOperand;
+use Domain\Scripts\Exceptions\ScriptInputRefused;
 use Domain\Scripts\Support\Rehearsal\ScriptEventFactory;
 use Domain\Scripts\Support\ScriptKeywordRegistry;
 use Domain\Scripts\Support\ScriptMomentExecution;
@@ -204,7 +204,7 @@ SCRIPT, ['tests' => [
         $factory = $this->app->make(ScriptEventFactory::class);
         $step = ScriptScenarioStep::from(['trigger' => 'EVENT Core.Messages.Events.MessageDeliveryChanged']);
 
-        $this->expectException(ProfileDraftRefused::class);
+        $this->expectException(ScriptInputRefused::class);
         $factory->event($step);
     }
 

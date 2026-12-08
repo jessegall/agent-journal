@@ -18,19 +18,17 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('POST', 'connections.projects.agents.choose')]
 final class GiveProjectToAgentControllerProjectsAgentsChoosePostTest extends GuardedRouteEntryTestCase
 {
-    private const string PROJECT = '01m7y41pesrb3jvbxmhd5ssfer';
-
     private const string AGENT = '01m7y41pesrb3jvbxmhd5ssfes';
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $journal->owner()->user('Member');
+        $project = $journal->owner()->user('Member')->linkedFolder('/Users/lee/tunler', 'lees-mac')->project_id;
 
         return RouteCall::as(Caller::User)
-            ->parameters(['project' => self::PROJECT, 'agent' => self::AGENT])
+            ->parameters(['project' => $project, 'agent' => self::AGENT])
             ->payload(['mode' => WorkspaceMode::Worktree->value])
             ->expects(GiveProjectToAgentCommand::class, [
-                'projectId' => self::PROJECT,
+                'projectId' => $project,
                 'agentId' => self::AGENT,
                 'mode' => WorkspaceMode::Worktree,
             ])

@@ -37,21 +37,16 @@ use Tests\Support\Seeding\Exceptions\FixtureRefused;
  */
 trait ArrangesProfiles
 {
-    private function installAvailableProfiles(): void
-    {
-        $domains = $this->app->make(DomainRegistry::class);
-
-        if ($domains->ownerOfClass(ProfilesDomain::class)->isDefined()) {
-            $this->installProfiles();
-        }
-    }
-
     /**
-     * Installs the built-in profiles as the host does at its start.
+     * Installs the built-in profiles as the host does at its start; without the Profiles domain core's own built-in
+     * profiles start, and nothing is installed.
      */
     public function installProfiles(): self
     {
-        if (! $this->hasBuiltInProfiles) {
+        $domains = $this->app->make(DomainRegistry::class);
+        $isProfilesDomainBooted = $domains->ownerOfClass(ProfilesDomain::class)->isDefined();
+
+        if ($isProfilesDomainBooted && ! $this->hasBuiltInProfiles) {
             $this->runAtTrustedEntry(
                 CommandEntry::HostControl,
                 'built-in profiles',
