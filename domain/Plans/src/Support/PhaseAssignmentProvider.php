@@ -27,18 +27,12 @@ use PhpOption\Option;
 #[Scoped]
 final readonly class PhaseAssignmentProvider implements AssignableProvider
 {
-    /**
-     * @param  PhaseResolver<Phase>  $assignablePhases
-     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
         #[Resolver]
         private PhaseResolver $phaseResolver,
-
-        #[Lock(ReadLock::KeyShare)]
-        private PhaseResolver $assignablePhases,
 
         // ----------[ Dependencies ]----------
 
@@ -53,7 +47,7 @@ final readonly class PhaseAssignmentProvider implements AssignableProvider
 
         $unavailable = RecordUnavailable::for($record);
 
-        return $this->assignablePhases->option($record->id)->locked(ReadLock::KeyShare)->resolve()->getOrThrow($unavailable);
+        return PhaseResolver::option($record->id)->locked(ReadLock::KeyShare)->resolve()->getOrThrow($unavailable);
     }
 
     /**

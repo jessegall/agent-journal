@@ -25,18 +25,12 @@ use PhpOption\Option;
 #[Scoped]
 final readonly class TaskAssignmentProvider implements AssignableProvider
 {
-    /**
-     * @param  TaskResolver<Task>  $assignableTasks
-     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
         #[Resolver]
         private TaskResolver $taskResolver,
-
-        #[Lock(ReadLock::KeyShare)]
-        private TaskResolver $assignableTasks,
 
         // ----------[ Dependencies ]----------
 
@@ -50,7 +44,7 @@ final readonly class TaskAssignmentProvider implements AssignableProvider
 
         $unavailable = RecordUnavailable::for($record);
 
-        return $this->assignableTasks->option($record->id)->locked(ReadLock::KeyShare)->resolve()->getOrThrow($unavailable);
+        return TaskResolver::option($record->id)->locked(ReadLock::KeyShare)->resolve()->getOrThrow($unavailable);
     }
 
     /**
