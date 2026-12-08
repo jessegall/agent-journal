@@ -17,6 +17,8 @@ trait SkillRefreshRequestResolverScopes
 {
     public const Closure PENDING = self::scopePending(...);
 
+    public const Closure PENDING_BATCH = self::scopePendingBatch(...);
+
     /**
      * Reads moment (CarbonImmutable) from the handler's input.
      * Give other properties right after the constant, in this order.
@@ -48,6 +50,11 @@ trait SkillRefreshRequestResolverScopes
     public static function scopePending(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->pending());
+    }
+
+    public static function scopePendingBatch(): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query) => $query->pendingBatch());
     }
 
     /**

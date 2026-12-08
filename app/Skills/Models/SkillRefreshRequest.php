@@ -32,6 +32,11 @@ final class SkillRefreshRequest extends JournalModel implements RootModel
     use Linkable;
 
     /**
+     * The most pending requests one refresh publishes.
+     */
+    public const int MOST_REQUESTS = 500;
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -92,6 +97,17 @@ final class SkillRefreshRequest extends JournalModel implements RootModel
     protected function pending(Builder $query): void
     {
         $query->whereNull('published_at')->orderBy('id');
+    }
+
+    /**
+     * The oldest pending requests, as many as one refresh publishes.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function pendingBatch(Builder $query): void
+    {
+        $query->pending()->limit(self::MOST_REQUESTS);
     }
 
     /**

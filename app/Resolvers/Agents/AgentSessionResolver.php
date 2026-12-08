@@ -214,29 +214,6 @@ class AgentSessionResolver extends ModelResolver
     }
 
     /**
-     * Which of the agents run a session.
-     *
-     * @param  list<string>  $ids
-     * @return AgentSessionResolver<list<string>>
-     */
-    public static function runningAgentIds(array $ids): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readRunningAgentIds($query, $ids));
-    }
-
-    /**
-     * @param  JournalBuilder<AgentSession>  $query
-     * @param  list<string>  $ids
-     * @return list<string>
-     */
-    private static function readRunningAgentIds(JournalBuilder $query, array $ids): array
-    {
-        $identities = $query->ofAgents($ids)->running()->oncePerAgent()->limit(count($ids))->get(['agent_id']);
-
-        return array_values($identities->map(fn (AgentSession $session) => $session->agent_id)->all());
-    }
-
-    /**
      * Whether the target's session still runs, read under a lock.
      *
      * @return AgentSessionResolver<bool>

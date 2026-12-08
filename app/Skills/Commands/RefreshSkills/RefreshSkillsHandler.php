@@ -6,8 +6,6 @@ namespace App\Skills\Commands\RefreshSkills;
 
 use App\Bus\AdvisoryLock;
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Support\JournalBuilder;
-use App\Resolvers\Skills\Scopes\ReadyGenerationScope;
 use App\Resolvers\Skills\SkillGenerationResolver;
 use App\Resolvers\Skills\SkillRefreshRequestResolver;
 use App\Resolvers\Skills\StoredSkillsResolver;
@@ -23,23 +21,30 @@ use App\Skills\Models\SkillGeneration;
 use App\Skills\Models\SkillRefreshRequest;
 use App\Skills\Repositories\Support\SkillCatalogue;
 use App\Skills\SkillRegistry;
+use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Container\Container;
+use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 final readonly class RefreshSkillsHandler implements CommandHandler
 {
-    private const int MOST_REQUESTS = 500;
-
+    /**
+     * @param  SkillRefreshRequestResolver<Collection<int, SkillRefreshRequest>>  $requests
+     * @param  SkillGenerationResolver<Option<SkillGeneration>>  $generation
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private SkillRefreshRequestResolver $request,
+        #[Many, Scoped(SkillRefreshRequestResolver::PENDING_BATCH)]
+        private SkillRefreshRequestResolver $requests,
 
-        #[Resolver]
+        #[Optional]
+        #[Scoped(SkillGenerationResolver::IN_STATE, GenerationStatus::Ready, SkillGenerationResolver::NEWEST_FIRST)]
         private SkillGenerationResolver $generation,
 
         // ----------[ Dependencies ]----------
@@ -61,7 +66,7 @@ final readonly class RefreshSkillsHandler implements CommandHandler
 
     private function refresh(): RefreshResult
     {
-        $requests = $this->request->withScope($this->pending(...))->many()->resolve();
+        $requests = $this->requests->resolve();
         $registrationDigest = $this->registry->digest();
 
         try {
@@ -155,7 +160,7 @@ final readonly class RefreshSkillsHandler implements CommandHandler
      */
     private function reusableGeneration(string $catalogueDigest): Option
     {
-        $latest = $this->generation->withScope(new ReadyGenerationScope())->optional()->resolve();
+        $latest = $this->generation->resolve();
 
         return $latest->filter(fn (SkillGeneration $ready) => $ready->catalogue_digest === $catalogueDigest);
     }
@@ -175,13 +180,5 @@ final readonly class RefreshSkillsHandler implements CommandHandler
         }
 
         return $this->readyGeneration($registrationDigest, $catalogueDigest, $entries);
-    }
-
-    /**
-     * @param  JournalBuilder<SkillRefreshRequest>  $query
-     */
-    private function pending(JournalBuilder $query): void
-    {
-        $query->pending()->limit(self::MOST_REQUESTS);
     }
 }

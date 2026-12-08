@@ -24,8 +24,11 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
 use Generator;
+use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
@@ -37,6 +40,8 @@ final readonly class SendMessageHandler implements CommandHandler
 
     /**
      * @param  InboxResolver<Inbox>  $inbox
+     * @param  AgentSessionResolver<Collection<int, AgentSession>>  $sessions
+     * @param  AgentResolver<Option<Agent>>  $agent
      */
     public function __construct(
 
@@ -45,10 +50,10 @@ final readonly class SendMessageHandler implements CommandHandler
         #[Bind, Lock]
         private InboxResolver $inbox,
 
-        #[Resolver]
-        private AgentSessionResolver $session,
+        #[Many, Scoped(AgentSessionResolver::RUNNING_IN_INBOX)]
+        private AgentSessionResolver $sessions,
 
-        #[Resolver]
+        #[Optional, Scoped(AgentResolver::HOLDING_DEFAULT_INBOX)]
         private AgentResolver $agent,
 
         // ----------[ Dependencies ]----------
@@ -113,7 +118,7 @@ final readonly class SendMessageHandler implements CommandHandler
             return;
         }
 
-        $holder = $this->agent->holdingDefaultInbox($inbox->id)->optional()->resolve();
+        $holder = $this->agent->resolve();
         $holder->forAll(fn (Agent $agent) => $this->edges->assertJoinable($agent, $sender));
     }
 
@@ -132,8 +137,7 @@ final readonly class SendMessageHandler implements CommandHandler
     private function attentionRequests(Inbox $inbox, ActorReference $sender, string $messageId): Generator
     {
         $recipients = $inbox->activeActorsOfType(Agent::class);
-        $agentIds = array_column($recipients, 'id');
-        $running = $this->session->runningAgentIds($agentIds)->resolve();
+        $running = $this->sessions->resolve()->pluck('agent_id')->unique()->values()->all();
 
         foreach ($recipients as $agent) {
             if (self::needsAttention($sender, $agent, $running)) {

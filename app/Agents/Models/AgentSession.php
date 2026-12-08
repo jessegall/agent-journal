@@ -704,6 +704,17 @@ final class AgentSession extends JournalModel implements RootModel
     }
 
     /**
+     * The running sessions of the agents that are active members of the inbox.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function runningInInbox(Builder $query, string $inboxId): void
+    {
+        $query->running()->whereHas('agent', static fn (Builder $agent) => $agent->activeMemberOfInbox($inboxId));
+    }
+
+    /**
      * The running sessions whose last turn failed, most recently failed first.
      *
      * @param  Builder<self>  $query

@@ -278,16 +278,6 @@ class AgentResolver extends ModelResolver
     }
 
     /**
-     * The agent whose default inbox this is.
-     *
-     * @return ScopedRecordSelection<Agent>
-     */
-    public static function holdingDefaultInbox(string $inboxId): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->holdingDefaultInbox($inboxId));
-    }
-
-    /**
      * The agents not retired on this id page, oldest first.
      *
      * @return ScopedRecordSelection<Agent>
