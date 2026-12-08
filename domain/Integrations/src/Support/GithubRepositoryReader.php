@@ -6,7 +6,6 @@ namespace Domain\Integrations\Support;
 
 use App\Actors\ActorReference;
 use App\Projects\Data\RepositoryPageData;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Integrations\Contracts\GithubCredentialClient;
 use Domain\Integrations\Data\GithubRepository;
 use Domain\Integrations\Data\GithubRepositoryPage;
@@ -19,7 +18,7 @@ use Domain\Integrations\Exceptions\CredentialUnreadable;
 use Domain\Integrations\Exceptions\GithubTokenRefused;
 use Domain\Integrations\Exceptions\IntegrationNotConnected;
 use Domain\Integrations\Models\IntegrationAccount;
-use Domain\Integrations\Resolvers\IntegrationAccountResolver;
+use Domain\Integrations\Resolvers\ConnectedGithubAccountResolver;
 use Illuminate\Http\Client\Response;
 
 /**
@@ -44,11 +43,6 @@ final readonly class GithubRepositoryReader
     private const int SEARCHED_PAGE_LIMIT = 10;
 
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private IntegrationAccountResolver $account,
 
         // ----------[ Dependencies ]----------
 
@@ -166,7 +160,9 @@ final readonly class GithubRepositoryReader
      */
     public function connectedAccountOf(ActorReference $owner): IntegrationAccount
     {
-        return $this->account->githubFor($owner)->resolveOrThrow(IntegrationNotConnected::of(IntegrationProvider::Github));
+        $missing = IntegrationNotConnected::of(IntegrationProvider::Github);
+
+        return ConnectedGithubAccountResolver::of($owner)->resolve()->getOrThrow($missing);
     }
 
     private function heldOf(ActorReference $owner): HeldCredentialData

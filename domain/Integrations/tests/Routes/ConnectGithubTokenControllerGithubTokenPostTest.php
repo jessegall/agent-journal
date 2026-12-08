@@ -9,7 +9,7 @@ use App\Support\Files\Enums\RootFolder;
 use Domain\Integrations\Commands\ConnectGithubAccount\ConnectGithubAccountCommand;
 use Domain\Integrations\IntegrationsDomain;
 use Domain\Integrations\Models\IntegrationAccount;
-use Domain\Integrations\Resolvers\IntegrationAccountResolver;
+use Domain\Integrations\Resolvers\ConnectedGithubAccountResolver;
 use Domain\Integrations\Support\GithubRepositoryReader;
 use Illuminate\Support\Facades\Http;
 use Tests\Support\DomainBoot;
@@ -59,7 +59,7 @@ final class ConnectGithubTokenControllerGithubTokenPostTest extends GuardedRoute
         $this->actingAs($journal->ownerUser())->post(route('integrations.github-token'), ['token' => self::TOKEN])
             ->assertSessionHasErrors('token');
 
-        $this->assertNull(IntegrationAccountResolver::githubFor($journal->actorCalled('Owner'))->optional()->resolve()->getOrElse(null));
+        $this->assertNull(ConnectedGithubAccountResolver::of($journal->actorCalled('Owner'))->resolve()->getOrElse(null));
     }
 
     protected static function bootedDomains(): array

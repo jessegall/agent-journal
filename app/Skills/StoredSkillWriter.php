@@ -6,7 +6,7 @@ namespace App\Skills;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
-use App\Resolvers\Skills\SkillRequestResolver;
+use App\Resolvers\Skills\ActorSkillRequestResolver;
 use App\Resolvers\Skills\SkillResolver;
 use App\Skills\Contracts\SkillCondition;
 use App\Skills\Data\SkillRevisionResult;
@@ -16,7 +16,6 @@ use App\Skills\Exceptions\SkillRequestReused;
 use App\Skills\Models\Skill;
 use App\Skills\Models\SkillRequest;
 use App\Skills\Models\SkillRevision;
-use App\Support\Resolver\Attributes\Resolver;
 use Closure;
 
 /**
@@ -28,11 +27,6 @@ final readonly class StoredSkillWriter
     public const string EVERYONE = '{"type":"everyone","version":1}';
 
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private SkillRequestResolver $request,
 
         // ----------[ Dependencies ]----------
 
@@ -57,7 +51,7 @@ final readonly class StoredSkillWriter
     public function once(string $requestId, string $inputDigest, Closure $write): SkillRevisionResult
     {
         $author = $this->author();
-        $found = $this->request->forActorRequest($author, $requestId)->optional()->resolve();
+        $found = ActorSkillRequestResolver::of($author, $requestId)->resolve();
 
         if ($found->isDefined()) {
             $repeatedRequest = $found->get();

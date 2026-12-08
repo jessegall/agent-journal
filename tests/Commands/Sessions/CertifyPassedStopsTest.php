@@ -6,7 +6,7 @@ namespace Tests\Commands\Sessions;
 
 use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Sessions\StopCheckResolver;
+use App\Resolvers\Sessions\AnySessionStopCheckResolver;
 use App\Sessions\Commands\CertifyPassedStops\CertifyPassedStopsCommand;
 use App\Sessions\Dtos\StopIdentity;
 use App\Sessions\Enums\StopCheckStatus;
@@ -49,9 +49,9 @@ final class CertifyPassedStopsTest extends TestCase
 
         $this->pass($this->sweep(...));
 
-        $this->assertTrue(StopCheckResolver::forStop($this->stop('stop-passed'))->one()->resolve()->isCertified());
-        $this->assertFalse(StopCheckResolver::forStop($this->stop('stop-failed'))->one()->resolve()->isCertified());
-        $this->assertFalse(StopCheckResolver::forStop($this->stop('stop-pending'))->one()->resolve()->isCertified());
+        $this->assertTrue(AnySessionStopCheckResolver::of($this->stop('stop-passed'))->resolve()->get()->isCertified());
+        $this->assertFalse(AnySessionStopCheckResolver::of($this->stop('stop-failed'))->resolve()->get()->isCertified());
+        $this->assertFalse(AnySessionStopCheckResolver::of($this->stop('stop-pending'))->resolve()->get()->isCertified());
     }
 
     private function sweep(): void
@@ -71,7 +71,7 @@ final class CertifyPassedStopsTest extends TestCase
         $session = $this->journal->sessionCalled('Writer');
         $record = AgentSessionResolver::one($session->id)->resolve();
         StopCheck::create($record, $stopId, $record->frozen_policy->get());
-        $check = StopCheckResolver::forStop($this->stop($stopId))->one()->resolve();
+        $check = AnySessionStopCheckResolver::of($this->stop($stopId))->resolve()->get();
 
         if ($status !== StopCheckStatus::Pending) {
             $check->settle($status, 'submission', '');

@@ -18,8 +18,8 @@ use Domain\Integrations\Commands\ImportGithubRepository\ImportGithubRepositoryCo
 use Domain\Integrations\Http\Support\GithubDeviceLogin;
 use Domain\Integrations\Http\Support\LocalGithubLogin;
 use Domain\Integrations\Models\GithubImport;
+use Domain\Integrations\Resolvers\ConnectedGithubAccountResolver;
 use Domain\Integrations\Resolvers\GithubImportResolver;
-use Domain\Integrations\Resolvers\IntegrationAccountResolver;
 use Domain\Integrations\Resources\GithubImportResource;
 use Spatie\LaravelData\Optional;
 
@@ -34,9 +34,6 @@ final readonly class GithubRepositoryAccountSource implements RepositoryAccountS
 
         #[Resolver]
         private GithubImportResolver $import,
-
-        #[Resolver]
-        private IntegrationAccountResolver $account,
 
         // ----------[ Dependencies ]----------
 
@@ -54,7 +51,7 @@ final readonly class GithubRepositoryAccountSource implements RepositoryAccountS
 
     public function github(ActorReference $owner): RepositoryAccountData
     {
-        $found = $this->account->githubFor($owner)->optional()->resolve();
+        $found = ConnectedGithubAccountResolver::of($owner)->resolve();
         $href = route('integrations.list', absolute: false);
 
         if ($found->isEmpty()) {
@@ -102,7 +99,7 @@ final readonly class GithubRepositoryAccountSource implements RepositoryAccountS
 
     public function githubRepositories(ActorReference $owner, RepositoryPageInput $input): RepositoryPageData
     {
-        if ($this->account->githubFor($owner)->optional()->resolve()->isEmpty()) {
+        if (ConnectedGithubAccountResolver::of($owner)->resolve()->isEmpty()) {
             return RepositoryPageData::none($input->page, $input->words);
         }
 

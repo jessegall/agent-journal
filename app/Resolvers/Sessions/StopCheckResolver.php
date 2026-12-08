@@ -4,16 +4,12 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Sessions;
 
-use App\Models\Support\AgentSessionScope;
-use App\Models\Support\JournalBuilder;
 use App\Resolvers\Sessions\Scopes\StopCheckResolverScopes;
-use App\Sessions\Dtos\StopIdentity;
 use App\Sessions\Models\StopCheck;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -65,17 +61,5 @@ class StopCheckResolver extends ModelResolver
     public static function collection(string ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
-
-    /**
-     * The check of this stop, whichever session's.
-     *
-     * @return ScopedRecordSelection<StopCheck>
-     */
-    public static function forStop(StopIdentity $stop): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->withoutGlobalScope(AgentSessionScope::class)
-            ->ofStop($stop));
     }
 }

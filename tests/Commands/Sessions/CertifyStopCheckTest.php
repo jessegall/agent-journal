@@ -6,7 +6,7 @@ namespace Tests\Commands\Sessions;
 
 use App\Records\Exceptions\RecordUnavailable;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Sessions\StopCheckResolver;
+use App\Resolvers\Sessions\AnySessionStopCheckResolver;
 use App\Sessions\Commands\CertifyStopCheck\CertifyStopCheckCommand;
 use App\Sessions\Dtos\StopIdentity;
 use App\Sessions\Enums\StopCheckStatus;
@@ -39,12 +39,12 @@ final class CertifyStopCheckTest extends TestCase
         $this->passedCheck(self::STOP);
         $this->travelTo(CarbonImmutable::parse('2026-12-05 10:00:00'));
         $this->journal->asOwner($this->certifyCommand(self::STOP));
-        $first = StopCheckResolver::forStop($this->stop(self::STOP))->one()->resolve()->certified_at;
+        $first = AnySessionStopCheckResolver::of($this->stop(self::STOP))->resolve()->get()->certified_at;
 
         $this->travel(5)->minutes();
         $this->journal->asOwner($this->certifyCommand(self::STOP));
 
-        $this->assertEquals($first, StopCheckResolver::forStop($this->stop(self::STOP))->one()->resolve()->certified_at);
+        $this->assertEquals($first, AnySessionStopCheckResolver::of($this->stop(self::STOP))->resolve()->get()->certified_at);
         $this->assertEquals(CarbonImmutable::parse('2026-12-05 10:00:00'), $first);
     }
 
@@ -60,7 +60,7 @@ final class CertifyStopCheckTest extends TestCase
         $session = $this->journal->sessionCalled('Writer');
         $record = AgentSessionResolver::one($session->id)->resolve();
         StopCheck::create($record, $stopId, $record->frozen_policy->get());
-        $check = StopCheckResolver::forStop($this->stop($stopId))->one()->resolve();
+        $check = AnySessionStopCheckResolver::of($this->stop($stopId))->resolve()->get();
         $check->settle(StopCheckStatus::Passed, 'submission', '');
     }
 

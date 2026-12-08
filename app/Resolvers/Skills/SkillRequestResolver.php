@@ -4,15 +4,12 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Skills;
 
-use App\Actors\ActorReference;
-use App\Models\Support\JournalBuilder;
 use App\Resolvers\Skills\Scopes\SkillRequestResolverScopes;
 use App\Skills\Models\SkillRequest;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -64,15 +61,5 @@ class SkillRequestResolver extends ModelResolver
     public static function collection(string ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
-
-    /**
-     * The actor's earlier write under this request id, or null when it sent none.
-     *
-     * @return ScopedRecordSelection<SkillRequest>
-     */
-    public static function forActorRequest(ActorReference $actor, string $requestId): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->byActor($actor)->ofRequest($requestId));
     }
 }
