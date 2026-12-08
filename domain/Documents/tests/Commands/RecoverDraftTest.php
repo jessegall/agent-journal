@@ -11,6 +11,7 @@ use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
 use Domain\Documents\Commands\RecoverDraft\RecoverDraftCommand;
 use Domain\Documents\Data\DraftReference;
 use Domain\Documents\Dtos\DraftTarget;
+use Domain\Documents\Dtos\RetainedDraftAddress;
 use Domain\Documents\Dtos\SectionEdit;
 use Domain\Documents\Exceptions\DraftMissing;
 use Domain\Documents\Models\DocumentDraft;
@@ -40,9 +41,9 @@ final class RecoverDraftTest extends TestCase
 
     public function test_a_kept_draft_opens_again_as_the_documents_draft(): void
     {
-        $retainedId = $this->leaveUnsaveableDraft();
+        $retained = $this->leaveUnsaveableDraft();
 
-        $reference = $this->journal->asOwner(new RecoverDraftCommand($retainedId, 1))->get();
+        $reference = $this->journal->asOwner(new RecoverDraftCommand($retained, 1))->get();
 
         $this->assertInstanceOf(DraftReference::class, $reference);
         $this->assertSame(1, $reference->documentNumber);
@@ -51,8 +52,9 @@ final class RecoverDraftTest extends TestCase
 
     public function test_a_draft_that_was_never_kept_is_missing(): void
     {
-        $this->journal->owner();
-        $unknown = fn () => $this->journal->asOwner(new RecoverDraftCommand(Str::lower((string) Str::ulid()), 1));
+        $retained = $this->leaveUnsaveableDraft();
+        $never = new RetainedDraftAddress($retained->documentId, Str::lower((string) Str::ulid()));
+        $unknown = fn () => $this->journal->asOwner(new RecoverDraftCommand($never, 1));
 
         $this->assertThrows($unknown, DraftMissing::class);
     }
@@ -60,7 +62,7 @@ final class RecoverDraftTest extends TestCase
     /**
      * A subagent edits a document into text that does not save and its session ends, so its draft is kept for recovery.
      */
-    private function leaveUnsaveableDraft(): string
+    private function leaveUnsaveableDraft(): RetainedDraftAddress
     {
         $editor = $this->journal->owner()->signedStart('Document editor', 'writing-subagent');
         $subagent = $this->journal->agentCalled('Document editor');
@@ -73,6 +75,8 @@ final class RecoverDraftTest extends TestCase
         $this->journal->run(new EditDocumentCommand($target, new SectionEdit('1', self::INVALID_TABLE)));
         $this->journal->asOwner(new StopAgentCommand($subagent->id));
 
-        return RetainedDraft::query()->sole()->id;
+        $kept = RetainedDraft::query()->sole();
+
+        return new RetainedDraftAddress($kept->document_id, $kept->id);
     }
 }

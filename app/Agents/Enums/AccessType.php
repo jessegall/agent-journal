@@ -36,6 +36,7 @@ enum AccessType: string
     case ConfigureAgentDispatch = 'configure_agent_dispatch';
     case TakeAssignment = 'take_assignment';
     case AdministerDocuments = 'administer_documents';
+    case RecoverDrafts = 'recover_drafts';
     case ReadMessages = 'read_messages';
     case SendMessages = 'send_messages';
     case MarkMessagesRead = 'mark_messages_read';
@@ -143,6 +144,7 @@ enum AccessType: string
             self::ControlAgentTerminal,
             self::ConfigureAgentDispatch,
             self::AdministerDocuments,
+            self::RecoverDrafts,
             self::MarkMessagesRead,
             self::PinMessages,
             self::ChangeDock,

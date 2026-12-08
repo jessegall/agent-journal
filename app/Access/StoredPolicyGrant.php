@@ -15,6 +15,7 @@ final readonly class StoredPolicyGrant
         'AgentDispatchSettingsPolicy' => 'App\Agents\Policies\AgentPolicy',
         'AssignmentRecipientPolicy' => 'AssignmentPolicy',
         'DocumentAdministrationPolicy' => 'DocumentPolicy',
+        'RetainedDraftPolicy' => 'DocumentPolicy',
         'MessageAdministrationPolicy' => 'App\Inboxes\Policies\InboxPolicy',
         'MessagePolicy' => 'App\Inboxes\Policies\InboxPolicy',
         'MessagePinPolicy' => 'App\Inboxes\Policies\InboxPolicy',
@@ -50,6 +51,10 @@ final readonly class StoredPolicyGrant
         ],
         'DocumentAdministrationPolicy' => [
             AccessType::Edit->value => AccessType::AdministerDocuments->value,
+        ],
+        'RetainedDraftPolicy' => [
+            AccessType::Read->value => AccessType::RecoverDrafts->value,
+            AccessType::Edit->value => AccessType::RecoverDrafts->value,
         ],
         'MessageAdministrationPolicy' => [
             AccessType::Read->value => AccessType::ReadAllMessages->value,

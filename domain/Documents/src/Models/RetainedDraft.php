@@ -15,11 +15,9 @@ use Domain\Documents\Dtos\RetainedDraftView;
 use Domain\Documents\Events\DraftKept;
 use Domain\Documents\Exceptions\RecordImmutable;
 use Domain\Documents\Models\Concerns\HasPublicationText;
-use Domain\Documents\Policies\RetainedDraftPolicy;
 use Domain\Documents\Resources\RetainedDraftResource;
 use Domain\Documents\Support\DraftText;
 use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -45,7 +43,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @mixin \Eloquent
  */
-#[UsePolicy(RetainedDraftPolicy::class)]
 final class RetainedDraft extends JournalModel
 {
     use HasPublicationText;

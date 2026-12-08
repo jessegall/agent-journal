@@ -267,6 +267,16 @@ final class Document extends JournalModel implements
         return Accessor::get(fn () => Option::fromValue($this->draft));
     }
 
+    /**
+     * The draft kept on this document under this id, as recovery reads it; none when the document kept no such draft.
+     *
+     * @return Option<RetainedDraft>
+     */
+    public function retainedDraftOf(string $draftId): Option
+    {
+        return Option::fromValue($this->retainedDrafts()->forRecovery()->find($draftId));
+    }
+
     // ----------[ Relations ]----------
 
     /**

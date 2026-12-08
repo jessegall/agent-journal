@@ -506,6 +506,10 @@
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
+                        "document_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
                         "draft_id": {
                             "maxLength": 26,
                             "type": "string"
@@ -520,6 +524,7 @@
                         }
                     },
                     "required": [
+                        "document_id",
                         "draft_id",
                         "expected_revision",
                         "request_key"
@@ -2256,12 +2261,17 @@
                         "continuation": {
                             "type": "string"
                         },
+                        "document_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
                         "draft_id": {
                             "maxLength": 26,
                             "type": "string"
                         }
                     },
                     "required": [
+                        "document_id",
                         "draft_id"
                     ],
                     "type": "object"
@@ -3949,6 +3959,10 @@
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
+                        "document_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
                         "draft_id": {
                             "maxLength": 26,
                             "type": "string"
@@ -3963,6 +3977,7 @@
                         }
                     },
                     "required": [
+                        "document_id",
                         "draft_id",
                         "expected_revision",
                         "request_key"
@@ -5699,12 +5714,17 @@
                         "continuation": {
                             "type": "string"
                         },
+                        "document_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
                         "draft_id": {
                             "maxLength": 26,
                             "type": "string"
                         }
                     },
                     "required": [
+                        "document_id",
                         "draft_id"
                     ],
                     "type": "object"
@@ -7639,6 +7659,10 @@
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
+                        "document_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
                         "draft_id": {
                             "maxLength": 26,
                             "type": "string"
@@ -7653,6 +7677,7 @@
                         }
                     },
                     "required": [
+                        "document_id",
                         "draft_id",
                         "expected_revision",
                         "request_key"
@@ -9389,12 +9414,17 @@
                         "continuation": {
                             "type": "string"
                         },
+                        "document_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
                         "draft_id": {
                             "maxLength": 26,
                             "type": "string"
                         }
                     },
                     "required": [
+                        "document_id",
                         "draft_id"
                     ],
                     "type": "object"

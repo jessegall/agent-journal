@@ -9,14 +9,15 @@ use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\HandledBy;
 use Domain\Documents\Data\DraftReference;
 use Domain\Documents\DocumentCommand;
-use Domain\Documents\Policies\RetainedDraftPolicy;
+use Domain\Documents\Dtos\RetainedDraftAddress;
+use Domain\Documents\Policies\DocumentPolicy;
 
 /**
  * @extends DocumentCommand<DraftReference>
  */
 #[HandledBy(RecoverDraftHandler::class)]
-#[Authorize(RetainedDraftPolicy::class, AccessType::Edit)]
+#[Authorize(DocumentPolicy::class, AccessType::RecoverDrafts, argument: 'draft')]
 final readonly class RecoverDraftCommand extends DocumentCommand
 {
-    public function __construct(public string $draftId, public int $expectedRevision) {}
+    public function __construct(public RetainedDraftAddress $draft, public int $expectedRevision) {}
 }

@@ -11,6 +11,7 @@ use Domain\Documents\Commands\RecoverDraft\RecoverDraftCommand;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Mcp\Tools\RecoverDraftTool;
 use Domain\Documents\Models\DocumentDraft;
+use Domain\Documents\Dtos\RetainedDraftAddress;
 use Domain\Documents\Models\RetainedDraft;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
@@ -50,8 +51,16 @@ final class RecoverDraftToolTest extends McpToolEntryTestCase
         );
 
         return ToolCall::by($start)
-            ->arguments(['draft_id' => $retained->id, 'expected_revision' => 1, 'request_key' => 'documents-1'])
+            ->arguments([
+                'document_id' => $document->id,
+                'draft_id' => $retained->id,
+                'expected_revision' => 1,
+                'request_key' => 'documents-1',
+            ])
             ->reply(RecoverDraftCommand::class, $opened)
-            ->expects(RecoverDraftCommand::class, ['draftId' => $retained->id, 'expectedRevision' => 1]);
+            ->expects(RecoverDraftCommand::class, [
+                'draft' => new RetainedDraftAddress($document->id, $retained->id),
+                'expectedRevision' => 1,
+            ]);
     }
 }

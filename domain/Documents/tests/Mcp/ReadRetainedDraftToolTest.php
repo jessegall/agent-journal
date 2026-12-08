@@ -60,7 +60,9 @@ final class ReadRetainedDraftToolTest extends McpToolEntryTestCase
         $journal->asOwner(new StopAgentCommand($subagent->id));
         $this->assertTrue($session->refresh()->hasEnded());
 
-        return ToolCall::by('Lead writer')->arguments(['draft_id' => RetainedDraft::query()->sole()->id]);
+        $kept = RetainedDraft::query()->sole();
+
+        return ToolCall::by('Lead writer')->arguments(['document_id' => $kept->document_id, 'draft_id' => $kept->id]);
     }
 
     public function test_an_unrelated_agent_cannot_read_the_retained_draft(): void

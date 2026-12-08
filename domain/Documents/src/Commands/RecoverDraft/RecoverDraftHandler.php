@@ -6,16 +6,16 @@ namespace Domain\Documents\Commands\RecoverDraft;
 
 use App\Bus\Concerns\InteractsWithBus;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Attributes\Lock;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Commands\WriteDraftText\WriteDraftTextCommand;
 use Domain\Documents\Data\DraftReference;
 use Domain\Documents\Dtos\DraftTarget;
 use Domain\Documents\Exceptions\DraftHeld;
-use Domain\Documents\Models\RetainedDraft;
+use Domain\Documents\Exceptions\DraftMissing;
+use Domain\Documents\Models\Document;
 use Domain\Documents\Resolvers\DocumentResolver;
-use Domain\Documents\Resolvers\RetainedDraftResolver;
 use Generator;
 
 /**
@@ -26,14 +26,14 @@ final readonly class RecoverDraftHandler extends DocumentCommandHandler
     use InteractsWithBus;
 
     /**
-     * @param  RetainedDraftResolver<RetainedDraft>  $draft
+     * @param  DocumentResolver<Document>  $document
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Scoped(RetainedDraftResolver::FOR_RECOVERY)]
-        private RetainedDraftResolver $draft,
+        #[Bind('draft.documentId'), Lock]
+        private DocumentResolver $document,
 
     ) {}
 
@@ -42,8 +42,10 @@ final readonly class RecoverDraftHandler extends DocumentCommandHandler
      */
     public function handle(RecoverDraftCommand $command): Generator
     {
-        $draft = $this->draft->resolve();
-        $document = DocumentResolver::one($draft->document_id)->locked()->resolve();
+        $document = $this->document->resolve();
+
+        $missing = DraftMissing::unavailable();
+        $draft = $document->retainedDraftOf($command->draft->draftId)->getOrThrow($missing);
 
         $open = $document->open_draft;
 

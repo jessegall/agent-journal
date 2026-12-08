@@ -7,6 +7,7 @@ namespace Domain\Documents\Mcp\Tools;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Support\ToolArgumentSet;
 use Domain\Documents\Commands\RecoverDraft\RecoverDraftCommand;
+use Domain\Documents\Dtos\RetainedDraftAddress;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -23,6 +24,7 @@ final class RecoverDraftTool extends DraftWriteTool
     protected function writeSchema(JsonSchema $schema): array
     {
         return [
+            'document_id' => $this->recordIdArgument($schema),
             'draft_id' => $this->recordIdArgument($schema),
             'expected_revision' => $schema->integer()->min(1)->required(),
         ];
@@ -30,6 +32,8 @@ final class RecoverDraftTool extends DraftWriteTool
 
     protected function command(ToolArgumentSet $arguments): RecoverDraftCommand
     {
-        return new RecoverDraftCommand($arguments->ulid('draft_id'), $arguments->positiveInteger('expected_revision'));
+        $draft = new RetainedDraftAddress($arguments->ulid('document_id'), $arguments->ulid('draft_id'));
+
+        return new RecoverDraftCommand($draft, $arguments->positiveInteger('expected_revision'));
     }
 }
