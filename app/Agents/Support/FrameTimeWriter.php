@@ -45,7 +45,7 @@ final readonly class FrameTimeWriter
         $uniqueStackIds = array_unique($allStackIds);
         $stackIds = array_values($uniqueStackIds);
 
-        $resolved = AgentStackRecordResolver::collection($stackIds)->resolve();
+        $resolved = AgentStackRecordResolver::collection($stackIds)->acrossEveryAgent()->resolve();
         $stacks = EloquentCollection::make($resolved->all());
         $stacks->load('measurementLog');
 

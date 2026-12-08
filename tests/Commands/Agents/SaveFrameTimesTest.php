@@ -9,7 +9,7 @@ use App\Agents\Commands\SaveFrameTimes\SaveFrameTimesCommand;
 use App\Agents\Dtos\FrameSettlement;
 use App\Agents\Models\AgentStackRecord;
 use App\Bus\Contracts\CommandBus;
-use App\Drivers\Hooks\Hook\HookHistoryRetention;
+use App\Records\Commands\PruneModels\PruneModelsCommand;
 use App\States\Data\StackTarget;
 use App\States\Engine\Engine\EngineAccess;
 use App\States\Engine\Exceptions\EngineAccessRefused;
@@ -105,7 +105,7 @@ final class SaveFrameTimesTest extends TestCase
         $this->settleUnderTiming(CarbonImmutable::parse('2026-11-18 12:00:00'));
         $this->stack->closeAt(CarbonImmutable::now()->subYears(5));
 
-        $this->app->make(HookHistoryRetention::class)->prune();
+        $this->journal->asSystem(new PruneModelsCommand());
 
         $this->assertSame([], $this->settledAt(['frame-1', 'frame-2', 'frame-3']));
     }

@@ -39,7 +39,7 @@ use App\Bus\RefusalMapper;
 use App\Bus\RequestKey;
 use App\Bus\TransactionObserver;
 use App\Bus\TrustedChildren;
-use App\Console\Commands\PruneReceiptsCommand;
+use App\Console\Commands\ExpireReceiptsCommand;
 use App\CoreCommandCatalogue;
 use App\Records\Commands\PruneModels\PruneModelsCommand;
 use App\Support\ActiveEventUnitRegistry;
@@ -81,7 +81,7 @@ final class CommandBusServiceProvider extends ServiceProvider
     public function boot(DatabaseManager $databases, Dispatcher $events): void
     {
         $this->callAfterResolving(Schedule::class, $this->scheduleFactDeliveries(...));
-        $this->commands([PruneReceiptsCommand::class]);
+        $this->commands([ExpireReceiptsCommand::class]);
         self::refuseExplicitTransactionsOn($databases->connection());
 
         $events->listen(

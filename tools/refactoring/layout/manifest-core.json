@@ -6474,8 +6474,8 @@
         "blob": "f299c1513e21d823d04973f3a157ffd12f9a69eb",
         "old_path": "app/Bus/Console/PruneReceiptsCommand.php",
         "old_class": "App\\Bus\\Console\\PruneReceiptsCommand",
-        "final_path": "app/Console/Commands/PruneReceiptsCommand.php",
-        "final_class": "App\\Console\\Commands\\PruneReceiptsCommand",
+        "final_path": "app/Console/Commands/ExpireReceiptsCommand.php",
+        "final_class": "App\\Console\\Commands\\ExpireReceiptsCommand",
         "status": "move",
         "kind": "class",
         "generator": {

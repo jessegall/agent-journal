@@ -12,6 +12,7 @@ use App\Bus\Middleware\RecordReceipt;
 use App\Bus\RequestKey;
 use App\Http\Middleware\Web\ReadIdempotencyKey;
 use App\Mcp\Support\OperationResolver;
+use App\Records\Commands\PruneModels\PruneModelsCommand;
 use App\Records\Models\AssignmentRecord;
 use App\Shell\Enums\ReceiptStatus;
 use App\Shell\Exceptions\RequestKeyExpired;
@@ -232,6 +233,7 @@ final class RecordReceiptTest extends TestCase
         $receipt = ShellReceipt::query()->sole();
         $this->assertSame(ReceiptStatus::Expired, $receipt->status);
         $this->assertNull($receipt->result);
+        $this->app->make(RequestKey::class)->set(self::KEY_OWNERRECEIPT);
         $this->assertThrows(fn () => $bus->run(new KeepNoteCommand('kept')), RequestKeyExpired::class);
 
         $this->travel(334)->days();
@@ -289,7 +291,8 @@ final class RecordReceiptTest extends TestCase
 
     private function prune(): void
     {
-        $this->assertSame(0, $this->app->make(Kernel::class)->call('bus:prune-receipts'));
+        $this->assertSame(0, $this->app->make(Kernel::class)->call('bus:expire-receipts'));
+        $this->journal->asSystem(new PruneModelsCommand());
     }
 
     /**

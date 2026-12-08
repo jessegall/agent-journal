@@ -9,6 +9,8 @@ use App\Http\Models\RequestLogEntry;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
 use App\Projects\Models\ProjectExportAttempt;
 use App\Records\Commands\PruneModels\PruneModelsCommand;
+use App\Shell\Models\ShellReceipt;
+use App\Support\ReceiptRetention;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -35,6 +37,18 @@ final class PruneModelsTest extends TestCase
 
         $this->assertSame([$liveId], ProjectExportAttempt::query()->acrossActors()->pluck('id')->all());
         $this->assertNotSame($expiredId, $liveId);
+    }
+
+    public function test_a_receipt_past_its_refusal_window_goes(): void
+    {
+        $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand('digest-1', null));
+        $receiptIds = ShellReceipt::query()->withoutGlobalScopes()->pluck('id')->all();
+        $this->travel(ReceiptRetention::STANDARD_DAYS + 1)->days();
+
+        $this->journal->asSystem(new PruneModelsCommand());
+
+        $this->assertNotSame([], $receiptIds);
+        $this->assertFalse(ShellReceipt::query()->withoutGlobalScopes()->whereKey($receiptIds)->exists());
     }
 
     public function test_pruning_with_nothing_due_keeps_every_record(): void

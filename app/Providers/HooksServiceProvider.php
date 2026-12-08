@@ -18,12 +18,11 @@ use App\Agents\States\Delivery\StateDeliveryFactStaging;
 use App\Agents\States\Delivery\StateEventDispatcher;
 use App\Bus\Contracts\Events\FactStaging;
 use App\Bus\Contracts\StatePushOwner;
-use App\Console\Commands\PruneHookHistoryCommand;
 use App\Drivers\Contracts\DriverAdapterRegistry as DriverAdapterRegistryContract;
 use App\Drivers\Hooks\ContextBudget;
 use App\Drivers\Hooks\DriverAdapterRegistry;
+use App\Drivers\Hooks\Exceptions\RetentionTooShort;
 use App\Drivers\Hooks\Hook\HookRetryWindow;
-use App\Drivers\Hooks\Hook\RetentionPeriod;
 use App\Drivers\Models\HookCall;
 use App\Models\Support\AgentSessionScope;
 use App\Processes\Contracts\StopPlanner;
@@ -65,7 +64,6 @@ use App\States\StateTypeCatalogue;
 use App\States\UserStack;
 use App\Support\Reflection\Reflector;
 use App\Support\StackOperationDeadline;
-use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -100,12 +98,7 @@ final class HooksServiceProvider extends ServiceProvider
         $actors->registerStackSessions(Agent::class, ActorStackSessionProvider::class);
         $this->loadCoreRoutes('hooks/hooks.php');
 
-        $this->commands([PruneHookHistoryCommand::class]);
-
-        $this->callAfterResolving(
-            Schedule::class,
-            fn (Schedule $schedule) => $schedule->command('hooks:prune')->daily(),
-        );
+        $this->assertCallsOutlastRetries();
 
         $scope = new AgentSessionScope(
             static fn () => Container::getInstance()->make(ActorVisibility::class),
@@ -159,12 +152,24 @@ final class HooksServiceProvider extends ServiceProvider
         return Reflector::of($entry)->name();
     }
 
-    private function retentionPeriods(): RetentionPeriod
+    /**
+     * Refuses a hook call retention that a retry could outlive: a pruned call must be too old to be retried as new.
+     *
+     * @throws RetentionTooShort
+     */
+    private function assertCallsOutlastRetries(): void
     {
         $hookCallDays = $this->app->make('config')->integer('journal.hooks.hook_call_days');
-        $closedStackDays = $this->app->make('config')->integer('journal.hooks.closed_stack_days');
+        $retrySeconds = $this->app->make('config')->integer('journal.hooks.retry_seconds');
 
-        return new RetentionPeriod($hookCallDays, $closedStackDays);
+        if (self::expiresWithinRetries($hookCallDays, $retrySeconds)) {
+            throw RetentionTooShort::forDays($hookCallDays, $retrySeconds);
+        }
+    }
+
+    private static function expiresWithinRetries(int $hookCallDays, int $retrySeconds): bool
+    {
+        return $hookCallDays * 86400 <= $retrySeconds;
     }
 
     private static function entryName(mixed $entry): string
@@ -231,7 +236,6 @@ final class HooksServiceProvider extends ServiceProvider
 
     private function bindHookBudgets(): void
     {
-        $this->app->singleton(RetentionPeriod::class, $this->retentionPeriods(...));
         $this->app->scoped(FrameFactoryContract::class, FrameFactory::class);
 
         $this->app->singleton(

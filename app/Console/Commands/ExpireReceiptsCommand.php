@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Shell\Models\ShellReceipt;
 use App\Support\ReceiptExpiry;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
@@ -15,18 +14,16 @@ use Symfony\Component\Console\Attribute\AsCommand;
  * command line. An expired receipt keeps only its key, so the key stays refused until it is deleted.
  */
 #[AsCommand(
-    name: 'bus:prune-receipts',
-    description: 'Expire command receipts past their retention and remove those past their tombstone',
+    name: 'bus:expire-receipts',
+    description: 'Expire command receipts past their retention; PruneModels removes those past their tombstone',
 )]
-final class PruneReceiptsCommand extends Command
+final class ExpireReceiptsCommand extends Command
 {
     public function handle(ReceiptExpiry $receipts): int
     {
-        $now = CarbonImmutable::now();
-        $pruned = ShellReceipt::query()->pastRefusalWindow($now)->delete();
-        $expired = $receipts->expirePastRetention($now);
+        $expired = $receipts->expirePastRetention(CarbonImmutable::now());
 
-        $this->info("Expired {$expired} and removed {$pruned} command receipts.");
+        $this->info("Expired {$expired} command receipts.");
 
         return self::SUCCESS;
     }

@@ -7,6 +7,7 @@ namespace App\Shell\Models;
 use App\Bus\CommandName;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
+use App\Models\Support\Contracts\Prunable;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Processes\Data\RecoveryCall;
@@ -31,6 +32,7 @@ use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\MassPrunable;
 
 /**
  * @property string $id
@@ -56,9 +58,10 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class ShellReceipt extends JournalModel implements RootModel
+final class ShellReceipt extends JournalModel implements Prunable, RootModel
 {
     use Linkable;
+    use MassPrunable;
 
     /**
      * The major version of the agent contract the keys belong to; a new major starts a new key space.
@@ -405,5 +408,15 @@ final class ShellReceipt extends JournalModel implements RootModel
         }
 
         return RefusalCode::from($this->refusal_code);
+    }
+
+    /**
+     * The refused receipts past their refusal window; a key refused for good keeps its receipt.
+     *
+     * @return Builder<self>
+     */
+    public function prunable(): Builder
+    {
+        return self::query()->pastRefusalWindow(CarbonImmutable::now());
     }
 }

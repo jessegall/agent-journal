@@ -10,7 +10,6 @@ use App\Resolvers\Agents\Concerns\AgentStackRecordResolverIdeSupport;
 use App\Resolvers\Agents\Scopes\AgentStackRecordResolverScopes;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
-use PhpOption\Option;
 
 /**
  * The AgentStackRecord records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -25,7 +24,14 @@ class AgentStackRecordResolver extends ModelResolver
     use AgentStackRecordResolverIdeSupport;
     use AgentStackRecordResolverScopes;
 
-    /** @return Option<AgentStackRecord> */
+    /**
+     * The stacks of every agent and session, for the engine, which works on all of them.
+     */
+    public function acrossEveryAgent(): static
+    {
+        return $this->within(self::scopeAcrossEveryAgent());
+    }
+
     /**
      * The open stacks that tick, from this stack on, oldest first, at most this many.
      *

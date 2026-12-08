@@ -15,7 +15,7 @@ use Carbon\CarbonImmutable;
  */
 final readonly class ReceiptRetention
 {
-    private const int STANDARD_DAYS = 30;
+    public const int STANDARD_DAYS = 30;
 
     private function __construct(public int $retentionDays, public int|null $refusalDays = null) {}
 

@@ -13,6 +13,7 @@ use App\Drivers\Support\Storage\RecordedReplyCast;
 use App\Drivers\Support\Storage\RecordedStepsCast;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\AgentSessionScope;
+use App\Models\Support\Contracts\Prunable;
 use App\Models\Support\JournalModel;
 use App\Records\RecordMetadata;
 use App\States\Data\StackTarget;
@@ -20,6 +21,7 @@ use App\Support\Inputs\Data\HookIdentity;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\MassPrunable;
 
 /**
  * @property string $id
@@ -35,9 +37,10 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class HookCall extends JournalModel
+final class HookCall extends JournalModel implements Prunable
 {
     use Linkable;
+    use MassPrunable;
 
     /**
      * @return array<string, string>
@@ -162,5 +165,18 @@ final class HookCall extends JournalModel
         $query->acrossEveryAgent()
             ->where('agent_id', $target->agentId)
             ->where('session_id', $target->sessionId);
+    }
+
+    /**
+     * The calls past the days the journal keeps them, which no held stack still needs.
+     *
+     * @return Builder<self>
+     */
+    public function prunable(): Builder
+    {
+        $days = (int) config('journal.hooks.hook_call_days');
+        $cutoff = CarbonImmutable::now()->subDays($days);
+
+        return self::query()->prunableBefore($cutoff);
     }
 }

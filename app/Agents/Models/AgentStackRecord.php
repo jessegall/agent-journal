@@ -18,6 +18,7 @@ use App\Drivers\Models\HookCall;
 use App\Mcp\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\AgentSessionScope;
+use App\Models\Support\Contracts\Prunable;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalBuilder;
 use App\Models\Support\JournalModel;
@@ -32,6 +33,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use PhpOption\Option;
@@ -57,10 +59,11 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
-final class AgentStackRecord extends JournalModel implements RootModel
+final class AgentStackRecord extends JournalModel implements Prunable, RootModel
 {
     use AgentStackRecordRelationApi;
     use Linkable;
+    use MassPrunable;
     use OrdersById;
 
     protected $table = 'agent_stacks';
@@ -428,5 +431,18 @@ final class AgentStackRecord extends JournalModel implements RootModel
     public function hookCalls(): HasMany
     {
         return $this->hasMany(HookCall::class, 'session_id', 'session_id');
+    }
+
+    /**
+     * The closed stacks past the days the journal keeps them, held by no turn.
+     *
+     * @return Builder<self>
+     */
+    public function prunable(): Builder
+    {
+        $days = (int) config('journal.hooks.closed_stack_days');
+        $cutoff = CarbonImmutable::now()->subDays($days);
+
+        return self::query()->prunableBefore($cutoff);
     }
 }
