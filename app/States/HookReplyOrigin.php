@@ -13,6 +13,7 @@ use App\Bus\Results\ResultFrame;
 use App\Bus\Results\ResultWork;
 use App\States\Behaviors\Behaviour;
 use App\States\Contracts\Events\Event;
+use App\States\Contracts\HookReplyCommand;
 use App\States\Data\StackTarget;
 use App\States\Decisions\ContextLine;
 use App\States\Decisions\MessageLine;
@@ -50,6 +51,7 @@ final class HookReplyOrigin implements ResultOrigin
         private readonly StateParticipant $receiver,
         private readonly string $hook,
         private readonly StackTarget $target,
+        private readonly Closure $declareChild,
     ) {}
 
     public function method(): string
@@ -65,11 +67,25 @@ final class HookReplyOrigin implements ResultOrigin
     }
 
     /**
-     * A hook's command is kept for the walk's answer and replies nothing.
+     * A hook's command is kept for the walk's answer and replies nothing; a command the reply depends on runs now.
      */
     public function child(Command $command): ChildOperation
     {
+        if ($this->isNeededForReply($command)) {
+            return ($this->declareChild)($this->method(), $command);
+        }
+
         return new KeptChild(fn (): null => $this->keepEffect($command));
+    }
+
+    /**
+     * @param  Command<mixed>  $command
+     *
+     * @phpstan-assert-if-true HookReplyCommand $command
+     */
+    private function isNeededForReply(Command $command): bool
+    {
+        return $command instanceof HookReplyCommand;
     }
 
     public function assertEffectAllowed(Event|AgentState $effect): void
@@ -135,6 +151,8 @@ final class HookReplyOrigin implements ResultOrigin
      * or the parts it yielded, one decision among them. Several parts are only ever yielded: an array or another
      * iterable that is no generator is refused.
      *
+     * @param  Closure(string, Command<mixed>): ChildOperation  $declareChild  declares a child the reply needs now
+     *
      * @throws HookReplyRefused
      * @throws HandlerResultRefused when it answered an array, another iterable or a part no hook gives
      */
@@ -143,12 +161,13 @@ final class HookReplyOrigin implements ResultOrigin
         StateParticipant $receiver,
         string $hook,
         StackTarget $target,
+        Closure $declareChild,
     ): self {
         if (self::isImmediateIterable($returned)) {
             throw HookReplyRefused::notAnReply($receiver::class, $hook, $returned);
         }
 
-        $origin = new self($receiver, $hook, $target);
+        $origin = new self($receiver, $hook, $target, $declareChild);
 
         HandlerResult::drive(new ResultFrame($origin, ResultWork::keptByOrigin()), $returned);
 

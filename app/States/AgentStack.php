@@ -7,6 +7,7 @@ namespace App\States;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Contracts\HookInput;
 use App\Agents\Dtos\AgentText;
+use App\Bus\Contracts\ChildOperation;
 use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\Contracts\HookResponder;
 use App\Drivers\Hooks\Enums\ReplyType;
@@ -31,6 +32,7 @@ use App\States\Exceptions\MissingBottomState;
 use App\States\Exceptions\StackTooDeep;
 use App\States\Frames\Frame;
 use App\Support\Storage\FrameRecordList;
+use Closure;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -57,10 +59,13 @@ final readonly class AgentStack implements HookResponder
 
     /**
      * Asks live frames from the top down until a frame's decision stops the walk.
+     *
+     * @param  Closure(string, Command<mixed>): ChildOperation  $declareChild  declares a child a reply needs now
      */
     public function reply(
         HookInput $input,
         AgentTextRenderer $texts,
+        Closure $declareChild,
         NativeHookObservation|null $observation = null,
     ): HookReply {
         $bottom = $this->frames[0] ?? null;
@@ -71,7 +76,7 @@ final readonly class AgentStack implements HookResponder
 
         $selected = $this->selector->forHook($this, $input);
 
-        return $this->replyFrom($selected, $input, $texts, $observation);
+        return $this->replyFrom($selected, $input, $texts, $declareChild, $observation);
     }
 
     /**
@@ -381,11 +386,15 @@ final readonly class AgentStack implements HookResponder
         return new FrameRecordList(array_map(fn (Frame $frame) => $frame->record(), $this->frames));
     }
 
-    /** @param iterable<list<SelectedStateMethod>> $selected */
+    /**
+     * @param  iterable<list<SelectedStateMethod>>  $selected
+     * @param  Closure(string, Command<mixed>): ChildOperation  $declareChild
+     */
     private function replyFrom(
         iterable $selected,
         HookInput $input,
         AgentTextRenderer $texts,
+        Closure $declareChild,
         NativeHookObservation|null $observation = null,
     ): HookReply {
         $before = $this->snapshot();
@@ -410,6 +419,7 @@ final readonly class AgentStack implements HookResponder
                     $handler->receiver,
                     $input->methodName(),
                     $this->target,
+                    $declareChild,
                 );
 
                 $decision = $replied->decision()->getOrCall(StateReplyDecision::delegate(...));

@@ -7,6 +7,7 @@ namespace App\Drivers\Hooks\Pipes\Answer;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Inputs\ShellCommandRequested;
 use App\Bus\Contracts\Pipe;
+use App\Bus\Results\ChildCommandDeclaration;
 use App\Drivers\Hooks\CallStages\RestoredCall;
 use App\Drivers\Hooks\CallStages\WalkedCall;
 use App\Drivers\Hooks\ContextBudget;
@@ -22,6 +23,7 @@ final readonly class WalkStack implements Pipe
         private HookRewrite $rewrite,
         private AgentTextRenderer $texts,
         private ContextBudget $budget,
+        private ChildCommandDeclaration $children,
     ) {}
 
     public function handle(RestoredCall $restored): WalkedCall
@@ -37,7 +39,9 @@ final readonly class WalkStack implements Pipe
         $observation = $restored->call->observation;
 
         if (! $this->isShellCommandRequested($input)) {
-            return $capabilities->finalReply($stack->reply($input, $this->texts, $observation), $stack);
+            $reply = $stack->reply($input, $this->texts, $this->children->declare(...), $observation);
+
+            return $capabilities->finalReply($reply, $stack);
         }
 
         return $capabilities->finalReply($this->rewrite->reply($stack, $input, $observation), $stack);

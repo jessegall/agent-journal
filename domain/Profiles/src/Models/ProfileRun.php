@@ -139,13 +139,13 @@ final class ProfileRun extends JournalModel implements RootModel
     // ----------[ Predicates ]----------
 
     /**
-     * Whether the actor's last run on this work before this one ended held, so the owner was told already.
+     * The run before this one when the workspace has not changed since it; none after a change or before any run.
+     *
+     * @return Option<self>
      */
-    public function followsHeldRun(): bool
+    public function unchangedPrevious(): Option
     {
-        return $this->previous()
-            ->filter(fn (self $previous) => $previous->status === ProfileRunStatus::Held)
-            ->isDefined();
+        return $this->previous()->filter(fn (self $previous) => $previous->generation === $this->generation);
     }
 
     /**

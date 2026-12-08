@@ -43,7 +43,9 @@ use App\States\StartPayloads\StopHoldStart;
 use App\States\StopHoldState;
 use App\Support\Inputs\Data\HookIdentity;
 use Generator;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * The bottom of every stack, the session's frozen profile: it grants tool calls and file changes by the profile's
@@ -130,7 +132,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
         }
 
         $policy = $frozen->get();
-        $preparation = $this->prepare($input->hook, $policy);
+        $preparation = yield from $this->prepare($input->hook, $policy);
 
         if ($preparation->status === StopPreparationStatus::FinalChecks) {
             foreach ($this->finalChecks($input->hook, $policy) as $reply) {
@@ -209,18 +211,42 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
     }
 
     /**
-     * Prepares the stop by the session's profile revision; a session started without a profile needs none.
+     * Prepares the stop by the session's profile revision: its command runs inside the hook, and how it came out is
+     * read from what the command answered; a stop that needs no preparation goes straight to its final checks.
+     *
+     * @return Generator<int, Command<mixed>, mixed, StopPreparation>
      */
-    private function prepare(HookIdentity $stop, StartPolicy $policy): StopPreparation
+    private function prepare(HookIdentity $stop, StartPolicy $policy): Generator
+    {
+        $request = $this->stopRequestOf($stop, $policy);
+        $command = $request->flatMap($this->stopPlanner->preparationCommand(...));
+
+        if ($command->isEmpty()) {
+            return $this->stopPlanner->preparationOf(None::create());
+        }
+
+        $prepared = yield $command->get();
+
+        return $this->stopPlanner->preparationOf($prepared);
+    }
+
+    /**
+     * What preparing the stop by the session's profile revision asks; none for a session started without a profile,
+     * whose stop needs no preparation.
+     *
+     * @return Option<StopPreparationRequest>
+     */
+    private function stopRequestOf(HookIdentity $stop, StartPolicy $policy): Option
     {
         if ($policy->hasNoFrozenRevision()) {
-            return StopPreparation::finalChecks();
+            return None::create();
         }
 
         $work = WorkReference::free(self::OWNED_WORK);
+        $actor = new StackTarget($this->agentId, $this->sessionId)->actorReference();
 
-        return $this->stopPlanner->prepare(new StopPreparationRequest(
-            new StackTarget($this->agentId, $this->sessionId)->actorReference(),
+        return Some::create(new StopPreparationRequest(
+            $actor,
             $work,
             $policy->profileKey,
             $policy->startRevision,

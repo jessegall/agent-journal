@@ -8,6 +8,8 @@ use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Contracts\HookInput;
 use App\Agents\Inputs\PromptSubmitted;
 use App\Agents\Inputs\ShellCommandRequested;
+use App\Bus\Contracts\ChildOperation;
+use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\Drivers\Inputs\Dtos\PromptDetail;
 use App\Processes\Dtos\ShellCommand;
@@ -23,6 +25,7 @@ use App\States\Decisions\StateReplyDecision;
 use App\States\Exceptions\InvalidHookReply;
 use App\States\Frames\Frame;
 use App\States\HookReply;
+use App\States\KeptChild;
 use App\Support\Inputs\Data\HookIdentity;
 use Carbon\CarbonImmutable;
 use Generator;
@@ -91,7 +94,7 @@ final class FrameHookReceiversTest extends TestCase
         $bottom = $this->state(StateReplyDecision::deny('bottom'), StateReplyDecision::delegate());
         $frames = [new Frame('root', 'root', $bottom, $enteredAt, isBottom: true)];
 
-        foreach ($states as $index => $state) {
+        foreach (array_values($states) as $index => $state) {
             $number = $index + 1;
             $frames[] = new Frame("work-{$number}", 'work', $state, $enteredAt);
         }
@@ -102,7 +105,7 @@ final class FrameHookReceiversTest extends TestCase
         $texts = $this->createStub(AgentTextRenderer::class);
         $texts->method('render')->willReturn(self::SIBLING_LINE);
 
-        return $stack->reply($input, $texts);
+        return $stack->reply($input, $texts, self::keptChild(...));
     }
 
     private function shellHook(): ShellCommandRequested
@@ -150,5 +153,15 @@ final class FrameHookReceiversTest extends TestCase
                 return $this->state;
             }
         };
+    }
+
+    /**
+     * The states these tests drive yield no command their reply needs, so a declared child only keeps its command.
+     *
+     * @param  Command<mixed>  $command
+     */
+    private static function keptChild(string $origin, Command $command): ChildOperation
+    {
+        return new KeptChild(static fn (): null => null);
     }
 }

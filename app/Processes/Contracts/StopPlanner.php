@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace App\Processes\Contracts;
 
+use App\Bus\Command;
 use App\Processes\Dtos\StopPreparation;
 use App\Processes\Dtos\StopPreparationRequest;
+use App\States\Contracts\HookReplyCommand;
+use App\Support\Data\RecordIdentity;
+use PhpOption\Option;
 
 /**
  * Prepares a stop before its final checks run, such as by the profile's STOP script.
@@ -13,7 +17,18 @@ use App\Processes\Dtos\StopPreparationRequest;
 interface StopPlanner
 {
     /**
-     * What must happen before a stop as the request asks, such as saving the agent's work.
+     * The command that prepares the stop as the request asks, run inside the stop hook; none when the stop needs no
+     * preparation.
+     *
+     * @return Option<HookReplyCommand&Command<mixed>>
      */
-    public function prepare(StopPreparationRequest $request): StopPreparation;
+    public function preparationCommand(StopPreparationRequest $request): Option;
+
+    /**
+     * How preparing the stop came out, from the record its command answered with; straight to the final checks
+     * when no command ran.
+     *
+     * @param  Option<RecordIdentity>  $prepared
+     */
+    public function preparationOf(Option $prepared): StopPreparation;
 }

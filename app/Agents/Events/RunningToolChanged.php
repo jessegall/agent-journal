@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Agents\Events;
 
+use App\Actors\ActorReference;
+
 /**
  * The tool call an agent's activity line names changed: a new call started, the running one finished, or a new turn
  * cleared it. It is published after the hook commits and causes no page read.

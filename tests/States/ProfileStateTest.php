@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\States;
 
+use App\Agents\Dtos\AgentText;
 use App\Drivers\Hooks\Enums\ReplyType;
+use App\Sessions\Data\ProfileBase;
 use App\Sessions\States\ProfileState;
 use App\Sessions\Support\StartProfileKey;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
+use Tests\Fixtures\Profiles\TestProposal;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsState;
@@ -18,7 +21,8 @@ use Tests\TestCase;
 
 /**
  * The profile state at the bottom of the stack passes a file change its frozen profile grants, refuses one it does not
- * with the reason, and once the session's revision is retired refuses every tool.
+ * with the reason, once the session's revision is retired refuses every tool, and prepares a stop by the profile's STOP
+ * script inside the hook, replying from the run it left.
  */
 #[TestsState(ProfileState::class)]
 final class ProfileStateTest extends TestCase
@@ -28,7 +32,11 @@ final class ProfileStateTest extends TestCase
     /**
      * Facts reach a stack once its change commits, so these tests commit and empty what they wrote.
      */
-    private const array TABLES = ['agent_stacks', 'shell_receipts'];
+    protected const array TABLES = [
+        'agent_stacks', 'shell_receipts', 'profile_revisions', 'profile_drafts', 'profile_draft_revisions', 'profile_runs',
+    ];
+
+    private const string STOP_SCRIPT = "ON STOP\nYIELD \"Check again.\"\nEND";
 
     protected static function bootedDomains(): array
     {
@@ -63,11 +71,22 @@ final class ProfileStateTest extends TestCase
                 ->refuses('was retired')));
     }
 
-    private function profileState(): ProfileState
+    public function test_a_stop_runs_the_stop_script_inside_the_hook_and_replies_from_its_run(): void
+    {
+        $proposal = TestProposal::of(TestProposal::profile('scripted-writer', ProfileBase::agent()));
+        $this->journal->actAs('Owner')->savedProfileScript(StartProfileKey::fromString('scripted-writer'), self::STOP_SCRIPT);
+        $this->journal->activatedSavedProfile($proposal, 'scripted-writer=1');
+        $this->journal->idleAgent('Scribe', 'scripted-writer')->startSession('Scribe', 'Scribe');
+
+        $this->journal->stateOn('Scribe', $this->profileState('Scribe'), fn (StateHandle $profile) => $profile
+            ->stop(fn (StateAssert $state) => $state->notifies(AgentText::of('core.stop.script_waits'))));
+    }
+
+    private function profileState(string $agent = 'Writer'): ProfileState
     {
         return $this->app->make(StateBuilder::class)->makeAs(
             ProfileState::class,
-            new SessionStart($this->journal->sessionCalled('Writer')->target),
+            new SessionStart($this->journal->sessionCalled($agent)->target),
         );
     }
 }

@@ -6,6 +6,7 @@ namespace App\States;
 
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Inputs\ShellCommandRequested;
+use App\Bus\Results\ChildCommandDeclaration;
 use App\Drivers\Hooks\NativeHookObservation;
 use App\Processes\Contracts\ShellCommandParser;
 use App\States\Exceptions\RepeatedCommandRewrite;
@@ -16,14 +17,18 @@ use App\States\Exceptions\RepeatedCommandRewrite;
  */
 final readonly class HookRewrite
 {
-    public function __construct(private ShellCommandParser $parser, private AgentTextRenderer $texts) {}
+    public function __construct(
+        private ShellCommandParser $parser,
+        private AgentTextRenderer $texts,
+        private ChildCommandDeclaration $children,
+    ) {}
 
     public function reply(
         AgentStack $stack,
         ShellCommandRequested $input,
         NativeHookObservation|null $observation = null,
     ): HookReply {
-        $first = $stack->reply($input, $this->texts, $observation);
+        $first = $stack->reply($input, $this->texts, $this->children->declare(...), $observation);
 
         if (! $first->isRewrite()) {
             return $first;
@@ -36,7 +41,7 @@ final readonly class HookRewrite
     {
         $line = $first->decision->replacementLine();
         $replacement = $input->replacedBy($this->parser->parse($line, $input->command->dialect));
-        $second = $first->stack->reply($replacement, $this->texts);
+        $second = $first->stack->reply($replacement, $this->texts, $this->children->declare(...));
 
         if ($second->isRewrite()) {
             throw RepeatedCommandRewrite::for($line, $second->decision->replacementLine());

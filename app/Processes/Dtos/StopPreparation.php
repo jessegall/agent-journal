@@ -9,25 +9,23 @@ use App\Agents\Enums\StopPreparationStatus;
 use Spatie\LaravelData\Dto;
 
 /**
- * How preparing a stop came out: its state, what the actor is told, and whether the owner is told the work is held
- * (once, the first time it is).
+ * How preparing a stop came out: its state and what the actor is told.
  */
 final class StopPreparation extends Dto
 {
     private function __construct(
         public readonly StopPreparationStatus $status,
         public readonly AgentText $message,
-        public readonly bool $notifiesOwner,
     ) {}
 
     public static function preparing(): self
     {
-        return new self(StopPreparationStatus::Preparing, AgentText::of('core.stop.script_waits'), false);
+        return new self(StopPreparationStatus::Preparing, AgentText::of('core.stop.script_waits'));
     }
 
     public static function finalChecks(): self
     {
-        return new self(StopPreparationStatus::FinalChecks, AgentText::of('core.stop.checks_running'), false);
+        return new self(StopPreparationStatus::FinalChecks, AgentText::of('core.stop.checks_running'));
     }
 
     /**
@@ -37,24 +35,16 @@ final class StopPreparation extends Dto
     {
         $agentText = AgentText::of('core.stop.script_returned', ['evidence' => $evidence]);
 
-        return new self(
-            StopPreparationStatus::ReturnToActor,
-            $agentText,
-            false,
-        );
+        return new self(StopPreparationStatus::ReturnToActor, $agentText);
     }
 
     /**
      * The work is held for repair for the reason given.
      */
-    public static function held(string $reason, bool $notifiesOwner): self
+    public static function held(string $reason): self
     {
         $agentText = AgentText::of('core.stop.script_held', ['reason' => $reason]);
 
-        return new self(
-            StopPreparationStatus::Held,
-            $agentText,
-            $notifiesOwner,
-        );
+        return new self(StopPreparationStatus::Held, $agentText);
     }
 }

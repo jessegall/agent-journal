@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\States;
 
+use App\Bus\Contracts\ChildOperation;
+use App\Bus\Contracts\Command;
 use App\Bus\Exceptions\HandlerResultRefused;
 use App\Bus\Results\AfterCommit;
 use App\Drivers\Hooks\Enums\ReplyType;
@@ -15,6 +17,7 @@ use App\States\Decisions\ContextLine;
 use App\States\Decisions\StateReplyDecision;
 use App\States\Exceptions\HookReplyRefused;
 use App\States\HookReplyOrigin;
+use App\States\KeptChild;
 use ArrayIterator;
 use Generator;
 use PHPUnit\Framework\TestCase;
@@ -101,7 +104,7 @@ final class HookReplyOriginTest extends TestCase
 
         $this->expectException(HandlerResultRefused::class);
 
-        HookReplyOrigin::replying($state, $behaviour, self::HOOK, $target);
+        HookReplyOrigin::replying($state, $behaviour, self::HOOK, $target, self::keptChild(...));
     }
 
     public function test_an_array_is_refused_returned_or_yielded(): void
@@ -125,7 +128,7 @@ final class HookReplyOriginTest extends TestCase
         $state = new class extends AgentState {};
         $target = new StackTarget('agent', 'session');
 
-        return HookReplyOrigin::replying($returned, $state, self::HOOK, $target);
+        return HookReplyOrigin::replying($returned, $state, self::HOOK, $target, self::keptChild(...));
     }
 
     /**
@@ -142,5 +145,15 @@ final class HookReplyOriginTest extends TestCase
         }
 
         $this->fail("Nothing was thrown; expected {$expected}.");
+    }
+
+    /**
+     * The states these tests drive yield no command their reply needs, so a declared child only keeps its command.
+     *
+     * @param  Command<mixed>  $command
+     */
+    private static function keptChild(string $origin, Command $command): ChildOperation
+    {
+        return new KeptChild(static fn (): null => null);
     }
 }
