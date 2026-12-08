@@ -45,9 +45,9 @@ final readonly class PlanAssignmentGroup
     private function forPlan(RecordIdentity $root): AssignmentGroup
     {
         $plan = PlanResolver::one($root->id)->locked()->resolve();
-        self::assertWithinLimit(1 + $plan->phases()->count() + $plan->total_tasks);
+        $phases = $plan->phases;
 
-        $phases = $plan->phases()->get();
+        self::assertWithinLimit(1 + $phases->count() + $plan->total_tasks);
 
         return AssignmentGroup::of($root, [
             ...[...$phases->map(fn (Phase $phase) => $phase->assignmentIdentity())],

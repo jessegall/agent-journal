@@ -70,7 +70,7 @@ final readonly class PlanReviewView
     {
         $planResource = $plan->asResource();
 
-        $phaseCount = $plan->phases()->count();
+        $phaseCount = $plan->phases->count();
         $progress = $planResource->progress;
 
         return PlanWorkPreviewData::from([

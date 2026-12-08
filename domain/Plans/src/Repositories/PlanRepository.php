@@ -207,7 +207,7 @@ final readonly class PlanRepository implements PlanResolverContract
         $position = 0;
         $end = $taskOffset + self::TASKS_PER_READ;
 
-        $planPhases = $plan->phases()->get();
+        $planPhases = $plan->phases;
 
         $taskIdsByPhase = $planPhases->load('phaseTasks')->mapWithKeys(static fn (Phase $phase) => [$phase->id => $phase->taskIds()])->all();
 
