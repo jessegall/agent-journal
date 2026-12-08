@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Projects\Data;
 
-use App\Projects\Data\Contracts\ProjectReceipt;
+use App\Bus\Routines\Contracts\RoutineData;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
@@ -12,7 +12,7 @@ use Spatie\LaravelData\Data;
  * What the folder manager answered for a clone into a managed folder: the commit checked out, or the diagnostic of a
  * clone it refused or that failed.
  */
-final class ProjectCloneReceiptData extends Data implements ProjectReceipt
+final class ProjectCloneReceiptData extends Data implements RoutineData
 {
     /**
      * @param  list<string>  $details

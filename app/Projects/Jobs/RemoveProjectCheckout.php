@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Projects\Jobs;
 
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Routines\Exceptions\RoutineActionWaiting;
 use App\Projects\Commands\SettleWorktreeRemoval\SettleWorktreeRemovalCommand;
 use App\Projects\Data\WorktreeReceiptData;
 use App\Projects\Project\ProjectWorktreeService;
@@ -20,8 +19,6 @@ use Illuminate\Queue\Middleware\WithoutOverlapping;
 final class RemoveProjectCheckout implements ShouldQueueAfterCommit
 {
     use Queueable;
-
-    private const int RECHECK_SECONDS = 5;
 
     public function __construct(public readonly string $treeId, public readonly string $operationId) {}
 
@@ -43,13 +40,7 @@ final class RemoveProjectCheckout implements ShouldQueueAfterCommit
 
         $tree = $found->get();
 
-        try {
-            $receipt = $worktrees->removalReceipt($tree);
-        } catch (RoutineActionWaiting) {
-            $this->release(self::RECHECK_SECONDS);
-
-            return;
-        }
+        $receipt = $worktrees->removalReceipt($tree);
 
         if (! $receipt->replies($this->treeId, $this->operationId)) {
             return;
