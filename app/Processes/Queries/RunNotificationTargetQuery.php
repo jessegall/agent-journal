@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace App\Processes\Queries;
 
+use App\Actors\Contracts\CurrentActor;
 use App\Http\Navigation\Contracts\DeclaredPageCatalogue;
 use App\Notifications\Contracts\NotificationTargetQuery;
 use App\Notifications\Dtos\NotificationLink;
 use App\Processes\Concerns\LinksTargetsOneByOne;
+use App\Processes\Concerns\ReadsRunOutcomeSummaries;
 use App\Processes\Data\RunOutcomeSummaryData;
-use App\Processes\Repositories\Support\RunOutcomeSummaryReader;
 use PhpOption\Option;
 
 /**
@@ -20,13 +21,14 @@ use PhpOption\Option;
 final readonly class RunNotificationTargetQuery implements NotificationTargetQuery
 {
     use LinksTargetsOneByOne;
+    use ReadsRunOutcomeSummaries;
 
     public const string KEY = 'run';
 
     private const string OUTCOME_PAGE = 'processes.run-outcome';
 
     public function __construct(
-        private RunOutcomeSummaryReader $summaries,
+        private CurrentActor $actors,
         private DeclaredPageCatalogue $pages,
     ) {}
 
@@ -35,7 +37,9 @@ final readonly class RunNotificationTargetQuery implements NotificationTargetQue
      */
     private function linkFor(string $targetId): Option
     {
-        return $this->summaries->summaryOf($targetId)->map($this->linkOf(...));
+        $summary = self::outcomeSummaryFor($targetId, $this->actors->actor());
+
+        return $summary->map($this->linkOf(...));
     }
 
     private function linkOf(RunOutcomeSummaryData $summary): NotificationLink

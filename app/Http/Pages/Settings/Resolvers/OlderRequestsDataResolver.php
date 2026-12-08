@@ -7,7 +7,6 @@ namespace App\Http\Pages\Settings\Resolvers;
 use App\Http\Contracts\ScrollPageResolver;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Log\Data\OlderRequestsData;
-use App\Http\Requests\Log\RequestLogPageReader;
 use App\Http\Requests\Log\RequestLogReading;
 use App\Http\Requests\Log\RequestLogRequest;
 use App\Http\Requests\Settings\SettingsRequest;
@@ -26,7 +25,6 @@ final class OlderRequestsDataResolver extends PageDataResolver implements Scroll
         private readonly SettingsRequest $settings,
         private readonly RequestLogRequest $filters,
         private readonly RequestLogReading $reading,
-        private readonly RequestLogPageReader $pages,
         private readonly RequestLogDataResolver $newest,
     ) {}
 
@@ -43,7 +41,7 @@ final class OlderRequestsDataResolver extends PageDataResolver implements Scroll
         }
 
         $this->reading->mark();
-        $page = ($this->pages)($filter);
+        $page = $this->newest->olderPage($filter);
 
         return OlderRequestsData::from(['items' => $page->items, 'nextBeforeId' => $page->nextBeforeId]);
     }

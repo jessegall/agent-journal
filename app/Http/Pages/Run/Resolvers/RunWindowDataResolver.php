@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Run\Resolvers;
 
+use App\Bus\Contracts\ResultReceiptGate;
 use App\Http\Pages\PageDataResolver;
-use App\Http\Processes\RunSnapshotReader;
+use App\Http\Processes\ActivityProjection;
 use App\Http\Requests\Processes\RunPageRequest;
 use App\Processes\Data\ProblemData;
+use App\Processes\Data\RunSnapshotData;
 use App\Processes\Data\RunWindowData;
 use App\Processes\Data\SegmentOutputData;
+use App\Processes\Data\SegmentSnapshotData;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\StoredOutput;
@@ -39,7 +42,8 @@ final class RunWindowDataResolver extends PageDataResolver
     private const int SHOWN_BYTE_LIMIT = 65_536;
 
     public function __construct(
-        private readonly RunSnapshotReader $snapshots,
+        private readonly ActivityProjection $activity,
+        private readonly ResultReceiptGate $receipts,
         private readonly StoredOutput $output,
         private readonly RunPageRequest $request,
     ) {}
@@ -48,12 +52,14 @@ final class RunWindowDataResolver extends PageDataResolver
     {
         $runId = $this->request->runId();
 
-        if (! $this->snapshots->canSee($runId)) {
+        $visible = ProcessRun::query()->forActor()->whereKey($runId)->first();
+
+        if ($visible === null) {
             return Optional::create();
         }
 
-        $snapshot = $this->snapshots->snapshot($runId);
-        $run = ProcessRun::query()->forActor()->whereKey($snapshot->runId)->firstOrFail();
+        $run = $visible;
+        $snapshot = $this->snapshotOf($run);
         $segments = $run->segmentsAtMost(self::SHOWN_SEGMENT_LIMIT);
         $segmentOutputs = $this->outputsBySegment($segments);
 
@@ -65,6 +71,37 @@ final class RunWindowDataResolver extends PageDataResolver
             $problems,
             $run->stop_reason,
         );
+    }
+
+    /**
+     * The run as the window shows it: its state and its segments in syntax order, at most the run's segment limit.
+     */
+    private function snapshotOf(ProcessRun $run): RunSnapshotData
+    {
+        $segments = $run->segments()->bySyntaxNodeThenAttempt()->limit(ProcessRun::SEGMENT_LIMIT)->get();
+
+        $resource = $run->asResource();
+        $lifecycle = $resource->runStatus->lifecycle;
+
+        return RunSnapshotData::from([
+            'runId' => $resource->recordMetadata->id,
+            'sequence' => $resource->updateSequence,
+            'mode' => $resource->mode->value,
+            'lifecycle' => $lifecycle->value,
+            'isRunning' => ! $lifecycle->isFinal(),
+            'segments' => array_values($segments->map($this->segmentOf(...))->all()),
+        ]);
+    }
+
+    private function segmentOf(SegmentRun $segment): SegmentSnapshotData
+    {
+        $activity = $this->activity->ofSegment($segment);
+        $position = $segment->live_position->getOrElse(null);
+        $result = $segment->currentAssessment()->getOrElse(null);
+        $receipt = $this->receipts->forSegment($segment->process_run_id, $segment->id);
+        $receiptId = $receipt->isDefined() ? $receipt->get()->receiptId : null;
+
+        return SegmentSnapshotData::of($segment, $activity, $position, $result, $receiptId);
     }
 
     /**

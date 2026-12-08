@@ -14,6 +14,7 @@ use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Models\Support\Project\ProjectMembership;
 use App\Processes\Data\ExecutionPlan;
+use App\Processes\Data\RunOutcomeSummaryData;
 use App\Processes\Dtos\RunAdmission;
 use App\Processes\Dtos\RunStatus;
 use App\Processes\Dtos\SegmentKey;
@@ -551,6 +552,16 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     }
 
     /**
+     * The run's outcome as its safe summary: its label, project, attempt and result; none while it has no outcome.
+     *
+     * @return Option<RunOutcomeSummaryData>
+     */
+    public function outcomeSummary(bool $canOpenFullRun): Option
+    {
+        return $this->outcome->map(fn (RunOutcome $outcome) => $this->summaryOf($outcome, $canOpenFullRun));
+    }
+
+    /**
      * Who receives of the attempt's result: the responsible actor and the user a request on its behalf entitled. A
      * success reaches them only for a run someone asked for, a failure or an unknown result always, a stop never.
      *
@@ -832,6 +843,24 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     }
 
     // ----------[ Internals ]----------
+
+    private function summaryOf(RunOutcome $outcome, bool $canOpenFullRun): RunOutcomeSummaryData
+    {
+        $runResource = $this->asResource();
+        $outcomeResource = $outcome->asResource();
+        $label = $outcomeResource->result->summaryFor($this->plan);
+        $attemptReference = substr($outcome->attempt_id, -8);
+
+        return new RunOutcomeSummaryData(
+            $runResource->id,
+            $label,
+            $runResource->projectId,
+            $attemptReference,
+            $outcomeResource->result->value,
+            $outcomeResource->updatedAt,
+            $canOpenFullRun,
+        );
+    }
 
     private function canReuseEventKey(string $digest): bool
     {

@@ -11,7 +11,7 @@ use App\Processes\Commands\RevokeRunOutcomeAccess\RevokeRunOutcomeAccessCommand;
 use App\Processes\Data\RunEventBatch;
 use App\Processes\Enums\RunEventType;
 use App\Processes\Models\ProcessRun;
-use App\Processes\Repositories\Support\RunOutcomeSummaryReader;
+use App\Resolvers\Processes\ProcessRunResolver;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\TestRunAdmissionFactory;
@@ -38,7 +38,8 @@ final class RevokeRunOutcomeAccessTest extends TestCase
         $finished = RunEventBatch::from(['events' => [$failedEnd]]);
         $this->journal->runAs('Atlas', new RecordRunEventsCommand($run->id, $finished));
 
-        $summary = $this->app->make(RunOutcomeSummaryReader::class)->summaryOf($run->id)->get();
+        $canOpenFullRun = ProcessRunResolver::isFullyReadable($run->id)->resolve();
+        $summary = $run->refresh()->outcomeSummary($canOpenFullRun)->get();
 
         $this->assertSame(self::FAILED_LABEL, $summary->label);
         $this->assertSame(substr($run->attempt_id, -8), $summary->attemptReference);

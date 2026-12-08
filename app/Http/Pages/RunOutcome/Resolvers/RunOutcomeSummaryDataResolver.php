@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\RunOutcome\Resolvers;
 
+use App\Actors\Contracts\CurrentActor;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Processes\RunPageRequest;
+use App\Processes\Concerns\ReadsRunOutcomeSummaries;
 use App\Processes\Data\RunOutcomeSummaryData;
-use App\Processes\Repositories\Support\RunOutcomeSummaryReader;
 use Illuminate\Container\Attributes\Scoped;
 use Spatie\LaravelData\Optional;
 
@@ -19,13 +20,18 @@ use Spatie\LaravelData\Optional;
 #[Scoped]
 final class RunOutcomeSummaryDataResolver extends PageDataResolver
 {
+    use ReadsRunOutcomeSummaries;
+
     public function __construct(
-        private readonly RunOutcomeSummaryReader $summaries,
+        private readonly CurrentActor $actors,
         private readonly RunPageRequest $request,
     ) {}
 
     protected function resolveValue(): RunOutcomeSummaryData|Optional
     {
-        return $this->summaries->summaryOf($this->request->runId())->getOrElse(Optional::create());
+        $runId = $this->request->runId();
+        $summary = self::outcomeSummaryFor($runId, $this->actors->actor());
+
+        return $summary->getOrElse(Optional::create());
     }
 }
