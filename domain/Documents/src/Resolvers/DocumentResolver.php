@@ -163,33 +163,6 @@ class DocumentResolver extends ModelResolver
     }
 
     /**
-     * The shared and published document with its current revision.
-     *
-     * @return ScopedRecordSelection<Document>
-     */
-    public static function sharedWithIdAndCurrentRevision(string $id): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->sharedPublished()
-            ->withCurrentRevision()
-            ->whereKey($id));
-    }
-
-    /**
-     * The shared and published documents among these, with their current revisions.
-     *
-     * @param  list<string>  $ids
-     * @return ScopedRecordSelection<Document>
-     */
-    public static function sharedAmongWithCurrentRevision(array $ids): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->sharedPublished()
-            ->withCurrentRevision()
-            ->whereKey($ids));
-    }
-
-    /**
      * These documents with their current revision's card.
      *
      * @param  list<string>  $ids

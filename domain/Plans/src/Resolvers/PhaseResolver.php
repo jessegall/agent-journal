@@ -182,17 +182,4 @@ class PhaseResolver extends ModelResolver
 
         return self::idsOf($foundIds);
     }
-
-    /**
-     * The phases of these plans with only their plan, number and title.
-     *
-     * @param  list<string>  $ids
-     * @return ScopedRecordSelection<Phase>
-     */
-    public static function forPlans(array $ids): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->ofPlans($ids)
-            ->select(['plan_id', 'number', 'title']));
-    }
 }

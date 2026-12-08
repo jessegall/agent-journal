@@ -8,7 +8,7 @@ use App\Agents\Models\Agent;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\Dtos\ProjectOwner;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Agents\AgentsOfIdsResolver;
+use App\Resolvers\Agents\ExistingAgentResolver;
 
 /**
  * Agent projects for a test whose agents are ids with no agent row: such an agent works in the local project, and an
@@ -26,7 +26,7 @@ final readonly class LocalAgentProjectSource implements AgentProjects
 
     public function projectsOf(array $agentIds): array
     {
-        $agents = AgentsOfIdsResolver::of($agentIds)->resolve();
+        $agents = ExistingAgentResolver::of($agentIds)->resolve();
         $owners = $agents->mapWithKeys(static fn (Agent $agent) => [$agent->id => $agent->projectOwner()])->all();
         $local = ProjectOwner::forProject($this->localProjectId);
 

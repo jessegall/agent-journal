@@ -142,17 +142,6 @@ class ReportResolver extends ModelResolver
     }
 
     /**
-     * The shared and published reports among these.
-     *
-     * @param  list<string>  $ids
-     * @return ScopedRecordSelection<Report>
-     */
-    public static function sharedPublishedAmong(array $ids): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->sharedPublished()->whereKey($ids));
-    }
-
-    /**
      * The shared and published reports among these, with only the columns their cards show.
      *
      * @param  list<string>  $ids

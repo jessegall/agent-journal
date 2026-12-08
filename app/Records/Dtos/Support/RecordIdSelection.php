@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace App\Agents\Dtos\Support;
+namespace App\Records\Dtos\Support;
 
 /**
- * The agents a caller asks for, by their ids.
+ * The records a caller asks for, by their ids.
  */
-final readonly class AgentIdSelection
+final readonly class RecordIdSelection
 {
     /**
      * @param  list<string>  $ids

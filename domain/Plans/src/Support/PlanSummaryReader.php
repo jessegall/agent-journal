@@ -11,14 +11,12 @@ use App\Records\Dtos\SummaryLine;
 use App\Records\Dtos\SummaryPage;
 use App\Records\Dtos\SummaryProgress;
 use App\Records\Exceptions\RecordUnavailable;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Dtos\PlanCard;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Repositories\PlanRepository;
-use Domain\Plans\Resolvers\PhaseResolver;
 use Domain\Plans\Resolvers\PlanResolver;
-use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Plans as a short card shows them: the title, the phase a plan is at (the first unfinished one, as every plan card
@@ -28,19 +26,7 @@ use Illuminate\Support\Collection;
 final readonly class PlanSummaryReader implements SummaryProvider
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private PlanResolver $plan,
-
-        #[Resolver]
-        private PhaseResolver $phase,
-
-        // ----------[ Dependencies ]----------
-
         private PlanRepository $plans,
-
     ) {}
 
     public function icon(): Icon
@@ -51,14 +37,15 @@ final readonly class PlanSummaryReader implements SummaryProvider
     public function requireReadable(string $id): RecordSummary
     {
         $unavailable = RecordUnavailable::forModel(Plan::class, $id);
-        $plan = $this->plan->ofId($id)->refusing($unavailable)->one()->resolve();
+        $plan = PlanResolver::option($id)->resolve()->getOrThrow($unavailable);
 
         return $this->summaries($plan->newCollection([$plan]))[0];
     }
 
     public function visibleSummaries(array $ids): array
     {
-        $plans = $this->plan->collection(...$ids)->resolve();
+        $found = PlanResolver::collection(...$ids)->resolve();
+        $plans = new Collection($found->all());
 
         return $this->summaries($plans);
     }
@@ -71,8 +58,7 @@ final readonly class PlanSummaryReader implements SummaryProvider
     {
         $titles = [];
 
-        $planIds = array_values($plans->map(static fn (Plan $plan) => $plan->id)->all());
-        $phases = $this->phase->forPlans($planIds)->many()->resolve();
+        $phases = $plans->load('phases')->flatMap(static fn (Plan $plan) => $plan->phases);
 
         foreach ($phases as $phase) {
             $titles["{$phase->plan_id}:{$phase->number}"] = $phase->title;

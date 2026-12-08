@@ -10,9 +10,8 @@ use App\Records\Dtos\RecordSummary;
 use App\Records\Dtos\SummaryLine;
 use App\Records\Dtos\SummaryPage;
 use App\Records\Exceptions\RecordUnavailable;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Models\Document;
-use Domain\Documents\Resolvers\DocumentResolver;
+use Domain\Documents\Resolvers\SharedDocumentResolver;
 
 /**
  * Published documents as a short card shows them: the current title, the revision and where the document stands, with
@@ -20,15 +19,6 @@ use Domain\Documents\Resolvers\DocumentResolver;
  */
 final readonly class DocumentSummaryReader implements SummaryProvider
 {
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private DocumentResolver $document,
-
-    ) {}
-
     public function icon(): Icon
     {
         return Icon::Documents;
@@ -36,15 +26,20 @@ final readonly class DocumentSummaryReader implements SummaryProvider
 
     public function requireReadable(string $id): RecordSummary
     {
-        $unavailable = RecordUnavailable::forModel(Document::class, $id);
-        $document = $this->document->sharedWithIdAndCurrentRevision($id)->refusing($unavailable)->one()->resolve();
+        $summaries = $this->visibleSummaries([$id]);
 
-        return self::summary($document);
+        $isUnavailable = $summaries === [];
+
+        if ($isUnavailable) {
+            throw RecordUnavailable::forModel(Document::class, $id);
+        }
+
+        return $summaries[0];
     }
 
     public function visibleSummaries(array $ids): array
     {
-        $documents = $this->document->sharedAmongWithCurrentRevision($ids)->many()->resolve();
+        $documents = SharedDocumentResolver::among($ids)->resolve();
 
         return [...$documents->map(self::summary(...))];
     }

@@ -104,15 +104,4 @@ class SequenceRunResolver extends ModelResolver
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->whereKey($id));
     }
-
-    /**
-     * The runs among these, whoever follows them.
-     *
-     * @param  list<string>  $ids
-     * @return ScopedRecordSelection<SequenceRun>
-     */
-    public static function forAnyoneAmong(array $ids): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->whereKey($ids));
-    }
 }

@@ -13,7 +13,6 @@ use App\Records\Dtos\SummaryLine;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Assign\AssignmentHolder;
 use App\Support\AssignmentHolderReader;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
 use Illuminate\Contracts\Auth\Access\Gate;
@@ -26,17 +25,8 @@ use Illuminate\Support\Collection;
 final readonly class TaskSummaryReader implements SummaryProvider
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private TaskResolver $task,
-
-        // ----------[ Dependencies ]----------
-
         private AssigneeRepository $assignees,
         private Gate $gate,
-
     ) {}
 
     public function icon(): Icon
@@ -46,14 +36,15 @@ final readonly class TaskSummaryReader implements SummaryProvider
 
     public function requireReadable(string $id): RecordSummary
     {
-        $task = $this->task->ofId($id)->refusing(RecordUnavailable::forModel(Task::class, $id))->one()->resolve();
+        $unavailable = RecordUnavailable::forModel(Task::class, $id);
+        $task = TaskResolver::option($id)->resolve()->getOrThrow($unavailable);
 
         return $this->summaries($task->newCollection([$task]))[0];
     }
 
     public function visibleSummaries(array $ids): array
     {
-        $readable = $this->task->collection(...$ids)->resolve()->filter($this->isReadable(...));
+        $readable = TaskResolver::collection(...$ids)->resolve()->filter($this->isReadable(...));
 
         return $this->summaries($readable);
     }

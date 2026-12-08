@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Agents;
 
-use App\Agents\Dtos\Support\AgentIdSelection;
 use App\Agents\Models\Agent;
+use App\Records\Dtos\Support\RecordIdSelection;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Many;
@@ -20,7 +20,7 @@ use Illuminate\Support\Collection;
  * @extends AbstractResolver<Collection<int, Agent>>
  */
 #[Scoped]
-final class AgentsOfIdsResolver extends AbstractResolver
+final class ExistingAgentResolver extends AbstractResolver
 {
     /**
      * @param  AgentResolver<Collection<int, Agent>>  $agents
@@ -41,7 +41,7 @@ final class AgentsOfIdsResolver extends AbstractResolver
      */
     public static function of(array $ids): self
     {
-        $selection = new AgentIdSelection($ids);
+        $selection = new RecordIdSelection($ids);
         $context = ResolverContext::of(['page' => $selection]);
 
         return ResolverFactory::build(self::class, $context);

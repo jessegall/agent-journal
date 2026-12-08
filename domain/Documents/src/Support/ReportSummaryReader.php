@@ -10,9 +10,8 @@ use App\Records\Dtos\RecordSummary;
 use App\Records\Dtos\SummaryLine;
 use App\Records\Dtos\SummaryPage;
 use App\Records\Exceptions\RecordUnavailable;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Models\Report;
-use Domain\Documents\Resolvers\ReportResolver;
+use Domain\Documents\Resolvers\SharedReportResolver;
 
 /**
  * Filed reports as a short card shows them: the title, where the report stands and the start of its abstract, with its
@@ -20,15 +19,6 @@ use Domain\Documents\Resolvers\ReportResolver;
  */
 final readonly class ReportSummaryReader implements SummaryProvider
 {
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ReportResolver $report,
-
-    ) {}
-
     public function icon(): Icon
     {
         return Icon::Report;
@@ -41,15 +31,20 @@ final readonly class ReportSummaryReader implements SummaryProvider
 
     public function requireReadable(string $id): RecordSummary
     {
-        $unavailable = RecordUnavailable::forModel(Report::class, $id);
-        $report = $this->report->sharedPublishedWithId($id)->refusing($unavailable)->one()->resolve();
+        $summaries = $this->visibleSummaries([$id]);
 
-        return self::summary($report);
+        $isUnavailable = $summaries === [];
+
+        if ($isUnavailable) {
+            throw RecordUnavailable::forModel(Report::class, $id);
+        }
+
+        return $summaries[0];
     }
 
     public function visibleSummaries(array $ids): array
     {
-        $reports = $this->report->sharedPublishedAmong($ids)->many()->resolve();
+        $reports = SharedReportResolver::among($ids)->resolve();
 
         return [...$reports->map(self::summary(...))];
     }
