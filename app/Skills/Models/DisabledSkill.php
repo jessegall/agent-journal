@@ -37,6 +37,11 @@ final class DisabledSkill extends JournalModel implements RootModel
     use Linkable;
 
     /**
+     * The most disabled skills a list reads.
+     */
+    private const int MOST_LISTED = 1000;
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -92,5 +97,16 @@ final class DisabledSkill extends JournalModel implements RootModel
     protected function ofSkill(Builder $query, string $skillKey): void
     {
         $query->where('skill_key', $skillKey);
+    }
+
+    /**
+     * The disabled skills, as many as a list reads.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function listed(Builder $query): void
+    {
+        $query->limit(self::MOST_LISTED);
     }
 }

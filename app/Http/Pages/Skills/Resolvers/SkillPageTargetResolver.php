@@ -9,7 +9,7 @@ use App\Http\Requests\Skills\SkillsRequest;
 use App\Http\View\Skills\SkillItemBuilder;
 use App\Http\View\Skills\SkillPageTargetData;
 use App\Http\View\Skills\SkillProfileAccess;
-use App\Resolvers\Skills\DisabledSkillResolver;
+use App\Resolvers\Skills\DisabledSkillKeysResolver;
 use App\Sessions\Contracts\ProfileSettingsReader;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillKey;
@@ -41,7 +41,7 @@ final class SkillPageTargetResolver extends PageDataResolver
         $profiles = $this->profileAccessesFor($key);
 
         $granted = array_filter($profiles, fn (SkillProfileAccess $profile) => $profile->access !== SkillAccess::None);
-        $disabled = DisabledSkillResolver::keys()->resolve();
+        $disabled = DisabledSkillKeysResolver::all()->resolve();
         $accessCount = count($granted);
         $record = $this->records->itemOf($entry, $disabled, $accessCount);
         $text = $entry->rendered->markdown;

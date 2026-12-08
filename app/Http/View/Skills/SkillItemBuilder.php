@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\View\Skills;
 
-use App\Resolvers\Skills\DisabledSkillResolver;
+use App\Resolvers\Skills\DisabledSkillKeysResolver;
 use App\Sessions\Contracts\ProfileSettingsReader;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillEntry;
@@ -12,7 +12,6 @@ use App\Skills\Enums\SkillAccess;
 use App\Skills\Enums\SkillOrigin;
 use App\Skills\Shipped\JournalSkill;
 use App\Skills\Support\SkillAccessesOfProfile;
-use App\Support\Resolver\Attributes\Resolver;
 use PhpOption\Option;
 
 /**
@@ -25,13 +24,6 @@ final readonly class SkillItemBuilder
 
     public function __construct(
 
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private DisabledSkillResolver $skill,
-
-        // ----------[ Dependencies ]----------
-
         private SkillRepository $catalogue,
         private ProfileSettingsReader $profiles,
 
@@ -42,7 +34,7 @@ final readonly class SkillItemBuilder
      */
     public function all(): array
     {
-        $disabled = $this->skill->keys()->resolve();
+        $disabled = DisabledSkillKeysResolver::all()->resolve();
         $listed = $this->profiles->skillChoices(self::PROFILES);
         $refused = $this->refusedCountsOf($listed);
         $profiles = count($listed);

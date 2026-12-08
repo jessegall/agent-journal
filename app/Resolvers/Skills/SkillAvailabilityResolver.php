@@ -31,7 +31,7 @@ final class SkillAvailabilityResolver extends AbstractResolver
 
     protected function resolveValue(): SkillAvailability
     {
-        $disabledKeys = DisabledSkillResolver::keys()->resolve();
+        $disabledKeys = DisabledSkillKeysResolver::all()->resolve();
         $accesses = $this->profiles->skillAccesses($this->key);
 
         return SkillAvailability::of($disabledKeys, $accesses);

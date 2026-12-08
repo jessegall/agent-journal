@@ -22,6 +22,8 @@ trait DisabledSkillResolverScopes
      */
     public const Closure OF_SKILL = self::scopeOfSkill(...);
 
+    public const Closure LISTED = self::scopeListed(...);
+
     /**
      * Reads actor (ActorReference) from the handler's input.
      * Give other properties right after the constant, in this order.
@@ -62,6 +64,11 @@ trait DisabledSkillResolverScopes
     public static function scopeOfSkill(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, string $skillKey) => $query->ofSkill($skillKey), $input->skillKey);
+    }
+
+    public static function scopeListed(): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query) => $query->listed());
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Skills;
 
+use App\Resolvers\Skills\DisabledSkillKeysResolver;
 use App\Resolvers\Skills\DisabledSkillResolver;
 use App\Skills\Commands\SwitchSkill\SwitchSkillCommand;
 use App\Skills\Dtos\SkillKey;
@@ -35,7 +36,7 @@ final class SwitchSkillTest extends TestCase
         $this->journal->asOwner(new SwitchSkillCommand(skill: 'journal-shell', switch: SkillSwitch::Off));
         $this->journal->asOwner(new SwitchSkillCommand(skill: 'journal-shell', switch: SkillSwitch::Off));
 
-        $this->assertSame(['journal-shell'], DisabledSkillResolver::keys()->resolve());
+        $this->assertSame(['journal-shell'], DisabledSkillKeysResolver::all()->resolve());
     }
 
     public function test_the_journal_skill_cannot_be_switched_off(): void
@@ -66,14 +67,14 @@ final class SwitchSkillTest extends TestCase
         $this->journal->asOwner(new SwitchSkillCommand(skill: 'journal-shell', switch: SkillSwitch::Off));
         $this->journal->asOwner(new SwitchSkillCommand(skill: 'journal-shell', switch: SkillSwitch::On));
 
-        $this->assertSame([], DisabledSkillResolver::keys()->resolve());
+        $this->assertSame([], DisabledSkillKeysResolver::all()->resolve());
     }
 
     public function test_a_skill_that_is_on_stays_on(): void
     {
         $this->journal->asOwner(new SwitchSkillCommand(skill: 'journal-shell', switch: SkillSwitch::On));
 
-        $this->assertSame([], DisabledSkillResolver::keys()->resolve());
+        $this->assertSame([], DisabledSkillKeysResolver::all()->resolve());
     }
 
     public function test_an_unknown_skill_is_refused_on_switching_on(): void
