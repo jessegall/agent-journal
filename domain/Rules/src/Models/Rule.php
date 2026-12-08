@@ -290,6 +290,17 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned, RootMod
     }
 
     /**
+     * The active rules, oldest first, with only what an agent is reminded of.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function remindedOldestFirst(Builder $query): void
+    {
+        $query->active()->oldestFirst()->select(['id', 'number', 'text']);
+    }
+
+    /**
      * The number group the record belongs to.
      *
      * @return BelongsTo<NumberGroup, $this>

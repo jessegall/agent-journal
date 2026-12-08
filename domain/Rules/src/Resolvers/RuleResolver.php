@@ -89,25 +89,6 @@ class RuleResolver extends ModelResolver
     }
 
     /**
-     * The active rules, oldest first, with what an agent is reminded of.
-     *
-     * @return RuleResolver<list<Rule>>
-     */
-    public static function activeOldestFirst(): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readActiveOldestFirst($query));
-    }
-
-    /**
-     * @param  JournalBuilder<Rule>  $query
-     * @return list<Rule>
-     */
-    private static function readActiveOldestFirst(JournalBuilder $query): array
-    {
-        return array_values($query->active()->oldestFirst()->get(['id', 'number', 'text'])->all());
-    }
-
-    /**
      * The rule with this journal number.
      *
      * @return ScopedRecordSelection<Rule>

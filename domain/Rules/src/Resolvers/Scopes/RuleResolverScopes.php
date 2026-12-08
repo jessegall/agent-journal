@@ -31,6 +31,8 @@ trait RuleResolverScopes
 
     public const Closure ACTIVE = self::scopeActive(...);
 
+    public const Closure REMINDED_OLDEST_FIRST = self::scopeRemindedOldestFirst(...);
+
     /**
      * Reads number (int) from the handler's input.
      * Give other properties right after the constant, in this order.
@@ -103,6 +105,11 @@ trait RuleResolverScopes
     public static function scopeActive(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->active());
+    }
+
+    public static function scopeRemindedOldestFirst(): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query) => $query->remindedOldestFirst());
     }
 
     /**

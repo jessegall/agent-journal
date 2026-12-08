@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Resolvers;
 
-use App\Actors\ActorReference;
 use App\Models\Support\JournalBuilder;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
@@ -77,17 +76,6 @@ class SequenceRunResolver extends ModelResolver
     {
         return self::reading(static fn (JournalBuilder $query) => $query->forActor()->numberedInJournal($number)
             ->firstOr(SequenceRunMissing::throwing()->forNumber($number)));
-    }
-
-    /**
-     * The journal's own read of a run the actor follows, outside that actor's requests.
-     *
-     * @return SequenceRunResolver<SequenceRun>
-     */
-    public static function followedBy(ActorReference $follower, string $runId): SequenceRunResolver
-    {
-        return self::reading(static fn (JournalBuilder $query) => $query->ownedBy($follower)
-            ->findOr($runId, SequenceRunMissing::throwing()->forId($runId)));
     }
 
     protected static function missing(string $id): Exception

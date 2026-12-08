@@ -5,24 +5,14 @@ declare(strict_types=1);
 namespace Domain\Rules\Http\Support;
 
 use App\Agents\Dtos\AgentText;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Rules\Models\Rule;
-use Domain\Rules\Resolvers\RuleResolver;
+use Domain\Rules\Resolvers\ActiveRuleResolver;
 
 /**
  * The named read of the rules that hold now.
  */
 final readonly class ActiveRuleReader
 {
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private RuleResolver $rule,
-
-    ) {}
-
     /**
      * @return list<AgentText>
      */
@@ -41,6 +31,6 @@ final readonly class ActiveRuleReader
      */
     public function all(): array
     {
-        return $this->rule->activeOldestFirst()->resolve();
+        return ActiveRuleResolver::now()->resolve();
     }
 }
