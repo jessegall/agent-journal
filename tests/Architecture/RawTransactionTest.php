@@ -33,7 +33,9 @@ final class RawTransactionTest extends TestCase
     /**
      * Places that write such SQL for a reason the owners do not cover, each with that reason.
      */
-    private const array ALLOWED = [];
+    private const array ALLOWED = [
+        'app/Bus/TransactionObserver.php' => 'the bus\'s watch on Laravel\'s transaction manager, which hands each commit on to it',
+    ];
 
     public function test_no_code_outside_the_owners_touches_a_transaction_or_its_sql(): void
     {

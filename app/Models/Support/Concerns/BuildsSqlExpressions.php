@@ -116,7 +116,8 @@ trait BuildsSqlExpressions
             $columns = array_map(static fn (string $column) => "{$column} = ?", $matchedColumns);
             $condition = implode(' and ', $columns);
             $conditions[] = "({$condition})";
-            array_push($bindings, ...array_values($match));
+            $values = array_values($match);
+            array_push($bindings, ...$values);
         }
 
         $anyMatch = implode(' or ', $conditions);
@@ -163,7 +164,8 @@ trait BuildsSqlExpressions
      */
     public function orderByListPosition(string $column, array $values): static
     {
-        $caseClauses = array_fill(0, count($values), 'when ? then cast(? as integer)');
+        $caseCount = count($values);
+        $caseClauses = array_fill(0, $caseCount, 'when ? then cast(? as integer)');
         $cases = implode(' ', $caseClauses);
         $bindings = [];
 

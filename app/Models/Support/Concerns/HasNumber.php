@@ -10,7 +10,6 @@ use App\Records\Contracts\Numbered;
 use App\Records\Models\GlobalGroup;
 use App\Records\Models\NumberGroup;
 use App\Records\Observers\NumberObserver;
-use App\Resolvers\Records\GlobalGroupResolver;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -39,7 +38,7 @@ trait HasNumber
 
     public function numberHolder(): Model&LockingModel
     {
-        return GlobalGroupResolver::one(GlobalGroup::JOURNAL_ID)->resolve();
+        return GlobalGroup::query()->findOrFail(GlobalGroup::JOURNAL_ID);
     }
 
     /**
