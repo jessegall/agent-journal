@@ -26,11 +26,11 @@ final readonly class RetainedPageStore
      */
     public function keep(array $references): string
     {
-        return RetainedPage::create(
-            $this->agent,
-            $references,
-            CarbonImmutable::now()->addMinutes(ContinuationCodec::LIFETIME_MINUTES),
-        )->id;
+        $session = AgentSessionResolver::one($this->agent->sessionId)->resolve();
+        $expiresAt = CarbonImmutable::now()->addMinutes(ContinuationCodec::LIFETIME_MINUTES);
+        $page = $session->createRetainedPage($references, $expiresAt);
+
+        return $page->id;
     }
 
     /**

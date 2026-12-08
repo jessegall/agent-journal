@@ -6,6 +6,7 @@ namespace App\Mcp\Models;
 
 use App\Actors\Contracts\ActorVisibility;
 use App\Agents\AgentContext;
+use App\Agents\Models\AgentSession;
 use App\Mcp\Concerns\Linkable;
 use App\Mcp\Resources\RetainedPageResource;
 use App\Models\Support\AgentSessionScope;
@@ -65,11 +66,11 @@ final class RetainedPage extends JournalModel implements Prunable
      *
      * @param  list<string>  $references
      */
-    public static function create(AgentContext $agent, array $references, CarbonImmutable $expiresAt): self
+    public static function create(AgentSession $session, array $references, CarbonImmutable $expiresAt): self
     {
         $page = new self();
-        $page->agent_id = $agent->agentId;
-        $page->session_id = $agent->sessionId;
+        $page->agent_id = $session->agent_id;
+        $page->session_id = $session->id;
         $page->references = $references;
         $page->expires_at = $expiresAt;
         $page->save();

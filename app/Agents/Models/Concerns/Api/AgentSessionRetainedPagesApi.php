@@ -56,6 +56,16 @@ trait AgentSessionRetainedPagesApi
     }
 
     /**
+     * Makes a retained page of the record through RetainedPage::create.
+     *
+     * @param  list<string>  $references
+     */
+    public function createRetainedPage(array $references, \Carbon\CarbonImmutable $expiresAt): RetainedPage
+    {
+        return RetainedPage::create($this, $references, $expiresAt);
+    }
+
+    /**
      * Deletes the retained page with this id; refused when the record does not have it.
      */
     public function deleteRetainedPage(string $id): void
