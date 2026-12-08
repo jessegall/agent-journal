@@ -26,6 +26,7 @@ use App\Records\Models\Link;
 use App\Records\RecordMetadata;
 use App\Sessions\Models\SessionProject;
 use App\Sharing\Models\Share;
+use App\Shell\Data\ShellRule;
 use App\Shell\Dtos\RuleBundle;
 use App\Shell\Models\ClassificationRule;
 use App\Shell\Models\EvidencePermit;
@@ -153,6 +154,18 @@ final class Project extends JournalModel implements RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The project's classification of the rule; none before the rule was first approved here.
+     *
+     * @return Option<ClassificationRule>
+     */
+    public function classificationOf(ShellRule $rule): Option
+    {
+        $classification = $this->classificationRules()->ofRule($rule->scope, $rule->id)->first();
+
+        return Option::fromValue($classification);
+    }
 
     /**
      * The row as its one Resource, the value it is sent out as.

@@ -12,7 +12,6 @@ use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Processes\Data\ProvenBranch;
 use App\Processes\Models\ReaderProof;
-use App\Resolvers\Shell\ProjectRuleClassificationResolver;
 use App\Resolvers\Shell\RuleProposalResolver;
 use App\Shell\Data\ApprovalReceipt;
 use App\Shell\Data\ExitBranch;
@@ -223,7 +222,7 @@ final readonly class RecordRuleApprovalHandler implements CommandHandler
         RuleProposalRevision $declaration,
         OwnerApproval $approval,
     ): ClassificationRule {
-        $existing = ProjectRuleClassificationResolver::of($proposal->project, $declaration->payload)->resolve();
+        $existing = $proposal->project->classificationOf($declaration->payload);
         $classification = $existing->getOrCall(fn (): ClassificationRule => $proposal->project->createClassificationRule($declaration->payload));
         $classification->assertExpectedRevision($approval->expectedActiveRevision);
 

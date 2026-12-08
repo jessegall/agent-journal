@@ -9,7 +9,6 @@ use App\Bus\Contracts\CommandHandler;
 use App\Processes\Models\ReaderProof;
 use App\Processes\Models\ReaderRevision;
 use App\Processes\ReaderProofCheck;
-use App\Resolvers\Shell\ProjectRuleClassificationResolver;
 use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\ActiveRuleSet;
 use App\Shell\Commands\ApproveProvenReader\ApproveProvenReaderCommand;
@@ -101,7 +100,7 @@ final readonly class ProveReaderHandler implements CommandHandler
         ShellRule $rule,
     ): ApproveProvenReaderCommand {
         $proposal = $request->ruleProposal->loadMissing('project');
-        $classification = ProjectRuleClassificationResolver::of($proposal->project, $rule)->resolve();
+        $classification = $proposal->project->classificationOf($rule);
         $inForce = $classification->map(self::activeRevisionOf(...))->getOrElse(0);
 
         $proofId = $proof->id;
