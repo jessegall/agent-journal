@@ -20,8 +20,7 @@ use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Jobs\PrepareProjectFolder;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
-use App\Resolvers\Projects\ProjectFolderResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Resolvers\Projects\ExportFolderResolver;
 use Closure;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Bus\Dispatcher;
@@ -46,11 +45,6 @@ final readonly class ProjectFolderService
 
     public function __construct(
 
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ProjectFolderResolver $folder,
-
         // ----------[ Dependencies ]----------
 
         private ProjectExportCatalogue $exports,
@@ -71,7 +65,7 @@ final readonly class ProjectFolderService
     public function connect(string $export, string $label): ProjectFolder
     {
         $this->exports->find($export)->getOrThrow(ProjectFolderRefused::unknownExport($export));
-        $folder = $this->folder->forExport($export)->optional()->resolve()->getOrCall(fn () => $this->reserve($export, $label));
+        $folder = ExportFolderResolver::of($export)->resolve()->getOrCall(fn () => $this->reserve($export, $label));
 
         if ($folder->isRemoved()) {
             throw ProjectFolderRefused::removed($export);
