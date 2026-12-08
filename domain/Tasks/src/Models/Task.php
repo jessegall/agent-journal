@@ -435,7 +435,9 @@ final class Task extends JournalModel implements
      */
     public function startWaitForReview(string $waitId): Option
     {
-        return Option::fromValue($this->startWaitsForReview()->find($waitId));
+        $found = $this->startWaitsForReview()->find($waitId);
+
+        return Option::fromValue($found);
     }
 
     /**

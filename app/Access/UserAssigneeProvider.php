@@ -48,11 +48,7 @@ final readonly class UserAssigneeProvider implements AssigneeProvider
 
     public function requireExclusive(AssigneeIdentity $recipient): Assignee
     {
-        $this->actors->actor();
-
-        $user = UserResolver::option($recipient->id)->locked()->resolve();
-
-        return $this->admitted($user, $recipient);
+        return $this->requireEligible($recipient);
     }
 
     /**

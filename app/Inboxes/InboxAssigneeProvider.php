@@ -55,9 +55,7 @@ final readonly class InboxAssigneeProvider implements AssigneeProvider
      */
     public function requireExclusive(AssigneeIdentity $recipient): Assignee
     {
-        $this->actors->actor();
-
-        return self::lockedNamedInboxOf($recipient);
+        return $this->requireEligible($recipient);
     }
 
     /**

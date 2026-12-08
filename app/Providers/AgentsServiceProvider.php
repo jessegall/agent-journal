@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Access\Contracts\AgentAuthority as AgentAuthorityContract;
 use App\Access\Contracts\GrantRegistry;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Contracts\ReadGrant as ReadGrantContract;
 use App\Access\Dtos\PolicyDefinition;
 use App\Access\ReadGrant;
-use App\Access\Repositories\Support\AgentAuthority;
 use App\Accounts\AccountSignInService;
 use App\Accounts\Policies\AccountPolicy;
 use App\Actors\ActorAttention;
@@ -75,7 +73,6 @@ final class AgentsServiceProvider extends ServiceProvider
         $this->app->scoped(ActorAttentionContract::class, ActorAttention::class);
         $this->app->scoped(AgentContext::class, AgentContextMissing::throwing()->forRequest());
         $this->app->scoped(AgentAssigneeProvider::class);
-        $this->app->bind(AgentAuthorityContract::class, AgentAuthority::class);
 
         $this->bindSessionAdmission();
 

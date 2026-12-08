@@ -194,7 +194,9 @@ final class Project extends JournalModel implements RootModel
      */
     public function worktreeOf(string $treeId): Option
     {
-        return Option::fromValue($this->worktrees()->find($treeId));
+        $found = $this->worktrees()->find($treeId);
+
+        return Option::fromValue($found);
     }
 
     /**
@@ -216,7 +218,7 @@ final class Project extends JournalModel implements RootModel
      */
     protected function attachedFolder(): Attribute
     {
-        return Accessor::get(fn () => Option::fromValue($this->loadedFolders()->first())->getOrThrow(
+        return Accessor::get(fn () => $this->attachedFolderOption()->getOrThrow(
             ModelMissing::for(ProjectFolder::class, $this->id),
         ));
     }
@@ -228,7 +230,7 @@ final class Project extends JournalModel implements RootModel
      */
     protected function readyFolder(): Attribute
     {
-        return Accessor::get(fn () => Option::fromValue($this->loadedFolders()->first())->filter(self::isReadyFolder(...)));
+        return Accessor::get(fn () => $this->attachedFolderOption()->filter(self::isReadyFolder(...)));
     }
 
     /**
@@ -638,13 +640,15 @@ final class Project extends JournalModel implements RootModel
     }
 
     /**
-     * @return Collection<int, ProjectFolder>
+     * The project's folder, its folders loaded first; none when it has none.
+     *
+     * @return Option<ProjectFolder>
      */
-    private function loadedFolders(): Collection
+    private function attachedFolderOption(): Option
     {
         $this->loadMissing('folders');
 
-        return $this->folders;
+        return Option::fromValue($this->folders->first());
     }
 
     private static function isReadyFolder(ProjectFolder $folder): bool

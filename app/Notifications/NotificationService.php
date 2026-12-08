@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Notifications;
 
 use App\Actors\ActorReference;
-use App\Notifications\Contracts\NotificationService as NotificationServiceContract;
 use App\Notifications\Dtos\NotificationTarget;
 use App\Notifications\Models\NotificationReceipt;
 use App\Notifications\Models\NotificationScope;
@@ -15,7 +14,7 @@ use Carbon\CarbonImmutable;
 /**
  * A target's receipts withdrawn or settled one by one through NotificationReceiptService, so every change holds its scope's lock.
  */
-final readonly class NotificationService implements NotificationServiceContract
+final readonly class NotificationService
 {
     /**
      * The most receipts of one target a recipient holds: one per occurrence, and a target has few.

@@ -402,7 +402,9 @@ final class AgentSession extends JournalModel implements RootModel
      */
     public function retainedPageOf(string $pageId): Option
     {
-        return Option::fromValue($this->retainedPages()->find($pageId));
+        $found = $this->retainedPages()->find($pageId);
+
+        return Option::fromValue($found);
     }
 
     /**
@@ -545,7 +547,9 @@ final class AgentSession extends JournalModel implements RootModel
      */
     public function turnOf(string $turnId): Option
     {
-        return Option::fromValue($this->turns()->find($turnId));
+        $found = $this->turns()->find($turnId);
+
+        return Option::fromValue($found);
     }
 
     /**

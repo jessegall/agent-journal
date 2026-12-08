@@ -29,10 +29,8 @@ use App\Messages\MessageChangeReader;
 use App\Messages\MessageReaderPolicy;
 use App\Messages\Models\Message;
 use App\Messages\ReaderWorkProfile;
-use App\Notifications\Contracts\NotificationService as NotificationServiceContract;
 use App\Notifications\Contracts\NotificationTargetRegistry as NotificationTargetRegistryContract;
 use App\Notifications\NotificationReceiptService;
-use App\Notifications\NotificationService;
 use App\Notifications\NotificationTargetRegistry;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Records\Contracts\ChangeFeed;
@@ -104,7 +102,6 @@ final class CommunicationServiceProvider extends ServiceProvider
         $this->app->singleton(DestinationRegistry::class);
         $this->app->singleton(NotificationTargetRegistry::class);
         $this->app->singleton(NotificationTargetRegistryContract::class, NotificationTargetRegistry::class);
-        $this->app->bind(NotificationServiceContract::class, NotificationService::class);
     }
 
     private function registerInboxEntry(

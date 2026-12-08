@@ -47,8 +47,11 @@ final readonly class EditDocumentHandler extends DocumentCommandHandler
     public function handle(EditDocumentCommand $command): DraftReference
     {
         $change = $command->change;
+        $target = $command->draft;
 
-        return $this->drafts->saveEdit($this->document->resolve(), $command->draft, fn (DraftText $draft) => $this->edited($draft, $change));
+        $document = $this->document->resolve();
+
+        return $this->drafts->saveEdit($document, $target, fn (DraftText $text) => $this->edited($text, $change));
     }
 
     /**

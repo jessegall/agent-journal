@@ -63,7 +63,12 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
      * under the host machine's terminal account, signed in with the token the launcher made, and an inbox shared with
      * the folder's owner, so the owner can talk with it; answers the session id and the skills it was handed.
      *
-     * @return Generator<int, ProvisionActorInboxCommand|OpenInboxCommand|OpenTerminalAccountCommand|OpenSessionCommand, mixed, TerminalRegistration>
+     * @return Generator<
+     *     int,
+     *     ProvisionActorInboxCommand|OpenInboxCommand|OpenTerminalAccountCommand|OpenSessionCommand,
+     *     mixed,
+     *     TerminalRegistration
+     * >
      *
      * @throws ProjectFolderRefused when the folder is no longer linked
      * @throws DriverUnknown when no terminal driver runs the command
@@ -82,7 +87,9 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
 
         $driverKey = $this->offeredDriver($command)->key();
 
-        $account = yield from $this->childResult(new OpenTerminalAccountCommand($driverKey, $folder->host_machine_name));
+        $terminalAccount = new OpenTerminalAccountCommand($driverKey, $folder->host_machine_name);
+
+        $account = yield from $this->childResult($terminalAccount);
 
         $options = new SessionOptions($driverKey, $account->id, $command->model, $command->effort);
 

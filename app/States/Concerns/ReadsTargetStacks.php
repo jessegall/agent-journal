@@ -73,7 +73,9 @@ trait ReadsTargetStacks
      */
     private static function lockedActiveStackOf(StackTarget $target): Option
     {
-        return self::lockedAuthorizedStackOf($target)->filter(static fn (AgentStackRecord $found) => $found->isActive());
+        $stack = self::lockedAuthorizedStackOf($target);
+
+        return $stack->filter(static fn (AgentStackRecord $found) => $found->isActive());
     }
 
     /**
