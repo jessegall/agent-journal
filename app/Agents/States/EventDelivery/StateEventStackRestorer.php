@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace App\Agents\States\EventDelivery;
 
 use App\Access\StateEvents\StateEventDispatch;
+use App\Agents\Models\AgentSession;
 use App\Agents\Models\AgentStackRecord;
 use App\Resolvers\Agents\ActiveStackResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Agents\AgentStackRecordResolver;
+use App\Resolvers\Agents\HoldingStackResolver;
 use App\Resolvers\Agents\LockedActiveStackResolver;
 use App\Resolvers\Agents\PushableStackResolver;
 use App\States\AgentStack;
@@ -53,7 +54,7 @@ final readonly class StateEventStackRestorer
         $unique = array_unique([...$typeKeys, ...$root]);
         $keys = array_values($unique);
 
-        return AgentStackRecordResolver::targetsHolding($keys)->resolve();
+        return HoldingStackResolver::holdingAnyOf($keys)->resolve();
     }
 
     /**
@@ -96,7 +97,10 @@ final readonly class StateEventStackRestorer
     {
         $dispatch->assertTargetGranted($target);
 
-        if (! AgentSessionResolver::isTargetRunning($target)->locked()->resolve()) {
+        $session = AgentSessionResolver::option($target->sessionId)->locked()->resolve();
+        $isRunning = $session->filter(fn (AgentSession $candidate) => $candidate->isActiveFor($target))->isDefined();
+
+        if (! $isRunning) {
             return None::create();
         }
 

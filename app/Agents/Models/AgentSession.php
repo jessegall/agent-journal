@@ -343,6 +343,14 @@ final class AgentSession extends JournalModel implements RootModel
     }
 
     /**
+     * Whether this is the target's session and it runs.
+     */
+    public function isActiveFor(StackTarget $target): bool
+    {
+        return $this->agent_id === $target->agentId && $this->isActive();
+    }
+
+    /**
      * Whether the session runs and is not leaving, so it may start and take turns.
      */
     public function isTakingTurns(): bool

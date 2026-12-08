@@ -7,7 +7,6 @@ namespace App\Resolvers\Agents;
 use App\Agents\Models\AgentStackRecord;
 use App\Models\Support\JournalBuilder;
 use App\Resolvers\Agents\Scopes\AgentStackRecordResolverScopes;
-use App\States\Data\StackTarget;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
@@ -64,38 +63,6 @@ class AgentStackRecordResolver extends ModelResolver
     public static function collection(string ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
-
-    /**
-     * The targets of every active stack whose session runs and that holds a frame of one of the state types, of any
-     * agent: the stacks a fact reaches because one of their states listens for it.
-     *
-     * @param  list<string>  $typeKeys
-     * @return AgentStackRecordResolver<list<StackTarget>>
-     */
-    public static function targetsHolding(array $typeKeys): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readTargetsHolding($query, $typeKeys));
-    }
-
-    /**
-     * @param  JournalBuilder<AgentStackRecord>  $query
-     * @param  list<string>  $typeKeys
-     * @return list<StackTarget>
-     */
-    private static function readTargetsHolding(JournalBuilder $query, array $typeKeys): array
-    {
-        $targets = [];
-
-        $query->runningOpen()->chunkById(100, function ($records) use ($typeKeys, &$targets): void {
-            foreach ($records as $record) {
-                if ($record->frames->holdAnyOf($typeKeys)) {
-                    $targets[] = $record->target;
-                }
-            }
-        });
-
-        return $targets;
     }
 
     /** @return Option<AgentStackRecord> */

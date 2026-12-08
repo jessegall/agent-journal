@@ -231,6 +231,22 @@ final class AgentStackRecord extends JournalModel implements RootModel
     }
 
     /**
+     * The active stacks of running sessions, of any agent, that hold a frame of one of the state types.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $typeKeys
+     */
+    #[Scope]
+    protected function runningHoldingAnyOf(Builder $query, array $typeKeys): void
+    {
+        $query->runningOpen()->where(function (Builder $holding) use ($typeKeys): void {
+            foreach ($typeKeys as $typeKey) {
+                $holding->orWhereJsonContains('frames->frames', [['typeKey' => $typeKey]]);
+            }
+        });
+    }
+
+    /**
      * The administrator's read across every agent and session, which lifts the current-agent limit.
      *
      * @param  Builder<self>  $query

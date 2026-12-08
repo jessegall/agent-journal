@@ -34,6 +34,12 @@ trait AgentStackRecordResolverScopes
 
     public const Closure RUNNING_OPEN = self::scopeRunningOpen(...);
 
+    /**
+     * Reads typeKeys (array) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure RUNNING_HOLDING_ANY_OF = self::scopeRunningHoldingAnyOf(...);
+
     public const Closure ACROSS_EVERY_AGENT = self::scopeAcrossEveryAgent(...);
 
     /**
@@ -130,6 +136,14 @@ trait AgentStackRecordResolverScopes
     public static function scopeRunningOpen(): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->runningOpen());
+    }
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeRunningHoldingAnyOf(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, array $typeKeys) => $query->runningHoldingAnyOf($typeKeys), $input->typeKeys);
     }
 
     public static function scopeAcrossEveryAgent(): ClosureScope

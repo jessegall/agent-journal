@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\States;
 
+use App\Agents\Models\AgentSession;
 use App\Agents\Models\AgentStackRecord;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Agents\PushableStackResolver;
 use App\States\Data\StackTarget;
 use App\States\Exceptions\StackTargetRefused;
 use App\States\Mutations\StatePush;
-use PhpOption\Option;
 
 /**
  * Pushes a state onto the running stack of an actor work is addressed to, inside the caller's stack transaction; a
@@ -44,16 +44,11 @@ final readonly class AddressedStackPush
      */
     private function assertRunning(StackTarget $target): void
     {
-        $session = AgentSessionResolver::forAgentWithId($target->agentId, $target->sessionId)->optional()->resolve();
+        $session = AgentSessionResolver::option($target->sessionId)->resolve();
+        $isRunning = $session->filter(fn (AgentSession $candidate) => $candidate->isActiveFor($target))->isDefined();
 
-        if ($this->hasNoActiveSession($session)) {
+        if (! $isRunning) {
             throw StackTargetRefused::forTarget($target->description());
         }
-    }
-
-    /** @param  \PhpOption\Option<*>  $session */
-    private function hasNoActiveSession(Option $session): bool
-    {
-        return $session->isEmpty() || ! $session->get()->isActive();
     }
 }

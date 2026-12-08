@@ -9,7 +9,6 @@ use App\Agents\Resources\AgentSessionResource;
 use App\Models\Support\JournalBuilder;
 use App\Resolvers\Agents\Scopes\AgentSessionResolverScopes;
 use App\Sessions\Models\SessionTurn;
-use App\States\Data\StackTarget;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
@@ -171,26 +170,6 @@ class AgentSessionResolver extends ModelResolver
     }
 
     /**
-     * Whether the target's session still runs, read under a lock.
-     *
-     * @return AgentSessionResolver<bool>
-     */
-    public static function isTargetRunning(StackTarget $target): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readIsTargetRunning($query, $target));
-    }
-
-    /**
-     * @param  JournalBuilder<AgentSession>  $query
-     */
-    private static function readIsTargetRunning(JournalBuilder $query, StackTarget $target): bool
-    {
-        $running = $query->runningFor($target->agentId)->whereKey($target->sessionId)->first();
-
-        return $running !== null;
-    }
-
-    /**
      * The running sessions of these agents.
      *
      * @param  list<string>  $ids
@@ -259,16 +238,6 @@ class AgentSessionResolver extends ModelResolver
     private static function readHasRunningOnAccount(JournalBuilder $query, string $accountId): bool
     {
         return $query->ofAccounts([$accountId])->running()->exists();
-    }
-
-    /**
-     * The agent's session with this id.
-     *
-     * @return ScopedRecordSelection<AgentSession>
-     */
-    public static function forAgentWithId(string $agentId, string $sessionId): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($sessionId)->ofAgent($agentId));
     }
 
     /**
