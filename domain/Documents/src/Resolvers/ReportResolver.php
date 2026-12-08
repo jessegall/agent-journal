@@ -85,16 +85,6 @@ class ReportResolver extends ModelResolver
     }
 
     /**
-     * The report with this id when it is shared and published.
-     *
-     * @return ScopedRecordSelection<Report>
-     */
-    public static function sharedPublishedWithId(string $id): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->sharedPublished()->whereKey($id));
-    }
-
-    /**
      * Whether the report with this id is shared and published.
      *
      * @return ReportResolver<bool>

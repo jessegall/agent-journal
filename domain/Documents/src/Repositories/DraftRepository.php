@@ -4,16 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Repositories;
 
+use Domain\Documents\Resolvers\DraftedDocumentResolver;
 use App\Agents\Enums\AccessType;
 use App\Support\Resolver\Attributes\Resolver;
-use Domain\Documents\Contracts\Drafts\DraftRepository as DraftResolverContract;
 use Domain\Documents\Data\DraftState;
 use Domain\Documents\Data\DraftView;
 use Domain\Documents\Enums\EditingStatus;
 use Domain\Documents\Exceptions\DraftMissing;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentDraft;
-use Domain\Documents\Resolvers\DocumentResolver;
 use Domain\Documents\Support\RequestEditor;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Auth\Access\Gate;
@@ -22,11 +21,6 @@ use Illuminate\Contracts\Auth\Access\Gate;
 final readonly class DraftRepository implements DraftResolverContract
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private DocumentResolver $document,
 
         // ----------[ Dependencies ]----------
 
@@ -38,7 +32,7 @@ final readonly class DraftRepository implements DraftResolverContract
     public function current(int $documentNumber): DraftView
     {
         $missing = DraftMissing::forDocument($documentNumber);
-        $document = $this->document->publishedNumberedWithDraft($documentNumber)->refusing($missing)->one()->resolve();
+        $document = DraftedDocumentResolver::withNumber($documentNumber)->resolve()->getOrThrow($missing);
 
         $draft = $document->draft ?? throw DraftMissing::forDocument($documentNumber);
 
@@ -52,7 +46,7 @@ final readonly class DraftRepository implements DraftResolverContract
     public function stateOf(int $documentNumber): DraftState
     {
         $missing = DraftMissing::forDocument($documentNumber);
-        $document = $this->document->publishedNumberedWithDraft($documentNumber)->refusing($missing)->one()->resolve();
+        $document = DraftedDocumentResolver::withNumber($documentNumber)->resolve()->getOrThrow($missing);
 
         $draft = $document->draft;
 

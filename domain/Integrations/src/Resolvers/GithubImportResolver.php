@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Resolvers;
 
-use App\Models\Support\JournalBuilder;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Integrations\Exceptions\GithubImportRefused;
 use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Resolvers\Scopes\GithubImportResolverScopes;
@@ -73,17 +71,5 @@ class GithubImportResolver extends ModelResolver
     protected static function missing(string $id): Exception
     {
         return GithubImportRefused::ended($id);
-    }
-
-    /**
-     * The clone running with the credential of this digest, whoever asked for it.
-     *
-     * @return ScopedRecordSelection<GithubImport>
-     */
-    public static function cloningByDigest(string $credentialDigest): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->acrossActors()
-            ->cloningWith($credentialDigest));
     }
 }

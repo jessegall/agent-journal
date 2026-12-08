@@ -4,53 +4,51 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resolvers;
 
-use App\Records\Dtos\Support\RecordIdSelection;
+use App\Records\Dtos\Support\IdSelection;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Many;
+use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Domain\Documents\Models\Report;
-use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
- * The shared and published reports among these ids.
+ * The shared, published report of this id; none when there is no such report.
  *
- * @extends AbstractResolver<Collection<int, Report>>
+ * @extends AbstractResolver<Option<Report>>
  */
 final class SharedReportResolver extends AbstractResolver
 {
     /**
-     * @param  ReportResolver<Collection<int, Report>>  $reports
+     * @param  ReportResolver<Option<Report>>  $report
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Bind('ids'), Scoped(ReportResolver::SHARED_PUBLISHED)]
-        private readonly ReportResolver $reports,
+        #[Optional, Bind('id'), Scoped(ReportResolver::SHARED_PUBLISHED)]
+        private readonly ReportResolver $report,
 
     ) {}
 
     /**
-     * The resolver of the shared reports among these ids.
-     *
-     * @param  list<string>  $ids
+     * The resolver of the shared, published report of this id.
      */
-    public static function among(array $ids): self
+    public static function withId(string $id): self
     {
-        $selection = new RecordIdSelection($ids);
+        $selection = new IdSelection($id);
         $context = ResolverContext::of(['page' => $selection]);
 
         return ResolverFactory::build(self::class, $context);
     }
 
     /**
-     * @return Collection<int, Report>
+     * @return Option<Report>
      */
-    protected function resolveValue(): Collection
+    protected function resolveValue(): Option
     {
-        return $this->reports->resolve();
+        return $this->report->resolve();
     }
 }

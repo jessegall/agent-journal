@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Support;
 
+use Domain\Documents\Resolvers\SharedReportResolver;
 use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\ShareBudget;
 use App\Records\Contracts\ShareRecordProvider;
@@ -65,7 +66,7 @@ final readonly class ReportShareProvider implements ShareRecordProvider
     public function content(ShareContentRequest $read, ShareBudget $budget): SharedContent
     {
         $unavailable = RecordUnavailable::forActor($read->record);
-        $report = $this->report->sharedPublishedWithId($read->record->id)->refusing($unavailable)->one()->resolve();
+        $report = SharedReportResolver::withId($read->record->id)->resolve()->getOrThrow($unavailable);
 
         $bytes = $this->report->bodyBytesFor($report->id)->resolve();
 
