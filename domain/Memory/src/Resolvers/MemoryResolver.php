@@ -69,43 +69,6 @@ class MemoryResolver extends ModelResolver
     }
 
     /**
-     * The texts of the actor's memories, heaviest first, then by id.
-     *
-     * @return MemoryResolver<list<string>>
-     */
-    public static function textsFor(ActorReference $owner): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readTextsFor($query, $owner));
-    }
-
-    /**
-     * @param  JournalBuilder<Memory>  $query
-     * @return list<string>
-     */
-    private static function readTextsFor(JournalBuilder $query, ActorReference $owner): array
-    {
-        return array_values($query->ownedBy($owner)->byWeightDescendingThenId()->pluck('text')->all());
-    }
-
-    /**
-     * Whether the actor keeps any memory.
-     *
-     * @return MemoryResolver<bool>
-     */
-    public static function hasAnyFor(ActorReference $owner): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readHasAnyFor($query, $owner));
-    }
-
-    /**
-     * @param  JournalBuilder<Memory>  $query
-     */
-    private static function readHasAnyFor(JournalBuilder $query, ActorReference $owner): bool
-    {
-        return $query->ownedBy($owner)->exists();
-    }
-
-    /**
      * One page of the owner's memories, heaviest first.
      *
      * @return ScopedRecordSelection<Memory>

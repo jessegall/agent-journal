@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Skills;
 
-use App\Models\Support\JournalBuilder;
 use App\Resolvers\Skills\Scopes\SkillRefreshRequestResolverScopes;
 use App\Skills\Models\SkillRefreshRequest;
 use App\Support\Resolver\Delegates\CollectionResolver;
@@ -61,23 +60,5 @@ class SkillRefreshRequestResolver extends ModelResolver
     public static function collection(string ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
-
-    /**
-     * Whether a skill refresh waits.
-     *
-     * @return SkillRefreshRequestResolver<bool>
-     */
-    public static function hasPending(): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readHasPending($query));
-    }
-
-    /**
-     * @param  JournalBuilder<SkillRefreshRequest>  $query
-     */
-    private static function readHasPending(JournalBuilder $query): bool
-    {
-        return $query->pending()->exists();
     }
 }

@@ -137,16 +137,6 @@ class InboxResolver extends ModelResolver
     }
 
     /**
-     * The inboxes the actor is an active member of, with their active members.
-     *
-     * @return ScopedRecordSelection<Inbox>
-     */
-    public static function attachedTo(ActorReference $actor): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->attachedTo($actor)->with('activeMembers'));
-    }
-
-    /**
      * The named inboxes on this id page, oldest first.
      *
      * @return ScopedRecordSelection<Inbox>

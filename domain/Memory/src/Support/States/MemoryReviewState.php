@@ -28,7 +28,7 @@ use App\States\References\SubjectReference;
 use App\States\StartPayloads\SessionStart;
 use App\Support\Inputs\Data\HookIdentity;
 use Domain\Memory\Events\MemoryWeighed;
-use Domain\Memory\Resolvers\MemoryResolver;
+use Domain\Memory\Resolvers\HeldMemoryResolver;
 use Generator;
 
 /**
@@ -249,7 +249,9 @@ final class MemoryReviewState extends AgentState implements BaseState, Instructi
 
     private function hasMemories(): bool
     {
-        return MemoryResolver::hasAnyFor(ActorReference::forAgent($this->agentId))->resolve();
+        $agent = ActorReference::forAgent($this->agentId);
+
+        return HeldMemoryResolver::of($agent)->resolve()->isNotEmpty();
     }
 
     private function needsAnnouncing(): bool

@@ -11,7 +11,7 @@ use App\Bus\Contracts\Events\Listener;
 use App\Http\Data\RunningCommandData;
 use App\Http\Events\RunningCommandChanged;
 use App\Inboxes\Models\Inbox;
-use App\Resolvers\Inboxes\InboxResolver;
+use App\Resolvers\Inboxes\ActorInboxResolver;
 use Generator;
 
 /**
@@ -41,7 +41,7 @@ final readonly class BroadcastRunningCommand implements Listener
     private function watchingUserIds(RunningToolChanged $change): array
     {
         $agent = ActorReference::forAgent($change->agentId);
-        $inboxes = InboxResolver::attachedTo($agent)->many()->resolve();
+        $inboxes = ActorInboxResolver::of($agent)->resolve();
         $users = $inboxes->flatMap(static fn (Inbox $inbox) => $inbox->activeActorsOfType(User::class));
         $byId = [];
 
