@@ -18,7 +18,7 @@ use Domain\Documents\Exceptions\ReportMissing;
 /**
  * Reads the filed reports: a page of them, or one by its number.
  */
-interface ReportRepository
+interface ReportSource
 {
     /**
      * The reports that match the filters.

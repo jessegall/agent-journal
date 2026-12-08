@@ -11,7 +11,7 @@ use Domain\Documents\Exceptions\DraftMissing;
 /**
  * Reads the draft the editor of this request holds; it never stands in for a document's published text.
  */
-interface DraftRepository
+interface DraftSource
 {
     /**
      * @throws DraftMissing

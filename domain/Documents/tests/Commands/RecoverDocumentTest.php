@@ -11,7 +11,7 @@ use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\EditDocument\EditDocumentCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
 use Domain\Documents\Commands\RecoverDocument\RecoverDocumentCommand;
-use Domain\Documents\Contracts\Documents\DocumentRepository;
+use Domain\Documents\Contracts\Documents\DocumentSource;
 use Domain\Documents\Data\DraftView;
 use Domain\Documents\Dtos\DraftTarget;
 use Domain\Documents\Dtos\TextReplacement;
@@ -126,9 +126,9 @@ final class RecoverDocumentTest extends TestCase
         $this->bus()->run(new RecoverDocumentCommand(new DraftTarget('1', 'any', 1), 'Mine now.'));
     }
 
-    private function documents(): DocumentRepository
+    private function documents(): DocumentSource
     {
-        return $this->app->make(DocumentRepository::class);
+        return $this->app->make(DocumentSource::class);
     }
 
     private function bus(): CommandBus

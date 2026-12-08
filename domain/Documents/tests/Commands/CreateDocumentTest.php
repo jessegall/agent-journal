@@ -6,7 +6,7 @@ namespace Domain\Documents\Tests\Commands;
 
 use App\Bus\Contracts\CommandBus;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
-use Domain\Documents\Contracts\Documents\DocumentRepository;
+use Domain\Documents\Contracts\Documents\DocumentSource;
 use Domain\Documents\Exceptions\DraftMarkdownInvalid;
 use Domain\Documents\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
@@ -43,7 +43,7 @@ final class CreateDocumentTest extends TestCase
     {
         $created = $this->bus()->run(new CreateDocumentCommand('Design', 'What we build', self::GOOD_TEXT, TestProjectFactory::local()->id))->get();
 
-        $this->assertSame(self::GOOD_TEXT, $this->app->make(DocumentRepository::class)->show($created->number)->body);
+        $this->assertSame(self::GOOD_TEXT, $this->app->make(DocumentSource::class)->show($created->number)->body);
     }
 
     public function test_markdown_its_draft_could_never_close_is_refused(): void

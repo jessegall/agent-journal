@@ -8,7 +8,7 @@ use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Pages\ReaderPage\ReaderPage;
 use App\Support\MarkdownText;
-use Domain\Documents\Contracts\Reports\ReportRepository;
+use Domain\Documents\Contracts\Reports\ReportSource;
 use Domain\Documents\Http\Layouts\Documents\ReportShowPageLayout;
 use Domain\Documents\Http\Pages\Documents\Data\ReportPageTargetData;
 use Domain\Documents\Http\Requests\ReportPageRequest;
@@ -25,7 +25,7 @@ final class ReportPageTargetDataResolver extends PageDataResolver
     public function __construct(
         private readonly ChildPageRegistry $children,
         private readonly ReportPageRequest $request,
-        private readonly ReportRepository $reports,
+        private readonly ReportSource $reports,
     ) {}
 
     protected function resolveValue(): ReportPageTargetData

@@ -9,7 +9,7 @@ use App\Drivers\Hooks\Enums\ReplyType;
 use App\States\Contracts\StateBuilder;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
-use Domain\Documents\Contracts\Drafts\DraftRepository;
+use Domain\Documents\Contracts\Drafts\DraftSource;
 use Domain\Documents\Enums\EditingStatus;
 use Domain\Documents\Exceptions\DraftHeld;
 use Domain\Documents\Models\Document;
@@ -121,12 +121,12 @@ final class OpenDocumentTest extends TestCase
     public function test_a_second_request_in_the_same_worker_sees_no_draft_text_of_the_first(): void
     {
         $this->bus()->run(new OpenDocumentCommand('1'));
-        $this->assertSame(EditingStatus::HeldByViewer, $this->app->make(DraftRepository::class)->stateOf(1)->status);
+        $this->assertSame(EditingStatus::HeldByViewer, $this->app->make(DraftSource::class)->stateOf(1)->status);
 
         $this->app->forgetScopedInstances();
         $this->journal->actAsUserId(TestId::of(2));
 
-        $state = $this->app->make(DraftRepository::class)->stateOf(1);
+        $state = $this->app->make(DraftSource::class)->stateOf(1);
         $this->assertSame(EditingStatus::Held, $state->status);
         $this->assertNotSame(TestId::of(2), Document::query()->sole()->creator_id);
     }

@@ -14,8 +14,8 @@ use Domain\Documents\Commands\CommitUpload\CommitUploadCommand;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\EditDocument\EditDocumentCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
-use Domain\Documents\Contracts\Documents\DocumentRepository;
-use Domain\Documents\Contracts\Drafts\DraftRepository;
+use Domain\Documents\Contracts\Documents\DocumentSource;
+use Domain\Documents\Contracts\Drafts\DraftSource;
 use Domain\Documents\Dtos\BodyReplacement;
 use Domain\Documents\Dtos\DetailsChange;
 use Domain\Documents\Dtos\DraftTarget;
@@ -124,7 +124,7 @@ final class EditDocumentTest extends TestCase
         $bus->run(new EditDocumentCommand($target, new SectionEdit('1', null, $id)));
         $closed = $bus->run(new CloseDocumentCommand(new DraftTarget($created->id, $draft->token)))->get();
         $this->assertSame(2, $closed->revisionNumber);
-        $published = $this->app->make(DocumentRepository::class)->show($created->number);
+        $published = $this->app->make(DocumentSource::class)->show($created->number);
         $this->assertSame($replacement, trim(substr($published->body, strlen("# Design\n"))));
     }
 
@@ -162,8 +162,8 @@ final class EditDocumentTest extends TestCase
             'line',
         );
 
-        $this->assertSame('1', $this->app->make(DocumentRepository::class)->show($created->number)->revision);
-        $this->assertStringContainsString($broken, $this->app->make(DraftRepository::class)->current(1)->body);
+        $this->assertSame('1', $this->app->make(DocumentSource::class)->show($created->number)->revision);
+        $this->assertStringContainsString($broken, $this->app->make(DraftSource::class)->current(1)->body);
     }
 
     public function test_the_body_is_replaced_and_a_save_on_an_older_version_is_refused(): void

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Documents\Repositories\Support;
+namespace Domain\Documents\Support;
 
 use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Data\NextAction;
@@ -19,7 +19,6 @@ use Domain\Documents\Enums\PublicationView;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentRevision;
 use Domain\Documents\Resolvers\PublishedDocumentResolver;
-use Domain\Documents\Support\DocumentRevisionReader;
 use Domain\Documents\Support\Mcp\PublicationChunker;
 use Domain\Documents\Support\Mcp\PublicationPageReader;
 use Illuminate\Database\Eloquent\Collection;

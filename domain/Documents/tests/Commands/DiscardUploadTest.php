@@ -15,8 +15,8 @@ use Domain\Documents\Exceptions\UploadExpired;
 use Domain\Documents\Exceptions\UploadIncomplete;
 use Domain\Documents\Exceptions\UploadLimitReached;
 use Domain\Documents\Models\TextUpload;
-use Domain\Documents\Repositories\DocumentRepository;
-use Domain\Documents\Repositories\ReportRepository;
+use Domain\Documents\Support\DocumentSource;
+use Domain\Documents\Support\ReportSource;
 use Domain\Documents\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -93,11 +93,11 @@ final class DiscardUploadTest extends TestCase
                 new CreateReportCommand(title: 'Findings', abstract: 'What was found', body: null, projectId: $projectId, relatedRecords: [], uploadId: $id),
             )->get();
 
-            return $this->app->make(ReportRepository::class)->show($created->number)->body;
+            return $this->app->make(ReportSource::class)->show($created->number)->body;
         }
 
         $created = $bus->run(new CreateDocumentCommand('Design', 'What we build', null, $projectId, [], $id))->get();
 
-        return $this->app->make(DocumentRepository::class)->show($created->number)->body;
+        return $this->app->make(DocumentSource::class)->show($created->number)->body;
     }
 }

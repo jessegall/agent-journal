@@ -8,7 +8,7 @@ use App\Http\Data\RecordPanelData;
 use App\Http\Pages\Home\Contracts\HomeSource;
 use App\Http\Pages\Home\Data\HomeNeedData;
 use App\Processes\Enums\Tone;
-use Domain\Documents\Contracts\Reports\ReportRepository;
+use Domain\Documents\Contracts\Reports\ReportSource;
 use Domain\Documents\Data\PublicationCard;
 use Domain\Documents\Enums\AttentionStatus;
 use Domain\Reporting\Http\Resolvers\NewestFiledRunResolver;
@@ -26,7 +26,7 @@ final readonly class UpdateReportHomeSource implements HomeSource
     public const string REPORT_RECORD_TYPE = 'documents.report';
 
     public function __construct(
-        private ReportRepository $reports,
+        private ReportSource $reports,
     ) {}
 
     public function needs(): array

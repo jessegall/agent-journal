@@ -10,7 +10,7 @@ use App\Mcp\Exceptions\ToolArgumentInvalid;
 use App\Support\Reads\Data\ReadRequest;
 use Domain\Documents\Contracts\Documents\DocumentPager as DocumentPagerContract;
 use Domain\Documents\Mcp\Tools\ReadDocumentTool;
-use Domain\Documents\Repositories\Support\DocumentPager;
+use Domain\Documents\Support\DocumentPager;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Domain\Documents\Repositories;
+namespace Domain\Documents\Support;
 
 use App\Records\Contracts\RecordRepository;
 use App\Support\Data\TextSelection;
 use App\Support\Resolver\Attributes\Resolver;
-use Domain\Documents\Contracts\Documents\DocumentRepository as DocumentResolverContract;
-use Domain\Documents\Contracts\Drafts\DraftRepository;
+use Domain\Documents\Contracts\Documents\DocumentSource as DocumentSourceContract;
+use Domain\Documents\Contracts\Drafts\DraftSource;
 use Domain\Documents\Data\CloseCard;
 use Domain\Documents\Data\DocumentListSelection;
 use Domain\Documents\Data\DocumentView;
@@ -24,10 +24,8 @@ use Domain\Documents\Models\DocumentClose;
 use Domain\Documents\Models\DocumentRevision;
 use Domain\Documents\Resolvers\DocumentResolver;
 use Domain\Documents\Resolvers\PublishedDocumentResolver;
-use Domain\Documents\Support\DocumentRevisionReader;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection as ModelCollection;
 use Illuminate\Database\Eloquent\Relations\HasOneOrMany;
 use Illuminate\Support\Collection;
 
@@ -35,7 +33,7 @@ use Illuminate\Support\Collection;
  * The published documents, newest first, a page at a time, each with its current revision.
  */
 #[Scoped]
-final readonly class DocumentRepository implements DocumentResolverContract
+final readonly class DocumentSource implements DocumentSourceContract
 {
     public function __construct(
 
@@ -46,7 +44,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
 
         // ----------[ Dependencies ]----------
 
-        private DraftRepository $drafts,
+        private DraftSource $drafts,
         private RecordRepository $records,
 
     ) {}
@@ -78,7 +76,10 @@ final readonly class DocumentRepository implements DocumentResolverContract
             ->limit($size + 1)
             ->get();
 
-        return $this->publicationPage($documents, $matches, $filters, $size, $searched);
+        $cards = $this->recordsOf($documents, $filters, $searched);
+        $total = $matches->count();
+
+        return PublicationList::ofFetched($documents, $cards, $filters->page, $size, $total);
     }
 
     /**
@@ -88,12 +89,14 @@ final readonly class DocumentRepository implements DocumentResolverContract
     public function cardsOf(array $ids, string $words): array
     {
         if (! $this->hasWords($words)) {
-            $documents = $this->document->amongWithRevisionCards($ids)->many()->resolve();
+            $withCards = $this->document->amongWithRevisionCards($ids)->many();
+            $documents = $withCards->resolve();
 
             return $documents->mapWithKeys(fn (Document $document) => [$document->id => $document->card])->all();
         }
 
-        $documents = $this->document->amongWithCurrentRevision($ids)->many()->resolve();
+        $withRevision = $this->document->amongWithCurrentRevision($ids)->many();
+        $documents = $withRevision->resolve();
 
         return $documents->mapWithKeys(
             fn (Document $document) => [$document->id => $document->searchResult($words, 'currentRevision')],
@@ -244,29 +247,6 @@ final readonly class DocumentRepository implements DocumentResolverContract
     }
 
     /**
-     * @param  ModelCollection<int, Document>  $documents
-     * @param  Builder<Document>  $matches
-     */
-    private function publicationPage(
-        ModelCollection $documents,
-        Builder $matches,
-        DocumentListSelection $filters,
-        int $size,
-        string $searched,
-    ): PublicationList {
-        $page = $documents->take($size);
-
-        $founds = $this->recordsOf($page, $filters, $searched);
-
-        $listed = array_values($founds->all());
-        $lastId = $page->last()?->id;
-        $fetchedCount = $documents->count();
-        $total = $matches->count();
-
-        return PublicationList::ofPage($listed, $filters->page, $fetchedCount, $size, $lastId, $total);
-    }
-
-    /**
      * How the document's drafts ended, newest first.
      *
      * @return list<CloseCard>
@@ -278,13 +258,17 @@ final readonly class DocumentRepository implements DocumentResolverContract
         return [...$closes->map(static fn (DocumentClose $close) => $close->card)];
     }
 
-    /** @phpstan-assert-if-true !'' $words */
+    /**
+     * @phpstan-assert-if-true !'' $words
+     */
     private function hasWords(string $words): bool
     {
         return $words !== '';
     }
 
-    /** @phpstan-assert-if-true !=null $expectedRevision */
+    /**
+     * @phpstan-assert-if-true !=null $expectedRevision
+     */
     private function hasChangedRevision(int|null $expectedRevision, int $current): bool
     {
         return $expectedRevision !== null && $expectedRevision !== $current;

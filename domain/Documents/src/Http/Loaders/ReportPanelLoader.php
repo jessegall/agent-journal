@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\Loaders;
 
 use App\Support\MarkdownText;
-use Domain\Documents\Contracts\Reports\ReportRepository;
+use Domain\Documents\Contracts\Reports\ReportSource;
 use Domain\Documents\Data\ReportPanelData;
 use Domain\Documents\Data\ReportPanelInput;
 
@@ -14,7 +14,7 @@ use Domain\Documents\Data\ReportPanelInput;
  */
 final readonly class ReportPanelLoader
 {
-    public function __construct(private ReportRepository $reports) {}
+    public function __construct(private ReportSource $reports) {}
 
     public function __invoke(ReportPanelInput $input): ReportPanelData
     {

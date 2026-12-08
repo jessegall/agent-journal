@@ -27,7 +27,7 @@ use Domain\Documents\Commands\CommentOnDocument\CommentOnDocumentCommand;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\EditDocument\EditDocumentCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
-use Domain\Documents\Contracts\Documents\DocumentRepository;
+use Domain\Documents\Contracts\Documents\DocumentSource;
 use Domain\Documents\Dtos\TextReplacement;
 use Domain\Documents\Exceptions\DocumentMissing;
 use Domain\Documents\Models\Document;
@@ -242,9 +242,9 @@ final class CommentOnDocumentTest extends TestCase
         return $this->app->make(CommandBus::class);
     }
 
-    private function documents(): DocumentRepository
+    private function documents(): DocumentSource
     {
-        return $this->app->make(DocumentRepository::class);
+        return $this->app->make(DocumentSource::class);
     }
 
     private function document(): RecordIdentity

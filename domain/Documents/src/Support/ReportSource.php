@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Domain\Documents\Repositories;
+namespace Domain\Documents\Support;
 
 use App\Records\Contracts\RecordRepository;
 use App\Support\Data\TextSelection;
 use App\Support\Resolver\Attributes\Resolver;
-use Domain\Documents\Contracts\Reports\ReportRepository as ReportResolverContract;
+use Domain\Documents\Contracts\Reports\ReportSource as ReportSourceContract;
 use Domain\Documents\Data\DocumentListSelection;
 use Domain\Documents\Data\PublicationCard;
 use Domain\Documents\Data\PublicationList;
@@ -20,14 +20,13 @@ use Domain\Documents\Resolvers\PublishedReportResolver;
 use Domain\Documents\Resolvers\ReportResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection as ModelCollection;
 use Illuminate\Support\Collection;
 
 /**
  * The filed reports, newest first, a page at a time.
  */
 #[Scoped]
-final readonly class ReportRepository implements ReportResolverContract
+final readonly class ReportSource implements ReportSourceContract
 {
     public function __construct(
 
@@ -58,7 +57,10 @@ final readonly class ReportRepository implements ReportResolverContract
             ->limit($size + 1)
             ->get();
 
-        return $this->publicationPage($reports, $matches, $filters, $size);
+        $cards = $this->recordsOf($reports, $filters);
+        $total = $matches->count();
+
+        return PublicationList::ofFetched($reports, $cards, $filters->page, $size, $total);
     }
 
     /**
@@ -143,28 +145,8 @@ final readonly class ReportRepository implements ReportResolverContract
     }
 
     /**
-     * @param  ModelCollection<int, Report>  $reports
-     * @param  Builder<Report>  $matches
+     * @phpstan-assert-if-true !'' $words
      */
-    private function publicationPage(
-        ModelCollection $reports,
-        Builder $matches,
-        DocumentListSelection $filters,
-        int $size,
-    ): PublicationList {
-        $page = $reports->take($size);
-
-        $founds = $this->recordsOf($page, $filters);
-
-        $listed = array_values($founds->all());
-        $lastId = $page->last()?->id;
-        $fetchedCount = $reports->count();
-        $total = $matches->count();
-
-        return PublicationList::ofPage($listed, $filters->page, $fetchedCount, $size, $lastId, $total);
-    }
-
-    /** @phpstan-assert-if-true !'' $words */
     private function hasWords(string $words): bool
     {
         return $words !== '';

@@ -9,8 +9,8 @@ use App\Http\Navigation\Contracts\RecordMenuBuilder;
 use App\Http\Pages\ChildPages\Data\ChildPageTabData;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Pages\ReaderPage\ReaderPage;
-use Domain\Documents\Contracts\Documents\DocumentRepository;
-use Domain\Documents\Contracts\Drafts\DraftRepository;
+use Domain\Documents\Contracts\Documents\DocumentSource;
+use Domain\Documents\Contracts\Drafts\DraftSource;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Http\Layouts\Documents\DocumentShowPageLayout;
 use Domain\Documents\Http\Pages\Documents\Data\DocumentPageTargetData;
@@ -29,8 +29,8 @@ final class DocumentPageTargetDataResolver extends PageDataResolver
     public function __construct(
         private readonly ChildPageRegistry $children,
         private readonly DocumentPageRequest $request,
-        private readonly DocumentRepository $documents,
-        private readonly DraftRepository $drafts,
+        private readonly DocumentSource $documents,
+        private readonly DraftSource $drafts,
         private readonly RecordMenuBuilder $menus,
         private readonly DocumentFeedbackOffer $feedback,
     ) {}

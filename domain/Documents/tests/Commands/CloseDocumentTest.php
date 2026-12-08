@@ -11,7 +11,7 @@ use Domain\Documents\Commands\CloseDocument\CloseDocumentCommand;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\EditDocument\EditDocumentCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
-use Domain\Documents\Contracts\Documents\DocumentRepository;
+use Domain\Documents\Contracts\Documents\DocumentSource;
 use Domain\Documents\Dtos\DetailsChange;
 use Domain\Documents\Dtos\SectionEdit;
 use Domain\Documents\Dtos\TextReplacement;
@@ -276,9 +276,9 @@ final class CloseDocumentTest extends TestCase
         );
     }
 
-    private function documents(): DocumentRepository
+    private function documents(): DocumentSource
     {
-        return $this->app->make(DocumentRepository::class);
+        return $this->app->make(DocumentSource::class);
     }
 
     private function bus(): CommandBus

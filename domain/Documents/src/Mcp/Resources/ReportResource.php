@@ -9,7 +9,7 @@ use App\Mcp\Contracts\JobPermissionReader;
 use App\Support\Reads\Data\ReadRequest;
 use Domain\Documents\Contracts\Reports\ReportPager as ReportPagerContract;
 use Domain\Documents\Mcp\Tools\ReadReportTool;
-use Domain\Documents\Repositories\Support\ReportPager;
+use Domain\Documents\Support\ReportPager;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;

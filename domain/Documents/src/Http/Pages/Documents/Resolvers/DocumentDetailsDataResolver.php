@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\Pages\Documents\Resolvers;
 
 use App\Http\Pages\PageDataResolver;
-use Domain\Documents\Contracts\Documents\DocumentRepository;
+use Domain\Documents\Contracts\Documents\DocumentSource;
 use Domain\Documents\Data\RecordInspection;
 use Domain\Documents\Http\Requests\DocumentPageRequest;
 use Illuminate\Container\Attributes\Scoped;
@@ -20,7 +20,7 @@ final class DocumentDetailsDataResolver extends PageDataResolver
 {
     public function __construct(
         private readonly DocumentPageRequest $request,
-        private readonly DocumentRepository $documents,
+        private readonly DocumentSource $documents,
     ) {}
 
     protected function resolveValue(): RecordInspection

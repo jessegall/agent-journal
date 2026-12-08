@@ -11,7 +11,7 @@ use App\Support\RecordReference;
 use Domain\Comments\Contracts\CommentSource;
 use Domain\Comments\Data\CommentList;
 use Domain\Comments\Data\RecordCommentsSectionData;
-use Domain\Documents\Contracts\Documents\DocumentRepository;
+use Domain\Documents\Contracts\Documents\DocumentSource;
 use Domain\Documents\Data\DocumentCommentsSectionData;
 use Domain\Documents\Data\DocumentView;
 use Domain\Documents\Http\Pages\Documents\Data\DocumentTextTabData;
@@ -35,7 +35,7 @@ final class DocumentTextTabDataResolver extends PageDataResolver
     public function __construct(
         private readonly DocumentPageRequest $request,
         private readonly RecordPageRequest $page,
-        private readonly DocumentRepository $documents,
+        private readonly DocumentSource $documents,
         private readonly CommentSource $comments,
         private readonly RecordRepository $records,
         private readonly DocumentReadsResolver $reads,

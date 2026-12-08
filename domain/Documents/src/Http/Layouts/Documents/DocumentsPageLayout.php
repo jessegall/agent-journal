@@ -16,8 +16,8 @@ use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Projects\Dtos\ProjectOwner;
-use Domain\Documents\Contracts\Documents\DocumentRepository;
-use Domain\Documents\Contracts\Reports\ReportRepository;
+use Domain\Documents\Contracts\Documents\DocumentSource;
+use Domain\Documents\Contracts\Reports\ReportSource;
 use Domain\Documents\Data\PublicationCard;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Enums\AttentionFilter;
@@ -58,10 +58,10 @@ abstract class DocumentsPageLayout extends ListPageLayout
         // Whether an agent can draft a new document after asking a few questions.
         #[Hidden, ResolvedBy(DocumentCanDraftDataResolver::class)]
         public readonly bool $canDraft,
-        #[Hidden, FromContainer(DocumentRepository::class)]
-        public readonly DocumentRepository $documents,
-        #[Hidden, FromContainer(ReportRepository::class)]
-        public readonly ReportRepository $reports,
+        #[Hidden, FromContainer(DocumentSource::class)]
+        public readonly DocumentSource $documents,
+        #[Hidden, FromContainer(ReportSource::class)]
+        public readonly ReportSource $reports,
         #[Hidden, FromContainer(ProjectItemLabel::class)]
         public readonly ProjectItemLabel $projectLabels,
     ) {}

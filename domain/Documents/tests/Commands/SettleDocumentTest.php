@@ -13,7 +13,7 @@ use Domain\Documents\Commands\CreateReport\CreateReportCommand;
 use Domain\Documents\Commands\EditDocument\EditDocumentCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
 use Domain\Documents\Commands\SettleDocument\SettleDocumentCommand;
-use Domain\Documents\Contracts\Documents\DocumentRepository as DocumentRepositoryContract;
+use Domain\Documents\Contracts\Documents\DocumentSource as DocumentSourceContract;
 use Domain\Documents\Dtos\TextReplacement;
 use Domain\Documents\Enums\AttentionStatus;
 use Domain\Documents\Events\DocumentClosed;
@@ -199,9 +199,9 @@ final class SettleDocumentTest extends TestCase
         $this->assertCount(1, $document->settlementCards());
     }
 
-    private function documents(): DocumentRepositoryContract
+    private function documents(): DocumentSourceContract
     {
-        return $this->app->make(DocumentRepositoryContract::class);
+        return $this->app->make(DocumentSourceContract::class);
     }
 
     private function bus(): CommandBus
