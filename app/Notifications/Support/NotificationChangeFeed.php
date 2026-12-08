@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Notifications\Repositories\Support;
+namespace App\Notifications\Support;
 
 use App\Actors\ActorReference;
 use App\Notifications\Data\NotificationChangeItem;

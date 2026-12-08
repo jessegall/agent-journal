@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Notifications\Repositories\Support;
+namespace App\Notifications\Support;
 
 use App\Actors\ActorReference;
 use App\Notifications\Contracts\NotificationTargetQuery;
@@ -83,7 +83,8 @@ final readonly class NotificationFeed
 
         $occurrence = $receipt->occurrence;
         $resolver = $this->targets->resolverFor($occurrence->target_key);
-        $link = Option::fromArraysValue(Option::fromArraysValue($links, $occurrence->target_key)->getOrElse([]), $occurrence->target_id);
+        $linksOfTarget = Option::fromArraysValue($links, $occurrence->target_key)->getOrElse([]);
+        $link = Option::fromArraysValue($linksOfTarget, $occurrence->target_id);
 
         if ($this->shouldHideReceipt($receipt, $link, $resolver)) {
             return None::create();

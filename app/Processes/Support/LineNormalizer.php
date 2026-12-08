@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Processes\Repositories\Support;
+namespace App\Processes\Support;
 
 /**
  * Applies the terminal sequences a reader supports to one line: colour and style codes are dropped, and a carriage

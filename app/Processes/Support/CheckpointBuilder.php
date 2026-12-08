@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Processes\Repositories\Support;
+namespace App\Processes\Support;
 
 use App\Processes\Data\OutputProblem;
 use App\Processes\Data\OutputRecord;

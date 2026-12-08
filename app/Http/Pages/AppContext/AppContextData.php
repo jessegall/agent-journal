@@ -31,7 +31,7 @@ use App\Http\Pages\Projects\Resolvers\ProjectsDataResolver;
 use App\Http\Pages\Resolvers\UserDataResolver;
 use App\Installation\Contracts\AppContext;
 use App\Notifications\Data\NotificationPage;
-use App\Notifications\Repositories\Support\NotificationFeed;
+use App\Notifications\Support\NotificationFeed;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Data\ProjectData;
 use App\Projects\Enums\ProjectSelectionType;
