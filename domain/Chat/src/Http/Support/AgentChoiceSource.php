@@ -13,7 +13,6 @@ use Domain\Chat\Data\ScrollReadFailureData;
 use Domain\Chat\Enums\ScrollReadStatus;
 use Domain\Chat\Http\Pages\Chat\Resolvers\AgentChoicesDataResolver;
 use Domain\Chat\Http\Requests\ChatScrollRequest;
-use Inertia\Inertia;
 use Inertia\OptionalProp;
 use Inertia\ScrollProp;
 
@@ -28,12 +27,12 @@ final readonly class AgentChoiceSource
 
     public function choices(): OptionalProp
     {
-        return Inertia::optional($this->read(...));
+        return new OptionalProp($this->read(...));
     }
 
     public function tabAgents(): OptionalProp
     {
-        return Inertia::optional(fn () => $this->listing->selected($this->request->tabAgents()));
+        return new OptionalProp(fn () => $this->listing->selected($this->request->tabAgents()));
     }
 
     /**

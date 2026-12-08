@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Support;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Contracts\EditorInboxReader;
 use App\Agents\Support\EditorInbox;
@@ -33,11 +34,7 @@ final readonly class ScriptEditorChat
         $owner = $this->actors->actor();
         $binding = $this->editors->currentForSubject($profile, $owner);
 
-        if ($binding === null) {
-            return null;
-        }
-
-        if (! InboxResolver::one($binding->inboxId)->resolve()->hasActiveMember($owner)) {
+        if (! $this->isHeldBy($binding, $owner)) {
             return null;
         }
 
@@ -50,7 +47,13 @@ final readonly class ScriptEditorChat
         $start = $this->urls->route('chat.script-editor.start', ['profile' => $profile], false);
 
         if ($binding === null) {
-            return new ScriptEditorChatData($start, null, null, false, Optional::create());
+            return ScriptEditorChatData::from([
+                'startAddress' => $start,
+                'replaceAddress' => null,
+                'removeAddress' => null,
+                'isStopped' => false,
+                'chat' => Optional::create(),
+            ]);
         }
 
         return $this->attachedConversation($profile, $binding, $start);
@@ -82,13 +85,23 @@ final readonly class ScriptEditorChat
         $replace = $this->urls->route('chat.script-editor.replace', $position, false);
         $remove = $this->urls->route('chat.script-editor.remove', $position, false);
 
-        return new ScriptEditorChatData(
-            $start,
-            $replace,
-            $remove,
-            $binding->isStopped,
-            $chat,
-            $binding->bindingId,
-        );
+        return ScriptEditorChatData::from([
+            'startAddress' => $start,
+            'replaceAddress' => $replace,
+            'removeAddress' => $remove,
+            'isStopped' => $binding->isStopped,
+            'chat' => $chat,
+            'position' => $binding->bindingId,
+        ]);
+    }
+
+    /**
+     * Whether the binding is there and its owner is still an active member of its inbox.
+     *
+     * @phpstan-assert-if-true !null $binding
+     */
+    private function isHeldBy(EditorInbox|null $binding, ActorReference $owner): bool
+    {
+        return $binding !== null && InboxResolver::one($binding->inboxId)->resolve()->hasActiveMember($owner);
     }
 }

@@ -11,7 +11,7 @@ use App\Mcp\Support\ContinuationCodec;
 use App\Mcp\Support\McpReadContinuation;
 use App\Mcp\Support\ToolArgumentSet;
 use App\Messages\Contracts\MessageParticipant;
-use App\Messages\Message\MessageParticipantSource;
+use App\Messages\Contracts\MessageParticipantSource;
 use App\Messages\ShownMessage;
 use App\Resolvers\Inboxes\InboxResolver;
 use Illuminate\Contracts\JsonSchema\JsonSchema;

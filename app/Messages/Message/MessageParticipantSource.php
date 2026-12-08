@@ -7,6 +7,7 @@ namespace App\Messages\Message;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\ActorSource;
+use App\Messages\Contracts\MessageParticipantSource as MessageParticipantSourceContract;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
 use App\Messages\Exceptions\MessageParticipantRefused;
@@ -15,7 +16,7 @@ use App\Messages\Exceptions\MessageParticipantRefused;
  * The model behind the actor in hand, as the sender or the reader of messages; an actor that is neither is refused.
  * One request reads each actor's model once, as a bulk read raises a fact per message.
  */
-final class MessageParticipantSource
+final class MessageParticipantSource implements MessageParticipantSourceContract
 {
     /**
      * @var array<string, Actor>

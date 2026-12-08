@@ -27,7 +27,6 @@ use Domain\Chat\Http\Requests\ChatScrollRequest;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Resolvers\ChatResolver;
 use Domain\Chat\Support\Docking\DockPager;
-use Inertia\Inertia;
 use Inertia\OptionalProp;
 use Inertia\ScrollProp;
 
@@ -104,7 +103,7 @@ final readonly class ChatScrollSource
 
     public function editorPanel(): OptionalProp
     {
-        return Inertia::optional($this->embeddedConversation(...));
+        return new OptionalProp($this->embeddedConversation(...));
     }
 
     private function embeddedConversation(): ScriptEditorChatData|null
@@ -134,7 +133,7 @@ final readonly class ChatScrollSource
                 continue;
             }
 
-            $props[$property] = Inertia::optional(fn () => $this->read($property));
+            $props[$property] = new OptionalProp(fn () => $this->read($property));
         }
 
         return $props;

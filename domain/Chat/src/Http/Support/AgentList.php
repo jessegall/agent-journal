@@ -11,7 +11,7 @@ use App\Agents\Enums\AccessType;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentRestart;
 use App\Inboxes\Models\InboxMember;
-use App\Messages\Message\MessageParticipantSource;
+use App\Messages\Contracts\MessageParticipantSource;
 use App\Projects\Models\Project;
 use App\Resolvers\Agents\AgentResolver;
 use Carbon\CarbonImmutable;

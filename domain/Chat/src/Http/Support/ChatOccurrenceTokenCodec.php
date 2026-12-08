@@ -30,13 +30,17 @@ final readonly class ChatOccurrenceTokenCodec
         return null;
     }
 
-    /** @phpstan-assert-if-true ChatOccurrence $occurrence */
+    /**
+     * @phpstan-assert-if-true ChatOccurrence $occurrence
+     */
     private function isChatOccurrence(mixed $occurrence): bool
     {
         return $occurrence instanceof ChatOccurrence;
     }
 
-    /** @phpstan-assert-if-true !'' $token */
+    /**
+     * @phpstan-assert-if-true !'' $token
+     */
     private function hasToken(string $token): bool
     {
         return $token !== '';

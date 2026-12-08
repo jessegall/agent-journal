@@ -72,6 +72,6 @@ final readonly class AgentChatsList implements AgentRecordList
         $resource = $chat->asResource();
         $href = route('chat.show', ['chat' => $resource->id], false);
 
-        return new ListPageItemData(key: $resource->id, label: $resource->label, href: $href, icon: Icon::Speech);
+        return ListPageItemData::link($resource->id, $resource->label, null, $href, Icon::Speech);
     }
 }

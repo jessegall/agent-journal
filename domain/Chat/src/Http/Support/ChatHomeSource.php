@@ -8,7 +8,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Http\Pages\Home\Contracts\HomeUnreadSource;
 use App\Http\Pages\Home\Data\HomeNeedData;
 use App\Http\Pages\Home\Data\HomeUnreadData;
-use App\Messages\Message\MessageParticipantSource;
+use App\Messages\Contracts\MessageParticipantSource;
 use App\Processes\Enums\Tone;
 use Domain\Questions\Dtos\QuestionSummary;
 use Domain\Questions\Models\Question;
@@ -59,7 +59,13 @@ final readonly class ChatHomeSource implements HomeUnreadSource
     {
         $address = route('chat.show', ['chat' => $question->inboxId], false);
 
-        return new HomeNeedData($question->firstLine, 'An agent waits on your answer', 'Answer', $address, Tone::Note);
+        return HomeNeedData::from([
+            'label' => $question->firstLine,
+            'line' => 'An agent waits on your answer',
+            'actionLabel' => 'Answer',
+            'href' => $address,
+            'tone' => Tone::Note,
+        ]);
     }
 
     private function hasNoUnreadChats(int $count): bool

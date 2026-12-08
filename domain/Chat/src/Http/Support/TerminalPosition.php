@@ -10,7 +10,9 @@ use Domain\Chat\Enums\TerminalDirection;
 
 final readonly class TerminalPosition
 {
-    /** @param  list<StreamPositionData>  $offsets */
+    /**
+     * @param  list<StreamPositionData>  $offsets
+     */
     public function __construct(
         public string $occurrence,
         public string $segment,

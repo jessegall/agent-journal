@@ -48,7 +48,9 @@ final readonly class TerminalOccurrence
         return $run->segments->where('syntax_node', $this->piece)->sortByDesc('attempt')->first();
     }
 
-    /** @return non-empty-list<OutputStream> */
+    /**
+     * @return non-empty-list<OutputStream>
+     */
     public function streams(): array
     {
         if ($this->stream === null) {
