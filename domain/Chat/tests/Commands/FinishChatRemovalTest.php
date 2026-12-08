@@ -38,7 +38,7 @@ final class FinishChatRemovalTest extends TestCase
         $file = FilePath::in(RootFolder::Uploads, $upload->stored_path);
         $agentId = $this->journal->agentCalled('Planner')->id;
 
-        $this->journal->asSystem(new FinishChatRemovalCommand([$chat->id], [$agentId]));
+        $this->journal->asSystem(new FinishChatRemovalCommand([$chat->id]));
 
         $this->assertFalse(Inbox::query()->whereKey($chat->id)->exists());
         $this->assertFalse(Message::query()->where('inbox_id', $chat->id)->exists());
@@ -54,7 +54,7 @@ final class FinishChatRemovalTest extends TestCase
         $agentId = $this->journal->agentCalled('Planner')->id;
 
         $this->assertThrows(
-            fn () => $this->journal->asSystem(new FinishChatRemovalCommand([$chat->id], [$agentId])),
+            fn () => $this->journal->asSystem(new FinishChatRemovalCommand([$chat->id])),
             ChatRemovalUnfinished::class,
         );
         $this->assertTrue(Message::query()->where('inbox_id', $chat->id)->exists());

@@ -21,7 +21,6 @@ final readonly class FinishChatRemovalCommand extends ChatCommand
 {
     /**
      * @param  list<string>  $inboxIds
-     * @param  list<string>  $agentIds
      */
-    public function __construct(public array $inboxIds, public array $agentIds) {}
+    public function __construct(public array $inboxIds) {}
 }

@@ -78,7 +78,7 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
         $viewers = $inbox->activeActorsOfType(User::class);
 
         yield new RemoveInboxMembersCommand($inbox->id, $viewers);
-        yield AfterCommit::job($this->removalJob($inboxes, $agents));
+        yield AfterCommit::job($this->removalJob($inboxes));
     }
 
     /**
@@ -128,15 +128,12 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
 
     /**
      * @param  list<string>  $inboxes
-     * @param  list<Agent>  $agents
      */
-    private function removalJob(array $inboxes, array $agents): FinishChatRemoval
+    private function removalJob(array $inboxes): FinishChatRemoval
     {
         $unique = array_unique($inboxes);
-        $inboxIds = array_values($unique);
-        $agentIds = array_map(self::idOf(...), $agents);
 
-        return new FinishChatRemoval($inboxIds, $agentIds);
+        return new FinishChatRemoval(array_values($unique));
     }
 
     private static function idOf(Agent $agent): string

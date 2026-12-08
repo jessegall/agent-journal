@@ -38,7 +38,7 @@ final readonly class FinishChatRemovalHandler extends ChatCommandHandler
         #[Many, Bind, Lock, Load('messages', 'uploads')]
         private InboxResolver $inboxes,
 
-        #[Many, Scoped(AgentSessionResolver::OF_AGENTS, 'agentIds')]
+        #[Many, Scoped(AgentSessionResolver::OF_INBOX_MEMBERS)]
         private AgentSessionResolver $sessions,
 
         // ----------[ Dependencies ]----------

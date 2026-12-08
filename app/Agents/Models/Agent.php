@@ -712,6 +712,16 @@ final class Agent extends JournalModel implements
         return $agent;
     }
 
+    /**
+     * Every inbox membership the agent held, those it left included.
+     *
+     * @return HasMany<InboxMember, $this>
+     */
+    public function inboxMemberships(): HasMany
+    {
+        return $this->hasMany(InboxMember::class, 'actor_id')->ofActorType(self::storedType());
+    }
+
     #[Override]
     public static function storedType(): string
     {

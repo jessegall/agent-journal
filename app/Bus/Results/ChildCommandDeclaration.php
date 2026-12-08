@@ -78,7 +78,7 @@ final readonly class ChildCommandDeclaration
     {
         return $scope->actor->isJournal()
             && $this->commands->runContextOf($command::class)
-                ->filter(fn (CommandEntryAttribute $context) => $this->mayEnter($command, $context))
+                ->filter(fn (CommandEntryAttribute $context) => $this->canEnter($command, $context))
                 ->isDefined();
     }
 
@@ -88,7 +88,7 @@ final readonly class ChildCommandDeclaration
      *
      * @param  Command<mixed>  $command
      */
-    private function mayEnter(Command $command, CommandEntryAttribute $context): bool
+    private function canEnter(Command $command, CommandEntryAttribute $context): bool
     {
         $isApplicationInCleanup = $context->entry === CommandEntry::Application
             && $this->entrance->current() === CommandEntry::EngineCleanup;

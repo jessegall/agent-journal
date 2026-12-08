@@ -62,7 +62,7 @@ final readonly class ClosureScope implements Scope
 
         foreach ($this->values as $position => $given) {
             $value = self::valueOf($given, $context);
-            $takesOption = Reflector::closureTakesOption($this->narrowing, $position + 1);
+            $takesOption = Reflector::acceptsOptionAt($this->narrowing, $position + 1);
             $skipsScope = $value instanceof Option && $value->isEmpty() && ! $takesOption;
 
             if ($skipsScope) {

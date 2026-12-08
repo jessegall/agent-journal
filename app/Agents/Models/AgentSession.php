@@ -779,6 +779,18 @@ final class AgentSession extends JournalModel implements RootModel
     }
 
     /**
+     * The sessions of the agents that are or were members of the inboxes.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $inboxIds
+     */
+    #[Scope]
+    protected function ofInboxMembers(Builder $query, array $inboxIds): void
+    {
+        $query->whereHas('agent.inboxMemberships', static fn (Builder $memberships) => $memberships->forInboxes($inboxIds));
+    }
+
+    /**
      * The newest session of each of the agents: its ids are ULIDs, so the greatest id of an agent is its newest.
      *
      * @param  Builder<self>  $query

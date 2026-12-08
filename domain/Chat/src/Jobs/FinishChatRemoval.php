@@ -18,12 +18,11 @@ final class FinishChatRemoval implements ShouldQueueAfterCommit
 
     /**
      * @param  list<string>  $inboxIds
-     * @param  list<string>  $agentIds
      */
-    public function __construct(public readonly array $inboxIds, public readonly array $agentIds) {}
+    public function __construct(public readonly array $inboxIds) {}
 
     public function handle(JournalCommandDispatcher $commands): void
     {
-        $commands->run(new FinishChatRemovalCommand($this->inboxIds, $this->agentIds));
+        $commands->run(new FinishChatRemovalCommand($this->inboxIds));
     }
 }

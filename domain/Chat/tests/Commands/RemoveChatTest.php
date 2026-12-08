@@ -59,9 +59,8 @@ final class RemoveChatTest extends TestCase
         $this->assertFalse(Inbox::query()->whereKey($removed)->exists());
         $this->assertFalse(Message::query()->inInboxes($removed)->exists());
         $this->assertTrue(Inbox::query()->whereKey($kept)->exists());
-        $this->assertFalse(Agent::query()->notDeleted()->whereKey($removal->agentIds)->exists());
-
         foreach (['Lead', 'Reader', 'Scout'] as $name) {
+            $this->assertTrue($this->journal->agentCalled($name)->refresh()->isDeleted());
             $this->assertNull(AgentResolver::one($this->journal->agentCalled($name)->id)->resolve()->liveSession);
         }
     }

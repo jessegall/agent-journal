@@ -235,7 +235,7 @@ final class Reflector implements ReflectorContract
     /**
      * Whether the closure's parameter at the position is declared to take an Option.
      */
-    public static function closureTakesOption(Closure $closure, int $position): bool
+    public static function acceptsOptionAt(Closure $closure, int $position): bool
     {
         $parameter = new ReflectionFunction($closure)->getParameters()[$position] ?? null;
         $type = $parameter?->getType();

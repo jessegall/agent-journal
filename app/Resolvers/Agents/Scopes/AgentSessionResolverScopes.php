@@ -90,6 +90,12 @@ trait AgentSessionResolverScopes
     public const Closure OF_AGENTS = self::scopeOfAgents(...);
 
     /**
+     * Reads inboxIds (array) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure OF_INBOX_MEMBERS = self::scopeOfInboxMembers(...);
+
+    /**
      * Reads ids (array) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
@@ -310,6 +316,14 @@ trait AgentSessionResolverScopes
     public static function scopeOfAgents(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, array|Builder|Closure $ids) => $query->ofAgents($ids), $input->ids);
+    }
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeOfInboxMembers(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, array $inboxIds) => $query->ofInboxMembers($inboxIds), $input->inboxIds);
     }
 
     /**
