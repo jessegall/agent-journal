@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
+use App\Actors\ActorReference;
 use App\Processes\Data\OutputProblem;
 use App\Processes\Data\ProvenBranch;
 use App\Processes\Declarations\Data\VerificationContract;
@@ -11,11 +12,12 @@ use App\Processes\Dtos\ReaderResult;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\ReaderRevision;
 use App\Processes\Models\SegmentRun;
-use App\Resolvers\Processes\ActorRunResolver;
+use App\Resolvers\Processes\ProcessRunResolver;
 use App\Shell\Data\ExitBranch;
 use App\Shell\Exceptions\ReaderProofFailed;
 use App\Shell\Models\ShellRequest;
 use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The journal's own proof of a draft reader: every run is a complete run of the request's actor, a permitted sample or
@@ -44,9 +46,42 @@ final readonly class ReaderProofCheck
         // A sample is a run of the request's actor: one an owner's permit allowed, or one of its own ordinary runs of
         // the command, which runs with no reader; the checks below hold either to the same proof.
         $actor = $request->actor();
-        $runs = ActorRunResolver::among($actor, $runIds)->resolve();
+        $runs = self::ownRunsOf($actor, $runIds);
 
         return $this->proveSamples($request, $reader, $contract, $runIds, $runs);
+    }
+
+    /**
+     * The actor's own runs among the ids, by id; an id of no run or of another actor's run is left out.
+     *
+     * @param  list<string>  $runIds
+     * @return Collection<string, ProcessRun>
+     */
+    private static function ownRunsOf(ActorReference $actor, array $runIds): Collection
+    {
+        $runs = [];
+
+        foreach ($runIds as $runId) {
+            $run = self::ownRunOf($actor, $runId);
+
+            if ($run->isDefined()) {
+                $runs[$runId] = $run->get();
+            }
+        }
+
+        return collect($runs);
+    }
+
+    /**
+     * The actor's run of the id; none when there is no such run or another actor's.
+     *
+     * @return Option<ProcessRun>
+     */
+    private static function ownRunOf(ActorReference $actor, string $runId): Option
+    {
+        $run = ProcessRunResolver::option($runId)->acrossOwners()->resolve();
+
+        return $run->filter(static fn (ProcessRun $found) => $found->isOwnedBy($actor));
     }
 
     private function sampleSegment(ShellRequest $request, ProcessRun $run): SegmentRun|null
