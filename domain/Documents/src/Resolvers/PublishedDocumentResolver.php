@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Resolvers;
 
 use App\Support\Resolver\AbstractResolver;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
@@ -26,7 +27,9 @@ final class PublishedDocumentResolver extends AbstractResolver
 
         // ----------[ Resolvers ]----------
 
-        #[Load('currentRevision'), Scoped(new DocumentReferenceScope('reference')), Scoped(DocumentResolver::SHARED_PUBLISHED)]
+        #[Load('currentRevision')]
+        #[Scoped(new DocumentReferenceScope('reference'))]
+        #[Scoped(DocumentResolver::SHARED_PUBLISHED)]
         private readonly DocumentResolver $document,
 
     ) {}

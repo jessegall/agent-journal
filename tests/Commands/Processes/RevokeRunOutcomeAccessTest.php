@@ -6,14 +6,12 @@ namespace Tests\Commands\Processes;
 
 use App\Notifications\Models\NotificationReceipt;
 use App\Notifications\Models\NotificationScope;
+use App\Processes\Commands\RecordRunEvents\RecordRunEventsCommand;
 use App\Processes\Commands\RevokeRunOutcomeAccess\RevokeRunOutcomeAccessCommand;
-use App\Processes\Enums\RunLogicalResult;
-use App\Processes\Enums\RunResultSource;
-use App\Processes\Events\RunOutcomeRecorded;
-use App\Processes\Listeners\NotifyRunOutcome;
+use App\Processes\Data\RunEventBatch;
+use App\Processes\Enums\RunEventType;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Repositories\Support\RunOutcomeSummaryReader;
-use App\Processes\RunOutcomeRecorder;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\TestRunAdmissionFactory;
@@ -35,9 +33,10 @@ final class RevokeRunOutcomeAccessTest extends TestCase
         $atlas = $this->journal->actorCalled('Atlas');
         $kim = $this->journal->actorCalled('Kim');
         $run = ProcessRun::create($atlas, TestRunAdmissionFactory::of(outcomeUserId: $kim->id));
-        $this->app->make(RunOutcomeRecorder::class)->record($run, RunLogicalResult::Failed, RunResultSource::Signed);
-        $this->app->make(NotifyRunOutcome::class)
-            ->handle(new RunOutcomeRecorded($run->id, $run->attempt_id, RunLogicalResult::Failed, false, 1));
+        $run->consumeFor('runner-key', (string) config('app.key'));
+        $failedEnd = ['sequence' => 1, 'type' => RunEventType::RunFinished->value, 'code' => 1];
+        $finished = RunEventBatch::from(['events' => [$failedEnd]]);
+        $this->journal->runAs('Atlas', new RecordRunEventsCommand($run->id, $finished));
 
         $summary = $this->app->make(RunOutcomeSummaryReader::class)->summaryOf($run->id)->get();
 

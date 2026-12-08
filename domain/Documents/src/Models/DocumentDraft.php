@@ -195,6 +195,17 @@ final class DocumentDraft extends JournalModel
     // ----------[ Scopes ]----------
 
     /**
+     * The records with their document loaded.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function loadingDocument(Builder $query): void
+    {
+        $query->with('document');
+    }
+
+    /**
      * The draft an agent holds, which closes when the agent's session ends.
      *
      * @param  Builder<self>  $query

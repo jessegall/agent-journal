@@ -39,7 +39,7 @@ final class AgentDriversResolver extends AbstractResolver
     {
         $sessionActors = array_filter($this->actors, ActorAbility::WorksInSessions->isHeldBy(...));
         $agentIds = array_values(array_map(self::idOf(...), $sessionActors));
-        $agents = Agent::query()->whereKey($agentIds)->with('latestSession')->limit(count($agentIds))->get();
+        $agents = Agent::query()->whereKey($agentIds)->loadingLatestSession()->limit(count($agentIds))->get();
         $drivers = [];
 
         foreach ($agents as $agent) {

@@ -166,7 +166,7 @@ final class NotificationScope extends JournalModel implements RootModel
      */
     public function visibleReceiptsBefore(int|null $sequence, int $limit): Collection
     {
-        return $this->receipts()->visible()->beforeSequence($sequence)->newestSequenceFirst()->with('occurrence')
+        return $this->receipts()->visible()->beforeSequence($sequence)->newestSequenceFirst()->loadingOccurrence()
             ->limit($limit)->get();
     }
 
@@ -232,7 +232,7 @@ final class NotificationScope extends JournalModel implements RootModel
      */
     public function receiptsAmong(array $ids): array
     {
-        return $this->receipts()->whereKey($ids)->with('occurrence')->get()->keyBy('id')->all();
+        return $this->receipts()->whereKey($ids)->loadingOccurrence()->get()->keyBy('id')->all();
     }
 
     /**

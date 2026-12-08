@@ -834,6 +834,17 @@ class Agent extends JournalModel implements
     // ----------[ Scopes ]----------
 
     /**
+     * The records with their latest session loaded.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function loadingLatestSession(Builder $query): void
+    {
+        $query->with('latestSession');
+    }
+
+    /**
      * The agents that run under the profile.
      *
      * @param  Builder<self>  $query

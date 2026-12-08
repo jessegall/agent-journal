@@ -147,20 +147,6 @@ final class Project extends JournalModel implements RootModel
         return $project;
     }
 
-    /**
-     * The folder name a project of the label asks for, before it is made free of other projects' names.
-     */
-    public static function folderNameOf(string $label): string
-    {
-        $slug = Str::slug($label);
-
-        if ($slug === '') {
-            return self::UNNAMED_FOLDER_NAME;
-        }
-
-        return $slug;
-    }
-
     // ----------[ Predicates ]----------
 
     /**
@@ -286,7 +272,7 @@ final class Project extends JournalModel implements RootModel
      */
     private static function freeFolderName(string $label, string $id, bool $isFolderNameTaken): string
     {
-        $name = self::folderNameOf($label);
+        $name = self::resolveFolderName($label);
 
         $isTaken = $isFolderNameTaken || self::isReservedFolderName($name);
 
@@ -300,6 +286,23 @@ final class Project extends JournalModel implements RootModel
     public static function localKey(): string
     {
         return Container::getInstance()->make('config')->string('journal.processes.project_key');
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * The folder name a project of the label asks for, before it is made free of other projects' names.
+     */
+    public static function resolveFolderName(string $label): string
+    {
+        $slug = Str::slug($label);
+        $hasNoLetters = $slug === '';
+
+        if ($hasNoLetters) {
+            return self::UNNAMED_FOLDER_NAME;
+        }
+
+        return $slug;
     }
 
     // ----------[ Scopes ]----------

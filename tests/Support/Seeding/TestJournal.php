@@ -1137,7 +1137,7 @@ final class TestJournal
      */
     private static function isFolderNameTaken(string $label): bool
     {
-        $folderName = Project::folderNameOf($label);
+        $folderName = Project::resolveFolderName($label);
 
         return Project::query()->withFolderName($folderName)->exists();
     }

@@ -48,7 +48,7 @@ final readonly class PhaseLinkSource implements RecordProvider
     {
         $this->actors->actor();
 
-        return Phase::query()->with('plan');
+        return Phase::query()->loadingPlan();
     }
 
     protected function cardOf(Model $record): RecordCard

@@ -31,6 +31,6 @@ final readonly class CreateProjectCommand extends ProjectCommand
      */
     public function folderName(): string
     {
-        return Project::folderNameOf($this->label);
+        return Project::resolveFolderName($this->label);
     }
 }

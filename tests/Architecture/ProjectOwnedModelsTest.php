@@ -55,6 +55,7 @@ final class ProjectOwnedModelsTest extends TestCase
         'app/Models/Support/Project/ProjectMembership.php' => 'assignment cleanup reads the owners of known records',
         'app/Resolvers/Sharing/ShareResolver.php' => 'a token opens its share in any project; a public reader is in none',
         'app/Resolvers/Processes/ProcessRunResolver.php' => 'the journal\'s own work on a run, its supervisor among it, runs with no project chosen',
+        'app/Records/Models/Link.php' => 'a link joins two records wherever they belong, so a group\'s links are read in every project',
     ];
 
     /**

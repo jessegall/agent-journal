@@ -104,7 +104,7 @@ final class ShellRequestDetailResolver extends PageDataResolver
         return ClassificationRule::query()
             ->inProject($request->project_id)
             ->ofRule($declared->scope, $declared->id)
-            ->with('activeRevision')
+            ->loadingActiveRevision()
             ->first();
     }
 

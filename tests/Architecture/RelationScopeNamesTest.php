@@ -10,7 +10,7 @@ use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * No model scope is named with<Relation> for one of the model's relationships (owner 64103): a scope that filters by
+ * No model scope is named with<Relation> for one of the model's relationships: a scope that filters by
  * it is having<Relation>, and loading it is #[Load] or with().
  */
 #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]

@@ -293,6 +293,17 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
     // ----------[ Scopes ]----------
 
     /**
+     * The records with their plan loaded.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function loadingPlan(Builder $query): void
+    {
+        $query->with('plan');
+    }
+
+    /**
      * The phase that holds the task, if any.
      *
      * @param  Builder<self>  $query

@@ -224,6 +224,17 @@ final class ClassificationRule extends JournalModel implements ProjectOwned, Roo
     // ----------[ Scopes ]----------
 
     /**
+     * The records with their active revision loaded.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function loadingActiveRevision(Builder $query): void
+    {
+        $query->with('activeRevision');
+    }
+
+    /**
      * @param  Builder<self>  $query
      */
     #[Scope]

@@ -18,7 +18,6 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
 use PhpParser\NodeFinder;
 use PhpParser\PrettyPrinter\Standard;
-use RuntimeException;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\RefactoringTool;
 use Tools\Refactoring\SourceEdit;
@@ -119,7 +118,10 @@ final class ResolverScopeWriter extends RefactoringTool
 
         foreach (array_filter($declaration->getMethods(), self::isScope(...)) as $method) {
             self::assertNotNamedForRelation($declaration, $method, $class);
-            $scopes[$method->name->toLowerString()] = $method;
+
+            if (! self::isLoadingScope($method)) {
+                $scopes[$method->name->toLowerString()] = $method;
+            }
         }
 
         foreach (self::ancestorsOf($declaration) as $ancestor) {
@@ -129,6 +131,15 @@ final class ResolverScopeWriter extends RefactoringTool
         }
 
         return array_values($scopes);
+    }
+
+    /**
+     * Whether the scope only loads a relationship for a query outside its model: a resolver loads with #[Load], so such
+     * a scope gets no constant.
+     */
+    private static function isLoadingScope(Stmt\ClassMethod $scope): bool
+    {
+        return str_starts_with($scope->name->toString(), 'loading');
     }
 
     /**
