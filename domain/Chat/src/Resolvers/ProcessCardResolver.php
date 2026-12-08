@@ -9,6 +9,7 @@ use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use Domain\Chat\Models\ProcessCard;
+use Domain\Chat\Resolvers\Scopes\ProcessCardResolverScopes;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -22,6 +23,8 @@ use PhpOption\Option;
  */
 class ProcessCardResolver extends ModelResolver
 {
+    use ProcessCardResolverScopes;
+
     /**
      * @return class-string<ProcessCard>
      */

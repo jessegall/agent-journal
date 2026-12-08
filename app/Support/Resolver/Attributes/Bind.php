@@ -60,9 +60,9 @@ final readonly class Bind implements ScopeSource
      */
     public function listScopeFor(string $parameter): IdListScope
     {
-        $singular = Str::singular($parameter);
+        $listName = Str::singular($parameter).self::ID_LIST_SUFFIX;
 
-        return new IdListScope($this->orNamed($singular.self::ID_LIST_SUFFIX));
+        return new IdListScope($this->orNamed($listName));
     }
 
     /**

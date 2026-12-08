@@ -301,7 +301,7 @@ final class ChatMessage extends JournalModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function createdAfter(Builder $query, self $cursor): void
+    protected function afterMessage(Builder $query, self $cursor): void
     {
         $query->where('created_at', '>', $cursor->created_at)->orWhere->tiedAfter($cursor);
     }
@@ -343,7 +343,7 @@ final class ChatMessage extends JournalModel
     protected function pageAfter(Builder $query, self $cursor): void
     {
         $query->forInbox($cursor->inbox_id)
-            ->where(fn (Builder $after) => $after->createdAfter($cursor))
+            ->where(fn (Builder $after) => $after->afterMessage($cursor))
             ->orderBy('created_at')
             ->orderBy('id');
     }

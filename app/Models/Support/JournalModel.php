@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Models\Support;
 
 use App\Models\Support\Concerns\BuildsJournalQueries;
+use App\Models\Support\Concerns\HasCreatedScopes;
+use App\Models\Support\Concerns\HasIdScopes;
+use App\Models\Support\Concerns\HasUpdatedScopes;
 use App\Models\Support\Concerns\RecordsRelationshipReads;
 use App\Models\Support\Contracts\EventSource;
 use App\Models\Support\Contracts\Identifiable;
@@ -28,7 +31,10 @@ use Spatie\LaravelData\Resource;
 abstract class JournalModel extends Model implements EventSource, Identifiable, LockingModel
 {
     use BuildsJournalQueries;
+    use HasCreatedScopes;
+    use HasIdScopes;
     use HasUlidKey;
+    use HasUpdatedScopes;
     use RaisesEvents;
     use RecordsRelationshipReads;
 

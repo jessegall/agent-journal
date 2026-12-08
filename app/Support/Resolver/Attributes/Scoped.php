@@ -55,11 +55,8 @@ final readonly class Scoped
         Scope|string|array|Closure $scopes = [],
         Closure|string ...$more,
     ) {
-        $this->named = array_values(array_filter([
-            $modelsOrScopes,
-            $scopes,
-            ...array_values($more),
-        ], self::isClosure(...)));
+        $given = [$modelsOrScopes, $scopes, ...array_values($more)];
+        $this->named = array_values(array_filter($given, self::isClosure(...)));
 
         $this->paths = array_filter($more, is_string(...));
 

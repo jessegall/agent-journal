@@ -32,6 +32,12 @@ trait ShareAuditResolverScopes
 
     public const Closure NEWEST_FIRST = self::scopeNewestFirst(...);
 
+    public const Closure CREATED_BEFORE = self::scopeCreatedBefore(...);
+
+    public const Closure CREATED_AFTER = self::scopeCreatedAfter(...);
+
+    public const Closure WITH_ID = self::scopeWithId(...);
+
     /**
      * @param  InputProxy<object>  $input
      */
@@ -94,5 +100,29 @@ trait ShareAuditResolverScopes
     public static function scopeNewestFirst(InputProxy $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query) => $query->newestFirst());
+    }
+
+    /**
+     * @param  InputProxy<object>  $input
+     */
+    public static function scopeCreatedBefore(InputProxy $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdBefore($moment), $input->moment);
+    }
+
+    /**
+     * @param  InputProxy<object>  $input
+     */
+    public static function scopeCreatedAfter(InputProxy $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, CarbonImmutable $moment) => $query->createdAfter($moment), $input->moment);
+    }
+
+    /**
+     * @param  InputProxy<object>  $input
+     */
+    public static function scopeWithId(InputProxy $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, array|string $ids) => $query->withId($ids), $input->ids);
     }
 }

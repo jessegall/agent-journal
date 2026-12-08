@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Models\Support\Concerns\HasCreatedScopes;
+use App\Models\Support\Concerns\HasUpdatedScopes;
 use App\Models\Support\JournalBuilder;
 use App\Support\Resolver\InputProxy;
 use App\Support\Resolver\ModelResolver;
@@ -62,7 +64,8 @@ final class ResolverScopeWriter extends RefactoringTool
         }
 
         $class = $resolver->namespacedName?->toString() ?? '';
-        $scopes = self::scopesOf($class::modelClass());
+        $model = $class::modelClass();
+        $scopes = self::scopesOf($model, $model);
 
         if ($scopes === []) {
             return [];
@@ -99,14 +102,14 @@ final class ResolverScopeWriter extends RefactoringTool
     }
 
     /**
-     * The #[Scope] methods of the model, its traits and its parents below the framework, read from their syntax trees;
+     * The #[Scope] methods of the class, its traits and its parents below the framework, read from their syntax trees;
      * a method the class itself declares wins over one of the same name further down.
      *
      * @return list<Stmt\ClassMethod>
      */
-    private static function scopesOf(string $class): array
+    private static function scopesOf(string $class, string $model): array
     {
-        $declaration = self::declarationOf($class);
+        $declaration = self::hasColumnsOf($class, $model) ? self::declarationOf($class) : null;
 
         if ($declaration === null) {
             return [];
@@ -119,12 +122,26 @@ final class ResolverScopeWriter extends RefactoringTool
         }
 
         foreach (self::ancestorsOf($declaration) as $ancestor) {
-            foreach (self::scopesOf($ancestor) as $method) {
+            foreach (self::scopesOf($ancestor, $model) as $method) {
                 $scopes[$method->name->toLowerString()] ??= $method;
             }
         }
 
         return array_values($scopes);
+    }
+
+    /**
+     * Whether the model has the column a shared scope trait reads: a model without timestamps has no created scopes.
+     */
+    private static function hasColumnsOf(string $class, string $model): bool
+    {
+        $record = new $model();
+
+        return match ($class) {
+            HasCreatedScopes::class => $record->usesTimestamps() && $record->getCreatedAtColumn() !== null,
+            HasUpdatedScopes::class => $record->usesTimestamps() && $record->getUpdatedAtColumn() !== null,
+            default => true,
+        };
     }
 
     private static function declarationOf(string $class): Stmt\ClassLike|null

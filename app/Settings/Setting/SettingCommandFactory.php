@@ -41,8 +41,10 @@ final readonly class SettingCommandFactory implements SettingCommandsContract
      */
     public function string(StringSetting $setting, string $input, int $expectedRevision): SetSettingCommand
     {
+        $settingReference = $this->settingReference($setting);
+
         return new SetSettingCommand(
-            $this->settingReference($setting),
+            $settingReference,
             new TextSettingValue($input),
             $expectedRevision,
         );
@@ -53,8 +55,10 @@ final readonly class SettingCommandFactory implements SettingCommandsContract
      */
     public function boolean(BooleanSetting $setting, bool $input, int $expectedRevision): SetSettingCommand
     {
+        $settingReference = $this->settingReference($setting);
+
         return new SetSettingCommand(
-            $this->settingReference($setting),
+            $settingReference,
             new BooleanSettingValue($input),
             $expectedRevision,
         );
@@ -65,8 +69,10 @@ final readonly class SettingCommandFactory implements SettingCommandsContract
      */
     public function integer(IntegerSetting $setting, int $input, int $expectedRevision): SetSettingCommand
     {
+        $settingReference = $this->settingReference($setting);
+
         return new SetSettingCommand(
-            $this->settingReference($setting),
+            $settingReference,
             new IntegerSettingValue($input),
             $expectedRevision,
         );
@@ -77,8 +83,10 @@ final readonly class SettingCommandFactory implements SettingCommandsContract
      */
     public function decimal(DecimalSetting $setting, Decimal $input, int $expectedRevision): SetSettingCommand
     {
+        $settingReference = $this->settingReference($setting);
+
         return new SetSettingCommand(
-            $this->settingReference($setting),
+            $settingReference,
             new DecimalSettingValue($input),
             $expectedRevision,
         );
@@ -101,8 +109,10 @@ final readonly class SettingCommandFactory implements SettingCommandsContract
      */
     public function integerChoice(ChoiceSetting $setting, int $input, int $expectedRevision): SetSettingCommand
     {
+        $settingReference = $this->settingReference($setting);
+
         return new SetSettingCommand(
-            $this->settingReference($setting),
+            $settingReference,
             new IntegerChoiceValue($input),
             $expectedRevision,
         );

@@ -118,6 +118,23 @@ A scope limits the records a resolver reads. A class names its scopes above the 
 #[Scoped(InboxMember::class, [new ActorScope('actor'), new InboxScope()])]
 ```
 
+### Scopes by name
+
+Every `#[Scope]` method of a model is a constant of its resolver, written by
+`php tools/refactoring/resolver-scopes.php --apply app/Resolvers domain/*/src/Resolvers` into the resolver's
+`<X>ResolverScopes` trait. Run it after adding or changing a model scope; never write the trait by hand.
+
+```php
+#[Many, Scoped(AgentSessionResolver::OF_AGENTS, ids: 'agentIds')]
+private AgentSessionResolver $sessions,
+```
+
+- Each value of the scope is read from what the method is handed by the parameter's name: `ofAgents($ids)` reads
+  `ids`. A named argument reads another path: `ids: 'agentIds'`. A missing value is refused when the journal starts.
+- A value that is an empty option skips the scope.
+- Every journal model also has `WITH_ID`, and, when it has the columns, `CREATED_BEFORE`, `CREATED_AFTER`,
+  `OLDEST_FIRST`, `NEWEST_FIRST` and `UPDATED_SINCE`. A model that declares a scope of the same name keeps its own.
+
 ### What a scope above the class is for
 
 A scope above the class narrows every read of the whole class, the way a tenant scope does, so `handle()` never
