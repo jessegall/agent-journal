@@ -220,6 +220,19 @@ final class Reflector implements ReflectorContract
     }
 
     /**
+     * The class a closure was made in, such as the resolver whose static method a first-class callable names; none
+     * for a closure made outside a class.
+     *
+     * @return Option<class-string>
+     */
+    public static function closureClass(Closure $closure): Option
+    {
+        $class = new ReflectionFunction($closure)->getClosureScopeClass();
+
+        return Option::fromValue($class?->getName());
+    }
+
+    /**
      * Where a closure is written, as its file and first line, such as /app/Listeners/Probe.php:12.
      */
     public static function locationOf(Closure $closure): string

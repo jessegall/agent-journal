@@ -19,14 +19,13 @@ use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Exceptions\ChatRemovalUnfinished;
 use Illuminate\Database\Eloquent\Collection;
 
 // ----------[ Scopes ]----------
 
-#[Scoped(AgentSession::class, new PredicateScope('ofAgents', new Bind('agentIds')))]
+#[Scoped(AgentSessionResolver::OF_AGENTS, ids: 'agentIds')]
 
 // ----------[ Attributes ]----------
 

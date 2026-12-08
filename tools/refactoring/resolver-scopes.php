@@ -1,0 +1,349 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Models\Support\JournalBuilder;
+use App\Support\Resolver\InputProxy;
+use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\Scopes\ClosureScope;
+use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Support\Str;
+use PhpParser\BuilderFactory;
+use PhpParser\Comment\Doc;
+use PhpParser\Node;
+use PhpParser\Node\Expr;
+use PhpParser\Node\Stmt;
+use PhpParser\NodeFinder;
+use PhpParser\PrettyPrinter\Standard;
+use Tests\Support\ScanCache\ParsedFile;
+use Tools\Refactoring\RefactoringTool;
+use Tools\Refactoring\SourceEdit;
+
+/**
+ * Writes for each model resolver a trait of its model's scopes by name: for every #[Scope] method of the model a
+ * static scopeX(InputProxy $input) building a ClosureScope that binds each value by its parameter's name, and a
+ * constant X naming it as a first-class callable, so #[Scoped(InboxResolver::ATTACHED_TO)] reads it. The resolver
+ * uses the trait.
+ *
+ *   php tools/refactoring/resolver-scopes.php [--apply] app domain
+ */
+
+require __DIR__.'/../../vendor/autoload.php';
+
+$app = require __DIR__.'/../../bootstrap/app.php';
+$app->make(Kernel::class)->bootstrap();
+
+final class ResolverScopeWriter extends RefactoringTool
+{
+    private BuilderFactory $factory;
+
+    /**
+     * The classes the trait in hand imports, by short name.
+     *
+     * @var array<string, string>
+     */
+    private array $imports = [];
+
+    public function __construct()
+    {
+        $this->factory = new BuilderFactory();
+    }
+
+    /**
+     * @return list<SourceEdit>
+     */
+    protected function editsOf(ParsedFile $file): array
+    {
+        $resolver = self::resolverIn($file);
+
+        if ($resolver === null) {
+            return [];
+        }
+
+        $class = $resolver->namespacedName?->toString() ?? '';
+        $scopes = self::scopesOf($class::modelClass());
+
+        if ($scopes === []) {
+            return [];
+        }
+
+        $trait = self::traitNameOf($class);
+        $this->addNewFile(self::traitPathOf($file->path, $class), $this->traitCode($class, $trait, $scopes));
+
+        if (self::usesTrait($resolver, $trait)) {
+            return [];
+        }
+
+        $opening = strpos($file->code, '{', $resolver->getStartFilePos());
+        $short = class_basename($trait);
+
+        return [
+            SourceEdit::inserting($opening + 1, "\n    use {$short};\n"),
+            ...$this->importEdits($file, $trait),
+        ];
+    }
+
+    private static function resolverIn(ParsedFile $file): Stmt\Class_|null
+    {
+        foreach (new NodeFinder()->findInstanceOf($file->statements, Stmt\Class_::class) as $class) {
+            $name = $class->namespacedName?->toString() ?? '';
+            $isResolver = ! $class->isAbstract() && class_exists($name) && is_subclass_of($name, ModelResolver::class);
+
+            if ($isResolver) {
+                return $class;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The #[Scope] methods of the model, its traits and its parents below the framework, read from their syntax trees;
+     * a method the class itself declares wins over one of the same name further down.
+     *
+     * @return list<Stmt\ClassMethod>
+     */
+    private static function scopesOf(string $class): array
+    {
+        $declaration = self::declarationOf($class);
+
+        if ($declaration === null) {
+            return [];
+        }
+
+        $scopes = [];
+
+        foreach (array_filter($declaration->getMethods(), self::isScope(...)) as $method) {
+            $scopes[$method->name->toLowerString()] = $method;
+        }
+
+        foreach (self::ancestorsOf($declaration) as $ancestor) {
+            foreach (self::scopesOf($ancestor) as $method) {
+                $scopes[$method->name->toLowerString()] ??= $method;
+            }
+        }
+
+        return array_values($scopes);
+    }
+
+    private static function declarationOf(string $class): Stmt\ClassLike|null
+    {
+        $path = self::fileOf($class);
+
+        if ($path === '') {
+            return null;
+        }
+
+        foreach (new NodeFinder()->findInstanceOf(ParsedFile::fromPath($path)->statements, Stmt\ClassLike::class) as $node) {
+            if ($node->namespacedName?->toString() === $class) {
+                return $node;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The traits a class uses and the class it extends, leaving out the framework's own.
+     *
+     * @return list<string>
+     */
+    private static function ancestorsOf(Stmt\ClassLike $declaration): array
+    {
+        $names = [];
+
+        foreach ($declaration->getTraitUses() as $use) {
+            array_push($names, ...array_map(static fn (Node\Name $name) => $name->toString(), $use->traits));
+        }
+
+        if ($declaration instanceof Stmt\Class_ && $declaration->extends !== null) {
+            $names[] = $declaration->extends->toString();
+        }
+
+        return array_values(array_filter($names, self::isProjectClass(...)));
+    }
+
+    private static function isProjectClass(string $class): bool
+    {
+        return str_starts_with($class, 'App\\') || str_starts_with($class, 'Domain\\');
+    }
+
+    private static function fileOf(string $class): string
+    {
+        $loader = require __DIR__.'/../../vendor/autoload.php';
+        $file = $loader->findFile($class);
+
+        if (is_string($file)) {
+            return (string) realpath($file);
+        }
+
+        return '';
+    }
+
+    private static function isScope(Stmt\ClassMethod $method): bool
+    {
+        foreach ($method->attrGroups as $group) {
+            foreach ($group->attrs as $attribute) {
+                if ($attribute->name->toString() === Scope::class) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static function traitNameOf(string $resolver): string
+    {
+        $namespace = Str::beforeLast($resolver, '\\');
+
+        return $namespace.'\\Scopes\\'.class_basename($resolver).'Scopes';
+    }
+
+    private static function traitPathOf(string $resolverPath, string $resolver): string
+    {
+        return dirname($resolverPath).'/Scopes/'.class_basename($resolver).'Scopes.php';
+    }
+
+    private static function usesTrait(Stmt\Class_ $resolver, string $trait): bool
+    {
+        foreach ($resolver->getTraitUses() as $use) {
+            foreach ($use->traits as $name) {
+                if ($name->toString() === $trait) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @param  list<Stmt\ClassMethod>  $scopes
+     */
+    private function traitCode(string $resolver, string $trait, array $scopes): string
+    {
+        $this->imports = [];
+        $summary = '/**'."\n".' * The scopes of '.class_basename($resolver).' by name, written by tools/refactoring/resolver-scopes.php.'."\n".' */';
+        $builder = $this->factory->trait(class_basename($trait))->setDocComment(new Doc($summary));
+
+        foreach ($scopes as $scope) {
+            $builder->addStmt($this->constantOf($scope));
+        }
+
+        foreach ($scopes as $scope) {
+            $builder->addStmt($this->methodOf($scope));
+        }
+
+        $namespace = $this->factory->namespace(Str::beforeLast($trait, '\\'));
+        $imported = $this->imports;
+        asort($imported);
+
+        foreach ($imported as $class) {
+            $namespace->addStmt($this->factory->use($class));
+        }
+
+        $strict = new Stmt\Declare_([new Node\DeclareItem('strict_types', new Node\Scalar\Int_(1))]);
+        $code = new Standard()->prettyPrintFile([$strict, $namespace->addStmt($builder)->getNode()]);
+
+        return $code."\n";
+    }
+
+    private function constantOf(Stmt\ClassMethod $scope): Stmt\ClassConst
+    {
+        $name = Str::upper(Str::snake($scope->name->toString()));
+        $callable = new Expr\StaticCall(new Node\Name('self'), self::methodNameOf($scope), [new Node\VariadicPlaceholder()]);
+
+        return $this->factory->classConst($name, $callable)->makePublic()->setType($this->nameFor(Closure::class))->getNode();
+    }
+
+    private function methodOf(Stmt\ClassMethod $scope): Stmt\ClassMethod
+    {
+        $values = array_slice($scope->params, 1);
+        $query = new Node\Param(new Expr\Variable('query'), null, $this->nameFor(JournalBuilder::class));
+        $arguments = array_map(self::argumentOf(...), $values);
+        $call = new Expr\MethodCall(new Expr\Variable('query'), $scope->name->toString(), $arguments);
+        $parameters = [
+            $query,
+            ...array_map($this->closureParameterOf(...), $values),
+        ];
+        $closure = new Expr\ArrowFunction(['static' => true, 'params' => $parameters, 'expr' => $call]);
+        $binds = array_map(self::bindOf(...), $values);
+        $scopeClass = $this->nameFor(ClosureScope::class);
+        $proxy = $this->nameFor(InputProxy::class);
+
+        return $this->factory->method(self::methodNameOf($scope))
+            ->makePublic()
+            ->makeStatic()
+            ->addParam($this->factory->param('input')->setType($proxy))
+            ->setReturnType($scopeClass)
+            ->setDocComment(new Doc('/**'."\n".' * @param  InputProxy<object>  $input'."\n".' */'))
+            ->addStmt(new Stmt\Return_(new Expr\New_($scopeClass, [new Node\Arg($closure), ...$binds])))
+            ->getNode();
+    }
+
+    /**
+     * The short name of a class, imported into the trait; a class whose short name another class took stays whole.
+     */
+    private function nameFor(string $class): Node\Name
+    {
+        $short = class_basename($class);
+        $taken = $this->imports[$short] ?? $class;
+
+        if ($taken !== $class) {
+            return new Node\Name\FullyQualified($class);
+        }
+
+        $this->imports[$short] = $class;
+
+        return new Node\Name($short);
+    }
+
+    /**
+     * The scope parameter's type with its class names imported.
+     */
+    private function typeFor(Node|null $type): Node|null
+    {
+        return match (true) {
+            $type instanceof Node\NullableType => new Node\NullableType($this->typeFor($type->type)),
+            $type instanceof Node\UnionType => new Node\UnionType(array_map($this->typeFor(...), $type->types)),
+            $type instanceof Node\IntersectionType => new Node\IntersectionType(array_map($this->typeFor(...), $type->types)),
+            $type instanceof Node\Name && ! $type->isSpecialClassName() => $this->nameFor($type->toString()),
+            default => $type,
+        };
+    }
+
+    private static function methodNameOf(Stmt\ClassMethod $scope): string
+    {
+        return 'scope'.Str::ucfirst($scope->name->toString());
+    }
+
+    private static function argumentOf(Node\Param $value): Node\Arg
+    {
+        return new Node\Arg(new Expr\Variable(self::nameOf($value)));
+    }
+
+    private function closureParameterOf(Node\Param $value): Node\Param
+    {
+        $type = $this->typeFor($value->type);
+
+        return new Node\Param(new Expr\Variable(self::nameOf($value)), null, $type, variadic: $value->variadic);
+    }
+
+    private static function bindOf(Node\Param $value): Node\Arg
+    {
+        return new Node\Arg(new Expr\PropertyFetch(new Expr\Variable('input'), self::nameOf($value)));
+    }
+
+    private static function nameOf(Node\Param $value): string
+    {
+        if ($value->var instanceof Expr\Variable && is_string($value->var->name)) {
+            return $value->var->name;
+        }
+
+        return 'value';
+    }
+}
+
+exit(new ResolverScopeWriter()->run($_SERVER['argv'] ?? []));

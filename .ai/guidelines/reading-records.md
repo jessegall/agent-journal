@@ -118,6 +118,22 @@ A scope limits the records a resolver reads. A class names its scopes above the 
 #[Scoped(InboxMember::class, [new ActorScope('actor'), new InboxScope()])]
 ```
 
+### What a scope above the class is for
+
+A scope above the class narrows every read of the whole class, the way a tenant scope does, so `handle()` never
+deals with it. Check these questions in order and stop at the first yes.
+
+1. **Does the command name the record by its id?** Put `#[Bind]` on the resolver property. Never a class scope, and
+   `WITH_ID` only where no bind can say it.
+2. **Does every handler of a group work inside the same record?** Put the scope on the group's base class or
+   interface: every chat handler reads the chat of its command's inbox.
+3. **Does the class work only on records of a kind that any model may have?** Use the shared scope class:
+   `#[Scoped(new Authenticated)]` for the signed-in actor's records, `#[Scoped(new Prunable)]` for records due for
+   pruning. A model that is pruned implements `Prunable`.
+4. **Otherwise** the condition is part of the action: write it on the property, or in the handler's own steps.
+
+A class scope never picks out the record the command is about, and never stands in for a permission.
+
 - The first argument says what is limited: one model, a list of models, or an interface, which stands for every model
   that implements it. `#[Scoped(SessionRecord::class, new SessionScope())]` limits every model that belongs to a
   session; such a model implements `SessionRecord` and uses the trait `BelongsToSession`.

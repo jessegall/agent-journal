@@ -46,4 +46,9 @@ final class ResolverInjectionRefused extends LogicException
     {
         return new self(class_basename($class)." has no constructor parameter that takes a {$valueType}.");
     }
+
+    public static function inputMissing(string $class, string $name): self
+    {
+        return new self("{$class} has no {$name} for the scope that reads it.");
+    }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Resolver;
 
+use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Attributes\Bind;
@@ -14,6 +15,7 @@ use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Contracts\Scope;
 use App\Support\Resolver\Scopes\ScopeTargetValidator;
 use Illuminate\Database\Eloquent\Model;
+use PhpOption\Option;
 
 /**
  * The scopes a class declares for the resolvers it is built with: each model's scopes on the class, replaced for one
@@ -24,7 +26,10 @@ final readonly class ClassScopeDeclaration
     /**
      * @param  list<Scoped>  $declarations  each naming its model
      */
-    public function __construct(private array $declarations) {}
+    /**
+     * @param  class-string|''  $input  the class the handler is handed, which generated scopes read
+     */
+    public function __construct(private array $declarations, private string $input = '') {}
 
     /**
      * The scopes that hold for a class: its own, those of each class it extends and those of each interface it
@@ -40,7 +45,7 @@ final readonly class ClassScopeDeclaration
             array_push($declarations, ...$type->attributes(Scoped::class));
         }
 
-        return new self($declarations);
+        return new self($declarations, self::inputOf($class));
     }
 
     /**
@@ -125,7 +130,7 @@ final readonly class ClassScopeDeclaration
 
         foreach ($parameter->attributes(Scoped::class)->first() as $scoped) {
             return [
-                ...$scoped->scopes(),
+                ...$scoped->scopesOf($target::modelClass(), $this->input),
                 ...$loading,
             ];
         }
@@ -148,11 +153,46 @@ final readonly class ClassScopeDeclaration
 
         foreach ($this->declarations as $declaration) {
             if ($declaration->appliesTo($target::modelClass())) {
-                array_push($scopes, ...$declaration->scopes());
+                array_push($scopes, ...$declaration->scopesOf($target::modelClass(), $this->input));
             }
         }
 
         return $scopes;
+    }
+
+    /**
+     * The class the handler's handle() is handed; empty for a class without one.
+     *
+     * @param  Reflector<object>  $class
+     * @return class-string|''
+     */
+    private static function inputOf(Reflector $class): string
+    {
+        if (! $class->hasMethod('handle')) {
+            return '';
+        }
+
+        $first = Option::fromValue($class->method('handle')->parameters()[0] ?? null);
+        $type = $first->flatMap(self::typeOf(...))->map(self::classNameOf(...))->getOrElse('');
+
+        if (Reflector::exists($type)) {
+            return $type;
+        }
+
+        return '';
+    }
+
+    /**
+     * @return Option<DeclaredType>
+     */
+    private static function typeOf(ReflectedParameter $parameter): Option
+    {
+        return $parameter->type();
+    }
+
+    private static function classNameOf(DeclaredType $type): string
+    {
+        return $type->className();
     }
 
     private static function lockedAs(Lock $locked): ModelResolverConfiguration

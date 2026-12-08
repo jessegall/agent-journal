@@ -8,6 +8,7 @@ use App\Actors\PresenceWindow;
 use App\Agents\Models\AgentSession;
 use App\Agents\Resources\AgentSessionResource;
 use App\Models\Support\JournalBuilder;
+use App\Resolvers\Agents\Scopes\AgentSessionResolverScopes;
 use App\Sessions\Models\SessionTurn;
 use App\States\Data\StackTarget;
 use App\Support\Resolver\Delegates\CollectionResolver;
@@ -29,6 +30,8 @@ use PhpOption\Option;
  */
 class AgentSessionResolver extends ModelResolver
 {
+    use AgentSessionResolverScopes;
+
     /**
      * @return class-string<AgentSession>
      */
