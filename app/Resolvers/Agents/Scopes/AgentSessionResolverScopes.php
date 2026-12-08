@@ -82,6 +82,10 @@ trait AgentSessionResolverScopes
      */
     public const Closure RUNNING_IN_INBOX = self::scopeRunningInInbox(...);
 
+    /**
+     * Reads limit (int) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
     public const Closure FAILED_RECENT_FIRST = self::scopeFailedRecentFirst(...);
 
     public const Closure RUNNING = self::scopeRunning(...);
@@ -326,9 +330,12 @@ trait AgentSessionResolverScopes
         return new ClosureScope(static fn (JournalBuilder $query, string $inboxId) => $query->runningInInbox($inboxId), $input->inboxId);
     }
 
-    public static function scopeFailedRecentFirst(): ClosureScope
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeFailedRecentFirst(PropertyTarget $input): ClosureScope
     {
-        return new ClosureScope(static fn (JournalBuilder $query) => $query->failedRecentFirst());
+        return new ClosureScope(static fn (JournalBuilder $query, int $limit) => $query->failedRecentFirst($limit), $input->limit);
     }
 
     public static function scopeRunning(): ClosureScope

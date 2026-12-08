@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Home\Sources;
 
-use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Http\Pages\Home\Contracts\HomeSource;
 use App\Http\Pages\Home\Data\HomeFigureData;
 use App\Http\Pages\Home\Data\HomeNeedData;
 use App\Processes\Enums\Tone;
-use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Agents\FailedSessionResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 
@@ -29,23 +28,13 @@ final readonly class AgentsHomeSource implements HomeSource
         #[Resolver]
         private AgentSessionResolver $session,
 
-        #[Resolver]
-        private AgentResolver $agent,
-
     ) {}
 
     public function needs(): array
     {
-        $failed = $this->session->failedRecentFirst(self::FAILED_SHOWN_LIMIT)->many()->resolve();
-        $agentIds = [...$failed->map(static fn (AgentSession $session) => $session->agent_id)->values()];
-        $names = $this->agent->namesById($agentIds)->resolve();
-        $needs = [];
+        $failed = FailedSessionResolver::atMost(self::FAILED_SHOWN_LIMIT)->resolve();
 
-        foreach ($failed as $session) {
-            $needs[] = $this->needOf($session, $names);
-        }
-
-        return $needs;
+        return [...$failed->map(self::needOf(...))];
     }
 
     public function figures(): array
@@ -56,13 +45,10 @@ final readonly class AgentsHomeSource implements HomeSource
         return [new HomeFigureData((string) $turns, 'agent turns')];
     }
 
-    /**
-     * @param  array<string, string>  $names  each agent's name by its id
-     */
-    private function needOf(AgentSession $session, array $names): HomeNeedData
+    private static function needOf(AgentSession $session): HomeNeedData
     {
         $resource = $session->asResource();
-        $name = $names[$resource->agentId];
+        $name = $session->agent->name;
         $address = route('agents.agent', ['agent' => $resource->agentId], false);
 
         return new HomeNeedData(

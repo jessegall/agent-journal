@@ -755,14 +755,14 @@ final class AgentSession extends JournalModel implements RootModel
     }
 
     /**
-     * The running sessions whose last turn failed, most recently failed first.
+     * The running sessions whose last turn failed, most recently failed first, at most the limit.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function failedRecentFirst(Builder $query): void
+    protected function failedRecentFirst(Builder $query, int $limit): void
     {
-        $query->running()->whereNotNull('turn_failure')->orderByDesc('updated_at')->orderByDesc('id');
+        $query->running()->whereNotNull('turn_failure')->orderByDesc('updated_at')->orderByDesc('id')->limit($limit);
     }
 
     /**

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Resolvers\Agents;
 
 use App\Agents\Models\Agent;
-use App\Models\Support\JournalBuilder;
 use App\Resolvers\Agents\Scopes\AgentResolverScopes;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
@@ -63,27 +62,4 @@ class AgentResolver extends ModelResolver
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
     }
-
-
-    /**
-     * The names of these agents, by agent id.
-     *
-     * @param  list<string>  $ids
-     * @return AgentResolver<array<string, string>>
-     */
-    public static function namesById(array $ids): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readNamesById($query, $ids));
-    }
-
-    /**
-     * @param  JournalBuilder<Agent>  $query
-     * @param  list<string>  $ids
-     * @return array<string, string>
-     */
-    private static function readNamesById(JournalBuilder $query, array $ids): array
-    {
-        return $query->whereKey($ids)->limit(count($ids))->pluck('name', 'id')->all();
-    }
-
 }
