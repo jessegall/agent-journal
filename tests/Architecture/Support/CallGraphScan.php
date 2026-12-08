@@ -116,7 +116,7 @@ final readonly class CallGraphScan implements FileScan
     /**
      * The class or trait whose code holds the method, so a call reaches the same node the trait's own file adds.
      */
-    private static function codeOwnerOf(string $receiver, string $name): string
+    public static function codeOwnerOf(string $receiver, string $name): string
     {
         static $owners = [];
 

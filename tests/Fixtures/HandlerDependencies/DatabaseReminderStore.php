@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Fixtures\HandlerDependencies;
 
 /**
- * Hands a handler a value it read from the records itself, which the rule refuses.
+ * Reads the newest due time from the records, reached through its interface, which the rule refuses.
  */
-final readonly class ReminderLookup
+final readonly class DatabaseReminderStore implements ReminderStore
 {
     public function newestDueAt(): string
     {

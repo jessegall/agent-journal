@@ -9,8 +9,8 @@ namespace Tests\Fixtures\HandlerDependencies;
  */
 final readonly class CalendarService
 {
-    public function moveEvent(Reminder $reminder, string $startsAt): void
+    public function moveEvent(string $reminderId, string $startsAt): void
     {
-        file_put_contents('php://memory', "{$reminder->getKey()} {$startsAt}");
+        file_put_contents('php://memory', "{$reminderId} {$startsAt}");
     }
 }

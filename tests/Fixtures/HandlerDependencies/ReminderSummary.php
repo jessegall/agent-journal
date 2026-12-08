@@ -9,10 +9,10 @@ namespace Tests\Fixtures\HandlerDependencies;
  */
 final readonly class ReminderSummary
 {
-    public function __construct(private ReminderLookup $lookup) {}
+    public function __construct(private ReminderQuery $query) {}
 
     public function lineOf(Reminder $reminder): string
     {
-        return "{$reminder->getKey()} {$this->lookup->newestDueAt()}";
+        return "{$reminder->getKey()} {$this->query->newestDueAt()}";
     }
 }

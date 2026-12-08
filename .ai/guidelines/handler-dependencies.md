@@ -11,6 +11,8 @@ uses. The handler alone reads the records its action needs, through its resolver
   such a class.
 - **On the outside**: it acts on the world with what the handler gives it. It sends an HTTP request, writes or reads a
   file, runs a Docker command or talks to a program, and hands back what the outside answered.
+- A class a handler uses never receives a model, only values, Data and the model's resource, which the model makes.
+  Holding no model, it cannot query a relation, load one or change a record.
 - A handler never uses a class that reads records for it. Such a read is the handler's own, through a resolver of its
   constructor, or a question the model answers from its own columns and relations.
 - Logic two handlers share lives in their base class or in a trait they both use, never in a class of its own that
@@ -69,8 +71,9 @@ final readonly class InvoiceCalculator
 }
 ```
 
-Right: the handler reads the customer's active discounts through its resolver and hands them to the calculator,
-which only does the arithmetic on what it is handed.
+Right: the handler reads the order with its lines and the customer's active discounts through its resolver, and hands
+the calculator the order's resource, which holds all three. The calculator only does the arithmetic on what it is
+handed, and holds no model it could query.
 
 ```php
 final readonly class IssueInvoiceHandler implements CommandHandler
@@ -95,7 +98,7 @@ final readonly class IssueInvoiceHandler implements CommandHandler
     {
         $order = $this->order->resolve();
 
-        $total = $this->calculator->totalOf($order, $order->customer->activeDiscounts);
+        $total = $this->calculator->totalOf($order->toResource());
 
         return $order->issueInvoice($total);
     }
@@ -103,15 +106,12 @@ final readonly class IssueInvoiceHandler implements CommandHandler
 
 final readonly class InvoiceCalculator
 {
-    /**
-     * @param  Collection<int, Discount>  $discounts
-     */
-    public function totalOf(Order $order, Collection $discounts): Money
+    public function totalOf(OrderResource $order): Money
     {
-        $subtotal = Money::sum($order->lines->map->price());
-        $discounted = $subtotal->minusPercent($discounts->sum('percent'));
+        $subtotal = Money::sum(array_column($order->lines, 'price'));
+        $discounted = $subtotal->minusPercent(array_sum(array_column($order->customer->activeDiscounts, 'percent')));
 
-        return $discounted->plusPercent($order->customer->tax_percent);
+        return $discounted->plusPercent($order->customer->taxPercent);
     }
 }
 ```
@@ -119,6 +119,8 @@ final readonly class InvoiceCalculator
 A class that acts on the outside is used the same way: the handler hands it what it needs, such as sending the
 issued invoice to the customer with `$this->mailer->send($invoice)`.
 
-`tests/Architecture/HandlerDependenciesTest.php` walks the graph of every class a handler uses, injected or called
-statically, and fails on one that starts a model query or names a model resolver, itself or through any class it uses. Models, resolvers, commands, value classes, enums, exceptions,
+`tests/Architecture/HandlerDependenciesTest.php` follows every method a handler calls on a class it uses, through
+interface bindings and every class those methods call, and fails on one that reads records (a query, a resolver, a
+relation query), changes records, dispatches an event, a job or a command, or keeps state in an object that outlives
+the call, and on a method that takes a model. Models, resolvers, commands, value classes, enums, exceptions,
 policies and framework classes are left out. A model change outside a handler is refused by `ModelChangeCallersTest`.

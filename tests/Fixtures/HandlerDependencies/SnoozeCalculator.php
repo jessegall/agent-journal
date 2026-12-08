@@ -9,8 +9,8 @@ namespace Tests\Fixtures\HandlerDependencies;
  */
 final readonly class SnoozeCalculator
 {
-    public function nextDueAt(Reminder $reminder): string
+    public function nextDueAt(ReminderResource $reminder): string
     {
-        return (string) $reminder->getAttribute('due_at');
+        return $reminder->dueAt;
     }
 }

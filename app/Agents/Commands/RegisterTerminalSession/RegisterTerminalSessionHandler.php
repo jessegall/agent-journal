@@ -88,7 +88,6 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
 
         yield new ProvisionActorInboxCommand($agentActor, $agent->name);
         yield new OpenInboxCommand([$agentActor, $folder->owningActor()]);
-
         $account = yield from $this->childResult($this->terminalAccountFor($command, $folder));
 
         $openSession = $this->openSessionFor($command, $agent, $account);

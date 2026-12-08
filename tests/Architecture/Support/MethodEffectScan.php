@@ -1,0 +1,187 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use App\Support\Reflection\Reflector;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
+use PhpParser\Node;
+use PhpParser\Node\Expr;
+use PhpParser\Node\Stmt;
+use PhpParser\NodeFinder;
+use ReflectionMethod;
+use ReflectionNamedType;
+use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
+
+/**
+ * What a method does beyond its calls, for HandlerDependenciesTest to follow through the call graph: it keeps state
+ * (writes a property of its object outside the constructor, or a static property), dispatches through a function
+ * (event(), dispatch(), broadcast()), or reads records through a relation query of a model it holds.
+ *
+ * @phpstan-type MethodEffect array{kind: 'state'|'dispatch'|'read', from: string, what: string, line: int}
+ *
+ * @implements FileScan<MethodEffect>
+ */
+final readonly class MethodEffectScan implements FileScan
+{
+    /**
+     * The functions that hand an event, a job or a broadcast to the framework.
+     */
+    private const array DISPATCH_FUNCTIONS = ['event', 'dispatch', 'dispatch_sync', 'broadcast'];
+
+    /**
+     * The calls that end a query and fetch rows.
+     */
+    public const array READ_TERMINALS = [
+        'get', 'first', 'firstOrFail', 'find', 'findOrFail', 'findMany', 'exists', 'doesntExist', 'count', 'sum', 'max',
+        'min', 'avg', 'pluck', 'value', 'sole', 'lazy', 'lazyById', 'cursor', 'chunk', 'chunkById', 'each', 'paginate',
+        'simplePaginate', 'cursorPaginate', 'firstWhere',
+    ];
+
+    public function key(): string
+    {
+        return 'method-effects-1-'.ModelFileList::digest();
+    }
+
+    /**
+     * @return list<MethodEffect>
+     */
+    public function resultsIn(ParsedFile $file): array
+    {
+        $effects = [];
+
+        foreach (new NodeFinder()->findInstanceOf($file->statements, Stmt\ClassLike::class) as $type) {
+            $class = $type->namespacedName?->toString();
+
+            if ($class === null || ! Reflector::exists($class)) {
+                continue;
+            }
+
+            foreach ($type->getMethods() as $method) {
+                array_push($effects, ...self::effectsOf($class, $method));
+            }
+        }
+
+        return $effects;
+    }
+
+    /**
+     * @return list<MethodEffect>
+     */
+    private static function effectsOf(string $class, Stmt\ClassMethod $method): array
+    {
+        $from = "{$class}::{$method->name->toString()}";
+        $body = $method->stmts ?? [];
+        $finder = new NodeFinder();
+        $effects = [];
+
+        if ($method->name->toString() !== '__construct') {
+            foreach ($finder->find($body, self::writesState(...)) as $write) {
+                $effects[] = ['kind' => 'state', 'from' => $from, 'what' => 'writes its own state', 'line' => $write->getStartLine()];
+            }
+        }
+
+        foreach ($finder->findInstanceOf($body, Expr\FuncCall::class) as $call) {
+            $name = $call->name instanceof Node\Name ? $call->name->toLowerString() : '';
+
+            if (in_array($name, self::DISPATCH_FUNCTIONS, true)) {
+                $effects[] = ['kind' => 'dispatch', 'from' => $from, 'what' => "{$name}()", 'line' => $call->getStartLine()];
+            }
+        }
+
+        $types = new MethodTypeReader($class, $method);
+
+        foreach ($finder->findInstanceOf($body, Expr\MethodCall::class) as $call) {
+            $relation = self::relationQueriedBy($call, $types);
+
+            if ($relation !== null) {
+                $effects[] = ['kind' => 'read', 'from' => $from, 'what' => $relation, 'line' => $call->getStartLine()];
+            }
+        }
+
+        return $effects;
+    }
+
+    /**
+     * Whether the node writes a property of the object or a static property: an assignment, a compound assignment,
+     * an increment or an unset.
+     */
+    private static function writesState(Node $node): bool
+    {
+        $target = match (true) {
+            $node instanceof Expr\Assign, $node instanceof Expr\AssignOp, $node instanceof Expr\AssignRef => $node->var,
+            $node instanceof Expr\PreInc, $node instanceof Expr\PostInc,
+            $node instanceof Expr\PreDec, $node instanceof Expr\PostDec => $node->var,
+            default => null,
+        };
+
+        if ($node instanceof Stmt\Unset_) {
+            return array_any($node->vars, self::isOwnProperty(...));
+        }
+
+        return $target !== null && self::isOwnProperty($target);
+    }
+
+    /**
+     * Whether the expression is a property of $this or a static property, or an element inside one.
+     */
+    private static function isOwnProperty(Expr $target): bool
+    {
+        while ($target instanceof Expr\ArrayDimFetch) {
+            $target = $target->var;
+        }
+
+        $isThisProperty = $target instanceof Expr\PropertyFetch && $target->var instanceof Expr\Variable
+            && $target->var->name === 'this';
+
+        return $isThisProperty || $target instanceof Expr\StaticPropertyFetch;
+    }
+
+    /**
+     * The model and relation a call chain queries, as "Model::relation()->terminal()", when the call ends a query that
+     * starts at a relation method of a model; none for any other call.
+     */
+    private static function relationQueriedBy(Expr\MethodCall $call, MethodTypeReader $types): string|null
+    {
+        $isTerminal = $call->name instanceof Node\Identifier
+            && in_array($call->name->toString(), self::READ_TERMINALS, true);
+
+        if (! $isTerminal) {
+            return null;
+        }
+
+        $start = $call->var;
+
+        while ($start instanceof Expr\MethodCall && ! self::isRelationCall($start, $types)) {
+            $start = $start->var;
+        }
+
+        if (! $start instanceof Expr\MethodCall || ! $start->name instanceof Node\Identifier) {
+            return null;
+        }
+
+        $model = $types->typeOf($start->var);
+
+        return "{$model}::{$start->name->toString()}()->{$call->name->toString()}()";
+    }
+
+    private static function isRelationCall(Expr\MethodCall $call, MethodTypeReader $types): bool
+    {
+        $model = $types->typeOf($call->var);
+
+        if ($model === null || ! $call->name instanceof Node\Identifier || ! Reflector::exists($model)) {
+            return false;
+        }
+
+        if (! Reflector::extendsType($model, Model::class) || ! Reflector::of($model)->hasMethod($call->name->toString())) {
+            return false;
+        }
+
+        $returned = new ReflectionMethod($model, $call->name->toString())->getReturnType();
+
+        return $returned instanceof ReflectionNamedType && is_a($returned->getName(), Relation::class, true);
+    }
+}

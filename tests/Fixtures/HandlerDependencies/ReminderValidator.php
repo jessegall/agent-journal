@@ -7,10 +7,10 @@ namespace Tests\Fixtures\HandlerDependencies;
 /**
  * Works out from the reminder it is handed whether it is due, which the rule allows: same input, same answer.
  */
-final readonly class ReminderChecker
+final readonly class ReminderValidator
 {
-    public function isDue(Reminder $reminder): bool
+    public function isDue(ReminderResource $reminder): bool
     {
-        return $reminder->isDue();
+        return ! $reminder->isFired;
     }
 }
