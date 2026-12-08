@@ -119,8 +119,8 @@ final class ModelReadTest extends TestCase
 
         foreach ($resolvers as $model => $named) {
             sort($named);
-            $own = "{$model}Resolver";
-            $first[$model] = in_array($own, $named, true) ? $own : $named[0];
+            $namedResolver = "{$model}Resolver";
+            $first[$model] = in_array($namedResolver, $named, true) ? $namedResolver : $named[0];
         }
 
         return $first;
