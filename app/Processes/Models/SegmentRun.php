@@ -659,6 +659,28 @@ final class SegmentRun extends JournalModel implements RootModel
     }
 
     /**
+     * The run's segments, as many as a run keeps.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofRunBatch(Builder $query, string $runId): void
+    {
+        $query->ofProcessRun($runId)->limit(ProcessRun::SEGMENT_LIMIT);
+    }
+
+    /**
+     * The run's segment at this key.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function atSegment(Builder $query, string $runId, SegmentKey $segment): void
+    {
+        $query->ofProcessRun($runId)->atNode($segment->node)->withAttempt($segment->attempt);
+    }
+
+    /**
      * The segments written within the catch-up lookback, the newest first, at most as many as one catch-up reads on.
      *
      * @param  Builder<self>  $query

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Processes\Scopes;
 
 use App\Models\Support\JournalBuilder;
+use App\Processes\Dtos\SegmentKey;
 use App\Support\Resolver\PropertyTarget;
 use App\Support\Resolver\Scopes\ClosureScope;
 use Carbon\CarbonImmutable;
@@ -72,6 +73,18 @@ trait SegmentRunResolverScopes
      * Give other properties right after the constant, in this order.
      */
     public const Closure OF_PROCESS_RUN = self::scopeOfProcessRun(...);
+
+    /**
+     * Reads runId (string) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure OF_RUN_BATCH = self::scopeOfRunBatch(...);
+
+    /**
+     * Reads runId (string) and segment (SegmentKey) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure AT_SEGMENT = self::scopeAtSegment(...);
 
     public const Closure WRITTEN_RECENTLY = self::scopeWrittenRecently(...);
 
@@ -193,6 +206,22 @@ trait SegmentRunResolverScopes
     public static function scopeOfProcessRun(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, string $runId) => $query->ofProcessRun($runId), $input->runId);
+    }
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeOfRunBatch(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, string $runId) => $query->ofRunBatch($runId), $input->runId);
+    }
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeAtSegment(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, string $runId, SegmentKey $segment) => $query->atSegment($runId, $segment), $input->runId, $input->segment);
     }
 
     public static function scopeWrittenRecently(): ClosureScope

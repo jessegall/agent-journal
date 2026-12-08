@@ -6,6 +6,7 @@ namespace App\States\Engine;
 
 use App\Agents\Models\AgentStackRecord;
 use App\Resolvers\Agents\AgentStackRecordResolver;
+use App\Resolvers\Agents\AuthorizedStackResolver;
 use App\States\AgentState;
 use App\States\Contracts\StateTypeCatalogue;
 use App\States\Contracts\Work\FinishingState;
@@ -17,7 +18,6 @@ use App\States\Engine\Exceptions\TickableStateMissing;
 use App\States\Exceptions\StateSchemaUnknown;
 use App\States\Support\StateLoading\StateBuilder;
 use App\Support\References\WorkOccurrence;
-use App\Support\Resolver\Attributes\Resolver;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -32,11 +32,6 @@ final class TickCandidateSelector
     private ScanProgress $progress;
 
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private readonly AgentStackRecordResolver $record,
 
         // ----------[ Dependencies ]----------
 
@@ -74,7 +69,7 @@ final class TickCandidateSelector
      */
     public function refresh(TickCandidate $candidate): Option
     {
-        $found = $this->record->authorizedFor($candidate->target)->optional()->resolve();
+        $found = AuthorizedStackResolver::forTarget($candidate->target)->resolve();
         $active = $found->filter(static fn (AgentStackRecord $record) => $record->isActive());
 
         if ($active->isEmpty()) {

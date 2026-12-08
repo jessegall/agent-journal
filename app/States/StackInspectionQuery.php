@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Drivers\Models\HookCall;
-use App\Resolvers\Agents\AgentStackRecordResolver;
+use App\Resolvers\Agents\AuthorizedStackResolver;
+use App\Resolvers\Exceptions\StackMissing;
 use App\States\Contracts\StackInspectionQuery as StackInspectionQueryContract;
 use App\States\Data\StackTarget;
 use App\States\Inspection\Data\InspectedCall;
 use App\States\Inspection\Data\StackInspection;
-use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * The named read a signed-in user makes of any agent's stack: an explicit authorized query, never the calling agent's
@@ -20,11 +20,6 @@ final readonly class StackInspectionQuery implements StackInspectionQueryContrac
 {
     public function __construct(
 
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private AgentStackRecordResolver $record,
-
         // ----------[ Dependencies ]----------
 
         private StackRestorer $restorer,
@@ -33,7 +28,9 @@ final readonly class StackInspectionQuery implements StackInspectionQueryContrac
 
     public function forTarget(StackTarget $target): StackInspection
     {
-        $record = $this->record->authorizedFor($target)->one()->resolve();
+        $description = $target->description();
+        $missing = StackMissing::forTarget($description);
+        $record = AuthorizedStackResolver::forTarget($target)->resolve()->getOrThrow($missing);
         $lastCall = $record->links()->among(HookCall::query()->authorizedFor($target))->latest('id')->first();
         $stack = $this->restorer->restore($record->frames, $record->target);
 

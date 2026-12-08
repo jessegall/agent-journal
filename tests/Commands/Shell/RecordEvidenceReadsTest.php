@@ -15,7 +15,7 @@ use App\Processes\Enums\RunMode;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\OutputRecorder;
-use App\Resolvers\Processes\SegmentRunResolver;
+use App\Resolvers\Processes\SegmentBatchResolver;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
 use App\Shell\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
@@ -132,7 +132,7 @@ final class RecordEvidenceReadsTest extends TestCase
     private function hasReadEvidence(ProcessRun $run): bool
     {
         $reads = $run->readsBy($this->request->actor(), 1_000);
-        $segments = SegmentRunResolver::forRunAtMost($run->id, ProcessRun::SEGMENT_LIMIT)->many()->resolve();
+        $segments = SegmentBatchResolver::ofRun($run->id)->resolve();
 
         return $this->request->hasReadEvidence($reads, $segments);
     }

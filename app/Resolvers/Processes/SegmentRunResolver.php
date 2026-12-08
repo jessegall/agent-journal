@@ -13,7 +13,6 @@ use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -86,16 +85,6 @@ class SegmentRunResolver extends ModelResolver
     }
 
     /**
-     * The run's segments, at most this many.
-     *
-     * @return ScopedRecordSelection<SegmentRun>
-     */
-    public static function forRunAtMost(string $runId, int $limit): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofRuns([$runId])->limit($limit));
-    }
-
-    /**
      * The exit codes the request's complete samples ended with so far.
      *
      * @return SegmentRunResolver<list<int>>
@@ -134,18 +123,5 @@ class SegmentRunResolver extends ModelResolver
     private static function runIdOf(EvidencePermit $permit): string|null
     {
         return $permit->process_run_id;
-    }
-
-    /**
-     * The run's segment at this node and attempt.
-     *
-     * @return ScopedRecordSelection<SegmentRun>
-     */
-    public static function forRunAt(string $runId, int $node, int $attempt): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->ofProcessRun($runId)
-            ->atNode($node)
-            ->withAttempt($attempt));
     }
 }
