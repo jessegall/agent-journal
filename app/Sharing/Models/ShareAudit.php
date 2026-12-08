@@ -144,15 +144,6 @@ final class ShareAudit extends JournalModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ofShare(Builder $query, Share $share): void
-    {
-        $query->where('share_id', $share->id);
-    }
-
-    /**
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
     protected function olderThan(Builder $query, string $id): void
     {
         $query->where('id', '<', $id);
@@ -167,18 +158,6 @@ final class ShareAudit extends JournalModel
     protected function olderThanWhenNamed(Builder $query, string|null $after = null): void
     {
         $query->when($after, fn (Builder $older, string $id) => $older->olderThan($id));
-    }
-
-    /**
-     * The audit rows past their retention now, oldest first: one more than a pruning run removes, so it knows whether
-     * more wait.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function pruneBatch(Builder $query): void
-    {
-        $query->pastRetentionAt(CarbonImmutable::now())->oldestFirst()->limit(self::PRUNE_BATCH + 1);
     }
 
     /**

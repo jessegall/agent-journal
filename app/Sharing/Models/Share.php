@@ -82,6 +82,7 @@ use PhpOption\Option;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read \Illuminate\Database\Eloquent\Collection<int, ShareAudit> $audits
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, ShareAudit> $auditsPastRetention
  * @property-read int|null $audits_count
  * @property-read ShareGatewayConfiguration|null $enabledShareGatewayConfiguration
  * @property-read ShareFact $fact
@@ -439,6 +440,20 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
         return Accessor::get(fn () => new RecordIdentity($this->root_type, $this->root_id));
     }
 
+    /**
+     * One page of the share's audit, newest first, after the named row; one row more than the page holds tells
+     * whether another page follows.
+     *
+     * @return Collection<int, ShareAudit>
+     */
+    public function auditPage(string|null $after, int $records): Collection
+    {
+        $limit = $records + 1;
+        $audits = $this->audits()->newestFirst()->olderThanWhenNamed($after)->limit($limit)->get();
+
+        return $audits->values();
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -571,6 +586,19 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * A batch of the shares holding audit rows past their retention, one more than a prune takes.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function holdingAuditsPastRetention(Builder $query): void
+    {
+        $limit = ShareAudit::PRUNE_BATCH + 1;
+
+        $query->whereHas('auditsPastRetention')->oldestFirst()->limit($limit);
+    }
 
     /**
      * The shares with a member still approved on the link.
@@ -869,6 +897,18 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
     public function audits(): HasMany
     {
         return $this->hasMany(ShareAudit::class, 'share_id');
+    }
+
+    /**
+     * The share's audit rows past their retention now, oldest first.
+     *
+     * @return HasMany<ShareAudit, $this>
+     */
+    public function auditsPastRetention(): HasMany
+    {
+        $now = CarbonImmutable::now();
+
+        return $this->hasMany(ShareAudit::class, 'share_id')->pastRetentionAt($now)->oldestFirst();
     }
 
     /** @phpstan-assert-if-true ShareProposal $origin */

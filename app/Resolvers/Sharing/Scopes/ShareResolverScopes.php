@@ -19,6 +19,8 @@ use Closure;
  */
 trait ShareResolverScopes
 {
+    public const Closure HOLDING_AUDITS_PAST_RETENTION = self::scopeHoldingAuditsPastRetention(...);
+
     /**
      * Reads linkId (string) from the handler's input.
      * Give other properties right after the constant, in this order.
@@ -182,6 +184,11 @@ trait ShareResolverScopes
      * Give other properties right after the constant, in this order.
      */
     public const Closure UPDATED_SINCE = self::scopeUpdatedSince(...);
+
+    public static function scopeHoldingAuditsPastRetention(): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query) => $query->holdingAuditsPastRetention());
+    }
 
     /**
      * @param  PropertyTarget<object>  $input

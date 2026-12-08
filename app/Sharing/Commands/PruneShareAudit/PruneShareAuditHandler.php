@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace App\Sharing\Commands\PruneShareAudit;
 
 use App\Actors\ActorReference;
-use App\Resolvers\Sharing\ShareAuditResolver;
+use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareAudit;
 use App\Sharing\Support\AuditPruning;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
@@ -18,68 +19,67 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
 /**
- * Locks the shares of the rows past retention by id, adds each share's removed reads, denials and life steps to its
- * totals with the time of pruning, removes the rows and records one AuditPruned fact for the run. A run with nothing to
- * prune writes nothing.
+ * Locks a batch of the shares holding audit rows past retention, adds each share's removed reads, denials and life
+ * steps to its totals with the time of pruning, removes the rows and records one AuditPruned fact for the run. A run
+ * with nothing to prune writes nothing.
  */
 final readonly class PruneShareAuditHandler extends SharingCommandHandler
 {
     /**
-     * @param  ShareAuditResolver<Collection<int, ShareAudit>>  $audits
+     * @param  ShareResolver<Collection<int, Share>>  $shares
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Many, Lock, Scoped(ShareAuditResolver::PRUNE_BATCH)]
-        private ShareAuditResolver $audits,
+        #[Many, Lock, Load('auditsPastRetention'), Scoped(ShareResolver::HOLDING_AUDITS_PAST_RETENTION)]
+        private ShareResolver $shares,
 
     ) {}
 
     public function handle(PruneShareAuditCommand $command): AuditPruning
     {
         $now = CarbonImmutable::now();
-        $due = $this->audits->resolve()->values();
+        $due = $this->shares->resolve()->values();
         $batch = $due->take(ShareAudit::PRUNE_BATCH);
 
         if ($batch->isEmpty()) {
             return new AuditPruning(0, false);
         }
 
-        $this->pruneBatch($batch, $now);
+        $pruned = $batch->sum(fn (Share $share) => $this->pruneAuditsOf($share, $now));
 
-        return new AuditPruning(count($batch), count($due) > ShareAudit::PRUNE_BATCH);
+        ShareAudit::createForSetup(ShareAuditType::AuditPruned, ActorReference::system(), (string) $pruned);
+
+        return new AuditPruning($pruned, count($due) > ShareAudit::PRUNE_BATCH);
     }
 
-    /** @param Collection<int, ShareAudit> $batch */
-    private function recordPrunedCounts(Collection $batch, CarbonImmutable $now): void
+    /**
+     * Adds the share's audit rows past retention to its totals and removes them; answers how many it removed.
+     */
+    private function pruneAuditsOf(Share $share, CarbonImmutable $now): int
     {
-        $recordsOfShare = [];
+        $audits = $share->auditsPastRetention;
+        $types = $audits->pluck('type')->all();
 
-        foreach ($batch as $audit) {
-            $recordsOfShare[(string) $audit->share_id][] = $audit->type;
-        }
+        $allowed = count(array_filter($types, self::isAllowedRead(...)));
+        $refused = count(array_filter($types, self::isRefusedRead(...)));
+        $share->countPruned($allowed, $refused, count($types) - $allowed - $refused, $now);
 
-        ksort($recordsOfShare);
-
-        foreach ($recordsOfShare as $shareId => $types) {
-            $allowedReads = array_filter($types, fn (ShareAuditType $type) => $type === ShareAuditType::ReadAllowed);
-            $refusedReads = array_filter($types, fn (ShareAuditType $type) => $type === ShareAuditType::ReadRefused);
-            $allowed = count($allowedReads);
-            $refused = count($refusedReads);
-            Share::ownedForUpdate($shareId)->countPruned($allowed, $refused, count($types) - $allowed - $refused, $now);
-        }
-    }
-
-    /** @param Collection<int, ShareAudit> $batch */
-    private function pruneBatch(Collection $batch, CarbonImmutable $now): void
-    {
-        $this->recordPrunedCounts($batch, $now);
-
-        foreach ($batch as $audit) {
+        foreach ($audits as $audit) {
             $audit->prune();
         }
 
-        ShareAudit::createForSetup(ShareAuditType::AuditPruned, ActorReference::system(), (string) count($batch));
+        return count($types);
+    }
+
+    private static function isAllowedRead(ShareAuditType $type): bool
+    {
+        return $type === ShareAuditType::ReadAllowed;
+    }
+
+    private static function isRefusedRead(ShareAuditType $type): bool
+    {
+        return $type === ShareAuditType::ReadRefused;
     }
 }
