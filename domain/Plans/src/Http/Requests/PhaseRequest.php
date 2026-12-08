@@ -12,8 +12,8 @@ use Domain\Plans\Http\Requests\Concerns\ReadsOutlinePages;
 use Domain\Plans\Http\Requests\Concerns\ReadsPlanFilters;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Resolvers\NumberedPlanResolver;
 use Domain\Plans\Resolvers\PhaseResolver;
-use Domain\Plans\Resolvers\PlanResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -31,9 +31,6 @@ final class PhaseRequest extends TargetFormRequest
     public function __construct(
 
         // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private readonly PlanResolver $plan,
 
         #[Resolver]
         private readonly PhaseResolver $phase,
@@ -69,7 +66,7 @@ final class PhaseRequest extends TargetFormRequest
 
     public function phase(): Phase
     {
-        $found = $this->plan->numbered($this->routeNumber('plan'))->optional()->resolve();
+        $found = NumberedPlanResolver::withNumber($this->routeNumber('plan'))->resolve();
         $plan = $found->getOrThrow(new NotFoundHttpException());
 
         $number = $this->routeNumber('phase');

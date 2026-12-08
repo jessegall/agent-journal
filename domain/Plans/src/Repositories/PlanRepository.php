@@ -26,6 +26,7 @@ use Domain\Plans\Dtos\PlanSelection;
 use Domain\Plans\Exceptions\PlanMissing;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Resolvers\NumberedPlanResolver;
 use Domain\Plans\Resolvers\PhaseResolver;
 use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Plans\Support\States\WorkOnPlansState;
@@ -233,7 +234,7 @@ final readonly class PlanRepository implements PlanResolverContract
             return PlanResolver::option($filters->selectedPlanId)->resolve();
         }
 
-        return $this->plan->numbered((int) $filters->selectedPlanNumber)->optional()->resolve();
+        return NumberedPlanResolver::withNumber((int) $filters->selectedPlanNumber)->resolve();
     }
 
     /**

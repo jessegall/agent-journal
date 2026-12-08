@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Data;
 
+use Domain\Documents\Exceptions\DocumentMissing;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Resolvers\DocumentResolver;
 use Spatie\LaravelData\Attributes\Validation\Regex;
@@ -28,7 +29,10 @@ final class DocumentPanelInput extends Data
             return (int) $this->recordKey;
         }
 
-        return DocumentResolver::numberFor($this->recordKey)->resolve();
+        $missing = DocumentMissing::identified($this->recordKey);
+        $document = DocumentResolver::option($this->recordKey)->resolve()->getOrThrow($missing);
+
+        return $document->number;
     }
 
     private function hasRecordNumber(): bool

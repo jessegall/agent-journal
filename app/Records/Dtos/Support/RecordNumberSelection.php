@@ -1,0 +1,13 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Records\Dtos\Support;
+
+/**
+ * The numbered record a caller asks for, by its number.
+ */
+final readonly class RecordNumberSelection
+{
+    public function __construct(public int $number) {}
+}

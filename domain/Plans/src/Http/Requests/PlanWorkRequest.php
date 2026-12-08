@@ -9,7 +9,7 @@ use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
 use App\Support\Data\RecordIdentity;
 use Domain\Plans\Dtos\PlanWorkAssignment;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Resolvers\PlanResolver;
+use Domain\Plans\Resolvers\NumberedPlanResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -26,9 +26,10 @@ final class PlanWorkRequest extends DataFormRequest
 
     public function workRoot(): RecordIdentity
     {
-        $planId = PlanResolver::numbered($this->routeNumber('plan'))->resolveOrThrow(new NotFoundHttpException())->id;
+        $number = $this->routeNumber('plan');
+        $plan = NumberedPlanResolver::withNumber($number)->resolve()->getOrThrow(new NotFoundHttpException());
 
-        return new RecordIdentity(Plan::linkType(), $planId);
+        return new RecordIdentity(Plan::linkType(), $plan->id);
     }
 
     protected function dataClass(): string

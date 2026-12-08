@@ -95,28 +95,6 @@ class DocumentResolver extends ModelResolver
     }
 
     /**
-     * The number of the document with this id, such as a search hit or a chat card names it by.
-     *
-     * @return DocumentResolver<int>
-     *
-     * @throws DocumentMissing
-     */
-    public static function numberFor(string $id): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readNumberFor($query, $id));
-    }
-
-    /**
-     * @param  JournalBuilder<Document>  $query
-     *
-     * @throws DocumentMissing
-     */
-    private static function readNumberFor(JournalBuilder $query, string $id): int
-    {
-        return $query->whereKey($id)->firstOr(DocumentMissing::throwing()->identified($id))->number;
-    }
-
-    /**
      * The document of this number, locked for the transaction: the one lock every writer of a document takes first.
      *
      * @return DocumentResolver<Document>
