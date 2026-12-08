@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resolvers\Sharing;
 
 use App\Http\Requests\Sharing\SaveSharePreviewRequest;
-use App\Records\Contracts\RecordRepository;
+use App\Records\Contracts\RecordRegistry;
 use App\Support\Data\RecordIdentity;
 use App\Support\RecordReference;
 use App\Support\Resolver\AbstractResolver;
@@ -21,7 +21,7 @@ final class SharePreviewRootResolver extends AbstractResolver
 {
     public function __construct(
         private readonly SaveSharePreviewRequest $request,
-        private readonly RecordRepository $records,
+        private readonly RecordRegistry $records,
     ) {}
 
     protected function resolveValue(): RecordIdentity

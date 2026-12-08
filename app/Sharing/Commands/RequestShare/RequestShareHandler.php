@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Sharing\Commands\RequestShare;
 
 use App\Projects\Dtos\ProjectOwner;
-use App\Records\Contracts\RecordRepository;
+use App\Records\Contracts\RecordRegistry;
 use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Concerns\LocksShareInstallation;
@@ -41,7 +41,7 @@ final readonly class RequestShareHandler extends SharingCommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private RecordRepository $records,
+        private RecordRegistry $records,
         private ShareRecordRegistry $shareable,
 
     ) {}

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace App\Records\Repositories;
+namespace App\Records\Support;
 
 use App\Models\Support\Contracts\LockingModel;
 use App\Records\Contracts\RecordProvider;
 use App\Records\Contracts\RecordProviderRegistration;
-use App\Records\Contracts\RecordRepository as RecordRepositoryContract;
+use App\Records\Contracts\RecordRegistry as RecordRegistryContract;
 use App\Records\Exceptions\RecordProviderInvalid;
 use App\Records\Exceptions\UnknownLinkType;
 use App\Records\Models\Link;
@@ -15,7 +15,6 @@ use App\Records\Pages\Data\RecordCard;
 use App\Resolvers\Records\RecordLinkResolver;
 use App\Support\Data\RecordIdentity;
 use App\Support\RecordReference;
-use App\Support\Reflection\Reflector;
 use App\Support\Registry;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Container\Container;
@@ -26,7 +25,7 @@ use Illuminate\Database\Eloquent\Model;
  * registered is refused by name before any class is resolved.
  */
 #[Singleton]
-final class RecordRepository implements RecordProviderRegistration, RecordRepositoryContract
+final class RecordRegistry implements RecordProviderRegistration, RecordRegistryContract
 {
     /**
      * @var Registry<class-string<RecordProvider>>
@@ -42,11 +41,8 @@ final class RecordRepository implements RecordProviderRegistration, RecordReposi
     {
         RecordIdentity::assertKnownType($type);
 
-        if (! Reflector::factory()->isSubclassOf($class, RecordProvider::class)) {
-            throw RecordProviderInvalid::notAProvider($type, $class);
-        }
-
-        $this->providerOfType->put($type, $class);
+        $refusal = RecordProviderInvalid::notAProvider($type, $class);
+        $this->providerOfType->putSubclass($type, $class, RecordProvider::class, $refusal);
     }
 
     public function types(): array

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resolvers\Text;
 
 use App\Http\Requests\Text\TextVersionRequest;
-use App\Records\Contracts\RecordRepository;
+use App\Records\Contracts\RecordRegistry;
 use App\Records\Data\TextVersionSummary;
 use App\Support\Resolver\AbstractResolver;
 use Illuminate\Container\Attributes\Scoped;
@@ -21,7 +21,7 @@ final class TextVersionResolver extends AbstractResolver
     public function __construct(
         private readonly TextVersionRequest $request,
         private readonly RecordTextSource $text,
-        private readonly RecordRepository $records,
+        private readonly RecordRegistry $records,
     ) {}
 
     protected function resolveValue(): TextVersionSummary

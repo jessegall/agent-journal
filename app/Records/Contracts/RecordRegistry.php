@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * Reads any record by its link alias through the provider its owner domain registered, never naming a domain.
  */
-interface RecordRepository
+interface RecordRegistry
 {
     /**
      * Every record type a domain registered a provider for.

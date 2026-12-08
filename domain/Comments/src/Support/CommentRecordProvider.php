@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Comments\Support;
 
 use App\Records\Contracts\RecordProvider;
-use App\Records\Contracts\RecordRepository;
+use App\Records\Contracts\RecordRegistry;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Records\Pages\Data\RecordCard;
 use App\Support\Data\RecordIdentity;
@@ -35,7 +35,7 @@ final readonly class CommentRecordProvider implements RecordProvider
 
         // ----------[ Dependencies ]----------
 
-        private RecordRepository $records,
+        private RecordRegistry $records,
 
     ) {}
 

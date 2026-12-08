@@ -8,7 +8,7 @@ use App\Bus\Contracts\CommandTransaction;
 use App\Bus\EventUnit;
 use App\Models\Support\Contracts\LockingModel;
 use App\Records\Contracts\RecordLinker as RecordLinkerContract;
-use App\Records\Contracts\RecordRepository;
+use App\Records\Contracts\RecordRegistry;
 use App\Records\Models\Link;
 use App\Resolvers\Records\LinkBetweenResolver;
 use App\Support\ActiveEventUnitRegistry;
@@ -19,7 +19,7 @@ use Illuminate\Database\Eloquent\Model;
 final readonly class RecordLinker implements RecordLinkerContract
 {
     public function __construct(
-        private RecordRepository $records,
+        private RecordRegistry $records,
         private CommandTransaction $transaction,
         private LinkRemoval $removal,
         private ActiveEventUnitRegistry $units,

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resolvers\Links;
 
 use App\Http\Requests\Links\LinkRecordsRequest;
-use App\Records\Contracts\RecordRepository;
+use App\Records\Contracts\RecordRegistry;
 use App\Support\Data\RecordIdentity;
 use App\Support\RecordReference;
 use App\Support\Resolver\AbstractResolver;
@@ -21,7 +21,7 @@ final class LinkSourceResolver extends AbstractResolver
 {
     public function __construct(
         private readonly LinkRecordsRequest $request,
-        private readonly RecordRepository $records,
+        private readonly RecordRegistry $records,
     ) {}
 
     protected function resolveValue(): RecordIdentity

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resolvers\Text;
 
 use App\Models\Support\Contracts\LockingModel;
-use App\Records\Contracts\RecordRepository;
+use App\Records\Contracts\RecordRegistry;
 use App\Records\Data\TextSectionPage;
 use App\Records\Data\TextVersionSummary;
 use App\Records\Exceptions\TargetHasNoText;
@@ -24,7 +24,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 final readonly class RecordTextSource
 {
-    public function __construct(private RecordRepository $records) {}
+    public function __construct(private RecordRegistry $records) {}
 
     public function version(RecordIdentity $target, string|null $version = null): TextVersionSummary
     {

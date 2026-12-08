@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Support\Docking;
 
 use App\Inboxes\Models\Inbox;
-use App\Records\Contracts\RecordRepository;
+use App\Records\Contracts\RecordRegistry;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Records\Pages\Data\RecordCard;
 use App\Support\Data\RecordIdentity;
@@ -22,7 +22,7 @@ use Domain\Chat\Support\Cards\ComposedCard;
  */
 final readonly class LinkCardDockableProvider implements DockableProvider
 {
-    public function __construct(private RecordRepository $records, private DeclaredPageRouteMatcher $pages) {}
+    public function __construct(private RecordRegistry $records, private DeclaredPageRouteMatcher $pages) {}
 
     public function requireReadable(DockDefinition $definition, Inbox $inbox, string $id): Dockable
     {

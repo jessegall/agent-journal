@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resolvers\Text;
 
 use App\Http\Requests\Text\TextSectionsRequest;
-use App\Records\Contracts\RecordRepository;
+use App\Records\Contracts\RecordRegistry;
 use App\Records\Data\TextSectionPage;
 use App\Support\Resolver\AbstractResolver;
 use Illuminate\Container\Attributes\Scoped;
@@ -21,7 +21,7 @@ final class TextSectionsResolver extends AbstractResolver
     public function __construct(
         private readonly TextSectionsRequest $request,
         private readonly RecordTextSource $text,
-        private readonly RecordRepository $records,
+        private readonly RecordRegistry $records,
     ) {}
 
     protected function resolveValue(): TextSectionPage

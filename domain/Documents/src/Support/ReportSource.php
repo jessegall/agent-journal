@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Support;
 
-use App\Records\Contracts\RecordRepository;
+use App\Records\Contracts\RecordRegistry;
 use App\Support\Data\TextSelection;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Contracts\Reports\ReportSource as ReportSourceContract;
@@ -37,7 +37,7 @@ final readonly class ReportSource implements ReportSourceContract
 
         // ----------[ Dependencies ]----------
 
-        private RecordRepository $records,
+        private RecordRegistry $records,
 
     ) {}
 

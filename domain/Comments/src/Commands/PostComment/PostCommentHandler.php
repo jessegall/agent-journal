@@ -6,7 +6,7 @@ namespace Domain\Comments\Commands\PostComment;
 
 use App\Models\Support\Contracts\LockingModel;
 use App\Records\Contracts\Commentable;
-use App\Records\Contracts\RecordRepository;
+use App\Records\Contracts\RecordRegistry;
 use App\Records\Exceptions\TargetHasNoText;
 use App\Records\Reads\Contracts\TextContent;
 use App\Support\MarkdownText;
@@ -39,7 +39,7 @@ final readonly class PostCommentHandler extends CommentCommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private RecordRepository $records,
+        private RecordRegistry $records,
 
     ) {}
 

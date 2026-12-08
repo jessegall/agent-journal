@@ -58,9 +58,7 @@ final class AssignmentRegistry implements AssignmentProviderRegistry, Assignment
         RecordIdentity::assertKnownType($type);
 
         $refusal = AssignmentProviderInvalid::forRecords($type, $providerClass);
-        $this->assertSubclass($providerClass, AssignableProvider::class, $refusal);
-
-        $this->recordProviders->put($type, $providerClass);
+        $this->recordProviders->putSubclass($type, $providerClass, AssignableProvider::class, $refusal);
     }
 
     /**
@@ -70,9 +68,8 @@ final class AssignmentRegistry implements AssignmentProviderRegistry, Assignment
     public function registerAssignees(AssigneeDefinition $definition): void
     {
         $refusal = AssignmentProviderInvalid::forAssignees($definition->type, $definition->providerClass);
-        $this->assertSubclass($definition->providerClass, AssigneeProvider::class, $refusal);
-
-        $this->assigneeProviders->put($definition->type, $definition->providerClass);
+        $providerClass = $definition->providerClass;
+        $this->assigneeProviders->putSubclass($definition->type, $providerClass, AssigneeProvider::class, $refusal);
     }
 
     public function assertRegistered(string $type): void

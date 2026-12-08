@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Search;
 
-use App\Records\Contracts\RecordRepository;
+use App\Records\Contracts\RecordRegistry;
 use App\Search\Contracts\RecordSearch as RecordSearchContract;
 use App\Search\Data\EmittedHit;
 use App\Search\Dtos\BufferedHit;
@@ -70,7 +70,7 @@ final readonly class RecordSearch implements RecordSearchContract
     public function __construct(
         private SearchSourceCatalogue $eligibility,
         private SearchStateStore $states,
-        private RecordRepository $records,
+        private RecordRegistry $records,
         private SearchDiagnosticWriter $diagnostics,
         private Container $container,
     ) {}

@@ -7,7 +7,7 @@ namespace Domain\Chat\Tests\Unit\Docking;
 use App\Http\Navigation\Enums\Icon;
 use App\Messages\Models\Message;
 use App\Processes\Enums\Tone;
-use App\Records\Contracts\RecordRepository;
+use App\Records\Contracts\RecordRegistry;
 use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
 use App\Records\Dtos\RecordStanding;
 use App\Records\Dtos\RecordSummary;
@@ -41,7 +41,7 @@ final class DockDefinitionsTest extends TestCase
 
     public function test_every_record_type_docks_and_one_with_no_owner_of_its_uses_the_fallback(): void
     {
-        $types = $this->app->make(RecordRepository::class)->types();
+        $types = $this->app->make(RecordRegistry::class)->types();
 
         foreach ($types as $type) {
             $this->assertTrue($this->definitions()->offersDock($type));

@@ -7,7 +7,7 @@ namespace App\Http\Pages\Shares\Preview\Resolvers;
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Sharing\SharePreviewPageRequest;
-use App\Records\Contracts\RecordRepository;
+use App\Records\Contracts\RecordRegistry;
 use App\Resolvers\Sharing\SharePreviewResolver;
 use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Data\RootShareData;
@@ -36,7 +36,7 @@ final class SharePreviewDataResolver extends PageDataResolver
         private readonly ShareScopeDiscovery $scope,
         private readonly ReadMeter $meter,
         private readonly CurrentActor $actors,
-        private readonly RecordRepository $records,
+        private readonly RecordRegistry $records,
     ) {}
 
     protected function resolveValue(): SharePreviewData

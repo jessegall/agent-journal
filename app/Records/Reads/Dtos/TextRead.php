@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Records\Reads\Dtos;
 
 use App\Bus\Support\Validation\ValidationOnRead;
-use App\Records\Contracts\RecordRepository;
+use App\Records\Contracts\RecordRegistry;
 use App\Support\Data\RecordIdentity;
 use App\Support\Data\TextSelection;
 use App\Support\RecordReference;
@@ -48,7 +48,7 @@ final class TextRead extends Dto
         public readonly string|Optional $grep = new Optional(),
     ) {}
 
-    public function record(RecordRepository $records): RecordIdentity
+    public function record(RecordRegistry $records): RecordIdentity
     {
         return $records->identify(RecordReference::parse($this->target));
     }

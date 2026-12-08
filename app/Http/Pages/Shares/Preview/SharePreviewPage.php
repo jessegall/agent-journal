@@ -8,7 +8,7 @@ use App\Http\Attributes\ResolvedBy;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Shares\Preview\Resolvers\SharePreviewDataResolver;
 use App\Http\Requests\Sharing\SharePreviewPageRequest;
-use App\Records\Contracts\RecordRepository;
+use App\Records\Contracts\RecordRegistry;
 use App\Sharing\Data\SharePreviewData;
 use App\Support\RecordReference;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -30,8 +30,8 @@ final class SharePreviewPage extends PageObject
         public readonly ClosureLazy|SharePreviewData $preview,
         #[Hidden, FromContainer(SharePreviewPageRequest::class)]
         public readonly SharePreviewPageRequest $request,
-        #[Hidden, FromContainer(RecordRepository::class)]
-        public readonly RecordRepository $records,
+        #[Hidden, FromContainer(RecordRegistry::class)]
+        public readonly RecordRegistry $records,
     ) {}
 
     public function title(): string

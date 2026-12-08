@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Routes\Comments;
 
-use App\Records\Contracts\RecordRepository;
+use App\Records\Contracts\RecordRegistry;
 use App\Support\RecordReference;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use Domain\Comments\CommentsDomain;
@@ -40,7 +40,7 @@ final class CommentLocationControllerLocationGetTest extends GuardedRouteEntryTe
         )->get();
 
         $reference = "doc {$document->number}";
-        $target = $journal->service(RecordRepository::class)->identify(RecordReference::parse($reference));
+        $target = $journal->service(RecordRegistry::class)->identify(RecordReference::parse($reference));
         $commentId = $journal->run(
             new PostCommentCommand(
                 $target,

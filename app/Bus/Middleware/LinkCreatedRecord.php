@@ -8,7 +8,7 @@ use App\Bus\CommandCall;
 use App\Bus\CommandNesting;
 use App\Bus\Contracts\CommandMiddleware;
 use App\Bus\EventUnit;
-use App\Records\Contracts\RecordRepository;
+use App\Records\Contracts\RecordRegistry;
 use App\Records\Models\Link;
 use App\Records\RecordPairLinkResolver;
 use App\Support\ActiveEventUnitRegistry;
@@ -22,7 +22,7 @@ final readonly class LinkCreatedRecord implements CommandMiddleware
         private CommandNesting $nesting,
         private ActiveEventUnitRegistry $units,
         private ConnectionInterface $database,
-        private RecordRepository $records,
+        private RecordRegistry $records,
     ) {}
 
     public function handle(CommandCall $call, Closure $next): mixed

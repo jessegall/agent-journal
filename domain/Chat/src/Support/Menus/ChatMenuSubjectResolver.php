@@ -7,7 +7,7 @@ namespace Domain\Chat\Support\Menus;
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
 use App\Messages\Models\Message;
-use App\Records\Contracts\RecordRepository;
+use App\Records\Contracts\RecordRegistry;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\AbstractResolver;
@@ -32,7 +32,7 @@ final class ChatMenuSubjectResolver extends AbstractResolver
 
         private readonly RecordMenuTargetData $target,
         private readonly CurrentActor $actors,
-        private readonly RecordRepository $records,
+        private readonly RecordRegistry $records,
 
     ) {}
 

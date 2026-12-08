@@ -9,7 +9,7 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandBus;
-use App\Records\Contracts\RecordRepository;
+use App\Records\Contracts\RecordRegistry;
 use App\Support\Data\RecordIdentity;
 use App\Support\IdListPage;
 use App\Support\RecordReference;
@@ -259,7 +259,7 @@ final class CommentOnDocumentTest extends TestCase
 
     private function documentNumbered(int $number): RecordIdentity
     {
-        return $this->app->make(RecordRepository::class)->identify(RecordReference::of('doc', $number));
+        return $this->app->make(RecordRegistry::class)->identify(RecordReference::of('doc', $number));
     }
 
     private function commentOnWhole(string $body): void

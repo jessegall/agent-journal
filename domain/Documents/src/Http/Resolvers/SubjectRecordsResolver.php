@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Resolvers;
 
-use App\Records\Contracts\RecordRepository;
+use App\Records\Contracts\RecordRegistry;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\AbstractResolver;
 use Domain\Documents\Http\Requests\CreateRecordRequest;
@@ -20,7 +20,7 @@ final class SubjectRecordsResolver extends AbstractResolver
 {
     public function __construct(
         private readonly CreateRecordRequest $request,
-        private readonly RecordRepository $records,
+        private readonly RecordRegistry $records,
     ) {}
 
     /**

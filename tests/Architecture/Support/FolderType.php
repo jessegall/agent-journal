@@ -25,7 +25,6 @@ enum FolderType: string
 {
     case States = 'States';
     case Resolvers = 'Resolvers';
-    case Repositories = 'Repositories';
     case Queries = 'Queries';
     case Actions = 'Actions';
     case Enums = 'Enums';
@@ -99,7 +98,6 @@ enum FolderType: string
         $meetsFolderRequirement = match ($this) {
             self::States => $class->is(AgentState::class),
             self::Resolvers => $class->is(Resolver::class),
-            self::Repositories => ! $class->isInterface() && str_ends_with($class->name(), 'Repository'),
             self::Queries => ! $class->isInterface() && str_ends_with($class->name(), 'Query'),
             self::Actions => $class->isFinal() && ! $class->isEnum() && ! $class->isSubclassOf(
                 Throwable::class,
@@ -130,7 +128,6 @@ enum FolderType: string
         return match ($this) {
             self::States => 'a state (it extends AgentState)',
             self::Resolvers => 'a resolver (it implements App\\Support\\Resolver\\Contracts\\Resolver)',
-            self::Repositories => 'a repository',
             self::Queries => 'a query',
             self::Actions => 'an action (a final class that is no enum, exception or model)',
             self::Enums => 'an enum',

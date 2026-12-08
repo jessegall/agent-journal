@@ -8,7 +8,7 @@ use App\Bus\CommandCall;
 use App\Bus\CommandNesting;
 use App\Bus\Contracts\CommandMiddleware;
 use App\Bus\EventUnit;
-use App\Records\Contracts\RecordRepository;
+use App\Records\Contracts\RecordRegistry;
 use App\Records\LinkRemoval;
 use App\Support\ActiveEventUnitRegistry;
 use Closure;
@@ -21,7 +21,7 @@ final readonly class UnlinkDeletedRecord implements CommandMiddleware
         private CommandNesting $nesting,
         private ActiveEventUnitRegistry $units,
         private ConnectionInterface $database,
-        private RecordRepository $records,
+        private RecordRegistry $records,
         private LinkRemoval $links,
     ) {}
 

@@ -15,13 +15,13 @@ use App\Records\ChangeFeed;
 use App\Records\Contracts\ChangeFeed as ChangeFeedContract;
 use App\Records\Contracts\RecordLinker as RecordLinkerContract;
 use App\Records\Contracts\RecordProviderRegistration;
-use App\Records\Contracts\RecordRepository as RecordRepositoryContract;
+use App\Records\Contracts\RecordRegistry as RecordRegistryContract;
 use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
 use App\Records\Policies\RecordLinkPolicy;
 use App\Records\RecordIdentityLinkService;
 use App\Records\RecordLinker;
 use App\Records\RecordSummaryRegistry;
-use App\Records\Repositories\RecordRepository;
+use App\Records\Support\RecordRegistry;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -36,8 +36,8 @@ final class RecordsServiceProvider extends ServiceProvider
     {
         $this->app->bind(RecordLinkerContract::class, RecordLinker::class);
         $this->app->bind(IdentityLinkService::class, RecordIdentityLinkService::class);
-        $this->app->bind(RecordProviderRegistration::class, RecordRepository::class);
-        $this->app->bind(RecordRepositoryContract::class, RecordRepository::class);
+        $this->app->bind(RecordProviderRegistration::class, RecordRegistry::class);
+        $this->app->bind(RecordRegistryContract::class, RecordRegistry::class);
         $this->app->bind(RecordSummaryRegistryContract::class, RecordSummaryRegistry::class);
         // The feed keeps only the classes registered at boot; each source is built per call.
         $this->app->singleton(ChangeFeedContract::class, ChangeFeed::class);

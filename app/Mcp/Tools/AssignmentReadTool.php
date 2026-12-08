@@ -7,7 +7,7 @@ namespace App\Mcp\Tools;
 use App\Assignments\Contracts\AssigneeSource;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArgumentSet;
-use App\Records\Contracts\RecordRepository;
+use App\Records\Contracts\RecordRegistry;
 use App\Support\Assign\AssignmentHolder;
 use App\Support\Assign\Data\AssignmentData;
 use App\Support\Data\RecordIdentity;
@@ -26,7 +26,7 @@ final class AssignmentReadTool extends JournalReadTool
 {
     public function __construct(
         private readonly AssigneeSource $assignees,
-        private readonly RecordRepository $records,
+        private readonly RecordRegistry $records,
     ) {}
 
     public function schema(JsonSchema $schema): array

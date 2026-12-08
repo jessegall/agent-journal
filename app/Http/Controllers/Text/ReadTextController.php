@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Text;
 
 use App\Http\Requests\Text\ReadTextRequest;
 use App\Http\Resolvers\Text\RecordTextSource;
-use App\Records\Contracts\RecordRepository;
+use App\Records\Contracts\RecordRegistry;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -14,7 +14,7 @@ use Illuminate\Http\JsonResponse;
  */
 final readonly class ReadTextController
 {
-    public function __invoke(ReadTextRequest $request, RecordTextSource $text, RecordRepository $records): JsonResponse
+    public function __invoke(ReadTextRequest $request, RecordTextSource $text, RecordRegistry $records): JsonResponse
     {
         $read = $request->toData();
 

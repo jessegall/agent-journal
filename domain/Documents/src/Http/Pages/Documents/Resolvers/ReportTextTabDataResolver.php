@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\Pages\Documents\Resolvers;
 
 use App\Http\Pages\PageDataResolver;
-use App\Records\Contracts\RecordRepository;
+use App\Records\Contracts\RecordRegistry;
 use App\Support\RecordReference;
 use Domain\Comments\Data\RecordCommentsSectionData;
 use Domain\Documents\Http\Pages\Documents\Data\ReportTextTabData;
@@ -31,7 +31,7 @@ final class ReportTextTabDataResolver extends PageDataResolver
 
     public function __construct(
         private readonly ReportPageRequest $request,
-        private readonly RecordRepository $records,
+        private readonly RecordRegistry $records,
         private readonly ReportReadsResolver $reads,
     ) {}
 

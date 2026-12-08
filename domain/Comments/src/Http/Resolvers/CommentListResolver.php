@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Http\Resolvers;
 
-use App\Records\Contracts\RecordRepository;
+use App\Records\Contracts\RecordRegistry;
 use App\Support\Resolver\AbstractResolver;
 use Domain\Comments\Contracts\CommentSource;
 use Domain\Comments\Data\CommentList;
@@ -22,7 +22,7 @@ final class CommentListResolver extends AbstractResolver
     public function __construct(
         private readonly ListCommentsRequest $request,
         private readonly CommentSource $comments,
-        private readonly RecordRepository $records,
+        private readonly RecordRegistry $records,
     ) {}
 
     protected function resolveValue(): CommentList

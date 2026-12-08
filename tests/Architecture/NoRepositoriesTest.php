@@ -23,7 +23,9 @@ final class NoRepositoriesTest extends TestCase
     {
         $found = self::repositoriesIn([base_path(self::FIXTURES)]);
 
-        $this->assertSame(['tests/Fixtures/Repositories/NoteRepository.php: NoteRepository'], $found);
+        $fixture = self::FIXTURES.'/NoteRepository.php';
+
+        $this->assertSame([self::findingOf($fixture, 'NoteRepository')], $found);
     }
 
     public function test_no_repository_is_left(): void
@@ -49,7 +51,7 @@ final class NoRepositoriesTest extends TestCase
             }
 
             foreach ($names as $name) {
-                $found[] = "{$relative}: {$name}";
+                $found[] = self::findingOf($relative, $name);
             }
         }
 
@@ -61,5 +63,13 @@ final class NoRepositoriesTest extends TestCase
     private static function namesGitRepository(string $path): bool
     {
         return str_contains($path, '/Data/') || str_contains($path, '/Jobs/');
+    }
+
+    /**
+     * How a repository name is listed: its file, then its name.
+     */
+    private static function findingOf(string $relativePath, string $name): string
+    {
+        return "{$relativePath}: {$name}";
     }
 }

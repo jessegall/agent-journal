@@ -6,7 +6,7 @@ namespace Domain\Comments\Tests\Commands;
 
 use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandBus;
-use App\Records\Contracts\RecordRepository;
+use App\Records\Contracts\RecordRegistry;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Data\RecordIdentity;
 use App\Support\IdListPage;
@@ -198,7 +198,7 @@ final class PostCommentTest extends TestCase
         ];
 
         DB::enableQueryLog();
-        $cards = $this->app->make(RecordRepository::class)->visibleCards($wanted);
+        $cards = $this->app->make(RecordRegistry::class)->visibleCards($wanted);
         $queries = count(DB::getQueryLog());
 
         $this->assertSame(

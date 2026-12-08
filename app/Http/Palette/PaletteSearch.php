@@ -9,7 +9,7 @@ use App\Http\Palette\Data\PaletteHitData;
 use App\Http\Palette\Data\PaletteSearchData;
 use App\Http\Palette\Data\SearchInput;
 use App\Mcp\Support\DeclaredSearch;
-use App\Records\Contracts\RecordRepository;
+use App\Records\Contracts\RecordRegistry;
 use App\Search\Contracts\RecordSearch;
 use App\Search\Contracts\SearchSourceCatalogue as SearchSourceCatalogueContract;
 use App\Search\Data\EmittedHit;
@@ -36,7 +36,7 @@ final readonly class PaletteSearch
     public function __construct(
         private RecordSearch $main,
         private SearchSourceCatalogueContract $eligibility,
-        private RecordRepository $records,
+        private RecordRegistry $records,
         private CurrentActor $actors,
         private SearchOwnerService $owners,
         private Session $session,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Support\Reflection\Reflector;
 use Closure;
 use PhpOption\None;
 use PhpOption\Option;
@@ -50,6 +51,23 @@ final class Registry
     public static function replacing(Closure $missing): self
     {
         return new self($missing, None::create());
+    }
+
+    /**
+     * Puts a class under its key, refusing it with the owner's refusal when it does not extend or implement the parent.
+     *
+     * @param  TItem&string  $registeredClass
+     * @param  class-string  $parent
+     *
+     * @throws Throwable
+     */
+    public function putSubclass(string $key, string $registeredClass, string $parent, Throwable $refusal): void
+    {
+        if (! Reflector::factory()->isSubclassOf($registeredClass, $parent)) {
+            throw $refusal;
+        }
+
+        $this->put($key, $registeredClass);
     }
 
     /**

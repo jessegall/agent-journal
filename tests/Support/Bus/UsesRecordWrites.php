@@ -9,7 +9,7 @@ use App\Bus\CommandCall;
 use App\Bus\CommandScope;
 use App\Bus\MiddlewareDeclaration;
 use App\Projects\Models\Project;
-use App\Records\Contracts\RecordRepository;
+use App\Records\Contracts\RecordRegistry;
 use App\Shell\Enums\ShellCommandGroup;
 use App\Shell\Models\ShellCommandClassification;
 use Closure;
@@ -34,7 +34,7 @@ trait UsesRecordWrites
     {
         $this->app->bind(WriteRecord::class, fn () => new WriteRecord($write));
         $this->installCommandModules(MiddlewareDeclaration::inside(WriteRecord::class, CommandScope::all()));
-        $this->mock(RecordRepository::class)
+        $this->mock(RecordRegistry::class)
             ->shouldReceive('types')
             ->andReturn([ShellCommandClassification::linkType()]);
     }

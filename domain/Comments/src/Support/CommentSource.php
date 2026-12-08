@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Support;
 
-use PhpOption\Option;
 use App\Models\Support\Contracts\LockingModel;
 use App\Records\Contracts\Commentable;
-use App\Records\Contracts\RecordRepository;
+use App\Records\Contracts\RecordRegistry;
 use App\Records\Exceptions\TargetHasNoText;
 use App\Records\Pages\Data\RecordCard;
 use App\Records\Reads\Contracts\TextContent;
@@ -32,6 +31,7 @@ use Domain\Comments\Exceptions\TargetNotCommentable;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Resolvers\CommentResolver;
 use Illuminate\Database\Eloquent\Model;
+use PhpOption\Option;
 
 /**
  * Reads comments only through their record: the record is authorized first, then only its own comments are read. A
@@ -48,7 +48,7 @@ final readonly class CommentSource implements CommentSourceContract
 
         // ----------[ Dependencies ]----------
 
-        private RecordRepository $records,
+        private RecordRegistry $records,
 
     ) {}
 

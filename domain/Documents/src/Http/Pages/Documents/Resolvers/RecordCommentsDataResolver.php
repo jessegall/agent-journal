@@ -6,7 +6,7 @@ namespace Domain\Documents\Http\Pages\Documents\Resolvers;
 
 use App\Http\Contracts\ScrollPageResolver;
 use App\Http\Pages\PageDataResolver;
-use App\Records\Contracts\RecordRepository;
+use App\Records\Contracts\RecordRegistry;
 use App\Support\Data\RecordIdentity;
 use App\Support\IdListPage;
 use App\Support\RecordReference;
@@ -28,7 +28,7 @@ abstract class RecordCommentsDataResolver extends PageDataResolver implements Sc
     public function __construct(
         private readonly RecordPageRequest $page,
         private readonly CommentSource $comments,
-        private readonly RecordRepository $records,
+        private readonly RecordRegistry $records,
     ) {}
 
     /**

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Pages\Documents\Resolvers;
 
-use App\Records\Contracts\RecordRepository;
+use App\Records\Contracts\RecordRegistry;
 use App\Support\RecordReference;
 use Domain\Comments\Contracts\CommentSource;
 use Domain\Documents\Http\Requests\RecordPageRequest;
@@ -21,7 +21,7 @@ final class ReportCommentsDataResolver extends RecordCommentsDataResolver
         private readonly ReportPageRequest $request,
         RecordPageRequest $page,
         CommentSource $comments,
-        RecordRepository $records,
+        RecordRegistry $records,
     ) {
         parent::__construct($page, $comments, $records);
     }

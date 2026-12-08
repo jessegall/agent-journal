@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\Pages\Documents\Resolvers;
 
 use App\Http\Pages\PageDataResolver;
-use App\Records\Contracts\RecordRepository;
+use App\Records\Contracts\RecordRegistry;
 use App\Support\Data\RecordIdentity;
 use App\Support\RecordReference;
 use Domain\Comments\Contracts\CommentSource;
@@ -37,7 +37,7 @@ final class DocumentTextTabDataResolver extends PageDataResolver
         private readonly RecordPageRequest $page,
         private readonly DocumentSource $documents,
         private readonly CommentSource $comments,
-        private readonly RecordRepository $records,
+        private readonly RecordRegistry $records,
         private readonly DocumentReadsResolver $reads,
         private readonly DocumentFeedbackOffer $feedback,
     ) {}

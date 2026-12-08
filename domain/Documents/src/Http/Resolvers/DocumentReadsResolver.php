@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\Resolvers;
 
 use App\Http\Resolvers\Text\RecordTextSource;
-use App\Records\Contracts\RecordRepository;
+use App\Records\Contracts\RecordRegistry;
 use App\Support\Data\RecordIdentity;
 use App\Support\RecordReference;
 use Domain\Comments\Contracts\CommentSource;
@@ -21,7 +21,7 @@ final class DocumentReadsResolver extends RecordReadsResolver
 {
     public function __construct(
         private readonly DocumentPageRequest $request,
-        private readonly RecordRepository $records,
+        private readonly RecordRegistry $records,
         RecordPageRequest $page,
         CommentSource $comments,
         RecordTextSource $text,

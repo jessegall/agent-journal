@@ -6,7 +6,7 @@ namespace Tests\Architecture;
 
 use App\Console\Commands\CheckPipelinesCommand;
 use App\Processes\Queries\RunNotificationTargetQuery;
-use App\Records\Repositories\RecordRepository;
+use App\Records\Support\RecordRegistry;
 use App\Support\Reflection\Reflector;
 use Tests\Architecture\Support\FolderType;
 use Tests\Architecture\Support\LayoutRootList;
@@ -138,17 +138,13 @@ final class FolderLayoutTest extends TestCase
         $this->assertNotNull($pairFolder->requirementNotMetBy(Reflector::of(CheckPipelinesCommand::class)));
     }
 
-    public function test_repository_and_query_folders_require_their_role(): void
+    public function test_query_folders_require_a_query(): void
     {
-        $repositoryFolder = FolderType::ofFile(app_path('Records/Repositories/RecordRepository.php'));
         $queryFolder = FolderType::ofFile(app_path('Processes/Queries/RunNotificationTargetQuery.php'));
 
-        $this->assertSame(FolderType::Repositories, $repositoryFolder);
         $this->assertSame(FolderType::Queries, $queryFolder);
-        $this->assertNull($repositoryFolder->requirementNotMetBy(Reflector::of(RecordRepository::class)));
         $this->assertNull($queryFolder->requirementNotMetBy(Reflector::of(RunNotificationTargetQuery::class)));
-        $this->assertNotNull($repositoryFolder->requirementNotMetBy(Reflector::of(RunNotificationTargetQuery::class)));
-        $this->assertNotNull($queryFolder->requirementNotMetBy(Reflector::of(RecordRepository::class)));
+        $this->assertNotNull($queryFolder->requirementNotMetBy(Reflector::of(RecordRegistry::class)));
     }
 
     public function test_every_type_folder_holds_only_its_type(): void

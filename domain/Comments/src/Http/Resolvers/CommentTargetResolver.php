@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Http\Resolvers;
 
-use App\Records\Contracts\RecordRepository;
+use App\Records\Contracts\RecordRegistry;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\AbstractResolver;
 use Domain\Comments\Http\Requests\PostCommentRequest;
@@ -20,7 +20,7 @@ final class CommentTargetResolver extends AbstractResolver
 {
     public function __construct(
         private readonly PostCommentRequest $request,
-        private readonly RecordRepository $records,
+        private readonly RecordRegistry $records,
     ) {}
 
     protected function resolveValue(): RecordIdentity
