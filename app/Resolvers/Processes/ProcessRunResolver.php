@@ -76,6 +76,14 @@ class ProcessRunResolver extends ModelResolver
     }
 
     /**
+     * The runs with every segment of their output loaded.
+     */
+    public function withAllSegments(): static
+    {
+        return $this->within(self::scopeWithAllSegments());
+    }
+
+    /**
      * The runs of any actor that sent nothing since the moment, at most the limit.
      *
      * @return ScopedRecordSelection<ProcessRun>

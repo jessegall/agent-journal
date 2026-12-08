@@ -161,5 +161,11 @@ class ReportResolver extends ModelResolver
         return $query->sharedPublished()->inAttention(AttentionStatus::Active)->count();
     }
 
-    /** @phpstan-assert-if-true int $reference */
+    /**
+     * The reports published and shared with the caller.
+     */
+    public function sharedPublished(): static
+    {
+        return $this->within(self::scopeSharedPublished());
+    }
 }

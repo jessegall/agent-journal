@@ -11,7 +11,7 @@ use App\Records\Dtos\SummaryLine;
 use App\Records\Dtos\SummaryPage;
 use App\Records\Exceptions\RecordUnavailable;
 use Domain\Documents\Models\Report;
-use Domain\Documents\Resolvers\SharedReportResolver;
+use Domain\Documents\Resolvers\ReportResolver;
 
 /**
  * Filed reports as a short card shows them: the title, where the report stands and the start of its abstract, with its
@@ -44,7 +44,7 @@ final readonly class ReportSummaryReader implements SummaryProvider
 
     public function visibleSummaries(array $ids): array
     {
-        $reports = SharedReportResolver::among($ids)->resolve();
+        $reports = ReportResolver::collection($ids)->sharedPublished()->ignoringMissing()->resolve();
 
         return [...$reports->map(self::summary(...))];
     }

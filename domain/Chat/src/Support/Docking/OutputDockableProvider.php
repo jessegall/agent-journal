@@ -8,7 +8,7 @@ use App\Inboxes\Models\Inbox;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
-use App\Resolvers\Processes\SegmentedRunResolver;
+use App\Resolvers\Processes\ProcessRunResolver;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockableProvider;
@@ -64,7 +64,7 @@ final readonly class OutputDockableProvider implements DockableProvider
         $keys = array_filter(array_map(self::parsed(...), $ids), fn (Option $key) => $key->isDefined());
         $runIds = array_values(array_unique(array_map(fn (Option $key) => $key->get()[0], $keys)));
 
-        $runs = SegmentedRunResolver::among($runIds)->resolve();
+        $runs = ProcessRunResolver::collection($runIds)->withAllSegments()->ignoringMissing()->resolve()->keyBy('id');
 
         $outputs = [];
 

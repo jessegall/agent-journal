@@ -50,6 +50,11 @@ abstract class ModelResolverDelegate extends AbstractResolver
     private Closure $missingInScope;
 
     /**
+     * Whether a read of ids skips the ids no record has instead of refusing them.
+     */
+    private bool $isMissingIgnored = false;
+
+    /**
      * @param  list<string>  $ids  the ids of the records selected, as given
      * @param  Option<Closure | RecordScope<covariant Model>>  $scope  the scope that selects the records, when no id does
      */
@@ -81,6 +86,14 @@ abstract class ModelResolverDelegate extends AbstractResolver
         $kept = $scope instanceof RecordScope ? $scope : $scope(...);
 
         return new static([], Some::create($kept));
+    }
+
+    /**
+     * This delegate, skipping the ids no record has.
+     */
+    final public function ignoringMissing(): static
+    {
+        return clone ($this, ['isMissingIgnored' => true]);
     }
 
     /**
@@ -168,7 +181,7 @@ abstract class ModelResolverDelegate extends AbstractResolver
     }
 
     /**
-     * Every record of the ids, in key order; a missing one is refused by its id.
+     * Every record of the ids, in key order; a missing one is refused by its id, unless missing ids are ignored.
      *
      * @return Collection<int, Model>
      */
@@ -176,6 +189,10 @@ abstract class ModelResolverDelegate extends AbstractResolver
     {
         $key = $this->query->getModel()->getQualifiedKeyName();
         $found = $this->query->reorder($key)->get()->keyBy(self::keyOf(...));
+
+        if ($this->isMissingIgnored) {
+            return $found->values()->toBase();
+        }
 
         foreach (array_unique($this->keys()) as $id) {
             if (! $found->has($id)) {

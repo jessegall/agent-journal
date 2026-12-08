@@ -46,6 +46,16 @@ final class ModelResolverTest extends TestCase
         $this->assertSame([$first->id, $second->id], $users->pluck('id')->all());
     }
 
+    public function test_ids_no_record_has_are_skipped_when_missing_ids_are_ignored(): void
+    {
+        [$first] = $this->usersInKeyOrder();
+        $missingId = Str::lower((string) Str::ulid());
+
+        $users = UserResolver::collection($missingId, $first->id)->ignoringMissing()->resolve();
+
+        $this->assertSame([$first->id], $users->pluck('id')->all());
+    }
+
     public function test_the_first_missing_of_many_ids_is_refused_with_its_id_in_lower_case(): void
     {
         [$first] = $this->usersInKeyOrder();

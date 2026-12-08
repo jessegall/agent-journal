@@ -15,7 +15,7 @@ use App\Records\Exceptions\RecordUnavailable;
 use Carbon\CarbonImmutable;
 use Domain\Sequences\Enums\SequenceRunStatus;
 use Domain\Sequences\Models\SequenceRun;
-use Domain\Sequences\Resolvers\AnySequenceRunResolver;
+use Domain\Sequences\Resolvers\SequenceRunResolver;
 
 /**
  * Sequence runs as the chat lines show them: the name, how long the run has run, frozen at its end, and each step
@@ -43,7 +43,7 @@ final readonly class SequenceRunSummaryProvider implements SummaryProvider
 
     public function visibleSummaries(array $ids): array
     {
-        $runs = AnySequenceRunResolver::among($ids)->resolve();
+        $runs = SequenceRunResolver::collection($ids)->acrossActors()->ignoringMissing()->resolve();
 
         return [...$runs->map(self::summary(...))];
     }

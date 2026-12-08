@@ -11,7 +11,7 @@ use App\Records\Dtos\SummaryLine;
 use App\Records\Dtos\SummaryPage;
 use App\Records\Exceptions\RecordUnavailable;
 use Domain\Documents\Models\Document;
-use Domain\Documents\Resolvers\SharedDocumentResolver;
+use Domain\Documents\Resolvers\DocumentResolver;
 
 /**
  * Published documents as a short card shows them: the current title, the revision and where the document stands, with
@@ -39,7 +39,8 @@ final readonly class DocumentSummaryReader implements SummaryProvider
 
     public function visibleSummaries(array $ids): array
     {
-        $documents = SharedDocumentResolver::among($ids)->resolve();
+        $shared = DocumentResolver::collection($ids)->sharedPublished()->withCurrentRevision();
+        $documents = $shared->ignoringMissing()->resolve();
 
         return [...$documents->map(self::summary(...))];
     }

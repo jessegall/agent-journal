@@ -156,6 +156,17 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     }
 
     /**
+     * This reader skipping the ids no record has, where a missing record is no fault, such as a list of the records
+     * among these ids that still exist: TaskResolver::collection($ids)->ignoringMissing().
+     */
+    public function ignoringMissing(): static
+    {
+        $delegate = $this->delegate->map(static fn (ModelResolverDelegate $found) => $found->ignoringMissing());
+
+        return clone ($this, ['delegate' => $delegate]);
+    }
+
+    /**
      * This target reading through the delegate: what the bus builds for #[Resolve], and what every maker of
      * a target builds.
      *

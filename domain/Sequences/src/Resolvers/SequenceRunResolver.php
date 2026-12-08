@@ -79,6 +79,14 @@ class SequenceRunResolver extends ModelResolver
             ->firstOr(SequenceRunMissing::throwing()->forNumber($number)));
     }
 
+    /**
+     * The runs whoever follows them, for the journal's own work on a run.
+     */
+    public function acrossActors(): static
+    {
+        return $this->within(self::scopeAcrossActors());
+    }
+
     protected static function missing(string $id): Exception
     {
         return SequenceRunMissing::forId($id);

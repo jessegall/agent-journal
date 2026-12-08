@@ -119,6 +119,19 @@ class DocumentResolver extends ModelResolver
             ->withNumber($number));
     }
 
-    /** @phpstan-assert-if-true int $reference */
-    /** @phpstan-assert-if-true int $number */
+    /**
+     * The documents published and shared with the caller.
+     */
+    public function sharedPublished(): static
+    {
+        return $this->within(self::scopeSharedPublished());
+    }
+
+    /**
+     * The documents with their current revision loaded.
+     */
+    public function withCurrentRevision(): static
+    {
+        return $this->within(self::scopeWithCurrentRevision());
+    }
 }
