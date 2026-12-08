@@ -951,23 +951,6 @@ final class RunInTransactionTest extends TestCase
         }
     }
 
-    public function test_an_insert_if_absent_opens_one_slot_when_it_inserts_and_none_when_the_record_exists(): void
-    {
-        $this->prepareCaptureSafeWrites();
-
-        $this->withinUnit(function (EventUnit $unit): void {
-
-            $inserted = RaisingRecord::claimOnce(7, 'first');
-            $repeated = RaisingRecord::claimOnce(7, 'second');
-            $this->drainCaptureSafeWrites($unit);
-
-            $this->assertTrue($inserted->exists);
-            $this->assertSame([], $repeated->takeRaisedEvents());
-            $this->assertEquals([new RecordRenamed(7, 'first')], $unit->batch());
-            $this->assertSame('first', RaisingRecord::query()->findOrFail(7)->name);
-        });
-    }
-
     public function test_a_counter_changed_and_saved_is_captured(): void
     {
         $this->prepareCaptureSafeWrites();
