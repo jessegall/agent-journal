@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Accounts;
 
 use App\Accounts\Eloquent\AccountOwnerScope;
-use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Models\Account;
-use App\Drivers\Contracts\TerminalDriver;
 use App\Models\Support\JournalBuilder;
 use App\Resolvers\Accounts\Scopes\AccountResolverScopes;
 use App\Support\Resolver\Delegates\CollectionResolver;
@@ -142,28 +140,5 @@ class AccountResolver extends ModelResolver
     private static function readIsKept(JournalBuilder $query, string $accountId): bool
     {
         return $query->withoutGlobalScope(AccountOwnerScope::class)->whereKey($accountId)->exists();
-    }
-
-    /**
-     * The host machine's account of the terminal driver; none before its first terminal session.
-     *
-     * @return AccountResolver<Account|null>
-     */
-    public static function terminal(TerminalDriver $driver, string $hostMachineName): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readTerminal($query, $driver, $hostMachineName));
-    }
-
-    /**
-     * @param  JournalBuilder<Account>  $query
-     */
-    private static function readTerminal(
-        JournalBuilder $query,
-        TerminalDriver $driver,
-        string $hostMachineName,
-    ): Account|null {
-        $accounts = $query->ofDriver($driver->key())->signedInBy(SignInMethod::Terminal);
-
-        return $accounts->labelled($hostMachineName)->first();
     }
 }

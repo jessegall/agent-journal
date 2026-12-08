@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\RegisterTerminalSession;
 
+use App\Accounts\Dtos\Support\TerminalAccountSelection;
 use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Models\Account;
 use App\Actors\ActorReference;
@@ -22,7 +23,7 @@ use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\Project;
-use App\Resolvers\Accounts\AccountResolver;
+use App\Resolvers\Accounts\TerminalAccountResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Projects\ProjectResolver;
 use App\Sessions\Commands\OpenSession\OpenSessionCommand;
@@ -31,7 +32,6 @@ use App\Sessions\Dtos\SessionOptions;
 use App\Skills\SessionSkillService;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
-use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 use PhpOption\Option;
 
@@ -53,9 +53,6 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
 
         #[Bind, Load('linkedFolder')]
         private ProjectResolver $project,
-
-        #[Resolver]
-        private AccountResolver $account,
 
         // ----------[ Dependencies ]----------
 
@@ -164,8 +161,14 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
      */
     private function terminalAccountOf(TerminalDriver $driver, string $hostMachineName): Account
     {
-        $existing = $this->account->terminal($driver, $hostMachineName)->resolve();
+        $driverKey = $driver->key();
+        $selection = new TerminalAccountSelection($driverKey, $hostMachineName);
+        $existing = TerminalAccountResolver::of($selection)->resolve();
 
-        return $existing ?? Account::create($driver->key(), $hostMachineName, SignInMethod::Terminal);
+        if ($existing->isDefined()) {
+            return $existing->get();
+        }
+
+        return Account::create($driverKey, $hostMachineName, SignInMethod::Terminal);
     }
 }
