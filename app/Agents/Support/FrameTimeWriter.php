@@ -6,7 +6,8 @@ namespace App\Agents\Support;
 
 use App\Agents\Dtos\FrameSettlement;
 use App\Agents\Models\StackMeasurementLog;
-use App\Resolvers\Agents\StackMeasurementLogResolver;
+use App\Resolvers\Agents\StackMeasurementLogListResolver;
+use Illuminate\Support\Collection;
 
 /**
  * Writes the settle times of many frames in one statement, which no single record can do for the others.
@@ -20,16 +21,7 @@ final readonly class FrameTimeWriter
      */
     public function write(array $settlements): void
     {
-        $allStackIds = array_map(static fn (FrameSettlement $settlement) => $settlement->stackId, $settlements);
-        $uniqueStackIds = array_unique($allStackIds);
-        $stackIds = array_values($uniqueStackIds);
-
-        $logs = StackMeasurementLogResolver::ofStacks($stackIds)->many()->resolve();
-        $unlogged = collect($stackIds)->diff($logs->pluck('stack_id'));
-
-        foreach ($unlogged as $stackId) {
-            $logs->push(StackMeasurementLog::create($stackId));
-        }
+        $logs = self::logsOf($settlements);
 
         $settlementsByStack = collect($settlements)->groupBy('stackId');
 
@@ -37,5 +29,27 @@ final readonly class FrameTimeWriter
             $stackSettlements = array_values($settlementsByStack->get($log->stack_id)->all());
             $log->createEngineFrameTime($stackSettlements);
         }
+    }
+
+    /**
+     * The measurement log of each stack these settlements belong to, made for a stack that has none yet.
+     *
+     * @param  list<FrameSettlement>  $settlements
+     * @return Collection<int, StackMeasurementLog>
+     */
+    private static function logsOf(array $settlements): Collection
+    {
+        $allStackIds = array_map(static fn (FrameSettlement $settlement) => $settlement->stackId, $settlements);
+        $uniqueStackIds = array_unique($allStackIds);
+        $stackIds = array_values($uniqueStackIds);
+
+        $logs = StackMeasurementLogListResolver::ofStacks($stackIds)->resolve();
+        $unlogged = collect($stackIds)->diff($logs->pluck('stack_id'));
+
+        foreach ($unlogged as $stackId) {
+            $logs->push(StackMeasurementLog::create($stackId));
+        }
+
+        return $logs;
     }
 }

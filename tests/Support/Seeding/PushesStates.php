@@ -9,7 +9,7 @@ use App\Agents\Models\AgentSession;
 use App\Drivers\Hooks\DriverCapability;
 use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Projects\Contracts\Work\StackTransaction;
-use App\Resolvers\Agents\AgentStackRecordResolver;
+use App\Resolvers\Agents\LockedStackResolver;
 use App\States\AgentState;
 use App\States\Contracts\FrameFactory;
 use App\States\Data\StackTarget;
@@ -48,7 +48,7 @@ trait PushesStates
     private function putFixtureStateOn(StackTarget $target, AgentState $state): void
     {
         $this->app->make(StackAccess::class)->assertTargetGranted($target);
-        $record = AgentStackRecordResolver::openFor($target)->locked()->resolve();
+        $record = LockedStackResolver::forTarget($target)->resolve()->get();
         $this->app->make(StatePush::class)->push($target, $record, $state);
     }
 

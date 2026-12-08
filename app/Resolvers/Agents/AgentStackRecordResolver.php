@@ -100,30 +100,6 @@ class AgentStackRecordResolver extends ModelResolver
     }
 
     /**
-     * The active stack of the target, locked for this transaction.
-     *
-     * @return AgentStackRecordResolver<AgentStackRecord>
-     */
-    public static function openFor(StackTarget $target): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readOpenFor($query, $target));
-    }
-
-    /**
-     * @param  JournalBuilder<AgentStackRecord>  $query
-     */
-    private static function readOpenFor(JournalBuilder $query, StackTarget $target): AgentStackRecord
-    {
-        $record = $query
-            ->forTarget($target)
-            ->firstOr(StackMissing::throwing()->forTarget($target->description()));
-
-        $record->assertOpen($target);
-
-        return $record;
-    }
-
-    /**
      * The active stack of a target the caller was authorized for (its start, or a user acting on it), read through
      * the explicit authorized query and locked.
      *

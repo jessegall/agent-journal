@@ -5,13 +5,11 @@ declare(strict_types=1);
 namespace App\Resolvers\Agents;
 
 use App\Agents\Models\StackMeasurementLog;
-use App\Models\Support\JournalBuilder;
 use App\Resolvers\Agents\Scopes\StackMeasurementLogResolverScopes;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -63,16 +61,5 @@ class StackMeasurementLogResolver extends ModelResolver
     public static function collection(string ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
-
-    /**
-     * The diagnostics of these stacks, with their frame times.
-     *
-     * @param  list<string>  $ids
-     * @return ScopedRecordSelection<StackMeasurementLog>
-     */
-    public static function ofStacks(array $ids): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofStacks($ids)->with('frameTimes'));
     }
 }

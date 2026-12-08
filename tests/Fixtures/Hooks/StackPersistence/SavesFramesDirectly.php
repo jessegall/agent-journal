@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks\StackPersistence;
 
-use App\Resolvers\Agents\AgentStackRecordResolver;
+use App\Resolvers\Agents\LockedStackResolver;
 use App\Agents\Models\AgentStackRecord;
 use App\Support\Storage\FrameRecordList;
 use App\Support\Ticks\TickingTypeList;
@@ -17,7 +17,7 @@ final readonly class SavesFramesDirectly
 {
     public function save(StackTarget $target, FrameRecordList $frames, TickingTypeList $ticking): void
     {
-        $record = AgentStackRecordResolver::openFor($target)->locked()->resolve();
+        $record = LockedStackResolver::forTarget($target)->resolve()->get();
 
         $record->saveFrames($frames, $ticking);
     }
