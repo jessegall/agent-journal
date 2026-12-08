@@ -59,6 +59,11 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
     use RaisesEvents;
 
     /**
+     * The most links a record's linked cards show.
+     */
+    public const int MOST_SHOWN = 200;
+
+    /**
      * A pivot opens every attribute by default; this one stays closed, as every model writes its columns as properties.
      *
      * @var list<string>
@@ -249,6 +254,17 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
     protected function touching(Builder $query, Model $record): void
     {
         $query->touchingKey($record->getMorphClass(), (string) $record->getKey());
+    }
+
+    /**
+     * The links with this record on either side, as many as its linked cards show.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function shownFor(Builder $query, Model $record): void
+    {
+        $query->touching($record)->limit(self::MOST_SHOWN);
     }
 
     /**

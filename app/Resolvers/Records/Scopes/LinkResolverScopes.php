@@ -22,6 +22,12 @@ trait LinkResolverScopes
     public const Closure TOUCHING = self::scopeTouching(...);
 
     /**
+     * Reads record (Model) from the handler's input.
+     * Give other properties right after the constant, in this order.
+     */
+    public const Closure SHOWN_FOR = self::scopeShownFor(...);
+
+    /**
      * Reads type (string) and id (string) from the handler's input.
      * Give other properties right after the constant, in this order.
      */
@@ -157,6 +163,14 @@ trait LinkResolverScopes
     public static function scopeTouching(PropertyTarget $input): ClosureScope
     {
         return new ClosureScope(static fn (JournalBuilder $query, Model $record) => $query->touching($record), $input->record);
+    }
+
+    /**
+     * @param  PropertyTarget<object>  $input
+     */
+    public static function scopeShownFor(PropertyTarget $input): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query, Model $record) => $query->shownFor($record), $input->record);
     }
 
     /**

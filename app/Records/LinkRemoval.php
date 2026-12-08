@@ -6,7 +6,7 @@ namespace App\Records;
 
 use App\Bus\Contracts\CommandFactCollector;
 use App\Records\Models\Link;
-use App\Resolvers\Records\LinkResolver;
+use App\Resolvers\Records\LinkBetweenResolver;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
@@ -38,7 +38,7 @@ final readonly class LinkRemoval
      */
     public function removeBetween(Model $first, Model $second): void
     {
-        $between = LinkResolver::between($first, $second)->many()->resolve();
+        $between = LinkBetweenResolver::of($first, $second)->resolve();
         $this->runListenersAfter($this->removeAll($between));
     }
 

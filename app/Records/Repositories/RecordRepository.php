@@ -12,7 +12,7 @@ use App\Records\Exceptions\RecordProviderInvalid;
 use App\Records\Exceptions\UnknownLinkType;
 use App\Records\Models\Link;
 use App\Records\Pages\Data\RecordCard;
-use App\Resolvers\Records\LinkResolver;
+use App\Resolvers\Records\RecordLinkResolver;
 use App\Support\Data\RecordIdentity;
 use App\Support\RecordReference;
 use App\Support\Reflection\Reflector;
@@ -28,8 +28,6 @@ use Illuminate\Database\Eloquent\Model;
 #[Singleton]
 final class RecordRepository implements RecordProviderRegistration, RecordRepositoryContract
 {
-    public const int MOST_LINKS_SHOWN = 200;
-
     /**
      * @var Registry<class-string<RecordProvider>>
      */
@@ -90,7 +88,7 @@ final class RecordRepository implements RecordProviderRegistration, RecordReposi
 
     public function linkedCards(Model $record): array
     {
-        $links = LinkResolver::touching($record, RecordRepository::MOST_LINKS_SHOWN)->many()->resolve();
+        $links = RecordLinkResolver::of($record)->resolve();
         $linked = [];
 
         foreach ($links as $link) {

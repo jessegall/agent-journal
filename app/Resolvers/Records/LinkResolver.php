@@ -67,16 +67,6 @@ class LinkResolver extends ModelResolver
     }
 
     /**
-     * The link between the two models; none before the first.
-     *
-     * @return ScopedRecordSelection<Link>
-     */
-    public static function between(Model $source, Model $target): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->between($source, $target));
-    }
-
-    /**
      * The link from the model to this keyed record; none before the first.
      *
      * @return ScopedRecordSelection<Link>
@@ -84,16 +74,6 @@ class LinkResolver extends ModelResolver
     public static function touchingKey(Model $source, string $targetType, string $targetId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->touching($source)->touchingKey($targetType, $targetId));
-    }
-
-    /**
-     * The links that touch the record, at most this many.
-     *
-     * @return ScopedRecordSelection<Link>
-     */
-    public static function touching(Model $record, int $limit): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->touching($record)->limit($limit));
     }
 
     /**

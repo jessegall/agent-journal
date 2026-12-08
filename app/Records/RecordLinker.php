@@ -10,39 +10,29 @@ use App\Models\Support\Contracts\LockingModel;
 use App\Records\Contracts\RecordLinker as RecordLinkerContract;
 use App\Records\Contracts\RecordRepository;
 use App\Records\Models\Link;
-use App\Resolvers\Records\LinkResolver;
+use App\Resolvers\Records\LinkBetweenResolver;
 use App\Support\ActiveEventUnitRegistry;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Eloquent\Model;
 
 final readonly class RecordLinker implements RecordLinkerContract
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private LinkResolver $link,
-
-        // ----------[ Dependencies ]----------
-
         private RecordRepository $records,
         private CommandTransaction $transaction,
         private LinkRemoval $removal,
         private ActiveEventUnitRegistry $units,
         private ConnectionInterface $database,
-
     ) {}
 
     public function link(RecordIdentity $source, RecordIdentity $target): void
     {
         $from = $this->sourceForLink($source);
         [$from, $to] = $this->lockedPair($from, $target);
-        $existing = $this->link->between($from, $to)->optional()->resolve();
+        $isLinked = LinkBetweenResolver::of($from, $to)->resolve()->isNotEmpty();
 
-        if ($existing->isEmpty()) {
+        if (! $isLinked) {
             Link::createForModels($from, $to);
         }
     }
