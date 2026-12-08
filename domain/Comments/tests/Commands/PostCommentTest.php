@@ -12,7 +12,7 @@ use App\Support\Data\RecordIdentity;
 use App\Support\IdListPage;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use Domain\Comments\CommentsDomain;
-use Domain\Comments\Contracts\CommentRepository;
+use Domain\Comments\Contracts\CommentSource;
 use Domain\Comments\Data\RecordCommentLocation;
 use Domain\Comments\Data\RecordCommentView;
 use Domain\Comments\Dtos\Support\CommentPosition;
@@ -168,8 +168,8 @@ final class PostCommentTest extends TestCase
             ),
         )->get()->id;
 
-        $items = $this->app->make(CommentRepository::class)->list($this->target(), new IdListPage())->comments;
-        $location = $this->app->make(CommentRepository::class)->location($this->target(), $commentId);
+        $items = $this->app->make(CommentSource::class)->list($this->target(), new IdListPage())->comments;
+        $location = $this->app->make(CommentSource::class)->location($this->target(), $commentId);
 
         $this->assertInstanceOf(RecordCommentView::class, $items[0]);
         $this->assertSame(self::QUESTION, $items[0]->comment->body);

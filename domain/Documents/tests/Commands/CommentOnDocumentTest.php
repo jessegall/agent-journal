@@ -14,7 +14,7 @@ use App\Support\Data\RecordIdentity;
 use App\Support\IdListPage;
 use App\Support\RecordReference;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
-use Domain\Comments\Contracts\CommentRepository;
+use Domain\Comments\Contracts\CommentSource;
 use Domain\Comments\Data\RecordCommentView;
 use Domain\Comments\Data\TextCommentLocation;
 use Domain\Comments\Data\TextCommentView;
@@ -252,9 +252,9 @@ final class CommentOnDocumentTest extends TestCase
         return $this->documentNumbered(1);
     }
 
-    private function comments(): CommentRepository
+    private function comments(): CommentSource
     {
-        return $this->app->make(CommentRepository::class);
+        return $this->app->make(CommentSource::class);
     }
 
     private function documentNumbered(int $number): RecordIdentity

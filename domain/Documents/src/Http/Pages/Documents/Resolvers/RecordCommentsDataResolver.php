@@ -10,7 +10,7 @@ use App\Records\Contracts\RecordRepository;
 use App\Support\Data\RecordIdentity;
 use App\Support\IdListPage;
 use App\Support\RecordReference;
-use Domain\Comments\Contracts\CommentRepository;
+use Domain\Comments\Contracts\CommentSource;
 use Domain\Comments\Data\CommentList;
 use Domain\Documents\Http\Requests\RecordPageRequest;
 use Inertia\ScrollMetadata;
@@ -27,7 +27,7 @@ abstract class RecordCommentsDataResolver extends PageDataResolver implements Sc
 {
     public function __construct(
         private readonly RecordPageRequest $page,
-        private readonly CommentRepository $comments,
+        private readonly CommentSource $comments,
         private readonly RecordRepository $records,
     ) {}
 

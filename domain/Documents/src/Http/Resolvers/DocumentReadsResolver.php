@@ -8,7 +8,7 @@ use App\Http\Resolvers\Text\RecordTextSource;
 use App\Records\Contracts\RecordRepository;
 use App\Support\Data\RecordIdentity;
 use App\Support\RecordReference;
-use Domain\Comments\Contracts\CommentRepository;
+use Domain\Comments\Contracts\CommentSource;
 use Domain\Documents\Http\Requests\DocumentPageRequest;
 use Domain\Documents\Http\Requests\RecordPageRequest;
 use Illuminate\Container\Attributes\Scoped;
@@ -23,7 +23,7 @@ final class DocumentReadsResolver extends RecordReadsResolver
         private readonly DocumentPageRequest $request,
         private readonly RecordRepository $records,
         RecordPageRequest $page,
-        CommentRepository $comments,
+        CommentSource $comments,
         RecordTextSource $text,
     ) {
         parent::__construct($page, $comments, $text);

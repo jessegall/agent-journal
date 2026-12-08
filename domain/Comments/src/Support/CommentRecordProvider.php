@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Comments\Repositories\Support;
+namespace Domain\Comments\Support;
 
 use App\Records\Contracts\RecordProvider;
 use App\Records\Contracts\RecordRepository;
@@ -57,7 +57,8 @@ final readonly class CommentRecordProvider implements RecordProvider
     public function requireReadable(RecordIdentity $record): Comment
     {
         $unavailable = RecordUnavailable::forActor($record);
-        $comment = $this->comment->ofId($record->id)->refusing($unavailable)->one()->resolve();
+        $found = $this->comment->ofId($record->id)->refusing($unavailable);
+        $comment = $found->one()->resolve();
 
         $this->records->requireReadable($comment->target);
 
@@ -72,7 +73,8 @@ final readonly class CommentRecordProvider implements RecordProvider
     public function visibleCards(array $records): array
     {
         $requestedIds = array_map(fn (RecordIdentity $record) => $record->id, $records);
-        $targets = $this->comment->amongWithTargets($requestedIds)->many()->resolve();
+        $withTargets = $this->comment->amongWithTargets($requestedIds)->many();
+        $targets = $withTargets->resolve();
 
         $visibleTargets = $this->visibleTargets($targets);
         $comments = $this->shownCommentsOf($targets, $visibleTargets);
@@ -94,7 +96,8 @@ final readonly class CommentRecordProvider implements RecordProvider
         );
 
         $shown = array_values($shownComments->map(static fn (Comment $comment) => $comment->id)->all());
-        $anchored = $this->comment->amongWithAnchors($shown)->many()->resolve();
+        $withAnchors = $this->comment->amongWithAnchors($shown)->many();
+        $anchored = $withAnchors->resolve();
 
         return $anchored->keyBy('id');
     }
@@ -157,7 +160,9 @@ final readonly class CommentRecordProvider implements RecordProvider
         return $cards;
     }
 
-    /** @phpstan-assert-if-true Comment $record */
+    /**
+     * @phpstan-assert-if-true Comment $record
+     */
     private static function isComment(mixed $record): bool
     {
         return $record instanceof Comment;

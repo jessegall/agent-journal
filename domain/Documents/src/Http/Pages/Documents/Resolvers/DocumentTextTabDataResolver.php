@@ -8,7 +8,7 @@ use App\Http\Pages\PageDataResolver;
 use App\Records\Contracts\RecordRepository;
 use App\Support\Data\RecordIdentity;
 use App\Support\RecordReference;
-use Domain\Comments\Contracts\CommentRepository;
+use Domain\Comments\Contracts\CommentSource;
 use Domain\Comments\Data\CommentList;
 use Domain\Comments\Data\RecordCommentsSectionData;
 use Domain\Documents\Contracts\Documents\DocumentRepository;
@@ -36,7 +36,7 @@ final class DocumentTextTabDataResolver extends PageDataResolver
         private readonly DocumentPageRequest $request,
         private readonly RecordPageRequest $page,
         private readonly DocumentRepository $documents,
-        private readonly CommentRepository $comments,
+        private readonly CommentSource $comments,
         private readonly RecordRepository $records,
         private readonly DocumentReadsResolver $reads,
         private readonly DocumentFeedbackOffer $feedback,

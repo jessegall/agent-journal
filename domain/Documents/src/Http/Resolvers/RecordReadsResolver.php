@@ -8,7 +8,7 @@ use App\Http\Resolvers\Text\RecordTextSource;
 use App\Support\Data\RecordIdentity;
 use App\Support\Data\TextSelection;
 use App\Support\Resolver\AbstractResolver;
-use Domain\Comments\Contracts\CommentRepository;
+use Domain\Comments\Contracts\CommentSource;
 use Domain\Comments\Data\RecordReadsData;
 use Domain\Documents\Http\Requests\RecordPageRequest;
 
@@ -25,7 +25,7 @@ abstract class RecordReadsResolver extends AbstractResolver
      */
     public function __construct(
         private readonly RecordPageRequest $page,
-        private readonly CommentRepository $comments,
+        private readonly CommentSource $comments,
         private readonly RecordTextSource $text,
     ) {}
 

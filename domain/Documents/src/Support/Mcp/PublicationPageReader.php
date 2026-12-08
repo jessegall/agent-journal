@@ -12,7 +12,7 @@ use App\Mcp\Support\Text\TextPreview;
 use App\Support\Data\RecordIdentity;
 use App\Support\IdListPage;
 use App\Support\MarkdownText;
-use Domain\Comments\Contracts\CommentRepository;
+use Domain\Comments\Contracts\CommentSource;
 use Domain\Comments\Data\CommentDetail;
 use Domain\Documents\Data\DocumentReadCard;
 use Domain\Documents\Data\ReportReadCard;
@@ -22,7 +22,7 @@ final readonly class PublicationPageReader
     private const int OUTLINE_ENTRIES = 20;
 
     public function __construct(
-        private CommentRepository $comments,
+        private CommentSource $comments,
         private ContinuationCodecContract $continuations,
         private PublicationChunker $chunks,
     ) {}

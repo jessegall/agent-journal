@@ -6,7 +6,7 @@ namespace Domain\Comments\Http\Resolvers;
 
 use App\Records\Contracts\RecordRepository;
 use App\Support\Resolver\AbstractResolver;
-use Domain\Comments\Contracts\CommentRepository;
+use Domain\Comments\Contracts\CommentSource;
 use Domain\Comments\Data\CommentList;
 use Domain\Comments\Http\Requests\ListCommentsRequest;
 use Illuminate\Container\Attributes\Scoped;
@@ -21,7 +21,7 @@ final class CommentListResolver extends AbstractResolver
 {
     public function __construct(
         private readonly ListCommentsRequest $request,
-        private readonly CommentRepository $comments,
+        private readonly CommentSource $comments,
         private readonly RecordRepository $records,
     ) {}
 

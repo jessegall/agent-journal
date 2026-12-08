@@ -8,7 +8,7 @@ use App\Http\Contracts\ScrollPageResolver;
 use App\Http\Pages\PageDataResolver;
 use App\Support\Data\RecordIdentity;
 use App\Support\IdListPage;
-use Domain\Comments\Contracts\CommentRepository;
+use Domain\Comments\Contracts\CommentSource;
 use Domain\Comments\Data\CommentList;
 use Domain\Tasks\Http\Requests\TaskRequest;
 use Domain\Tasks\Models\Task;
@@ -27,7 +27,7 @@ final class TaskCommentsDataResolver extends PageDataResolver implements ScrollP
 {
     public function __construct(
         private readonly TaskRequest $request,
-        private readonly CommentRepository $comments,
+        private readonly CommentSource $comments,
     ) {}
 
     protected function resolveValue(): CommentList

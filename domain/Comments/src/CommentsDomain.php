@@ -15,7 +15,7 @@ use App\Records\Dtos\ShareRecordDefinition;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Policies\CommentPolicy;
-use Domain\Comments\Repositories\Support\CommentRecordProvider;
+use Domain\Comments\Support\CommentRecordProvider;
 use Domain\Comments\Support\CommentShareProvider;
 
 final class CommentsDomain extends Domain implements

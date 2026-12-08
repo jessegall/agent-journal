@@ -6,7 +6,7 @@ namespace Domain\Documents\Http\Pages\Documents\Resolvers;
 
 use App\Records\Contracts\RecordRepository;
 use App\Support\RecordReference;
-use Domain\Comments\Contracts\CommentRepository;
+use Domain\Comments\Contracts\CommentSource;
 use Domain\Documents\Http\Requests\DocumentPageRequest;
 use Domain\Documents\Http\Requests\RecordPageRequest;
 use Illuminate\Container\Attributes\Scoped;
@@ -20,7 +20,7 @@ final class DocumentCommentsDataResolver extends RecordCommentsDataResolver
     public function __construct(
         private readonly DocumentPageRequest $request,
         RecordPageRequest $page,
-        CommentRepository $comments,
+        CommentSource $comments,
         RecordRepository $records,
     ) {
         parent::__construct($page, $comments, $records);
