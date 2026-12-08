@@ -87,17 +87,6 @@ class ProfileDraftResolver extends ModelResolver
     }
 
     /**
-     * The drafts of these profiles with their current revisions, locked, by profile key.
-     *
-     * @param  list<string>  $profiles
-     * @return ProfileDraftResolver<array<string, ProfileDraft>>
-     */
-    public static function lockedForProfiles(array $profiles): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readLockedForProfiles($query, $profiles));
-    }
-
-    /**
      * @param  JournalBuilder<ProfileDraft>  $query
      */
     private static function readForProfileOrNew(JournalBuilder $query, StartProfileKey $profile): ProfileDraft
@@ -105,22 +94,5 @@ class ProfileDraftResolver extends ModelResolver
         $existing = $query->with('currentRevision')->ofProfile($profile)->first();
 
         return $existing ?? ProfileDraft::createForProfile($profile);
-    }
-
-    /**
-     * @param  JournalBuilder<ProfileDraft>  $query
-     * @param  list<string>  $profiles
-     * @return array<string, ProfileDraft>
-     */
-    private static function readLockedForProfiles(JournalBuilder $query, array $profiles): array
-    {
-        return $query
-            ->locked()
-            ->ofProfiles($profiles)
-            ->inProfileOrder()
-            ->with('currentRevision')
-            ->get()
-            ->keyBy('profile_key')
-            ->all();
     }
 }
