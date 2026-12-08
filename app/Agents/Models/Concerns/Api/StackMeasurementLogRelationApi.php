@@ -10,5 +10,4 @@ namespace App\Agents\Models\Concerns\Api;
 trait StackMeasurementLogRelationApi
 {
     use StackMeasurementLogFrameTimesApi;
-    use StackMeasurementLogAgentStackRecordApi;
 }

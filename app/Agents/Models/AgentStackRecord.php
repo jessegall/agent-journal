@@ -32,6 +32,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * @property string $id
@@ -46,6 +47,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read Collection<int, EngineFrameTime> $engineFrameTimes
+ * @property-read StackMeasurementLog|null $measurementLog
  * @property-read int|null $engine_frame_times_count
  * @property-read RecordMetadata $record_metadata
  * @property-read StackTarget $target
@@ -155,6 +157,16 @@ final class AgentStackRecord extends JournalModel implements RootModel
     public function asResource(): AgentStackRecordResource
     {
         return AgentStackRecordResource::from($this);
+    }
+
+    /**
+     * When each of the stack's frames settled, by frame id.
+     *
+     * @return array<string, CarbonImmutable>
+     */
+    public function frameSettlements(): array
+    {
+        return $this->engineFrameTimes->mapWithKeys(static fn (EngineFrameTime $time) => [$time->frame_id => $time->settled_at])->all();
     }
 
     // ----------[ Accessors ]----------
@@ -373,5 +385,15 @@ final class AgentStackRecord extends JournalModel implements RootModel
     public function engineFrameTimes(): HasMany
     {
         return $this->hasMany(EngineFrameTime::class, 'stack_id');
+    }
+
+    /**
+     * The stack's measurement log; none before the engine first measured it.
+     *
+     * @return HasOne<StackMeasurementLog, $this>
+     */
+    public function measurementLog(): HasOne
+    {
+        return $this->hasOne(StackMeasurementLog::class, 'stack_id');
     }
 }

@@ -10,4 +10,5 @@ namespace App\Agents\Models\Concerns\Api;
 trait AgentStackRecordRelationApi
 {
     use AgentStackRecordEngineFrameTimesApi;
+    use AgentStackRecordMeasurementLogApi;
 }

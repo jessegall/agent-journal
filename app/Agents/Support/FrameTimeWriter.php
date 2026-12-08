@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Agents\Support;
 
 use App\Agents\Dtos\FrameSettlement;
+use App\Agents\Models\AgentStackRecord;
 use App\Agents\Models\StackMeasurementLog;
-use App\Resolvers\Agents\StackMeasurementLogListResolver;
+use App\Resolvers\Agents\AgentStackRecordResolver;
 use Illuminate\Support\Collection;
 
 /**
@@ -43,13 +44,20 @@ final readonly class FrameTimeWriter
         $uniqueStackIds = array_unique($allStackIds);
         $stackIds = array_values($uniqueStackIds);
 
-        $logs = StackMeasurementLogListResolver::ofStacks($stackIds)->resolve();
-        $unlogged = collect($stackIds)->diff($logs->pluck('stack_id'));
+        $stacks = AgentStackRecordResolver::collection(...$stackIds)->resolve()->load('measurementLog');
 
-        foreach ($unlogged as $stackId) {
-            $logs->push(StackMeasurementLog::create($stackId));
+        return $stacks->map(self::logOf(...));
+    }
+
+    /**
+     * The stack's measurement log, made when the engine measures it for the first time.
+     */
+    private static function logOf(AgentStackRecord $stack): StackMeasurementLog
+    {
+        if ($stack->measurementLog !== null) {
+            return $stack->measurementLog;
         }
 
-        return $logs;
+        return $stack->createStackMeasurementLog();
     }
 }

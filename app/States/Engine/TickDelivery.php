@@ -11,7 +11,7 @@ use App\Bus\CommandEntrance;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Enums\CommandEntry;
-use App\Resolvers\Agents\StackMeasurementLogListResolver;
+use App\Resolvers\Agents\AgentStackRecordResolver;
 use App\States\Engine\Dtos\TickBatch;
 use App\States\Engine\Dtos\TickCandidate;
 use App\States\Engine\Dtos\WorkLockSet;
@@ -256,11 +256,11 @@ final readonly class TickDelivery
     private function frameSettlementsOf(TickBatch $batch): array
     {
         $stackIds = array_values(array_unique(array_map(static fn (TickCandidate $candidate) => $candidate->stackId, $batch->candidates)));
-        $diagnostics = StackMeasurementLogListResolver::ofStacks($stackIds)->resolve();
+        $stacks = AgentStackRecordResolver::collection(...$stackIds)->resolve()->load('engineFrameTimes');
 
         $settlements = [];
 
-        foreach ($diagnostics as $stack) {
+        foreach ($stacks as $stack) {
             $settlements += $stack->frameSettlements();
         }
 
