@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Documents\Resolvers;
+
+use App\Support\Resolver\AbstractResolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\ResolverContext;
+use App\Support\Resolver\ResolverFactory;
+use Domain\Documents\Dtos\Support\DocumentReferenceSelection;
+use Domain\Documents\Models\Document;
+use Domain\Documents\Resolvers\Scopes\DocumentReferenceScope;
+
+/**
+ * The shared, published document a reference names, by number or id, with its current revision; a reference no such document has is refused as a missing document.
+ *
+ * @extends AbstractResolver<Document>
+ */
+final class PublishedDocumentResolver extends AbstractResolver
+{
+    /**
+     * @param  DocumentResolver<Document>  $document
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Scoped(new DocumentReferenceScope('reference')), Scoped(DocumentResolver::SHARED_PUBLISHED), Scoped(DocumentResolver::WITH_CURRENT_REVISION)]
+        private readonly DocumentResolver $document,
+
+    ) {}
+
+    /**
+     * The resolver of the published document this reference names.
+     */
+    public static function of(int|string $reference): self
+    {
+        $text = (string) $reference;
+        $selection = new DocumentReferenceSelection($text);
+        $context = ResolverContext::of(['page' => $selection]);
+
+        return ResolverFactory::build(self::class, $context);
+    }
+
+    protected function resolveValue(): Document
+    {
+        return $this->document->resolve();
+    }
+}

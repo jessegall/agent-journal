@@ -25,6 +25,7 @@ use Domain\Documents\Models\DocumentClose;
 use Domain\Documents\Models\DocumentRevision;
 use Domain\Documents\Models\RecordSettlement;
 use Domain\Documents\Resolvers\DocumentResolver;
+use Domain\Documents\Resolvers\PublishedDocumentResolver;
 use Domain\Documents\Resolvers\RecordSettlementResolver;
 use Domain\Documents\Support\DocumentRevisionReader;
 use Domain\Documents\Support\Repositories\TextRepository;
@@ -123,7 +124,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
 
     public function revisions(int $number, int $page): array
     {
-        $document = $this->document->published($number)->resolve();
+        $document = PublishedDocumentResolver::of($number)->resolve();
 
         $revisions = $document->revisions()->closed()->byNumber()->forPage($page, 50)->get();
 
@@ -132,7 +133,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
 
     public function revision(int $documentNumber, int $revisionNumber): RevisionView
     {
-        $document = $this->document->published($documentNumber)->resolve();
+        $document = PublishedDocumentResolver::of($documentNumber)->resolve();
 
         $revision = $document->revisions()->closed()->numbered($revisionNumber)->firstOr(
             DocumentMissing::throwing()->numbered($documentNumber),
@@ -147,7 +148,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
         int|null $revision = null,
         int|null $expectedRevision = null,
     ): RecordText {
-        $document = $this->document->published($number)->resolve();
+        $document = PublishedDocumentResolver::of($number)->resolve();
         $current = DocumentRevisionReader::current($document)->number;
 
         if ($this->hasChangedRevision($expectedRevision, $current)) {
@@ -163,7 +164,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
 
     public function show(int $number): DocumentView
     {
-        return $this->document->published($number)->resolve()->view;
+        return PublishedDocumentResolver::of($number)->resolve()->view;
     }
 
     /**
@@ -178,7 +179,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
 
     public function inspect(int $number): RecordInspection
     {
-        $document = $this->document->published($number)->resolve();
+        $document = PublishedDocumentResolver::of($number)->resolve();
 
         return RecordInspection::from([
             'label' => "doc {$number}",
@@ -192,7 +193,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
 
     public function links(int $number): array
     {
-        $document = $this->document->published($number)->resolve();
+        $document = PublishedDocumentResolver::of($number)->resolve();
 
         return $this->records->linkedCards($document);
     }

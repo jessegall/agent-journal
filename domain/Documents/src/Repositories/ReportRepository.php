@@ -16,6 +16,7 @@ use Domain\Documents\Data\RecordText;
 use Domain\Documents\Data\ReportView;
 use Domain\Documents\Enums\EditingStatus;
 use Domain\Documents\Models\Report;
+use Domain\Documents\Resolvers\PublishedReportResolver;
 use Domain\Documents\Resolvers\ReportResolver;
 use Domain\Documents\Support\Repositories\TextRepository;
 use Illuminate\Container\Attributes\Scoped;
@@ -89,7 +90,7 @@ final readonly class ReportRepository implements ReportResolverContract
 
     public function read(int $number, TextSelection $selection): RecordText
     {
-        $report = $this->report->published($number)->resolve();
+        $report = PublishedReportResolver::of($number)->resolve();
 
         return TextRepository::read("report {$number}", $report, $selection);
     }
@@ -101,12 +102,12 @@ final readonly class ReportRepository implements ReportResolverContract
 
     public function show(int $number): ReportView
     {
-        return $this->report->published($number)->resolve()->view;
+        return PublishedReportResolver::of($number)->resolve()->view;
     }
 
     public function inspect(int $number): RecordInspection
     {
-        $report = $this->report->published($number)->resolve();
+        $report = PublishedReportResolver::of($number)->resolve();
 
         return RecordInspection::from([
             'label' => "report {$number}",
@@ -120,7 +121,7 @@ final readonly class ReportRepository implements ReportResolverContract
 
     public function links(int $number): array
     {
-        $report = $this->report->published($number)->resolve();
+        $report = PublishedReportResolver::of($number)->resolve();
 
         return $this->records->linkedCards($report);
     }

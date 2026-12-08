@@ -11,7 +11,6 @@ use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Documents\Enums\AttentionStatus;
-use Domain\Documents\Exceptions\ReportMissing;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Resolvers\Scopes\ReportResolverScopes;
 use Illuminate\Support\Collection;
@@ -65,34 +64,6 @@ class ReportResolver extends ModelResolver
     public static function collection(string ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
-    }
-
-    /**
-     * The published report with this number or id; refused when it is missing or hidden.
-     *
-     * @return ReportResolver<Report>
-     *
-     * @throws ReportMissing
-     */
-    public static function published(int|string $reference): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readPublished($query, $reference));
-    }
-
-    /**
-     * @param  JournalBuilder<Report>  $query
-     *
-     * @throws ReportMissing
-     */
-    private static function readPublished(JournalBuilder $query, int|string $reference): Report
-    {
-        $reports = $query->sharedPublished();
-
-        if (self::isReferenceInteger($reference)) {
-            return $reports->where('number', $reference)->firstOr(ReportMissing::throwing()->numbered($reference));
-        }
-
-        return $reports->whereKey($reference)->firstOr(ReportMissing::throwing()->identified($reference));
     }
 
     /**
@@ -201,8 +172,4 @@ class ReportResolver extends ModelResolver
     }
 
     /** @phpstan-assert-if-true int $reference */
-    private static function isReferenceInteger(int|string $reference): bool
-    {
-        return is_int($reference);
-    }
 }

@@ -10,7 +10,6 @@ use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
-use Domain\Documents\Exceptions\DocumentMissing;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Resolvers\Scopes\DocumentResolverScopes;
 use Illuminate\Support\Collection;
@@ -67,34 +66,6 @@ class DocumentResolver extends ModelResolver
     }
 
     /**
-     * The published document with this number or id, with its current revision; refused when it is missing or hidden.
-     *
-     * @return DocumentResolver<Document>
-     *
-     * @throws DocumentMissing
-     */
-    public static function published(int|string $reference): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readPublished($query, $reference));
-    }
-
-    /**
-     * @param  JournalBuilder<Document>  $query
-     *
-     * @throws DocumentMissing
-     */
-    private static function readPublished(JournalBuilder $query, int|string $reference): Document
-    {
-        $documents = $query->sharedPublished()->withCurrentRevision();
-
-        if (self::isReferenceInteger($reference)) {
-            return $documents->where('number', $reference)->firstOr(DocumentMissing::throwing()->numbered($reference));
-        }
-
-        return $documents->whereKey($reference)->firstOr(DocumentMissing::throwing()->identified($reference));
-    }
-
-    /**
      * Whether the document with this id is shared and published.
      *
      * @return DocumentResolver<bool>
@@ -148,10 +119,5 @@ class DocumentResolver extends ModelResolver
     }
 
     /** @phpstan-assert-if-true int $reference */
-    private static function isReferenceInteger(int|string $reference): bool
-    {
-        return is_int($reference);
-    }
-
     /** @phpstan-assert-if-true int $number */
 }
