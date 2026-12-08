@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Resolvers\Projects;
 
 use App\Models\Support\JournalBuilder;
-use App\Projects\Enums\FolderReportStatus;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\ProjectExportAttempt;
 use App\Resolvers\Projects\Scopes\ProjectExportAttemptResolverScopes;
@@ -95,31 +94,6 @@ class ProjectExportAttemptResolver extends ModelResolver
             ->first();
 
         return $attempt !== null && $attempt->isLive();
-    }
-
-    /**
-     * How the folder report of an export with this code digest stands; unavailable when none reported it.
-     *
-     * @return ProjectExportAttemptResolver<FolderReportStatus>
-     */
-    public static function folderReportStatus(string $codeDigest): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readFolderReportStatus($query, $codeDigest));
-    }
-
-    /**
-     * @param  JournalBuilder<ProjectExportAttempt>  $query
-     */
-    private static function readFolderReportStatus(JournalBuilder $query, string $codeDigest): FolderReportStatus
-    {
-        $attempt = $query->acrossActors()->reportedWith($codeDigest)->option();
-
-        return $attempt->map(self::reportStatusOf(...))->getOrElse(FolderReportStatus::Unavailable);
-    }
-
-    private static function reportStatusOf(ProjectExportAttempt $attempt): FolderReportStatus
-    {
-        return $attempt->report_status;
     }
 
     /**

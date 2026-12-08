@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Projects;
+
+use App\Projects\Dtos\Support\ReportCodeSelection;
+use App\Projects\Models\ProjectExportAttempt;
+use App\Support\Resolver\AbstractResolver;
+use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\ResolverContext;
+use App\Support\Resolver\ResolverFactory;
+use PhpOption\Option;
+
+/**
+ * The export attempt a folder reported with this code, whoever owns it; none for an unknown code.
+ *
+ * @extends AbstractResolver<Option<ProjectExportAttempt>>
+ */
+final class ReportedExportAttemptResolver extends AbstractResolver
+{
+    /**
+     * @param  ProjectExportAttemptResolver<Option<ProjectExportAttempt>>  $attempt
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Optional, Scoped(ProjectExportAttemptResolver::ACROSS_ACTORS, ProjectExportAttemptResolver::REPORTED_WITH)]
+        private readonly ProjectExportAttemptResolver $attempt,
+
+    ) {}
+
+    /**
+     * The resolver of the attempt reported with the code of this digest.
+     */
+    public static function withCodeDigest(string $digest): self
+    {
+        $selection = new ReportCodeSelection($digest);
+        $context = ResolverContext::of(['page' => $selection]);
+
+        return ResolverFactory::build(self::class, $context);
+    }
+
+    /**
+     * @return Option<ProjectExportAttempt>
+     */
+    protected function resolveValue(): Option
+    {
+        return $this->attempt->resolve();
+    }
+}

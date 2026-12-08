@@ -780,12 +780,12 @@ final class AgentSession extends JournalModel implements RootModel
      * The sessions of the agents that are or were members of the inboxes.
      *
      * @param  Builder<self>  $query
-     * @param  list<string>  $inboxIds
+     * @param  list<string>  $ids
      */
     #[Scope]
-    protected function ofInboxMembers(Builder $query, array $inboxIds): void
+    protected function ofInboxMembers(Builder $query, array $ids): void
     {
-        $query->whereHas('agent.inboxMemberships', static fn (Builder $memberships) => $memberships->forInboxes($inboxIds));
+        $query->whereHas('agent.inboxMemberships', static fn (Builder $memberships) => $memberships->forInboxes($ids));
     }
 
     /**

@@ -1,0 +1,13 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Projects\Dtos\Support;
+
+/**
+ * The folder report a caller asks about, by the digest of the one-time code it was reported with.
+ */
+final readonly class ReportCodeSelection
+{
+    public function __construct(public string $codeDigest) {}
+}
