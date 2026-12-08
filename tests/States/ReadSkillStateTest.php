@@ -12,7 +12,6 @@ use App\Skills\Enums\ReadEvidence;
 use App\Skills\Events\SkillRead;
 use App\Skills\Events\SkillReadRequested;
 use App\Skills\Models\SkillReadEntry;
-use App\Skills\SessionSkillService;
 use App\States\AgentState;
 use App\States\Data\ChangeOrigin;
 use App\States\ReadSkillState;
@@ -115,7 +114,7 @@ final class ReadSkillStateTest extends TestCase
     {
         $this->useTemporaryFolderFor(RootFolder::SessionSkills);
         $this->journal->refreshSkills();
-        $this->app->make(SessionSkillService::class)->hand($this->session);
+        $this->journal->handSkillsTo($this->session);
 
         $this->journal->stateOn('Writer', $this->reading, fn (StateHandle $reading) => $reading
             ->steps([$this->requested('journal', 'journal-tasks')], fn (StateAssert $state) => $state

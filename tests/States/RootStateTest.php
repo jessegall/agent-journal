@@ -11,7 +11,6 @@ use App\Drivers\Hooks\DriverCapability;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Sessions\Events\SessionSkillsHanded;
-use App\Skills\SessionSkillService;
 use App\States\AgentState;
 use App\States\Data\StackTarget;
 use App\States\ReadSkillState;
@@ -91,7 +90,7 @@ final class RootStateTest extends TestCase
         $this->useTemporaryFolderFor(RootFolder::SessionSkills);
         $this->journal->refreshSkills();
         $session = $this->journal->sessionCalled('Writer');
-        $this->app->make(SessionSkillService::class)->hand($session);
+        $this->journal->handSkillsTo($session);
         $handed = new SessionSkillsHanded($session->id, (string) $session->skill_generation_id, ['journal'], ['journal']);
 
         $this->journal->stateOn('Writer', $this->rootState(), fn (StateHandle $root) => $root

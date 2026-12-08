@@ -10,7 +10,6 @@ use App\Records\Enums\FactDeliveryStatus;
 use App\Records\Models\PendingFactDelivery;
 use App\Skills\Enums\ReadEvidence;
 use App\Skills\Events\SkillRead;
-use App\Skills\SessionSkillService;
 use App\Skills\Support\SkillReadCodec;
 use App\States\Contracts\StateBuilder;
 use App\States\Data\ChangeOrigin;
@@ -135,7 +134,7 @@ final class RecordChatMarkTest extends TestCase
     {
         $this->useTemporaryFolderFor(RootFolder::SessionSkills);
         $this->journal->owner()->agent('Reader')->agent('Planner')->refreshSkills();
-        $this->app->make(SessionSkillService::class)->hand($this->journal->sessionCalled('Reader'));
+        $this->journal->handSkillsTo($this->journal->sessionCalled('Reader'));
     }
 
     /**

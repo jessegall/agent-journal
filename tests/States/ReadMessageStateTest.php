@@ -8,7 +8,6 @@ use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Dtos\AgentText;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
-use App\Skills\SessionSkillService;
 use App\States\ReadMessageState;
 use App\States\StartPayloads\InboxReading;
 use App\States\StateBuilder;
@@ -58,7 +57,7 @@ final class ReadMessageStateTest extends TestCase
         $this->useTemporaryFolderFor(RootFolder::SessionSkills);
         $this->journal->owner()->agent('Planner')->refreshSkills()->sharedInbox('Owner', 'Planner');
         $session = $this->journal->sessionCalled('Planner');
-        $this->app->make(SessionSkillService::class)->hand($session);
+        $this->journal->handSkillsTo($session);
         $inbox = $this->journal->sharedInboxOf('Owner', 'Planner');
         $reading = $this->app->make(StateBuilder::class)->make(new InboxReading($inbox->id, $session->agent_id));
         $this->journal->actAs('Owner')->run(new SendMessageCommand($inbox->id, 'Load the journal skill.'));

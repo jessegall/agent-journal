@@ -2,20 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Tests\Machinery\Skills;
+namespace Tests\Commands\Skills;
 
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Skills\Scopes\ReadyGenerationScope;
 use App\Resolvers\Skills\SkillGenerationResolver;
 use App\Sessions\Events\SessionSkillsHanded;
+use App\Skills\Commands\HandSessionSkills\HandSessionSkillsCommand;
 use App\Skills\Dtos\SectionDraft;
 use App\Skills\Dtos\SkillDraft;
 use App\Skills\SessionSkillService;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
+use Illuminate\Support\Facades\Event;
 use Tests\Support\CommitsHookRecords;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\TestCase;
 
@@ -24,8 +26,8 @@ use Tests\TestCase;
  * into its folder, one SKILL.md each, naming the mandatory ones; a newer generation reaches the next run, with none
  * the folder is empty, and an ended session's folder is removed.
  */
-#[TestsMachinery(SessionSkillService::class)]
-final class SessionSkillServiceTest extends TestCase
+#[TestsCommand(HandSessionSkillsCommand::class)]
+final class HandSessionSkillsTest extends TestCase
 {
     use CommitsHookRecords;
     use UsesTemporaryRootFolders;
@@ -56,14 +58,14 @@ final class SessionSkillServiceTest extends TestCase
         $session = $this->journal->sessionCalled('Writer');
         $generation = SkillGenerationResolver::withScope(new ReadyGenerationScope())->one()->resolve();
 
-        $folder = $this->service()->hand($session);
-        $this->service()->hand($session->refresh());
+        $folder = $this->journal->handSkillsTo($session);
+        $this->journal->handSkillsTo($session->refresh());
 
         $handed = AgentSessionResolver::one($session->id)->resolve();
-        $this->assertSame($generation?->id, $handed->skill_generation_id);
+        $this->assertSame($generation->id, $handed->skill_generation_id);
         $this->assertContains(self::KEY, $handed->skill_keys);
         $this->assertSame(
-            $generation?->entry(self::KEY)?->markdown,
+            $generation->entry(self::KEY)?->markdown,
             $this->app->make(FileService::class)->read($folder->child(self::KEY.'/SKILL.md')),
         );
     }
@@ -73,17 +75,17 @@ final class SessionSkillServiceTest extends TestCase
         $notes = [new SectionDraft('notes', 'Notes', 'Read the diff first.')];
         $this->journal->skill(self::KEY, new SkillDraft('Review notes', 'Read before reviewing.', $notes, ''))->refreshSkills();
         $session = $this->journal->sessionCalled('Writer');
-        $this->service()->hand($session);
+        $this->journal->handSkillsTo($session);
         $this->journal->actAs('Owner')
             ->skill('user-release-notes', new SkillDraft('Release notes', 'Read before a release.', $notes, ''))
             ->refreshSkills();
         $newer = SkillGenerationResolver::withScope(new ReadyGenerationScope())->one()->resolve();
 
-        $folder = $this->service()->hand($session->refresh());
+        $folder = $this->journal->handSkillsTo($session->refresh());
 
-        $this->assertSame($newer?->id, AgentSessionResolver::one($session->id)->resolve()->skill_generation_id);
+        $this->assertSame($newer->id, AgentSessionResolver::one($session->id)->resolve()->skill_generation_id);
         $this->assertSame(
-            $newer?->entry('user-release-notes')?->markdown,
+            $newer->entry('user-release-notes')?->markdown,
             $this->app->make(FileService::class)->read($folder->child('user-release-notes/SKILL.md')),
         );
     }
@@ -93,18 +95,18 @@ final class SessionSkillServiceTest extends TestCase
         $this->journal->refreshSkills();
         $session = $this->journal->sessionCalled('Writer');
 
-        $this->service()->hand($session);
+        Event::fake([SessionSkillsHanded::class]);
 
-        $handed = array_values(array_filter($session->takeRaisedEvents(), fn (object $event) => $event instanceof SessionSkillsHanded));
-        $this->assertContains('journal', $handed[0]->mandatoryKeys);
-        $this->assertSame([], array_values(array_diff($handed[0]->mandatoryKeys, $handed[0]->keys)));
+        $this->journal->handSkillsTo($session);
+
+        Event::assertDispatched(SessionSkillsHanded::class, self::namesJournalMandatory(...));
     }
 
     public function test_without_a_ready_generation_the_folder_is_made_and_nothing_is_handed(): void
     {
         $session = $this->journal->sessionCalled('Writer');
 
-        $folder = $this->service()->hand($session);
+        $folder = $this->journal->handSkillsTo($session);
 
         $this->assertNull(AgentSessionResolver::one($session->id)->resolve()->skill_generation_id);
         $this->assertEquals(FilePath::in(RootFolder::SessionSkills, $session->id), $folder);
@@ -114,7 +116,7 @@ final class SessionSkillServiceTest extends TestCase
     public function test_an_ended_sessions_folder_is_removed(): void
     {
         $session = $this->journal->sessionCalled('Writer');
-        $folder = $this->service()->hand($session);
+        $folder = $this->journal->handSkillsTo($session);
 
         $this->service()->remove($session->id);
 
@@ -124,5 +126,13 @@ final class SessionSkillServiceTest extends TestCase
     private function service(): SessionSkillService
     {
         return $this->app->make(SessionSkillService::class);
+    }
+
+    /**
+     * Whether the handed skills name the journal skill mandatory, and every mandatory key among the handed keys.
+     */
+    private static function namesJournalMandatory(SessionSkillsHanded $handed): bool
+    {
+        return in_array('journal', $handed->mandatoryKeys, true) && array_diff($handed->mandatoryKeys, $handed->keys) === [];
     }
 }

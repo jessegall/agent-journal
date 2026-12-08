@@ -45,7 +45,7 @@ final class HandlerDecisionsTest extends TestCase
     /**
      * The namespaces of the journal's own code and of this test's fixture; a framework class is not judged.
      */
-    private const array OWN_NAMESPACES = ['App\\', 'Domain\\', 'Tests\\Fixtures\\HandlerDecisions\\'];
+    private const array JOURNAL_NAMESPACES = ['App\\', 'Domain\\', 'Tests\\Fixtures\\HandlerDecisions\\'];
 
     public function test_a_handler_asking_a_guard_is_found_and_the_outside_and_the_model_are_not(): void
     {
@@ -96,9 +96,9 @@ final class HandlerDecisionsTest extends TestCase
      */
     private static function isAskable(string $type): bool
     {
-        $isOwn = array_any(self::OWN_NAMESPACES, static fn (string $namespace) => str_starts_with($type, $namespace));
+        $isJournalCode = array_any(self::JOURNAL_NAMESPACES, static fn (string $namespace) => str_starts_with($type, $namespace));
 
-        return ! $isOwn
+        return ! $isJournalCode
             || str_contains($type, '\\Dtos\\')
             || array_any(self::ASKABLE, static fn (string $askable) => Reflector::extendsType($type, $askable));
     }

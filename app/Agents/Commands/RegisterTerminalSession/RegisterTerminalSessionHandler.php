@@ -27,7 +27,9 @@ use App\Resolvers\Projects\ProjectResolver;
 use App\Sessions\Commands\OpenSession\OpenSessionCommand;
 use App\Sessions\Data\ProfileBase;
 use App\Sessions\Dtos\SessionOptions;
+use App\Skills\Commands\HandSessionSkills\HandSessionSkillsCommand;
 use App\Skills\SessionSkillService;
+use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use Generator;
@@ -66,7 +68,8 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
      *
      * @return Generator<
      *     int,
-     *     ProvisionActorInboxCommand|OpenInboxCommand|OpenTerminalAccountCommand|OpenSessionCommand,
+     *     ProvisionActorInboxCommand|OpenInboxCommand|OpenTerminalAccountCommand|OpenSessionCommand
+     *     |HandSessionSkillsCommand,
      *     mixed,
      *     TerminalRegistration
      * >
@@ -86,18 +89,19 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
         yield new ProvisionActorInboxCommand($agentActor, $agent->name);
         yield new OpenInboxCommand([$agentActor, $folder->owningActor()]);
 
-        $driverKey = $this->offeredDriver($command)->key();
-        $terminalAccount = new OpenTerminalAccountCommand($driverKey, $folder->host_machine_name);
+        $account = yield from $this->childResult($this->terminalAccountFor($command, $folder));
 
-        $account = yield from $this->childResult($terminalAccount);
+        $openSession = $this->openSessionFor($command, $agent, $account);
 
-        $options = new SessionOptions($driverKey, $account->id, $command->model, $command->effort);
-
-        $opened = yield from $this->childResult(new OpenSessionCommand($agent->id, $options));
+        $opened = yield from $this->childResult($openSession);
 
         $session = AgentSessionResolver::one($opened->id)->resolve();
 
-        return $this->register($command, $session, $folder);
+        $this->runInTerminal($command, $session, $folder);
+
+        yield new HandSessionSkillsCommand($session->id);
+
+        return $this->registration($session);
     }
 
     /**
@@ -137,17 +141,44 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
     }
 
     /**
-     * The opened session runs in the host folder under the launcher's token and is handed its skills.
+     * The opened session runs in the host folder under the launcher's token.
      */
-    private function register(
+    private function openSessionFor(
+        RegisterTerminalSessionCommand $command,
+        Agent $agent,
+        RecordIdentity $account,
+    ): OpenSessionCommand {
+        $driverKey = $this->offeredDriver($command)->key();
+        $options = new SessionOptions($driverKey, $account->id, $command->model, $command->effort);
+
+        return new OpenSessionCommand($agent->id, $options);
+    }
+
+    private function terminalAccountFor(
+        RegisterTerminalSessionCommand $command,
+        HostMachineFolder $folder,
+    ): OpenTerminalAccountCommand {
+        $driverKey = $this->offeredDriver($command)->key();
+
+        return new OpenTerminalAccountCommand($driverKey, $folder->host_machine_name);
+    }
+
+    private function runInTerminal(
         RegisterTerminalSessionCommand $command,
         AgentSession $session,
         HostMachineFolder $folder,
-    ): TerminalRegistration {
+    ): void {
         $session->runInHostFolder($folder->id, $command->terminalName);
         $session->issueSessionToken($command->tokenDigest);
+    }
 
-        $files = $this->skills->handToTerminal($session);
+    /**
+     * The registration the terminal gets back: its session and the skill files it was just handed.
+     */
+    private function registration(AgentSession $session): TerminalRegistration
+    {
+        $session->refresh();
+        $files = $this->skills->filesFor($session);
 
         return new TerminalRegistration($session->id, $files->files);
     }

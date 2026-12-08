@@ -10,7 +10,6 @@ use App\Drivers\Codex\CodexDriver;
 use App\Drivers\Hooks\Enums\HookEvent;
 use App\Drivers\Hooks\Enums\ToolOutcome;
 use App\Drivers\Hooks\GuardedCall;
-use App\Skills\SessionSkillService;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\Inputs\Data\HookIdentity;
@@ -64,7 +63,7 @@ final class CodexAdapterPostToolUseTest extends TestCase
         $this->useTemporaryFolderFor(RootFolder::SessionSkills);
         $this->journal->owner()->agent('Lead')->refreshSkills();
         $session = $this->journal->sessionCalled('Lead');
-        $folder = $this->app->make(SessionSkillService::class)->hand($session);
+        $folder = $this->journal->handSkillsTo($session);
         $payload = ProgramFixture::load('Codex')->sentPayload('tool finished');
         $payload['tool_input']['command'] = 'cat '.CodexDriver::SKILLS_FOLDER.'/journal/SKILL.md';
         $payload['tool_response'] = $this->app->make(FileService::class)->read($folder->child('journal/SKILL.md'));

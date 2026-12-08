@@ -84,6 +84,7 @@ use PhpOption\Option;
  * @property string|null $host_machine_folder_id
  * @property string|null $terminal_name
  * @property-read Agent $agent
+ * @property-read SkillGeneration|null $skillGeneration
  * @property-read Collection<int, AgentRestart> $agentRestarts
  * @property-read Collection<int, RetainedPage> $retainedPages
  * @property-read Collection<int, StopCheck> $stopChecks
@@ -579,6 +580,16 @@ final class AgentSession extends JournalModel implements RootModel
     public function agent(): BelongsTo
     {
         return $this->belongsTo(Agent::class);
+    }
+
+    /**
+     * The skill generation the session's skills were last handed from.
+     *
+     * @return BelongsTo<SkillGeneration, $this>
+     */
+    public function skillGeneration(): BelongsTo
+    {
+        return $this->belongsTo(SkillGeneration::class);
     }
 
     // ----------[ Asserts ]----------

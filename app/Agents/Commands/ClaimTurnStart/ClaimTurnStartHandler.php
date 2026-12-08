@@ -6,19 +6,26 @@ namespace App\Agents\Commands\ClaimTurnStart;
 
 use App\Agents\Exceptions\ProfileRefused;
 use App\Agents\Models\AgentSession;
+use App\Bus\Attributes\Atomic;
+use App\Bus\Concerns\InteractsWithBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverService;
 use App\Resolvers\Accounts\AccountResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Contracts\AgentProfileReader;
 use App\Sessions\Models\SessionTurn;
+use App\Skills\Commands\HandSessionSkills\HandSessionSkillsCommand;
 use App\Skills\SessionSkillService;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use Generator;
 use PhpOption\Option;
 
+#[Atomic]
 final readonly class ClaimTurnStartHandler implements CommandHandler
 {
+    use InteractsWithBus;
+
     /**
      * @param  AgentSessionResolver<AgentSession>  $session
      */
@@ -37,7 +44,10 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
 
     ) {}
 
-    public function handle(ClaimTurnStartCommand $command): bool
+    /**
+     * @return Generator<int, HandSessionSkillsCommand, mixed, bool>
+     */
+    public function handle(ClaimTurnStartCommand $command): Generator
     {
         $session = $this->session->resolve();
 
@@ -47,20 +57,34 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
             return false;
         }
 
+        $this->assertStartable($session);
+
+        yield new HandSessionSkillsCommand($session->id);
+
         $this->claim($session, $reserved->get());
 
         return true;
     }
 
-    private function claim(AgentSession $session, SessionTurn $locked): void
+    /**
+     * @throws ProfileRefused
+     */
+    private function assertStartable(AgentSession $session): void
     {
         $this->drivers->get($session->driver_key)->assertStartableByJournal();
 
         if ($this->profiles->isRevisionRetired($session->profile_key, $session->profile_revision)) {
             throw ProfileRefused::retiredRevision();
         }
+    }
 
-        $this->skills->hand($session);
+    /**
+     * Writes the skills the session was just handed into its folder, then claims the turn's start.
+     */
+    private function claim(AgentSession $session, SessionTurn $locked): void
+    {
+        $session->refresh();
+        $this->skills->writeFolder($session);
         $account = AccountResolver::one($session->account_id)->resolve();
         $locked->claimStart($account->login_folder);
     }

@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
+use App\Agents\Models\AgentSession;
 use App\Skills\Commands\CreateSkill\CreateSkillCommand;
+use App\Skills\Commands\HandSessionSkills\HandSessionSkillsCommand;
 use App\Skills\Commands\RefreshSkills\RefreshSkillsCommand;
 use App\Skills\Dtos\SkillDraft;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Models\Skill;
 use App\Skills\Models\SkillRevision;
+use App\Skills\SessionSkillService;
+use App\Support\Files\Dtos\FilePath;
 
 /**
  * The journal's skills as a test needs them: made through the skill command and built into a generation through the
@@ -32,6 +36,17 @@ trait ArrangesSkills
         return Skill::query()->withoutGlobalScopes()->withKey(
             SkillKey::fromString($key),
         )->sole()->currentRevision()->firstOrFail();
+    }
+
+    /**
+     * Hands the session the skills of the ready generation and writes them into its skills folder, as claiming a
+     * turn's start does; gives back that folder.
+     */
+    public function handSkillsTo(AgentSession $session): FilePath
+    {
+        $this->asSystem(new HandSessionSkillsCommand($session->id));
+
+        return $this->app->make(SessionSkillService::class)->writeFolder($session->refresh());
     }
 
     /**

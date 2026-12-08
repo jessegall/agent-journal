@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Skills;
+namespace App\Skills\Concerns;
 
 use App\Skills\Data\SkillAvailability;
 use App\Skills\Data\SkillRecipient;
@@ -12,16 +12,16 @@ use App\Skills\Dtos\SkillEntry;
 use App\Skills\Dtos\SkillSelection;
 
 /**
- * Selects the skills of one context: only skills whose condition matches, that are switched on and that the start
+ * Selects the skills of one context, for the handler that hands them and the preview that shows them: only skills whose condition matches, that are switched on and that the start
  * profile has. A profile never makes a skill eligible that its condition does not match; a mandatory skill that is not
  * selected is left out, never refused.
  */
-final readonly class SelectedSkillList
+trait SelectsSkills
 {
     /**
      * @param  list<SkillEntry>  $skills
      */
-    public function select(array $skills, SkillRecipient $recipient): SkillSelection
+    private function selectedSkills(array $skills, SkillRecipient $recipient): SkillSelection
     {
         $availability = $recipient->profile->availability;
 
@@ -61,9 +61,14 @@ final readonly class SelectedSkillList
         return $availability->exclusionOf($skill->key);
     }
 
-    /** @param list<SkillEntry> $skills */
-    private function selectForAvailability(array $skills, SkillRecipient $recipient, SkillAvailability $availability): SkillSelection
-    {
+    /**
+     * @param  list<SkillEntry>  $skills
+     */
+    private function selectForAvailability(
+        array $skills,
+        SkillRecipient $recipient,
+        SkillAvailability $availability,
+    ): SkillSelection {
         $selected = [];
         $excluded = [];
 

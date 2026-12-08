@@ -40,7 +40,7 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class HandlerCallScan implements FileScan
 {
-    private const array OWN_NAMES = ['self', 'static', 'parent'];
+    private const array SELF_REFERENCES = ['self', 'static', 'parent'];
 
     /**
      * The names a check that refuses goes by.
@@ -102,22 +102,22 @@ final readonly class HandlerCallScan implements FileScan
      */
     private static function decidingCalls(ClassMethod $method, NodeFinder $finder): array
     {
-        $places = [];
+        $expressions = [];
 
-        foreach ($finder->find(self::bodyOf($method), self::isDecidingPlace(...)) as $node) {
-            $places[] = self::decidingExpressionOf($node, $method);
+        foreach ($finder->find(self::bodyOf($method), self::isDecidingNode(...)) as $node) {
+            $expressions[] = self::decidingExpressionOf($node, $method);
         }
 
         $calls = [];
 
-        foreach (array_filter($places) as $expression) {
+        foreach (array_filter($expressions) as $expression) {
             array_push($calls, ...self::callsWithin($expression, $finder));
         }
 
         return $calls;
     }
 
-    private static function isDecidingPlace(Node $node): bool
+    private static function isDecidingNode(Node $node): bool
     {
         return $node instanceof If_ || $node instanceof ElseIf_ || $node instanceof While_ || $node instanceof Ternary
             || $node instanceof Match_ || $node instanceof Return_ || $node instanceof Expression;
@@ -128,13 +128,13 @@ final readonly class HandlerCallScan implements FileScan
         return match (true) {
             $node instanceof If_, $node instanceof ElseIf_, $node instanceof While_, $node instanceof Ternary => $node->cond,
             $node instanceof Match_ => $node->cond,
-            $node instanceof Return_ => self::answersYesOrNo($method) ? $node->expr : null,
+            $node instanceof Return_ => self::returnsBool($method) ? $node->expr : null,
             $node instanceof Expression => self::isRefusingCheck($node->expr) ? $node->expr : null,
             default => null,
         };
     }
 
-    private static function answersYesOrNo(ClassMethod $method): bool
+    private static function returnsBool(ClassMethod $method): bool
     {
         return $method->returnType instanceof Identifier && $method->returnType->toLowerString() === 'bool';
     }
@@ -162,10 +162,12 @@ final readonly class HandlerCallScan implements FileScan
      */
     private static function callsWithin(Expr $expression, NodeFinder $finder): array
     {
-        return [
+        $calls = [
             ...$finder->findInstanceOf([$expression], MethodCall::class),
             ...$finder->findInstanceOf([$expression], StaticCall::class),
         ];
+
+        return array_values($calls);
     }
 
     /**
@@ -174,7 +176,7 @@ final readonly class HandlerCallScan implements FileScan
     private static function receiverOf(MethodCall|StaticCall $call, HandlerCallContext $context): string|null
     {
         if ($call instanceof StaticCall) {
-            $isNamed = $call->class instanceof Name && ! in_array($call->class->toLowerString(), self::OWN_NAMES, true);
+            $isNamed = $call->class instanceof Name && ! in_array($call->class->toLowerString(), self::SELF_REFERENCES, true);
 
             return $isNamed ? $call->class->toString() : null;
         }
@@ -233,11 +235,11 @@ final readonly class HandlerCallScan implements FileScan
     {
         $models = [];
 
-        foreach ($method->params as $param) {
-            $isNamedVariable = $param->var instanceof Variable && is_string($param->var->name);
+        foreach ($method->params as $parameter) {
+            $isNamedVariable = $parameter->var instanceof Variable && is_string($parameter->var->name);
 
-            if ($isNamedVariable && self::isModelType($param->type)) {
-                $models[$param->var->name] = true;
+            if ($isNamedVariable && self::isModelType($parameter->type)) {
+                $models[$parameter->var->name] = true;
             }
         }
 
@@ -310,11 +312,11 @@ final readonly class HandlerCallScan implements FileScan
             return [];
         }
 
-        foreach ($constructor->params as $param) {
-            $isPromoted = $param->flags !== 0 && $param->var instanceof Variable && is_string($param->var->name);
+        foreach ($constructor->params as $parameter) {
+            $isPromoted = $parameter->flags !== 0 && $parameter->var instanceof Variable && is_string($parameter->var->name);
 
-            if ($isPromoted && $param->type instanceof Name) {
-                $types[$param->var->name] = $param->type->toString();
+            if ($isPromoted && $parameter->type instanceof Name) {
+                $types[$parameter->var->name] = $parameter->type->toString();
             }
         }
 

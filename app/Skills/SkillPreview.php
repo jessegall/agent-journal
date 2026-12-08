@@ -11,6 +11,7 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Agents\VisibleAgentsResolver;
 use App\Resolvers\Skills\SkillRecipientResolver;
+use App\Skills\Concerns\SelectsSkills;
 use App\Skills\Conditions\EveryoneSkillCondition;
 use App\Skills\Data\SkillAgentSelection;
 use App\Skills\Data\SkillRecipient;
@@ -27,6 +28,8 @@ use Illuminate\Support\Collection;
  */
 final readonly class SkillPreview
 {
+    use SelectsSkills;
+
     private const int MOST_AGENTS = 200;
 
     public function __construct(
@@ -38,10 +41,6 @@ final readonly class SkillPreview
 
         #[Resolver]
         private AgentSessionResolver $session,
-
-        // ----------[ Dependencies ]----------
-
-        private SelectedSkillList $selection,
 
     ) {}
 
@@ -85,7 +84,7 @@ final readonly class SkillPreview
      */
     public function forAgent(SkillEntry $skill, array $skills, Agent $agent): SkillAgentSelection
     {
-        $selected = $this->selection->select($skills, $this->recipientOf($agent));
+        $selected = $this->selectedSkills($skills, $this->recipientOf($agent));
 
         $reasons = array_map(
             fn (ExcludedSkill $excluded) => [
