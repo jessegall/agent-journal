@@ -10,7 +10,7 @@ use App\Processes\Models\ReaderProof;
 use App\Processes\Models\ReaderRevision;
 use App\Processes\ReaderProofCheck;
 use App\Resolvers\Processes\ReaderRevisionResolver;
-use App\Resolvers\Shell\ClassificationRuleResolver;
+use App\Resolvers\Shell\ProjectRuleClassificationResolver;
 use App\Shell\ActiveRuleSet;
 use App\Shell\Commands\ApproveProvenReader\ApproveProvenReaderCommand;
 use App\Shell\Data\ReaderApproval;
@@ -25,7 +25,6 @@ use App\Shell\Models\ShellRequest;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
 #[Atomic]
@@ -46,9 +45,6 @@ final readonly class ProveReaderHandler implements CommandHandler
 
         #[Bind('readerRevisionId'), Lock, Load('shellRequest')]
         private ReaderRevisionResolver $revision,
-
-        #[Resolver]
-        private ClassificationRuleResolver $rule,
 
         // ----------[ Dependencies ]----------
 
@@ -105,7 +101,7 @@ final readonly class ProveReaderHandler implements CommandHandler
         ShellRule $rule,
     ): ApproveProvenReaderCommand {
         $proposal = $request->ruleProposal->loadMissing('project');
-        $classification = $this->rule->forRule($proposal->project, $rule)->optional()->resolve();
+        $classification = ProjectRuleClassificationResolver::of($proposal->project, $rule)->resolve();
         $inForce = $classification->map(self::activeRevisionOf(...))->getOrElse(0);
 
         $proofId = $proof->id;

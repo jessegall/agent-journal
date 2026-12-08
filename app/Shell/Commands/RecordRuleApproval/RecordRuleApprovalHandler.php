@@ -13,7 +13,7 @@ use App\Bus\Results\AfterCommit;
 use App\Processes\Data\ProvenBranch;
 use App\Processes\Models\ReaderProof;
 use App\Resolvers\Processes\ReaderRevisionResolver;
-use App\Resolvers\Shell\ClassificationRuleResolver;
+use App\Resolvers\Shell\ProjectRuleClassificationResolver;
 use App\Resolvers\Shell\RuleProposalResolver;
 use App\Shell\Data\ApprovalReceipt;
 use App\Shell\Data\ExitBranch;
@@ -36,7 +36,6 @@ use App\Shell\ShellRuleRegistry;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 use PhpOption\Option;
 
@@ -60,9 +59,6 @@ final readonly class RecordRuleApprovalHandler implements CommandHandler
 
         #[Bind, Lock, Load('project', 'shellRequest')]
         private RuleProposalResolver $proposal,
-
-        #[Resolver]
-        private ClassificationRuleResolver $rule,
 
         // ----------[ Dependencies ]----------
 
@@ -223,7 +219,7 @@ final readonly class RecordRuleApprovalHandler implements CommandHandler
         RuleProposalRevision $declaration,
         OwnerApproval $approval,
     ): ClassificationRule {
-        $existing = $this->rule->forRule($proposal->project, $declaration->payload)->optional()->resolve();
+        $existing = ProjectRuleClassificationResolver::of($proposal->project, $declaration->payload)->resolve();
         $classification = $existing->getOrCall(fn (): ClassificationRule => $proposal->project->createClassificationRule($declaration->payload));
         $classification->assertExpectedRevision($approval->expectedActiveRevision);
 
