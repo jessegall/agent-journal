@@ -475,6 +475,21 @@ final readonly class AgentContainerService
     }
 
     /**
+     * Stops and removes the container of a kept driver's generation, found by its name; one that is gone is left so.
+     */
+    public function removeKept(string $sessionId, string $generation): void
+    {
+        $inspection = $this->docker->inspectNamed(self::keptNameOf($sessionId, $generation));
+
+        if ($inspection === null) {
+            return;
+        }
+
+        $this->docker->stopContainer($inspection->id);
+        $this->docker->removeContainer($inspection->id);
+    }
+
+    /**
      * A new container for the turn: the first run of a session starts its native session; every later run continues it
      * with a fresh token, so only the current run's hooks reach the journal.
      */
@@ -505,7 +520,7 @@ final readonly class AgentContainerService
 
         $token = $this->tokens->make($turn->asResource());
         $stdio = Mount::driverStdioOf($this->driverStdio, $session->id, $generation);
-        $name = "journal-driver-{$session->id}-{$generation}";
+        $name = self::keptNameOf($session->id, $generation);
         $kept = $plan->withEnvironmentEntry('JOURNAL_TOKEN', $token)->asKeptDriver($name, self::KEPT_COMMAND, $stdio);
         $start = $kept->withLabels([self::GENERATION_LABEL => $generation]);
 
@@ -599,5 +614,10 @@ final readonly class AgentContainerService
     private static function isStartingWithoutContainer(SessionTurn $turn): bool
     {
         return $turn->launch_claimed_at !== null && $turn->container_id === null;
+    }
+
+    private static function keptNameOf(string $sessionId, string $generation): string
+    {
+        return "journal-driver-{$sessionId}-{$generation}";
     }
 }

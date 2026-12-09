@@ -714,6 +714,15 @@ final class AgentSession extends JournalModel implements RootModel
     // ----------[ Scopes ]----------
 
     /**
+     * Sessions whose kept driver runs a generation.
+     */
+    #[Scope]
+    protected function withRunningDriver(Builder $query): void
+    {
+        $query->whereHas('driver', static fn (Builder $driver) => $driver->running());
+    }
+
+    /**
      * One row for each agent.
      *
      * @param  Builder<self>  $query

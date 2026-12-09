@@ -21,6 +21,8 @@ use Illuminate\Database\Eloquent\Builder;
  */
 trait AgentSessionResolverScopes
 {
+    public const Closure WITH_RUNNING_DRIVER = self::scopeWithRunningDriver(...);
+
     public const Closure ONCE_PER_AGENT = self::scopeOncePerAgent(...);
 
     public const Closure HAVING_UNWATCHED_TURNS = self::scopeHavingUnwatchedTurns(...);
@@ -220,6 +222,11 @@ trait AgentSessionResolverScopes
      * Give other properties right after the constant, in this order.
      */
     public const Closure UPDATED_SINCE = self::scopeUpdatedSince(...);
+
+    public static function scopeWithRunningDriver(): ClosureScope
+    {
+        return new ClosureScope(static fn (JournalBuilder $query) => $query->withRunningDriver());
+    }
 
     public static function scopeOncePerAgent(): ClosureScope
     {

@@ -14,6 +14,20 @@ enum DriverLifecycle: string
     case Busy = 'busy';
     case Stopped = 'stopped';
 
+    /**
+     * The stored values of every lifecycle whose generation runs.
+     *
+     * @return list<string>
+     */
+    public static function runningValues(): array
+    {
+        $running = array_filter(self::cases(), static fn (self $lifecycle) => $lifecycle->isRunning());
+
+        $values = array_column($running, 'value');
+
+        return array_values($values);
+    }
+
     public function isRunning(): bool
     {
         return $this !== self::Stopped;

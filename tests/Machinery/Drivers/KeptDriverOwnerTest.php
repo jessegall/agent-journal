@@ -14,6 +14,7 @@ use App\Sessions\Enums\DriverLifecycle;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Exceptions\DriverNotReady;
 use App\Sessions\Models\SessionTurn;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Tests\Support\Docker\AgentContainerRecording;
@@ -24,9 +25,9 @@ use Tests\Support\TimeLimits\TimeLimit;
 use Tests\TestCase;
 
 /**
- * The driver owner starts one container for a session's kept Claude Code, played from a real recording, waits for its
- * handshake, takes two turns in that one provider and refuses a second submit while a turn runs; a provider that goes
- * away stops its generation, and the next turn starts a new one that resumes the provider's session.
+ * The driver owner runs a session's kept Claude Code, played from a real recording, in one container: two turns in one
+ * provider, no second submit of a busy turn, an idle generation stopped at its deadline, and a provider that goes away
+ * replaced by a new generation that resumes its session.
  */
 #[TestsMachinery(KeptDriverOwner::class)]
 #[TimeLimit(seconds: 20, reason: 'It starts a provider mock process and waits for it on a socket.')]
@@ -115,6 +116,28 @@ final class KeptDriverOwnerTest extends TestCase
         );
     }
 
+    public function test_an_idle_generation_takes_a_turn_until_its_deadline_and_stops_at_it(): void
+    {
+        $session = $this->journal->owner()->agent('Writer')->sessionOf('Writer');
+        $owner = $this->app->make(KeptDriverOwner::class);
+        $first = $this->reservedTurn($session, 'Reply with exactly the word: apple');
+        $taken = $owner->submit($session->id, $first->id);
+        $this->confirm($session, $first, $taken->containerId, $taken->generation);
+        $this->settle($owner, $first);
+
+        $this->travelTo($this->idleDueAt($session)->subSecond());
+        $second = $this->reservedTurn($session, 'Reply with exactly the word: banana');
+        $again = $owner->submit($session->id, $second->id);
+        $this->confirm($session, $second, $again->containerId, $again->generation);
+        $this->settle($owner, $second);
+        $this->travelTo($this->idleDueAt($session));
+        $owner->settleTurns();
+
+        $this->assertSame([1, $taken->generation], [$this->docker->starts, $again->generation]);
+        $this->assertSame(DriverLifecycle::Stopped, $session->driver()->firstOrFail()->lifecycle);
+        $this->assertSame([1, 1], [$this->docker->stops, $this->docker->removals]);
+    }
+
     public function test_a_provider_that_goes_away_stops_its_generation_and_the_next_turn_resumes_its_session(): void
     {
         $session = $this->journal->owner()->agent('Writer')->sessionOf('Writer');
@@ -175,6 +198,11 @@ final class KeptDriverOwnerTest extends TestCase
         $file = "{$this->stdioRoot}/{$session->id}/{$generation}/argv.json";
 
         return json_decode((string) file_get_contents($file), true);
+    }
+
+    private function idleDueAt(AgentSession $session): CarbonImmutable
+    {
+        return $session->driver()->firstOrFail()->idle_due_at;
     }
 
     private function reservedTurn(AgentSession $session, string $prompt): SessionTurn

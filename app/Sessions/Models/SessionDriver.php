@@ -14,6 +14,8 @@ use App\Sessions\Enums\DriverLifecycle;
 use App\Sessions\Events\SessionDriverRecorded;
 use App\Sessions\Resources\SessionDriverResource;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * A session's kept driver: the one provider process that runs the session's turns between them, in its container. A
@@ -72,7 +74,8 @@ final class SessionDriver extends JournalModel implements SessionRecord
     // ----------[ Mutations ]----------
 
     /**
-     * A new generation of the driver starts; the session the provider resumes is kept, so the new process goes on with it.
+     * A new generation of the driver starts; the session the provider resumes is kept, so the new process goes on
+     * with it.
      */
     public function startGeneration(string $generation): void
     {
@@ -141,6 +144,14 @@ final class SessionDriver extends JournalModel implements SessionRecord
     }
 
     /**
+     * Whether the driver waits for a turn past its idle deadline at the moment; at the deadline itself it is past.
+     */
+    public function isIdleDueAt(CarbonImmutable $moment): bool
+    {
+        return $this->lifecycle === DriverLifecycle::Ready && $this->idle_due_at?->lessThanOrEqualTo($moment) === true;
+    }
+
+    /**
      * Whether the generation runs this turn.
      */
     public function runsTurn(string $generation, string $turnId): bool
@@ -165,5 +176,16 @@ final class SessionDriver extends JournalModel implements SessionRecord
         $this->lifecycle = $lifecycle;
         $this->saveAndAssert();
         $this->raise(new SessionDriverRecorded($this->session_id, $this->generation, $lifecycle));
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Drivers whose generation runs: starting, ready or in a turn.
+     */
+    #[Scope]
+    protected function running(Builder $query): void
+    {
+        $query->whereIn('lifecycle', DriverLifecycle::runningValues());
     }
 }

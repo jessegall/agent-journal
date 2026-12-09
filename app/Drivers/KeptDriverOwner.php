@@ -21,13 +21,16 @@ use App\Sessions\Commands\BeginDriverTurn\BeginDriverTurnCommand;
 use App\Sessions\Commands\FinishDriverTurn\FinishDriverTurnCommand;
 use App\Sessions\Commands\MarkSessionDriverReady\MarkSessionDriverReadyCommand;
 use App\Sessions\Commands\StartSessionDriver\StartSessionDriverCommand;
+use App\Sessions\Commands\StopLeftBehindDrivers\StopLeftBehindDriversCommand;
 use App\Sessions\Commands\StopSessionDriver\StopSessionDriverCommand;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permission;
 use App\Support\Files\Enums\RootFolder;
+use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Str;
 
 /**
@@ -69,6 +72,11 @@ final class KeptDriverOwner
 
     private bool $isStopping = false;
 
+    /**
+     * When the owner next looks for generations to release.
+     */
+    private CarbonImmutable|null $nextSweepAt = null;
+
     public function __construct(
         private readonly JournalCommandDispatcher $commands,
         private readonly DriverService $drivers,
@@ -94,6 +102,7 @@ final class KeptDriverOwner
     public function serve(): void
     {
         $this->removeStaleSocket();
+        $this->commands->run('kept drivers left behind', new StopLeftBehindDriversCommand());
         $server = DriverControlServer::listen(self::controlSocketIn($this->driverStdio), $this);
 
         while (! $this->isStopping) {
@@ -120,8 +129,9 @@ final class KeptDriverOwner
      */
     public function submit(string $sessionId, string $turnId): KeptSubmission
     {
-        $session = AgentSessionResolver::one($sessionId)->resolve();
+        $session = AgentSessionResolver::one($sessionId)->resolve()->load('driver');
         $turn = $session->turnOf($turnId)->get();
+        $this->release([$session]);
 
         $generation = $this->generations[$sessionId] ?? $this->startGeneration($session, $turn);
 
@@ -145,6 +155,55 @@ final class KeptDriverOwner
                 $this->stopGeneration($sessionId, $generation);
             }
         }
+
+        $this->sweep();
+    }
+
+    /**
+     * Once a second, releases the generations whose session ended or departs, or that idled past their deadline, even
+     * with no work coming in.
+     */
+    private function sweep(): void
+    {
+        $now = CarbonImmutable::now();
+        $isWaiting = $this->nextSweepAt?->greaterThan($now) === true;
+        $hasNothingToSweep = $this->generations === [] || $isWaiting;
+
+        if ($hasNothingToSweep) {
+            return;
+        }
+
+        $this->nextSweepAt = $now->addSecond();
+        $held = AgentSessionResolver::collection(array_keys($this->generations))->resolve();
+        $sessions = EloquentCollection::make($held)->load('driver');
+        $this->release($sessions->all());
+    }
+
+    /**
+     * Stops the held generation of each session that keeps no driver now: a session that ended or departs, or whose
+     * driver idled past its deadline; at the deadline itself the generation takes no more turns.
+     *
+     * @param  list<AgentSession>  $sessions  read with their drivers
+     */
+    private function release(array $sessions): void
+    {
+        $now = CarbonImmutable::now();
+
+        foreach ($sessions as $session) {
+            $generation = $this->generations[$session->id] ?? null;
+            $isReleased = $generation !== null && $this->keepsNoDriver($session, $now);
+
+            if ($isReleased) {
+                $this->stopGeneration($session->id, $generation);
+            }
+        }
+    }
+
+    private function keepsNoDriver(AgentSession $session, CarbonImmutable $now): bool
+    {
+        $isIdleDue = $session->driver?->isIdleDueAt($now) === true;
+
+        return $session->hasEnded() || $session->isDeparting() || $isIdleDue;
     }
 
     /**
@@ -247,6 +306,7 @@ final class KeptDriverOwner
 
         $stop = new StopSessionDriverCommand($sessionId, $generation->context->generation);
         $this->commands->run('kept driver stop', $stop);
+        $this->containers->removeKept($sessionId, $generation->context->generation);
     }
 
     /**
